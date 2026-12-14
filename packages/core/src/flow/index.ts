@@ -8,6 +8,7 @@ export { haltCount, openDecisions } from './decisions.ts';
 export { beginSeason, beginSeasonFinances, closeMonth, closeMonthsBetween } from './economy.ts';
 export { pendingCtx, planAiTermine, resolvePending, runWeekEvents } from './eventWeek.ts';
 export { psychAdvice } from './psychologist.ts';
+export { PERSONNEL_FEED_EVENTS } from './personnel.ts';
 export {
   type MatchPlayer, advanceDay, advanceDays, advanceToNextEvent, lineupQuestion, matchInputFor, nextMatchDay, playDay,
   playDays, prepareMatchday, shortageFor, shortageYouth, youngRuleFor,

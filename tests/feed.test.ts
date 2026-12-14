@@ -34,7 +34,8 @@ describe('Feed-Katalog', () => {
   });
 
   it('Ereignis-Kennungen in den Bedingungen gibt es', () => {
-    const known = new Set<string>([...TERMINE_SPEC.map((e) => e.id), ...ZUFALL_SPEC.map((e) => e.id), ...ACTIONS.map((a) => a.id), ...YOUTH_NOTE_IDS, ...core.SUMMER_FEED_EVENTS, ...core.LEAD_FEED_EVENTS]);
+    const known = new Set<string>([...TERMINE_SPEC.map((e) => e.id), ...ZUFALL_SPEC.map((e) => e.id), ...ACTIONS.map((a) => a.id), ...YOUTH_NOTE_IDS, ...core.SUMMER_FEED_EVENTS, ...core.LEAD_FEED_EVENTS,
+      ...[core.KABINE_SPEC, core.ZUEGE_SPEC, core.LAGE_SPEC, core.PRIVAT_SPEC, core.PRAEMIE_SPEC, core.PRESSE_SPEC].flat().map((e) => e.id), ...core.PERSONNEL_FEED_EVENTS]);
     const bad = FEED_POSTS.flatMap((p) => (p.if?.event ?? []).filter((id) => !known.has(id)).map((id) => `${p.id}: ${id}`));
     expect(bad).toEqual([]);
   });

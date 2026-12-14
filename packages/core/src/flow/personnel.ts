@@ -31,7 +31,7 @@ export function suspendPlayer(world: World, clubId: string, playerId: string, ga
     { kind: 'relation', between: 'enemiesCoach', amount: EVT.PERSONNEL.SUSP_ENEMIES },
   ];
   const w = applyEffects(world, clubId, effects, ctx);
-  return logEvent(w, clubId, { date: world.date, defId: 'suspendierung', title: 'Suspendierung', text: `${name(p)} ist ${long ? 'bis auf Weiteres' : `für ${n} ${n === 1 ? 'Spiel' : 'Spiele'}`} suspendiert.`, tone: 'mixed' }, 'suspendierung', { subjects: [p.id] });
+  return logEvent(w, clubId, { date: world.date, defId: 'suspendierung', title: 'Suspendierung', text: `${name(p)} ist ${long ? 'bis auf Weiteres' : `für ${n} ${n === 1 ? 'Spiel' : 'Spiele'}`} suspendiert.`, tone: 'mixed', loud: true }, 'suspendierung', { subjects: [p.id] });
 }
 
 /** Suspendierung aufheben */
@@ -67,7 +67,7 @@ export function newCoachWeek(world: World, clubId: string, date: string): World 
       : c);
   const text = boost > 0 ? `Neuer Trainer, neue Chance: Die Spieler wollen sich beweisen${close.size ? ' – nur die Vertrauten des alten Trainers bleiben skeptisch' : ''}.`
     : 'Schon wieder ein neuer Trainer. In der Kabine nimmt das niemand mehr ernst.';
-  return logEvent(w, clubId, { date, defId: 'neuerBesen', title: 'Neuer Besen', text, tone: boost > 0 ? 'good' : 'bad' }, 'neuerBesen');
+  return logEvent(w, clubId, { date, defId: 'neuerBesen', title: 'Neuer Besen', text, tone: boost > 0 ? 'good' : 'bad', loud: true }, 'neuerBesen');
 }
 
 /** Aufstellung setzen; P-12 b5b: ein Kapitänswechsel hat Gewinner und Verlierer */
@@ -92,6 +92,9 @@ export function setMatchplanP12(world: World, clubId: string, plan: Matchplan): 
   }
   if (changes >= 1) w = applyEffects(w, clubId, [{ kind: 'relation', between: 'teamCoach', amount: EVT.PERSONNEL.CAPTAIN_CHAOS }], lageCtx(w, clubId, w.date));
   const text = `${name(neu)} ist neuer Kapitän${alt ? ` – ${name(alt)} muss die Binde abgeben` : ''}.`;
-  w = logEvent(w, clubId, { date: w.date, defId: 'kapitaenWechsel', title: 'Kapitänswechsel', text, tone: 'mixed' }, 'kapitaenWechsel', { subjects: [neu.id, ...(alt ? [alt.id] : [])] });
+  w = logEvent(w, clubId, { date: w.date, defId: 'kapitaenWechsel', title: 'Kapitänswechsel', text, tone: 'mixed', loud: true }, 'kapitaenWechsel', { subjects: [neu.id, ...(alt ? [alt.id] : [])] });
   return w;
 }
+
+/** Kennungen der Personal-Anlässe im Vereinsleben (Feed-Bedingungen, P-12 12c) */
+export const PERSONNEL_FEED_EVENTS = ['suspendierung', 'neuerBesen', 'kapitaenWechsel'];
