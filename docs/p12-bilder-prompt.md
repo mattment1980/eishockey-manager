@@ -182,3 +182,18 @@ PAKET 39 (Datei: Motiv)
 ```
 
 Danach die ZIP-Dateien hier hochladen – Claude trägt sie ein (c5).
+
+## Paket 40 – Symbole (Matthias 14.12.2026: „coole Icons im TV-Stil, nicht nur Textboxen“)
+
+Ein Symbol je Charakterzug (47) plus Zustand, Beziehungen und Status (13). Das Spiel legt jedes Symbol in eine eckige Kachel mit Rahmen in der Tonfarbe (grün positiv, rot negativ, gelb gemischt) – das Symbol selbst ist nur das Piktogramm auf transparentem Grund. Format: PNG mit Transparenz, erzeugt 1024 × 1024, abgelegt als WebP 256 × 256 mit Alpha (`icons/zug-<id>.webp`, `icons/<name>.webp`). Einbau: `traitIcon` in `images.ts` (bis dahin Monogramm-Kachel).
+
+### 40a – Züge der Spieler, Teil 1 (24)
+leader, mentor, teamplayer, freigeist, hitzkopf, diva, egoist, stillerArbeiter, kabinenclown, perfektionist, bigGame, nervenbuendel, kaempfer, schoenwetter, heimstark, intrigant, seeleDerMannschaft, lautsprecher, einzelgaenger, psycho, eiskalt, provokateur, opferbereit, trainingsweltmeister
+
+### 40b – Züge der Spieler, Teil 2, und des Staffs (23)
+schlendrian, spaetzuender, musterschueler, athlet, partyloewe, karrierist, vereinsmensch, soeldner, heimweh, weltenbummler, familienmensch, medienliebling, disziplinfanatiker, spielerversteher, motivator, ausbilder, taktikfuchs, schleifer, pressefuchs, feuerwehrmann, alterHaudegen, menschenkenner, (Reserve: zug-unbekannt)
+
+### 40c – Zustand, Beziehungen, Status (13)
+form, moral, fitness, freundschaft, feindschaft, bester-freund, integrationsfigur, kapitaen, suspendiert, fanliebling, wechselwunsch, warnsignal, ruhe
+
+Prompts zum Kopieren: in der Antwort im Chat vom 14.12.2026 (je Teilpaket ein Block, gleicher Stil).
