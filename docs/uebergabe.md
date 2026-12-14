@@ -14,7 +14,7 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
 - **P-22 Zustand im Spiel online** (13.12., `release/v1.40`; Schalter abgebaut, `release/v1.41`). Konzept `docs/zustand-im-spiel.md`, Test `docs/p22-rueckmeldung-lauf4.md`.
-- **P-12 Ruhe im Verein online** (14.12., `release/v1.42`); Schalter `P12.ON` bleibt bis nach T-12 Phase 7. Als Nächstes T-12 Phase 5–8 mit P-26 (O-52/53/56), dann P-25, P-23.
+- **P-12 Ruhe im Verein online** (14.12., `release/v1.42`); Schalter `P12.ON` bleibt bis nach T-12 Phase 7. Als Nächstes P-26, dann P-25, dann T-12 Phase 5–8 (O-52/53/56), P-23.
 - Keine Migrationen während der Entwicklung (`CLAUDE.md`). Offen: Bilder (A-03, A-04).
 
 ## Wegweiser
