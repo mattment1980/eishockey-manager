@@ -184,6 +184,25 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
   return { ...world, players, relations: rel, closeSince: since };
 }
 
+/** K-1d Sommerpause: normale Erlebnisse nehmen auf REL.SUMMER_KEEP ab, Feindschaften und enge Freundschaften bleiben. Nur mit P-12 */
+export function summerRelations(world: World): World {
+  if (!p12On()) return world;
+  const people = new Map<string, { p: Person; club: string | null }>([
+    ...world.players.map((p) => [p.id, { p, club: playClubId(p) ?? null }] as const),
+    ...world.staff.map((s) => [s.id, { p: s as Person, club: s.contract?.clubId ?? null }] as const),
+  ]);
+  const rel: Record<string, number> = {};
+  for (const [k, dev] of Object.entries(world.relations)) {
+    const [a, b] = k.split('|').map((id) => people.get(id));
+    const club = a?.club && a.club === b?.club ? a.club : null;
+    const v = club ? relationOf(world, a!.p, b!.p, club) : 0;
+    const keep = club && (v <= REL.ENEMY || v >= REL.CLOSE) ? 1 : REL.SUMMER_KEEP;
+    const x = Math.round(dev * keep * 100) / 100;
+    if (Math.abs(x) >= REL.FORGET) rel[k] = x;
+  }
+  return { ...world, relations: rel };
+}
+
 /** P-12 a8 (R9): Sieht der Verein über seinen Cheftrainer die Beziehung zweier eigener Spieler? */
 export function seesRelation(world: World, clubId: string, a: Player, b: Player): boolean {
   const staff = staffOfClub(world, clubId);

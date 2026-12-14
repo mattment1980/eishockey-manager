@@ -3,5 +3,5 @@ export { hasTrait, pairKey } from './pairs.ts';
 export { expectedIce, moraleMiddle } from './morale.ts';
 export { type FitReport, psychFit } from './scoutFit.ts';
 export { type CabinMap, type CabinPair, type Camp, cabinCamps, cabinMap, cabinHubs, cabinMood, cabinPairs, friendCounts, relationsSeen, troublemakers } from './cabin.ts';
-export { baseRelation, psycheRelation, relationLabel, relationOf, seesRelation, updateRelations } from './relations.ts';
+export { baseRelation, psycheRelation, relationLabel, relationOf, seesRelation, summerRelations, updateRelations } from './relations.ts';
 export { CALM_LABEL, calmOf, calmTrend, logCalm, leadershipMood, outsidePressure, outsidePressures, rollEnvironment } from './calm.ts';

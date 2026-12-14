@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations } from '@ehm/core';
+import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -185,6 +185,18 @@ describe('Grundeigenschaften (P-12)', () => {
     const k = pairKey(unit[0], unit[1]);
     expect(fav.relations[k]).toBeLessThan(even.relations[k]);
     expect(dog.relations[k]).toBeGreaterThan(even.relations[k]);
+  });
+
+  it('Sommerpause (K-1d): normale Erlebnisse nehmen ab, Feindschaften und enge Freundschaften bleiben', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs.find((c) => c.matchplan)!;
+    const [a, b, c] = club.matchplan!.forwardLines[0];
+    const pa = w.players.find((p) => p.id === a)!, pb = w.players.find((p) => p.id === b)!;
+    const kNorm = pairKey(a, b), kDeep = pairKey(a, c);
+    const w0 = { ...w, relations: { [kNorm]: 10, [kDeep]: -300 } };
+    const w1 = summerRelations(w0);
+    if (relationOf(w0, pa, pb, club.id) > CONFIG.REL.ENEMY && relationOf(w0, pa, pb, club.id) < CONFIG.REL.CLOSE) expect(w1.relations[kNorm]).toBeCloseTo(10 * CONFIG.REL.SUMMER_KEEP, 5);
+    expect(w1.relations[kDeep]).toBe(-300);
   });
 
   it('Charakter am Saisonende (a6): Kapitän gewinnt Führungswille, Formbarkeit sinkt, Züge bleiben stimmig', () => {

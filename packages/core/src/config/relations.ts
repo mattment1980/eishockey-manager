@@ -53,8 +53,13 @@ export const REL = {
    * Förderer (Trainer oder Co) ↔ junger Spieler + FOERDERER
    */
   COACH_TOI: 0.25, COACH_TOI_MAX: 1.5, COACH_SCRATCH: 1, COACH_PLAY: 0.1, COACH_SOFT: 0.5, FOERDERER: 0.2,
-  /** Verblassen je Spiel des Vereins (Anteil der Abweichung; ≈ 0,036 → nach einer Saison rund 15 % übrig); zusammen Spielende verblassen × HOLD */
-  DECAY: 0.036, HOLD: 0.3,
+  /** Verblassen je Spiel des Vereins (Anteil der Abweichung; 0,025 → halb vergessen nach rund 28 Spielen, K-1d Matthias 14.12.2026); zusammen Spielende verblassen × HOLD. Spanne 0,01–0,05 */
+  DECAY: 0.025, HOLD: 0.3,
+  /**
+   * Sommerpause (K-1d, Matthias 14.12.2026): normale Erlebnisse nehmen deutlich ab – es bleibt SUMMER_KEEP der Abweichung. Tiefe Beziehungen
+   * (Feindschaft ≤ ENEMY, enge Freundschaft ≥ CLOSE; sonst könnten beste Freunde über den Sommer nie entstehen) bleiben ganz. Spanne 0,2–0,7
+   */
+  SUMMER_KEEP: 0.4,
   /** Abweichungen unter FORGET (Betrag) werden gelöscht */
   FORGET: 0.2,
   /** Reihenchemie: Anteil der Beziehung (Beziehung × CHEM_SHARE, ±15 bei ±100), ersetzt mit P-12 die Zugpaar-Tabelle `COMPAT` */
