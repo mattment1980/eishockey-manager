@@ -62,6 +62,8 @@ Ohne neues Bild: Pressekonferenz (Termin und Fragen) nutzt `media/pressekonferen
 
 ## Paket 39 – Feed-Bilder (Format 800 × 800, Typ E Graustufen-Kleidung, wird mit der Vereinsfarbe gefärbt)
 
+Erweitert auf 24 Bilder (Matthias 14.12.2026: Social Media trägt Krise und Aufwärtsspirale), geliefert als 39a und 39b zu je 12.
+
 | Datei | Motiv | für Posts |
 |---|---|---|
 | p12-fans-daumen | Fans auf der Stehtribüne, Daumen nach unten, enttäuschte Gesichter | Pfiffe, Krise |
@@ -78,11 +80,23 @@ Ohne neues Bild: Pressekonferenz (Termin und Fragen) nutzt `media/pressekonferen
 | p12-team-ausflug | Gruppenbild der Mannschaft beim Ausflug im Wald, Helme, Seile | Team-Event, Ruhe kehrt ein |
 | p12-familien-halle | Kinder mit Spielern auf dem Eis, Eltern am Rand | Familienausflug |
 | p12-kapitaen | Spieler streift sich vor dem Spiegel ein schlichtes Trikot über, ernster Blick | Kapitänswechsel |
+| p12-fans-bus-warten | Fans warten nachts am Mannschaftsbus nach einer Niederlage, angespannt | Krise, Pfiffe |
+| p12-fans-bus-empfang | Fans empfangen den Mannschaftsbus mit Schals und Jubel | Euphorie, Siegesserie |
+| p12-spieler-selfie | Spieler macht an der Bande ein Selfie mit Fans | Aufwärtsspirale, Fanliebling |
+| p12-reporter-bande | Reporter mit Mikrofon interviewt einen Spieler an der Bande, von hinten | Öffentliche Kritik, Interview, Gerüchte |
+| p12-kabine-party | verwackeltes Partyfoto aus der Kabine, Lichter, Jubel | Kabinenfest, durchgesickert (gut) |
+| p12-trainer-allein | Trainer steht im Training allein an der Bande, Arme verschränkt | Trainer wackelt |
+| p12-teamkreis-eis | Mannschaft im Kreis am Mittelkreis, Köpfe zusammen | Ansage, Ruhe kehrt ein |
+| p12-maezen-tribuene | älterer Herr im Pelzmantel auf der Tribüne, von der Seite fotografiert | Mäzen |
+| p12-kuchen-kabine | Handyfoto eines Geburtstagskuchens auf der Kabinenbank | Geburtstag |
+| p12-weihnachtsfeier | Handyfoto der Mannschaft an der Weihnachtstafel | Weihnachtsfeier |
+| p12-auto-taschen | Spieler lädt Taschen in den Kofferraum, Halle im Hintergrund | Wechsel, Abschied |
+| p12-trainingsgast | Fans schauen dem Training durch die Scheibe zu, Daumen hoch | Rückendeckung, #WirGlaubenAnEuch |
 
 ## Prompt für ChatGPT (komplett kopieren)
 
 ```
-Du erzeugst Bilder für ein Browserspiel: einen Eishockey-Manager nach dem Vorbild des deutschen Eishockeys, Look wie TV-Sportgrafik. Alle Vereine, Personen und Hallen sind erfunden. Arbeite Paket für Paket: erst 38a, nach meinem „weiter“ 38b, danach 39. Ist ein Paket zu groß, teile es in Hälften.
+Du erzeugst Bilder für ein Browserspiel: einen Eishockey-Manager nach dem Vorbild des deutschen Eishockeys, Look wie TV-Sportgrafik. Alle Vereine, Personen und Hallen sind erfunden. Arbeite Paket für Paket: erst 38a, nach meinem „weiter“ 38b, danach 39a und 39b. Ist ein Paket zu groß, teile es in Hälften.
 
 PAKET 38a und 38b – EVENT-BILDER
 STIL (für jedes Bild in den englischen Bild-Prompt übernehmen):
@@ -104,7 +118,7 @@ FORMAT UND TECHNIK (Python/Pillow, nach jedem Bild):
 - Paket 39: erzeugen 1024x1024, mit LANCZOS auf 800x800 skalieren. Ablage im ZIP: images/feed/<datei>.webp
 - WebP quality=82, method=6.
 - Dazu manifest.csv (Semikolon, UTF-8): datei;ordner;format;typ;breite;hoehe;paket;prompt  (Paket 38: format K, typ F; Paket 39: format P, typ E; prompt = der vollständige englische Bild-Prompt)
-- ZIP-Name: paket-38a-p12-events.zip, paket-38b-p12-events.zip, paket-39-p12-feed.zip. Am Ende Download-Link und kurze Liste.
+- ZIP-Name: paket-38a-p12-events.zip, paket-38b-p12-events.zip, paket-39a-p12-feed.zip, paket-39b-p12-feed.zip. Am Ende Download-Link und kurze Liste.
 
 PAKET 38a (Datei: Motiv)
 - p12-streit-1: in a locker room two adult players stand forehead to forehead in a heated argument, a third teammate steps between them
