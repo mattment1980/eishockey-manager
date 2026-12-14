@@ -55,10 +55,11 @@ export const EVT = {
    * P-12 b5a Psychologe: Frühwarnung ab Kabinenstimmung WARN_PSY (guter Psychologe früher: + Qualität × WARN_Q), ohne Psychologen warnt der
    * Co-Trainer erst ab WARN_COACH; höchstens alle WARN_WEEKS Wochen. Rat: Treffer der besten Maßnahme mit Wahrscheinlichkeit ADVICE_MIN … ADVICE_MAX nach Qualität.
    */
-  PSY: { WARN_PSY: -15, WARN_Q: 15, WARN_COACH: -45, WARN_WEEKS: 4, ADVICE_MIN: 0.45, ADVICE_MAX: 0.9 },
-  /** P-12 b7 KI (Matthias 14.12.2026): fragt ihren Psychologen, wenn die Ruhe unter ASK_CALM liegt, und bucht seinen Rat; ohne Psychologen
+  /** COACH_Q: ohne Psychologen rät der Co-Trainer mit diesem Anteil seiner Qualität (0–0,6, P-12 b7) */
+  PSY: { WARN_PSY: -15, WARN_Q: 15, WARN_COACH: -45, WARN_WEEKS: 4, ADVICE_MIN: 0.45, ADVICE_MAX: 0.9, COACH_Q: 0.35 },
+  /** P-12 b7 KI (Matthias 14.12.2026): fragt ihren Psychologen, wenn die Ruhe unter ASK_CALM liegt (Co-Trainer erst unter ASK_CALM_COACH), und bucht den Rat; ohne Psychologen
    *  Pressekonferenz bei Vorstandsvertrauen oder Fanstimmung unter PRESS_BELOW, Mäzen-Abend bei Mäzen-Stimmung unter BACKER_BELOW. Spannen −20–30 / 25–45 / 25–50 */
-  AI_P12: { ASK_CALM: 10, PRESS_BELOW: 35, BACKER_BELOW: 40 },
+  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40 },
   /**
    * P-12 b5b Gegenmittel am Personal: Suspendierung (Moral, Bindung, Beziehung zum Trainer; Freunde rücken ab, Gegner heran;
    * „bis auf Weiteres“ = UNTIL_FURTHER Spiele ≈ 6 Wochen, Wirkung doppelt), Kapitänswechsel (neuer/alter Kapitän, zweiter Wechsel in einer Saison kostet bei allen).

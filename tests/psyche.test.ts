@@ -252,15 +252,18 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(HOOKS.gespraech(eventCtx(full, club.id, '2026-10-01', { subject: nervous, option: 'aufbauen' })).effects).toHaveLength(0);
   });
 
-  it('Psychologe (b5a): Rat nur mit Psychologe, einmal pro Woche', () => {
+  it('Psychologe (b5a/b7): Rat vom Psychologen, ohne ihn vom Co-Trainer, einmal pro Woche', () => {
     const w = startWorld(2026, { singleLeague: true });
     const me = w.clubs.find((c) => isHuman(c)) ?? w.clubs[0];
     const n0 = w.market.news.length;
-    expect(COMMANDS.askPsychologist(w, me.id).market.news.length).toBe(n0);
+    const byCoach = COMMANDS.askPsychologist(w, me.id).market.news;
+    expect(byCoach.length).toBe(n0 + 1);
+    expect(byCoach.at(-1)!.text).toMatch(/^Co-Trainer/);
     const psy = { ...w.staff[0], id: 'psy-test', role: 'psychologist' as const, contract: { ...(w.staff.find((s) => s.contract)?.contract ?? ({} as never)), clubId: me.id } };
     const w2 = { ...w, staff: [...w.staff, psy] };
     const w3 = COMMANDS.askPsychologist(w2, me.id);
     expect(w3.market.news.length).toBe(n0 + 1);
+    expect(w3.market.news.at(-1)!.text).toMatch(/^Psychologe/);
     expect(COMMANDS.askPsychologist(w3, me.id).market.news.length).toBe(n0 + 1);
   });
 

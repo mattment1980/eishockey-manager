@@ -2,7 +2,7 @@
  * P-12 b5a Psychologe (Matthias 14.12.2026): Frühwarnung und Rat. Er hebt Moral und Kabine nicht selbst – er hilft, die Lage zu lesen.
  * Rat: bewertet die Maßnahmen unter „Kabine“ mit denselben Größen, nach denen sie wirken (Kabine, Lager, Moral, Fitness, Bindung,
  * Serien, Grundeigenschaften), und empfiehlt die beste – Treffer nach seiner Qualität (`EVT.PSY.ADVICE_*`), sonst die zweit- oder drittbeste.
- * In einer kaputten Kabine (`EVT.BROKEN`) verweist er auf strukturelle Eingriffe. Ohne Psychologen kein Rat; die Frühwarnung gibt dann
+ * In einer kaputten Kabine (`EVT.BROKEN`) verweist er auf strukturelle Eingriffe. Ohne Psychologen rät schwächer der Co-Trainer (b7); die Frühwarnung gibt dann
  * der Co-Trainer, aber erst spät (`EVT.PSY.WARN_COACH`).
  */
 import type { Player, Staff, World } from '@ehm/schema';
@@ -59,28 +59,36 @@ function assess(world: World, clubId: string, date: string): Advice[] {
   return out.sort((a, b) => b.score - a.score);
 }
 
-/** Rat des eigenen Psychologen (null: keiner da oder nichts zu tun) – Treffer nach seiner Qualität, sonst die zweit- oder drittbeste Maßnahme.
+/** Wer rät (P-12 b7, Matthias 14.12.2026): der Psychologe, sonst schwächer der Co-Trainer (`EVT.PSY.COACH_Q` × seine Qualität) – für alle gleich */
+export function adviserOf(world: World, clubId: string): { staff: Staff; q: number; psychologist: boolean } | null {
+  const psy = psychologistOf(world, clubId);
+  if (psy) return { staff: psy, q: quality(psy), psychologist: true };
+  const co = staffOfClub(world, clubId).find((s) => s.role === 'assistantCoach');
+  return co ? { staff: co, q: EVT.PSY.COACH_Q * quality(co), psychologist: false } : null;
+}
+
+/** Rat des eigenen Psychologen bzw. Co-Trainers (null: keiner da oder nichts zu tun) – Treffer nach seiner Qualität, sonst die zweit- oder drittbeste Maßnahme.
  *  Eine Quelle für den Manager (Meldung) und die KI (sie bucht, was er rät; P-12 b7). */
 export function psychAdvice(world: World, clubId: string, date: string): Advice | null {
-  const psy = psychologistOf(world, clubId);
-  if (!psy) return null;
+  const who = adviserOf(world, clubId);
+  if (!who) return null;
   const list = assess(world, clubId, date);
   if (!list.length) return null;
-  const q = EVT.PSY.ADVICE_MIN + (EVT.PSY.ADVICE_MAX - EVT.PSY.ADVICE_MIN) * quality(psy);
+  const q = EVT.PSY.ADVICE_MIN + (EVT.PSY.ADVICE_MAX - EVT.PSY.ADVICE_MIN) * who.q;
   return hash01(`${clubId}:${date}:rat`) < q ? list[0] : list[Math.min(list.length - 1, 1 + Math.floor(hash01(`${clubId}:${date}:rat2`) * 2))];
 }
 
 /** Den Psychologen um Rat fragen (einmal pro Woche): Meldung mit seiner Empfehlung */
 export function askPsychologist(world: World, clubId: string): World {
   const club = clubOf(world, clubId);
-  const psy = psychologistOf(world, clubId);
-  if (!club || !psy) return world;
+  const who = adviserOf(world, clubId);
+  if (!club || !who) return world;
   const date = world.date, week = mondayOf(date);
   if (club.events.done.some((d) => d.id === 'psyRat' && d.date >= week)) return world;
   const pick = psychAdvice(world, clubId, date);
   const text = pick ? pick.text : 'Im Moment sehe ich keinen Handlungsbedarf. Die Mannschaft ist in sich ruhig.';
   const w = updateClub(world, clubId, (c) => ({ ...c, events: { ...c.events, done: [...c.events.done, { id: 'psyRat', date }].slice(-200) } }));
-  return addNews(w, myNews(date, `Psychologe ${psy.firstName} ${psy.lastName}: „${text}“`, 'event'));
+  return addNews(w, myNews(date, `${who.psychologist ? 'Psychologe' : 'Co-Trainer'} ${who.staff.firstName} ${who.staff.lastName}: „${text}“`, 'event'));
 }
 
 /** Frühwarnung (wöchentlich, nur Manager-Vereine): Psychologe früh, sonst Co-Trainer spät */

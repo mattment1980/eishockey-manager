@@ -16,7 +16,7 @@ import { teamStrength } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
 import { r1, p12On } from '../base/index.ts';
 import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
-import { earlyWarning, psychAdvice } from './psychologist.ts';
+import { adviserOf, earlyWarning, psychAdvice } from './psychologist.ts';
 import { calmOf } from '../team/index.ts';
 import { fundCost, teamFundLeft } from '../lead/index.ts';
 import { moneyScale } from '../base/index.ts';
@@ -160,9 +160,10 @@ function aiAnswer(world: World, clubId: string): string | undefined {
   return others.length ? others[Math.floor(((r - EVT.AI_FALLBACK) / (1 - EVT.AI_FALLBACK)) * others.length) % others.length].id : pc.def.fallback;
 }
 
-/** P-12 b7: KI fragt bei schlechter Ruhe ihren Psychologen und folgt seinem Rat (strukturelle Eingriffe nicht über Termine) */
+/** P-12 b7: KI fragt bei schlechter Ruhe ihren Psychologen (sonst später den Co-Trainer) und folgt dem Rat (strukturelle Eingriffe nicht über Termine) */
 function aiAdvice(world: World, clubId: string, date: string) {
-  if (calmOf(world, clubId) >= EVT.AI_P12.ASK_CALM) return null;
+  const who = adviserOf(world, clubId);
+  if (!who || calmOf(world, clubId) >= (who.psychologist ? EVT.AI_P12.ASK_CALM : EVT.AI_P12.ASK_CALM_COACH)) return null;
   const a = psychAdvice(world, clubId, date);
   return a && a.id !== 'struktur' ? a : null;
 }
