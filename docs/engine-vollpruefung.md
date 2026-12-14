@@ -233,6 +233,8 @@ Laptop 14.12.2026 11:28–14:10 (911 Varianten, ≈ 4,4 Mio. Spiele) und Nachlau
 
 **Urteil Phase 4:** *Gut:* Taktik wirkt spürbar, aber im Einzelnen maßvoll; Konter über Kreuz sind echt und sauber (gespiegelt 100). *Schlecht für die Mechanik:* Es gibt eine Taktik, die immer am besten ist (+15 Punkte) – ein Exploit, den die KI nicht nutzt; die Hälfte der Wahlmöglichkeiten bewirkt nichts; die Abwehr kann ein Spiel nicht gewinnen, solange sie nicht auf die Schussqualität wirkt.
 
+**B21-Prototyp (separater Chat, Zweig `b21-bedraengnis`, Auftrag `claude/b21-prototyp-briefing.md`, Matthias 14.12.2026):** Bedrängnis des Schützen durch den deckenden Verteidiger hinter einem Schalter, gemessen mit dem Abnahmetest. Ergebnis (`docs/b21-prototyp.md`) wird hier übernommen und in die Aktionsliste eingearbeitet, damit das Testprotokoll vollständig ist.
+
 ## Befundtabelle (alle Phasen)
 
 | Nr. | Phase | Schwere | Betrifft | Befund mit konkretem Beispiel | Beleg | Vorschlag mit Trade-off | Sicherheit | P-12 |
