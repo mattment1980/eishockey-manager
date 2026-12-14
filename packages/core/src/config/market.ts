@@ -279,6 +279,9 @@ export const BOND = {
   RATE: 0.02,
   /** P-12 b3a Wechselwunsch (Matthias 13.12.2026): Bindung unter WISH = will weg (abgeleitet, kein Speicherwert). Spanne 10–35 */
   WISH: 20,
+  /** P-12 b6 Treue im Angebot (Matthias 14.12.2026): (Bindung − UTIL_ZERO) × UTIL_PER beim eigenen Verein; ersetzt Grundtreue, Moral und Eigengewächs-Rabatt.
+   * KI-Gehaltsabschlag bei der Verlängerung: nur der Teil über START (Neuzugang), höchstens HOMEGROWN_DISCOUNT. Spannen 10–30 / 0,002–0,006 */
+  UTIL_ZERO: 20, UTIL_PER: 0.004,
 };
 
 /**

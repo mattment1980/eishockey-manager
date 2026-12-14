@@ -14,7 +14,7 @@ import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, 
 import { FINE } from '../config/lead.ts';
 import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
 import { bestStrength, hasTrait } from '../lineup/index.ts';
-import { MARKET_TRAITS } from '../config/market.ts';
+import { MARKET_TRAITS, BOND } from '../config/market.ts';
 
 /** Gehaltsvorstellung (Jahresgehalt) */
 /**
@@ -297,11 +297,36 @@ export { CAP_WISH, SALARY };
 
 /** Rabatt eines Eigengewächses bei der Verlängerung beim Ausbildungsverein (0 = keiner), solange er nicht über der Ligagrenze steht */
 export function homegrownDiscount(world: World, p: Player, clubId: string): number {
+  if (p12On()) return aboveLeagueCap(world, p, clubId) ? 0 : Math.min(HOMEGROWN_DISCOUNT, Math.max(0, (bondAt(p, clubId) - BOND.START) * BOND.UTIL_PER));
   return p.youthClub === clubId && contractedTo(p, clubId) && !aboveLeagueCap(world, p, clubId) ? HOMEGROWN_DISCOUNT : 0;
+}
+
+/**
+ * Teile des Nutzens eines Angebots aus Sicht des Spielers (P-12 b6, R25): eine Quelle für den Nutzen und für die Auskünfte im
+ * Verhandlungsfenster (Prioritäten, Gründe). Summe = `offerUtility`.
+ */
+export interface UtilityParts {
+  money: number; role: number; sport: number; security: number; clauses: number; promises: number; fans: number; prestige: number;
+  stepDown: number; capWish: number; climb: number; abroad: number; clubMan: number; loyalty: number; homegrown: number; locker: number; noise: number;
+}
+
+/** Bindung des Spielers an diesen Verein (0 ohne laufenden Vertrag dort) */
+function bondAt(p: Player, clubId: string): number {
+  return contractedTo(p, clubId) && p.bond?.clubId === clubId ? p.bond.value : 0;
+}
+
+/** P-12 b6 Treue aus der Bindung (`BOND.UTIL_*`), negativ unter der Schwelle des Wechselwunschs */
+function bondLoyalty(p: Player, clubId: string): number {
+  return contractedTo(p, clubId) && p.bond?.clubId === clubId ? (p.bond.value - BOND.UTIL_ZERO) * BOND.UTIL_PER : 0;
 }
 
 /** Nutzenwert eines Angebots aus Sicht des Spielers (0 ≈ fair, > 0 attraktiv). */
 export function offerUtility(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): number {
+  const u = utilityParts(world, p, clubId, terms, forSeason);
+  return u.locker + u.homegrown + u.money + u.role + u.sport + u.security + u.clauses + u.promises + u.fans + u.prestige + u.stepDown + u.capWish + u.climb + u.abroad + u.clubMan + u.loyalty + u.noise;
+}
+
+export function utilityParts(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): UtilityParts {
   const pr = preferences(world, p);
   // P-12 Diva: Starallüren – erwartet mehr Gehalt
   const exp = marketSalary(world, p) * (p12On() && hasTrait(p, 'diva') ? 1 + MARKET_TRAITS.diva.PAY : 1);
@@ -362,15 +387,18 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
   // P-12 Fremde: Heimweh-Import bleibt ungern, Weltenbummler kommt leicht; Vereinsmensch verlängert günstiger beim eigenen Verein
   const abroad = homesick ? -MARKET_TRAITS.heimweh.STAY : importHere && hasTrait(p, 'weltenbummler') ? MARKET_TRAITS.weltenbummler.COME : 0;
   const clubMan = hasTrait(p, 'vereinsmensch') && contractedTo(p, clubId) ? pr.money * MARKET_TRAITS.vereinsmensch.DISCOUNT : 0;
-  const loyalty = loyal * (stuck ? 0 : contractedTo(p, clubId)
+  const loyalty = loyal * (stuck ? 0 : p12On() ? bondLoyalty(p, clubId) : contractedTo(p, clubId)
     ? UTILITY.LOYALTY + (p.condition.morale - UTILITY.LOYALTY_MORALE_REF) / UTILITY.LOYALTY_MORALE_DIV - p.contract.promises.filter((x) => x.status === 'broken').length * UTILITY.LOYALTY_BROKEN
     : 0);
   const noise = (hash01(`passt:${p.id}:${clubId}`) - 0.5) * UTILITY.NOISE;
   // Eigengewächs: akzeptiert beim Ausbildungsverein ein um HOMEGROWN_DISCOUNT niedrigeres Gehalt
-  const homegrown = pr.money * homegrownDiscount(world, p, clubId);
+  const homegrown = p12On() ? 0 : pr.money * homegrownDiscount(world, p, clubId);
   // Heimkabine (S-02a): Profibedingungen wirken wie etwas mehr oder weniger Gehalt
   const locker = pr.money * lockerMarket(club);
-  return locker + homegrown + pr.money * money + pr.role * role + pr.sport * sport * UTILITY.SPORT_WEIGHT + pr.security * security + clauses + promises + attract + prestige + refuseDown + capWish + climb + abroad + clubMan + loyalty + noise;
+  return {
+    locker, homegrown, money: pr.money * money, role: pr.role * role, sport: pr.sport * sport * UTILITY.SPORT_WEIGHT, security: pr.security * security,
+    clauses, promises, fans: attract, prestige, stepDown: refuseDown, capWish, climb, abroad, clubMan, loyalty, noise,
+  };
 }
 
 /** Mindestnutzen, ab dem der Spieler unterschreibt – sinkt, wenn die Frist verstrichen ist. */
