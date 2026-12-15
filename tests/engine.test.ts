@@ -1,7 +1,7 @@
 /** Tests: Match-Engine, Coaching-Regeln, Matchups, Special Teams */
 import { describe, it, expect } from 'vitest';
 import { matchInputFor, simulateMatch } from '@ehm/core';
-import { LAB, generateWorld } from '@ehm/data';
+import { generateWorld } from '@ehm/data';
 import type { Matchplan } from '@ehm/schema';
 import { world, input } from './helpers.ts';
 
@@ -154,15 +154,12 @@ describe('Spieler auf fremder Position', () => {
   });
 });
 
-// P-26 Schritt 3 (hinter P26.ON): leeres Tor, Uhr am Drittelende, Schussbuchhaltung
-describe('P-26 Regelfehler (Schalter an)', () => {
+// P-26 (T-12 B1, B5, B6): leeres Tor, Uhr am Drittelende, Schussbuchhaltung
+describe('P-26 Regeln', () => {
   const games = () => {
-    const undo = LAB.applyParams({ 'P26.ON': true });
-    try {
-      const w = generateWorld(2027);
-      const fx = w.competitions[0].fixtures.filter((f) => f.day <= 10);
-      return fx.map((f) => simulateMatch({ ...matchInputFor(w, f), keepEvents: true }));
-    } finally { undo(); }
+    const w = generateWorld(2027);
+    const fx = w.competitions[0].fixtures.filter((f) => f.day <= 10);
+    return fx.map((f) => simulateMatch({ ...matchInputFor(w, f), keepEvents: true }));
   };
   const rs = games();
   it('nach der Sirene fällt kein Tor (B5)', () => {

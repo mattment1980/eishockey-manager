@@ -53,4 +53,3 @@ export {
 } from './venueEffects.ts';
 export { gameDatesInWeek, gamesInWeek, mondayOf, terminCostsUnit, trainingDays, unitsDropped, weekDays } from './week.ts';
 export { p12On } from './p12.ts';
-export { type P26Value, k08v, overallWeights, p26On, teamGoalieShare } from './p26.ts';

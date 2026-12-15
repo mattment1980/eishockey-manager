@@ -53,10 +53,10 @@ export const K08 = {
 
   // ---------------------------------------------------------------- Angriffsdrittel und Schuss
   /**
-   * Faktor auf alle Schusschwellen (0,5–1); Schwellen je Taktik in K08_TACTIC bzw. THR_*.
+   * Faktor auf alle Schusschwellen (0,5–1); Schwellen je Taktik in K08_TACTIC bzw. THR_*. 0,7 → 0,68 mit der Bedrängnis (P-26 E15).
    * **Heikel:** wirkt schief (×0,75 → +1,8 bis +2,3 Tore und +20–25 Punkte 10+-Spiele; ×1,25 → nur −1,0 bis −1,5); `THR` und `TSCALE` verstärken sich; −0,01 bei `THR` ≈ +0,11 Tore und +1 Punkt 10+-Spiele. Nur in kleinen Schritten, immer mit `simlab` über alle drei Ligen (T-12 B15).
    */
-  THR: 0.7,
+  THR: 0.68,
   THR_point: 8.5, THR_slot: 12.0, THR_netFront: 10.5,
   /** Nach Block/Vorbei bleibt die Scheibe mit dieser Wahrscheinlichkeit im Drittel (0,4–0,7) */
   KEEP: 0.55,
@@ -68,8 +68,8 @@ export const K08 = {
   COUNTER_PTS: 6,
   /** Torchance: Grundwert + je Punkt über der Schwelle. 0,04–0,08 / 0,01–0,04 (Tore je Spiel ~6) */
   SHOT_BASE: 0.06, SHOT_DANGER: 0.022,
-  /** Schütze gegen Torhüter (0,04–0,12); Torhüter gegen gegnerischen Torhüter (0 = aus) */
-  K_G: 0.07, K_GG: 0.0,
+  /** Schütze gegen Torhüter (0,04–0,12; 0,07 → 0,049 als Ausgleich der Stärkekurve nach der Bedrängnis, P-26 E15); Torhüter gegen gegnerischen Torhüter (0 = aus) */
+  K_G: 0.049, K_GG: 0.0,
   /** Grundchance Block (0,08–0,2) und Vorbei (0,25–0,45); Block von der blauen Linie bzw. gegen Swarm ×1,4 */
   BLOCK: 0.12, MISS: 0.37, BLOCK_POINT: 1.4, BLOCK_SWARM: 1.4,
   /** Schützenwahl: Exponent auf die Schusswerte (0,5–2); Passgeber schießt selbst (0–0,5); Egoist ×EGO */
@@ -78,8 +78,6 @@ export const K08 = {
   AIM: 0.6,
   /** Zielen: Seite des Schusses (Fanghand) mit höchstens SIDE_MAX und mindestens SIDE_MIN Wahrscheinlichkeit – eine Wahl der Seite, kein Korridor des Ergebnisses (0–0,5 / 0,5–1) (T-12 B18) */
   SIDE_MIN: 0.2, SIDE_MAX: 0.8,
-  /** Torwahrscheinlichkeit je Schuss höchstens (0,4–1); wird in P-26 Schritt 4 gemessen und ggf. gestrichen (T-12 B18, O-50) */
-  XG_MAX: 0.6,
   /** Torhüter: Aussetzer-Chance (0–0,1) und Wirkung (Wertpunkte, 10–40); Ruhe-Bezug in Sekunden (Teiler, 120–480, größer 0, T-12 B13); Nerven im engen Spielende (0–4) */
   LAPSE: 0.06, LAPSE_PTS: 25, QUIET: 240, NERVE: 2.0,
   /** Abpraller wird festgehalten statt freigegeben (0,2–0,4) */
@@ -135,8 +133,6 @@ export const K08 = {
   CHK_K: 0.2, STK_K: 0.2, IQ_K: 0.2, COMP_K: 0.2, BLK_K: 0.5, SP_K: 0.3,
   /** Bezugswert der eigenen Aufgaben: ein Spielwert in dieser Höhe wirkt neutral (Skala 0–200; 140 ≈ Anzeige 14) (T-12 B18) */
   ATTR_REF: 140,
-  /** Untergrenze der Faktoren Schusskraft, Nervenstärke, Wendigkeit und Blocken (0–1); entfällt in P-26 Schritt 4 durch die Exponentialform (T-12 B18) */
-  FACTOR_MIN: 0.3,
   /** Wendigkeit: am Blocker vorbei (0–2) */
   AG_BLOCK: 1.0,
   /** Härte der Taktik im Zweikampf an Bande und Tor */
@@ -216,7 +212,7 @@ export const K08 = {
   TB_FREI: 0, TB_FREI_RISK: 0,
   /** P-12 Diva (a4b, Matthias 13.12.2026): Wertpunkte zu Hause, wenn der Heimvorteil aus der Kulisse über dem Standard `C.HOME` liegt (Rampenlicht; Ziel 6). Startwert 0. Spanne 0–12 */
   TB_DIVA: 0,
-  /** Disziplinfanatiker als Co-Trainer (nur, wenn der Cheftrainer keiner ist): Anteil der Wirkung des Cheftrainers (P-12 a4b; wirkt mit P-26 B3). Spanne 0–1 */
+  /** Disziplinfanatiker als Co-Trainer (nur, wenn der Cheftrainer keiner ist): Anteil der Wirkung des Cheftrainers (P-12 a4b, P-26 B3). Spanne 0–1 */
   DISZ_ASSIST: 0.5,
   /** Verlängerung und Penaltyschießen: Wertpunkte Big Game / Leader, Abzug Nervenbündel (bisher im Code von `clutch`) */
   CLUTCH_BIG: 10, CLUTCH_LEADER: 6, CLUTCH_NERV: 10,
@@ -236,10 +232,13 @@ export const K08 = {
   MOM_GOAL: 55, MOM_GOAL2: 25, MOM_PEN: 20, MOM_KILL: 25,
 
   // ---------------------------------------------------------------- Spielende, Verlängerung, Penaltyschießen
-  /** Torhüter raus: bei 1 Tor Rückstand in den letzten PULL1 s, bei 2–3 Toren in den letzten PULL2 s */
-  PULL1: 100, PULL2: 180,
-  /** Tor ins leere Tor nach gelungenem Aufbau / nach Konter */
-  EN_BO: 0.12, EN_CNT: 0.65,
+  /** Torhüter raus: bei 1 Tor Rückstand in den letzten PULL1 s, bei 2–3 Toren in den letzten PULL2 s. Spannen 45–120 / 90–200 (P-26 E14) */
+  PULL1: 90, PULL2: 150,
+  /**
+   * Tor ins leere Tor ohne Schuss nach gelungenem Aufbau / nach Konter (Abkürzung). 0 = jedes Tor ins leere Tor kommt aus einem Schuss
+   * (P-26 E14, vorher 0,12 / 0,65). Spanne 0–0,2 / 0–0,7
+   */
+  EN_BO: 0, EN_CNT: 0,
   /** Höchstzahl der Abschnitte einer Verlängerung „bis entschieden“ (Playoffs: 12 Drittel nach der regulären Zeit); Dauer und Besetzung stehen im Ligaformat (T-12 B7) */
   OT_PERIODS_MAX: 12,
   T_OT: 12, OT_TOP: 0.6, OT_CLUTCH: 1.0, OT_BIG: 6, OT_WIN: 2.5,

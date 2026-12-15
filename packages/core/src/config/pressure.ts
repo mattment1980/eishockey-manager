@@ -1,6 +1,6 @@
 /**
  * Bedrängnis im Abschluss (T-12 B21, P-26): Der Verteidiger, der den Schützen deckt (`K08_COVER`), senkt dessen Torchance;
- * ein technisch starker Schütze hält dagegen. Wirkt nur mit P-26 (`p26On()`).
+ * ein technisch starker Schütze hält dagegen (P-26).
  */
 export const PRESS = {
   /**

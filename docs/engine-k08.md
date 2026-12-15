@@ -24,11 +24,11 @@ Ein Duell: `r = K·(Angreifer − Verteidiger + Eigenschaften)/20 + Zufall − R
 - **Penaltyschießen:** erst die Schützen aus dem Matchplan, dann die übrigen nach Stärke.
 - **Leader-Ansage** im Ticker, wenn ein Leader oder der Kapitän bei Rückstand die Reihe stützt (Spielmoral, `mood.ts`).
 
-## Schuss und Regeln mit P-26 (Schalter `P26.ON`, Entscheidungen `docs/p26-entscheidungen.md`)
+## Schuss und Regeln (P-26, Entscheidungen `docs/p26-entscheidungen.md`)
 
 - **Schuss:** Block → vorbei → Torhüter-Duell. Torchance = Grundwert + Gefahr × exp(`K_G` × (Schütze − Torhüter)/20) × eigene Aufgaben × **Bedrängnis**. Bedrängnis (B21): exp(−`PRESS.K` × (Deckender − Schütze)/20); der Deckende ist der Gegenspieler nach `K08_COVER`, er bringt Stellungsspiel/Stockarbeit/Antizipation (`PRESS.DEF_W`), der Schütze hält mit Scheibenführung/Wendigkeit dagegen (`PRESS.ATT_W`). Damit senkt die Abwehr nicht nur die Zahl der Schüsse, sondern auch deren Trefferquote.
 - **Eigene Aufgaben** (Schusskraft, Nervenstärke, Wendigkeit am Blocker, Blocken) in Exponentialform exp(k × (Wert − `ATTR_REF`)/100), ohne Untergrenze (B18). Kein Deckel der Torchance mehr (`XG_MAX` griff bei 0,002 % der Schüsse).
-- **Torniveau und Stärkekurve:** `P26.THR` und `P26.K_G` statt `K08.THR`/`K08.K_G` (beim Abbau des Schalters übernehmen; heikel, B15).
+- **Torniveau und Stärkekurve:** `K08.THR` 0,68 und `K08.K_G` 0,049 gleichen die Bedrängnis aus (heikel, B15).
 - **Leeres Tor** (B1, B6): Ein Schuss aufs Tor bei gezogenem Torhüter ist ein Tor (vorbei und geblockt bleiben möglich); ein Tor ins leere Tor aus Aufbau oder Konter zählt als Schuss aufs Tor. Paraden + Gegentore = gegnerische Schüsse aufs Tor − Tore ins leere Tor.
 - **Sirene** (B5): Die Zeit einer Szene endet an jedem Drittelende und am Ende der Verlängerung; danach zählen kein Schuss, kein Tor, keine Strafe. Das nächste Drittel beginnt mit einem Bully an der Mittellinie.
 - **Trainer** (B3): Disziplin des Cheftrainers × exp(−`COACH_DISC_K` × (Disziplin − `COACH_DISC_REF`)/100) auf die Strafwahrscheinlichkeit; Disziplinfanatiker als Co-Trainer wirkt mit `DISZ_ASSIST` (nur, wenn der Cheftrainer keiner ist); Matchup-Geschick des Trainerteams erhöht die Chance auf das gewünschte Matchup.
