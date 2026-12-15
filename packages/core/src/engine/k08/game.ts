@@ -4,7 +4,7 @@
  * Zufall nur über `Rng`. Die Statistik (Spieler, Mannschaft, Reihen) und das Szenenprotokoll entstehen nebenbei
  * und wirken nicht auf den Ablauf.
  */
-import { Rng, k08v, p26On } from '../../base/index.ts';
+import { Rng } from '../../base/index.ts';
 import { C } from '../../config/engine.ts';
 import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
@@ -114,12 +114,10 @@ export class Game {
   /** Spieluhr weiterdrehen (Zeit dieser Szene); Momentum klingt ab, Strafen laufen */
   tick(side: Side, secs: number) {
     let dt = secs * K08.TSCALE * K08.TEMPO[this.T[side].tac.tempo];
-    // P-26 B5: Die Szene endet mit der Uhr – Zeit an der Sirene (Drittelende, Ende der Verlängerung) kappen
-    if (p26On()) {
-      const stop = this.inOt ? this.end : Math.min(this.end, (Math.floor(this.clock / K08.PERIOD_SECS) + 1) * K08.PERIOD_SECS);
-      if (this.horn) dt = 0;
-      else if (this.clock + dt >= stop) { dt = stop - this.clock; this.horn = true; }
-    }
+    // Die Szene endet mit der Uhr – Zeit an der Sirene (Drittelende, Ende der Verlängerung) kappen (T-12 B5)
+    const stop = this.inOt ? this.end : Math.min(this.end, (Math.floor(this.clock / K08.PERIOD_SECS) + 1) * K08.PERIOD_SECS);
+    if (this.horn) dt = 0;
+    else if (this.clock + dt >= stop) { dt = stop - this.clock; this.horn = true; }
     const per0 = Math.floor(this.clock / K08.PERIOD_SECS);
     this.rec.account(dt);
     tankTime(this, dt);
@@ -212,7 +210,7 @@ export class Game {
   }
   /** Strafe für p (Seite side) nach einem verlorenen Zweikampf: Disziplin, Härte der Taktik. kind = Situation */
   penCheck(side: Side, p: SK, base: number, kind: string, attacking = false, victim?: SK): boolean {
-    if (this.horn) return false; // P-26 B5: nach der Sirene keine Strafe mehr (ohne P-26 nie gesetzt)
+    if (this.horn) return false; // nach der Sirene keine Strafe mehr (T-12 B5)
     const T = this.T[side];
     // P-12 Psycho: mehr Strafen, noch mehr, wenn auch beim Gegner ein Psycho auf dem Eis steht
     const psycho = p.traits.has('psycho');
@@ -221,9 +219,9 @@ export class Game {
       // P-12 Provokateur: der Gegner lässt sich reizen (Hitzköpfe und Psychos besonders); er selbst fliegt gelegentlich mit
       * (victim?.traits.has('provokateur') ? K08.PROVO * (p.traits.has('hitzkopf') || psycho ? K08.PROVO_HOT : 1) : 1)
       * (p.traits.has('provokateur') ? K08.PROVO_SELF : 1)
-      * (T.ctraits.has('disziplinfanatiker') ? K08.DISZ_COACH : p26On() && T.atraits.has('disziplinfanatiker') ? 1 - (1 - K08.DISZ_COACH) * K08.DISZ_ASSIST : 1)
-      // P-26 B3: Disziplin des Cheftrainers (Staffwert 0–200, Bezug COACH_DISC_REF) senkt bzw. hebt die Strafwahrscheinlichkeit
-      * (p26On() && T.input.coach?.discipline !== undefined ? Math.exp(-K08.COACH_DISC_K * (T.input.coach.discipline - K08.COACH_DISC_REF) / 100) : 1);
+      * (T.ctraits.has('disziplinfanatiker') ? K08.DISZ_COACH : T.atraits.has('disziplinfanatiker') ? 1 - (1 - K08.DISZ_COACH) * K08.DISZ_ASSIST : 1)
+      // Disziplin des Cheftrainers (Staffwert 0–200, Bezug COACH_DISC_REF) senkt bzw. hebt die Strafwahrscheinlichkeit (T-12 B3)
+      * (T.input.coach?.discipline !== undefined ? Math.exp(-K08.COACH_DISC_K * (T.input.coach.discipline - K08.COACH_DISC_REF) / 100) : 1);
     const tac = T.tac.physicality;
     const hard = K08.PEN_TACTIC[tac];
     const sh = (this.box[side].length ? K08.PEN_SH : 1) * (side === 1 ? K08.PEN_AWAY : 1);
@@ -295,10 +293,9 @@ export class Game {
     return a === 0 ? u : [u[1], u[0]];
   }
   phys(side: Side): number { return K08.PHYS_DUEL_TAC[this.T[side].tac.physicality]; }
-  /** Chance, das gewünschte Matchup zu bekommen: Heim/Gast, mit P-26 B3 dazu das Matchup-Geschick des Trainerteams (`matchupSkill`) */
+  /** Chance, das gewünschte Matchup zu bekommen: Heim/Gast plus Matchup-Geschick des Trainerteams (`matchupSkill`, T-12 B3) */
   muChance(i: Side): number {
-    const base = i === 0 ? K08.MU_HOME : K08.MU_AWAY;
-    return p26On() ? base + (this.T[i].input.coach?.matchupSkill ?? 0) : base;
+    return (i === 0 ? K08.MU_HOME : K08.MU_AWAY) + (this.T[i].input.coach?.matchupSkill ?? 0);
   }
   /** Heimvorteil aus Halle und Stimmung (Einheit der Zuschauerformel); ohne Angabe der Rückfall `C.HOME` (T-12 B17) */
   homeEdge(): number { return this.input.homeEdge ?? C.HOME; }
@@ -355,7 +352,7 @@ export class Game {
         // Torhüter ziehen bei Rückstand gegen Spielende (oder per Coaching-Regel)
         const d = this.g[1 - i] - this.g[i], rest = end - this.clock;
         const was = this.pulled[i];
-        this.pulled[i] = (!sudden && ((d === 1 && rest < k08v('PULL1')) || (d >= 2 && d <= 3 && rest < k08v('PULL2')))) || this.T[i].rules.pull;
+        this.pulled[i] = (!sudden && ((d === 1 && rest < K08.PULL1) || (d >= 2 && d <= 3 && rest < K08.PULL2))) || this.T[i].rules.pull;
         if (this.pulled[i] !== was) this.rec.goaliePull(i, this.pulled[i], d);
       }
       for (const i of [0, 1] as Side[]) {
@@ -375,7 +372,7 @@ export class Game {
       }
       this.rec.step(state);
       state = this.stepState(state);
-      // P-26 B5: nach der Sirene beginnt das nächste Drittel mit einem Bully an der Mittellinie
+      // nach der Sirene beginnt das nächste Drittel mit einem Bully an der Mittellinie
       if (this.horn) { this.horn = false; state = st('faceoff', null); }
     }
   }
@@ -455,9 +452,9 @@ export class Game {
     }
     if (r >= 0 && this.pulled[b]) {
       // Scheibe aus der eigenen Zone – Schuss aufs leere Tor
-      if (this.rng.next() < k08v('EN_BO')) {
+      if (this.rng.next() < K08.EN_BO) {
         const sc = maxBy(ua.slice(0, 3), (p) => w(p, K08_W.OT));
-        if (p26On() && !this.horn) this.enShot(sc.id); // P-26 B6: das Tor ins leere Tor ist ein Schuss aufs Tor
+        if (!this.horn) this.enShot(sc.id); // das Tor ins leere Tor ist ein Schuss aufs Tor (T-12 B6)
         this.score(a, sc.id, [carrier.id], this.onice[a], true);
         return st('faceoff', null);
       }
@@ -615,9 +612,9 @@ export class Game {
       return st('faceoff', b);
     }
     if (res === 'block' || res === 'miss') return this.rng.next() < K08.KEEP ? st('oz', a, K08.KEEP_MISS_PTS, 'controlled') : st('breakout', b);
-    if (res === 'counter' && this.pulled[a] && this.rng.next() < k08v('EN_CNT')) {
+    if (res === 'counter' && this.pulled[a] && this.rng.next() < K08.EN_CNT) {
       const sc = this.rng.pick(ub.slice(0, 3)), as = this.rng.pick(ub);
-      if (p26On() && !this.horn) this.enShot(sc.id); // P-26 B6
+      if (!this.horn) this.enShot(sc.id); // T-12 B6
       this.score(b, sc.id, [as.id], ub.map((p) => p.id), true);
       return st('faceoff', null);
     }
@@ -630,12 +627,12 @@ export class Game {
 
   // ------------------------------------------------------------------ Tor
 
-  /** P-26 B6: Schuss ins leere Tor ohne Torhüter-Duell (Aufbau, Konter) als Schuss aufs Tor des Schützen zählen */
+  /** T-12 B6: Schuss ins leere Tor ohne Torhüter-Duell (Aufbau, Konter) als Schuss aufs Tor des Schützen zählen */
   enShot(id: string) { this.stat(id, 'shotAttempts'); this.stat(id, 'shotsOnGoal'); this.stat(id, 'xg', 1); }
 
   /** Tor zählen: Torschütze und bis zu zwei Vorlagen (die letzten erfolgreichen Spieler vor dem Schuss) */
   score(side: Side, scorer: string, helpers: string[], onice: string[], emptyNetShot = false, delayedPenalty = false) {
-    if (this.horn) return; // P-26 B5: nach der Sirene zählt kein Tor (ohne P-26 nie gesetzt)
+    if (this.horn) return; // nach der Sirene zählt kein Tor (T-12 B5)
     this.g[side]++;
     const en = this.pulled[1 - side] || emptyNetShot;
     if (en) this.emptyNet[side]++;
@@ -688,9 +685,9 @@ export class Game {
       moodIce(this, bySide);
       tankIce(this, bySide);
       this.rec.ice();
-      // P-26 B5: der letzte Zug endet mit der Uhr, danach zählt kein Schuss mehr
-      const dt = p26On() ? Math.min(K08.T_OT, end - this.clock) : K08.T_OT;
-      if (p26On() && this.clock + dt >= end) this.horn = true;
+      // der letzte Zug endet mit der Uhr, danach zählt kein Schuss mehr (T-12 B5)
+      const dt = Math.min(K08.T_OT, end - this.clock);
+      if (this.clock + dt >= end) this.horn = true;
       this.rec.accountOt(dt);
       tankTime(this, dt);
       this.clock += dt;

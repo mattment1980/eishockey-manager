@@ -41,14 +41,15 @@ export const LINEUP = {
 /**
  * Gesamtstärke eines Spielers (`overall`, Anzeige, Marktwert, KI-Kader, Aufstellung): Gewichte der Spielwerte je Position
  * (C = Center, W = Flügel, D = Verteidiger, G = Torhüter). Gewichte sind relativ (geteilt durch ihre Summe). Spanne je Gewicht 0–3.
- * Angleichen an die Wirkung im Spiel: T-12 B19 (Preise je Spielwert, `docs/engine-vollpruefung-daten/phase-3/auswertung.md`).
+ * Angriff und Einsatz sind an die gemessene Wirkung im Spiel angeglichen, Abwehr und Torhüter unverändert (T-12 B19 Option c,
+ * P-26 E16, Preise je Spielwert in `docs/p26-entscheidungen.md`).
  */
-/** Anteil des Torhüters an der Mannschaftsstärke (`teamStrength`, `dayStrength`), Rest Feldspieler nach Eiszeit. Spanne 0,1–0,35 (T-12 B20) */
-export const TEAM_GOALIE_SHARE = 0.25;
+/** Anteil des Torhüters an der Mannschaftsstärke (`teamStrength`, `dayStrength`), Rest Feldspieler nach Eiszeit. Gemessen trägt der Torhüter ein Fünftel der Feldspieler-Wirkung: 0,25 → 0,17 (T-12 B20, P-26 E16). Spanne 0,1–0,35 */
+export const TEAM_GOALIE_SHARE = 0.17;
 
 export const OVERALL_W = {
-  C: { passing: 2, hockeyIQ: 2, puckHandling: 1.5, skating: 1.5, faceoffs: 1.2, shotAccuracy: 1.2, defPositioning: 1, anticipation: 1, workRate: 0.8, strength: 0.6, shotPower: 0.6, composure: 0.6 },
-  W: { shotAccuracy: 2, shotPower: 1.2, skating: 1.8, puckHandling: 1.5, passing: 1.2, hockeyIQ: 1.2, workRate: 1, strength: 0.8, defPositioning: 0.6, anticipation: 0.8, composure: 0.6 },
-  D: { defPositioning: 2, stickChecking: 1.2, shotBlocking: 1, strength: 1.2, skating: 1.4, passing: 1.4, hockeyIQ: 1.2, anticipation: 1.2, bodyChecking: 0.8, shotPower: 0.6, puckHandling: 0.8 },
+  C: { passing: 0.27, hockeyIQ: 0.78, puckHandling: 1.64, skating: 1.11, faceoffs: 0.76, shotAccuracy: 2.1, defPositioning: 1, anticipation: 1, workRate: 2.67, strength: 0.1, shotPower: 0.14, composure: 0.82, agility: 1.56, discipline: 0.4 },
+  W: { shotAccuracy: 3.49, shotPower: 0.29, skating: 1.35, puckHandling: 1.64, passing: 0.16, hockeyIQ: 0.47, workRate: 3.33, strength: 0.14, defPositioning: 0.6, anticipation: 0.8, composure: 0.82, agility: 1.56, discipline: 0.4 },
+  D: { defPositioning: 2, stickChecking: 1.2, shotBlocking: 1, strength: 0.21, skating: 1.04, passing: 0.19, hockeyIQ: 0.47, anticipation: 1.2, bodyChecking: 0.8, shotPower: 0.14, puckHandling: 0.88, agility: 1.56, discipline: 0.4 },
   G: { reflexes: 0.3, positioning: 0.3, glove: 0.1, blocker: 0.1, lowShots: 0.1, concentration: 0.1 },
 } as { C: Record<string, number>; W: Record<string, number>; D: Record<string, number>; G: Record<string, number> };

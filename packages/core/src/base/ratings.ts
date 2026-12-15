@@ -1,6 +1,5 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
-import { C } from '../config/engine.ts';
-import { overallWeights } from './p26.ts';
+import { C, OVERALL_W } from '../config/engine.ts';
 import { isDefensePos } from './positions.ts';
 import { coarsestGrid, goalieStatePoints, stateFactor } from './playerState.ts';
 
@@ -45,15 +44,15 @@ export const W = {
 export function overall(p: Player): number {
   switch (p.position) {
     case 'G':
-      return weightedGoalie(p, overallWeights().G);
+      return weightedGoalie(p, OVERALL_W.G);
     case 'C':
-      return weightedSkater(p, overallWeights().C);
+      return weightedSkater(p, OVERALL_W.C);
     case 'LW':
     case 'RW':
-      return weightedSkater(p, overallWeights().W);
+      return weightedSkater(p, OVERALL_W.W);
     case 'LD':
     case 'RD':
-      return weightedSkater(p, overallWeights().D);
+      return weightedSkater(p, OVERALL_W.D);
   }
 }
 

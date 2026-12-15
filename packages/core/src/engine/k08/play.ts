@@ -5,7 +5,7 @@
 import {
   K08, K08_COVER, K08_DZ_SC, K08_DZ_W, K08_PK_SC, K08_PP_TAC, K08_SCENES, K08_SHOT_W, K08_TACTIC,
 } from '../../config/k08.ts';
-import { k08v, p12On, p26On, type Side } from '../../base/index.ts';
+import { p12On, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
@@ -65,9 +65,9 @@ function duelReason(winner: SK, loser: SK): string {
 export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: number, ctx: Ctx): { res: string; scenes: string[] } {
   const rng = game.rng;
   let [thr, mix] = K08_TACTIC[A.oz];
-  thr = ((K08 as Record<string, unknown>)['THR_' + A.oz] as number | undefined ?? thr) * k08v('THR');
+  thr = ((K08 as Record<string, unknown>)['THR_' + A.oz] as number | undefined ?? thr) * K08.THR;
   const pp = game.adv(ctx.a) > 0;
-  if (pp) { [thr, mix] = K08_PP_TAC[A.special.ppFormation]; thr *= k08v('THR'); }
+  if (pp) { [thr, mix] = K08_PP_TAC[A.special.ppFormation]; thr *= K08.THR; }
   let pts = start, dwins = 0, mism = 0;
   const scenes: string[] = [];
   const names = Object.keys(mix), weights = names.map((n) => mix[n]);
@@ -142,29 +142,25 @@ function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, is
   const gv = wg(D.g, { positioning: 0.4, reflexes: 0.3, glove: 0.15, blocker: 0.15 });
   const ad = Math.max(0, Math.min(2, adv));
   const ppq = 1 + (K08.PP_Q - 1) * ad * (ad === 2 ? K08.PP_2X : 1);
-  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(k08v('K_G') * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
+  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
   if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
   if (last === 'linie' || (isD && !ctx.rebound)) pg *= attrFactor(K08.SP_K, shooter.v.shotPower);
   pg *= press;
   if (ctx.rebound) pg *= K08.RB_XG;
-  return capXg(pg);
+  return pg;
 }
 
 /**
- * Faktor einer eigenen Aufgabe (Schusskraft, Nervenstärke, Wendigkeit, Blocken) aus einem Spielwert, neutral bei `ATTR_REF`.
- * Mit P-26 (T-12 B18) in Exponentialform exp(k × (x − ATTR_REF) / 100): nie negativ, daher ohne Untergrenze; nahe dem Bezugswert
- * fast gleich der linearen Form. Ohne P-26 wie bisher linear mit Untergrenze `FACTOR_MIN`.
+ * Faktor einer eigenen Aufgabe (Schusskraft, Nervenstärke, Wendigkeit, Blocken) aus einem Spielwert, neutral bei `ATTR_REF`:
+ * exp(k × (x − ATTR_REF) / 100) – nie negativ, daher ohne Untergrenze; nahe dem Bezugswert fast gleich der linearen Form (T-12 B18).
  */
-/** Torwahrscheinlichkeit je Schuss: ohne P-26 gedeckelt bei `XG_MAX`; mit P-26 ohne Deckel (T-12 B18: griff bei 0,002 % der Schüsse) */
-const capXg = (pg: number): number => (p26On() ? pg : Math.min(K08.XG_MAX, pg));
-
 function attrFactor(k: number, x: number): number {
-  return p26On() ? Math.exp(k * (x - K08.ATTR_REF) / 100) : Math.max(K08.FACTOR_MIN, 1 + k * (x - K08.ATTR_REF) / 100);
+  return Math.exp(k * (x - K08.ATTR_REF) / 100);
 }
 
 /** Schuss: Block, daneben, Torhüter-Duell je Situation (alle Torhüter-Werte) */
 export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number, scenes: string[], ctx: Ctx): string {
-  if (game.horn) return 'miss'; // P-26 B5: nach der Sirene kein Schuss mehr (ohne P-26 nie gesetzt)
+  if (game.horn) return 'miss'; // nach der Sirene kein Schuss mehr (T-12 B5)
   const rng = game.rng;
   const last = scenes.length ? scenes[scenes.length - 1] : null;
   const passer = ctx.helpers.length && last && PASS_SCENES.has(last) ? ctx.helpers[ctx.helpers.length - 1] : null;
@@ -180,8 +176,8 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const isD = shooter.pos === 'LD' || shooter.pos === 'RD';
   const loc = ctx.rebound ? 'rebound' : last === 'linie' || isD ? 'point' : last === 'slotpass' || last === 'quer' || last === 'torraum' ? 'slot' : 'circle';
   const rec = game.rec;
-  // P-26 B21: Bedrängnis durch den deckenden Verteidiger (kein Zufallszug); ohne P-26 Faktor 1
-  const press = p26On() ? pressure(shooter, ud) : 1;
+  // Bedrängnis durch den deckenden Verteidiger (kein Zufallszug, T-12 B21)
+  const press = pressure(shooter, ud);
   if (rng.next() < blk * (1 + (w(blocker, { shotBlocking: 0.7, anticipation: 0.3 }) - w(shooter, { shotAccuracy: 1 })) / 150)
     * attrFactor(-K08.AG_BLOCK, shooter.v.agility) * attrFactor(K08.BLK_K, blocker.v.shotBlocking) * opfer(blocker)) {
     game.momentum(ctx.b, K08.MOM_BLOCK);
@@ -227,7 +223,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   // Torchance gegen einen Torhüter mit Wert `gvx` und Tagesform `gf`
   const chance = (gvx: number, gf: number): number => {
     const gref = (gvx + ga) / 2;
-    let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(k08v('K_G') * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
+    let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(K08.K_G * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
     if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
     if (last === 'linie' || (isD && !ctx.rebound)) pg *= attrFactor(K08.SP_K, shooter.v.shotPower);
     pg *= attrFactor(K08.COMP_K, shooter.v.composure);
@@ -236,16 +232,16 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
     return pg;
   };
   const pg = chance(gv, D.gform);
-  // P-26 B1: Schuss aufs leere Tor (Torhüter gezogen) ist ein Tor; vorbei und geblockt bleiben oben möglich
-  const empty = p26On() && game.pulled[ctx.b];
-  const xg = empty ? 1 : capXg(pg);
+  // Schuss aufs leere Tor (Torhüter gezogen) ist ein Tor; vorbei und geblockt bleiben oben möglich (T-12 B1). Kein Deckel der Torchance (B18)
+  const empty = game.pulled[ctx.b];
+  const xg = empty ? 1 : pg;
   const goal = empty || rng.next() < xg;
   game.stat(shooter.id, 'shotsOnGoal'); game.stat(shooter.id, 'xg', xg);
   const gid = D.goalieId;
   if (!game.pulled[ctx.b]) {
     game.stat(gid, goal ? 'goalsAgainst' : 'saves'); game.stat(gid, 'shotsAgainst');
     // P-22 T-7: Erwartung mit dem Nennwert des Torhüters – ohne Tagesform, Aussetzer mit seiner Wahrscheinlichkeit (Maßstab der Form)
-    game.stat(gid, 'xgaNominal', (1 - lapse) * capXg(chance(gv0 + nerve, 0)) + lapse * capXg(chance(gv0 - K08.LAPSE_PTS + nerve, 0)));
+    game.stat(gid, 'xgaNominal', (1 - lapse) * chance(gv0 + nerve, 0) + lapse * chance(gv0 - K08.LAPSE_PTS + nerve, 0));
     tankShot(D);
   }
   rec.shot(ctx, {
