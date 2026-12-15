@@ -16,4 +16,17 @@ export const P26 = {
    * einem Schuss; die Abkürzungen ohne Schuss entfallen (0). Spanne 0–0,2 / 0–0,7
    */
   EN_BO: 0, EN_CNT: 0,
+  /** Anteil des Torhüters an der Mannschaftsstärke mit Schalter an (statt `TEAM_GOALIE_SHARE` 0,25), T-12 B20. Spanne 0,1–0,35 */
+  GOALIE_SHARE: 0.25,
 };
+
+/**
+ * Gewichte der Gesamtstärke mit Schalter an (statt `OVERALL_W`), angeglichen an die gemessene Wirkung im Spiel (T-12 B19,
+ * Messung und Herleitung `docs/p26-entscheidungen.md` E16). Beim Abbau des Schalters nach `OVERALL_W` übernehmen.
+ */
+export const P26_OVERALL_W = {
+  C: { passing: 2, hockeyIQ: 2, puckHandling: 1.5, skating: 1.5, faceoffs: 1.2, shotAccuracy: 1.2, defPositioning: 1, anticipation: 1, workRate: 0.8, strength: 0.6, shotPower: 0.6, composure: 0.6 },
+  W: { shotAccuracy: 2, shotPower: 1.2, skating: 1.8, puckHandling: 1.5, passing: 1.2, hockeyIQ: 1.2, workRate: 1, strength: 0.8, defPositioning: 0.6, anticipation: 0.8, composure: 0.6 },
+  D: { defPositioning: 2, stickChecking: 1.2, shotBlocking: 1, strength: 1.2, skating: 1.4, passing: 1.4, hockeyIQ: 1.2, anticipation: 1.2, bodyChecking: 0.8, shotPower: 0.6, puckHandling: 0.8 },
+  G: { reflexes: 0.3, positioning: 0.3, glove: 0.1, blocker: 0.1, lowShots: 0.1, concentration: 0.1 },
+} as { C: Record<string, number>; W: Record<string, number>; D: Record<string, number>; G: Record<string, number> };

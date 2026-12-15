@@ -1,8 +1,8 @@
 import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, type Position, type Tactics } from '@ehm/schema';
 import { defaultRules } from './coaching.ts';
 import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating, estimatedRating } from '../base/index.ts';
-import { LINEUP, TEAM_GOALIE_SHARE } from '../config/index.ts';
-import { checkDressed, isImport, type YoungSlots } from '../base/index.ts';
+import { LINEUP } from '../config/index.ts';
+import { checkDressed, isImport, teamGoalieShare, type YoungSlots } from '../base/index.ts';
 
 export interface LineupOptions {
   /** Ländercode, der als „einheimisch“ gilt (z. B. DE) */
@@ -188,7 +188,8 @@ function lineupStrength(plan: Matchplan, byId: Map<string, Player>, skater: (p: 
   plan.defensePairs.forEach((pair, i) => pair.forEach((id, k) => { sum += skater(byId.get(id)!, D_SLOTS[k]) * plan.defenseShares[i]; tot += plan.defenseShares[i]; }));
   const skaters = sum / tot;
   const g = goalie(byId.get(plan.goalies[0])!);
-  return skaters * (1 - TEAM_GOALIE_SHARE) + g * TEAM_GOALIE_SHARE;
+  const gs = teamGoalieShare();
+  return skaters * (1 - gs) + g * gs;
 }
 
 /** Mannschaftsstärke (Durchschnitt der Aufstellung, gewichtet nach Eiszeit), nominell ohne Zustand */
