@@ -67,6 +67,10 @@ export const InjurySchema = z.object({
   relapses: z.number().int().default(0),
   /** im Spiel oder im Training/durch Überlastung */
   cause: z.enum(['game', 'training']),
+  /** Gewählter Weg in der Phase „angeschlagen“ (P-25): einsetzen, warten, Aufbau mit dem Physio, Spezialklinik; fehlt = noch nicht entschieden */
+  way: z.enum(['play', 'wait', 'physio', 'clinic']).optional(),
+  /** Laufender Aufbau (P-25): Art, Beginn, Rückkehrtag ohne Aufbau und Verlängerung in Tagen (in `out` schon enthalten) */
+  rehab: z.object({ kind: z.enum(['physio', 'clinic']), since: z.string(), out0: z.string(), ext: z.number().int() }).optional(),
 });
 export type Injury = z.infer<typeof InjurySchema>;
 

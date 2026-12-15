@@ -24,6 +24,7 @@ const S = {
   fresh: new Map<string, number[]>(), fit: [] as number[], line1: [] as number[], heavy: [] as number[],
   cond: new Map<string, number[]>(), condOverBase: new Map<string, number[]>(), injured: [] as number[],
   phase: new Map<string, number>(), braked: 0, weeks: 0, brakeRun: new Map<string, number>(), brakeRunMax: new Map<string, number>(),
+  ways: new Map<string, string>(), relapses: new Map<string, number>(), rehabDays: 0, outDays: 0, clubDays: 0,
   low: 0, games: 0, rotRest: 0, rotDosed: 0, rotGames: 0, rotByClub: new Map<string, number>(),
 };
 const push = (m: Map<string, number[]>, k: string, v: number) => { const a = m.get(k); if (a) a.push(v); else m.set(k, [v]); };
@@ -64,6 +65,19 @@ function sample(w: World, tag: string): void {
   }
 }
 
+/** Jeden Tag: Wege der Angeschlagenen, Rückfälle, Tage im Aufbau und Tage verletzt */
+function daily(w: World): void {
+  S.clubDays += w.clubs.filter((c) => c.matchplan).length;
+  for (const p of w.players) {
+    const i = p.injury;
+    if (!i || !p.contract || w.date >= i.out) continue;
+    const key = `${p.id}:${i.date}`;
+    if (i.way) S.ways.set(key, i.way);
+    if (i.relapses) S.relapses.set(key, i.relapses);
+    if (i.rehab) S.rehabDays++; else S.outDays++;
+  }
+}
+
 /** Montag: Phasen und Bremse der trainierten Woche zählen */
 function weekly(w: World): void {
   const week = mondayOf(w.date);
@@ -86,7 +100,7 @@ const t0 = Date.now();
 let w = generateWorld(seed, { singleLeague: !args.includes('--alle-ligen') });
 console.log(`P-25 Rauchtest · Startwert ${seed} · ${w.clubs.filter((c) => c.matchplan).length} Vereine · Stellschrauben ${process.env.EHM_PARAMS ?? '(Standard)'}`);
 // Kalendertag für Kalendertag
-for (let i = 0; i < (short ? 30 : 400) && seasonRunning(w); i++) { sample(w, ''); w = advanceDays(w, 1); weekly(w); }
+for (let i = 0; i < (short ? 30 : 400) && seasonRunning(w); i++) { sample(w, ''); w = advanceDays(w, 1); weekly(w); daily(w); }
 
 console.log('\nFrische der aufgestellten Feldspieler am Spieltag (Mannschaftsschnitt, %)');
 for (const k of [...S.fresh.keys()].sort()) row(k, S.fresh.get(k)!);
@@ -105,7 +119,13 @@ console.log(`  vom Co-Trainer gebremst: ${S.braked} von ${S.weeks} Wochen (${((1
   const per = [...S.rotByClub.values()];
   console.log(`\nRotation des Co-Trainers (Stand Vorabend): in ${S.rotGames} von ${S.games} Mannschaftsspielen (${((100 * S.rotGames) / Math.max(1, S.games)).toFixed(1)} %) · Pausen ${S.rotRest}, dosiert ${S.rotDosed} · je Verein ${per.length ? Math.min(...per) : 0}–${per.length ? Math.max(...per) : 0} Spiele`);
 }
-console.log(`\nVerletzte je Team (montags): Ø ${f1(mean(S.injured))}, höchstens ${f1(Math.max(...S.injured))}  (Risiko wird erst in Schritt 4 umgestellt)`);
+console.log(`\nVerletzte je Team (montags, mit Aufbau): Ø ${f1(mean(S.injured))}, höchstens ${f1(Math.max(...S.injured))}`);
+console.log(`  je Team und Tag: verletzt oder angeschlagen ohne Aufbau ${(S.outDays / Math.max(1, S.clubDays)).toFixed(2)} · im Aufbau ${(S.rehabDays / Math.max(1, S.clubDays)).toFixed(2)}`);
+{
+  const n = new Map<string, number>();
+  for (const v of S.ways.values()) n.set(v, (n.get(v) ?? 0) + 1);
+  console.log(`  Wege der Angeschlagenen: ${[...n].sort().map(([k, v]) => `${k} ${v}`).join(' · ') || 'keine'} · Rückfälle ${[...S.relapses.values()].reduce((a, b) => a + b, 0)}`);
+}
 
 if (!short) {
   const lined = (x: World) => { const byId = new Map(x.players.map((p) => [p.id, p])); return x.clubs.filter((c) => c.matchplan).flatMap((c) => [...c.matchplan!.forwardLines.flat(), ...c.matchplan!.defensePairs.flat()]).map((id) => byId.get(id)).filter((p): p is Player => !!p); };

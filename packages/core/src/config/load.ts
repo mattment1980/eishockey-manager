@@ -50,8 +50,10 @@ export const LOAD = {
   INDIVIDUAL: 8,
   /** Urlaub: Ziel = Grundniveau + VACATION_MAX × Professionalität / 200 (Profis trainieren privat); Spanne 0–15 (P-25 F13) */
   VACATION_MAX: 8,
-  /** Verletzt (fällt aus): Ziel = Grundniveau − Wert; Spanne 0–20 (P-25 F13) */
+  /** Verletzt oder angeschlagen ohne Einsatz und ohne Aufbau: Ziel = Grundniveau − Wert; Spanne 0–20 (P-25 F13) */
   INJURED_BELOW: 10,
+  /** Aufbau mit Physio oder Spezialklinik: Ziel = Grundniveau + Wert (Niveau „Halten“), mit dem Aufbau-Tempo des Vereins; Spanne 0–20 (P-25 F13) */
+  REHAB_ABOVE: 10,
 
   /**
    * Frische: Erholung je Tag als Anteil des Rückstands auf 100 % (vor Kondition, Physio, Wochenbelastung); Spanne 0,1–0,3.

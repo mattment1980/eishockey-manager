@@ -12,10 +12,11 @@ export {
   developSummerPart, developSummerStep, ovrChange, resetDevRef, seedDevRef, summerDrive, talentSpeed,
 } from './development.ts';
 export {
-  coverInjuries, coverLineup, coverPlan, gameInjuries, healInjuries, injuredCount, injuryLabel, lineupIssues, lineupStuck,
+  conditionRisk, coverInjuries, coverLineup, coverPlan, gameInjuries, healInjuries, injuredCount, injuryLabel, lineupIssues, lineupStuck,
   makeInjury, matchReady, medicalFactors, prognosisText, serveSuspensions, withInjury,
 } from './injuries.ts';
 export { clearRest, rotatePlan, rotationOf, setLoadLevel, setRotationRule } from './rotation.ts';
+export { chooseInjuryPlay, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, startRehab, stopRehab } from './rehab.ts';
 export { rolePerf } from './seasonScore.ts';
 export {
   PLANS, PLAN_GROUPS, type PlanGroup, applyVacationMorale, cancelRetrain, coachPlans, isRestPlan, overallAt, planById,

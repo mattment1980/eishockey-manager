@@ -39,7 +39,7 @@ import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
 import { isGameOfSeason, EVT } from '../effects/index.ts';
 
-import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, clearRest, rotatePlan } from '../training/index.ts';
+import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, clearRest, medicalRound, rotatePlan } from '../training/index.ts';
 import { leagueOf, regularTable } from '../competition/index.ts';
 import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from '../base/index.ts';
 import { countsYoungToi } from '../academy/index.ts';
@@ -302,6 +302,8 @@ export function prepareDay(world: World): World {
   w = runTraining(w, date);
   // Genesene zurück
   w = healInjuries(w, date);
+  // Angeschlagene: Weg wählen (einsetzen, warten, Aufbau), Spezialklinik buchen (P-25)
+  if (p25On()) w = medicalRound(w, date);
   // K-18 Stufe 2: Förderlizenzen – Rückkehr, KI-Rückruf (montags), Eiszeit-Zusage (Monatswechsel)
   w = loanDay(w, date);
   // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen

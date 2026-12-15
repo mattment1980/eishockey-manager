@@ -53,6 +53,26 @@ export const INJ = {
   PRONE_BASE: 0.5, PRONE_DIV: 180, PRONE_MIN: 0.55, PRONE_MAX: 1.7,
   /** Alter: ab AGE_OLD_FROM bzw. AGE_MID_FROM höheres Risiko */
   AGE_OLD_FROM: 33, AGE_OLD: 1.25, AGE_MID_FROM: 30, AGE_MID: 1.1,
+  /**
+   * Risiko mit Kondition und Frische (P-25): zwei Ursachen. Frische unter FRESH_MID_BELOW bzw. FRESH_LOW_BELOW (%) → Faktor
+   * FRESH_MID bzw. FRESH_LOW; Kondition unter dem eigenen Grundniveau (nicht austrainiert, z. B. nach einer Verletzung ohne Aufbau)
+   * → Faktor UNTRAINED. Spanne Schwellen 70–95, Faktoren 1–2 (P-25 F30, F31)
+   */
+  FRESH_LOW_BELOW: 78, FRESH_LOW: 1.45, FRESH_MID_BELOW: 85, FRESH_MID: 1.15,
+  UNTRAINED: 1.2,
+  /** Faktor auf die Grundraten (Spiel und Training) mit Kondition und Frische – so einstellen, dass im Schnitt 1–2 Verletzte je Team bleiben; Spanne 0,5–1,5 (P-25 Schritt 4) */
+  LOAD_RATE: 1,
+  /** Angeschlagen gespielt: Frische höchstens dieser Wert (%), nur im Spiel; Spanne 60–90 (P-25 F27 c) */
+  KNOCK_FRESH_MAX: 80,
+  /**
+   * Aufbau mit dem Physio: Der Spieler kommt später zurück – Verlängerung = REHAB_EXTRA × Ausfallzeit, mindestens REHAB_EXTRA_MIN,
+   * höchstens REHAB_EXTRA_MAX Tage; bei Abbruch anteilig. Spanne REHAB_EXTRA 0–0,4 (P-25 F26, F36)
+   */
+  REHAB_EXTRA: 0.15, REHAB_EXTRA_MIN: 2, REHAB_EXTRA_MAX: 10,
+  /** Plätze beim Physio: ein Platz, je einer mehr ab diesen Werten (1–20) – also 1–7 → 1, 8–14 → 2, 15–20 → 3 (P-25 F17) */
+  REHAB_SLOTS_FROM: [8, 15],
+  /** Spezialklinik: Preis je Spieler und Tag in Euro, fest; Aufbau ohne Verlängerung; Spanne 500–3000 (P-25 F34 a) */
+  CLINIC_PER_DAY: 1500,
   /** Fitness: unter FIT_LOW_BELOW bzw. FIT_MID_BELOW höheres Risiko */
   FIT_LOW_BELOW: 80, FIT_LOW: 1.45, FIT_MID_BELOW: 88, FIT_MID: 1.15,
   /** Torhüter: Bruch und Gehirnerschütterung werden mit dieser Wahrscheinlichkeit übersprungen */

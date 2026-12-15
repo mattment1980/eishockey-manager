@@ -2,7 +2,7 @@ import { COND } from '../config/condition.ts';
 import { equipmentInjury } from '../business/index.ts';
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
 import { amplified, roomAmp } from '../base/index.ts';
-import { freshOf, withFresh } from '../base/index.ts';
+import { conditioningBase, freshOf, p25On, withFresh } from '../base/index.ts';
 import { compOf, rulesOf } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { addDays, daysBetween, hash01, formatDate } from '../base/index.ts';
@@ -62,7 +62,13 @@ export function medicalFactors(world: World, clubId: string): { risk: number; du
 /** Anfälligkeit (verstecktes Merkmal, ~90 im Schnitt) als Faktor */
 const proneness = (p: Player) => clamp(INJ.PRONE_BASE + p.hidden.injuryProneness / INJ.PRONE_DIV, INJ.PRONE_MIN, INJ.PRONE_MAX);
 const ageFactor = (p: Player, date: string) => { const a = ageOn(p.birthDate, date); return a >= INJ.AGE_OLD_FROM ? INJ.AGE_OLD : a >= INJ.AGE_MID_FROM ? INJ.AGE_MID : 1; };
-const fitnessFactor = (p: Player) => { const f = freshOf(p.condition); return f < INJ.FIT_LOW_BELOW ? INJ.FIT_LOW : f < INJ.FIT_MID_BELOW ? INJ.FIT_MID : 1; };
+/** Risikofaktor aus dem Zustand eines Spielers (Frische, mit P-25 auch Kondition unter dem eigenen Grundniveau) */
+export const conditionRisk = (p: Player): number => {
+  const f = freshOf(p.condition);
+  // mit Kondition und Frische: niedrige Frische und Kondition unter dem eigenen Grundniveau (nicht austrainiert)
+  if (p25On()) return (f < INJ.FRESH_LOW_BELOW ? INJ.FRESH_LOW : f < INJ.FRESH_MID_BELOW ? INJ.FRESH_MID : 1) * (p.condition.conditioning < conditioningBase(p) ? INJ.UNTRAINED : 1) * INJ.LOAD_RATE;
+  return f < INJ.FIT_LOW_BELOW ? INJ.FIT_LOW : f < INJ.FIT_MID_BELOW ? INJ.FIT_MID : 1;
+};
 
 function pickKind(key: string, cause: 'game' | 'training', goalie: boolean): InjuryKind {
   const kinds = (Object.keys(INJURY) as InjuryKind[]).filter((k) => INJURY[k][cause] > 0 && !(goalie && (k === 'bruch' || k === 'gehirnerschuetterung') && hash01(`${key}:gk`) < INJ.GOALIE_SKIP_HEAD));
@@ -138,7 +144,7 @@ export function gameInjuries(world: World, games: { fixture: Fixture; result: Ma
       const phys = opp?.matchplan?.tactics.physicality === 'hard' ? INJ.PHYS_HARD : opp?.matchplan?.tactics.physicality === 'fair' ? INJ.PHYS_FAIR : 1;
       const exposure = p.position === 'G' ? INJ.GOALIE : clamp(s.toi / INJ.EXPOSURE_REF, INJ.EXPOSURE_MIN, INJ.EXPOSURE_MAX);
       const opfer = hasTrait(p, 'opferbereit') ? 1 + INJ.OPFER_PER_BLOCK * s.blocks : 1; // P-12: wer sich in Schüsse wirft, verletzt sich öfter
-      const risk = INJ.GAME_BASE * exposure * proneness(p) * fitnessFactor(p) * ageFactor(p, date) * phys * medicalFactors(world, clubId).risk * opfer;
+      const risk = INJ.GAME_BASE * exposure * proneness(p) * conditionRisk(p) * ageFactor(p, date) * phys * medicalFactors(world, clubId).risk * opfer;
       if (hash01(`${key}:verletzt`) >= risk) continue;
       const injury = makeInjury(world, p, date, 'game', key);
       changed.set(p.id, withInjury(p, injury));
@@ -160,7 +166,7 @@ export function trainingInjuries(world: World, start: string, load: Map<string, 
     if (!clubId || p.injury || !load.has(clubId)) continue;
     if (!med.has(clubId)) med.set(clubId, medicalFactors(world, clubId).risk);
     const l = Math.max(INJ.LOAD_MIN, load.get(clubId)! * boost) / INJ.LOAD_REF;
-    const risk = INJ.TRAINING_BASE * Math.pow(l, INJ.LOAD_EXP) * proneness(p) * fitnessFactor(p) * ageFactor(p, start) * med.get(clubId)! * (p.position === 'G' ? INJ.TRAINING_GOALIE : 1);
+    const risk = INJ.TRAINING_BASE * Math.pow(l, INJ.LOAD_EXP) * proneness(p) * conditionRisk(p) * ageFactor(p, start) * med.get(clubId)! * (p.position === 'G' ? INJ.TRAINING_GOALIE : 1);
     const key = `${start}:${p.id}:training`;
     if (hash01(key) >= risk) continue;
     const injury = makeInjury(world, p, addDays(start, 2), 'training', key);
@@ -255,9 +261,9 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
     const playoffs = !!compOf(world, c.id)?.finalStandings;
     let roster = players.filter((p) => playClubId(p) === c.id);
     if (c.controller.type === 'ai') {
-      // KI: angeschlagene Spieler nur in den Playoffs einsetzen
+      // KI: angeschlagene Spieler nur in den Playoffs einsetzen (mit P-25 entscheidet die Tagesrunde der medizinischen Abteilung, `medicalRound`)
       const want = playoffs;
-      if (roster.some((p) => injuryStatus(p, date) === 'knock' && !!p.injury?.play !== want)) {
+      if (!p25On() && roster.some((p) => injuryStatus(p, date) === 'knock' && !!p.injury?.play !== want)) {
         const ids = new Set(roster.filter((p) => injuryStatus(p, date) === 'knock').map((p) => p.id));
         players = players.map((p) => (ids.has(p.id) && p.injury ? { ...p, injury: { ...p.injury, play: want } } : p));
         roster = players.filter((p) => playClubId(p) === c.id);
@@ -297,6 +303,8 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
 /** Spieler für die Simulation: angeschlagene Spieler mit Abzug */
 export function matchReady(p: Player, date: string): Player {
   if (injuryStatus(p, date) !== 'knock') return p;
+  // mit Kondition und Frische: kein Abzug, sondern ein Deckel der Frische – nur für dieses Spiel
+  if (p25On()) return p.condition.freshness > INJ.KNOCK_FRESH_MAX ? { ...p, condition: { ...p.condition, freshness: INJ.KNOCK_FRESH_MAX } } : p;
   return { ...p, condition: withFresh(p.condition, Math.max(COND.FITNESS_MIN, freshOf(p.condition) - INJ.KNOCK_FITNESS)) };
 }
 

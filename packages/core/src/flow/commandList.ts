@@ -15,7 +15,7 @@
  */
 import { acceptOffer, negotiateOffer, rejectOffer } from '../marketing/index.ts';
 import { addSearch, answerAgent, crisisWaiver, emergencyRelease, markReportsSeen, markTryoutSeen, moveSearch, offerTermination, removeSearch, savingsProgram, updateSearch } from '../club/index.ts';
-import { answerCampEvent, bookCamp, cancelRetrain, coachPlans, coverLineup, resetLoadPlanToCoach, resetPlansToCoach, setBrake, setGroupPlan, setLoadLevel, setLoadPlan, setPlan, setRotationRule, startRetrain } from '../training/index.ts';
+import { answerCampEvent, bookCamp, cancelRetrain, coachPlans, coverLineup, resetLoadPlanToCoach, resetPlansToCoach, setBrake, setGroupPlan, setLoadLevel, setLoadPlan, setPlan, setRotationRule, startRehab, startRetrain, stopRehab } from '../training/index.ts';
 import { answerCoop, offerCoop, recallLoan, recommend, releaseYouth, sendOnLoan, signYouth } from '../youth/index.ts';
 import { answerPress, presentJersey } from '../media/index.ts';
 import { askBacker, leadLog } from '../lead/index.ts';
@@ -97,7 +97,7 @@ export const COMMANDS = {
   lastChance: worldOnly(lastChance),
   setPlan: ownPlayer(setPlan),
   setGroupPlan, coachPlans, resetPlansToCoach,
-  setLoadPlan, resetLoadPlanToCoach, setBrake, setRotationRule, setLoadLevel,
+  setLoadPlan, resetLoadPlanToCoach, setBrake, setRotationRule, setLoadLevel, startRehab, stopRehab,
   startRetrain: ownPlayer(startRetrain),
   cancelRetrain: ownPlayer(cancelRetrain),
   extendStaff: ownStaff(extendStaff),

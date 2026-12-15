@@ -80,6 +80,8 @@ export {
   weekStatus, withInjury,
   conditioningPace, conditioningTarget, stepConditioning, coachLoadPlan, phaseIntensities, plannedPhase, weekPhase,
   rotatePlan, rotationOf,
+  conditionRisk, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed,
+  matchReady,
 } from './training/index.ts';
 export {
   BANDS, FAMILIES, type OfferResponse, afterSigning, availability, chargeFee, checkLimits, clauseValue, countingShare,

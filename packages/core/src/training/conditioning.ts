@@ -76,13 +76,18 @@ function pointsAt(club: Club | undefined, p: Player, d: Days): number {
 
 /**
  * Ziel der Kondition eines Spielers am Tag `date`: Grundniveau + Punkte (Einheiten, Einsätze, Einzeltraining „Kondition“),
- * höchstens + TARGET_CAP und höchstens 100. Verletzt: unter dem Grundniveau. Urlaub: Grundniveau plus privates Training nach Professionalität.
+ * höchstens + TARGET_CAP und höchstens 100. Verletzt (ohne Aufbau): unter dem Grundniveau; im Aufbau: Niveau „Halten“. Urlaub: Grundniveau plus privates Training nach Professionalität.
  */
 export const conditioningTarget = (club: Club | undefined, p: Player, date: string, vacation = false): number => targetAt(club, p, daysOf(date), vacation);
 
 function targetAt(club: Club | undefined, p: Player, d: Days, vacation: boolean): number {
   const base = conditioningBase(p);
-  if (p.injury && injuryStatus(p, d.date) === 'injured') return Math.max(LOAD.COND_MIN, base - LOAD.INJURED_BELOW);
+  if (p.injury) {
+    const st = injuryStatus(p, d.date);
+    // im Aufbau: Niveau „Halten“; verletzt oder angeschlagen ohne Einsatz: kein Training
+    if (st !== 'fit' && p.injury.rehab) return Math.min(100, base + LOAD.REHAB_ABOVE);
+    if (st === 'injured' || (st === 'knock' && !p.injury.play)) return Math.max(LOAD.COND_MIN, base - LOAD.INJURED_BELOW);
+  }
   if (vacation) return Math.min(100, base + (LOAD.VACATION_MAX * p.psyche.professionalism) / 200);
   const wk = club?.training.week;
   const individual = wk && wk.start === d.monday && wk.individual.some((x) => x.playerId === p.id && x.focus === 'conditioning') ? LOAD.INDIVIDUAL : 0;
