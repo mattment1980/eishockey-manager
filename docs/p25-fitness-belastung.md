@@ -1,4 +1,4 @@
-# P-25 Fitness und Belastung – Konzept (in Arbeit)
+# P-25 Fitness und Belastung – Konzept (fertig)
 
 Stand: 15.12.2026 · Backlog P-25 (I-48, A-49) · Entscheidungen Schritt für Schritt mit Matthias. Letztes Paket mit neuem Gameplay vor R1, danach nur Konfiguration und Kalibrierung.
 
@@ -10,7 +10,7 @@ Stand: 15.12.2026 · Backlog P-25 (I-48, A-49) · Entscheidungen Schritt für Sc
 4. Preis jedes Hebels und Zahlen ✔
 5. Staff und KI ✔
 6. Bedienung und Anzeige ✔
-7. Zielwerte, Abgrenzung, Größe
+7. Zielwerte, Abgrenzung, Größe ✔ → Bauanleitung `docs/p25-bauanleitung.md`
 
 ## Entscheidungen
 
@@ -35,3 +35,4 @@ Stand: 15.12.2026 · Backlog P-25 (I-48, A-49) · Entscheidungen Schritt für Sc
 | F17 | 4f Geld | Feste Marktpreise (nicht nach Liga): **externe Reha** 600 € je Spieler und Tag · **Kurz-Trainingslager** 10 T€ je Tag, 2–4 Tage, höchstens 2 je Saison, nur in Pausen · **Leistungsdiagnostik** 25 / 60 / 120 T€ je Saison (Stufe 1–3) · **Physio-Kapazität** über die Qualität: 1–7 → 1 Platz, 8–14 → 2, 15–20 → 3 · Staff und Ausbauten wie heute. Großer Verein, der alles nutzt: ≈ 250–350 T€/Jahr (2–3 % des Umsatzes, ¼–⅓ des ungenutzten Überschusses); Rest liefert P-23. Alle Beträge als Stellschrauben in `config/`, Nachstellen mit P-23 (15.12.2026) |
 | F18 | 5 KI | KI nutzt dieselben Hebel: Saisonplan = Vorschlag ihres Co-Trainers (gut: Grenzen passend zum Spielplan, schwach: Schablone); Rotation mit Vorgabe 84/78 %, in den Playoffs Top-6-Stürmer, Top-4-Verteidiger und Torhüter geschützt; Athletik-Schwerpunkt im Aufbau, Einzeltraining Kondition für Stammspieler > 10 unter Teamschnitt; Aufbau mit Physio in der Hauptrunde, Einsetzen in den Playoffs; Wiedereinstieg automatisch. **Geld:** Planbares (Diagnostik, Kurz-Trainingslager) plant die KI vor der Saison in den **Etat** nach Saisonziel und Polster; Spontanes (externe Reha, nur Stammspieler bei voller Physio-Kapazität) aus dem **Topf der Vereinsführung** (P-12). Kein neuer Ort, nur `policyOf` (15.12.2026) |
 | F19 | 6 Bedienung | Grundsatz: Co-Trainer und medizinische Abteilung machen alles von selbst, der Manager sieht Ausnahmen; **keine neue Seite**. **Kader:** Spalten Kondition (Zahl, Trend) und Frische (%, Balken, 💪/🛏️), Filter „müde / gefährdet“. **Training:** Saisonleiste mit Phasen (Grenzen ziehen), Regler „Rotation ab …“, „Vorschlag übernehmen“, mit Diagnostik Vorausschau 1–3 Wochen; Einzeltraining „Kondition“. **Aufstellung:** Menü je Spieler voll / dosiert / Pause / geschützt, automatische Rotation markiert und mit einem Klick zurücknehmbar. **Spielerprofil:** Verlauf 6 Wochen, Zielkondition; bei Verletzung Aufbau (Plätze x/y) / externe Reha (Preis) / warten. **Staff:** Wirkung in Worten, Kapazität des Physios. **Sommerpause/Kalender:** Höhentraining → Kondition, Kurz-Trainingslager buchbar. **Meldungen:** Rotation als Sammelmeldung je Woche, Wiedereinstieg und „Kondition im Keller“ im Feed – kein Fenster; **Physio-Kapazität voll** bei neuem Verletzten = **Fenster** (externe Reha / warten). Seiten-Touren mitziehen (15.12.2026) |
+| F20 | 7 Abschluss | Zielwerte für den Messlauf: Fitness am Spieltag Ligaschnitt 69–75; Kondition im März Standard 72–76, gut gesteuert 82–88; Verletzte Ø 1–2 je Team; Stärkewirkung wie nach P-26 (neue Würfeltabelle); Tore und 10+ unverändert; Gesamtwirkung im Rahmen von P-22; Geld großer Verein 250–350 T€, KI Liga 1 Ø ≥ 150 T€. Nicht in P-25: Reisen, Taktik (I-46), Ernährung/Schlaf, Ausbaustufe 4 / Vereinsgelände, Topfgröße (P-23), Kondition direkt in der Engine (T-13). **Größe L**, acht Bauschritte hinter `P25.ON`; Bau in einem eigenen Bau-Chat nach `docs/p25-bauanleitung.md` (15.12.2026) |
