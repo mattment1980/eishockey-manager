@@ -197,7 +197,7 @@ describe('Belastungsphasen und Saisonplan (P-25 Schritt 2)', () => {
     expect(phaseIntensities('hold', 5)).toEqual(CONFIG.COACH_INTENSITIES[3]);
     expect(phaseIntensities('build', 0)).toEqual(['hard', 'hard', 'hard']);
     expect(phaseIntensities('build', 2)).toEqual(['hard', 'hard', 'recovery']);
-    expect(phaseIntensities('peak', 2)).toEqual(['medium', 'light', 'recovery']);
+    expect(phaseIntensities('peak', 2)).toEqual(['light', 'recovery', 'recovery']);
     expect(phaseIntensities('recover', 1).every((i) => i === 'recovery')).toBe(true);
   });
 

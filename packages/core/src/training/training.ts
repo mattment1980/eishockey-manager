@@ -189,7 +189,9 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
       fitness: e0.fitness < 0 ? e0.fitness * grind.FITNESS : e0.fitness,
       morale: e0.morale - (hardUnits >= 2 ? grind.MORALE * Math.max(0, 100 - p.psyche.professionalism) / 100 : 0),
     } : e0;
-    players.set(p.id, { ...p, condition: withFresh({ ...p.condition, morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) }, r1(clamp(freshOf(p.condition) + e.fitness, COND.FITNESS_MIN, 100))) });
+    // Verlauf für die Anzeige: Stand zu Wochenbeginn (höchstens 6 Wochen)
+    const base = p25On() ? { ...p.condition, trail: [...(p.condition.trail ?? []), { d: start, k: r1(p.condition.conditioning), f: r1(p.condition.freshness) }].slice(-6) } : p.condition;
+    players.set(p.id, { ...p, condition: withFresh({ ...base, morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) }, r1(clamp(freshOf(p.condition) + e.fitness, COND.FITNESS_MIN, 100))) });
   }
   // Entwicklungs-Log
   const log = { ...club.training.log };

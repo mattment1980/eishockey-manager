@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { useSubPage } from '../../guide.tsx';
 import { TraitTile } from '../../components/CharacterProfile.tsx';
 import type { Player } from '@ehm/schema';
-import { freshOf, overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate, p12On } from '@ehm/core';
+import { CONFIG, conditioningView, freshOf, p25On, overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate, p12On } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { RatingBadge, EffectiveBadge, FitnessBar, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
+import { LoadCells } from '../../components/Load.tsx';
 import { Talent } from '../../components/Talent.tsx';
 import { Scouting } from './Scouting.tsx';
 import { Market } from './Market.tsx';
@@ -72,6 +73,9 @@ function RosterList() {
   const setSel = (p: Player) => openPlayer(p.id);
   const [sort, setSort] = useState<Sort>('overall');
   const [view, setView] = useState<View>('overview');
+  // P-25: nur Spieler zeigen, die müde, nicht austrainiert oder verletzt sind
+  const [tiredOnly, setTiredOnly] = useState(false);
+  const atRisk = (p: Player) => !!p.injury || p.condition.freshness < CONFIG.STATE.FLAG_FRESH_LOW || conditioningView(club ?? undefined, p, world.date).untrained;
   const inLineup = useMemo(() => {
     const plan = club?.matchplan;
     return new Set(plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies] : []);
@@ -124,6 +128,11 @@ function RosterList() {
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>
         ))}
       </div>
+      {p25On() && (
+        <label className="check small" data-tour="roster-tired" data-tip="Zeigt nur Spieler, die müde sind, nicht austrainiert oder verletzt – die Kandidaten für Pause, dosierten Einsatz oder Aufbau">
+          <input type="checkbox" checked={tiredOnly} onChange={(e) => setTiredOnly(e.target.checked)} /> nur müde und gefährdete Spieler{tiredOnly ? ` (${players.filter(atRisk).length})` : ''}
+        </label>
+      )}
       {away.length > 0 && (
         <section className="card" data-tour="roster-loans">
           <h3 className="card-title">Beim Kooperationspartner</h3>
@@ -132,7 +141,8 @@ function RosterList() {
         </section>
       )}
       {GROUPS.map((g, gi) => {
-        const list = players.filter((p) => g.pos.includes(p.position)).sort((a, b) => key(b) - key(a));
+        const list = players.filter((p) => g.pos.includes(p.position) && (!tiredOnly || atRisk(p))).sort((a, b) => key(b) - key(a));
+        if (tiredOnly && !list.length) return null;
         const goalies = g.title === 'Tor';
         return (
           <section key={g.title} className="card flush" data-tour={gi === 0 ? 'roster-list' : undefined}>
@@ -159,7 +169,7 @@ function RosterList() {
                     </div>
                     <small className="muted salary">{euro(p.contract?.salary ?? 0)}</small>
                     <ConditionIcons p={p} />
-                    <FitnessBar value={freshOf(p.condition)} />
+                    {p25On() ? <LoadCells p={p} /> : <FitnessBar value={freshOf(p.condition)} />}
                     <EffectiveBadge p={p} />
                     <RatingBadge p={p} />
                   </li>

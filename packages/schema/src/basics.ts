@@ -76,6 +76,8 @@ export const ConditionSchema = z.object({
   freshness: Percent,
   /** Einsätze der letzten 7 Tage (P-25): Datum und Anteil eines vollen Spiels (0–1); zählen als Training für die Kondition */
   gameLoad: z.array(z.object({ d: z.string(), s: z.number() })).optional(),
+  /** Verlauf für die Anzeige (P-25): Stand zu Beginn der letzten Trainingswochen – Montag, Kondition, Frische; höchstens 6 Einträge */
+  trail: z.array(z.object({ d: z.string(), k: z.number(), f: z.number() })).optional(),
 });
 export type Condition = z.infer<typeof ConditionSchema>;
 

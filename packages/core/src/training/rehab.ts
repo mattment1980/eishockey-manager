@@ -106,3 +106,25 @@ export function medicalRound(world: World, date: string): World {
   }
   return w;
 }
+
+/** Wege eines verletzten oder angeschlagenen Spielers für die Anzeige: Stand, gewählter Weg, Plätze beim Physio, Verlängerung, Abbruch, Preis */
+export function rehabView(world: World, clubId: string, playerId: string, date = world.prepared ?? world.date) {
+  const p = world.players.find((x) => x.id === playerId);
+  const inj = p?.injury;
+  if (!p || !inj) return null;
+  const status = injuryStatus(p, date);
+  if (status === 'fit') return null;
+  const way: 'play' | 'wait' | 'physio' | 'clinic' = inj.rehab?.kind ?? (inj.play ? 'play' : 'wait');
+  return {
+    status, way,
+    /** Wahl möglich: erst in der Phase „angeschlagen“ */
+    open: status === 'knock',
+    slots: { used: rehabUsed(world, clubId), total: rehabCapacity(world, clubId) },
+    /** Tage, die der Aufbau mit dem Physio später zurückbringt */
+    extraDays: inj.rehab?.kind === 'physio' ? inj.rehab.ext : rehabExtension(inj),
+    /** Rückkehr, wenn der laufende Aufbau heute endet */
+    stopDate: inj.rehab ? rehabStopDate(inj, date) : null,
+    clinicPerDay: INJ.CLINIC_PER_DAY,
+    back: inj.out,
+  };
+}

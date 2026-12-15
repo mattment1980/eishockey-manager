@@ -130,7 +130,8 @@ export const LOAD = {
 type I = 'hard' | 'medium' | 'light' | 'recovery';
 export const PHASE_INTENSITIES: Record<'build' | 'peak' | 'recover', Record<number, I[]>> = {
   build: { 0: ['hard', 'hard', 'hard'], 1: ['hard', 'hard', 'medium'], 2: ['hard', 'hard', 'recovery'], 3: ['hard', 'medium', 'recovery'] },
-  peak: { 0: ['medium', 'light', 'light'], 1: ['medium', 'light', 'recovery'], 2: ['medium', 'light', 'recovery'], 3: ['light', 'recovery', 'recovery'] },
+  // Zuspitzen bei zwei Spielen: locker / Regeneration / Regeneration – mit einer mittleren Einheit brachte die Phase kaum Frische (Rauchtest 15.12.2026)
+  peak: { 0: ['medium', 'light', 'light'], 1: ['medium', 'light', 'recovery'], 2: ['light', 'recovery', 'recovery'], 3: ['light', 'recovery', 'recovery'] },
   recover: { 0: ['light', 'recovery', 'recovery'], 1: ['recovery', 'recovery', 'recovery'], 2: ['recovery', 'recovery', 'recovery'], 3: ['recovery', 'recovery', 'recovery'] },
 };
 

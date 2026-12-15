@@ -72,6 +72,21 @@ tr.clickable:hover td { background: color-mix(in srgb, var(--ice) 6%, transparen
 .fitbar.warn i { background: var(--warn); }
 .fitbar.bad i { background: var(--goal); }
 .cond-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
+.cond-grid.four { grid-template-columns: repeat(4, 1fr); }
+.loadcells { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.loadk { font-family: var(--cond); font-size: 0.95rem; min-width: 34px; text-align: right; color: var(--muted); }
+.loadk b { color: var(--text); font-weight: 800; }
+.loadk.up { color: var(--good); } .loadk.down { color: var(--warn); } .loadk.low b { color: var(--goal); }
+.loadf { min-width: 34px; color: var(--muted); }
+.loadtrail { display: grid; gap: 2px; margin: 6px 0 10px; }
+.loadtrail-row { display: grid; grid-template-columns: 76px 150px 1fr; align-items: center; gap: 10px; }
+.loadtrail .sparkline.k { color: var(--good); } .loadtrail .sparkline.f { color: var(--ice); }
+.injways { display: grid; gap: 4px; margin: 4px 0 8px; }
+.injways .segmented small { opacity: 0.7; font-weight: 400; }
+.injways-note { margin: 2px 0 8px; }
+.mini-injuries li.ways { display: grid; grid-template-columns: 1fr; justify-items: start; gap: 4px; }
+.mini-injuries li.ways .injways { width: 100%; }
+.injways .segmented { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 640px; }
 .cond-grid > div {
   --tone: var(--ice); background: #0b1324; border-left: 3px solid var(--tone); border-radius: 0;
   padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;

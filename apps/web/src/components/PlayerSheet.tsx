@@ -21,7 +21,8 @@ import { fmt1 } from '../format.ts';
 import { ConditionIcons } from './Badges.tsx';
 import { CharacterProfile } from './CharacterProfile.tsx';
 import { useState } from 'react';
-import { freshOf, p12On } from '@ehm/core';
+import { conditioningView, freshOf, p12On, p25On } from '@ehm/core';
+import { InjuryWays, LoadTrail } from './Load.tsx';
 
 const CAT_WIDTH: Record<string, number> = { 'sehr schwach': 25, schwach: 42, solide: 58, stark: 74, 'sehr stark': 90 };
 export const moodLabel = (m: number) => (m >= 75 ? 'euphorisch' : m >= 62 ? 'gut' : m >= 48 ? 'okay' : m >= 35 ? 'gereizt' : 'unzufrieden');
@@ -93,7 +94,8 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
   const team = p.contract ? clubById.get(p.contract.clubId) : undefined;
   const cond = p.condition;
   const [tab, setTab] = useState<'profil' | 'charakter'>('profil');
-  const p12 = p12On();
+  const p12 = p12On(), p25 = p25On();
+  const kv = conditioningView(club ?? undefined, p, date);
 
   return (
     <Sheet onClose={onClose} label={`${p.firstName} ${p.lastName}`} wide>
@@ -150,12 +152,18 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
       {children}
 
       {!view && (
-        <div className="cond-grid">
-          <div className="good" data-tip="Fitness zum nächsten Spiel (Erholung bis dahin ist eingerechnet). Sinkt mit der Eiszeit, erholt sich an spielfreien Tagen. Wer müde ist, spielt schwächer."><span>Fitness <small>{fitnessLabel(freshOf(cond))}</small></span><b>{Math.round(freshOf(cond))} %</b><i><em style={{ width: `${freshOf(cond)}%` }} /></i></div>
+        <div className={`cond-grid${p25 ? ' four' : ''}`}>
+          {p25 ? <>
+            <div className="good" data-tip="Kondition: das Höchstniveau über Wochen. Training und Spiele bauen sie auf, Pausen bauen sie ab. Sie bestimmt, wie viel aus der Frische wird und wie schnell er sich erholt."><span>Kondition <small>{kv.untrained ? 'nicht austrainiert' : `Ziel ${Math.round(kv.target)}`}</small></span><b>{Math.round(kv.value)}{kv.trend > 0 ? ' ▲' : kv.trend < 0 ? ' ▼' : ''}</b><i><em style={{ width: `${kv.value}%` }} /></i></div>
+            <div className="good" data-tip="Frische: die Erholung über Tage. Sinkt mit der Eiszeit und hartem Training, erholt sich an spielfreien Tagen. Wer müde ist, spielt schwächer und verletzt sich eher."><span>Frische <small>{fitnessLabel(cond.freshness)}</small></span><b>{Math.round(cond.freshness)} %</b><i><em style={{ width: `${cond.freshness}%` }} /></i></div>
+          </> : (
+            <div className="good" data-tip="Fitness zum nächsten Spiel (Erholung bis dahin ist eingerechnet). Sinkt mit der Eiszeit, erholt sich an spielfreien Tagen. Wer müde ist, spielt schwächer."><span>Fitness <small>{fitnessLabel(freshOf(cond))}</small></span><b>{Math.round(freshOf(cond))} %</b><i><em style={{ width: `${freshOf(cond)}%` }} /></i></div>
+          )}
           <div className="ice" data-tip="Form folgt den Leistungen der letzten Spiele (50 = normal)"><span>Form <small>{formLabel(cond.form)}</small></span><b>{Math.round(cond.form)}</b><i><em style={{ width: `${cond.form}%` }} /></i></div>
           <div className="warn" data-tip="Moral hängt von Ergebnissen, Eiszeit, Rolle und Versprechen ab"><span>Moral <small>{moodLabel(cond.morale)}</small></span><b>{Math.round(cond.morale)}</b><i><em style={{ width: `${cond.morale}%` }} /></i></div>
         </div>
       )}
+      {!view && p25 && <LoadTrail p={p} />}
 
       {!view && world && (
         <div className="dev-box">
@@ -249,9 +257,10 @@ function InjuryBox({ player: p, date }: { player: Player; date: string }) {
         <p className={`small inj-now ${st}`}>
           <b>{st === 'injured' ? 'Verletzt' : 'Angeschlagen'}:</b> {injuryLabel(p.injury.kind)} seit {formatDate(p.injury.date)} · {prognosisText(p.injury, date)}
           {p.injury.relapses ? ` · ${p.injury.relapses}× Rückfall` : ''}
-          {st === 'knock' ? (p.injury.play ? ' · darf spielen' : ' · wird geschont') : ''}
+          {st === 'knock' && !p25On() ? (p.injury.play ? ' · darf spielen' : ' · wird geschont') : ''}
         </p>
       )}
+      {st !== 'fit' && p25On() && <InjuryWays p={p} />}
       {p.injuries.length > 0 && (
         <ul className="plain small muted">
           {[...p.injuries].reverse().slice(0, 6).map((x, i) => <li key={i}>{formatDate(x.date)}: {injuryLabel(x.kind)} – {x.days} Tage</li>)}

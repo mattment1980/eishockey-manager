@@ -140,3 +140,9 @@ export function stepConditioning(world: World, date: string, days = 1, vacation 
     }),
   };
 }
+
+/** Kondition eines Spielers für die Anzeige: Wert, Ziel, Richtung und ob er unter seinem Grundniveau liegt („nicht austrainiert“) */
+export function conditioningView(club: Club | undefined, p: Player, date: string): { value: number; target: number; trend: -1 | 0 | 1; untrained: boolean } {
+  const value = p.condition.conditioning, target = conditioningTarget(club, p, date);
+  return { value, target, trend: target > value + 0.5 ? 1 : target < value - 0.5 ? -1 : 0, untrained: value < conditioningBase(p) };
+}

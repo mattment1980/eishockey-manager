@@ -43,6 +43,9 @@ export interface TeamActions {
   askPsychologist: () => void;
   suspendPlayer: (playerId: string, games: number) => void;
   liftSuspension: (playerId: string) => void;
+  /** P-25: Aufbau nach Verletzung beginnen (Physio oder Spezialklinik) bzw. abbrechen */
+  startRehab: (playerId: string, kind: 'physio' | 'clinic') => void;
+  stopRehab: (playerId: string) => void;
 }
 
 export const teamActions = (act: Act): TeamActions => {
@@ -74,5 +77,7 @@ export const teamActions = (act: Act): TeamActions => {
     askPsychologist: cmd('askPsychologist'),
     suspendPlayer: cmd('suspendPlayer'),
     liftSuspension: cmd('liftSuspension'),
+    startRehab: cmd('startRehab'),
+    stopRehab: cmd('stopRehab'),
   };
 };

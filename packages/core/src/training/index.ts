@@ -5,7 +5,7 @@ export {
   SHORT_CAMPS, bookShortCamp, cancelShortCamp, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength,
 } from './camp.ts';
 export { fitnessLabel, formLabel, partyNights, recoverFitness, updateCondition } from './condition.ts';
-export { conditioningPace, conditioningTarget, stepConditioning } from './conditioning.ts';
+export { conditioningPace, conditioningTarget, conditioningView, stepConditioning } from './conditioning.ts';
 export { coachLoadPlan, phaseIntensities, plannedPhase, resetLoadPlanToCoach, setBrake, setLoadPlan, weekPhase } from './loadPlan.ts';
 export { type GameExpectation, expectedGame, lineupDefense, winExpectation } from './expectation.ts';
 export {
@@ -17,7 +17,7 @@ export {
   makeInjury, matchReady, medicalFactors, prognosisText, serveSuspensions, withInjury,
 } from './injuries.ts';
 export { clearRest, rotatePlan, rotationOf, setLoadLevel, setRotationRule } from './rotation.ts';
-export { chooseInjuryPlay, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, startRehab, stopRehab } from './rehab.ts';
+export { chooseInjuryPlay, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, rehabView, startRehab, stopRehab } from './rehab.ts';
 export { rolePerf } from './seasonScore.ts';
 export {
   PLANS, PLAN_GROUPS, type PlanGroup, applyVacationMorale, cancelRetrain, coachPlans, isRestPlan, overallAt, planById,
