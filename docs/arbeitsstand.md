@@ -9,3 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude-Chat T-12 (Prüf-Chat) | Test | T-12 | Engine-Vollprüfung: Phase 1–4 fertig, Paket aus B1–B24 schnüren; Phase 5–8 nach Merge P-12 | `engine-vollpruefung` (nur Labor) | 14.12.2026 06:50 |
+| Claude-Chat P-25 (Bau-Chat) | Spiellogik | P-25 | Fitness und Belastung bauen nach `docs/p25-bauanleitung.md`: Schritt 1 Modell | `p25-fitness-belastung` | 15.12.2026 19:20 |
