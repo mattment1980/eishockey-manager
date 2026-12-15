@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude-Chat T-12 (Prüf-Chat) | Test | T-12 | Engine-Vollprüfung: Phase 1–4 fertig, Paket aus B1–B24 schnüren; Phase 5–8 nach Merge P-12 | `engine-vollpruefung` (nur Labor) | 14.12.2026 06:50 |
-| Claude-Chat P-26 | Spiellogik | P-26 | online (15.12.); offen: Abbau Schalter `P26.ON` (reiner Umbau, braucht „Deploy“) | `p26-engine-korrekturen` | 15.12.2026 05:55 |
+| Claude-Chat P-26 | Spiellogik | P-26 | Abbau Schalter `P26.ON` (reiner Umbau) | `p26-abbau` | 15.12.2026 06:10 |
