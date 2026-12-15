@@ -6,6 +6,21 @@ Matthias hat am 14.12.2026 um 23:34 freigegeben: Claude baut P-26 über Nacht un
 
 Kennzeichnung: **[M]** = Matthias hat entschieden · **[C]** = Claude hat entschieden (bitte prüfen). Jede [C]-Entscheidung hat einen eigenen Commit oder eine eigene Stelle, damit sie sich einzeln zurücknehmen lässt.
 
+## Kurzfassung für Matthias (Stand 15.12.2026, 04:30)
+
+**Fertig auf dem Zweig `p26-engine-korrekturen` (nicht auf `main`, kein Deploy):** Schritte 0–5 der Bauanleitung. `P26.ON` steht auf **aus**: Das Spiel ist bitgleich zu heute (`check:full --umbau`: 60 Testdateien grün, Fingerabdruck gleich).
+
+**Was P-26 an bewirkt** (gemessen, Liga 1, Spieltag 39, 20.000 Spiele): Abwehr-Team im Abnahmetest **40,4 → 50,4 %** · Favorit +1 67,9 → 68,0 % · Tore 6,65 → 6,60 · 10+-Spiele 15,3 → 14,8 % · Paraden und Schüsse stimmen, kein Tor mehr nach der Sirene.
+
+**Bitte zuerst ansehen (größte Eigenentscheidungen):**
+1. **E14 leeres Tor:** B1 allein hätte die Spiele mit 3+ Toren Unterschied um 9 Punkte erhöht. Deshalb gibt es kein Tor ins leere Tor mehr ohne Schuss, und der Torhüter geht etwas später raus.
+2. **E16 Anzeige-Gewichte (B19/B20):** Angriff und Einsatz sind an die Wirkung angeglichen. `passing` zählt in der Anzeige jetzt kaum noch, `workRate`, `shotAccuracy` und `agility` viel. Der Torhüteranteil sinkt auf 0,17. Die Torhüter-Gewichte sind nicht angefasst (Engine-Thema, Vorschlag in E16).
+3. **E17 Welt-Lauf 8 × 3:** Finanzen, Markt und KI sind unauffällig. Aber die **Stärkekurve über die Saison liegt +4 bis +5 Punkte höher**, und Spiele mit 3+ Toren Unterschied +4 bis +6. `K_G` ist dafür nicht der Hebel. Ich empfehle, das in T-12 Phase 7 mit O-51/O-56 zu klären.
+
+**Für den Deploy (wenn du willst):** `P26.ON` → an, `pnpm simlab eichen`, `pnpm check:full --save`, Rücksprungzweig `release/vX`. Danach Schalter-Abbau (Werte aus `P26` nach `K08`/`OVERALL_W`). Offene Fragen aus Schritt 6: eigener Deploy oder mit P-25, Backlog-Status.
+
+**Nebenbei gefunden:** O-57 (KI-Kader zu klein → Absturz, robust gemacht), A-52 (Disziplin-Text Staff), B-24 (Sportdirektor-Sortierung).
+
 ## Übersicht
 
 | Nr. | Schritt | Thema | Wer | Kurz |
@@ -199,6 +214,8 @@ Rohdaten `phm\hm-p26-9119a7c\sim-ergebnisse\p26-welt8`, Protokoll `phm\simlab-p2
 - (c) Die Kurve über die Duellschärfe `K08.K` zurücknehmen (wirkt auf alle Duelle, nicht nur auf den Schuss). Nicht gemessen.
 
 Meine Empfehlung: (b) prüfen, wenn der Nachtrag die Kurve um mindestens 2 Punkte senkt und der Abnahmetest unter 52 % bleibt. Sonst (a) und das Thema mit O-51 in T-12 Phase 7 klären.
+
+**Nachtrag `K_G` 0,042** (gleicher Welt-Lauf, Protokoll `phm\simlab-p26-welt8-kg042.log`): Siegchance +1 Stärkepunkt 72,3 / 73,0 / 72,6 → 71,9 / 71,6 / 72,2. Das sind nur −0,4 bis −1,4 Punkte, „Top 4 gegen Bottom 4“ Liga 2 bleibt +3,8. **Ergebnis: `K_G` ist nicht der Hebel. Ich habe 0,049 gelassen (Option a).** Die steilere Saison kommt nicht aus dem Torschuss gegen den Torhüter, sondern eher aus der Bedrängnis (die Abwehrwerte starker Teams wirken jetzt) und aus E14 (mehr klare Siege). Das sollte T-12 Phase 7 zusammen mit O-51 und O-56 klären, mit den Vergleichen „nur B21“ und „nur B1“ im Welt-Lauf.
 
 ## Hinweise für später (nicht gebaut)
 - `K08.AST_VIS` (Schalter, immer an) als Rest des Prototyps abbauen (E3).
