@@ -11,7 +11,8 @@ Stand: 15.12.2026, 22:00 · Backlog P-23 (K-19, O-35) · Entscheidungen Schritt 
 5. KI ✔
 6. Verfall und Renovierung ✔
 7. Startwelt ✔
-8. Offene Punkte klären, Nachprüfung am Code → Bauanleitung `docs/p23-bauanleitung.md`
+8. Offene Punkte klären, Nachprüfung am Code ✔ (N1–N10)
+9. Bauanleitung `docs/p23-bauanleitung.md`, Prompt-Liste `docs/p23-bilder-prompt.md`
 
 ## Kurzfassung
 
@@ -93,4 +94,21 @@ Punkte je Stufe in Klammern; Preis je Punkt nach V9.
 2. ~~Legenden~~ entschieden (V25).
 3. ~~Bilder~~ entschieden (V27); Prompt-Liste steht aus.
 4. ~~O-48~~ nach T-14 umgehängt (Matthias 15.12.2026).
-5. **Nachprüfung am Code:** gespeicherte Daten für Siegquote und Playoff-Runde je Verein und Saison (Saisonarchiv vorhanden), Ort im Bereichsmodell von `core` (Erwartung bei `lead`, Bauten bei `arena` oder eigener Bereich), Statistiken der Ruhmeshalle über Karrieren hinweg.
+5. ~~Nachprüfung am Code~~ erledigt (Abschnitt unten).
+
+## Nachprüfung am Code (15.12.2026, nur gelesen, kein Lauf)
+
+| Nr. | Thema | Befund | Folge für den Bau |
+|---|---|---|---|
+| N1 | Saisonwert | `board/board.ts achieved()` liefert die Playoff-Stufe je Verein (0 Klassenerhalt … 5 Meister); Siege stehen in der Tabelle (`w`, `otw`, `gp`). | Siegquote = (Siege + Siege nach Verlängerung) ÷ Spiele; Ligaschnitt damit genau 50 %. Kein neues Datenfeld nötig. |
+| N2 | Ort der Erwartung | Anspruch und Planungsnote liegen in `lead/trust.ts leadReview`, Zustand an `club.lead`. | Erwartung und Jahre in Folge als weitere Felder an `club.lead`, Auswertung in `leadReview`; Zeile „Ansehen“ entsteht dort. |
+| N3 | Ort der Bauten | `arena` liegt unter `lead`, `finance` und `club`. | Bauten, Preise, Unterhalt, Verfall als neuer Ordner in `arena`; `lead` liest die Prestige-Summe, `finance` den Unterhalt, die KI-Regel kommt nach `club`. Kein Import nach oben. |
+| N4 | Bauaufträge | Bauzeit, Bezahlen und Fertigstellen gibt es für die Halle (`arena/venue/build.ts`, `venue.builds`). KI-Bauten sind heute sofort fertig. | Auftrag mit Bauzeit wiederverwenden; KI baut wie bisher ohne Bauzeit. |
+| N5 | Karrieredaten | Jede Saisonzeile der Karriere trägt den Verein (`StatLine.clubId`) mit Spielen, Toren, Vorlagen, Strafminuten. Alle Karrieren beginnen leer (Weltgenerator). | „Mehr als 10 Saisons für den Verein“ und die Bestenlisten sind berechenbar – ab Spielbeginn, passend zu V25. |
+| N6 | Karriereende | Wer aufhört, wird aus der Welt entfernt (`data/transition.ts`); seine Karriere ist dann weg. | **Neu nötig:** Die Ruhmeshalle wird am Verein gespeichert – Legenden beim Karriereende festhalten, Bestenlisten je Saison fortschreiben (nur die vorderen Plätze je Liste, damit der Spielstand klein bleibt). |
+| N7 | Rückennummer | Spieler haben keine Rückennummer. | Trikots in der Ruhmeshalle zeigen Name und Position statt einer Nummer – oder Rückennummern als eigener Wunsch (nicht Teil von P-23). |
+| N8 | Datenformat | Neue Felder am Verein (Gelände, Ruhmeshalle, Erwartung). | `SCHEMA_VERSION` erhöhen (nach P-25), alte Spielstände verfallen wie üblich. |
+| N9 | Eingaben | Hallenbau läuft über die Befehlsliste (`orderVenueBuild`, `mothballVenue`). | Neue Befehle: Bauschritt bestellen, Unterhalt je Baufläche schalten, renovieren, Statue setzen. |
+| N10 | Prüfen | Neue KI-Ausgaben ändern das Spielverhalten. | Bau hinter Schalter `P23.ON`; Fingerabdruck ändert sich gewollt (`check:full --save`); Stellschrauben in neuer `config`-Datei und `docs/parameter.md`. |
+
+Selbsttest C der Projektregeln: keine Ausnahme im Architekturtest, keine Balancing-Zahl in der Logik, keine Hilfsgröße, kein zweiter Ort für ein Thema, Zustand je Verein – App, Multiplayer und weitere Länder bleiben offen. Größe: **L**.
