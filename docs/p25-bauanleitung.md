@@ -1,18 +1,17 @@
 # P-25 Bauanleitung: Fitness und Belastung
 
-Stand: 15.12.2026, 19:15 · für den Chat, der P-25 baut · Konzept mit allen Entscheidungen: `docs/p25-fitness-belastung.md` (F1–F34, **maßgeblich**; bei Widerspruch gilt die höhere Nummer) · Backlog P-25 (I-48, A-49). Stand des Codes geprüft an `main` nach dem Abbau von `P26.ON` (`SCHEMA_VERSION` 41). **Überarbeitet nach der Nachprüfung von Konzept und Code (F21–F34).**
+Stand: 15.12.2026, 19:15 · für den Chat, der P-25 baut · Konzept mit allen Entscheidungen: `docs/p25-fitness-belastung.md` (F1–F36, **maßgeblich**; bei Widerspruch gilt die höhere Nummer) · Backlog P-25 (I-48, A-49). Stand des Codes geprüft an `main` nach dem Abbau von `P26.ON` (`SCHEMA_VERSION` 41). **Überarbeitet nach der Nachprüfung von Konzept und Code (F21–F36); keine offenen Punkte.**
 
 P-25 ist das letzte Paket mit neuem Gameplay vor R1. Danach folgen nur noch Prüfung (T-12 Phase 5–8), Kalibrierung und Tuning (T-13).
 
 ## 0 Einstieg
 
-1. `main` holen, `docs/arbeitsstand.md` und `docs/uebergabe.md` lesen, dann **das Konzept ganz** (`docs/p25-fitness-belastung.md`, vor allem F21–F34).
+1. `main` holen, `docs/arbeitsstand.md` und `docs/uebergabe.md` lesen, dann **das Konzept ganz** (`docs/p25-fitness-belastung.md`, vor allem F21–F36).
 2. Eintragen (Art „Spiellogik“, Kennung P-25) und sofort nach `main`. Höchstens eine Spiellogik-Zeile; steht dort schon eine, Matthias fragen.
 3. Arbeitszweig `p25-fitness-belastung` ab dem aktuellen `main`.
 4. Matthias vor jedem Schritt kurz sagen, was du vorhast; er entscheidet je Schritt. Bei Entscheidungen: Situation → Complication → Solution → Recommendation.
 5. Simulationen nur nach Rückfrage und auf seinem Laptop (`laptop-rechnen.md` im Claude-Projekt). Mehrere Schritte bauen, dann **einmal** gemeinsam messen (Schritt 8).
 6. Kein Code nach `main` ohne sein „Deploy“; vorher Rücksprungzweig `release/vX` auf den Stand davor.
-7. **Vor Schritt 4 und 5 die offenen Punkte aus Abschnitt 13 mit Matthias klären.**
 
 ## 1 Das Modell in drei Sätzen
 
@@ -69,7 +68,7 @@ Vor Schritt 1 einmal `grep -rnw fitness packages apps` **und** `grep -rn "\.cond
 | 1 | Modell: Schema, Zustands-Helfer, Bezugswerte, Schwellen, Startwerte | Fingerabdruck aus gleich; Bereichstests |
 | 2 | Training: Phasen, Saisonplan, Kondition-Ziel, Athletik, Einzeltraining, Spiele als Training, Urlaub, Bremse des Co-Trainers | wie 1 |
 | 3 | Rotation: Teamregel, Stufen je Spieler, Stärkeprüfung | wie 1 |
-| 4 | Verletzungen: Risiko, Aufbau mit Physio (kostet Zeit), Kapazität, externe Reha | wie 1 |
+| 4 | Verletzungen: Risiko, Aufbau mit Physio (kostet Zeit), Kapazität, Spezialklinik | wie 1 |
 | 5 | Geld: Kurz-Trainingslager, Diagnostik, Höhentraining, Ereignis-Vokabular | wie 1 |
 | 6 | KI: Saisonplan, Rotation, Geld (Etat und Topf) | wie 1 |
 | 7 | Oberfläche, Meldungen, Fenster, Seiten-Touren | Bildschirmfotos |
@@ -137,7 +136,7 @@ Nach jedem Schritt: Matthias berichten, was gebaut ist und was als Nächstes kom
 ## 7 Schritt 3 – Rotation (F7, F16, F24, A-49)
 
 - **Teamregel** am `Club`: `rotation: { dose: 84, rest: 78 }` (einstellbar 70–95 %). Die Schwellen **benennen nur Kandidaten**: unter `dose` Kandidat für „dosiert“, unter `rest` für „Pause“.
-- **Stärkeprüfung (A-49):** Der Co-Trainer schont einen Kandidaten nur, wenn der Ersatz (Pause) bzw. der Tauschpartner eine Reihe tiefer (dosiert) nach der **vorhandenen Schätzung** (`estimatedRating` mit `coachGrid`, Raster 0,5 / 0,3 / 0,2 / 0,1 aus P-22) **fast gleich stark** ist. „Fast gleich“ = ein benannter Abstand in `config/load.ts`; **Startwert mit Matthias festlegen**. Ein schwacher Co-Trainer schätzt grob und liegt öfter falsch – das ist die ganze Wirkung der Trainerqualität, keine neue Zufallsgröße.
+- **Stärkeprüfung (A-49):** Der Co-Trainer schont einen Kandidaten nur, wenn der Ersatz (Pause) bzw. der Tauschpartner eine Reihe tiefer (dosiert) nach der **vorhandenen Schätzung** (`estimatedRating` mit `coachGrid`, Raster 0,5 / 0,3 / 0,2 / 0,1 aus P-22) **fast gleich stark** ist. „Fast gleich“ = ein benannter Abstand in `config/load.ts`, **Startwert 0,3 Punkte** (Anzeigeskala 1–20, F35), ein Wert für Pause und dosiert; verglichen wird mit der geschätzten **aktuellen** Stärke des Müden. Ein schwacher Co-Trainer schätzt grob und liegt öfter falsch – das ist die ganze Wirkung der Trainerqualität, keine neue Zufallsgröße.
 - **Neu aufgestellt wird nur an Spieltagen, an denen ein Kandidat unter der Schwelle liegt**; sonst bleibt die Aufstellung stehen (Reihenchemie). Die gemeinsame Prüfung der Ausländer- und Pflichtplätze (K-18, `coverCheck`) gilt auch hier.
 - **Stufe je Spieler** (am `Club`, Karte `playerId → loadLevel`), übersteuert Regel und Prüfung: `full | dosed | rest | protected`. `rest` gilt für das nächste Spiel und fällt danach auf `full` zurück. Müde Stars schont der Manager so von Hand.
 - **Dosiert** = keine Über-/Unterzahl, eine Reihe tiefer. Umsetzung **nur in der Aufstellung**; die Engine bleibt unverändert.
@@ -152,22 +151,22 @@ Nach jedem Schritt: Matthias berichten, was gebaut ist und was als Nächstes kom
 - **Risiko** (`training/injuries.ts`, `config/injuries.ts`), an: statt `FIT_LOW/MID` **zwei** Faktoren – Frische < 85 % ×1,15, < 78 % ×1,45; **Kondition unter dem eigenen Grundniveau ×1,2** (F30). Kein Faktor „zu schnell gesteigert“ und kein automatischer Wiedereinstieg (F31). Grundrate so nachstellen, dass im Schnitt 1–2 Verletzte je Team bleiben (Rauchtest).
 - **Angeschlagen** (Status `knock`): an: kein `KNOCK_FITNESS`-Abzug mehr, sondern Frische höchstens **80 %**, **nur wenn er spielt** (`matchReady`).
 - **Verletzt:** Kondition-Ziel Grundniveau − 10 (Schritt 2). Die Frische erholt sich normal (er ruht).
-- **Drei Wege in der Phase „angeschlagen“ (F26):**
+- **Vier Wege in der Phase „angeschlagen“ (F26, F34 a):**
   - **einsetzen:** wie heute, mit Rückfallrisiko.
   - **warten:** wie heute; kommt pünktlich zurück, meist unter dem Grundniveau (dann ×1,2, bis er es wieder erreicht).
-  - **Aufbau mit Physio:** spielt nicht; Kondition mit Halten-Ziel und Aufbau-Tempo; **kommt später zurück: +15 % der Ausfallzeit, mindestens 2, höchstens 10 Tage** (Startwerte in `config/injuries.ts`); kein Trainingsrisiko im Aufbau. „Rückfallrisiko sinkt“ gibt es nicht (Rückfall entsteht nur, wenn ein Angeschlagener spielt).
+  - **Aufbau mit Physio:** spielt nicht; Kondition mit Halten-Ziel und Aufbau-Tempo; **kommt später zurück: +15 % der Ausfallzeit, mindestens 2, höchstens 10 Tage** (Startwerte in `config/injuries.ts`); kein Trainingsrisiko im Aufbau. „Rückfallrisiko sinkt“ gibt es nicht (Rückfall entsteht nur, wenn ein Angeschlagener spielt). **Abbruch (F36):** Die Verlängerung wächst mit jedem Aufbau-Tag; bei Abbruch gilt der bis dahin aufgelaufene Anteil, die gewonnene Kondition bleibt; in der Phase „angeschlagen“ danach wieder die Wahl einsetzen / warten.
+  - **Spezialklinik (F34 a):** immer buchbar, auch bei freien Plätzen; Aufbau wie mit Physio, aber **ohne Verlängerung**; 1.500 € je Spieler und Tag (Startwert, fest) über `bookExpense` (Kategorie passend wählen, ggf. neue Kategorie über das Schema).
 - **Voreinstellung je Verein:** Die medizinische Abteilung entscheidet wie die KI (Hauptrunde aufbauen, Playoffs einsetzen); der Manager übersteuert im Spielerprofil.
 - **Kapazität:** ein Physio je Verein (bleibt); Plätze nach Qualität 1–7 → 1, 8–14 → 2, 15–20 → 3. Kein Physio → 0.
-- **Externe Reha:** **Form und Preis sind offen (Abschnitt 13) – vor dem Bau mit Matthias klären.** Buchung über `bookExpense` (Kategorie passend wählen, ggf. neue Kategorie über das Schema).
-- **Eingaben:** `startRehab(world, clubId, playerId, 'physio' | 'external')`, `stopRehab`.
+- **Eingaben:** `startRehab(world, clubId, playerId, 'physio' | 'clinic')`, `stopRehab`.
 
-**Abnahme:** Tests: Aufbau verlängert die Ausfallzeit und hebt die Kondition; kein Trainingsrisiko im Aufbau; Kapazität greift; Faktor Grundniveau endet, sobald die Kondition das Grundniveau erreicht; Rauchtest Verletzte je Team 1–2 (Aufbau-Tage getrennt ausweisen).
+**Abnahme:** Tests: Aufbau verlängert die Ausfallzeit und hebt die Kondition; Abbruch nach der Hälfte = halbe Verlängerung; Klinik ohne Verlängerung und mit Kosten je Tag; kein Trainingsrisiko im Aufbau; Kapazität greift; Faktor Grundniveau endet, sobald die Kondition das Grundniveau erreicht; Rauchtest Verletzte je Team 1–2 (Aufbau-Tage getrennt ausweisen).
 
 ## 9 Schritt 5 – Geld und Ereignisse (F11, F14, F17, F25, F34)
 
 - **Trainingslager:** die Lager-Arten in `training/camp.ts` Z. 51 (Zahlen im Code) **zuerst als reinen Umbau nach `config/`** verschieben (Fingerabdruck gleich). Dann an: Höhentraining wirkt auf die Kondition (über die Punkte aus 6.1 mit dem Lagerfaktor 1,5 wie heute `CAMP_HARD`), die Ausdauer-Zunahme bleibt; die Untergrenze „Fitness 60“ wird zur Frische.
-- **Kurz-Trainingslager in der Saison (F25):** die vorhandenen Lager-Arten in Kurzform – Höhentraining, Teambuilding, dazu **neu Regeneration** (Frische). 2–4 Tage, nur in Pausen (Tage ohne Spiel in einem Fenster von mindestens 4 Tagen: Länderspielpause, Weihnachten, vor den Playoffs), höchstens 2 je Saison. Stärke nach Dauer über `campStrength`, Wirkung als Anteil der Woche (Muster `campDaysInWeek`); **Preis nach Vereinsgröße über `campCost`**. Wirkung auf Frische, Reihenchemie, Eingespieltheit, Moral; Kondition nur über 6.1. **Keine neuen Lager-Ereignisse.** Buchung nach dem `bookCamp`-Muster, Kosten über `bookExpense`.
-- **Leistungsdiagnostik (F34 b)** am `Club`: Stufe 0–3 (Preise: Abschnitt 13). **Wirkung über den Staff:** Mit Diagnostik entscheidet der Co-Trainer nach der **Vorausschau der Frische** (Stufe 1 / 2 / 3 = 1 / 2 / 3 Wochen) statt nach dem Stand von heute – Kandidaten der Rotation (Schritt 3) und die Bremse (6.3) greifen, bevor die Frische unter die Schwelle fällt. Die Vorausschau rechnet aus Spielplan, Saisonplan und Erholung mit **denselben Funktionen** wie das Spiel, einmal je Woche je Verein. Für Mensch und KI gleich. Dazu die Anzeige der Vorausschau und die Warnung „roter Bereich“ (Frische < 78 %).
+- **Kurz-Trainingslager in der Saison (F25):** die vorhandenen Lager-Arten in Kurzform – Höhentraining, Teambuilding, dazu **neu Regeneration** (Frische). 2–4 Tage, nur in Pausen (Tage ohne Spiel in einem Fenster von mindestens 4 Tagen: Länderspielpause, Weihnachten, vor den Playoffs), höchstens 2 je Saison. Stärke nach Dauer über `campStrength`, Wirkung als Anteil der Woche (Muster `campDaysInWeek`); **Preis fest 10 T€ je Tag** (F17, F34). Wirkung auf Frische, Reihenchemie, Eingespieltheit, Moral; Kondition nur über 6.1. **Keine neuen Lager-Ereignisse.** Buchung nach dem `bookCamp`-Muster, Kosten über `bookExpense`.
+- **Leistungsdiagnostik (F34 b)** am `Club`: Stufe 0–3, 25 / 60 / 120 T€ je Saison fest (anteilig je Monat buchen). **Wirkung über den Staff:** Mit Diagnostik entscheidet der Co-Trainer nach der **Vorausschau der Frische** (Stufe 1 / 2 / 3 = 1 / 2 / 3 Wochen) statt nach dem Stand von heute – Kandidaten der Rotation (Schritt 3) und die Bremse (6.3) greifen, bevor die Frische unter die Schwelle fällt. Die Vorausschau rechnet aus Spielplan, Saisonplan und Erholung mit **denselben Funktionen** wie das Spiel, einmal je Woche je Verein. Für Mensch und KI gleich. Dazu die Anzeige der Vorausschau und die Warnung „roter Bereich“ (Frische < 78 %).
 - **Ereignisse:** `kind: 'fitness'` wirkt an auf die Frische (Beträge in Prozentpunkten; Startwert: heutige Beträge × 1,35, weil die Frische nur mit dem Anteil der Kondition ≈ 0,74 auf die Fitness wirkt und das Band normal → schwach 10 Punkte bleibt – im Rauchtest prüfen). Neues Vokabular `kind: 'conditioning'` in `effects/eventFormat.ts` und `eventCompile.ts` (Anleitung `docs/events-anleitung.md`); erste Einträge: „Urlaub ohne Training“, „Extraschicht im Kraftraum“ – ans Ende der Gruppe bzw. von `zufall.ts`. Prüfen mit `pnpm check:params events`.
 
 **Abnahme:** Fingerabdruck aus gleich; Tests für Kosten, Pausen-Erkennung, Grenze 2 Lager; Test, dass ein Verein mit Diagnostik früher rotiert bzw. bremst als ohne.
@@ -180,7 +179,7 @@ Nach jedem Schritt: Matthias berichten, was gebaut ist und was als Nächstes kom
 - Rotation nach Schritt 3 mit Vorgabe 84/78 %; in den Playoffs Top-6-Stürmer, Top-4-Verteidiger und Torhüter `protected`.
 - Athletik-Schwerpunkt in Aufbau-Phasen; Einzeltraining Kondition für Stammspieler > 10 unter dem Teamschnitt.
 - Verletzte: Hauptrunde Aufbau, Playoffs einsetzen.
-- **Geld:** Planbares (Diagnostik-Stufe, Kurz-Trainingslager) vor der Saison in den **Etat** nach Saisonziel und Polster (Titelkandidat mit Polster: Stufe 3, zwei Lager; knappes Geld: nichts). Externe Reha spontan aus dem **Topf der Vereinsführung** (`TEAM_FUND`, `config/lead.ts`), nur Stammspieler.
+- **Geld:** Planbares (Diagnostik-Stufe, Kurz-Trainingslager) vor der Saison in den **Etat** nach Saisonziel und Polster (Titelkandidat mit Polster: Stufe 3, zwei Lager; knappes Geld: nichts). Spezialklinik spontan aus dem **Topf der Vereinsführung** (`TEAM_FUND`, `config/lead.ts`), nur Stammspieler.
 
 ### Oberfläche (keine neue Seite; Namen über `PlayerName`/`ClubName`, Tooltips `data-tip`; keine Engine-Zahlen oder Prozentwirkungen in Texten)
 
@@ -189,7 +188,7 @@ Nach jedem Schritt: Matthias berichten, was gebaut ist und was als Nächstes kom
 | Kader (`Roster.tsx`) | Spalten Kondition (Zahl, Trend ↑↓) und Frische (%, Balken, 💪/🛏️); Filter „müde / gefährdet“; Fitness-Spalte entfällt |
 | Training (`Training.tsx`) | Saisonleiste mit Phasen in Wochen (Grenzen ziehen, Playoffs/Pausen/dichte Wochen markiert, **vom Co-Trainer gebremste Wochen markiert und rücknehmbar**), Regler „Rotation ab …“, „Vorschlag übernehmen“; mit Diagnostik Vorausschau; Einzeltraining „Kondition“ |
 | Aufstellung (`Lineup.tsx`) | Menü je Spieler voll / dosiert / Pause / geschützt; automatische Rotation markiert, mit einem Klick zurück |
-| Spielerprofil (`PlayerSheet.tsx`) | Verlauf 6 Wochen, Zielkondition, **Hinweis „nicht austrainiert“ (Kondition unter Grundniveau)**; bei Verletzung einsetzen / warten / Aufbau (Plätze x / y, „kommt … Tage später“) / externe Reha (Preis) |
+| Spielerprofil (`PlayerSheet.tsx`) | Verlauf 6 Wochen, Zielkondition, **Hinweis „nicht austrainiert“ (Kondition unter Grundniveau)**; bei Verletzung einsetzen / warten / Aufbau (Plätze x / y, „kommt … Tage später“, „bei Abbruch heute zurück am …“) / Spezialklinik (Preis je Tag, ohne Verspätung) |
 | Staff | Wirkung in Worten (Physio: Erholung und Aufbau; Athletiktrainer: Tempo der Kondition, hält die Reserve länger), Kapazität des Physios |
 | Sommerpause / Kalender | Höhentraining → Kondition; Kurz-Trainingslager buchbar (Art, Tage, Preis) |
 
@@ -201,7 +200,7 @@ Nach jedem Schritt: Matthias berichten, was gebaut ist und was als Nächstes kom
 |---|---|
 | Rotation und gebremste Woche durch den Co-Trainer (Sammelmeldung je Woche) | nein |
 | „Kondition im Keller“ (Stammspieler > 10 unter Teamschnitt) | nein |
-| **Physio-Kapazität voll** bei neuem Verletzten (Wahl externe Reha / warten ohne Aufbau / einsetzen) | **ja** (Matthias 15.12.2026) |
+| **Physio-Kapazität voll** bei neuem Verletzten (Wahl Spezialklinik / warten ohne Aufbau / einsetzen) | **ja** (Matthias 15.12.2026) |
 
 Die Meldung „Wiedereinstieg“ entfällt (F31).
 
@@ -218,7 +217,7 @@ Die Meldung „Wiedereinstieg“ entfällt (F31).
 | Stärkewirkung +1 Stärkepunkt | wie nach P-26 (72,1 / 68,3 / 70,0 %) nach neuer Würfeltabelle |
 | Tore, 10+-Spiele | unverändert (±0,2 Tore, ±1 Punkt) |
 | Gesamtwirkung Zustand | im Rahmen von P-22 (Top-Zustand ≈ 1,2–1,3 Stärkepunkte) |
-| Geld | großer Verein, der alles nutzt, 250–350 T€; KI Liga 1 Ø ≥ 150 T€ (nach Klärung Abschnitt 13 neu ansetzen) |
+| Geld | großer Verein, der alles nutzt, 250–350 T€; KI Liga 1 Ø ≥ 150 T€ |
 
 3. **Zusätzlich ansehen und Matthias vorlegen (aus der Nachprüfung):**
    - **Versuch F32:** Wirkung der Fitness mit Band 62/72/82 – gut gesteuert gegen Standard (erwartet ≈ +0,10 bei normaler, ≈ +0,26 bei hoher Moral), dichte Woche (≈ −0,08). Entscheidung Matthias: Band behalten oder zurück auf 55/75/95 (dann Tank umrechnen, Deckel für Angeschlagene neu).
@@ -243,11 +242,6 @@ Die Meldung „Wiedereinstieg“ entfällt (F31).
 - Nichts an `p12On()` hängen; `P12.ON` bleibt stehen (A-53).
 - Keine Hilfsgröße, um Werte im Korridor zu halten. Liegt eine Kennzahl daneben, Ursache suchen und Matthias vorlegen.
 
-## 13 Offene Punkte – vor Schritt 4 und 5 mit Matthias klären
+## 13 Offene Punkte
 
-| Punkt | Frage |
-|---|---|
-| Externe Reha (F34 a) | **Weg 2:** wie F9 (nur bei voller Kapazität, wirkt wie ein mittlerer Physio), Preis nach Vereinsgröße · **Weg 3:** „Spezialklinik“ – immer buchbar, Aufbau **ohne** die Zeitstrafe aus F26, deutlich teurer (Größenordnung 1,5–2 T€ je Tag bei einem großen Verein) |
-| Preise (F17, F34) | Alle Preise aus P-25 nach Vereinsgröße (wie das Kurz-Trainingslager) oder Reha und Diagnostik fest (600 € je Tag; 25 / 60 / 120 T€) |
-| Abstand „fast gleich stark“ (F24) | Startwert für die Stärkeprüfung der Rotation |
-| Aufbau abgebrochen (F26) | Was gilt, wenn der Manager den Aufbau vorzeitig beendet (Vorschlag: Zeitstrafe anteilig) |
+Keine. Die vier Punkte aus der Nachprüfung sind entschieden (Matthias 15.12.2026): Spezialklinik (F34 a), feste Preise (F34), Abstand der Rotation 0,3 (F35), Abbruch des Aufbaus mit anteiliger Zeitstrafe (F36).
