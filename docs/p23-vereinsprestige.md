@@ -44,6 +44,7 @@ Wer in Liga 1 über Jahre Erfolg hat, von dem erwartet die Vereinsführung ein V
 | V21 | Renovierung | Kostet den ausgelassenen Unterhalt **plus 50 %**, dauert 2 Monate; nach 4 Jahren gedeckelt (72 % der Bausumme). Aussetzen lohnt nur, wenn man das Bauwerk wirklich aufgibt. |
 | V22 | Geltung des Verfalls | Nur für die neuen Prestigebauten. Räume, VIP, Komfort und Tribünen der Halle bleiben wie heute (Unterhalt 6 %, Stilllegen E21); Lizenzauflagen unberührt. Umstellung der Halle vielleicht später. |
 | V23 | Startwelt | **Alle starten ohne Prestigebauten und ohne Erwartung** (Erwartung 0) – es ist ja noch niemand Meister geworden. |
+| V25 | Legenden | **Nur im Spiel erspielt** (Option A): keine erfundenen Altlegenden, keine angerechneten Vorjahre. Aufnahme in die Ruhmeshalle automatisch. Folge: In den ersten gut 10 Jahren sind Trikots und Statuen leer und höchstens 65 der 75 Punkte erreichbar. Vorjahre anrechnen wäre ein späterer Ausbau. |
 | V24 | Reihenfolge | P-23 wird direkt nach P-25 gebaut, vor T-14. Ziel ist zuerst eine spielfähige Version; Verfeinerung später. |
 
 ## Katalog (V14)
@@ -87,7 +88,7 @@ Punkte je Stufe in Klammern; Preis je Punkt nach V9.
 ## Offene Punkte (vor der Bauanleitung)
 
 1. **Meldungen:** Wie spricht die Vereinsführung mit dem Manager (Zeile in der Saisonbilanz, Meldung bei wachsendem Rückstand, Eröffnung eines Bauwerks)? Neue Meldungsart mit Fenster?
-2. **Legenden:** Aufnahme in die Ruhmeshalle automatisch (mehr als 10 Saisons, Karriere beendet) oder durch den Manager? Spieler, die vor Spielbeginn im Verein waren (Startwelt ohne Historie).
+2. ~~Legenden~~ entschieden (V25).
 3. **Bilder:** Liste und Prompts für Geländebild und Bauflächen (≈ 40–50 Bilder, je Baufläche eine Variante „verfallen“); Reihenfolge, was für die spielfähige Version reicht.
 4. **O-48** (Eskalation Liga 3 pendelt zwischen Stufe 1 und 2): gehört laut Backlog zu P-23, hat mit K-19 nichts mehr zu tun – in P-23 mitnehmen oder nach T-14?
 5. **Nachprüfung am Code:** gespeicherte Daten für Siegquote und Playoff-Runde je Verein und Saison (Saisonarchiv vorhanden), Ort im Bereichsmodell von `core` (Erwartung bei `lead`, Bauten bei `arena` oder eigener Bereich), Statistiken der Ruhmeshalle über Karrieren hinweg.
