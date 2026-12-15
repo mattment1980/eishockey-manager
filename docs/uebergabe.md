@@ -15,7 +15,7 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
 - **P-22 online** (13.12., `release/v1.40`/`v1.41`); Konzept `docs/zustand-im-spiel.md`.
 - **P-12 Ruhe im Verein online** (14.12., `release/v1.42`); Schalter `P12.ON` bleibt bis nach T-12 Phase 7 (A-53).
-- **P-26 online** (15.12., `release/v1.43`), abgebaut (`v1.44`). **Weiter:** P-25 bauen (`docs/p25-bauanleitung.md`), T-12 Phase 5–8 (E17, O-52/53/56), volle Kalibrierung, P-23, Tuning-Runde T-13.
+- **P-26 online** (15.12., `release/v1.43`), abgebaut (`v1.44`). **Weiter:** P-25 bauen (`docs/p25-bauanleitung.md`), P-23 (vorgezogen, ohne Spielwirkung), T-12 Phase 5–8, volle Kalibrierung, T-13.
 - Keine Migrationen während der Entwicklung (`CLAUDE.md`). Offen: Bilder (A-03, A-04).
 
 ## Wegweiser
