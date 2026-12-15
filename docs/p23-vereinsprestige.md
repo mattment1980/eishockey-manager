@@ -35,7 +35,7 @@ Wer in Liga 1 über Jahre Erfolg hat, von dem erwartet die Vereinsführung ein V
 | V11 | Unterhalt | **Wartung = der vorhandene Unterhalt**, kein zweiter Kostenposten. Für Prestigebauten **12 %** der Bausumme je Saison (übrige Anlagen weiter 6 %), je Baufläche schaltbar. |
 | V12 | Vertrauen | Wie die Planungsnote: bis **10 Punkte** Rückstand frei; darüber **2 Vertrauen je Jahr in Folge**, höchstens 3 Jahre gezählt (bis 6 je Saison). Ruht beim Aufsteiger und im Sanierungsfall. Kader geht vor Prestige – der Abzug soll nicht hart sein. |
 | V13 | Ort | Alles steht auf dem **Vereinsgelände**, unabhängig vom Hallenbesitz (auch bei Betreiberhalle). |
-| V14 | Katalog | 43 Bauschritte, 75 Punkte (Tabelle unten). Viele Stufen, damit die Kosten fein gestuft sind und es jedes Jahr etwas Neues gibt. Nicht im Katalog: Medienzentrum (gibt es schon), Bannerwand als Kaufobjekt (soll nichts kosten). |
+| V14 | Katalog | 40 Bauschritte, 75 Punkte (Tabelle unten). Viele Stufen, damit die Kosten fein gestuft sind und es jedes Jahr etwas Neues gibt. Nicht im Katalog: Medienzentrum (gibt es schon), Bannerwand als Kaufobjekt (soll nichts kosten). |
 | V15 | Ruhmeshalle | Eigener Unterreiter. Inhalte hängen an den Stufen des Museums: **Pokale** ab Stufe 1 (je Titel einer, kostenlos) · **Trikots** ab Stufe 3 für Spieler, die aufgehört haben und mehr als 10 Saisons für den Verein gespielt haben, mit Bild und Statistik · **Bestenlisten** ab Stufe 4 (Top 3 Scorer aller Zeiten, Top 3 „Bad Guys“, meiste Spiele …). Später erweiterbar. |
 | V16 | Statuen | Erst wenn die Ruhmeshalle steht (Museum Stufe 3) und der Spieler darin ist. Wer keine Legende hat, braucht keine Statuen. |
 | V17 | Vorhandenes | **VIP und Komfort** auf Stufe 3 zählen mit je 2 Punkten mit, sonst unverändert (Preis, Wirkung, 6 % Unterhalt). Der **Presseraum zählt nicht**. |
@@ -47,7 +47,7 @@ Wer in Liga 1 über Jahre Erfolg hat, von dem erwartet die Vereinsführung ein V
 | V23 | Startwelt | **Alle starten ohne Prestigebauten und ohne Erwartung** (Erwartung 0) – es ist ja noch niemand Meister geworden. |
 | V25 | Legenden | **Nur im Spiel erspielt** (Option A): keine erfundenen Altlegenden, keine angerechneten Vorjahre. Aufnahme in die Ruhmeshalle automatisch. Folge: In den ersten gut 10 Jahren sind Trikots und Statuen leer und höchstens 65 der 75 Punkte erreichbar. Vorjahre anrechnen wäre ein späterer Ausbau. |
 | V26 | Meldungen | Zeile „Ansehen“ in der Saisonbilanz der Vereinsführung (in Worten, wie die Planungsnote). **Fenster** nur dreimal: Rückstand überschreitet erstmals die Toleranz (mit Zitat der Vereinsführung, einmal) · letzte Stufe einer Baufläche oder Statue fertig · Spieler in die Ruhmeshalle aufgenommen (Bild, Jahre, Statistik). Nur Liste: übrige Bauschritte fertig, Bauwerk baufällig. Zwei neue Meldungsarten: „Ansehen des Vereins“ (Gruppe Finanzen und Mäzen), „Ruhmeshalle“ (Gruppe Ereignisse und Termine); Bauschritte über die vorhandene Art „Ausbau fertig“. |
-| V27 | Bilder | **Gleich anständig** (Option A): ein Bild je Bauschritt (43), je Baufläche ein eigenes Verfallsbild (8), dazu das Gelände als nahtloses Bild, in das die Bauten eingesetzt werden – rund 52 Bilder. Keine abgespeckte Fassung mit Kacheln. Prompt-Liste `docs/p23-bilder-prompt.md`. |
+| V27 | Bilder | **Gleich anständig** (Option A): ein Bild je Bauschritt (40), je Baufläche ein eigenes Verfallsbild (8), dazu das Gelände als nahtloses Bild, in das die Bauten eingesetzt werden – 49 Bilder. Keine abgespeckte Fassung mit Kacheln. Prompt-Liste `docs/p23-bilder-prompt.md`. |
 | V24 | Reihenfolge | P-23 wird direkt nach P-25 gebaut, vor T-14. Ziel ist zuerst eine spielfähige Version; Verfeinerung später. |
 
 ## Katalog (V14)
@@ -64,7 +64,7 @@ Punkte je Stufe in Klammern; Preis je Punkt nach V9.
 | Players Lounge | Aufenthaltsraum (1) · Küche mit Koch (1) · Kino und Spielzimmer (2) · Wellnessbereich (2) · Familienbereich (2) | 8 | 2,35 Mio. € |
 | Kunstsammlung (braucht Geschäftsstelle) | Vereinsfotos (1) · Gemälde aus der Region (1) · Skulptur im Foyer (1) · Wechselausstellung (2) · Sammlung mit Leihgaben (2) | 7 | 2,10 Mio. € |
 | Busdepot | Bus im Vereinsdesign (1) · Luxusbus (1) · Fuhrpark im Vereinsdesign (1) | 3 | 0,50 Mio. € |
-| **Summe** | 43 Bauschritte | **75** | **24,50 Mio. €** |
+| **Summe** | 40 Bauschritte | **75** | **24,50 Mio. €** |
 
 ## Größenordnung (Überschlag am Schreibtisch, nicht gemessen)
 
