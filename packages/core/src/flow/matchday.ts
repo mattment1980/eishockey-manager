@@ -15,7 +15,7 @@ import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from '../base/index.ts';
-import { isHuman, humanClubIds, p12On, playClubId } from '../base/index.ts';
+import { isHuman, humanClubIds, p12On, p25On, playClubId } from '../base/index.ts';
 import { gradeMatch, gradesBySide } from '../media/index.ts';
 import { runMagazines, finishMagazines } from '../media/index.ts';
 import { runFeeds } from '../media/index.ts';
@@ -33,7 +33,7 @@ import { updateAfterGames, unitChemistry, captainOf } from '../lineup/index.ts';
 import { updateRelations } from '../team/index.ts';
 import { updateBonds } from '../market/index.ts';
 import { overall } from '../base/index.ts';
-import { partyNights, recoverFitness, updateCondition } from '../training/index.ts';
+import { partyNights, recoverFitness, stepConditioning, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
 import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
@@ -410,6 +410,8 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
   w = prepareNextDay(w);
   // Erholung über Nacht: Die Fitness erholt sich Tag für Tag
   w = recoverFitness(w, 1);
+  // Kondition läuft Tag für Tag zu ihrem Ziel aus Training und Einsätzen (P-25)
+  if (p25On()) w = stepConditioning(w, date, 1);
   w = partyNights(w, date); // P-12 Partylöwe feiert an spielfreien Tagen
   if (played.length) {
     // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)

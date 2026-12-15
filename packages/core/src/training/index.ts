@@ -4,6 +4,8 @@ export {
   campEventView, campWindow, inCamp, startCamp,
 } from './camp.ts';
 export { fitnessLabel, formLabel, partyNights, recoverFitness, updateCondition } from './condition.ts';
+export { conditioningPace, conditioningTarget, stepConditioning } from './conditioning.ts';
+export { coachLoadPlan, phaseIntensities, plannedPhase, resetLoadPlanToCoach, setBrake, setLoadPlan, weekPhase } from './loadPlan.ts';
 export { type GameExpectation, expectedGame, lineupDefense, winExpectation } from './expectation.ts';
 export {
   type DevFactors, aboveLeagueCap, attrChange, buildTestDay, devCapOfClub, devFactors, developMonths, developSummer,

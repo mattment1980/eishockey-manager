@@ -74,6 +74,8 @@ export const ConditionSchema = z.object({
   conditioning: Percent,
   /** Frische in %: Erholung über Tage (P-25); Fitness der Engine = Kondition × Frische / 100, nicht gespeichert */
   freshness: Percent,
+  /** Einsätze der letzten 7 Tage (P-25): Datum und Anteil eines vollen Spiels (0–1); zählen als Training für die Kondition */
+  gameLoad: z.array(z.object({ d: z.string(), s: z.number() })).optional(),
 });
 export type Condition = z.infer<typeof ConditionSchema>;
 

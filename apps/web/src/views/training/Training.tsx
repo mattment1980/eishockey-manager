@@ -6,11 +6,11 @@ import {
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
-import { isDefenseman, rosterAverages, teamFamiliarity, familiarityLabel } from '@ehm/core';
+import { isDefenseman, p25On, rosterAverages, teamFamiliarity, familiarityLabel } from '@ehm/core';
 import { PageBanner } from '../../components/Scene.tsx';
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(1).replace('.', ',')}`;
-const INDIV_LABEL: Record<IndividualFocus, string> = { athletics: 'Athletik', offense: 'Angriff', defense: 'Defensive', mental: 'Spielverständnis', goalies: 'Torhüter' };
+const INDIV_LABEL: Record<IndividualFocus, string> = { athletics: 'Athletik', offense: 'Angriff', defense: 'Defensive', mental: 'Spielverständnis', goalies: 'Torhüter', conditioning: 'Kondition' };
 
 /** Training: Wochenplan mit drei Schwerpunkten, Einzeltraining, Rückblick auf die letzte Woche */
 export function TrainingView() {
@@ -129,7 +129,7 @@ function IndividualCard({ start }: { start: string }) {
             <PlayerName p={p} /> <span className="muted small">{p.position} · {ageOn(p.birthDate, world.date)} J. · {toDisplay1(overall(p)).toFixed(1).replace('.', ',')}</span>
           </div>
           <select className="select" value={f.focus} onChange={(e) => setFixed(fixed.map((x, j) => (j === i ? { ...x, focus: e.target.value as IndividualFocus } : x)))} aria-label="Schwerpunkt">
-            {INDIVIDUAL_FOCI.filter((k) => (p.position === 'G' ? k !== 'offense' && k !== 'defense' : k !== 'goalies')).map((k) => <option key={k} value={k}>{INDIV_LABEL[k]}</option>)}
+            {INDIVIDUAL_FOCI.filter((k) => (k !== 'conditioning' || p25On()) && (p.position === 'G' ? k !== 'offense' && k !== 'defense' : k !== 'goalies')).map((k) => <option key={k} value={k}>{INDIV_LABEL[k]}</option>)}
           </select>
           <button className="btn ghost" onClick={() => setFixed(fixed.filter((_, j) => j !== i))} data-tip="Platz freigeben – dann wählt der Co-Trainer">✕</button>
         </div>

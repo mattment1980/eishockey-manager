@@ -25,4 +25,67 @@ export const LOAD = {
   START_FRESH_MIN: 95,
   /** Roter Bereich der Frische: darunter heißt ein Spieler „erschöpft“; Spanne 70–85 (P-25 F34 b) */
   FRESH_RED: 78,
+
+  /**
+   * Kondition läuft täglich zum Ziel: K += Tempo × (Ziel − K). Tempo nach Athletiktrainer (Wert 1 → 20, linear; ohne Trainer wie
+   * Wert 1; der Kraftraum verstärkt): Aufbau COND_UP, Abbau COND_DOWN (guter Trainer baut schneller auf und hält die Reserve länger).
+   * Mitte 0,05 = halber Weg nach 2 Wochen, 0,033 = nach 3 Wochen. Spanne 0,01–0,1 (P-25 F13, F33)
+   */
+  COND_UP: [0.035, 0.065] as [number, number],
+  COND_DOWN: [0.045, 0.02] as [number, number],
+  /** Tempo ohne Verein (Vereinslose): Aufbau / Abbau; Spanne 0,01–0,1 (P-25 F13) */
+  COND_UP_FREE: 0.05, COND_DOWN_FREE: 0.033,
+  /**
+   * Ziel der Kondition = Grundniveau + Punkte der Woche, höchstens + TARGET_CAP. Punkte je Einheit nach Intensität
+   * (harte Einheiten zählen überproportional) und je vollem Spiel der letzten 7 Tage. Spanne je Wert 0–10, TARGET_CAP 10–30 (P-25 F22)
+   */
+  POINTS: { hard: 7, medium: 2, light: 0.5, recovery: 0 } as Record<'hard' | 'medium' | 'light' | 'recovery', number>,
+  GAME_POINTS: 2,
+  TARGET_CAP: 20,
+  /** Eiszeit (Minuten), ab der ein Einsatz als volles Spiel zählt: Stürmer, Verteidiger (Schnitt eines aufgestellten Spielers), Torhüter; Spanne 10–30 bzw. 60 (P-25 F22) */
+  GAME_FULL_F: 16, GAME_FULL_D: 20, GAME_FULL_G: 60,
+  /** Einheit mit Schwerpunkt Athletik: Punkte × Faktor; Spanne 1–2 (P-25 F8) */
+  ATHLETICS: 1.5,
+  /** Einzeltraining „Kondition“: Zuschlag auf das eigene Ziel (innerhalb TARGET_CAP); Spanne 0–15 (P-25 F13) */
+  INDIVIDUAL: 8,
+  /** Urlaub: Ziel = Grundniveau + VACATION_MAX × Professionalität / 200 (Profis trainieren privat); Spanne 0–15 (P-25 F13) */
+  VACATION_MAX: 8,
+  /** Verletzt (fällt aus): Ziel = Grundniveau − Wert; Spanne 0–20 (P-25 F13) */
+  INJURED_BELOW: 10,
+
+  /**
+   * Frische: Erholung je Tag als Anteil des Rückstands auf 100 % (vor Kondition, Physio, Wochenbelastung); Spanne 0,1–0,3.
+   * Startwert = bisherige Erholung bei mittlerer Ausdauer; im Rauchtest so einstellen, dass ein Standardplan mit 2 Spielen je Woche
+   * am Spieltag ≈ 92 % ergibt. (P-25 F14)
+   */
+  FRESH_RECOVER: 0.2,
+  /** Kondition statt Ausdauer: Erholung × RECOVER_K, Verbrauch (Spiel und Training) × DRAIN_K, linear über K_BAND (Kondition), außerhalb begrenzt; Spanne Faktoren 0,5–1,5 (P-25 F14) */
+  K_BAND: [55, 95] as [number, number],
+  RECOVER_K: [0.75, 1.25] as [number, number],
+  DRAIN_K: [1.1, 0.9] as [number, number],
+  /** Physio: Faktor auf die Erholung bei Wert 1 / 20 (linear, Wert 10 ≈ 1), unbesetzt NONE; der Medizinbereich verstärkt; Spanne 0,7–1,3 (P-25 F27 a) */
+  PHYSIO: { NONE: 0.8, MIN: 0.85, MAX: 1.15 },
+
+  /**
+   * Bremse des Co-Trainers: Liegt die mittlere Frische der aufgestellten Spieler unter dem Wert, setzt er die Woche eine Phase
+   * sanfter (Aufbau → Halten, Halten → Zuspitzen); sichtbar und vom Manager zurücknehmbar. Spanne 70–90 (P-25 F29)
+   */
+  BRAKE: { build: 78, hold: 80 } as Partial<Record<'build' | 'hold' | 'peak' | 'recover', number>>,
+  /** Saisonplan: Ab diesem Wert (1–20) legt der Co-Trainer die Phasen nach dem echten Spielplan (spielfreie Wochen = Aufbau), darunter nach Schablone; Spanne 1–20 (P-25 F6) */
+  PLAN_GOOD_FROM: 10,
+  /** Saisonplan: so viele Wochen vor den Playoffs beginnt das Zuspitzen; Spanne 1–4 (P-25 F6) */
+  PEAK_WEEKS: 2,
+  /** Saisonplan: so viele Wochen vor dem ersten Saisonspiel gilt „Aufbau“ (Vorbereitung); Spanne 4–10 (P-25 F6) */
+  PREP_WEEKS: 8,
+};
+
+/**
+ * Intensitäten des Co-Trainers je Belastungsphase nach Zahl der Spiele in der Woche (0, 1, 2, ab 3). „Halten“ ist die Tabelle
+ * `COACH_INTENSITIES` (config/training.ts). Aufbau: viel hart; Zuspitzen: wenig Umfang; Erholen: fast nur Regeneration. (P-25 F6)
+ */
+type I = 'hard' | 'medium' | 'light' | 'recovery';
+export const PHASE_INTENSITIES: Record<'build' | 'peak' | 'recover', Record<number, I[]>> = {
+  build: { 0: ['hard', 'hard', 'hard'], 1: ['hard', 'hard', 'medium'], 2: ['hard', 'hard', 'recovery'], 3: ['hard', 'medium', 'recovery'] },
+  peak: { 0: ['medium', 'light', 'light'], 1: ['medium', 'light', 'recovery'], 2: ['medium', 'light', 'recovery'], 3: ['light', 'recovery', 'recovery'] },
+  recover: { 0: ['light', 'recovery', 'recovery'], 1: ['recovery', 'recovery', 'recovery'], 2: ['recovery', 'recovery', 'recovery'], 3: ['recovery', 'recovery', 'recovery'] },
 };

@@ -3,7 +3,7 @@ import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueS
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
-  OFFSEASON_PHASES, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, buildTestDay, releaseRemainingYouth, resetDevRef,
+  OFFSEASON_PHASES, p25On, stepConditioning, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, buildTestDay, releaseRemainingYouth, resetDevRef,
   applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
@@ -186,6 +186,8 @@ function offseasonDayCore(world: World): World {
     // Z-3: Frist der Kadereinteilung U17/U20 (Manager-Vereine) – nach dem Saisonwechsel
     if (next === youthDeadline(w)) w = applyYouthPlans(w, w.season, next);
   }
+  // Kondition (P-25): Tag für Tag zum Ziel – im Urlaub zählt nur das private Training, ab dem Trainingsauftakt die Trainingswoche
+  if (p25On()) w = stepConditioning(w, next, 1, !OFFSEASON_PHASES[cur].newSeason);
   return next >= target ? runMilestone(w) : w;
 }
 

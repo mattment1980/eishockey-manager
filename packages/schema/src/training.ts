@@ -6,11 +6,19 @@ export const TrainingFocusSchema = z.enum(TRAINING_FOCI);
 export type TrainingFocus = z.infer<typeof TrainingFocusSchema>;
 export const TrainingIntensitySchema = z.enum(['hard', 'medium', 'light', 'recovery']);
 export type TrainingIntensity = z.infer<typeof TrainingIntensitySchema>;
-export const INDIVIDUAL_FOCI = ['athletics', 'offense', 'defense', 'mental', 'goalies'] as const;
+/** Einzeltraining: Bereiche der Entwicklung; `conditioning` baut stattdessen die Kondition (P-25) */
+export const INDIVIDUAL_FOCI = ['athletics', 'offense', 'defense', 'mental', 'goalies', 'conditioning'] as const;
 export const IndividualFocusSchema = z.enum(INDIVIDUAL_FOCI);
 export type IndividualFocus = z.infer<typeof IndividualFocusSchema>;
 export const TrainingUnitSchema = z.object({ focus: TrainingFocusSchema, intensity: TrainingIntensitySchema });
 export type TrainingUnit = z.infer<typeof TrainingUnitSchema>;
+/** Belastungsphase einer Woche (P-25): Aufbau, Halten, Zuspitzen, Erholen */
+export const LOAD_PHASES = ['build', 'hold', 'peak', 'recover'] as const;
+export const LoadPhaseSchema = z.enum(LOAD_PHASES);
+export type LoadPhase = z.infer<typeof LoadPhaseSchema>;
+/** Abschnitt des Saisonplans: ab diesem Montag gilt die Phase */
+export const LoadPlanEntrySchema = z.object({ from: z.string(), phase: LoadPhaseSchema });
+export type LoadPlanEntry = z.infer<typeof LoadPlanEntrySchema>;
 export const AutoPickSchema = z.enum(['rotate', 'formweak', 'talent', 'young']);
 export type AutoPick = z.infer<typeof AutoPickSchema>;
 
@@ -34,10 +42,18 @@ export const TrainingSchema = z.object({
     load: z.number(),
     /** Kaderschnitt zu Wochenbeginn (für den Wochenrückblick) */
     before: z.object({ fitness: z.number(), morale: z.number(), form: z.number() }).optional(),
+    /** Belastungsphase dieser Woche (P-25) */
+    phase: LoadPhaseSchema.optional(),
+    /** Der Co-Trainer hat die Woche eine Phase sanfter gesetzt (P-25): geplante und trainierte Phase */
+    braked: z.object({ from: LoadPhaseSchema, to: LoadPhaseSchema }).optional(),
   }).nullable().default(null),
   /** Trainingsumfang seit dem letzten Entwicklungsschritt („team:offense“, „<spielerId>:offense“) */
   log: z.record(z.number()).default({}),
   /** Anzahl Wochen im Log */
   weeks: z.number().default(0),
+  /** Saisonplan des Managers (P-25): Belastungsphasen ab Montag, für diese Saison; fehlt = Vorschlag des Co-Trainers */
+  loadPlan: z.object({ season: z.number().int(), entries: z.array(LoadPlanEntrySchema) }).optional(),
+  /** Woche (Montag), für die der Manager die Bremse des Co-Trainers zurückgenommen hat (P-25) */
+  brakeOff: z.string().optional(),
 });
 export type Training = z.infer<typeof TrainingSchema>;

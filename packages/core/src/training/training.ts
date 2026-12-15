@@ -1,6 +1,9 @@
 import { COND } from '../config/condition.ts';
 import { r1, staffOfClub } from '../base/index.ts';
-import { freshOf, withFresh } from '../base/index.ts';
+import { freshOf, p25On, withFresh } from '../base/index.ts';
+import { drainByConditioning } from './conditioning.ts';
+import { phaseIntensities, weekPhase } from './loadPlan.ts';
+import type { LoadPhase } from '@ehm/schema';
 import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
 import { overall, toDisplay, ageOn } from '../base/index.ts';
@@ -57,6 +60,7 @@ export const FOCUS_ATTRS: Record<IndividualFocus | 'tactics' | 'specialTeams' | 
   defense: { skater: ['defPositioning', 'stickChecking', 'bodyChecking', 'shotBlocking'], goalie: [] },
   mental: { skater: ['hockeyIQ', 'anticipation', 'composure', 'workRate'], goalie: ['concentration', 'composure'] },
   goalies: { skater: [], goalie: ['positioning', 'lowShots', 'glove', 'blocker', 'reboundControl', 'puckPlaying'] },
+  conditioning: { skater: [], goalie: [] },
   tactics: { skater: ['hockeyIQ', 'defPositioning', 'passing'], goalie: ['positioning'] },
   specialTeams: { skater: ['passing', 'shotAccuracy', 'shotBlocking', 'stickChecking'], goalie: ['positioning'] },
   lines: { skater: ['passing', 'anticipation'], goalie: [] },
@@ -74,9 +78,15 @@ const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium'
 export function coachPlan(world: World, club: Club, start: string): TrainingUnit[] {
   const games = gamesInWeek(world, club.id, start);
   const roster = squadOf(world, club.id);
-  const fit = roster.length ? roster.reduce((s, p) => s + freshOf(p.condition), 0) / roster.length : 100;
-  let ints: TrainingIntensity[] = COACH_INTENSITIES[Math.min(3, games)];
-  if (fit < TRAIN.COACH_FIT_BELOW) ints = ints.map((i) => STEP_DOWN[i]);
+  let ints: TrainingIntensity[];
+  if (p25On()) {
+    // Intensität nach der Belastungsphase der Woche (Saisonplan, bei müder Mannschaft eine Phase sanfter)
+    ints = phaseIntensities(weekPhase(world, club, start).phase, games);
+  } else {
+    const fit = roster.length ? roster.reduce((s, p) => s + freshOf(p.condition), 0) / roster.length : 100;
+    ints = COACH_INTENSITIES[Math.min(3, games)];
+    if (fit < TRAIN.COACH_FIT_BELOW) ints = ints.map((i) => STEP_DOWN[i]);
+  }
   // Baustellen
   const needs: TrainingFocus[] = [];
   const plan = club.matchplan;
@@ -139,20 +149,23 @@ export function recoveryFactor(training: Training | undefined): number {
 }
 
 /** Plan, der in einer Woche tatsächlich trainiert wird */
-export function weekPlan(world: World, club: Club, start: string): { units: TrainingUnit[]; byCoach: boolean } {
+export function weekPlan(world: World, club: Club, start: string): { units: TrainingUnit[]; byCoach: boolean; phase?: LoadPhase; braked?: { from: LoadPhase; to: LoadPhase } } {
   // Termine (Events) ersetzen je eine Trainingseinheit – die letzten fallen weg; an trainingsfreien Tagen (Vortag eines Spiels) nicht
   const drop = unitsDropped(club.events.plan, start, gameDatesInWeek(world, club.id, start));
   if (isHuman(club) && club.training.plan) return { units: club.training.plan.slice(0, 3 - drop), byCoach: false };
-  return { units: coachPlan(world, club, start).slice(0, 3 - drop), byCoach: true };
+  // Belastungsphase der Woche und Bremse des Co-Trainers (nur wenn er die Woche plant)
+  const load = p25On() ? weekPhase(world, club, start) : {};
+  return { units: coachPlan(world, club, start).slice(0, 3 - drop), byCoach: true, ...load };
 }
 
 /** Wirkung einer Woche auf einen Spieler (Frische, Moral) – auch für die Vorschau */
 export function weekEffect(p: Player, units: TrainingUnit[], games: number, individual: boolean, boost = 1): { fitness: number; morale: number } {
-  const stamina = toDisplay(p.skater.stamina);
+  // Kosten harter Einheiten: nach der Kondition (hohe Kondition verbraucht weniger), Schalter aus nach der Ausdauer
+  const fatigue = p25On() ? drainByConditioning(p.condition.conditioning) : TRAIN.FATIGUE_BASE - toDisplay(p.skater.stamina) / TRAIN.FATIGUE_STAMINA_DIV;
   let fitness = 0, morale = 0;
   for (const u of units) {
     const it = INTENSITY[u.intensity];
-    fitness += it.fitness < 0 ? it.fitness * boost * (TRAIN.FATIGUE_BASE - stamina / TRAIN.FATIGUE_STAMINA_DIV) : it.fitness;
+    fitness += it.fitness < 0 ? it.fitness * boost * fatigue : it.fitness;
     morale += it.morale;
   }
   const hard = units.filter((u) => u.intensity === 'hard').length * (boost > 1 ? TRAIN.CAMP_HARD : 1);
@@ -169,7 +182,7 @@ export function weekEffect(p: Player, units: TrainingUnit[], games: number, indi
  * `boost` > 1 im Trainingslager (mehr Einheiten am Tag).
  */
 function trainClubWeek(world: World, club: Club, start: string, boost: number, chemistry: { get: (key: string) => number | undefined; set: (key: string, value: number) => void }): { club: Club; players: Map<string, Player> } {
-  const { units, byCoach } = weekPlan(world, club, start);
+  const { units, byCoach, phase, braked } = weekPlan(world, club, start);
   const games = gamesInWeek(world, club.id, start);
   const individual = individualFor(world, club, start);
   const indiv = new Map(individual.map((x) => [x.playerId, x.focus]));
@@ -191,7 +204,8 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
   // Entwicklungs-Log
   const log = { ...club.training.log };
   for (const u of units) log[`team:${u.focus}`] = r1((log[`team:${u.focus}`] ?? 0) + INTENSITY[u.intensity].dev * boost * (grind ? grind.DEV : 1));
-  for (const x of individual) log[`${x.playerId}:${x.focus}`] = (log[`${x.playerId}:${x.focus}`] ?? 0) + 1;
+  // Einzeltraining „Kondition“ zählt nicht für die Entwicklung (es ersetzt sie in dieser Woche)
+  for (const x of individual) if (x.focus !== 'conditioning') log[`${x.playerId}:${x.focus}`] = (log[`${x.playerId}:${x.focus}`] ?? 0) + 1;
   // Eingespieltheit und Reihenchemie
   let familiarity = club.familiarity;
   const plan = club.matchplan;
@@ -221,7 +235,7 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
     ...club.training,
     // Einmal-Plan: nach der Woche übernimmt wieder der Co-Trainer
     plan: club.training.plan && !club.training.keep ? null : club.training.plan,
-    week: { start, units, byCoach, individual, games, load, before },
+    week: { start, units, byCoach, individual, games, load, before, ...(phase ? { phase } : {}), ...(braked ? { braked } : {}) },
     log,
     weeks: club.training.weeks + boost,
   };
