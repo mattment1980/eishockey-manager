@@ -270,4 +270,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Fitness und Belastung (P-25)', 'LOAD.PHYSIO.MAX', 'Frische: Erholung beim besten Physio', 1, 1.3, 0.05, 'P-25 F27 a: Faktor bei Wert 20'),
   P('Fitness und Belastung (P-25)', 'LOAD.BRAKE.build', 'Bremse des Co-Trainers im Aufbau (Frische unter)', 70, 90, 1, 'P-25 F29: mittlere Frische der Aufgestellten, unter der aus Aufbau Halten wird'),
   P('Fitness und Belastung (P-25)', 'LOAD.BRAKE.hold', 'Bremse des Co-Trainers im Halten (Frische unter)', 70, 90, 1, 'P-25 F29: unter diesem Wert wird aus Halten Zuspitzen'),
+  P('Fitness und Belastung (P-25)', 'LOAD.ROTATION.dose', 'Rotation: Vorgabe „dosiert“ unter Frische', 70, 95, 1, 'P-25 F16: Vorgabe der Teamregel (KI und neuer Manager-Verein)'),
+  P('Fitness und Belastung (P-25)', 'LOAD.ROTATION.rest', 'Rotation: Vorgabe „Pause“ unter Frische', 70, 95, 1, 'P-25 F16: Vorgabe der Teamregel'),
+  P('Fitness und Belastung (P-25)', 'LOAD.ROTATION_GAP', 'Rotation: „fast gleich stark“ (Stärkepunkte)', 0, 1.5, 0.05, 'P-25 F35: so viel schwächer darf Ersatz bzw. Tauschpartner sein, damit der Co-Trainer schont'),
 ];

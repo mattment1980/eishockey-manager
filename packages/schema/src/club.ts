@@ -9,7 +9,7 @@ import { ClubStadiumSchema, StandValuesSchema } from './stadium.ts';
 import { ClubVenueSchema } from './venue.ts';
 import { ClubAgentsSchema } from './market.ts';
 import { ClubBusinessSchema } from './business.ts';
-import { TrainingSchema } from './training.ts';
+import { TrainingSchema, RotationSchema, LoadLevelSchema } from './training.ts';
 import { ClubSummerSchema } from './offseason.ts';
 import { ClubFeedSchema } from './feed.ts';
 import { ClubMagazineSchema } from './magazine.ts';
@@ -249,6 +249,10 @@ export const ClubSchema = z.object({
   familiarity: z.record(z.number()).default({}),
   /** Training: Wochenplan, Einzeltraining, letzte Woche */
   training: TrainingSchema.default({}),
+  /** Rotationsregel des Vereins (P-25); fehlt = Vorgabe */
+  rotation: RotationSchema.optional(),
+  /** Belastungsstufe je Spieler (P-25), übersteuert die Regel; fehlt ein Spieler, gilt „voll“ */
+  loadLevels: z.record(LoadLevelSchema).optional(),
   /** Fanstimmung und Sponsorenzufriedenheit */
   mood: ClubMoodSchema.default({}),
   /** Termine und Zufallsereignisse */

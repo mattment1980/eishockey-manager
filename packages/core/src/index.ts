@@ -79,6 +79,7 @@ export {
   startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect, expectedGame, lineupDefense, winExpectation,
   weekStatus, withInjury,
   conditioningPace, conditioningTarget, stepConditioning, coachLoadPlan, phaseIntensities, plannedPhase, weekPhase,
+  type RotationMove, rotatePlan, rotationOf,
 } from './training/index.ts';
 export {
   BANDS, FAMILIES, type OfferResponse, afterSigning, availability, chargeFee, checkLimits, clauseValue, countingShare,

@@ -15,6 +15,7 @@ export {
   coverInjuries, coverLineup, coverPlan, gameInjuries, healInjuries, injuredCount, injuryLabel, lineupIssues, lineupStuck,
   makeInjury, matchReady, medicalFactors, prognosisText, serveSuspensions, withInjury,
 } from './injuries.ts';
+export { type RotationMove, clearRest, rotatePlan, rotationOf, setLoadLevel, setRotationRule } from './rotation.ts';
 export { rolePerf } from './seasonScore.ts';
 export {
   PLANS, PLAN_GROUPS, type PlanGroup, applyVacationMorale, cancelRetrain, coachPlans, isRestPlan, overallAt, planById,

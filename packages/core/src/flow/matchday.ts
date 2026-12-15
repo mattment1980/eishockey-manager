@@ -39,7 +39,7 @@ import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
 import { isGameOfSeason, EVT } from '../effects/index.ts';
 
-import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck } from '../training/index.ts';
+import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, clearRest, rotatePlan } from '../training/index.ts';
 import { leagueOf, regularTable } from '../competition/index.ts';
 import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from '../base/index.ts';
 import { countsYoungToi } from '../academy/index.ts';
@@ -80,11 +80,15 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
   return plan;
 }
 
+/** Aufstellung für ein Spiel: Ausfälle ersetzt; mit P-25 dazu Pausen und dosierte Einsätze (Stufen je Spieler, Teamregel) */
+const gamePlan = (world: World, c: Club, plan: Matchplan, roster: Player[], date: string): Matchplan =>
+  (p25On() ? rotatePlan(world, c, plan, roster, date).plan : coverPlan(plan, roster, date, coverCheck(world, c.id, roster), coachGrid(world, c.id)).plan);
+
 /** Personalnot eines Vereins für ein Spiel (S-16): Aufstellung nach „KI stellt auf“, dann drei Sturmreihen / Nachwuchs */
 export function shortageFor(world: World, clubId: string, fixture: Fixture) {
   const c = clubOf(world, clubId)!;
   const roster = squadOf(world, c.id);
-  const plan = coverPlan(planFor(world, c, fixture), roster, fixture.date, coverCheck(world, c.id, roster), coachGrid(world, c.id)).plan;
+  const plan = gamePlan(world, c, planFor(world, c, fixture), roster, fixture.date);
   return applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date), tempStrength(world, c));
 }
 
@@ -121,7 +125,7 @@ export function matchInputFor(world: World, fixture: Fixture, homeEdge?: number)
     if (c.controller.type === 'ai' && !(plan.rules ?? []).length) plan = { ...plan, rules: defaultRules() };
     const roster = squadOf(world, c.id);
     // Verletzte ersetzen, angeschlagene Spieler mit Abzug
-    plan = coverPlan(plan, roster, fixture.date, coverCheck(world, c.id, roster), coachGrid(world, c.id)).plan;
+    plan = gamePlan(world, c, plan, roster, fixture.date);
     // Personalnot (S-16): drei Sturmreihen, dann Nachwuchs-Platzhalter (nur für dieses Spiel)
     const short = applyShortage(plan, roster, c, fixture, world.players.find((p) => p.position !== 'G'), shortageYouth(world, c, fixture.date), tempStrength(world, c));
     plan = short.plan;
@@ -395,6 +399,8 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     if (p12On()) w = gameTriggers(w, games, date); // P-12 b3a: ausgelöste Anlässe nach den Spielen
     // Fitness, Form und Taktik-Eingespieltheit
     w = updateCondition(w, games);
+    // „Pause“ gilt für ein Spiel (P-25)
+    if (p25On()) w = clearRest(w, new Set(games.flatMap((g) => [g.fixture.home, g.fixture.away])));
     w = gameInjuries(w, games, date);
     w = serveSuspensions(w, played);
     w = updateMoods(w, games);

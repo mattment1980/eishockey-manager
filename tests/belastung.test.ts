@@ -1,7 +1,7 @@
 /** Tests: Fitness und Belastung (P-25, Konzept docs/p25-fitness-belastung.md) – Kondition, Frische und die Fitness als Rechengröße */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, addDays, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, freshOf, mondayOf, phaseIntensities, plannedPhase, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
-import type { Club, Player, TrainingIntensity, TrainingUnit, World } from '@ehm/schema';
+import { CONFIG, addDays, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, freshOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
+import type { Club, LoadLevel, Player, TrainingIntensity, TrainingUnit, World } from '@ehm/schema';
 import { LAB, generateWorld } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
@@ -253,4 +253,88 @@ describe('Belastungsphasen und Saisonplan (P-25 Schritt 2)', () => {
   it('Schalter aus: kein Saisonplan', () => {
     expect(runCommand(w0, club0.id, 'setLoadPlan', []).error).toBeTruthy();
   });
+});
+
+describe('Rotation (P-25 Schritt 3)', () => {
+  const w0 = startWorld(2026, { singleLeague: true });
+  const club0 = w0.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
+  const plan0 = club0.matchplan!;
+  const date = w0.date;
+  const star = plan0.forwardLines[0][1];
+  const dressed = new Set([...plan0.forwardLines.flat(), ...plan0.defensePairs.flat(), ...plan0.goalies]);
+  const starP = w0.players.find((p) => p.id === star)!;
+  const bench = squadOf(w0, club0.id).filter((p) => !dressed.has(p.id) && p.position !== 'G' && p.position !== 'LD' && p.position !== 'RD');
+  /** Welt: alle frisch, der Mittelstürmer der ersten Reihe mit `fresh`; ein Bankspieler so stark wie er × `subFactor`, die übrigen Bankstürmer schwach */
+  const setup = (fresh: number, subFactor: number, levels: Record<string, LoadLevel> = {}): { w: World; club: Club; sub: string } => {
+    const sub = bench[0].id;
+    const scale = (sk: Player['skater'], f: number) => Object.fromEntries(Object.entries(sk).map(([k, v]) => [k, v * f])) as Player['skater'];
+    const players = w0.players.map((p) => {
+      if (p.contract?.clubId !== club0.id) return p;
+      const c = { ...p.condition, freshness: p.id === star ? fresh : 96, conditioning: 75, form: 50, morale: 60 };
+      if (p.id === sub) return { ...p, position: starP.position, nationalities: starP.nationalities, birthDate: starP.birthDate, skater: scale(starP.skater, subFactor), condition: c, injury: null, suspended: 0 };
+      if (bench.some((b) => b.id === p.id)) return { ...p, skater: scale(p.skater, 0.5), condition: c };
+      return { ...p, condition: c, injury: null, suspended: 0 };
+    });
+    const clubs = w0.clubs.map((c) => (c.id === club0.id ? { ...c, loadLevels: levels } : c));
+    const w = { ...w0, players, clubs };
+    return { w, club: clubs.find((c) => c.id === club0.id)!, sub };
+  };
+  const run = (x: { w: World; club: Club }) => rotatePlan(x.w, x.club, plan0, squadOf(x.w, club0.id), date);
+
+  it('Vorgabe 84 / 78 %; KI-Vereine rotieren von selbst, der Manager nur auf seine Wahl', () => {
+    expect(rotationOf(club0)).toEqual({ ...L.ROTATION, auto: true });
+    expect(rotationOf({ ...club0, controller: { type: 'human' } } as Club).auto).toBe(false);
+  });
+
+  it('ohne Kandidaten bleibt die Aufstellung stehen', () => on(() => {
+    const r = run(setup(96, 1));
+    expect(r.moves).toEqual([]);
+    expect(r.plan).toEqual(plan0);
+  }));
+
+  it('müder Spieler pausiert bei fast gleich starkem Ersatz – bei deutlich schwächerem spielt er', () => on(() => {
+    const ok = setup(L.ROTATION.rest - 3, 1);
+    const r = run(ok);
+    expect(r.moves).toContainEqual({ playerId: star, kind: 'rest', by: 'coach', with: ok.sub });
+    expect(r.plan.forwardLines[0][1]).toBe(ok.sub);
+    expect([...r.plan.powerPlay, ...r.plan.penaltyKill].flatMap((u) => [...u.forwards, ...u.defense])).not.toContain(star);
+    const weak = run(setup(L.ROTATION.rest - 3, 0.8));
+    expect(weak.moves.filter((m) => m.kind === 'rest')).toEqual([]);
+    expect([...weak.plan.forwardLines.flat()]).toContain(star);
+  }));
+
+  it('dosiert: eine Reihe tiefer und keine Über- und Unterzahl – von der Regel nur bei fast gleich starkem Tauschpartner', () => on(() => {
+    const forced = run(setup(96, 0.5, { [star]: 'dosed' }));
+    const partner = plan0.forwardLines[1][1];
+    expect(forced.moves).toEqual([{ playerId: star, kind: 'dosed', by: 'manager', with: partner }]);
+    expect(forced.plan.forwardLines[1][1]).toBe(star);
+    expect(forced.plan.forwardLines[0][1]).toBe(partner);
+    expect([...forced.plan.powerPlay, ...forced.plan.penaltyKill].flatMap((u) => [...u.forwards, ...u.defense])).not.toContain(star);
+    // Regel: zwischen dose und rest, Tauschpartner so stark wie er
+    const base = setup(L.ROTATION.dose - 2, 0.5);
+    const equal: World = { ...base.w, players: base.w.players.map((p) => (p.id === partner ? { ...p, position: starP.position, skater: starP.skater } : p)) };
+    const byRule = rotatePlan(equal, base.club, plan0, squadOf(equal, club0.id), date);
+    expect(byRule.moves).toContainEqual({ playerId: star, kind: 'dosed', by: 'coach', with: partner });
+    const far: World = { ...base.w, players: base.w.players.map((p) => (p.id === partner ? { ...p, skater: Object.fromEntries(Object.entries(starP.skater).map(([k, v]) => [k, v * 0.8])) as Player['skater'] } : p)) };
+    expect(rotatePlan(far, base.club, plan0, squadOf(far, club0.id), date).moves).toEqual([]);
+  }));
+
+  it('Stufen übersteuern die Regel: geschützt wird nie rotiert, Pause gilt auch bei schwachem Ersatz und nur für ein Spiel', () => on(() => {
+    expect(run(setup(60, 1, { [star]: 'protected' })).moves).toEqual([]);
+    const forced = setup(96, 0.8, { [star]: 'rest' });
+    expect(run(forced).moves).toEqual([{ playerId: star, kind: 'rest', by: 'manager', with: forced.sub }]);
+    // der Manager-Verein ohne „Co-Trainer rotiert“: nur gesetzte Stufen wirken
+    const human = setup(60, 1);
+    expect(rotatePlan(human.w, { ...human.club, controller: { type: 'human' } } as Club, plan0, squadOf(human.w, club0.id), date).moves).toEqual([]);
+  }));
+
+  it('Eingaben: Regel in Grenzen, Stufe nur für eigene Spieler, „voll“ entfernt den Eintrag', () => on(() => {
+    const r = runCommand(w0, club0.id, 'setRotationRule', { dose: 99, rest: 50, auto: false });
+    expect(r.world.clubs.find((c) => c.id === club0.id)!.rotation).toEqual({ dose: L.ROTATION_MAX, rest: L.ROTATION_MIN, auto: false });
+    const l = runCommand(w0, club0.id, 'setLoadLevel', star, 'protected').world;
+    expect(l.clubs.find((c) => c.id === club0.id)!.loadLevels).toEqual({ [star]: 'protected' });
+    expect(runCommand(l, club0.id, 'setLoadLevel', star, 'full').world.clubs.find((c) => c.id === club0.id)!.loadLevels).toEqual({});
+    const other = w0.players.find((p) => p.contract && p.contract.clubId !== club0.id)!;
+    expect(runCommand(w0, club0.id, 'setLoadLevel', other.id, 'rest').error).toBeTruthy();
+  }));
 });

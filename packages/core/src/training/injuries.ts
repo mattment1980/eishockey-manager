@@ -189,15 +189,17 @@ export function healInjuries(world: World, date: string): World {
 /**
  * Aufstellung ohne nicht einsetzbare Spieler: Ausfälle werden durch den besten freien Spieler
  * derselben Gruppe ersetzt (Sturm, Verteidigung, Tor). Gibt den Plan und die Wechsel zurück.
+ * Findet sich kein Ersatz, bleibt der Spieler in der Aufstellung.
  */
-export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?: { rules: CheckRules; ctx: CheckContext }, grid?: number): { plan: Matchplan; swaps: { out: string; in: string }[] } {
+export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?: { rules: CheckRules; ctx: CheckContext }, grid?: number, rest?: ReadonlySet<string>): { plan: Matchplan; swaps: { out: string; in: string }[] } {
   const byId = new Map(roster.map((p) => [p.id, p]));
   const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
-  const missing = [...dressed].filter((id) => { const p = byId.get(id); return !p || !isAvailable(p, date); });
+  // `rest`: Spieler, die heute pausieren (Rotation, P-25) – sie werden wie Ausfälle ersetzt und kommen nicht als Ersatz in Frage
+  const missing = [...dressed].filter((id) => { const p = byId.get(id); return !p || !isAvailable(p, date) || !!rest?.has(id); });
   if (!missing.length) return { plan, swaps: [] };
   const group = groupOf;
   const used = new Set(dressed);
-  const free = roster.filter((p) => !used.has(p.id) && isAvailable(p, date)).sort((a, b) => overall(b) - overall(a));
+  const free = roster.filter((p) => !used.has(p.id) && isAvailable(p, date) && !rest?.has(p.id)).sort((a, b) => overall(b) - overall(a));
   /** Platz des Ausfalls in der Aufstellung – der Ersatz wird für genau diesen Platz gesucht (S-20) */
   const slotOf = (id: string): Position => {
     for (const l of plan.forwardLines) { const k = l.indexOf(id); if (k >= 0) return F_SLOTS[k]; }

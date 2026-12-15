@@ -55,10 +55,10 @@ export const LOAD = {
 
   /**
    * Frische: Erholung je Tag als Anteil des Rückstands auf 100 % (vor Kondition, Physio, Wochenbelastung); Spanne 0,1–0,3.
-   * Startwert = bisherige Erholung bei mittlerer Ausdauer; im Rauchtest so einstellen, dass ein Standardplan mit 2 Spielen je Woche
-   * am Spieltag ≈ 92 % ergibt. (P-25 F14)
+   * 0,23 nach dem Rauchtest (eine Liga, eine Saison): 2 Spiele je Woche ≈ 91 %, 3 Spiele ≈ 86 %, Vielspieler ≈ 84 %, Fitness ≈ 69;
+   * darunter bremst der Co-Trainer zu oft (0,20: jede sechste Woche). (P-25 F14)
    */
-  FRESH_RECOVER: 0.2,
+  FRESH_RECOVER: 0.23,
   /** Kondition statt Ausdauer: Erholung × RECOVER_K, Verbrauch (Spiel und Training) × DRAIN_K, linear über K_BAND (Kondition), außerhalb begrenzt; Spanne Faktoren 0,5–1,5 (P-25 F14) */
   K_BAND: [55, 95] as [number, number],
   RECOVER_K: [0.75, 1.25] as [number, number],
@@ -71,6 +71,18 @@ export const LOAD = {
    * sanfter (Aufbau → Halten, Halten → Zuspitzen); sichtbar und vom Manager zurücknehmbar. Spanne 70–90 (P-25 F29)
    */
   BRAKE: { build: 78, hold: 80 } as Partial<Record<'build' | 'hold' | 'peak' | 'recover', number>>,
+  /**
+   * Rotation: Vorgabe der Teamregel (Frische in %) – unter `dose` Kandidat für „dosiert“, unter `rest` für „Pause“; einstellbar
+   * zwischen ROTATION_MIN und ROTATION_MAX. Die Schwellen benennen nur Kandidaten. (P-25 F16)
+   */
+  ROTATION: { dose: 84, rest: 78 },
+  ROTATION_MIN: 70, ROTATION_MAX: 95,
+  /**
+   * Stärkeprüfung der Rotation: Der Co-Trainer schont einen Kandidaten nur, wenn der Ersatz (Pause) bzw. der Tauschpartner eine Reihe
+   * tiefer (dosiert) nach seiner Schätzung höchstens so viele Stärkepunkte (Anzeige 1–20) schwächer ist als der Müde heute.
+   * Größer = er rotiert öfter; Spanne 0–1,5 (P-25 F35)
+   */
+  ROTATION_GAP: 0.3,
   /** Saisonplan: Ab diesem Wert (1–20) legt der Co-Trainer die Phasen nach dem echten Spielplan (spielfreie Wochen = Aufbau), darunter nach Schablone; Spanne 1–20 (P-25 F6) */
   PLAN_GOOD_FROM: 10,
   /** Saisonplan: so viele Wochen vor den Playoffs beginnt das Zuspitzen; Spanne 1–4 (P-25 F6) */

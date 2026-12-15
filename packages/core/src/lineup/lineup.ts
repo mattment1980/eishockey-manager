@@ -209,16 +209,19 @@ export function dayStrength(plan: Matchplan, byId: Map<string, Player>): number 
  * Aufstellung für ein Spiel absichern: Über- und Unterzahlformationen sowie Penaltyschützen dürfen nur
  * Spieler enthalten, die auch in den Reihen stehen (sonst fehlen sie in der Simulation).
  * Fehlende werden durch die passendsten aufgestellten Spieler ersetzt. Unveränderte Pläne bleiben dasselbe Objekt.
+ * Sind zu wenige andere da, bleibt ein Spieler aus `noSpecial` in seiner Formation.
  */
-export function sanitizePlan(plan: Matchplan, byId: Map<string, Player>): Matchplan {
+export function sanitizePlan(plan: Matchplan, byId: Map<string, Player>, noSpecial?: ReadonlySet<string>): Matchplan {
   const fw = plan.forwardLines.flat(), df = plan.defensePairs.flat();
   const dressed = new Set([...fw, ...df]);
   const units = [...plan.powerPlay, ...plan.penaltyKill];
-  const ok = units.every((u) => [...u.forwards, ...u.defense].every((id) => dressed.has(id))) && plan.shootout.every((id) => dressed.has(id));
+  // `noSpecial`: aufgestellte Spieler, die heute keine Über- und Unterzahl spielen (dosiert, P-25)
+  const special = (id: string) => dressed.has(id) && !noSpecial?.has(id);
+  const ok = units.every((u) => [...u.forwards, ...u.defense].every(special)) && plan.shootout.every((id) => dressed.has(id));
   if (ok) return plan;
   // Ersatz nur aus aufgestellten Spielern, die im Kader sind: Ein Abgang, für den es keinen Ersatz gab (`coverPlan`), steht noch in
   // den Reihen, kann aber keine Formation füllen (sonst Absturz beim Sortieren; P-26: aufgefallen bei KI-Vereinen mit zu kleinem Kader)
-  const known = (ids: string[]) => ids.filter((id) => byId.has(id));
+  const known = (ids: string[]) => ids.filter((id) => byId.has(id) && !noSpecial?.has(id));
   const rate = (f: (p: Player) => number) => (a: string, b: string) => f(byId.get(b)!) - f(byId.get(a)!);
   const fix = (unit: string[], pool: string[], sort: (a: string, b: string) => number) => {
     const inPool = new Set(pool);

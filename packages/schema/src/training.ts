@@ -19,6 +19,13 @@ export type LoadPhase = z.infer<typeof LoadPhaseSchema>;
 /** Abschnitt des Saisonplans: ab diesem Montag gilt die Phase */
 export const LoadPlanEntrySchema = z.object({ from: z.string(), phase: LoadPhaseSchema });
 export type LoadPlanEntry = z.infer<typeof LoadPlanEntrySchema>;
+/** Belastungsstufe eines Spielers (P-25): voll (Regel des Co-Trainers gilt), dosiert, Pause im nächsten Spiel, geschützt (nie automatisch rotiert) */
+export const LOAD_LEVELS = ['full', 'dosed', 'rest', 'protected'] as const;
+export const LoadLevelSchema = z.enum(LOAD_LEVELS);
+export type LoadLevel = z.infer<typeof LoadLevelSchema>;
+/** Rotationsregel eines Vereins (P-25): Frische in %, unter der ein Spieler Kandidat für „dosiert“ bzw. „Pause“ ist; `auto`: der Co-Trainer rotiert von selbst */
+export const RotationSchema = z.object({ dose: z.number(), rest: z.number(), auto: z.boolean() });
+export type Rotation = z.infer<typeof RotationSchema>;
 export const AutoPickSchema = z.enum(['rotate', 'formweak', 'talent', 'young']);
 export type AutoPick = z.infer<typeof AutoPickSchema>;
 

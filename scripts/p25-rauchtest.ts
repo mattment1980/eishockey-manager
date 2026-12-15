@@ -7,7 +7,7 @@
  * beginnt, ist dann noch nicht eingerechnet.
  */
 import { generateWorld, advanceOffseason, LAB } from '@ehm/data';
-import { addDays, advanceDays, conditioningBase, fitnessOf, injuredCount, mondayOf, offseasonPhase, seasonRunning } from '@ehm/core';
+import { addDays, advanceDays, conditioningBase, fitnessOf, injuredCount, mondayOf, offseasonPhase, rotatePlan, seasonRunning, squadOf } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
 
 const args = process.argv.slice(2);
@@ -24,7 +24,7 @@ const S = {
   fresh: new Map<string, number[]>(), fit: [] as number[], line1: [] as number[], heavy: [] as number[],
   cond: new Map<string, number[]>(), condOverBase: new Map<string, number[]>(), injured: [] as number[],
   phase: new Map<string, number>(), braked: 0, weeks: 0, brakeRun: new Map<string, number>(), brakeRunMax: new Map<string, number>(),
-  low: 0, games: 0,
+  low: 0, games: 0, rotRest: 0, rotDosed: 0, rotGames: 0, rotByClub: new Map<string, number>(),
 };
 const push = (m: Map<string, number[]>, k: string, v: number) => { const a = m.get(k); if (a) a.push(v); else m.set(k, [v]); };
 
@@ -51,6 +51,11 @@ function sample(w: World, tag: string): void {
         const top = sk.filter((p) => (p.iceAvg ?? 0) > 25);
         if (top.length) S.heavy.push(mean(top.map((p) => p.condition.freshness)));
         S.games++;
+        // Rotation: was der Co-Trainer für dieses Spiel ändern würde (Stand Vorabend)
+        const moves = rotatePlan(w, club, plan, squadOf(w, club.id), tomorrow).moves.filter((m) => m.by === 'coach');
+        S.rotRest += moves.filter((m) => m.kind === 'rest').length;
+        S.rotDosed += moves.filter((m) => m.kind === 'dosed').length;
+        if (moves.length) { S.rotGames++; S.rotByClub.set(id, (S.rotByClub.get(id) ?? 0) + 1); }
         if (fr < 78) S.low++;
         push(S.cond, tomorrow.slice(0, 7), mean(sk.map((p) => p.condition.conditioning)));
         push(S.condOverBase, tomorrow.slice(0, 7), mean(sk.map((p) => p.condition.conditioning - conditioningBase(p))));
@@ -96,6 +101,10 @@ console.log('\nTrainingswochen nach Phase');
 for (const [k, v] of [...S.phase].sort()) console.log(`  ${k.padEnd(14)} ${String(v).padStart(5)}  (${((100 * v) / Math.max(1, S.weeks)).toFixed(1)} %)`);
 const runs = [...S.brakeRunMax.values()];
 console.log(`  vom Co-Trainer gebremst: ${S.braked} von ${S.weeks} Wochen (${((100 * S.braked) / Math.max(1, S.weeks)).toFixed(1)} %); längste Folge je Verein Ø ${f1(mean(runs))}, höchstens ${Math.max(0, ...runs)}`);
+{
+  const per = [...S.rotByClub.values()];
+  console.log(`\nRotation des Co-Trainers (Stand Vorabend): in ${S.rotGames} von ${S.games} Mannschaftsspielen (${((100 * S.rotGames) / Math.max(1, S.games)).toFixed(1)} %) · Pausen ${S.rotRest}, dosiert ${S.rotDosed} · je Verein ${per.length ? Math.min(...per) : 0}–${per.length ? Math.max(...per) : 0} Spiele`);
+}
 console.log(`\nVerletzte je Team (montags): Ø ${f1(mean(S.injured))}, höchstens ${f1(Math.max(...S.injured))}  (Risiko wird erst in Schritt 4 umgestellt)`);
 
 if (!short) {
