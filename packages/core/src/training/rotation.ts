@@ -1,6 +1,6 @@
 import type { Club, LoadLevel, Matchplan, Player, Position, Rotation, World } from '@ehm/schema';
 import { LOAD_LEVELS } from '@ehm/schema';
-import { clamp, coachGrid, estimatedRating, freshOf, isAvailable, isHuman, mondayOf, p25On, playClubId, squadOf, updateClub } from '../base/index.ts';
+import { clamp, coachGrid, compOf, estimatedRating, freshOf, isAvailable, isHuman, mondayOf, p25On, playClubId, squadOf, updateClub } from '../base/index.ts';
 import { D_SLOTS, F_SLOTS, coverCheck, sanitizePlan, slotPick } from '../lineup/index.ts';
 import { LOAD } from '../config/load.ts';
 import { coverPlan } from './injuries.ts';
@@ -43,7 +43,11 @@ export function rotatePlan(world: World, club: Club, plan: Matchplan, roster: Pl
   const cover = (rest?: ReadonlySet<string>) => coverPlan(plan, roster, date, check, grid, rest);
   const levels = club.loadLevels ?? {};
   const rule = rotationOf(club);
-  const levelOf = (id: string): LoadLevel => levels[id] ?? 'full';
+  // KI in den Playoffs: die ersten beiden Sturmreihen, die ersten beiden Verteidigerpaare und der Torhüter sind geschützt (F18)
+  const keep = !isHuman(club) && compOf(world, club.id)?.finalStandings
+    ? new Set([...plan.forwardLines.slice(0, 2).flat(), ...plan.defensePairs.slice(0, 2).flat(), ...plan.goalies])
+    : null;
+  const levelOf = (id: string): LoadLevel => levels[id] ?? (keep?.has(id) ? 'protected' : 'full');
   const byId = new Map(roster.map((p) => [p.id, p]));
   const gap = LOAD.ROTATION_GAP * 10;
   const moves: RotationMove[] = [];

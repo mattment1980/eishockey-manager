@@ -20,5 +20,7 @@ export function teamFundLeft(world: World, clubId: string): number {
   const scale = moneyScale(club);
   const from = `${world.season}-07-01`;
   const spent = club.events.done.filter((d) => d.date >= from).reduce((s, d) => s + (fundCost(d.id) ?? 0) * scale, 0);
-  return Math.max(0, revenueOf(club) * TEAM_FUND[club.profile] - spent);
+  // Spezialklinik (P-25) geht aus demselben Topf
+  const clinic = club.loadMoney?.season === world.season ? club.loadMoney.clinic : 0;
+  return Math.max(0, revenueOf(club) * TEAM_FUND[club.profile] - spent - clinic);
 }

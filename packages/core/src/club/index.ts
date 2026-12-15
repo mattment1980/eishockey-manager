@@ -4,6 +4,7 @@ export {
   type GemTier, addAgentCall, agentDay, answerAgent, leagueMean, markTryoutSeen, openAgentCalls, tryoutFee, tryoutsEnding,
 } from './agents.ts';
 export { aiBusinessChoice } from './businessAi.ts';
+export { aiClinic, aiLoadWeek, loadBudgetFor } from './loadAi.ts';
 export {
   activeSearches, addSearch, directorReports, directorWeek, markReportsSeen, matchesSearch, moveSearch, openReports,
   removeSearch, scoutingRound, uncoveredNeeds, updateSearch,

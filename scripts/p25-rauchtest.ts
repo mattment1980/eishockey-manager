@@ -119,6 +119,17 @@ console.log(`  vom Co-Trainer gebremst: ${S.braked} von ${S.weeks} Wochen (${((1
   const per = [...S.rotByClub.values()];
   console.log(`\nRotation des Co-Trainers (Stand Vorabend): in ${S.rotGames} von ${S.games} Mannschaftsspielen (${((100 * S.rotGames) / Math.max(1, S.games)).toFixed(1)} %) · Pausen ${S.rotRest}, dosiert ${S.rotDosed} · je Verein ${per.length ? Math.min(...per) : 0}–${per.length ? Math.max(...per) : 0} Spiele`);
 }
+{
+  const clubs = w.clubs.filter((c) => c.matchplan);
+  const lv = [0, 1, 2, 3].map((l) => clubs.filter((c) => (c.diagnostics ?? 0) === l).length);
+  const camps = clubs.flatMap((c) => (c.shortCamps ?? []).filter((x) => x.season === w.season));
+  const kinds = new Map<string, number>();
+  for (const c of camps) kinds.set(c.kind, (kinds.get(c.kind) ?? 0) + 1);
+  const DIAG = [0, 25000, 60000, 120000];
+  const money = clubs.map((c) => DIAG[c.diagnostics ?? 0] + (c.shortCamps ?? []).filter((x) => x.season === w.season && x.done).reduce((t, x) => t + x.days * 10000, 0) + (c.loadMoney?.season === w.season ? c.loadMoney.clinic : 0));
+  console.log(`\nGeld der KI für Belastungssteuerung (Saison): Ø ${Math.round(mean(money) / 1000)} T€ je Verein, höchstens ${Math.round(Math.max(...money) / 1000)} T€ · ohne Ausgaben ${money.filter((m) => !m).length} von ${clubs.length} Vereinen`);
+  console.log(`  Diagnostik Stufe 0/1/2/3: ${lv.join(' / ')} Vereine · Kurz-Trainingslager ${camps.length} (${[...kinds].map(([k, v]) => `${k} ${v}`).join(', ') || '–'}) · Spezialklinik Ø ${Math.round(mean(clubs.map((c) => (c.loadMoney?.season === w.season ? c.loadMoney.clinic : 0))) / 1000)} T€`);
+}
 console.log(`\nVerletzte je Team (montags, mit Aufbau): Ø ${f1(mean(S.injured))}, höchstens ${f1(Math.max(...S.injured))}`);
 console.log(`  je Team und Tag: verletzt oder angeschlagen ohne Aufbau ${(S.outDays / Math.max(1, S.clubDays)).toFixed(2)} · im Aufbau ${(S.rehabDays / Math.max(1, S.clubDays)).toFixed(2)}`);
 {

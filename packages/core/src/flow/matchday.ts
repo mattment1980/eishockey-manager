@@ -7,7 +7,7 @@ import { tripOf } from '../business/index.ts';
 import { finishBuilds, expireTempUps } from '../academy/index.ts';
 import { finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
-import { agentDay, aiCoachChanges, aiReleaseTroublemakers } from '../club/index.ts';
+import { agentDay, aiClinic, aiCoachChanges, aiLoadWeek, aiReleaseTroublemakers } from '../club/index.ts';
 import { calmOf, outsidePressures } from '../team/index.ts';
 import { boardAfterGames } from '../board/index.ts';
 import { fireTrigger, gameTriggers } from './lageEvents.ts';
@@ -303,7 +303,8 @@ export function prepareDay(world: World): World {
   // Genesene zurück
   w = healInjuries(w, date);
   // Angeschlagene: Weg wählen (einsetzen, warten, Aufbau), Spezialklinik buchen (P-25)
-  if (p25On()) w = shortCampDay(medicalRound(w, date), date);
+  // dazu KI: Spezialklinik aus dem Topf der Vereinsführung, montags Planung und Buchung der Kurz-Trainingslager
+  if (p25On()) w = shortCampDay(aiLoadWeek(aiClinic(medicalRound(w, date), date), date), date);
   // K-18 Stufe 2: Förderlizenzen – Rückkehr, KI-Rückruf (montags), Eiszeit-Zusage (Monatswechsel)
   w = loanDay(w, date);
   // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen

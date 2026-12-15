@@ -1,5 +1,5 @@
 import type { Injury, World } from '@ehm/schema';
-import { addDays, bookExpense, clamp, clubOf, compOf, daysBetween, injuryStatus, isHuman, playClubId, p25On, squadOf } from '../base/index.ts';
+import { addDays, bookExpense, clamp, clubOf, compOf, daysBetween, injuryStatus, isHuman, playClubId, p25On, squadOf, updateClub } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
 import { INJ } from '../config/injuries.ts';
 
@@ -99,7 +99,10 @@ export function medicalRound(world: World, date: string): World {
       w = setInjury(w, p.id, (i) => end(i, date, 'play'));
     }
     const now = w.players.find((x) => x.id === p.id)?.injury;
-    if (now?.rehab?.kind === 'clinic' && date < now.out) w = bookExpense(w, club.id, 'medical', INJ.CLINIC_PER_DAY, 'clinic');
+    if (now?.rehab?.kind === 'clinic' && date < now.out) {
+      w = bookExpense(w, club.id, 'medical', INJ.CLINIC_PER_DAY, 'clinic');
+      w = updateClub(w, club.id, (c) => { const m = c.loadMoney?.season === world.season ? c.loadMoney : { season: world.season, camps: 0, clinic: 0 }; return { ...c, loadMoney: { ...m, clinic: m.clinic + INJ.CLINIC_PER_DAY } }; });
+    }
   }
   return w;
 }

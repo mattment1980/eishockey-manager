@@ -104,6 +104,23 @@ export const LOAD = {
   /** Ereignisse: Beträge der Wirkung „fitness“ treffen die Frische × Faktor (die Frische wirkt nur mit dem Anteil der Kondition auf die Fitness); Spanne 1–1,6 (P-25 F14) */
   EVENT_FRESH: 1.35,
 
+  /** Höhentraining: Der Deckel des Ziels steigt um diesen Wert bei einer vollen Lagerwoche (anteilig nach Lagertagen); Spanne 0–10 (P-25 Schritt 5, Matthias 15.12.2026) */
+  ALTITUDE_CAP: 5,
+  /**
+   * KI: Geld für Belastungssteuerung aus dem Etat, vor der Saison nach Saisonziel – Stufe der Leistungsdiagnostik und Zahl der
+   * Kurz-Trainingslager (je AI_CAMP_DAYS Tage). Bezahlt wird nur, was über der Untergrenze des Kontokorridors Platz hat, und nur
+   * ohne Eskalation. (P-25 F18)
+   */
+  AI_DIAGNOSTICS: { title: 3, semifinal: 3, quarterfinal: 2, prePlayoffs: 1, survival: 0 } as Record<string, number>,
+  AI_CAMPS: { title: 2, semifinal: 2, quarterfinal: 1, prePlayoffs: 0, survival: 0 } as Record<string, number>,
+  AI_CAMP_DAYS: 4,
+  /** KI bucht „Regeneration“ statt „Teambuilding“, wenn die erwartete Frische vor dem nächsten Spiel unter diesem Wert liegt oder die Playoffs anstehen; Spanne 80–95 */
+  AI_CAMP_REGEN_BELOW: 88,
+  /** KI: Spezialklinik nur für Spieler unter den besten … Feldspielern des Kaders (Stammspieler) bzw. den ersten Torhüter; aus dem Topf der Vereinsführung */
+  AI_CLINIC_TOP: 10,
+  /** KI: Einzeltraining „Kondition“ für aufgestellte Spieler, deren Kondition um mehr als diesen Wert unter dem Schnitt der Aufgestellten liegt; Spanne 5–20 (P-25 F18) */
+  AI_INDIVIDUAL_GAP: 10,
+
 };
 
 /**

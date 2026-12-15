@@ -257,6 +257,8 @@ export const ClubSchema = z.object({
   diagnostics: z.number().int().min(0).max(3).optional(),
   /** Kurz-Trainingslager in der Saison (P-25) */
   shortCamps: z.array(ShortCampSchema).optional(),
+  /** Geld für Belastungssteuerung in dieser Saison (P-25): geplante Kurz-Trainingslager (KI, aus dem Etat) und Ausgaben für die Spezialklinik */
+  loadMoney: z.object({ season: z.number().int(), camps: z.number().int(), clinic: z.number(), planned: z.boolean().optional() }).optional(),
   /** Fanstimmung und Sponsorenzufriedenheit */
   mood: ClubMoodSchema.default({}),
   /** Termine und Zufallsereignisse */

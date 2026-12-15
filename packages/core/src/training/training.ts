@@ -20,6 +20,7 @@ import { gameDatesInWeek, unitsDropped } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { TRAIN, INTENSITY, DEV_SHARE, COACH_INTENSITIES } from '../config/training.ts';
+import { LOAD } from '../config/load.ts';
 
 /**
  * Training (Meilenstein 8, Konzept „training“):
@@ -80,9 +81,12 @@ export function coachPlan(world: World, club: Club, start: string): TrainingUnit
   const games = gamesInWeek(world, club.id, start);
   const roster = squadOf(world, club.id);
   let ints: TrainingIntensity[];
+  let build = false;
   if (p25On()) {
     // Intensität nach der Belastungsphase der Woche (Saisonplan, bei müder Mannschaft eine Phase sanfter)
-    ints = phaseIntensities(weekPhase(world, club, start, freshnessOutlook(world, club, start)).phase, games);
+    const phase = weekPhase(world, club, start, freshnessOutlook(world, club, start)).phase;
+    ints = phaseIntensities(phase, games);
+    build = phase === 'build';
   } else {
     const fit = roster.length ? roster.reduce((s, p) => s + freshOf(p.condition), 0) / roster.length : 100;
     ints = COACH_INTENSITIES[Math.min(3, games)];
@@ -103,7 +107,8 @@ export function coachPlan(world: World, club: Club, start: string): TrainingUnit
   }
   const rotation: TrainingFocus[] = ['offense', 'defense', 'athletics', 'mental', 'offense', 'defense', 'specialTeams', 'athletics'];
   const week = Math.floor(daysBetween('2000-01-03', start) / 7);
-  const foci: TrainingFocus[] = [];
+  // im Aufbau zuerst Athletik: Die Einheit zählt mehr für die Kondition (P-25 F18)
+  const foci: TrainingFocus[] = build ? ['athletics'] : [];
   for (const f of needs) if (foci.length < TRAIN.COACH_NEEDS_MAX && !foci.includes(f)) foci.push(f);
   for (let i = 0; foci.length < 3 && i < 16; i++) { const f = rotation[(week + i) % rotation.length]; if (!foci.includes(f)) foci.push(f); }
   return foci.map((focus, i) => ({ focus, intensity: ints[i] }));
@@ -137,8 +142,19 @@ export function individualFor(world: World, club: Club, start: string): { player
       order = [...free].sort((a, b) => Number(last.has(a.id)) - Number(last.has(b.id)) || hash01(`${start}:${a.id}`) - hash01(`${start}:${b.id}`));
     }
   }
-  const auto = order.slice(0, Math.max(0, 3 - fixed.length)).map((p) => ({ playerId: p.id, focus: weakestFocus(p), auto: true }));
-  return [...fixed, ...auto];
+  // KI: aufgestellte Spieler mit deutlichem Rückstand in der Kondition bekommen zuerst Einzeltraining „Kondition“ (P-25 F18)
+  const behind: Player[] = [];
+  if (p25On() && !isHuman(club) && club.matchplan) {
+    const lined = new Set([...club.matchplan.forwardLines.flat(), ...club.matchplan.defensePairs.flat()]);
+    const ps = free.filter((p) => lined.has(p.id) && !p.injury);
+    const mean = ps.length ? ps.reduce((s, p) => s + p.condition.conditioning, 0) / ps.length : 0;
+    behind.push(...ps.filter((p) => p.condition.conditioning < mean - LOAD.AI_INDIVIDUAL_GAP).sort((a, b) => a.condition.conditioning - b.condition.conditioning));
+  }
+  const slots = Math.max(0, 3 - fixed.length);
+  const cond = behind.slice(0, slots).map((p) => ({ playerId: p.id, focus: 'conditioning' as const, auto: true }));
+  const condIds = new Set(cond.map((x) => x.playerId));
+  const auto = order.filter((p) => !condIds.has(p.id)).slice(0, slots - cond.length).map((p) => ({ playerId: p.id, focus: weakestFocus(p), auto: true }));
+  return [...fixed, ...cond, ...auto];
 }
 
 /** Plan, der in einer Woche tatsächlich trainiert wird */

@@ -1,6 +1,6 @@
 /** Tests: Fitness und Belastung (P-25, Konzept docs/p25-fitness-belastung.md) – Kondition, Frische und die Fitness als Rechengröße */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, addDays, applyEffects, eventCtx, diagnosticsCost, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength, freshnessOutlook, conditionRisk, daysBetween, isAvailable, matchReady, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, freshOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
+import { CONFIG, addDays, aiClinic, aiLoadWeek, coachPlan, individualFor, loadBudgetFor, teamFundLeft, applyEffects, eventCtx, diagnosticsCost, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength, freshnessOutlook, conditionRisk, daysBetween, isAvailable, matchReady, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, freshOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
 import type { Club, LoadLevel, Player, TrainingIntensity, TrainingUnit, World } from '@ehm/schema';
 import { LAB, generateWorld } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
@@ -521,5 +521,73 @@ describe('Geld und Ereignisse (P-25 Schritt 5)', () => {
     const ctx = eventCtx(w0, club0.id, w0.date, { subject: p0 });
     expect(applyEffects(w0, club0.id, [{ kind: 'conditioning', target: 'subject', amount: 3 }], ctx).players.find((p) => p.id === p0.id)!.condition).toEqual(p0.condition);
     expect(runCommand(w0, club0.id, 'bookShortCamp', 'regen', start, 2).error).toBeTruthy();
+  });
+});
+
+describe('KI (P-25 Schritt 6)', () => {
+  const w0 = startWorld(2026, { singleLeague: true });
+  const ai = w0.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
+  const lead = (planEnd: number, stage = 0): Club['lead'] => ({ ...(ai.lead ?? { season: w0.season, lower: 0, upper: 0, floor: 0, seasonRisk: 0, structRisk: 0, path: null, oneOff: 0, stageSince: null, goalFinal: false, goalShift: 0, guide: { horizon: 1, pay: 0, hedge: 1, depth: 1 }, task: null, claim: null, gapYears: 0, lowMonths: 0, dates: null, requests: 0, newcomer: false }), season: w0.season, lower: 100_000, planEnd, stage } as Club['lead']);
+  const withClub = (w: World, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === ai.id ? f(c) : c)) });
+  const first = mondayOf(w0.competitions[0].fixtures.filter((f) => f.home === ai.id || f.away === ai.id).map((f) => f.date).sort()[0]);
+
+  it('Etat: Diagnostik und Kurz-Trainingslager nach Saisonziel, nur mit Polster und ohne Eskalation', () => {
+    const club = (goal: Club['seasonGoal'], planEnd: number, stage = 0) => ({ ...ai, seasonGoal: goal, lead: lead(planEnd, stage) });
+    const camp = L.SHORT_CAMP.COST_PER_DAY * L.AI_CAMP_DAYS;
+    expect(loadBudgetFor(club('title', 1_000_000))).toEqual({ diagnostics: 3, camps: 2, cost: L.DIAGNOSTICS_COST[2] + 2 * camp });
+    expect(loadBudgetFor(club('title', 100_000 + L.DIAGNOSTICS_COST[1] + 5_000))).toEqual({ diagnostics: 2, camps: 0, cost: L.DIAGNOSTICS_COST[1] });
+    expect(loadBudgetFor(club('title', 100_000))).toEqual({ diagnostics: 0, camps: 0, cost: 0 });
+    expect(loadBudgetFor(club('title', 1_000_000, 2))).toEqual({ diagnostics: 0, camps: 0, cost: 0 });
+    expect(loadBudgetFor(club('survival', 1_000_000))).toEqual({ diagnostics: 0, camps: 0, cost: 0 });
+    expect(loadBudgetFor(club('quarterfinal', 1_000_000))).toEqual({ diagnostics: 2, camps: 1, cost: L.DIAGNOSTICS_COST[1] + camp });
+  });
+
+  it('Wochenrunde: plant einmal je Saison und zieht die Kosten vom Plan ab', () => on(() => {
+    const w = withClub({ ...w0, date: first }, (c) => ({ ...c, seasonGoal: 'title', lead: lead(1_000_000) }));
+    const a = aiLoadWeek(w, first), ca = a.clubs.find((c) => c.id === ai.id)!;
+    expect(ca.diagnostics).toBe(3);
+    expect(ca.loadMoney).toMatchObject({ season: w0.season, camps: 2, planned: true });
+    expect(ca.lead!.planEnd).toBe(1_000_000 - loadBudgetFor({ ...ai, seasonGoal: 'title', lead: lead(1_000_000) }).cost);
+    const b = aiLoadWeek(a, addDays(first, 7));
+    expect(b.clubs.find((c) => c.id === ai.id)!.lead!.planEnd).toBe(ca.lead!.planEnd);
+    expect(aiLoadWeek(w, addDays(first, 1))).toBe(w); // nur montags
+  }));
+
+  it('Co-Trainer: im Aufbau zuerst Athletik; Einzeltraining „Kondition“ für Aufgestellte mit Rückstand', () => on(() => {
+    const prep = addDays(first, -14);
+    expect(coachPlan(w0, ai, prep)[0].focus).toBe('athletics');
+    const star = ai.matchplan!.forwardLines[1][0];
+    const w: World = { ...w0, players: w0.players.map((p) => (p.contract?.clubId !== ai.id ? p : { ...p, injury: null, condition: { ...p.condition, conditioning: p.id === star ? 55 : 75 } })) };
+    expect(individualFor(w, ai, first)[0]).toEqual({ playerId: star, focus: 'conditioning', auto: true });
+    expect(individualFor(w0, { ...ai, controller: { type: 'human' } } as Club, first).some((x) => x.focus === 'conditioning')).toBe(false);
+  }));
+
+  it('Playoffs: die ersten beiden Reihen, Paare und der Torhüter werden nicht rotiert', () => on(() => {
+    const plan = ai.matchplan!;
+    const star = plan.forwardLines[0][1], partner = plan.forwardLines[1][1], starP = w0.players.find((p) => p.id === star)!;
+    const tired: World = { ...w0, players: w0.players.map((p) => (p.contract?.clubId !== ai.id ? p : { ...p, ...(p.id === partner ? { position: starP.position, skater: starP.skater } : {}), injury: null, suspended: 0, condition: { ...p.condition, freshness: p.id === star ? L.ROTATION.dose - 3 : 96, conditioning: 75, form: 50, morale: 60 } })) };
+    expect(rotatePlan(tired, ai, plan, squadOf(tired, ai.id), tired.date).moves.length).toBe(1);
+    const playoffs: World = { ...tired, competitions: tired.competitions.map((c) => ({ ...c, finalStandings: c.finalStandings ?? [] })) };
+    expect(rotatePlan(playoffs, ai, plan, squadOf(playoffs, ai.id), playoffs.date).moves).toEqual([]);
+  }));
+
+  it('Spezialklinik: nur für einen Stammspieler ohne Platz beim Physio und nur, wenn der Topf reicht', () => on(() => {
+    const today = w0.date;
+    const hurt = (w: World, id: string): World => ({ ...w, players: w.players.map((p) => (p.id === id ? { ...p, injury: { kind: 'zerrung' as const, date: addDays(today, -30), knock: addDays(today, -1), out: addDays(today, 6), est: [34, 38] as [number, number], play: false, relapses: 0, cause: 'game' as const, way: 'wait' as const } } : p)) });
+    const noPhysio = (w: World): World => ({ ...w, staff: w.staff.filter((s) => !(s.role === 'physio' && s.contract?.clubId === ai.id)) });
+    const top = aiClinic(noPhysio(hurt(w0, ai.matchplan!.forwardLines[0][1])), today).players.find((p) => p.id === ai.matchplan!.forwardLines[0][1])!.injury!;
+    const fund = teamFundLeft(noPhysio(w0), ai.id);
+    if (fund >= 6 * CONFIG.INJ.CLINIC_PER_DAY) expect(top.rehab?.kind).toBe('clinic'); else expect(top.rehab).toBeUndefined();
+    // mit freiem Platz beim Physio keine Klinik
+    const kept = aiClinic(hurt(w0, ai.matchplan!.forwardLines[0][1]), today).players.find((p) => p.id === ai.matchplan!.forwardLines[0][1])!.injury!;
+    expect(kept.rehab).toBeUndefined();
+  }));
+
+  it('Höhentraining hebt den Deckel des Ziels anteilig', () => {
+    const p0 = w0.players.find((x) => x.contract?.clubId === ai.id && x.position === 'C')!;
+    const mon = first;
+    const wk = (c: Club): Club => ({ ...c, training: { ...c.training, week: { start: mon, units: [{ focus: 'offense', intensity: 'hard' }, { focus: 'offense', intensity: 'hard' }, { focus: 'offense', intensity: 'hard' }], byCoach: true, individual: [], games: 0, load: 0 } } });
+    expect(conditioningTarget(wk(ai), p0, mon) - conditioningBase(p0)).toBeCloseTo(L.TARGET_CAP, 5);
+    expect(conditioningTarget(wk({ ...ai, shortCamps: [{ season: w0.season, kind: 'alps', start: mon, days: 7 }] }), p0, mon) - conditioningBase(p0)).toBeCloseTo(L.TARGET_CAP + L.ALTITUDE_CAP, 5);
   });
 });

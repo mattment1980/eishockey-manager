@@ -108,7 +108,9 @@ function targetAt(club: Club | undefined, p: Player, d: Days, vacation: boolean)
   if (vacation) return Math.min(100, base + (LOAD.VACATION_MAX * p.psyche.professionalism) / 200);
   const wk = club?.training.week;
   const individual = wk && wk.start === d.monday && wk.individual.some((x) => x.playerId === p.id && x.focus === 'conditioning') ? LOAD.INDIVIDUAL : 0;
-  return Math.min(100, base + Math.min(LOAD.TARGET_CAP, pointsAt(club, p, d) + individual));
+  // im Höhentraining liegt der Deckel höher (anteilig nach Lagertagen): das Lager kauft eine Reserve
+  const cap = LOAD.TARGET_CAP + (club ? LOAD.ALTITUDE_CAP * altitudeShare(club, d.monday) : 0);
+  return Math.min(100, base + Math.min(cap, pointsAt(club, p, d) + individual));
 }
 
 /**
