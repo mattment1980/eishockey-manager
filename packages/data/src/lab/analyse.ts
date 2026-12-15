@@ -2,7 +2,8 @@
  * Auswertung des Langzeit-Tests (X-12): Zielwerte, Ampel, Kennzahlen je Liga – ohne Dateizugriff.
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
-export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number };
+import type { Acc, LoadLg, Tier } from './load.ts';
+export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
@@ -65,6 +66,14 @@ export const T: Target[] = [
   { key: 'fit', label: 'Fitness vor dem Spiel (Ø)', unit: '%', lo: 88, hi: 92, group: 'Fitness und Verletzungen' },
   { key: 'fitP10', label: 'Fitness: jeder Zehnte unter', unit: '%', lo: 80, hi: 85, group: 'Fitness und Verletzungen' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
+  // P-25 (Bauanleitung Abschnitt 11): nur mit Schalter an; „Fitness vor dem Spiel“ oben gilt dann nicht mehr (andere Skala)
+  { key: 'loadFit', label: 'P-25 Fitness am Spieltag (Kondition × Frische)', unit: '', lo: 69, hi: 75, group: 'Fitness und Verletzungen' },
+  { key: 'loadFresh', label: 'P-25 Frische am Spieltag (Ø)', unit: '%', lo: 88, hi: 93, group: 'Fitness und Verletzungen', note: 'Richtwert aus den Lagen der Bauanleitung (2 Spiele je Woche 88–92)' },
+  { key: 'loadLow', label: 'P-25 Aufgestellte mit Frische im roten Bereich', unit: '%', lo: 0, hi: 5, group: 'Fitness und Verletzungen', note: 'Richtwert' },
+  { key: 'loadCondMar', label: 'P-25 Kondition im März', unit: '', lo: 72, hi: 76, group: 'Fitness und Verletzungen' },
+  { key: 'loadInjNow', label: 'P-25 Verletzte je Team gleichzeitig', unit: '', lo: 1, hi: 2, group: 'Fitness und Verletzungen' },
+  { key: 'loadFour', label: 'P-25 Spieltage mit vier und mehr Verletzten', unit: '%', lo: 0, hi: 10, group: 'Fitness und Verletzungen', note: '„selten“ – Richtwert' },
+  { key: 'loadMoney', label: 'P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein', unit: 'T€', lo: 0, hi: 350, group: 'Fitness und Verletzungen', byLv: { 1: [150, 350] } },
   // Ziele je Liga (W-14, Entscheidung Matthias 02.12.2026): ≈ 82 / 78 / 72 %
   { key: 'fill', label: 'Auslastung der Heimspiele', unit: '%', lo: 68, hi: 86, group: 'Zuschauer', byLv: { 1: [78, 86], 2: [74, 82], 3: [68, 76] }, mde: 2 },
   // Hauptkennzahl der Wirtschaft (Matthias 04.12.2026): schwarze Null, im Mittel etwa 2 % vom Umsatz
@@ -111,8 +120,20 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     set('ppgSpread', lv, mean(ls.map((l) => l.ppgTop - l.ppgBottom)));
     set('strDrift', lv, mean(basis.map((r) => r.data.at(-1)!.leagues.find((l) => l.lv === lv)!.strengthAvg - r.data[0].leagues.find((l) => l.lv === lv)!.strengthAvg)));
     set('strAvg', lv, mean(ls.map((l) => l.strengthAvg)));
-    set('fit', lv, mean(ls.map((l) => l.fitAvg)));
-    set('fitP10', lv, mean(ls.map((l) => l.fitP10)));
+    const ld = ls.map((l) => l.load).filter((x): x is LoadLg => !!x);
+    set('fit', lv, ld.length ? NaN : mean(ls.map((l) => l.fitAvg)));
+    set('fitP10', lv, ld.length ? NaN : mean(ls.map((l) => l.fitP10)));
+    {
+      const tot = (f: (x: LoadLg) => Acc) => { const a = ld.reduce((t, x) => [t[0] + f(x)[0], t[1] + f(x)[1]] as Acc, [0, 0] as Acc); return a[0] ? a[1] / a[0] : NaN; };
+      const n = (f: (x: LoadLg) => number) => ld.reduce((t, x) => t + f(x), 0);
+      set('loadFit', lv, tot((x) => x.fit));
+      set('loadFresh', lv, tot((x) => x.fresh));
+      set('loadLow', lv, ld.length ? (100 * n((x) => x.low)) / Math.max(1, n((x) => x.fresh[0])) : NaN);
+      set('loadCondMar', lv, tot((x) => x.condMar));
+      set('loadInjNow', lv, ld.length ? n((x) => x.injured) / Math.max(1, n((x) => x.teamDays)) : NaN);
+      set('loadFour', lv, ld.length ? (100 * n((x) => x.four)) / Math.max(1, n((x) => x.teamDays)) : NaN);
+      set('loadMoney', lv, ld.length ? n((x) => x.money.diag + x.money.camps + x.money.clinic) / Math.max(1, n((x) => x.money.clubs)) / 1000 : NaN);
+    }
     set('inj', lv, mean(ls.map((l) => l.injuries / l.teams)));
     set('result', lv, (100 * sum((l) => l.income - l.expense)) / sum((l) => l.income));
     set('personnel', lv, (100 * sum((l) => l.personnel)) / sum((l) => l.expense));
@@ -296,4 +317,55 @@ function k18Rows(basis: Run[]): (string | number | null)[][] {
     info('Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison', '', `Liga ${lv}`, n ? moves / n : NaN);
   }
   return out;
+}
+
+/**
+ * P-25: Zusatzpunkte aus der Nachprüfung (Bauanleitung Abschnitt 11 Nr. 3) als Tabelle je Stand – nur Stände mit Schalter an.
+ * Zeilen: kennzahl, liga, dann je Stand ein Wert.
+ */
+export function loadReport(stands: { key: string; runs: Run[] }[]): { md: string } | null {
+  const use = stands.map((s) => ({ key: s.key, byLv: LV.map((lv) => s.runs.flatMap((r) => r.data.map((x) => x.leagues.find((l) => l.lv === lv)?.load)).filter((x): x is LoadLg => !!x)) })).filter((s) => s.byLv.some((l) => l.length));
+  if (!use.length) return null;
+  const f1 = (v: number) => (Number.isFinite(v) ? v.toFixed(1) : '–');
+  const avg = (ld: LoadLg[], f: (x: LoadLg) => Acc) => { const a = ld.reduce((t, x) => [t[0] + f(x)[0], t[1] + f(x)[1]] as Acc, [0, 0] as Acc); return a[0] ? a[1] / a[0] : NaN; };
+  const sum = (ld: LoadLg[], f: (x: LoadLg) => number) => ld.reduce((t, x) => t + f(x), 0);
+  const pct = (a: number, b: number) => (b ? (100 * a) / b : NaN);
+  const TIER: [Tier, string][] = [['lo', 'niedrig (bis 7)'], ['mid', 'mittel (8–14)'], ['hi', 'hoch (ab 15)']];
+  const rows: [string, (ld: LoadLg[]) => number][] = [
+    ['Fitness am Spieltag', (ld) => avg(ld, (x) => x.fit)],
+    ['Frische am Spieltag (%)', (ld) => avg(ld, (x) => x.fresh)],
+    ['Kondition am Spieltag', (ld) => avg(ld, (x) => x.cond)],
+    ['Aufgestellte mit Frische im roten Bereich (%)', (ld) => pct(sum(ld, (x) => x.low), sum(ld, (x) => x.fresh[0]))],
+    ['Frische in der Phase Zuspitzen (%)', (ld) => avg(ld, (x) => x.peak)],
+    ['Kondition im März', (ld) => avg(ld, (x) => x.condMar)],
+    ...TIER.map(([t, label]): [string, (ld: LoadLg[]) => number] => [`Kondition im März · Athletiktrainer ${label}`, (ld) => avg(ld, (x) => x.condMarBy[t])]),
+    ...TIER.map(([t, label]): [string, (ld: LoadLg[]) => number] => [`Kondition über Grundniveau in den Playoffs · Athletiktrainer ${label}`, (ld) => avg(ld, (x) => x.condPo[t])]),
+    ['Fitness · Spieler mit niedriger Ausdauer (bis 7)', (ld) => avg(ld, (x) => x.fitStamina.lo)],
+    ['Fitness · Spieler mit hoher Ausdauer (ab 11)', (ld) => avg(ld, (x) => x.fitStamina.hi)],
+    ['Verletzte je Team gleichzeitig', (ld) => sum(ld, (x) => x.injured) / Math.max(1, sum(ld, (x) => x.teamDays))],
+    ['davon im Aufbau', (ld) => sum(ld, (x) => x.rehab) / Math.max(1, sum(ld, (x) => x.teamDays))],
+    ['Spieltage mit vier und mehr Verletzten (%)', (ld) => pct(sum(ld, (x) => x.four), sum(ld, (x) => x.teamDays))],
+    ...(['play', 'wait', 'physio', 'clinic'] as const).map((k): [string, (ld: LoadLg[]) => number] => [`Weg der Verletzten: ${{ play: 'einsetzen', wait: 'warten', physio: 'Aufbau Physio', clinic: 'Spezialklinik' }[k]} (%)`, (ld) => pct(sum(ld, (x) => x.ways[k]), sum(ld, (x) => x.ways.play + x.ways.wait + x.ways.physio + x.ways.clinic))]),
+    ['Rückfälle je Team und Saison', (ld) => sum(ld, (x) => x.relapses) / Math.max(1, sum(ld, (x) => x.money.clubs))],
+    ...TIER.flatMap(([t, label]): [string, (ld: LoadLg[]) => number][] => [
+      [`Rotation je 100 Vereinsspiele: Pausen · Co-Trainer ${label}`, (ld) => pct(sum(ld, (x) => x.rot[t].rest), sum(ld, (x) => x.rot[t].games))],
+      [`Rotation je 100 Vereinsspiele: dosiert · Co-Trainer ${label}`, (ld) => pct(sum(ld, (x) => x.rot[t].dosed), sum(ld, (x) => x.rot[t].games))],
+      [`Gebremste Wochen (%) · Co-Trainer ${label}`, (ld) => pct(sum(ld, (x) => x.brake[t].braked), sum(ld, (x) => x.brake[t].weeks))],
+    ]),
+    ['Geld je Verein und Saison (T€)', (ld) => sum(ld, (x) => x.money.diag + x.money.camps + x.money.clinic) / Math.max(1, sum(ld, (x) => x.money.clubs)) / 1000],
+    ['davon Diagnostik (T€)', (ld) => sum(ld, (x) => x.money.diag) / Math.max(1, sum(ld, (x) => x.money.clubs)) / 1000],
+    ['davon Kurz-Trainingslager (T€)', (ld) => sum(ld, (x) => x.money.camps) / Math.max(1, sum(ld, (x) => x.money.clubs)) / 1000],
+    ['davon Spezialklinik (T€)', (ld) => sum(ld, (x) => x.money.clinic) / Math.max(1, sum(ld, (x) => x.money.clubs)) / 1000],
+    ['teuerster Verein (T€)', (ld) => Math.max(0, ...ld.map((x) => x.money.max)) / 1000],
+    ...[0, 1, 2, 3].map((i): [string, (ld: LoadLg[]) => number] => [`Vereine mit Diagnostik-Stufe ${i} (%)`, (ld) => pct(sum(ld, (x) => x.money.levels[i] ?? 0), sum(ld, (x) => x.money.clubs))]),
+    ['längste Pleitenserie (höchster Wert)', (ld) => Math.max(0, ...ld.map((x) => x.streak))],
+    ['längste Pleitenserie (Ø je Liga und Saison)', (ld) => mean(ld.map((x) => x.streak))],
+  ];
+  const md = ['# P-25 Kennzahlen (Kondition, Frische, Belastung)', '', 'Stand vor dem Spiel, aufgestellte Feldspieler; Mittel über alle Welten und Saisons. Zielwerte: Bauanleitung Abschnitt 11 und `ziele`-Tabelle im Bericht.', ''];
+  for (const [i, lv] of LV.entries()) {
+    md.push(`## Liga ${lv}`, '', `| Kennzahl | ${use.map((s) => s.key).join(' | ')} |`, `|---|${use.map(() => '---').join('|')}|`);
+    for (const [label, f] of rows) md.push(`| ${label} | ${use.map((s) => f1(f(s.byLv[i]))).join(' | ')} |`);
+    md.push('');
+  }
+  return { md: md.join('\n') };
 }
