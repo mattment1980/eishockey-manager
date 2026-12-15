@@ -240,6 +240,19 @@ export function shortCampBlocked(world: World, clubId: string, start: string, da
   return null;
 }
 
+/** Nächste Pause, in die ein Kurz-Trainingslager passt (in den kommenden `within` Tagen): erster Tag und längste mögliche Dauer; sonst null */
+export function nextShortCampSlot(world: World, clubId: string, within = 70): { start: string; maxDays: number } | null {
+  const S = LOAD.SHORT_CAMP;
+  for (let i = 1; i <= within; i++) {
+    const start = addDays(world.date, i);
+    if (shortCampBlocked(world, clubId, start, S.MIN_DAYS)) continue;
+    let maxDays = S.MIN_DAYS;
+    while (maxDays < S.MAX_DAYS && !shortCampBlocked(world, clubId, start, maxDays + 1)) maxDays++;
+    return { start, maxDays };
+  }
+  return null;
+}
+
 /** Eingabe: Kurz-Trainingslager buchen (Art, erster Tag, Dauer); bezahlt und wirksam wird es am ersten Tag */
 export function bookShortCamp(world: World, clubId: string, kind: ShortCamp['kind'], start: string, days: number): { world: World; error?: string } {
   if (!SHORT_CAMPS.some((c) => c.id === kind)) return { world, error: 'Unbekanntes Lager.' };

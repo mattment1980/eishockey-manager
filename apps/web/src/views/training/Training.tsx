@@ -6,6 +6,7 @@ import {
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
+import { LoadCard } from './LoadCard.tsx';
 import { isDefenseman, p25On, rosterAverages, teamFamiliarity, familiarityLabel } from '@ehm/core';
 import { PageBanner } from '../../components/Scene.tsx';
 
@@ -40,6 +41,7 @@ export function TrainingView() {
     <div className="stack">
       <PageBanner img="ui/tab-training" title="Training" sub="Wochenplan" help="training" right={<>Woche ab {formatDate(start, true)}<br />{games === 0 ? 'spielfrei' : games === 1 ? '1 Spiel' : `${games} Spiele`}</>} />
       <TeamState />
+      {p25On() && <LoadCard />}
 
       <section className="card" data-tour="tr-plan">
         <div className="row-between">
@@ -200,7 +202,7 @@ function TeamState() {
   const avg = rosterAverages(players);
   const fam = teamFamiliarity(club.familiarity, club.matchplan.tactics, club.matchplan);
   const meters: [string, number, string, string][] = [
-    ['Fitness Ø', avg.fitness, 'good', 'Durchschnitt des Kaders – harte Einheiten kosten Fitness, Regeneration und spielfreie Tage bringen sie zurück'],
+    [p25On() ? 'Frische Ø' : 'Fitness Ø', avg.fitness, 'good', p25On() ? 'Durchschnitt des Kaders – harte Einheiten und Spiele kosten Frische, Regeneration und spielfreie Tage bringen sie zurück' : 'Durchschnitt des Kaders – harte Einheiten kosten Fitness, Regeneration und spielfreie Tage bringen sie zurück'],
     ['Moral Ø', avg.morale, 'ice', 'Stimmung im Kader – Siege, Eiszeit, Termine und Ereignisse wirken darauf'],
     ['Form Ø', avg.form, 'warn', 'Aktuelle Form – steigt mit guten Spielen, sinkt bei Müdigkeit und nach Verletzungen'],
     ['Eingespieltheit', fam, 'ice', `Taktische Eingespieltheit der gewählten Systeme (${familiarityLabel(fam)}) – Taktik- und Special-Teams-Training sowie Spiele verbessern sie`],

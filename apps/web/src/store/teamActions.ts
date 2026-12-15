@@ -1,4 +1,4 @@
-import type { Matchplan, Search, TerminPlan, Training } from '@ehm/schema';
+import type { LoadLevel, LoadPlanEntry, Matchplan, Rotation, Search, ShortCamp, TerminPlan, Training } from '@ehm/schema';
 import { commander, type Act } from './types.ts';
 
 /** Eingaben rund um Mannschaft und Woche: Aufstellung, Training, Lazarett, Staff, Scouting, Termine, Markt */
@@ -46,6 +46,15 @@ export interface TeamActions {
   /** P-25: Aufbau nach Verletzung beginnen (Physio oder Spezialklinik) bzw. abbrechen */
   startRehab: (playerId: string, kind: 'physio' | 'clinic') => void;
   stopRehab: (playerId: string) => void;
+  /** P-25: Saisonplan der Belastungsphasen, Bremse des Co-Trainers, Rotation, Belastungsstufe je Spieler, Diagnostik, Kurz-Trainingslager */
+  setLoadPlan: (entries: LoadPlanEntry[]) => void;
+  resetLoadPlanToCoach: () => void;
+  setBrake: (start: string, off: boolean) => void;
+  setRotationRule: (rule: Partial<Rotation>) => void;
+  setLoadLevel: (playerId: string, level: LoadLevel) => void;
+  setDiagnostics: (level: number) => void;
+  bookShortCamp: (kind: ShortCamp['kind'], start: string, days: number) => void;
+  cancelShortCamp: (start: string) => void;
 }
 
 export const teamActions = (act: Act): TeamActions => {
@@ -79,5 +88,13 @@ export const teamActions = (act: Act): TeamActions => {
     liftSuspension: cmd('liftSuspension'),
     startRehab: cmd('startRehab'),
     stopRehab: cmd('stopRehab'),
+    setLoadPlan: cmd('setLoadPlan'),
+    resetLoadPlanToCoach: cmd('resetLoadPlanToCoach'),
+    setBrake: cmd('setBrake'),
+    setRotationRule: cmd('setRotationRule'),
+    setLoadLevel: cmd('setLoadLevel'),
+    setDiagnostics: cmd('setDiagnostics'),
+    bookShortCamp: cmd('bookShortCamp'),
+    cancelShortCamp: cmd('cancelShortCamp'),
   };
 };

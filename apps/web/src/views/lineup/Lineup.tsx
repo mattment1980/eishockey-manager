@@ -5,6 +5,8 @@ import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { EffectiveBadge, FitnessBar, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
+import { LoadLevelButton } from '../../components/Load.tsx';
+import { compOf, nextFixtureOf, p25On, rotatePlan, squadOf } from '@ehm/core';
 import { Avatar } from '../../components/Avatar.tsx';
 import { fmt1 } from '../../format.ts';
 import { PageBanner } from '../../components/Scene.tsx';
@@ -171,6 +173,15 @@ function useDrag(onDrop: (id: string, slot: Slot) => void) {
 
 export function Lineup() {
   const { club, players, world, setMatchplan, byId } = useStore();
+  // P-25: was der Co-Trainer im nächsten Spiel von sich aus ändern würde (Markierung an den Plätzen)
+  const rotMove = useMemo(() => {
+    const m = new Map<string, 'rest' | 'dosed'>();
+    if (!p25On() || !club?.matchplan) return m;
+    const comp = compOf(world, club.id);
+    const next = comp ? nextFixtureOf(comp, club.id) : null;
+    for (const x of rotatePlan(world, club, club.matchplan, squadOf(world, club.id), next?.date ?? world.date).moves) if (x.by === 'coach') m.set(x.playerId, x.kind);
+    return m;
+  }, [world, club]);
   const { openPlayer } = useUi();
   const [msg, setMsg] = useState<string | null>(null);
   const plan = club?.matchplan;
@@ -238,7 +249,9 @@ export function Lineup() {
               )}
             </span>
             <ConditionIcons p={p} />
+            {rotMove.get(p.id) && <span className="tag rot-tag" data-tip={`Der Co-Trainer will ihn im nächsten Spiel ${rotMove.get(p.id) === 'rest' ? 'pausieren lassen' : 'dosiert einsetzen (eine Reihe tiefer, keine Über- und Unterzahl)'}. Mit der Stufe „geschützt“ bleibt er, wo er ist.`}>{rotMove.get(p.id) === 'rest' ? 'Pause' : 'dosiert'}</span>}
             <FitnessBar value={freshOf(p.condition)} />
+            {p25On() && <LoadLevelButton p={p} />}
             <EffectiveBadge p={p} base={base(p)} />
           </div>
         ) : <span className="muted">–</span>}

@@ -74,6 +74,23 @@ export function weekPhase(world: World, club: Club, start: string, outlook: { ne
   return { phase: softer, braked: { from: planned, to: softer } };
 }
 
+export interface LoadWeek { start: string; phase: LoadPhase; games: number; current: boolean; past: boolean; braked?: { from: LoadPhase; to: LoadPhase } }
+
+/** Saisonleiste für die Anzeige: jede Woche der laufenden Saison mit Phase, Zahl der Spiele und – für die trainierte Woche – der Bremse */
+export function loadPlanView(world: World, club: Club): { weeks: LoadWeek[]; byCoach: boolean } {
+  const dates = fixturesOfClub(world, club.id).map((f) => f.date);
+  const now = mondayOf(world.date);
+  if (!dates.length) return { weeks: [], byCoach: loadPlanOf(world, club).byCoach };
+  const first = mondayOf(dates.reduce((m, d) => (d < m ? d : m), dates[0])), last = mondayOf(dates.reduce((m, d) => (d > m ? d : m), dates[0]));
+  const weeks: LoadWeek[] = [];
+  const wk = club.training.week;
+  for (let d = now < first ? now : first; d <= last && weeks.length < 60; d = addDays(d, 7)) {
+    const braked = wk && wk.start === d ? wk.braked : undefined;
+    weeks.push({ start: d, phase: braked ? braked.to : plannedPhase(world, club, d), games: gamesInWeek(world, club.id, d), current: d === now, past: d < now, ...(braked ? { braked } : {}) });
+  }
+  return { weeks, byCoach: loadPlanOf(world, club).byCoach };
+}
+
 /** Eingabe: Saisonplan des Managers für die laufende Saison (Grenzen rasten auf Montage, je Montag ein Abschnitt) */
 export function setLoadPlan(world: World, clubId: string, entries: LoadPlanEntry[]): { world: World; error?: string } {
   if (!p25On()) return { world, error: 'Der Saisonplan ist noch nicht verfügbar.' };

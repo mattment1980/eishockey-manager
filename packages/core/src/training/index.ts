@@ -2,11 +2,11 @@
 export {
   CAMPS, answerCampEvent, bookCamp, campAutoBook, campBlocked, campCost, campDaysInWeek, campDef, campDefaults,
   campEventView, campWindow, inCamp, startCamp,
-  SHORT_CAMPS, bookShortCamp, cancelShortCamp, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength,
+  SHORT_CAMPS, bookShortCamp, cancelShortCamp, nextShortCampSlot, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength,
 } from './camp.ts';
 export { fitnessLabel, formLabel, partyNights, recoverFitness, updateCondition } from './condition.ts';
 export { conditioningPace, conditioningTarget, conditioningView, stepConditioning } from './conditioning.ts';
-export { coachLoadPlan, phaseIntensities, plannedPhase, resetLoadPlanToCoach, setBrake, setLoadPlan, weekPhase } from './loadPlan.ts';
+export { LOAD_PHASE_LABEL, coachLoadPlan, loadPlanView, phaseIntensities, plannedPhase, resetLoadPlanToCoach, setBrake, setLoadPlan, weekPhase } from './loadPlan.ts';
 export { type GameExpectation, expectedGame, lineupDefense, winExpectation } from './expectation.ts';
 export {
   type DevFactors, aboveLeagueCap, attrChange, buildTestDay, devCapOfClub, devFactors, developMonths, developSummer,

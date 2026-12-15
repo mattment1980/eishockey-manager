@@ -2,6 +2,7 @@ import type { Player } from '@ehm/schema';
 import { conditioningView, fitnessLabel, formatDate, rehabView } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { euro } from '../labels.ts';
+import { loadIcon } from '../images.ts';
 
 /**
  * Kondition und Frische (P-25): Anzeige-Bausteine für Kader, Spielerprofil und Lazarett.
@@ -88,5 +89,28 @@ export function InjuryWays({ p }: { p: Player }) {
       </span>
       <p className="small muted">{note}</p>
     </div>
+  );
+}
+
+/** Symbol der Belastungssteuerung im TV-Look (Paket 41); solange das Bild fehlt, eine eckige Kachel mit Kürzel */
+export function LoadIcon({ name, mono, tip }: { name: string; mono: string; tip?: string }) {
+  const img = loadIcon(name);
+  return <span className={`loadicon${img ? ' img' : ''}`} data-tip={tip}>{img ? <img src={img.src} alt="" /> : mono}</span>;
+}
+
+const LEVELS = [['full', 'voll', 'V', 'Voll: Es gilt die Regel des Co-Trainers'], ['dosed', 'dosiert', 'D', 'Dosiert: eine Reihe tiefer, keine Über- und Unterzahl'], ['rest', 'Pause', 'P', 'Pause im nächsten Spiel, danach wieder voll'], ['protected', 'geschützt', 'G', 'Geschützt: wird nie automatisch rotiert']] as const;
+
+/** Belastungsstufe eines aufgestellten Spielers: ein Knopf, der durch die vier Stufen schaltet (Aufstellung) */
+export function LoadLevelButton({ p }: { p: Player }) {
+  const { club, setLoadLevel } = useStore();
+  if (!club) return null;
+  const cur = club.loadLevels?.[p.id] ?? 'full';
+  const i = LEVELS.findIndex((l) => l[0] === cur);
+  const [, label, mono, tip] = LEVELS[i];
+  const next = LEVELS[(i + 1) % LEVELS.length];
+  return (
+    <button className={`loadlevel lv-${cur}`} onClick={(e) => { e.stopPropagation(); setLoadLevel(p.id, next[0]); }} data-tip={`${tip}. Antippen: ${next[1]}.`} aria-label={`Belastungsstufe ${label}`}>
+      <LoadIcon name={`stufe-${cur}`} mono={mono} />
+    </button>
   );
 }
