@@ -8,7 +8,7 @@
 import type { Player, Staff, World } from '@ehm/schema';
 import { EVT } from '../config/events.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { addNews, clubOf, daysBetween, hash01, isHuman, mondayOf, myNews, squadOf, staffOfClub, toDisplay, updateClub, winStreak } from '../base/index.ts';
+import { addNews, clubOf, daysBetween, freshOf, hash01, isHuman, mondayOf, myNews, squadOf, staffOfClub, toDisplay, updateClub, winStreak } from '../base/index.ts';
 import { cabinCamps, cabinMood, cabinPairs, expectedIce, friendCounts } from '../team/index.ts';
 import { eventCtx, terminBlocked, terminDef } from '../effects/index.ts';
 
@@ -28,7 +28,7 @@ function assess(world: World, clubId: string, date: string): Advice[] {
   const camps = cabinCamps(world, clubId, pairs);
   const ctx = eventCtx(world, clubId, date);
   const can = (id: string) => { const d = terminDef(id); return !!d && !terminBlocked(d, ctx); };
-  const morale = avg(roster.map((p) => p.condition.morale)), fit = avg(roster.map((p) => p.condition.fitness));
+  const morale = avg(roster.map((p) => p.condition.morale)), fit = avg(roster.map((p) => freshOf(p.condition)));
   const newcomers = roster.filter((p) => p.bond && daysBetween(p.bond.since, date) < 365).length / Math.max(1, roster.length);
   const nervous = roster.filter((p) => p.psyche.composure < 90).length / Math.max(1, roster.length);
   const lazy = roster.filter((p) => p.psyche.ambition < 90).length / Math.max(1, roster.length);

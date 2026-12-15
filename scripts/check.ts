@@ -26,6 +26,7 @@ const AREAS: Record<string, { tests: string[]; extra?: string }> = {
   condition: { tests: ['team', 'training'] },
   playerState: { tests: ['zustand', 'engine', 'team'], extra: 'Messung gesammelt nach docs/p22-testprotokoll.md' },
   training: { tests: ['training', 'team'] },
+  load: { tests: ['belastung', 'zustand', 'training', 'team'] },
   chemistry: { tests: ['team'] },
   injuries: { tests: ['injuries', 'shortage'] },
   market: { tests: ['market'] },

@@ -3,7 +3,7 @@
  * Geldfluss-Bilanz (0.6) und Dauerprüfungen (0.7) je Saison. Aufgerufen aus `run.ts`; Ergebnis je Saison unter `t10` im Lauf.
  */
 import type { World } from '@ehm/schema';
-import { PROBE, levelOfClub, squadOf, contractSquadOf, clubOf, planCheck, lineupIssues, type ProbeEntry } from '@ehm/core';
+import { PROBE, fitnessOf, levelOfClub, squadOf, contractSquadOf, clubOf, planCheck, lineupIssues, type ProbeEntry } from '@ehm/core';
 
 /** Arten, deren Einzelentscheidungen roh gespeichert werden (wenige je Saison; für „erwartet gegen eingetreten“, Stufe E) */
 const RAW = new Set(['keep', 'academy', 'venue', 'coop', 'recall', 'loan', 'release', 'stage']);
@@ -117,7 +117,7 @@ export function invariants(w: World, when: string): string[] {
     ids.add(p.id);
     if (p.contract && !clubIds.has(p.contract.clubId)) { ghost++; if (ghost === 1) note('Vertrag bei unbekanntem Verein', `${p.id} → ${p.contract.clubId}`); }
     if (p.contract && p.contract.untilSeason < w.season) { expired++; if (expired === 1) note('abgelaufener Vertrag aktiv', `${p.id} bis ${p.contract.untilSeason}`); }
-    const nums = [p.condition.fitness, p.condition.form, p.condition.morale, ...Object.values(p.skater), p.contract?.salary ?? 0];
+    const nums = [fitnessOf(p.condition), p.condition.form, p.condition.morale, ...Object.values(p.skater), p.contract?.salary ?? 0];
     if (nums.some((x) => typeof x === 'number' && !Number.isFinite(x))) { nan++; if (nan === 1) note('NaN am Spieler', p.id); }
     if (p.loan && (!p.contract || !clubIds.has(p.loan.clubId) || p.loan.clubId === p.contract.clubId)) { loanBad++; if (loanBad === 1) note('ungültige Förderlizenz', p.id); }
   }

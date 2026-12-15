@@ -2,6 +2,7 @@ import { COND } from '../config/condition.ts';
 import { equipmentInjury } from '../business/index.ts';
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
 import { amplified, roomAmp } from '../base/index.ts';
+import { freshOf, withFresh } from '../base/index.ts';
 import { compOf, rulesOf } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { addDays, daysBetween, hash01, formatDate } from '../base/index.ts';
@@ -61,7 +62,7 @@ export function medicalFactors(world: World, clubId: string): { risk: number; du
 /** Anfälligkeit (verstecktes Merkmal, ~90 im Schnitt) als Faktor */
 const proneness = (p: Player) => clamp(INJ.PRONE_BASE + p.hidden.injuryProneness / INJ.PRONE_DIV, INJ.PRONE_MIN, INJ.PRONE_MAX);
 const ageFactor = (p: Player, date: string) => { const a = ageOn(p.birthDate, date); return a >= INJ.AGE_OLD_FROM ? INJ.AGE_OLD : a >= INJ.AGE_MID_FROM ? INJ.AGE_MID : 1; };
-const fitnessFactor = (p: Player) => (p.condition.fitness < INJ.FIT_LOW_BELOW ? INJ.FIT_LOW : p.condition.fitness < INJ.FIT_MID_BELOW ? INJ.FIT_MID : 1);
+const fitnessFactor = (p: Player) => { const f = freshOf(p.condition); return f < INJ.FIT_LOW_BELOW ? INJ.FIT_LOW : f < INJ.FIT_MID_BELOW ? INJ.FIT_MID : 1; };
 
 function pickKind(key: string, cause: 'game' | 'training', goalie: boolean): InjuryKind {
   const kinds = (Object.keys(INJURY) as InjuryKind[]).filter((k) => INJURY[k][cause] > 0 && !(goalie && (k === 'bruch' || k === 'gehirnerschuetterung') && hash01(`${key}:gk`) < INJ.GOALIE_SKIP_HEAD));
@@ -294,7 +295,7 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
 /** Spieler für die Simulation: angeschlagene Spieler mit Abzug */
 export function matchReady(p: Player, date: string): Player {
   if (injuryStatus(p, date) !== 'knock') return p;
-  return { ...p, condition: { ...p.condition, fitness: Math.max(COND.FITNESS_MIN, p.condition.fitness - INJ.KNOCK_FITNESS) } };
+  return { ...p, condition: withFresh(p.condition, Math.max(COND.FITNESS_MIN, freshOf(p.condition) - INJ.KNOCK_FITNESS)) };
 }
 
 /** Anzahl nicht einsetzbarer Spieler je Verein (für Statistik und Kalibrierung) */

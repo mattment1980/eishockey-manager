@@ -2,7 +2,7 @@
 import { z } from 'zod';
 
 /** Version des Spielstand-Formats. Bei Änderungen erhöhen und Migration ergänzen. */
-export const SCHEMA_VERSION = 41;
+export const SCHEMA_VERSION = 42;
 
 /** Interne Attributskala 1–200 (Anzeige 1–20). */
 export const Rating = z.number().int().min(1).max(200);
@@ -70,6 +70,10 @@ export const ConditionSchema = z.object({
   fitness: Percent,
   form: Percent,
   morale: Percent,
+  /** Kondition: Höchstniveau, Trainingszustand über Wochen (P-25) */
+  conditioning: Percent,
+  /** Frische in %: Erholung über Tage (P-25); Fitness der Engine = Kondition × Frische / 100, nicht gespeichert */
+  freshness: Percent,
 });
 export type Condition = z.infer<typeof ConditionSchema>;
 

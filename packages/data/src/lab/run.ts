@@ -5,7 +5,7 @@
  */
 import { advanceOffseason } from '../summerFlow.ts';
 import { generateWorld } from '../generator.ts';
-import { standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE, offseasonPhase, loanPartnerThisSeason, compOf } from '@ehm/core';
+import { fitnessOf, standardPenalty, academyYield, squadOf, contractedTo, contractSquadOf, PROBE, offseasonPhase, loanPartnerThisSeason, compOf } from '@ehm/core';
 import { probeStart, probeDecisions, usageOf, moneyOf, invariants, type T10Season } from './probe.ts';
 import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, dressedSkaterIds,
   playDay, CONFIG, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
@@ -119,7 +119,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         }
         for (const id of [f.home, f.away]) {
           const c = clubOf(before, id)!;
-          for (const pid of [...c.matchplan!.forwardLines.flat(), ...c.matchplan!.defensePairs.flat()]) { const p = byId.get(pid); if (p) g.fit.push(p.condition.fitness); }
+          for (const pid of [...c.matchplan!.forwardLines.flat(), ...c.matchplan!.defensePairs.flat()]) { const p = byId.get(pid); if (p) g.fit.push(fitnessOf(p.condition)); }
         }
       }
       // neue Verletzungen des Tages

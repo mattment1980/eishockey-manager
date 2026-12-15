@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
-import { autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG, p12On } from '@ehm/core';
+import { freshOf, autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG, p12On } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
@@ -238,7 +238,7 @@ export function Lineup() {
               )}
             </span>
             <ConditionIcons p={p} />
-            <FitnessBar value={p.condition.fitness} />
+            <FitnessBar value={freshOf(p.condition)} />
             <EffectiveBadge p={p} base={base(p)} />
           </div>
         ) : <span className="muted">–</span>}
@@ -301,7 +301,7 @@ export function Lineup() {
                       <span className="pool-name"><PlayerName p={p} />{isImport(p, 'DE') && <span className="imp" data-tip="Importspieler (Ausländerlizenz)">★</span>}{club && <YoungTag p={p} world={world} clubId={club.id} />}{inj !== 'fit' && <span className="inj" data-tip={inj === 'injured' ? 'Verletzt' : 'Angeschlagen'}>✚</span>}</span>
                       <span className={`pool-at ${at ? '' : 'muted'}`} data-tip={at ? 'Aktuelle Position in der Aufstellung' : 'Nicht im Spieltagskader'}>{at ?? 'Tribüne'}</span>
                       <ConditionIcons p={p} />
-                      <FitnessBar value={p.condition.fitness} />
+                      <FitnessBar value={freshOf(p.condition)} />
                       <EffectiveBadge p={p} />
                     </li>
                   );

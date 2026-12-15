@@ -21,7 +21,7 @@ import { fmt1 } from '../format.ts';
 import { ConditionIcons } from './Badges.tsx';
 import { CharacterProfile } from './CharacterProfile.tsx';
 import { useState } from 'react';
-import { p12On } from '@ehm/core';
+import { freshOf, p12On } from '@ehm/core';
 
 const CAT_WIDTH: Record<string, number> = { 'sehr schwach': 25, schwach: 42, solide: 58, stark: 74, 'sehr stark': 90 };
 export const moodLabel = (m: number) => (m >= 75 ? 'euphorisch' : m >= 62 ? 'gut' : m >= 48 ? 'okay' : m >= 35 ? 'gereizt' : 'unzufrieden');
@@ -151,7 +151,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
 
       {!view && (
         <div className="cond-grid">
-          <div className="good" data-tip="Fitness zum nächsten Spiel (Erholung bis dahin ist eingerechnet). Sinkt mit der Eiszeit, erholt sich an spielfreien Tagen. Wer müde ist, spielt schwächer."><span>Fitness <small>{fitnessLabel(cond.fitness)}</small></span><b>{Math.round(cond.fitness)} %</b><i><em style={{ width: `${cond.fitness}%` }} /></i></div>
+          <div className="good" data-tip="Fitness zum nächsten Spiel (Erholung bis dahin ist eingerechnet). Sinkt mit der Eiszeit, erholt sich an spielfreien Tagen. Wer müde ist, spielt schwächer."><span>Fitness <small>{fitnessLabel(freshOf(cond))}</small></span><b>{Math.round(freshOf(cond))} %</b><i><em style={{ width: `${freshOf(cond)}%` }} /></i></div>
           <div className="ice" data-tip="Form folgt den Leistungen der letzten Spiele (50 = normal)"><span>Form <small>{formLabel(cond.form)}</small></span><b>{Math.round(cond.form)}</b><i><em style={{ width: `${cond.form}%` }} /></i></div>
           <div className="warn" data-tip="Moral hängt von Ergebnissen, Eiszeit, Rolle und Versprechen ab"><span>Moral <small>{moodLabel(cond.morale)}</small></span><b>{Math.round(cond.morale)}</b><i><em style={{ width: `${cond.morale}%` }} /></i></div>
         </div>

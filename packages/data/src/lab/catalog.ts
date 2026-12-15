@@ -6,7 +6,7 @@ export interface LabParam { path: string; label: string; text: string; min: numb
 
 const P = (group: string, path: string, label: string, min: number, max: number, step: number, text: string): LabParam => ({ group, path, label, min, max, step, text });
 
-export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)'] as const;
+export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)'] as const;
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
@@ -102,6 +102,9 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.weak', 'Fitness: Bezugswert schwach', 75, 92, 1, 'P-22: Fitness, die als „schwach“ (−1) gilt'),
   P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.normal', 'Fitness: Bezugswert normal', 88, 98, 1, 'P-22: Fitness ohne Zu- oder Abschlag'),
   P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.top', 'Fitness: Bezugswert top', 96, 100, 0.5, 'P-22: Fitness, die als „top“ (+1) gilt'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS_LOAD.weak', 'Fitness mit Kondition und Frische: Bezugswert schwach', 50, 68, 1, 'P-25 F32: Fitness (Kondition × Frische / 100), die als „schwach“ (−1) gilt; Versuch 62, Rückfall 55'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS_LOAD.normal', 'Fitness mit Kondition und Frische: Bezugswert normal', 65, 80, 1, 'P-25 F32: Fitness ohne Zu- oder Abschlag; Versuch 72, Rückfall 75'),
+  P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS_LOAD.top', 'Fitness mit Kondition und Frische: Bezugswert top', 76, 95, 1, 'P-25 F32: Fitness, die als „top“ (+1) gilt; Versuch 82, Rückfall 95'),
   P('Zustand im Spiel (P-22)', 'STATE.REF_FORM.weak', 'Form: Bezugswert schwach', 20, 45, 1, 'P-22: Form, die als „schwach“ gilt'),
   P('Zustand im Spiel (P-22)', 'STATE.REF_FORM.normal', 'Form: Bezugswert normal', 40, 60, 1, 'P-22: Form ohne Zu- oder Abschlag'),
   P('Zustand im Spiel (P-22)', 'STATE.REF_FORM.top', 'Form: Bezugswert top', 55, 80, 1, 'P-22: Form, die als „top“ gilt'),
@@ -240,4 +243,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.TRAIL_DEF', 'Spielstand: Lücken in der Abwehr je Tor Rückstand', 0, 0.05, 0.005, 'P-22 T-5: Abschlag in eigenen Abwehrduellen je Tor Rückstand – Konter'),
   P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX', 'Spielstand: Zurückschalten je Tor klarer Führung', 0, 0.05, 0.005, 'P-22 T-5: Abschlag in Angriff und Abwehr je Tor Führung ab LEAD_RELAX_FROM'),
   P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX_FROM', 'Spielstand: Zurückschalten ab Führung (Tore)', 2, 5, 1, 'P-22 T-5: ab so vielen Toren Führung nimmt eine Mannschaft Einsatz heraus'),
+  P('Fitness und Belastung (P-25)', 'LOAD.BASE_MIN', 'Kondition: Grundniveau bei Ausdauer 1', 45, 65, 1, 'P-25 F12: Kondition ohne Training bei der niedrigsten Ausdauer'),
+  P('Fitness und Belastung (P-25)', 'LOAD.BASE_SPAN', 'Kondition: Spanne des Grundniveaus bis Ausdauer 20', 10, 30, 1, 'P-25 F12: so viel höher liegt das Grundniveau bei Ausdauer 20'),
+  P('Fitness und Belastung (P-25)', 'LOAD.BASE_GOALIE', 'Kondition: Grundniveau Torhüter', 55, 75, 1, 'P-25 F27 b: festes Grundniveau für alle Torhüter'),
+  P('Fitness und Belastung (P-25)', 'LOAD.START_ABOVE_BASE', 'Kondition: Startwert über dem Grundniveau', 0, 20, 1, 'P-25 Schritt 1: Kondition neuer Spieler = Grundniveau + Wert (Trainingsbetrieb ≈ +10)'),
 ];

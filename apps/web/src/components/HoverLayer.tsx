@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { playerView, ageOn, overall, toDisplay1, talentStars, formLabel, fitnessLabel, formatView } from '@ehm/core';
+import { freshOf, playerView, ageOn, overall, toDisplay1, talentStars, formLabel, fitnessLabel, formatView } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { moodLabel } from './PlayerSheet.tsx';
 import { KnowledgeDots } from './KnowledgeDots.tsx';
@@ -77,7 +77,7 @@ function PlayerCard({ id }: { id: string }) {
         <>
           <div className="pcard-row"><span>Aktuelle Stärke</span><span><ConditionIcons p={p} /><EffectiveBadge p={p} /></span></div>
           <div className="pcard-grid">
-            <span>Fitness <b>{Math.round(p.condition.fitness)} %</b><small>{fitnessLabel(p.condition.fitness)}</small></span>
+            <span>Fitness <b>{Math.round(freshOf(p.condition))} %</b><small>{fitnessLabel(freshOf(p.condition))}</small></span>
             <span>Form <b>{Math.round(p.condition.form)}</b><small>{formLabel(p.condition.form)}</small></span>
             <span>Moral <b>{Math.round(p.condition.morale)}</b><small>{moodLabel(p.condition.morale)}</small></span>
           </div>

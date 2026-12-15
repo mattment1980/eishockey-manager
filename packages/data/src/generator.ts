@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, p12On, PSYCH_STAFF, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, p12On, p25On, startCondition, PSYCH_STAFF, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -366,7 +366,10 @@ export class WorldGenerator {
         malleability: r200(clamp(180 - o.age * 4 + rng.normal(0, 15), 10, 200)),
       }),
       iceAvg: null, bond: null, fanFavorite: false, bestFriend: null,
-      condition: { fitness: Math.round(rng.float(94, 100)), form: Math.round(clamp(rng.normal(50, 8), 20, 80)), morale: Math.round(clamp(rng.normal(62, 8), 30, 90)) },
+      // Kondition und Frische (P-25): Frische aus dem Wurf der Fitness, Kondition um das Niveau des Trainingsbetriebs gestreut (eigener Wurf nur mit Schalter an)
+      condition: startCondition({ position: o.position, skater: skaterFinal },
+        { fitness: Math.round(rng.float(p25On() ? CONFIG.LOAD.START_FRESH_MIN : 94, 100)), form: Math.round(clamp(rng.normal(50, 8), 20, 80)), morale: Math.round(clamp(rng.normal(62, 8), 30, 90)) },
+        p25On() ? rng.float(-1, 1) : 0),
       traits,
       contract: o.clubId
         ? makeContract({

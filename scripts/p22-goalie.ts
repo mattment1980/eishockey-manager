@@ -4,7 +4,7 @@
  *
  *   pnpm tsx scripts/p22-goalie.ts [--welten 2026,2027] [--tag 39]
  */
-import { goalieShift } from '@ehm/core';
+import { goalieShift, stateOf } from '@ehm/core';
 import { allLeagueTeams } from '@ehm/sim';
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -18,7 +18,7 @@ for (const seed of seeds) {
     for (const t of lg.teams) {
       const g = t.input.players.find((p) => p.id === t.input.plan.goalies[0]);
       if (!g) continue;
-      const c = g.condition, s = goalieShift({ fitness: c.fitness, form: c.form, morale: c.morale });
+      const c = stateOf(g.condition), s = goalieShift(c);
       r.fit += c.fitness; r.form += c.form; r.mor += c.morale; r.shift += s; r.neg += s < 0 ? 1 : 0; r.n++;
     }
   }

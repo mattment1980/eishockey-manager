@@ -4,7 +4,7 @@
  * gebaut, so wie ihn der Spieltag bauen würde: am Saisonstart (volle Fitness, keine Verletzten) oder nach `day` gespielten
  * Spieltagen (Müdigkeit, Verletzte und Ersatzleute, Form, Moral, Zu- und Abgänge wie mitten in der Saison).
  */
-import { Rng, compOf, dayStrength, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
+import { Rng, compOf, dayStrength, withFitness, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import type { LeagueFormat, Matchplan, Player, Tactics, World } from '@ehm/schema';
 
@@ -142,8 +142,7 @@ export function drawState(t: TeamInput, s: Spread | undefined, key: string): Tea
     const m = draw(s.morale), f = draw(s.form), fit = draw(s.fitness);
     if (m !== undefined) c.morale = m;
     if (f !== undefined) c.form = f;
-    if (fit !== undefined) c.fitness = fit;
-    return { ...p, condition: c };
+    return { ...p, condition: fit !== undefined ? withFitness(c, fit) : c };
   });
   const chemistry = s.chemistry
     ? { lines: t.plan.forwardLines.map(() => draw(s.chemistry)!), pairs: t.plan.defensePairs.map(() => draw(s.chemistry)!) }
@@ -160,11 +159,15 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
   const anySkater = mods.skaters !== undefined || mods.forwards !== undefined || mods.defense !== undefined || mods.depth !== undefined;
   const first = new Set([...(t.plan.forwardLines[0] ?? []), ...(t.plan.defensePairs[0] ?? [])]);
   const g1 = t.plan.goalies[mods.backupGoalie && t.plan.goalies.length > 1 ? 1 : 0];
-  const cond = (p: Player) => ({
-    ...p.condition,
-    ...(mods.fitness !== undefined ? { fitness: mods.fitness } : {}), ...(mods.form !== undefined ? { form: mods.form } : {}), ...(mods.morale !== undefined ? { morale: mods.morale } : {}),
-    ...(first.has(p.id) ? mods.firstLine : {}), ...(p.id === g1 ? mods.goalieState : {}),
-  });
+  // Fitness = der Wert, den die Engine liest (über `withFitness`, mit P-25 aus Kondition und Frische)
+  const cond = (p: Player) => {
+    const m: CondMods = {
+      ...(mods.fitness !== undefined ? { fitness: mods.fitness } : {}), ...(mods.form !== undefined ? { form: mods.form } : {}), ...(mods.morale !== undefined ? { morale: mods.morale } : {}),
+      ...(first.has(p.id) ? mods.firstLine : {}), ...(p.id === g1 ? mods.goalieState : {}),
+    };
+    const c = { ...p.condition, ...(m.form !== undefined ? { form: m.form } : {}), ...(m.morale !== undefined ? { morale: m.morale } : {}) };
+    return m.fitness !== undefined ? withFitness(c, m.fitness) : c;
+  };
   if (mods.shares?.f && mods.shares.f.length !== t.plan.forwardShares.length) throw new Error(`shares.f braucht ${t.plan.forwardShares.length} Werte`);
   if (mods.shares?.d && mods.shares.d.length !== t.plan.defenseShares.length) throw new Error(`shares.d braucht ${t.plan.defenseShares.length} Werte`);
   return {

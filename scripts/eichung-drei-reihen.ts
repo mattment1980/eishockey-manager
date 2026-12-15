@@ -12,7 +12,7 @@
  */
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { generateWorld, advanceOffseason } from '@ehm/data';
-import { playDay, simulateMatch, sanitizePlan, teamStrength, toDisplay1, levelOfClub, clubOf, type MatchInput, type TeamInput, offseasonPhase } from '@ehm/core';
+import { fitnessOf, withFitness, playDay, simulateMatch, sanitizePlan, teamStrength, toDisplay1, levelOfClub, clubOf, type MatchInput, type TeamInput, offseasonPhase } from '@ehm/core';
 import type { Matchplan, Player, World } from '@ehm/schema';
 import { allLeagueTeams, mirrorTeam } from '../packages/sim/src/match/teams.ts';
 
@@ -52,8 +52,8 @@ if (mode === 'saison') {
       const u = variant === 'drei' ? threeLines(t) : t;
       const byId = new Map(u.players.map((p) => [p.id, p]));
       const fw = u.plan.forwardLines.filter((_, i) => u.plan.forwardShares[i] > 0).flat();
-      r.fitF.push(mean(fw.map((id) => byId.get(id)!.condition.fitness)));
-      r.fitD.push(mean(u.plan.defensePairs.flat().map((id) => byId.get(id)!.condition.fitness)));
+      r.fitF.push(mean(fw.map((id) => fitnessOf(byId.get(id)!.condition))));
+      r.fitD.push(mean(u.plan.defensePairs.flat().map((id) => fitnessOf(byId.get(id)!.condition))));
       r.ts4.push(strength(t)); r.ts3.push(strength(threeLines(t)));
       return u;
     };
@@ -94,7 +94,7 @@ if (mode === 'saison') {
   const cal = JSON.parse(readFileSync(new URL('../packages/sim/calibration.json', import.meta.url), 'utf8')) as { levels: Record<string, { coef: [number, number, number] }> };
   const setFit = (t: TeamInput, f: number, d: number): TeamInput => {
     const fw = new Set(t.plan.forwardLines.flat()), df = new Set(t.plan.defensePairs.flat());
-    return { ...t, players: t.players.map((p) => (fw.has(p.id) ? { ...p, condition: { ...p.condition, fitness: f } } : df.has(p.id) ? { ...p, condition: { ...p.condition, fitness: d } } : p)) };
+    return { ...t, players: t.players.map((p) => (fw.has(p.id) ? { ...p, condition: withFitness(p.condition, f) } : df.has(p.id) ? { ...p, condition: withFitness(p.condition, d) } : p)) };
   };
   const res: Record<number, { games: number; winA: number; dts: number[] }> = { 1: { games: 0, winA: 0, dts: [] }, 2: { games: 0, winA: 0, dts: [] }, 3: { games: 0, winA: 0, dts: [] } };
   for (let k = 0; k < worlds; k++) {

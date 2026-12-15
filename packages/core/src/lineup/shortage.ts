@@ -8,6 +8,7 @@
 import type { Club, Fixture, Matchplan, Player, Position } from '@ehm/schema';
 import { GOALIE_ATTRIBUTES, SKATER_ATTRIBUTES } from '@ehm/schema';
 import { hash01 } from '../base/index.ts';
+import { startCondition } from '../base/index.ts';
 import { neutralPsyche } from '../people/index.ts';
 import { SHORTAGE } from '../config/season.ts';
 import { YOUNG } from '../config/young.ts';
@@ -48,6 +49,7 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
     : Math.round((lo + hash01(`${key}:st`) * (hi - lo)) * 10);
   const flat = <K extends string>(keys: readonly K[], x: number) => Object.fromEntries(keys.map((a) => [a, x])) as Record<K, number>;
   const g = pos === 'G';
+  const skater = flat(SKATER_ATTRIBUTES, g ? 30 : v);
   return {
     ...template,
     id: key,
@@ -57,12 +59,12 @@ function makeTemp(template: Player, club: Club, fixture: Fixture, k: number, pos
     lastName: LAST[Math.floor(hash01(`${key}:l`) * LAST.length)],
     birthDate: `${birthYear}-06-01`,
     position: pos,
-    skater: flat(SKATER_ATTRIBUTES, g ? 30 : v),
+    skater,
     goalie: g ? flat(GOALIE_ATTRIBUTES, v) : template.goalie,
     hidden: { potential: 50, consistency: 50, injuryProneness: 50 },
     psyche: neutralPsyche({ professionalism: 50, adaptability: 50, malleability: 50 }),
     iceAvg: null, bond: null, fanFavorite: false, bestFriend: null,
-    condition: { fitness: 100, form: 50, morale: 55 },
+    condition: startCondition({ position: pos, skater }, { fitness: 100, form: 50, morale: 55 }),
     traits: [],
     contract: template.contract ? { ...template.contract, clubId: club.id, promises: [] } : null,
     nextContract: null,

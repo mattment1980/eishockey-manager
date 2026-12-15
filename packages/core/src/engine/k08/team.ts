@@ -4,7 +4,7 @@
  */
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../base/index.ts';
-import { goalieShift, positionFit, stateFactor, toDisplay1 } from '../../base/index.ts';
+import { blankState, goalieShift, positionFit, stateFactor, stateOf, toDisplay1 } from '../../base/index.ts';
 import { teamStrength } from '../../lineup/index.ts';
 import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
 import { MOOD, STATE, TANK } from '../../config/playerState.ts';
@@ -47,8 +47,8 @@ export function w(p: SK, ws: Record<string, number>): number {
   return s / t;
 }
 /** Gewichteter Torhüterwert */
-/** Zustand eines Spielers (fehlende Werte wie vor P-22: Fitness 100, Form und Moral 50) */
-const conditionOf = (p: Player) => ({ fitness: p.condition?.fitness ?? 100, form: p.condition?.form ?? 50, morale: p.condition?.morale ?? 50 });
+/** Zustand eines Spielers über den gemeinsamen Helfer (fehlt er ganz: Fitness top, Form und Moral 50) */
+const conditionOf = (p: Player) => (p.condition ? stateOf(p.condition) : blankState());
 
 /** Verbrauchsfaktor aus der Ausdauer (P-22 Tank): exp(−STAMINA_K × (Ausdauer − 135) / 20) */
 export const drainFactor = (stamina: number): number => Math.exp(-TANK.STAMINA_K * (stamina - 135) / 20);

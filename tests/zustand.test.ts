@@ -223,10 +223,10 @@ describe('Spielmoral (P-22 Schritt 4)', () => {
 describe('Symbole (P-22 Schritt 8)', () => {
   it('auffällige Werte: Schwellen aus der Konfiguration, Moral mit den Schwellen der Spielmoral', () => {
     const S = CONFIG.STATE, M = CONFIG.MOOD;
-    expect(conditionFlags({ form: 50, morale: (M.HIGH + M.LOW) / 2, fitness: 95 })).toEqual({ form: 0, morale: 0, fitness: 0 });
-    expect(conditionFlags({ form: S.FLAG_FORM_HIGH, morale: M.HIGH, fitness: S.FLAG_FIT_HIGH })).toEqual({ form: 1, morale: 1, fitness: 1 });
-    expect(conditionFlags({ form: S.FLAG_FORM_LOW - 1, morale: M.LOW - 1, fitness: S.FLAG_FIT_LOW - 1 })).toEqual({ form: -1, morale: -1, fitness: -1 });
-    expect(conditionFlags({ form: S.FLAG_FORM_LOW, morale: M.LOW, fitness: S.FLAG_FIT_LOW })).toEqual({ form: 0, morale: 0, fitness: 0 });
+    expect(conditionFlags({ form: 50, morale: (M.HIGH + M.LOW) / 2, conditioning: 100, freshness: 100, fitness: 95 })).toEqual({ form: 0, morale: 0, fitness: 0 });
+    expect(conditionFlags({ form: S.FLAG_FORM_HIGH, morale: M.HIGH, conditioning: 100, freshness: 100, fitness: S.FLAG_FIT_HIGH })).toEqual({ form: 1, morale: 1, fitness: 1 });
+    expect(conditionFlags({ form: S.FLAG_FORM_LOW - 1, morale: M.LOW - 1, conditioning: 100, freshness: 100, fitness: S.FLAG_FIT_LOW - 1 })).toEqual({ form: -1, morale: -1, fitness: -1 });
+    expect(conditionFlags({ form: S.FLAG_FORM_LOW, morale: M.LOW, conditioning: 100, freshness: 100, fitness: S.FLAG_FIT_LOW })).toEqual({ form: 0, morale: 0, fitness: 0 });
   });
 });
 

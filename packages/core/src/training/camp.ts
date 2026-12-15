@@ -1,6 +1,7 @@
 import type { World, Player, ClubSummer } from '@ehm/schema';
 import { summerOf, setSummer } from '../base/index.ts';
 import { hash01, addDays } from '../base/index.ts';
+import { freshOf, withFresh } from '../base/index.ts';
 import { applyEffects, eventCtx, type Effect, type EventCtx } from '../effects/index.ts';
 import { CHEM_START } from '../lineup/index.ts';
 import { pairKey } from '../team/index.ts';
@@ -146,7 +147,7 @@ export function startCamp(world: World, clubId: string): World {
   }
   w = { ...w, chemistry };
   if (club.matchplan) w = updateClub(w, clubId, (c) => ({ ...c, familiarity: trainFamiliarity(w, c, c.matchplan!, Math.min(0.6, learningRate(w, c.id) * 4 * def.fam * k), 0) }));
-  w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) ? { ...p, condition: { ...p.condition, fitness: Math.max(60, Math.min(100, p.condition.fitness + def.fitness)), morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 } } : p)) };
+  w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) ? { ...p, condition: withFresh({ ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 }, Math.max(60, Math.min(100, freshOf(p.condition) + def.fitness))) } : p)) };
   // Fitness-Gewinn im Höhentraining: Ausdauer wächst leicht
   if (def.id === 'alps') w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) && p.skater.stamina < 200 && hash01(`alpen:${w.season}:${p.id}`) < 0.5 * k ? { ...p, skater: { ...p.skater, stamina: p.skater.stamina + 1 } } : p)) };
   // Verletzungsrisiko

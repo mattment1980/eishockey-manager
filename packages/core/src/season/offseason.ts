@@ -3,6 +3,7 @@ import { CHEM_START } from '../lineup/index.ts';
 import { pairKey } from '../team/index.ts';
 import { trainFamiliarity, learningRate } from '../lineup/index.ts';
 import { hash01 } from '../base/index.ts';
+import { withFresh } from '../base/index.ts';
 
 /**
  * Sommerpause in Phasen: vom Saisonende bis zum ersten Spieltag.
@@ -61,7 +62,7 @@ export function trainingCamp(world: World, intensity: number, tag: string): Worl
   const players = world.players.map((p) => {
     const f0 = p.condition.form;
     const form = 50 + (f0 - 50) * 0.5 + (hash01(`${tag}:${p.id}`) - 0.5) * 10;
-    return { ...p, condition: { ...p.condition, fitness: 100, form: Math.round(form * 10) / 10 } };
+    return { ...p, condition: withFresh({ ...p.condition, form: Math.round(form * 10) / 10 }, 100) };
   });
   return { ...world, chemistry, clubs, players };
 }
@@ -76,7 +77,7 @@ export function vacation(world: World): World {
     })),
     players: world.players.map((p) => ({
       ...p,
-      condition: { fitness: 100, form: Math.round((50 + (p.condition.form - 50) * 0.4) * 10) / 10, morale: Math.round((p.condition.morale * 2 + 60) / 3 * 10) / 10 },
+      condition: withFresh({ ...p.condition, form: Math.round((50 + (p.condition.form - 50) * 0.4) * 10) / 10, morale: Math.round((p.condition.morale * 2 + 60) / 3 * 10) / 10 }, 100),
     })),
   };
 }

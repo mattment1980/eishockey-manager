@@ -4,6 +4,7 @@ import { EVENT_TRAITS } from '../config/events.ts';
 import { fanMoodShift } from '../business/index.ts';
 import type { World, Player, Fixture } from '@ehm/schema';
 import { vipMood } from '../base/index.ts';
+import { freshOf, withFresh } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { daysBetween } from '../base/index.ts';
 import { mondayOf } from '../base/index.ts';
@@ -268,7 +269,7 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
   // „Spiel der Saison“: Delle danach
   for (const id of gos) {
     const ids = new Set(squadOf(w, id).map((p) => p.id));
-    w = { ...w, players: w.players.map((p) => (ids.has(p.id) ? { ...p, condition: { ...p.condition, morale: r1(clamp(p.condition.morale + EVT.GOS_MORALE_AFTER, 0, 100)), fitness: r1(clamp(p.condition.fitness + EVT.GOS_FITNESS_AFTER, COND.FITNESS_MIN, 100)) } } : p)) };
+    w = { ...w, players: w.players.map((p) => (ids.has(p.id) ? { ...p, condition: withFresh({ ...p.condition, morale: r1(clamp(p.condition.morale + EVT.GOS_MORALE_AFTER, 0, 100)) }, r1(clamp(freshOf(p.condition) + EVT.GOS_FITNESS_AFTER, COND.FITNESS_MIN, 100))) } : p)) };
   }
   return w;
 }

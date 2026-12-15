@@ -1,5 +1,6 @@
 import { COND } from '../config/condition.ts';
 import { r1, staffOfClub } from '../base/index.ts';
+import { freshOf, withFresh } from '../base/index.ts';
 import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
 import { overall, toDisplay, ageOn } from '../base/index.ts';
@@ -73,7 +74,7 @@ const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium'
 export function coachPlan(world: World, club: Club, start: string): TrainingUnit[] {
   const games = gamesInWeek(world, club.id, start);
   const roster = squadOf(world, club.id);
-  const fit = roster.length ? roster.reduce((s, p) => s + p.condition.fitness, 0) / roster.length : 100;
+  const fit = roster.length ? roster.reduce((s, p) => s + freshOf(p.condition), 0) / roster.length : 100;
   let ints: TrainingIntensity[] = COACH_INTENSITIES[Math.min(3, games)];
   if (fit < TRAIN.COACH_FIT_BELOW) ints = ints.map((i) => STEP_DOWN[i]);
   // Baustellen
@@ -185,7 +186,7 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
       fitness: e0.fitness < 0 ? e0.fitness * grind.FITNESS : e0.fitness,
       morale: e0.morale - (hardUnits >= 2 ? grind.MORALE * Math.max(0, 100 - p.psyche.professionalism) / 100 : 0),
     } : e0;
-    players.set(p.id, { ...p, condition: { ...p.condition, fitness: r1(clamp(p.condition.fitness + e.fitness, COND.FITNESS_MIN, 100)), morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) } });
+    players.set(p.id, { ...p, condition: withFresh({ ...p.condition, morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) }, r1(clamp(freshOf(p.condition) + e.fitness, COND.FITNESS_MIN, 100))) });
   }
   // Entwicklungs-Log
   const log = { ...club.training.log };
@@ -311,11 +312,11 @@ export function nextTrainingWeek(world: World, club: Club): string {
   return start;
 }
 
-/** Kaderschnitt von Fitness, Moral und Form */
+/** Kaderschnitt von Frische (Schalter aus: Fitness), Moral und Form */
 export function rosterAverages(ps: Player[]): { fitness: number; morale: number; form: number } {
   const n = Math.max(1, ps.length);
   const avg = (f: (p: Player) => number) => r1(ps.reduce((s, p) => s + f(p), 0) / n);
-  return { fitness: avg((p) => p.condition.fitness), morale: avg((p) => p.condition.morale), form: avg((p) => p.condition.form) };
+  return { fitness: avg((p) => freshOf(p.condition)), morale: avg((p) => p.condition.morale), form: avg((p) => p.condition.form) };
 }
 
 /** Datum des nächsten Spieltags (irgendein Spiel irgendeiner Liga) */

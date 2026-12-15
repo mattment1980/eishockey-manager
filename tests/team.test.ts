@@ -60,7 +60,7 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
     const p = tired[0];
     expect(rested.players.find((x) => x.id === p.id)!.condition.fitness).toBeGreaterThan(p.condition.fitness);
     // aktuelle Stärke: müder Spieler liegt unter seinem Grundwert
-    const exhausted = { ...p, condition: { fitness: 70, form: 50, morale: 50 } };
+    const exhausted = { ...p, condition: { ...p.condition, fitness: 70, form: 50, morale: 50 } };
     expect(core.effectiveRating(exhausted)).toBeLessThan(core.overall(exhausted));
   });
 

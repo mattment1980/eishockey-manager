@@ -1,7 +1,7 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C, OVERALL_W } from '../config/engine.ts';
 import { isDefensePos } from './positions.ts';
-import { coarsestGrid, goalieStatePoints, stateFactor } from './playerState.ts';
+import { coarsestGrid, goalieStatePoints, stateFactor, stateOf } from './playerState.ts';
 
 type Weights<K extends string> = Partial<Record<K, number>>;
 
@@ -84,7 +84,7 @@ export const toDisplay1 = (v: number): number => Math.max(1, Math.min(20, Math.r
  * zu Spielbeginn (ohne Position, Chemie, Eingespieltheit und Verlauf im Spiel).
  */
 export function effectiveRating(p: Player, base: number = overall(p)): number {
-  return p.position === 'G' ? base + goalieStatePoints(p.condition) : base * stateFactor(p.condition);
+  return p.position === 'G' ? base + goalieStatePoints(stateOf(p.condition)) : base * stateFactor(stateOf(p.condition));
 }
 
 /**

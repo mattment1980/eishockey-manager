@@ -15,6 +15,12 @@ interface Ref { weak: number; normal: number; top: number }
 export const STATE = {
   /** Bezugswerte Fitness (Konzept 3); oben eng, weil 99 schon „topfit“ ist */
   REF_FITNESS: { weak: 85, normal: 95, top: 99 } as Ref,
+  /**
+   * Bezugswerte Fitness mit Kondition und Frische (Fitness = Kondition × Frische / 100): normal = Mannschaft mit Standardplan.
+   * Versuch mit engem Band – der Abstand normal → schwach bleibt 10 Punkte wie vorher, der Tank muss nicht umgerechnet werden;
+   * Rückfall 55 / 75 / 95. Spanne weak 50–68, normal 65–80, top 76–95 (P-25 F32)
+   */
+  REF_FITNESS_LOAD: { weak: 62, normal: 72, top: 82 } as Ref,
   /** Bezugswerte Form (Mannschaftsschnitt) */
   REF_FORM: { weak: 35, normal: 50, top: 65 } as Ref,
   /** Bezugswerte Moral */
@@ -79,6 +85,8 @@ export const STATE = {
    */
   FLAG_FORM_HIGH: 68, FLAG_FORM_LOW: 32,
   FLAG_FIT_HIGH: 97, FLAG_FIT_LOW: 88,
+  /** Symbole der Frische (in %): 💪 ab …_HIGH, 🛏️ unter …_LOW; Spanne HIGH 90–100, LOW 75–90 (P-25 F16) */
+  FLAG_FRESH_HIGH: 97, FLAG_FRESH_LOW: 82,
 };
 
 /**

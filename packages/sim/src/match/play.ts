@@ -6,7 +6,7 @@
  *  - `spiegel`: eine Mannschaft gegen ihr Spiegelbild mit abwechselndem Heimrecht – isoliert die Wirkung einer Änderung an
  *    Mannschaft A (Taktik, Fitness, Stärke) oder an einer Stellschraube.
  */
-import { simulateMatch, type MatchInput, type MatchResult, type TeamInput } from '@ehm/core';
+import { fitnessOf, simulateMatch, type MatchInput, type MatchResult, type TeamInput } from '@ehm/core';
 import { fnv } from '../overrides.ts';
 import { allLeagueTeams, dayStrengthOf, drawState, leagueTeams, mirrorTeam, modTeam, type LabLeague, type Spread, type TeamMods } from './teams.ts';
 
@@ -33,7 +33,7 @@ function tankLoss(res: MatchResult, teams: TeamInput[]): [number, number] {
   const toi = new Map(res.playerStats.map((p) => [p.playerId, p.toi]));
   const top: number[] = [], four: number[] = [];
   for (const t of teams) {
-    const fit = new Map(t.players.map((p) => [p.id, p.condition.fitness]));
+    const fit = new Map(t.players.map((p) => [p.id, fitnessOf(p.condition)]));
     const loss = (id: string) => fit.get(id)! - res.tankEnd![id];
     const sk = [...t.plan.forwardLines.flat(), ...t.plan.defensePairs.flat()].filter((id) => res.tankEnd![id] !== undefined);
     sk.sort((x, y) => (toi.get(y) ?? 0) - (toi.get(x) ?? 0));
