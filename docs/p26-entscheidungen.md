@@ -8,6 +8,8 @@ Kennzeichnung: **[M]** = Matthias hat entschieden · **[C]** = Claude hat entsch
 
 ## Kurzfassung für Matthias (Stand 15.12.2026, 04:30)
 
+**Rückmeldung Matthias (15.12.2026, 06:50):** E14, E16 und E17 sind in Ordnung. E16 (Anzeige-Gewichte) sieht er sich noch einmal an, wenn alles drin ist (Fitness P-25, Geldsenken P-23) – in der abschließenden Tuning-Runde T-13. P-26 ist online, der Schalter `P26.ON` ist abgebaut (`release/v1.43`, `release/v1.44`).
+
 **Fertig auf dem Zweig `p26-engine-korrekturen` (nicht auf `main`, kein Deploy):** Schritte 0–5 der Bauanleitung. `P26.ON` steht auf **aus**: Das Spiel ist bitgleich zu heute (`check:full --umbau`: 60 Testdateien grün, Fingerabdruck gleich).
 
 **Was P-26 an bewirkt** (gemessen, Liga 1, Spieltag 39, 20.000 Spiele): Abwehr-Team im Abnahmetest **40,4 → 50,4 %** · Favorit +1 67,9 → 68,0 % · Tore 6,65 → 6,60 · 10+-Spiele 15,3 → 14,8 % · Paraden und Schüsse stimmen, kein Tor mehr nach der Sirene.
