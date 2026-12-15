@@ -37,6 +37,7 @@ An den Stil anhängen: "Wide establishing view of a fictional ice hockey club ca
 
 BAUWERKE (alle anderen Dateien):
 An den Stil anhängen: "Single isolated building or object as described, centred, complete and uncropped, standing on a thin paved base plate with a turquoise edge line, fully transparent background (PNG with alpha channel), no ground beyond the base plate, no sky, no cast shadow outside the base plate. Same camera, same scale and same lighting as every other building of this series."
+Maßstab und Grundplatte wie in der Serie der Geschäftsstelle aus Paket 45 (nimm gelaende-office-3 als Vorlage für Kamera, Licht und Größe): Die Grundplatte ist bei jedem Bauwerk dasselbe längliche Rechteck (etwa 2:1, lange Seite von links oben nach rechts unten) und füllt das Bild in der Breite gleich aus; nur die Höhe der Bauten wächst.
 Jede Stufe zeigt das ganze Bauwerk in diesem Ausbauzustand: Höhere Stufen sind sichtbar größer, heller und aufwendiger als niedrigere, der Kern des Gebäudes bleibt erkennbar derselbe. Erzeuge die Stufen einer Baufläche nacheinander in derselben Unterhaltung und nimm jeweils das vorige Bild als Vorlage.
 
 VERFALLSBILDER (Dateien mit -verfall):
@@ -51,7 +52,7 @@ Prüfe jedes Bild vor dem Speichern. Ist Schrift, eine Zahl oder ein Logo zu seh
 
 FORMAT UND TECHNIK (Python/Pillow, nach jedem Bild):
 - gelaende-grund: erzeugen im Querformat 1536x1024, mittig auf 16:9 zuschneiden, mit LANCZOS auf 1920x1080 skalieren, WebP quality=84, method=6. Ablage im ZIP: images/grounds/gelaende-grund.webp
-- alle Bauwerke: erzeugen 1024x1024 mit transparentem Hintergrund, Transparenz prüfen (Ecken müssen Alpha 0 haben), leeren Rand bis auf 24 Pixel abschneiden, längere Seite mit LANCZOS auf 768 Pixel skalieren, WebP mit Alpha, quality=86, method=6. Ablage im ZIP: images/grounds/<datei>.webp
+- alle Bauwerke: erzeugen 1024x1024 mit transparentem Hintergrund, Transparenz prüfen (Ecken müssen Alpha 0 haben), leeren Rand bis auf 24 Pixel abschneiden, längere Seite mit LANCZOS auf 768 Pixel skalieren, WebP mit Alpha, quality=86, method=6, alpha_quality=100, exact=True (deckende Flächen müssen Alpha 255 haben – nach dem Speichern prüfen). Ablage im ZIP: images/grounds/<datei>.webp
 - Dazu manifest.csv (Semikolon, UTF-8): datei;ordner;format;typ;breite;hoehe;paket;prompt  (Geländebild: format H, typ F; Bauwerke: format Q, typ T; prompt = der vollständige englische Bild-Prompt)
 - ZIP-Name: paket-45-p23-gelaende-probe.zip, paket-46-p23-gelaende.zip, paket-47-p23-gelaende.zip, paket-48-p23-gelaende.zip, paket-49-p23-gelaende.zip. Am Ende Download-Link und kurze Liste.
 
@@ -114,6 +115,10 @@ PAKET 49
 - gelaende-statues-5: the same avenue with five bronze player statues, each softly lit from below
 - gelaende-statues-verfall: Verfallsbild der Statuenallee (drei Statuen, grün angelaufen, Sockel bemoost)
 ```
+
+## Ergebnis der Probe (Paket 45, geprüft 15.12.2026)
+
+Blickwinkel, Licht und Maßstab von Geländebild und Geschäftsstelle passen zusammen; die Grundplatte hat dieselbe Ausrichtung wie die Bauflächen. Die sechs Stufen sind als dasselbe Gebäude erkennbar und wachsen sichtbar. Hintergrund transparent ohne Saum. Keine Schrift, keine Logos. Einzige Auffälligkeit: Deckende Flächen haben Alpha 245–254 statt 255 (verlustbehaftete Transparenz) – im Bild nicht sichtbar; im Prompt für die Folgepakete korrigiert, beim Einbau der Probe auf 255 setzen. Dazu im Prompt ergänzt: gleiche Grundplatte wie die Geschäftsstelle als Vorlage. Zuordnung der acht Flächen: links der Halle Geschäftsstelle · rechts oben Präsidentenlounge, darunter Players Lounge · unten links Museum · unten Mitte Vorplatz (oben) und Statuenallee (unten) · unten rechts Kunstsammlung (oben) und Busdepot (unten).
 
 ## Nach der Probe prüfen
 
