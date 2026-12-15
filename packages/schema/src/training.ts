@@ -26,6 +26,10 @@ export type LoadLevel = z.infer<typeof LoadLevelSchema>;
 /** Rotationsregel eines Vereins (P-25): Frische in %, unter der ein Spieler Kandidat für „dosiert“ bzw. „Pause“ ist; `auto`: der Co-Trainer rotiert von selbst */
 export const RotationSchema = z.object({ dose: z.number(), rest: z.number(), auto: z.boolean() });
 export type Rotation = z.infer<typeof RotationSchema>;
+/** Kurz-Trainingslager in der Saison (P-25): Art, erster Tag, Dauer in Tagen; `done` = gelaufen */
+export const SHORT_CAMP_KINDS = ['alps', 'team', 'regen'] as const;
+export const ShortCampSchema = z.object({ season: z.number().int(), kind: z.enum(SHORT_CAMP_KINDS), start: z.string(), days: z.number().int(), done: z.boolean().optional() });
+export type ShortCamp = z.infer<typeof ShortCampSchema>;
 export const AutoPickSchema = z.enum(['rotate', 'formweak', 'talent', 'young']);
 export type AutoPick = z.infer<typeof AutoPickSchema>;
 
@@ -53,6 +57,8 @@ export const TrainingSchema = z.object({
     phase: LoadPhaseSchema.optional(),
     /** Der Co-Trainer hat die Woche eine Phase sanfter gesetzt (P-25): geplante und trainierte Phase */
     braked: z.object({ from: LoadPhaseSchema, to: LoadPhaseSchema }).optional(),
+    /** Vorausschau der Leistungsdiagnostik (P-25): je aufgestelltem Spieler die niedrigste erwartete Frische vor einem Spiel im Blickfeld */
+    outlook: z.record(z.number()).optional(),
   }).nullable().default(null),
   /** Trainingsumfang seit dem letzten Entwicklungsschritt („team:offense“, „<spielerId>:offense“) */
   log: z.record(z.number()).default({}),

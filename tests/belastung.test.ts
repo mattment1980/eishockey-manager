@@ -1,6 +1,6 @@
 /** Tests: Fitness und Belastung (P-25, Konzept docs/p25-fitness-belastung.md) – Kondition, Frische und die Fitness als Rechengröße */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, addDays, conditionRisk, daysBetween, isAvailable, matchReady, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, freshOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
+import { CONFIG, addDays, applyEffects, eventCtx, diagnosticsCost, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength, freshnessOutlook, conditionRisk, daysBetween, isAvailable, matchReady, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, freshOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
 import type { Club, LoadLevel, Player, TrainingIntensity, TrainingUnit, World } from '@ehm/schema';
 import { LAB, generateWorld } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
@@ -218,22 +218,35 @@ describe('Belastungsphasen und Saisonplan (P-25 Schritt 2)', () => {
     expect(coachLoadPlan(weak, club0.id).filter((e) => e.phase === 'build').length).toBe(1);
   });
 
-  it('Bremse: müde aufgestellte Spieler → eine Phase sanfter, sichtbar und zurücknehmbar', () => on(() => {
+  it('Bremse: wären die Aufgestellten vor dem Spiel zu müde, eine Phase sanfter – sichtbar und zurücknehmbar', () => on(() => {
+    const first = mondayOf(w0.competitions[0].fixtures.filter((f) => f.home === club0.id || f.away === club0.id).map((f) => f.date).sort()[0]);
+    const out = (v: number) => ({ next: v, low: v });
+    expect(weekPhase(w0, club0, first, out(90))).toEqual({ phase: 'hold' });
+    expect(weekPhase(w0, club0, first, out(L.BRAKE.hold! - 1))).toEqual({ phase: 'peak', braked: { from: 'hold', to: 'peak' } });
+    expect(weekPhase(w0, club0, addDays(first, -14), out(L.BRAKE.build! - 1))).toEqual({ phase: 'hold', braked: { from: 'build', to: 'hold' } });
+    // im Aufbau ist Frische um 82 % gewollt – keine Bremse
+    expect(weekPhase(w0, club0, addDays(first, -14), out(82))).toEqual({ phase: 'build' });
+    // mit Diagnostik zählt auch ein müdes Spiel später im Blickfeld
+    expect(weekPhase(w0, club0, first, { next: 90, low: L.BRAKE.hold! - 1 }).braked).toEqual({ from: 'hold', to: 'peak' });
+    const off = runCommand(w0, club0.id, 'setBrake', first, true).world;
+    expect(weekPhase(off, off.clubs.find((c) => c.id === club0.id)!, first, out(60))).toEqual({ phase: 'hold' });
+    const back = runCommand(off, club0.id, 'setBrake', first, false).world;
+    expect(weekPhase(back, back.clubs.find((c) => c.id === club0.id)!, first, out(60)).braked).toEqual({ from: 'hold', to: 'peak' });
+  }));
+
+  it('Vorausschau: rechnet Training, Spiele und Erholung der Woche; es zählen die Aufgestellten; Diagnostik schaut weiter', () => on(() => {
     const first = mondayOf(w0.competitions[0].fixtures.filter((f) => f.home === club0.id || f.away === club0.id).map((f) => f.date).sort()[0]);
     const lined = new Set([...club0.matchplan!.forwardLines.flat(), ...club0.matchplan!.defensePairs.flat(), club0.matchplan!.goalies[0]]);
     const tired = (fresh: number, onlyBench = false): World => ({ ...w0, players: w0.players.map((x) => (x.contract?.clubId === club0.id && lined.has(x.id) !== onlyBench ? { ...x, condition: { ...x.condition, freshness: fresh } } : x)) });
-    const club = (w: World) => w.clubs.find((c) => c.id === club0.id)!;
-    expect(weekPhase(tired(90), club0, first)).toEqual({ phase: 'hold' });
-    expect(weekPhase(tired(L.BRAKE.hold! - 1), club0, first)).toEqual({ phase: 'peak', braked: { from: 'hold', to: 'peak' } });
-    expect(weekPhase(tired(L.BRAKE.build! - 1), club0, addDays(first, -14))).toEqual({ phase: 'hold', braked: { from: 'build', to: 'hold' } });
-    // im Aufbau ist Frische um 82 % gewollt – keine Bremse
-    expect(weekPhase(tired(82), club0, addDays(first, -14))).toEqual({ phase: 'build' });
-    // es zählen die aufgestellten Spieler, nicht die Bank
-    expect(weekPhase(tired(50, true), club0, first)).toEqual({ phase: 'hold' });
-    const off = runCommand(tired(70), club0.id, 'setBrake', first, true).world;
-    expect(weekPhase(off, club(off), first)).toEqual({ phase: 'hold' });
-    const back = runCommand(off, club0.id, 'setBrake', first, false).world;
-    expect(weekPhase(back, club(back), first).braked).toEqual({ from: 'hold', to: 'peak' });
+    const fresh = freshnessOutlook(tired(96), club0, first), worn = freshnessOutlook(tired(50), club0, first);
+    expect(worn.next).toBeLessThan(fresh.next);
+    expect(worn.next).toBeGreaterThan(50); // bis zum Spiel erholt sich die Mannschaft
+    expect(freshnessOutlook(tired(50, true), club0, first).next).toBeCloseTo(freshnessOutlook(w0, club0, first).next, 5);
+    expect(Object.keys(fresh.byPlayer).sort()).toEqual([...lined].sort());
+    // weiteres Blickfeld: der tiefste Punkt kann nur gleich oder tiefer liegen
+    const far = freshnessOutlook(tired(96), { ...club0, diagnostics: 3 }, first);
+    expect(far.low).toBeLessThanOrEqual(fresh.low);
+    expect(far.next).toBeCloseTo(fresh.next, 5);
   }));
 
   it('Saisonplan des Managers: Grenzen rasten auf Montage, gilt für die Saison, zurück zum Co-Trainer', () => on(() => {
@@ -424,4 +437,89 @@ describe('Verletzungen und Aufbau (P-25 Schritt 4)', () => {
     const kept = medicalRound(runCommand(physio(hurt(w0, a.id), 70), club0.id, 'setInjuryPlay', a.id, false).world, today);
     expect(inj(kept, a.id).way).toBe('wait');
   }));
+});
+
+describe('Geld und Ereignisse (P-25 Schritt 5)', () => {
+  const base0 = startWorld(2026, { singleLeague: true });
+  const club0 = base0.clubs.find((c) => c.matchplan)!;
+  const mineDates = base0.competitions[0].fixtures.filter((f) => f.home === club0.id || f.away === club0.id).map((f) => f.date).sort();
+  // Pause schaffen: die Spiele des Vereins zwischen dem 10. und 13. Spieltermin fallen weg (Länderspielpause)
+  const gapFrom = mineDates[9], gapTo = mineDates[13];
+  const w0: World = { ...base0, date: addDays(gapFrom, -3), competitions: base0.competitions.map((c) => ({ ...c, fixtures: c.fixtures.filter((f) => !((f.home === club0.id || f.away === club0.id) && f.date > gapFrom && f.date < gapTo)) })) };
+  const start = addDays(gapFrom, 1);
+  const clubOf0 = (w: World) => w.clubs.find((c) => c.id === club0.id)!;
+  const S = L.SHORT_CAMP;
+
+  it('Kurz-Trainingslager: nur in einer Pause, 2–4 Tage, höchstens zwei je Saison, fester Preis', () => on(() => {
+    expect(shortCampBlocked(w0, club0.id, start, 3)).toBeNull();
+    expect(shortCampBlocked(w0, club0.id, start, 5)).toBeTruthy();
+    expect(shortCampBlocked(w0, club0.id, addDays(gapFrom, -1), 2)).toBeTruthy(); // Spiel im Zeitraum
+    expect(shortCampBlocked(base0, club0.id, addDays(mineDates[20], 1), 2)).toBeTruthy(); // keine Pause
+    expect(shortCampCost(3)).toBe(3 * S.COST_PER_DAY);
+    const one = runCommand(w0, club0.id, 'bookShortCamp', 'regen', start, 2);
+    expect(one.error).toBeUndefined();
+    const two = runCommand(one.world, club0.id, 'bookShortCamp', 'team', addDays(start, 3), 2);
+    expect(two.error).toBeUndefined();
+    expect(runCommand(two.world, club0.id, 'bookShortCamp', 'alps', addDays(start, 6), 2).error).toBeTruthy();
+    expect(clubOf0(runCommand(two.world, club0.id, 'cancelShortCamp', start).world).shortCamps!.length).toBe(1);
+  }));
+
+  it('Regeneration bringt Frische, Teambuilding Moral und Chemie; bezahlt wird am ersten Tag', () => on(() => {
+    const worn: World = { ...w0, players: w0.players.map((p) => (p.contract?.clubId === club0.id ? { ...p, condition: { ...p.condition, freshness: 80, morale: 60 } } : p)) };
+    const mine = (w: World) => w.players.filter((p) => p.contract?.clubId === club0.id);
+    const avg = (w: World, k: 'freshness' | 'morale') => mine(w).reduce((s, p) => s + p.condition[k], 0) / mine(w).length;
+    const regen = shortCampDay(runCommand(worn, club0.id, 'bookShortCamp', 'regen', start, 4).world, start);
+    expect(avg(regen, 'freshness') - 80).toBeCloseTo(CONFIG.SHORT_CAMP_VALUES.regen.fitness * shortCampStrength(4), 1);
+    expect(clubOf0(worn).finances.balance - clubOf0(regen).finances.balance).toBe(4 * S.COST_PER_DAY);
+    expect(clubOf0(regen).shortCamps![0].done).toBe(true);
+    expect(shortCampDay(regen, start)).toBe(regen); // wirkt nur einmal
+    const team = shortCampDay(runCommand(worn, club0.id, 'bookShortCamp', 'team', start, 4).world, start);
+    expect(avg(team, 'morale')).toBeGreaterThan(avg(regen, 'morale'));
+    expect(shortCampStrength(4)).toBeGreaterThan(shortCampStrength(2));
+  }));
+
+  it('Höhentraining: Einheiten zählen im Lager mehr für die Kondition', () => {
+    const p0 = w0.players.find((x) => x.contract?.clubId === club0.id && x.position === 'C')!;
+    const mon = mondayOf(start);
+    const wk = (c: Club): Club => ({ ...c, training: { ...c.training, week: { start: mon, units: [{ focus: 'offense', intensity: 'medium' }, { focus: 'offense', intensity: 'medium' }, { focus: 'offense', intensity: 'light' }], byCoach: true, individual: [], games: 0, load: 0 } } });
+    const plain = conditioningTarget(wk(club0), p0, mon) - conditioningBase(p0);
+    const alps = conditioningTarget(wk({ ...club0, shortCamps: [{ season: w0.season, kind: 'alps', start: mon, days: 7 }] }), p0, mon) - conditioningBase(p0);
+    expect(alps).toBeCloseTo(plain * CONFIG.TRAIN.CAMP_HARD, 5);
+    const team = conditioningTarget(wk({ ...club0, shortCamps: [{ season: w0.season, kind: 'team', start: mon, days: 7 }] }), p0, mon) - conditioningBase(p0);
+    expect(team).toBeCloseTo(plain, 5);
+  });
+
+  it('Leistungsdiagnostik: fester Preis je Stufe; mit ihr rotiert der Co-Trainer nach der Vorausschau früher', () => on(() => {
+    expect([1, 2, 3].map(diagnosticsCost)).toEqual(L.DIAGNOSTICS_COST);
+    expect(diagnosticsCost(0)).toBe(0);
+    expect(clubOf0(runCommand(w0, club0.id, 'setDiagnostics', 2).world).diagnostics).toBe(2);
+    expect(runCommand(w0, club0.id, 'setDiagnostics', 4).error).toBeTruthy();
+    // heute frisch, aber die Vorausschau sieht ihn vor einem Spiel unter der Schwelle
+    const ai = w0.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
+    const plan = ai.matchplan!;
+    const star = plan.forwardLines[0][1], partner = plan.forwardLines[1][1];
+    const starP = w0.players.find((p) => p.id === star)!;
+    const w: World = { ...w0, players: w0.players.map((p) => (p.contract?.clubId !== ai.id ? p : { ...p, ...(p.id === partner ? { position: starP.position, skater: starP.skater } : {}), injury: null, suspended: 0, condition: { ...p.condition, freshness: 96, conditioning: 75, form: 50, morale: 60 } })) };
+    const date = w.date;
+    const withOutlook = (o?: Record<string, number>): Club => ({ ...ai, training: { ...ai.training, week: { start: mondayOf(date), units: [], byCoach: true, individual: [], games: 2, load: 0, ...(o ? { outlook: o } : {}) } } });
+    expect(rotatePlan(w, withOutlook(), plan, squadOf(w, ai.id), date).moves).toEqual([]);
+    const early = rotatePlan(w, withOutlook({ [star]: L.ROTATION.dose - 3 }), plan, squadOf(w, ai.id), date).moves;
+    expect(early).toContainEqual({ playerId: star, kind: 'dosed', by: 'coach', with: partner });
+  }));
+
+  it('Ereignisse: „fitness“ trifft die Frische (× Faktor), „conditioning“ die Kondition', () => on(() => {
+    const p0 = w0.players.find((x) => x.contract?.clubId === club0.id)!;
+    const w: World = { ...w0, players: w0.players.map((p) => (p.id === p0.id ? { ...p, condition: { ...p.condition, freshness: 90, conditioning: 70 } } : p)) };
+    const ctx = eventCtx(w, club0.id, w.date, { subject: w.players.find((p) => p.id === p0.id) });
+    const after = applyEffects(w, club0.id, [{ kind: 'fitness', target: 'subject', amount: -4 }, { kind: 'conditioning', target: 'subject', amount: 3 }], ctx).players.find((p) => p.id === p0.id)!.condition;
+    expect(after.freshness).toBeCloseTo(90 - 4 * L.EVENT_FRESH, 1);
+    expect(after.conditioning).toBeCloseTo(73, 5);
+  }));
+
+  it('Schalter aus: „conditioning“ ohne Wirkung, kein Kurz-Trainingslager', () => {
+    const p0 = w0.players.find((x) => x.contract?.clubId === club0.id)!;
+    const ctx = eventCtx(w0, club0.id, w0.date, { subject: p0 });
+    expect(applyEffects(w0, club0.id, [{ kind: 'conditioning', target: 'subject', amount: 3 }], ctx).players.find((p) => p.id === p0.id)!.condition).toEqual(p0.condition);
+    expect(runCommand(w0, club0.id, 'bookShortCamp', 'regen', start, 2).error).toBeTruthy();
+  });
 });

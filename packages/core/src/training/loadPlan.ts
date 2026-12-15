@@ -1,6 +1,6 @@
 import type { Club, LoadPhase, LoadPlanEntry, TrainingIntensity, World } from '@ehm/schema';
 import { LOAD_PHASES } from '@ehm/schema';
-import { addDays, compOf, fixturesOfClub, freshOf, gamesInWeek, mondayOf, p25On, playerIndex, squadOf, updateClub } from '../base/index.ts';
+import { addDays, compOf, fixturesOfClub, gamesInWeek, mondayOf, p25On, updateClub } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
 import { LOAD, PHASE_INTENSITIES } from '../config/load.ts';
 import { COACH_INTENSITIES } from '../config/training.ts';
@@ -61,24 +61,16 @@ export function plannedPhase(world: World, club: Club, start: string): LoadPhase
   return phase;
 }
 
-/** Mittlere Frische der aufgestellten Spieler (ohne Aufstellung: des Kaders) */
-function lineupFreshness(world: World, club: Club): number {
-  const plan = club.matchplan;
-  const byId = playerIndex(world);
-  const ids = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies.slice(0, 1)] : [];
-  const ps = ids.map((id) => byId.get(id)).filter((p) => !!p);
-  const group = ps.length ? ps : squadOf(world, club.id);
-  return group.length ? group.reduce((s, p) => s + freshOf(p!.condition), 0) / group.length : 100;
-}
-
 /**
- * Phase, die in der Woche tatsächlich trainiert wird: die geplante, oder – wenn die aufgestellten Spieler zu müde sind – eine
- * Phase sanfter (`braked`). Hat der Manager die Bremse für diese Woche zurückgenommen, gilt die geplante.
+ * Phase, die in der Woche tatsächlich trainiert wird: die geplante, oder – wenn die aufgestellten Spieler mit dem geplanten Training
+ * vor einem Spiel zu müde wären – eine Phase sanfter (`braked`). Maßstab ist die Vorausschau der Frische (`outlook`): ohne
+ * Leistungsdiagnostik das nächste Spiel, mit ihr das müdeste Spiel im Blickfeld. Hat der Manager die Bremse für diese Woche
+ * zurückgenommen, gilt die geplante.
  */
-export function weekPhase(world: World, club: Club, start: string): { phase: LoadPhase; braked?: { from: LoadPhase; to: LoadPhase } } {
+export function weekPhase(world: World, club: Club, start: string, outlook: { next: number; low: number }): { phase: LoadPhase; braked?: { from: LoadPhase; to: LoadPhase } } {
   const planned = plannedPhase(world, club, start);
   const softer = SOFTER[planned], below = LOAD.BRAKE[planned];
-  if (!softer || below === undefined || club.training.brakeOff === start || lineupFreshness(world, club) >= below) return { phase: planned };
+  if (!softer || below === undefined || club.training.brakeOff === start || Math.min(outlook.next, outlook.low) >= below) return { phase: planned };
   return { phase: softer, braked: { from: planned, to: softer } };
 }
 

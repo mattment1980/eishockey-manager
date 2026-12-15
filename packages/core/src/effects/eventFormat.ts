@@ -238,8 +238,8 @@ export interface TerminSpec {
   blocked?: { if: Cond; reason: string }[];
   /** Ergebnisse – oder Verweis auf eine Sonderfunktion in eventHooks.ts */
   outcomes: OutcomeSpec[] | { hook: string };
-  /** P-12: nur mit Schalter (`p12`) bzw. nur ohne (`off`: vorhandener Termin, den P-12 durch einen umgebauten ersetzt) */
-  only?: 'p12' | 'off';
+  /** P-12: nur mit Schalter (`p12`) bzw. nur ohne (`off`: vorhandener Termin, den P-12 durch einen umgebauten ersetzt); `p25`: nur mit Kondition und Frische */
+  only?: 'p12' | 'off' | 'p25';
 }
 
 /** Zufallsereignis mit Entscheidung */
@@ -279,7 +279,7 @@ export interface RandomSpec {
   /** KI-Regel statt Wahl nach Charakter: 'finance' Geldfragen (b4), 'troublemaker' Unruhestifter freigeben (Option mit Auflösung, b7) */
   aiRule?: 'finance' | 'troublemaker';
   /** nur mit P-12 im Topf (`p12`) bzw. nur ohne (`off`: vorhandener Eintrag, den P-12 durch einen umgebauten ersetzt) */
-  only?: 'p12' | 'off';
+  only?: 'p12' | 'off' | 'p25';
   /** stiller Anlass: Ergebnisse ohne Antwort */
   outcomes?: OutcomeSpec[];
 }

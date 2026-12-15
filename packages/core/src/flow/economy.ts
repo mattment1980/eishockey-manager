@@ -1,5 +1,6 @@
 import { bonusPayout } from '../effects/index.ts';
-import { policyOf } from '../base/index.ts';
+import { p25On, policyOf } from '../base/index.ts';
+import { diagnosticsCost, diagnosticsLevel } from '../training/index.ts';
 import { compOf, levelOfClub } from '../base/index.ts';
 import { logeIncome } from '../arena/index.ts';
 import type { World, Club, Fixture, News } from '@ehm/schema';
@@ -247,6 +248,8 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     let x = book(c, month, 'salaries', -pay.players / 12, sp.salaries);
     if (pay.perks) x = book(x, month, 'perks', -pay.perks / 12, sp.perks);
     x = book(x, month, 'staff', -pay.staff / 12, sp.staff);
+    // Leistungsdiagnostik (P-25): Jahrespreis der Stufe, monatlich anteilig
+    if (p25On() && diagnosticsLevel(c)) x = book(x, month, 'medical', -diagnosticsCost(diagnosticsLevel(c)) / 12, 'diagnostics');
     x = book(x, month, 'sponsors', sponsorAnnual(c, world.season) / 12, sp.sponsors);
     x = book(x, month, 'media', c.finances.mediaIncome / 12);
     if (hasPatron(c) && c.backer.grant) x = book(x, month, 'subsidy', c.backer.grant / 12, 'grant');

@@ -1,6 +1,8 @@
-import type { World, Player, ClubSummer } from '@ehm/schema';
+import type { World, Player, ClubSummer, ShortCamp } from '@ehm/schema';
 import { summerOf, setSummer } from '../base/index.ts';
-import { hash01, addDays } from '../base/index.ts';
+import { hash01, addDays, daysBetween, fixturesOfClub, isHuman, myNews, p25On } from '../base/index.ts';
+import { COND } from '../config/condition.ts';
+import { LOAD, SHORT_CAMP_VALUES } from '../config/load.ts';
 import { freshOf, withFresh } from '../base/index.ts';
 import { applyEffects, eventCtx, type Effect, type EventCtx } from '../effects/index.ts';
 import { CHEM_START } from '../lineup/index.ts';
@@ -131,15 +133,13 @@ const campCtx = (world: World, clubId: string, ev: CampEvent, subject: string | 
   return eventCtx(world, clubId, world.date, { subject: s, subject2: ev.id === 'streit' ? s2 : undefined, roll: (k) => hash01(`camp:${world.season}:${clubId}:${ev.id}:${k}`) });
 };
 
-/** Beim Eintritt ins Trainingslager: Camp wirkt für den eigenen Verein, zwei Ereignisse werden gezogen */
-export function startCamp(world: World, clubId: string): World {
-  if (!world.offseason) return world;
-  const camp = summerOf(world, clubId).camp;
-  const def = campDef(camp.choice);
-  const k = campStrength(camp.days);
+/**
+ * Wirkung eines Lagers auf die Mannschaft: Chemie der aktuellen Reihen, Eingespieltheit der Taktik, Moral (jeweils × Stärke `k`) und
+ * Fitness bzw. Frische um `fitness` Punkte, nicht unter `floor`.
+ */
+function campEffects(world: World, clubId: string, def: Pick<CampValues, 'chem' | 'fam' | 'morale'>, k: number, fitness: number, floor: number): World {
   const club = clubOf(world, clubId)!;
   let w = world;
-  // Chemie der aktuellen Reihen, Taktik, Fitness, Moral
   const chemistry = { ...w.chemistry };
   if (club.matchplan) for (const unit of [...club.matchplan.forwardLines, ...club.matchplan.defensePairs]) {
     for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
@@ -150,7 +150,19 @@ export function startCamp(world: World, clubId: string): World {
   }
   w = { ...w, chemistry };
   if (club.matchplan) w = updateClub(w, clubId, (c) => ({ ...c, familiarity: trainFamiliarity(w, c, c.matchplan!, Math.min(CAMP.FAM_MAX, learningRate(w, c.id) * CAMP.FAM_RATE * def.fam * k), 0) }));
-  w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) ? { ...p, condition: withFresh({ ...p.condition, morale: Math.round(Math.max(CAMP.MORALE_MIN, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 }, Math.max(CAMP.FITNESS_MIN, Math.min(100, freshOf(p.condition) + def.fitness))) } : p)) };
+  w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) ? { ...p, condition: withFresh({ ...p.condition, morale: Math.round(Math.max(CAMP.MORALE_MIN, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 }, Math.max(floor, Math.min(100, freshOf(p.condition) + fitness))) } : p)) };
+  return w;
+}
+
+/** Beim Eintritt ins Trainingslager: Camp wirkt für den eigenen Verein, zwei Ereignisse werden gezogen */
+export function startCamp(world: World, clubId: string): World {
+  if (!world.offseason) return world;
+  const camp = summerOf(world, clubId).camp;
+  const def = campDef(camp.choice);
+  const k = campStrength(camp.days);
+  let w = world;
+  // Chemie der aktuellen Reihen, Taktik, Fitness, Moral
+  w = campEffects(w, clubId, def, k, def.fitness, CAMP.FITNESS_MIN);
   // Fitness-Gewinn im Höhentraining: Ausdauer wächst leicht
   if (def.id === 'alps') w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) && p.skater.stamina < 200 && hash01(`alpen:${w.season}:${p.id}`) < CAMP.ALPS_STAMINA * k ? { ...p, skater: { ...p.skater, stamina: p.skater.stamina + 1 } } : p)) };
   // Verletzungsrisiko
@@ -194,3 +206,72 @@ export function campDefaults(world: World, clubId: string): World {
   return w;
 }
 
+
+// ---------------------------------------------------------------- Kurz-Trainingslager in der Saison (P-25)
+
+export const SHORT_CAMPS: { id: ShortCamp['kind']; label: string; text: string }[] = [
+  { id: 'alps', label: 'Höhentraining', text: 'Harte Tage in der Höhe – das Training zählt mehr für die Kondition, kostet aber Frische.' },
+  { id: 'team', label: 'Teambuilding', text: 'Ein paar Tage raus aus dem Alltag – die Mannschaft wächst zusammen.' },
+  { id: 'regen', label: 'Regeneration', text: 'Therme, Physio, Ruhe – die Mannschaft tankt Frische.' },
+];
+
+/** Stärke eines Kurz-Trainingslagers: wie das Sommerlager nach Dauer, als Anteil der Woche */
+export const shortCampStrength = (days: number) => (campStrength(days) * days) / 7;
+/** Preis eines Kurz-Trainingslagers (fest je Tag) */
+export const shortCampCost = (days: number) => LOAD.SHORT_CAMP.COST_PER_DAY * days;
+
+/** Grund, warum ein Kurz-Trainingslager in diesem Zeitraum nicht geht (null = möglich): nur in einer Pause, höchstens zwei je Saison */
+export function shortCampBlocked(world: World, clubId: string, start: string, days: number): string | null {
+  const S = LOAD.SHORT_CAMP;
+  if (!p25On()) return 'noch nicht verfügbar';
+  if (!Number.isInteger(days) || days < S.MIN_DAYS || days > S.MAX_DAYS) return `${S.MIN_DAYS} bis ${S.MAX_DAYS} Tage`;
+  if (start <= world.date) return 'liegt in der Vergangenheit';
+  const club = clubOf(world, clubId);
+  if (!club) return 'kein Verein';
+  const mine = (club.shortCamps ?? []).filter((c) => c.season === world.season);
+  if (mine.length >= S.PER_SEASON) return `höchstens ${S.PER_SEASON} je Saison`;
+  const end = addDays(start, days - 1);
+  if (mine.some((c) => !(addDays(c.start, c.days - 1) < start || c.start > end))) return 'in diesem Zeitraum ist schon ein Lager gebucht';
+  const dates = fixturesOfClub(world, clubId).map((f) => f.date);
+  const before = dates.filter((d) => d < start).sort().at(-1), after = dates.filter((d) => d >= start).sort()[0];
+  if (!before || !after) return 'nur in einer Pause der laufenden Saison';
+  if (after <= end) return 'in diesem Zeitraum ist ein Spiel angesetzt';
+  if (daysBetween(before, after) - 1 < S.FREE_DAYS) return `nur in einer Pause von mindestens ${S.FREE_DAYS} spielfreien Tagen`;
+  return null;
+}
+
+/** Eingabe: Kurz-Trainingslager buchen (Art, erster Tag, Dauer); bezahlt und wirksam wird es am ersten Tag */
+export function bookShortCamp(world: World, clubId: string, kind: ShortCamp['kind'], start: string, days: number): { world: World; error?: string } {
+  if (!SHORT_CAMPS.some((c) => c.id === kind)) return { world, error: 'Unbekanntes Lager.' };
+  const why = shortCampBlocked(world, clubId, start, days);
+  if (why) return { world, error: `Kurz-Trainingslager nicht möglich: ${why}.` };
+  return { world: updateClub(world, clubId, (c) => ({ ...c, shortCamps: [...(c.shortCamps ?? []), { season: world.season, kind, start, days }] })) };
+}
+
+/** Eingabe: gebuchtes, noch nicht begonnenes Kurz-Trainingslager absagen */
+export function cancelShortCamp(world: World, clubId: string, start: string): World {
+  return updateClub(world, clubId, (c) => ({ ...c, shortCamps: (c.shortCamps ?? []).filter((x) => x.done || x.start !== start) }));
+}
+
+/** Tagesbeginn: Kurz-Trainingslager, die heute beginnen, wirken (Chemie, Eingespieltheit, Frische, Moral, Verletzungsrisiko) und werden bezahlt */
+export function shortCampDay(world: World, date: string): World {
+  let w = world;
+  for (const c0 of world.clubs) {
+    const camp = c0.shortCamps?.find((x) => x.start === date && !x.done);
+    if (!camp) continue;
+    const def = SHORT_CAMP_VALUES[camp.kind], k = shortCampStrength(camp.days);
+    w = campEffects(w, c0.id, def, k, def.fitness * k, COND.FITNESS_MIN);
+    if (def.injury > 0 && hash01(`kurzlager:${date}:${c0.id}`) < def.injury * k) {
+      const roster = w.players.filter((p) => playsFor(p, c0.id) && !p.injury).sort((a, b) => overall(b) - overall(a));
+      const p = roster[Math.floor(hash01(`kurzlagerwer:${date}:${c0.id}`) * Math.min(CAMP.INJURY_AMONG, roster.length))];
+      if (p) {
+        const inj = makeInjury(w, p, date, 'training', `kurzlager:${date}`);
+        w = { ...w, players: w.players.map((x) => (x.id === p.id ? withInjury(x, inj) : x)) };
+        if (isHuman(c0)) w = addNews(w, myNews(date, `Kurz-Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.`, 'injury'));
+      }
+    }
+    w = bookExpense(w, c0.id, 'travel', shortCampCost(camp.days), 'camp');
+    w = updateClub(w, c0.id, (c) => ({ ...c, shortCamps: (c.shortCamps ?? []).map((x) => (x === camp || (x.start === camp.start && x.season === camp.season) ? { ...x, done: true } : x)) }));
+  }
+  return w;
+}

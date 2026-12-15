@@ -2,6 +2,7 @@
 export {
   CAMPS, answerCampEvent, bookCamp, campAutoBook, campBlocked, campCost, campDaysInWeek, campDef, campDefaults,
   campEventView, campWindow, inCamp, startCamp,
+  SHORT_CAMPS, bookShortCamp, cancelShortCamp, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength,
 } from './camp.ts';
 export { fitnessLabel, formLabel, partyNights, recoverFitness, updateCondition } from './condition.ts';
 export { conditioningPace, conditioningTarget, stepConditioning } from './conditioning.ts';
@@ -25,6 +26,8 @@ export {
 } from './summerPlans.ts';
 export {
   AUTO_PICK, FOCUS, INTENSITIES, TRAINING_FOCUS_ORDER, type WeekStatus, clearTrainingLog, coachPlan, individualFor,
-  loadLabel, nextMatchDate, nextTrainingWeek, recoveryFactor, rosterAverages, runTraining, trainingDev, weekEffect,
+  loadLabel, nextMatchDate, nextTrainingWeek, rosterAverages, runTraining, trainingDev,
   weekStatus,
 } from './training.ts';
+export { recoveryFactor, weekEffect } from './weekLoad.ts';
+export { diagnosticsCost, diagnosticsLevel, freshnessOutlook, outlookWeeks, setDiagnostics } from './outlook.ts';

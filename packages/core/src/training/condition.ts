@@ -2,7 +2,7 @@ import type { World, Player, Fixture } from '@ehm/schema';
 import type { MatchResult } from '../base/index.ts';
 import { hash01, daysBetween } from '../base/index.ts';
 import { toDisplay } from '../base/index.ts';
-import { recoveryFactor } from './training.ts';
+import { recoveryFactor } from './weekLoad.ts';
 import { drainByConditioning, physioRecovery, recoverByConditioning, withGame } from './conditioning.ts';
 import { clamp } from '../base/index.ts';
 import { COND, FORM_EXP } from '../config/condition.ts';
@@ -27,6 +27,19 @@ import { isDefensePos, playClubId, playerIndex } from '../base/index.ts';
 export { COND };
 
 
+/** Frische nach `days` Tagen Erholung: Anteil des Rückstands auf 100 % je Tag; `clubFactor` = Physio × Wochenbelastung des Vereins */
+export function recoveredFreshness(p: Player, fresh: number, clubFactor: number, days = 1): number {
+  const r = LOAD.FRESH_RECOVER * recoverByConditioning(p.condition.conditioning) * clubFactor * (hasTrait(p, 'athlet') ? COND_TRAITS.athlet.RECOVER : 1);
+  return Math.min(100, 100 - (100 - fresh) * Math.pow(1 - Math.min(0.6, r), days));
+}
+
+/** Verbrauch der Frische durch ein Spiel mit `minutes` Eiszeit: nach Kondition, mit Zuschlag über der normalen Eiszeit; Torhüter nach Spielzeit */
+export function freshDrain(p: Player, minutes: number): number {
+  if (p.position === 'G') return (COND.DRAIN_GOALIE * minutes) / 60;
+  const over = COND.OVERLOAD_PER_MIN * Math.max(0, minutes - (isDefensePos(p.position) ? COND.OVERLOAD_FROM_D : COND.OVERLOAD_FROM_F));
+  return (minutes * COND.DRAIN_PER_MIN + over) * drainByConditioning(p.condition.conditioning);
+}
+
 /**
  * Erholung der Frische über `days` Tage (P-25): Anteil des Rückstands auf 100 %, schneller mit hoher Kondition und gutem Physio,
  * langsamer in harten Trainingswochen. Der Erholungsbonus des Co-Trainers entfällt (F27 a).
@@ -44,10 +57,7 @@ function recoverFreshness(world: World, days: number): World {
     players: world.players.map((p) => {
       const fresh = p.condition.freshness;
       if (fresh >= 100) return p;
-      const r = LOAD.FRESH_RECOVER * recoverByConditioning(p.condition.conditioning) * clubFactor(playClubId(p) ?? '')
-        * (hasTrait(p, 'athlet') ? COND_TRAITS.athlet.RECOVER : 1);
-      const deficit = (100 - fresh) * Math.pow(1 - Math.min(0.6, r), days);
-      return { ...p, condition: { ...p.condition, freshness: Math.min(100, Math.round((100 - deficit) * 10) / 10) } };
+      return { ...p, condition: { ...p.condition, freshness: Math.round(recoveredFreshness(p, fresh, clubFactor(playClubId(p) ?? ''), days) * 10) / 10 } };
     }),
   };
 }
@@ -163,8 +173,8 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       // P-22 T-3: Zuschlag für Minuten über der normalen Eiszeit je Position
       const over = p.position === 'G' ? 0 : COND.OVERLOAD_PER_MIN * Math.max(0, minutes - (isDefensePos(p.position) ? COND.OVERLOAD_FROM_D : COND.OVERLOAD_FROM_F));
       // Verbrauch nach der Kondition (hohe Kondition verbraucht weniger), Schalter aus nach der Ausdauer; Torhüter nach Spielzeit
-      const drain = p.position === 'G' ? (COND.DRAIN_GOALIE * minutes) / 60
-        : (minutes * COND.DRAIN_PER_MIN + over) * (p25On() ? drainByConditioning(p.condition.conditioning) : 1.15 - toDisplay(p.skater.stamina) / 70);
+      const drain = p25On() ? freshDrain(p, minutes) : p.position === 'G' ? (COND.DRAIN_GOALIE * minutes) / 60
+        : (minutes * COND.DRAIN_PER_MIN + over) * (1.15 - toDisplay(p.skater.stamina) / 70);
       const fitness = clamp(freshOf(p.condition) - drain, COND.FITNESS_MIN, 100);
       const steady = 1.4 - p.hidden.consistency / 200; // 0,4 (sehr beständig) … 1,4 (launisch)
       const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;

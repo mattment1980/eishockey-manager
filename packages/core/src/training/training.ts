@@ -1,15 +1,16 @@
 import { COND } from '../config/condition.ts';
 import { r1, staffOfClub } from '../base/index.ts';
 import { freshOf, p25On, withFresh } from '../base/index.ts';
-import { drainByConditioning } from './conditioning.ts';
+import { weekEffect } from './weekLoad.ts';
 import { phaseIntensities, weekPhase } from './loadPlan.ts';
+import { diagnosticsLevel, freshnessOutlook } from './outlook.ts';
 import type { LoadPhase } from '@ehm/schema';
 import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
-import { overall, toDisplay, ageOn } from '../base/index.ts';
+import { overall, ageOn } from '../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../base/index.ts';
 import { CHEM_START } from '../lineup/index.ts';
-import { pairKey, hasTrait } from '../team/index.ts';
+import { pairKey } from '../team/index.ts';
 import { TRAIN_TRAITS } from '../config/training.ts';
 import { mergeTable, clubOf, squadOf } from '../base/index.ts';
 import { trainingInjuries } from './injuries.ts';
@@ -81,7 +82,7 @@ export function coachPlan(world: World, club: Club, start: string): TrainingUnit
   let ints: TrainingIntensity[];
   if (p25On()) {
     // Intensität nach der Belastungsphase der Woche (Saisonplan, bei müder Mannschaft eine Phase sanfter)
-    ints = phaseIntensities(weekPhase(world, club, start).phase, games);
+    ints = phaseIntensities(weekPhase(world, club, start, freshnessOutlook(world, club, start)).phase, games);
   } else {
     const fit = roster.length ? roster.reduce((s, p) => s + freshOf(p.condition), 0) / roster.length : 100;
     ints = COACH_INTENSITIES[Math.min(3, games)];
@@ -140,41 +141,14 @@ export function individualFor(world: World, club: Club, start: string): { player
   return [...fixed, ...auto];
 }
 
-/** Erholungstempo zwischen den Spielen nach der Belastung der Woche (1 = neutral) */
-export function recoveryFactor(training: Training | undefined): number {
-  const wk = training?.week;
-  if (!wk) return 1;
-  const regen = wk.units.filter((u) => u.intensity === 'recovery').length;
-  return clamp(1 + (TRAIN.RECOVERY_NEUTRAL_LOAD - wk.load) * TRAIN.RECOVERY_PER_LOAD + regen * TRAIN.RECOVERY_PER_REGEN, TRAIN.RECOVERY_MIN, TRAIN.RECOVERY_MAX);
-}
-
 /** Plan, der in einer Woche tatsächlich trainiert wird */
 export function weekPlan(world: World, club: Club, start: string): { units: TrainingUnit[]; byCoach: boolean; phase?: LoadPhase; braked?: { from: LoadPhase; to: LoadPhase } } {
   // Termine (Events) ersetzen je eine Trainingseinheit – die letzten fallen weg; an trainingsfreien Tagen (Vortag eines Spiels) nicht
   const drop = unitsDropped(club.events.plan, start, gameDatesInWeek(world, club.id, start));
   if (isHuman(club) && club.training.plan) return { units: club.training.plan.slice(0, 3 - drop), byCoach: false };
   // Belastungsphase der Woche und Bremse des Co-Trainers (nur wenn er die Woche plant)
-  const load = p25On() ? weekPhase(world, club, start) : {};
+  const load = p25On() ? weekPhase(world, club, start, freshnessOutlook(world, club, start)) : {};
   return { units: coachPlan(world, club, start).slice(0, 3 - drop), byCoach: true, ...load };
-}
-
-/** Wirkung einer Woche auf einen Spieler (Frische, Moral) – auch für die Vorschau */
-export function weekEffect(p: Player, units: TrainingUnit[], games: number, individual: boolean, boost = 1): { fitness: number; morale: number } {
-  // Kosten harter Einheiten: nach der Kondition (hohe Kondition verbraucht weniger), Schalter aus nach der Ausdauer
-  const fatigue = p25On() ? drainByConditioning(p.condition.conditioning) : TRAIN.FATIGUE_BASE - toDisplay(p.skater.stamina) / TRAIN.FATIGUE_STAMINA_DIV;
-  let fitness = 0, morale = 0;
-  for (const u of units) {
-    const it = INTENSITY[u.intensity];
-    fitness += it.fitness < 0 ? it.fitness * boost * fatigue : it.fitness;
-    morale += it.morale;
-  }
-  const hard = units.filter((u) => u.intensity === 'hard').length * (boost > 1 ? TRAIN.CAMP_HARD : 1);
-  const tolerance = (TRAIN.TOL_BASE - p.psyche.professionalism / 200 * TRAIN.TOL_SPAN) // Profis stecken harte Wochen besser weg
-    * (hasTrait(p, 'trainingsweltmeister') ? TRAIN_TRAITS.trainingsweltmeister.TOLERANCE : 1); // P-12
-  if (hard >= 3) morale += TRAIN.HARD3 * tolerance; else if (hard >= 2) morale += TRAIN.HARD2 * tolerance;
-  if (games >= TRAIN.CRAMMED_GAMES && hard >= 1) { fitness -= TRAIN.CRAMMED_FITNESS; morale -= TRAIN.CRAMMED_MORALE; }
-  if (individual) { morale += TRAIN.INDIV_MORALE; fitness -= TRAIN.INDIV_FITNESS; }
-  return { fitness: r1(fitness), morale: r1(morale) };
 }
 
 /**
@@ -235,7 +209,8 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
     ...club.training,
     // Einmal-Plan: nach der Woche übernimmt wieder der Co-Trainer
     plan: club.training.plan && !club.training.keep ? null : club.training.plan,
-    week: { start, units, byCoach, individual, games, load, before, ...(phase ? { phase } : {}), ...(braked ? { braked } : {}) },
+    // mit Leistungsdiagnostik: Vorausschau je Spieler für die Rotation der Woche
+    week: { start, units, byCoach, individual, games, load, before, ...(phase ? { phase } : {}), ...(braked ? { braked } : {}), ...(p25On() && diagnosticsLevel(club) ? { outlook: freshnessOutlook(world, club, start).byPlayer } : {}) },
     log,
     weeks: club.training.weeks + boost,
   };

@@ -1,5 +1,6 @@
 import { COND } from '../config/condition.ts';
-import { r1, p12On } from '../base/index.ts';
+import { r1, p12On, p25On } from '../base/index.ts';
+import { LOAD } from '../config/load.ts';
 import { freshOf, withFresh } from '../base/index.ts';
 import type { World, Club, Player, TraitId, EventLog, PsycheKey } from '@ehm/schema';
 import { fixturesOfClub, losingStreak } from '../base/index.ts';
@@ -41,6 +42,8 @@ export type Effect =
   /** P-12 b3a: `react` skaliert nach einer Grundeigenschaft: Betrag × (1 + k × (Wert − 100)/100), z. B. Kritik trifft Nervenschwache: composure, k −1 */
   | { kind: 'morale'; target: Target; amount: number; traits?: Partial<Record<TraitId, number>>; react?: { key: PsycheKey; k: number } }
   | { kind: 'fitness'; target: Target; amount: number }
+  /** Kondition (P-25): Höchstniveau, Punkte */
+  | { kind: 'conditioning'; target: Target; amount: number }
   /** Chemie aller aktuellen Reihen (Punkte Richtung 100) */
   | { kind: 'chemistry'; amount: number }
   /** Chemie zwischen den beiden betroffenen Spielern */
@@ -161,7 +164,7 @@ export interface TerminDef {
   /** Varianten (z. B. Ton der Besprechung) */
   options?: { id: string; label: string }[];
   /** P-12: nur mit (`p12`) bzw. ohne Schalter (`off`) */
-  only?: 'p12' | 'off';
+  only?: 'p12' | 'off' | 'p25';
   /** Termin braucht einen Spieler (z. B. Einzelgespräch); Filter für die Auswahl */
   subject?: (p: Player, ctx: EventCtx) => boolean;
   /** zählt als Pflichttermin für einen Sponsor */
@@ -200,7 +203,7 @@ export interface RandomDef {
   public: boolean;
   leak: number;
   trigger?: Trigger;
-  only?: 'p12' | 'off';
+  only?: 'p12' | 'off' | 'p25';
   /** stiller Anlass: Ergebnis ohne Antwort */
   silent?: (ctx: EventCtx) => Outcome;
 }
@@ -285,11 +288,18 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
           let amount = e.amount;
           if (e.kind === 'morale' && e.traits) for (const [t, f] of Object.entries(e.traits)) if (hasTrait(p, t as TraitId)) amount *= f!;
           if (e.kind === 'morale' && e.react) amount *= Math.max(0, 1 + e.react.k * (p.psyche[e.react.key] - 100) / 100);
-          // Wirkung „fitness“ trifft die Frische (Erholung über Tage)
+          // Wirkung „fitness“ trifft die Frische (Erholung über Tage); mit P-25 × EVENT_FRESH, weil die Frische nur anteilig auf die Fitness wirkt
           const condition = e.kind === 'fitness'
-            ? withFresh(p.condition, r1(clamp(freshOf(p.condition) + amount, COND.FITNESS_MIN, 100)))
+            ? withFresh(p.condition, r1(clamp(freshOf(p.condition) + amount * (p25On() ? LOAD.EVENT_FRESH : 1), COND.FITNESS_MIN, 100)))
             : { ...p.condition, [e.kind]: r1(clamp(p.condition[e.kind] + amount, 0, 100)) };
           changed.set(p.id, { ...p, condition });
+        }
+        break;
+      case 'conditioning':
+        // ohne Kondition und Frische (Schalter aus) ohne Wirkung
+        if (p25On()) for (const p0 of targets(e.target, ctx)) {
+          const p = get(p0);
+          changed.set(p.id, { ...p, condition: { ...p.condition, conditioning: r1(clamp(p.condition.conditioning + e.amount, LOAD.COND_MIN, 100)) } });
         }
         break;
       case 'chemistry': {

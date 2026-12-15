@@ -421,4 +421,35 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     ],
     fallback: 'ja',
   },
+  {
+    id: 'urlaubOhneTraining', category: 'team', source: 'neutral', only: 'p25', weight: 1, cooldown: 30,
+    when: { months: [1] },
+    subjects: [{ psyche: { key: 'professionalism', high: false }, by: { weighted: 'urlaub' } }],
+    title: 'Aus der Pause zurück',
+    text: '{subject} kommt aus den freien Tagen über die Feiertage zurück – und sieht nicht aus, als hätte er in der Zeit viel getan.',
+    options: [
+      { id: 'extra', label: 'Zusatzschichten ansetzen', hint: 'holt den Rückstand auf, der Spieler ist wenig begeistert', outcomes: [
+        { text: 'Eine Woche lang ist er der Erste auf dem Rad. Der Rückstand schmilzt, die Laune auch.', tone: 'mixed', effects: [{ kind: 'conditioning', target: 'subject', amount: -1 }, { kind: 'fitness', target: 'subject', amount: -3 }, { kind: 'morale', target: 'subject', amount: -3 }] },
+      ] },
+      { id: 'laufen', label: 'Laufen lassen', hint: 'kein Ärger, der Rückstand bleibt', outcomes: [
+        { text: 'Im normalen Training kommt er nur langsam wieder heran.', tone: 'bad', effects: [{ kind: 'conditioning', target: 'subject', amount: -4 }] },
+      ] },
+    ],
+    fallback: 'laufen',
+  },
+  {
+    id: 'extraschichtKraftraum', category: 'team', source: 'neutral', only: 'p25', weight: 1, cooldown: 20,
+    subjects: [{ psyche: { key: 'ambition', high: true }, by: { weighted: 'extraschicht' } }],
+    title: 'Extraschicht im Kraftraum',
+    text: '{subject} fragt, ob er nach dem Training regelmäßig mit dem Athletiktrainer weiterarbeiten darf.',
+    options: [
+      { id: 'ja', label: 'Erlauben', hint: 'mehr Kondition, kostet erst einmal Frische', outcomes: [
+        { text: 'Zwei Wochen lang brennt abends noch Licht im Kraftraum. Man sieht es ihm an – im Guten wie im Müden.', tone: 'good', effects: [{ kind: 'conditioning', target: 'subject', amount: 3 }, { kind: 'fitness', target: 'subject', amount: -3 }, { kind: 'morale', target: 'subject', amount: 2 }] },
+      ] },
+      { id: 'nein', label: 'Bremsen: Erholung geht vor', hint: 'er bleibt frisch, ist aber enttäuscht', outcomes: [
+        { text: 'Er nickt, aber man merkt: Er hätte gern mehr gemacht.', tone: 'neutral', effects: [{ kind: 'morale', target: 'subject', amount: -2 }] },
+      ] },
+    ],
+    fallback: 'ja',
+  },
 ];

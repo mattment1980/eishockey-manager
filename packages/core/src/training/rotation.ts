@@ -1,6 +1,6 @@
 import type { Club, LoadLevel, Matchplan, Player, Position, Rotation, World } from '@ehm/schema';
 import { LOAD_LEVELS } from '@ehm/schema';
-import { clamp, coachGrid, estimatedRating, freshOf, isAvailable, isHuman, p25On, playClubId, squadOf, updateClub } from '../base/index.ts';
+import { clamp, coachGrid, estimatedRating, freshOf, isAvailable, isHuman, mondayOf, p25On, playClubId, squadOf, updateClub } from '../base/index.ts';
 import { D_SLOTS, F_SLOTS, coverCheck, sanitizePlan, slotPick } from '../lineup/index.ts';
 import { LOAD } from '../config/load.ts';
 import { coverPlan } from './injuries.ts';
@@ -48,13 +48,17 @@ export function rotatePlan(world: World, club: Club, plan: Matchplan, roster: Pl
   const gap = LOAD.ROTATION_GAP * 10;
   const moves: RotationMove[] = [];
   const skaters = [...plan.forwardLines.flat(), ...plan.defensePairs.flat()].map((id) => byId.get(id)).filter((p): p is Player => !!p && isAvailable(p, date));
-  const tiredFirst = [...skaters].sort((a, b) => freshOf(a.condition) - freshOf(b.condition));
+  // Maßstab der Regel: Frische heute; mit Leistungsdiagnostik auch die niedrigste erwartete Frische vor einem Spiel im Blickfeld
+  const wk = club.training.week;
+  const outlook = wk?.outlook && wk.start === mondayOf(date) ? wk.outlook : undefined;
+  const tired = (p: Player) => Math.min(freshOf(p.condition), outlook?.[p.id] ?? 100);
+  const tiredFirst = [...skaters].sort((a, b) => tired(a) - tired(b));
 
   // Pause: gesetzte Stufe immer, Kandidaten der Regel nur bei fast gleich starkem Ersatz
   const rest = new Set<string>(skaters.filter((p) => levelOf(p.id) === 'rest').map((p) => p.id));
   if (rule.auto) {
     for (const p of tiredFirst) {
-      if (levelOf(p.id) !== 'full' || freshOf(p.condition) >= rule.rest) continue;
+      if (levelOf(p.id) !== 'full' || tired(p) >= rule.rest) continue;
       const slot = placeOf(plan, p.id)!.slot;
       const sub = byId.get(cover(new Set([...rest, p.id])).swaps.find((s) => s.out === p.id)?.in ?? '');
       if (sub && slotPick(sub, slot, grid) >= slotPick(p, slot, grid) - gap) rest.add(p.id);
@@ -68,7 +72,7 @@ export function rotatePlan(world: World, club: Club, plan: Matchplan, roster: Pl
   const [g1, g2] = next.goalies.map((id) => byId.get(id));
   if (g1 && g2 && isAvailable(g1, date) && isAvailable(g2, date)) {
     const forced = levelOf(g1.id) === 'rest';
-    const byRule = rule.auto && levelOf(g1.id) === 'full' && freshOf(g1.condition) < rule.rest && estimatedRating(g2, grid) >= estimatedRating(g1, grid) - gap;
+    const byRule = rule.auto && levelOf(g1.id) === 'full' && tired(g1) < rule.rest && estimatedRating(g2, grid) >= estimatedRating(g1, grid) - gap;
     if (forced || byRule) {
       next = { ...next, goalies: [g2.id, g1.id] };
       moves.push({ playerId: g1.id, kind: 'rest', by: forced ? 'manager' : 'coach', with: g2.id });
@@ -81,7 +85,7 @@ export function rotatePlan(world: World, club: Club, plan: Matchplan, roster: Pl
   for (const p of tiredFirst) {
     const level = levelOf(p.id);
     const forced = level === 'dosed';
-    if (!forced && !(rule.auto && level === 'full' && freshOf(p.condition) < rule.dose)) continue;
+    if (!forced && !(rule.auto && level === 'full' && tired(p) < rule.dose)) continue;
     if (moved.has(p.id)) continue;
     const at = placeOf(next, p.id);
     if (!at) continue;

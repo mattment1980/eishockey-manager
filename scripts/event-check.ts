@@ -25,6 +25,7 @@ function sum(o: OutcomeSpec): string {
     else if (e.kind === 'board') parts.push(`Vorstand ${sgn(e.amount)}`);
     else if (e.kind === 'morale') parts.push(`Moral ${e.target} ${sgn(e.amount)}${w}${e.traits ? ' (je Charakter)' : ''}`);
     else if (e.kind === 'fitness') parts.push(`Fitness ${e.target} ${sgn(e.amount)}`);
+    else if (e.kind === 'conditioning') parts.push(`Kondition ${e.target} ${sgn(e.amount)}`);
     else if (e.kind === 'form') parts.push(`Form ${e.target} ${sgn(e.amount)}`);
     else if (e.kind === 'attendance') parts.push(`Zuschauer ${sgn(Math.round(e.pct * 100))} % × ${e.games} Spiel${w}`);
     else if (e.kind === 'chemistry' || e.kind === 'pairChemistry' || e.kind === 'familiarity') parts.push(`${e.kind} ${sgn(e.amount)}${w}`);

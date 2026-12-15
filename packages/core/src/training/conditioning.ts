@@ -2,6 +2,7 @@ import type { Club, Player, World } from '@ehm/schema';
 import { addDays, amplified, clamp, conditioningBase, injuryStatus, isDefensePos, mondayOf, playClubId, roomAmp } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
 import { LOAD } from '../config/load.ts';
+import { TRAIN } from '../config/training.ts';
 
 /**
  * Kondition (P-25, Konzept `docs/p25-fitness-belastung.md`): das Höchstniveau eines Spielers über Wochen.
@@ -48,6 +49,18 @@ export function gameShare(p: Pick<Player, 'position'>, minutes: number): number 
   return clamp(minutes / full, 0, 1);
 }
 
+/** Anteil der Woche ab `monday`, den ein Verein im Höhentraining verbringt (0–1) */
+function altitudeShare(club: Club, monday: string): number {
+  const spans: { start: string; days: number }[] = [];
+  const summer = club.summer?.camp;
+  if (summer?.choice === 'alps' && summer.start) spans.push({ start: summer.start, days: summer.days });
+  for (const c of club.shortCamps ?? []) if (c.kind === 'alps') spans.push({ start: c.start, days: c.days });
+  if (!spans.length) return 0;
+  let n = 0;
+  for (let i = 0; i < 7; i++) { const day = addDays(monday, i); if (spans.some((s) => day >= s.start && day <= addDays(s.start, s.days - 1))) n++; }
+  return n / 7;
+}
+
 /** Bezugstage eines Datums, einmal je Schritt berechnet: Montag der Woche und der Tag vor dem 7-Tage-Fenster */
 interface Days { date: string; monday: string; from: string }
 const daysOf = (date: string): Days => ({ date, monday: mondayOf(date), from: addDays(date, -7) });
@@ -68,7 +81,11 @@ export const loadPoints = (club: Club | undefined, p: Player, date: string): num
 function pointsAt(club: Club | undefined, p: Player, d: Days): number {
   const wk = club?.training.week;
   let pts = 0;
-  if (wk && wk.start === d.monday) for (const u of wk.units) pts += LOAD.POINTS[u.intensity] * (u.focus === 'athletics' ? LOAD.ATHLETICS : 1);
+  if (wk && wk.start === d.monday) {
+    // Höhentraining (Sommerlager oder Kurz-Trainingslager): Einheiten zählen mehr, anteilig nach den Lagertagen der Woche
+    const altitude = 1 + (TRAIN.CAMP_HARD - 1) * altitudeShare(club!, d.monday);
+    for (const u of wk.units) pts += LOAD.POINTS[u.intensity] * (u.focus === 'athletics' ? LOAD.ATHLETICS : 1) * altitude;
+  }
   const games = p.condition.gameLoad;
   if (games) for (const g of games) if (g.d > d.from && g.d <= d.date) pts += g.s * LOAD.GAME_POINTS;
   return pts;

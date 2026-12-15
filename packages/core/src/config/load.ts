@@ -91,6 +91,19 @@ export const LOAD = {
   PEAK_WEEKS: 2,
   /** Saisonplan: so viele Wochen vor dem ersten Saisonspiel gilt „Aufbau“ (Vorbereitung); Spanne 4–10 (P-25 F6) */
   PREP_WEEKS: 8,
+  /**
+   * Leistungsdiagnostik: Preis je Saison in Euro für Stufe 1 / 2 / 3 (fest, monatlich anteilig gebucht). Mit ihr plant der Co-Trainer
+   * nach der Vorausschau der Frische über so viele Wochen wie die Stufe – Bremse und Rotation greifen früher. Spanne je Preis 0–300 000 (P-25 F17, F34 b)
+   */
+  DIAGNOSTICS_COST: [25000, 60000, 120000],
+  /**
+   * Kurz-Trainingslager in der Saison: Preis je Tag (fest), Dauer MIN–MAX Tage, höchstens PER_SEASON je Saison, nur in einer Pause
+   * von mindestens FREE_DAYS spielfreien Tagen in Folge. Stärke = Stärke des Sommerlagers nach Dauer × Tage / 7. (P-25 F25, F34)
+   */
+  SHORT_CAMP: { COST_PER_DAY: 10000, MIN_DAYS: 2, MAX_DAYS: 4, PER_SEASON: 2, FREE_DAYS: 4 },
+  /** Ereignisse: Beträge der Wirkung „fitness“ treffen die Frische × Faktor (die Frische wirkt nur mit dem Anteil der Kondition auf die Fitness); Spanne 1–1,6 (P-25 F14) */
+  EVENT_FRESH: 1.35,
+
 };
 
 /**
@@ -102,4 +115,15 @@ export const PHASE_INTENSITIES: Record<'build' | 'peak' | 'recover', Record<numb
   build: { 0: ['hard', 'hard', 'hard'], 1: ['hard', 'hard', 'medium'], 2: ['hard', 'hard', 'recovery'], 3: ['hard', 'medium', 'recovery'] },
   peak: { 0: ['medium', 'light', 'light'], 1: ['medium', 'light', 'recovery'], 2: ['medium', 'light', 'recovery'], 3: ['light', 'recovery', 'recovery'] },
   recover: { 0: ['light', 'recovery', 'recovery'], 1: ['recovery', 'recovery', 'recovery'], 2: ['recovery', 'recovery', 'recovery'], 3: ['recovery', 'recovery', 'recovery'] },
+};
+
+/**
+ * Kurz-Trainingslager: Wirkung je Art bei Stärke 1 (Aufbau wie `CAMP_VALUES` des Sommers, ohne Preis je Woche) – Reihenchemie,
+ * Eingespieltheit, Frische (Punkte), Moral, Verletzungschance. Höhentraining zählt dazu über die Punkte der Einheiten für die Kondition
+ * (`TRAIN.CAMP_HARD`). Startwerte aus dem Sommerlager, „Regeneration“ neu. (P-25 F25)
+ */
+export const SHORT_CAMP_VALUES: Record<'alps' | 'team' | 'regen', { chem: number; fam: number; fitness: number; morale: number; injury: number }> = {
+  alps: { chem: 0.08, fam: 0.12, fitness: -4, morale: -0.5, injury: 0.35 },
+  team: { chem: 0.3, fam: 0.04, fitness: -1, morale: 3, injury: 0 },
+  regen: { chem: 0.05, fam: 0, fitness: 12, morale: 1, injury: 0 },
 };

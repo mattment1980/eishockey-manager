@@ -82,6 +82,8 @@ export {
   rotatePlan, rotationOf,
   conditionRisk, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed,
   matchReady,
+  freshnessOutlook,
+  shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength, diagnosticsCost,
 } from './training/index.ts';
 export {
   BANDS, FAMILIES, type OfferResponse, afterSigning, availability, chargeFee, checkLimits, clauseValue, countingShare,
