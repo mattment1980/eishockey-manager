@@ -1,7 +1,7 @@
 import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, type Position, type Tactics } from '@ehm/schema';
 import { defaultRules } from './coaching.ts';
 import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating, estimatedRating } from '../base/index.ts';
-import { LINEUP } from '../config/index.ts';
+import { LINEUP, TEAM_GOALIE_SHARE } from '../config/index.ts';
 import { checkDressed, isImport, type YoungSlots } from '../base/index.ts';
 
 export interface LineupOptions {
@@ -179,7 +179,7 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
 
 /**
  * Stärke einer Aufstellung: Feldspieler nach Eiszeit gewichtet (je mit `skater(p, Position)`), dazu der Torhüter (`goalie(p)`),
- * 3 : 1. Gemeinsame Rechnung für `teamStrength` und `dayStrength`.
+ * Anteil `TEAM_GOALIE_SHARE` (heute 3 : 1). Gemeinsame Rechnung für `teamStrength` und `dayStrength`.
  */
 function lineupStrength(plan: Matchplan, byId: Map<string, Player>, skater: (p: Player, slot: Position) => number, goalie: (p: Player) => number): number {
   let sum = 0, tot = 0;
@@ -188,7 +188,7 @@ function lineupStrength(plan: Matchplan, byId: Map<string, Player>, skater: (p: 
   plan.defensePairs.forEach((pair, i) => pair.forEach((id, k) => { sum += skater(byId.get(id)!, D_SLOTS[k]) * plan.defenseShares[i]; tot += plan.defenseShares[i]; }));
   const skaters = sum / tot;
   const g = goalie(byId.get(plan.goalies[0])!);
-  return skaters * 0.75 + g * 0.25;
+  return skaters * (1 - TEAM_GOALIE_SHARE) + g * TEAM_GOALIE_SHARE;
 }
 
 /** Mannschaftsstärke (Durchschnitt der Aufstellung, gewichtet nach Eiszeit), nominell ohne Zustand */

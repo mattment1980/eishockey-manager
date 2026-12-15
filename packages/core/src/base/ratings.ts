@@ -1,5 +1,5 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
-import { C } from '../config/engine.ts';
+import { C, OVERALL_W } from '../config/engine.ts';
 import { isDefensePos } from './positions.ts';
 import { coarsestGrid, goalieStatePoints, stateFactor } from './playerState.ts';
 
@@ -38,31 +38,21 @@ export const W = {
   shooting: { shotAccuracy: 0.5, shotPower: 0.3, composure: 0.2 },
   shootoutShooter: { puckHandling: 0.45, shotAccuracy: 0.35, composure: 0.2 },
   faceoff: { faceoffs: 0.8, strength: 0.1, hockeyIQ: 0.1 },
-  goalie: { reflexes: 0.3, positioning: 0.3, glove: 0.1, blocker: 0.1, lowShots: 0.1, concentration: 0.1 },
 } as const;
 
 /** Gesamtstärke eines Spielers auf seiner Position (interne Skala 1–200). */
 export function overall(p: Player): number {
   switch (p.position) {
     case 'G':
-      return weightedGoalie(p, W.goalie);
+      return weightedGoalie(p, OVERALL_W.G);
     case 'C':
-      return weightedSkater(p, {
-        passing: 2, hockeyIQ: 2, puckHandling: 1.5, skating: 1.5, faceoffs: 1.2, shotAccuracy: 1.2,
-        defPositioning: 1, anticipation: 1, workRate: 0.8, strength: 0.6, shotPower: 0.6, composure: 0.6,
-      });
+      return weightedSkater(p, OVERALL_W.C);
     case 'LW':
     case 'RW':
-      return weightedSkater(p, {
-        shotAccuracy: 2, shotPower: 1.2, skating: 1.8, puckHandling: 1.5, passing: 1.2, hockeyIQ: 1.2,
-        workRate: 1, strength: 0.8, defPositioning: 0.6, anticipation: 0.8, composure: 0.6,
-      });
+      return weightedSkater(p, OVERALL_W.W);
     case 'LD':
     case 'RD':
-      return weightedSkater(p, {
-        defPositioning: 2, stickChecking: 1.2, shotBlocking: 1, strength: 1.2, skating: 1.4, passing: 1.4,
-        hockeyIQ: 1.2, anticipation: 1.2, bodyChecking: 0.8, shotPower: 0.6, puckHandling: 0.8,
-      });
+      return weightedSkater(p, OVERALL_W.D);
   }
 }
 
