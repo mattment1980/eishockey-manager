@@ -25,6 +25,7 @@ Kennzeichnung: **[M]** = Matthias hat entschieden · **[C]** = Claude hat entsch
 | E13 | 4 | Absturz in `sanitizePlan` | [C] | robust gemacht; Ursache (KI-Kader zu klein nach Entlassungen) als Beobachtung ins Backlog |
 | E14 | 3/4 | B1 leeres Tor: Folgen | [C] | Tore ins leere Tor nur noch aus Schüssen (`EN_BO`/`EN_CNT` 0), Torhüter raus etwas später (90 s / 150 s statt 100 / 180) |
 | E15 | 4 | Kalibrierung | [C] | `PRESS.K` 0,12 · `K_G` 0,049 · `THR` 0,68: alle vier Ziele getroffen (Liga 1, Spieltag 39) |
+| E16 | 5 | B19/B20 Anzeige-Gewichte | [C] | Angriff und Einsatz an die Wirkung angeglichen; Abwehr und Torhüter-Gewichte unverändert; Torhüteranteil 0,25 → 0,17 |
 
 ## Einzelheiten
 
@@ -130,6 +131,52 @@ Faustregeln aus dem Raster: `K_G` −0,007 senkt Favorit +1 um ≈ 1 Punkt und h
 1. Am **Saisonstart** ist die Stärkekurve um 1,5–2,5 Punkte steiler als heute (am Spieltag 39 gleich). Der `K_G`-Ausgleich ist auf Spieltag 39 geeicht. Wer am Saisonstart „wie heute“ will, bräuchte `K_G` ≈ 0,042. Das würde aber den Spieltag 39 auf ≈ 66,5 % senken, also in Richtung O-51 (64–66 %). Ich habe nichts weiter gesenkt.
 2. **Spiele mit 3+ Toren Unterschied** liegen weiter +3 bis +5 Punkte höher (Folge von B1, siehe E14). Liga 2 und 3 sind damit über dem Zielband. Hebel wären weniger oder spätere „Torhüter raus“, nicht das Torniveau. Ich empfehle, das zusammen mit O-56 in T-12 Phase 7 zu klären (Heimsiege, Verlängerung).
 3. Strafminuten: P-26 ändert sie in keiner Liga messbar (B3 wirkt je Verein, im Schnitt neutral).
+
+### E16 B19/B20: Anzeige-Gewichte [C] – bitte besonders prüfen
+- **Situation:** In der Bauanleitung steht für B19 „je Wert entscheidet Matthias, Vorschlag mit Tabelle vorlegen“. Über Nacht hat Matthias mir die Entscheidungen übertragen. Ich habe nach seiner eigenen Regel B19 (c) entschieden: **Angriff und Einsatz → Anzeige angleichen, Abwehr → Engine (B21)**. Alles liegt in einem eigenen Commit (`9119a7c`) und hinter dem Schalter, kann also einzeln zurück.
+- **Messung:** Preise je Spielwert mit P-26 an (Laptop, Gruppe A der Phase 3, ×0,9/×1,1 und ×0,75/×1,25, je 10.000 Spiele, Liga 1, Spieltag 39, 4 Welten; Rohdaten `phm\hm-p26-6b38694\t12-ergebnisse\phase3p26`). „Anzeige“ = Änderung der Tagesstärke × 18,8 Punkte Siegchance je Anzeigepunkt (Steigung mit P-26).
+
+| Spielwert | Wirkung im Spiel je +10 % (mit P-26) | Anzeige heute | Anzeige mit P-26 | Behandlung |
+|---|---|---|---|---|
+| `Feldspieler alle Werte` | +17,95 | +17,36 | +19,02 | Summe |
+| `Torhüter alle Werte` | +3,62 | +5,79 | +3,98 | Summe |
+| `skater.workRate` | +2,57 | +0,79 | +2,54 | Anzeige angeglichen |
+| `skater.shotAccuracy` | +2,29 | +1,40 | +2,32 | Anzeige angeglichen |
+| `skater.agility` | +2,16 | +0,00 | +2,18 | Anzeige angeglichen |
+| `skater.puckHandling` | +1,84 | +1,54 | +1,76 | Anzeige angeglichen |
+| `skater.skating` | +1,69 | +2,05 | +1,66 | Anzeige angeglichen |
+| `goalie.puckPlaying` | +1,57 | +0,00 | +0,00 | Torhüter: Engine (unverändert) |
+| `skater.stickChecking` | +1,53 | +0,68 | +0,84 | Abwehr: Engine (B21), Gewicht unverändert |
+| `skater.defPositioning` | +1,38 | +1,73 | +2,11 | Abwehr: Engine (B21), Gewicht unverändert |
+| `skater.anticipation` | +1,05 | +1,38 | +1,48 | Abwehr: Engine (B21), Gewicht unverändert |
+| `skater.hockeyIQ` | +0,81 | +1,74 | +0,74 | Anzeige angeglichen |
+| `goalie.reboundControl` | +0,81 | +0,00 | +0,00 | Torhüter: Engine (unverändert) |
+| `skater.bodyChecking` | +0,68 | +0,38 | +0,56 | Abwehr: Engine (B21), Gewicht unverändert |
+| `skater.composure` | +0,62 | +0,44 | +0,65 | Anzeige angeglichen |
+| `skater.discipline` | +0,48 | +0,00 | +0,51 | Anzeige angeglichen |
+| `goalie.reflexes` | +0,47 | +1,72 | +1,19 | Torhüter: Engine (unverändert) |
+| `skater.shotBlocking` | +0,44 | +0,62 | +0,74 | Abwehr: Engine (B21), Gewicht unverändert |
+| `skater.shotPower` | +0,31 | +1,12 | +0,32 | Anzeige angeglichen |
+| `skater.stamina` | +0,30 | +0,00 | +0,00 | Anzeige angeglichen |
+| `goalie.agility` | +0,27 | +0,00 | +0,00 | Torhüter: Engine (unverändert) |
+| `skater.passing` | +0,27 | +1,86 | +0,33 | Anzeige angeglichen |
+| `goalie.composure` | +0,21 | +0,00 | +0,00 | Torhüter: Engine (unverändert) |
+| `skater.faceoffs` | +0,20 | +0,30 | +0,27 | Anzeige angeglichen |
+| `goalie.positioning` | +0,17 | +1,83 | +1,21 | Torhüter: Engine (unverändert) |
+| `skater.strength` | +0,15 | +1,27 | +0,31 | Anzeige angeglichen |
+| `goalie.lowShots` | +0,11 | +0,58 | +0,44 | Torhüter: Engine (unverändert) |
+| `goalie.blocker` | +0,07 | +0,51 | +0,40 | Torhüter: Engine (unverändert) |
+| `goalie.glove` | +0,04 | +0,59 | +0,43 | Torhüter: Engine (unverändert) |
+| `goalie.concentration` | +0,04 | +0,58 | +0,43 | Torhüter: Engine (unverändert) |
+| `skater.leadership` | +0,00 | +0,00 | +0,00 | wirkt im Spiel nicht (Kabine) |
+
+Torhüter-Platz G1 ×1,25: Spiel +7,0 Punkte, Anzeige heute +14,5, mit P-26 +9,9 (×0,75: −8,8 / −14,5 / −9,6).
+
+- **Was sich mit B21 geändert hat:** Die Abwehrwerte wirken jetzt. `defPositioning` steigt von 0,42 auf 1,38, `stickChecking` von 0,71 auf 1,53, `anticipation` von 0,38 auf 1,05. Sie liegen damit nahe an der Anzeige (0,7–1,8). Deshalb bleiben ihre Gewichte.
+- **Gebaut (`config/p26.ts` `P26_OVERALL_W`):** Für Angriff und Einsatz habe ich die Gewichte in drei bis sechs Schritten so angepasst, dass die Anzeige je Wert die Wirkung trifft. Die Summe bleibt dabei wie heute. Neu sichtbar sind `agility` und `discipline`, die bisher nicht zählten. Stark gewonnen haben `workRate` und `shotAccuracy`. Stark verloren haben `passing` (Center 2 → 0,27), `strength`, `shotPower` und `hockeyIQ`, weil sie im Spiel wenig bewirken. `stamina` und `faceoffs` habe ich als „klein“ gelassen (unter Rauschen). Die Abwehrwerte und alle Torhüter-Gewichte sind unverändert.
+- **B20:** Der Torhüteranteil der Mannschaftsstärke sinkt von 0,25 auf 0,17. Im Spiel trägt der Torhüter ein Fünftel der Feldspieler-Wirkung (alle Werte +10 %: 3,6 gegen 18,0 Punkte). Mit 0,17 stimmt das Verhältnis.
+- **Nicht gebaut, zur Entscheidung:** Innerhalb des Torhüters stimmt die Anzeige nicht. `puckPlaying` (+1,57) und `reboundControl` (+0,81) wirken am meisten, zählen aber nicht. `positioning`, `reflexes`, `glove`, `blocker` und `concentration` zählen viel und wirken kaum. Nach Regel (c) ist das „Abwehr → Engine“: Die Engine müsste Fangen und Stellungsspiel mehr Gewicht geben. Das ist eine eigene Engine-Änderung mit Kalibrierung (Vorschlag: neues Paket oder T-12 Phase 5). Den Torhüter nur in der Anzeige anzugleichen, ergäbe „der beste Torhüter ist der beste Passgeber“. Das wollte ich nicht ohne Matthias.
+- **Folgen:** Angezeigte Stärke, Marktwerte, KI-Kader und die Auto-Aufstellung ändern sich: Spielmacher und Kraftspieler wirken schwächer, Arbeiter, Schützen und Wendige stärker. Welt-Lauf (Cloud, 2 Welten × 2 Saisons, nur Rauchtest): Finanzen unverändert, keine Auffälligkeit in T-10. Die Stärkekurve über die Saison liegt +3 bis +5 Punkte höher (mit B19 etwas mehr als ohne). Der Laptop-Lauf mit 8 Welten × 3 Saisons steht in E17.
 
 ## Hinweise für später (nicht gebaut)
 - `K08.AST_VIS` (Schalter, immer an) als Rest des Prototyps abbauen (E3).
