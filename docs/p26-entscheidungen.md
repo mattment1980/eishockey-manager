@@ -26,6 +26,7 @@ Kennzeichnung: **[M]** = Matthias hat entschieden · **[C]** = Claude hat entsch
 | E14 | 3/4 | B1 leeres Tor: Folgen | [C] | Tore ins leere Tor nur noch aus Schüssen (`EN_BO`/`EN_CNT` 0), Torhüter raus etwas später (90 s / 150 s statt 100 / 180) |
 | E15 | 4 | Kalibrierung | [C] | `PRESS.K` 0,12 · `K_G` 0,049 · `THR` 0,68: alle vier Ziele getroffen (Liga 1, Spieltag 39) |
 | E16 | 5 | B19/B20 Anzeige-Gewichte | [C] | Angriff und Einsatz an die Wirkung angeglichen; Abwehr und Torhüter-Gewichte unverändert; Torhüteranteil 0,25 → 0,17 |
+| E17 | 6 | Welt-Lauf 8 Welten × 3 Saisons | – | Finanzen, KI und Markt unauffällig; **Stärkekurve über die Saison +4 bis +5 Punkte, Top 4 gegen Bottom 4 +4** – offen für Matthias |
 
 ## Einzelheiten
 
@@ -177,6 +178,27 @@ Torhüter-Platz G1 ×1,25: Spiel +7,0 Punkte, Anzeige heute +14,5, mit P-26 +9,9
 - **B20:** Der Torhüteranteil der Mannschaftsstärke sinkt von 0,25 auf 0,17. Im Spiel trägt der Torhüter ein Fünftel der Feldspieler-Wirkung (alle Werte +10 %: 3,6 gegen 18,0 Punkte). Mit 0,17 stimmt das Verhältnis.
 - **Nicht gebaut, zur Entscheidung:** Innerhalb des Torhüters stimmt die Anzeige nicht. `puckPlaying` (+1,57) und `reboundControl` (+0,81) wirken am meisten, zählen aber nicht. `positioning`, `reflexes`, `glove`, `blocker` und `concentration` zählen viel und wirken kaum. Nach Regel (c) ist das „Abwehr → Engine“: Die Engine müsste Fangen und Stellungsspiel mehr Gewicht geben. Das ist eine eigene Engine-Änderung mit Kalibrierung (Vorschlag: neues Paket oder T-12 Phase 5). Den Torhüter nur in der Anzeige anzugleichen, ergäbe „der beste Torhüter ist der beste Passgeber“. Das wollte ich nicht ohne Matthias.
 - **Folgen:** Angezeigte Stärke, Marktwerte, KI-Kader und die Auto-Aufstellung ändern sich: Spielmacher und Kraftspieler wirken schwächer, Arbeiter, Schützen und Wendige stärker. Welt-Lauf (Cloud, 2 Welten × 2 Saisons, nur Rauchtest): Finanzen unverändert, keine Auffälligkeit in T-10. Die Stärkekurve über die Saison liegt +3 bis +5 Punkte höher (mit B19 etwas mehr als ohne). Der Laptop-Lauf mit 8 Welten × 3 Saisons steht in E17.
+
+### E17 Welt-Lauf mit allem (P-26 an, Laptop, 8 Welten × 3 Saisons, gepaart gegen aus)
+Rohdaten `phm\hm-p26-9119a7c\sim-ergebnisse\p26-welt8`, Protokoll `phm\simlab-p26-welt8.log`. T-10-Dauerprüfungen ohne Befund. Finanzen (Jahresüberschuss, Personalkosten, Gehaltsrahmen), Markt, Nachwuchs und KI zeigen keinen messbaren Unterschied. Echte Unterschiede:
+
+| Kennzahl | Liga 1 | Liga 2 | Liga 3 |
+|---|---|---|---|
+| Siegchance +1 Stärkepunkt | 68,2 → 72,3 | 67,8 → 73,0 | 68,1 → 72,6 |
+| Siegchance +3 Stärkepunkte | 90,8 → 94,7 | 90,3 → 95,2 | 90,7 → 94,9 |
+| Top 4 gewinnen gegen Bottom 4 | – | 82,4 → 86,4 | 85,5 → 89,1 |
+| Spiele mit 3+ Toren Unterschied | 38,0 → 44,3 | 36,3 → 40,0 | 39,8 → 44,9 |
+| Ein-Tor-Spiele | 39,4 → 35,5 | 39,8 → 37,9 | 38,9 → 34,8 |
+| Tore | – | – | 6,14 → 5,96 |
+
+**Lesart:** Am Spieltag 39 mit festen Mannschaften (Kalibrierung E15) ist die Stärkekurve wie heute (68,0 %). Über ganze Saisonen liegt sie +4 bis +5 Punkte höher. Gründe: der steilere Saisonstart (E15) und die Ranglisten-Kennzahl „Top 4 gegen Bottom 4“, die nicht an der Anzeige hängt und ebenfalls +4 zeigt. Die stärkeren Teams setzen sich also über die Saison deutlicher durch. Das widerspricht der Vorgabe „Favorit +1 wie heute (≈ 68 %)“ für das ganze Spiel. Das Ziel 64–66 % aus O-51 rückt weiter weg.
+
+**Optionen für Matthias:**
+- (a) So lassen: Abwehr wirkt, Kalibrierung am Spieltag 39 stimmt, das Spiel ist über die Saison etwas „gerechter“ für die Stärkeren.
+- (b) `P26.K_G` weiter senken. Gemessen mit `K_G` 0,042 im Welt-Lauf: siehe Nachtrag unten. Kosten: Der Torhüter verliert weiter an Wert (0,042 sind 60 % von heute), der Abnahmetest steigt leicht über 50.
+- (c) Die Kurve über die Duellschärfe `K08.K` zurücknehmen (wirkt auf alle Duelle, nicht nur auf den Schuss). Nicht gemessen.
+
+Meine Empfehlung: (b) prüfen, wenn der Nachtrag die Kurve um mindestens 2 Punkte senkt und der Abnahmetest unter 52 % bleibt. Sonst (a) und das Thema mit O-51 in T-12 Phase 7 klären.
 
 ## Hinweise für später (nicht gebaut)
 - `K08.AST_VIS` (Schalter, immer an) als Rest des Prototyps abbauen (E3).
