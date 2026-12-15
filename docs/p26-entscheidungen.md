@@ -23,6 +23,7 @@ Kennzeichnung: **[M]** = Matthias hat entschieden · **[C]** = Claude hat entsch
 | E11 | 3 | B3 Trainer-Disziplin | [C] | nur der Cheftrainer, Exponentialform um Anzeige 10; Co-Trainer-Zug wirkt halb; Matchup-Geschick auf die Chance |
 | E12 | 4 | O-50 Deckel | [C] | `MISM_CAP`, `MISFIT_MIN` gestrichen (greifen nie, bitgleich); `XG_MAX` mit P-26 gestrichen (0,002 %); `FAM_DZ_MAX`, `TRAP_MAX` bleiben (greifen in 81 %, B24) |
 | E13 | 4 | Absturz in `sanitizePlan` | [C] | robust gemacht; Ursache (KI-Kader zu klein nach Entlassungen) als Beobachtung ins Backlog |
+| E14 | 3/4 | B1 leeres Tor: Folgen | [C] | Tore ins leere Tor nur noch aus Schüssen (`EN_BO`/`EN_CNT` 0), Torhüter raus etwas später (90 s / 150 s statt 100 / 180) |
 
 ## Einzelheiten
 
@@ -92,6 +93,14 @@ Die Untergrenzen 0,3 (Schusskraft, Nervenstärke, Wendigkeit, Blocken) sind mit 
 
 ### E13 Absturz in `sanitizePlan` [C]
 Mit P-26 an stürzte eine Welt (Startwert 4243) im Januar ab: Zwei KI-Vereine hatten nach Entlassungen zu wenige Spieler. `autoMatchplan` brach ab, und `coverPlan` ließ die Abgänge in den Reihen. `sanitizePlan` sortierte dann Spieler, die es nicht gibt. Behoben: Formationen werden nur noch mit aufgestellten Spielern aus dem Kader gefüllt (bitgleich, Fingerabdruck gleich). Die Ursache (KI-Kader zu klein) ist nicht P-26. Sie steht als Beobachtung im Backlog. Mit P-26 trifft es diese Welt, weil sich die Ergebnisse und damit die Finanzen ändern.
+
+### E14 B1: Folgen des leeren Tors [C]
+- **Situation:** Mit B1 ist jeder Schuss aufs leere Tor ein Tor. Vorher wurden 57 % davon „gehalten“.
+- **Complication:** Gemessen (Liga 2, gepaart; 1.440 Spiele Liga 1–3): Tore ins leere Tor je Spiel 0,30 → 0,57. Spiele mit 3+ Toren Unterschied steigen um **+9 Punkte** (36 → 46 %, Ziel 33–39, DEL 37,9), Ein-Tor-Spiele fallen um −8 (Ziel 41–47). Nach „Torhüter raus“ fiel vorher in 35,6 % ein Tor ins leere Tor, jetzt in 56 %. Das ist mehr als im echten Eishockey (rund ein Drittel). Die Zerlegung je Regel zeigt: Der Anstieg kommt allein aus B1 (B3, B5, B6, B18 je unter ±0,5 Punkte).
+- **Ursache:** Die Engine hat zwei Abkürzungen zum Tor ins leere Tor ohne Schuss (`EN_BO` 0,12 nach gelungenem Aufbau, `EN_CNT` 0,65 nach Konter). Sie waren eingestellt, als die meisten Schüsse aufs leere Tor noch „gehalten“ wurden. Mit B1 zählen sie doppelt.
+- **Solution:** (a) so lassen; (b) Abkürzungen kleiner; (c) Abkürzungen auf 0, sodass jedes Tor ins leere Tor aus einem echten Schuss kommt (passt zu B6), dazu die Zeiten für „Torhüter raus“ leicht kürzer; (d) eine Ausgleichsgröße für leere Tore – wäre eine Hilfsgröße, verworfen.
+- **Recommendation / gebaut:** (c), mit Schalter an: `EN_BO` 0, `EN_CNT` 0, `PULL1` 100 → 90 s, `PULL2` 180 → 150 s (im Schalterobjekt `P26`). Gemessen (1.440 Spiele, Liga 1–3, Startkader): nach „Torhüter raus“ 39 % ins leere Tor und 13,4 % Ausgleich (vorher 35,6 / 13,5), Tore ins leere Tor 0,36 je Spiel, 3+ Tore 40,6 % (ohne P-26 39,2), Ein-Tor-Spiele 36,5 % (37,9). Torniveau und Stärkekurve stellt danach die Kalibrierung ein (E15).
+- **Trade-off:** Lange Befreiungsschläge ins leere Tor gibt es nicht mehr als eigenen Weg; sie stecken jetzt im normalen Schuss des führenden Teams. Die Regel „Torhüter raus“ der KI-Trainer (letzte 2,5 Minuten bei 1–2 Toren Rückstand) bleibt unverändert.
 
 ## Hinweise für später (nicht gebaut)
 - `K08.AST_VIS` (Schalter, immer an) als Rest des Prototyps abbauen (E3).
