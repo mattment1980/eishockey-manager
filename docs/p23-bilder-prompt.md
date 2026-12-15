@@ -2,6 +2,8 @@
 
 Stand 15.12.2026 · Entscheidung Matthias 15.12.2026 (V27): ein Bild je Bauschritt, je Baufläche ein eigenes Verfallsbild, dazu das Gelände als nahtloses Bild, in das die Bauten eingesetzt werden. **49 Bilder:** 1 Geländebild, 40 Bauschritte, 8 Verfallsbilder. Konzept `docs/p23-vereinsprestige.md`, Einbau `docs/p23-bauanleitung.md` Schritt 6.
 
+**Versuch mit Rückfall (V28, Matthias 15.12.2026):** Das isometrische Geländebild wird ausprobiert; überzeugt es im Spiel nicht, wird auf Kacheln mit Bildern im bisherigen fotografischen Stil umgeschwenkt (eigene Prompt-Liste, erst dann). Die Bauanleitung hält die Darstellung dafür austauschbar.
+
 **Zuerst das Probe-Paket 45** (Geländebild, Geschäftsstelle mit allen sechs Stufen und Verfallsbild). Erst wenn die Probe im Spiel sitzt – Blickwinkel, Licht, Freistellung, Lage auf dem Gelände –, folgen die Pakete 46 bis 49. So fallen Fehler nach 8 Bildern auf und nicht nach 49.
 
 **Stil:** bewusst anders als die fotografischen Event-Bilder. Damit sich freigestellte Bauten sauber in ein Gelände einsetzen lassen, sind alle Bilder ein einheitliches isometrisches Architekturmodell bei Dämmerung: dunkler Grund, warme Fenster, eisfarbene Akzentbeleuchtung im TV-Look des Spiels. Ob dieser Stil gefällt, entscheidet Matthias an der Probe.

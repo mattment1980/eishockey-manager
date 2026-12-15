@@ -200,6 +200,13 @@ Vorlage sind die drei Entwürfe (A Geländebild, B Karten, C Ruhmeshalle). Keine
 - `views/club/Grounds.tsx`: oben das Band „Ansehen des Vereins“ (Balken Prestige, Marke Erwartung, ein Satz in Worten). Ab Tablet-Breite das Geländebild mit Bauflächen und rechts die gewählte Baufläche (Stufenleiter, nächster Schritt mit Preis und Bauzeit, Unterhalt je Saison, Schalter „Unterhalt zahlen“, Renovieren); am Handy die Bauflächen als Karten. Unten Summen (Unterhalt je Saison, Wert der Bauten, Bauten ohne Unterhalt).
 - `views/club/HallOfFame.tsx`: Pokalraum, Trikots der Legenden (Rückennummer, Name, Jahre, Statistik, Porträt, „Statue errichten“), Bestenlisten. Abschnitte, die an einer Museumsstufe hängen, zeigen sonst einen Hinweis, was sie freischaltet.
 - Bilder nur über `components/Scene.tsx` und `web/src/images.ts`: Geländebild als Hintergrund, je Baufläche ein freigestelltes Bild der aktuellen Stufe an fester Stelle (Lagetabelle in Prozent in der Ansicht, nach dem Probe-Paket einstellen), Verfallsbild ab „Verfällt“. Fehlt ein Bild: Fläche mit Namen (B10). **Passgenau einsetzen:** nicht mit einer festen Größe, sondern über drei Eckpunkte je Bild (Grundplatte links, rechts, unten → Ecken der Baufläche, affin, 2,5 % größer); die Ecken liest ein Skript beim Einspielen aus der Transparenz und legt sie als Tabelle neben `images.ts` ab (Einzelheiten und Messwerte in `docs/p23-bilder-prompt.md`, „Einsetzen auf die Baufläche“). Deckwerte 245–254 der Probe beim Einspielen auf 255 setzen.
+- **Darstellung austauschbar halten (V28):** Das Geländebild ist ein Versuch; Matthias will auf Kacheln mit Bildern im bisherigen fotografischen Stil umschwenken können. Deshalb:
+  - Die Ansicht trennt **Inhalt** (Baufläche, Stufe, Zustand, nächster Schritt, Preis, Unterhalt – eine gemeinsame Liste aus `core`) von **Darstellung**. Zwei Darstellungen derselben Liste: `GroundsMap` (Geländebild mit eingesetzten Bauten) und `GroundsCards` (Karten, wird für das Handy ohnehin gebaut, Entwurf B).
+  - Welche Darstellung der große Bildschirm zeigt, steht an **einer** Stelle der Oberfläche (eine Konstante in der Ansicht, kein Schalter in `core`, kein Eintrag im Spielstand). Umschwenken = diese Konstante ändern.
+  - Bilder nur über **eine** Funktion in `web/src/images.ts` (`groundsImage(plot, level, decayed)`), die den Bildschlüssel liefert. Die Lagetabelle und die Eckpunkte gehören zu `GroundsMap`, nicht in die Funktion.
+  - `core` kennt weder Bilder noch Lage: Katalog, Preise, Zustand bleiben frei von Darstellung.
+  - Rückfall „Kacheln“: `GroundsCards` auch am großen Bildschirm, Bilder im Format und Stil der vorhandenen Event-Bilder (quer, fotografisch), ein Bild je Bauschritt oder je Baufläche drei (klein, mittel, groß); Verfall über eigenes Bild oder Abdunkeln. Die Prompt-Liste dafür wird erst geschrieben, wenn Matthias umschwenkt.
+  - Entscheidungspunkt: nach dem ersten Einbau der Pakete 45–49 Bildschirmfotos beider Darstellungen vorlegen.
 - Seiten-Tour `tutorial/pages.ts` (`overview.venue`): Titel und Schritte für Gelände und Ruhmeshalle; Test `tutorial.test.ts`.
 - Bildschirmfotos vorher und nachher für Matthias.
 
@@ -241,4 +248,5 @@ Texte als Daten in `core/content/` (mehrere Varianten des Zitats), keine Logik i
 
 - B1–B10 mit Matthias bestätigen (Abschnitt 5).
 - Bilder: Probe-Paket zuerst (Geländebild, Geschäftsstelle mit allen Stufen und Verfallsbild), Lagetabelle danach einstellen, dann die übrigen Pakete (`docs/p23-bilder-prompt.md`).
+- Darstellung des Geländes: Versuch Geländebild, Rückfall Kacheln (V28) – Entscheidung von Matthias nach dem ersten Einbau.
 - Reihenfolge zum Bau von P-25: `SCHEMA_VERSION` und Arbeitsstand abstimmen.
