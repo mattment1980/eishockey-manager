@@ -24,6 +24,7 @@ Kennzeichnung: **[M]** = Matthias hat entschieden · **[C]** = Claude hat entsch
 | E12 | 4 | O-50 Deckel | [C] | `MISM_CAP`, `MISFIT_MIN` gestrichen (greifen nie, bitgleich); `XG_MAX` mit P-26 gestrichen (0,002 %); `FAM_DZ_MAX`, `TRAP_MAX` bleiben (greifen in 81 %, B24) |
 | E13 | 4 | Absturz in `sanitizePlan` | [C] | robust gemacht; Ursache (KI-Kader zu klein nach Entlassungen) als Beobachtung ins Backlog |
 | E14 | 3/4 | B1 leeres Tor: Folgen | [C] | Tore ins leere Tor nur noch aus Schüssen (`EN_BO`/`EN_CNT` 0), Torhüter raus etwas später (90 s / 150 s statt 100 / 180) |
+| E15 | 4 | Kalibrierung | [C] | `PRESS.K` 0,12 · `K_G` 0,049 · `THR` 0,68: alle vier Ziele getroffen (Liga 1, Spieltag 39) |
 
 ## Einzelheiten
 
@@ -101,6 +102,34 @@ Mit P-26 an stürzte eine Welt (Startwert 4243) im Januar ab: Zwei KI-Vereine ha
 - **Solution:** (a) so lassen; (b) Abkürzungen kleiner; (c) Abkürzungen auf 0, sodass jedes Tor ins leere Tor aus einem echten Schuss kommt (passt zu B6), dazu die Zeiten für „Torhüter raus“ leicht kürzer; (d) eine Ausgleichsgröße für leere Tore – wäre eine Hilfsgröße, verworfen.
 - **Recommendation / gebaut:** (c), mit Schalter an: `EN_BO` 0, `EN_CNT` 0, `PULL1` 100 → 90 s, `PULL2` 180 → 150 s (im Schalterobjekt `P26`). Gemessen (1.440 Spiele, Liga 1–3, Startkader): nach „Torhüter raus“ 39 % ins leere Tor und 13,4 % Ausgleich (vorher 35,6 / 13,5), Tore ins leere Tor 0,36 je Spiel, 3+ Tore 40,6 % (ohne P-26 39,2), Ein-Tor-Spiele 36,5 % (37,9). Torniveau und Stärkekurve stellt danach die Kalibrierung ein (E15).
 - **Trade-off:** Lange Befreiungsschläge ins leere Tor gibt es nicht mehr als eigenen Weg; sie stecken jetzt im normalen Schuss des führenden Teams. Die Regel „Torhüter raus“ der KI-Trainer (letzte 2,5 Minuten bei 1–2 Toren Rückstand) bleibt unverändert.
+
+### E15 Kalibrierung Schritt 4 [C]
+Werkzeug `scripts/t12` (Phase `b21`, Laptop, Liga 1, Spieltag 39, 4 Welten, je 20.000 Spiele, gepaart). Zwei Runden: Runde 1 mit 37 Einstellungen ohne E14, Runde 2 mit 16 Einstellungen mit E14. Rohdaten auf dem Laptop (`phm\hm-p26-46de26a` und `phm\hm-p26-de3637e`, `t12-ergebnisse/b21/b21.jsonl`).
+
+| Einstellung | Abwehr-Team gewinnt (Abnahme) | Favorit +1 | Tore | 10+-Spiele | leeres Tor | Verlängerung | Heim |
+|---|---|---|---|---|---|---|---|
+| ohne P-26 (heute) | 40,4 % | 67,9 % | 6,65 | 15,3 % | 0,33 | 15,8 % | 54,6 % |
+| **P-26: K 0,12 · K_G 0,049 · THR 0,68** | **50,4 %** | **68,0 %** | **6,60** | **14,8 %** | 0,36 | 15,0 % | 54,2 % |
+| K 0,12 · K_G 0,056 · THR 0,68 | 49,7 % | 69,2 % | 6,63 | 15,1 % | 0,37 | 15,0 % | 54,2 % |
+| K 0,14 · K_G 0,049 · THR 0,68 | 51,6 % | 68,3 % | 6,58 | 14,8 % | 0,36 | 15,0 % | 54,4 % |
+| K 0,14 · K_G 0,07 · THR 0,68 (ohne `K_G`-Ausgleich, ohne E14) | 49,7 % | 71,4 % | 6,87 | 17,2 % | 0,56 | 14,4 % | 54,3 % |
+
+Faustregeln aus dem Raster: `K_G` −0,007 senkt Favorit +1 um ≈ 1 Punkt und hebt den Abnahmetest um ≈ 0,7; `PRESS.K` +0,02 hebt den Abnahmetest um ≈ 1,2 und Favorit +1 um ≈ 0,4; `THR` +0,01 senkt die Tore um ≈ 0,1 und die 10+-Spiele um ≈ 1 Punkt. Genauigkeit ±0,8 Punkte.
+
+**Gewählt:** `PRESS.K` 0,12, `P26.K_G` 0,049, `P26.THR` 0,68. Alle vier Ziele sind getroffen (≈ 50 %, ≈ 68 %, ≈ 6,6, ≈ 15 %). Der Rückfall des Prototyps wird nicht gebraucht. Abbruchgrenzen: Abnahmetest ≥ 48 % ✓, Torniveau innerhalb ±0,3 ✓, 10+-Spiele unter 18 % ✓. Torhüterwert: `K_G` 0,049 sind 70 % von 0,07 (Grenze: Hälfte). Der Preis der Torhüterwerte steht in E16.
+
+**Drei Ligen am Saisonstart** (`pnpm simlab spiel liga1|liga2|liga3`, Cloud, gepaart gegen „aus“):
+
+| Liga | Tore | 3+ Tore Unterschied | Ein-Tor-Spiele | leeres Tor | Favorit +1 | +3 Stärkepunkte |
+|---|---|---|---|---|---|---|
+| 1 | 6,66 → 6,47 (−0,19) | 41,6 → 44,8 (+3,2) | – | 0,32 → 0,36 | 69,6 → 71,1 | 92,3 → 93,7 |
+| 2 | 6,10 → 5,87 (−0,23) | 36,3 → 41,0 (+4,7) | 41,8 → 37,0 (−4,8) | 0,30 → 0,38 | 69,2 → 70,9 | 91,9 → 93,5 |
+| 3 | 6,13 → 5,88 (−0,25) | 39,4 → 42,9 (+3,6) | – | 0,31 → 0,36 | 69,5 → 72,0 | 92,2 → 94,4 |
+
+**Offen für Matthias:**
+1. Am **Saisonstart** ist die Stärkekurve um 1,5–2,5 Punkte steiler als heute (am Spieltag 39 gleich). Der `K_G`-Ausgleich ist auf Spieltag 39 geeicht. Wer am Saisonstart „wie heute“ will, bräuchte `K_G` ≈ 0,042. Das würde aber den Spieltag 39 auf ≈ 66,5 % senken, also in Richtung O-51 (64–66 %). Ich habe nichts weiter gesenkt.
+2. **Spiele mit 3+ Toren Unterschied** liegen weiter +3 bis +5 Punkte höher (Folge von B1, siehe E14). Liga 2 und 3 sind damit über dem Zielband. Hebel wären weniger oder spätere „Torhüter raus“, nicht das Torniveau. Ich empfehle, das zusammen mit O-56 in T-12 Phase 7 zu klären (Heimsiege, Verlängerung).
+3. Strafminuten: P-26 ändert sie in keiner Liga messbar (B3 wirkt je Verein, im Schnitt neutral).
 
 ## Hinweise für später (nicht gebaut)
 - `K08.AST_VIS` (Schalter, immer an) als Rest des Prototyps abbauen (E3).
