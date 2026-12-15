@@ -5,7 +5,7 @@
 import {
   K08, K08_COVER, K08_DZ_SC, K08_DZ_W, K08_PK_SC, K08_PP_TAC, K08_SCENES, K08_SHOT_W, K08_TACTIC,
 } from '../../config/k08.ts';
-import { p12On, p26On, shotKG, shotThr, type Side } from '../../base/index.ts';
+import { k08v, p12On, p26On, type Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
 import { ausgang, mmGrund, rd, type Ctx } from './util.ts';
 import { pickRole, w, wg, type SK, type TK } from './team.ts';
@@ -65,9 +65,9 @@ function duelReason(winner: SK, loser: SK): string {
 export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: number, ctx: Ctx): { res: string; scenes: string[] } {
   const rng = game.rng;
   let [thr, mix] = K08_TACTIC[A.oz];
-  thr = ((K08 as Record<string, unknown>)['THR_' + A.oz] as number | undefined ?? thr) * shotThr();
+  thr = ((K08 as Record<string, unknown>)['THR_' + A.oz] as number | undefined ?? thr) * k08v('THR');
   const pp = game.adv(ctx.a) > 0;
-  if (pp) { [thr, mix] = K08_PP_TAC[A.special.ppFormation]; thr *= shotThr(); }
+  if (pp) { [thr, mix] = K08_PP_TAC[A.special.ppFormation]; thr *= k08v('THR'); }
   let pts = start, dwins = 0, mism = 0;
   const scenes: string[] = [];
   const names = Object.keys(mix), weights = names.map((n) => mix[n]);
@@ -142,7 +142,7 @@ function missXg(A: TK, D: TK, shooter: SK, over: number, last: string | null, is
   const gv = wg(D.g, { positioning: 0.4, reflexes: 0.3, glove: 0.15, blocker: 0.15 });
   const ad = Math.max(0, Math.min(2, adv));
   const ppq = 1 + (K08.PP_Q - 1) * ad * (ad === 2 ? K08.PP_2X : 1);
-  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(shotKG() * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
+  let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(k08v('K_G') * (w(shooter, K08_SHOT_W[A.oz]) - gv) / 20);
   if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
   if (last === 'linie' || (isD && !ctx.rebound)) pg *= attrFactor(K08.SP_K, shooter.v.shotPower);
   pg *= press;
@@ -227,7 +227,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   // Torchance gegen einen Torhüter mit Wert `gvx` und Tagesform `gf`
   const chance = (gvx: number, gf: number): number => {
     const gref = (gvx + ga) / 2;
-    let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(shotKG() * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
+    let pg = ppq * (K08.SHOT_BASE + K08.SHOT_DANGER * over) * Math.exp(k08v('K_G') * (sv - gvx) / 20 + K08.K_GG * (gref - gvx) / 20 - gf);
     if (isD && !ctx.rebound) pg *= K08.D_SHOT_Q;
     if (last === 'linie' || (isD && !ctx.rebound)) pg *= attrFactor(K08.SP_K, shooter.v.shotPower);
     pg *= attrFactor(K08.COMP_K, shooter.v.composure);

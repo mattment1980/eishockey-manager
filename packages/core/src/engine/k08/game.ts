@@ -4,7 +4,7 @@
  * Zufall nur über `Rng`. Die Statistik (Spieler, Mannschaft, Reihen) und das Szenenprotokoll entstehen nebenbei
  * und wirken nicht auf den Ablauf.
  */
-import { Rng, p26On } from '../../base/index.ts';
+import { Rng, k08v, p26On } from '../../base/index.ts';
 import { C } from '../../config/engine.ts';
 import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
@@ -355,7 +355,7 @@ export class Game {
         // Torhüter ziehen bei Rückstand gegen Spielende (oder per Coaching-Regel)
         const d = this.g[1 - i] - this.g[i], rest = end - this.clock;
         const was = this.pulled[i];
-        this.pulled[i] = (!sudden && ((d === 1 && rest < K08.PULL1) || (d >= 2 && d <= 3 && rest < K08.PULL2))) || this.T[i].rules.pull;
+        this.pulled[i] = (!sudden && ((d === 1 && rest < k08v('PULL1')) || (d >= 2 && d <= 3 && rest < k08v('PULL2')))) || this.T[i].rules.pull;
         if (this.pulled[i] !== was) this.rec.goaliePull(i, this.pulled[i], d);
       }
       for (const i of [0, 1] as Side[]) {
@@ -455,7 +455,7 @@ export class Game {
     }
     if (r >= 0 && this.pulled[b]) {
       // Scheibe aus der eigenen Zone – Schuss aufs leere Tor
-      if (this.rng.next() < K08.EN_BO) {
+      if (this.rng.next() < k08v('EN_BO')) {
         const sc = maxBy(ua.slice(0, 3), (p) => w(p, K08_W.OT));
         if (p26On() && !this.horn) this.enShot(sc.id); // P-26 B6: das Tor ins leere Tor ist ein Schuss aufs Tor
         this.score(a, sc.id, [carrier.id], this.onice[a], true);
@@ -615,7 +615,7 @@ export class Game {
       return st('faceoff', b);
     }
     if (res === 'block' || res === 'miss') return this.rng.next() < K08.KEEP ? st('oz', a, K08.KEEP_MISS_PTS, 'controlled') : st('breakout', b);
-    if (res === 'counter' && this.pulled[a] && this.rng.next() < K08.EN_CNT) {
+    if (res === 'counter' && this.pulled[a] && this.rng.next() < k08v('EN_CNT')) {
       const sc = this.rng.pick(ub.slice(0, 3)), as = this.rng.pick(ub);
       if (p26On() && !this.horn) this.enShot(sc.id); // P-26 B6
       this.score(b, sc.id, [as.id], ub.map((p) => p.id), true);

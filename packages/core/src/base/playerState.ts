@@ -4,7 +4,7 @@
  */
 import type { World } from '@ehm/schema';
 import { MOOD, STATE } from '../config/playerState.ts';
-import { shotKG } from './p26.ts';
+import { k08v } from './p26.ts';
 import { staffOfClub } from './update.ts';
 
 /** Werte, aus denen der Zustand entsteht (Fitness 0–100, Form 0–100, Moral 0–100) */
@@ -44,7 +44,7 @@ export function goalieShift(c: StateInput): number {
 }
 
 /** Torhüter: Verschiebung der Tagesform in Torhüterpunkten (Skala 1–200), so wie sie in der Torchance wirkt (÷ K_G je 20 Punkte) */
-export const goalieStatePoints = (c: StateInput): number => (goalieShift(c) * 20) / shotKG();
+export const goalieStatePoints = (c: StateInput): number => (goalieShift(c) * 20) / k08v('K_G');
 
 /**
  * Raster des Trainerteams eines Vereins in Stärkepunkten (Konzept E7): je besser Cheftrainer und Co-Trainer in Taktik und Motivation,

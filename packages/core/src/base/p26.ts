@@ -3,7 +3,6 @@ import { P26 } from '../config/p26.ts';
 import { K08 } from '../config/k08.ts';
 
 export const p26On = (): boolean => P26.ON;
-/** Faktor auf alle Schusschwellen: mit P-26 der kalibrierte Wert, sonst `K08.THR` (B21, B15) */
-export const shotThr = (): number => (P26.ON ? P26.THR : K08.THR);
-/** Schütze gegen Torhüter: mit P-26 der kalibrierte Wert, sonst `K08.K_G` (B21, O-51) */
-export const shotKG = (): number => (P26.ON ? P26.K_G : K08.K_G);
+/** Werte der Engine, die P-26 neu setzt: mit Schalter an aus `P26`, sonst aus `K08` (THR, K_G: B21/B15; PULL*, EN_*: B1) */
+export type P26Value = 'THR' | 'K_G' | 'PULL1' | 'PULL2' | 'EN_BO' | 'EN_CNT';
+export const k08v = (key: P26Value): number => (P26.ON ? P26[key] : K08[key]);
