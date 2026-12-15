@@ -7,7 +7,7 @@
  * beginnt, ist dann noch nicht eingerechnet.
  */
 import { generateWorld, advanceOffseason, LAB } from '@ehm/data';
-import { addDays, conditioningBase, fitnessOf, injuredCount, mondayOf, offseasonPhase, playDays, seasonRunning } from '@ehm/core';
+import { addDays, advanceDays, conditioningBase, fitnessOf, injuredCount, mondayOf, offseasonPhase, seasonRunning } from '@ehm/core';
 import type { Player, World } from '@ehm/schema';
 
 const args = process.argv.slice(2);
@@ -80,7 +80,8 @@ function weekly(w: World): void {
 const t0 = Date.now();
 let w = generateWorld(seed, { singleLeague: !args.includes('--alle-ligen') });
 console.log(`P-25 Rauchtest · Startwert ${seed} · ${w.clubs.filter((c) => c.matchplan).length} Vereine · Stellschrauben ${process.env.EHM_PARAMS ?? '(Standard)'}`);
-for (let i = 0; i < (short ? 30 : 400) && seasonRunning(w); i++) { sample(w, ''); w = playDays(w, 1); weekly(w); }
+// Kalendertag für Kalendertag
+for (let i = 0; i < (short ? 30 : 400) && seasonRunning(w); i++) { sample(w, ''); w = advanceDays(w, 1); weekly(w); }
 
 console.log('\nFrische der aufgestellten Feldspieler am Spieltag (Mannschaftsschnitt, %)');
 for (const k of [...S.fresh.keys()].sort()) row(k, S.fresh.get(k)!);
@@ -108,7 +109,7 @@ if (!short) {
     console.log(`  nach Phase ${String(ph)} (${w.date})      +${f1(over(w))}   Frische Ø ${f1(mean(lined(w).map((p) => p.condition.freshness)))}`);
   }
   for (const k of [...S.fresh.keys()]) S.fresh.delete(k);
-  for (let i = 0; i < 35; i++) { sample(w, 'Folgesaison: '); w = playDays(w, 1); }
+  for (let i = 0; i < 35; i++) { sample(w, 'Folgesaison: '); w = advanceDays(w, 1); }
   console.log(`  nach 35 Tagen der Folgesaison +${f1(over(w))}`);
   console.log('\nFrische am Spieltag in den ersten 5 Wochen der Folgesaison');
   for (const k of [...S.fresh.keys()].sort()) row(k, S.fresh.get(k)!);
