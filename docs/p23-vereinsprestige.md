@@ -45,6 +45,7 @@ Wer in Liga 1 über Jahre Erfolg hat, von dem erwartet die Vereinsführung ein V
 | V22 | Geltung des Verfalls | Nur für die neuen Prestigebauten. Räume, VIP, Komfort und Tribünen der Halle bleiben wie heute (Unterhalt 6 %, Stilllegen E21); Lizenzauflagen unberührt. Umstellung der Halle vielleicht später. |
 | V23 | Startwelt | **Alle starten ohne Prestigebauten und ohne Erwartung** (Erwartung 0) – es ist ja noch niemand Meister geworden. |
 | V25 | Legenden | **Nur im Spiel erspielt** (Option A): keine erfundenen Altlegenden, keine angerechneten Vorjahre. Aufnahme in die Ruhmeshalle automatisch. Folge: In den ersten gut 10 Jahren sind Trikots und Statuen leer und höchstens 65 der 75 Punkte erreichbar. Vorjahre anrechnen wäre ein späterer Ausbau. |
+| V26 | Meldungen | Zeile „Ansehen“ in der Saisonbilanz der Vereinsführung (in Worten, wie die Planungsnote). **Fenster** nur dreimal: Rückstand überschreitet erstmals die Toleranz (mit Zitat der Vereinsführung, einmal) · letzte Stufe einer Baufläche oder Statue fertig · Spieler in die Ruhmeshalle aufgenommen (Bild, Jahre, Statistik). Nur Liste: übrige Bauschritte fertig, Bauwerk baufällig. Zwei neue Meldungsarten: „Ansehen des Vereins“ (Gruppe Finanzen und Mäzen), „Ruhmeshalle“ (Gruppe Ereignisse und Termine); Bauschritte über die vorhandene Art „Ausbau fertig“. |
 | V24 | Reihenfolge | P-23 wird direkt nach P-25 gebaut, vor T-14. Ziel ist zuerst eine spielfähige Version; Verfeinerung später. |
 
 ## Katalog (V14)
@@ -87,7 +88,7 @@ Punkte je Stufe in Klammern; Preis je Punkt nach V9.
 
 ## Offene Punkte (vor der Bauanleitung)
 
-1. **Meldungen:** Wie spricht die Vereinsführung mit dem Manager (Zeile in der Saisonbilanz, Meldung bei wachsendem Rückstand, Eröffnung eines Bauwerks)? Neue Meldungsart mit Fenster?
+1. ~~Meldungen~~ entschieden (V26).
 2. ~~Legenden~~ entschieden (V25).
 3. **Bilder:** Liste und Prompts für Geländebild und Bauflächen (≈ 40–50 Bilder, je Baufläche eine Variante „verfallen“); Reihenfolge, was für die spielfähige Version reicht.
 4. **O-48** (Eskalation Liga 3 pendelt zwischen Stufe 1 und 2): gehört laut Backlog zu P-23, hat mit K-19 nichts mehr zu tun – in P-23 mitnehmen oder nach T-14?
