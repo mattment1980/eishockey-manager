@@ -8,7 +8,7 @@ Stand: 15.12.2026 · Backlog P-25 (I-48, A-49) · Entscheidungen Schritt für Sc
 2. Bestand und Lücken ✔
 3. Hebel des Managers ✔
 4. Preis jedes Hebels und Zahlen ✔
-5. Staff und KI
+5. Staff und KI ✔
 6. Bedienung und Anzeige
 7. Zielwerte, Abgrenzung, Größe
 
@@ -33,3 +33,4 @@ Stand: 15.12.2026 · Backlog P-25 (I-48, A-49) · Entscheidungen Schritt für Sc
 | F15 | 4d Verletzungsrisiko | Drei Ursachen statt Fitness-Schwellen: **niedrige Frische** (< 85 % ×1,15, < 78 % ×1,45), **niedrige Kondition** (< 65 ×1,2), **zu schnell gesteigert** (im Training Kondition > 15 unter Ziel ×1,3). Übrige Faktoren bleiben; Grundrate so, dass 1–2 Verletzte je Team bleiben. **Sicherungen gegen Wiederverletzung:** (1) Aufbau mit Physio ist kontrolliert – kein Trainingsrisiko „zu schnell“, nur gesenktes Rückfallrisiko; (2) die Frische-Grenze „angeschlagen“ gilt nur, wenn er spielt; (3) **Wiedereinstieg:** nach der Rückkehr setzt die medizinische Abteilung ihn automatisch auf „Halten“ (Manager kann übersteuern), für Manager und KI (15.12.2026) |
 | F16 | 4e Schwellen | **Teamregel Rotation** (Vorgabe, einstellbar 70–95 %): dosieren unter 84 %, Pause unter 78 %. **Dosiert** = keine Über-/Unterzahl, eine Reihe tiefer (Erste Reihe ≈ 20 → 14 Min.). **Angeschlagen** (nur wenn er spielt) = Frische höchstens 80 %. **Wiedereinstieg** 7 Tage „Halten“ oder bis Kondition höchstens 15 unter Teamziel. **Symbole Frische** 💪 ab 97 %, 🛏️ unter 82 % (Kondition in Schritt 6) (15.12.2026) |
 | F17 | 4f Geld | Feste Marktpreise (nicht nach Liga): **externe Reha** 600 € je Spieler und Tag · **Kurz-Trainingslager** 10 T€ je Tag, 2–4 Tage, höchstens 2 je Saison, nur in Pausen · **Leistungsdiagnostik** 25 / 60 / 120 T€ je Saison (Stufe 1–3) · **Physio-Kapazität** über die Qualität: 1–7 → 1 Platz, 8–14 → 2, 15–20 → 3 · Staff und Ausbauten wie heute. Großer Verein, der alles nutzt: ≈ 250–350 T€/Jahr (2–3 % des Umsatzes, ¼–⅓ des ungenutzten Überschusses); Rest liefert P-23. Alle Beträge als Stellschrauben in `config/`, Nachstellen mit P-23 (15.12.2026) |
+| F18 | 5 KI | KI nutzt dieselben Hebel: Saisonplan = Vorschlag ihres Co-Trainers (gut: Grenzen passend zum Spielplan, schwach: Schablone); Rotation mit Vorgabe 84/78 %, in den Playoffs Top-6-Stürmer, Top-4-Verteidiger und Torhüter geschützt; Athletik-Schwerpunkt im Aufbau, Einzeltraining Kondition für Stammspieler > 10 unter Teamschnitt; Aufbau mit Physio in der Hauptrunde, Einsetzen in den Playoffs; Wiedereinstieg automatisch. **Geld:** Planbares (Diagnostik, Kurz-Trainingslager) plant die KI vor der Saison in den **Etat** nach Saisonziel und Polster; Spontanes (externe Reha, nur Stammspieler bei voller Physio-Kapazität) aus dem **Topf der Vereinsführung** (P-12). Kein neuer Ort, nur `policyOf` (15.12.2026) |
