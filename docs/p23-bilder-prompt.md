@@ -120,6 +120,10 @@ PAKET 49
 
 Blickwinkel, Licht und Maßstab von Geländebild und Geschäftsstelle passen zusammen; die Grundplatte hat dieselbe Ausrichtung wie die Bauflächen. Die sechs Stufen sind als dasselbe Gebäude erkennbar und wachsen sichtbar. Hintergrund transparent ohne Saum. Keine Schrift, keine Logos. Einzige Auffälligkeit: Deckende Flächen haben Alpha 245–254 statt 255 (verlustbehaftete Transparenz) – im Bild nicht sichtbar; im Prompt für die Folgepakete korrigiert, beim Einbau der Probe auf 255 setzen. Dazu im Prompt ergänzt: gleiche Grundplatte wie die Geschäftsstelle als Vorlage. Zuordnung der acht Flächen: links der Halle Geschäftsstelle · rechts oben Präsidentenlounge, darunter Players Lounge · unten links Museum · unten Mitte Vorplatz (oben) und Statuenallee (unten) · unten rechts Kunstsammlung (oben) und Busdepot (unten).
 
+### Einsetzen auf die Baufläche (geprüft 15.12.2026)
+
+Mit einer einzigen Größe für alle Bilder deckt die Grundplatte die Baufläche nicht genau: Die Platten unterscheiden sich von Stufe zu Stufe leicht (senkrechter Maßstab 0,54–0,58 bei waagrecht 0,52), dann schaut die türkise Umrandung des Geländebilds heraus. **Lösung:** je Bild die drei Ecken der Grundplatte (links, rechts, unten) aus der Transparenz ablesen und auf die drei Ecken der Baufläche abbilden (affin, 2,5 % größer, damit die Umrandung verdeckt ist). Geprüft für alle sieben Bilder der Geschäftsstelle – jede Stufe deckt die Fläche. Für den Einbau: ein Skript liest die Ecken beim Einspielen der Bilder einmal aus und legt sie als Tabelle ab; die Ansicht setzt das Bild darüber (CSS-Matrix). Ecken der Baufläche links der Halle im Geländebild 1920 × 1080: links (217, 366), rechts (597, 415), unten (444, 501), oben (364, 282).
+
 ## Nach der Probe prüfen
 
 1. Sitzt die Geschäftsstelle auf der großen Fläche links der Halle, ohne dass Blickwinkel oder Maßstab kippen?
