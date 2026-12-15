@@ -6,7 +6,7 @@ Stand: 15.12.2026 · Backlog P-25 (I-48, A-49) · Entscheidungen Schritt für Sc
 
 1. Zweck und Zielbild ✔
 2. Bestand und Lücken ✔
-3. Hebel des Managers (Liste ✔, Einzelheiten je Hebel)
+3. Hebel des Managers ✔
 4. Preis jedes Hebels
 5. Staff und KI
 6. Bedienung und Anzeige
@@ -26,3 +26,4 @@ Stand: 15.12.2026 · Backlog P-25 (I-48, A-49) · Entscheidungen Schritt für Sc
 | F8 | H2, H3 Kondition gezielt | **H2:** Schwerpunkt Athletik wirkt stärker auf die Kondition als andere Schwerpunkte gleicher Intensität (Faktor in Schritt 4); Preis: die Einheit fehlt für Taktik, Special Teams, Chemie; Ausdauer (Anlage) wächst daneben wie heute. **H3:** Einzeltraining „Kondition“ als neue Wahl; schnellerer Konditionsaufbau als das Team, Preis: Frische wie jedes Einzeltraining und kein Einzeltraining für die Entwicklung in dieser Zeit (15.12.2026) |
 | F9 | H4 Aufbau nach Verletzungen | In der Phase „angeschlagen“ drei Wege: Einsetzen · Warten · **Aufbau mit Physio** (spielt nicht, baut Kondition auf, Rückfallrisiko sinkt; Wirkung nach Qualität des Physios und Medizinbereich). Verletzt = kein Training → Kondition sinkt von selbst. „Angeschlagen“ heißt künftig Frische höchstens X % (statt −15 Fitness). **Preis:** weiter **nur ein Physio** je Verein; seine Qualität bestimmt die Kapazität (1, 2 oder 3 Spieler gleichzeitig im Aufbau, Stufen in Schritt 4); darüber hinaus **externe Reha** gegen Gebühr je Tag (Geldsenke, Bezug H7). KI: Aufbau in der Hauptrunde, Einsetzen in den Playoffs (15.12.2026) |
 | F10 | H6 Staff | Je Rolle eine klare neue Aufgabe: **Athletiktrainer** = Tempo der Kondition (Aufbau schneller, Abbau langsamer), **nicht** das Höchstniveau (Rahmen = Ausdauer, Ziel = Training, Tempo = Staff); bleibt: Verletzungsrisiko, Athletik-Entwicklung. **Physio** = Tempo der Frische (Erholung zwischen den Spielen) und Aufbauprogramm mit Kapazität (F9); bleibt: Ausfallzeit. **Arzt** unverändert. **Co-Trainer** = Vorschlag Saisonplan (F6), Rotation (F7). Kraftraum und Medizinbereich verstärken wie heute ihren Staff, damit auch die neuen Aufgaben (15.12.2026) |
+| F11 | H7 Geld | **G1** Kraftraum und Medizinbereich wirken über ihren Staff auf Kondition und Frische (F10) · **G2** externe Reha (F9) · **G3** Höhentraining im Sommer baut Kondition (statt „Fitness“) · **G4 neu:** Kurz-Trainingslager in der Saison (2–4 Tage in Pausen: Länderspielpause, Weihnachten, vor den Playoffs) zum Aufbauen oder Zuspitzen, Kosten je Tag · **G5 neu:** Leistungsdiagnostik (Jahresvertrag, Stufen) = Vorausschau der Frische (L6) und Warnung vor dem roten Bereich, wirkt nur über bessere Entscheidungen. Sinkender Nutzen aus Stufen, Kalender und Kosten. Nicht dabei: neues Gebäude (wäre zweiter Ort neben Medizinbereich), Ausbaustufe 4 (gehört zu P-23/K-19) (15.12.2026) |
