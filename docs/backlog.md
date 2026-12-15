@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-15). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-27, K-20, I-55, B-25, A-55, O-60, T-15.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-27, K-20, I-56, B-25, A-55, O-60, T-15.
 
 ## Releases
 
@@ -135,6 +135,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 |---|---|---|---|---|---|---|---|---|
 | I-53 | KI-Trainer wägt in der Aufstellung „heute gegen morgen“: Moralfolgen (Bankfrust, Eiszeit-Erwartung, Ruhe) als künftige Stärke einbeziehen, Gewichtung nach Charakter des Trainers (ehrgeizig/dominant spielt auf heute, verträglich auf morgen), Psychologe zeigt Kipppunkte | B? | M | neu | nach T-12 (Engine-Vollprüfung) konzipieren | Matthias | T-12 |  |
 | I-54 | Reaktion auf Schonpausen nach Charakter: ein Profi nimmt die Pause aus Belastungsgründen hin, ein Spieler mit großem Ego nimmt sie übel – dazu passende Anlässe („Star mault über die Pause“) | B? | M? | neu | nach P-25 und T-12 konzipieren; mit Eventkatalog und Moral-Eichung aus P-12 abstimmen (heute zählt Schonen wie jede fehlende Eiszeit, P-25 F28) | Matthias | P-25 |  |
+| I-55 | Spielplan mit Pausen: Länderspielpause(n) und Weihnachtspause in den Ligen 1 und 2 (heute durchgehend Freitag/Sonntag, keine Lücke über 4 spielfreie Tage); danach die Schwelle für Kurz-Trainingslager (LOAD.SHORT_CAMP.FREE_DAYS) von 4 auf 6 heben | B? | M? | neu | nach P-25 konzipieren: Termine und Länge der Pausen festlegen, Wirkung auf Spielplan, Kalender und Fingerabdruck prüfen; dann FREE_DAYS auf 6 (Matthias 15.12.2026: bis dahin bleibt es bei 4 Tagen) | Matthias | P-25 |  |
 
 ### Prio C
 
@@ -168,6 +169,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-53 | KI-Trainer wägt in der Aufstellung „heute gegen morgen“: Moralfolgen (Bankfrust, Eiszeit-Erwartung, Ruhe) als künftige Stärke einbeziehen, Gewichtung nach Charakter des Trainers (ehrgeizig/dominant spielt auf heute, verträglich auf morgen), Psychologe zeigt Kipppunkte | B? | M | neu | nach T-12 (Engine-Vollprüfung) konzipieren | Matthias | T-12 |  |
 | I-54 | Reaktion auf Schonpausen nach Charakter: ein Profi nimmt die Pause aus Belastungsgründen hin, ein Spieler mit großem Ego nimmt sie übel – dazu passende Anlässe („Star mault über die Pause“) | B? | M? | neu | nach P-25 und T-12 konzipieren; mit Eventkatalog und Moral-Eichung aus P-12 abstimmen (heute zählt Schonen wie jede fehlende Eiszeit, P-25 F28) | Matthias | P-25 |  |
 | A-54 | Tank im Spiel liest die Kondition statt der Ausdauer: gute Kondition zahlt sich zusätzlich im letzten Drittel aus – Kandidat, falls die Wirkung der Belastungssteuerung nach dem Messlauf P-25 zu klein ist | B? | S | neu | nach dem Messlauf P-25 entscheiden (P-25 F21: Tank bleibt vorerst an der Ausdauer; Tank-Eichung aus P-22 wäre neu zu messen) | Matthias | P-25 |  |
+| I-55 | Spielplan mit Pausen: Länderspielpause(n) und Weihnachtspause in den Ligen 1 und 2 (heute durchgehend Freitag/Sonntag, keine Lücke über 4 spielfreie Tage); danach die Schwelle für Kurz-Trainingslager (LOAD.SHORT_CAMP.FREE_DAYS) von 4 auf 6 heben | B? | M? | neu | nach P-25 konzipieren: Termine und Länge der Pausen festlegen, Wirkung auf Spielplan, Kalender und Fingerabdruck prüfen; dann FREE_DAYS auf 6 (Matthias 15.12.2026: bis dahin bleibt es bei 4 Tagen) | Matthias | P-25 |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
 | A-16 | Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil | C | M | neu | Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon | Claude | Matthias |  |
