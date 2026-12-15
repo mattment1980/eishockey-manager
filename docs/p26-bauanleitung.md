@@ -90,6 +90,8 @@ Zweige `engine-vollpruefung` und `b21-bedraengnis` liegen auf GitHub. Im Arbeits
 
 Der Psychologe (Rolle `psychologist`, seit P-12) fehlt in den Listen `ORDER` (eigener Staff) und `MARKET` (Staffmarkt) in `apps/web/src/views/staff/StaffView.tsx`. Beide um `psychologist` ergänzen (bei `ORDER` nach `athleticsCoach`, bei `MARKET` ebenso). Spiellogik unverändert, Fingerabdruck gleich. Prüfen: Bildschirmfoto Staffmarkt mit Psychologen-Kandidaten und eingestelltem Psychologen in der Staff-Liste. Prüfen, ob die Rolle `sportsDirector` bewusst fehlt (nur nennen, nicht ändern).
 
+**Dazu:** Zweig `p12-icons-v2` (60 kräftigere Charakter-Icons, nur Bilder, Matthias 15.12.2026) in den P-26-Zweig mergen; Bildschirmfotos Kader und Charakterprofil.
+
 ## 3 Schritt 1 – Reine Umbauten (Fingerabdruck muss gleich bleiben)
 
 | Nr. | Was | Wo |
