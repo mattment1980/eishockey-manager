@@ -2,8 +2,8 @@
  * Auswertung des Langzeit-Tests (X-12): Zielwerte, Ampel, Kennzahlen je Liga – ohne Dateizugriff.
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
-import type { Acc, LoadLg, Tier } from './load.ts';
-export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg };
+import type { Acc, LoadLg, StreakLg, Tier } from './load.ts';
+export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
@@ -358,8 +358,6 @@ export function loadReport(stands: { key: string; runs: Run[] }[]): { md: string
     ['davon Spezialklinik (T€)', (ld) => sum(ld, (x) => x.money.clinic) / Math.max(1, sum(ld, (x) => x.money.clubs)) / 1000],
     ['teuerster Verein (T€)', (ld) => Math.max(0, ...ld.map((x) => x.money.max)) / 1000],
     ...[0, 1, 2, 3].map((i): [string, (ld: LoadLg[]) => number] => [`Vereine mit Diagnostik-Stufe ${i} (%)`, (ld) => pct(sum(ld, (x) => x.money.levels[i] ?? 0), sum(ld, (x) => x.money.clubs))]),
-    ['längste Pleitenserie (höchster Wert)', (ld) => Math.max(0, ...ld.map((x) => x.streak))],
-    ['längste Pleitenserie (Ø je Liga und Saison)', (ld) => mean(ld.map((x) => x.streak))],
   ];
   const md = ['# P-25 Kennzahlen (Kondition, Frische, Belastung)', '', 'Stand vor dem Spiel, aufgestellte Feldspieler; Mittel über alle Welten und Saisons. Zielwerte: Bauanleitung Abschnitt 11 und `ziele`-Tabelle im Bericht.', ''];
   for (const [i, lv] of LV.entries()) {
@@ -367,5 +365,16 @@ export function loadReport(stands: { key: string; runs: Run[] }[]): { md: string
     for (const [label, f] of rows) md.push(`| ${label} | ${use.map((s) => f1(f(s.byLv[i]))).join(' | ')} |`);
     md.push('');
   }
+  // Niederlagenserien (O-52): alle Stände, auch die Basis
+  md.push('## Niederlagenserien (längste Serie je Verein und Saison)', '', '| Stand | Liga | längste | Ø längste je Saison | Vereine ab 10 (%) | ab 15 (%) | ab 20 (%) | Beispiele (Verein: Serie, Punkte je Spiel, Stärke gegen Ligaschnitt) |', '|---|---|---|---|---|---|---|---|');
+  for (const s of stands) for (const lv of LV) {
+    const seasons = s.runs.flatMap((r) => r.data.map((x) => ({ r, x, l: x.leagues.find((l) => l.lv === lv) }))).filter((y) => y.l?.streak);
+    if (!seasons.length) continue;
+    const st = seasons.map((y) => y.l!.streak!);
+    const clubs = st.reduce((t, x) => t + x.clubs, 0);
+    const worst = seasons.flatMap((y) => y.l!.streak!.top.map(([id, n]) => { const c = y.x.clubs.find((k) => k.id === id); return { n, text: `${y.r.names[id] ?? id}: ${n}, ${c ? c.ppg.toFixed(2) : '–'}, ${c?.strength ?? '–'} / ${y.l!.strengthAvg.toFixed(1)}` }; })).sort((a, b) => b.n - a.n).slice(0, 3);
+    md.push(`| ${s.key} | ${lv} | ${Math.max(...st.map((x) => x.max))} | ${f1(mean(st.map((x) => x.max)))} | ${f1(pct(st.reduce((t, x) => t + x.ge10, 0), clubs))} | ${f1(pct(st.reduce((t, x) => t + x.ge15, 0), clubs))} | ${f1(pct(st.reduce((t, x) => t + x.ge20, 0), clubs))} | ${worst.map((w) => w.text).join(' · ')} |`);
+  }
+  md.push('');
   return { md: md.join('\n') };
 }

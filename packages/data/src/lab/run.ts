@@ -12,7 +12,8 @@ import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, a
 import type { World } from '@ehm/schema';
 import type { MatchPlayer } from '@ehm/core';
 import { enforcePolicies } from './policy.ts';
-import { loadCollector } from './load.ts';
+import { loadCollector, streakCollector } from './load.ts';
+import { prepareMatchday } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
 
 /** Zusätze der Simulationsumgebung: gewürfelte Spielergebnisse (`play`) und Eingriff in die Startwelt (`setup`, z. B. Vereinsstrategien) */
@@ -73,6 +74,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const levelAtStart = new Map(w.clubs.map((c) => [c.id, c.matchplan ? levelOfClub(w, c.id) : 0]));
     // P-25: Kondition, Frische, Rotation, Verletzte, Geld (nur mit Schalter an)
     const loadStats = loadCollector(levels);
+    const streaks = streakCollector();
 
     // A-31: Vereinsmonate je Eskalationsstufe (B-13), gezählt am Monatswechsel der Saison
     const stageMonths: Record<number, { months: number; ge1: number; ge2: number }> = {};
@@ -89,14 +91,16 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const byId = new Map(before.players.map((p) => [p.id, p]));
       const r = playDay(before, {}, dayOpts);
       if (!Object.keys(r.results).length) break;
-      loadStats.day(before, (id) => levelAtStart.get(id));
+      // P-25: Stand am Morgen des Spieltags (nach Erholung und Training der spielfreien Tage) – nur zum Messen, gespielt wird wie bisher
+      const pre = loadStats.on ? prepareMatchday(before) : before;
+      loadStats.day(pre, (id) => levelAtStart.get(id));
       for (const [fid, res] of Object.entries(r.results)) {
         const f = before.competitions.flatMap((c) => c.fixtures).find((x) => x.id === fid)!;
         const lv = levelOfClub(before, f.home);
         const st = [f.home, f.away].map((id) => { const c = clubOf(before, id)!; return c.matchplan ? toDisplay1(teamStrength(c.matchplan, byId)) : 0; });
         const [a, b] = res.score;
         const g = L[lv];
-        loadStats.game(before, f, lv); loadStats.result(f, [a, b], lv);
+        loadStats.game(pre, f, lv); streaks.result(f, [a, b]);
         const gks = res.playerStats.filter((x) => x.shotsAgainst > 0);
         g.games++; g.goals += a + b - (res.decidedIn === 'SO' ? 1 : 0);
         if (a + b >= 10) g.ge10++;
@@ -220,7 +224,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const sal9 = mid.length ? mid.reduce((t, p) => t + p.contract!.salary, 0) / mid.length : null;
       const worldStr = w.players.reduce((t, p) => t + toDisplay1(overall(p)), 0) / Math.max(1, w.players.length);
       leagues.push({
-        gSa, gGa, sal9, worldStr, ...(loadOut ? { load: loadOut[lv] } : {}),
+        gSa, gGa, sal9, worldStr, ...(loadOut ? { load: loadOut[lv] } : {}), streak: streaks.end(cs.map((c) => c.id)),
         lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, big: g.big, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
         fitAvg: fs.reduce((t, x) => t + x, 0) / Math.max(1, fs.length), fitP10: fs[Math.floor(fs.length * 0.1)] ?? 0, pairs: g.pairs,
         ppgTop: Math.max(...ppg), ppgBottom: Math.min(...ppg),

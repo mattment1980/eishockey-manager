@@ -31,9 +31,9 @@ export type LoadLg = {
   brake: Record<Tier, { weeks: number; braked: number }>;
   /** Geld je Verein und Saison (€): Diagnostik, Kurz-Trainingslager, Spezialklinik; höchster Verein; Vereine je Diagnostik-Stufe */
   money: { clubs: number; diag: number; camps: number; clinic: number; max: number; levels: number[] };
-  /** längste Pleitenserie eines Vereins (O-52) */
-  streak: number;
 };
+/** Niederlagenserien einer Liga-Ebene in einer Saison (O-52): längste Serie je Verein – die drei längsten mit Verein, dazu Zahl der Vereine ab 10 / 15 / 20 Niederlagen in Folge */
+export type StreakLg = { clubs: number; max: number; ge10: number; ge15: number; ge20: number; top: [string, number][] };
 
 const tier = (v: number): Tier => (v >= 15 ? 'hi' : v >= 8 ? 'mid' : 'lo');
 const acc = (): Acc => [0, 0];
@@ -43,7 +43,7 @@ const blank = (): LoadLg => ({
   fit: acc(), fresh: acc(), cond: acc(), low: 0, peak: acc(), condMar: acc(), condMarBy: tiers(acc), condPo: tiers(acc), fitStamina: { lo: acc(), hi: acc() },
   teamDays: 0, injured: 0, rehab: 0, four: 0, ways: { play: 0, wait: 0, physio: 0, clinic: 0, none: 0 }, relapses: 0,
   rot: tiers(() => ({ games: 0, rest: 0, dosed: 0 })), brake: tiers(() => ({ weeks: 0, braked: 0 })),
-  money: { clubs: 0, diag: 0, camps: 0, clinic: 0, max: 0, levels: [0, 0, 0, 0] }, streak: 0,
+  money: { clubs: 0, diag: 0, camps: 0, clinic: 0, max: 0, levels: [0, 0, 0, 0] },
 });
 
 /** Sammler für eine Saison; mit Schalter aus liefert `end` nichts */
@@ -52,8 +52,9 @@ export function loadCollector(levels: number[]) {
   const S: Record<number, LoadLg> = Object.fromEntries(levels.map((lv) => [lv, blank()]));
   const weeks = new Set<string>();
   const injuries = new Map<string, { lv: number; way: keyof LoadLg['ways']; relapses: number }>();
-  const run = new Map<string, number>();
   return {
+    /** Schalter an: gemessen wird am Morgen des Spieltags (nach Erholung und Training der Tage davor) */
+    on,
     /** vor einem Spiel: Zustand der Aufgestellten beider Vereine, Rotation, Bremse */
     game(before: World, f: Fixture, lv: number): void {
       if (!on) return;
@@ -82,15 +83,6 @@ export function loadCollector(levels: number[]) {
         const wk = c.training.week;
         if (wk && !weeks.has(`${id}:${wk.start}`)) { weeks.add(`${id}:${wk.start}`); s.brake[co].weeks++; if (wk.braked) s.brake[co].braked++; }
       }
-    },
-    /** nach einem Spiel: Pleitenserien */
-    result(f: Fixture, score: [number, number], lv: number): void {
-      if (!on) return;
-      const [win, lose] = score[0] > score[1] ? [f.home, f.away] : [f.away, f.home];
-      run.set(win, 0);
-      const n = (run.get(lose) ?? 0) + 1;
-      run.set(lose, n);
-      if (n > S[lv].streak) S[lv].streak = n;
     },
     /** an einem Spieltag: Verletzte und Aufbau je Verein, Wege der Verletzten */
     day(before: World, levelOf: (clubId: string) => number | undefined): void {
@@ -127,6 +119,26 @@ export function loadCollector(levels: number[]) {
         m.clubs++; m.diag += diag; m.camps += camps; m.clinic += clinic; m.max = Math.max(m.max, diag + camps + clinic); m.levels[level] = (m.levels[level] ?? 0) + 1;
       }
       return S;
+    },
+  };
+}
+
+/** Sammler für Niederlagenserien einer Saison (unabhängig vom Schalter): jede Niederlage zählt, auch nach Verlängerung */
+export function streakCollector() {
+  const run = new Map<string, number>(), best = new Map<string, number>();
+  return {
+    result(f: Fixture, score: [number, number]): void {
+      const [win, lose] = score[0] > score[1] ? [f.home, f.away] : [f.away, f.home];
+      run.set(win, 0);
+      if (!best.has(win)) best.set(win, 0);
+      const n = (run.get(lose) ?? 0) + 1;
+      run.set(lose, n);
+      if (n > (best.get(lose) ?? 0)) best.set(lose, n);
+    },
+    end(clubIds: string[]): StreakLg {
+      const xs = clubIds.map((id): [string, number] => [id, best.get(id) ?? 0]).sort((a, b) => b[1] - a[1]);
+      const ge = (n: number) => xs.filter((x) => x[1] >= n).length;
+      return { clubs: xs.length, max: xs[0]?.[1] ?? 0, ge10: ge(10), ge15: ge(15), ge20: ge(20), top: xs.slice(0, 3) };
     },
   };
 }
