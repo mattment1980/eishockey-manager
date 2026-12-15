@@ -52,7 +52,7 @@ describe('Zustand zu Spielbeginn (P-22 Schritt 1)', () => {
     expect(effectiveRating({ ...p, condition: { ...p.condition, ...top } }, 100)).toBeCloseTo(100 * stateFactor(top), 10);
     const g = world.players.find((x) => x.position === 'G')!;
     // Torhüter: Grundwert + Verschiebung der Tagesform in Punkten, so wie sie in der Torchance wirkt (÷ K_G je 20 Punkte)
-    expect(effectiveRating({ ...g, condition: { ...g.condition, form: 70 } }, 100)).toBeCloseTo(100 + (goalieShift({ ...g.condition, form: 70 }) * 20) / CONFIG.K08.K_G, 10);
+    expect(effectiveRating({ ...g, condition: { ...g.condition, form: 70 } }, 100)).toBeCloseTo(100 + (goalieShift({ ...g.condition, form: 70 }) * 20) / (CONFIG.P26.ON ? CONFIG.P26.K_G : CONFIG.K08.K_G), 10);
   });
 
   it('Form des Torhüters wirkt im Spiel (gleicher Startwert, nur die Form anders)', () => {
@@ -350,7 +350,8 @@ describe('Tagesstärke der Würfeltabelle (P-22 Schritt 9)', () => {
     const normal = withState(N, F, FIT);
     const hot = new Map(normal); hot.set(g, { ...normal.get(g)!, condition: { ...normal.get(g)!.condition, form: S.REF_FORM.top } });
     const gp = hot.get(g)!;
-    expect(dayStrength(plan, hot) - dayStrength(plan, normal)).toBeCloseTo(0.25 * (effectiveRating(gp) - overall(gp)), 6);
+    const share = CONFIG.P26.ON ? CONFIG.P26.GOALIE_SHARE : CONFIG.TEAM_GOALIE_SHARE;
+    expect(dayStrength(plan, hot) - dayStrength(plan, normal)).toBeCloseTo(share * (effectiveRating(gp) - overall(gp)), 6);
   });
 
 });

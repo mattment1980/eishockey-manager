@@ -4,7 +4,7 @@
  * abgebaut: Die Werte unten wandern dann in `K08` (gleiche Namen), die Pfade für „aus“ entfallen.
  */
 export const P26 = {
-  ON: false,
+  ON: true,
   /** Faktor auf alle Schusschwellen mit Schalter an (statt `K08.THR`); gleicht das Torniveau nach Bedrängnis und leerem Tor aus. Heikel (B15). Kalibriert 15.12.2026 (E15). Spanne 0,6–0,75 */
   THR: 0.68,
   /** Schütze gegen Torhüter mit Schalter an (statt `K08.K_G` 0,07); Ausgleich der Stärkekurve nach der Bedrängnis (B21, O-51), kalibriert 15.12.2026 (E15). Spanne 0,04–0,08 */

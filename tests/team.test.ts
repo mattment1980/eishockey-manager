@@ -22,7 +22,8 @@ describe('Chemie & Moral', () => {
     const won = r.score[0] > r.score[1];
     const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
     const scratched = world.players.filter((p) => p.contract?.clubId === home.id && !dressed.has(p.id));
-    for (const p of scratched) expect(byId.get(p.id)!.condition.morale).toBeLessThanOrEqual(Math.max(p.condition.morale, 60) + (won ? 2 : 0) + 0.1);
+    // Sieg bringt Tribünengästen höchstens den Sieg-Zuschlag; dazu kleine Bewegung zur Moral-Mitte (P-12)
+    for (const p of scratched) expect(byId.get(p.id)!.condition.morale).toBeLessThanOrEqual(Math.max(p.condition.morale, 60) + (won ? 2 : 0) + 0.5);
   });
   it('Leader treibt die Mannschaft an (Ticker), Hitzkopf kassiert mehr Strafen', () => {
     const base = input(world.clubs[0].id);

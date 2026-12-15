@@ -128,7 +128,8 @@ describe('Würfelkurve und Ergebnistabelle', () => {
       expect(c.n).toBeGreaterThanOrEqual(6000);
       // stärkere Mannschaft und mehr Heimvorteil gewinnen häufiger
       expect(c.coef[1]).toBeGreaterThan(0.3);
-      expect(c.coef[1]).toBeLessThan(0.9);
+      // Obergrenze ≈ 75 % bei +1 Stärkepunkt; mit P-26 steiler (Liga 1 0,95 ≈ 72 %, docs/p26-entscheidungen.md E17)
+      expect(c.coef[1]).toBeLessThan(1.1);
       expect(c.coef[2]).toBeGreaterThan(0);
       const even = winChance(c.coef, 0, 0.038);
       expect(even).toBeGreaterThan(0.5);

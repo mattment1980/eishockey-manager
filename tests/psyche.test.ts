@@ -183,8 +183,9 @@ describe('Grundeigenschaften (P-12)', () => {
     const fav = at(125), even = at(100), dog = at(75);
     const unit = clubOfPlan(w, loser);
     const k = pairKey(unit[0], unit[1]);
-    expect(fav.relations[k]).toBeLessThan(even.relations[k]);
-    expect(dog.relations[k]).toBeGreaterThan(even.relations[k]);
+    // fehlender Eintrag = Beziehung 0 (wird nicht gespeichert)
+    expect(fav.relations[k] ?? 0).toBeLessThan(even.relations[k] ?? 0);
+    expect(dog.relations[k] ?? 0).toBeGreaterThan(even.relations[k] ?? 0);
   });
 
   it('Sommerpause (K-1d): normale Erlebnisse nehmen ab, Feindschaften und enge Freundschaften bleiben', () => {

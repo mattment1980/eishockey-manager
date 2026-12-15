@@ -368,7 +368,8 @@ describe('Z-3: Entwicklung in zwei Schritten', () => {
     for (const p of cands) {
       const g = developSummerPart(good, p, `${base.season + 1}-05-25`, 'review', base.season + 1).line;
       const b = developSummerPart(bad, p, `${base.season + 1}-05-25`, 'review', base.season + 1).line;
-      expect(g.after).toBeGreaterThanOrEqual(g.before);
+      // gute Saison: kein Abzug; kleine Schwankung möglich, seit Disziplin in der Gesamtstärke zählt (P-26 B19, Zufallsschwankung der Disziplin)
+      expect(g.after).toBeGreaterThanOrEqual(g.before - 0.5);
       expect(g.verdict).toBe('limit');
       expect(b.verdict).toBe('flop');
       sumGood += g.after - g.before; sumBad += b.after - b.before;
