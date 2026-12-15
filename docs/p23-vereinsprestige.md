@@ -1,6 +1,6 @@
 # P-23 Vereinsprestige und Vereinsgelände – Konzept K-19
 
-Stand: 15.12.2026, 22:00 · Backlog P-23 (K-19, O-35, O-48) · Entscheidungen Schritt für Schritt mit Matthias im Konzept-Chat. Nichts gebaut, nichts simuliert; alle Zahlen sind Startwerte für `config/` und werden in T-14 eingestellt. Ersetzt den Ideenstand `p23-strahlkraft.md` (Claude-Projekt, 11.12.2026). Entwürfe der Oberfläche: Claude-Projekt, Zeichenfläche „Stadion & Gelände – Entwürfe K-19“.
+Stand: 15.12.2026, 22:00 · Backlog P-23 (K-19, O-35) · Entscheidungen Schritt für Schritt mit Matthias im Konzept-Chat. Nichts gebaut, nichts simuliert; alle Zahlen sind Startwerte für `config/` und werden in T-14 eingestellt. Ersetzt den Ideenstand `p23-strahlkraft.md` (Claude-Projekt, 11.12.2026). Entwürfe der Oberfläche: Claude-Projekt, Zeichenfläche „Stadion & Gelände – Entwürfe K-19“.
 
 ## Fahrplan
 
@@ -92,5 +92,5 @@ Punkte je Stufe in Klammern; Preis je Punkt nach V9.
 1. ~~Meldungen~~ entschieden (V26).
 2. ~~Legenden~~ entschieden (V25).
 3. ~~Bilder~~ entschieden (V27); Prompt-Liste steht aus.
-4. **O-48** (Eskalation Liga 3 pendelt zwischen Stufe 1 und 2): gehört laut Backlog zu P-23, hat mit K-19 nichts mehr zu tun – in P-23 mitnehmen oder nach T-14?
+4. ~~O-48~~ nach T-14 umgehängt (Matthias 15.12.2026).
 5. **Nachprüfung am Code:** gespeicherte Daten für Siegquote und Playoff-Runde je Verein und Saison (Saisonarchiv vorhanden), Ort im Bereichsmodell von `core` (Erwartung bei `lead`, Bauten bei `arena` oder eigener Bereich), Statistiken der Ruhmeshalle über Karrieren hinweg.
