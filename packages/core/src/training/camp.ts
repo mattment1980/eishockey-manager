@@ -234,9 +234,9 @@ export function shortCampBlocked(world: World, clubId: string, start: string, da
   if (mine.some((c) => !(addDays(c.start, c.days - 1) < start || c.start > end))) return 'in diesem Zeitraum ist schon ein Lager gebucht';
   const dates = fixturesOfClub(world, clubId).map((f) => f.date);
   const before = dates.filter((d) => d < start).sort().at(-1), after = dates.filter((d) => d >= start).sort()[0];
-  if (!before || !after) return 'nur in einer Pause der laufenden Saison';
+  if (!before || !after) return 'nur zwischen zwei Spielen der laufenden Saison';
   if (after <= end) return 'in diesem Zeitraum ist ein Spiel angesetzt';
-  if (daysBetween(before, after) - 1 < S.FREE_DAYS) return `nur in einer Pause von mindestens ${S.FREE_DAYS} spielfreien Tagen`;
+  if (daysBetween(before, after) - 1 < S.FREE_DAYS) return `nur bei mindestens ${S.FREE_DAYS} spielfreien Tagen am Stück`;
   return null;
 }
 

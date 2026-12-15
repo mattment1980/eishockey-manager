@@ -125,9 +125,9 @@ export function LoadCard() {
             <p key={c.start} className="small">{SHORT_CAMPS.find((x) => x.id === c.kind)?.label} · {formatDate(c.start, true)}, {c.days} Tage {c.done ? <span className="muted">· gelaufen</span> : <button className="link" onClick={() => cancelShortCamp(c.start)}>absagen</button>}</p>
           ))}
           {camps.length >= S.PER_SEASON ? <p className="small muted">Beide Lager dieser Saison sind vergeben.</p>
-            : !slot ? <p className="small muted">In den nächsten Wochen ist keine Pause von mindestens {S.FREE_DAYS} spielfreien Tagen.</p> : (
+            : !slot ? <p className="small muted">In den nächsten Wochen gibt es keine {S.FREE_DAYS} spielfreien Tage am Stück.</p> : (
               <>
-                <p className="small">Nächste Pause ab <b>{formatDate(slot.start, true)}</b></p>
+                <p className="small">Nächste spielfreie Tage ab <b>{formatDate(slot.start, true)}</b></p>
                 <div className="loadcamp">
                   <select className="select" value={camp.kind} onChange={(e) => setCamp({ ...camp, kind: e.target.value as ShortCamp['kind'] })} aria-label="Art des Lagers">
                     {SHORT_CAMPS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
