@@ -7,12 +7,14 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { News } from '@ehm/schema';
-import { NEWS_GROUP, NEWS_TOPIC, pendingCtx, pendingApproach, formatDate, summerOf, openReports, uncoveredNeeds, OFFSEASON_PHASES, type NewsGroup } from '@ehm/core';
+import { NEWS_GROUP, NEWS_TOPIC, rehabView, squadOf, pendingCtx, pendingApproach, formatDate, summerOf, openReports, uncoveredNeeds, OFFSEASON_PHASES, type NewsGroup } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { useZ5Window } from './Z5Windows.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
-import { newsImage } from '../images.ts';
+import { newsImage, physioFullImage } from '../images.ts';
+import { InjuryWays } from './Load.tsx';
+import { PlayerName } from '../ui.tsx';
 import { PendingEventCard, PressCard } from '../views/club/Events.tsx';
 import { digestHold, groupOff, setGroupOff } from '../digest.ts';
 import { stateIcon } from '../images.ts';
@@ -43,6 +45,8 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
   const { world, club, simulating, readAwayPost, askPsychologist } = useStore();
   // P-12: Frühwarnung im eigenen Fenster (Entscheidung Matthias 14.12.2026)
   const [warn, setWarn] = useState<News | null>(null);
+  // P-25: kein Platz beim Physio – eigenes Fenster mit der Wahl je Spieler (Entscheidung Matthias 15.12.2026)
+  const [physio, setPhysio] = useState<{ texts: string[]; ids: string[] } | null>(null);
   const held = useSyncExternalStore(digestHold.subscribe, digestHold.get);
   const [items, setItems] = useState<News[]>([]);
   const seen = useRef<{ clubId: string; date: string; keys: Set<string> } | null>(null);
@@ -60,6 +64,8 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
     if (fresh.length) setItems((old) => [...fresh, ...old]);
     const warning = world.market.news.find((n) => n.mine && n.topic === 'calm.warning' && !prev.keys.has(keyOf(n)) && n.date >= prev.date);
     if (warning) setWarn(warning);
+    const full = world.market.news.filter((n) => n.mine && n.topic === 'load.physio' && !prev.keys.has(keyOf(n)) && n.date >= prev.date);
+    if (full.length) setPhysio({ texts: full.map((n) => n.text), ids: squadOf(world, club.id).filter((p) => { const v = rehabView(world, club.id, p.id); return !!v?.open && v.way === 'wait'; }).map((p) => p.id) });
   }, [world.market.news, world.date, simulating, club]);
 
   // Entscheidung: eigenes Fenster, bis beantwortet oder „Später“
@@ -128,6 +134,23 @@ export function NewsDigest({ go }: { go: (t: Tab) => void }) {
         <PendingEventCard />
         <div className="st-row">
           <button className="btn ghost" onClick={() => setLaterKey(pendKey)} data-tip="Die Karte bleibt im Reiter Woche – vor dem nächsten Spiel musst du (oder der Co-Trainer) entscheiden.">Später entscheiden</button>
+        </div>
+      </Sheet>
+    );
+  }
+  if (physio && club) {
+    const waiting = physio.ids.map((id) => world.players.find((p) => p.id === id)).filter((p) => !!p && !!rehabView(world, club.id, p.id));
+    return (
+      <Sheet onClose={() => setPhysio(null)} label="Physio ausgelastet">
+        <Scene img={physioFullImage()} className="digest-scene" color={club.colors.primary}><span className="digest-label">Physio ausgelastet</span></Scene>
+        {physio.texts.map((t) => <p key={t}>{t}</p>)}
+        <p className="muted small">Ohne Aufbau kommt er pünktlich zurück, ist aber nicht austrainiert. Die Spezialklinik übernimmt den Aufbau gegen Geld. Ein besserer Physio betreut mehr Spieler gleichzeitig.</p>
+        <ul className="plain physio-full">
+          {waiting.map((p) => <li key={p!.id}><b><PlayerName p={p!} /></b><InjuryWays p={p!} /></li>)}
+        </ul>
+        <div className="st-row digest-foot">
+          <button className="btn primary" onClick={() => setPhysio(null)}>Weiter</button>
+          <button className="btn ghost" onClick={() => { setPhysio(null); go('staff'); }}>Zum Staff</button>
         </div>
       </Sheet>
     );

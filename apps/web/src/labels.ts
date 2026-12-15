@@ -1,3 +1,4 @@
+import { p25On } from '@ehm/core';
 import type { SkaterAttribute, GoalieAttribute, TraitId, Tactics, Position, ClubProfile } from '@ehm/schema';
 
 export const POSITION_LABEL: Record<Position, string> = {
@@ -64,7 +65,7 @@ export const TRAIT_LABEL: Record<TraitId, { name: string; text: string; tone: 'p
   spaetzuender: { name: 'Spätzünder', text: 'Entwickelt sich länger als andere.', tone: 'pos' },
   musterschueler: { name: 'Musterschüler', text: 'Lernt Taktik und neue Reihen schnell.', tone: 'pos' },
   athlet: { name: 'Athlet', text: 'Topfit, erholt sich schnell, baut körperlich später ab.', tone: 'pos' },
-  partyloewe: { name: 'Partylöwe', text: 'Feiert gern – die Fitness leidet nach freien Tagen.', tone: 'neg' },
+  partyloewe: { name: 'Partylöwe', text: 'Feiert gern – nach freien Tagen ist er nicht frisch.', tone: 'neg' },
   karrierist: { name: 'Karrierist', text: 'Will nach oben, auch zu einem größeren Verein.', tone: 'mix' },
   vereinsmensch: { name: 'Vereinsmensch', text: 'Hängt am Verein, verlängert eher und günstiger.', tone: 'pos' },
   soeldner: { name: 'Söldner', text: 'Folgt dem besten Angebot.', tone: 'neg' },
@@ -181,3 +182,6 @@ export const PSYCHE_LABEL: Record<string, { name: string; text: string; low: str
   dominance: { name: 'Führungswille', text: 'Ob er vorangeht, Ansagen macht und Verantwortung sucht.', low: 'folgt lieber', high: 'will führen' },
   selfControl: { name: 'Selbstbeherrschung', text: 'Wie gut er seine Emotionen im Griff hat – auf dem Eis und daneben.', low: 'hitzköpfig', high: 'kontrolliert' },
 };
+
+/** Wort für die Tagesform der Kräfte: mit P-25 „Frische“ (Kondition ist der zweite Wert), davor „Fitness“ */
+export const fitWord = (): string => (p25On() ? 'Frische' : 'Fitness');

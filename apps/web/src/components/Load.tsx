@@ -22,7 +22,7 @@ export function LoadCells({ p }: { p: Player }) {
   return (
     <span className="loadcells">
       <span className={`loadk ${cls}${k.untrained ? ' low' : ''}`} data-tip={`Kondition ${Math.round(k.value)} – ${word}${k.untrained ? '. Nicht austrainiert: Er liegt unter seinem Grundniveau und ist anfälliger für Verletzungen.' : '. Das Höchstniveau über Wochen: Training und Spiele bauen sie auf, Pausen bauen sie ab.'}`}>
-        <b>{Math.round(k.value)}</b>{arrow}
+        {k.untrained && <LoadIcon name="nicht-austrainiert" mono="!" />}<b>{Math.round(k.value)}</b>{arrow}
       </span>
       <span className={`fitbar ${fresh >= 92 ? '' : fresh >= 82 ? 'warn' : 'bad'}`} data-tip={`Frische ${Math.round(fresh)} % (${fitnessLabel(fresh)}) – sinkt mit Eiszeit und dichtem Spielplan, erholt sich an freien Tagen`}><i style={{ width: `${fresh}%` }} /></span>
       <small className="loadf">{Math.round(fresh)} %</small>
@@ -87,7 +87,7 @@ export function InjuryWays({ p }: { p: Player }) {
         <button className={v.way === 'physio' ? 'on' : ''} disabled={full} onClick={() => pick('physio')} data-tip={full ? 'Beim Physio ist kein Platz frei – ein besserer Physio betreut mehr Spieler gleichzeitig' : `Kommt ${v.extraDays} Tage später zurück, dafür austrainiert`}>Aufbau <small>{v.slots.used}/{v.slots.total}</small></button>
         <button className={v.way === 'clinic' ? 'on' : ''} onClick={() => pick('clinic')} data-tip="Aufbau ohne Verspätung, kostet je Tag">Klinik <small>{euro(v.clinicPerDay)}/Tag</small></button>
       </span>
-      <p className="small muted">{note}</p>
+      <p className="small muted">{v.way === 'physio' && <LoadIcon name="aufbau" mono="A" />}{v.way === 'clinic' && <LoadIcon name="klinik" mono="K" />} {note}</p>
     </div>
   );
 }

@@ -22,9 +22,9 @@ export interface RotationMove {
   with?: string;
 }
 
-/** Rotationsregel eines Vereins: gespeichert oder Vorgabe. KI-Vereine rotieren immer von selbst, der Manager nur auf seine Wahl. */
+/** Rotationsregel eines Vereins: gespeichert oder Vorgabe. Der Co-Trainer rotiert von selbst, bis der Manager es abstellt (F19, Matthias 15.12.2026). */
 export function rotationOf(club: Club): Rotation {
-  return club.rotation ?? { ...LOAD.ROTATION, auto: !isHuman(club) };
+  return club.rotation ?? { ...LOAD.ROTATION, auto: true };
 }
 
 /** Platz eines Feldspielers in der Aufstellung */
@@ -107,6 +107,13 @@ export function rotatePlan(world: World, club: Club, plan: Matchplan, roster: Pl
     moves.push({ playerId: p.id, kind: 'dosed', by: forced ? 'manager' : 'coach', ...(swap ? { with: partner!.id } : {}) });
   }
   return { plan: noSpecial.size ? sanitizePlan(next, byId, noSpecial) : next, moves };
+}
+
+/** Eingriffe des Co-Trainers in einem Spiel an der laufenden Trainingswoche merken – Stoff für die Sammelmeldung der nächsten Woche */
+export function noteRotation(world: World, clubId: string, moves: RotationMove[]): World {
+  const mine = moves.filter((m) => m.by === 'coach').map((m) => ({ playerId: m.playerId, kind: m.kind }));
+  if (!mine.length) return world;
+  return updateClub(world, clubId, (c) => (c.training.week ? { ...c, training: { ...c.training, week: { ...c.training.week, rotated: [...(c.training.week.rotated ?? []), ...mine] } } } : c));
 }
 
 /** Nach dem Spiel: „Pause“ gilt für ein Spiel und fällt danach auf „voll“ zurück */

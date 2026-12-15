@@ -146,3 +146,12 @@ export function conditioningView(club: Club | undefined, p: Player, date: string
   const value = p.condition.conditioning, target = conditioningTarget(club, p, date);
   return { value, target, trend: target > value + 0.5 ? 1 : target < value - 0.5 ? -1 : 0, untrained: value < conditioningBase(p) };
 }
+
+/**
+ * Spieler mit deutlichem Rückstand in der Kondition: mehr als `BEHIND_GAP` unter dem Schnitt der übergebenen (aufgestellten) Spieler,
+ * größter Rückstand zuerst. `at` liest die Kondition (Vorgabe: heute).
+ */
+export function conditionBehind(players: Player[], at: (p: Player) => number = (p) => p.condition.conditioning): Player[] {
+  const mean = players.length ? players.reduce((s, p) => s + at(p), 0) / players.length : 0;
+  return players.filter((p) => at(p) < mean - LOAD.BEHIND_GAP).sort((a, b) => at(a) - at(b));
+}

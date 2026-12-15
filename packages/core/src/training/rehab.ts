@@ -1,5 +1,5 @@
 import type { Injury, World } from '@ehm/schema';
-import { addDays, bookExpense, clamp, clubOf, compOf, daysBetween, injuryStatus, isHuman, playClubId, p25On, squadOf, updateClub } from '../base/index.ts';
+import { addDays, addNews, myNews, bookExpense, clamp, clubOf, compOf, daysBetween, injuryStatus, isHuman, playClubId, p25On, squadOf, updateClub } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
 import { INJ } from '../config/injuries.ts';
 
@@ -94,7 +94,11 @@ export function medicalRound(world: World, date: string): World {
     if (!inj.way) {
       if (playoffs) w = setInjury(w, p.id, (i) => end(i, date, 'play'));
       else if (rehabUsed(w, club.id) < rehabCapacity(w, club.id)) w = setInjury(w, p.id, (i) => begin(i, 'physio', date));
-      else w = setInjury(w, p.id, (i) => ({ ...i, way: 'wait' }));
+      else {
+        w = setInjury(w, p.id, (i) => ({ ...i, way: 'wait' }));
+        // Manager: eigenes Fenster mit der Wahl Spezialklinik / warten / einsetzen
+        if (!ai) w = addNews(w, myNews(date, `${rehabCapacity(w, club.id) ? 'Beim Physio ist kein Platz frei' : 'Der Verein hat keinen Physio'}: ${p.firstName} ${p.lastName} ist wieder belastbar, bekommt aber keinen Aufbau.`, 'load.physio'));
+      }
     } else if (ai && playoffs && inj.way !== 'play') {
       w = setInjury(w, p.id, (i) => end(i, date, 'play'));
     }

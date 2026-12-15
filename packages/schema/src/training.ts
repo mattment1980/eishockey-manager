@@ -59,6 +59,8 @@ export const TrainingSchema = z.object({
     braked: z.object({ from: LoadPhaseSchema, to: LoadPhaseSchema }).optional(),
     /** Vorausschau der Leistungsdiagnostik (P-25): je aufgestelltem Spieler die niedrigste erwartete Frische vor einem Spiel im Blickfeld */
     outlook: z.record(z.number()).optional(),
+    /** Eingriffe des Co-Trainers in den Spielen dieser Woche (P-25, nur Manager-Vereine): Stoff für die Sammelmeldung */
+    rotated: z.array(z.object({ playerId: z.string(), kind: z.enum(['rest', 'dosed']) })).optional(),
   }).nullable().default(null),
   /** Trainingsumfang seit dem letzten Entwicklungsschritt („team:offense“, „<spielerId>:offense“) */
   log: z.record(z.number()).default({}),

@@ -2,6 +2,9 @@ import { COND } from '../config/condition.ts';
 import { r1, staffOfClub } from '../base/index.ts';
 import { freshOf, p25On, withFresh } from '../base/index.ts';
 import { weekEffect } from './weekLoad.ts';
+import { conditionBehind } from './conditioning.ts';
+import { loadWeekNews } from './loadNews.ts';
+import { addNews } from '../base/index.ts';
 import { phaseIntensities, weekPhase } from './loadPlan.ts';
 import { diagnosticsLevel, freshnessOutlook } from './outlook.ts';
 import type { LoadPhase } from '@ehm/schema';
@@ -20,7 +23,6 @@ import { gameDatesInWeek, unitsDropped } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { TRAIN, INTENSITY, DEV_SHARE, COACH_INTENSITIES } from '../config/training.ts';
-import { LOAD } from '../config/load.ts';
 
 /**
  * Training (Meilenstein 8, Konzept „training“):
@@ -147,8 +149,7 @@ export function individualFor(world: World, club: Club, start: string): { player
   if (p25On() && !isHuman(club) && club.matchplan) {
     const lined = new Set([...club.matchplan.forwardLines.flat(), ...club.matchplan.defensePairs.flat()]);
     const ps = free.filter((p) => lined.has(p.id) && !p.injury);
-    const mean = ps.length ? ps.reduce((s, p) => s + p.condition.conditioning, 0) / ps.length : 0;
-    behind.push(...ps.filter((p) => p.condition.conditioning < mean - LOAD.AI_INDIVIDUAL_GAP).sort((a, b) => a.condition.conditioning - b.condition.conditioning));
+    behind.push(...conditionBehind(ps));
   }
   const slots = Math.max(0, 3 - fixed.length);
   const cond = behind.slice(0, slots).map((p) => ({ playerId: p.id, focus: 'conditioning' as const, auto: true }));
@@ -250,7 +251,9 @@ export function trainWeek(world: World, start: string, boost: number | ((clubId:
     loads.set(c.id, r.club.training.week!.load);
     return r.club;
   });
-  const w = { ...world, clubs, chemistry: mergeTable(world.chemistry, delta), players: changed.size ? world.players.map((p) => changed.get(p.id) ?? p) : world.players };
+  const w0 = { ...world, clubs, chemistry: mergeTable(world.chemistry, delta), players: changed.size ? world.players.map((p) => changed.get(p.id) ?? p) : world.players };
+  // P-25: Sammelmeldung der Woche an den Manager (Rotation der letzten Woche, gebremste Woche, Kondition im Keller)
+  const w = p25On() ? addNews(w0, world.clubs.flatMap((c, i) => (clubs[i] !== c && isHuman(c) ? loadWeekNews(world, c, clubs[i], start) : []))) : w0;
   // Überlastung: harte Wochen erhöhen das Verletzungsrisiko
   return loads.size ? trainingInjuries(w, start, loads, typeof boost === 'function' ? 1 : boost) : w;
 }

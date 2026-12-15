@@ -299,6 +299,6 @@ export const LAB_PARAMS: LabParam[] = [
   P('Fitness und Belastung (P-25)', 'CAMP.CHEM_CAP', 'Trainingslager: Reihenchemie wächst bis', 80, 100, 1, 'Sommerlager und Kurz-Trainingslager'),
   P('Fitness und Belastung (P-25)', 'LOAD.ALTITUDE_CAP', 'Höhentraining: Deckel des Konditionsziels steigt um', 0, 10, 1, 'P-25 Schritt 5: bei einer vollen Lagerwoche, anteilig nach Lagertagen'),
   P('Fitness und Belastung (P-25)', 'LOAD.AI_CAMP_REGEN_BELOW', 'KI: Regeneration statt Teambuilding unter erwarteter Frische', 80, 95, 1, 'P-25 F18: Wahl des Kurz-Trainingslagers'),
-  P('Fitness und Belastung (P-25)', 'LOAD.AI_INDIVIDUAL_GAP', 'KI: Einzeltraining Kondition ab Rückstand', 5, 20, 1, 'P-25 F18: Punkte unter dem Schnitt der Aufgestellten'),
+  P('Fitness und Belastung (P-25)', 'LOAD.BEHIND_GAP', 'KI: Einzeltraining Kondition ab Rückstand', 5, 20, 1, 'P-25 F18: Punkte unter dem Schnitt der Aufgestellten'),
   P('Fitness und Belastung (P-25)', 'LOAD.AI_CLINIC_TOP', 'KI: Spezialklinik für die besten … Feldspieler', 4, 18, 1, 'P-25 F18: Stammspieler'),
 ];

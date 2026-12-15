@@ -265,3 +265,7 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .loadlevel.lv-dosed .loadicon, .loadlevel.lv-rest .loadicon, .loadlevel.lv-protected .loadicon { border-color: currentColor; }
 .rot-tag { border-color: var(--warn); color: var(--warn); }
 @media (max-width: 900px) { .loadgrid { grid-template-columns: 1fr; } }
+
+/* P-25: Fenster „Physio ausgelastet“ – je Spieler Name und die vier Wege */
+.physio-full { display: grid; gap: .6rem; margin: .6rem 0; }
+.physio-full li { display: grid; gap: .25rem; }

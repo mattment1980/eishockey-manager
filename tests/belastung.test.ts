@@ -1,6 +1,6 @@
 /** Tests: Fitness und Belastung (P-25, Konzept docs/p25-fitness-belastung.md) – Kondition, Frische und die Fitness als Rechengröße */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, addDays, aiClinic, aiLoadWeek, coachPlan, individualFor, loadBudgetFor, teamFundLeft, applyEffects, eventCtx, diagnosticsCost, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength, freshnessOutlook, conditionRisk, daysBetween, isAvailable, matchReady, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, freshOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
+import { CONFIG, addDays, aiClinic, aiLoadWeek, coachPlan, individualFor, loadBudgetFor, teamFundLeft, applyEffects, eventCtx, diagnosticsCost, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength, freshnessOutlook, conditionRisk, daysBetween, isAvailable, matchReady, medicalRound, noteRotation, loadWeekNews, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, freshOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
 import type { Club, LoadLevel, Player, TrainingIntensity, TrainingUnit, World } from '@ehm/schema';
 import { LAB, generateWorld } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
@@ -294,9 +294,9 @@ describe('Rotation (P-25 Schritt 3)', () => {
   };
   const run = (x: { w: World; club: Club }) => rotatePlan(x.w, x.club, plan0, squadOf(x.w, club0.id), date);
 
-  it('Vorgabe 84 / 78 %; KI-Vereine rotieren von selbst, der Manager nur auf seine Wahl', () => {
+  it('Vorgabe 84 / 78 %; der Co-Trainer rotiert von selbst, auch beim Manager', () => {
     expect(rotationOf(club0)).toEqual({ ...L.ROTATION, auto: true });
-    expect(rotationOf({ ...club0, controller: { type: 'human' } } as Club).auto).toBe(false);
+    expect(rotationOf({ ...club0, controller: { type: 'human' } } as Club).auto).toBe(true);
   });
 
   it('ohne Kandidaten bleibt die Aufstellung stehen', () => on(() => {
@@ -336,9 +336,9 @@ describe('Rotation (P-25 Schritt 3)', () => {
     expect(run(setup(60, 1, { [star]: 'protected' })).moves).toEqual([]);
     const forced = setup(96, 0.8, { [star]: 'rest' });
     expect(run(forced).moves).toEqual([{ playerId: star, kind: 'rest', by: 'manager', with: forced.sub }]);
-    // der Manager-Verein ohne „Co-Trainer rotiert“: nur gesetzte Stufen wirken
+    // „Co-Trainer rotiert“ abgestellt: nur gesetzte Stufen wirken
     const human = setup(60, 1);
-    expect(rotatePlan(human.w, { ...human.club, controller: { type: 'human' } } as Club, plan0, squadOf(human.w, club0.id), date).moves).toEqual([]);
+    expect(rotatePlan(human.w, { ...human.club, rotation: { ...L.ROTATION, auto: false } } as Club, plan0, squadOf(human.w, club0.id), date).moves).toEqual([]);
   }));
 
   it('Eingaben: Regel in Grenzen, Stufe nur für eigene Spieler, „voll“ entfernt den Eintrag', () => on(() => {
@@ -436,6 +436,17 @@ describe('Verletzungen und Aufbau (P-25 Schritt 4)', () => {
     // eine gesetzte Wahl bleibt
     const kept = medicalRound(runCommand(physio(hurt(w0, a.id), 70), club0.id, 'setInjuryPlay', a.id, false).world, today);
     expect(inj(kept, a.id).way).toBe('wait');
+  }));
+
+  it('kein Platz beim Physio: der Manager bekommt die Meldung für sein Fenster, die KI nicht', () => on(() => {
+    const full = physio(hurt(hurt(w0, a.id), b.id), 70);
+    const topics = (w: World) => w.market.news.filter((n) => n.topic === 'load.physio');
+    expect(topics(medicalRound(full, today))).toHaveLength(0);
+    const human = medicalRound({ ...full, clubs: full.clubs.map((c) => (c.id === club0.id ? { ...c, controller: { type: 'human' as const } } : c)) }, today);
+    expect(topics(human)).toHaveLength(1);
+    expect(topics(human)[0].mine).toBe(true);
+    // am nächsten Tag keine zweite Meldung für denselben Spieler
+    expect(topics(medicalRound(human, addDays(today, 1)))).toHaveLength(1);
   }));
 });
 
@@ -589,5 +600,42 @@ describe('KI (P-25 Schritt 6)', () => {
     const wk = (c: Club): Club => ({ ...c, training: { ...c.training, week: { start: mon, units: [{ focus: 'offense', intensity: 'hard' }, { focus: 'offense', intensity: 'hard' }, { focus: 'offense', intensity: 'hard' }], byCoach: true, individual: [], games: 0, load: 0 } } });
     expect(conditioningTarget(wk(ai), p0, mon) - conditioningBase(p0)).toBeCloseTo(L.TARGET_CAP, 5);
     expect(conditioningTarget(wk({ ...ai, shortCamps: [{ season: w0.season, kind: 'alps', start: mon, days: 7 }] }), p0, mon) - conditioningBase(p0)).toBeCloseTo(L.TARGET_CAP + L.ALTITUDE_CAP, 5);
+  });
+});
+
+describe('Meldungen (P-25 Schritt 7)', () => {
+  const w0 = startWorld(2026, { singleLeague: true });
+  const club0 = w0.clubs.find((c) => c.matchplan)!;
+  const plan = club0.matchplan!;
+  const [a, b] = plan.forwardLines[0];
+  const mon = mondayOf(w0.date);
+  const wk = { start: mon, units: [], byCoach: true, individual: [], games: 2, load: 0 };
+  const withWeek = (extra: object): Club => ({ ...club0, training: { ...club0.training, week: { ...wk, ...extra } } });
+
+  it('gemerkt werden nur Eingriffe des Co-Trainers, nicht die Stufen des Managers', () => {
+    const w = { ...w0, clubs: w0.clubs.map((c) => (c.id === club0.id ? withWeek({}) : c)) };
+    const next = noteRotation(w, club0.id, [{ playerId: a, kind: 'rest', by: 'coach' }, { playerId: b, kind: 'dosed', by: 'manager' }]);
+    expect(next.clubs.find((c) => c.id === club0.id)!.training.week!.rotated).toEqual([{ playerId: a, kind: 'rest' }]);
+    expect(noteRotation(w, club0.id, [{ playerId: b, kind: 'dosed', by: 'manager' }])).toBe(w);
+  });
+
+  it('Sammelmeldung der Woche: Rotation der letzten Woche und gebremste Woche in einer Meldung; ohne Anlass keine', () => {
+    const before = withWeek({ rotated: [{ playerId: a, kind: 'rest' }, { playerId: a, kind: 'rest' }, { playerId: b, kind: 'dosed' }] });
+    const after = withWeek({ braked: { from: 'build', to: 'hold' } });
+    const news = loadWeekNews(w0, before, after, addDays(mon, 7)).filter((n) => n.topic === 'load.week');
+    expect(news).toHaveLength(1);
+    const last = (id: string) => w0.players.find((p) => p.id === id)!.lastName;
+    expect(news[0].text).toContain(`${last(a)} (2×)`);
+    expect(news[0].text).toContain(last(b));
+    expect(news[0].text).toContain('Halten');
+    expect(loadWeekNews(w0, withWeek({}), withWeek({}), addDays(mon, 7)).filter((n) => n.topic === 'load.week')).toHaveLength(0);
+  });
+
+  it('Kondition im Keller: nur wer neu deutlich unter den Schnitt der Aufgestellten fällt', () => {
+    const set = (k: number, before: number): World => ({ ...w0, players: w0.players.map((p) => (p.contract?.clubId !== club0.id ? p : { ...p, injury: null, condition: { ...p.condition, conditioning: p.id === a ? k : 75, trail: [{ d: mon, k: p.id === a ? before : 75, f: 95 }] } })) });
+    const low = (w: World) => loadWeekNews(w, club0, club0, addDays(mon, 7)).filter((n) => n.topic === 'load.low');
+    expect(low(set(75 - L.BEHIND_GAP - 2, 75))).toHaveLength(1);
+    expect(low(set(75 - L.BEHIND_GAP - 2, 75 - L.BEHIND_GAP - 2))).toHaveLength(0);
+    expect(low(set(75, 75))).toHaveLength(0);
   });
 });

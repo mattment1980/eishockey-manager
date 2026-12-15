@@ -1,3 +1,4 @@
+import { fitWord } from '../../labels.ts';
 import type { TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick, Player } from '@ehm/schema';
 import { INDIVIDUAL_FOCI } from '@ehm/schema';
 import {
@@ -82,7 +83,7 @@ export function TrainingView() {
         )}
         <div className="kpis tr-kpis">
           <div className="kpi" data-tip="Summe der Intensitäten (hart 3, mittel 2, locker 1, Regeneration 0). Hohe Belastung bremst die Erholung zwischen den Spielen."><span>Belastung</span><strong>{loadLabel(load)} ({load}/9)</strong></div>
-          <div className="kpi" data-tip="Durchschnittliche Veränderung der Fitness durch das Training dieser Woche (vor Erholung und Spielen)"><span>Fitness</span><strong className={avg('fitness') < -3 ? 'down' : avg('fitness') > 0 ? 'up' : ''}>{signed(avg('fitness'))}</strong></div>
+          <div className="kpi" data-tip="Durchschnittliche Veränderung durch das Training dieser Woche (vor Erholung und Spielen)"><span>{fitWord()}</span><strong className={avg('fitness') < -3 ? 'down' : avg('fitness') > 0 ? 'up' : ''}>{signed(avg('fitness'))}</strong></div>
           <div className="kpi" data-tip="Durchschnittliche Veränderung der Moral durch das Training dieser Woche"><span>Moral</span><strong className={avg('morale') < -0.5 ? 'down' : avg('morale') > 0.5 ? 'up' : ''}>{signed(avg('morale'))}</strong></div>
         </div>
         {warnings.map((w) => <p key={w} className="alert small">{w}</p>)}
@@ -106,7 +107,7 @@ export function TrainingView() {
 
 function intensityTip(it: TrainingIntensity): string {
   const x = INTENSITY[it];
-  return `${x.label}: Entwicklung ${Math.round(x.dev * 100)} %, Fitness ${signed(x.fitness)}, Moral ${signed(x.morale)} je Einheit`;
+  return `${x.label}: Entwicklung ${Math.round(x.dev * 100)} %, ${fitWord()} ${signed(x.fitness)}, Moral ${signed(x.morale)} je Einheit`;
 }
 
 function IndividualCard({ start }: { start: string }) {

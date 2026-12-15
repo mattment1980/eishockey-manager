@@ -79,7 +79,7 @@ export {
   startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect, expectedGame, lineupDefense, winExpectation,
   weekStatus, withInjury,
   conditioningPace, conditioningTarget, stepConditioning, coachLoadPlan, phaseIntensities, plannedPhase, weekPhase,
-  rotatePlan, rotationOf,
+  rotatePlan, rotationOf, noteRotation, loadWeekNews,
   conditionRisk, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed,
   matchReady,
   freshnessOutlook,

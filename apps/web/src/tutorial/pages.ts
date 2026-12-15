@@ -5,6 +5,11 @@
  * Ton: locker, Du-Form, keine Zahlen aus der Spielberechnung (Entscheidung Matthias 01.12.2026).
  */
 import type { Tab } from '../App.tsx';
+import { p25On } from '@ehm/core';
+
+/** P-25: Schritte und Wörter zu Kondition, Frische und Belastung (entfällt mit dem Abbau des Schalters: dann fest) */
+const load = p25On();
+const fit = load ? 'Frische' : 'Fitness';
 
 export interface GuideStep {
   /** Ziel in der Oberfläche (`data-tour`); ohne Ziel: Hinweis in der Mitte */
@@ -110,7 +115,8 @@ export const PAGE_GUIDES: PageGuide[] = [
     steps: [
       { target: 'page-banner', title: 'Dein Kader', text: 'Alle Spieler mit Vertrag bei dir, aufgeteilt nach Sturm, Verteidigung und Tor. Oben über die Leiste kommst du zu Kabine, Planer, Markt, Scouting und Nachwuchs.' },
       { target: 'roster-views', title: 'Ansichten', text: 'Übersicht, Leistung in dieser Saison, Stärken, Entwicklung und Vertrag – je nachdem, was du gerade wissen willst. Die Liste bleibt dieselbe, nur die Spalten wechseln.' },
-      { target: 'roster-sort', title: 'Sortieren', text: 'Nach Stärke, aktueller Stärke (mit Form und Fitness), Punkten, Alter, Gehalt und mehr. Praktisch, um schnell die Wackelkandidaten oder die teuersten Verträge zu finden.' },
+      { target: 'roster-sort', title: 'Sortieren', text: `Nach Stärke, aktueller Stärke (mit Form und ${fit}), Punkten, Alter, Gehalt und mehr. Praktisch, um schnell die Wackelkandidaten oder die teuersten Verträge zu finden.` },
+      ...(load ? [{ target: 'roster-tired', title: 'Kondition und Frische', text: 'Jeder Spieler hat zwei Werte: Die Kondition ist sein Niveau über Wochen – Training und Spiele bauen sie auf, Pausen bauen sie ab. Die Frische ist der Stand von heute – sie sinkt mit Eiszeit und erholt sich an freien Tagen. Der Filter zeigt nur, wer müde oder gefährdet ist.' }] : []),
       { target: 'roster-list', title: 'Spielerprofil', text: 'Klick auf einen Namen öffnet das Profil: Werte, Entwicklung, Vertrag, Verletzungen. Dort startest du zum Beispiel eine Positionsumschulung. Vertragsverlängerungen planst du im Reiter „Planer“.' },
     ],
   },
@@ -132,7 +138,7 @@ export const PAGE_GUIDES: PageGuide[] = [
     steps: [
       { target: 'page-banner', title: 'Kabine', text: 'Wie es in der Mannschaft aussieht: wer verletzt ist, Klima, Moral, Charaktere und wer mit wem gut kann.' },
       { target: 'lk-map', title: 'Kabine', text: 'Wer mit wem kann: Freunde ziehen sich an, Streithähne stoßen sich ab, Integrationsfiguren stehen in der Mitte. Du siehst nur, was dein Trainerteam weiß. Fahr über einen Spieler, um seine Beziehungen zu sehen; ein Klick öffnet ihn.' },
-      { target: 'lk-injuries', title: 'Lazarett', text: 'Wer verletzt oder angeschlagen ist und wann er zurückkommt. Angeschlagene kannst du spielen lassen – mit Risiko. Fällt ein aufgestellter Spieler aus, fragt die Woche vor dem Spiel nach.' },
+      { target: 'lk-injuries', title: 'Lazarett', text: load ? 'Wer verletzt oder angeschlagen ist und wann er zurückkommt. Ist ein Spieler wieder belastbar, hast du vier Wege: einsetzen (früh, mit Risiko), warten, Aufbau mit dem Physio (kommt später, dafür austrainiert) oder Spezialklinik (ohne Verspätung, kostet je Tag). Ohne deine Wahl entscheidet die medizinische Abteilung.' : 'Wer verletzt oder angeschlagen ist und wann er zurückkommt. Angeschlagene kannst du spielen lassen – mit Risiko. Fällt ein aufgestellter Spieler aus, fragt die Woche vor dem Spiel nach.' },
       { target: 'lk-climate', title: 'Teamklima', text: 'Die Stimmung im ganzen Team. Ein gutes Klima hält die Moral oben, Grüppchen und Streit ziehen sie runter.' },
       { target: 'lk-hints', title: 'Hinweise', text: 'Worauf du achten solltest: unzufriedene Spieler, Reibung zwischen Charakteren, Wünsche nach mehr Eiszeit.' },
       { target: 'lk-chem', title: 'Reihen-Eingespieltheit', text: 'Reihen, die oft zusammen spielen, werden besser – lass sie also nicht ständig auseinanderreißen. Passen Charaktere nicht zusammen, gibt es Reibung.' },
@@ -218,8 +224,9 @@ export const PAGE_GUIDES: PageGuide[] = [
     id: 'lineup', tab: 'lineup', group: 'Reihen und Taktik', title: 'Reihen',
     steps: [
       { target: 'page-banner', title: 'Aufstellung', text: 'Hier stellst du die Mannschaft für das nächste Spiel auf: vier Sturmreihen, drei Verteidigerpaare, zwei Torhüter, dazu Über- und Unterzahl.' },
-      { target: 'lu-pool', title: 'Alle Spieler', text: 'Links steht die ganze Mannschaft mit aktueller Position, Fitness und Stärke. Zieh einen Spieler einfach auf eine Position rechts. Wer auf der Tribüne steht, spielt nicht.' },
+      { target: 'lu-pool', title: 'Alle Spieler', text: `Links steht die ganze Mannschaft mit aktueller Position, ${fit} und Stärke. Zieh einen Spieler einfach auf eine Position rechts. Wer auf der Tribüne steht, spielt nicht.` },
       { target: 'lu-lines', title: 'Sturm und Verteidigung', text: 'Die erste Reihe bekommt am meisten Eiszeit. Achte auf die Positionen: Wer nicht auf seiner Stammposition spielt, ist schwächer (↓). Reihen, die oft zusammen spielen, werden besser.' },
+      ...(load ? [{ target: 'lu-lines', title: 'Belastung steuern', text: 'Der Co-Trainer schont müde Spieler von selbst, wenn der Ersatz fast gleich stark ist – am Platz steht dann „dosiert“ oder „Pause“. Mit dem kleinen Knopf am Spieler legst du es selbst fest: voll, dosiert, Pause im nächsten Spiel oder geschützt (wird nie rotiert).' }] : []),
       { target: 'lu-goalies', title: 'Torhüter', text: 'Der erste spielt, der zweite sitzt auf der Bank und kommt rein, wenn es gar nicht läuft. Bei vielen Spielen in kurzer Zeit lohnt es sich, den Ersatzmann mal ran zu lassen.' },
       { target: 'lu-special', title: 'Über- und Unterzahl', text: 'Eigene Einheiten für die Special Teams: in Überzahl eher deine kreativen Spieler und Schützen, in Unterzahl eher die defensiv Starken. Wie sie spielen, legst du unter Taktik › Special Teams fest.' },
       { target: 'lu-captain', title: 'Kapitän', text: 'Ein Leader als Kapitän hält die Kabine zusammen und zieht seine Reihe mit.' },
@@ -266,7 +273,8 @@ export const PAGE_GUIDES: PageGuide[] = [
     id: 'training', tab: 'training', group: 'Training und Staff', title: 'Training',
     steps: [
       { target: 'page-banner', title: 'Training', text: 'Der Wochenplan bestimmt, wie sich deine Spieler entwickeln und wie frisch sie in die Spiele gehen. Rechts oben siehst du, wie viele Spiele diese Woche anstehen.' },
-      { target: 'tr-state', title: 'Zustand der Mannschaft', text: 'Fitness, Moral, Form und Eingespieltheit im Schnitt. Sinkt die Fitness, lieber mal locker trainieren.' },
+      { target: 'tr-state', title: 'Zustand der Mannschaft', text: `${fit}, Moral, Form und Eingespieltheit im Schnitt. Sinkt die ${fit}, lieber mal locker trainieren.` },
+      ...(load ? [{ target: 'tr-load', title: 'Belastung über die Saison', text: 'Die Leiste zeigt jede Woche der Saison in ihrer Phase: Aufbau, Halten, Zuspitzen, Erholen. Der Co-Trainer schlägt den Plan vor – tippe eine Woche an, um ab dort eine andere Phase zu setzen. Darunter: die Regel für die Rotation, die Leistungsdiagnostik und Kurz-Trainingslager in spielfreien Tagen.' }] : []),
       { target: 'tr-plan', title: 'Wochenplan', text: 'Der Co-Trainer schlägt jede Woche einen Plan vor. Mit „Selbst planen“ legst du Schwerpunkt und Härte jeder Einheit fest. Hart bringt Fortschritt, kostet aber Frische und Laune – vor einem Doppelspieltag eher locker.' },
       { target: 'tr-indiv', title: 'Einzeltraining', text: 'Bis zu drei Spieler bekommen Extraschichten – gut für Talente oder Spieler, an denen du gezielt arbeiten willst. Freie Plätze besetzt der Co-Trainer.' },
       { target: 'tr-last', title: 'Letzte Woche', text: 'Was trainiert wurde und wie hoch die Belastung war. So siehst du, ob dein Plan aufgeht.' },

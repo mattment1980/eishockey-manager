@@ -97,6 +97,8 @@ const IMAGES = new Map<string, SceneImage>(
 
 /** P-25: Symbol für Belastungssteuerung (Paket 41, `icons/p25-<name>`); fehlt es → Kürzel-Kachel */
 export const loadIcon = (name: string): SceneImage | undefined => IMAGES.get(`icons/p25-${name}`);
+/** P-25: Bild für das Fenster „Physio ausgelastet“ (Paket 41b); fehlt es → Bild der Gruppe Verletzungen */
+export const physioFullImage = (): string => (IMAGES.has('events/p25-physio-voll') ? 'events/p25-physio-voll' : 'ui/tab-medizin');
 
 /** P-12 12c: Symbol eines Charakterzugs (Paket 40, `icons/zug-<id>`), fehlt es → Monogramm-Kachel */
 export const traitIcon = (id: string): SceneImage | undefined => IMAGES.get(`icons/zug-${id}`);

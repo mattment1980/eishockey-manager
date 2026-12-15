@@ -1,3 +1,4 @@
+import { fitWord } from '../../labels.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
 import { freshOf, autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG, p12On } from '@ehm/core';
@@ -276,7 +277,7 @@ export function Lineup() {
           data-tip="Aufstellung nach Grundstärke automatisch bauen (Über-/Unterzahl inklusive)">
           Automatisch
         </button>} />
-      <p className="muted small">Spieler aus der Spielerliste (oder aus einer Reihe) per Drag & Drop auf eine Position ziehen – am Handy über den Griff ⠿; am Rand scrollt die Seite mit. Oder über ▾ aus der Liste wählen. Belegte Positionen werden getauscht. Die große Zahl ist die <b>aktuelle Stärke</b> (Fitness, Form, Moral), der Balken die Fitness.</p>
+      <p className="muted small">Spieler aus der Spielerliste (oder aus einer Reihe) per Drag & Drop auf eine Position ziehen – am Handy über den Griff ⠿; am Rand scrollt die Seite mit. Oder über ▾ aus der Liste wählen. Belegte Positionen werden getauscht. Die große Zahl ist die <b>aktuelle Stärke</b> ({p25On() ? 'Kondition, Frische' : 'Fitness'}, Form, Moral), der Balken die {fitWord()}.{p25On() ? ' Der kleine Knopf am Platz ist die Belastungsstufe: voll, dosiert, Pause oder geschützt.' : ''}</p>
       {rules.young && check && (
         <div className="rule-counters" data-tour="lu-rules">
           <span className={`rule-counter ${imports > rules.importSlotsGame ? 'bad' : 'ok'}`} data-tip="Ausländer auf dem Spielbericht (★ = Importspieler)">Ausländer {imports} von {rules.importSlotsGame}</span>
@@ -393,7 +394,7 @@ export function Lineup() {
                   {preset === 'custom' && <option value="custom">Individuell</option>}
                 </select>
               </div>
-              <p className="muted small">Sturm {plan.forwardShares.map((x) => Math.round(x * 100)).join(' / ')} % · Verteidigung {plan.defenseShares.map((x) => Math.round(x * 100)).join(' / ')} %. Viel Eiszeit kostet Fitness – bei dichtem Spielplan lohnt es sich, die Last zu verteilen.</p>
+              <p className="muted small">Sturm {plan.forwardShares.map((x) => Math.round(x * 100)).join(' / ')} % · Verteidigung {plan.defenseShares.map((x) => Math.round(x * 100)).join(' / ')} %. Viel Eiszeit kostet {fitWord()} – bei dichtem Spielplan lohnt es sich, die Last zu verteilen.</p>
             </section>
           </div>
         </div>

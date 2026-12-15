@@ -39,7 +39,7 @@ import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
 import { isGameOfSeason, EVT } from '../effects/index.ts';
 
-import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, clearRest, medicalRound, rotatePlan, shortCampDay } from '../training/index.ts';
+import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, clearRest, medicalRound, noteRotation, rotatePlan, shortCampDay } from '../training/index.ts';
 import { leagueOf, regularTable } from '../competition/index.ts';
 import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from '../base/index.ts';
 import { countsYoungToi } from '../academy/index.ts';
@@ -358,6 +358,12 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     // Zuschauer vor dem Anpfiff (Nachfrage, Stimmung, Heimvorteil); Abrechnung nach dem Spiel
     const shortNews: News[] = [];
     const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
+    // P-25: Eingriffe des Co-Trainers beim Manager-Verein für die Sammelmeldung der Woche
+    const rotated: [string, ReturnType<typeof rotatePlan>['moves']][] = [];
+    if (p25On()) for (const f of todays) for (const id of [f.home, f.away]) {
+      const c = clubOf(w, id);
+      if (c?.matchplan && isHuman(c)) rotated.push([id, rotatePlan(w, c, planFor(w, c, f), squadOf(w, id), f.date).moves]);
+    }
     for (const x of playing) {
       const comp = comps.get(x.c.leagueId)!;
       for (const f0 of x.games) {
@@ -373,6 +379,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     }
     w = { ...w, competitions: w.competitions.map((c) => comps.get(c.leagueId) ?? c), date };
     if (shortNews.length) w = addNews(w, shortNews);
+    for (const [id, moves] of rotated) w = noteRotation(w, id, moves);
     // Three Stars (L-03): der 1. Stern freut sich (Moral)
     const firstStars = new Set(Object.keys(results).map((id) => [...comps.values()].flatMap((c) => c.fixtures).find((f) => f.id === id)?.result?.stars?.[0]?.p).filter((x): x is string => !!x));
     if (firstStars.size) w = { ...w, players: w.players.map((p) => (firstStars.has(p.id) ? { ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + THREE_STARS.MORALE_FIRST) } } : p)) };

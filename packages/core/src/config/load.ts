@@ -118,8 +118,8 @@ export const LOAD = {
   AI_CAMP_REGEN_BELOW: 88,
   /** KI: Spezialklinik nur für Spieler unter den besten … Feldspielern des Kaders (Stammspieler) bzw. den ersten Torhüter; aus dem Topf der Vereinsführung */
   AI_CLINIC_TOP: 10,
-  /** KI: Einzeltraining „Kondition“ für aufgestellte Spieler, deren Kondition um mehr als diesen Wert unter dem Schnitt der Aufgestellten liegt; Spanne 5–20 (P-25 F18) */
-  AI_INDIVIDUAL_GAP: 10,
+  /** Rückstand in der Kondition: Aufgestellte Spieler, die um mehr als diesen Wert unter dem Schnitt der Aufgestellten liegen, bekommen bei der KI Einzeltraining „Kondition“; beim Manager kommt die Meldung „Kondition im Keller“; Spanne 5–20 (P-25 F18) */
+  BEHIND_GAP: 10,
 
 };
 

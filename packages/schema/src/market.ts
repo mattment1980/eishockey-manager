@@ -78,6 +78,7 @@ export const NEWS_TOPICS = [
   'market.bid', 'market.decision', 'market.promise', 'market.raise.threat', 'market.raise', 'market.pending', 'market.scarcity', 'market.league',
   'finance.crisis', 'finance.restructuring', 'finance.licence', 'backer.exit', 'backer.reply', 'stadium.incident', 'stadium.build', 'office.mishap', 'security.incident', 'security.sanction',
   'sponsor.exit', 'sponsor.deal', 'staff', 'director', 'summer', 'youth', 'youth.big', 'other', 'calm.warning',
+  'load.week', 'load.low', 'load.physio',
 ] as const;
 export const NewsTopicSchema = z.enum(NEWS_TOPICS);
 export type NewsTopic = z.infer<typeof NewsTopicSchema>;

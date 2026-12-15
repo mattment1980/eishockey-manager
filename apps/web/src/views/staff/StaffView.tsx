@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Staff, StaffRole } from '@ehm/schema';
 import {
   REGIONS, REGION_LABEL, regionOf, toDisplay, ageOn, type Region, STAFF_ROLE_LABEL as ROLE_LABEL, ROLE_LIMIT, ROLE_MAIN,
-  askingSalary, severance, medicalFactors,
+  askingSalary, severance, medicalFactors, p25On, rehabCapacity, rehabUsed,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
@@ -26,6 +26,11 @@ const MEDICAL_EFFECT: Partial<Record<StaffRole, string>> = {
   doctor: 'genauere Prognosen, weniger Rückfälle',
   physio: 'kürzere Ausfallzeiten',
   athleticsCoach: 'weniger Verletzungen (Prävention)',
+};
+/** Mit P-25 kommen Erholung, Aufbau und Kondition dazu */
+const MEDICAL_EFFECT_LOAD: Partial<Record<StaffRole, string>> = {
+  physio: 'kürzere Ausfallzeiten, schnellere Erholung der Frische, mehr Plätze im Aufbau nach Verletzungen',
+  athleticsCoach: 'weniger Verletzungen (Prävention), Kondition baut sich schneller auf und hält länger',
 };
 
 /** Welche Werte für die jeweilige Rolle zählen */
@@ -80,6 +85,7 @@ export function StaffView() {
           <div className="kpi" data-tip="Athletiktrainer: Vorbeugung gegen Verletzungen im Spiel und durch Überlastung"><span>Verletzungsrisiko</span><strong className={med.risk <= 1 ? 'up' : 'down'}>{pctChange(med.risk)}</strong></div>
           <div className="kpi" data-tip="Physiotherapeut: wie schnell verletzte Spieler zurückkommen"><span>Ausfallzeiten</span><strong className={med.duration <= 1 ? 'up' : 'down'}>{pctChange(med.duration)}</strong></div>
           <div className="kpi" data-tip="Mannschaftsarzt: Rückfallrisiko angeschlagener Spieler und Genauigkeit der Prognose"><span>Rückfälle</span><strong className={med.relapse <= 1 ? 'up' : 'down'}>{pctChange(med.relapse)}</strong></div>
+          {p25On() && <div className="kpi" data-tip="Physiotherapeut: so viele Spieler kann er nach einer Verletzung gleichzeitig aufbauen. Ein besserer Physio betreut mehr Spieler; ist kein Platz frei, bleibt die Spezialklinik."><span>Plätze im Aufbau</span><strong>{rehabUsed(world, club.id)} / {rehabCapacity(world, club.id)}</strong></div>}
         </div>
         {vacant.length > 0 && <p className="alert small">Unbesetzt: {vacant.map((r) => ROLE_LABEL[r]).join(', ')} – das erhöht Risiko und Ausfallzeiten. Unten auf dem Staff-Markt findest du Kandidaten.</p>}
       </section>
@@ -117,7 +123,7 @@ export function StaffView() {
             )}
             {s.traits.map((t) => <p key={t.id} className="muted small trait-text">{TRAIT_LABEL[t.id].name}: {TRAIT_LABEL[t.id].text}</p>)}
             {RATINGS.filter((r) => relevant.includes(r.key)).map((r) => (
-              <Bar key={r.key} label={r.label} value={s.ratings[r.key]} note={r.key === 'medical' ? MEDICAL_EFFECT[s.role] ?? '' : r.effect} />
+              <Bar key={r.key} label={r.label} value={s.ratings[r.key]} note={r.key === 'medical' ? (p25On() ? MEDICAL_EFFECT_LOAD[s.role] : undefined) ?? MEDICAL_EFFECT[s.role] ?? '' : r.effect} />
             ))}
             {s.role === 'scout' && (
               <div className="scout-assign">
