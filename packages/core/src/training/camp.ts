@@ -10,6 +10,7 @@ import { makeInjury, withInjury } from './injuries.ts';
 import { ageOn, overall } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
 import { CAMP_SPEC } from '../content/events/camp.ts';
+import { CAMP, CAMP_VALUES, type CampValues } from '../config/camp.ts';
 import { updateClub, clubOf, squadOf, playsFor } from '../base/index.ts';
 import { bookExpense, moneyScale } from '../base/index.ts';
 import type { Club } from '@ehm/schema';
@@ -45,20 +46,22 @@ export function compileCampEvent(s: CampEventSpec): CampEvent {
  * Dazu zwei Camp-Ereignisse mit Antwortkarten (Ergebnis als Meldung). Offene beantwortet der Co-Trainer.
  */
 
-export interface CampDef { id: string; label: string; text: string; costPerWeek: number; chem: number; fam: number; fitness: number; morale: number; injury: number }
+export interface CampDef extends CampValues { id: string; label: string; text: string }
 
-export const CAMPS: CampDef[] = [
-  { id: 'home', label: 'Zu Hause', text: 'Günstig, Fans schauen beim Training zu – aber wenig Tapetenwechsel.', costPerWeek: 0, chem: 0.05, fam: 0.08, fitness: 0, morale: 0.5, injury: 0 },
-  { id: 'alps', label: 'Höhentraining in den Alpen', text: 'Ausdauer und Fitness wie nirgends sonst – teuer und anstrengend, höheres Verletzungsrisiko.', costPerWeek: 22000, chem: 0.08, fam: 0.12, fitness: 4, morale: -0.5, injury: 0.35 },
-  { id: 'nordic', label: 'Turnier in Skandinavien', text: 'Starke Gegner, viel Taktik – das System sitzt danach.', costPerWeek: 16000, chem: 0.1, fam: 0.3, fitness: 1, morale: 0.5, injury: 0.15 },
-  { id: 'team', label: 'Teambuilding-Camp', text: 'Rafting, Hütte, gemeinsames Kochen – die Mannschaft wächst zusammen, trainiert wird weniger.', costPerWeek: 11000, chem: 0.3, fam: 0.04, fitness: -1, morale: 3, injury: 0 },
+/** Lager-Arten des Sommers: Name und Text; die Werte stehen in `config/camp.ts` und kommen über `campDef` dazu */
+export const CAMPS: { id: keyof typeof CAMP_VALUES; label: string; text: string }[] = [
+  { id: 'home', label: 'Zu Hause', text: 'Günstig, Fans schauen beim Training zu – aber wenig Tapetenwechsel.' },
+  { id: 'alps', label: 'Höhentraining in den Alpen', text: 'Ausdauer und Fitness wie nirgends sonst – teuer und anstrengend, höheres Verletzungsrisiko.' },
+  { id: 'nordic', label: 'Turnier in Skandinavien', text: 'Starke Gegner, viel Taktik – das System sitzt danach.' },
+  { id: 'team', label: 'Teambuilding-Camp', text: 'Rafting, Hütte, gemeinsames Kochen – die Mannschaft wächst zusammen, trainiert wird weniger.' },
 ];
-export const campDef = (id: string | null | undefined) => CAMPS.find((c) => c.id === id) ?? CAMPS[0];
+/** Lager mit seinen Werten (unbekannte Kennung: „Zu Hause“) */
+export const campDef = (id: string | null | undefined): CampDef => { const c = CAMPS.find((x) => x.id === id) ?? CAMPS[0]; return { ...c, ...CAMP_VALUES[c.id] }; };
 /** Kosten nach Tagen (Z-2b): Wochenpreis anteilig, ab der zweiten Woche 10 % günstiger */
 /** Kosten des Trainingslagers; K-13 1d (B-09): × Größe des Vereins (moneyScale), ohne Verein fester Betrag */
-export const campCost = (id: string, days: number, club?: Club) => Math.round(campDef(id).costPerWeek * (days / 7) * (days > 7 ? 0.9 : 1) * (club ? moneyScale(club) : 1) / 500) * 500;
+export const campCost = (id: string, days: number, club?: Club) => Math.round(campDef(id).costPerWeek * (days / 7) * (days > 7 ? CAMP.LONG_DISCOUNT : 1) * (club ? moneyScale(club) : 1) / CAMP.COST_STEP) * CAMP.COST_STEP;
 /** Stärke der Camp-Wirkung nach Dauer: 7 Tage = 1, 14 Tage = 1,5 (wie früher zwei Wochen) */
-export const campStrength = (days: number) => 0.5 + (0.5 * Math.max(1, Math.min(14, days))) / 7;
+export const campStrength = (days: number) => CAMP.STRENGTH_BASE + (CAMP.STRENGTH_PER_WEEK * Math.max(1, Math.min(CAMP.MAX_DAYS, days))) / 7;
 /** Trainingslager: frühester Start und spätestes Ende (Konzept Z-2: ab 08.08., Ende bis 05.09.) */
 export const campWindow = (season: number) => ({ from: `${season}-08-08`, to: `${season}-09-05` });
 
@@ -68,7 +71,7 @@ const upd = (world: World, clubId: string, f: (c: ClubSummer['camp']) => ClubSum
 /** Grund, warum ein Camp-Zeitraum nicht geht (null = möglich) */
 export function campBlocked(world: World, clubId: string, start: string, days: number): string | null {
   const win = campWindow(world.season);
-  const d = Math.max(1, Math.min(14, Math.round(days)));
+  const d = Math.max(1, Math.min(CAMP.MAX_DAYS, Math.round(days)));
   if (summerOf(world, clubId).camp.events.length) return 'das Trainingslager läuft schon';
   if (start < win.from) return `frühestens ab ${win.from.slice(8, 10)}.${win.from.slice(5, 7)}.`;
   if (start <= world.date) return 'liegt in der Vergangenheit';
@@ -80,7 +83,7 @@ export function campBlocked(world: World, clubId: string, start: string, days: n
 
 /** Trainingslager buchen: Camp, erster Tag, Dauer (1–14 Tage, innerhalb des Fensters); nach dem Start nicht mehr änderbar */
 export function bookCamp(world: World, clubId: string, id: string, start: string, days: number): World {
-  const d = Math.max(1, Math.min(14, Math.round(days)));
+  const d = Math.max(1, Math.min(CAMP.MAX_DAYS, Math.round(days)));
   if (campBlocked(world, clubId, start, d)) return world;
   return upd(world, clubId, (c) => ({ ...c, choice: campDef(id).id, start, days: d, weeks: d > 7 ? 2 : 1 }));
 }
@@ -142,18 +145,18 @@ export function startCamp(world: World, clubId: string): World {
     for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
       const key = pairKey(unit[i], unit[j]);
       const c0 = chemistry[key] ?? CHEM_START;
-      chemistry[key] = Math.round(Math.min(100, c0 + Math.max(0, 90 - c0) * def.chem * k) * 10) / 10;
+      chemistry[key] = Math.round(Math.min(100, c0 + Math.max(0, CAMP.CHEM_CAP - c0) * def.chem * k) * 10) / 10;
     }
   }
   w = { ...w, chemistry };
-  if (club.matchplan) w = updateClub(w, clubId, (c) => ({ ...c, familiarity: trainFamiliarity(w, c, c.matchplan!, Math.min(0.6, learningRate(w, c.id) * 4 * def.fam * k), 0) }));
-  w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) ? { ...p, condition: withFresh({ ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 }, Math.max(60, Math.min(100, freshOf(p.condition) + def.fitness))) } : p)) };
+  if (club.matchplan) w = updateClub(w, clubId, (c) => ({ ...c, familiarity: trainFamiliarity(w, c, c.matchplan!, Math.min(CAMP.FAM_MAX, learningRate(w, c.id) * CAMP.FAM_RATE * def.fam * k), 0) }));
+  w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) ? { ...p, condition: withFresh({ ...p.condition, morale: Math.round(Math.max(CAMP.MORALE_MIN, Math.min(100, p.condition.morale + def.morale * k)) * 10) / 10 }, Math.max(CAMP.FITNESS_MIN, Math.min(100, freshOf(p.condition) + def.fitness))) } : p)) };
   // Fitness-Gewinn im Höhentraining: Ausdauer wächst leicht
-  if (def.id === 'alps') w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) && p.skater.stamina < 200 && hash01(`alpen:${w.season}:${p.id}`) < 0.5 * k ? { ...p, skater: { ...p.skater, stamina: p.skater.stamina + 1 } } : p)) };
+  if (def.id === 'alps') w = { ...w, players: w.players.map((p) => (playsFor(p, clubId) && p.skater.stamina < 200 && hash01(`alpen:${w.season}:${p.id}`) < CAMP.ALPS_STAMINA * k ? { ...p, skater: { ...p.skater, stamina: p.skater.stamina + 1 } } : p)) };
   // Verletzungsrisiko
   if (def.injury > 0 && hash01(`campverletzt:${w.season}:${clubId}`) < def.injury * k) {
     const roster = w.players.filter((p) => playsFor(p, clubId) && !p.injury).sort((a, b) => overall(b) - overall(a));
-    const p = roster[Math.floor(hash01(`campwer:${w.season}:${clubId}`) * Math.min(18, roster.length))];
+    const p = roster[Math.floor(hash01(`campwer:${w.season}:${clubId}`) * Math.min(CAMP.INJURY_AMONG, roster.length))];
     if (p) {
       const inj = makeInjury(w, p, w.date, 'training', `camp:${w.season}`);
       w = addNews({ ...w, players: w.players.map((x) => (x.id === p.id ? withInjury(x, inj) : x)) }, { date: w.date, kind: 'info', mine: true, topic: 'injury', text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` });

@@ -34,6 +34,7 @@ export * from './psyche.ts';
 export * from './p12.ts';
 export * from './p25.ts';
 export * from './load.ts';
+export * from './camp.ts';
 export * from './traits.ts';
 export * from './relations.ts';
 export * from './calm.ts';
