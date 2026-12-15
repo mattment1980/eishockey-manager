@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 14.12.2026 · online inkl. K-18 Stufe 1+2 mit P-21 (11.12.), P-10 (12.12.), P-22 (13.12.) und P-12 (14.12.) · `SCHEMA_VERSION` 41 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 15.12.2026 · online bis P-26 (15.12.) · `SCHEMA_VERSION` 41 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 ## Projekt
 
