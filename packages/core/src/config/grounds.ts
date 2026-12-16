@@ -48,6 +48,8 @@ export const GROUNDS = {
   DECAY: [1, 0.9, 0.7, 0.4, 0],
   /** Monate ohne Unterhalt je Verfallsstufe (B3) */
   DECAY_MONTHS: 12,
+  /** Anzeige „Neu“ so viele Monate nach dem letzten Bauschritt, solange nichts verfallen ist (V20) */
+  NEW_MONTHS: 12,
   /** Renovierung = aufgelaufener Unterhalt × Aufschlag (V21: +50 %); aufgelaufen höchstens bis Bausumme × `RENOVATE_CAP` ÷ Aufschlag */
   RENOVATE_MARKUP: 1.5,
   RENOVATE_CAP: 0.72,

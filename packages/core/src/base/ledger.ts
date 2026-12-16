@@ -26,7 +26,7 @@ export type LedgerCategory =
   | 'tickets' | 'catering' | 'merch' | 'sponsors' | 'media' | 'playoffs' | 'subsidy'
   | 'salaries' | 'perks' | 'bonus' | 'staff' | 'social' | 'youth' | 'arena' | 'gameday' | 'matchday' | 'fees' | 'travel' | 'equipment' | 'medical'
   | 'license' | 'office' | 'marketing' | 'admin' | 'interest' | 'venue' | 'build' | 'rental' | 'loges'
-  | 'sales' | 'fancare' | 'security' | 'mediaTeam' | 'fines' | 'mediaOwn' | 'youthFund';
+  | 'sales' | 'fancare' | 'security' | 'mediaTeam' | 'fines' | 'mediaOwn' | 'youthFund' | 'grounds';
 
 export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   tickets: 'Ticketing', catering: 'Catering', merch: 'Fanshop & Merchandising', subsidy: 'Zuschüsse der Gesellschafter', sponsors: 'Sponsoring', media: 'Medien', playoffs: 'Playoff-Ticketing',
@@ -36,9 +36,10 @@ export const CATEGORY_LABEL: Record<LedgerCategory, string> = {
   venue: 'Halle: Unterhalt der Anlagen', build: 'Halle: Bauten (Eigenmittel, Kreditraten)', rental: 'Hallenvermietung (Fremdveranstaltungen)', loges: 'Logen (Saisonmiete)',
   sales: 'Geschäftsstelle: Vertrieb & Ticketing', fancare: 'Geschäftsstelle: Fanbetreuung', security: 'Sicherheitsdienst', mediaTeam: 'Medienteam',
   fines: 'Strafen (Verband, Behörden)', mediaOwn: 'Eigene Medien (Medienteam)', youthFund: 'Nachwuchsförderung der Liga',
+  grounds: 'Vereinsgelände: Bauten und Unterhalt',
 };
 export const INCOME: LedgerCategory[] = ['tickets', 'playoffs', 'catering', 'merch', 'sponsors', 'media', 'youthFund', 'subsidy', 'loges', 'rental', 'mediaOwn'];
-export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'security', 'venue', 'build', 'fines', 'admin', 'interest'];
+export const EXPENSE: LedgerCategory[] = ['salaries', 'perks', 'bonus', 'staff', 'social', 'youth', 'arena', 'gameday', 'matchday', 'fees', 'travel', 'equipment', 'medical', 'license', 'sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'security', 'venue', 'build', 'grounds', 'fines', 'admin', 'interest'];
 
 /** Erklärung je Posten (Anzeige: wovon er abhängt; A-18 auch für Einnahmen) */
 export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
@@ -62,6 +63,7 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
   arena: 'Plätze der Halle je Heimspiel (städtische Halle oder Betreiber; eigene Halle: keine Miete)',
   venue: 'Wert der Räume, des Komforts und der Logen; eigene Halle zusätzlich je Platz (Verein › Ausbau)',
   build: 'Bauten aus Eigenmitteln (sofort) und Kreditraten (je Saison)',
+  grounds: 'Prestigebauten auf dem Vereinsgelände: Bausumme sofort, Unterhalt monatlich, Renovierungen (Verein › Stadion & Gelände)',
   rental: 'nur eigene Halle: Konzerte und Messen, je Platz und Komfort',
   loges: 'Logen an Firmen vermietet – Miete nach Liga und Ansehen, Anzahl nach Ansehen und Treue der Business-Fans',
   gameday: 'je Heimspiel und Zuschauer (Eis, Energie, Sanitäter)',

@@ -1,6 +1,6 @@
 /** Bereich `base`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
 export { injuryStatus, isAvailable } from './availability.ts';
-export { addDays, daysBetween, formatDate, formatMonth, hash01, monthKey, monthsBetween, nextMonth, onOrAfter } from './calendar.ts';
+export { addDays, addMonths, daysBetween, formatDate, formatMonth, hash01, monthKey, monthsBetween, nextMonth, onOrAfter } from './calendar.ts';
 export { aiPriceStrategy, boardCharacter, patienceLabel, riskLabel, stance } from './character.ts';
 export { emptyTeamStats, emptyUnit } from './engineState.ts';
 export type {
