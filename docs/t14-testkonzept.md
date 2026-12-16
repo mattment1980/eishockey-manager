@@ -17,6 +17,19 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 6. Abbruchregel
 7. Einsortieren
 
+## Arbeitsweise der Runde (Matthias 16.12.2026)
+
+- **Iterativ, Schicht für Schicht.** Die Zielwerte in diesem Konzept sind **Richtwerte zur Orientierung**, keine festen Abnahmekriterien.
+- **Freigabe durch Matthias,** sobald er mit den Werten einer Schicht zufrieden ist. Die Punkte „Einfrieren“ beschreiben, was dann gesichert wird.
+- **Nach jeder Freigabe ein Wechselwirkungs-Check:**
+  - ein kurzer Querschnittslauf, 8 Welten × 6 Saisons, ≈ 10 min;
+  - Ampel aller Kennzahlen gegen den Stand vor der Schicht;
+  - kurzer Bericht, was sich in welchen Schichten verschoben hat;
+  - erst dann die nächste Schicht.
+- **Jeder Testschritt höchstens 2 Stunden Rechenzeit** auf dem Laptop, damit Ursachen schnell getestet werden können. Größere Messungen werden geteilt.
+- **Ein langer Lauf erst ganz am Ende** (Abschluss, siehe `docs/t14-laufplan.md`).
+- **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11; Schicht 9 läuft daneben.
+
 ---
 
 ## Teil A – Vor der Runde (Paket P-27 „Vorarbeit T-14“)
@@ -200,8 +213,10 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 
 | Lauf | Größe | Dauer |
 |---|---|---|
-| M2a Spielerwerte: 22 Feldspielerwerte × Sturm/Abwehr + 7 Torhüterwerte; Stufen ±10 %, ±1 Streuung, ×0,5, ×2, Extrem | ≈ 300 Varianten × 10.000 Spiele | ≈ 2 h |
-| M2b Taktik-Matrizen wie Phase 4, danach 2–3 Einstellrunden | 4,4 Mio., dann je ≈ 1 Mio. | ≈ 2 h 40 + 2 × 40 min |
+| M2a-1 Spielerwerte Sturm (22 Werte) + Torhüter (7 Werte); Stufen ±10 %, ±1 Streuung, ×0,5, ×2, Extrem | ≈ 175 Varianten × 10.000 Spiele | ≈ 1 h 15 |
+| M2a-2 Spielerwerte Abwehr (22 Werte) + Plätze (M8a) | ≈ 170 Varianten × 10.000 Spiele | ≈ 1 h 15 |
+| M2b-1/-2 Taktik-Matrizen wie Phase 4, in zwei Hälften | je ≈ 2,2 Mio. Spiele | je ≈ 1 h 30 |
+| M2b-3 Einstellrunden Taktik (je Lauf 2 Runden) | je ≈ 1 Mio. | je ≈ 40 min |
 | M2c/d Raster Stärkekurve und Torniveau, wie P-26 E15 | 20–40 Einstellungen × 20.000 × 4 Welten | ≈ 45 min |
 | M2e Kontrolle: 3 Ligen, Saisonstart und Spieltag 39 | `simlab spiel` | Cloud ≈ 20 min |
 
@@ -386,10 +401,527 @@ Die Anzeige ändert die Engine nicht, deshalb wird das meiste gerechnet statt si
 
 ---
 
-## Vorgemerkt für spätere Schichten
+## Schicht 3 – Zustand (entschieden 16.12.2026)
 
-- **Schicht 6/7 (P-23-Test, 16.12.2026):**
-  - O-63: Langzeitmessung des Vereinsgeländes über mindestens 15 Saisons, Bericht `p23.md` aus `simlab`, Zielwerte in `data/lab/analyse.ts`.
-  - T-15: Vergleich der Wirtschaft mit/ohne P23.ON auf gleichen Welten.
-  - Danach A-56: Schalter abbauen.
-  - Für den Laufplan: der Mehrjahreslauf läuft gepaart, einmal mit und einmal ohne P23.ON. Schicht 4 liest aus demselben Lauf.
+**Ausgangslage:**
+- P-22: Moral führt, dann Form und Chemie, Fitness wie vorher. Top gegen normal ≈ 1,25 Stärkepunkte, top gegen schwach ≈ 2,5.
+- P-25: Fitness = Kondition × Frische, Zielwerte in `analyse.ts`.
+- P-12: Moral über Kabine und Ruhe im Verein, Zielwerte R21/R23 beschlossen, aber nicht in `analyse.ts`.
+- Schicht 3 ist die erste Schicht mit ganzen Saisons. Hier zeigt sich der Abstand nominell/real (E2.2).
+
+### 1 Fragen
+
+1. **Größe:** Wirkt der Zustand je Größe wie geplant?
+2. **Verteilung:** Ist der Top-Zustand selten? Pendelt die Moral?
+3. **Abstand nominell/real:** Wie groß, woher (Zustand oder Engine)? Daraus folgt das Labor-Ziel aus E2.2.
+4. **Spiralen:** Gibt es Abwärtsspiralen ohne Ausweg (O-52, O-53)? Wie sind Kippen (R21) und Euphorie (R23)? Wie sieht es mit und ohne P-12 aus?
+5. **Belastung:** Lohnt Steuerung? Vielspieler (O-59), Staff-Skala (O-61), Tank (A-54).
+6. **Würfeltabelle:** Rechnet sie wie die Engine (O-45)? Eichung hier.
+7. **Spielbild in der Welt:** Welcher Teil der Abweichungen (O-56) kommt aus dem Zustand?
+8. **Vorschau:** Schicht 8, Teil 2.
+
+### 2 Kennzahlen (Richtwerte)
+
+| Nr. | Kennzahl | Richtwert | Herkunft |
+|---|---|---|---|
+| K3.1 | Wirkung je Größe, top gegen normal | Moral 0,36 · Form 0,24 · Chemie 0,24 · Fitness 0,16 · Torhüter 0,25; Summe 1,1–1,4; je Größe ±30 %; Moral bleibt die größte | P-22 E1/E2 |
+| K3.2 | Top gegen schwach | 2,0–3,0 | P-22 E1 |
+| K3.3 | Team-Spieltage mit Top-Zustand (Fitness und Moral oben) | ≤ 10 % | neu, P-22 „Top ist selten“ |
+| K3.4 | Kabinenstimmung, Extreme > +80 / < −80 | ≤ 5 % der Team-Wochen | R21 |
+| K3.5 | Beziehungen, Fanlieblinge, Events | R21 (einige Freundschaften, 1–2 Feindschaften, 0–2 beste Freunde; 0–2 Fanlieblinge; 1–3 Events im Monat) | R21 |
+| K3.6 | **Abstand p1 real (Welt) minus nominell (Labor neutral)** | **2–4 Punkte** → Labor-Ziel = 66–68 minus Abstand (bei 3: 63–65 %) | neu |
+| K3.7 | Woher der Abstand kommt (Zustand gegen Saisonverlauf) | nur Information | O-51 |
+| K3.8 | Kippende Vereine je Liga und Saison | 1–2; gut gebaute < 10 %; > 70 % bis zur nächsten Saison zurück | R21 |
+| K3.9 | Euphorie | kommt vor, hält selten eine ganze Saison | R23 |
+| K3.10 | Längste Niederlagenserie je Liga und Saison | ≤ 15 (DEL-Recherche) | neu, O-52 |
+| K3.11 | Mit/ohne P-12 (K3.8–K3.10, Heim, Verlängerung) | nur Information | O-52/53/56 |
+| K3.12 | P-25-Zielwerte | wie `analyse.ts` | P-25 |
+| K3.13 | Wert der Steuerung: gut gesteuert gegen schlecht geführt | 0,3–0,5 Stärkepunkte | P-25 F32 (+0,26 / −0,20) |
+| K3.14 | Vielspieler (Ø Eiszeit > 25 min) | wächst über Saisons ≤ 10 % | O-59 |
+| K3.15 | Würfel gegen Engine: p1, Top 4, Punkteabstand | ≤ 1 Punkt | O-45 |
+| K3.16 | Spielbild in der Welt | wie `analyse.ts` (nach DEL-Recherche) | ✓ |
+| K3.17 | Vorschau je Stufe (K8.6) | Bänder hier festlegen | Schicht 8 |
+
+Die Zielwerte aus R21/R23 kommen in der Runde nach `analyse.ts` (Rest von T-07).
+
+### 3 Messung
+
+| Lauf | Wie | Größe | Dauer |
+|---|---|---|---|
+| M3a Labor Größe | neutral, je Größe top/schwach gesetzt; alles top gegen normal/schwach | ≈ 17 × 20.000 | ≈ 15 min |
+| M3b Welt-Basis | 8 Welten × 6 Saisons, alle Messfühler | 48 WS | ≈ 6 min |
+| M3c ohne P-12 | gleiche Welten, P12.ON aus | 48 WS | ≈ 6 min |
+| M3d ohne Zustandswirkung | gleiche Welten, Wirkung des Zustands 0 | 8 × 3 | ≈ 3 min |
+| M3e ohne Steuerung | KI rotiert und schont nicht | 4 × 2 | ≈ 2 min |
+| M3f Würfeltabelle | `simlab eichen`, danach Würfel gegen Engine gepaart | Eichung + 4 × 3 | ≈ 15 min |
+| M3g Einstellrunden | M3b neu (M3a nur bei geänderter Größe) | 2–3 Runden | je ≈ 10 min |
+
+**Werkzeuge zu Beginn** (nur Labor):
+- `--zustand` (Erweiterung von V10);
+- R21/R23-Messfühler aus `p12-rauchtest`/`p12-diagnose` in den Bericht von `simlab`;
+- Vielspieler aus `p25-rauchtest`;
+- Protokoll der Vorschau (M8e);
+- Varianten „Zustand 0“ und „KI ohne Steuerung“.
+
+### 4 Stellschrauben
+
+| Gruppe | Stellschrauben |
+|---|---|
+| Größe im Spiel | `STATE`, `TANK`, `MOOD` (`playerState.ts`) |
+| Dynamik Moral und Kabine | `MORALE`, `MORALE_MIDDLE`, `CHEM`, `REL`, `REL_MATRIX`, `CABIN`, `CALM`, `PSYCHE`, `P12` |
+| Dynamik Form | `FORM_EXP`, `COND` |
+| Belastung | `LOAD`, `COND`, Verletzungen |
+| Würfeltabelle | Eichung (`calibration.json`) |
+
+**Nicht hier:** Engine-Hebel (→ Schicht 2), Anzeige (gesperrt seit Schicht 8).
+
+**Zielkonflikt Größe gegen Abstand:** Nicht die Größe senken, sondern die **Kopplung von Erfolg und Zustand** bremsen. Das sind die Bremsen aus R23 und `FORM_EXP`.
+- Beispiel: Ein Spitzenteam mit 8 Siegen in Folge gewinnt kaum Form, ein Außenseiter mit derselben Serie viel.
+- Ursache und Wirkung, keine Hilfsgröße.
+
+**Verschiebt:**
+- 2: nichts, das Labor ist neutral (Ausnahme Würfeltabelle);
+- 8 Teil 2: Schwellen der Vorschau;
+- 4: Serien, Spreizung, Top 4;
+- 5: Vertragsgespräche, Wechselwünsche, Staff-Preise;
+- 6: Zuschauer, Kosten der Belastung;
+- 7: Entwicklung, Karrieren.
+
+**Am Haltepunkt 1 mit Daten entscheiden:**
+- O-61 Staff-Skala: (a) Generator mit Staff 15–20 oder (b) Wirkungen auf die vorhandene Spanne beziehen;
+- A-54 nur, wenn K3.13 zu klein ist;
+- P12.ON abbauen nach M3c (A-53).
+
+### 5 Einfrieren (nach Freigabe)
+
+- Labor-Ziel aus K3.6 festlegen, 2c kurz nachstellen falls nötig (geplant, E2.2).
+- Würfeltabelle neu geeicht; K3.17-Bänder festgelegt (Schicht 8 Teil 2 erledigt).
+- Danach P12.ON abbauen als reiner Umbau (`check:full --umbau`).
+- **Gesichert:**
+  - R21/R23 und K3.x nach `analyse.ts`;
+  - `calibration.json`;
+  - `check:full --save`;
+  - Spielstände nach Saison 6 (`--sichern 6`);
+  - Git-Tag `t14/schicht-3`.
+- **Gesperrt** für Schicht 4–7: Größe (`STATE`, `TANK`, `MOOD`) und Kopplung (`FORM_EXP`, Kabine, `CALM`).
+
+### 6 Abbruchregel
+
+**Aus Schicht 3 zurück:**
+- **nach 2d:** Spielbild in der Welt verfehlt, und es ist **auch ohne Zustandswirkung** (M3d) daneben;
+- **nach 2c:** Labor außerhalb „66–68 minus Abstand“;
+- **nach 2/1:** Zustand wird im Spiel falsch angewandt (wie B-21) bzw. Absturz;
+- **nach 8 Teil 2:** nur die Schwellen der Vorschau.
+
+**Aus höheren Schichten zurück nach 3:**
+- **4:** Serien, Kippen oder Euphorie häufen sich, und die Ursache ist die Kopplung, nicht die Spreizung;
+- **5:** Wechselwünsche explodieren über die Moral;
+- **6:** Kosten der Belastung sprengen kleine Etats;
+- **7:** Moral oder Form driften über Jahre;
+- **10:** Zustand fühlt sich unwichtig oder dominant an.
+
+Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Größe. Danach Schicht 4 ab dem gesicherten Stand.
+
+### 7 Einsortiert
+
+- **Hierher:**
+  - T-12 Phase 6 und 7;
+  - O-51 (Saison-Teil);
+  - O-52, O-53, O-54, O-56;
+  - A-53;
+  - O-59, O-61;
+  - A-54;
+  - Rest von A-49;
+  - O-45;
+  - T-07 (Teil Ruhe im Verein);
+  - Schicht 8 Teil 2.
+- **Anderswo:**
+  - O-34 → 6;
+  - A-32 → 5;
+  - A-47, A-52, B-24 → 9.
+
+---
+
+## Schicht 4 – Saison und Liga (geplant)
+
+### 1 Fragen
+
+1. **Tabelle:**
+   - Sieht die Tabelle aus wie DEL? Gemeint sind Punkteabstand Erster–Letzter, Top 4 gegen Bottom 4, Meistervielfalt.
+   - Hat das Schlusslicht noch Chancen (O-60)?
+2. **Playoffs:** Gewinnt der Favorit eine Serie so oft wie in der DEL? Kann ein Außenseiter durchkommen (Zielbild P-22)?
+3. **Auf- und Abstieg:**
+   - Wie viele Wechsel gibt es je Saison und Liga?
+   - Stimmen Ligagrößen, Nachrücker, neue Vereine und Zwangsabstieg (Rest von B-25)?
+   - Hält ein Aufsteiger die Klasse (O-34)?
+4. **Auflagen:** Wie oft greifen Aufstiegslizenz (Kontostand ≥ 0, Gehälter ≤ 105 % des Rahmens), Hallen-Standard, U23-Mindeststandard (K-18) und die Prestige-Erwartung (P-23, Liga 1)? Greifen sie spürbar, aber nicht willkürlich?
+5. **Startwelt:** Ist die Spreizung der Stärke je Liga richtig? Ein Verein darf in Saison 1 nicht fast in jeder Welt chancenlos sein (O-60, Tübingen).
+
+### 2 Kennzahlen (Richtwerte)
+
+| Kennzahl | Richtwert | Herkunft |
+|---|---|---|
+| Punkte/Spiel Erster minus Letzter (`ppgSpread`) | 0,9–1,6 | ✓; DEL 2024/25: 2,17 − 0,98 = 1,19 |
+| Top 4 gegen Bottom 4 (`top4`), Anteil Verlängerung (`top4Ot`) | 74–80 % · 15–25 % | ✓ |
+| Verschiedene Meister in 10 Saisons (`champs`) | ≥ 4 | ✓ |
+| **Schlusslicht: Punkte je Spiel** | ≥ 0,8 | neu; DEL 2024/25 Letzter 0,98 |
+| Längste Niederlagenserie | ≤ 15 (wie K3.10) | neu |
+| **Playoff-Serien, die der Schlechter-Platzierte gewinnt** | 20–35 % | neu, in der DEL-Recherche bestätigen |
+| Aufsteiger hält die Klasse (`promoSurvive`) | Liga 1 60–80 %, Liga 2 70–90 % | ✓ |
+| Zwangsabstiege je Welt und 10 Saisons | ≤ 1 | ✓ |
+| **Lizenz verweigert** je Liga und Saison | kommt vor, selten (0–1) | neu |
+| **Auf-/Abstiege je Saison** wie im Ligaformat, Ligagrößen immer 14/14/12/14 | genau | neu, zusätzlich Dauerprüfung V7 |
+
+### 3 Messung
+
+| Lauf | Größe | Dauer |
+|---|---|---|
+| M4a Welt ab Start | 8 Welten × 10 Saisons, alle Messfühler | ≈ 8 min |
+| M4b Auflagen am Standbild | Lizenz, Hallen-/U23-Standard, Prestige-Erwartung je Verein an den Ständen nach Saison 3 und 6 aufrufen (wie T-10 B2) | Cloud, Minuten |
+| M4c Spreizung der Startwelt | 2–3 Varianten des Generators, 4 × 4 gepaart | je ≈ 3 min |
+| M4d Einstellrunden | M4a neu | je ≈ 8 min |
+
+### 4 Stellschrauben
+
+- Spreizung der Startwelt (Generator `data`);
+- `LICENCE` (`config/season.ts`);
+- Mindeststandards Halle (`venue.ts`) und U23 (`young.ts`/`youth.ts`);
+- Prestige-Erwartung (`grounds.ts`).
+
+**Nicht hier:** Engine (2), Zustand (3).
+
+**Verschiebt:** 5 (Markt der Aufsteiger), 6 (Einnahmen je Liga, Insolvenzen), 7.
+
+### 5 Einfrieren (nach Freigabe)
+
+`check:full --save`, Stände nach Saison 10 sichern, Git-Tag `t14/schicht-4`.
+
+### 6 Abbruchregel
+
+- Tabelle zu steil, obwohl die Spreizung stimmt: **2c** (wenn der Labor-Wert zu hoch ist) bzw. **3** (wenn der Abstand zu groß ist).
+- Serien und Spiralen aus der Kopplung: **3**.
+- Absturz, falsche Ligagröße: **1**.
+
+### 7 Einsortiert
+
+- Rest von B-25;
+- O-60 (mit 2c);
+- O-34;
+- Zielbild Außenseiter aus P-22;
+- DEL-Recherche (Playoffs, Serien).
+
+---
+
+## Schicht 5 – Kader und Markt (geplant)
+
+### 1 Fragen
+
+1. **Preise:**
+   - Stimmt das Gehaltsniveau je Liga und Segment, etwa junge Deutsche gegen beste Jahre, Ausländer?
+   - Kauft mehr Gehaltsrahmen spürbar Stärke (O-27)?
+2. **Rahmen und freies Geld:**
+   - Nutzen die Vereine ihren Rahmen?
+   - Bringt die KI freies Geld in den Kader? Reiche Vereine ohne Erfolg sollen in den Sport investieren (O-58).
+3. **KI-Kader:**
+   - Größe und Positionen (Rest von O-57);
+   - Spielertypen über die Jahre (K8.5);
+   - eigene Spieler verlängern statt Vereinslose vorzuholen (A-32 beobachten).
+4. **U23 und Förderlizenz:**
+   - Drei Reihen gegen Platzhalter (O-33);
+   - Förderspieler zählen bei beiden Vereinen (A-46, Entscheidung zu Beginn);
+   - vereinslose junge Deutsche (O-47).
+5. **Staff-Markt:** Preise, falls die Staff-Skala in Schicht 3 geändert wurde (O-61).
+
+### 2 Kennzahlen (Richtwerte)
+
+| Kennzahl | Richtwert | Herkunft |
+|---|---|---|
+| Gehaltsrahmen ausgeschöpft (`budgetUse`) | 90–100 % | ✓ |
+| Personalkosten-Anteil | 55–65 % | ✓ |
+| Marktpreise je Liga, Gehalt Spitze (`sal9`) | wie Bericht `simlab` | ✓ (Bänder in der Runde setzen) |
+| **Rücklagen reich und erfolglos:** Vereine mit Polster > 30 % vom Umsatz ohne Playoffs in 2 Saisons | selten (≤ 5 % der Vereine) | neu, O-58 |
+| **Rahmen +15 % kauft Stärke** | ≥ +0,3 Stärkepunkte in Liga 1 | neu, O-27 (heute +0,02 bis +0,29) |
+| Vereinslose junge Deutsche mit Stärke 9–11 | ≤ 2 je Welt | neu, O-47 (heute 6,8) |
+| Verlängerungen eigener Spieler je Welt und Saison | ≈ Stand vor B-12 (≈ 290) | neu, A-32 |
+| Preis je Spielertyp über die Saisons (K8.5) | ≤ 1,5× | Schicht 8 |
+
+### 3 Messung
+
+| Lauf | Größe | Dauer |
+|---|---|---|
+| M5a Welt | 8 × 10 (oder ab Stand Saison 3), alle Messfühler | ≈ 8 min |
+| M5b Strategie-Lauf | `nur-gehaelter`, `standard`, `plus-nachwuchs`, `kontrolle` (A-06, T-10 D6), 3 × 8 | ≈ 15 min |
+| M5c Wertansatz der KI | am Standbild: Auswahlwert, Marktgehalt, Stärke, Typ (wie T-10 B1/B2) | Cloud, Minuten |
+| M5d Rahmen +15 % | `simlab verein`, gepaart | ≈ 5 min |
+| M5e Einstellrunden | M5a neu | je ≈ 8 min |
+
+### 4 Stellschrauben
+
+- `market.ts` (Preise, Segmente);
+- Gehaltsrahmen und Einmalgeld (`economy.ts`);
+- Schwellen der KI (Zusatzplätze +1,0 → z. B. 0,5, Sommertausch, laufende Verträge ersetzen; O-58);
+- `young.ts`/`youth.ts` (K-18);
+- `agents.ts`.
+
+**Nicht hier:** Anzeige-Gewichte (gesperrt, sonst zurück nach 8).
+
+**Verschiebt:** 6 (Personalkosten, Polster), 7 (Jugend, Drift), 4 (Spreizung über Jahre).
+
+### 5 Einfrieren (nach Freigabe)
+
+`check:full --save`, Git-Tag `t14/schicht-5`.
+
+### 6 Abbruchregel
+
+- Ein Spielertyp ist systematisch zu billig, und die Ursache ist die Anzeige: **8**.
+- Wechselwünsche über die Moral: **3**.
+- Absturz: **1**.
+
+### 7 Einsortiert
+
+- O-58, O-27, O-47, O-33;
+- A-46 (Entscheidung zu Beginn);
+- A-32 (beobachten; Lösung bleibt bei P-14);
+- A-06 (Strategie-Lauf, Hebel Ticketpreise/Kaderpolitik);
+- Rest von O-57;
+- T-07 (Teil Ausland).
+
+---
+
+## Schicht 6 – Wirtschaft (geplant)
+
+### 1 Fragen
+
+1. **Ergebnis je Liga:** Jahresüberschuss, Polster, Verlust, Minus, Insolvenzen.
+2. **Eskalation:** Flattern zwischen Stufe 1 und 2 in Liga 3 (O-48), mehr Stufe 2 und Transfersperren mit K-18 (O-34).
+3. **Geldsenke P-23:**
+   - Was bauen die Vereine über 15 Saisons? Was kostet der Unterhalt?
+   - Wann greift der Vertrauensabzug (O-63)?
+   - Wie ändert sich die Wirtschaft mit gegen ohne P-23 (T-15)?
+4. **Investitionen:** Zahlen sich Halle, Geschäftsstelle und Akademie aus (Rest von O-35)?
+5. **Zuschauer:** Auslastung je Liga.
+6. **Geldfluss:** Wo entsteht oder verschwindet Geld in der Welt? Das ist der Hilfsgrößen-Verdacht.
+7. **Neugründungen in Liga 3:** Laufen sie mindestens 3 Jahre ohne große Probleme (O-32)?
+
+### 2 Kennzahlen (Richtwerte)
+
+| Kennzahl | Richtwert | Herkunft |
+|---|---|---|
+| Jahresüberschuss in % vom Umsatz (`result`) | 1–3 % | ✓ |
+| Vereine mit Verlust / im Minus | ≤ 50 % / ≤ 25 % | ✓ |
+| Insolvenzen und Zwangsabstiege je Welt und 10 Saisons | ≤ 1 | ✓ |
+| Polster | ≤ 20 % | T-08 |
+| Auslastung (`fill`) | Liga 1 78–86 · Liga 2 74–82 · Liga 3 68–76 % | ✓ |
+| **Flattern:** Vereinssaisons mit ≥ 5 Wechseln Stufe 1/2 | ≤ 3 % | neu, O-48 (heute 11 %) |
+| **P-23:** Bausumme Viertelfinalist ≈ 3 Mio. €, Dauermeister ≈ 15 Mio. €, Unterhalt ≈ 1,8 Mio. €/Saison; Unterhalt ≤ 10 % des Gehaltsrahmens der Spitze; in Liga 2/3 kein Abzug | Konzept K-19 | neu, O-63 |
+| **T-15:** Kontostand Liga 1 mit/ohne P-23 | Polster der Spitze sinkt merklich, Insolvenzen gleich | neu |
+| Geldfluss: Geld, das ohne Buchung entsteht oder verschwindet | 0 | T-10 Stufe 0.6 |
+
+### 3 Messung
+
+| Lauf | Größe | Dauer |
+|---|---|---|
+| M6a Welt mit P-23 gegen ohne (T-15), 15 Saisons wegen Erwartung und Legenden | 8 × 15 je Variante | ≈ 2 × 10 min |
+| M6b Finanz-Diagnose | `finanz-diagnose`, `betrieb-report`, `stadion-report` auf M6a | Cloud, Minuten |
+| M6c Eskalation am Standbild | Saisonrisiko × Restsaison gegen `LEAD.HYSTERESIS` (O-48) | Cloud |
+| M6d Einstellrunden | 8 × 10 | je ≈ 8 min |
+
+M6a ist zugleich der erste Blick auf Schicht 7.
+
+### 4 Stellschrauben
+
+- `economy.ts`, `sponsors.ts`, `stadium.ts`, `venue.ts`, `business.ts`;
+- `lead.ts` (`HYSTERESIS`), `board.ts`;
+- `grounds.ts` (P-23: Preise, Unterhalt, Erwartung).
+
+**Verschiebt:** 5 (Rahmen), 7 (Stadion, Akademie).
+
+### 5 Einfrieren (nach Freigabe)
+
+Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:full --save`, Git-Tag `t14/schicht-6`.
+
+### 6 Abbruchregel
+
+- Personalkosten aus dem Markt: **5**.
+- Kosten der Belastung: **3**.
+- Absturz oder Buchung geht nicht auf: **1**.
+
+### 7 Einsortiert
+
+- O-48, O-34;
+- O-63, T-15, A-56;
+- O-35 (Rest Investitionen);
+- O-32 (Nachkontrolle);
+- A-06 (Teil Ticketpreise);
+- T-07 (Teil Stadion).
+
+---
+
+## Schicht 7 – Mehrjahres-Welt (geplant)
+
+### 1 Fragen
+
+1. **Drift:** Steigt oder fällt die Stärke der Welt über 15 Saisons (O-31)? Plateau oder Dauertrend? Welche Ursache: Nachwuchs, Raumausbau, Entwicklung, Potenzial nach P-27?
+2. **Jugend:** Kommen genug gute junge Deutsche nach? Lohnt die Akademie? Wirken die Kooperationen (K-18)?
+3. **Stadion und Gelände:** Ausbau und Auslastung über die Jahre; Ruhmeshalle und Legenden ab Saison 11 (P-23).
+4. **Gefüge:** Dynastien, Meistervielfalt, Altersstruktur, Gleichschritt der KI (alle bauen zugleich).
+5. **Spielertypen über die Jahre:** Baut die KI nur einen Typ auf (Schicht 8)?
+
+### 2 Kennzahlen (Richtwerte)
+
+| Kennzahl | Richtwert | Herkunft |
+|---|---|---|
+| Stärke-Drift (`strDrift`) | −0,5 bis +0,5 je Liga, Welt ±0,2 | ✓ / O-31 |
+| Verschiedene Meister in 10 Saisons | ≥ 4 | ✓ |
+| Durchschnittsalter | ≈ 26–27 | Basis 26,7 |
+| **Eigengewächse im Kader Liga 1** | 15–25 % | neu, T-07 Jugend |
+| **Gute junge Deutsche (U23, Stärke ≥ Ligaschnitt)** je Saison | stabil, kein Trend | neu, T-07 |
+| **Stadion:** Anteil Vereine mit Ausbau in 15 Saisons; Auslastung bleibt im Band | Ausbau kommt vor, Auslastung ✓ | neu, T-07 Stadion |
+| P-23 über 15 Saisons | wie Schicht 6 | O-63 |
+
+### 3 Messung
+
+| Lauf | Größe | Dauer |
+|---|---|---|
+| M7a Welt | 8 × 15 (Basis aus M6a nach Freigabe 6) | ≈ 10 min |
+| M7b Ursachen der Drift | 3 Varianten (Nachwuchs halbiert, Raumausbau aus, Entwicklung −10 %), je 4 × 15 gepaart | ≈ 3 × 5 min |
+| M7c Einstellrunden | 8 × 15 | je ≈ 10 min |
+
+### 4 Stellschrauben
+
+`development.ts`, `training.ts`, `youth.ts`, `young.ts`, `youthFund.ts`, Akademie, `stadium.ts`, Generator.
+
+**Verschiebt:** über die Jahre alles. Deshalb kommt der Wechselwirkungs-Check hier mit 8 × 15.
+
+### 5 Einfrieren (nach Freigabe)
+
+`check:full --save`, Git-Tag `t14/schicht-7`.
+
+### 6 Abbruchregel
+
+- Drift aus dem Markt: **5**.
+- Moral- oder Formdrift: **3**.
+- Gleichschritt nach Spielertyp: **8**.
+
+### 7 Einsortiert
+
+- O-31 (T-09);
+- Wirkung von O-62 über Jahre;
+- T-07 (Teile Jugend, Stadion);
+- O-63 (Legenden).
+
+---
+
+## Schicht 9 – Oberfläche (geplant, läuft neben 2–7)
+
+**Ziel:** Alle Seiten und Menüs (51 Ansichten, 34 Seiten-Touren) mit dem Blick eines kritischen Game-UI-Designers prüfen.
+
+**Start:** sobald die Oberflächen von P-23 stehen.
+
+### Vorgehen
+
+1. **Spielstände für die Zustände:** aus den Läufen der Runde sichern. Gebraucht werden:
+   - Saisonstart, Saisonmitte, Wechselfrist, Playoffs, Sommer (jede Phase);
+   - Krise und Euphorie;
+   - Manager in Liga 1 und Liga 3;
+   - leerer Kader nach Abgängen.
+2. **Bildschirmfotos aller Ansichten** in diesen Zuständen, am großen Bildschirm und in Handybreite. Über den eingebauten Browser der Desktop-App: Vorschau oder veröffentlichte Seite, Spielstand laden.
+3. **Prüfliste:**
+   - Konsistenz des TV-Looks (`aufbau.md`), Typografie, Abstände, Farben;
+   - leere und Fehler-Zustände;
+   - Tooltips und Seiten-Touren;
+   - Texte ohne Engine-Zahlen;
+   - Lesbarkeit auf dem Handy;
+   - Bedienwege: Wie viele Klicks bis zur häufigen Entscheidung?
+4. **Befundliste nach Schwere** (stört das Spiel / sieht unfertig aus / Feinschliff). Matthias entscheidet, was vor R-1 kommt.
+
+### Einsortiert
+
+- B-16, B-17, B-18, B-19, B-20, B-22, B-24, A-52 (P-24, Pflicht vor Schicht 10);
+- A-47 (Symbole im TV-Look).
+
+### Rechenzeit
+
+Keine. CSS-Änderungen mit Bildschirmfotos vorher/nachher (`CLAUDE.md`).
+
+---
+
+## Schicht 10 – Spielgefühl (geplant)
+
+- **Matthias spielt** eine Saison und einen Sommer (T-05). Vorschlag: einmal als Favorit in Liga 1 und einmal als Außenseiter in Liga 2 oder 3.
+- **Leitfragen:**
+  - Sind Entscheidungen spürbar?
+  - Sind Taktik, Zustand und Markt nachvollziehbar?
+  - Lohnt das Hinschauen auf die Einzelwerte (E8.1)?
+  - Ist der Sommer zu lang oder zu kurz?
+  - Gibt es zu viele Meldungen?
+  - Macht es Spaß?
+- **Eindrücke** als O-Einträge. Claude ordnet jeden Eintrag einer Schicht zu. Ein Rücksprung nur, wenn die Ursache eindeutig in einer freigegebenen Schicht liegt.
+- Rechenzeit: keine.
+
+---
+
+## Schicht 11 – Architektur und Struktur (geplant, ganz am Ende)
+
+- **Neutraler Prüf-Chat** nach dem Muster der Architektur-Reviews 1–5.
+- **Prüfliste:**
+  - Architekturtest ohne Ausnahmen, Bereiche und Importrichtung;
+  - Zahlen nur in `config/`, Inhalte als Daten, Befehlsliste;
+  - Schalter abgebaut (P12, P23; `AST_VIS`-Rest);
+  - toter Code (`stellschrauben-inventur`);
+  - Leitplanken App/Multiplayer/Länder;
+  - `aufbau.md` und `parameter.md` aktuell;
+  - Laufzeit von `check:full` und einer Saison (O-49).
+- **Korrekturen nur als reiner Umbau** mit gleichem Fingerabdruck (`check:full --umbau`), damit die Kalibrierung gültig bleibt.
+- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49.
+
+---
+
+## Abschluss – neue Grundlage R-1
+
+1. **Ein langer Lauf:** 16 Welten × 25 Saisons, alle Messfühler, ≈ 1 h. Er zeigt Plateau oder Dauertrend, späte Effekte (Legenden, Förderverträge) und seltene Fehler.
+2. **Bericht** gegen alle Richtwerte, Freigabe durch Matthias.
+3. **Gesichert wird:**
+   - `check:full --save`;
+   - `calibration.json`;
+   - Richtwerte in `analyse.ts`;
+   - `sim-ergebnisse/grundlage-r1/`;
+   - Git-Tag `baseline/r1`;
+   - `kalibrierung.md`.
+4. **Deploy** auf Matthias' „Deploy“. Damit ist R-1 spielfähig.
+
+---
+
+## Rollen und Übergaben
+
+| Wer | Macht | Übergabe |
+|---|---|---|
+| **Runde-Chat** (einer, Startprompt `docs/t14-startprompt.md`) | Messen, Auswerten, Vorschläge nach Schema, Stellschrauben drehen, kleine Fehler (Größe S) selbst beheben, Wechselwirkungs-Check, Doku | Zweig `t14-runde`; hält die Zeile „Spiellogik“ im Arbeitsstand; Haltepunkte an Matthias |
+| **Bau-Chat** (bei Bedarf) | Logik- und Engine-Änderungen ab Größe M (z. B. Torhüter-Engine aus 2a, Regeln der KI aus 5) | eigener Zweig von `t14-runde`, Rückgabe per Merge; der Runde-Chat pausiert die betroffene Schicht |
+| **UI-Chat** (Schicht 9) | Bildschirmfotos, Befundliste, CSS- und Ansichts-Korrekturen | eigener Zweig, keine Spiellogik; Zustände aus den Spielständen der Runde |
+| **Prüf-Chat** (neutral) | zweimal: nach Schicht 2 + 8 (Engine-Stand) und als Schicht 11 | liest nur, Bericht nach `docs/` |
+| **Matthias** | Soll je Spielwert (E2.3), Freigaben je Schicht, Schicht 10 spielen, Urteil Schicht 9, „Deploy“ | – |
+
+**Deploy gebündelt:**
+- nach Schicht 2 + 8;
+- nach 3 + 4;
+- nach 5–7;
+- am Abschluss.
+
+Vorher jeweils der Rücksprungzweig `release/vX`.
+
+---
+
+## Alte T-Einträge (Vorschlag, zur Entscheidung)
+
+| Eintrag | Geht auf in | Vorschlag |
+|---|---|---|
+| T-05 Playtesting | Schicht 10 | schließen („aufgegangen in T-14“) |
+| T-06 Gesamtlauf 8 × 15 | Abschluss | schließen |
+| T-07 Zielwerte Jugend, Stadion, Ruhe, Ausland | Schichten 3, 5, 6, 7 | schließen |
+| T-09 Stärke-Drift | Schicht 7 | schließen |
+| T-12 Engine-Vollprüfung Phase 5–8 | Schichten 1, 2, 3 | schließen; Bericht und Aktionsliste bleiben als Grundlage |
+| T-13 Tuning-Runde | ganze Runde, Anzeige in Schicht 8 | schließen |
+| T-15 Vergleich mit/ohne P-23 | Schicht 6 | bleibt als Teilschritt unter T-14 |
+
+Die zugehörigen Beobachtungen hängen ab 16.12.2026 an T-14, mit der Schicht im nächsten Schritt.
