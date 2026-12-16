@@ -61,7 +61,7 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 
 ---
 
-## Schicht 1 – Fundament (Entwurf; offen: E1.1–E1.3)
+## Schicht 1 – Fundament (entschieden 16.12.2026)
 
 Schicht 1 prüft **Regeln**, nicht Werte. Wert-Exploits gehören in ihre Schicht: dominante Taktik → 2, billige Spieler mit unsichtbaren Werten → 8, „nur Gehälter“ → 6.
 
@@ -95,14 +95,14 @@ Schicht 1 prüft **Regeln**, nicht Werte. Wert-Exploits gehören in ihre Schicht
 - Bau abbrechen und Erstattung kassieren (Halle und Prestigebauten)
 - Prestigebau verfallen lassen und billig renovieren
 - Coaching-Wechsel im Spiel ohne Grenze
-- Laden plus kleine Änderung (E1.1)
+- ~~Laden plus kleine Änderung~~ – hingenommen (E1.1)
 
 ### 3 Messung
 
 | Lauf | Werkzeug | Größe | Dauer |
 |---|---|---|---|
 | M1 Engine-Fundament | T-12-Kette Phase 1 (1.1–1.3, 1.5) | ≈ 0,5 Mio. Spiele | Laptop ≈ 30 min |
-| M2 Rauchlauf Welt | `simlab` mit Dauerprüfungen, `--sichern 1,2` | 16 Welten × 3 Saisons | Laptop ≈ 5 min |
+| M2 Rauchlauf Welt | `simlab` mit Dauerprüfungen, `--sichern 1,2` | 8 Welten × 3 Saisons (E1.2) | Laptop ≈ 3 min |
 | M3 Speichern/Laden | V8 | 1 Welt | Cloud ≈ 3 min |
 | M4 Affentest | V9 | 4 Welten × 3 Saisons | Laptop ≈ 10 min |
 | M5 Exploit-Sonden | am Standbild aufrufen (wie T-10 B6) | – | Cloud, Minuten |
@@ -140,11 +140,11 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 
 **Annahme zur Zuordnung der T-12-Phasen:** Phase 5 → Schicht 1, Phase 6 und 7 → Schicht 3, Phase 8 → Abschluss Schicht 2/3.
 
-### Offene Entscheidungen
+### Entscheidungen
 
-- **E1.1 Laden plus kleine Änderung ergibt ein anderes Ergebnis:** hinnehmen? Empfehlung: ja, wie in Einzelspieler-Managern üblich.
-- **E1.2** Rauchlauf 16 × 3 statt 8 × 3?
-- **E1.3** Affentest bauen? Er ist als V9 in P-27 vorgesehen.
+- **E1.1** Laden plus kleine Änderung ergibt ein anderes Ergebnis: **hingenommen**, kein Exploit. Neu ansehen, wenn mehrere Spielstände (Multiplayer o. Ä.) kommen.
+- **E1.2** Rauchlauf **8 Welten × 3 Saisons**. Er ist ein Rauchtest; seltene Fehler fängt zusätzlich der lange Mehrjahreslauf (Schicht 7), weil die Dauerprüfungen dort mitlaufen.
+- **E1.3** Affentest wird gebaut, als V9 in P-27.
 
 ---
 
