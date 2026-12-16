@@ -69,8 +69,11 @@ export const INJ = {
    * höchstens REHAB_EXTRA_MAX Tage; bei Abbruch anteilig. Spanne REHAB_EXTRA 0–0,4 (P-25 F26, F36)
    */
   REHAB_EXTRA: 0.15, REHAB_EXTRA_MIN: 2, REHAB_EXTRA_MAX: 10,
-  /** Plätze beim Physio: ein Platz, je einer mehr ab diesen Werten (1–20) – also 1–7 → 1, 8–14 → 2, 15–20 → 3 (P-25 F17) */
-  REHAB_SLOTS_FROM: [8, 15],
+  /**
+   * Plätze beim Physio: ein Platz, je einer mehr ab diesen Werten (1–20) – also 1–7 → 1, 8–12 → 2, 13–20 → 3.
+   * Dritter Platz ab 13 statt 15 (Matthias 16.12.2026): Der beste Physio der Startwelt hat 14, Liga 1 liegt bei 10–14. (P-25 F17)
+   */
+  REHAB_SLOTS_FROM: [8, 13],
   /** Spezialklinik: Preis je Spieler und Tag in Euro, fest; Aufbau ohne Verlängerung; Spanne 500–3000 (P-25 F34 a) */
   CLINIC_PER_DAY: 1500,
   /** Fitness: unter FIT_LOW_BELOW bzw. FIT_MID_BELOW höheres Risiko */

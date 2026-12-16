@@ -386,7 +386,8 @@ describe('Verletzungen und Aufbau (P-25 Schritt 4)', () => {
     expect(rehabCapacity(physio(w0, null), club0.id)).toBe(0);
     expect(rehabCapacity(physio(w0, 70), club0.id)).toBe(1);
     expect(rehabCapacity(physio(w0, 80), club0.id)).toBe(2);
-    expect(rehabCapacity(physio(w0, 150), club0.id)).toBe(3);
+    expect(rehabCapacity(physio(w0, 125), club0.id)).toBe(2);
+    expect(rehabCapacity(physio(w0, 130), club0.id)).toBe(3);
   });
 
   it('Aufbau mit dem Physio: später zurück, spielt nicht, Kondition mit Halten-Ziel; Abbruch nach der Hälfte = halbe Verlängerung', () => on(() => {
