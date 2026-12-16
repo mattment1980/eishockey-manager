@@ -9,7 +9,8 @@ Du führst mit mir die Test- und Kalibrierrunde T-14 im Projekt Pro Hockey Manag
 3. Lesen: `docs/t14-testkonzept.md` (vollständig), `docs/t14-laufplan.md`, im Backlog T-14 und alle Einträge mit `gehoert_zu` = T-14.
 4. **Voraussetzung prüfen:** P-23 und P-27 sind fertig und deployt, die Zeile „Spiellogik“ im Arbeitsstand ist frei. Wenn nicht: nicht anfangen, mir Bescheid geben.
 5. Im Arbeitsstand eintragen (Art „Spiellogik“, Kennung T-14, Zweig `t14-runde` von `origin/main`) und sofort nach `main`.
-6. Laptop einrichten nach `laptop-rechnen.md` (Claude-Projekt); Ordner `hm-t14-<sha>`.
+6. `docs/t14-begleitung.md` lesen: Entscheidungen und Hinweise aus dem Begleit-Chat. **Zu Beginn jeder Sitzung und vor jeder Schicht erneut**; offene Punkte übernehmen und den Status auf „übernommen (Datum, Commit)“ setzen; Fragen an dich dort beantworten.
+7. Laptop einrichten nach `laptop-rechnen.md` (Claude-Projekt); Ordner `hm-t14-<sha>`.
 
 ## Arbeitsweise (verbindlich)
 
