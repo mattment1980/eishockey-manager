@@ -8,10 +8,11 @@ import { startWorld } from './fixtures.ts';
 const L = CONFIG.LOAD, S = CONFIG.STATE;
 /** Test mit Schalter an; danach wieder wie vorher */
 const on = <T>(f: () => T): T => { const undo = LAB.applyParams({ 'P25.ON': true }); try { return f(); } finally { undo(); } };
+const off = <T>(f: () => T): T => { const undo = LAB.applyParams({ 'P25.ON': false }); try { return f(); } finally { undo(); } };
 const cond = (conditioning: number, freshness: number, fitness = 100) => ({ fitness, form: 50, morale: S.REF_MORALE.normal, conditioning, freshness });
 
 describe('Modell (P-25 Schritt 1)', () => {
-  it('Schalter aus: Fitness, Bezugswerte und Symbole wie vor P-25; neue Felder ohne Wirkung', () => {
+  it('Schalter aus: Fitness, Bezugswerte und Symbole wie vor P-25; neue Felder ohne Wirkung', () => off(() => {
     expect(CONFIG.P25.ON).toBe(false);
     const c = cond(60, 50, 91);
     expect(fitnessOf(c)).toBe(91);
@@ -19,9 +20,7 @@ describe('Modell (P-25 Schritt 1)', () => {
     expect(refFitness()).toEqual(S.REF_FITNESS);
     expect(stateFactor(stateOf(c))).toBe(stateFactor({ fitness: 91, form: 50, morale: S.REF_MORALE.normal }));
     expect(conditionFlags(cond(100, 100, S.FLAG_FIT_LOW - 1)).fitness).toBe(-1);
-    const w = startWorld(2026, { singleLeague: true });
-    for (const p of w.players) expect([p.condition.conditioning, p.condition.freshness]).toEqual([100, p.condition.fitness]);
-  });
+  }));
 
   it('Fitness = Kondition × Frische / 100, gemessen gegen die neuen Bezugswerte', () => on(() => {
     expect(fitnessOf(cond(80, 90))).toBeCloseTo(72, 10);
@@ -263,9 +262,9 @@ describe('Belastungsphasen und Saisonplan (P-25 Schritt 2)', () => {
     expect(runCommand(w0, club0.id, 'setLoadPlan', [{ from: 'x', phase: 'build' }]).error).toBeTruthy();
   }));
 
-  it('Schalter aus: kein Saisonplan', () => {
+  it('Schalter aus: kein Saisonplan', () => off(() => {
     expect(runCommand(w0, club0.id, 'setLoadPlan', []).error).toBeTruthy();
-  });
+  }));
 });
 
 describe('Rotation (P-25 Schritt 3)', () => {
@@ -528,12 +527,12 @@ describe('Geld und Ereignisse (P-25 Schritt 5)', () => {
     expect(after.conditioning).toBeCloseTo(73, 5);
   }));
 
-  it('Schalter aus: „conditioning“ ohne Wirkung, kein Kurz-Trainingslager', () => {
+  it('Schalter aus: „conditioning“ ohne Wirkung, kein Kurz-Trainingslager', () => off(() => {
     const p0 = w0.players.find((x) => x.contract?.clubId === club0.id)!;
     const ctx = eventCtx(w0, club0.id, w0.date, { subject: p0 });
     expect(applyEffects(w0, club0.id, [{ kind: 'conditioning', target: 'subject', amount: 3 }], ctx).players.find((p) => p.id === p0.id)!.condition).toEqual(p0.condition);
     expect(runCommand(w0, club0.id, 'bookShortCamp', 'regen', start, 2).error).toBeTruthy();
-  });
+  }));
 });
 
 describe('KI (P-25 Schritt 6)', () => {

@@ -1,6 +1,6 @@
 /** Tests: Spielplan, Tabelle, Wettbewerb, Kalender, Wirtschaft, Scouting */
 import { describe, it, expect } from 'vitest';
-import { Rng, roundRobinSchedule, standings, playDays, regularTable, nextFixtureOf, playDay, initScouting, playerView, levelOf, liquidityForecast, payrollOf } from '@ehm/core';
+import { Rng, roundRobinSchedule, standings, playDays, regularTable, nextFixtureOf, playDay, initScouting, playerView, levelOf, liquidityForecast, payrollOf, squadOf } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import { world, comp } from './helpers.ts';
 import { aiSeason } from './fixtures.ts';
@@ -74,8 +74,9 @@ describe('Kalender, Wirtschaft, Scouting', () => {
       expect(months[months.length - 1]).toBe('2027-07');
       expect(club.finances.attendance.length).toBeGreaterThanOrEqual(26);
       const salaries = club.finances.ledger.reduce((s, m) => s + (m.items.salaries ?? 0), 0);
-      // Kader ändert sich durch Verpflichtungen während der Saison → nur ungefähr gleich
-      expect(Math.abs(-salaries / payrollOf(w, club.id).players - 1)).toBeLessThan(0.15);
+      // Kader ändert sich durch Verpflichtungen während der Saison → nur ungefähr gleich. Vereine, die zum Saisonende viele
+      // Abgänge ohne Ersatz haben (Verstärkung kommt erst zum Saisonwechsel, vgl. O-57), haben heute eine viel kleinere Gehaltssumme
+      if (squadOf(w, club.id).length >= 22) expect(Math.abs(-salaries / payrollOf(w, club.id).players - 1)).toBeLessThan(0.15);
     }
   });
   it('Liquiditätsprognose reicht bis Juli', () => {

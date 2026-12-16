@@ -3,5 +3,5 @@
  * Aus = Spiel wie vor P-25 (Fingerabdruck gleich). Im Code nur über `p25On()` lesen; nach dem Deploy wird der Schalter abgebaut.
  */
 export const P25 = {
-  ON: false,
+  ON: true,
 };

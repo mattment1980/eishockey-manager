@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
+import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
@@ -106,8 +106,8 @@ describe('Grundeigenschaften (P-12)', () => {
   it('Athlet erholt sich schneller, Karrierist zieht es zu größeren Vereinen (a4b)', () => {
     const w0 = startWorld(2026);
     const p0 = w0.players.find((p) => p.contract && p.position !== 'G')!;
-    const tired = (traits: { id: 'athlet' | 'karrierist'; strength: number }[]) => ({ ...w0, players: w0.players.map((p) => (p.id === p0.id ? { ...p, traits, condition: { ...p.condition, fitness: 60 } } : p)) });
-    const fit = (w: typeof w0) => recoverFitness(w, 1).players.find((p) => p.id === p0.id)!.condition.fitness;
+    const tired = (traits: { id: 'athlet' | 'karrierist'; strength: number }[]) => ({ ...w0, players: w0.players.map((p) => (p.id === p0.id ? { ...p, traits, condition: { ...p.condition, fitness: 60, freshness: 60 } } : p)) });
+    const fit = (w: typeof w0) => freshOf(recoverFitness(w, 1).players.find((p) => p.id === p0.id)!.condition);
     expect(fit(tired([{ id: 'athlet', strength: 80 }]))).toBeGreaterThan(fit(tired([])));
     // Angebot eines Vereins aus einer höheren Liga: Karrierist bewertet es höher
     const own = w0.clubs.find((c) => c.id === p0.contract!.clubId)!;

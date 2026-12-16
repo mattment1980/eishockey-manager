@@ -356,7 +356,8 @@ describe('Z-3: Entwicklung in zwei Schritten', () => {
   it('Notenschnitt wirkt auf die Saisonbewertung (S-23): gute Saison wird nicht abgewertet', async () => {
     const { developSummerPart, compOf, setComp } = await import('@ehm/core');
     const c = compOf(base, me)!;
-    const cands = base.players.filter((p) => p.contract?.clubId === me && p.position !== 'G' && ageOn(p.birthDate, base.date) <= 29).slice(0, 8);
+    // alle Feldspieler bis 29: Bei wenigen Kandidaten nahe am Potenzial entscheidet sonst die Rundung
+    const cands = base.players.filter((p) => p.contract?.clubId === me && p.position !== 'G' && ageOn(p.birthDate, base.date) <= 29);
     const withGrade = (g: number) => {
       const regular = { ...c.stats.regular };
       const post = { ...c.stats.post };

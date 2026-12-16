@@ -1,6 +1,7 @@
 /** Tests: Spiel-Labor und Würfeltabelle (Simulationsumgebung, Lieferung 3) */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import { fitnessOf } from '@ehm/core';
 import { BUCKETS, F, MATCH_KPIS, bucketOf, drawState, calibrateLevel, compareMatches, drawResult, gamesNeeded, leagueTeams, logit, matchKpis, mirrorTeam, modTeam, playMatches, winChance, type LevelCalibration, type Rec } from '@ehm/sim';
 
 const liga = (from: number, count: number) => playMatches({ kind: 'spiel', scenario: 'liga', level: 2, worldSeed: 2026, from, count });
@@ -22,7 +23,7 @@ describe('Spiel-Labor', () => {
     const b = modTeam(t, { backupGoalie: true, fitness: 80, tactics: { tempo: 'slow' } });
     expect(b.plan.goalies[0]).toBe(t.plan.goalies[1]);
     expect(b.plan.goalies[1]).toBe(t.plan.goalies[0]);
-    expect(b.players.every((p) => p.condition.fitness === 80)).toBe(true);
+    expect(b.players.every((p) => Math.abs(fitnessOf(p.condition) - 80) < 1e-9)).toBe(true);
     expect(b.plan.tactics.tempo).toBe('slow');
     expect(b.plan.tactics.forecheck).toBe(t.plan.tactics.forecheck);
     expect(b.players[0].skater).toBe(t.players[0].skater);

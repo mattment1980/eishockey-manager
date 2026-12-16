@@ -141,7 +141,8 @@ describe('Gehaltsmarkt (P-08)', () => {
     const me = w.clubs.find((c) => c.controller.type === 'human')!.id;
     const keep = free[0];
     w = { ...w, scouting: { ...w.scouting, [me]: { ...(w.scouting[me] ?? { knowledge: {}, watch: [] }), watch: free.slice(1, 4).map((p) => p.id) } }, market: { ...w.market, offers: [{ id: 'o-test', playerId: keep.id, clubId: me, status: 'open', terms: {} as never, date: w.date, forSeason: w.season, raises: 0 } as never] } };
-    const p1 = free[1];
+    // ein Spieler ohne Auslandsboden (Importspieler fallen nur bis zum Preis im Ausland)
+    const p1 = free.slice(1).find((p) => p.nationalities[0] === 'DE')!;
     const full = marketSalary(w, p1);
     let x = w;
     const months = ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'];

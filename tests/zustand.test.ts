@@ -1,13 +1,15 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, dayStrength, teamStrength, drainFactor, expectedGame, scoreEffect, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor } from '@ehm/core';
+import { CONFIG, conditionFlags, dayStrength, teamStrength, drainFactor, expectedGame, scoreEffect, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor, withFitness, refFitness, freshOf, fitnessOf } from '@ehm/core';
 import { world, input } from './helpers.ts';
 
 const S = CONFIG.STATE;
+/** Bezugswerte der Fitness, gegen die die Engine misst (P-25: Kondition × Frische) */
+const REF = refFitness();
 const c = (fitness: number, morale: number, form = 50) => ({ fitness, morale, form });
-const normal = c(S.REF_FITNESS.normal, S.REF_MORALE.normal, S.REF_FORM.normal);
-const top = c(S.REF_FITNESS.top, S.REF_MORALE.top, S.REF_FORM.top);
-const weak = c(S.REF_FITNESS.weak, S.REF_MORALE.weak, S.REF_FORM.weak);
+const normal = c(REF.normal, S.REF_MORALE.normal, S.REF_FORM.normal);
+const top = c(REF.top, S.REF_MORALE.top, S.REF_FORM.top);
+const weak = c(REF.weak, S.REF_MORALE.weak, S.REF_FORM.weak);
 
 describe('Zustand zu Spielbeginn (P-22 Schritt 1)', () => {
   it('normaler Zustand ist neutral, top und schwach treffen die eingestellten Größen', () => {
@@ -23,20 +25,20 @@ describe('Zustand zu Spielbeginn (P-22 Schritt 1)', () => {
   });
 
   it('schwächstes Glied: topfit mit schwacher Moral ist schlechter als beides normal', () => {
-    expect(stateFactor(c(S.REF_FITNESS.top, S.REF_MORALE.weak))).toBeLessThan(stateFactor(c(S.REF_FITNESS.normal, S.REF_MORALE.normal)));
-    expect(stateFactor(c(S.REF_FITNESS.weak, S.REF_MORALE.top))).toBeLessThan(stateFactor(c(S.REF_FITNESS.normal, S.REF_MORALE.normal)));
+    expect(stateFactor(c(REF.top, S.REF_MORALE.weak))).toBeLessThan(stateFactor(c(REF.normal, S.REF_MORALE.normal)));
+    expect(stateFactor(c(REF.weak, S.REF_MORALE.top))).toBeLessThan(stateFactor(c(REF.normal, S.REF_MORALE.normal)));
   });
 
   it('ein Wert allein bringt wenig: hochmotiviert bei normaler Fitness ≈ ein Drittel der vollen Bereitschaft', () => {
-    const r = readiness(c(S.REF_FITNESS.normal, S.REF_MORALE.top));
+    const r = readiness(c(REF.normal, S.REF_MORALE.top));
     expect(r).toBeGreaterThan(0.25);
     expect(r).toBeLessThan(0.45);
-    expect(readiness(c(S.REF_FITNESS.top, S.REF_MORALE.top))).toBeCloseTo(1, 10);
+    expect(readiness(c(REF.top, S.REF_MORALE.top))).toBeCloseTo(1, 10);
   });
 
   it('alle Werte top ergibt das Maximum der Bezugswerte', () => {
     const t = stateFactor(top);
-    for (const x of [c(99, 85, 50), c(95, 85, 65), c(99, 60, 65), c(97, 80, 60)]) expect(stateFactor(x)).toBeLessThan(t);
+    for (const x of [c(REF.top, S.REF_MORALE.top, S.REF_FORM.normal), c(REF.normal, S.REF_MORALE.top, S.REF_FORM.top), c(REF.top, S.REF_MORALE.normal, S.REF_FORM.top), c(REF.top - 2, S.REF_MORALE.top - 5, S.REF_FORM.top - 5)]) expect(stateFactor(x)).toBeLessThan(t);
   });
 
   it('Torhüter (T-1): Zustand verschiebt die Tagesform, nicht die Werte; die Form führt', () => {
@@ -49,10 +51,10 @@ describe('Zustand zu Spielbeginn (P-22 Schritt 1)', () => {
 
   it('Anzeige „aktuell“ und Engine nutzen dieselbe Quelle', () => {
     const p = world.players.find((x) => x.position === 'C')!;
-    expect(effectiveRating({ ...p, condition: { ...p.condition, ...top } }, 100)).toBeCloseTo(100 * stateFactor(top), 10);
+    expect(effectiveRating({ ...p, condition: withFitness({ ...p.condition, morale: top.morale, form: top.form }, top.fitness) }, 100)).toBeCloseTo(100 * stateFactor(top), 10);
     const g = world.players.find((x) => x.position === 'G')!;
     // Torhüter: Grundwert + Verschiebung der Tagesform in Punkten, so wie sie in der Torchance wirkt (÷ K_G je 20 Punkte)
-    expect(effectiveRating({ ...g, condition: { ...g.condition, form: 70 } }, 100)).toBeCloseTo(100 + (goalieShift({ ...g.condition, form: 70 }) * 20) / CONFIG.K08.K_G, 10);
+    expect(effectiveRating({ ...g, condition: { ...g.condition, form: 70 } }, 100)).toBeCloseTo(100 + (goalieShift({ fitness: fitnessOf(g.condition), morale: g.condition.morale, form: 70 }) * 20) / CONFIG.K08.K_G, 10);
   });
 
   it('Form des Torhüters wirkt im Spiel (gleicher Startwert, nur die Form anders)', () => {
@@ -80,7 +82,7 @@ describe('Schätzung des Trainers (P-22 Schritt 2)', () => {
     // Bereitschaft so wählen, dass base × (stateFactor − 1) = dev × 10: nur über die Form (additiv, linear)
     const s = (dev * 10) / base / (dev >= 0 ? S.FORM_UP : S.FORM_DOWN);
     const form = S.REF_FORM.normal + s * (s >= 0 ? S.REF_FORM.top - S.REF_FORM.normal : S.REF_FORM.normal - S.REF_FORM.weak);
-    return { p: { ...p, condition: { ...p.condition, fitness: S.REF_FITNESS.normal, morale: S.REF_MORALE.normal, form } }, base };
+    return { p: { ...p, condition: withFitness({ ...p.condition, morale: S.REF_MORALE.normal, form }, REF.normal) }, base };
   };
   const shown = (dev: number, grid: number) => { const { p, base } = at(dev); return Math.round(estimatedRating(p, grid, base)) / 10; };
 
@@ -120,9 +122,9 @@ describe('Schätzung des Trainers (P-22 Schritt 2)', () => {
     // Reihe-4-Center auf praktisch denselben Nennwert bringen (minimal schwächer, damit keine Gleichheit entscheidet), dann den Erstreihen-Center leicht müde machen
     const same = (p: typeof roster[number], skater: typeof p.skater) => ({ ...p, skater });
     const lc = byId.get(lastC)!, fc = byId.get(firstC)!;
-    const fresh = same({ ...lc, condition: { ...lc.condition, fitness: S.REF_FITNESS.normal, morale: S.REF_MORALE.normal, form: S.REF_FORM.normal } }, Object.fromEntries(Object.entries(fc.skater).map(([k, v]) => [k, v * 0.997])) as typeof fc.skater);
-    const tiredFit = S.REF_FITNESS.normal - 3;
-    const tired = { ...fc, condition: { ...fc.condition, fitness: tiredFit, morale: S.REF_MORALE.normal, form: S.REF_FORM.normal } };
+    const fresh = same({ ...lc, condition: withFitness({ ...lc.condition, morale: S.REF_MORALE.normal, form: S.REF_FORM.normal }, REF.normal) }, Object.fromEntries(Object.entries(fc.skater).map(([k, v]) => [k, v * 0.997])) as typeof fc.skater);
+    const tiredFit = REF.normal - 3;
+    const tired = { ...fc, condition: withFitness({ ...fc.condition, morale: S.REF_MORALE.normal, form: S.REF_FORM.normal }, tiredFit) };
     // Abweichung des Müden in Stärkepunkten: klein (zwischen feinstem und gröbstem halben Raster)
     const dev = (estimatedRating(tired, 0.0001) - nominal) / 10;
     expect(dev).toBeLessThan(-S.GRID_STEPS.at(-1)! / 2);
@@ -223,10 +225,10 @@ describe('Spielmoral (P-22 Schritt 4)', () => {
 describe('Symbole (P-22 Schritt 8)', () => {
   it('auffällige Werte: Schwellen aus der Konfiguration, Moral mit den Schwellen der Spielmoral', () => {
     const S = CONFIG.STATE, M = CONFIG.MOOD;
-    expect(conditionFlags({ form: 50, morale: (M.HIGH + M.LOW) / 2, conditioning: 100, freshness: 100, fitness: 95 })).toEqual({ form: 0, morale: 0, fitness: 0 });
-    expect(conditionFlags({ form: S.FLAG_FORM_HIGH, morale: M.HIGH, conditioning: 100, freshness: 100, fitness: S.FLAG_FIT_HIGH })).toEqual({ form: 1, morale: 1, fitness: 1 });
-    expect(conditionFlags({ form: S.FLAG_FORM_LOW - 1, morale: M.LOW - 1, conditioning: 100, freshness: 100, fitness: S.FLAG_FIT_LOW - 1 })).toEqual({ form: -1, morale: -1, fitness: -1 });
-    expect(conditionFlags({ form: S.FLAG_FORM_LOW, morale: M.LOW, conditioning: 100, freshness: 100, fitness: S.FLAG_FIT_LOW })).toEqual({ form: 0, morale: 0, fitness: 0 });
+    expect(conditionFlags({ form: 50, morale: (M.HIGH + M.LOW) / 2, conditioning: 100, freshness: 90, fitness: 95 })).toEqual({ form: 0, morale: 0, fitness: 0 });
+    expect(conditionFlags({ form: S.FLAG_FORM_HIGH, morale: M.HIGH, conditioning: 100, freshness: S.FLAG_FRESH_HIGH, fitness: S.FLAG_FIT_HIGH })).toEqual({ form: 1, morale: 1, fitness: 1 });
+    expect(conditionFlags({ form: S.FLAG_FORM_LOW - 1, morale: M.LOW - 1, conditioning: 100, freshness: S.FLAG_FRESH_LOW - 1, fitness: S.FLAG_FIT_LOW - 1 })).toEqual({ form: -1, morale: -1, fitness: -1 });
+    expect(conditionFlags({ form: S.FLAG_FORM_LOW, morale: M.LOW, conditioning: 100, freshness: S.FLAG_FRESH_LOW, fitness: S.FLAG_FIT_LOW })).toEqual({ form: 0, morale: 0, fitness: 0 });
   });
 });
 
@@ -239,17 +241,18 @@ describe('Überlastung nach dem Spiel (P-22 T-3)', () => {
   /** Fitnessverlust nach dem Spiel für Stürmer und Verteidiger bei `min` Minuten Eiszeit (Start 90, ohne Grenzen) */
   const loss = (min: number) => {
     const w = structuredClone(world);
-    for (const p of w.players) if (p.id === fw.id || p.id === df.id) p.condition = { ...p.condition, fitness: 90 };
+    for (const p of w.players) if (p.id === fw.id || p.id === df.id) p.condition = { ...p.condition, fitness: 90, freshness: 90, conditioning: 75 };
     const result = { ...base, playerStats: base.playerStats.map((s) => (s.playerId === fw.id || s.playerId === df.id ? { ...s, toi: min * 60 } : s)) };
-    const after = updateCondition(w, [{ fixture: { id: 'f-t3', home: home.id, away: away.id } as never, result }]);
-    const get = (id: string) => 90 - after.players.find((p) => p.id === id)!.condition.fitness;
+    const after = updateCondition(w, [{ fixture: { id: 'f-t3', home: home.id, away: away.id, date: world.date } as never, result }]);
+    const get = (id: string) => 90 - freshOf(after.players.find((p) => p.id === id)!.condition);
     return { f: get(fw.id), d: get(df.id) };
   };
   const sf = (p: typeof fw) => 1.15 - Math.round(p.skater.stamina / 10) / 70;
 
   it('unter der Schwelle wie bisher, darüber je Minute OVERLOAD_PER_MIN mehr; Stürmer und Verteidiger getrennt', () => {
     const below = loss(C.OVERLOAD_FROM_F - 3);
-    expect(below.f).toBeCloseTo(Math.round((C.OVERLOAD_FROM_F - 3) * C.DRAIN_PER_MIN * sf(fw) * 10) / 10, 1);
+    // P-25: Verbrauch auf die Frische (bei Kondition 75 ohne Zu- oder Abschlag), auf ganze Punkte gerundet
+    expect(below.f).toBeCloseTo((C.OVERLOAD_FROM_F - 3) * C.DRAIN_PER_MIN * sf(fw), 0);
     const atF = loss(C.OVERLOAD_FROM_F), overF = loss(C.OVERLOAD_FROM_F + 2);
     expect(overF.f - atF.f).toBeCloseTo(2 * (C.DRAIN_PER_MIN + C.OVERLOAD_PER_MIN) * sf(fw), 0);
     // Verteidiger: bei der Stürmer-Schwelle + 2 noch unter seiner eigenen Schwelle → nur der lineare Verlust
@@ -295,7 +298,7 @@ describe('Form gegen Erwartung (P-22 T-4)', () => {
       const line = { goals: 1, assists: 0, plusMinus: 1, xg: 0.5, pim: 0, toi: 18 * 60, team: 0 as const };
       const result = { ...r, playerStats: r.playerStats.map((x) => (x.playerId === fw.playerId ? { ...x, ...line } : x)) };
       // gleiche Partie-Kennung: Rauschen gleich, der Unterschied kommt nur aus der Erwartung
-      const after = updateCondition(w, [{ fixture: { id: 'f-t4', home: home.id, away } as never, result }]);
+      const after = updateCondition(w, [{ fixture: { id: 'f-t4', home: home.id, away, date: world.date } as never, result }]);
       return after.players.find((p) => p.id === fw.playerId)!.condition.form;
     };
     expect(formAfter(weak.id)).toBeLessThan(formAfter(strong.id));
@@ -335,14 +338,14 @@ describe('Spielstand-Effekt (P-22 T-5)', () => {
 describe('Tagesstärke der Würfeltabelle (P-22 Schritt 9)', () => {
   const t = input(world.clubs.find((c) => c.leagueId === world.leagues[0].id)!.id);
   const roster = t.players, plan = t.plan;
-  const withState = (m: number, f: number, fit: number) => new Map(roster.map((p) => [p.id, { ...p, condition: { ...p.condition, morale: m, form: f, fitness: fit } }]));
-  const N = S.REF_MORALE.normal, F = S.REF_FORM.normal, FIT = S.REF_FITNESS.normal;
+  const withState = (m: number, f: number, fit: number) => new Map(roster.map((p) => [p.id, { ...p, condition: withFitness({ ...p.condition, morale: m, form: f }, fit) }]));
+  const N = S.REF_MORALE.normal, F = S.REF_FORM.normal, FIT = REF.normal;
 
   it('normaler Zustand = Nennwert; besser/schlechter verschiebt in dieselbe Richtung', () => {
     const normal = withState(N, F, FIT);
     expect(dayStrength(plan, normal)).toBeCloseTo(teamStrength(plan, normal), 6);
     expect(dayStrength(plan, withState(S.REF_MORALE.top, S.REF_FORM.top, FIT))).toBeGreaterThan(teamStrength(plan, normal));
-    expect(dayStrength(plan, withState(S.REF_MORALE.weak, S.REF_FORM.weak, S.REF_FITNESS.weak))).toBeLessThan(teamStrength(plan, normal));
+    expect(dayStrength(plan, withState(S.REF_MORALE.weak, S.REF_FORM.weak, REF.weak))).toBeLessThan(teamStrength(plan, normal));
   });
 
   it('Torhüter zählt über die Tagesform (wie effectiveRating)', () => {

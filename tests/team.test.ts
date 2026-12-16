@@ -52,15 +52,15 @@ describe('Zustand, Eingespieltheit, Sommerpause (vor M7)', async () => {
     const fx = comp(day.world)!.fixtures.filter((f) => f.day === 1);
     // direkt nach dem Spiel (ohne Erholung bis zum nächsten Termin)
     w = core.updateCondition(w, fx.map((f) => ({ fixture: f, result: day.results[f.id] })));
-    const tired = w.players.filter((p) => p.contract && p.condition.fitness < 95);
+    const tired = w.players.filter((p) => p.contract && core.freshOf(p.condition) < 95);
     expect(tired.length).toBeGreaterThan(20);
     const forms = new Set(w.players.filter((p) => p.contract).map((p) => p.condition.form));
     expect(forms.size).toBeGreaterThan(50);
     const rested = core.recoverFitness(w, 6);
     const p = tired[0];
-    expect(rested.players.find((x) => x.id === p.id)!.condition.fitness).toBeGreaterThan(p.condition.fitness);
+    expect(core.freshOf(rested.players.find((x) => x.id === p.id)!.condition)).toBeGreaterThan(core.freshOf(p.condition));
     // aktuelle Stärke: müder Spieler liegt unter seinem Grundwert
-    const exhausted = { ...p, condition: { ...p.condition, fitness: 70, form: 50, morale: 50 } };
+    const exhausted = { ...p, condition: core.withFitness({ ...p.condition, form: 50, morale: 50 }, core.refFitness().weak) };
     expect(core.effectiveRating(exhausted)).toBeLessThan(core.overall(exhausted));
   });
 
