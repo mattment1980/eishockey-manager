@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude UI-Chat (Cloud) | Oberfläche | T-14 (Schicht 9) | Oberfläche prüfen: Bestandsaufnahme, Spielstände, Fotos, Befundliste `docs/t14-ui-befunde.md` | `t14-ui` | 16.12.2026 23:55 |
