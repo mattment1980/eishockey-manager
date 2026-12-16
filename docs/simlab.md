@@ -285,6 +285,14 @@ Werkzeug für T-14 Schicht 1–3: Einzelspiele in Spiegel- und Ligaszenarien mit
 - **Phasen 2–4** (Variantenläufe): Die Variantenlisten erzeugen `varianten2.ts` … `varianten4n.ts` aus dem aktuellen Stand (`scripts/t12/phase*-varianten.json`); die Listen und Ergebnisse vom 14.12. liegen auf dem Zweig `engine-vollpruefung` und gelten nur für den damaligen Stand.
 - Große Läufe auf Matthias' Laptop in einem eigenen Unterordner (Projekt `laptop-rechnen.md`).
 
+## Affentest (`scripts/affentest.ts`, P-27 V9)
+
+Werkzeug für T-14 Schicht 1: Ein Manager-Verein ruft je Spieltag (Sommer: je Tag) zufällige Eingaben aus `core/flow/commandList.ts` auf, je zur Hälfte mit gültigen und ungültigen Werten (fremde und unbekannte Kennungen, Zahlen außerhalb der Spanne, erfundene Auswahl, falsches Datum, selten falscher Typ). Nach jedem Schritt: Dauerprüfungen (`LAB.invariants`), Schema und Querverweise des Spielstands.
+
+- **Aufruf:** `npx tsx scripts/affentest.ts [--schritte 60] [--eingaben 4] [--seed 1] [--eine-liga] [--aus affentest-ergebnisse]` → `<aus>/seed-<n>/bericht.md` / `.json`: Abstürze, kaputte Spielstände (erstes Auftreten je Befund mit den Eingaben des Schritts), Eingaben ohne Wirkung und ohne Meldung.
+- Die Argumenttypen jeder Eingabe liest das Skript mit dem TypeScript-Compiler aus `commandList.ts` – neue Eingaben sind ohne Pflege dabei.
+- **Probelauf** 16.12.2026: eine Liga 60 Schritte 26 s, alle Ligen 15 Schritte 31 s. Befunde siehe Backlog (P-27).
+
 ## K-18 Jugend (Stufe 2)
 
 - **Varianten** über die Stellschrauben `YOUNG.*` (Katalog „Nachwuchs (K-18)“), z. B. `'{"YOUNG.FEE_SCALE":2}'` oder `'{"YOUNG.COOP_MAX":2}'`.
