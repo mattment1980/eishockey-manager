@@ -111,7 +111,9 @@ export const LOAD = {
    * Kurz-Trainingslager (je AI_CAMP_DAYS Tage). Bezahlt wird nur, was über der Untergrenze des Kontokorridors Platz hat, und nur
    * ohne Eskalation. (P-25 F18)
    */
-  AI_DIAGNOSTICS: { title: 3, semifinal: 3, quarterfinal: 2, prePlayoffs: 1, survival: 0 } as Record<string, number>,
+  // Diagnostik: KI kauft sie nicht (Matthias 16.12.2026) – im Messlauf ohne Wirkung auf Fitness, roten Bereich und Verletzte,
+  // weil die Bremse bei normaler Belastung fast nie greift; Spanne je Ziel 0–3. Vorher 3 / 3 / 2 / 1 / 0.
+  AI_DIAGNOSTICS: { title: 0, semifinal: 0, quarterfinal: 0, prePlayoffs: 0, survival: 0 } as Record<string, number>,
   AI_CAMPS: { title: 2, semifinal: 2, quarterfinal: 1, prePlayoffs: 0, survival: 0 } as Record<string, number>,
   AI_CAMP_DAYS: 4,
   /** KI bucht „Regeneration“ statt „Teambuilding“, wenn die erwartete Frische vor dem nächsten Spiel unter diesem Wert liegt oder die Playoffs anstehen; Spanne 80–95 */

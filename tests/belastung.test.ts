@@ -545,18 +545,25 @@ describe('KI (P-25 Schritt 6)', () => {
   it('Etat: Diagnostik und Kurz-Trainingslager nach Saisonziel, nur mit Polster und ohne Eskalation', () => {
     const club = (goal: Club['seasonGoal'], planEnd: number, stage = 0) => ({ ...ai, seasonGoal: goal, lead: lead(planEnd, stage) });
     const camp = L.SHORT_CAMP.COST_PER_DAY * L.AI_CAMP_DAYS;
+    // Vorgabe: KI ohne Diagnostik, nur Kurz-Trainingslager
+    expect(loadBudgetFor(club('title', 1_000_000))).toEqual({ diagnostics: 0, camps: 2, cost: 2 * camp });
+    expect(loadBudgetFor(club('quarterfinal', 1_000_000))).toEqual({ diagnostics: 0, camps: 1, cost: camp });
+    // der Mechanismus mit Diagnostik-Stufen je Saisonziel bleibt (Stellschraube)
+    const undo = LAB.applyParams({ 'LOAD.AI_DIAGNOSTICS': { title: 3, semifinal: 3, quarterfinal: 2, prePlayoffs: 1, survival: 0 } });
+    try {
     expect(loadBudgetFor(club('title', 1_000_000))).toEqual({ diagnostics: 3, camps: 2, cost: L.DIAGNOSTICS_COST[2] + 2 * camp });
     expect(loadBudgetFor(club('title', 100_000 + L.DIAGNOSTICS_COST[1] + 5_000))).toEqual({ diagnostics: 2, camps: 0, cost: L.DIAGNOSTICS_COST[1] });
     expect(loadBudgetFor(club('title', 100_000))).toEqual({ diagnostics: 0, camps: 0, cost: 0 });
     expect(loadBudgetFor(club('title', 1_000_000, 2))).toEqual({ diagnostics: 0, camps: 0, cost: 0 });
     expect(loadBudgetFor(club('survival', 1_000_000))).toEqual({ diagnostics: 0, camps: 0, cost: 0 });
     expect(loadBudgetFor(club('quarterfinal', 1_000_000))).toEqual({ diagnostics: 2, camps: 1, cost: L.DIAGNOSTICS_COST[1] + camp });
+    } finally { undo(); }
   });
 
   it('Wochenrunde: plant einmal je Saison und zieht die Kosten vom Plan ab', () => on(() => {
     const w = withClub({ ...w0, date: first }, (c) => ({ ...c, seasonGoal: 'title', lead: lead(1_000_000) }));
     const a = aiLoadWeek(w, first), ca = a.clubs.find((c) => c.id === ai.id)!;
-    expect(ca.diagnostics).toBe(3);
+    expect(ca.diagnostics ?? 0).toBe(0);
     expect(ca.loadMoney).toMatchObject({ season: w0.season, camps: 2, planned: true });
     expect(ca.lead!.planEnd).toBe(1_000_000 - loadBudgetFor({ ...ai, seasonGoal: 'title', lead: lead(1_000_000) }).cost);
     const b = aiLoadWeek(a, addDays(first, 7));
