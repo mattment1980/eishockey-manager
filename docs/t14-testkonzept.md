@@ -213,6 +213,12 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 - **E1.1** Laden plus kleine Änderung ergibt ein anderes Ergebnis: **hingenommen**, kein Exploit. Neu ansehen, wenn mehrere Spielstände (Multiplayer o. Ä.) kommen.
 - **E1.2** Rauchlauf **8 Welten × 3 Saisons**. Er ist ein Rauchtest; seltene Fehler fängt zusätzlich der lange Mehrjahreslauf (Schicht 7), weil die Dauerprüfungen dort mitlaufen.
 - **E1.3** Affentest wird gebaut, als V9 in P-27.
+- **E1.4** (Matthias 17.12.2026) Eingaben robust nach **Variante c**: Jede Eingabe prüft ihre Werte selbst, in ihrem Teilsystem, und meldet Ungültiges; dazu in `runCommand` nur ein Absturz-Netz (Absturz → Meldung, Welt unverändert). Begründung: Regel am Ort der Eingabe (ein Ort je Thema), das Netz fängt Übersehenes; eine Schemaprüfung nach jeder Eingabe wäre zu teuer und bleibt in Affentest und Tests. Eine Meldung bekommen nur wirklich ungültige Werte; „nichts zu tun“ bei gültigem Wert bleibt still.
+- **E1.5** (Matthias 17.12.2026) In der Nacht 16./17.12. nur L1 (Welt-Rauchlauf und Prüfkette Phase 1); Nacht 1 mit L2 + L3 erst, wenn die Varianten-Listen zu Beginn von Schicht 2 stehen. Der große Affentest (M4) läuft nach der Reparatur.
+
+### Ergebnis (in Arbeit)
+
+- **1a Bestandsaufnahme Affentest** (17.12.2026, `docs/t14-laeufe.md`): siehe Backlog B-26–B-30, A-57. Neu gegenüber P-27: Absturz `setBusiness`, Ausländergrenze überschritten (B-29), NaN an Spielern (B-30).
 
 ## Schicht 2 – Einzelspiel (entschieden 16.12.2026)
 
