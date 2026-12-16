@@ -52,6 +52,7 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 | V6 | `scripts/t12` vom Zweig `engine-vollpruefung` nach `main` holen und an P-26/P-25 anpassen | Stand 14.12., vor P-26 und P-25; Werkzeug für Schicht 1–3 |
 | V7 | Dauerprüfungen in `lab/probe.ts` ergänzen: Mindestbesetzung je Position (mindestens 2 Torhüter), Ligagröße je Liga, Tabelle passt zu den Ergebnissen, Prestigebauten nie auf Kredit (P-23, Regel der KI) | Jeder Lauf fängt V1 dann selbst. P-23 hat vor dem Deploy nur einen Rauchtest. |
 | V8 | Test Speichern → Laden → Weiterspielen: an mehreren Punkten sichern, über `exportWorldJson`/`importWorldJson` laden, weiterspielen; Ergebnis gleich wie durchgehend | Die Rundreise ist heute nur an der Startwelt geprüft. |
+| V10 | Labor-Option `--neutral`: Mannschaften im Spiel-Labor mit neutralem Zustand (Fitness, Form, Moral, Chemie mit Wirkung 1,0; Tank im Spiel bleibt) | Messgrundlage Schicht 2 (E2.1) |
 | V9 | Affentest: Manager-Verein ruft je Tag zufällige Eingaben aus `commandList` mit gültigen und ungültigen Werten auf, Dauerprüfungen nach jedem Tag | `eingaben.test` prüft Vereinszugehörigkeit und Plan, keine Spannen. |
 
 ### A4 Nicht vorher
@@ -145,6 +146,121 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 - **E1.1** Laden plus kleine Änderung ergibt ein anderes Ergebnis: **hingenommen**, kein Exploit. Neu ansehen, wenn mehrere Spielstände (Multiplayer o. Ä.) kommen.
 - **E1.2** Rauchlauf **8 Welten × 3 Saisons**. Er ist ein Rauchtest; seltene Fehler fängt zusätzlich der lange Mehrjahreslauf (Schicht 7), weil die Dauerprüfungen dort mitlaufen.
 - **E1.3** Affentest wird gebaut, als V9 in P-27.
+
+## Schicht 2 – Einzelspiel (entschieden 16.12.2026)
+
+**Ausgangslage** (Labor, Liga 1, Spieltag 39, nach P-26 E15; Welt aus E17):
+
+| Kennzahl | heute | Ziel | Richtung |
+|---|---|---|---|
+| Tore/Spiel | 6,60 | 5,6–6,0 | runter |
+| 10+ Tore | 14,8 % | ≤ 7 % | runter |
+| Verlängerung | 15,0 % | 20–25 % | rauf |
+| Heimsiege | 54,2 % | 55–60 % | leicht rauf |
+| 3+ Tore Unterschied (Welt) | ≈ 44 % | 33–39 % | runter |
+| Ein-Tor-Spiele (Welt) | ≈ 35 % | 41–47 % | rauf |
+
+Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve bringen mehr enge Spiele und mehr Verlängerungen.
+
+**Vier Blöcke in fester Reihenfolge:**
+
+- **2a Spielerwerte:** Wirkung je Wert und Position (Sturm, Abwehr, Torhüter), normale Schwankung und Extreme.
+- **2b Taktik:** einebnen (B22), tote Wahlen (B23), Eingespieltheit über 90 (B24, Rest O-50).
+- **2c Stärkekurve:** Favorit +1/+3, Abnahmetest Abwehr (B21 nachprüfen).
+- **2d Torniveau und Spielbild:** zuletzt, weil `THR` heikel ist (B15) und 2b das Torniveau verschiebt.
+
+### 1 Fragen
+
+- **2a:** Welche Werte wirken groß, klein oder gar nicht, je Position? Passt das zur Eishockey-Logik?
+- **2b:** Gibt es eine Taktik oder Kombination, die immer gewinnt? Welche Wahl bleibt ohne Folge?
+- **2c:** Wie stark entscheidet die Kaderstärke ein Spiel? Kann die Abwehr ein Spiel gewinnen?
+- **2d:** Sieht ein Spiel aus wie DEL? Gemeint sind Torzahl, Spannung, Verlängerung, Heimvorteil und Überzahl.
+
+### 2 Kennzahlen und Zielwerte
+
+- **Vorhanden** (`analyse.ts`): Tore, 10+, Verlängerung, Heim, Ein-Tor, 3+, Fangquote, Torhüterwechsel, 6+ Gegentore, p1, p3.
+- **Neu:**
+  - Einfluss je Spielwert (2a);
+  - beste Option und Kombination gegen den Standard (2b);
+  - Abnahmetest Abwehr 48–52 % (2c);
+  - Überzahlquote 17–22 %, Strafminuten 6–9 je Team, Tore ins leere Tor 0,3–0,5 (2d; bisher nur in `kalibrierung.md`).
+- **E2.2 Stärkekurve – zwei Zielwerte:**
+  - **Welt** (reale Kennzahl, Saison mit Zustand): p1 **66–68 %**. Das ist bewusst etwas steiler als die bisherigen 64–66 %.
+  - **Labor nominell:** Arbeitsziel = Welt-Ziel minus Abstand nominell/real. Bei heute rund 4 Punkten Abstand sind das etwa 62–64 %.
+  - Endgültig wird das Labor-Ziel, sobald Schicht 3 den Abstand festlegt.
+  - Zu beobachten in Schicht 4: Top 4 gegen Bottom 4 (74–80 %) bei Welt-p1 um 68 %. Laut E17 lag es dort bei 82–85 %; der Rest hängt an der Spreizung der Startwelt.
+- **E2.5 DEL-Recherche:** Vor 2d werden die Bänder mit drei DEL-Hauptrunden bestätigt (ohne Simulation). Mehrere Zielwerte stammen noch aus der alten Engine (10+, Ein-Tor, 3+).
+  - Anker: DEL 2024/25, Letzter 51 Punkte in 52 Spielen (0,98 je Spiel), Erster 113 Punkte.
+
+### 3 Messung (Laptop, Werkzeug T-12 nach P-27)
+
+- **E2.1:** Das Labor misst mit **neutralem Zustand**: Fitness, Form, Moral, Chemie mit Wirkung 1,0. Der Tank im Spiel bleibt, er gehört zur Engine.
+  - Labor-Option `--neutral` = V10 in P-27.
+  - Grund: Sonst verstellt jede Einstellung in Schicht 3 rückwirkend das Labor.
+
+| Lauf | Größe | Dauer |
+|---|---|---|
+| M2a Spielerwerte: 22 Feldspielerwerte × Sturm/Abwehr + 7 Torhüterwerte; Stufen ±10 %, ±1 Streuung, ×0,5, ×2, Extrem | ≈ 300 Varianten × 10.000 Spiele | ≈ 2 h |
+| M2b Taktik-Matrizen wie Phase 4, danach 2–3 Einstellrunden | 4,4 Mio., dann je ≈ 1 Mio. | ≈ 2 h 40 + 2 × 40 min |
+| M2c/d Raster Stärkekurve und Torniveau, wie P-26 E15 | 20–40 Einstellungen × 20.000 × 4 Welten | ≈ 45 min |
+| M2e Kontrolle: 3 Ligen, Saisonstart und Spieltag 39 | `simlab spiel` | Cloud ≈ 20 min |
+
+**Haltepunkte:** nach 2a (Tabelle zu den Werten), nach 2b (Taktik-Vorschlag), nach 2c/d (Einstellung zur Freigabe).
+
+### 4 Stellschrauben und was sie darüber verschieben
+
+| Block | Stellschrauben | verschiebt |
+|---|---|---|
+| 2a | `K08_W.*`, Gewichte der Bedrängnis | Anzeige (8), Marktpreise (5), KI-Kader |
+| 2b | Taktik-Tabellen, `THR_point`/`slot`/`netFront` | Torniveau (2d) |
+| 2c | `K_G`, `K08.K`, `PRESS.K` | Tabelle, Serien, Top 4 (4) |
+| 2d | `THR`, `TSCALE`, `T_CLEAR`, leeres Tor, `HOME_K`, `PEN` | Spielbild in der Welt (3/4) |
+
+**Entscheidungen zu den Blöcken:**
+
+- **E2.3 Einfluss-Klassen**, gemessen bei +1 Streuung des Werts:
+  - groß ≥ 3 Punkte Siegchance;
+  - klein 1–3 Punkte;
+  - kein < 1 Punkt (Messgenauigkeit).
+  - Vor der Messung legt Matthias je Wert ein **Soll** fest. Nachgestellt wird nur, wo Soll und Ist auseinanderliegen.
+- **E2.4 Taktik:**
+  - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
+  - Konter über Kreuz bleiben.
+  - Tote Wahlen bleiben für R-1 stehen; P-11 ordnet sie neu.
+  - Den Deckel `FAM_DZ_MAX`/`TRAP_MAX` ohne Deckel messen. Wird es ohne ihn nicht absurd, fällt er weg (keine Hilfsgröße).
+
+### 5 Einfrieren
+
+- Alle Labor-Ziele erfüllt: Liga 1–3, Saisonstart und Spieltag 39, neutral.
+- Abnahmetest 48–52 %.
+- Taktik flach nach E2.4.
+- Tabelle zu den Werten mit dem Urteil von Matthias.
+- `check:params` gespeichert, Git-Tag `t14/schicht-2`.
+
+### 6 Abbruchregel
+
+- **Zurück nach 1:** Absturz, Regelverstoß, Engine-Fehler.
+- **Aus 3/4 zurück nach 2:** Wenn ein Ziel in der Welt nur mit Engine-Stellschrauben erreichbar ist. Schicht 3/4 drehen nur Zustand und Liga.
+  - Dann 2c/2d neu; 2a/2b bleiben, solange ihre Stellschrauben nicht berührt werden.
+
+### 7 Einsortiert
+
+- **Hierher:**
+  - B19/B20 (messen in 2a, Anzeige in Schicht 8);
+  - B21 nachprüfen;
+  - B22, B23, B24, O-43, O-42;
+  - Rest von O-50;
+  - Labor-Teil von O-51;
+  - O-60 (2c, dazu 4);
+  - T-12 Phase 8 (Nachprüfung P-26).
+- **Weiter nach Schicht 3:** Saison-Teil von O-51, O-45 (Würfeltabelle), O-56, A-54.
+- **Bleibt bei P-11:** B16 (Verlängerung als Münzwurf).
+
+### Reihenfolge der Schichten (E2.6)
+
+Die Marktpreise hängen an der angezeigten Stärke. Deshalb läuft **Schicht 8 Anzeige direkt nach Schicht 2**: Sie braucht nur die Wirkung je Wert aus 2a. Die Nummern bleiben, damit die Verweise im Backlog stimmen.
+
+**Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11. Schicht 9 läuft daneben.
 
 ---
 

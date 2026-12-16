@@ -58,6 +58,11 @@ Für jeden Fehler das Projektschema: Situation → Complication (Root Cause am C
   - Nach jedem Tag die Dauerprüfungen.
   - Bericht: Abstürze, Eingaben ohne Meldung, kaputte Spielstände.
   - **Nur das Werkzeug bauen** und einen Probelauf machen. Die volle Messung macht T-14 Schicht 1.
+- **V10:** Labor-Option `--neutral` für `simlab spiel` und die T-12-Kette:
+  - Die Mannschaften spielen mit neutralem Zustand: Fitness, Form, Moral und Chemie mit Wirkung 1,0.
+  - Der Tank im Spiel bleibt, er gehört zur Engine.
+  - Den Neutralpunkt je Größe aus `config/` lesen (`docs/zustand-im-spiel.md`), keine neue Zahl.
+  - Nachweis: Saisonstart und Spieltag 39 ergeben mit `--neutral` dieselbe Stärke der Aufstellung, und die Siegchance hängt nur noch an Kader und Aufstellung.
 
 ## Regeln
 
@@ -73,7 +78,7 @@ Für jeden Fehler das Projektschema: Situation → Complication (Root Cause am C
   - ein kleiner Welt-Lauf, z. B. 4 Welten × 3 Saisons mit den neuen Dauerprüfungen.
   - Nachweis: kein Verein unter der Mindestbesetzung, kein Spieler über dem Potenzial, Strafen und Überzahl plausibel.
   - Verschiebungen von Torniveau, Überzahlquote und Stärkekurve nur **berichten, nicht nachstellen**. Das Einstellen ist Aufgabe von T-14 Schicht 2.
-- Gewollte Verhaltensänderung: `pnpm check:full --save`. Die Werkzeuge V6–V9 allein ändern den Fingerabdruck nicht (`--umbau`).
+- Gewollte Verhaltensänderung: `pnpm check:full --save`. Die Werkzeuge V6–V10 allein ändern den Fingerabdruck nicht (`--umbau`).
 - **Schalter:** P12.ON und P23.ON bleiben stehen (Vergleiche in T-14). P-27 braucht keinen eigenen Schalter, es behebt nur Fehler. Falls du doch einen für nötig hältst: nach Schema vorlegen.
 - **Deploy nur auf mein „Deploy“.** Vorher Rücksprungzweig `release/vX` auf den Stand davor; nächste freie Nummer prüfen, v1.48 existiert.
 - **Doku nach `CLAUDE.md`:**
@@ -86,7 +91,7 @@ Für jeden Fehler das Projektschema: Situation → Complication (Root Cause am C
 ## Ergebnis
 
 - Je Fehler: Ursache, Entscheidung, Änderung, Nachweis.
-- Werkzeuge V6–V9 auf `main` (nach Deploy), mit kurzer Anleitung in `docs/simlab.md` bzw. im Kopf der Skripte.
+- Werkzeuge V6–V10 auf `main` (nach Deploy), mit kurzer Anleitung in `docs/simlab.md` bzw. im Kopf der Skripte.
 - Kurzbericht für T-14: was sich an Torniveau, Überzahl, Stärkekurve und Stärke-Drift voraussichtlich verschiebt.
 
 Beginne mit dem Einstieg. Lege mir dann V1 nach Schema vor.
