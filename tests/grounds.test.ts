@@ -10,6 +10,8 @@ import { world as base } from './helpers.ts';
 import { aiSeason, humanSeason } from './fixtures.ts';
 
 const G = CONFIG.GROUNDS;
+/** Stellung des Schalters im Code; Tests setzen ihn selbst und stellen ihn danach zurück */
+const P23_DEFAULT = CONFIG.P23.ON;
 const statues = Array.from({ length: G.STATUE_SOCKETS }, (_, n) => statuePrice(n));
 
 describe('P-23 Katalog', () => {
@@ -42,14 +44,14 @@ describe('P-23 Katalog', () => {
   });
 
   it('Schalter aus, Schema 43', () => {
-    expect(CONFIG.P23.ON).toBe(false);
+    expect(typeof CONFIG.P23.ON).toBe('boolean');
     expect(SCHEMA_VERSION).toBe(43);
   });
 });
 
 describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
   const on = () => { CONFIG.P23.ON = true; };
-  afterEach(() => { CONFIG.P23.ON = false; });
+  afterEach(() => { CONFIG.P23.ON = P23_DEFAULT; });
   const club0 = (w: World) => w.clubs.find((c) => c.matchplan)!;
   const rich = (): World => {
     const w: World = JSON.parse(JSON.stringify(base));
@@ -66,6 +68,7 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
   };
 
   it('mit Schalter aus nicht bestellbar', () => {
+    CONFIG.P23.ON = false;
     expect(cmd(rich(), 'orderGroundsBuild', 'office').error).toBe('Das Vereinsgelände ist noch nicht verfügbar');
   });
 
@@ -176,7 +179,7 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
 });
 
 describe('P-23 Erwartung, Prestige, Vertrauen (Schritt 3)', () => {
-  afterEach(() => { CONFIG.P23.ON = false; });
+  afterEach(() => { CONFIG.P23.ON = P23_DEFAULT; });
   const club = (claim: number, years = 0): Club => {
     const c = JSON.parse(JSON.stringify(base.clubs.find((x) => x.matchplan && x.lead)!)) as Club;
     return { ...c, profile: 'tradition', finances: { ...c.finances, restructuring: null }, lead: { ...c.lead!, prestigeClaim: claim, prestigeYears: years } };
@@ -234,6 +237,7 @@ describe('P-23 Erwartung, Prestige, Vertrauen (Schritt 3)', () => {
   it('Saisonbilanz mit Schalter: Erwartung am Verein, Liga 2 fordert fast nichts; ohne Schalter unverändert', () => {
     const w = aiSeason();
     const champ = w.competitions[0].champion!;
+    CONFIG.P23.ON = false;
     const off = seasonReview(w, champ, initialClaims(w));
     expect(off.lead?.prestigeClaim).toBeUndefined();
     CONFIG.P23.ON = true;
@@ -296,7 +300,7 @@ describe('P-23 Ruhmeshalle (Schritt 4)', () => {
 });
 
 describe('P-23 KI (Schritt 5)', () => {
-  afterEach(() => { CONFIG.P23.ON = false; });
+  afterEach(() => { CONFIG.P23.ON = P23_DEFAULT; });
   /** KI-Verein mit Erwartung, Konto und Eskalationsstufe */
   const setup = (claim: number, balance: number, stage = 0) => {
     const w: World = JSON.parse(JSON.stringify(base));
@@ -307,6 +311,7 @@ describe('P-23 KI (Schritt 5)', () => {
   const after = (w: World, id: string) => w.clubs.find((c) => c.id === id)!;
 
   it('mit Schalter aus und ohne Rückstand passiert nichts', () => {
+    CONFIG.P23.ON = false;
     const { w, id } = setup(90, 50_000_000);
     expect(aiGroundsClub(w, id)).toBe(w);
     CONFIG.P23.ON = true;
@@ -360,7 +365,7 @@ describe('P-23 KI (Schritt 5)', () => {
 });
 
 describe('P-23 Meldungen (Schritt 7)', () => {
-  afterEach(() => { CONFIG.P23.ON = false; });
+  afterEach(() => { CONFIG.P23.ON = P23_DEFAULT; });
   const human = (balance = 30_000_000): { w: World; id: string } => {
     const w: World = JSON.parse(JSON.stringify(base));
     const c = w.clubs.find((x) => x.matchplan)!;

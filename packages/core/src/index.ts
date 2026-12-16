@@ -118,7 +118,7 @@ export {
   groundsTotals, groundsView, decayNews,
 } from './arena/index.ts';
 export {
-  type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, basePrestige, clubPrestige, prestigeReview, prestigeStand, seasonValue, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
+  type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, basePrestige, clubPrestige, prestigeClaimOf, prestigeReview, prestigeStand, seasonValue, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
 } from './lead/index.ts';
 export { teamFundLeft } from './lead/index.ts';
 export {
