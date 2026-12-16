@@ -16,6 +16,10 @@ Jeder Prompt steht für sich und kann in eine neue Unterhaltung kopiert werden. 
 | 53 | Kunstsammlung und Busdepot | 10 |
 | 54 | Statuenallee | 6 |
 
+## Ergebnis der Probe (Paket 50, geprüft 16.12.2026)
+
+Sieben Fotos 1200 × 675, 96–154 KB. Alle Stufen zeigen dasselbe Gebäude vom selben Standpunkt (Baum links, Poller, Pflaster bleiben gleich) und wachsen sichtbar: Empfang → Anbau → Lichtleisten und leere Emblemtafel → drittes Geschoss und Dachterrasse → Glas-Atrium → geschwungene Glasfront mit Beeten. Verfallsbild im Zustand der Stufe 3 mit Bauzaun. Keine Schrift, keine Logos, keine Personen. Abweichung vom Prompt: Stufe 4 zeigt ein volles drittes Geschoss statt einer verglasten Vorstandsetage – passt in die Serie, bleibt so. Der Prompt braucht für die Pakete 51–54 keine Änderung.
+
 ## Paket 50 – Probe: Geschäftsstelle
 
 ```
