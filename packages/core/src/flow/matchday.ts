@@ -5,7 +5,7 @@ import { loanDay, trackLoans } from '../youth/index.ts';
 import { equipmentMorale, travelMorale } from '../business/index.ts';
 import { tripOf } from '../business/index.ts';
 import { finishBuilds, expireTempUps } from '../academy/index.ts';
-import { finishVenueBuilds } from '../arena/index.ts';
+import { finishGroundsBuilds, finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
 import { agentDay, aiClinic, aiCoachChanges, aiLoadWeek, aiReleaseTroublemakers } from '../club/index.ts';
 import { calmOf, outsidePressures } from '../team/index.ts';
@@ -15,7 +15,7 @@ import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from '../base/index.ts';
-import { isHuman, humanClubIds, p12On, playClubId } from '../base/index.ts';
+import { isHuman, humanClubIds, p12On, p23On, playClubId } from '../base/index.ts';
 import { gradeMatch, gradesBySide } from '../media/index.ts';
 import { runMagazines, finishMagazines } from '../media/index.ts';
 import { runFeeds } from '../media/index.ts';
@@ -310,6 +310,8 @@ export function prepareDay(world: World): World {
   w = playYouthRounds(expireTempUps(finishBuilds(w, date), date), date);
   // Halle (S-02a): fertige Baustellen
   w = finishVenueBuilds(w, date);
+  // P-23: fertige Bauten auf dem Vereinsgelände
+  if (p23On()) w = finishGroundsBuilds(w, date);
   // Z-5: Baustellen (Spatenstich, Ereignisse mit Frist)
   w = siteDay(w, date);
   // Z-5: Berater-Anrufe (Fristen, Tryouts, Vereinslose)

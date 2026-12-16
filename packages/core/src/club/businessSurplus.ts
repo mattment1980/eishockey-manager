@@ -12,6 +12,8 @@ import { aiVenueWishes } from './venueAi.ts';
 import { orderVenueBuild } from '../arena/index.ts';
 import { Rng } from '../base/index.ts';
 import { updateClub, clubOf } from '../base/index.ts';
+import { p23On } from '../base/index.ts';
+import { aiGroundsClub } from './groundsAi.ts';
 
 export function aiSurplusSpend(world: World): World {
   const m = Number(world.date.slice(5, 7));
@@ -28,14 +30,17 @@ export function aiSurplusSpend(world: World): World {
     if (raise > 0) w = updateClub(w, c0.id, (c) => ({ ...c, finances: { ...c.finances, salaryBudget: c.finances.salaryBudget + raise } }));
     // 2. Rest als Eigenmittel in die Halle
     let rest = excess - raise;
-    if (policyOf(c0).venue === 'none') continue;
-    const rng = new Rng(`${world.seed}:winterbau:${world.date}:${c0.id}`);
-    for (const o of aiVenueWishes(w, clubOf(w, c0.id)!, rng)) {
-      if (o.operatorOnly || o.cost > rest) continue;
-      const r = orderVenueBuild(w, c0.id, o.key, 'cash');
-      if (r.error) continue;
-      w = r.world; rest -= o.cost;
+    if (policyOf(c0).venue !== 'none') {
+      const rng = new Rng(`${world.seed}:winterbau:${world.date}:${c0.id}`);
+      for (const o of aiVenueWishes(w, clubOf(w, c0.id)!, rng)) {
+        if (o.operatorOnly || o.cost > rest) continue;
+        const r = orderVenueBuild(w, c0.id, o.key, 'cash');
+        if (r.error) continue;
+        w = r.world; rest -= o.cost;
+      }
     }
+    // 3. P-23: Prestige zuletzt, nur aus dem Rest und nie unter die Reserve (V19)
+    if (p23On()) w = aiGroundsClub(w, c0.id, rest);
   }
   return w;
 }

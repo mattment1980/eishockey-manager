@@ -2,7 +2,8 @@ import { bonusPayout } from '../effects/index.ts';
 import { policyOf } from '../base/index.ts';
 import { diagnosticsCost, diagnosticsLevel } from '../training/index.ts';
 import { compOf, levelOfClub } from '../base/index.ts';
-import { logeIncome } from '../arena/index.ts';
+import { decayNews, groundsMonth, logeIncome } from '../arena/index.ts';
+import { p23On } from '../base/index.ts';
 import type { World, Club, Fixture, News } from '@ehm/schema';
 import { monthKey, monthsBetween } from '../base/index.ts';
 import { teamStrength } from '../lineup/index.ts';
@@ -90,6 +91,8 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
       oneOff: Math.round(oneOff), stage: prev?.stage ?? 0, stageSince: prev?.stageSince ?? null, goalFinal: false, goalShift: 0,
       guide: prev?.guide ?? { horizon: 1, pay: 0, hedge: 1, depth: 1 }, task: prev?.task ?? null, claim: prev?.claim ?? null, gapYears: prev?.gapYears ?? 0, lowMonths: prev?.lowMonths ?? 0,
       dates: null, requests: 0, newcomer: false,
+      // P-23: Erwartung an das Vereinsgelände bleibt über die Saisonplanung erhalten
+      ...(prev?.prestigeClaim !== undefined ? { prestigeClaim: prev.prestigeClaim, prestigeYears: prev.prestigeYears ?? 0, prestigeWarned: prev.prestigeWarned ?? false } : {}),
     },
   };
 }
@@ -276,6 +279,9 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     if (mishap.news) news.push(mishap.news);
     if (fm.venue) x = book(x, month, 'venue', -fm.venue);
     if (fm.build) x = book(x, month, 'build', -fm.build, 'loans');
+    // P-23: Unterhalt des Vereinsgeländes, danach Verfall der Bauwerke ohne Unterhalt (B3)
+    if (fm.grounds) x = book(x, month, 'grounds', -fm.grounds, 'upkeep');
+    if (p23On()) { const y = groundsMonth(x); news.push(...decayNews(x, y, world.date)); x = y; }
     const rent = venueRental(c) / 12;
     if (rent) x = book(x, month, 'rental', rent);
     const loge = logeIncome(world, c).total / 12;

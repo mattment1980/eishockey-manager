@@ -25,9 +25,18 @@ export { loanRates, venueRental, venueUpkeep } from './venue/money.ts';
 export {
   type MothballKey, activeLevel, aiRoomsOnLeagueChange, dormantLevels, mothballKeys, mothballVenue, reopenFee, reopenVenue,
 } from './venue/mothball.ts';
-export { licenceFine, licenceGrace, venueShortfalls } from './venue/requirements.ts';
+export { licenceCount, licenceFine, licenceGrace, venueShortfalls } from './venue/requirements.ts';
 export { SIGNALS, stadiumSignals } from './venue/signals.ts';
 export {
   SITE_EVENTS, groundbreakingDate, hasGroundbreaking, markSiteNotice, openSiteNotices, resolveSite, siteDay, sitePending,
   siteProgress,
 } from './venue/site.ts';
+export { GROUNDS_PLOTS, type GroundsPlotDef, type GroundsStep, STATUE_ALLEY } from './grounds/catalog.ts';
+export { plotDef, plotValue, statuePrice, stepMonths, stepPrice } from './grounds/prices.ts';
+export { type GroundsOption, applyGroundsBuild, finishGroundsBuilds, groundsOptions, orderGroundsBuild, setGroundsUpkeep } from './grounds/build.ts';
+export { groundsMonth, renovateCost } from './grounds/decay.ts';
+export { decayNews } from './grounds/news.ts';
+export { CONDITION_LABEL, conditionLabel } from './grounds/layout.ts';
+export { groundsUpkeep, groundsValues } from './grounds/money.ts';
+export { decayFactor, decayStage, emptyGrounds, groundsPrestige, plotPoints } from './grounds/prestige.ts';
+export { GROUNDS_DECAY_IMAGE, type GroundsPlotView, type GroundsStatueView, type GroundsStepView, groundsTotals, groundsView } from './grounds/view.ts';

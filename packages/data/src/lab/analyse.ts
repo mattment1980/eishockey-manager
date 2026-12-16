@@ -3,7 +3,8 @@
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
 import type { Acc, LoadLg, StreakLg, Tier } from './load.ts';
-export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg };
+import type { GroundsLg } from './grounds.ts';
+export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg; grounds?: GroundsLg };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
@@ -374,6 +375,50 @@ export function loadReport(stands: { key: string; runs: Run[] }[]): { md: string
     const clubs = st.reduce((t, x) => t + x.clubs, 0);
     const worst = seasons.flatMap((y) => y.l!.streak!.top.map(([id, n]) => { const c = y.x.clubs.find((k) => k.id === id); return { n, text: `${y.r.names[id] ?? id}: ${n}, ${c ? c.ppg.toFixed(2) : '–'}, ${c?.strength ?? '–'} / ${y.l!.strengthAvg.toFixed(1)}` }; })).sort((a, b) => b.n - a.n).slice(0, 3);
     md.push(`| ${s.key} | ${lv} | ${Math.max(...st.map((x) => x.max))} | ${f1(mean(st.map((x) => x.max)))} | ${f1(pct(st.reduce((t, x) => t + x.ge10, 0), clubs))} | ${f1(pct(st.reduce((t, x) => t + x.ge15, 0), clubs))} | ${f1(pct(st.reduce((t, x) => t + x.ge20, 0), clubs))} | ${worst.map((w) => w.text).join(' · ')} |`);
+  }
+  md.push('');
+  return { md: md.join('\n') };
+}
+
+/**
+ * P-23: Vereinsgelände je Stand und Liga (Mittel über Welten und Saisons, dazu je Saison der ersten Welt der Verlauf in Liga 1).
+ * Ohne Zielwerte – Ausgangspunkt für T-14 Schicht 6/7 ist der Überschlag im Konzept (`docs/p23-vereinsprestige.md`).
+ */
+export function groundsReport(stands: { key: string; runs: Run[] }[]): { md: string } | null {
+  const use = stands.map((s) => ({ key: s.key, byLv: LV.map((lv) => s.runs.flatMap((r) => r.data.map((x) => x.leagues.find((l) => l.lv === lv)?.grounds)).filter((x): x is GroundsLg => !!x)) })).filter((s) => s.byLv.some((l) => l.length));
+  if (!use.length) return null;
+  const f1 = (v: number) => (Number.isFinite(v) ? v.toFixed(1) : '–');
+  const sum = (g: GroundsLg[], f: (x: GroundsLg) => number) => g.reduce((t, x) => t + f(x), 0);
+  const per = (g: GroundsLg[], f: (x: GroundsLg) => number) => sum(g, f) / Math.max(1, sum(g, (x) => x.clubs));
+  const rows: [string, (g: GroundsLg[]) => number][] = [
+    ['Ø Erwartung', (g) => per(g, (x) => x.claimSum)],
+    ['höchste Erwartung', (g) => Math.max(0, ...g.map((x) => x.claimMax))],
+    ['Ø Prestige', (g) => per(g, (x) => x.prestigeSum)],
+    ['Vereine über der Toleranz (%)', (g) => 100 * per(g, (x) => x.overTol)],
+    ['Vertrauensabzug je Verein und Saison', (g) => per(g, (x) => x.trustLoss)],
+    ['Vereine mit Bauten (%)', (g) => 100 * per(g, (x) => x.built)],
+    ['Ø Bausumme (T€)', (g) => per(g, (x) => x.valueSum) / 1000],
+    ['höchste Bausumme (T€)', (g) => Math.max(0, ...g.map((x) => x.valueMax)) / 1000],
+    ['Ø Unterhalt je Saison (T€)', (g) => per(g, (x) => x.upkeepSum) / 1000],
+    ['höchster Unterhalt je Saison (T€)', (g) => Math.max(0, ...g.map((x) => x.upkeepMax)) / 1000],
+    ['Statuen je Verein', (g) => per(g, (x) => x.statues)],
+    ['Legenden je Verein', (g) => per(g, (x) => x.legends)],
+  ];
+  const md = ['# P-23 Kennzahlen (Vereinsprestige und Vereinsgelände)', '', 'Am Saisonende; Mittel über alle Welten und Saisons. Ohne Zielwerte (T-14).', ''];
+  for (const [i, lv] of LV.entries()) {
+    md.push(`## Liga ${lv}`, '', `| Kennzahl | ${use.map((s) => s.key).join(' | ')} |`, `|---|${use.map(() => '---').join('|')}|`);
+    for (const [label, f] of rows) md.push(`| ${label} | ${use.map((s) => f1(f(s.byLv[i]))).join(' | ')} |`);
+    md.push('');
+  }
+  md.push('## Verlauf Liga 1 (erste Welt je Stand)', '', '| Stand | Saison | Ø Erwartung | höchste | Ø Prestige | über Toleranz | Ø Bausumme (T€) | Top 3 (Verein: Erwartung / Prestige / Bausumme T€) |', '|---|---|---|---|---|---|---|---|');
+  for (const s of stands) {
+    const r = s.runs[0];
+    if (!r) continue;
+    for (const x of r.data) {
+      const g = x.leagues.find((l) => l.lv === 1)?.grounds;
+      if (!g) continue;
+      md.push(`| ${s.key} | ${x.season} | ${f1(g.claimSum / g.clubs)} | ${f1(g.claimMax)} | ${f1(g.prestigeSum / g.clubs)} | ${g.overTol} | ${f1(g.valueSum / g.clubs / 1000)} | ${g.top.map(([id, c, p, v]) => `${r.names[id] ?? id}: ${c} / ${p} / ${Math.round(v / 1000)}`).join(' · ')} |`);
+    }
   }
   md.push('');
   return { md: md.join('\n') };

@@ -133,6 +133,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     mediaOwn: mediaOwnIncome(world, club) * share,
     venue: -fm.venue * months.length,
     build: -fm.build * months.length,
+    // P-23: Unterhalt des Vereinsgeländes (Zeile nur, wenn es etwas zu zahlen gibt)
+    ...(fm.grounds ? { grounds: -fm.grounds * months.length } : {}),
     rental: venueRental(club) * share,
     loges: logeIncome(world, club).total * share,
   };

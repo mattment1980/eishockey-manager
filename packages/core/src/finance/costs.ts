@@ -17,7 +17,7 @@ import { dealOf } from '../marketing/index.ts';
 import { toDisplay } from '../base/index.ts';
 import { clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from '../base/index.ts';
 import { academyCost } from '../academy/index.ts';
-import { loanRates, venueUpkeep } from '../arena/index.ts';
+import { groundsUpkeep, loanRates, venueUpkeep } from '../arena/index.ts';
 import { EQUIPMENT } from '../config/business.ts';
 import { licenceFine } from '../arena/index.ts';
 import { standardPenalty } from '../academy/index.ts';
@@ -25,6 +25,7 @@ import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from '../business/i
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from '../business/index.ts';
 import { equipmentCostT } from '../business/index.ts';
 import { loanSalaryShare } from '../base/index.ts';
+import { p23On } from '../base/index.ts';
 import { injuryStatus } from '../base/index.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
@@ -88,7 +89,7 @@ export function medicalMonth(world: World, club: Club): number {
 export const expectedMedical = () => 1.2 * COSTS.MEDICAL_PER_INJURED * 12 * (1 - 0.5 * COSTS.PHYSIO_SAVE);
 
 /** Feste Monatskosten (ohne Gehälter/Sozialabgaben und Spielkosten): Nachwuchs, Ausrüstung, Lizenz, Geschäftsstelle, Marketing */
-export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number; sales: number; fancare: number; mediaTeam: number; rent: number; venue: number; build: number } {
+export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number; sales: number; fancare: number; mediaTeam: number; rent: number; venue: number; build: number; grounds: number } {
   return {
     youth: youthPerSeason(club, world.season) / 12,
     equipment: equipmentPerSeason(world, club) / 12,
@@ -106,6 +107,8 @@ export function fixedMonth(world: World, club: Club): { youth: number; equipment
     // Halle (S-02a): Unterhalt der Anlagen bzw. der eigenen Halle, Kreditraten für Bauten
     venue: venueUpkeep(club).total / 12,
     build: loanRates(club.venue, world.season) / 12,
+    // P-23: Unterhalt der Prestigebauten auf dem Vereinsgelände (nur eingeschaltete Bauwerke)
+    grounds: p23On() ? groundsUpkeep(club).total / 12 : 0,
   };
 }
 

@@ -7,6 +7,7 @@ import { MatchplanSchema } from './matchplan.ts';
 import { ClubSponsorsSchema } from './sponsors.ts';
 import { ClubStadiumSchema, StandValuesSchema } from './stadium.ts';
 import { ClubVenueSchema } from './venue.ts';
+import { ClubGroundsSchema, ClubHallSchema } from './grounds.ts';
 import { ClubAgentsSchema } from './market.ts';
 import { ClubBusinessSchema } from './business.ts';
 import { TrainingSchema, RotationSchema, LoadLevelSchema, ShortCampSchema } from './training.ts';
@@ -116,6 +117,13 @@ export const ClubLeadSchema = z.object({
   /** Anspruch (E4): Platz in der Pyramide über alle Ligen (1 = bester Verein), passt sich über etwa zehn Jahre an; Jahre mit Planung darunter */
   claim: z.number().nullable().default(null),
   gapYears: z.number().int().default(0),
+  /**
+   * P-23: Erwartung an das Vereinsprestige (0–100, rückt je Saison Richtung Saisonwert aus Siegquote und Playoffs), Jahre in Folge
+   * über der Toleranz, einmalige Warnung der Vereinsführung schon gegeben. Fehlt = Startwert (`GROUNDS.CLAIM_START`, 0 Jahre, keine Warnung).
+   */
+  prestigeClaim: z.number().optional(),
+  prestigeYears: z.number().int().optional(),
+  prestigeWarned: z.boolean().optional(),
   /** Monate in Folge mit Vertrauen unter der Schwelle des Zurücksetzers (E31, E33) */
   lowMonths: z.number().int().default(0),
   /** nächste Planungstermine dieser Saison (E14): Herbst-, Winterprüfung, Vorplanung (ISO-Datum) */
@@ -290,6 +298,10 @@ export const ClubSchema = z.object({
    * Optional (fehlt = alte Logik bzw. noch nicht geplant), damit alte Spielstände gültig bleiben.
    */
   lead: ClubLeadSchema.optional(),
+  /** P-23: Vereinsgelände (Prestigebauten, Bauaufträge); fehlt = nichts gebaut */
+  grounds: ClubGroundsSchema.optional(),
+  /** P-23: Ruhmeshalle (Legenden, Bestenlisten); fehlt = noch keine Geschichte */
+  hall: ClubHallSchema.optional(),
   /** K-18 Stufe 2: Kooperation nach unten (Förderlizenz); fehlt = keine */
   coop: CoopSchema.optional(),
   /** K-18 Stufe 2: offene Kooperationsangebote an diesen Verein (nur Manager-Vereine) */

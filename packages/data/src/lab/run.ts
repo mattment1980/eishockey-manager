@@ -13,6 +13,7 @@ import type { World } from '@ehm/schema';
 import type { MatchPlayer } from '@ehm/core';
 import { enforcePolicies } from './policy.ts';
 import { loadCollector, streakCollector } from './load.ts';
+import { groundsStats } from './grounds.ts';
 import { prepareMatchday } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
 
@@ -225,6 +226,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const worldStr = w.players.reduce((t, p) => t + toDisplay1(overall(p)), 0) / Math.max(1, w.players.length);
       leagues.push({
         gSa, gGa, sal9, worldStr, load: loadOut[lv], streak: streaks.end(cs.map((c) => c.id)),
+        // P-23: nur mit Schalter (ohne Schalter gibt es nichts zu messen)
+        ...(CONFIG.P23.ON ? { grounds: groundsStats(cs) } : {}),
         lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, big: g.big, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
         fitAvg: fs.reduce((t, x) => t + x, 0) / Math.max(1, fs.length), pairs: g.pairs,
         ppgTop: Math.max(...ppg), ppgBottom: Math.min(...ppg),

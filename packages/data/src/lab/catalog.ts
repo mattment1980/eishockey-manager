@@ -6,7 +6,7 @@ export interface LabParam { path: string; label: string; text: string; min: numb
 
 const P = (group: string, path: string, label: string, min: number, max: number, step: number, text: string): LabParam => ({ group, path, label, min, max, step, text });
 
-export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)'] as const;
+export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)', 'Vereinsgelände (P-23)'] as const;
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
@@ -297,4 +297,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Fitness und Belastung (P-25)', 'LOAD.AI_CAMP_REGEN_BELOW', 'KI: Regeneration statt Teambuilding unter erwarteter Frische', 80, 95, 1, 'P-25 F18: Wahl des Kurz-Trainingslagers'),
   P('Fitness und Belastung (P-25)', 'LOAD.BEHIND_GAP', 'KI: Einzeltraining Kondition ab Rückstand', 5, 20, 1, 'P-25 F18: Punkte unter dem Schnitt der Aufgestellten'),
   P('Fitness und Belastung (P-25)', 'LOAD.AI_CLINIC_TOP', 'KI: Spezialklinik für die besten … Feldspieler', 4, 18, 1, 'P-25 F18: Stammspieler'),
+  P('Vereinsgelände (P-23)', 'GROUNDS.UPKEEP_SHARE', 'Unterhalt der Prestigebauten', 0.06, 0.2, 0.01, 'P-23 V11: Anteil der Bausumme je Saison'),
+  P('Vereinsgelände (P-23)', 'GROUNDS.DECAY_MONTHS', 'Monate je Verfallsstufe', 6, 24, 1, 'P-23 B3: Monate ohne Unterhalt, bis ein Bauwerk eine Zustandsstufe verliert'),
+  P('Vereinsgelände (P-23)', 'GROUNDS.RENOVATE_MARKUP', 'Aufschlag der Renovierung', 1, 2, 0.1, 'P-23 V21: Renovierung = ausgelassener Unterhalt × Aufschlag'),
+  P('Vereinsgelände (P-23)', 'GROUNDS.STATUE_PRICE', 'Preis der ersten Statue (€)', 100_000, 600_000, 50_000, 'P-23 V9: jede weitere Statue teurer um STATUE_STEP'),
 ];

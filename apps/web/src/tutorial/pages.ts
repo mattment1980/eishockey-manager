@@ -84,6 +84,24 @@ export const PAGE_GUIDES: PageGuide[] = [
     ],
   },
   {
+    id: 'overview.grounds', tab: 'overview', sub: 'grounds', group: 'Verein', title: 'Stadion & Gelände',
+    steps: [
+      { target: 'page-banner', title: 'Stadion & Gelände', text: 'Hier liegen die Halle, das Vereinsgelände und die Ruhmeshalle. Die Halle baust du wie bisher aus; auf dem Gelände stehen die Bauten, mit denen sich der Verein zeigt.' },
+      { target: 'gr-sub', title: 'Drei Bereiche', text: 'Halle: Tribünen, Räume und Komfort. Vereinsgelände: Geschäftsstelle, Museum, Lounges, Vorplatz, Statuen. Ruhmeshalle: Pokale, Trikots der Legenden und die Bestenlisten des Vereins.' },
+      { target: 'gr-band', title: 'Ansehen des Vereins', text: 'Wer in der ersten Liga über Jahre Erfolg hat, von dem erwartet die Vereinsführung einen passenden Auftritt. Der Balken zeigt das Gelände, die Marke die Erwartung. Bleibt das Gelände deutlich dahinter, sinkt das Vertrauen leicht – auf dem Eis ändert es nichts.' },
+      { target: 'gr-cards', title: 'Bauflächen', text: 'Jede Fläche wächst Stufe für Stufe; der erste Schritt ist günstig, die oberen kosten viel. Gebaut wird aus dem Konto, ein paar Monate lang, auf jeder Fläche einer nach dem anderen.' },
+      { target: 'gr-detail', title: 'Unterhalt und Verfall', text: 'Jedes Bauwerk kostet jede Saison Unterhalt. Sparst du ihn, verfällt es Jahr für Jahr bis zur Ruine. Eine Renovierung holt es zurück – sie kostet den gesparten Unterhalt und einen Aufschlag.' },
+    ],
+  },
+  {
+    id: 'overview.fame', tab: 'overview', sub: 'fame', group: 'Verein', title: 'Ruhmeshalle',
+    steps: [
+      { target: 'page-banner', title: 'Ruhmeshalle', text: 'Die Geschichte des Vereins: Pokale, Trikots der Legenden und die Bestenlisten. Geführt wird alles von Anfang an; was du siehst, hängt an der Stufe des Vereinsmuseums.' },
+      { target: 'hf-trophies', title: 'Pokalraum', text: 'Jede Meisterschaft stellt einen Pokal in den Pokalraum. Er kostet nichts – nur das Museum muss stehen.' },
+      { title: 'Legenden und Statuen', text: 'Wer seine Karriere beendet und mehr als zehn Saisons für den Verein gespielt hat, hängt hier mit Trikot, Nummer und Statistik. Einer Legende kannst du eine Statue auf dem Vereinsgelände errichten – fünf Sockel gibt es.' },
+    ],
+  },
+  {
     id: 'overview.sponsors', tab: 'overview', sub: 'sponsors', group: 'Verein', title: 'Sponsoren',
     steps: [
       { target: 'page-banner', title: 'Sponsoren', text: 'Deine Partner, ihre Flächen und neue Angebote. Sponsoring ist eine der größten Einnahmen – hier lohnt sich Sorgfalt.' },

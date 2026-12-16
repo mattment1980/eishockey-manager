@@ -9,7 +9,7 @@ import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './gene
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academyYear.ts';
 import { posGroup, youthFundSettlement, chargeFee } from '@ehm/core';
-import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead } from '@ehm/core';
+import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
@@ -30,6 +30,8 @@ export function seasonTransition(input: World): World {
   // Meldungen bis hier übernimmt die neue Welt; spätere (Aufsteiger aus der Regionalliga …) werden am Ende nachgetragen (B-01)
   const early = t.news.length;
   let w = newSeasonWorld(t, players);
+  // P-23: Legenden in die Ruhmeshalle ihrer Vereine (Regel in core)
+  if (p23On()) w = inductLegends(w, t.retired, t.old).world;
   w = applyLeagueMoves(t, w);
   w = enforceImportLimits(t, w);
   w = fillRosters(t, w);
@@ -91,12 +93,14 @@ function openTransition(input: World) {
     say(m.kind === 'up' ? `Aufstieg: ${name} spielt künftig in der ${to}.` : `Abstieg: ${name} muss in die ${to}.`, human.has(m.clubId));
   }
   const toRegional = new Set(lg.moves.filter((m) => !world.leagues.find((l) => l.id === m.to)?.playable).map((m) => m.clubId));
-  return { world, old, next, rng, gen, human, clubName, news, date, say, place, failed, lg, bankrupt, stepFactor, levelOf, oldLevel, newLevel, toRegional };
+  // P-23: Spieler, die ihre Karriere beenden (für die Ruhmeshalle, vor dem Entfernen festgehalten)
+  const retired: Player[] = [];
+  return { world, old, next, rng, gen, human, clubName, news, date, say, place, failed, lg, bankrupt, stepFactor, levelOf, oldLevel, newLevel, toRegional, retired };
 }
 
 /** Schritt 2: Verträge der Spieler – Versprechen, Klauseln, auslaufende und neue Verträge, Karriereenden */
 function settleContracts(t: Transition): Player[] {
-  const { world, old, next, rng, human, clubName, say, place, oldLevel, newLevel, toRegional } = t;
+  const { world, old, next, rng, human, clubName, say, place, oldLevel, newLevel, toRegional, retired } = t;
   const players: Player[] = [];
   for (const p0 of world.players) {
     let p = p0;
@@ -156,6 +160,7 @@ function settleContracts(t: Transition): Player[] {
     if (retireChance > 0 && rng.chance(retireChance)) {
       const wasMine = human.has(p0.contract?.clubId ?? '') || (!!contract && human.has(contract.clubId));
       if (wasMine) say(`${p.firstName} ${p.lastName} beendet mit ${age} Jahren seine Karriere.`, true);
+      retired.push(p);
       continue;
     }
     players.push({ ...p, contract, nextContract });

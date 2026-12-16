@@ -25,7 +25,7 @@ import { coachPlanTests, playTest, removeTest, scheduleTest } from './testGames.
 import { answerReview, answerTalk, coachTalks, countFanVote, honorFarewell, runAuction } from '../season/index.ts';
 import { extendStaff, hireStaff, releaseStaff, setStaffLeave, toggleScoutLeague } from '../people/index.ts';
 import { markDevReportSeen, markMagazine, markTerminSeen, readAwayPost, setActionSponsor, setBusiness, setInjuryPlay, setMatchdayAction, setScoutRegion, setSponsorPolicy, setStadiumOptions, setTermine, setTicketPrices, setTraining, toggleWatch } from './commands.ts';
-import { markSiteNotice, mothballVenue, orderVenueBuild, reopenVenue, resolveSite, sellSeasonTickets, setCateringMode, setSeasonTicketTerms } from '../arena/index.ts';
+import { markSiteNotice, mothballVenue, orderGroundsBuild, orderVenueBuild, setGroundsUpkeep, reopenVenue, resolveSite, sellSeasonTickets, setCateringMode, setSeasonTicketTerms } from '../arena/index.ts';
 import { extendUp, mothballAcademy, orderBuild, poachTalent, reopenAcademy, resolveApproach, sendDown, setBreadth, setEquipment, setFocus, setHelpers, setHousing, setYouthKeep, tempUp } from '../academy/index.ts';
 import { resolvePending } from './eventWeek.ts';
 import { setSeasonPlan } from '../finance/index.ts';
@@ -81,6 +81,10 @@ export const COMMANDS = {
   orderVenueBuild, setSeasonPlan, askBacker, setBusiness, acceptOffer, rejectOffer, negotiateOffer, setSponsorPolicy, setTicketPrices, setStadiumOptions,
   setCateringMode, setMatchdayAction, setActionSponsor, reopenVenue,
   // P-09 Baustein 7: Stilllegen erscheint im Vereinsleben
+  // P-23 Vereinsgelände: Bauschritt (Baufläche), Unterhalt je Bauwerk, Renovierung, Statue für eine Legende
+  orderGroundsBuild, setGroundsUpkeep,
+  renovateGrounds: (w: World, clubId: string, key: string) => orderGroundsBuild(w, clubId, `renovate:${key}`),
+  buildStatue: (w: World, clubId: string, legendId: string) => orderGroundsBuild(w, clubId, `statue:${legendId}`),
   mothballVenue: (w: World, clubId: string, key: Parameters<typeof mothballVenue>[2], levels?: number) => { const r = mothballVenue(w, clubId, key, levels); return r.error ? r : { ...r, world: leadLog(r.world, clubId, 'stilllegung', 'Teil der Halle stillgelegt') }; },
   emergencyRelease: (w: World, clubId: string, playerId: string, forced?: boolean) => (ownsPlayer(w, clubId, playerId) ? emergencyRelease(w, clubId, playerId, !!forced) : refuse(w)),
   crisisWaiver: (w: World, clubId: string) => crisisWaiver(w, clubId),
