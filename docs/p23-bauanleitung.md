@@ -205,7 +205,7 @@ Vorlage sind die drei Entwürfe (A Geländebild, B Karten, C Ruhmeshalle). Keine
   - Welche Darstellung der große Bildschirm zeigt, steht an **einer** Stelle der Oberfläche (eine Konstante in der Ansicht, kein Schalter in `core`, kein Eintrag im Spielstand). Umschwenken = diese Konstante ändern.
   - Bilder nur über **eine** Funktion in `web/src/images.ts` (`groundsImage(plot, level, decayed)`), die den Bildschlüssel liefert. Die Lagetabelle und die Eckpunkte gehören zu `GroundsMap`, nicht in die Funktion.
   - `core` kennt weder Bilder noch Lage: Katalog, Preise, Zustand bleiben frei von Darstellung.
-  - Rückfall „Kacheln“: `GroundsCards` auch am großen Bildschirm, Bilder im Format und Stil der vorhandenen Event-Bilder (quer, fotografisch), ein Bild je Bauschritt oder je Baufläche drei (klein, mittel, groß); Verfall über eigenes Bild oder Abdunkeln. Die Prompt-Liste dafür wird erst geschrieben, wenn Matthias umschwenkt.
+  - Rückfall „Kacheln“: `GroundsCards` auch am großen Bildschirm, Bilder im Format und Stil der vorhandenen Event-Bilder (quer, fotografisch), ein Bild je Bauschritt oder je Baufläche drei (klein, mittel, groß); Verfall über eigenes Bild oder Abdunkeln. Prompt-Liste: `docs/p23-bilder-prompt-kacheln.md` (Pakete 50–54, 48 Fotos, Dateien `gelaende-kachel-…`; geschrieben 16.12.2026 auf Wunsch von Matthias).
   - Entscheidungspunkt: nach dem ersten Einbau der Pakete 45–49 Bildschirmfotos beider Darstellungen vorlegen.
 - Seiten-Tour `tutorial/pages.ts` (`overview.venue`): Titel und Schritte für Gelände und Ruhmeshalle; Test `tutorial.test.ts`.
 - Bildschirmfotos vorher und nachher für Matthias.
