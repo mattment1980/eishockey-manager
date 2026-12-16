@@ -2,6 +2,8 @@
 
 Stand: 27.11.2026
 
+Vereinsgelände, Ruhmeshalle und Ansehen des Vereins (P-23): `docs/vereinsgelaende.md`.
+
 ## Entscheidungen Matthias
 
 1. **Drei Platzbereiche:** Stehplatz, Sitzplatz, Business/VIP – je eigener Preis, eigene Nachfrage und Preisempfindlichkeit.
