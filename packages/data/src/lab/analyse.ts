@@ -70,6 +70,7 @@ export const T: Target[] = [
   // Ziel je Liga (Matthias 16.12.2026): Das Grundniveau der Kondition folgt der Ausdauer, tiefere Ligen liegen deshalb niedriger – kein Ausgleich
   { key: 'loadFit', label: 'P-25 Fitness am Spieltag (Kondition × Frische)', unit: '', lo: 65, hi: 76, group: 'Fitness und Verletzungen', byLv: { 1: [72, 76], 2: [68, 72], 3: [65, 69] } },
   { key: 'loadFresh', label: 'P-25 Frische am Spieltag (Ø)', unit: '%', lo: 88, hi: 93, group: 'Fitness und Verletzungen', note: 'Richtwert aus den Lagen der Bauanleitung (2 Spiele je Woche 88–92)' },
+  { key: 'loadPeak', label: 'P-25 Zuspitzen: Frische über dem Saisonschnitt', unit: 'Pkt', lo: 2, hi: 4, group: 'Fitness und Verletzungen', note: 'Matthias 16.12.2026 statt 97–99 % absolut' },
   { key: 'loadLow', label: 'P-25 Aufgestellte mit Frische im roten Bereich', unit: '%', lo: 0, hi: 5, group: 'Fitness und Verletzungen', note: 'Richtwert' },
   { key: 'loadCondMar', label: 'P-25 Kondition im März', unit: '', lo: 72, hi: 76, group: 'Fitness und Verletzungen' },
   { key: 'loadInjNow', label: 'P-25 Verletzte je Team gleichzeitig', unit: '', lo: 1, hi: 2, group: 'Fitness und Verletzungen' },
@@ -130,6 +131,7 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
       const n = (f: (x: LoadLg) => number) => ld.reduce((t, x) => t + f(x), 0);
       set('loadFit', lv, tot((x) => x.fit));
       set('loadFresh', lv, tot((x) => x.fresh));
+      set('loadPeak', lv, tot((x) => x.peak) - tot((x) => x.fresh));
       set('loadLow', lv, ld.length ? (100 * n((x) => x.low)) / Math.max(1, n((x) => x.fresh[0])) : NaN);
       set('loadCondMar', lv, tot((x) => x.condMar));
       set('loadInjNow', lv, ld.length ? n((x) => x.injured) / Math.max(1, n((x) => x.teamDays)) : NaN);

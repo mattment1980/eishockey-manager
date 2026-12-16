@@ -71,6 +71,18 @@ Stand: 27.11.2026 – Entscheidungen von Matthias, umgesetzt im Branch `training
 - Trainingslager: Jede Woche zählt anderthalbfach.
 - Vorbereitung: Normale Wochen.
 
+## Belastung über die Saison (P-25, 16.12.2026)
+
+Konzept und Entscheidungen: `docs/p25-fitness-belastung.md`; Code `training/conditioning.ts`, `loadPlan.ts`, `outlook.ts`, `rotation.ts`, Stellschrauben `config/load.ts`.
+
+- **Kondition** (0–100) strebt über Wochen zu einem Ziel: Grundniveau aus der Ausdauer (55–75, Torhüter 65) plus Punkte aus Training und vollen Spielen der letzten sieben Tage (höchstens +20; Einzeltraining „Kondition“ bis +8 darin). Der Athletiktrainer bestimmt das Tempo: Ein guter baut schneller auf und hält länger.
+- **Frische** (0–100 %) sinkt mit Eiszeit und Training und erholt sich täglich; wer mehr Kondition hat, erholt sich schneller, ein guter Physio hilft.
+- **Phasen der Woche:** Aufbau, Halten, Zuspitzen, Erholen. Der Co-Trainer schlägt den Saisonplan aus dem Spielplan vor; der Manager kann ab jeder Woche eine andere Phase setzen. Die Phase bestimmt die Intensitäten, die Schwerpunkte wählt weiter der Wochenplan.
+- **Bremse:** Wären die Aufgestellten vor dem nächsten Spiel zu müde, setzt der Co-Trainer die Woche eine Phase sanfter an. Die Leistungsdiagnostik verlängert seine Vorausschau auf ein bis drei Wochen.
+- **Rotation:** Vor jedem Spiel schont der Co-Trainer müde Spieler, wenn der Ersatz fast gleich stark ist (dosiert unter 84 %, Pause unter 78 % Frische; nur für dieses Spiel). Der Manager kann es abstellen, die Schwellen ändern und je Spieler eine Stufe setzen: voll, dosiert, Pause, geschützt.
+- **Kurz-Trainingslager:** in spielfreien Tagen (ab 4), 2–4 Tage, höchstens 2 je Saison; Höhe, Teambuilding oder Regeneration.
+- **Meldungen:** montags eine Sammelmeldung (Rotation der letzten Woche, gebremste Woche) und „Kondition im Keller“, wenn ein Aufgestellter neu deutlich unter den Schnitt fällt.
+
 ## Offen / später
 
 - Testspiele in der Vorbereitung

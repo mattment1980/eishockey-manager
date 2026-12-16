@@ -288,3 +288,6 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 - **Strategien:** `pnpm simlab strategie nur-gehaelter standard plus-nachwuchs kontrolle --basis kontrolle --welten 3 --saisons 10` – `nur-gehaelter` liegt unter dem Mindeststandard, `standard` genau darauf.
 - **Gewürfelt:** Sturmreihen ohne Eiszeit kosten den Abschlag `YOUNG.LINE_COST` (Eichung `npx tsx scripts/eichung-drei-reihen.ts`, siehe `docs/k18-bauvermerke.md`).
 
+## Kondition, Frische und Belastung (P-25)
+
+Mit Schalter `P25.ON` an schreibt der Welt-Lauf zusätzlich `p25.md`: Fitness, Frische und Kondition am Morgen des Spieltags, Verletzte und ihre Wege, Rotation und Bremse nach Wert des Co-Trainers, Geld nach Posten. Die Tabelle „Niederlagenserien“ darin gilt für alle Stände (O-52). Zielwerte stehen wie immer in `data/lab/analyse.ts` (Schlüssel `load…`); Varianten des Messlaufs in `scripts/p25/`.

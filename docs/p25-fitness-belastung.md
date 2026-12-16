@@ -53,3 +53,36 @@ Stand: 15.12.2026, 19:15 · Backlog P-25 (I-48, A-49) · Entscheidungen Schritt 
 | F34 | Geldsenke | **b) Leistungsdiagnostik verbessert die Arbeit des Staffs:** Mit Diagnostik entscheidet der Co-Trainer nach der Vorausschau (Stufe 1 / 2 / 3 = 1 / 2 / 3 Wochen) statt nach dem Stand von heute – Rotation (F24) und sanftere Phase (F29) greifen, bevor die Frische in den roten Bereich fällt; gleiche Wirkung für Mensch und KI, im Messlauf prüfen (weniger Spiele mit niedriger Frische, weniger Verletzte). **a) Externe Reha = Spezialklinik:** immer buchbar, auch bei freien Plätzen; besser als der eigene Physio – Aufbau **ohne** die Zeitstrafe aus F26; Startwert 1.500 € je Spieler und Tag (statt 600 €). Vierter Weg im Spielerprofil; der eigene Physio bleibt wertvoll (Erholung, Ausfallzeit, kostenlose Plätze); KI nur für Stammspieler aus dem Topf der Vereinsführung; großer Verein grob 150 T€ je Saison. Fenster bei voller Kapazität: Klinik / warten ohne Aufbau / einsetzen. **Preise: alle fest** wie F17 (Diagnostik 25 / 60 / 120 T€, Kurz-Trainingslager 10 T€ je Tag – nimmt „Preis nach Vereinsgröße“ aus F25 zurück; das Sommerlager bleibt wie heute) (15.12.2026, Nachprüfung) |
 | F35 | Abstand der Rotation | **„Fast gleich stark“ = 0,3 Punkte** (Anzeigeskala 1–20, Startwert für den Rauchtest in Schritt 3), ein Wert für „Pause“ und „dosiert“. Verglichen wird die geschätzte Stärke des Ersatzes mit der geschätzten aktuellen Stärke des Müden (seine Müdigkeit ist eingerechnet). Grund: Eine Pause lohnt sich rechnerisch bis etwa 0,2–0,3 Punkte (frischer in den nächsten Spielen, etwas weniger Verletzungsrisiko); zwischen zwei Reihen liegt meist knapp ein Punkt (15.12.2026, Nachprüfung) |
 | F36 | Aufbau abbrechen | **Abbruch mit anteiliger Zeitstrafe:** Die Verlängerung aus F26 wächst mit jedem Aufbau-Tag; wer nach der Hälfte abbricht, trägt die halbe Verlängerung und behält die bis dahin gewonnene Kondition. Kein Schlupfloch (starten und am regulären Rückkehrtag gratis abbrechen geht nicht). Ein Abbruch in der Phase „angeschlagen“ lässt die Wahl „einsetzen“ mit Rückfallrisiko wie heute. Anzeige „bei Abbruch heute zurück am …“ (15.12.2026, Nachprüfung) |
+| F37 | Rotation beim Manager | **Der Co-Trainer rotiert von selbst, bis der Manager es abstellt** (15.12.2026, ändert die Vorgabe der Bauanleitung). Die Rotation gilt nur für das eine Spiel, die gespeicherte Aufstellung bleibt; am Platz steht „dosiert“ oder „Pause“, „geschützt“ nimmt einen Spieler aus, montags fasst eine Meldung zusammen. |
+| F38 | Pause für Kurz-Trainingslager | **Es bleibt bei 4 spielfreien Tagen** (15.12.2026). Der Spielplan hat in Liga 1 und 2 keine längere Lücke (25 Lücken von genau 4 Tagen je Verein, keine Länderspiel- oder Weihnachtspause); begrenzt wird über „höchstens 2 je Saison“ und den Preis. Mit Pausen im Spielplan (I-55) auf 6 heben. |
+| F39 | Bezugsband bestätigt | **62 / 72 / 82 bleibt** (16.12.2026, Versuch F32 abgeschlossen). Spiel-Labor Spiegel, 4.000 Spiele: Fitness 76 gegen 70 +3,5 Punkte Siegquote (altes Band +2,7), 80 +5,8 (+3,1), 64 −3,6 (−2,4), 60 −5,9 (−3,2). Tore und 10+-Spiele im Ziel, Niederlagenserien nicht länger (O-52). |
+| F40 | Fitness-Ziel je Liga | **72–76 / 68–72 / 65–69** statt 69–75 für alle (16.12.2026). Das Grundniveau der Kondition folgt der Ausdauer, tiefere Ligen haben weniger Ausdauer und schwächere Athletiktrainer; kein Ausgleich. Angenommen: Gegen höherklassige Gegner kommt zum Stärkerückstand ein kleiner Fitnessrückstand. |
+| F41 | Zuspitzen | **Ziel „2 bis 4 Punkte Frische über dem Saisonschnitt“** statt 97–99 % (16.12.2026). Der Saisonschnitt liegt schon bei 90–93 %; mit zwei Spielen je Woche ist mehr nicht erreichbar. Angenommen: Der Lohn fürs Zuspitzen ist klein (rund 2 Fitness-Punkte); bei Bedarf Thema für T-14. |
+| F42 | KI und Diagnostik | **Die KI kauft keine Leistungsdiagnostik** (16.12.2026, `LOAD.AI_DIAGNOSTICS` überall 0). Im Messlauf kein Unterschied zwischen „keiner“ und „alle Stufe 3“, weil die Bremse bei normaler Belastung fast nie greift. Für den Manager bleibt sie wählbar; Idee „echte Wirkung“ I-57. |
+| F43 | Geld | **Kein Mindestwert für die Ausgaben** (16.12.2026, ersetzt „KI Liga 1 Ø ≥ 150 T€“). P-25 ist ein Steuerungspaket, keine Geldsenke; Ausgaben folgen aus Entscheidungen mit Nutzen. Der Jahresüberschuss der Liga 1 bleibt Sache von P-23. |
+| F44 | Aufbau-Plätze | **Dritter Platz beim Physio ab Wert 13 statt 15** (16.12.2026, `INJ.REHAB_SLOTS_FROM` [8, 13]). In der Startwelt hat der beste Physio 14, Liga 1 liegt bei 10–14; die Staff-Skala insgesamt: O-61. |
+
+## Messlauf 16.12.2026 (Schritt 8)
+
+Laptop, 8 Welten × 3 Saisons, Schalter an gegen aus (`scripts/p25/`, Ergebnis `sim-ergebnisse/p25-welt2`); gemessen am Morgen des Spieltags, aufgestellte Feldspieler. Ein erster Lauf maß am Ende des vorigen Spieltags und damit zu früh – seine Werte für Frische, Fitness und Rotation gelten nicht.
+
+| Kennzahl | Liga 1 | Liga 2 | Liga 3 | Ziel |
+|---|---|---|---|---|
+| Fitness am Spieltag | 74,3 | 69,7 | 67,2 | 72–76 / 68–72 / 65–69 (F40) |
+| Frische am Spieltag | 93,1 % | 91,1 % | 90,4 % | 88–93 % |
+| Aufgestellte im roten Bereich | 0,5 % | 2,0 % | 2,7 % | wenig |
+| Zuspitzen über Saisonschnitt | +2,6 | +2,4 | +2,7 | 2–4 Punkte (F41) |
+| Kondition im März | 77,1 | 73,8 | 71,3 | 72–76 |
+| Verletzte je Team gleichzeitig | 1,1 | 1,5 | 1,7 | 1–2 |
+| Spieltage mit vier und mehr Verletzten | 3 % | 7 % | 9 % | selten |
+| Tore pro Spiel (aus → an) | 6,23 → 6,29 | 6,13 → 5,97 | 5,96 → 5,99 | ± 0,2 |
+| Spiele mit 10+ Toren (aus → an) | 12,8 → 12,4 % | 11,3 → 10,5 % | 10,1 → 10,6 % | ± 1 Punkt |
+| Geld je Verein (mit KI-Diagnostik) | 81 T€ | 77 T€ | 73 T€ | kein Mindestwert (F43); ohne Diagnostik rund 31 T€ |
+
+- **Ausdauer:** Spieler mit hoher Ausdauer (ab 11) sind am Spieltag 4 bis 6 Fitness-Punkte besser als solche mit niedriger (bis 7).
+- **Rotation:** fast keine Pausen; dosierte Einsätze je 100 Vereinsspiele 5 (Liga 1) bis 37 (Liga 3, schwacher Co-Trainer). Gebremste Wochen höchstens 2 %.
+- **Wege der Verletzten (Liga 1):** Aufbau beim Physio 75 %, einsetzen 20 %, Spezialklinik 3 %, warten 2 %; in Liga 3 warten 16 %.
+- **Athletiktrainer:** Kondition im März 72,4 (Wert bis 7) gegen 74,0 (8–14) in Liga 2; Werte ab 15 gibt es bei keinem Verein (O-61).
+- **Stärkewirkung:** Siegchance bei +1 Stärkepunkt im Spiel-Labor +1,0 bis +1,7 Punkte, im Welt-Lauf nicht gesichert (Liga 1 +2,0, Intervall −0,1 bis +4,1).
+- **Niederlagenserien (O-52):** Ø längste Serie je Saison Liga 1 19,5 → 17,6, Liga 2 15,1 → 14,0, Liga 3 35,8 → 31,5. Ursache der langen Serien sind einzelne viel zu schwache Vereine schon ohne P-25 (B-25, O-60).
+- **Nicht gemessen:** Reihenchemie nach Rotation, Marktwert nach Ausdauer, Wirkung der Diagnostik bei hartem Training des Managers, die Schwelle 13 für den dritten Aufbau-Platz.

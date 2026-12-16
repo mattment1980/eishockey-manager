@@ -30,6 +30,8 @@ Bewusst zugelassen (Matthias 11./12.12.2026): Die Stärkewirkung von 64–66 % g
 
 ## 3 Bezugswerte und Budget
 
+**Mit P-25 (16.12.2026):** Die Fitness, die die Engine liest, ist Kondition × Frische / 100 (`docs/p25-fitness-belastung.md`). Ihr Bezugsband ist 62 / 72 / 82 statt 55 / 75 / 95 (`STATE.REF_FITNESS_LOAD`, im Messlauf bestätigt); der Tank im Spiel bleibt an der Ausdauer. Die Symbole sind eigene Zeichen im TV-Look (Pakete 40 und 41).
+
 Bezugswerte je Mannschaft (vorläufig):
 
 | Wert | schwach | normal | top |

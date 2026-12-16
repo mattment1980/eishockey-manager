@@ -8,6 +8,16 @@ Stand: 27.11.2026 – baut auf dem Konzept „verletzungen-und-medizin“ (Entwu
 - Mannschaftsarzt, Physiotherapeut und Athletiktrainer sind eigene Staff-Rollen. Man stellt sie ein und bezahlt sie.
 - Im Schnitt sind 1–2 Spieler je Team verletzt. 4 gleichzeitig ist schon selten.
 
+## Belastung und Aufbau (P-25, 16.12.2026)
+
+Konzept und Entscheidungen: `docs/p25-fitness-belastung.md`; Code `training/rehab.ts`, `training/injuries.ts`, Stellschrauben `config/injuries.ts`.
+
+- **Risiko aus dem Zustand:** Wenig Frische erhöht das Verletzungsrisiko (unter 85 % und stärker unter 78 %), ebenso Kondition unter dem eigenen Grundniveau.
+- **Angeschlagen:** Im Spiel ist die Frische eines Angeschlagenen gedeckelt. Ist ein Spieler wieder belastbar, gibt es vier Wege: einsetzen (früh, mit Risiko), warten, Aufbau mit dem Physio (kommt später zurück, dafür austrainiert; Abbruch mit anteiliger Verspätung) oder Spezialklinik (ohne Verspätung, kostet je Tag).
+- **Plätze im Aufbau:** je nach Wert des Physios einer, zwei (ab 8) oder drei (ab 13); ohne Physio keiner. Ist kein Platz frei, wartet der Spieler; der Manager bekommt ein Fenster mit der Wahl.
+- **Ohne Wahl** entscheidet die medizinische Abteilung (Aufbau, wenn ein Platz frei ist). Die KI nutzt die Klinik nur für wichtige Spieler und aus dem Mannschaftsgeld.
+- **Messlauf 16.12.2026:** 1,1 / 1,5 / 1,7 Verletzte je Team gleichzeitig (Liga 1 / 2 / 3), davon 0,3–0,4 im Aufbau.
+
 ## Umsetzung (`packages/core/src/injuries.ts`, `staff.ts`)
 
 **Folgen für die Form** (S-15, `withInjury`): Bei jeder neuen Verletzung sinkt die Form einmalig um 2,5 Punkte je erwarteter Ausfallwoche (mindestens 4, höchstens 14; Rückfall halb so viel). Solange der Spieler verletzt ist, strebt die Form zu 42 statt 50 – nach der Rückkehr braucht er einige Spiele, bis er wieder in Form ist.
