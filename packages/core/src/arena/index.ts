@@ -31,3 +31,5 @@ export {
   SITE_EVENTS, groundbreakingDate, hasGroundbreaking, markSiteNotice, openSiteNotices, resolveSite, siteDay, sitePending,
   siteProgress,
 } from './venue/site.ts';
+export { GROUNDS_PLOTS, type GroundsPlotDef, type GroundsStep, STATUE_ALLEY } from './grounds/catalog.ts';
+export { plotDef, plotValue, statuePrice, stepMonths, stepPrice } from './grounds/prices.ts';

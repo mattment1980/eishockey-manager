@@ -113,7 +113,7 @@ export {
   mothballKeys, mothballVenue, openSeats, openSiteNotices, orderVenueBuild, priceDemandFactor, pricesOf, refPrices,
   reopenFee, reopenVenue, roundPrice, seasonTicketOffer, seatsOf, sellSeasonTickets, setCateringMode, setSeasonTicketTerms,
   siteDay, sitePending, siteProgress, stadiumSignals, startFanBase, totalSeats, venueOptions, venueRental, venueShortfalls,
-  venueUpkeep,
+  venueUpkeep, GROUNDS_PLOTS, plotValue, statuePrice, stepMonths, stepPrice,
 } from './arena/index.ts';
 export {
   type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
