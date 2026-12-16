@@ -2,7 +2,7 @@
  * T-12 Engine-Vollprüfung: Rechenkette einer Phase mit Protokoll. Fertige Schritte (Ergebnisdatei vorhanden) werden übersprungen,
  * ein Abbruch kostet nur den laufenden Schritt. Jedes Spiel hat eine Zeitgrenze; Überschreitung zählt als „hängt“.
  *
- *   npx tsx scripts/t12/kette.ts phase1 [--probe] [--kerne 8] [--aus t12-ergebnisse]
+ *   npx tsx scripts/t12/kette.ts phase1 [--probe] [--neutral] [--kerne 8] [--aus t12-ergebnisse]
  */
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
@@ -13,7 +13,7 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
-import type { LabLeague } from '@ehm/sim';
+import { neutralLeague, type LabLeague } from '@ehm/sim';
 import { BASE_SPREAD } from './lib.ts';
 import { EDGE } from './edge.ts';
 
@@ -21,9 +21,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const PROBE = args.includes('--probe');
+/** P-27 V10: neutraler Zustand der Mannschaften (`neutralLeague`), gezogener Zustand (`spread`) entfällt; Welt-Läufe (Schritt 4) unverändert */
+const NEUTRAL = args.includes('--neutral');
 const KERNE = Number(opt('--kerne', String(Math.min(8, availableParallelism()))));
 const PHASE = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a)) ?? 'phase1';
-const OUT = join(ROOT, opt('--aus', 't12-ergebnisse'), PHASE + (PROBE ? '-probe' : '') + (args.includes('--nur') ? '-teil' : ''));
+const OUT = join(ROOT, opt('--aus', 't12-ergebnisse'), PHASE + (PROBE ? '-probe' : '') + (NEUTRAL ? '-neutral' : '') + (args.includes('--nur') ? '-teil' : ''));
 const GAME_MS = 5000;
 /** nur diese Schritte rechnen (Präfix, mit Komma getrennt), z. B. --nur 1-wiederholbarkeit */
 const NUR = opt('--nur', '').split(',').filter(Boolean);
@@ -49,7 +51,8 @@ type Out<R> = { res?: R; hang?: number; error?: string };
 async function runJob<R>(job: Record<string, unknown>, limitMs: number): Promise<Out<R>> {
   const b = await getBundle();
   return new Promise((resolve) => {
-    const w = new Worker(b, { workerData: job });
+    // --neutral: kein gezogener Zustand je Spiel (er würde den Neutralpunkt überschreiben)
+    const w = new Worker(b, { workerData: NEUTRAL ? { ...job, spread: undefined } : job });
     let last = -1, timer: NodeJS.Timeout;
     const arm = () => { clearTimeout(timer); timer = setTimeout(() => { w.terminate(); resolve({ hang: last + 1 }); }, limitMs); };
     arm();
@@ -83,7 +86,10 @@ async function ensureTeams() {
     if (!r.res) throw new Error(`Mannschaften ${x.ws}/${x.day}: ${r.error ?? 'hängt'}`);
     writeFileSync(teamFile(x.ws, x.day), gzipSync(JSON.stringify(r.res)));
   });
-  for (const ws of WORLDS) for (const day of DAYS) leagues.set(`${ws}-${day}`, JSON.parse(gunzipSync(readFileSync(teamFile(ws, day))).toString()));
+  for (const ws of WORLDS) for (const day of DAYS) {
+    const lgs = JSON.parse(gunzipSync(readFileSync(teamFile(ws, day))).toString()) as LabLeague[];
+    leagues.set(`${ws}-${day}`, NEUTRAL ? lgs.map(neutralLeague) : lgs);
+  }
 }
 const lg = (ws: number, day: number, level: number) => leagues.get(`${ws}-${day}`)!.find((l) => l.level === level)!;
 

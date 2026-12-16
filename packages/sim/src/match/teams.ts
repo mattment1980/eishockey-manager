@@ -4,7 +4,7 @@
  * gebaut, so wie ihn der Spieltag bauen würde: am Saisonstart (volle Fitness, keine Verletzten) oder nach `day` gespielten
  * Spieltagen (Müdigkeit, Verletzte und Ersatzleute, Form, Moral, Zu- und Abgänge wie mitten in der Saison).
  */
-import { Rng, compOf, dayStrength, withFitness, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, type TeamInput } from '@ehm/core';
+import { Rng, compOf, dayStrength, withFitness, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, CONFIG, type TeamInput } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import type { LeagueFormat, Matchplan, Player, Tactics, World } from '@ehm/schema';
 
@@ -189,3 +189,17 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
     })),
   };
 }
+
+/**
+ * Neutraler Zustand (P-27 V10, Labor-Option `--neutral`): Fitness, Form und Moral aller Spieler auf dem Bezugswert „normal“ (`STATE.REF_*`,
+ * dort wirken sie mit 1,0), Chemie aller Reihen und Paare auf `K08.CHEM_REF` (kein Zuschlag), Eingespieltheit auf den Wert der Engine ohne
+ * Angabe (`K08.FAM_DEFAULT`; einen Punkt ohne jede Wirkung gibt es dort nicht: Fehlbesetzung bezieht sich auf 50, Mismatch erst über 75).
+ * Der Tank im Spiel und die Spielmoral bleiben – sie gehören zur Engine und starten am Neutralpunkt.
+ */
+export const neutralMods = (): TeamMods => ({
+  fitness: CONFIG.STATE.REF_FITNESS.normal, form: CONFIG.STATE.REF_FORM.normal, morale: CONFIG.STATE.REF_MORALE.normal, chemistry: CONFIG.K08.CHEM_REF, familiarity: CONFIG.K08.FAM_DEFAULT,
+});
+export const neutralLeague = (lg: LabLeague): LabLeague => {
+  const m = neutralMods();
+  return { ...lg, teams: lg.teams.map((t) => ({ ...t, input: modTeam(t.input, m) })) };
+};

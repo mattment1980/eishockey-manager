@@ -1,8 +1,8 @@
 /** Tests: Spiel-Labor und Würfeltabelle (Simulationsumgebung, Lieferung 3) */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { fitnessOf } from '@ehm/core';
-import { BUCKETS, F, MATCH_KPIS, bucketOf, drawState, calibrateLevel, compareMatches, drawResult, gamesNeeded, leagueTeams, logit, matchKpis, mirrorTeam, modTeam, playMatches, winChance, type LevelCalibration, type Rec } from '@ehm/sim';
+import { fitnessOf, teamStrength, toDisplay1 } from '@ehm/core';
+import { BUCKETS, F, MATCH_KPIS, bucketOf, drawState, calibrateLevel, compareMatches, drawResult, gamesNeeded, leagueTeams, logit, matchKpis, mirrorTeam, modTeam, neutralLeague, dayStrengthOf, playMatches, winChance, type LevelCalibration, type Rec } from '@ehm/sim';
 
 const liga = (from: number, count: number) => playMatches({ kind: 'spiel', scenario: 'liga', level: 2, worldSeed: 2026, from, count });
 
@@ -207,5 +207,20 @@ describe('Spiel-Labor P-22 (Bauanleitung Schritt 6)', () => {
     const liga2 = matchKpis(liga(0, 20), 'liga', 2);
     expect(liga2.some((r) => r.key === 'p1')).toBe(true);
     expect(liga2.find((r) => r.key === 'tankTop')!.value).toBeGreaterThan(0);
+  });
+});
+
+describe('Spiel-Labor P-27 V10: neutraler Zustand', () => {
+  it('--neutral: Tagesstärke = Nennstärke der Aufstellung, auch mit gezogenem Zustand; ein spread entfällt', () => {
+    const lg = leagueTeams(2026, 2);
+    const spread = { morale: [60, 15] as [number, number], form: [50, 15] as [number, number], fitness: [70, 10] as [number, number], chemistry: [65, 10] as [number, number], seed: 3 };
+    const drawn = { ...lg, teams: lg.teams.map((t, k) => ({ ...t, input: drawState(t.input, spread, `n:${k}`) })) };
+    const nom = (t: (typeof lg.teams)[number]) => toDisplay1(teamStrength(t.input.plan, new Map(t.input.players.map((p) => [p.id, p]))));
+    // mit gezogenem Zustand weicht die Tagesstärke ab, neutral nicht mehr
+    expect(drawn.teams.some((t) => Math.abs(dayStrengthOf(t.input) - nom(t)) >= 0.1)).toBe(true);
+    for (const t of neutralLeague(drawn).teams) expect(dayStrengthOf(t.input), t.name).toBeCloseTo(nom(t), 6);
+    // im Spieljob: neutral mit und ohne spread dasselbe Ergebnis
+    const job = { kind: 'spiel' as const, scenario: 'liga' as const, level: 2, worldSeed: 2026, from: 0, count: 20, league: lg, neutral: true };
+    expect(playMatches({ ...job, spread }).map((r) => r.join())).toEqual(playMatches(job).map((r) => r.join()));
   });
 });

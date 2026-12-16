@@ -8,7 +8,7 @@
  */
 import { fitnessOf, simulateMatch, type MatchInput, type MatchResult, type TeamInput } from '@ehm/core';
 import { fnv } from '../overrides.ts';
-import { allLeagueTeams, dayStrengthOf, drawState, leagueTeams, mirrorTeam, modTeam, type LabLeague, type Spread, type TeamMods } from './teams.ts';
+import { allLeagueTeams, dayStrengthOf, drawState, leagueTeams, mirrorTeam, modTeam, neutralLeague, type LabLeague, type Spread, type TeamMods } from './teams.ts';
 
 /** Datensatz eines Spiels (Reihenfolge der Felder = `F`) */
 export type Rec = number[];
@@ -98,6 +98,8 @@ export interface MatchJob {
   rotate?: boolean;
   /** fertig gebaute Mannschaften (aus einem `teams`-Job); fehlt es, werden sie am Saisonstart gebaut */
   league?: LabLeague;
+  /** P-27 V10: neutraler Zustand (`neutralLeague`); ein `spread` entfällt dann, Änderungen `team`/`teamB` gelten danach */
+  neutral?: boolean;
 }
 
 /** Mannschaften aller Ligaebenen einer Welt bauen (einmal je Welt und Variante, dann an die Spiel-Jobs weitergeben) */
@@ -112,8 +114,10 @@ function pairsOf(lg: LabLeague): [number, number][] {
   return out.map(([i, j]) => [i, j]);
 }
 
-export function playMatches(job: MatchJob): Rec[] {
-  const lg = job.league ?? leagueTeams(job.worldSeed, job.level);
+export function playMatches(job0: MatchJob): Rec[] {
+  const job = job0.neutral ? { ...job0, spread: undefined } : job0;
+  const lg0 = job.league ?? leagueTeams(job.worldSeed, job.level);
+  const lg = job.neutral ? neutralLeague(lg0) : lg0;
   const order = lg.teams.map((_, i) => i).sort((a, b) => lg.teams[b].strength - lg.teams[a].strength);
   const rank = new Map(order.map((i, r) => [i, r]));
   const out: Rec[] = [];

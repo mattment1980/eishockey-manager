@@ -46,7 +46,10 @@ pnpm simlab spiel liga1                                  alle Paarungen der Liga
 pnpm simlab spiel liga1 '{"C.SCORE_EFFECT_LEAD":0.35}'   Stellschraube gegen die Basis, gepaart je Spiel
 pnpm simlab spiel liga1 '{"$team":{"fitness":85}}'       alle Mannschaften müde
 pnpm simlab spiel spiegel2 '{"$team":{"tactics":{"tempo":"slow"}}}'   Taktik: Mannschaft A gegen ihr Spiegelbild
+pnpm simlab spiel liga1 --neutral --tag 39                Zustand neutral: Siegchance nur aus Kader und Aufstellung
 ```
+
+**`--neutral`** (P-27 V10, Messgrundlage T-14 Schicht 2): Fitness, Form und Moral aller Spieler auf dem Bezugswert „normal“ (`STATE.REF_*`, Wirkung 1,0), Chemie auf `K08.CHEM_REF`, Eingespieltheit auf `K08.FAM_DEFAULT` (dort gibt es keinen Punkt ohne jede Wirkung). Tank und Spielmoral im Spiel bleiben, sie starten am Neutralpunkt. Ein `$spread` entfällt, `$team`/`$teamB` gelten danach. Nicht für `eichen`. Nachweis 16.12.2026 (Welt 2026, alle drei Ligen): Tagesstärke der Aufstellung − Nennstärke ohne `--neutral` bis 0,6 (Tag 0) bzw. 1,0 (Tag 39), mit `--neutral` an beiden Tagen 0,00. Dieselbe Option hat die T-12-Kette (`kette.ts … --neutral`, eigener Ergebnisordner; die Welt-Läufe von Schritt 4 bleiben unverändert).
 
 | Szenario | Was es zeigt |
 |---|---|
@@ -279,7 +282,7 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 
 Werkzeug für T-14 Schicht 1–3: Einzelspiele in Spiegel- und Ligaszenarien mit Protokoll, ohne Welt-Lauf (außer Schritt 4).
 
-- **Rechnen:** `npx tsx scripts/t12/kette.ts phase1 [--probe] [--kerne 8] [--aus t12-ergebnisse] [--nur <Schritt>]`. Fertige Schritte (Ergebnisdatei vorhanden) werden übersprungen; jedes Spiel hat eine Zeitgrenze. Ergebnisse unter `<aus>/phase1[-probe]/`, Mannschaften (Spieltag 0 und 39) unter `<aus>/mannschaften/`. Stand im Protokoll aus `STAND.txt` im Repo-Ordner, falls vorhanden.
+- **Rechnen:** `npx tsx scripts/t12/kette.ts phase1 [--probe] [--neutral] [--kerne 8] [--aus t12-ergebnisse] [--nur <Schritt>]`. Fertige Schritte (Ergebnisdatei vorhanden) werden übersprungen; jedes Spiel hat eine Zeitgrenze. Ergebnisse unter `<aus>/phase1[-probe]/`, Mannschaften (Spieltag 0 und 39) unter `<aus>/mannschaften/`. Stand im Protokoll aus `STAND.txt` im Repo-Ordner, falls vorhanden.
 - **Auswerten:** `npx tsx scripts/t12/analyse.ts <aus>/phase1 <Ausgabeordner>` → `auswertung.md` / `.json`.
 - **Probelauf** (`--probe`, 1 Welt, kleine Zahlen): 16.12.2026 nach P-26/P-25 mit 2 Kernen 7 min, davon 3 min die zwei Welt-Läufe von Schritt 4.
 - **Phasen 2–4** (Variantenläufe): Die Variantenlisten erzeugen `varianten2.ts` … `varianten4n.ts` aus dem aktuellen Stand (`scripts/t12/phase*-varianten.json`); die Listen und Ergebnisse vom 14.12. liegen auf dem Zweig `engine-vollpruefung` und gelten nur für den damaligen Stand.

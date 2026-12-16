@@ -9,6 +9,7 @@
  *
  * Optionen: --n 4000 (Spiele je Stand) · --genau 1,5 (Spiele nachlegen, bis die erste Zielkennzahl auf ±1,5 genau ist, höchstens --max 40000)
  *           --tag 39 (Mannschaften nach 39 Spieltagen statt am Saisonstart; `eichen` nimmt 39 als Standard)
+ *           --neutral (P-27: Zustand aller Mannschaften am Neutralpunkt aus config/ – Siegchance nur aus Kader und Aufstellung; nicht für eichen)
  *           --welten 4 · --start 2026 · --kerne <n> · --ziel goals,big · --name <ordner> · --pick <rang> (Spiegel: welche Mannschaft, 0 = stärkste)
  * Variante = Name aus `data/lab/presets.ts`, JSON-Datei oder JSON. Im JSON steht `$team` für Änderungen an Mannschaft A im Spiegel
  * bzw. an allen Mannschaften im Liga-Szenario (tactics, fitness, form, morale, skaters, forwards, defense, depth, chemistry, familiarity, goalies, backupGoalie,
@@ -34,6 +35,10 @@ const start = num('--start', 2026);
 const CHUNK = 250;
 // Stand der Mannschaften: 0 = Saisonstart, sonst nach so vielen gespielten Spieltagen (Müdigkeit, Verletzte, Form wie in der Saison)
 const tag = Math.max(0, num('--tag', cmd === 'eichen' ? 39 : 0));
+// P-27 V10: neutraler Zustand (Fitness, Form, Moral, Chemie, Eingespieltheit am Neutralpunkt aus config/); `$spread` entfällt dann
+const neutral = args.includes('--neutral');
+if (neutral) args.splice(args.indexOf('--neutral'), 1);
+if (neutral && cmd === 'eichen') { console.error('--neutral gilt nicht für eichen: Die Würfeltabelle wird am echten Zustand geeicht.'); process.exit(1); }
 const stand = codeStand();
 const bundle = await workerBundle(stand);
 const commit = commitLabel();
@@ -56,7 +61,7 @@ function teams(params: Overrides): Promise<LabLeague[][]> {
 async function play(base: Omit<MatchJob, 'kind' | 'worldSeed' | 'from' | 'count'>, params: Overrides, from: number, to: number): Promise<{ recs: Rec[]; configHash: string }> {
   const leagues = await teams(params);
   const jobs: (MatchJob & { params: Overrides })[] = [];
-  for (let w = 0; w < welten; w++) for (let f = from; f < to; f += CHUNK) jobs.push({ ...base, kind: 'spiel', worldSeed: start + w, from: f, count: Math.min(CHUNK, to - f), params, league: leagues[w].find((l) => l.level === base.level) });
+  for (let w = 0; w < welten; w++) for (let f = from; f < to; f += CHUNK) jobs.push({ ...base, kind: 'spiel', worldSeed: start + w, from: f, count: Math.min(CHUNK, to - f), params, league: leagues[w].find((l) => l.level === base.level), ...(neutral ? { neutral } : {}) });
   const res = await pool(jobs, kerne, (j) => runWorker<MatchJobResult>(bundle, j));
   return { recs: res.flatMap((r) => r.recs), configHash: res[0]?.configHash ?? '' };
 }
