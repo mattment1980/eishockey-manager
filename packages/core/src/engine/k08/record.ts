@@ -160,7 +160,7 @@ export class Recorder {
     const tm = this.g.T[side];
     this.proto(pulled ? 'torhueter_raus' : 'torhueter_zurueck', side, { rueckstand: d });
     this.tick('coach', pulled ? `Torhüter raus! ${tm.shortName} spielt mit sechs Feldspielern.` : `${tm.shortName}: Torhüter wieder im Tor.`, side);
-    this.ice();
+    // die Eisbesetzung (sechster Feldspieler bzw. Torhüter zurück) zeichnet die nächste Aufstellung auf (B-21)
   }
 
   shot(ctx: Ctx, s: ShotInfo) {

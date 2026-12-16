@@ -211,6 +211,7 @@ export class Game {
   /** Strafe für p (Seite side) nach einem verlorenen Zweikampf: Disziplin, Härte der Taktik. kind = Situation */
   penCheck(side: Side, p: SK, base: number, kind: string, attacking = false, victim?: SK): boolean {
     if (this.horn) return false; // nach der Sirene keine Strafe mehr (T-12 B5)
+    if (this.box[side].some((e) => e.pid === p.id)) return false; // wer schon sitzt, ist an keiner Aktion beteiligt (B-21)
     const T = this.T[side];
     // P-12 Psycho: mehr Strafen, noch mehr, wenn auch beim Gegner ein Psycho auf dem Eis steht
     const psycho = p.traits.has('psycho');
@@ -277,8 +278,43 @@ export class Game {
       }
       out[i] = [...tm.specUnit];
     }
-    this.setIce(out[0], out[1]);
+    const ice: [SK[], SK[]] = [[], []];
+    for (const i of [0, 1] as Side[]) { const m = this.manned(i, out[i]); out[i] = m.slots; ice[i] = m.ice; }
+    this.setIce(ice[0], ice[1]);
     return out;
+  }
+  /**
+   * Besetzung nach der Lage (B-21): Wer auf der Strafbank sitzt, spielt nicht. Feldspieler = 5 − laufende Strafen (mindestens 3),
+   * +1 bei gezogenem Torhüter; davon 2 Verteidiger, der Rest Stürmer (bei weniger Plätzen bleibt zuerst der Center).
+   * Fehlt jemand, rückt der nächste freie Spieler aus den Reihen bzw. Paaren des Matchplans nach (aktuelle zuerst).
+   * Die Szene kennt 3 Stürmer- und 2 Verteidigerplätze; sie verteilen sich auf die Spieler auf dem Eis (ein Spieler kann zwei Plätze
+   * füllen). Der sechste Feldspieler steht auf dem Eis (Eiszeit, Plus/Minus, Tank), übernimmt aber keinen Platz: Die Wirkung der Zahl
+   * liegt allein im Überzahl-Schub `PP_ADV`.
+   */
+  manned(i: Side, base: SK[]): { slots: SK[]; ice: SK[] } {
+    const tm = this.T[i];
+    const sitting = new Set(this.box[i].map((e) => e.pid));
+    const nF = this.skaters(i) + (this.pulled[i] ? 1 : 0) - 2;
+    const used = new Set<string>();
+    const take = (list: SK[], k: number, acc: SK[]) => {
+      for (const p of list) { if (acc.length >= k) break; if (p && !sitting.has(p.id) && !used.has(p.id)) { acc.push(p); used.add(p.id); } }
+      return acc;
+    };
+    const fb = base.slice(0, 3), db = base.slice(3);
+    const F = take([fb[1], fb[0], fb[2]], nF, []);
+    const D = take(db, 2, []);
+    take(tm.lines[tm.curF], nF, F); take(tm.lines.flat(), nF, F);
+    take(tm.pairs[tm.curD], 2, D); take(tm.pairs.flat(), 2, D);
+    // Notfall: in einer Gruppe sitzen alle – dann aus der anderen
+    take(tm.lines.flat(), 2, D); take(tm.pairs.flat(), nF, F);
+    const place = (slots: SK[], chosen: SK[]): SK[] => {
+      const keep = slots.map((p) => (chosen.includes(p) ? p : null));
+      const open = chosen.filter((p) => !keep.includes(p));
+      return keep.map((p, k) => p ?? open.shift() ?? chosen[k % chosen.length]);
+    };
+    const sf = place(fb, F.slice(0, 3)), sd = place(db, D);
+    // Reihenfolge auf dem Eis wie auf den Plätzen (Stürmer, ggf. der sechste Feldspieler, dann Verteidiger)
+    return { slots: [...sf, ...sd], ice: [...new Set([...sf, ...F, ...sd])] };
   }
   setIce(a: SK[], b: SK[]) {
     const ids = (u: SK[]) => [...new Set(u.map((p) => p.id))];

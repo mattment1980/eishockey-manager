@@ -41,6 +41,36 @@ describe('Match-Engine', () => {
       expect(s.skaters[1].length).toBeLessThanOrEqual(6);
     }
   });
+  it('Strafbank (B-21): wer sitzt, spielt und handelt nicht; die Zahl auf dem Eis stimmt (5:4, 5:3, 4:4, Torhüter raus)', () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 30; seed++) {
+      const r = simulateMatch({ home: input(h), away: input(a), seed, phase: 'regular', format: fmt, keepEvents: true });
+      // Strafbank je Seite als Zeiträume [von, bis) aus den Ereignissen
+      const box: { side: number; pid: string; from: number; to: number }[] = [];
+      for (const e of r.events) {
+        if (e.type === 'penalty') box.push({ side: e.team, pid: e.players.player, from: e.t, to: Infinity });
+        if (e.type === 'penaltyEnd') { const b = box.find((x) => x.side === e.team && x.pid === e.players.player && x.to === Infinity); if (b) b.to = e.t; }
+      }
+      const sitting = (side: number, t: number) => box.filter((b) => b.side === side && b.from < t && b.to > t);
+      const near = (t: number) => box.some((b) => Math.abs(b.from - t) <= 1 || Math.abs(b.to - t) <= 1);
+      for (const e of r.events) {
+        if (e.type === 'penalty') expect(sitting(e.team, e.t).some((b) => b.pid === e.players.player && b.from < e.t)).toBe(false);
+        if (e.type === 'goal' && !near(e.t)) for (const id of [e.players.scorer, e.players.assist1, e.players.assist2]) expect(sitting(e.team, e.t).some((b) => b.pid === id)).toBe(false);
+      }
+      for (const s of r.replay!.ice) {
+        if (s.t >= 3600 || near(s.t)) continue;
+        for (const side of [0, 1]) {
+          const sit = sitting(side, s.t);
+          for (const b of sit) expect(s.skaters[side]).not.toContain(b.pid);
+          const n = 5 - Math.min(2, sit.length) + (s.goalies[side] === null ? 1 : 0);
+          expect(s.skaters[side].length).toBe(n);
+          seen.add(`${s.skaters[side].length}:${s.skaters[1 - side].length}`);
+        }
+      }
+    }
+    // die Lagen kommen in 30 Spielen vor
+    for (const k of ['5:4', '5:3', '4:4', '6:5']) expect(seen.has(k), k).toBe(true);
+  });
 });
 
 
