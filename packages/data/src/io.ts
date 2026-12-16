@@ -18,12 +18,18 @@ export function isOutdated(raw: unknown): boolean {
 /** Alte Spielstände: Reihen bekommen eine Anfangschemie (vor v6), Vereine eine Taktik-Eingespieltheit (vor v7) */
 export function ensureChemistry(world: World): World {
   // medizinische Abteilung und Staff-Markt (ab v13)
-  let w = ensureAcademy(ensureStadium(ensureSponsors(ensureStaff(seedDevRef(seedFamiliarity(ensureLeagueSystem(world)))))));
+  let w = ensureAcademy(ensureStadium(ensureSponsors(ensureStaff(devRefIfNone(seedFamiliarity(ensureLeagueSystem(world)))))));
   if (Object.keys(w.chemistry).length > 0) return w;
   const rng = new Rng(w.seed + 606);
   w = seedChemistry(w, () => rng.next());
   return w;
 }
+
+/**
+ * Entwicklungsbezug (Stand zu Saisonbeginn) nur setzen, wenn er bei allen Spielern fehlt (alte Spielstände, Vorlagen). In einem laufenden
+ * Spiel haben Spieler, die in der Saison entstanden sind, ehrlich keinen – Laden darf das nicht ändern (P-27 V8, Rundreise).
+ */
+const devRefIfNone = (world: World): World => (world.players.some((p) => Object.keys(p.dev.ref).length) ? world : seedDevRef(world));
 
 /** Welt als JSON exportieren (Grundlage für Datenpakete und Spielstände). */
 /** Spielstand als Datei: kompakt ohne Einrückung (eingerückt wäre er ≈ 2,4× so groß, Review 3 / X-10) */

@@ -190,7 +190,8 @@ export function ensureVenue(world: World): World {
       changed = true;
       let level = 2;
       try { level = levelOfClub(world, c.id); } catch { /* Verein ohne Liga */ }
-      return syncArena({ ...c, venue: startVenue(c, level) });
+      // Lizenzauflagen (S-02b): auch die neu angelegte Halle hat die Frist bis zum Ende der laufenden Saison (P-27: vorher `null` = ohne Ende)
+      return syncArena({ ...c, venue: { ...startVenue(c, level), licenceUntil: world.season } });
     }
     if (!c.venue.builds.length) {
       const open = openSeats(c.venue);

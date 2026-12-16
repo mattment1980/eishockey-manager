@@ -210,7 +210,7 @@ export const ClubSchema = z.object({
       items: z.record(z.number()),
       /** A-25: Summen je Kostenart (Vergleich mit dem Vorjahr) */
       details: LedgerDetailsSchema,
-      months: z.array(z.object({ month: z.string(), items: z.record(z.number()) })).optional(),
+      months: z.array(z.object({ month: z.string(), items: z.record(z.number()), details: LedgerDetailsSchema })).optional(),
     })).default([]),
     /** Zuschauer der Heimspiele der laufenden Saison */
     attendance: z.array(z.number().int()),

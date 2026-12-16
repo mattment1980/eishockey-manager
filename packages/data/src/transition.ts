@@ -7,9 +7,9 @@ import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
-import { newcomerAcademy } from './academyYear.ts';
+import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
 import { posGroup, youthFundSettlement, chargeFee } from '@ehm/core';
-import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN } from '@ehm/core';
+import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
@@ -298,6 +298,14 @@ function applyLeagueMoves(t: Transition, w0: World): World {
     // P-09 E30: Startpolster in Höhe des eigenen Korridors bei der ersten Saisonplanung
     w = { ...w, clubs: w.clubs.map((c) => (c.id === made.club.id ? { ...c, lead: newcomerLead(next) } : c)) };
     say(`Neu dabei: ${made.club.name} steigt aus der Regionalliga in die ${n.league.name} auf.`, false);
+  }
+  // Neulinge vollständig wie ein Startverein (P-27 V8, Befund 3): Sponsoren-Startverträge und Basis-Teams des Nachwuchses –
+  // dieselben Regeln, die sonst erst das Laden eines Spielstands anwenden würde
+  if (lg.newcomers.length) {
+    const fresh = new Set(w.clubs.filter((c) => !t.world.clubs.some((x) => x.id === c.id)).map((c) => c.id));
+    const signed = ensureSponsors(w);
+    w = { ...w, clubs: w.clubs.map((c) => (fresh.has(c.id) ? { ...c, sponsors: clubOf(signed, c.id)!.sponsors } : c)) };
+    w = ensureAcademy(w);
   }
   if (lg.newcomers.length || lg.moves.length) w = ensureStadium(w);
   return w;

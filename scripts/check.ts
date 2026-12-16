@@ -106,6 +106,8 @@ if (mode === 'params') {
   if (extras.length) console.log(`\nHinweis: für diesen Bereich zusätzlich lesen/prüfen: ${[...new Set(extras)].join(' · ')}`);
   console.log('\nDoku: eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, wichtigste Kennzahl).');
 } else if (mode === 'full') {
+  // P-27 V8: der teure Test Speichern → Laden → Weiterspielen läuft nur hier (vor dem Schlüssel setzen, damit der Zwischenspeicher passt)
+  process.env.EHM_RUNDREISE ??= '1';
   const umbau = args.includes('--umbau');
   const t0 = Date.now();
   const key = stateHash();
