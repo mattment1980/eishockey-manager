@@ -18,7 +18,7 @@ export {
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
-  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass, hasPatron, p12On,
+  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass, hasPatron, p12On, p23On,
   conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness,
 } from './base/index.ts';
 export {
@@ -137,7 +137,7 @@ export {
   releaseRemainingYouth, runCombine, sendOnLoan, talentReport, trackLoans, youthOf,
 } from './youth/index.ts';
 export {
-  OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason, characterYear,
+  OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason, characterYear, inductLegends, updateRecords,
   auctionCandidates, clubHonors, coachTalks, countFanVote, departures, fanVoteNominees, honorFarewell, kickoffReport,
   licenceCheck, offseasonPhase, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewTopicDef, reviewView,
   runAuction, seasonAwards, summerReport, talkDone, talkDrive, talkView, talksReport, topicDef, trainingCamp,

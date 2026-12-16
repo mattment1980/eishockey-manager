@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   CONFIG, GROUNDS_PLOTS, conditionLabel, decayStage, finishGroundsBuilds, fixedMonth, groundsMonth, groundsOptions, groundsPrestige,
   groundsUpkeep, plotValue, renovateCost, runCommand, statuePrice, stepMonths, stepPrice, basePrestige, clubPrestige, prestigeReview,
-  seasonValue, seasonReview, initialClaims,
+  seasonValue, seasonReview, initialClaims, inductLegends, updateRecords,
 } from '@ehm/core';
-import { PLOT_IDS, SCHEMA_VERSION, type Club, type World } from '@ehm/schema';
+import { PLOT_IDS, SCHEMA_VERSION, type Club, type Player, type StatLine, type World } from '@ehm/schema';
 import { world as base } from './helpers.ts';
 import { aiSeason } from './fixtures.ts';
 
@@ -242,5 +242,55 @@ describe('P-23 Erwartung, Prestige, Vertrauen (Schritt 3)', () => {
     expect(r.lead!.prestigeClaim).toBeGreaterThan(0);
     if (lvl === 2) expect(r.lead!.prestigeClaim).toBeLessThan(2);
     expect(r.lead!.prestigeYears).toBe(0);
+  });
+});
+
+describe('P-23 Ruhmeshalle (Schritt 4)', () => {
+  const line = (clubId: string, s: Partial<StatLine> = {}): StatLine => ({ clubId, gp: 50, g: 10, a: 15, pim: 20, pm: 0, sog: 0, toi: 0, gs: 0, sa: 0, ga: 0, w: 0, so: 0, ...s });
+  const withCareer = (p: Player, clubId: string, seasons: number, s: Partial<StatLine> = {}): Player =>
+    ({ ...p, career: Array.from({ length: seasons }, (_, i) => ({ season: 2026 + i, leagueId: 'de-2', regular: line(clubId, s), post: i === 0 ? line(clubId, { gp: 5, g: 2, a: 1, pim: 4, w: s.w ? 3 : 0, so: s.so ? 1 : 0 }) : null })) });
+  const setup = () => {
+    const w: World = JSON.parse(JSON.stringify(base));
+    const club = w.clubs.find((c) => c.matchplan)!;
+    const skater = w.players.find((p) => p.position === 'C')!;
+    const goalie = w.players.find((p) => p.position === 'G')!;
+    return { w, club, skater, goalie };
+  };
+
+  it('Legende ab mehr als 10 Saisons für den Verein, mit Rückennummer und Werten aus Hauptrunde und Playoffs (V15, N7, B9)', () => {
+    const { w, club, skater } = setup();
+    const eleven = { ...withCareer(skater, club.id, 11), number: 17, numberClub: club.id };
+    const r = inductLegends(w, [eleven, withCareer({ ...skater, id: 'x10' }, club.id, 10)], 2037);
+    expect(r.inducted.map((x) => x.legend.playerId)).toEqual([skater.id]);
+    const l = r.world.clubs.find((c) => c.id === club.id)!.hall!.legends[0];
+    expect(l).toMatchObject({ number: 17, seasons: 11, from: 2026, to: 2036, gp: 555, g: 112, a: 166, pim: 224, inducted: 2037 });
+    // nicht doppelt
+    expect(inductLegends(r.world, [eleven], 2038).inducted).toEqual([]);
+    // Nummer bei einem anderen Verein getragen: ohne Nummer
+    expect(inductLegends(w, [{ ...eleven, numberClub: 'other' }], 2037).inducted[0].legend.number).toBeNull();
+  });
+
+  it('Bestenlisten: Spieler außerhalb der Welt behalten ihren Platz; Torhüter-Listen nur für Torhüter (B8)', () => {
+    const { w, club, skater, goalie } = setup();
+    const w1: World = { ...w, players: w.players.map((p) => (p.id === skater.id ? withCareer(p, club.id, 3) : p.id === goalie.id ? withCareer(p, club.id, 2, { w: 20, so: 3 }) : { ...p, career: [] })) };
+    const r1 = updateRecords(w1).clubs.find((c) => c.id === club.id)!.hall!.records;
+    expect(r1.points!.map((x) => [x.playerId, x.value])).toEqual([[skater.id, 78], [goalie.id, 53]]);
+    expect(r1.gkWins!.map((x) => [x.playerId, x.value])).toEqual([[goalie.id, 43]]);
+    expect(r1.gkShutouts![0].value).toBe(7);
+    expect(r1.games!.map((x) => x.playerId)).toEqual([skater.id, goalie.id]);
+    // Spieler verlässt die Welt: bleibt in der Liste
+    const w2 = updateRecords(w1);
+    const w3 = updateRecords({ ...w2, players: w2.players.filter((p) => p.id !== skater.id) });
+    expect(w3.clubs.find((c) => c.id === club.id)!.hall!.records.points![0]).toMatchObject({ playerId: skater.id, value: 78 });
+    // gleiche Welt zweimal: gleiches Ergebnis
+    expect(updateRecords(w2).clubs).toEqual(w2.clubs);
+  });
+
+  it('höchstens RECORDS_KEEP Plätze je Liste', () => {
+    const { w, club } = setup();
+    const many = w.players.slice(0, CONFIG.GROUNDS.RECORDS_KEEP + 5).map((p, i) => withCareer(p, club.id, 1, { g: i + 1 }));
+    const r = updateRecords({ ...w, players: many }).clubs.find((c) => c.id === club.id)!.hall!.records.goals!;
+    expect(r.length).toBe(CONFIG.GROUNDS.RECORDS_KEEP);
+    expect(r[0].value).toBeGreaterThan(r.at(-1)!.value);
   });
 });

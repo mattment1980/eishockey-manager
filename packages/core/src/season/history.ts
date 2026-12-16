@@ -1,6 +1,7 @@
 import { seasonAwards, allStarTeam } from './awards.ts';
 import type { World, SeasonArchive, StatLine, Competition } from '@ehm/schema';
-import { groupsOf } from '../base/index.ts';
+import { groupsOf, p23On } from '../base/index.ts';
+import { updateRecords } from './hall.ts';
 import { regularTableOf, teamSeasonStats } from '../competition/index.ts';
 import { attendanceStats } from '../arena/index.ts';
 
@@ -13,7 +14,8 @@ import { attendanceStats } from '../arena/index.ts';
 export function archiveSeason(world: World): World {
   let w = world;
   for (const comp of world.competitions) w = archiveComp(w, comp);
-  return w;
+  // P-23: Bestenlisten der Ruhmeshalle mit den neuen Saisonzeilen fortschreiben
+  return p23On() ? updateRecords(w) : w;
 }
 
 function archiveComp(world: World, comp: Competition): World {
