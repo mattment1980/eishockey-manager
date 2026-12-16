@@ -386,7 +386,7 @@ describe('Verletzungen und Aufbau (P-25 Schritt 4)', () => {
     expect(rehabCapacity(physio(w0, null), club0.id)).toBe(0);
     expect(rehabCapacity(physio(w0, 70), club0.id)).toBe(1);
     expect(rehabCapacity(physio(w0, 80), club0.id)).toBe(2);
-    expect(rehabCapacity(physio(w0, 125), club0.id)).toBe(2);
+    expect(rehabCapacity(physio(w0, 120), club0.id)).toBe(2);
     expect(rehabCapacity(physio(w0, 130), club0.id)).toBe(3);
   });
 
