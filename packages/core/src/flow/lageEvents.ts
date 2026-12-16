@@ -12,7 +12,7 @@ import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, 
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
 import { cabinMood, hasTrait, seesRelation, troublemakers } from '../team/index.ts';
-import { releasePlayer } from '../club/index.ts';
+import { releasePlayer, mayReleaseAuto } from '../club/index.ts';
 import { leadershipMood } from '../team/index.ts';
 import {
   type EventCtx, type Outcome, type RandomDef, RANDOM_EVENTS, applyEffects, eventCtx, logEvent,
@@ -197,12 +197,23 @@ export function fireTrigger(world: World, clubId: string, trigger: Trigger, date
       continue;
     }
     const coach = decider(w, clubId, human);
-    const opt = !human && def.aiRule === 'finance' ? financeChoice(def, clubOf(w, clubId)!)
-      : (!human && def.aiRule === 'troublemaker' && releaseChoice(w, clubId, def, ctx, subs)) || leanChoice(def, coach, ctx.roll(`wahl:${def.id}`));
+    const opt = keepSquad(w, clubId, def, ctx, subs, !human && def.aiRule === 'finance' ? financeChoice(def, clubOf(w, clubId)!)
+      : (!human && def.aiRule === 'troublemaker' && releaseChoice(w, clubId, def, ctx, subs)) || leanChoice(def, coach, ctx.roll(`wahl:${def.id}`)));
     const out = opt.resolve({ ...ctx, pendingOption: { defId: def.id, option: opt.id } });
     w = applyAnlass(w, clubId, def, ctx, out, { option: opt.id, label: opt.label, ...(human && coach && { byCoach: coach }) });
   }
   return w;
+}
+
+/**
+ * Automatische Wahl (KI, Co-Trainer) löst keinen Vertrag unter der Mindestbesetzung auf: dann die Ausweichoption des Anlasses bzw. die erste
+ * Option ohne Auflösung (O-57). Die Wahl des Managers im Popup bleibt frei.
+ */
+function keepSquad(world: World, clubId: string, def: RandomDef, ctx: EventCtx, subs: Player[], opt: RandomDef['options'][number]): RandomDef['options'][number] {
+  const s = subs[0];
+  const releases = (o: RandomDef['options'][number]) => o.resolve({ ...ctx, subject: s }).effects.some((e) => e.kind === 'release');
+  if (!s || mayReleaseAuto(world, clubId, s) || !releases(opt)) return opt;
+  return def.options.find((o) => o.id === def.fallback && !releases(o)) ?? def.options.find((o) => !releases(o)) ?? opt;
 }
 
 /** P-12 b7: Ist der Betroffene für den Staff ein Unruhestifter, gibt die KI ihn frei (die Option, die den Vertrag auflöst) */

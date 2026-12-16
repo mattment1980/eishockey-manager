@@ -7,7 +7,7 @@ import { tripOf } from '../business/index.ts';
 import { finishBuilds, expireTempUps } from '../academy/index.ts';
 import { finishGroundsBuilds, finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
-import { agentDay, aiClinic, aiCoachChanges, aiLoadWeek, aiReleaseTroublemakers } from '../club/index.ts';
+import { agentDay, aiClinic, aiCoachChanges, aiCoverMinimum, aiLoadWeek, aiReleaseTroublemakers } from '../club/index.ts';
 import { calmOf, outsidePressures } from '../team/index.ts';
 import { boardAfterGames } from '../board/index.ts';
 import { fireTrigger, gameTriggers } from './lageEvents.ts';
@@ -307,7 +307,8 @@ export function prepareDay(world: World): World {
   // K-18 Stufe 2: Förderlizenzen – Rückkehr, KI-Rückruf (montags), Eiszeit-Zusage (Monatswechsel)
   w = loanDay(w, date);
   // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen
-  w = playYouthRounds(expireTempUps(finishBuilds(w, date), date), date);
+  // O-57: KI-Vereine unter der Mindestbesetzung ziehen Akademiespieler hoch (gleich nach dem Ende abgelaufener Phasen)
+  w = playYouthRounds(aiCoverMinimum(expireTempUps(finishBuilds(w, date), date)), date);
   // Halle (S-02a): fertige Baustellen
   w = finishVenueBuilds(w, date);
   // P-23: fertige Bauten auf dem Vereinsgelände

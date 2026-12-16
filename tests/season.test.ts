@@ -1,9 +1,9 @@
 /** Tests: Spielplan, Tabelle, Wettbewerb, Kalender, Wirtschaft, Scouting */
 import { describe, it, expect } from 'vitest';
-import { Rng, roundRobinSchedule, standings, playDays, regularTable, nextFixtureOf, playDay, initScouting, playerView, levelOf, liquidityForecast, payrollOf, squadOf } from '@ehm/core';
+import { Rng, roundRobinSchedule, standings, playDays, regularTable, nextFixtureOf, playDay, initScouting, playerView, levelOf, liquidityForecast, payrollOf } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import { world, comp } from './helpers.ts';
-import { aiSeason } from './fixtures.ts';
+import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('Saison', () => {
   it('Spielplan: 52 Spiele je Verein, 26 daheim', () => {
@@ -68,15 +68,19 @@ describe('Kalender, Wirtschaft, Scouting', () => {
   });
   it('bucht Einnahmen und Ausgaben über die Saison', () => {
     const w = aiSeason();
+    const start = startWorld(2026, { singleLeague: true });
+    const now = new Map(w.players.map((p) => [p.id, p.contract?.clubId]));
+    // Wer in der Saison Spieler abgegeben hat (Auflösung, Freigabe), zahlte bis dahin mehr, als am Saisonende auf der Liste steht
+    const lost = new Set(start.players.filter((p) => p.contract && now.get(p.id) !== p.contract.clubId).map((p) => p.contract!.clubId));
+    expect(lost.size).toBeLessThan(w.clubs.length / 2);
     for (const club of w.clubs) {
       const months = club.finances.ledger.map((m) => m.month);
       expect(months[0]).toBe('2026-08');
       expect(months[months.length - 1]).toBe('2027-07');
       expect(club.finances.attendance.length).toBeGreaterThanOrEqual(26);
       const salaries = club.finances.ledger.reduce((s, m) => s + (m.items.salaries ?? 0), 0);
-      // Kader ändert sich durch Verpflichtungen während der Saison → nur ungefähr gleich. Vereine, die zum Saisonende viele
-      // Abgänge ohne Ersatz haben (Verstärkung kommt erst zum Saisonwechsel, vgl. O-57), haben heute eine viel kleinere Gehaltssumme
-      if (squadOf(w, club.id).length >= 22) expect(Math.abs(-salaries / payrollOf(w, club.id).players - 1)).toBeLessThan(0.15);
+      // Kader ändert sich durch Verpflichtungen während der Saison → nur ungefähr gleich
+      if (!lost.has(club.id)) expect(Math.abs(-salaries / payrollOf(w, club.id).players - 1), club.name).toBeLessThan(0.15);
     }
   });
   it('Liquiditätsprognose reicht bis Juli', () => {

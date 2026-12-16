@@ -52,6 +52,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
 
   for (let s = 0; s < seasons; s++) {
     const seasonNo = w.season;
+    // Neulinge aus der Regionalliga kommen erst mit dem Saisonwechsel dazu – Namen je Saison nachtragen (B-25)
+    for (const c of w.clubs) out.names[c.id] ??= c.name;
     opts.onSeasonStart?.(w, seasonNo);
     // T-10 0.7: Dauerprüfungen zum Saisonstart (Kader, Aufstellung, Verträge stehen), Protokoll der Saison beginnt
     const t10Checks = t10 ? invariants(w, `Saisonstart ${seasonNo}`) : [];

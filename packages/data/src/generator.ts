@@ -531,7 +531,8 @@ function startClauses(world: World): World {
 /**
  * Vereine nach Geld aufstellen (Entscheidung Matthias 30.11.2026: kleine Standorte haben von Anfang an schwächere Spieler):
  * Staff-Qualität nach Etat (Gehalt nach Können), dann wird die Kaderstärke je Verein so verschoben, dass der Kader
- * (Gehälter nach Stärke) SALARY.FIT_SHARE des Gehaltsrahmens nach Abzug des Staffs kostet. Danach Etat und Ziele neu planen.
+ * (Gehälter nach Stärke) SALARY.FIT_SHARE des Gehaltsrahmens nach Abzug des Staffs kostet; schwächer nur, solange das Gehälter spart.
+ * Danach Etat und Ziele neu planen.
  * `only`: nur diese Vereine (neue Vereine aus der Regionalliga).
  */
 export function fitClubsToMoney(world: World, only?: Set<string>, share: number = SALARY.FIT_SHARE): World {
@@ -558,7 +559,10 @@ export function fitClubsToMoney(world: World, only?: Set<string>, share: number 
     const perks = roster.reduce((t, p) => t + (p.contract ? perkCost(p.contract.perks) : 0), 0);
     const cost = (d: number) => perks + roster.reduce((t, p) => { const x = shiftPlayer(p, d); return t + salaryOn(world.date, x, strengthPayFactor(pays, x)); }, 0);
     let lo = -30, hi = 40;
-    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (cost(mid) > target) hi = mid; else lo = mid; }
+    // Schwächer machen nur, solange es Geld spart: Tragen die festen Kosten (Nebenleistungen, Mindestgehälter) den Rahmen nicht,
+    // gilt als Ziel der Punkt, ab dem die Gehälter nicht mehr sinken – sonst landete die Suche je Durchgang am Anschlag (B-25)
+    const goal = Math.max(target, cost(lo));
+    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (cost(mid) > goal) hi = mid; else lo = mid; }
     shiftOf.set(c.id, Math.round(lo));
   }
   const players = world.players.map((p) => {

@@ -12,7 +12,7 @@ import { contractCost } from '../base/index.ts';
 import { marketSalary } from '../market/index.ts';
 import { refreshLineup } from '../market/index.ts';
 import { releasePlayer } from './marketRelease.ts';
-import { posGroup } from '../base/index.ts';
+import { mayReleaseAuto } from './squadMinimum.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
@@ -106,7 +106,7 @@ export function offerTermination(world: World, clubId: string, playerId: string)
   return { world: w, accepted, text };
 }
 
-/** KI im Sanierungsfall: teuren Spielern (im Verhältnis zum Marktwert) die Auflösung anbieten, bis das Ziel erreicht ist */
+/** KI im Sanierungsfall: teuren Spielern (im Verhältnis zum Marktwert) die Auflösung anbieten, bis das Ziel erreicht ist – nie unter die Mindestbesetzung */
 export function aiRestructure(world: World): World {
   let w = world;
   for (const club of w.clubs.filter((c) => c.finances.restructuring && !isHuman(c))) {
@@ -114,6 +114,7 @@ export function aiRestructure(world: World): World {
       const st = restructureStatus(w, club.id)!;
       if (st.ok) break;
       const cand = terminationCandidates(w, club.id)
+        .filter((p) => mayReleaseAuto(w, club.id, p))
         .map((p) => ({ p, over: p.contract!.salary - marketSalary(w, p) * 0.7 }))
         .sort((a, b) => b.over - a.over)[0];
       if (!cand) break;
@@ -122,14 +123,12 @@ export function aiRestructure(world: World): World {
     // P-09 (Abschlussprüfung 09.12.): Der Sanierungsfall ist Stufe 4 – reichen die kostenlosen Auflösungen nicht, gilt der Notausgang (E10):
     // Auflösung mit Abfindung, teuerster Vertrag im Verhältnis zum Marktwert zuerst, Mindestbesetzung bleibt
     {
-      const keep: Record<string, number> = { F: 13, D: 8, G: 2 };
       for (let i = 0; i < 12; i++) {
         const st = restructureStatus(w, club.id)!;
         if (st.ok) break;
         const roster = w.players.filter((p) => contractedTo(p, club.id));
-        const count = (g: string) => roster.filter((p) => posGroup(p.position) === g).length;
         const cand = roster
-          .filter((p) => p.contract!.untilSeason >= st.season && count(posGroup(p.position)) > keep[posGroup(p.position)])
+          .filter((p) => p.contract!.untilSeason >= st.season && mayReleaseAuto(w, club.id, p))
           .map((p) => ({ p, over: p.contract!.salary - marketSalary(w, p) * 0.7 }))
           .sort((a, b) => b.over - a.over)[0];
         if (!cand) break;

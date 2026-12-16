@@ -1,13 +1,14 @@
 /**
  * P-12 b7 Unruhestifter abgeben (Matthias 14.12.2026): Ist die Kabine kaputt und die Ruhe tief im Minus, löst ein KI-Verein den Vertrag
  * seines schlimmsten Unruhestifters auf – nur ohne Eskalation und wenn das Saisonende laut Plan nach der Abfindung über der Untergrenze
- * des Korridors bleibt, höchstens einer je `TROUBLE_RELEASE.GAP_DAYS`. Meldung: Auflösung in beiderseitigem Einvernehmen.
+ * des Korridors bleibt und die Mindestbesetzung hält, höchstens einer je `TROUBLE_RELEASE.GAP_DAYS`. Meldung: Auflösung in beiderseitigem Einvernehmen.
  */
 import type { World } from '@ehm/schema';
 import { TROUBLE_RELEASE } from '../config/board.ts';
 import { addNews, daysBetween, isHuman, updateClub } from '../base/index.ts';
 import { cabinMood, cabinPairs, calmOf, troublemakers } from '../team/index.ts';
 import { releaseFee, releasePlayer } from './marketRelease.ts';
+import { mayReleaseAuto } from './squadMinimum.ts';
 
 /** Wöchentlich (montags) */
 export function aiReleaseTroublemakers(world: World, date: string): World {
@@ -19,7 +20,7 @@ export function aiReleaseTroublemakers(world: World, date: string): World {
     const pairs = cabinPairs(w, club.id);
     if (cabinMood(w, club.id, pairs) >= T.CABIN || calmOf(w, club.id) >= T.CALM) continue;
     const worst = troublemakers(w, club.id, pairs)[0];
-    if (!worst) continue;
+    if (!worst || !mayReleaseAuto(w, club.id, worst.p)) continue;
     const fee = releaseFee(w, worst.p);
     if (club.lead.planEnd - fee < club.lead.lower) continue;
     const p = worst.p;

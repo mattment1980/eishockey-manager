@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
 import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
+import type { Player } from '@ehm/schema';
 import { LAB } from '@ehm/data';
 import { aiSeason, startWorld } from './fixtures.ts';
 import { world, input } from './helpers.ts';
@@ -238,7 +239,9 @@ describe('Grundeigenschaften (P-12)', () => {
   it('Bindung sinkt (K-2): Feinde im Kader, Ehrgeiz gegen sportliche Lage', () => {
     const w = aiSeason();
     const last = regularTable(w, w.clubs.find((c) => c.matchplan)!.leagueId).at(-1)!.clubId;
-    const p0 = w.players.find((p) => p.bond?.clubId === last && p.contract)!;
+    // Spieler mit dem höchsten Bindungsziel: Der Abzug für Ehrgeiz darf nicht an der Untergrenze 0 abgeschnitten werden
+    const calmOf0 = (p: Player) => bondTarget(w, { ...p, psyche: { ...p.psyche, ambition: 100 } }, last);
+    const p0 = w.players.filter((p) => p.bond?.clubId === last && p.contract).sort((a, b) => calmOf0(b) - calmOf0(a))[0];
     const w1 = { ...w, clubs: w.clubs.map((c) => (c.id === last ? { ...c, seasonGoal: 'title' as const } : c)) };
     const calm = { ...p0, psyche: { ...p0.psyche, ambition: 100 } }, hungry = { ...p0, psyche: { ...p0.psyche, ambition: 180 } };
     expect(bondTarget(w1, hungry, last)).toBeLessThan(bondTarget(w1, calm, last) - 5);
@@ -246,8 +249,10 @@ describe('Grundeigenschaften (P-12)', () => {
     // ein Feind mehr im Kader senkt das Ziel um BOND.ENEMY
     const mate = w1.players.find((p) => p.id !== p0.id && p.contract?.clubId === last)!;
     const k = pairKey(p0.id, mate.id);
-    const friendly = { ...w1, relations: { ...w1.relations, [k]: 0 } };
-    const hostile = { ...w1, relations: { ...w1.relations, [k]: -300 } };
+    // übrige Beziehungen des Spielers neutral, damit die Obergrenze ENEMIES_MAX den einen Feind nicht abschneidet
+    const clean = Object.fromEntries(Object.entries(w1.relations).filter(([key]) => !key.includes(p0.id)));
+    const friendly = { ...w1, relations: { ...clean, [k]: 0 } };
+    const hostile = { ...w1, relations: { ...clean, [k]: -300 } };
     const base = relationOf(friendly, calm, mate, last);
     if (base > CONFIG.REL.DISLIKE && base < CONFIG.REL.FRIEND) expect(bondTarget(friendly, calm, last) - bondTarget(hostile, calm, last)).toBeGreaterThanOrEqual(CONFIG.BOND.ENEMY - 1e-9); // dazu ggf. Unruhe (K-2b)
   });

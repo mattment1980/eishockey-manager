@@ -20,10 +20,10 @@ import { seasonOutlook } from '../finance/index.ts';
 import { hash01 } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
-import { posGroup } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { monthsLeft } from './marketRelease.ts';
+import { mayReleaseAuto } from './squadMinimum.ts';
 import { refreshLineup } from '../market/index.ts';
 import { terminationChance } from './restructuring.ts';
 import { creditLineOf } from '../lead/index.ts';
@@ -119,11 +119,8 @@ function aiEmergency(world: World, clubId: string): World {
   for (let k = 0; k < LEAD.RELEASE_MAX_MONTH; k++) {
     const club = clubOf(w, clubId)!;
     if (seasonOutlook(w, club) >= -creditLineOf(club)) break;
-    const roster = contractSquadOf(w, clubId);
-    const count = (g: string) => roster.filter((p) => posGroup(p.position) === g).length;
-    const keep: Record<string, number> = { F: 13, D: 8, G: 2 };
-    const pick = roster
-      .filter((p) => count(posGroup(p.position)) > keep[posGroup(p.position)] && !p.nextContract && p.contract!.salary > 0)
+    const pick = contractSquadOf(w, clubId)
+      .filter((p) => mayReleaseAuto(w, clubId, p) && !p.nextContract && p.contract!.salary > 0)
       .map((p) => ({ p, saving: pctLeft(w, p) * (1 - LEAD.RELEASE_FEE_NEGOTIATED), value: overall(p) - p.contract!.salary / 4000 }))
       .filter((x) => x.saving > 0)
       .sort((a, b) => a.value - b.value)[0];

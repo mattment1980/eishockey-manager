@@ -581,10 +581,23 @@ function newcomerClub(world: World, gen: WorldGenerator, rng: Rng, league: Leagu
   const id = world.clubs.some((c) => c.id === club.id) ? `${club.id}-${world.season}` : club.id;
   const fixed = newcomerAcademy({ ...world, clubs: [...world.clubs, { ...club, id }] }, { ...club, id });
   const fix = <T extends { contract: { clubId: string } | null }>(x: T): T => (contractedTo(x, club.id) ? { ...x, contract: { ...x.contract, clubId: id } } : x);
-  return {
-    world: { ...world, clubs: [...world.clubs, fixed], players: [...world.players, ...players.map(fix)], staff: [...world.staff, ...staff.map(fix)], managers: [...world.managers, ...managers.map((m) => ({ ...m, clubId: id }))] },
-    club: fixed,
-  };
+  const w: World = { ...world, clubs: [...world.clubs, fixed], players: [...world.players, ...players.map(fix)], staff: [...world.staff, ...staff.map(fix)], managers: [...world.managers, ...managers.map((m) => ({ ...m, clubId: id }))] };
+  return { world: newcomerSquadToMoney(w, fixed), club: fixed };
+}
+
+/**
+ * Kader eines Neulings so, wie ein Regionalliga-Aufsteiger ihn bezahlen kann (B-25): bis zur Mindestbesetzung der KI (die Schwächsten
+ * darüber sind vereinslos), Nebenleistungen nach den Standardbedingungen des Markts. Sonst tragen Nebenleistungen und Mindestgehälter
+ * den kleinen Rahmen nicht, und die Anpassung ans Geld nimmt dem Kader die Stärke, ohne Geld zu sparen.
+ */
+function newcomerSquadToMoney(world: World, club: Club): World {
+  const out = new Set<string>();
+  for (const g of ['F', 'D', 'G'] as const) {
+    const squad = contractSquadOf(world, club.id).filter((p) => group(p.position) === g).sort((a, b) => overall(a) - overall(b));
+    for (const p of squad.slice(0, Math.max(0, squad.length - AI_MONEY.CUT_KEEP[g]))) out.add(p.id);
+  }
+  return { ...world, players: world.players.map((p) => (out.has(p.id) ? { ...p, contract: null }
+    : contractedTo(p, club.id) ? { ...p, contract: { ...p.contract, perks: standardTerms(world, p, club, 1).perks } } : p)) };
 }
 
 /** Kaderplanung beim Saisonwechsel: freien Gehaltsrahmen in Vereinslose stecken, die klar besser sind als der Schwächste ihrer Position */
