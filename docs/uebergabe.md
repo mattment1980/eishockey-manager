@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 16.12.2026 · online bis P-23 (16.12.) · `SCHEMA_VERSION` 43 (mit P-23) · Rücksprünge im `CHANGELOG.md`
+Stand: 16.12.2026 · online bis P-23 (16.12.); P-27 gebaut, wartet auf Deploy · `SCHEMA_VERSION` 43 · Rücksprünge im `CHANGELOG.md`
 
 ## Projekt
 
@@ -14,8 +14,8 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
 - **P-12 Ruhe im Verein online** (14.12., `release/v1.42`); Schalter `P12.ON` bleibt bis nach T-12 Phase 7 (A-53).
-- P-26, P-25 online und abgebaut. **P-23 Vereinsgelände online** (16.12., `release/v1.48`, Regeln `docs/vereinsgelaende.md`); Schalter `P23.ON` bleibt bis zum Vergleich mit/ohne in T-14 (T-15, A-56), Langzeitmessung O-63. **Weiter:** T-14 (`docs/t14-testkonzept.md`), Kachelbilder P-23 (Pakete 50–54).
-- Keine Migrationen während der Entwicklung (`CLAUDE.md`). Offen: Bilder (A-03, A-04).
+- **P-23 online** (16.12., `release/v1.48`); Schalter `P23.ON` bis zum Vergleich in T-14 (A-56). **P-27 Vorarbeit T-14** auf Zweig `p27-vorarbeit-t14`, wartet auf Deploy; danach Kachelbilder P-23 (Zweig `p23-kacheln`), dann **T-14** (`docs/t14-testkonzept.md`; Werkzeuge in `docs/simlab.md`).
+- Keine Migrationen während der Entwicklung (`CLAUDE.md`).
 
 ## Wegweiser
 

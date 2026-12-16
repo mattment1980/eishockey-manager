@@ -22,6 +22,7 @@ Ein Duell: `r = K·(Angreifer − Verteidiger + Eigenschaften)/20 + Zufall − R
 - **Coaching-Regeln** wie bisher (Bedingungen, Aktionen, Regelplätze, schnelle/langsame Reaktion) und der **automatische Torhüterwechsel** nach vielen Gegentoren (M-02).
 - **Zustand und fremde Position** wirken als Faktor auf die 15 Spielwerte (`stateFactor`, `positionFit`; siehe „Zustand im Spiel“).
 - **Penaltyschießen:** erst die Schützen aus dem Matchplan, dann die übrigen nach Stärke.
+- **Besetzung nach Lage** (P-27 V2, B-21, `game.ts manned`): Wer auf der Strafbank sitzt, ist an keiner Aktion beteiligt (`penCheck` straft ihn nicht erneut). Feldspieler = 5 − laufende Strafen (mindestens 3), +1 bei gezogenem Torhüter; davon 2 Verteidiger, der Rest Stürmer (bei weniger Plätzen bleibt zuerst der Center). Quelle sind Reihe/Paar bzw. Über-/Unterzahl-Einheit des Matchplans, Ersatz der nächste freie Spieler aus den Reihen. Die Szene kennt 3 Stürmer- und 2 Verteidigerplätze; sie verteilen sich auf die Spieler auf dem Eis. Der sechste Feldspieler steht auf dem Eis (Eiszeit, Plus/Minus, Tank), übernimmt aber keinen Platz: Die Wirkung der Zahl liegt allein im Überzahl-Schub `PP_ADV`. 5 gegen 5 ohne Strafe unverändert.
 - **Leader-Ansage** im Ticker, wenn ein Leader oder der Kapitän bei Rückstand die Reihe stützt (Spielmoral, `mood.ts`).
 
 ## Schuss und Regeln (P-26, Entscheidungen `docs/p26-entscheidungen.md`)
