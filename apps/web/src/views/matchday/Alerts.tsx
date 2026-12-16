@@ -1,6 +1,8 @@
 import type { Fixture } from '@ehm/schema';
 import { lineupQuestion, shortageFor, isTemp, youngRuleFor, rulesOf, fillStrength, toDisplay1 } from '@ehm/core';
+import { useEffect } from 'react';
 import { useStore } from '../../store.tsx';
+import { digestHold } from '../../digest.ts';
 import { PlayerName } from '../../ui.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
 import type { PendingLive } from '../../store/persistence.ts';
@@ -11,6 +13,9 @@ export function Alerts({ issues, askClosed, setAskClosed, stuck, next, paused, r
   paused: PendingLive | null; resumeLive: (p: PendingLive) => void; bookPaused: (p: PendingLive) => void; locked: boolean; onLineup: () => void;
 }) {
   const { world, club, byId, clubById, coverLineup } = useStore();
+  // Solange die Frage zur Aufstellung offen ist, warten Sammelfenster und Einzelfenster (z. B. „Physio ausgelastet“) – nie zwei Fenster übereinander
+  const asking = !!club && issues.length > 0 && askClosed !== world.prepared;
+  useEffect(() => (asking ? digestHold.add() : undefined), [asking]);
   if (!club) return null;
   return (
     <>
@@ -24,7 +29,7 @@ export function Alerts({ issues, askClosed, setAskClosed, stuck, next, paused, r
           </div>
         </section>
       )}
-      {issues.length > 0 && askClosed !== world.prepared && (
+      {asking && (
         <Sheet onClose={() => setAskClosed(world.prepared)} label="Aufstellung prüfen">
           <h3>So können wir nicht spielen</h3>
           <p>Vor dem Anpfiff fallen aus deiner gespeicherten Aufstellung aus:</p>
