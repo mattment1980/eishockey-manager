@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 16.12.2026 · online bis P-26 (15.12.) · `SCHEMA_VERSION` 41 · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
+Stand: 16.12.2026 · online bis P-26 (15.12.) · `SCHEMA_VERSION` 42 (mit P-25) · Rücksprungpunkte je Eintrag im `CHANGELOG.md`
 
 ## Projekt
 
