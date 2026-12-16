@@ -34,7 +34,7 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 
 ## Teil A – Vor der Runde (Paket P-27 „Vorarbeit T-14“)
 
-**Stand 16.12.2026:** V1–V3 und V6–V10 in P-27 gebaut, geprüft und gemessen (Ergebnisse `CHANGELOG.md` P-27); online mit dem Deploy. Werkzeuge: `docs/simlab.md` (T-12-Kette, Affentest, `--neutral`), Rundreise-Test in `check:full`. Neue Befunde für die Schichten: B-26–B-28, A-57 (Schicht 1), O-64 (4), O-65 (3), O-66 (7), O-67 (6).
+**Stand 16.12.2026:** V1–V3 und V6–V10 in P-27 gebaut, geprüft und gemessen (Ergebnisse `CHANGELOG.md` P-27); online seit 16.12.2026 (`release/v1.49`). Werkzeuge: `docs/simlab.md` (T-12-Kette, Affentest, `--neutral`), Rundreise-Test in `check:full`. Neue Befunde für die Schichten: B-26–B-28, A-57 (Schicht 1), O-64 (4), O-65 (3), O-66 (7), O-67 (6).
 
 **Regel für die Zuordnung:**
 - **Vor der Runde:** Fehler, der die Startwelt, die Engine oder die Kader falsch macht. Sonst misst schon Schicht 1/2 falsch.
