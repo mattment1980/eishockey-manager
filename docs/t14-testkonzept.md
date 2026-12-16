@@ -17,6 +17,57 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 6. Abbruchregel
 7. Einsortieren
 
+## Abgleich mit dem Stand nach P-27 und P-23 (16.12.2026, 23:50)
+
+**Online:** P-27 (`release/v1.49`) und die P-23-Kachelbilder (`release/v1.50`). Teil A ist vollständig erledigt. Neue Basis: `check:full --save`, Würfeltabelle neu geeicht.
+
+### Was P-27 an Werkzeugen geliefert hat
+
+| Werkzeug | Ort | Folge für die Runde |
+|---|---|---|
+| T-12-Kette auf `main`, mit `--neutral` | `scripts/t12/kette.ts` | L1–L8 sofort nutzbar |
+| `--neutral` für `simlab spiel` | `scripts/simlab-spiel.ts` | Messgrundlage Schicht 2 steht (nicht für `eichen`) |
+| Dauerprüfungen Mindestbesetzung (`ROSTER_MIN` 12/6/2), Vereinszahl, Tabelle aus Spielen, Prestigebau auf Kredit | `lab/probe.ts` | laufen in jedem Welt-Lauf mit |
+| Rundreise Speichern/Laden, alle Ligen, fünf Punkte | `tests/rundreise.test.ts` (in `check:full`) | **Schicht 1, M3 erledigt** – läuft künftig bei jedem `check:full` |
+| Affentest | `scripts/affentest.ts` | erster Bericht liegt vor, Befunde unten |
+
+### Neue Befunde und wohin sie gehören
+
+| Eintrag | Inhalt | Schicht | Änderung am Konzept |
+|---|---|---|---|
+| **B-26** | Eingaben prüfen ihre Werte nicht; der Spielstand lässt sich danach nicht mehr laden | 1 | **erster Schritt von Schicht 1** |
+| **B-27** | NaN in den Finanzen nach Akademie-Eingaben | 1 | wie B-26 |
+| **B-28** | Absturz bei ungültigen Werten (`setStadiumOptions`, `setBrake`) | 1 | wie B-26 |
+| **A-57** | Eingaben ohne Wirkung und ohne Meldung | 1 | wie B-26 |
+| **O-64** | Tabellenrechnung stürzt bei einem Verein außerhalb der Liga ab; kommt im Spiel nicht vor | 4 | robust machen, wenn Schicht 4 dort arbeitet |
+| **O-65** | Kabine kippt (über 20 Wechselwünsche, Ruhe −91). Seit P-27 darf die KI unter der Mindestbesetzung keine Unruhestifter mehr abgeben, sie bleiben im Kader. | 3 | Frage 4 (Spiralen), K3.8 |
+| **O-66** | Stärke-Drift 0,17 → 0,25 (Liga 3 0,32); Wechsel nach unten (Stärke ≥ 12,5, unter 30) 3,0 je Sommer statt ≤ 1. Ältere Spieler können seit P-27 V3 wieder wachsen. | 7 | Frage 1 (Drift) |
+| **O-67** | Schwache Liga-3-Vereine am Rand, eine Insolvenz in 4 Welten | 6 | Frage 1 (Ergebnis je Liga) |
+
+**Zu B-26 bis A-57 (Schicht 1):**
+- Sie betreffen nur Eingaben des Managers. Die KI nutzt diese Wege nicht, deshalb verfälschen sie **keine** Welt- oder Labor-Messung. Der Fingerabdruck bleibt gleich, wenn nur ungültige Werte abgewiesen werden.
+- **Vorgehen:** Der Runde-Chat behebt sie als ersten Schritt von Schicht 1 (zusammen etwa Größe M). Ausnahme von der Regel „ab M ein Bau-Chat“, weil sie den Spielstand schützen und nichts an der Kalibrierung ändern.
+- Nachweis: Affentest erneut, ohne Befunde.
+- Die Labor-Läufe von Schicht 2 (L2 ff.) dürfen schon parallel laufen.
+
+### Weitere Hinweise aus P-27
+
+- **Neue Ausgangslage Schicht 2/3** (`check:full`, Welt, Startwert 4242):
+  - Tore 5,86 je Spiel;
+  - Heimsiege 53,3 % (Ziel 55–60);
+  - Verlängerung 15,4 % (Ziel 20–25);
+  - Überzahl 17,3 %.
+  - Labor Liga 1: Tore 6,44.
+  - Die Richtung aus Schicht 2 (weniger Tore, flachere Kurve, mehr enge Spiele) gilt unverändert.
+- **Liga 3 ist am steilsten:** Top 4 gegen Bottom 4 88,9 % (Ziel 74–80). Das ist der größte Brocken für Schicht 4 (Spreizung) und 2c.
+- **Lizenzstrafe greift jetzt** (Befund aus V8): Startvereine zahlten vorher nie Lizenzstrafe. Jahresüberschuss Liga 1 3,1 → 2,9 %. Gehört zu Schicht 6 (Frage 1) und 4 (Auflagen).
+- **Luft bis zum Potenzial** (5–35 je Jahr unter 24, sonst 0–4) steht als feste Zahl in `data/generator.ts`, nicht in `config/`. Sie ist der naheliegende Hebel für O-66 in Schicht 7. Vor dem Drehen nach `config/` holen (reiner Umbau, Fingerabdruck gleich).
+- **A-55** (totes Feld `condition.fitness`) kam mit dem Schemabruch von P-23 nicht mit. Neu: mit dem nächsten Schemabruch in P-24 oder in Schicht 11.
+- **Schicht 9 kann jetzt starten:** Die Oberflächen von P-23 sind mit allen Bildern online.
+- **P-24 (Oberfläche) ist noch nicht begonnen.** Pflicht vor Schicht 10. Kann ab sofort parallel zur Runde laufen (Art „Oberfläche“, keine Spiellogik). Das ist der einzige Punkt, der die Runde am Ende aufhalten könnte.
+
+---
+
 ## Arbeitsweise der Runde (Matthias 16.12.2026)
 
 - **Iterativ, Schicht für Schicht.** Die Zielwerte in diesem Konzept sind **Richtwerte zur Orientierung**, keine festen Abnahmekriterien.
@@ -58,7 +109,7 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 - **P23.ON bleibt bis zum Vergleich mit/ohne P-23 (T-15)** in Schicht 6/7. Danach wird er abgebaut (A-56), als reiner Umbau mit gleichem Fingerabdruck. So hat es Matthias am 16.12.2026 im P-23-Bau-Chat entschieden.
 - **P12.ON (A-53)** bleibt bis zum Vergleich mit/ohne P-12 in Schicht 3. Danach Abbau, ebenfalls als reiner Umbau.
 - Die Kalibrierung läuft mit beiden Schaltern **an**. Der Abbau ändert den Fingerabdruck nicht, die Kalibrierung bleibt gültig.
-- **A-55** (totes Feld `condition.fitness`) geht mit dem Schemabruch von P-23.
+- **A-55** (totes Feld `condition.fitness`) ist mit P-23 nicht mitgekommen; jetzt mit dem nächsten Schemabruch in P-24 oder in Schicht 11.
 
 ### A3 Werkzeuge → P-27 (nur Labor, Fingerabdruck gleich)
 
@@ -149,6 +200,7 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 
 ### 7 Einsortiert
 
+- **Zuerst B-26, B-27, B-28, A-57** (Eingaben robust, Befunde des Affentests; siehe Abgleich oben).
 - T-12 Phase 1 wiederholen und Phase 5 (Eingabewege, Rest von B8, Exploits).
 - B-25 und O-57, falls P-27 sie nicht vollständig erledigt.
 - O-49: messen hier, bewerten in Schicht 11.
@@ -529,7 +581,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 - **Hierher:**
   - T-12 Phase 6 und 7;
   - O-51 (Saison-Teil);
-  - O-52, O-53, O-54, O-56;
+  - O-52, O-53, O-54, O-56, O-65;
   - A-53;
   - O-59, O-61;
   - A-54;
@@ -606,7 +658,8 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 
 ### 7 Einsortiert
 
-- Rest von B-25;
+- Rest von B-25 (in P-27 behoben, nachkontrollieren);
+- O-64;
 - O-60 (mit 2c);
 - O-34;
 - Zielbild Außenseiter aus P-22;
@@ -750,7 +803,8 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 
 ### 7 Einsortiert
 
-- O-48, O-34;
+- O-48, O-34, O-67;
+- Lizenzstrafe seit P-27 aktiv (Nachkontrolle);
 - O-63, T-15, A-56;
 - O-35 (Rest Investitionen);
 - O-32 (Nachkontrolle);
@@ -807,8 +861,8 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 
 ### 7 Einsortiert
 
-- O-31 (T-09);
-- Wirkung von O-62 über Jahre;
+- O-31 (T-09), O-66;
+- Wirkung von O-62 über Jahre (Luft bis zum Potenzial vorher nach `config/`);
 - T-07 (Teile Jugend, Stadion);
 - O-63 (Legenden).
 
@@ -818,7 +872,7 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 
 **Ziel:** Alle Seiten und Menüs (51 Ansichten, 34 Seiten-Touren) mit dem Blick eines kritischen Game-UI-Designers prüfen.
 
-**Start:** sobald die Oberflächen von P-23 stehen.
+**Start:** ab sofort möglich (P-23 mit allen Bildern online, 16.12.2026).
 
 ### Vorgehen
 
@@ -875,7 +929,7 @@ Keine. CSS-Änderungen mit Bildschirmfotos vorher/nachher (`CLAUDE.md`).
   - `aufbau.md` und `parameter.md` aktuell;
   - Laufzeit von `check:full` und einer Saison (O-49).
 - **Korrekturen nur als reiner Umbau** mit gleichem Fingerabdruck (`check:full --umbau`), damit die Kalibrierung gültig bleibt.
-- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49.
+- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49, A-55 (falls nicht in P-24 erledigt).
 
 ---
 

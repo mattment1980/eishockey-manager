@@ -41,4 +41,6 @@ Du führst mit mir die Test- und Kalibrierrunde T-14 im Projekt Pro Hockey Manag
 
 - Am Ende der langen Läufe (L15) die neue Grundlage `baseline/r1`, der Bericht gegen alle Richtwerte, Deploy R-1.
 
+**Stand bei Start:** P-27 und P-23 sind online (Abschnitt „Abgleich“ im Konzept). Schicht 1 beginnt mit B-26, B-27, B-28 und A-57 (Eingaben robust, Befunde des Affentests). Die Labor-Läufe von Schicht 2 dürfen danach schon parallel laufen.
+
 Beginne mit dem Einstieg. Lege mir dann den Plan für Schicht 1 (Lauf L1) vor.

@@ -15,14 +15,15 @@ Stand 16.12.2026 · Konzept: `docs/t14-testkonzept.md`
 
 | Lauf | Zweck | Größe | Dauer |
 |---|---|---|---|
-| L0 | Messung P-27 (Bau-Chat): `check:full`, `simlab spiel` 3 Ligen, `eichen`, Welt 4 × 3 | – | ≈ 30 min |
+| L0 | Messung P-27 (Bau-Chat): `check:full`, `simlab spiel` 3 Ligen, `eichen`, Welt 4 × 3 | – | **erledigt 16.12.2026** (Dauerprüfungen ohne Befund) |
 
 ## Reihenfolge
 
 | Lauf | Schicht | Zweck | Größe | Dauer | Liest |
 |---|---|---|---|---|---|
 | **L1** | 1 | Engine-Fundament (T-12 1.1–1.3, 1.5), Rauchlauf Welt 8 × 3 mit `--sichern 1,2`, Affentest 4 × 3 | ≈ 0,5 Mio. Spiele + 36 WS | ≈ 45 min | 1, Standbilder für 4, 5, 8 |
-| | | Cloud: Speichern/Laden, Exploit-Sonden, Plattform | | Minuten | 1 |
+| | | Cloud: Exploit-Sonden, Plattform (Speichern/Laden läuft seit P-27 in `check:full`) | | Minuten | 1 |
+| | | **vorher:** B-26, B-27, B-28, A-57 beheben, danach Affentest erneut (≈ 10 min); L2 ff. dürfen parallel laufen | | | 1 |
 | **H1** | | Freigabe Fundament | | | |
 | **L2** | 2a | Spielerwerte Sturm + Torhüter | ≈ 175 × 10.000 | ≈ 1 h 15 | 2a, 8 |
 | **L3** | 2a/8 | Spielerwerte Abwehr + Plätze (M8a) | ≈ 170 × 10.000 | ≈ 1 h 15 | 2a, 8 |
@@ -60,6 +61,11 @@ Stand 16.12.2026 · Konzept: `docs/t14-testkonzept.md`
 - Etwa **15–17 Läufe auf dem Laptop**, keiner länger als 2 Stunden. Zusammen grob 16–18 Stunden Rechenzeit.
 - Davon die Hälfte in Schicht 2 (Spielerwerte und Taktik sind die großen Matrizen).
 - Die Welt-Läufe der Schichten 3–7 sind kurz (je 10–50 min) und eignen sich für schnelle Ursache-Wirkungs-Tests.
+
+## Parallel zur Runde
+
+- **P-24 Oberfläche** (B-16 … B-24, A-52; Pflicht vor Schicht 10) in einem eigenen Chat, ab sofort.
+- **Schicht 9** (UI-Chat) ab sofort.
 
 ## Offene Messpunkte (Zahlen, die erst die Runde liefert)
 
