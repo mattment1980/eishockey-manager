@@ -1,6 +1,6 @@
 # P-23 Bauanleitung: Vereinsprestige und Vereinsgelände
 
-Stand: 15.12.2026, 22:30 · für den Chat, der P-23 baut · Konzept mit allen Entscheidungen: `docs/p23-vereinsprestige.md` (V1–V27, N1–N10, **maßgeblich**) · Backlog P-23 (K-19, O-35) · Entwürfe der Oberfläche: Claude-Projekt, Zeichenfläche „Stadion & Gelände – Entwürfe K-19“ · Bilder: `docs/p23-bilder-prompt.md`. Stand des Codes gelesen an `main` vom 15.12.2026 (`SCHEMA_VERSION` 41, P-25 im Bau). **Gebaut wird erst nach dem Merge von P-25.**
+Stand: 15.12.2026, 22:30 · für den Chat, der P-23 baut · Konzept mit allen Entscheidungen: `docs/p23-vereinsprestige.md` (V1–V27, N1–N10, **maßgeblich**) · Backlog P-23 (K-19, O-35) · Entwürfe der Oberfläche: Claude-Projekt, Zeichenfläche „Stadion & Gelände – Entwürfe K-19“ · Bilder: `docs/p23-bilder-prompt.md`. Stand des Codes gelesen an `main` vom 15.12.2026. **Nachtrag 16.12.2026:** P-25 ist online und abgebaut (`SCHEMA_VERSION` 42), die Spiellogik-Zeile im Arbeitsstand ist frei – P-23 kann beginnen (Schema 42 → 43). Bilder: Probe Kacheln (Paket 50) und Probe Geländebild (Paket 45) sind geprüft; die Kacheln werden in jedem Fall gebraucht (Karten, Detailansicht).
 
 ## 0 Einstieg
 
