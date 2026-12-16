@@ -9,6 +9,11 @@ export interface BusinessActions {
   /** P-09 E21: Stufen einer Anlage stilllegen bzw. wieder öffnen (Gebühr, Wartezeit) */
   mothballVenue: (key: MothballKey, levels?: number) => void;
   reopenVenue: (key: MothballKey, levels?: number) => void;
+  /** P-23 Vereinsgelände: Bauschritt, Unterhalt je Bauwerk, Renovierung, Statue für eine Legende (Prüfung vorab über groundsOptions) */
+  orderGroundsBuild: (key: string) => void;
+  setGroundsUpkeep: (key: string, on: boolean) => void;
+  renovateGrounds: (key: string) => void;
+  buildStatue: (legendId: string) => void;
   /** P-09 E10: Notausgang – Vertrag in der Notlage auflösen (verhandelt bzw. erzwungen) */
   emergencyRelease: (playerId: string, forced?: boolean) => void;
   /** P-09 E11/K-12: Krisenschritte des Managers (Stufe ab 2) – Gehaltsverzicht erbitten, Notprogramm im Betrieb */
@@ -41,6 +46,10 @@ export const businessActions = (act: Act): BusinessActions => {
     orderVenueBuild: cmd('orderVenueBuild'),
     mothballVenue: cmd('mothballVenue'),
     reopenVenue: cmd('reopenVenue'),
+    orderGroundsBuild: cmd('orderGroundsBuild'),
+    setGroundsUpkeep: cmd('setGroundsUpkeep'),
+    renovateGrounds: cmd('renovateGrounds'),
+    buildStatue: cmd('buildStatue'),
     emergencyRelease: cmd('emergencyRelease'),
     crisisWaiver: cmd('crisisWaiver'),
     savingsProgram: cmd('savingsProgram'),

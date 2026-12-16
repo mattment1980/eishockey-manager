@@ -57,6 +57,9 @@ export const HallLegendSchema = z.object({
   position: PositionSchema,
   number: z.number().int().nullable(),
   face: z.number().int().nullable(),
+  /** für das Porträt (Altersstufe am Karriereende) */
+  birthDate: z.string(),
+  nationalities: z.array(z.string()),
   /** erste und letzte Saison für den Verein (Startjahr), Zahl der Saisons */
   from: z.number().int(),
   to: z.number().int(),

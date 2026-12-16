@@ -6,6 +6,7 @@
 import type { ClubHall, HallLegend, HallRecord, Player, RecordKind, StatLine, World } from '@ehm/schema';
 import { RECORD_KINDS } from '@ehm/schema';
 import { GROUNDS as G } from '../config/grounds.ts';
+import { faceOf } from '../base/index.ts';
 
 interface Totals { seasons: number; from: number; to: number; gp: number; g: number; a: number; pim: number; w: number; so: number }
 
@@ -87,7 +88,7 @@ export function inductLegends(world: World, retired: Player[], season: number): 
         clubId,
         legend: {
           playerId: p.id, firstName: p.firstName, lastName: p.lastName, position: p.position,
-          number: p.numberClub === clubId ? p.number ?? null : null, face: p.face ?? null,
+          number: p.numberClub === clubId ? p.number ?? null : null, face: faceOf(p), birthDate: p.birthDate, nationalities: p.nationalities,
           from: t.from, to: t.to, seasons: t.seasons, gp: t.gp, g: t.g, a: t.a, pim: t.pim, w: t.w, so: t.so, inducted: season,
         },
       });
@@ -103,4 +104,16 @@ export function inductLegends(world: World, retired: Player[], season: number): 
     return { ...c, hall: { ...hall, legends: [...hall.legends, ...mine.map((x) => x.legend)] } };
   });
   return { world: { ...world, clubs }, inducted };
+}
+
+/** Titel des Vereins aus dem Saisonarchiv (Pokalraum, V15; nichts gespeichert), neueste zuletzt */
+export function clubTitles(world: World, clubId: string): { season: number; league: string }[] {
+  const seen = new Set<number>();
+  const out: { season: number; league: string }[] = [];
+  for (const a of world.archive) {
+    if (a.champion !== clubId || seen.has(a.season)) continue;
+    seen.add(a.season);
+    out.push({ season: a.season, league: world.leagues.find((l) => l.id === a.leagueId)?.name ?? '' });
+  }
+  return out.sort((x, y) => x.season - y.season);
 }

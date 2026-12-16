@@ -113,11 +113,12 @@ export {
   mothballKeys, mothballVenue, openSeats, openSiteNotices, orderVenueBuild, priceDemandFactor, pricesOf, refPrices,
   reopenFee, reopenVenue, roundPrice, seasonTicketOffer, seatsOf, sellSeasonTickets, setCateringMode, setSeasonTicketTerms,
   siteDay, sitePending, siteProgress, stadiumSignals, startFanBase, totalSeats, venueOptions, venueRental, venueShortfalls,
-  venueUpkeep, GROUNDS_PLOTS, plotValue, statuePrice, stepMonths, stepPrice, conditionLabel, decayStage, finishGroundsBuilds,
-  groundsMonth, groundsOptions, groundsPrestige, groundsUpkeep, renovateCost,
+  venueUpkeep, GROUNDS_PLOTS, plotDef, plotValue, statuePrice, stepMonths, stepPrice, conditionLabel, decayStage, finishGroundsBuilds,
+  groundsMonth, groundsOptions, groundsPrestige, groundsUpkeep, renovateCost, GROUNDS_DECAY_IMAGE, type GroundsPlotView,
+  groundsTotals, groundsView,
 } from './arena/index.ts';
 export {
-  type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, basePrestige, clubPrestige, prestigeReview, seasonValue, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
+  type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, basePrestige, clubPrestige, prestigeReview, prestigeStand, seasonValue, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
 } from './lead/index.ts';
 export { teamFundLeft } from './lead/index.ts';
 export {
@@ -137,7 +138,7 @@ export {
   releaseRemainingYouth, runCombine, sendOnLoan, talentReport, trackLoans, youthOf,
 } from './youth/index.ts';
 export {
-  OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason, characterYear, inductLegends, updateRecords,
+  OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason, characterYear, clubTitles, inductLegends, updateRecords,
   auctionCandidates, clubHonors, coachTalks, countFanVote, departures, fanVoteNominees, honorFarewell, kickoffReport,
   licenceCheck, offseasonPhase, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewTopicDef, reviewView,
   runAuction, seasonAwards, summerReport, talkDone, talkDrive, talkView, talksReport, topicDef, trainingCamp,
@@ -183,6 +184,7 @@ export { SPON, SPONSOR_WORK, SPON_LOYALTY } from './config/sponsors.ts';
 export { CATCHMENT, FAN_POTENTIAL, ST } from './config/stadium.ts';
 export { INTENSITY } from './config/training.ts';
 export { ROOMS, SITE, VENUE } from './config/venue.ts';
+export { GROUNDS } from './config/grounds.ts';
 export { YOUNG } from './config/young.ts';
 export { ACADEMY, BASIS, POACH, YOUTH_FOCUS } from './config/youth.ts';
 export { AKTIONEN_SPEC } from './content/events/aktionen.ts';

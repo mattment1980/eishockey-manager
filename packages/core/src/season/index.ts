@@ -8,7 +8,7 @@ export {
   talkDrive, talkView, topicDef,
 } from './exitTalks.ts';
 export { archiveSeason } from './history.ts';
-export { inductLegends, updateRecords } from './hall.ts';
+export { clubTitles, inductLegends, updateRecords } from './hall.ts';
 export { licenceCheck, promotionOrder, reviewLicences } from './licence.ts';
 export { OFFSEASON_PHASES, offseasonPhase, phaseDate, trainingCamp, vacation } from './offseason.ts';
 export { kickoffReport, summerReport, talksReport, trainingReport, transferReport } from './phaseReports.ts';

@@ -38,3 +38,4 @@ export { groundsMonth, renovateCost } from './grounds/decay.ts';
 export { CONDITION_LABEL, conditionLabel } from './grounds/layout.ts';
 export { groundsUpkeep, groundsValues } from './grounds/money.ts';
 export { decayFactor, decayStage, emptyGrounds, groundsPrestige, plotPoints } from './grounds/prestige.ts';
+export { GROUNDS_DECAY_IMAGE, type GroundsPlotView, type GroundsStatueView, type GroundsStepView, groundsTotals, groundsView } from './grounds/view.ts';

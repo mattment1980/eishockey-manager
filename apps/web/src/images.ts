@@ -97,6 +97,19 @@ const IMAGES = new Map<string, SceneImage>(
   }),
 );
 
+/**
+ * P-23 Vereinsgelände (Kacheln, `docs/p23-bilder-prompt-kacheln.md`): Bildschlüssel einer Baufläche in einer Stufe bzw. im Verfall.
+ * Einzige Stelle, die Bilder des Geländes kennt (V28). Fehlt das Bild → null (Ansicht zeigt die Fläche mit Namen, B10);
+ * fehlt nur das Verfallsbild → Bild der Stufe (die Ansicht dunkelt es ab). Unbebaut (Stufe 0) → null.
+ */
+export function groundsImage(plot: string, level: number, decayed: boolean): string | null {
+  if (level <= 0) return null;
+  const rot = `grounds/gelaende-kachel-${plot}-verfall`;
+  if (decayed && IMAGES.has(rot)) return rot;
+  const key = `grounds/gelaende-kachel-${plot}-${level}`;
+  return IMAGES.has(key) ? key : null;
+}
+
 /** P-25: Symbol für Belastungssteuerung (Paket 41, `icons/p25-<name>`); fehlt es → Kürzel-Kachel */
 export const loadIcon = (name: string): SceneImage | undefined => IMAGES.get(`icons/p25-${name}`);
 /** P-25: Bild für das Fenster „Physio ausgelastet“ (Paket 41b); fehlt es → Bild der Gruppe Verletzungen */

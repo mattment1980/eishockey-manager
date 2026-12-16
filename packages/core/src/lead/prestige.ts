@@ -48,3 +48,22 @@ export function prestigeReview(club: Club, winShare: number, level: number, leag
   const line = gap <= 0 && claim > G.BASE_POINTS ? { label: 'Ansehen', text: 'Das Vereinsgelände passt zum Ansehen des Vereins', tone: 'good' as const } : null;
   return { claim, years: 0, delta: 0, line };
 }
+
+/**
+ * Stand „Ansehen des Vereins“ für die Anzeige (V18): Prestige und Erwartung als Anteil der Skala 0–100 (Balken und Marke, ohne Zahlen),
+ * Satz in Worten nach dem Abstand. `years` = Jahre in Folge über der Toleranz.
+ */
+export function prestigeStand(club: Club): { bar: number; mark: number; title: string; text: string; tone: 'good' | 'mixed' | 'bad' } {
+  const claim = prestigeClaimOf(club);
+  const have = clubPrestige(club);
+  const gap = claim - have;
+  const years = club.lead?.prestigeYears ?? 0;
+  const bar = Math.min(1, have / 100), mark = Math.min(1, claim / 100);
+  if (gap > G.TRUST_TOL)
+    return { bar, mark, tone: 'bad', title: 'Die Vereinsführung erwartet mehr', text: years > 1 ? `Das Vereinsgelände passt nicht zum Erfolg – im ${years}. Jahr in Folge.` : 'Das Vereinsgelände passt nicht mehr zum Erfolg des Vereins.' };
+  if (gap > 0)
+    return { bar, mark, tone: 'mixed', title: 'Noch im Rahmen', text: 'Die Vereinsführung wünscht sich auf Dauer mehr Repräsentation.' };
+  if (claim > G.BASE_POINTS)
+    return { bar, mark, tone: 'good', title: 'Das Gelände passt zum Ansehen', text: 'Die Vereinsführung ist zufrieden mit dem Auftritt des Vereins.' };
+  return { bar, mark, tone: 'good', title: 'Keine besonderen Erwartungen', text: 'Erst anhaltender Erfolg in der ersten Liga weckt Ansprüche an das Vereinsgelände.' };
+}

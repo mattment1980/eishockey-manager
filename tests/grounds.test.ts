@@ -161,7 +161,7 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
     on();
     let w = rich();
     const id = club0(w).id;
-    const legend = { playerId: 'leg1', firstName: 'A', lastName: 'B', position: 'C' as const, number: 9, face: null, from: 2026, to: 2038, seasons: 13, gp: 600, g: 200, a: 300, pim: 100, w: 0, so: 0, inducted: 2039 };
+    const legend = { playerId: 'leg1', firstName: 'A', lastName: 'B', position: 'C' as const, number: 9, face: null, birthDate: '2000-01-01', nationalities: ['DE'], from: 2026, to: 2038, seasons: 13, gp: 600, g: 200, a: 300, pim: 100, w: 0, so: 0, inducted: 2039 };
     w = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, hall: { legends: [legend], records: {} } } : c)) };
     expect(cmd(w, 'buildStatue', 'leg1').error).toBe('Braucht Vereinsmuseum und Ruhmeshalle (Stufe 3)');
     for (let i = 0; i < 3; i++) w = built(w, 'museum');
