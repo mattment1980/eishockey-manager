@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   CONFIG, GROUNDS_PLOTS, conditionLabel, decayStage, finishGroundsBuilds, fixedMonth, groundsMonth, groundsOptions, groundsPrestige,
   groundsUpkeep, plotValue, renovateCost, runCommand, statuePrice, stepMonths, stepPrice, basePrestige, clubPrestige, prestigeReview,
-  seasonValue, seasonReview, initialClaims, inductLegends, updateRecords, aiGroundsClub,
+  seasonValue, seasonReview, initialClaims, inductLegends, updateRecords, aiGroundsClub, decayNews, applySeasonReviews,
 } from '@ehm/core';
 import { PLOT_IDS, SCHEMA_VERSION, type Club, type Player, type StatLine, type World } from '@ehm/schema';
 import { world as base } from './helpers.ts';
-import { aiSeason } from './fixtures.ts';
+import { aiSeason, humanSeason } from './fixtures.ts';
 
 const G = CONFIG.GROUNDS;
 const statues = Array.from({ length: G.STATUE_SOCKETS }, (_, n) => statuePrice(n));
@@ -356,5 +356,66 @@ describe('P-23 KI (Schritt 5)', () => {
     const { w, id } = setup(90, 50_000_000);
     const human: World = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) };
     expect(aiGroundsClub(human, id)).toBe(human);
+  });
+});
+
+describe('P-23 Meldungen (Schritt 7)', () => {
+  afterEach(() => { CONFIG.P23.ON = false; });
+  const human = (balance = 30_000_000): { w: World; id: string } => {
+    const w: World = JSON.parse(JSON.stringify(base));
+    const c = w.clubs.find((x) => x.matchplan)!;
+    return { w: { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, controller: { type: 'human' as const }, finances: { ...x.finances, balance, frozen: false } } : { ...x, controller: { type: 'ai' as const } })) }, id: c.id };
+  };
+  const mine = (w: World, topic: string) => w.market.news.filter((n) => n.mine && n.topic === topic);
+  const finish = (w: World, id: string) => finishGroundsBuilds(w, w.clubs.find((c) => c.id === id)!.grounds!.builds.at(-1)!.due);
+
+  it('Bau fertig: Zwischenstufe nur in der Liste, letzte Stufe mit Fenster (V26)', () => {
+    CONFIG.P23.ON = true;
+    let { w, id } = human();
+    w = finish(runCommand(w, id, 'orderGroundsBuild', 'bus').world, id);
+    expect(mine(w, 'prestige.note').map((n) => n.text)).toEqual(['Vereinsgelände: Busdepot – Bus im Vereinsdesign ist fertig.']);
+    w = finish(runCommand(w, id, 'orderGroundsBuild', 'bus').world, id);
+    w = finish(runCommand(w, id, 'orderGroundsBuild', 'bus').world, id);
+    expect(mine(w, 'stadium.build').map((n) => n.text)).toEqual(['Vereinsgelände: Busdepot ist vollständig ausgebaut – Fuhrpark im Vereinsdesign ist fertig.']);
+  });
+
+  it('baufällig: einmal gemeldet, nur an den Manager', () => {
+    CONFIG.P23.ON = true;
+    let { w, id } = human();
+    w = finish(runCommand(w, id, 'orderGroundsBuild', 'office').world, id);
+    w = runCommand(w, id, 'setGroundsUpkeep', 'office', false).world;
+    let c = w.clubs.find((x) => x.id === id)!;
+    const texts: string[] = [];
+    for (let i = 0; i < 48; i++) { const y = groundsMonth(c); texts.push(...decayNews(c, y, w.date).map((n) => n.text)); c = y; }
+    expect(texts).toEqual(['Vereinsgelände: Geschäftsstelle ist baufällig. Ohne Renovierung wird daraus eine Ruine.']);
+    const ai = { ...c, controller: { type: 'ai' as const } };
+    expect(decayNews({ ...ai, grounds: { ...ai.grounds!, plots: { ...ai.grounds!.plots, office: { ...ai.grounds!.plots.office!, neglectMonths: 35 } } } }, ai, w.date)).toEqual([]);
+  });
+
+  it('Ruhmeshalle: Aufnahme mit Fenster beim Manager, keine Meldung bei KI-Vereinen', () => {
+    const { w, id } = human();
+    const p = w.players.find((x) => x.position === 'G')!;
+    const career = Array.from({ length: 11 }, (_, i) => ({ season: 2026 + i, leagueId: 'de-2', regular: { clubId: id, gp: 40, g: 0, a: 1, pim: 2, pm: 0, sog: 0, toi: 0, gs: 40, sa: 0, ga: 0, w: 20, so: 3 }, post: null }));
+    const r = inductLegends(w, [{ ...p, career, number: 31, numberClub: id }], 2037);
+    const n = r.world.market.news.filter((x) => x.topic === 'hall');
+    expect(n.length).toBe(1);
+    expect(n[0].text).toContain('11 Saisons für den Verein (2026–2037), 440 Spiele, 220 Siege, 33 Shutouts. Sein Trikot mit der Nummer 31');
+    const ai = { ...w, clubs: w.clubs.map((c) => ({ ...c, controller: { type: 'ai' as const } })) };
+    expect(inductLegends(ai, [{ ...p, career }], 2037).world.market.news.filter((x) => x.topic === 'hall')).toEqual([]);
+  });
+
+  it('Warnung der Vereinsführung: einmal, mit Zitat, nur beim Manager (V26)', () => {
+    CONFIG.P23.ON = true;
+    const w0 = humanSeason();
+    const hid = w0.clubs.find((c) => c.controller.type === 'human')!.id;
+    const w = { ...w0, clubs: w0.clubs.map((c) => (c.lead ? { ...c, lead: { ...c.lead, prestigeClaim: 95, prestigeYears: 0, prestigeWarned: false } } : c)) };
+    const r = applySeasonReviews(w).world;
+    const warn = r.market.news.filter((n) => n.topic === 'prestige');
+    expect(warn.length).toBe(1);
+    expect(warn[0].mine).toBe(true);
+    expect(warn[0].text).toMatch(/„.+“/);
+    expect(r.clubs.find((c) => c.id === hid)!.lead!.prestigeWarned).toBe(true);
+    const again = applySeasonReviews({ ...w, clubs: w.clubs.map((c) => (c.lead ? { ...c, lead: { ...c.lead, prestigeWarned: true } } : c)) }).world;
+    expect(again.market.news.filter((n) => n.topic === 'prestige')).toEqual([]);
   });
 });

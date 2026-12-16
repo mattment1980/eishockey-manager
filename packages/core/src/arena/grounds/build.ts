@@ -4,10 +4,11 @@
  * Je Baufläche ein Auftrag (Renovierung belegt die Fläche; Statuenallee: immer einer), insgesamt beliebig viele.
  * Schlüssel: Baufläche (`office` …), `statue:<legendId>`, `renovate:<Baufläche>` bzw. `renovate:statue:<legendId>`.
  */
-import type { Club, ClubGrounds, GroundsBuild, GroundsUpkeep, PlotId, World } from '@ehm/schema';
+import type { Club, ClubGrounds, GroundsBuild, GroundsUpkeep, News, PlotId, World } from '@ehm/schema';
 import { PLOT_IDS } from '@ehm/schema';
 import { GROUNDS as G } from '../../config/grounds.ts';
-import { addMonths, book, clubOf, monthKey, p23On, updateClub } from '../../base/index.ts';
+import { addMonths, addNews, book, clubOf, monthKey, p23On, updateClub } from '../../base/index.ts';
+import { buildDoneNews } from './news.ts';
 import { GROUNDS_PLOTS } from './catalog.ts';
 import { plotDef, statuePrice, stepMonths, stepPrice } from './prices.ts';
 import { decayFactor, decayStage, emptyGrounds, plotPoints } from './prestige.ts';
@@ -126,6 +127,7 @@ export function applyGroundsBuild(club: Club, key: string, to: number, date: str
 /** Fällige Aufträge aller Vereine fertigstellen (Tageslauf) */
 export function finishGroundsBuilds(world: World, date: string): World {
   let w = world;
+  const news: News[] = [];
   for (const c of world.clubs) {
     const due = c.grounds?.builds.filter((b) => b.due <= date);
     if (!due?.length) continue;
@@ -134,8 +136,10 @@ export function finishGroundsBuilds(world: World, date: string): World {
       for (const b of due) y = applyGroundsBuild(y, b.key, b.to, date);
       return y;
     });
+    const done = clubOf(w, c.id)!;
+    for (const b of due) news.push(...buildDoneNews(done, b, date));
   }
-  return w;
+  return news.length ? addNews(w, news) : w;
 }
 
 /** Unterhalt eines Bauwerks ein- oder ausschalten (Baufläche bzw. `statue:<legendId>`); hält den Zustand, heilt nicht (B3) */

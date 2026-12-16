@@ -6,7 +6,8 @@
 import type { ClubHall, HallLegend, HallRecord, Player, RecordKind, StatLine, World } from '@ehm/schema';
 import { RECORD_KINDS } from '@ehm/schema';
 import { GROUNDS as G } from '../config/grounds.ts';
-import { faceOf } from '../base/index.ts';
+import { addNews, faceOf, fillVars, isHuman, myNews } from '../base/index.ts';
+import { GROUNDS_NEWS as T } from '../content/grounds/texts.ts';
 
 interface Totals { seasons: number; from: number; to: number; gp: number; g: number; a: number; pim: number; w: number; so: number }
 
@@ -74,6 +75,15 @@ export function updateRecords(world: World): World {
   return { ...world, clubs };
 }
 
+const de = (n: number) => n.toLocaleString('de-DE');
+
+/** Text der Aufnahme in die Ruhmeshalle */
+function legendText(l: HallLegend): string {
+  const stats = l.position === 'G' ? `${de(l.gp)} Spiele, ${de(l.w)} Siege, ${de(l.so)} Shutouts` : `${de(l.gp)} Spiele, ${de(l.g)} Tore, ${de(l.a)} Vorlagen`;
+  const jersey = l.number ? fillVars(T.hallJersey, { number: l.number }) : '';
+  return fillVars(T.hall, { name: `${l.firstName} ${l.lastName}`, seasons: l.seasons, years: `${l.from}–${l.to + 1}`, stats, jersey });
+}
+
 /**
  * Legenden beim Karriereende festhalten: für jeden Verein, für den der Spieler mehr als `LEGEND_SEASONS` Saisons gespielt hat
  * (Rückennummer, wenn er sie dort trug). Liefert die neue Welt und die Aufnahmen (für die Meldung).
@@ -103,7 +113,9 @@ export function inductLegends(world: World, retired: Player[], season: number): 
     const hall = c.hall ?? emptyHall();
     return { ...c, hall: { ...hall, legends: [...hall.legends, ...mine.map((x) => x.legend)] } };
   });
-  return { world: { ...world, clubs }, inducted };
+  // V26: Aufnahme melden (Fenster), nur an Manager-Vereine
+  const news = inducted.filter((x) => isHuman(byId.get(x.clubId)!)).map((x) => myNews(world.date, legendText(x.legend), 'hall'));
+  return { world: addNews({ ...world, clubs }, news), inducted };
 }
 
 /** Titel des Vereins aus dem Saisonarchiv (Pokalraum, V15; nichts gespeichert), neueste zuletzt */

@@ -9,10 +9,11 @@ import { fmtK } from '../base/index.ts';
 import { BOARD_WEIGHTS, BOARD } from '../config/board.ts';
 import { revenueOf } from '../base/index.ts';
 import { DEBT } from '../config/economy.ts';
-import { initialClaims, leadReview, TASK_LABEL } from '../lead/index.ts';
+import { initialClaims, leadReview, prestigeQuote, TASK_LABEL } from '../lead/index.ts';
 import { isHuman } from '../base/index.ts';
 import { leadLog } from '../lead/index.ts';
-import { addNews } from '../base/index.ts';
+import { addNews, fillVars, myNews } from '../base/index.ts';
+import { GROUNDS_NEWS } from '../content/grounds/texts.ts';
 import { payrollOf, baseFill, GOAL_LABEL } from '../finance/index.ts';
 
 /**
@@ -173,6 +174,12 @@ export function applySeasonReviews(world: World): { world: World; reviews: Map<s
     .map((c) => ({ date: world.date, kind: 'info' as const, mine: false, topic: 'other' as const, text: `${c.name}: Der ${c.profile === 'patron' ? 'Mäzen' : 'Vorstand'} erwartet in der nächsten Saison, ${TASK_LABEL[c.lead!.task!.id]}.` }));
   // Baustein 7: Aufträge des eigenen Vorstands im Vereinsleben (Feed)
   let w = news.length ? addNews(out, news) : out;
+  // P-23 V26: einmalige Warnung der Vereinsführung zum Vereinsgelände (Fenster, mit Zitat)
+  if (p23On()) {
+    const warn = out.clubs.filter((c) => isHuman(c) && c.lead?.prestigeWarned && !clubOf(world, c.id)?.lead?.prestigeWarned)
+      .map((c) => myNews(world.date, fillVars(GROUNDS_NEWS.warn, { quote: prestigeQuote(c.id, world.season) }), 'prestige'));
+    if (warn.length) w = addNews(w, warn);
+  }
   for (const c of out.clubs.filter(isHuman)) {
     const r = reviews.get(c.id);
     if (!r) continue;

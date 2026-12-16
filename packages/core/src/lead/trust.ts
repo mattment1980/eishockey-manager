@@ -113,7 +113,7 @@ export function leadReview(world: World, club: Club, level: number, placeInLeagu
   const id = after < LEAD.TASK_BELOW ? chooseTask(world, club) : null;
   const task = id ? { id, season: world.season + 1, base: taskBase(club, id) } : null;
   if (task) lines.push({ label: 'Auftrag', text: `Neuer Auftrag für die nächste Saison: ${TASK_LABEL[task.id]}.`, tone: 'mixed' });
-  return { delta, lines, lead: { ...L, claim: Math.round(newClaim * 10) / 10, gapYears, task, ...(pr ? { prestigeClaim: pr.claim, prestigeYears: pr.years } : {}) } };
+  return { delta, lines, lead: { ...L, claim: Math.round(newClaim * 10) / 10, gapYears, task, ...(pr ? { prestigeClaim: pr.claim, prestigeYears: pr.years, prestigeWarned: pr.warned } : {}) } };
 }
 
 /** Monatlich: Zurücksetzer (E31, E33) – nur KI-Vereine ohne Geldgeber (Tradition, Ausbildung, Aufsteiger); Meldung „Wechsel an der Vereinsspitze“ */

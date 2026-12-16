@@ -2,7 +2,7 @@ import { bonusPayout } from '../effects/index.ts';
 import { policyOf } from '../base/index.ts';
 import { diagnosticsCost, diagnosticsLevel } from '../training/index.ts';
 import { compOf, levelOfClub } from '../base/index.ts';
-import { groundsMonth, logeIncome } from '../arena/index.ts';
+import { decayNews, groundsMonth, logeIncome } from '../arena/index.ts';
 import { p23On } from '../base/index.ts';
 import type { World, Club, Fixture, News } from '@ehm/schema';
 import { monthKey, monthsBetween } from '../base/index.ts';
@@ -281,7 +281,7 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     if (fm.build) x = book(x, month, 'build', -fm.build, 'loans');
     // P-23: Unterhalt des Vereinsgeländes, danach Verfall der Bauwerke ohne Unterhalt (B3)
     if (fm.grounds) x = book(x, month, 'grounds', -fm.grounds, 'upkeep');
-    if (p23On()) x = groundsMonth(x);
+    if (p23On()) { const y = groundsMonth(x); news.push(...decayNews(x, y, world.date)); x = y; }
     const rent = venueRental(c) / 12;
     if (rent) x = book(x, month, 'rental', rent);
     const loge = logeIncome(world, c).total / 12;

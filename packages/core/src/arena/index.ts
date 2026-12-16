@@ -35,6 +35,7 @@ export { GROUNDS_PLOTS, type GroundsPlotDef, type GroundsStep, STATUE_ALLEY } fr
 export { plotDef, plotValue, statuePrice, stepMonths, stepPrice } from './grounds/prices.ts';
 export { type GroundsOption, applyGroundsBuild, finishGroundsBuilds, groundsOptions, orderGroundsBuild, setGroundsUpkeep } from './grounds/build.ts';
 export { groundsMonth, renovateCost } from './grounds/decay.ts';
+export { decayNews } from './grounds/news.ts';
 export { CONDITION_LABEL, conditionLabel } from './grounds/layout.ts';
 export { groundsUpkeep, groundsValues } from './grounds/money.ts';
 export { decayFactor, decayStage, emptyGrounds, groundsPrestige, plotPoints } from './grounds/prestige.ts';

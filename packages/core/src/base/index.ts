@@ -54,3 +54,4 @@ export {
 export { gameDatesInWeek, gamesInWeek, mondayOf, terminCostsUnit, trainingDays, unitsDropped, weekDays } from './week.ts';
 export { p12On } from './p12.ts';
 export { p23On } from './p23.ts';
+export { fillVars } from './fillVars.ts';

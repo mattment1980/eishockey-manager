@@ -103,8 +103,8 @@ function PlotDetail({ p, onHall }: { p: GroundsPlotView; onHall: () => void }) {
 }
 
 /** Band „Ansehen des Vereins“: Balken des Geländes, Marke der Erwartung, Satz in Worten – ohne Zahlen (V18) */
-export function PrestigeBand({ club }: { club: Club }) {
-  const s = prestigeStand(club);
+export function PrestigeBand({ club, season }: { club: Club; season: number }) {
+  const s = prestigeStand(club, season);
   return (
     <section className="gr-band" data-tour="gr-band">
       <div className="gr-band-text">
@@ -129,7 +129,7 @@ export function GroundsView({ onHall }: { onHall: () => void }) {
   const cur = plots.find((p) => p.key === sel) ?? plots[0];
   return (
     <div className="stack">
-      <PrestigeBand club={club} />
+      <PrestigeBand club={club} season={world.season} />
       <div className={`gr-layout ${GROUNDS_DISPLAY}`}>
         <div className="gr-cards" data-tour="gr-cards">
           {plots.map((p) => <PlotCard key={p.key} p={p} on={p.key === cur.key} onSelect={() => setSel(p.key)} onHall={onHall} />)}

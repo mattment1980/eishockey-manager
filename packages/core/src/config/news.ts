@@ -58,4 +58,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'youth': { group: 'youth', popup: false, label: 'Nachwuchs: Abbrecher, Ergebnisse, Bauten, Hochziehen' },
   'youth.big': { group: 'youth', popup: true, label: 'Nachwuchs: Meister, Abstieg, Abwerbung (Entscheidung Matthias 03.12.2026)' },
   'other': { group: 'other', popup: false, label: 'Sonstiges' },
+  'prestige': { group: 'finance', popup: true, label: 'Ansehen des Vereins: Vereinsführung erwartet erstmals mehr vom Vereinsgelände (einmal, P-23 V26)' },
+  'prestige.note': { group: 'finance', popup: false, label: 'Vereinsgelände: Bauschritt oder Renovierung fertig, Bauwerk baufällig (P-23)' },
+  'hall': { group: 'events', popup: true, label: 'Ruhmeshalle: Spieler aufgenommen (P-23 V26)' },
 };
