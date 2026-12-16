@@ -912,7 +912,7 @@ Vorher jeweils der Rücksprungzweig `release/vX`.
 
 ---
 
-## Alte T-Einträge (Vorschlag, zur Entscheidung)
+## Alte T-Einträge (entschieden 16.12.2026: geschlossen, „aufgegangen in T-14“)
 
 | Eintrag | Geht auf in | Vorschlag |
 |---|---|---|
