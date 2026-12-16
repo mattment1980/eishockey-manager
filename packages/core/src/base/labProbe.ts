@@ -5,7 +5,7 @@
  * (Fingerabdruck unverändert). Die Simulationsumgebung schaltet es je Lauf an und leert das Protokoll je Saison (`data/lab/run.ts`).
  */
 export interface ProbeEntry {
-  /** Art der Entscheidung: offer, keep, academy, venue, coop, coopOffer, recall, release, stage, invest */
+  /** Art der Entscheidung: offer, keep, academy, venue, coop, coopOffer, recall, release, stage, invest, grounds */
   kind: string;
   club: string;
   /** gewählte bzw. geprüfte Option (z. B. Bau-Schlüssel, Akademie-Schritt, Spieler-Gruppe) */

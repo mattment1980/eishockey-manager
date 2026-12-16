@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -278,6 +278,8 @@ function runMilestone(world: World): World {
     w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
     // Halle (S-02a): Baustellen, die bis zu dieser Phase fertig sind
     w = finishVenueBuilds(w, target);
+    // P-23: Bauten auf dem Vereinsgelände, die bis zu dieser Phase fertig sind
+    if (p23On()) w = finishGroundsBuilds(w, target);
     if (ph.id === 'review') {
       // Halle (S-02a): KI-Vereine planen ihren Ausbau nach der Vorsaison (Zuschauer, Schlangen, Geld)
       w = aiVenueSummer(w);
@@ -290,6 +292,8 @@ function runMilestone(world: World): World {
       // Saisonbilanz: Der Vorstand bewertet alle Vereine und passt das Vertrauen an
       const { world: rated, reviews } = applySeasonReviews(w);
       w = rated;
+      // P-23: KI baut auf dem Gelände nach der Saisonbilanz (frische Erwartung) und nach den Hallenbauten – Prestige zuletzt (V19)
+      w = aiGroundsSummer(w);
       // Schulden-Stufe 4 (P-06): Sanierungsauflage, wenn das Konto im Minus ist und die neue Saison mit den bestehenden Verträgen keine Erholung bringt
       const ws = w;
       // P-09 E41: Nach einem Minusjahr ist der Tilgungspfad das Ziel – Sanierungsfall (Stufe 4) erst, wenn der Verein mit den bestehenden

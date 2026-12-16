@@ -10,7 +10,7 @@ import { GROUNDS as G } from '../../config/grounds.ts';
 import { addMonths, book, clubOf, monthKey, p23On, updateClub } from '../../base/index.ts';
 import { GROUNDS_PLOTS } from './catalog.ts';
 import { plotDef, statuePrice, stepMonths, stepPrice } from './prices.ts';
-import { decayStage, emptyGrounds } from './prestige.ts';
+import { decayFactor, decayStage, emptyGrounds, plotPoints } from './prestige.ts';
 import { renovateCost } from './decay.ts';
 
 export interface GroundsOption {
@@ -23,6 +23,8 @@ export interface GroundsOption {
   months: number;
   /** Sperrgrund in Worten, null = bestellbar */
   blocked: string | null;
+  /** Prestige-Punkte, die der Auftrag bringt (Renovierung: zurückgewonnene Punkte) */
+  gain: number;
 }
 
 const isPlot = (k: string): k is PlotId => (PLOT_IDS as readonly string[]).includes(k);
@@ -61,7 +63,7 @@ export function groundsOptions(club: Club): GroundsOption[] {
       : need && (g.plots[need.plot]?.level ?? 0) < G[need.level] ? `Braucht ${plotDef(need.plot).name} (Stufe ${G[need.level]})`
       : p && level && decayStage(p.neglectMonths) > 0 ? 'Erst renovieren'
       : money(price);
-    out.push({ key: def.id, label: def.steps[to - 1].name, to, price, months: stepMonths(to), blocked });
+    out.push({ key: def.id, label: def.steps[to - 1].name, to, price, months: stepMonths(to), blocked, gain: def.steps[to - 1].points });
   }
   // Statuen (V16): ab Museumsstufe, für Legenden ohne Statue, solange Sockel frei sind
   const statueBuilds = g.builds.filter((b) => b.key.startsWith('statue:')).length;
@@ -73,14 +75,16 @@ export function groundsOptions(club: Club): GroundsOption[] {
       : g.statues.length + statueBuilds >= G.STATUE_SOCKETS ? 'Alle Sockel sind belegt'
       : busy.has('statues') ? 'An der Statuenallee wird schon gebaut'
       : money(price);
-    out.push({ key: `statue:${l.playerId}`, label: 'Statue', to: 0, price, months: G.STATUE_MONTHS, blocked });
+    out.push({ key: `statue:${l.playerId}`, label: 'Statue', to: 0, price, months: G.STATUE_MONTHS, blocked, gain: G.STATUE_POINTS });
   }
   // Renovierungen (V21)
   const keys = [...PLOT_IDS.filter((id) => g.plots[id]?.level), ...g.statues.map((s) => `statue:${s.legendId}`)];
   for (const key of keys) {
-    const cost = renovateCost(entryOf(g, key)!);
+    const e = entryOf(g, key)!;
+    const cost = renovateCost(e);
     if (!cost) continue;
-    out.push({ key: `renovate:${key}`, label: 'Renovierung', to: 0, price: cost, months: G.RENOVATE_MONTHS, blocked: busy.has(lot(key)) ? 'Auf dieser Fläche wird schon gebaut' : money(cost) });
+    const full = isPlot(key) ? plotPoints(key, g.plots[key]!.level) : G.STATUE_POINTS;
+    out.push({ key: `renovate:${key}`, label: 'Renovierung', to: 0, price: cost, months: G.RENOVATE_MONTHS, blocked: busy.has(lot(key)) ? 'Auf dieser Fläche wird schon gebaut' : money(cost), gain: full * (1 - decayFactor(e)) });
   }
   return out;
 }

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   CONFIG, GROUNDS_PLOTS, conditionLabel, decayStage, finishGroundsBuilds, fixedMonth, groundsMonth, groundsOptions, groundsPrestige,
   groundsUpkeep, plotValue, renovateCost, runCommand, statuePrice, stepMonths, stepPrice, basePrestige, clubPrestige, prestigeReview,
-  seasonValue, seasonReview, initialClaims, inductLegends, updateRecords,
+  seasonValue, seasonReview, initialClaims, inductLegends, updateRecords, aiGroundsClub,
 } from '@ehm/core';
 import { PLOT_IDS, SCHEMA_VERSION, type Club, type Player, type StatLine, type World } from '@ehm/schema';
 import { world as base } from './helpers.ts';
@@ -292,5 +292,69 @@ describe('P-23 Ruhmeshalle (Schritt 4)', () => {
     const r = updateRecords({ ...w, players: many }).clubs.find((c) => c.id === club.id)!.hall!.records.goals!;
     expect(r.length).toBe(CONFIG.GROUNDS.RECORDS_KEEP);
     expect(r[0].value).toBeGreaterThan(r.at(-1)!.value);
+  });
+});
+
+describe('P-23 KI (Schritt 5)', () => {
+  afterEach(() => { CONFIG.P23.ON = false; });
+  /** KI-Verein mit Erwartung, Konto und Eskalationsstufe */
+  const setup = (claim: number, balance: number, stage = 0) => {
+    const w: World = JSON.parse(JSON.stringify(base));
+    const c = w.clubs.find((x) => x.matchplan && x.lead && x.controller.type === 'ai')!;
+    const club: Club = { ...c, finances: { ...c.finances, balance, frozen: false, restructuring: null }, lead: { ...c.lead!, stage, prestigeClaim: claim } };
+    return { w: { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? club : x)) }, id: c.id };
+  };
+  const after = (w: World, id: string) => w.clubs.find((c) => c.id === id)!;
+
+  it('mit Schalter aus und ohne Rückstand passiert nichts', () => {
+    const { w, id } = setup(90, 50_000_000);
+    expect(aiGroundsClub(w, id)).toBe(w);
+    CONFIG.P23.ON = true;
+    const low = setup(0, 50_000_000);
+    expect(after(aiGroundsClub(low.w, low.id), low.id).grounds).toBeUndefined();
+  });
+
+  it('billigster Punkt zuerst, höchstens 3 Schritte, sofort fertig und bezahlt, nie unter die Reserve (V19)', () => {
+    CONFIG.P23.ON = true;
+    const { w, id } = setup(90, 50_000_000);
+    const before = after(w, id);
+    const c = after(aiGroundsClub(w, id), id);
+    const built = PLOT_IDS.filter((p) => c.grounds!.plots[p]!.level > 0);
+    expect(built.length).toBe(3);
+    // alle Stufe 1 (100 T€ je Punkt) – günstigster Weg in die Breite
+    for (const p of built) expect(c.grounds!.plots[p]!.level).toBe(1);
+    expect(before.finances.balance - c.finances.balance).toBe(300_000);
+    expect(c.grounds!.builds).toEqual([]);
+    // knappes Geld: Reserve bleibt
+    const tight = setup(90, 0);
+    expect(after(aiGroundsClub(tight.w, tight.id), tight.id).grounds).toBeUndefined();
+  });
+
+  it('Winter: nur aus dem Rest des Überschusses', () => {
+    CONFIG.P23.ON = true;
+    const { w, id } = setup(90, 50_000_000);
+    const c = after(aiGroundsClub(w, id, 150_000), id);
+    expect(PLOT_IDS.filter((p) => c.grounds!.plots[p]!.level > 0).length).toBe(1);
+  });
+
+  it('Eskalation: ab Stufe 1 nichts Neues, ab Stufe 2 Unterhalt aus, auf Stufe 0 mit Geld wieder an', () => {
+    CONFIG.P23.ON = true;
+    const s1 = setup(90, 50_000_000, 1);
+    expect(aiGroundsClub(s1.w, s1.id)).toBe(s1.w);
+    const built = aiGroundsClub(setup(90, 50_000_000).w, setup(90, 50_000_000).id);
+    const id = setup(90, 0).id;
+    const s2: World = { ...built, clubs: built.clubs.map((c) => (c.id === id ? { ...c, lead: { ...c.lead!, stage: 2 } } : c)) };
+    const off = after(aiGroundsClub(s2, id), id);
+    expect(PLOT_IDS.filter((p) => off.grounds!.plots[p]!.level > 0).every((p) => !off.grounds!.plots[p]!.upkeep)).toBe(true);
+    const s0: World = { ...s2, clubs: s2.clubs.map((c) => (c.id === id ? { ...off, lead: { ...off.lead!, stage: 0, prestigeClaim: 0 } } : c)) };
+    const on = after(aiGroundsClub(s0, id), id);
+    expect(PLOT_IDS.filter((p) => on.grounds!.plots[p]!.level > 0).every((p) => on.grounds!.plots[p]!.upkeep)).toBe(true);
+  });
+
+  it('Manager-Verein bleibt unberührt', () => {
+    CONFIG.P23.ON = true;
+    const { w, id } = setup(90, 50_000_000);
+    const human: World = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) };
+    expect(aiGroundsClub(human, id)).toBe(human);
   });
 });
