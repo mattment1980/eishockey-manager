@@ -29,7 +29,7 @@ Keine Wirkung auf die Spielmechanik. Engine, Moral, Markt, Angebote, Marktwert, 
 
 ## KI (`club/groundsAi.ts`)
 
-Kader vor rentablen Investitionen vor Prestige, nie auf Kredit. Sommer nach der Saisonbilanz (nach dem Hallenbau), Winter aus dem Rest des Überschusses (`aiSurplusSpend`). Nur bei Rückstand; bis 10 Punkte nur mit „Geld übrig“ (`AI_VENUE.SPARE`), darüber bis zur Reserve (`AI_VENUE.RESERVE`). Billigster Punkt zuerst (Bauschritt, Renovierung, Statue), höchstens 3 je Anlass, ohne Bauzeit. Ab Eskalationsstufe 1 nichts Neues, ab Stufe 2 Unterhalt aus, auf Stufe 0 mit Geld wieder an.
+Kader vor rentablen Investitionen vor Prestige, nie auf Kredit. Sommer nach der Saisonbilanz (nach dem Hallenbau), Winter aus dem Rest des Überschusses (`aiSurplusSpend`). Nur bei Rückstand und erst, wenn die Erwartung über der Grundausstattung (25) liegt (Rauchtest 16.12.2026: sonst bauten Vereine der Liga 2 bei winziger Erwartung); bis 10 Punkte nur mit „Geld übrig“ (`AI_VENUE.SPARE`), darüber bis zur Reserve (`AI_VENUE.RESERVE`). Billigster Punkt zuerst (Bauschritt, Renovierung, Statue), höchstens 3 je Anlass, ohne Bauzeit. Ab Eskalationsstufe 1 nichts Neues, ab Stufe 2 Unterhalt aus, auf Stufe 0 mit Geld wieder an.
 
 ## Ruhmeshalle (`season/hall.ts`)
 

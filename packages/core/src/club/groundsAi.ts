@@ -3,6 +3,7 @@
  * (Erwartung − Prestige > 0): bis `GROUNDS.TRUST_TOL` nur mit „Geld übrig“ (`AI_VENUE.SPARE`), darüber bis zur Reserve
  * (`AI_VENUE.RESERVE`); billigster Punkt zuerst (Bauschritt, Renovierung, Statue), höchstens `GROUNDS.AI_MAX_ORDERS` je Anlass
  * (Sommer nach dem Hallenbau, Winter aus dem Rest des Überschusses). Ohne Bauzeit wie die Hallenbauten der KI.
+ * Gebaut wird erst bei einer Erwartung über der Grundausstattung (`GROUNDS.BASE_POINTS`).
  * Ab Eskalationsstufe 1 nichts Neues, ab Stufe 2 Unterhalt aus; auf Stufe 0 mit „Geld übrig“ wieder an. Vereinstypen gleich.
  */
 import type { Club, World } from '@ehm/schema';
@@ -34,6 +35,9 @@ export function aiGroundsClub(world: World, clubId: string, cap = Infinity): Wor
   if (stage >= 2) return c0.grounds ? updateClub(world, clubId, (c) => allUpkeep(c, false)) : world;
   if (stage >= 1) return world;
   let c = c0.finances.balance > rev * A.SPARE ? allUpkeep(c0, true) : c0;
+  // erst bauen, wenn die Vereinsführung mehr erwartet als eine normale Grundausstattung (Rauchtest 16.12.2026: sonst bauen Vereine der
+  // Liga 2 bei winziger Erwartung, weil ihnen Auflagen der Liga 1 fehlen; V6)
+  if (prestigeClaimOf(c) <= G.BASE_POINTS) return c === c0 ? world : updateClub(world, clubId, () => c);
   let gap = prestigeClaimOf(c) - clubPrestige(c);
   let money = Math.min(cap, c.finances.balance - rev * (gap <= G.TRUST_TOL ? A.SPARE : A.RESERVE));
   for (let n = 0; n < G.AI_MAX_ORDERS && gap > 0; n++) {

@@ -356,6 +356,13 @@ describe('P-23 KI (Schritt 5)', () => {
     expect(PLOT_IDS.filter((p) => on.grounds!.plots[p]!.level > 0).every((p) => on.grounds!.plots[p]!.upkeep)).toBe(true);
   });
 
+  it('keine Bauten, solange die Erwartung nicht über der Grundausstattung liegt (Liga 2, Rauchtest)', () => {
+    CONFIG.P23.ON = true;
+    const { w, id } = setup(CONFIG.GROUNDS.BASE_POINTS, 50_000_000);
+    const poor: World = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, venue: { ...c.venue, facilities: { ...c.venue.facilities, medical: 0, gym: 0, press: 0, homeLocker: 0 }, comfort: 0, builds: [] } } : c)) };
+    expect(after(aiGroundsClub(poor, id), id).grounds).toBeUndefined();
+  });
+
   it('Manager-Verein bleibt unberührt', () => {
     CONFIG.P23.ON = true;
     const { w, id } = setup(90, 50_000_000);
