@@ -176,7 +176,7 @@ export { GRADES } from './config/grades.ts';
 export { INJ } from './config/injuries.ts';
 export { K08 } from './config/k08.ts';
 export { SQUAD } from './config/lead.ts';
-export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_QUALITY, TARGET, PSYCH_STAFF } from './config/market.ts';
+export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_QUALITY, TARGET, PSYCH_STAFF, ROSTER_MIN } from './config/market.ts';
 export { NEWS_GROUP, NEWS_TOPIC, type NewsGroup } from './config/news.ts';
 export { DIRECTOR } from './config/scouting.ts';
 export { SUMMER, TEST } from './config/season.ts';

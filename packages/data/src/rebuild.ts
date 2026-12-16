@@ -2,10 +2,9 @@ import type { World } from '@ehm/schema';
 import { coachGrid, rulesOf, squadOf } from '@ehm/core';
 import { slotsOption, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, Rng } from '@ehm/core';
 import { checkReferences } from './io.ts';
-import { posGroup } from '@ehm/core';
+import { posGroup, ROSTER_MIN } from '@ehm/core';
 
 const group = posGroup;
-export const MIN_ROSTER = { G: 2, D: 6, F: 12 } as const;
 
 /**
  * Datensatz vor Spielbeginn neu aufbauen, nachdem sich Vereine oder Kader geändert haben:
@@ -18,7 +17,7 @@ export function rebuildWorld(world: World): { world: World; errors: string[] } {
     const roster = squadOf(world, c.id);
     for (const g of ['G', 'D', 'F'] as const) {
       const n = roster.filter((p) => group(p.position) === g).length;
-      if (n < MIN_ROSTER[g]) errors.push(`${c.name}: zu wenige ${g === 'G' ? 'Torhüter' : g === 'D' ? 'Verteidiger' : 'Stürmer'} (${n} von mindestens ${MIN_ROSTER[g]}).`);
+      if (n < ROSTER_MIN[g]) errors.push(`${c.name}: zu wenige ${g === 'G' ? 'Torhüter' : g === 'D' ? 'Verteidiger' : 'Stürmer'} (${n} von mindestens ${ROSTER_MIN[g]}).`);
     }
   }
   if (errors.length) return { world, errors };

@@ -40,15 +40,18 @@ export function aiGroundsClub(world: World, clubId: string, cap = Infinity): Wor
   if (prestigeClaimOf(c) <= G.BASE_POINTS) return c === c0 ? world : updateClub(world, clubId, () => c);
   let gap = prestigeClaimOf(c) - clubPrestige(c);
   let money = Math.min(cap, c.finances.balance - rev * (gap <= G.TRUST_TOL ? A.SPARE : A.RESERVE));
+  let cash = c.finances.balance; // Kontostand vor dem jeweiligen Auftrag (Bauten buchen ins Monatsbuch)
   for (let n = 0; n < G.AI_MAX_ORDERS && gap > 0; n++) {
     const best = groundsOptions(c)
       .filter((o) => o.blocked === null && o.gain > 0 && o.price <= money)
       .sort((a, b) => a.price / a.gain - b.price / b.gain || a.price - b.price || a.key.localeCompare(b.key))[0];
     if (!best) break;
     c = applyGroundsBuild(book(c, monthKey(world.date), 'grounds', -best.price, 'build'), best.key, best.to, world.date);
-    probe({ kind: 'grounds', club: clubId, option: best.key, chosen: true, cost: best.price, reason: `Rückstand ${Math.round(gap)}` });
+    // value = Kontostand vor dem Auftrag: Dauerprüfung „nie auf Kredit“ im Labor (P-27 V7)
+    probe({ kind: 'grounds', club: clubId, option: best.key, chosen: true, value: cash, cost: best.price, reason: `Rückstand ${Math.round(gap)}` });
     gap -= best.gain;
     money -= best.price;
+    cash -= best.price;
   }
   return c === c0 ? world : updateClub(world, clubId, () => c);
 }

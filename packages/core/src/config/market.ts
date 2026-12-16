@@ -9,6 +9,10 @@ import type { Perks, StaffRole, TraitId } from '@ehm/schema';
 /** Sollkader der KI-Vereine je Positionsgruppe: 25 wie in der Startwelt (30.11.2026, vorher 13/8/2 = 23 – Kader schrumpften auf ≈ 24) */
 export const TARGET = { F: 14, D: 9, G: 2 } as const;
 
+/** Mindestbesetzung zum Spieltag je Positionsgruppe (vier Sturmreihen, drei Verteidigerpaare, zwei Torhüter): so viele braucht eine
+ *  Aufstellung; Kaderprüfung beim Import und Dauerprüfung im Labor, Auffüllen des Manager-Vereins im Saisonwechsel. Regel, kein Balancing */
+export const ROSTER_MIN = { F: 12, D: 6, G: 2 } as const;
+
 /** Abzug für Angebote aus einer Liga, deren Entwicklungsgrenze der Spieler schon erreicht hat */
 export const CAP_WISH = 0.3;
 /**

@@ -19,6 +19,22 @@ describe('T-10 Stufe 0', () => {
     const nan = updatePlayer(w, w.players[0].id, (p) => ({ ...p, condition: { ...p.condition, fitness: NaN, freshness: NaN } }));
     expect(LAB.invariants(nan, 'x').some((x) => x.includes('NaN'))).toBe(true);
   });
+  it('Dauerprüfungen P-27 V7: Mindestbesetzung, Vereinszahl, Tabelle, Prestigebau auf Kredit', () => {
+    const s = aiSeason();
+    const club = s.clubs.find((c) => c.matchplan)!;
+    // nur noch ein Torhüter → unter der Mindestbesetzung
+    const gs = s.players.filter((p) => p.contract?.clubId === club.id && p.position === 'G').slice(1).map((p) => p.id);
+    const noG = { ...s, players: s.players.map((p) => (gs.includes(p.id) ? { ...p, contract: null } : p)) };
+    expect(LAB.invariants(noG, 'x').some((x) => x.includes('Mindestbesetzung unterschritten'))).toBe(true);
+    // Verein in eine andere Liga verschoben → Vereinszahl falsch, Spiele mit Verein außerhalb der Liga
+    const moved = { ...s, leagues: [...s.leagues, { ...s.leagues[0], id: 'x-liga', playable: false }], clubs: s.clubs.map((c) => (c.id === club.id ? { ...c, leagueId: 'x-liga' } : c)) };
+    const m = LAB.invariants(moved, 'x');
+    expect(m.some((x) => x.includes('Vereinszahl der Liga falsch'))).toBe(true);
+    expect(m.some((x) => x.includes('Spiel mit Verein außerhalb der Liga'))).toBe(true);
+    // Prestigebau mit Preis über dem Kontostand im Entscheidungsprotokoll
+    PROBE.log.push({ kind: 'grounds', club: club.id, option: 'statue', chosen: true, value: 10_000, cost: 50_000 });
+    try { expect(LAB.invariants(s, 'x').some((x) => x.includes('Prestigebau auf Kredit'))).toBe(true); } finally { PROBE.log.length = 0; }
+  });
   it('Nutzung und Geldfluss', () => {
     const s = aiSeason();
     const u = LAB.usageOf(s);

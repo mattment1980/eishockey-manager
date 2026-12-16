@@ -3,7 +3,7 @@
  * Geldfluss-Bilanz (0.6) und Dauerprüfungen (0.7) je Saison. Aufgerufen aus `run.ts`; Ergebnis je Saison unter `t10` im Lauf.
  */
 import type { World } from '@ehm/schema';
-import { PROBE, fitnessOf, levelOfClub, squadOf, contractSquadOf, clubOf, planCheck, lineupIssues, type ProbeEntry } from '@ehm/core';
+import { PROBE, fitnessOf, levelOfClub, squadOf, contractSquadOf, clubOf, planCheck, lineupIssues, type ProbeEntry, ROSTER_MIN, posGroup, compOfLeague, regularTable } from '@ehm/core';
 
 /** Arten, deren Einzelentscheidungen roh gespeichert werden (wenige je Saison; für „erwartet gegen eingetreten“, Stufe E) */
 const RAW = new Set(['keep', 'academy', 'venue', 'coop', 'recall', 'loan', 'release', 'stage']);
@@ -129,10 +129,48 @@ export function invariants(w: World, when: string): string[] {
     const issues = lineupIssues(w, c.id, w.date).filter((x) => x.reason === 'nicht im Kader');
     if (issues.length) note('Aufstellung mit Spieler, der nicht für den Verein spielt', `${c.id}: ${issues[0].playerId}`);
     if (squadOf(w, c.id).filter((p) => p.position === 'G').length < 1) note('Verein ohne Torhüter', c.id);
+    // P-27 V7: Mindestbesetzung zum Spieltag je Positionsgruppe (config ROSTER_MIN)
+    const squad = squadOf(w, c.id);
+    const short = (['G', 'D', 'F'] as const).filter((g) => squad.filter((p) => posGroup(p.position) === g).length < ROSTER_MIN[g]);
+    if (short.length) note('Mindestbesetzung unterschritten', `${c.id}: ${short.map((g) => `${g} ${squad.filter((p) => posGroup(p.position) === g).length}/${ROSTER_MIN[g]}`).join(', ')}`);
     const chk = planCheck(w, c.id);
     if (chk && chk.importsOver > 0) note('Ausländergrenze in der Aufstellung überschritten', c.id);
     if (contractSquadOf(w, c.id).length === 0) note('Verein ohne Vertragsspieler', c.id);
   }
+  for (const l of w.leagues.filter((x) => x.playable)) {
+    // P-27 V7: Vereinszahl je Liga (Sollgröße der Staffel)
+    const n = w.clubs.filter((c) => c.leagueId === l.id).length;
+    if (l.format.teams && n !== l.format.teams) note('Vereinszahl der Liga falsch', `${l.id}: ${n} statt ${l.format.teams}`);
+    // P-27 V7: Tabelle passt zu den Ergebnissen – unabhängig aus den Spielen nachgezählt
+    const comp = compOfLeague(w, l.id);
+    if (!comp) continue;
+    const members = new Set(w.clubs.filter((c) => c.leagueId === l.id).map((c) => c.id));
+    const count = new Map<string, { gp: number; gf: number; ga: number; pts: number }>();
+    const P = l.format.points;
+    let foreign = false;
+    for (const f of comp.fixtures) {
+      if (f.stage !== 'regular' || !f.result || (!members.has(f.home) && !members.has(f.away))) continue;
+      if (members.has(f.home) !== members.has(f.away)) { if (!foreign) note('Spiel mit Verein außerhalb der Liga', `${l.id}: ${f.id}`); foreign = true; continue; }
+      const [h, a] = f.result.score;
+      const ot = f.result.decidedIn !== 'REG';
+      if (h === a) note('Spiel ohne Sieger', f.id);
+      for (const [id, gf, ga] of [[f.home, h, a], [f.away, a, h]] as const) {
+        const r = count.get(id) ?? { gp: 0, gf: 0, ga: 0, pts: 0 };
+        r.gp++; r.gf += gf; r.ga += ga; r.pts += gf > ga ? (ot ? P.otWin : P.win) : (ot ? P.otLoss : P.loss);
+        count.set(id, r);
+      }
+    }
+    if (foreign) continue; // die Tabellenrechnung setzt Spiele innerhalb der Liga voraus
+    const table = regularTable(w, l.id);
+    if (table.length !== members.size) note('Tabelle mit falscher Vereinszahl', `${l.id}: ${table.length}`);
+    for (const row of table) {
+      const r = count.get(row.clubId) ?? { gp: 0, gf: 0, ga: 0, pts: 0 };
+      if (row.gp !== r.gp || row.gf !== r.gf || row.ga !== r.ga || row.pts !== r.pts || row.w + row.otw + row.otl + row.l !== row.gp) { note('Tabelle passt nicht zu den Ergebnissen', `${l.id}: ${row.clubId}`); break; }
+    }
+  }
+  // P-27 V7: Prestigebauten der KI nie auf Kredit (P-23) – aus dem Entscheidungsprotokoll (nur im Labor an), value = Kontostand vor dem Auftrag
+  const credit = PROBE.log.filter((e) => e.kind === 'grounds' && e.value !== undefined && e.value - (e.cost ?? 0) < 0);
+  if (credit.length) note('Prestigebau auf Kredit', `${credit.length}×, z. B. ${credit[0].club} ${credit[0].option}`);
   return bad;
 }
 

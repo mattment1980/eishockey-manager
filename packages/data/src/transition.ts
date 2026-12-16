@@ -9,7 +9,7 @@ import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './gene
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy } from './academyYear.ts';
 import { posGroup, youthFundSettlement, chargeFee } from '@ehm/core';
-import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On } from '@ehm/core';
+import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
@@ -339,7 +339,7 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
     const roster = () => contractSquadOf(w, club.id);
     const isHuman = human.has(club.id);
     if (stage === 'post' && (isHuman || club.controller.type !== 'ai')) continue;
-    const target = isHuman ? { F: 12, D: 6, G: 2 } : stage === 'pre' ? AI_MONEY.CUT_KEEP : TARGET;
+    const target = isHuman ? ROSTER_MIN : stage === 'pre' ? AI_MONEY.CUT_KEEP : TARGET;
     // im Schritt `post` steht schon der Rahmen der neuen Saison
     const frame = clubOf(w, club.id)!.finances.salaryBudget;
     for (const g of ['G', 'D', 'F'] as const) {
