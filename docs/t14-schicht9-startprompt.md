@@ -54,20 +54,38 @@ Weg:
 | **Handy** | Bedienbar ohne Zoomen? Tabellen, Fenster und Live-Spiel? |
 | **Touren** | Erklärt jede Seiten-Tour die Seite richtig und aktuell? |
 
-### 5 Befundliste
+### 5 Befundliste – jeder Befund wird dokumentiert
 
-- Datei `docs/t14-ui-befunde.md`: je Befund Ansicht, Zustand, Gerät, was stört, Vorschlag, Aufwand (S/M/L).
-- **Schwere:**
-  - **A** stört das Spiel (falsch, kaputt, nicht bedienbar);
-  - **B** sieht unfertig aus;
-  - **C** Feinschliff.
-- Dazu je Bereich zwei, drei Sätze Gesamturteil.
+**Alle** Befunde kommen in `docs/t14-ui-befunde.md`, auch kleine und auch solche, die nicht behoben werden. Nichts bleibt nur im Chat.
+
+**Je Befund eine Zeile:**
+
+| Spalte | Inhalt |
+|---|---|
+| Nr. | `UI-001`, `UI-002` … fortlaufend, nie neu vergeben |
+| Ansicht | Seite bzw. Fenster und Ort im Code |
+| Zustand und Gerät | z. B. „Sommerpause, Handy 390 px“ |
+| Befund | was stört, in einem Satz |
+| Schwere | A stört das Spiel · B sieht unfertig aus · C Feinschliff |
+| Vorschlag | Lösung in einem Satz, Aufwand S/M/L |
+| Bild | Dateiname des Fotos (Ablage auf dem Laptop, siehe unten) |
+| Entscheidung | vor R-1 / nach R-1 / verworfen, mit Datum (Matthias) |
+| Status | offen / in Arbeit / behoben (Commit) / im Backlog (Kennung) / verworfen |
+
+**Weitere Pflichten:**
+- **Kopf der Datei:** geprüfter Code-Stand (Commit), Datum, Liste der Spielstände mit Zustand, Gesamturteil je Bereich in zwei, drei Sätzen, Zählung je Schwere und Status.
+- **Bilder:** alle Fotos auf dem Laptop unter `Documents\phm\t14-ui\<Datum>\`, Dateiname `UI-<Nr>-<ansicht>-<zustand>-<gerät>.png`. Fotos ohne Befund unter `uebersicht\`. Vorher/nachher je Korrektur mit `-vorher`/`-nachher`.
+- **Nach R-1 verschoben:** sofort in den Backlog (`docs/backlog.csv`, `gehoert_zu` P-24 oder ein neues Paket nach Rücksprache, Bereich Oberfläche, Verweis auf die UI-Nummer), danach `node docs/backlog.mjs`. In der Befundliste die Backlog-Kennung eintragen.
+- **P-24-Fehler** (B-16 … B-24, A-52) bekommen ebenfalls eine UI-Nummer mit Verweis auf ihre Backlog-Kennung, damit die Liste vollständig ist.
+- **Behoben:** Commit eintragen; im CHANGELOG je Paket die UI-Nummern nennen.
+- **Laufend pflegen:** nach jedem Arbeitsschritt die Liste nach `main` bringen (nur Doku, ohne Deploy erlaubt).
+- **Am Ende:** im Konzept bei Schicht 9 ein Ergebnis-Abschnitt mit Zählung (gefunden, behoben, verschoben, verworfen), Verweis auf die Befundliste und offene Punkte für Schicht 10.
 
 ### 6 Haltepunkt
 
 - Du legst mir die Liste vor: zuerst die A-Befunde, dann B, kurz und mit Bild.
 - Ich entscheide, was vor R-1 kommt.
-- Befunde, die erst nach R-1 kommen, gehen in den Backlog (`docs/backlog.csv`, `node docs/backlog.mjs`).
+- Entscheidung je Befund in die Befundliste eintragen. Befunde nach R-1 sofort in den Backlog (siehe Schritt 5).
 
 ### 7 Korrekturen
 
@@ -84,10 +102,6 @@ Weg:
 - Kurz und einfach, mit Beispiel.
 - Bilder nur über `components/Scene.tsx`/`images.ts`, Namen über `PlayerName`/`ClubName`, Tooltips über `data-tip`.
 - **Laptop:** Rechnet der Runde-Chat gerade, keine großen Läufe starten. Fotos und kleine Spielstände gehen nebenher.
-- **Doku:**
-  - CHANGELOG je Paket;
-  - Befundliste aktuell halten;
-  - im Konzept bei Schicht 9 einen kurzen Ergebnis-Abschnitt;
-  - am Ende aus dem Arbeitsstand austragen.
+- **Doku:** wie in Schritt 5 – jeder Befund mit Nummer in `docs/t14-ui-befunde.md`, laufend nach `main`; CHANGELOG je Paket mit UI-Nummern; Ergebnis-Abschnitt im Konzept; am Ende aus dem Arbeitsstand austragen.
 
 Beginne mit dem Einstieg. Lege mir dann die Bestandsaufnahme (Schritt 1) und den Plan für die Spielstände (Schritt 2) vor.
