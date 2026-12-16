@@ -9,3 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude UI-Chat (Cloud) | Oberfläche | T-14 (Schicht 9) | Oberfläche prüfen: Bestandsaufnahme, Spielstände, Fotos, Befundliste `docs/t14-ui-befunde.md` | `t14-ui` | 16.12.2026 23:55 |
+| Claude Runde-Chat (Cloud + Laptop) | Spiellogik | T-14 (Schicht 1) | Test- und Kalibrierrunde: Einstieg, Laptop einrichten, Plan Schicht 1 (B-26/B-27/B-28/A-57, L1) | `t14-runde` | 17.12.2026 00:05 |
