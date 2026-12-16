@@ -954,7 +954,7 @@ Keine. CSS-Änderungen mit Bildschirmfotos vorher/nachher (`CLAUDE.md`).
 |---|---|---|
 | **Runde-Chat** (einer, Startprompt `docs/t14-startprompt.md`) | Messen, Auswerten, Vorschläge nach Schema, Stellschrauben drehen, kleine Fehler (Größe S) selbst beheben, Wechselwirkungs-Check, Doku | Zweig `t14-runde`; hält die Zeile „Spiellogik“ im Arbeitsstand; Haltepunkte an Matthias |
 | **Bau-Chat** (bei Bedarf) | Logik- und Engine-Änderungen ab Größe M (z. B. Torhüter-Engine aus 2a, Regeln der KI aus 5) | eigener Zweig von `t14-runde`, Rückgabe per Merge; der Runde-Chat pausiert die betroffene Schicht |
-| **UI-Chat** (Schicht 9) | Bildschirmfotos, Befundliste, CSS- und Ansichts-Korrekturen | eigener Zweig, keine Spiellogik; Zustände aus den Spielständen der Runde |
+| **UI-Chat** (Schicht 9, Startprompt `docs/t14-schicht9-startprompt.md`) | Bildschirmfotos, Befundliste, CSS- und Ansichts-Korrekturen | eigener Zweig, keine Spiellogik; Zustände aus den Spielständen der Runde |
 | **Prüf-Chat** (neutral) | zweimal: nach Schicht 2 + 8 (Engine-Stand) und als Schicht 11 | liest nur, Bericht nach `docs/` |
 | **Matthias** | Soll je Spielwert (E2.3), Freigaben je Schicht, Schicht 10 spielen, Urteil Schicht 9, „Deploy“ | – |
 
