@@ -11,6 +11,8 @@ import { fanBaseline } from '../arena/index.ts';
 import { boardCharacter } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
 import { contractedTo } from '../base/index.ts';
+import { levelOfClub, p23On } from '../base/index.ts';
+import { prestigeReview } from './prestige.ts';
 
 type Goal = NonNullable<Club['seasonGoal']>;
 const GOAL_LEVEL: Record<Goal, number> = { title: 4, semifinal: 3, quarterfinal: 2, prePlayoffs: 1, survival: 0 };
@@ -75,7 +77,7 @@ export function taskMet(world: World, club: Club, level: number): boolean {
  * Saisonbilanz der Vereinsführung (Baustein 4): Planungsnote gegen den Anspruch, Auftrag auswerten, neuen Auftrag stellen, Anspruch anpassen.
  * Liefert den Vertrauenszuschlag, Zeilen für den Bericht und den neuen Zustand.
  */
-export function leadReview(world: World, club: Club, level: number, placeInLeague: number, claims: Map<string, number>, confidenceAfter: number): { delta: number; lines: { label: string; text: string; tone: 'good' | 'bad' | 'mixed' }[]; lead: NonNullable<Club['lead']> } {
+export function leadReview(world: World, club: Club, level: number, placeInLeague: number, claims: Map<string, number>, confidenceAfter: number, winShare?: number): { delta: number; lines: { label: string; text: string; tone: 'good' | 'bad' | 'mixed' }[]; lead: NonNullable<Club['lead']> } {
   const L = club.lead!;
   const lines: { label: string; text: string; tone: 'good' | 'bad' | 'mixed' }[] = [];
   let delta = 0;
@@ -97,6 +99,12 @@ export function leadReview(world: World, club: Club, level: number, placeInLeagu
     delta += met ? LEAD.TASK_WIN : -LEAD.TASK_LOSS;
     lines.push({ label: 'Auftrag', text: `Auftrag „${TASK_LABEL[L.task.id] ?? L.task.id}“ ${met ? 'erfüllt' : 'verfehlt'} (Vertrauen ${met ? '+' + LEAD.TASK_WIN : '−' + LEAD.TASK_LOSS})`, tone: met ? 'good' : 'bad' });
   }
+  // P-23: Ansehen – Erwartung an das Vereinsgelände fortschreiben, Rückstand kostet Vertrauen (ruht wie die Planungsnote)
+  const pr = p23On() && winShare !== undefined ? prestigeReview(club, winShare, level, levelOfClub(world, club.id), rest) : null;
+  if (pr) {
+    delta += pr.delta;
+    if (pr.line) lines.push(pr.line);
+  }
   // Anspruch passt sich langsam an den tatsächlichen Platz an
   const actual = pyramidPlace(world, club, placeInLeague);
   const newClaim = claim + (actual - claim) * LEAD.CLAIM_ADAPT;
@@ -105,7 +113,7 @@ export function leadReview(world: World, club: Club, level: number, placeInLeagu
   const id = after < LEAD.TASK_BELOW ? chooseTask(world, club) : null;
   const task = id ? { id, season: world.season + 1, base: taskBase(club, id) } : null;
   if (task) lines.push({ label: 'Auftrag', text: `Neuer Auftrag für die nächste Saison: ${TASK_LABEL[task.id]}.`, tone: 'mixed' });
-  return { delta, lines, lead: { ...L, claim: Math.round(newClaim * 10) / 10, gapYears, task } };
+  return { delta, lines, lead: { ...L, claim: Math.round(newClaim * 10) / 10, gapYears, task, ...(pr ? { prestigeClaim: pr.claim, prestigeYears: pr.years } : {}) } };
 }
 
 /** Monatlich: Zurücksetzer (E31, E33) – nur KI-Vereine ohne Geldgeber (Tradition, Ausbildung, Aufsteiger); Meldung „Wechsel an der Vereinsspitze“ */

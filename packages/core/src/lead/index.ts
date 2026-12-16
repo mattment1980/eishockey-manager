@@ -12,4 +12,5 @@ export {
 export { creditLineOf, holderShare, newcomerLead, stressTest, structuralRisk } from './stress.ts';
 export { TASK_LABEL, initialClaims, leadReview, taskMet, trustResetMonth } from './trust.ts';
 export { horizonValue } from './value.ts';
+export { basePrestige, clubPrestige, prestigeClaimOf, prestigeReview, seasonValue } from './prestige.ts';
 export { fundCost, teamFundLeft } from './teamFund.ts';

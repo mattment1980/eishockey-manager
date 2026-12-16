@@ -1,6 +1,7 @@
 import { marketAge } from '../base/index.ts';
 import { clubOf, contractedTo } from '../base/index.ts';
-import { compOf, finalPlaceOf, leagueOfClub } from '../base/index.ts';
+import { compOf, finalPlaceOf, leagueOfClub, p23On } from '../base/index.ts';
+import { regularTableOf } from '../competition/index.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
@@ -118,7 +119,10 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const base = Math.max(-25, Math.min(25,
     sport * BOARD_WEIGHTS.sport + finance * BOARD_WEIGHTS.finance + squad * BOARD_WEIGHTS.squad + (youth ?? 0) * BOARD_WEIGHTS.youth + fans * BOARD_WEIGHTS.fans));
   // P-09 Baustein 4: Planungsnote gegen den Anspruch, Auftrag des Vorstands (E4, E6, E34, E44)
-  const lr = club.lead && claims ? leadReview(world, club, a.level, finalPlaceOf(world, clubId) ?? 99, claims, club.boardConfidence + base) : null;
+  // P-23 B4: Siegquote der Hauptrunde (Siege + Siege nach Verlängerung) ÷ Spiele
+  const row = p23On() ? regularTableOf(world, compOf(world, clubId)!, club.leagueId).find((x) => x.clubId === clubId) : undefined;
+  const winShare = row ? (row.w + row.otw) / Math.max(1, row.gp) : undefined;
+  const lr = club.lead && claims ? leadReview(world, club, a.level, finalPlaceOf(world, clubId) ?? 99, claims, club.boardConfidence + base, winShare) : null;
   for (const l of lr?.lines ?? []) lines.push({ label: l.label, value: l.tone === 'good' ? 'gut' : l.tone === 'bad' ? 'schlecht' : 'neu', tone: l.tone, note: l.text });
   const delta = base + (lr?.delta ?? 0);
   const before = club.boardConfidence;

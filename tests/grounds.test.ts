@@ -2,10 +2,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   CONFIG, GROUNDS_PLOTS, conditionLabel, decayStage, finishGroundsBuilds, fixedMonth, groundsMonth, groundsOptions, groundsPrestige,
-  groundsUpkeep, plotValue, renovateCost, runCommand, statuePrice, stepMonths, stepPrice,
+  groundsUpkeep, plotValue, renovateCost, runCommand, statuePrice, stepMonths, stepPrice, basePrestige, clubPrestige, prestigeReview,
+  seasonValue, seasonReview, initialClaims,
 } from '@ehm/core';
-import { PLOT_IDS, SCHEMA_VERSION, type World } from '@ehm/schema';
+import { PLOT_IDS, SCHEMA_VERSION, type Club, type World } from '@ehm/schema';
 import { world as base } from './helpers.ts';
+import { aiSeason } from './fixtures.ts';
 
 const G = CONFIG.GROUNDS;
 const statues = Array.from({ length: G.STATUE_SOCKETS }, (_, n) => statuePrice(n));
@@ -170,5 +172,75 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
     expect(c.grounds!.statues.map((s) => s.legendId)).toEqual(['leg1']);
     expect(groundsPrestige(c)).toBe(4 + 2);
     expect(groundsOptions(c).some((o) => o.key === 'statue:leg1')).toBe(false);
+  });
+});
+
+describe('P-23 Erwartung, Prestige, Vertrauen (Schritt 3)', () => {
+  afterEach(() => { CONFIG.P23.ON = false; });
+  const club = (claim: number, years = 0): Club => {
+    const c = JSON.parse(JSON.stringify(base.clubs.find((x) => x.matchplan && x.lead)!)) as Club;
+    return { ...c, profile: 'tradition', finances: { ...c.finances, restructuring: null }, lead: { ...c.lead!, prestigeClaim: claim, prestigeYears: years } };
+  };
+
+  it('Saisonwert: Siegquote × 50 + Playoffs, mal Ligafaktor; Abstieg zählt wie 0 (V4, V6, B4, B5)', () => {
+    expect(seasonValue(0.7, 5, 1)).toBe(85);
+    expect(seasonValue(0.5, 0, 1)).toBe(25);
+    expect(seasonValue(0.3, -1, 1)).toBe(15);
+    expect(seasonValue(0.7, 5, 2)).toBeCloseTo(8.5);
+    expect(seasonValue(0.7, 5, 3)).toBe(0);
+    expect(seasonValue(0.7, 5, 5)).toBe(0);
+  });
+
+  it('Erwartung: Dauermeister ab 0 nach 3 Saisons ≈ 41; ein Titel aus dem Mittelfeld hebt um 12 (V5, V23)', () => {
+    let c = club(0);
+    for (let i = 0; i < 3; i++) c = { ...c, lead: { ...c.lead!, prestigeClaim: prestigeReview(c, 0.7, 5, 1, true).claim } };
+    expect(c.lead!.prestigeClaim).toBeCloseTo(41.5, 0);
+    expect(prestigeReview(club(25), 0.7, 5, 1, false).claim).toBe(37);
+  });
+
+  it('Prestige: Grundausstattung anteilig nach Auflagen der Liga 1, VIP und Komfort Stufe 3 je 2 (V7, V17, B1)', () => {
+    const c = club(0);
+    const full = { ...c, venue: { ...c.venue, facilities: { ...c.venue.facilities, medical: 2, gym: 2, press: 2, homeLocker: 2, vip: 1 }, comfort: 2, builds: [] } };
+    expect(basePrestige(full)).toBe(25);
+    const short = { ...full, venue: { ...full.venue, facilities: { ...full.venue.facilities, gym: 1, press: 0 } } };
+    expect(basePrestige(short)).toBe(15);
+    const top = { ...full, venue: { ...full.venue, facilities: { ...full.venue.facilities, vip: 3 }, comfort: 3 } };
+    expect(clubPrestige(top)).toBe(29);
+  });
+
+  it('Vertrauen: bis 10 Punkte Rückstand frei, darüber 2 / 4 / 6 / 6 je Jahr in Folge (V12)', () => {
+    const c = club(0);
+    const p = clubPrestige(c);
+    // Erwartung so wählen, dass sie nach der Fortschreibung (Saisonwert 85) knapp unter bzw. über der Toleranz liegt
+    const at = (target: number) => (target - 85 * 0.2) / 0.8;
+    expect(prestigeReview(club(at(p + 10)), 0.7, 5, 1, false).delta).toBe(0);
+    let years = 0;
+    const deltas: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const r = prestigeReview(club(at(p + 15), years), 0.7, 5, 1, false);
+      deltas.push(r.delta); years = r.years;
+      expect(r.line!.tone).toBe('bad');
+    }
+    expect(deltas).toEqual([-2, -4, -6, -6]);
+    expect(prestigeReview(club(at(p + 10), 3), 0.7, 5, 1, false).years).toBe(0);
+  });
+
+  it('Aufsteiger und Sanierungsfall: kein Abzug, Erwartung läuft weiter (V12)', () => {
+    const r = prestigeReview(club(80, 2), 0.7, 5, 1, true);
+    expect(r).toMatchObject({ delta: 0, years: 0, line: null });
+    expect(r.claim).toBe(81);
+  });
+
+  it('Saisonbilanz mit Schalter: Erwartung am Verein, Liga 2 fordert fast nichts; ohne Schalter unverändert', () => {
+    const w = aiSeason();
+    const champ = w.competitions[0].champion!;
+    const off = seasonReview(w, champ, initialClaims(w));
+    expect(off.lead?.prestigeClaim).toBeUndefined();
+    CONFIG.P23.ON = true;
+    const r = seasonReview(w, champ, initialClaims(w));
+    const lvl = w.leagues.find((l) => l.id === w.clubs.find((c) => c.id === champ)!.leagueId)!.level;
+    expect(r.lead!.prestigeClaim).toBeGreaterThan(0);
+    if (lvl === 2) expect(r.lead!.prestigeClaim).toBeLessThan(2);
+    expect(r.lead!.prestigeYears).toBe(0);
   });
 });

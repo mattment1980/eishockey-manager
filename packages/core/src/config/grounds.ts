@@ -19,8 +19,9 @@ export const GROUNDS = {
   LEAGUE_FACTOR: [1, 0.1, 0],
 
   // --- Prestige (arena/grounds/prestige.ts) ---
-  /** Grundausstattung bei allen Auflagen der Liga 1, anteilig bei fehlenden (V7, B1). Spanne 15–35 */
+  /** Grundausstattung bei allen Auflagen der Ligaebene `BASE_LEVEL`, anteilig bei fehlenden (V7, B1). Spanne 15–35 */
   BASE_POINTS: 25,
+  BASE_LEVEL: 1,
   /** Halle: VIP-Bereich bzw. Komfort ab dieser Stufe zählt mit `HALL_POINTS` Punkten (V17; Presseraum zählt nicht) */
   HALL_FROM: 3,
   HALL_POINTS: 2,

@@ -25,7 +25,7 @@ export { loanRates, venueRental, venueUpkeep } from './venue/money.ts';
 export {
   type MothballKey, activeLevel, aiRoomsOnLeagueChange, dormantLevels, mothballKeys, mothballVenue, reopenFee, reopenVenue,
 } from './venue/mothball.ts';
-export { licenceFine, licenceGrace, venueShortfalls } from './venue/requirements.ts';
+export { licenceCount, licenceFine, licenceGrace, venueShortfalls } from './venue/requirements.ts';
 export { SIGNALS, stadiumSignals } from './venue/signals.ts';
 export {
   SITE_EVENTS, groundbreakingDate, hasGroundbreaking, markSiteNotice, openSiteNotices, resolveSite, siteDay, sitePending,

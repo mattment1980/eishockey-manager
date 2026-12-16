@@ -22,6 +22,9 @@ export function venueShortfalls(club: Club, level: number): Shortfall[] {
   return out;
 }
 
+/** Zahl der Lizenzauflagen einer Ligaebene (Räume und Komfort) – Nenner zu `venueShortfalls` */
+export const licenceCount = (level: number): number => Object.keys(ROOMS.LICENCE_ROOMS[level] ?? {}).length + (ROOMS.LICENCE_COMFORT[level] ? 1 : 0);
+
 /** Frist läuft noch (bis einschließlich Saison `licenceUntil`) */
 export const licenceGrace = (club: Club, season: number) => club.venue?.licenceUntil == null || season <= club.venue.licenceUntil;
 
