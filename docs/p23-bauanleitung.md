@@ -67,22 +67,22 @@ Stand: 15.12.2026, 22:30 · für den Chat, der P-23 baut · Konzept mit allen En
 
 Nach jedem Schritt: Bereichstest, Fingerabdruck mit Schalter aus, kurzer Bericht an Matthias, nächste Schritte nennen.
 
-## 5 Mit Matthias bestätigen (vor Schritt 1)
+## 5 Mit Matthias bestätigt (16.12.2026)
 
-Punkte, die das Konzept nicht ausdrücklich festlegt. Vorschlag steht dabei; ohne sein Ja nicht bauen.
+Punkte, die das Konzept nicht ausdrücklich festlegt; im Bau-Chat einzeln bestätigt. Maßgeblich ist die Spalte „Entschieden“.
 
-| Nr. | Frage | Vorschlag |
+| Nr. | Frage | Entschieden (Matthias 16.12.2026) |
 |---|---|---|
-| B1 | Grundausstattung, wenn die Auflagen der Liga 1 nicht alle erfüllt sind | anteilig: 25 × Anteil der erfüllten Auflagen |
-| B2 | Kunstsammlung „braucht Geschäftsstelle“ – ab welcher Stufe | ab Stufe 1 (der Entwurf zeigt „Stufe 4“ nur als Beispiel) |
-| B3 | Verfall zählt in Monaten oder Saisons | Monate ohne Unterhalt zählen; Zustand nach vollen 12 Monaten eine Stufe schlechter. Wieder einschalten hält den Stand, heilt aber nicht |
-| B4 | Siegquote | (Siege + Siege nach Verlängerung) ÷ Spiele der Hauptrunde |
-| B5 | Abstieg in der Saison | Saisonwert 0 für die Playoff-Punkte, Siegquote zählt normal; Ligafaktor der Liga der abgelaufenen Saison |
-| B6 | Mehrere Bauaufträge gleichzeitig | je Baufläche einer, insgesamt beliebig |
-| B7 | Statue: wer wählt beim Manager | der Manager wählt unter den Legenden ohne Statue |
-| B8 | Bestenlisten | je Liste die ersten 10 gespeichert, gezeigt werden 3; Listen: Punkte, Tore, Strafminuten, Spiele |
-| B9 | Torhüter in der Ruhmeshalle | gleiche Regel (mehr als 10 Saisons); Statistik: Spiele und, falls gespeichert, Shutouts |
-| B10 | Solange Bilder fehlen | Lageplan wie Entwurf A mit Flächen statt Bildern; Bilder werden nachgezogen, ohne Logik zu ändern |
+| B1 | Grundausstattung, wenn die Auflagen der Liga 1 nicht alle erfüllt sind | anteilig: 25 × Anteil der erfüllten Auflagen der Ligaebene 1, über `venueShortfalls(club, 1)` unverändert (bestellt zählt als erfüllt, Verein ohne Hallendaten voll) |
+| B2 | Kunstsammlung „braucht Geschäftsstelle“ – ab welcher Stufe | ab Geschäftsstelle Stufe 1 (Zahl in `config/grounds.ts`) |
+| B3 | Verfall zählt in Monaten oder Saisons | Monate ohne Unterhalt zählen (mit der Monatsbuchung), dazu läuft der gesparte Unterhalt als „aufgelaufen“ an; nach je vollen 12 Monaten eine Zustandsstufe schlechter. Wieder einschalten hält den Stand, heilt nicht; die Zählung läuft beim nächsten Abschalten weiter. Heilen nur über Renovieren |
+| B4 | Siegquote | (Siege + Siege nach Verlängerung) ÷ Spiele der Hauptrunde (`w`, `otw`, `gp`); Ligaschnitt 50 % |
+| B5 | Abstieg in der Saison | Stufe −1 zählt wie 0 (keine Playoff-Punkte), Siegquote normal, Ligafaktor der Liga der abgelaufenen Saison. Vertrauensabzug nach dem Abstieg läuft wie im Konzept weiter (ruht nur beim Aufsteiger und im Sanierungsfall) |
+| B6 | Mehrere Bauaufträge gleichzeitig | je Baufläche einer (auch Renovierung belegt die Fläche; Statuen: immer eine), insgesamt beliebig – Grenze ist das Geld |
+| B7 | Statue: wer wählt beim Manager | der Manager wählt unter den Legenden ohne Statue („Statue errichten“ in der Ruhmeshalle); kein Vorschlag, kein Abriss; 5 Sockel |
+| B8 | Bestenlisten | sechs Listen: Punkte, Tore, Meiste Spiele, Strafminuten („Bad Guys“), Torhüter-Siege (`w`), Torhüter-Shutouts (`so`); Hauptrunde und Playoffs zusammen, alle Saisons für den Verein in jeder Liga; gezeigt **Top 10** (`RECORDS_SHOW`), gespeichert 25 (`RECORDS_KEEP`) |
+| B9 | Torhüter in der Ruhmeshalle | gleiche Regel (mehr als 10 Saisons); Trikot zeigt Spiele, Siege, Shutouts |
+| B10 | Solange Bilder fehlen | Kacheln (`GroundsCards`) auf allen Bildschirmen; ohne Bild eine dunkle Fläche im TV-Look mit Name, Stufe, Zustand; unbebaute Fläche „Baufläche frei“ mit erstem Bauschritt; fehlt nur das Verfallsbild: Bild der Stufe abgedunkelt. Kein Ersatz durch das Bild einer anderen Stufe. Geländebild (`GroundsMap`) erst auf ausdrückliches Wort von Matthias (V28) |
 
 ## 6 Schritt 1 – Schalter, Stellschrauben, Schema, Katalog
 
@@ -109,7 +109,9 @@ Punkte, die das Konzept nicht ausdrücklich festlegt. Vorschlag steht dabei; ohn
 | `AI_MAX_ORDERS` | 3 | V19 |
 | `LEGEND_SEASONS` | mehr als 10 | V15 |
 | `HALL_FROM` | Pokale ab Museum 1, Trikots ab 3, Bestenlisten ab 4 | V15 |
-| `RECORDS_KEEP` | 10 | B8 |
+| `RECORDS_SHOW` | 10 | B8 |
+| `RECORDS_KEEP` | 25 | B8 |
+| `ART_NEEDS_OFFICE` | 1 (Stufe der Geschäftsstelle) | B2 |
 
 „Geld übrig“ und Reserve der KI kommen aus `AI_VENUE.SPARE` (0,15) und `AI_VENUE.RESERVE` (0,12) – nicht kopieren.
 
@@ -125,7 +127,7 @@ ClubGrounds = {
 }
 ClubHall = {
   legends: { playerId, firstName, lastName, position, number, from, to, seasons, gp, g, a, pim, face }[],
-  records: Record<'points' | 'goals' | 'pim' | 'games', { playerId, name, value }[]>,
+  records: Record<'points' | 'goals' | 'games' | 'pim' | 'gkWins' | 'gkShutouts', { playerId, name, value }[]>,
 }
 club.lead: + prestigeClaim (Standard 0), prestigeYears (0), prestigeWarned (false)
 ```
@@ -169,7 +171,7 @@ Tests `tests/lead.test.ts` (oder neuer Abschnitt): Dauermeister ab Erwartung 0 l
 
 ## 9 Schritt 4 – Ruhmeshalle
 
-- `season/hall.ts` – `updateRecords(world)` nach dem Anhängen der Saisonzeilen (`season/history.ts`): je Verein für alle Spieler mit Saisonzeilen dieses Vereins die Summen bilden (Punkte, Tore, Strafminuten, Spiele), mit den gespeicherten Listen nach `playerId` zusammenführen, die ersten `RECORDS_KEEP` behalten. So bleiben Werte von Spielern erhalten, die die Welt verlassen haben (N6).
+- `season/hall.ts` – `updateRecords(world)` nach dem Anhängen der Saisonzeilen (`season/history.ts`): je Verein für alle Spieler mit Saisonzeilen dieses Vereins die Summen bilden (Punkte, Tore, Spiele, Strafminuten, Torhüter-Siege, Torhüter-Shutouts; Hauptrunde und Playoffs, B8), mit den gespeicherten Listen nach `playerId` zusammenführen, die ersten `RECORDS_KEEP` behalten. So bleiben Werte von Spielern erhalten, die die Welt verlassen haben (N6).
 - `season/hall.ts` – `legendOf(world, player)` → Eintrag für jeden Verein, für den der Spieler mehr als `LEGEND_SEASONS` Saisonzeilen hat (mit Rückennummer, falls er sie bei diesem Verein trug – `Player.number` und der Verein der Nummer, sonst leer).
 - `data/transition.ts`: beim Karriereende vor dem `continue` die Legenden sammeln und am Verein eintragen; Meldung nach V26.
 - Pokale: aus dem Saisonarchiv (`champion`) ablesen, nichts speichern.
@@ -246,7 +248,7 @@ Texte als Daten in `core/content/` (mehrere Varianten des Zitats), keine Logik i
 
 ## 15 Offene Punkte
 
-- B1–B10 mit Matthias bestätigen (Abschnitt 5).
+- ~~B1–B10 mit Matthias bestätigen~~ erledigt 16.12.2026 (Abschnitt 5).
 - Bilder: Probe-Paket zuerst (Geländebild, Geschäftsstelle mit allen Stufen und Verfallsbild), Lagetabelle danach einstellen, dann die übrigen Pakete (`docs/p23-bilder-prompt.md`).
 - Darstellung des Geländes: Versuch Geländebild, Rückfall Kacheln (V28) – Entscheidung von Matthias nach dem ersten Einbau.
 - Reihenfolge zum Bau von P-25: `SCHEMA_VERSION` und Arbeitsstand abstimmen.
