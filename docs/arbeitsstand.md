@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Bau-Chat P-27 | Spiellogik | P-27 | Vorarbeit T-14: Fehler V1–V3, Werkzeuge V6–V10 | `p27-vorarbeit-t14` | 16.12.2026 15:30 |
+| Claude Bau-Chat P-27 | Spiellogik | P-27 | gebaut, geprüft, gemessen – wartet auf Deploy durch Matthias | `p27-vorarbeit-t14` | 16.12.2026 23:40 |
