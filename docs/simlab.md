@@ -275,6 +275,16 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 - **Je Lauf zusätzlich** `t10.md` / `t10.json`: Dauerprüfungen (doppelte Spieler, Verträge bei unbekannten Vereinen, abgelaufene Verträge, NaN, ungültige Förderlizenzen, Aufstellung mit fremden Spielern, Ausländergrenze, Verein ohne Torhüter/Vertragsspieler, Kontostand ohne Buchung), Geldfluss je Liga und Buchungsart (je Verein und Saison), Nutzung je Option, Entscheidungen der KI.
 - **Rechenzeit** (gemessen 10.12.2026, 1 Welt × 2 Saisons, 1 Kern): Engine ≈ 28 s je Welt-Saison, gewürfelt ≈ 20 s – Würfeln spart hier nur rund 30 %.
 
+## T-12-Kette Engine-Vollprüfung (`scripts/t12`, P-27 V6)
+
+Werkzeug für T-14 Schicht 1–3: Einzelspiele in Spiegel- und Ligaszenarien mit Protokoll, ohne Welt-Lauf (außer Schritt 4).
+
+- **Rechnen:** `npx tsx scripts/t12/kette.ts phase1 [--probe] [--kerne 8] [--aus t12-ergebnisse] [--nur <Schritt>]`. Fertige Schritte (Ergebnisdatei vorhanden) werden übersprungen; jedes Spiel hat eine Zeitgrenze. Ergebnisse unter `<aus>/phase1[-probe]/`, Mannschaften (Spieltag 0 und 39) unter `<aus>/mannschaften/`. Stand im Protokoll aus `STAND.txt` im Repo-Ordner, falls vorhanden.
+- **Auswerten:** `npx tsx scripts/t12/analyse.ts <aus>/phase1 <Ausgabeordner>` → `auswertung.md` / `.json`.
+- **Probelauf** (`--probe`, 1 Welt, kleine Zahlen): 16.12.2026 nach P-26/P-25 mit 2 Kernen 7 min, davon 3 min die zwei Welt-Läufe von Schritt 4.
+- **Phasen 2–4** (Variantenläufe): Die Variantenlisten erzeugen `varianten2.ts` … `varianten4n.ts` aus dem aktuellen Stand (`scripts/t12/phase*-varianten.json`); die Listen und Ergebnisse vom 14.12. liegen auf dem Zweig `engine-vollpruefung` und gelten nur für den damaligen Stand.
+- Große Läufe auf Matthias' Laptop in einem eigenen Unterordner (Projekt `laptop-rechnen.md`).
+
 ## K-18 Jugend (Stufe 2)
 
 - **Varianten** über die Stellschrauben `YOUNG.*` (Katalog „Nachwuchs (K-18)“), z. B. `'{"YOUNG.FEE_SCALE":2}'` oder `'{"YOUNG.COOP_MAX":2}'`.
