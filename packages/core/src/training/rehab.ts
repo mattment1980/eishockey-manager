@@ -1,5 +1,5 @@
 import type { Injury, World } from '@ehm/schema';
-import { addDays, addNews, myNews, bookExpense, clamp, clubOf, compOf, daysBetween, injuryStatus, isHuman, playClubId, p25On, squadOf, updateClub } from '../base/index.ts';
+import { addDays, addNews, myNews, bookExpense, clamp, clubOf, compOf, daysBetween, injuryStatus, isHuman, playClubId, squadOf, updateClub } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
 import { INJ } from '../config/injuries.ts';
 
@@ -52,7 +52,6 @@ const end = (inj: Injury, date: string, way: 'play' | 'wait'): Injury => {
 
 /** Eingabe: Aufbau für einen angeschlagenen eigenen Spieler beginnen – beim Physio (wenn ein Platz frei ist) oder in der Spezialklinik */
 export function startRehab(world: World, clubId: string, playerId: string, kind: RehabKind, date = world.prepared ?? world.date): { world: World; error?: string } {
-  if (!p25On()) return { world, error: 'Der Aufbau nach Verletzungen ist noch nicht verfügbar.' };
   const p = world.players.find((x) => x.id === playerId);
   if (!p?.injury || playClubId(p) !== clubId) return { world, error: 'Der Spieler gehört nicht zu deinem Kader oder ist nicht verletzt.' };
   if (kind !== 'physio' && kind !== 'clinic') return { world, error: 'Unbekannter Weg.' };

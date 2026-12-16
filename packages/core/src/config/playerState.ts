@@ -13,14 +13,12 @@ import type { TraitId } from '@ehm/schema';
 interface Ref { weak: number; normal: number; top: number }
 
 export const STATE = {
-  /** Bezugswerte Fitness (Konzept 3); oben eng, weil 99 schon „topfit“ ist */
-  REF_FITNESS: { weak: 85, normal: 95, top: 99 } as Ref,
   /**
-   * Bezugswerte Fitness mit Kondition und Frische (Fitness = Kondition × Frische / 100): normal = Mannschaft mit Standardplan.
-   * Versuch mit engem Band – der Abstand normal → schwach bleibt 10 Punkte wie vorher, der Tank muss nicht umgerechnet werden;
-   * Rückfall 55 / 75 / 95. Spanne weak 50–68, normal 65–80, top 76–95 (P-25 F32)
+   * Bezugswerte Fitness (Fitness = Kondition × Frische / 100): normal = Mannschaft mit Standardplan. Enges Band – der Abstand
+   * normal → schwach ist 10 Punkte, der Tank im Spiel hängt an der Ausdauer. Im Messlauf bestätigt (16.12.2026) gegen 55 / 75 / 95.
+   * Spanne weak 50–68, normal 65–80, top 76–95 (P-25 F32, F39)
    */
-  REF_FITNESS_LOAD: { weak: 62, normal: 72, top: 82 } as Ref,
+  REF_FITNESS: { weak: 62, normal: 72, top: 82 } as Ref,
   /** Bezugswerte Form (Mannschaftsschnitt) */
   REF_FORM: { weak: 35, normal: 50, top: 65 } as Ref,
   /** Bezugswerte Moral */
@@ -62,7 +60,7 @@ export const STATE = {
   G_FORM_SHIFT_DOWN: 0.076,
   /** Verschiebung der Tagesform bei Bereitschaft ±1; Spanne 0–0,15 */
   G_READY_SHIFT_UP: 0.05,
-  /** P-22 T-9 (Abschnitt 11/14): 0,05 → 0,025 – ein müder Torhüter hält schlechter, aber nur halb so stark; REF_FITNESS bleibt 95 */
+  /** P-22 T-9 (Abschnitt 11/14): 0,05 → 0,025 – ein müder Torhüter hält schlechter, aber nur halb so stark; das Bezugsband der Fitness bleibt */
   G_READY_SHIFT_DOWN: 0.025,
   /** Zufall der Tagesform (vor P-22 0,15 ohne Zustand): kleiner, weil die echte Form einen Teil erklärt; Spanne 0–0,2 */
   /** 0,11 → 0,13 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
@@ -84,7 +82,6 @@ export const STATE = {
    * Spielmoral (`MOOD.HIGH` / `MOOD.LOW`), damit Symbol und Reaktion im Spiel zusammenpassen.
    */
   FLAG_FORM_HIGH: 68, FLAG_FORM_LOW: 32,
-  FLAG_FIT_HIGH: 97, FLAG_FIT_LOW: 88,
   /** Symbole der Frische (in %): 💪 ab …_HIGH, 🛏️ unter …_LOW; Spanne HIGH 90–100, LOW 75–90 (P-25 F16) */
   FLAG_FRESH_HIGH: 97, FLAG_FRESH_LOW: 82,
 };

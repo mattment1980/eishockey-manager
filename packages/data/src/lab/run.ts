@@ -72,7 +72,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const frozenIds = new Set<string>();
     const patronGone0 = new Set(w.clubs.filter((c) => c.backer?.gone).map((c) => c.id));
     const levelAtStart = new Map(w.clubs.map((c) => [c.id, c.matchplan ? levelOfClub(w, c.id) : 0]));
-    // P-25: Kondition, Frische, Rotation, Verletzte, Geld (nur mit Schalter an)
+    // Kondition, Frische, Rotation, Verletzte, Geld
     const loadStats = loadCollector(levels);
     const streaks = streakCollector();
 
@@ -91,8 +91,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const byId = new Map(before.players.map((p) => [p.id, p]));
       const r = playDay(before, {}, dayOpts);
       if (!Object.keys(r.results).length) break;
-      // P-25: Stand am Morgen des Spieltags (nach Erholung und Training der spielfreien Tage) – nur zum Messen, gespielt wird wie bisher
-      const pre = loadStats.on ? prepareMatchday(before) : before;
+      // Stand am Morgen des Spieltags (nach Erholung und Training der spielfreien Tage) – nur zum Messen, gespielt wird wie bisher
+      const pre = prepareMatchday(before);
       loadStats.day(pre, (id) => levelAtStart.get(id));
       for (const [fid, res] of Object.entries(r.results)) {
         const f = before.competitions.flatMap((c) => c.fixtures).find((x) => x.id === fid)!;
@@ -224,9 +224,9 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const sal9 = mid.length ? mid.reduce((t, p) => t + p.contract!.salary, 0) / mid.length : null;
       const worldStr = w.players.reduce((t, p) => t + toDisplay1(overall(p)), 0) / Math.max(1, w.players.length);
       leagues.push({
-        gSa, gGa, sal9, worldStr, ...(loadOut ? { load: loadOut[lv] } : {}), streak: streaks.end(cs.map((c) => c.id)),
+        gSa, gGa, sal9, worldStr, load: loadOut[lv], streak: streaks.end(cs.map((c) => c.id)),
         lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, big: g.big, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
-        fitAvg: fs.reduce((t, x) => t + x, 0) / Math.max(1, fs.length), fitP10: fs[Math.floor(fs.length * 0.1)] ?? 0, pairs: g.pairs,
+        fitAvg: fs.reduce((t, x) => t + x, 0) / Math.max(1, fs.length), pairs: g.pairs,
         ppgTop: Math.max(...ppg), ppgBottom: Math.min(...ppg),
         strengthAvg: strength0[lv].reduce((t, x) => t + x, 0) / strength0[lv].length, strengthTop: Math.max(...strength0[lv]), strengthBottom: Math.min(...strength0[lv]),
         favN: fav.n, favW: fav.w, favOt: fav.ot, favOtW: fav.otW, champions: champs, income: inc, expense: exp, personnel: pers, balanceAvg: bal / cs.length, neg, budgetUse: pay / Math.max(1, sal),

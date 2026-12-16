@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-16). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-27, K-20, I-58, B-26, A-55, O-63, T-15.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-27, K-20, I-58, B-26, A-56, O-63, T-15.
 
 ## Releases
 
@@ -14,9 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-25** Fitness und Belastung: Fitnesssteuerung durch den Manager (I-48) als Ventil für die neu kalibrierte Engine – Gegenstück zur Moralsteuerung · L · A ▶ — online seit 16.12.2026 (release/v1.46), Messlauf und Entscheidungen F37–F44 in docs/p25-fitness-belastung.md; offen: Schalter P25.ON abbauen (Pflichtschritt, reiner Umbau mit check:full --umbau), dann erledigt *(Claude)*
-  - **I-48** Fitnesssteuerung durch den Manager: Einzeltraining Fitness, Aufbautraining nach Verletzungen, weitere Mittel zur Belastungssteuerung – Gegenstück zur Moralsteuerung, weil Fitness und Moral im Spiel über das schwächste Glied zusammenwirken (P-22) · M? · A ▶ — Konzept fertig (docs/p25-fitness-belastung.md), im Bau mit P-25 · bisher: aus P-12 herausgelöst (Matthias 12.12.2026: kein Psyche-Thema, gehört zu Training und Belastung); eilt, weil die Engine gerade neu kalibriert wird und Ventile zur Steuerung der Fitness braucht – Konzept in P-25. Bestand beachten: Einzeltraining kostet heute Fitness und hebt die Moral (INDIV_FITNESS, INDIV_MORALE), Erholung an freien Tagen, Verletzungen mit Fitnessabzug *(Matthias)*
-  - **A-49** Trainerteam und Zustand: Aufstellung nach Trainerqualität wirkt heute praktisch nicht (Verlust ≤ 0,005 Stärkepunkte); spürbar nur über Schonen und Rotieren müder Spieler · S · B ▶ — im Konzept P-25 aufgenommen (F4, F7: Schonen, Rotation, Trainerqualität), im Bau mit P-25 · bisher: in der Konzeptrunde P-25 Fitness und Belastung mitdenken (P-22 Test 13.12.2026) *(Claude)*
+*– leer –*
 
 ### Next
 
@@ -56,6 +54,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **B-22** Kaderliste (Browser): Die Symbole in der Spielerzeile neben den Marken („Tribüne“, „läuft aus“) sind nicht sauber ausgerichtet – unterschiedliche Höhe und Grundlinie, von Symbol zu Symbol und von Zeile zu Zeile versetzt („springen“ = unsauber angeordnet, keine Bewegung) · S? · B? — Ursache am Code suchen (noch nicht untersucht): CSS der Symbole in der Spielerzeile (Größe, Ausrichtung, Rahmen) *(Claude)*
   - **B-24** Staff-Seite: Sportdirektor fehlt in der Sortierliste ORDER (apps/web/src/views/staff/StaffView.tsx) und steht deshalb in der eigenen Staff-Liste ganz oben, noch vor dem Cheftrainer; auf dem Staffmarkt der Seite fehlt er bewusst (Einstellung über Kaderplanung, Zeit-Paket) · XS · B? — sportsDirector in ORDER an passender Stelle aufnehmen (z. B. nach headCoach oder vor scout); Bildschirmfoto *(Claude)*
   - **A-46** Förderspieler: Saisonstatistik steht im Spiel schon getrennt je Wettbewerb (Stamm- und Partnerverein), aber Spielerprofil, Kader-Liste, Exit-Gespräch (talkStats), Saisonnote (seasonScore) und Auszeichnungen lesen nur den Wettbewerb des Vertragsvereins – Einsätze beim Partner fehlen dort (Befund P-10 E7, Spiellogik/Anzeige, kein reiner Umbau) · M · B? — mit Matthias entscheiden: beide Vereine anzeigen bzw. zählen *(Claude)*
+  - **A-55** Nacharbeit P-25: totes Feld condition.fitness aus dem Schema nehmen (beim nächsten Schemabruch, Nachweis über EHM_FP_DROP), danach die Prüfmodi EHM_FP_SCHEMA/EHM_FP_DROP aus scripts/fingerprint.ts streichen; laufender Aufbau endet nicht, wenn der Physio geht (Anzeige „1/0“) · S · B? — mit dem nächsten Paket, das SCHEMA_VERSION erhöht (P-23); Aufbau ohne Physio: mit Matthias klären, ob der Platz verfällt *(Claude)*
   - **A-52** Staff-Seite: „Disziplin – weniger Strafen“ steht auch bei Co-Trainer und Zeugwart, im Spiel wirkt seit P-26 nur die Disziplin des Cheftrainers (und der Zug Disziplinfanatiker) · XS · C? — Matthias: Text anpassen oder Disziplin von Co-Trainer/Zeugwart wirken lassen *(Matthias)*
 
 ### Nach R1
@@ -191,4 +190,5 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **P-10** Aufräumen: Architektur- und Code-Review (Review 5), Code-Bereinigung, alte Strukturen und toten Code entfernen, Doku und Prüfskripte ausmisten – reine Umbauten, Fingerabdruck bleibt gleich (2026-12-12)
 - **P-22** Engine-Feinschliff nach T-10: Torflut (10+-Tore-Spiele), Verlängerungen, klare Siege in Liga 3, Gewicht von Moral, Form, Fitness und Torhüter, Würfeltabelle neu eichen (2026-12-13)
 - **P-12** Ruhe im Verein (K-01): Moral, Disziplin, Umfeld, Beziehungen, Mäzen (2026-12-15)
+- **P-25** Fitness und Belastung: Fitnesssteuerung durch den Manager (I-48) als Ventil für die neu kalibrierte Engine – Gegenstück zur Moralsteuerung (2026-12-16)
 - **P-26** Engine-Korrekturen aus T-12: leeres Tor, Spieluhr, Ligaformat, Aufräumen und Schutz (B1–B13, B15, B17, B18) sowie „Abwehr wirkt“ – Bedrängnis in der Torchance (B21) mit Anzeige-Gewichten (B19/B20) (2026-12-15)

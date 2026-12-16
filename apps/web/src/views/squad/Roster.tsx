@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { useSubPage } from '../../guide.tsx';
 import { TraitTile } from '../../components/CharacterProfile.tsx';
 import type { Player } from '@ehm/schema';
-import { CONFIG, conditioningView, freshOf, p25On, overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate, p12On } from '@ehm/core';
+import { CONFIG, conditioningView, overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate, p12On } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
-import { RatingBadge, EffectiveBadge, FitnessBar, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
+import { RatingBadge, EffectiveBadge, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
 import { LoadCells } from '../../components/Load.tsx';
 import { Talent } from '../../components/Talent.tsx';
 import { Scouting } from './Scouting.tsx';
@@ -128,11 +128,9 @@ function RosterList() {
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{l}</button>
         ))}
       </div>
-      {p25On() && (
-        <label className="check small" data-tour="roster-tired" data-tip="Zeigt nur Spieler, die müde sind, nicht austrainiert oder verletzt – die Kandidaten für Pause, dosierten Einsatz oder Aufbau">
-          <input type="checkbox" checked={tiredOnly} onChange={(e) => setTiredOnly(e.target.checked)} /> nur müde und gefährdete Spieler{tiredOnly ? ` (${players.filter(atRisk).length})` : ''}
-        </label>
-      )}
+      <label className="check small" data-tour="roster-tired" data-tip="Zeigt nur Spieler, die müde sind, nicht austrainiert oder verletzt – die Kandidaten für Pause, dosierten Einsatz oder Aufbau">
+        <input type="checkbox" checked={tiredOnly} onChange={(e) => setTiredOnly(e.target.checked)} /> nur müde und gefährdete Spieler{tiredOnly ? ` (${players.filter(atRisk).length})` : ''}
+      </label>
       {away.length > 0 && (
         <section className="card" data-tour="roster-loans">
           <h3 className="card-title">Beim Kooperationspartner</h3>
@@ -169,7 +167,7 @@ function RosterList() {
                     </div>
                     <small className="muted salary">{euro(p.contract?.salary ?? 0)}</small>
                     <ConditionIcons p={p} />
-                    {p25On() ? <LoadCells p={p} /> : <FitnessBar value={freshOf(p.condition)} />}
+                    <LoadCells p={p} />
                     <EffectiveBadge p={p} />
                     <RatingBadge p={p} />
                   </li>

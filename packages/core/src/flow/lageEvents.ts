@@ -8,7 +8,6 @@
  */
 import type { Club, Fixture, Player, Staff, World } from '@ehm/schema';
 import { LAGE } from '../config/events.ts';
-import { p25On } from '../base/index.ts';
 import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, winStreak, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
@@ -47,7 +46,7 @@ const withSubs = (ctx: EventCtx, subs: Player[]): EventCtx => ({ ...ctx, subject
 function pool(ctx: EventCtx, source: RandomDef['source'], dir: 'good' | 'bad' | null, taken: Set<string>): Draw[] {
   const out: Draw[] = [];
   for (const def of RANDOM_EVENTS) {
-    if (def.trigger || def.only === 'off' || (def.only === 'p25' && !p25On()) || def.source !== source || taken.has(def.id)) continue;
+    if (def.trigger || def.only === 'off' || def.source !== source || taken.has(def.id)) continue;
     if (dir && def.direction !== dir && def.direction !== 'open') continue;
     if (def.cooldown && ctx.recent(def.id, def.cooldown) > 0) continue;
     if (def.when && !def.when(ctx)) continue;

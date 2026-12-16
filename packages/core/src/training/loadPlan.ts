@@ -1,6 +1,6 @@
 import type { Club, LoadPhase, LoadPlanEntry, TrainingIntensity, World } from '@ehm/schema';
 import { LOAD_PHASES } from '@ehm/schema';
-import { addDays, compOf, fixturesOfClub, gamesInWeek, mondayOf, p25On, updateClub } from '../base/index.ts';
+import { addDays, compOf, fixturesOfClub, gamesInWeek, mondayOf, updateClub } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
 import { LOAD, PHASE_INTENSITIES } from '../config/load.ts';
 import { COACH_INTENSITIES } from '../config/training.ts';
@@ -93,7 +93,6 @@ export function loadPlanView(world: World, club: Club): { weeks: LoadWeek[]; byC
 
 /** Eingabe: Saisonplan des Managers für die laufende Saison (Grenzen rasten auf Montage, je Montag ein Abschnitt) */
 export function setLoadPlan(world: World, clubId: string, entries: LoadPlanEntry[]): { world: World; error?: string } {
-  if (!p25On()) return { world, error: 'Der Saisonplan ist noch nicht verfügbar.' };
   if (!Array.isArray(entries) || entries.some((e) => !e || typeof e.from !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.from) || !LOAD_PHASES.includes(e.phase))) return { world, error: 'Ungültiger Saisonplan.' };
   const byMonday = new Map<string, LoadPhase>();
   for (const e of entries) byMonday.set(mondayOf(e.from), e.phase);

@@ -1,4 +1,3 @@
-import { p25On } from '@ehm/core';
 import type { SkaterAttribute, GoalieAttribute, TraitId, Tactics, Position, ClubProfile } from '@ehm/schema';
 
 export const POSITION_LABEL: Record<Position, string> = {
@@ -183,5 +182,3 @@ export const PSYCHE_LABEL: Record<string, { name: string; text: string; low: str
   selfControl: { name: 'Selbstbeherrschung', text: 'Wie gut er seine Emotionen im Griff hat – auf dem Eis und daneben.', low: 'hitzköpfig', high: 'kontrolliert' },
 };
 
-/** Wort für die Tagesform der Kräfte: mit P-25 „Frische“ (Kondition ist der zweite Wert), davor „Fitness“ */
-export const fitWord = (): string => (p25On() ? 'Frische' : 'Fitness');

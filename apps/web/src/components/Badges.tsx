@@ -1,7 +1,6 @@
-import { fitWord } from '../labels.ts';
 import { stateIcon } from '../images.ts';
 import type { Player, World } from '@ehm/schema';
-import { freshOf, p25On, overall, estimatedRating, coachGrid, conditionFlags, toDisplay1, CATEGORY, type PlayerView, youngClass, dropsOutNext, homeNation, rulesOf } from '@ehm/core';
+import { freshOf, overall, estimatedRating, coachGrid, conditionFlags, toDisplay1, CATEGORY, type PlayerView, youngClass, dropsOutNext, homeNation, rulesOf } from '@ehm/core';
 import { fmt1 } from '../format.ts';
 import { useStore } from '../store.tsx';
 
@@ -37,7 +36,7 @@ export function EffectiveBadge({ p, base }: { p: Player; base?: number }) {
   const diff = Math.round((eff - toDisplay1(b)) * 10) / 10;
   const cls = diff >= 0.2 ? 'up' : diff <= -0.2 ? 'down' : '';
   return (
-    <span className={`rating eff ${cls}`} data-tip={`Aktuelle Stärke ${fmt1(eff)} – Grundwert ${fmt1(toDisplay1(b))}, eingeschätzt vom Trainerteam nach ${p25On() ? `Kondition ${Math.round(p.condition.conditioning)}, Frische` : 'Fitness'} ${Math.round(freshOf(p.condition))} %, Form ${Math.round(p.condition.form)} und Moral ${Math.round(p.condition.morale)}. Ein besseres Trainerteam schätzt genauer.`}>
+    <span className={`rating eff ${cls}`} data-tip={`Aktuelle Stärke ${fmt1(eff)} – Grundwert ${fmt1(toDisplay1(b))}, eingeschätzt vom Trainerteam nach Kondition ${Math.round(p.condition.conditioning)}, Frische ${Math.round(freshOf(p.condition))} %, Form ${Math.round(p.condition.form)} und Moral ${Math.round(p.condition.morale)}. Ein besseres Trainerteam schätzt genauer.`}>
       {fmt1(eff)}{cls === 'up' ? '▲' : cls === 'down' ? '▼' : ''}
     </span>
   );
@@ -68,7 +67,7 @@ export function ConditionIcons({ p }: { p: Player }) {
 /** Kleine Fitness-Anzeige */
 export function FitnessBar({ value }: { value: number }) {
   const cls = value >= 92 ? '' : value >= 82 ? 'warn' : 'bad';
-  return <span className={`fitbar ${cls}`} data-tip={`${fitWord()} zum nächsten Spiel: ${Math.round(value)} % – sinkt mit Eiszeit und dichtem Spielplan, erholt sich an freien Tagen`}><i style={{ width: `${value}%` }} /></span>;
+  return <span className={`fitbar ${cls}`} data-tip={`$Frische zum nächsten Spiel: ${Math.round(value)} % – sinkt mit Eiszeit und dichtem Spielplan, erholt sich an freien Tagen`}><i style={{ width: `${value}%` }} /></span>;
 }
 
 /**

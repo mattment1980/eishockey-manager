@@ -1,5 +1,5 @@
 /**
- * P-25 Rauchtest (Bau, entfällt mit dem Abbau von P25.ON): eine Liga, eine Saison mit Schalter an, dazu Sommerpause und die ersten
+ * P-25 Rauchtest: eine Liga, eine Saison, dazu Sommerpause und die ersten
  * Wochen der Folgesaison. Zeigt die Lagen aus der Bauanleitung (Abschnitt 6): Frische und Fitness am Spieltag, Kondition je Monat,
  * Phasen und Bremse des Co-Trainers, Verletzte.
  * Aufruf: npx tsx scripts/p25-rauchtest.ts [Startwert] [--alle-ligen] [--kurz] [--saisons=N]   (Stellschrauben: EHM_PARAMS='{"LOAD.FRESH_RECOVER":0.22}')
@@ -13,7 +13,7 @@ import type { Player, World } from '@ehm/schema';
 const args = process.argv.slice(2);
 const seed = Number(args.find((a) => /^\d+$/.test(a)) ?? 2026);
 const short = args.includes('--kurz');
-LAB.applyParams({ 'P25.ON': true, ...(process.env.EHM_PARAMS ? JSON.parse(process.env.EHM_PARAMS) : {}) });
+LAB.applyParams(process.env.EHM_PARAMS ? JSON.parse(process.env.EHM_PARAMS) : {});
 
 const mean = (a: number[]) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN);
 const q = (a: number[], p: number) => (a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))] : NaN);

@@ -5,7 +5,7 @@
  */
 import type { ClubBusiness, ClubStadium, StandValues, TerminPlan, Training, World } from '@ehm/schema';
 import { bizOf } from '../business/index.ts';
-import { updateClub, playsFor, contractedTo, p25On } from '../base/index.ts';
+import { updateClub, playsFor, contractedTo } from '../base/index.ts';
 import { chooseInjuryPlay } from '../training/index.ts';
 import { changePrices } from '../arena/index.ts';
 import { OFFSEASON_PHASES } from '../season/index.ts';
@@ -23,12 +23,8 @@ export const setTraining = (w: World, clubId: ClubId, patch: Partial<Training>):
 
 /** Angeschlagenen Spieler des Vereins einsetzen (true) oder schonen (false) */
 export const setInjuryPlay = (w: World, clubId: ClubId, playerId: string, play: boolean): World => {
-  // mit P-25 ist das einer der Wege in der Phase „angeschlagen“ (ein laufender Aufbau endet beim Einsetzen)
-  if (p25On()) return w.players.some((p) => p.id === playerId && p.injury && playsFor(p, clubId)) ? chooseInjuryPlay(w, playerId, play) : w;
-  return {
-    ...w,
-    players: w.players.map((p) => (p.id === playerId && p.injury && playsFor(p, clubId) ? { ...p, injury: { ...p.injury, play } } : p)),
-  };
+  // einer der Wege in der Phase „angeschlagen“ (ein laufender Aufbau endet beim Einsetzen)
+  return w.players.some((p) => p.id === playerId && p.injury && playsFor(p, clubId)) ? chooseInjuryPlay(w, playerId, play) : w;
 };
 
 /** Spieler auf die Beobachtungsliste der Scouts setzen oder herunternehmen */

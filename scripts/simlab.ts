@@ -175,7 +175,7 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
   console.log(`\nT-10: ${t10.checks.length ? `✗ ${t10.checks.length} Dauerprüfung(en) verletzt – siehe t10.md` : '✓ Dauerprüfungen ohne Befund'} · Geldfluss, Nutzung, Entscheidungen: sim-ergebnisse/${name}/t10.md`);
   for (const c of t10.checks.slice(0, 8)) console.log(`  ✗ ${c}`);
 }
-// P-25: Kennzahlen zu Kondition, Frische und Belastung (nur Stände mit Schalter an)
+// Kennzahlen zu Kondition, Frische und Belastung
 {
   const p25 = LAB.loadReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
   if (p25) { writeFileSync(join(outDir, 'p25.md'), p25.md); console.log(`\nP-25: Kennzahlen je Stand in sim-ergebnisse/${name}/p25.md`); }

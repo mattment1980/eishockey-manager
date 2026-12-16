@@ -1,5 +1,5 @@
 import { COND } from '../config/condition.ts';
-import { r1, p12On, p25On } from '../base/index.ts';
+import { r1, p12On } from '../base/index.ts';
 import { LOAD } from '../config/load.ts';
 import { freshOf, withFresh } from '../base/index.ts';
 import type { World, Club, Player, TraitId, EventLog, PsycheKey } from '@ehm/schema';
@@ -288,16 +288,15 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
           let amount = e.amount;
           if (e.kind === 'morale' && e.traits) for (const [t, f] of Object.entries(e.traits)) if (hasTrait(p, t as TraitId)) amount *= f!;
           if (e.kind === 'morale' && e.react) amount *= Math.max(0, 1 + e.react.k * (p.psyche[e.react.key] - 100) / 100);
-          // Wirkung „fitness“ trifft die Frische (Erholung über Tage); mit P-25 × EVENT_FRESH, weil die Frische nur anteilig auf die Fitness wirkt
+          // Wirkung „fitness“ trifft die Frische (Erholung über Tage), × EVENT_FRESH, weil die Frische nur anteilig auf die Fitness wirkt
           const condition = e.kind === 'fitness'
-            ? withFresh(p.condition, r1(clamp(freshOf(p.condition) + amount * (p25On() ? LOAD.EVENT_FRESH : 1), COND.FITNESS_MIN, 100)))
+            ? withFresh(p.condition, r1(clamp(freshOf(p.condition) + amount * LOAD.EVENT_FRESH, COND.FITNESS_MIN, 100)))
             : { ...p.condition, [e.kind]: r1(clamp(p.condition[e.kind] + amount, 0, 100)) };
           changed.set(p.id, { ...p, condition });
         }
         break;
       case 'conditioning':
-        // ohne Kondition und Frische (Schalter aus) ohne Wirkung
-        if (p25On()) for (const p0 of targets(e.target, ctx)) {
+        for (const p0 of targets(e.target, ctx)) {
           const p = get(p0);
           changed.set(p.id, { ...p, condition: { ...p.condition, conditioning: r1(clamp(p.condition.conditioning + e.amount, LOAD.COND_MIN, 100)) } });
         }

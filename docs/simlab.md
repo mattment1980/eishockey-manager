@@ -290,4 +290,4 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 
 ## Kondition, Frische und Belastung (P-25)
 
-Mit Schalter `P25.ON` an schreibt der Welt-Lauf zusätzlich `p25.md`: Fitness, Frische und Kondition am Morgen des Spieltags, Verletzte und ihre Wege, Rotation und Bremse nach Wert des Co-Trainers, Geld nach Posten. Die Tabelle „Niederlagenserien“ darin gilt für alle Stände (O-52). Zielwerte stehen wie immer in `data/lab/analyse.ts` (Schlüssel `load…`); Varianten des Messlaufs in `scripts/p25/`.
+Der Welt-Lauf schreibt zusätzlich `p25.md`: Fitness, Frische und Kondition am Morgen des Spieltags, Verletzte und ihre Wege, Rotation und Bremse nach Wert des Co-Trainers, Geld nach Posten. Die Tabelle „Niederlagenserien“ darin gilt für alle Stände (O-52). Zielwerte stehen wie immer in `data/lab/analyse.ts` (Schlüssel `load…`); Varianten des Messlaufs in `scripts/p25/`.

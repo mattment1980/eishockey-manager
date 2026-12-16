@@ -1,5 +1,5 @@
 import type { Club, World } from '@ehm/schema';
-import { addDays, compOf, daysBetween, fixturesOfClub, injuryStatus, isHuman, mondayOf, overall, p25On, playClubId, seasonRunning, squadOf, updateClub } from '../base/index.ts';
+import { addDays, compOf, daysBetween, fixturesOfClub, injuryStatus, isHuman, mondayOf, overall, playClubId, seasonRunning, squadOf, updateClub } from '../base/index.ts';
 import { teamFundLeft } from '../lead/index.ts';
 import { bookShortCamp, diagnosticsCost, freshnessOutlook, plannedPhase, rehabCapacity, rehabUsed, shortCampBlocked, shortCampCost, startRehab } from '../training/index.ts';
 import { INJ } from '../config/injuries.ts';
@@ -36,7 +36,7 @@ function nextPause(world: World, clubId: string, date: string): string | null {
  * sonst „Teambuilding“.
  */
 export function aiLoadWeek(world: World, date: string): World {
-  if (!p25On() || mondayOf(date) !== date || !seasonRunning(world)) return world;
+  if (mondayOf(date) !== date || !seasonRunning(world)) return world;
   let w = world;
   for (const c0 of world.clubs) {
     if (isHuman(c0) || !c0.matchplan || !c0.lead || c0.lead.season !== world.season || !fixturesOfClub(world, c0.id).length) continue;
@@ -64,7 +64,6 @@ export function aiLoadWeek(world: World, date: string): World {
  * Vereinsführung die Spezialklinik aus ihrem Topf – wenn der Rest der Ausfallzeit hineinpasst.
  */
 export function aiClinic(world: World, date: string): World {
-  if (!p25On()) return world;
   let w = world;
   for (const p of world.players) {
     if (p.injury?.way !== 'wait' || injuryStatus(p, date) !== 'knock') continue;

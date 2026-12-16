@@ -1,7 +1,6 @@
 import type { World, Player, Fixture } from '@ehm/schema';
 import type { MatchResult } from '../base/index.ts';
 import { hash01, daysBetween } from '../base/index.ts';
-import { toDisplay } from '../base/index.ts';
 import { recoveryFactor } from './weekLoad.ts';
 import { drainByConditioning, physioRecovery, recoverByConditioning, withGame } from './conditioning.ts';
 import { clamp } from '../base/index.ts';
@@ -10,7 +9,7 @@ import { expectedGame, lineupDefense } from './expectation.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { hasTrait } from '../team/index.ts';
 import { COND_TRAITS } from '../config/condition.ts';
-import { addDays, fixturesOfClub, freshOf, p12On, p25On, withFresh } from '../base/index.ts';
+import { addDays, fixturesOfClub, freshOf, p12On, withFresh } from '../base/index.ts';
 import { STATE } from '../config/playerState.ts';
 import { LOAD } from '../config/load.ts';
 import { INJ } from '../config/injuries.ts';
@@ -65,25 +64,7 @@ function recoverFreshness(world: World, days: number): World {
 /** Erholung über `days` Tage (z. B. vor einem Spieltag) */
 export function recoverFitness(world: World, days: number): World {
   if (days <= 0) return world;
-  if (p25On()) return recoverFreshness(world, days);
-  const bonus = new Map<string, number>();
-  for (const s of world.staff) {
-    if (!s.contract || s.role !== 'assistantCoach') continue;
-    bonus.set(s.contract.clubId, Math.max(bonus.get(s.contract.clubId) ?? 0, (toDisplay(s.ratings.development) - 10) * 0.004));
-  }
-  // Trainingsbelastung der Woche: harte Wochen bremsen die Erholung, Regeneration beschleunigt sie
-  const load = new Map(world.clubs.map((c) => [c.id, recoveryFactor(c.training)]));
-  return {
-    ...world,
-    players: world.players.map((p) => {
-      const fresh = freshOf(p.condition);
-      if (fresh >= 100) return p;
-      const r = (COND.RECOVER_BASE + toDisplay(p.skater.stamina) * COND.RECOVER_STAMINA + (bonus.get(playClubId(p) ?? '') ?? 0)) * (load.get(playClubId(p) ?? '') ?? 1)
-        * (hasTrait(p, 'athlet') ? COND_TRAITS.athlet.RECOVER : 1); // P-12 Athlet
-      const deficit = (100 - fresh) * Math.pow(1 - Math.min(0.6, r), days);
-      return { ...p, condition: withFresh(p.condition, Math.min(100, Math.round((100 - deficit) * 10) / 10)) };
-    }),
-  };
+  return recoverFreshness(world, days);
 }
 
 /**
@@ -170,11 +151,8 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
         return { ...p, condition: { ...p.condition, form: Math.round(form * 10) / 10 } };
       }
       const minutes = g.stats.toi / 60;
-      // P-22 T-3: Zuschlag für Minuten über der normalen Eiszeit je Position
-      const over = p.position === 'G' ? 0 : COND.OVERLOAD_PER_MIN * Math.max(0, minutes - (isDefensePos(p.position) ? COND.OVERLOAD_FROM_D : COND.OVERLOAD_FROM_F));
-      // Verbrauch nach der Kondition (hohe Kondition verbraucht weniger), Schalter aus nach der Ausdauer; Torhüter nach Spielzeit
-      const drain = p25On() ? freshDrain(p, minutes) : p.position === 'G' ? (COND.DRAIN_GOALIE * minutes) / 60
-        : (minutes * COND.DRAIN_PER_MIN + over) * (1.15 - toDisplay(p.skater.stamina) / 70);
+      // Verbrauch nach der Kondition (hohe Kondition verbraucht weniger), Zuschlag über der normalen Eiszeit; Torhüter nach Spielzeit
+      const drain = freshDrain(p, minutes);
       const fitness = clamp(freshOf(p.condition) - drain, COND.FITNESS_MIN, 100);
       const steady = 1.4 - p.hidden.consistency / 200; // 0,4 (sehr beständig) … 1,4 (launisch)
       const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;
@@ -184,7 +162,7 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       const swing = (hasTrait(p, 'trainingsweltmeister') ? COND_TRAITS.trainingsweltmeister.FORM_SWING : 1) * (p12On() && hasTrait(p, 'stillerArbeiter') ? COND_TRAITS.stillerArbeiter.FORM_SWING : 1);
       const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + (perf + noise) * swing, 10, 90);
       // der Einsatz zählt als Training für die Kondition (letzte 7 Tage)
-      const base = p25On() ? withGame(p, g.date, minutes) : p.condition;
+      const base = withGame(p, g.date, minutes);
       return { ...p, condition: withFresh({ ...base, form: Math.round(form * 10) / 10 }, Math.round(fitness * 10) / 10) };
     }),
   };
@@ -194,7 +172,5 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
 export const restDays = (from: string, to: string) => Math.max(0, daysBetween(from, to));
 
 export const formLabel = (f: number) => (f >= 68 ? 'Topform' : f >= 57 ? 'gut drauf' : f >= 43 ? 'normal' : f >= 32 ? 'durchwachsen' : 'Formtief');
-/** Wortstufe der Frische (Schalter aus: der Fitness); mit P-25 passend zu den Symbolen: frisch ab 💪, müde unter 🛏️, erschöpft im roten Bereich */
-export const fitnessLabel = (f: number) => (p25On()
-  ? (f >= STATE.FLAG_FRESH_HIGH ? 'frisch' : f >= STATE.FLAG_FRESH_LOW ? 'gut' : f >= LOAD.FRESH_RED ? 'müde' : 'erschöpft')
-  : (f >= 95 ? 'frisch' : f >= 88 ? 'gut' : f >= 80 ? 'müde' : 'erschöpft'));
+/** Wortstufe der Frische, passend zu den Symbolen: frisch ab der oberen, müde unter der unteren Schwelle, erschöpft im roten Bereich */
+export const fitnessLabel = (f: number) => (f >= STATE.FLAG_FRESH_HIGH ? 'frisch' : f >= STATE.FLAG_FRESH_LOW ? 'gut' : f >= LOAD.FRESH_RED ? 'müde' : 'erschöpft');

@@ -1,6 +1,6 @@
 import { COND } from '../config/condition.ts';
 import { r1, staffOfClub } from '../base/index.ts';
-import { freshOf, p25On, withFresh } from '../base/index.ts';
+import { freshOf, withFresh } from '../base/index.ts';
 import { weekEffect } from './weekLoad.ts';
 import { conditionBehind } from './conditioning.ts';
 import { loadWeekNews } from './loadNews.ts';
@@ -22,7 +22,7 @@ import { isDefenseman } from '../base/index.ts';
 import { gameDatesInWeek, unitsDropped } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
-import { TRAIN, INTENSITY, DEV_SHARE, COACH_INTENSITIES } from '../config/training.ts';
+import { TRAIN, INTENSITY, DEV_SHARE } from '../config/training.ts';
 
 /**
  * Training (Meilenstein 8, Konzept „training“):
@@ -76,24 +76,16 @@ export const FOCUS_ATTRS: Record<IndividualFocus | 'tactics' | 'specialTeams' | 
 export { gamesInWeek, mondayOf, gameDatesInWeek, weekDays, trainingDays, terminCostsUnit, unitsDropped } from '../base/index.ts';
 import { gamesInWeek, mondayOf } from '../base/index.ts';
 
-const STEP_DOWN: Record<TrainingIntensity, TrainingIntensity> = { hard: 'medium', medium: 'light', light: 'recovery', recovery: 'recovery' };
-
 /** Wochenplan des Co-Trainers: Intensität nach Spielplan und Frische, Schwerpunkte nach Baustellen und im Wechsel */
 export function coachPlan(world: World, club: Club, start: string): TrainingUnit[] {
   const games = gamesInWeek(world, club.id, start);
   const roster = squadOf(world, club.id);
   let ints: TrainingIntensity[];
   let build = false;
-  if (p25On()) {
-    // Intensität nach der Belastungsphase der Woche (Saisonplan, bei müder Mannschaft eine Phase sanfter)
-    const phase = weekPhase(world, club, start, freshnessOutlook(world, club, start)).phase;
-    ints = phaseIntensities(phase, games);
-    build = phase === 'build';
-  } else {
-    const fit = roster.length ? roster.reduce((s, p) => s + freshOf(p.condition), 0) / roster.length : 100;
-    ints = COACH_INTENSITIES[Math.min(3, games)];
-    if (fit < TRAIN.COACH_FIT_BELOW) ints = ints.map((i) => STEP_DOWN[i]);
-  }
+  // Intensität nach der Belastungsphase der Woche (Saisonplan, bei müder Mannschaft eine Phase sanfter)
+  const phase = weekPhase(world, club, start, freshnessOutlook(world, club, start)).phase;
+  ints = phaseIntensities(phase, games);
+  build = phase === 'build';
   // Baustellen
   const needs: TrainingFocus[] = [];
   const plan = club.matchplan;
@@ -146,7 +138,7 @@ export function individualFor(world: World, club: Club, start: string): { player
   }
   // KI: aufgestellte Spieler mit deutlichem Rückstand in der Kondition bekommen zuerst Einzeltraining „Kondition“ (P-25 F18)
   const behind: Player[] = [];
-  if (p25On() && !isHuman(club) && club.matchplan) {
+  if (!isHuman(club) && club.matchplan) {
     const lined = new Set([...club.matchplan.forwardLines.flat(), ...club.matchplan.defensePairs.flat()]);
     const ps = free.filter((p) => lined.has(p.id) && !p.injury);
     behind.push(...conditionBehind(ps));
@@ -164,7 +156,7 @@ export function weekPlan(world: World, club: Club, start: string): { units: Trai
   const drop = unitsDropped(club.events.plan, start, gameDatesInWeek(world, club.id, start));
   if (isHuman(club) && club.training.plan) return { units: club.training.plan.slice(0, 3 - drop), byCoach: false };
   // Belastungsphase der Woche und Bremse des Co-Trainers (nur wenn er die Woche plant)
-  const load = p25On() ? weekPhase(world, club, start, freshnessOutlook(world, club, start)) : {};
+  const load = weekPhase(world, club, start, freshnessOutlook(world, club, start));
   return { units: coachPlan(world, club, start).slice(0, 3 - drop), byCoach: true, ...load };
 }
 
@@ -191,7 +183,7 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
       morale: e0.morale - (hardUnits >= 2 ? grind.MORALE * Math.max(0, 100 - p.psyche.professionalism) / 100 : 0),
     } : e0;
     // Verlauf für die Anzeige: Stand zu Wochenbeginn (höchstens 6 Wochen)
-    const base = p25On() ? { ...p.condition, trail: [...(p.condition.trail ?? []), { d: start, k: r1(p.condition.conditioning), f: r1(p.condition.freshness) }].slice(-6) } : p.condition;
+    const base = { ...p.condition, trail: [...(p.condition.trail ?? []), { d: start, k: r1(p.condition.conditioning), f: r1(p.condition.freshness) }].slice(-6) };
     players.set(p.id, { ...p, condition: withFresh({ ...base, morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) }, r1(clamp(freshOf(p.condition) + e.fitness, COND.FITNESS_MIN, 100))) });
   }
   // Entwicklungs-Log
@@ -229,7 +221,7 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
     // Einmal-Plan: nach der Woche übernimmt wieder der Co-Trainer
     plan: club.training.plan && !club.training.keep ? null : club.training.plan,
     // mit Leistungsdiagnostik: Vorausschau je Spieler für die Rotation der Woche
-    week: { start, units, byCoach, individual, games, load, before, ...(phase ? { phase } : {}), ...(braked ? { braked } : {}), ...(p25On() && diagnosticsLevel(club) ? { outlook: freshnessOutlook(world, club, start).byPlayer } : {}) },
+    week: { start, units, byCoach, individual, games, load, before, ...(phase ? { phase } : {}), ...(braked ? { braked } : {}), ...(diagnosticsLevel(club) ? { outlook: freshnessOutlook(world, club, start).byPlayer } : {}) },
     log,
     weeks: club.training.weeks + boost,
   };
@@ -253,7 +245,7 @@ export function trainWeek(world: World, start: string, boost: number | ((clubId:
   });
   const w0 = { ...world, clubs, chemistry: mergeTable(world.chemistry, delta), players: changed.size ? world.players.map((p) => changed.get(p.id) ?? p) : world.players };
   // P-25: Sammelmeldung der Woche an den Manager (Rotation der letzten Woche, gebremste Woche, Kondition im Keller)
-  const w = p25On() ? addNews(w0, world.clubs.flatMap((c, i) => (clubs[i] !== c && isHuman(c) ? loadWeekNews(world, c, clubs[i], start) : []))) : w0;
+  const w = addNews(w0, world.clubs.flatMap((c, i) => (clubs[i] !== c && isHuman(c) ? loadWeekNews(world, c, clubs[i], start) : [])));
   // Überlastung: harte Wochen erhöhen das Verletzungsrisiko
   return loads.size ? trainingInjuries(w, start, loads, typeof boost === 'function' ? 1 : boost) : w;
 }
@@ -322,7 +314,7 @@ export function nextTrainingWeek(world: World, club: Club): string {
   return start;
 }
 
-/** Kaderschnitt von Frische (Schalter aus: Fitness), Moral und Form */
+/** Kaderschnitt von Frische, Moral und Form */
 export function rosterAverages(ps: Player[]): { fitness: number; morale: number; form: number } {
   const n = Math.max(1, ps.length);
   const avg = (f: (p: Player) => number) => r1(ps.reduce((s, p) => s + f(p), 0) / n);

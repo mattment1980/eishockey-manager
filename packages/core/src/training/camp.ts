@@ -1,6 +1,6 @@
 import type { World, Player, ClubSummer, ShortCamp } from '@ehm/schema';
 import { summerOf, setSummer } from '../base/index.ts';
-import { hash01, addDays, daysBetween, fixturesOfClub, isHuman, myNews, p25On } from '../base/index.ts';
+import { hash01, addDays, daysBetween, fixturesOfClub, isHuman, myNews } from '../base/index.ts';
 import { COND } from '../config/condition.ts';
 import { LOAD, SHORT_CAMP_VALUES } from '../config/load.ts';
 import { freshOf, withFresh } from '../base/index.ts';
@@ -223,7 +223,6 @@ export const shortCampCost = (days: number) => LOAD.SHORT_CAMP.COST_PER_DAY * da
 /** Grund, warum ein Kurz-Trainingslager in diesem Zeitraum nicht geht (null = möglich): nur in einer Pause, höchstens zwei je Saison */
 export function shortCampBlocked(world: World, clubId: string, start: string, days: number): string | null {
   const S = LOAD.SHORT_CAMP;
-  if (!p25On()) return 'noch nicht verfügbar';
   if (!Number.isInteger(days) || days < S.MIN_DAYS || days > S.MAX_DAYS) return `${S.MIN_DAYS} bis ${S.MAX_DAYS} Tage`;
   if (start <= world.date) return 'liegt in der Vergangenheit';
   const club = clubOf(world, clubId);

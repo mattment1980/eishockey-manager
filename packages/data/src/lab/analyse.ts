@@ -3,7 +3,7 @@
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
 import type { Acc, LoadLg, StreakLg, Tier } from './load.ts';
-export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; fitP10: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg };
+export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
@@ -63,10 +63,8 @@ export const T: Target[] = [
   { key: 'promoSurvive', label: 'Aufsteiger hält die Klasse', unit: '%', lo: 60, hi: 90, group: 'Auf- und Abstieg', byLv: { 1: [60, 80], 2: [70, 90] } },
   { key: 'strDrift', label: 'Stärke-Drift über die Saisons (letzte minus erste)', unit: 'Pkt', lo: -0.5, hi: 0.5, group: 'Liga-Gefüge' },
   { key: 'strAvg', label: 'Durchschnittsstärke der Liga', unit: 'Pkt', lo: -99, hi: 99, group: 'Liga-Gefüge' },
-  { key: 'fit', label: 'Fitness vor dem Spiel (Ø)', unit: '%', lo: 88, hi: 92, group: 'Fitness und Verletzungen' },
-  { key: 'fitP10', label: 'Fitness: jeder Zehnte unter', unit: '%', lo: 80, hi: 85, group: 'Fitness und Verletzungen' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
-  // P-25 (Bauanleitung Abschnitt 11): nur mit Schalter an; „Fitness vor dem Spiel“ oben gilt dann nicht mehr (andere Skala)
+  // Kondition, Frische und Belastung (P-25)
   // Ziel je Liga (Matthias 16.12.2026): Das Grundniveau der Kondition folgt der Ausdauer, tiefere Ligen liegen deshalb niedriger – kein Ausgleich
   { key: 'loadFit', label: 'P-25 Fitness am Spieltag (Kondition × Frische)', unit: '', lo: 65, hi: 76, group: 'Fitness und Verletzungen', byLv: { 1: [72, 76], 2: [68, 72], 3: [65, 69] } },
   { key: 'loadFresh', label: 'P-25 Frische am Spieltag (Ø)', unit: '%', lo: 88, hi: 93, group: 'Fitness und Verletzungen', note: 'Richtwert aus den Lagen der Bauanleitung (2 Spiele je Woche 88–92)' },
@@ -124,8 +122,6 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     set('strDrift', lv, mean(basis.map((r) => r.data.at(-1)!.leagues.find((l) => l.lv === lv)!.strengthAvg - r.data[0].leagues.find((l) => l.lv === lv)!.strengthAvg)));
     set('strAvg', lv, mean(ls.map((l) => l.strengthAvg)));
     const ld = ls.map((l) => l.load).filter((x): x is LoadLg => !!x);
-    set('fit', lv, ld.length ? NaN : mean(ls.map((l) => l.fitAvg)));
-    set('fitP10', lv, ld.length ? NaN : mean(ls.map((l) => l.fitP10)));
     {
       const tot = (f: (x: LoadLg) => Acc) => { const a = ld.reduce((t, x) => [t[0] + f(x)[0], t[1] + f(x)[1]] as Acc, [0, 0] as Acc); return a[0] ? a[1] / a[0] : NaN; };
       const n = (f: (x: LoadLg) => number) => ld.reduce((t, x) => t + f(x), 0);
@@ -324,7 +320,7 @@ function k18Rows(basis: Run[]): (string | number | null)[][] {
 }
 
 /**
- * P-25: Zusatzpunkte aus der Nachprüfung (Bauanleitung Abschnitt 11 Nr. 3) als Tabelle je Stand – nur Stände mit Schalter an.
+ * P-25: Zusatzpunkte aus der Nachprüfung (Bauanleitung Abschnitt 11 Nr. 3) als Tabelle je Stand.
  * Zeilen: kennzahl, liga, dann je Stand ein Wert.
  */
 export function loadReport(stands: { key: string; runs: Run[] }[]): { md: string } | null {

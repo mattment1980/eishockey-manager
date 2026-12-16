@@ -32,7 +32,6 @@ export * from './youthFund.ts';
 export * from './playerState.ts';
 export * from './psyche.ts';
 export * from './p12.ts';
-export * from './p25.ts';
 export * from './load.ts';
 export * from './camp.ts';
 export * from './traits.ts';

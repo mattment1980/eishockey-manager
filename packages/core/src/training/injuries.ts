@@ -1,9 +1,8 @@
-import { COND } from '../config/condition.ts';
 import { equipmentInjury } from '../business/index.ts';
 import type { World, Player, Injury, InjuryKind, Matchplan, Fixture, News, NewsTopic, Club, Position } from '@ehm/schema';
 import { amplified, roomAmp } from '../base/index.ts';
-import { conditioningBase, freshOf, p25On, withFresh } from '../base/index.ts';
-import { compOf, rulesOf } from '../base/index.ts';
+import { conditioningBase, freshOf } from '../base/index.ts';
+import { rulesOf } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { addDays, daysBetween, hash01, formatDate } from '../base/index.ts';
 import { overall, ageOn, coachGrid } from '../base/index.ts';
@@ -62,12 +61,10 @@ export function medicalFactors(world: World, clubId: string): { risk: number; du
 /** Anfälligkeit (verstecktes Merkmal, ~90 im Schnitt) als Faktor */
 const proneness = (p: Player) => clamp(INJ.PRONE_BASE + p.hidden.injuryProneness / INJ.PRONE_DIV, INJ.PRONE_MIN, INJ.PRONE_MAX);
 const ageFactor = (p: Player, date: string) => { const a = ageOn(p.birthDate, date); return a >= INJ.AGE_OLD_FROM ? INJ.AGE_OLD : a >= INJ.AGE_MID_FROM ? INJ.AGE_MID : 1; };
-/** Risikofaktor aus dem Zustand eines Spielers (Frische, mit P-25 auch Kondition unter dem eigenen Grundniveau) */
+/** Risikofaktor aus dem Zustand eines Spielers: niedrige Frische und Kondition unter dem eigenen Grundniveau (nicht austrainiert) */
 export const conditionRisk = (p: Player): number => {
   const f = freshOf(p.condition);
-  // mit Kondition und Frische: niedrige Frische und Kondition unter dem eigenen Grundniveau (nicht austrainiert)
-  if (p25On()) return (f < INJ.FRESH_LOW_BELOW ? INJ.FRESH_LOW : f < INJ.FRESH_MID_BELOW ? INJ.FRESH_MID : 1) * (p.condition.conditioning < conditioningBase(p) ? INJ.UNTRAINED : 1) * INJ.LOAD_RATE;
-  return f < INJ.FIT_LOW_BELOW ? INJ.FIT_LOW : f < INJ.FIT_MID_BELOW ? INJ.FIT_MID : 1;
+  return (f < INJ.FRESH_LOW_BELOW ? INJ.FRESH_LOW : f < INJ.FRESH_MID_BELOW ? INJ.FRESH_MID : 1) * (p.condition.conditioning < conditioningBase(p) ? INJ.UNTRAINED : 1) * INJ.LOAD_RATE;
 };
 
 function pickKind(key: string, cause: 'game' | 'training', goalie: boolean): InjuryKind {
@@ -258,16 +255,9 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
   let players = world.players;
   const clubs = world.clubs.map((c): Club => {
     if (!c.matchplan) return c;
-    const playoffs = !!compOf(world, c.id)?.finalStandings;
     let roster = players.filter((p) => playClubId(p) === c.id);
     if (c.controller.type === 'ai') {
-      // KI: angeschlagene Spieler nur in den Playoffs einsetzen (mit P-25 entscheidet die Tagesrunde der medizinischen Abteilung, `medicalRound`)
-      const want = playoffs;
-      if (!p25On() && roster.some((p) => injuryStatus(p, date) === 'knock' && !!p.injury?.play !== want)) {
-        const ids = new Set(roster.filter((p) => injuryStatus(p, date) === 'knock').map((p) => p.id));
-        players = players.map((p) => (ids.has(p.id) && p.injury ? { ...p, injury: { ...p.injury, play: want } } : p));
-        roster = players.filter((p) => playClubId(p) === c.id);
-      }
+      // KI: Ob ein Angeschlagener spielt, entscheidet die Tagesrunde der medizinischen Abteilung (`medicalRound`)
       const dressed = new Set([...c.matchplan.forwardLines.flat(), ...c.matchplan.defensePairs.flat(), ...c.matchplan.goalies]);
       const blocked = roster.some((p) => dressed.has(p.id) && !isAvailable(p, date));
       const returned = roster.some((p) => !dressed.has(p.id) && isAvailable(p, date) && p.injuries.length > 0 && daysBetween(p.injuries.at(-1)!.date, date) <= p.injuries.at(-1)!.days + 7);
@@ -300,12 +290,11 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
   return pushNews({ ...world, clubs, players }, news);
 }
 
-/** Spieler für die Simulation: angeschlagene Spieler mit Abzug */
+/** Spieler für die Simulation: angeschlagene Spieler mit gedeckelter Frische */
 export function matchReady(p: Player, date: string): Player {
   if (injuryStatus(p, date) !== 'knock') return p;
-  // mit Kondition und Frische: kein Abzug, sondern ein Deckel der Frische – nur für dieses Spiel
-  if (p25On()) return p.condition.freshness > INJ.KNOCK_FRESH_MAX ? { ...p, condition: { ...p.condition, freshness: INJ.KNOCK_FRESH_MAX } } : p;
-  return { ...p, condition: withFresh(p.condition, Math.max(COND.FITNESS_MIN, freshOf(p.condition) - INJ.KNOCK_FITNESS)) };
+  // kein Abzug, sondern ein Deckel der Frische – nur für dieses Spiel
+  return p.condition.freshness > INJ.KNOCK_FRESH_MAX ? { ...p, condition: { ...p.condition, freshness: INJ.KNOCK_FRESH_MAX } } : p;
 }
 
 /** Anzahl nicht einsetzbarer Spieler je Verein (für Statistik und Kalibrierung) */

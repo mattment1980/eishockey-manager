@@ -8,7 +8,7 @@ import { TRAIT_LABEL } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
 import { CabinMap } from '../../components/CabinMap.tsx';
 import { InjuryWays } from '../../components/Load.tsx';
-import { CALM_LABEL, cabinMood, calmOf, p12On, p25On } from '@ehm/core';
+import { CALM_LABEL, cabinMood, calmOf, p12On } from '@ehm/core';
 
 export const chemLabel = (c: number) => (c >= 75 ? 'eingespielt' : c >= 58 ? 'gut' : c >= 42 ? 'neutral' : c >= 28 ? 'holprig' : 'Reibung');
 export const chemClass = (c: number) => (c >= 58 ? 'top' : c < 42 ? 'low' : '');
@@ -17,7 +17,7 @@ const moodLabel = (m: number) => (m >= 75 ? 'Euphorisch' : m >= 62 ? 'Gut' : m >
 
 /** Lazarett: Verletzte und Angeschlagene mit Schonen/Einsetzen (vorher Kachel „Kabine“ in der Woche, T-15) */
 function Infirmary() {
-  const { world, club, players, setInjuryPlay } = useStore();
+  const { world, club, players } = useStore();
   if (!club?.matchplan) return null;
   const date = world.date;
   const hurt = players.filter((p) => injuryStatus(p, date) !== 'fit').sort((a, b) => (a.injury!.out < b.injury!.out ? -1 : 1));
@@ -33,14 +33,9 @@ function Infirmary() {
             const st = injuryStatus(p, date);
             const inj = p.injury!;
             return (
-              <li key={p.id} className={`${st}${p25On() ? ' ways' : ''}`}>
+              <li key={p.id} className={`${st} ways`}>
                 <span><PlayerName p={p} /> <span className="muted small">{injuryLabel(inj.kind)} · {prognosisText(inj, date)}</span></span>
-                {p25On() ? <InjuryWays p={p} /> : (
-                  <span className="segmented small-seg inj-toggle" data-tip="Angeschlagen spielen: spürbar weniger Leistung und ein Rückfallrisiko. Ausfälle ersetzt der Co-Trainer automatisch.">
-                    <button className={!inj.play ? 'on' : ''} onClick={() => setInjuryPlay(p.id, false)}>Schonen</button>
-                    <button className={inj.play ? 'on' : ''} onClick={() => setInjuryPlay(p.id, true)}>{st === 'knock' ? 'Einsetzen' : 'Früh'}</button>
-                  </span>
-                )}
+                <InjuryWays p={p} />
               </li>
             );
           })}

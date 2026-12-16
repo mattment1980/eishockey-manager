@@ -5,7 +5,7 @@ import { moodLabel } from './PlayerSheet.tsx';
 import { KnowledgeDots } from './KnowledgeDots.tsx';
 import { Talent } from './Talent.tsx';
 import { OverallBadge, EffectiveBadge, ConditionIcons } from './Badges.tsx';
-import { POSITION_LABEL, TRAIT_LABEL, NATION_LABEL, euro, fitWord } from '../labels.ts';
+import { POSITION_LABEL, TRAIT_LABEL, NATION_LABEL, euro } from '../labels.ts';
 import { fmt1 } from '../format.ts';
 
 /**
@@ -77,7 +77,7 @@ function PlayerCard({ id }: { id: string }) {
         <>
           <div className="pcard-row"><span>Aktuelle Stärke</span><span><ConditionIcons p={p} /><EffectiveBadge p={p} /></span></div>
           <div className="pcard-grid">
-            <span>{fitWord()} <b>{Math.round(freshOf(p.condition))} %</b><small>{fitnessLabel(freshOf(p.condition))}</small></span>
+            <span>Frische <b>{Math.round(freshOf(p.condition))} %</b><small>{fitnessLabel(freshOf(p.condition))}</small></span>
             <span>Form <b>{Math.round(p.condition.form)}</b><small>{formLabel(p.condition.form)}</small></span>
             <span>Moral <b>{Math.round(p.condition.morale)}</b><small>{moodLabel(p.condition.morale)}</small></span>
           </div>

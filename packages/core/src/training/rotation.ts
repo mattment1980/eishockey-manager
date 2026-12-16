@@ -1,6 +1,6 @@
 import type { Club, LoadLevel, Matchplan, Player, Position, Rotation, World } from '@ehm/schema';
 import { LOAD_LEVELS } from '@ehm/schema';
-import { clamp, coachGrid, compOf, estimatedRating, freshOf, isAvailable, isHuman, mondayOf, p25On, playClubId, squadOf, updateClub } from '../base/index.ts';
+import { clamp, coachGrid, compOf, estimatedRating, freshOf, isAvailable, isHuman, mondayOf, playClubId, squadOf, updateClub } from '../base/index.ts';
 import { D_SLOTS, F_SLOTS, coverCheck, sanitizePlan, slotPick } from '../lineup/index.ts';
 import { LOAD } from '../config/load.ts';
 import { coverPlan } from './injuries.ts';
@@ -129,7 +129,6 @@ export function clearRest(world: World, clubIds: ReadonlySet<string>): World {
 
 /** Eingabe: Rotationsregel des Vereins (Schwellen in % Frische; `auto`: der Co-Trainer rotiert von selbst) */
 export function setRotationRule(world: World, clubId: string, rule: Partial<Rotation>): { world: World; error?: string } {
-  if (!p25On()) return { world, error: 'Die Rotation ist noch nicht verfügbar.' };
   const club = world.clubs.find((c) => c.id === clubId);
   if (!club) return { world, error: 'Verein nicht gefunden.' };
   const cur = rotationOf(club);
@@ -141,7 +140,6 @@ export function setRotationRule(world: World, clubId: string, rule: Partial<Rota
 
 /** Eingabe: Belastungsstufe eines eigenen Spielers („voll“ entfernt den Eintrag) */
 export function setLoadLevel(world: World, clubId: string, playerId: string, level: LoadLevel): { world: World; error?: string } {
-  if (!p25On()) return { world, error: 'Die Belastungsstufen sind noch nicht verfügbar.' };
   if (!LOAD_LEVELS.includes(level)) return { world, error: 'Unbekannte Belastungsstufe.' };
   if (!squadOf(world, clubId).some((p) => p.id === playerId && playClubId(p) === clubId)) return { world, error: 'Der Spieler gehört nicht zu deinem Kader.' };
   return {

@@ -4,7 +4,7 @@
  * Zielwerte stehen in `analyse.ts`; hier nur Zählen. Gruppen nach Staff-Wert (1–20): niedrig bis 7, mittel 8–14, hoch ab 15.
  */
 import type { Fixture, World } from '@ehm/schema';
-import { CONFIG, clubOf, conditioningBase, diagnosticsCost, fitnessOf, freshOf, injuryStatus, p25On, rotatePlan, shortCampCost, squadOf, staffLevel } from '@ehm/core';
+import { CONFIG, clubOf, conditioningBase, diagnosticsCost, fitnessOf, freshOf, injuryStatus, rotatePlan, shortCampCost, squadOf, staffLevel } from '@ehm/core';
 
 /** [Anzahl, Summe] */
 export type Acc = [number, number];
@@ -46,18 +46,14 @@ const blank = (): LoadLg => ({
   money: { clubs: 0, diag: 0, camps: 0, clinic: 0, max: 0, levels: [0, 0, 0, 0] },
 });
 
-/** Sammler für eine Saison; mit Schalter aus liefert `end` nichts */
+/** Sammler für eine Saison; gemessen wird am Morgen des Spieltags (nach Erholung und Training der Tage davor) */
 export function loadCollector(levels: number[]) {
-  const on = p25On();
   const S: Record<number, LoadLg> = Object.fromEntries(levels.map((lv) => [lv, blank()]));
   const weeks = new Set<string>();
   const injuries = new Map<string, { lv: number; way: keyof LoadLg['ways']; relapses: number }>();
   return {
-    /** Schalter an: gemessen wird am Morgen des Spieltags (nach Erholung und Training der Tage davor) */
-    on,
     /** vor einem Spiel: Zustand der Aufgestellten beider Vereine, Rotation, Bremse */
     game(before: World, f: Fixture, lv: number): void {
-      if (!on) return;
       const s = S[lv];
       for (const id of [f.home, f.away]) {
         const c = clubOf(before, id);
@@ -86,7 +82,6 @@ export function loadCollector(levels: number[]) {
     },
     /** an einem Spieltag: Verletzte und Aufbau je Verein, Wege der Verletzten */
     day(before: World, levelOf: (clubId: string) => number | undefined): void {
-      if (!on) return;
       for (const c of before.clubs) {
         const lv = levelOf(c.id);
         if (!c.matchplan || !lv || !S[lv]) continue;
@@ -106,8 +101,7 @@ export function loadCollector(levels: number[]) {
       }
     },
     /** Saisonende (vor der Sommerpause): Geld; gibt die Kennzahlen je Liga-Ebene zurück */
-    end(w: World, levelOf: (clubId: string) => number | undefined): Record<number, LoadLg> | null {
-      if (!on) return null;
+    end(w: World, levelOf: (clubId: string) => number | undefined): Record<number, LoadLg> {
       for (const x of injuries.values()) { S[x.lv].ways[x.way]++; S[x.lv].relapses += x.relapses; }
       for (const c of w.clubs) {
         const lv = levelOf(c.id);

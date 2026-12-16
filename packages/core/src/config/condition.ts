@@ -22,10 +22,6 @@ export const COND = {
   OVERLOAD_FROM_D: 26,
   /** Fitnessverlust Torhüter je 60 Minuten */
   DRAIN_GOALIE: 9,
-  /** Erholung je Tag als Anteil des Rückstands auf 100 (Basis + Ausdauer je Anzeigepunkt) */
-  // M-01 (01.12.2026): 0,2 + 0,008 → 0,15 + 0,006 – Topspieler bei 2 Spielen/Woche ≈ 87–92, bei 3 Spielen in 5 Tagen ≈ 80–84
-  RECOVER_BASE: 0.15,
-  RECOVER_STAMINA: 0.006,
   /** Rückkehr der Form zur Mitte je Spiel */
   FORM_REVERT: 0.1,
   /** Rückkehr zur Mitte je Spieltag ohne Einsatz */

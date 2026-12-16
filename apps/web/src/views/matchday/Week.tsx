@@ -1,4 +1,3 @@
-import { fitWord } from '../../labels.ts';
 import { SiteStrip } from '../../components/SiteStrip.tsx';
 import type { Fixture, Club, TrainingUnit } from '@ehm/schema';
 import { useState, type CSSProperties } from 'react';
@@ -157,7 +156,7 @@ export function WeekInfo({ st }: { st: WeekStatus }) {
     return (
       <p className="week-info small">
         <span className="tag pos">Training erledigt</span> {t.week.byCoach ? 'Plan des Co-Trainers' : 'Dein Plan'} · Belastung {loadLabel(t.week.load)}
-        {b && <span className="muted"> · {fitWord()} Ø {d1(b.fitness)} → {d1(now.fitness)} · Moral Ø {d1(b.morale)} → {d1(now.morale)} · Form Ø {d1(b.form)} → {d1(now.form)}</span>}
+        {b && <span className="muted"> · Frische Ø {d1(b.fitness)} → {d1(now.fitness)} · Moral Ø {d1(b.morale)} → {d1(now.morale)} · Form Ø {d1(b.form)} → {d1(now.form)}</span>}
       </p>
     );
   }
@@ -171,7 +170,7 @@ export function WeekInfo({ st }: { st: WeekStatus }) {
   return (
     <p className={`week-info small tone-${tone}`}>
       <b>Vorwoche:</b> {games.length ? `${wins} von ${games.length} gewonnen (${games.map((f) => score(f, club.id)).join(', ')})` : 'spielfrei'}
-      {b && <span className="muted"> · {fitWord()} Ø {d1(b.fitness)} → {d1(now.fitness)} · Moral Ø {d1(b.morale)} → {d1(now.morale)} · Form Ø {d1(b.form)} → {d1(now.form)}</span>}
+      {b && <span className="muted"> · Frische Ø {d1(b.fitness)} → {d1(now.fitness)} · Moral Ø {d1(b.morale)} → {d1(now.morale)} · Form Ø {d1(b.form)} → {d1(now.form)}</span>}
     </p>
   );
 }

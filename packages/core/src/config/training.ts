@@ -31,8 +31,6 @@ export const TRAIN = {
   RECOVERY_NEUTRAL_LOAD: 5, RECOVERY_MIN: 0.75, RECOVERY_MAX: 1.35,
   /** Wirkung des Umfangs: DEV_BASE + DEV_SPAN × Umfang/Bezug (dann begrenzt DEV_MIN–DEV_MAX); Torhüter: Teamtraining wirkt nur zum Teil GOALIE_TEAM */
   DEV_BASE: 0.85, DEV_SPAN: 0.15, GOALIE_TEAM: 0.5,
-  /** Ermüdung harter Einheiten nach Ausdauer: Faktor FATIGUE_BASE − Ausdauer (Anzeige) / FATIGUE_STAMINA_DIV */
-  FATIGUE_BASE: 1.25, FATIGUE_STAMINA_DIV: 40,
   /** Trainingslager: harte Einheiten zählen stärker für die Moral */
   CAMP_HARD: 1.5,
   /** Toleranz für harte Wochen: TOL_BASE − Professionalität / 200 × TOL_SPAN */

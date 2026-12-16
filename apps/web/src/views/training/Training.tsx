@@ -1,4 +1,3 @@
-import { fitWord } from '../../labels.ts';
 import type { TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick, Player } from '@ehm/schema';
 import { INDIVIDUAL_FOCI } from '@ehm/schema';
 import {
@@ -8,7 +7,7 @@ import {
 import { useStore } from '../../store.tsx';
 import { PlayerName } from '../../ui.tsx';
 import { LoadCard } from './LoadCard.tsx';
-import { isDefenseman, p25On, rosterAverages, teamFamiliarity, familiarityLabel } from '@ehm/core';
+import { isDefenseman, rosterAverages, teamFamiliarity, familiarityLabel } from '@ehm/core';
 import { PageBanner } from '../../components/Scene.tsx';
 
 const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(1).replace('.', ',')}`;
@@ -42,7 +41,7 @@ export function TrainingView() {
     <div className="stack">
       <PageBanner img="ui/tab-training" title="Training" sub="Wochenplan" help="training" right={<>Woche ab {formatDate(start, true)}<br />{games === 0 ? 'spielfrei' : games === 1 ? '1 Spiel' : `${games} Spiele`}</>} />
       <TeamState />
-      {p25On() && <LoadCard />}
+      <LoadCard />
 
       <section className="card" data-tour="tr-plan">
         <div className="row-between">
@@ -83,7 +82,7 @@ export function TrainingView() {
         )}
         <div className="kpis tr-kpis">
           <div className="kpi" data-tip="Summe der Intensitäten (hart 3, mittel 2, locker 1, Regeneration 0). Hohe Belastung bremst die Erholung zwischen den Spielen."><span>Belastung</span><strong>{loadLabel(load)} ({load}/9)</strong></div>
-          <div className="kpi" data-tip="Durchschnittliche Veränderung durch das Training dieser Woche (vor Erholung und Spielen)"><span>{fitWord()}</span><strong className={avg('fitness') < -3 ? 'down' : avg('fitness') > 0 ? 'up' : ''}>{signed(avg('fitness'))}</strong></div>
+          <div className="kpi" data-tip="Durchschnittliche Veränderung durch das Training dieser Woche (vor Erholung und Spielen)"><span>Frische</span><strong className={avg('fitness') < -3 ? 'down' : avg('fitness') > 0 ? 'up' : ''}>{signed(avg('fitness'))}</strong></div>
           <div className="kpi" data-tip="Durchschnittliche Veränderung der Moral durch das Training dieser Woche"><span>Moral</span><strong className={avg('morale') < -0.5 ? 'down' : avg('morale') > 0.5 ? 'up' : ''}>{signed(avg('morale'))}</strong></div>
         </div>
         {warnings.map((w) => <p key={w} className="alert small">{w}</p>)}
@@ -107,7 +106,7 @@ export function TrainingView() {
 
 function intensityTip(it: TrainingIntensity): string {
   const x = INTENSITY[it];
-  return `${x.label}: Entwicklung ${Math.round(x.dev * 100)} %, ${fitWord()} ${signed(x.fitness)}, Moral ${signed(x.morale)} je Einheit`;
+  return `${x.label}: Entwicklung ${Math.round(x.dev * 100)} %, $Frische ${signed(x.fitness)}, Moral ${signed(x.morale)} je Einheit`;
 }
 
 function IndividualCard({ start }: { start: string }) {
@@ -132,7 +131,7 @@ function IndividualCard({ start }: { start: string }) {
             <PlayerName p={p} /> <span className="muted small">{p.position} · {ageOn(p.birthDate, world.date)} J. · {toDisplay1(overall(p)).toFixed(1).replace('.', ',')}</span>
           </div>
           <select className="select" value={f.focus} onChange={(e) => setFixed(fixed.map((x, j) => (j === i ? { ...x, focus: e.target.value as IndividualFocus } : x)))} aria-label="Schwerpunkt">
-            {INDIVIDUAL_FOCI.filter((k) => (k !== 'conditioning' || p25On()) && (p.position === 'G' ? k !== 'offense' && k !== 'defense' : k !== 'goalies')).map((k) => <option key={k} value={k}>{INDIV_LABEL[k]}</option>)}
+            {INDIVIDUAL_FOCI.filter((k) => (p.position === 'G' ? k !== 'offense' && k !== 'defense' : k !== 'goalies')).map((k) => <option key={k} value={k}>{INDIV_LABEL[k]}</option>)}
           </select>
           <button className="btn ghost" onClick={() => setFixed(fixed.filter((_, j) => j !== i))} data-tip="Platz freigeben – dann wählt der Co-Trainer">✕</button>
         </div>
@@ -203,7 +202,7 @@ function TeamState() {
   const avg = rosterAverages(players);
   const fam = teamFamiliarity(club.familiarity, club.matchplan.tactics, club.matchplan);
   const meters: [string, number, string, string][] = [
-    [p25On() ? 'Frische Ø' : 'Fitness Ø', avg.fitness, 'good', p25On() ? 'Durchschnitt des Kaders – harte Einheiten und Spiele kosten Frische, Regeneration und spielfreie Tage bringen sie zurück' : 'Durchschnitt des Kaders – harte Einheiten kosten Fitness, Regeneration und spielfreie Tage bringen sie zurück'],
+    ['Frische Ø', avg.fitness, 'good', 'Durchschnitt des Kaders – harte Einheiten und Spiele kosten Frische, Regeneration und spielfreie Tage bringen sie zurück'],
     ['Moral Ø', avg.morale, 'ice', 'Stimmung im Kader – Siege, Eiszeit, Termine und Ereignisse wirken darauf'],
     ['Form Ø', avg.form, 'warn', 'Aktuelle Form – steigt mit guten Spielen, sinkt bei Müdigkeit und nach Verletzungen'],
     ['Eingespieltheit', fam, 'ice', `Taktische Eingespieltheit der gewählten Systeme (${familiarityLabel(fam)}) – Taktik- und Special-Teams-Training sowie Spiele verbessern sie`],

@@ -15,7 +15,7 @@ import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from '../base/index.ts';
-import { isHuman, humanClubIds, p12On, p25On, playClubId } from '../base/index.ts';
+import { isHuman, humanClubIds, p12On, playClubId } from '../base/index.ts';
 import { gradeMatch, gradesBySide } from '../media/index.ts';
 import { runMagazines, finishMagazines } from '../media/index.ts';
 import { runFeeds } from '../media/index.ts';
@@ -39,7 +39,7 @@ import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
 import { isGameOfSeason, EVT } from '../effects/index.ts';
 
-import { healInjuries, coverInjuries, coverLineup, coverPlan, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, clearRest, medicalRound, noteRotation, rotatePlan, shortCampDay } from '../training/index.ts';
+import { healInjuries, coverInjuries, coverLineup, gameInjuries, matchReady, serveSuspensions, lineupIssues, lineupStuck, clearRest, medicalRound, noteRotation, rotatePlan, shortCampDay } from '../training/index.ts';
 import { leagueOf, regularTable } from '../competition/index.ts';
 import { compOf, fixturesOfClub, seasonRunning, rulesOf, homeNation } from '../base/index.ts';
 import { countsYoungToi } from '../academy/index.ts';
@@ -47,7 +47,7 @@ import { sanitizePlan } from '../lineup/index.ts';
 import { applyShortage, applyYoungRule, isTemp, isFillTemp, type YoungFill } from '../lineup/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { fillStrength, belowYouthLicence } from '../academy/index.ts';
-import { ruleContext, coverCheck, planCheck } from '../lineup/index.ts';
+import { ruleContext, planCheck } from '../lineup/index.ts';
 import { prepareNextDay, needed } from '../competition/index.ts';
 import { addDays } from '../base/index.ts';
 import { mondayOf } from '../base/index.ts';
@@ -80,9 +80,8 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
   return plan;
 }
 
-/** Aufstellung für ein Spiel: Ausfälle ersetzt; mit P-25 dazu Pausen und dosierte Einsätze (Stufen je Spieler, Teamregel) */
-const gamePlan = (world: World, c: Club, plan: Matchplan, roster: Player[], date: string): Matchplan =>
-  (p25On() ? rotatePlan(world, c, plan, roster, date).plan : coverPlan(plan, roster, date, coverCheck(world, c.id, roster), coachGrid(world, c.id)).plan);
+/** Aufstellung für ein Spiel: Ausfälle ersetzt, dazu Pausen und dosierte Einsätze (Stufen je Spieler, Teamregel) */
+const gamePlan = (world: World, c: Club, plan: Matchplan, roster: Player[], date: string): Matchplan => rotatePlan(world, c, plan, roster, date).plan;
 
 /** Personalnot eines Vereins für ein Spiel (S-16): Aufstellung nach „KI stellt auf“, dann drei Sturmreihen / Nachwuchs */
 export function shortageFor(world: World, clubId: string, fixture: Fixture) {
@@ -304,7 +303,7 @@ export function prepareDay(world: World): World {
   w = healInjuries(w, date);
   // Angeschlagene: Weg wählen (einsetzen, warten, Aufbau), Spezialklinik buchen (P-25)
   // dazu KI: Spezialklinik aus dem Topf der Vereinsführung, montags Planung und Buchung der Kurz-Trainingslager
-  if (p25On()) w = shortCampDay(aiLoadWeek(aiClinic(medicalRound(w, date), date), date), date);
+  w = shortCampDay(aiLoadWeek(aiClinic(medicalRound(w, date), date), date), date);
   // K-18 Stufe 2: Förderlizenzen – Rückkehr, KI-Rückruf (montags), Eiszeit-Zusage (Monatswechsel)
   w = loanDay(w, date);
   // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen
@@ -360,7 +359,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
     // P-25: Eingriffe des Co-Trainers beim Manager-Verein für die Sammelmeldung der Woche
     const rotated: [string, ReturnType<typeof rotatePlan>['moves']][] = [];
-    if (p25On()) for (const f of todays) for (const id of [f.home, f.away]) {
+    for (const f of todays) for (const id of [f.home, f.away]) {
       const c = clubOf(w, id);
       if (c?.matchplan && isHuman(c)) rotated.push([id, rotatePlan(w, c, planFor(w, c, f), squadOf(w, id), f.date).moves]);
     }
@@ -410,7 +409,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
     // Fitness, Form und Taktik-Eingespieltheit
     w = updateCondition(w, games);
     // „Pause“ gilt für ein Spiel (P-25)
-    if (p25On()) w = clearRest(w, new Set(games.flatMap((g) => [g.fixture.home, g.fixture.away])));
+    w = clearRest(w, new Set(games.flatMap((g) => [g.fixture.home, g.fixture.away])));
     w = gameInjuries(w, games, date);
     w = serveSuspensions(w, played);
     w = updateMoods(w, games);
@@ -427,7 +426,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
   // Erholung über Nacht: Die Fitness erholt sich Tag für Tag
   w = recoverFitness(w, 1);
   // Kondition läuft Tag für Tag zu ihrem Ziel aus Training und Einsätzen (P-25)
-  if (p25On()) w = stepConditioning(w, date, 1);
+  w = stepConditioning(w, date, 1);
   w = partyNights(w, date); // P-12 Partylöwe feiert an spielfreien Tagen
   if (played.length) {
     // Aufstiegslizenz prüfen, sobald ein Wettbewerb entschieden ist (S-18)

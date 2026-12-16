@@ -30,8 +30,6 @@ export const INJ = {
   GOALIE: 0.35,
   /** Anteil der Ausfallzeit, nach dem ein Spieler angeschlagen einsetzbar ist */
   KNOCK_SHARE: 0.72,
-  /** Fitnessabzug (Punkte) für angeschlagene Spieler im Spiel */
-  KNOCK_FITNESS: 15,
   /**
    * Verletzung senkt die Form (S-15, 01.12.2026): einmalig je erwarteter Ausfallwoche, begrenzt MIN–MAX (Form 10–90, Mitte 50);
    * Rückfall = halber Abzug. Spanne je Woche 1–5
@@ -76,8 +74,6 @@ export const INJ = {
   REHAB_SLOTS_FROM: [8, 13],
   /** Spezialklinik: Preis je Spieler und Tag in Euro, fest; Aufbau ohne Verlängerung; Spanne 500–3000 (P-25 F34 a) */
   CLINIC_PER_DAY: 1500,
-  /** Fitness: unter FIT_LOW_BELOW bzw. FIT_MID_BELOW höheres Risiko */
-  FIT_LOW_BELOW: 80, FIT_LOW: 1.45, FIT_MID_BELOW: 88, FIT_MID: 1.15,
   /** Torhüter: Bruch und Gehirnerschütterung werden mit dieser Wahrscheinlichkeit übersprungen */
   GOALIE_SKIP_HEAD: 0.5,
   /** Ausfalldauer: mindestens DAYS_MIN Tage; Verteilung innerhalb der Spanne (Exponent > 1 = eher kurz); bis KNOCK_FULL_UNTIL Tage kein „angeschlagen“ */

@@ -7,7 +7,6 @@ import { MOOD, STATE } from '../config/playerState.ts';
 import { K08 } from '../config/k08.ts';
 import { LOAD } from '../config/load.ts';
 import { staffOfClub } from './update.ts';
-import { p25On } from './p25.ts';
 import { clamp } from './rng.ts';
 
 /** Werte, aus denen der Zustand entsteht (Fitness 0–100, Form 0–100, Moral 0–100) */
@@ -15,22 +14,21 @@ export interface StateInput { fitness: number; form: number; morale: number }
 
 /**
  * Fitness eines Spielers, wie die Engine sie liest: Kondition × Frische / 100 (P-25); nur Rechengröße, nicht gespeichert und nicht
- * angezeigt. Mit Schalter aus der gespeicherte Wert.
+ * angezeigt.
  */
-export const fitnessOf = (c: Condition): number => (p25On() ? (c.conditioning * c.freshness) / 100 : c.fitness);
+export const fitnessOf = (c: Condition): number => (c.conditioning * c.freshness) / 100;
 
-/** Frische eines Spielers (in %): der Wert, auf den Verbrauch, Trainingskosten und Erholung wirken. Mit Schalter aus die Fitness. */
-export const freshOf = (c: Condition): number => (p25On() ? c.freshness : c.fitness);
+/** Frische eines Spielers (in %): der Wert, auf den Verbrauch, Trainingskosten und Erholung wirken */
+export const freshOf = (c: Condition): number => c.freshness;
 
-/** Zustand mit neuer Frische (Schalter aus: Fitness); Grenzen und Rundung setzt der Aufrufer */
-export const withFresh = (c: Condition, v: number): Condition => (p25On() ? { ...c, freshness: v } : { ...c, fitness: v });
+/** Zustand mit neuer Frische; Grenzen und Rundung setzt der Aufrufer */
+export const withFresh = (c: Condition, v: number): Condition => ({ ...c, freshness: v });
 
 /**
  * Zustand so setzen, dass die Engine die Fitness `v` liest (Labor und Tests): Die Kondition bleibt, die Frische folgt; reicht die
- * Kondition nicht, steigt sie auf `v`. Mit Schalter aus der gespeicherte Wert.
+ * Kondition nicht, steigt sie auf `v`.
  */
 export function withFitness(c: Condition, v: number): Condition {
-  if (!p25On()) return { ...c, fitness: v };
   const conditioning = Math.max(c.conditioning, v);
   return { ...c, conditioning, freshness: conditioning > 0 ? (v / conditioning) * 100 : 0 };
 }
@@ -39,10 +37,10 @@ export function withFitness(c: Condition, v: number): Condition {
 export const stateOf = (c: Condition): StateInput => ({ fitness: fitnessOf(c), form: c.form, morale: c.morale });
 
 /** Zustand ohne Angaben (Mannschaften aus Tests und Prüfskripten): Fitness top, Form und Moral 50 */
-export const blankState = (): StateInput => ({ fitness: p25On() ? STATE.REF_FITNESS_LOAD.top : 100, form: 50, morale: 50 });
+export const blankState = (): StateInput => ({ fitness: STATE.REF_FITNESS.top, form: 50, morale: 50 });
 
 /** Bezugswerte der Fitness, gegen die die Engine misst */
-export const refFitness = (): { weak: number; normal: number; top: number } => (p25On() ? STATE.REF_FITNESS_LOAD : STATE.REF_FITNESS);
+export const refFitness = (): { weak: number; normal: number; top: number } => STATE.REF_FITNESS;
 
 /**
  * Grundniveau der Kondition ohne Training: aus der Ausdauer (Anlage, Anzeigeskala 1–20 ohne Rundung), Torhüter fest. Dorthin fällt die Kondition ohne Training,
@@ -55,10 +53,9 @@ export function conditioningBase(p: Pick<Player, 'position' | 'skater'>): number
 
 /**
  * Zustandswerte eines neuen Spielers: Kondition auf dem Niveau des normalen Trainingsbetriebs, Frische wie angegeben; `spread`
- * (−1 … 1) streut die Kondition. Mit Schalter aus ohne Wirkung (Kondition 100, Frische = Fitness).
+ * (−1 … 1) streut die Kondition.
  */
 export function startCondition(p: Pick<Player, 'position' | 'skater'>, c: { fitness: number; form: number; morale: number }, spread = 0): Condition {
-  if (!p25On()) return { ...c, conditioning: 100, freshness: c.fitness };
   const conditioning = Math.round(clamp(conditioningBase(p) + LOAD.START_ABOVE_BASE + spread * LOAD.START_SPREAD, LOAD.COND_MIN, 100) * 10) / 10;
   return { ...c, conditioning, freshness: c.fitness };
 }
@@ -127,6 +124,6 @@ export function conditionFlags(c: Condition): { form: Flag; morale: Flag; fitnes
   return {
     form: flag(c.form, STATE.FLAG_FORM_HIGH, STATE.FLAG_FORM_LOW),
     morale: flag(c.morale, MOOD.HIGH, MOOD.LOW),
-    fitness: p25On() ? flag(c.freshness, STATE.FLAG_FRESH_HIGH, STATE.FLAG_FRESH_LOW) : flag(c.fitness, STATE.FLAG_FIT_HIGH, STATE.FLAG_FIT_LOW),
+    fitness: flag(c.freshness, STATE.FLAG_FRESH_HIGH, STATE.FLAG_FRESH_LOW),
   };
 }
