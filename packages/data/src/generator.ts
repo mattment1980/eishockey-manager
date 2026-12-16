@@ -318,7 +318,8 @@ export class WorldGenerator {
       goalie.puckPlaying = r200(rng.normal(q - 10, 15));
     }
 
-    const potential = o.age <= 23 ? q + rng.float(5, 35) * (24 - o.age) / 6 : q + rng.float(0, 4);
+    // Luft bis zum Potenzial; bezogen wird sie unten auf die Gesamtstärke des fertigen Spielers (ein Maßstab, O-62)
+    const headroom = o.age <= 23 ? rng.float(5, 35) * (24 - o.age) / 6 : rng.float(0, 4);
     const traits: Trait[] = [];
     const nTraits = rng.weighted([0, 1, 2], [0.35, 0.45, 0.2]);
     const pool = [...PLAYER_TRAITS];
@@ -355,7 +356,7 @@ export class WorldGenerator {
       skater: skaterFinal,
       goalie: goalieFinal,
       hidden: {
-        potential: r200(potential),
+        potential: 0,
         consistency: r200(rng.normal(100, 25)),
         injuryProneness: r200(rng.normal(90, 25)),
       },
@@ -389,6 +390,7 @@ export class WorldGenerator {
       suspended: 0,
       tryout: null,
     };
+    made.hidden.potential = clamp(Math.ceil(overall(made) + headroom), 1, 200); // aufrunden: Potenzial ganzzahlig, nie unter der Stärke
     // Züge aus den Grundeigenschaften (P-12 a4a); Schalter aus: die Zufallszüge von oben
     return { ...made, traits: initialTraits(made.psyche, o.age, { kind: 'player' }, made.traits) };
   }

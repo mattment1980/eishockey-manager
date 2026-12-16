@@ -48,14 +48,16 @@ describe('Match-Engine', () => {
       // Strafbank je Seite als Zeiträume [von, bis) aus den Ereignissen
       const box: { side: number; pid: string; from: number; to: number }[] = [];
       for (const e of r.events) {
-        if (e.type === 'penalty') box.push({ side: e.team, pid: e.players.player, from: e.t, to: Infinity });
-        if (e.type === 'penaltyEnd') { const b = box.find((x) => x.side === e.team && x.pid === e.players.player && x.to === Infinity); if (b) b.to = e.t; }
+        const pl = e.players ?? {};
+        if (e.type === 'penalty') box.push({ side: e.team, pid: pl.player, from: e.t, to: Infinity });
+        if (e.type === 'penaltyEnd') { const b = box.find((x) => x.side === e.team && x.pid === pl.player && x.to === Infinity); if (b) b.to = e.t; }
       }
       const sitting = (side: number, t: number) => box.filter((b) => b.side === side && b.from < t && b.to > t);
       const near = (t: number) => box.some((b) => Math.abs(b.from - t) <= 1 || Math.abs(b.to - t) <= 1);
       for (const e of r.events) {
-        if (e.type === 'penalty') expect(sitting(e.team, e.t).some((b) => b.pid === e.players.player && b.from < e.t)).toBe(false);
-        if (e.type === 'goal' && !near(e.t)) for (const id of [e.players.scorer, e.players.assist1, e.players.assist2]) expect(sitting(e.team, e.t).some((b) => b.pid === id)).toBe(false);
+        const pl = e.players ?? {};
+        if (e.type === 'penalty') expect(sitting(e.team, e.t).some((b) => b.pid === pl.player && b.from < e.t)).toBe(false);
+        if (e.type === 'goal' && !near(e.t)) for (const id of [pl.scorer, pl.assist1, pl.assist2]) expect(sitting(e.team, e.t).some((b) => b.pid === id)).toBe(false);
       }
       for (const s of r.replay!.ice) {
         if (s.t >= 3600 || near(s.t)) continue;

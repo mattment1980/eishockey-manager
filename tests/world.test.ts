@@ -1,9 +1,10 @@
 /** Tests: Zufall, Weltgenerator, Import/Export, Aufstellung */
 import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
-import { Rng, autoMatchplan, isImport } from '@ehm/core';
+import { Rng, autoMatchplan, isImport, overall } from '@ehm/core';
 import { generateWorld, checkReferences, importWorldJson, exportWorldJson } from '@ehm/data';
 import { world } from './helpers.ts';
+import { startWorld } from './fixtures.ts';
 
 describe('Zufallsgenerator', () => {
   it('ist mit gleichem Startwert reproduzierbar', () => {
@@ -28,6 +29,16 @@ describe('Weltgenerator', () => {
   it('meldet Fehler bei kaputten Daten verständlich', () => {
     const res = importWorldJson('{"schemaVersion": 1}');
     expect(res.ok).toBe(false);
+  });
+});
+
+describe('Potenzial (O-62)', () => {
+  it('in der Startwelt liegt kein Spieler über seinem Potenzial (ein Maßstab: Gesamtstärke)', () => {
+    for (const seed of [2026, 4243]) {
+      const w = startWorld(seed);
+      const over = w.players.filter((p) => overall(p) > p.hidden.potential);
+      expect(over.map((p) => `${p.id} ${overall(p).toFixed(1)} > ${p.hidden.potential}`)).toEqual([]);
+    }
   });
 });
 
