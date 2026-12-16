@@ -56,6 +56,17 @@ Stand 16.12.2026 · Konzept: `docs/t14-testkonzept.md`
 | **L15** | Abschluss | **langer Lauf** 16 × 25, alle Messfühler | 400 WS | ≈ 1 h | alle |
 | **H-Ende** | | Freigabe, neue Grundlage `baseline/r1`, **Deploy R-1** | | | |
 
+## Nachtläufe (Matthias 16.12.2026)
+
+Läufe ohne Entscheidung dazwischen dürfen als eine Startdatei über Nacht laufen:
+
+| Nacht | Läufe | Dauer |
+|---|---|---|
+| 1 | L1 (Labor-Teile und Welt-Rauchlauf) + L2 + L3 Spielerwerte | ≈ 3,5 h |
+| 2 | L4 + L5 Taktik-Matrizen | ≈ 3,5 h |
+
+Das Soll je Spielwert (E2.3) braucht es erst zur Auswertung von L2/L3, nicht zum Rechnen. Alle späteren Läufe sind kurz und laufen tagsüber; L15 (Abschluss, ≈ 1 h) auch abends.
+
 ## Summe
 
 - Etwa **15–17 Läufe auf dem Laptop**, keiner länger als 2 Stunden. Zusammen grob 16–18 Stunden Rechenzeit.
