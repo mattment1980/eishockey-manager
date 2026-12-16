@@ -264,6 +264,128 @@ Die Marktpreise hängen an der angezeigten Stärke. Deshalb läuft **Schicht 8 A
 
 ---
 
+## Schicht 8 – Anzeige (entschieden 16.12.2026; läuft direkt nach Schicht 2, E2.6)
+
+**Ausgangslage:**
+- P-26 E16 hat die Anzeige für Angriff und Einsatz an die Wirkung angeglichen und den Torhüteranteil von 0,25 auf 0,17 gesenkt.
+- Offen sind der Torhüter selbst und alles, was 2a neu misst.
+- Die Gesamtstärke (`overall`) steckt an über 30 Stellen: Markt, Bewertung, Scouting, KI-Kader, Auto-Aufstellung, Stadion-Nachfrage, Entwicklung.
+
+**E8.1 Die Anzeige ist eine Einschätzung, keine exakte Formel** (Matthias: „Die Anzeige muss nicht alles zeigen, was am Ende rechnet. Das würde es zu einfach machen.“). Die KI nutzt dieselbe Einschätzung. Wer die Einzelwerte versteht, findet gezielt günstige Spieler. Das ist Können, kein Fehler. Drei Leitplanken:
+
+1. **Die Summe stimmt.** +1 Anzeigepunkt ist im Schnitt wirklich +1. Sonst sind Favoritenanzeige und p1 bedeutungslos.
+2. **Kein großer Wert ist unsichtbar.** Ein Wert mit großem Einfluss (E2.3) zählt spürbar.
+3. **Halb bis doppelt.** Je Wert zählt die Anzeige höchstens doppelt und mindestens halb so viel, wie der Wert wirkt.
+
+**Grundsatz:** 2a legt fest, was ein Wert bewirken **soll** (Soll nach E2.3). Die Anzeige folgt innerhalb der Leitplanken. Die Anzeige wird nie verbogen, damit etwas passt.
+
+**Trade-off:** Die Favoritenanzeige streut etwas. p1 wird dadurch, gemessen an der Anzeige, etwas flacher.
+
+**Zwei Teile:**
+- **Teil 1** direkt nach Schicht 2.
+- **Teil 2** (Vorschau am Spieltag) im ersten Welt-Lauf von Schicht 3.
+
+### 1 Fragen
+
+1. **Spielerstärke:** Hält die Stärke eines Spielers je Wert und Position die Leitplanken ein?
+2. **Mannschaftsstärke:** Zeigt die Stärke einer Aufstellung, was sie bringt? Gemeint sind Torhüteranteil und das Gewicht der Plätze.
+3. **Torhüter:** Innen passt es nicht. `puckPlaying`/`reboundControl` wirken, zählen aber nicht. `positioning`/`glove`/`blocker` zählen, wirken aber kaum. Muss das die Engine lösen (Soll) oder die Anzeige?
+4. **Löcher:** Gibt es Werte oder Spielertypen, die man wegen der Anzeige **systematisch** billig einkaufen kann? Das wäre eine Verletzung der Leitplanken. Gewollte Unterschiede sind kein Exploit.
+5. **Vorschau** (Teil 2): Gewinnt der „klare Favorit“ der Vorschau deutlich öfter als der „leichte“?
+
+**Nicht hier:** Potenzial und Scouting-Genauigkeit (Schicht 5), Texte ohne Engine-Zahlen (Schicht 9).
+
+### 2 Kennzahlen und Zielwerte
+
+Alle Vergleiche laufen bei +1 Streuung des Werts, in Punkten Siegchance (wie 2a).
+
+| Nr. | Kennzahl | vorhanden | Zielwert | Stand E16 (vor 2a) |
+|---|---|---|---|---|
+| K8.1 | Summe Feldspieler bzw. Torhüter: Anzeige gegen Wirkung | Werkzeug T-12 Phase 3 A | 0,9–1,1 | Feld 1,06 ✓ · Torhüter 1,10 ✓ |
+| K8.2 | Je Wert mit großem/kleinem Einfluss: Anzeige gegen Wirkung | ja | 0,5–2,0 | Verstöße nur beim Torhüter (`puckPlaying`, `reboundControl` 0; `positioning` ≈ 7×, `glove` ≈ 10×, `reflexes` ≈ 2,5×) |
+| K8.3 | Werte ohne Einfluss | ja | höchstens wie ein „kleiner“ Wert | ✓ |
+| K8.4 | Plätze in der Aufstellung (Torhüter, Reihe 1–4, Paar 1–3) | Phase 3 B/C | 0,5–2,0 je Platz | Torhüter 1,4 ✓ · Star Reihe 1: 0,53 (knapp) |
+| K8.5 | **neu:** Wirkung je 100.000 € Gehalt je Spielertyp (Schütze, Spielmacher, Arbeiter, Abwehr, Torhüter) | fehlt | bester Typ ≤ 1,5× des schlechtesten | – |
+| K8.6 | **neu (Teil 2):** Siegquote je Stufe der Vorschau | fehlt | stimmig je Stufe; Bänder nach Schicht 3 | – |
+
+**Begründung K8.5:** Schnäppchen sind gewollt, ein ganzer Spielertyp, der alle anderen ersetzt, nicht. Auch echte Ligen haben unterschätzte Typen, aber keine, die alle anderen ersetzen.
+
+### 3 Messung
+
+Die Anzeige ändert die Engine nicht, deshalb wird das meiste gerechnet statt simuliert.
+
+| Lauf | Wozu | Wie | Dauer |
+|---|---|---|---|
+| M8a Plätze | K8.4 | Varianten wie T-12 Phase 3 B/C, **in die Kette von M2a gehängt** | Laptop + 20 min |
+| M8b Anzeige gegen Wirkung | K8.1–K8.3 | aus M2a; nach jedem Vorschlag für neue Gewichte neu rechnen | Cloud, Sekunden |
+| M8c Preis je Spielertyp | K8.5 | am Standbild (Start, nach Saison 2 aus dem Rauchlauf von Schicht 1): Marktgehalt gegen Wirkung (Werte × Wirkung je Wert aus 2a) je Typ; neues kleines Skript | Cloud, Minuten |
+| M8d Gegenprobe Stärkekurve | Nebenwirkung | p1/p3 im Labor neu, weil sich Auto-Aufstellung und Maßstab ändern | Laptop ≈ 20 min |
+| M8e Vorschau (Teil 2) | K8.6 | im ersten Welt-Lauf von Schicht 3 mitschreiben (Stufe der Vorschau und Ergebnis je Spiel) | – |
+
+**Summe:** etwa 40 Minuten Laptop. Die Werkzeuge für M8c und M8e werden zu Beginn der Schicht gebaut, die sie braucht (nur Labor, nicht in P-27).
+
+### 4 Stellschrauben
+
+| Stellschraube | Wirkt auf |
+|---|---|
+| `OVERALL_W` (`config/engine.ts`): Gewichte je Position C, W, D, G; Spanne 0–3; Summe bleibt | K8.1–K8.3, K8.5 |
+| `TEAM_GOALIE_SHARE` (0,17) | K8.4 |
+| Eiszeitanteile in der Mannschaftsstärke (`LINEUP`) | K8.4 |
+
+**Nicht hier:** die Engine. Sagt das Soll, die Engine liegt falsch, geht es zurück nach 2a.
+
+**Was sich darüber verschiebt:**
+- **2:** Auto-Aufstellung und Maßstab für p1, deshalb M8d.
+- **5:** Gehälter, Marktwert, KI-Kaderbau, Scouting.
+- **6:** Stadion-Nachfrage.
+- **7:** Entwicklung, Akademie, Jugend. Das Potenzial aus P-27 V3 ist auf `overall` bezogen und passt bei jeder neu erzeugten Welt automatisch.
+- **3:** kaum betroffen.
+
+**Faustregel:** Gewicht zwischen Werten verschieben, ohne die Summe zu ändern, lässt die Stärkekurve gleich. Es ändert nur, wer stark aussieht und was er kostet.
+
+### 5 Einfrieren
+
+**Teil 1 ist bestanden, wenn:**
+- K8.1–K8.4 im Zielband liegen;
+- K8.5 ≤ 1,5× an beiden Standbildern;
+- die Gegenprobe M8d p1/p3 um höchstens 1 Punkt verschiebt (sonst 2c kurz nachstellen);
+- Matthias die Gewichte je Position angesehen hat und sie sich nach Eishockey anfühlen.
+
+**Gesichert wird:** `check:full --save`, Git-Tag `t14/schicht-8`.
+
+**Danach sind die Anzeige-Gewichte für Schicht 5–7 gesperrt.**
+
+**Teil 2:** Der klare Favorit gewinnt deutlich öfter als der leichte. Es ändern sich nur die Schwellen der Vorschau, das ist reine Darstellung.
+
+### 6 Abbruchregel
+
+**Zurück nach unten:**
+
+| Befund | zurück nach |
+|---|---|
+| Leitplanke verletzt, und das Soll sagt: die Engine liegt falsch (z. B. `glove` soll groß wirken) | 2a, danach 2c/2d kurz nachprüfen |
+| M8d verschiebt p1/p3 um mehr als 1 Punkt | 2c |
+| Regelverstoß, Absturz | 1 |
+
+**Aus höheren Schichten zurück nach 8:**
+- **Schicht 5:** Ein Spielertyp ist systematisch zu billig oder teuer, und die Ursache ist die Anzeige. Abgrenzung: Gleiche Anzeige bringt je Typ deutlich verschieden viel. Liegt es dagegen am Preis an sich (Alter, Vertrag, Herkunft), löst Schicht 5 es selbst.
+- **Schicht 7:** Die KI baut über Jahre nur einen Typ auf.
+- **Schicht 10:** Matthias merkt, dass die Stärke „lügt“. Zurück nach 8 nur, wenn eine Leitplanke verletzt ist. Sonst ist es die gewollte Tiefe aus E8.1.
+- **Teil 2:** Trifft die Vorschau nicht, ändern sich nur ihre Schwellen.
+
+### 7 Einsortiert
+
+- **T-13:** Der Teil „Anzeige-Gewichte aus P-26 E16“ wird hier erledigt. Der Rest von T-13 ist die ganze Runde (Umgang mit den alten T-Einträgen am Ende).
+- **B19-Rest:** Torhüter-Gewichte.
+- **B20-Rest:** Torhüteranteil, Gewichte der Plätze.
+- **E16 „Nicht gebaut, zur Entscheidung“.**
+- **Nicht hier:**
+  - A-46 → Schicht 5;
+  - A-16 (Spielertyp im Profil) bleibt bei K-03 (Release 2);
+  - O-51 → Schicht 2/3.
+
+---
+
 ## Vorgemerkt für spätere Schichten
 
 - **Schicht 6/7 (P-23-Test, 16.12.2026):**
