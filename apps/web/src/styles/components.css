@@ -248,7 +248,8 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .loadweek.braked { background-image: repeating-linear-gradient(135deg, rgba(3, 34, 42, 0.55) 0 4px, transparent 4px 8px); }
 .ph-build { --ph: var(--goal); } .ph-hold { --ph: #5b7397; } .ph-peak { --ph: var(--ice); } .ph-recover { --ph: var(--good); }
 .loadlegend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-.loadlegend span[class^='ph-'] .loadicon { background: var(--ph); color: #03222a; border-color: transparent; }
+.loadlegend span[class^='ph-'] { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 3px; border-bottom: 3px solid var(--ph); }
+.loadlegend span[class^='ph-'] .loadicon { width: 20px; height: 20px; }
 .loadpick { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
 .loadbrake { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--warn); background: var(--panel-2); }
 .loadgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--panel-2); }
@@ -260,9 +261,10 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .loadoutlook li { display: flex; justify-content: space-between; } .loadoutlook li.red span { color: var(--goal); font-weight: 700; }
 .loadicon { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; flex: none; border: 1px solid var(--muted); font-family: var(--cond); font-weight: 800; font-size: 0.8em; line-height: 1; }
 .loadicon.img { border: 0; } .loadicon.img img { width: 100%; height: 100%; }
-.loadlevel { padding: 0; border: 0; background: none; cursor: pointer; color: var(--muted); flex: none; }
-.loadlevel.lv-dosed { color: var(--warn); } .loadlevel.lv-rest { color: var(--goal); } .loadlevel.lv-protected { color: var(--ice); }
-.loadlevel.lv-dosed .loadicon, .loadlevel.lv-rest .loadicon, .loadlevel.lv-protected .loadicon { border-color: currentColor; }
+.loadlevel { padding: 2px; border: 1px solid transparent; background: none; cursor: pointer; color: var(--muted); flex: none; line-height: 0; }
+.loadlevel .loadicon { width: 24px; height: 24px; font-size: 13px; }
+.loadlevel.lv-full { opacity: 0.6; } .loadlevel.lv-full:hover { opacity: 1; }
+.loadlevel.lv-dosed { border-color: var(--warn); background: rgba(255, 190, 60, 0.14); } .loadlevel.lv-rest { border-color: var(--goal); background: rgba(255, 80, 80, 0.14); } .loadlevel.lv-protected { border-color: var(--ice); background: rgba(62, 230, 242, 0.12); }
 .rot-tag { border-color: var(--warn); color: var(--warn); }
 @media (max-width: 900px) { .loadgrid { grid-template-columns: 1fr; } }
 
