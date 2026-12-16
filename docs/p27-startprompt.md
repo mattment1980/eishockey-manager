@@ -6,9 +6,8 @@ Du baust mit mir das Paket P-27 im Projekt Pro Hockey Manager. Es behebt vor der
 
 1. `main` von `mattment1980/eishockey-manager` holen. Lesen: `CLAUDE.md`, `docs/arbeitsstand.md`, `docs/uebergabe.md`.
 2. Lesen: `docs/t14-testkonzept.md`, Teil A (Vorgaben dieses Pakets), dazu im Backlog `docs/backlog.csv` die Einträge P-27, B-21, B-25, O-57, O-62 vollständig.
-3. **Startzeitpunkt prüfen:** P-27 ist Spiellogik. Im Arbeitsstand darf es nur eine Zeile „Spiellogik“ geben, und die hält P-23.
-   - Ist P-23 noch nicht gemergt: mich fragen, ob du parallel auf eigenem Zweig arbeiten darfst. Dabei die Kollisionsstellen nennen: P-23 ändert vermutlich `data/transition.ts` und Schema/Config.
-4. Im Arbeitsstand eintragen (Art „Spiellogik“ bzw. nach meiner Freigabe „Bau parallel“, Kennung P-27, Zweig `p27-vorarbeit-t14` von `origin/main`) und sofort nach `main`.
+3. **Startzeitpunkt:** P-27 startet erst, wenn P-23 fertig, gemergt und deployt ist (Matthias 16.12.2026). Prüfen: Die Zeile „Spiellogik“ im Arbeitsstand ist frei. Hält P-23 sie noch, nicht anfangen, sondern mir Bescheid geben.
+4. Im Arbeitsstand eintragen (Art „Spiellogik“, Kennung P-27, Zweig `p27-vorarbeit-t14` von `origin/main`) und sofort nach `main`.
 
 ## Umfang
 
