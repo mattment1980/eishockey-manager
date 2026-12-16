@@ -29,7 +29,7 @@ import { markSiteNotice, mothballVenue, orderGroundsBuild, orderVenueBuild, setG
 import { extendUp, mothballAcademy, orderBuild, poachTalent, reopenAcademy, resolveApproach, sendDown, setBreadth, setEquipment, setFocus, setHelpers, setHousing, setYouthKeep, tempUp } from '../academy/index.ts';
 import { resolvePending } from './eventWeek.ts';
 import { setSeasonPlan } from '../finance/index.ts';
-import { clubOf, contractedTo, toggleImportRelease } from '../base/index.ts';
+import { INPUT_MSG, clubOf, contractedTo, toggleImportRelease } from '../base/index.ts';
 import { prepareMatchday } from './matchday.ts';
 import { submitOffer, withdrawOffer } from '../market/index.ts';
 import type { World } from '@ehm/schema';
@@ -126,6 +126,8 @@ export interface CommandResult<K extends CommandName = CommandName> {
   error?: string;
   /** Antwort der Regel für die Anzeige (z. B. Reaktion auf ein Vertragsangebot); bei einfachen Eingaben die neue Welt */
   reply: ReturnType<(typeof COMMANDS)[K]> | null;
+  /** nur bei einem abgefangenen Absturz: Fehlertext für Prüfwerkzeuge (Affentest); der Manager sieht `error` */
+  crash?: string;
 }
 export const COMMAND_NAMES = Object.keys(COMMANDS) as CommandName[];
 
@@ -133,7 +135,11 @@ export const COMMAND_NAMES = Object.keys(COMMANDS) as CommandName[];
 export function runCommand<K extends CommandName>(world: World, clubId: string | null, name: K, ...args: CommandArgs<K>): CommandResult<K> {
   const fn = COMMANDS[name] as unknown as ((w: World, clubId: string, ...a: unknown[]) => Out) & { noClub?: boolean };
   if (!clubId && !fn.noClub) return { world, error: 'Kein Verein gewählt.', reply: null };
-  const out = fn(world, clubId ?? '', ...args);
+  // Absturz-Netz (T-14 E1.4): die Prüfung der Werte steht in jeder Eingabe; was sie übersieht, darf den Spielstand nicht treffen
+  let out: Out;
+  try { out = fn(world, clubId ?? '', ...args); } catch (e) {
+    return { world, error: INPUT_MSG.crash, reply: null, crash: String((e as Error)?.stack ?? e).split('\n').slice(0, 3).join(' | ') };
+  }
   const reply = out as ReturnType<(typeof COMMANDS)[K]>;
   if (out && typeof out === 'object' && 'clubs' in out) return { world: out as World, reply };
   const r = out as { world?: World; error?: string };

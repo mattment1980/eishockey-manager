@@ -1,4 +1,5 @@
 import { clubOf, p12On } from '../base/index.ts';
+import { INPUT_MSG, type Refused, isDay, refuseInput } from '../base/index.ts';
 import { outsidePressures } from '../team/index.ts';
 import type { World, Fixture, TestGame } from '@ehm/schema';
 import { humanComp } from '../base/index.ts';
@@ -59,7 +60,11 @@ export function testBlocked(world: World, clubId: string, date: string): string 
   return null;
 }
 
-export function scheduleTest(world: World, clubId: string, date: string, opponent: string, home: boolean): World {
+export function scheduleTest(world: World, clubId: string, date: string, opponent: string, home: boolean): World;
+export function scheduleTest(world: World, clubId: string, date: string, opponent: string, home: boolean): World | Refused {
+  if (!isDay(date)) return refuseInput(world, INPUT_MSG.date);
+  if (typeof home !== 'boolean') return refuseInput(world);
+  if (opponent === clubId || !clubOf(world, opponent)) return refuseInput(world, INPUT_MSG.unknown);
   if (testBlocked(world, clubId, date)) return world;
   return setTests(world, clubId, [...tests(world, clubId), { id: `t${date.replace(/-/g, '')}`, date, opponent, home, result: null, attendance: 0 }]);
 }

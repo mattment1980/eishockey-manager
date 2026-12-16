@@ -189,6 +189,7 @@ for (let i = 1; i <= STEPS; i++) {
     done.push(`${name}(${short(a).slice(1, -1)})${wrongType ? ' [falscher Typ]' : ''}`);
     try {
       const r = (runCommand as (w: World, c: string, n: CommandName, ...x: unknown[]) => { world: World; error?: string })(w, me, name, ...a);
+      if ((r as { crash?: string }).crash) throw new Error((r as { crash?: string }).crash);
       if (r.error) s.errors++;
       else if (r.world === w) { s.silent++; silentEx[name] ??= short(a); }
       w = r.world;

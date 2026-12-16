@@ -1,4 +1,5 @@
 /** Stadion: Dauerkarten */
+import { INPUT_MSG, type Refused, isNum, isOneOf, refuseInput } from '../../base/index.ts';
 import { fixturesOfClub, levelOfClub } from '../../base/index.ts';
 import { bookExpense } from '../../base/index.ts';
 import { clamp } from '../../base/index.ts';
@@ -33,7 +34,10 @@ export function seasonTicketOffer(world: World, club: Club, discount: number, ca
 }
 
 /** Dauerkarten-Bedingungen festlegen (vor dem Verkauf) */
-export function setSeasonTicketTerms(world: World, clubId: string, discount: number, campaign: keyof typeof ST.ST_CAMPAIGN): World {
+export function setSeasonTicketTerms(world: World, clubId: string, discount: number, campaign: keyof typeof ST.ST_CAMPAIGN): World;
+export function setSeasonTicketTerms(world: World, clubId: string, discount: number, campaign: keyof typeof ST.ST_CAMPAIGN): World | Refused {
+  if (!isNum(discount)) return refuseInput(world, INPUT_MSG.number);
+  if (!isOneOf(campaign, Object.keys(ST.ST_CAMPAIGN))) return refuseInput(world);
   return { ...world, clubs: world.clubs.map((c) => (c.id === clubId && c.stadium.seasonTickets.season !== world.season ? { ...c, stadium: { ...c.stadium, seasonTickets: { ...c.stadium.seasonTickets, discount: clamp(discount, 0, 0.4), campaign } } } : c)) };
 }
 

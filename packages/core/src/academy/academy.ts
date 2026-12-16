@@ -7,7 +7,8 @@
 import { revenueOf } from '../base/index.ts';
 import type { BasisTeam, LeagueTeam, Club, ClubAcademy, EquipmentLevel, Housing, Player, Staff, TeamStrength, World, YouthBreadth, YouthFocus, YouthTeam } from '@ehm/schema';
 import { Rng } from '../base/index.ts';
-import { HousingSchema } from '@ehm/schema';
+import { AcademyBuildSchema, EquipmentLevelSchema, HousingSchema, YouthBreadthSchema, YouthFocusSchema } from '@ehm/schema';
+import { INPUT_MSG, type Refused, isNum, isOneOf, refuseInput } from '../base/index.ts';
 import { ACADEMY as A, BASIS, YOUTH_FOCUS as FOCUS } from '../config/youth.ts';
 import { COSTS } from '../config/economy.ts';
 import { addDays, daysBetween } from '../base/index.ts';
@@ -120,8 +121,11 @@ export function dropoutChance(world: World, club: Club, p: Player): number {
     * (p.hidden.potential < A.DROPOUT_LOW_POT ? A.DROPOUT_LOW_POT_FACTOR : 1) * (!isHuman(club) || coachOf(world, club.id, team) ? 1 : A.DROPOUT_NO_COACH);
 }
 
-export const setHelpers = (world: World, clubId: string, helpers: number): World =>
-  updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, helpers: Math.max(0, Math.min(20, Math.round(helpers))) } }));
+export function setHelpers(world: World, clubId: string, helpers: number): World;
+export function setHelpers(world: World, clubId: string, helpers: number): World | Refused {
+  if (!isNum(helpers)) return refuseInput(world, INPUT_MSG.number);
+  return updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, helpers: Math.max(0, Math.min(20, Math.round(helpers))) } }));
+}
 
 /** Entwicklungs-Index 1–20 (Faktor ≈ 0,7 → 1, ≈ 1,4 → 20; Mittel aus U17 und U20) */
 export function devIndex(world: World, club: Club): number {
@@ -229,6 +233,7 @@ export function buildReady(date: string): string {
 
 /** Bau in Auftrag geben (Eingabe): Rate ab der Saison der Fertigstellung, LOAN_YEARS Jahre */
 export function orderBuild(world: World, clubId: string, kind: BuildKind): { world: World; error?: string } {
+  if (!isOneOf(kind, AcademyBuildSchema.shape.kind.options)) return refuseInput(world);
   const club = clubOf(world, clubId);
   if (!club) return { world, error: 'Verein fehlt' };
   const next = nextBuild(club, kind);
@@ -269,7 +274,9 @@ export function finishBuilds(world: World, date: string): World {
 }
 
 /** Wohnraum ohne Bau ändern (Gastfamilien an/aus; ein Internat kann man schließen, die Rate läuft weiter) */
-export function setHousing(world: World, clubId: string, housing: Housing): World {
+export function setHousing(world: World, clubId: string, housing: Housing): World;
+export function setHousing(world: World, clubId: string, housing: Housing): World | Refused {
+  if (!isOneOf(housing, HousingSchema.options)) return refuseInput(world);
   return updateClub(world, clubId, (c) => {
     const cur = HOUSING.indexOf(c.academy.housing);
     const to = HOUSING.indexOf(housing);
@@ -337,8 +344,11 @@ export function reopenAcademy(world: World, clubId: string, kind: BuildKind): { 
   return { world: updateClub(world, clubId, (c) => book({ ...c, academy: { ...c.academy, builds: [...c.academy.builds, { kind, to, ready, reopen: true }] } }, monthKey(world.date), 'build', -fee, 'cash')) };
 }
 
-export const setEquipment = (world: World, clubId: string, equipment: EquipmentLevel): World =>
-  updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, equipment } }));
+export function setEquipment(world: World, clubId: string, equipment: EquipmentLevel): World;
+export function setEquipment(world: World, clubId: string, equipment: EquipmentLevel): World | Refused {
+  if (!isOneOf(equipment, EquipmentLevelSchema.options)) return refuseInput(world);
+  return updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, equipment } }));
+}
 
 // ── Vereinsleben ───────────────────────────────────────────────────────────
 
@@ -389,8 +399,11 @@ export const isTempUp = (p: Player) => !!p.youth?.upUntil;
 // ── Kaderplanung und Anzeige ───────────────────────────────────────────────
 
 /** Kaderplanung: Spieler übernehmen (true) oder nicht (false) */
-export const setYouthKeep = (world: World, clubId: string, playerId: string, keep: boolean): World =>
-  ({ ...world, players: world.players.map((p) => (p.id === playerId && p.youth && p.youthClub === clubId ? { ...p, youth: { ...p.youth, keep } } : p)) });
+export function setYouthKeep(world: World, clubId: string, playerId: string, keep: boolean): World;
+export function setYouthKeep(world: World, clubId: string, playerId: string, keep: boolean): World | Refused {
+  if (typeof keep !== 'boolean') return refuseInput(world);
+  return ({ ...world, players: world.players.map((p) => (p.id === playerId && p.youth && p.youthClub === clubId ? { ...p, youth: { ...p.youth, keep } } : p)) });
+}
 
 /**
  * Sterne-Einschätzung des eigenen Nachwuchsleiters: gute Jugendscouts schätzen genau, schwache liegen bis zu
@@ -428,7 +441,9 @@ export function focusBlend<T extends Record<string, number> | number[]>(club: Cl
 }
 
 /** Schwerpunkt wechseln (Eingabe): der bisherige wirkt noch, bis die Umstellung durch ist */
-export function setFocus(world: World, clubId: string, focus: YouthFocus): World {
+export function setFocus(world: World, clubId: string, focus: YouthFocus): World;
+export function setFocus(world: World, clubId: string, focus: YouthFocus): World | Refused {
+  if (!isOneOf(focus, YouthFocusSchema.options)) return refuseInput(world);
   return updateClub(world, clubId, (c) => {
     if (c.academy.focus === focus) return c;
     // mitten in einer Umstellung: der überwiegende Schwerpunkt gilt als bisheriger
@@ -436,8 +451,11 @@ export function setFocus(world: World, clubId: string, focus: YouthFocus): World
     return { ...c, academy: { ...c.academy, focusPrev: prev === focus ? c.academy.focus : prev, focus, focusSince: world.season } };
   });
 }
-export const setBreadth = (world: World, clubId: string, breadth: YouthBreadth): World =>
-  updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, breadth } }));
+export function setBreadth(world: World, clubId: string, breadth: YouthBreadth): World;
+export function setBreadth(world: World, clubId: string, breadth: YouthBreadth): World | Refused {
+  if (!isOneOf(breadth, YouthBreadthSchema.options)) return refuseInput(world);
+  return updateClub(world, clubId, (c) => ({ ...c, academy: { ...c.academy, breadth } }));
+}
 
 // ── Basis-Teams U9–U15 (S-01b) ─────────────────────────────────────────────
 

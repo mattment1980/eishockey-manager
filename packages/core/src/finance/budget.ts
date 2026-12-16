@@ -2,6 +2,8 @@
  * Saisonkalkulation (Wunsch Matthias 30.11.2026): Planwerte je Kategorie aus Annahmen, Ist aus dem Monatsbuch,
  * Hochrechnung = Ist + Rest der Saison nach denselben Annahmen. Formeln wie in economy.ts / stadium (gleiche Grundlagen).
  */
+import { type Refused, fitsSchema, isRecord, refuseInput } from '../base/index.ts';
+import { SeasonPlanSchema } from '@ehm/schema';
 import { EVT } from '../config/events.ts';
 import { logeIncome } from '../arena/index.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
@@ -174,7 +176,9 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
 }
 
 /** Annahmen ändern oder festschreiben (Eingabe des Managers, `fix` speichert die Planwerte) */
-export function setSeasonPlan(world: World, clubId: string, a: PlanAssumptions, fix: boolean): World {
+export function setSeasonPlan(world: World, clubId: string, a: PlanAssumptions, fix: boolean): World;
+export function setSeasonPlan(world: World, clubId: string, a: PlanAssumptions, fix: boolean): World | Refused {
+  if (typeof fix !== 'boolean' || !isRecord(a) || !fitsSchema(SeasonPlanSchema.pick({ attendance: true, playoffs: true, bonus: true, reserve: true }).required(), a)) return refuseInput(world);
   const club = clubOf(world, clubId);
   if (!club || club.finances.plan?.fixedOn) return world;
   const calc = fix ? seasonCalc(world, clubId, a) : null;

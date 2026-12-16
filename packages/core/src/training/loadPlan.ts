@@ -1,4 +1,5 @@
 import type { Club, LoadPhase, LoadPlanEntry, TrainingIntensity, World } from '@ehm/schema';
+import { INPUT_MSG, type Refused, isDay, refuseInput } from '../base/index.ts';
 import { LOAD_PHASES } from '@ehm/schema';
 import { addDays, compOf, fixturesOfClub, gamesInWeek, mondayOf, updateClub } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
@@ -106,7 +107,9 @@ export function resetLoadPlanToCoach(world: World, clubId: string): World {
 }
 
 /** Eingabe: Bremse des Co-Trainers für die Woche `start` zurücknehmen (`off`) oder wieder zulassen */
-export function setBrake(world: World, clubId: string, start: string, off: boolean): World {
+export function setBrake(world: World, clubId: string, start: string, off: boolean): World;
+export function setBrake(world: World, clubId: string, start: string, off: boolean): World | Refused {
+  if (typeof off !== 'boolean' || (off && !isDay(start))) return refuseInput(world, off ? INPUT_MSG.date : INPUT_MSG.choice);
   return updateClub(world, clubId, (c) => {
     const { brakeOff: _drop, ...training } = c.training;
     return { ...c, training: off ? { ...training, brakeOff: mondayOf(start) } : training };

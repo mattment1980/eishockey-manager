@@ -4,10 +4,13 @@
  * Jede Funktion ändert nur den Verein `clubId` bzw. dessen Spieler/Staff; ohne Verein bleibt die Welt unverändert.
  */
 import type { ClubBusiness, ClubStadium, StandValues, TerminPlan, Training, World } from '@ehm/schema';
+import { ClubBusinessSchema, ClubSponsorsSchema, ClubStadiumSchema, StandValuesSchema, TerminPlanSchema, TrainingSchema } from '@ehm/schema';
+import { INPUT_MSG, type Refused, clubOf, fitsSchema, isOneOf, isRecord, refuseInput } from '../base/index.ts';
+import { REGIONS } from '../people/index.ts';
 import { bizOf } from '../business/index.ts';
 import { updateClub, playsFor, contractedTo } from '../base/index.ts';
 import { chooseInjuryPlay } from '../training/index.ts';
-import { changePrices } from '../arena/index.ts';
+import { ACTIONS, changePrices } from '../arena/index.ts';
 import { OFFSEASON_PHASES } from '../season/index.ts';
 import { autoDecide } from '../marketing/index.ts';
 import { businessManager } from '../people/index.ts';
@@ -18,8 +21,12 @@ type ClubId = string | null | undefined;
 /** Aufstellung setzen */
 
 /** Training ändern (Wochenplan, Einzeltraining, Co-Trainer-Regel) */
-export const setTraining = (w: World, clubId: ClubId, patch: Partial<Training>): World =>
-  updateClub(w, clubId, (c) => ({ ...c, training: { ...c.training, ...patch } }));
+export function setTraining(w: World, clubId: ClubId, patch: Partial<Training>): World;
+export function setTraining(w: World, clubId: ClubId, patch: Partial<Training>): World | Refused {
+  const club = clubOf(w, clubId ?? '');
+  if (!isRecord(patch) || (club && !fitsSchema(TrainingSchema, { ...club.training, ...patch }))) return refuseInput(w);
+  return updateClub(w, clubId, (c) => ({ ...c, training: { ...c.training, ...patch } }));
+}
 
 /** Angeschlagenen Spieler des Vereins einsetzen (true) oder schonen (false) */
 export const setInjuryPlay = (w: World, clubId: ClubId, playerId: string, play: boolean): World => {
@@ -36,17 +43,24 @@ export function toggleWatch(w: World, clubId: ClubId, playerId: string): World {
 }
 
 /** Einsatzregion eines eigenen Scouts */
-export const setScoutRegion = (w: World, clubId: ClubId, scoutId: string, region: string): World => ({
-  ...w,
-  staff: w.staff.map((x) => (x.id === scoutId && contractedTo(x, clubId) ? { ...x, region } : x)),
-});
+export function setScoutRegion(w: World, clubId: ClubId, scoutId: string, region: string): World;
+export function setScoutRegion(w: World, clubId: ClubId, scoutId: string, region: string): World | Refused {
+  if (!isOneOf(region, REGIONS)) return refuseInput(w);
+  return { ...w, staff: w.staff.map((x) => (x.id === scoutId && contractedTo(x, clubId) ? { ...x, region } : x)) };
+}
 
 /** Termine der nächsten Woche */
-export const setTermine = (w: World, clubId: ClubId, plan: TerminPlan[]): World =>
-  updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan } }));
+export function setTermine(w: World, clubId: ClubId, plan: TerminPlan[]): World;
+export function setTermine(w: World, clubId: ClubId, plan: TerminPlan[]): World | Refused {
+  if (!Array.isArray(plan) || !plan.every((t) => fitsSchema(TerminPlanSchema, t))) return refuseInput(w);
+  return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan } }));
+}
 
 /** Sponsoren-Leitlinie; übernimmt der Geschäftsführer, entscheidet er offene Angebote sofort */
-export function setSponsorPolicy(w: World, clubId: ClubId, patch: { delegate?: boolean; strategy?: 'safe' | 'balanced' | 'bonus' }): World {
+export function setSponsorPolicy(w: World, clubId: ClubId, patch: { delegate?: boolean; strategy?: 'safe' | 'balanced' | 'bonus' }): World;
+export function setSponsorPolicy(w: World, clubId: ClubId, patch: { delegate?: boolean; strategy?: 'safe' | 'balanced' | 'bonus' }): World | Refused {
+  const club = clubOf(w, clubId ?? '');
+  if (!isRecord(patch) || (club && !fitsSchema(ClubSponsorsSchema, { ...club.sponsors, ...patch }))) return refuseInput(w);
   let x = updateClub(w, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, ...patch } }));
   if (clubId && patch.delegate && businessManager(x, clubId)) x = autoDecide(x, clubId, 'gm');
   return x;
@@ -66,12 +80,16 @@ export function ticketPricesLocked(w: World, clubId: ClubId): boolean {
 }
 const PRICES_LOCKED = 'Die Ticketpreise stehen bis zum Saisonende fest – ändern kannst du sie wieder in der Sommerpause.';
 export const setTicketPrices = (w: World, clubId: ClubId, prices: StandValues): World | { world: World; error: string } =>
-  ticketPricesLocked(w, clubId) ? { world: w, error: PRICES_LOCKED } : updateClub(w, clubId, (c) => changePrices(c, prices));
+  !fitsSchema(StandValuesSchema, prices) || !Object.values(prices).every((v) => Number.isFinite(v)) ? refuseInput(w, INPUT_MSG.number)
+  : ticketPricesLocked(w, clubId) ? { world: w, error: PRICES_LOCKED } : updateClub(w, clubId, (c) => changePrices(c, prices));
 
 export type StadiumPatch = Partial<Pick<ClubStadium, 'playoffSurcharge' | 'topSurcharge' | 'shop' | 'delegate' | 'strategy' | 'autoActions'>> & { catering?: Partial<Pick<ClubStadium['catering'], 'level' | 'pricing'>> };
 
 /** Stadion-Einstellungen; Preise gelten die ganze Saison, auch nach Übergabe an den Geschäftsführer (P-09 E26) */
 export function setStadiumOptions(w: World, clubId: ClubId, patch: StadiumPatch): World | { world: World; error: string } {
+  if (!isRecord(patch) || (patch.catering !== undefined && !isRecord(patch.catering))) return refuseInput(w);
+  const club = clubOf(w, clubId ?? '');
+  if (club && !fitsSchema(ClubStadiumSchema, { ...club.stadium, ...patch, catering: { ...club.stadium.catering, ...(patch.catering ?? {}) } })) return refuseInput(w);
   // P-09 E26 (Matthias 08.12.2026): Playoff- und Topspiel-Aufschlag gehören zur Preisstruktur der Saison und sind mit den Preisen gesperrt
   if ((patch.playoffSurcharge !== undefined || patch.topSurcharge !== undefined) && ticketPricesLocked(w, clubId)) return { world: w, error: PRICES_LOCKED };
   const x = updateClub(w, clubId, (c) => ({ ...c, stadium: { ...c.stadium, ...patch, catering: { ...c.stadium.catering, ...(patch.catering ?? {}) } } }));
@@ -79,12 +97,15 @@ export function setStadiumOptions(w: World, clubId: ClubId, patch: StadiumPatch)
 }
 
 /** Spieltagsaktion für ein Heimspiel (null = keine) */
-export const setMatchdayAction = (w: World, clubId: ClubId, fixtureId: string, actionId: string | null): World =>
-  updateClub(w, clubId, (c) => {
+export function setMatchdayAction(w: World, clubId: ClubId, fixtureId: string, actionId: string | null): World;
+export function setMatchdayAction(w: World, clubId: ClubId, fixtureId: string, actionId: string | null): World | Refused {
+  if (typeof fixtureId !== 'string' || (actionId !== null && !ACTIONS.some((a) => a.id === actionId))) return refuseInput(w);
+  return updateClub(w, clubId, (c) => {
     const actions = { ...c.stadium.actions };
     if (actionId) actions[fixtureId] = actionId; else delete actions[fixtureId];
     return { ...c, stadium: { ...c.stadium, actions } };
   });
+}
 
 /** Spieltagsaktion mit Pflichttermin: für welchen Sponsor-Vertrag sie zählt */
 export const setActionSponsor = (w: World, clubId: ClubId, fixtureId: string, dealId: string): World =>
@@ -99,7 +120,14 @@ export const markMagazine = (w: World, clubId: ClubId, no: number, what: 'seen' 
 
 /** Betrieb & Geschäftsstelle (S-02b): Abteilungen, Medienteam, Läden, Sicherheitsdienst, Reisen, Ausrüstung (wirkt ab sofort) */
 export type BusinessPatch = Partial<Pick<ClubBusiness, 'media' | 'security' | 'travel' | 'equipment'>> & { office?: Partial<ClubBusiness['office']>; shops?: Partial<ClubBusiness['shops']> };
-export function setBusiness(w: World, clubId: ClubId, patch: BusinessPatch): World {
+export function setBusiness(w: World, clubId: ClubId, patch: BusinessPatch): World;
+export function setBusiness(w: World, clubId: ClubId, patch: BusinessPatch): World | Refused {
+  if (!isRecord(patch) || (patch.office !== undefined && !isRecord(patch.office)) || (patch.shops !== undefined && !isRecord(patch.shops))) return refuseInput(w);
+  const club = clubOf(w, clubId ?? '');
+  if (club) {
+    const b = bizOf(club);
+    if (!fitsSchema(ClubBusinessSchema, { ...b, ...patch, office: { ...b.office, ...patch.office }, shops: { ...b.shops, ...patch.shops } })) return refuseInput(w);
+  }
   return updateClub(w, clubId, (c) => {
     const b = bizOf(c);
     const office = { ...b.office, ...patch.office };
@@ -127,4 +155,4 @@ export const markDevReportSeen = (w: World, clubId: ClubId, kind: 'review' | 'at
 
 /** Fenster eines Sommer-Termins gesehen (Z-6; Schlüssel „Datum:Termin“) */
 export const markTerminSeen = (w: World, clubId: ClubId, key: string): World =>
-  clubId && !summerOf(w, clubId).seen.includes(key) ? setSummer(w, clubId, (x) => ({ ...x, seen: [...x.seen, key].slice(-80) })) : w;
+  typeof key === 'string' && clubId && !summerOf(w, clubId).seen.includes(key) ? setSummer(w, clubId, (x) => ({ ...x, seen: [...x.seen, key].slice(-80) })) : w;

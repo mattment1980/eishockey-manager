@@ -1,4 +1,6 @@
 /** Stadion: Catering (Eigenbetrieb/Pächter) und Fanshop */
+import { type Refused, isOneOf, refuseInput } from '../../base/index.ts';
+import { ClubStadiumSchema } from '@ehm/schema';
 import { marketingShop } from '../../business/index.ts';
 import { outletsMonth } from '../../business/index.ts';
 import { cateringLevelOf, kioskLease, kioskWait, vipSpend } from '../../base/index.ts';
@@ -57,7 +59,9 @@ export function shopMonth(world: World, club: Club, month: string): { revenue: n
 export const cateringSwitchNow = (world: World, club: Club) => !!world.offseason || club.stadium.games.length === 0;
 
 /** Betriebsmodell wählen (sofort oder zur nächsten Saison) */
-export function setCateringMode(world: World, clubId: string, mode: 'own' | 'lease'): World {
+export function setCateringMode(world: World, clubId: string, mode: 'own' | 'lease'): World;
+export function setCateringMode(world: World, clubId: string, mode: 'own' | 'lease'): World | Refused {
+  if (!isOneOf(mode, ClubStadiumSchema.shape.catering.removeDefault().shape.mode.removeDefault().unwrap().options)) return refuseInput(world);
   return {
     ...world,
     clubs: world.clubs.map((c) => {

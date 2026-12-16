@@ -1,4 +1,6 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
+import { INPUT_MSG, fitsSchema } from '../base/index.ts';
+import { TermsSchema } from '@ehm/schema';
 import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
@@ -120,8 +122,11 @@ export function checkLimits(world: World, p: Player, clubId: string, forSeason: 
 }
 
 /** Angebot abgeben (oder ersetzen) und sofortige Reaktion des Spielers erhalten. */
-export function submitOffer(world: World, playerId: string, clubId: string, terms: Terms): { world: World; response: OfferResponse } {
-  const p = playerIndex(world).get(playerId)!;
+export function submitOffer(world: World, playerId: string, clubId: string, terms: Terms): { world: World; response: OfferResponse; error?: string } {
+  const p0 = playerIndex(world).get(playerId);
+  if (!p0) return { world, error: INPUT_MSG.unknown, response: { kind: 'invalid', text: INPUT_MSG.unknown } };
+  if (!fitsSchema(TermsSchema, terms)) return { world, error: INPUT_MSG.number, response: { kind: 'invalid', text: INPUT_MSG.number } };
+  const p = p0;
   const av = availability(world, p, clubId, !!terms.fromNext);
   if (!av.ok) return { world, response: { kind: 'blocked', text: `${p.lastName} ${av.reason}.` } };
   const limit = checkLimits(world, p, clubId, av.forSeason, terms);
