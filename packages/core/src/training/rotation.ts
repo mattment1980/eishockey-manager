@@ -1,4 +1,5 @@
 import type { Club, LoadLevel, Matchplan, Player, Position, Rotation, World } from '@ehm/schema';
+import { isRecord, refuseInput } from '../base/index.ts';
 import { LOAD_LEVELS } from '@ehm/schema';
 import { clamp, coachGrid, compOf, estimatedRating, freshOf, isAvailable, isHuman, mondayOf, playClubId, squadOf, updateClub } from '../base/index.ts';
 import { D_SLOTS, F_SLOTS, coverCheck, sanitizePlan, slotPick } from '../lineup/index.ts';
@@ -129,6 +130,7 @@ export function clearRest(world: World, clubIds: ReadonlySet<string>): World {
 
 /** Eingabe: Rotationsregel des Vereins (Schwellen in % Frische; `auto`: der Co-Trainer rotiert von selbst) */
 export function setRotationRule(world: World, clubId: string, rule: Partial<Rotation>): { world: World; error?: string } {
+  if (!isRecord(rule)) return refuseInput(world);
   const club = world.clubs.find((c) => c.id === clubId);
   if (!club) return { world, error: 'Verein nicht gefunden.' };
   const cur = rotationOf(club);

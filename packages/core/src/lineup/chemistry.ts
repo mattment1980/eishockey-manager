@@ -1,4 +1,5 @@
 import type { World, Player, Club, TraitId, Fixture } from '@ehm/schema';
+import { INPUT_MSG, type Refused, refuseInput } from '../base/index.ts';
 import { p12On, setSummer } from '../base/index.ts';
 import { lockerMorale } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
@@ -71,7 +72,9 @@ export function captainOf(world: World, club: Club): Player | null {
 }
 
 export { CAPTAIN_PICK };
-export function chooseCaptain(world: World, clubId: string, playerId: string | null): World {
+export function chooseCaptain(world: World, clubId: string, playerId: string | null): World;
+export function chooseCaptain(world: World, clubId: string, playerId: string | null): World | Refused {
+  if (playerId !== null && !squadOf(world, clubId).some((p) => p.id === playerId)) return refuseInput(world, INPUT_MSG.unknown);
   const club = clubOf(world, clubId);
   if (!club?.matchplan) return world;
   const before = captainOf(world, club);

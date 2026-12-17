@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
+import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import type { Player } from '@ehm/schema';
 import { LAB } from '@ehm/data';
@@ -395,12 +395,12 @@ describe('Grundeigenschaften (P-12)', () => {
     const club = w.clubs.find((c) => c.id === c0.id)!;
     const sq = squadOf(w, club.id);
     const p = sq.find((x) => x.id !== club.matchplan!.captain)!;
-    const w1 = COMMANDS.suspendPlayer(w, club.id, p.id, 3);
+    const w1 = runCommand(w, club.id, 'suspendPlayer', p.id, 3).world;
     const p1 = w1.players.find((x) => x.id === p.id)!;
     expect(p1.suspended).toBe(3);
     expect(p1.condition.morale).toBeLessThan(p.condition.morale);
     expect(cabinPairs(w1, club.id).some((x: { a: { id: string }; b: { id: string } }) => x.a.id === p.id || x.b.id === p.id)).toBe(false);
-    expect(COMMANDS.liftSuspension(w1, club.id, p.id).players.find((x) => x.id === p.id)!.suspended).toBe(0);
+    expect(runCommand(w1, club.id, 'liftSuspension', p.id).world.players.find((x) => x.id === p.id)!.suspended).toBe(0);
     const old = sq.find((x) => x.id === club.matchplan!.captain)!;
     const w2 = COMMANDS.setMatchplan(w, club.id, { ...club.matchplan!, captain: p.id }).world;
     expect(w2.players.find((x) => x.id === p.id)!.condition.morale).toBeGreaterThan(p.condition.morale);

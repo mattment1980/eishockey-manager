@@ -8,6 +8,7 @@
  *   „Weiter“ hält an). Einzelspieler: nur melden; „selbst verpflichten“ kommt mit Multiplayer/Deadline Day.
  * Eingaben (Aufträge anlegen, ändern, löschen, verschieben, Meldungen gesehen) als `(world, clubId, …) => World`.
  */
+import { INPUT_MSG, type Refused, isRecord, refuseInput } from '../base/index.ts';
 import type { Player, Search, ScoutingState, World } from '@ehm/schema';
 import { SearchSchema } from '@ehm/schema';
 import { DIRECTOR } from '../config/scouting.ts';
@@ -26,6 +27,8 @@ import { contractedTo, rosterCount } from '../base/index.ts';
 export { DIRECTOR };
 
 const stateOf = (world: World, clubId: string): ScoutingState | undefined => world.scouting[clubId];
+/** Suchauftrag des Vereins (undefined = unbekannt) */
+const searchOf = (world: World, clubId: string, id: string) => stateOf(world, clubId)?.searches.find((x) => x.id === id);
 const setState = (world: World, clubId: string, f: (s: ScoutingState) => ScoutingState): World => {
   const st = stateOf(world, clubId);
   return st ? { ...world, scouting: { ...world.scouting, [clubId]: f(st) } } : world;
@@ -139,26 +142,39 @@ export function addSearch(world: World, clubId: string, input: Partial<Search>):
 }
 
 /** Suchauftrag ändern */
-export const updateSearch = (world: World, clubId: string, id: string, patch: Partial<Search>): World =>
-  setState(world, clubId, (s) => ({ ...s, searches: s.searches.map((x) => (x.id === id ? SearchSchema.parse({ ...x, ...patch, id }) : x)) }));
+export function updateSearch(world: World, clubId: string, id: string, patch: Partial<Search>): World;
+export function updateSearch(world: World, clubId: string, id: string, patch: Partial<Search>): World | Refused {
+  const cur = searchOf(world, clubId, id);
+  if (!cur) return refuseInput(world, INPUT_MSG.unknown);
+  const next = SearchSchema.safeParse({ ...cur, ...(isRecord(patch) ? patch : {}), id });
+  if (!isRecord(patch) || !next.success) return refuseInput(world);
+  return setState(world, clubId, (s) => ({ ...s, searches: s.searches.map((x) => (x.id === id ? next.data : x)) }));
+}
 
 /** Suchauftrag löschen (seine Kandidaten gehen aus der Liste der Scouts) */
-export const removeSearch = (world: World, clubId: string, id: string): World =>
-  setState(world, clubId, (s) => {
+export function removeSearch(world: World, clubId: string, id: string): World;
+export function removeSearch(world: World, clubId: string, id: string): World | Refused {
+  if (!searchOf(world, clubId, id)) return refuseInput(world, INPUT_MSG.unknown);
+  return setState(world, clubId, (s) => {
     const queue = { ...s.queue };
     delete queue[id];
     return { ...s, searches: s.searches.filter((x) => x.id !== id), queue };
   });
+}
 
 /** Priorität ändern: nach oben (−1) oder unten (+1) */
-export const moveSearch = (world: World, clubId: string, id: string, dir: -1 | 1): World =>
-  setState(world, clubId, (s) => {
+export function moveSearch(world: World, clubId: string, id: string, dir: -1 | 1): World;
+export function moveSearch(world: World, clubId: string, id: string, dir: -1 | 1): World | Refused {
+  if (dir !== -1 && dir !== 1) return refuseInput(world);
+  if (!searchOf(world, clubId, id)) return refuseInput(world, INPUT_MSG.unknown);
+  return setState(world, clubId, (s) => {
     const i = s.searches.findIndex((x) => x.id === id), j = i + dir;
     if (i < 0 || j < 0 || j >= s.searches.length) return s;
     const list = [...s.searches];
     [list[i], list[j]] = [list[j], list[i]];
     return { ...s, searches: list };
   });
+}
 
 /** Meldungen als gesehen markieren */
 export const markReportsSeen = (world: World, clubId: string): World =>

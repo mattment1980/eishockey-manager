@@ -10,6 +10,7 @@
  * Eingaben als core-Funktionen `(world, clubId) => …`; die KI nutzt sie bei Konto im Minus selbst (`aiBackerMonth`).
  * Stellschrauben: config/economy.ts BACKER.
  */
+import { INPUT_MSG, isNum } from '../base/index.ts';
 import type { Club, World } from '@ehm/schema';
 import { hash01, monthKey } from '../base/index.ts';
 import { BACKER } from '../config/economy.ts';
@@ -111,9 +112,11 @@ export function donationAmount(world: World, club: Club): number {
 }
 
 /** Geldgeber ansprechen. Ergebnis: neue Welt und Text (null = nicht möglich) */
-export function askBacker(world: World, clubId: string, action: BackerAction, amount?: number): { world: World; ok: boolean; text: string | null } {
+export function askBacker(world: World, clubId: string, action: BackerAction, amount?: number): { world: World; ok: boolean; text: string | null; error?: string } {
   const club = clubOf(world, clubId);
   const opt = club && backerOptions(world, club).find((o) => o.action === action);
+  if (club && !opt) return { world, ok: false, text: null, error: INPUT_MSG.choice };
+  if (amount !== undefined && !isNum(amount, 0)) return { world, ok: false, text: null, error: INPUT_MSG.number };
   if (!club || !opt?.available) return { world, ok: false, text: null };
   const month = monthKey(world.date);
   const roll = hash01(`${world.seed}:geldgeber:${clubId}:${action}:${world.season}`);

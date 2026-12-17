@@ -1,4 +1,5 @@
 import type { Club, World, Staff, StaffRole } from '@ehm/schema';
+import { INPUT_MSG, type Refused, isInt, isNum, refuseInput } from '../base/index.ts';
 import { summerOf, setSummer } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from '../base/index.ts';
@@ -67,6 +68,7 @@ export function staffLevel(world: World, clubId: string, role: StaffRole): numbe
 
 /** Einstellen: Vertrag über `seasons` Saisons zur Gehaltsforderung */
 export function hireStaff(world: World, clubId: string, staffId: string, seasons = 2): { world: World; error?: string } {
+  if (!isInt(seasons, 1, 3)) return refuseInput(world, INPUT_MSG.number);
   const s = world.staff.find((x) => x.id === staffId);
   if (!s || s.contract) return { world, error: 'nicht mehr verfügbar' };
   const count = world.staff.filter((x) => contractedTo(x, clubId) && x.role === s.role).length;
@@ -127,7 +129,9 @@ export function staffDemand(s: Staff, years = 1): number {
 }
 
 /** Verlängern um 1–3 Saisons zur Forderung (ab der nächsten Saison) */
-export function extendStaff(world: World, staffId: string, years: number): World {
+export function extendStaff(world: World, staffId: string, years: number): World;
+export function extendStaff(world: World, staffId: string, years: number): World | Refused {
+  if (!isNum(years)) return refuseInput(world, INPUT_MSG.number);
   const s = world.staff.find((x) => x.id === staffId);
   if (!s?.contract || s.contract.untilSeason > world.season) return world;
   const y = Math.min(3, Math.max(1, Math.round(years)));

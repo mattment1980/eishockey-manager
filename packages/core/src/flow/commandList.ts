@@ -67,8 +67,8 @@ export const COMMANDS = {
   coverLineup, markMagazine, setTraining, setInjuryPlay,
   // P-12 b5b: Kapitänswechsel mit Wirkung (ohne Schalter wie vorher); Suspendierung
   setMatchplan: setMatchplanP12,
-  suspendPlayer: (w: World, clubId: string, playerId: string, games: number) => (ownsPlayer(w, clubId, playerId) ? suspendPlayer(w, clubId, playerId, games) : w),
-  liftSuspension: (w: World, clubId: string, playerId: string) => (ownsPlayer(w, clubId, playerId) ? liftSuspension(w, clubId, playerId) : w),
+  suspendPlayer: (w: World, clubId: string, playerId: string, games: number) => (ownsPlayer(w, clubId, playerId) ? suspendPlayer(w, clubId, playerId, games) : refuse(w)),
+  liftSuspension: (w: World, clubId: string, playerId: string) => (ownsPlayer(w, clubId, playerId) ? liftSuspension(w, clubId, playerId) : refuse(w)),
   hireStaff,
   releaseStaff: ownStaff(releaseStaff),
   withdrawOffer: (w: World, clubId: string, playerId: string) => withdrawOffer(w, playerId, clubId),

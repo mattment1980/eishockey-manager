@@ -196,9 +196,11 @@ export function campEventView(world: World, clubId: string, id: string) {
   return { ev, ctx, state: st };
 }
 
-export function answerCampEvent(world: World, clubId: string, id: string, answerId: string): World {
+export function answerCampEvent(world: World, clubId: string, id: string, answerId: string): World;
+export function answerCampEvent(world: World, clubId: string, id: string, answerId: string): World | Refused {
   const v = campEventView(world, clubId, id);
   if (!v || v.state.result) return world;
+  if (!v.ev.answers.some((a) => a.id === answerId)) return refuseInput(world);
   const ans = v.ev.answers.find((a) => a.id === answerId) ?? v.ev.answers.find((a) => a.id === v.ev.fallback)!;
   const res = ans.resolve(v.ctx);
   const w = applyEffects(world, clubId, res.effects, v.ctx);

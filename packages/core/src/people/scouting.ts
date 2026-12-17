@@ -1,4 +1,5 @@
 import { knowledgeSd, estimate } from '../base/index.ts';
+import { INPUT_MSG, type Refused, refuseInput } from '../base/index.ts';
 import type { World, Player, ScoutingState, SkaterAttribute, GoalieAttribute, Staff } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
 import { daysBetween, hash01 } from '../base/index.ts';
@@ -115,9 +116,11 @@ export function updateScouting(world: World, newDate: string, results: { home: s
 }
 
 /** Liga zur Beobachtung hinzufügen/entfernen (Scouts arbeiten deren Spieler nach der Beobachtungsliste ab) */
-export function toggleScoutLeague(world: World, clubId: string, leagueId: string): World {
+export function toggleScoutLeague(world: World, clubId: string, leagueId: string): World;
+export function toggleScoutLeague(world: World, clubId: string, leagueId: string): World | Refused {
   const st = world.scouting[clubId];
   if (!st) return world;
+  if (!st.leagues.includes(leagueId) && !world.leagues.some((l) => l.id === leagueId)) return refuseInput(world, INPUT_MSG.unknown);
   const leagues = st.leagues.includes(leagueId) ? st.leagues.filter((x) => x !== leagueId) : [...st.leagues, leagueId];
   return { ...world, scouting: { ...world.scouting, [clubId]: { ...st, leagues } } };
 }

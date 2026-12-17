@@ -1,4 +1,5 @@
 import type { World, ClubSummer } from '@ehm/schema';
+import { type Refused, refuseInput } from '../base/index.ts';
 import { summerOf, setSummer } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { businessManager } from '../people/index.ts';
@@ -52,8 +53,10 @@ export function openBoardMeeting(world: World, clubId: string): World {
   return w;
 }
 
-export function choosePackage(world: World, clubId: string, pkgId: string): World {
+export function choosePackage(world: World, clubId: string, pkgId: string): World;
+export function choosePackage(world: World, clubId: string, pkgId: string): World | Refused {
   const pkg = boardPackages(world, clubId).find((p) => p.id === pkgId);
+  if (!pkg && world.offseason) return refuseInput(world);
   if (!pkg || !world.offseason || summerOf(world, clubId).board.negotiated !== 'no') return world;
   const club = clubOf(world, clubId)!;
   return upd(world, clubId, (b) => ({ ...b, pkg: pkg.id, salaryFactor: pkg.salaryFactor, goalShift: pkg.goalShift, grant: Math.round((club.finances.salaryBudget * pkg.grantShare) / 10_000) * 10_000, outcome: null }));

@@ -272,7 +272,9 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
     if (c.controller.type === 'ai') {
       // KI: Ob ein Angeschlagener spielt, entscheidet die Tagesrunde der medizinischen Abteilung (`medicalRound`)
       const dressed = new Set([...c.matchplan.forwardLines.flat(), ...c.matchplan.defensePairs.flat(), ...c.matchplan.goalies]);
-      const blocked = roster.some((p) => dressed.has(p.id) && !isAvailable(p, date));
+      // blockiert: aufgestellt und nicht einsetzbar – oder gar nicht mehr im Kader (zurück in die Akademie, freigegeben)
+      const inRoster = new Map(roster.map((p) => [p.id, p]));
+      const blocked = [...dressed].some((id) => { const p = inRoster.get(id); return !p || !isAvailable(p, date); });
       const returned = roster.some((p) => !dressed.has(p.id) && isAvailable(p, date) && p.injuries.length > 0 && daysBetween(p.injuries.at(-1)!.date, date) <= p.injuries.at(-1)!.days + 7);
       if (blocked || returned) {
         try {

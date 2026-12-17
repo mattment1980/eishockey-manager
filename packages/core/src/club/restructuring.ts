@@ -90,11 +90,11 @@ export function terminationChance(world: World, p: Player): number {
  * Kostenlose Vertragsauflösung anbieten (Eingabe des Managers bzw. KI). Jeder Spieler wird einmal gefragt.
  * Zusage: Vertrag endet sofort, der Spieler ist vereinslos. Ergebnis deterministisch je Spieler und Saison.
  */
-export function offerTermination(world: World, clubId: string, playerId: string): { world: World; accepted: boolean; text: string } {
+export function offerTermination(world: World, clubId: string, playerId: string): { world: World; accepted: boolean; text: string; error?: string } {
   const club = clubOf(world, clubId);
   const p = world.players.find((x) => x.id === playerId);
   const r = club?.finances.restructuring;
-  if (!club || !p || !r || !contractedTo(p, clubId) || r.asked.includes(playerId)) return { world, accepted: false, text: 'Nicht möglich.' };
+  if (!club || !p || !r || !contractedTo(p, clubId) || r.asked.includes(playerId)) return { world, accepted: false, text: 'Nicht möglich.', error: 'Nicht möglich.' };
   const accepted = hash01(`aufloesung:${playerId}:${r.season}`) < terminationChance(world, p);
   let w: World = updateClub(world, clubId, (c) => ({ ...c, finances: { ...c.finances, restructuring: { ...r, asked: [...r.asked, playerId] } } }));
   const name = `${p.firstName} ${p.lastName}`;

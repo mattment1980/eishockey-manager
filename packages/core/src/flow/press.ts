@@ -3,6 +3,7 @@
  * (`applyAnlass`, öffentlich, im Feed). Presseraum verstärkt gute und dämpft schlechte Ausgänge (`EVT.PRESS.ROOM`). Bleibt eine Frage offen,
  * antwortet nach `EVT.PRESS.SPOKES_DAYS` Tagen der Co-Trainer nach seinem Charakter.
  */
+import { INPUT_MSG, type Refused, refuseInput } from '../base/index.ts';
 import type { World } from '@ehm/schema';
 import { EVT } from '../config/events.ts';
 import { clubOf, daysBetween, roomLevel, staffOfClub, updateClub } from '../base/index.ts';
@@ -17,10 +18,12 @@ function roomScaled(out: Outcome, level: number): Outcome {
 }
 
 /** Eine Frage der laufenden Pressekonferenz beantworten */
-export function answerPk(world: World, clubId: string, questionId: string, answerId?: string): World {
+export function answerPk(world: World, clubId: string, questionId: string, answerId?: string): World;
+export function answerPk(world: World, clubId: string, questionId: string, answerId?: string): World | Refused {
   const club = clubOf(world, clubId);
   const press = club?.events.press;
   const q = press?.questions.find((x) => x.id === questionId);
+  if (press && !q) return refuseInput(world, INPUT_MSG.unknown);
   if (!club || !press || !q || press.answered.includes(questionId)) return world;
   const def = randomDef(questionId);
   if (!def) return world;

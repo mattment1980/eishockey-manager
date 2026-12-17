@@ -30,14 +30,17 @@ export function setTraining(w: World, clubId: ClubId, patch: Partial<Training>):
 
 /** Angeschlagenen Spieler des Vereins einsetzen (true) oder schonen (false) */
 export const setInjuryPlay = (w: World, clubId: ClubId, playerId: string, play: boolean): World => {
+  if (typeof play !== 'boolean') return w;
   // einer der Wege in der Phase „angeschlagen“ (ein laufender Aufbau endet beim Einsetzen)
   return w.players.some((p) => p.id === playerId && p.injury && playsFor(p, clubId)) ? chooseInjuryPlay(w, playerId, play) : w;
 };
 
 /** Spieler auf die Beobachtungsliste der Scouts setzen oder herunternehmen */
-export function toggleWatch(w: World, clubId: ClubId, playerId: string): World {
+export function toggleWatch(w: World, clubId: ClubId, playerId: string): World;
+export function toggleWatch(w: World, clubId: ClubId, playerId: string): World | Refused {
   if (!clubId || !w.scouting[clubId]) return w;
   const st = w.scouting[clubId];
+  if (!st.watch.includes(playerId) && !w.players.some((p) => p.id === playerId)) return refuseInput(w, INPUT_MSG.unknown);
   const watch = st.watch.includes(playerId) ? st.watch.filter((x) => x !== playerId) : [...st.watch, playerId];
   return { ...w, scouting: { ...w.scouting, [clubId]: { ...st, watch } } };
 }
@@ -108,8 +111,11 @@ export function setMatchdayAction(w: World, clubId: ClubId, fixtureId: string, a
 }
 
 /** Spieltagsaktion mit Pflichttermin: für welchen Sponsor-Vertrag sie zählt */
-export const setActionSponsor = (w: World, clubId: ClubId, fixtureId: string, dealId: string): World =>
-  updateClub(w, clubId, (c) => ({ ...c, stadium: { ...c.stadium, actionSponsors: { ...c.stadium.actionSponsors, [fixtureId]: dealId } } }));
+export function setActionSponsor(w: World, clubId: ClubId, fixtureId: string, dealId: string): World;
+export function setActionSponsor(w: World, clubId: ClubId, fixtureId: string, dealId: string): World | Refused {
+  if (typeof fixtureId !== 'string' || typeof dealId !== 'string') return refuseInput(w);
+  return updateClub(w, clubId, (c) => ({ ...c, stadium: { ...c.stadium, actionSponsors: { ...c.stadium.actionSponsors, [fixtureId]: dealId } } }));
+}
 
 /** Magazin „Eiszeit“ (L-02): Fenster der Ausgabe `no` gezeigt (seen) bzw. Ausgabe gelesen (read) */
 export const markMagazine = (w: World, clubId: ClubId, no: number, what: 'seen' | 'read'): World =>

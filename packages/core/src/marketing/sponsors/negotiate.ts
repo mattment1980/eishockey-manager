@@ -1,4 +1,5 @@
 /** Sponsoring: Verhandeln und Abschließen */
+import { INPUT_MSG, type Refused, isInt, isNum, isRecord, refuseInput } from '../../base/index.ts';
 import { hash01 } from '../../base/index.ts';
 import { isHuman } from '../../base/index.ts';
 import { addNews, myNews } from '../../base/index.ts';
@@ -16,10 +17,11 @@ export const setClub = (world: World, clubId: string, f: (c: Club) => Club): Wor
 const startSeason = (world: World) => (world.offseason ? world.season + 1 : world.season);
 
 /** Angebot annehmen: Vertrag ab jetzt bzw. ab der kommenden Saison */
-export function acceptOffer(world: World, clubId: string, offerId: string): World {
+export function acceptOffer(world: World, clubId: string, offerId: string): World;
+export function acceptOffer(world: World, clubId: string, offerId: string): World | Refused {
   const club = clubOf(world, clubId)!;
   const o = club.sponsors.offers.find((x) => x.id === offerId);
-  if (!o) return world;
+  if (!o) return refuseInput(world, INPUT_MSG.unknown);
   const from = startSeason(world);
   const deal: SponsorDeal = {
     id: o.id.replace(/^so-/, 'sd-'), slot: o.slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses,
@@ -47,9 +49,11 @@ export function rejectOffer(world: World, clubId: string, offerId: string): Worl
  * Liegt die Forderung im Rahmen der (verdeckten) Schmerzgrenze, sagt der Partner zu. Sonst macht er ein Gegenangebot
  * auf halbem Weg – oder steigt aus, je gieriger die Forderung und je ungeduldiger der Partner. Nach der 3. Runde ist Schluss.
  */
-export function negotiateOffer(world: World, clubId: string, offerId: string, ask: { base: number; termine: number; clause?: LeagueClause }): { world: World; result: 'accepted' | 'counter' | 'final' | 'walked' } {
+export function negotiateOffer(world: World, clubId: string, offerId: string, ask: { base: number; termine: number; clause?: LeagueClause }): { world: World; result: 'accepted' | 'counter' | 'final' | 'walked'; error?: string } {
   const club = clubOf(world, clubId)!;
   const o = club.sponsors.offers.find((x) => x.id === offerId);
+  if (!o) return { world, result: 'final', error: INPUT_MSG.unknown };
+  if (!isRecord(ask) || !isNum(ask.base, 0) || !isInt(ask.termine, 0)) return { world, result: 'final', error: INPUT_MSG.number };
   if (!o || o.round >= SPON.MAX_ROUNDS) return { world, result: 'final' };
   const gm = businessManager(world, clubId);
   const spm = sponsorManager(world, clubId);
