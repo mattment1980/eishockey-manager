@@ -614,3 +614,15 @@ body:has([role=dialog]) .first-hint { display: none; }
 /* Kopfband der großen Sommer-Fenster (Pakete 35) */
 .xw-banner { height: 110px; margin: -26px -22px 14px; background-size: cover; background-position: center 45%; position: relative; }
 .xw-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, var(--panel) 100%); }
+/* Kurz-Trainingslager: Buchen als richtiger Knopf über die Kartenbreite (UI-034) */
+.lc-book { display: block; width: 100%; margin-top: 8px; }
+/* Playoffs als Baum: Runden nebeneinander, Serien je Runde senkrecht verteilt (UI-037) */
+.po-tree { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 14px; }
+.po-round { display: flex; flex-direction: column; }
+.po-round h3 { margin-bottom: 8px; }
+.po-list { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
+.po-preview { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.po-preview p { margin: 6px 0; }
+/* Sommerwoche: leere Tage klein und als „frei“ markiert (UI-054) */
+.sw-strip { align-items: start; }
+.sw-strip .wday.empty { min-height: 64px; opacity: 0.75; }

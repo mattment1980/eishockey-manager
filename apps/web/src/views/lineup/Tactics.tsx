@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useSubPage } from '../../guide.tsx';
 import type { Tactics, Matchplan, Matchup, SpecialTeams } from '@ehm/schema';
 import { DEFAULT_TACTICS } from '@ehm/schema';
@@ -30,11 +31,13 @@ export function FamiliaritySummary() {
 
 type Mode = 'ev' | 'special' | 'matchups' | 'rules';
 
-export function TacticsView() {
+export function TacticsView({ nav }: { nav?: ReactNode }) {
   const [mode, setMode] = useSubPage<Mode>('tactics', 'ev');
+  const { club } = useStore();
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-taktik" title="Taktik" help={`tactics.${mode}`} sub={{ ev: '5-gegen-5', special: 'Special Teams', matchups: 'Matchups', rules: 'Coaching-Regeln' }[mode]} />
+      <PageBanner img="ui/tab-taktik" title={{ ev: '5-gegen-5', special: 'Special Teams', matchups: 'Matchups', rules: 'Coaching-Regeln' }[mode]} help={`tactics.${mode}`} sub={club?.name ?? 'Taktik'} />
+      {nav}
       <div className="tabs">
         <button className={mode === 'ev' ? 'on' : ''} onClick={() => setMode('ev')}>5-gegen-5</button>
         <button className={mode === 'special' ? 'on' : ''} onClick={() => setMode('special')}>Special Teams</button>

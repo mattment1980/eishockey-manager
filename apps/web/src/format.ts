@@ -16,3 +16,11 @@ export function effectMoreLess(change: number): string {
   const w = effectStrength(change);
   return w === 'kaum' ? 'kaum Wirkung' : `${w} ${change > 0 ? 'mehr' : 'weniger'}`;
 }
+
+/** Helle Farbe (relative Leuchtdichte > 0,35)? Für Schrift oder Fläche auf Vereinsfarben (UI-026, UI-027) */
+export function isLightColor(hex: string): boolean {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex);
+  if (!m) return true;
+  const [r, g, b] = m.slice(1).map((h) => { const v = parseInt(h, 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.35;
+}

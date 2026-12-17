@@ -29,6 +29,8 @@
 }
 
 * { box-sizing: border-box; }
+/* fester Platz für den Scrollbalken: Seiten mit und ohne Scrollbalken gleich breit (UI-031) */
+html { scrollbar-gutter: stable; }
 body { margin: 0; background: var(--bg); color: var(--text); }
 button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2, h3, h4 { margin: 0; font-family: var(--cond); font-weight: 700; letter-spacing: 0.02em; }
@@ -88,7 +90,7 @@ ul.plain li:last-child { border-bottom: 0; }
 .bc-club-text { display: flex; flex-direction: column; min-width: 0; line-height: 1; }
 .bc-club-text strong { font-family: var(--cond); font-weight: 800; font-size: 1.85rem; text-transform: uppercase; letter-spacing: 0.02em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
 .bc-club-text span { margin-top: 5px; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(255, 255, 255, 0.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-.bc-stats { flex: 1; display: flex; align-items: center; padding-left: 14px; min-width: 0; }
+.bc-stats { flex: 1 0 auto; display: flex; align-items: center; padding-left: 14px; min-width: 0; }
 .bc-stats > div { display: flex; flex-direction: column; gap: 3px; padding: 0 16px; border-left: 1px solid var(--line); white-space: nowrap; }
 .bc-stats span { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .bc-stats b { font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1; }
@@ -108,7 +110,9 @@ ul.plain li:last-child { border-bottom: 0; }
   clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
 }
 .bc-go:hover { background: var(--ice); }
-.bc-help { align-self: center; width: 36px; height: 36px; flex: none; margin-left: 6px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel-2); color: var(--ice); font-family: var(--cond); font-weight: 800; font-size: 1.2rem; }
+/* Woche: Platzhalter in Knopfbreite, damit „?“ und Kennzahlen nicht springen (UI-035) */
+.bc-go.spacer { visibility: hidden; pointer-events: none; }
+.bc-help { align-self: center; width: 36px; height: 36px; flex: none; margin-left: 6px; border: 1px solid var(--line); border-radius: 0; background: var(--panel-2); color: var(--ice); font-family: var(--cond); font-weight: 800; font-size: 1.2rem; }
 .bc-help:hover { background: var(--ice); color: var(--ice-ink); }
 @media (max-width: 1180px) { .bc-opt { display: none !important; } }
 @media (max-width: 880px) {

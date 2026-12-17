@@ -38,9 +38,9 @@ export function CareerStats({ player }: { player: Player }) {
           <table className="stats career-table">
             <thead>
               {goalie ? (
-                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Siege">S</th><th data-tip="Gegentore im Schnitt je 60 Minuten">GT/60</th><th data-tip="Fangquote">Fq</th><th data-tip="Zu-null-Spiele">Shutout</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th><th data-tip="Three Stars: wie oft 1., 2. und 3. Stern">Sterne</th></tr>
+                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Siege">S</th><th data-tip="Gegentore im Schnitt je 60 Minuten">GT/60</th><th data-tip="Fangquote">Fq</th><th data-tip="Zu-null-Spiele">Shutout</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th><th data-tip="Three Stars: wie oft er 1., 2. und 3. Stern des Spiels war">Sterne 1.·2.·3.</th></tr>
               ) : (
-                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Tore">T</th><th data-tip="Vorlagen">V</th><th data-tip="Punkte">P</th><th data-tip="Plus/Minus">+/−</th><th data-tip="Strafminuten">SM</th><th data-tip="Schüsse aufs Tor">Sch</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th><th data-tip="Three Stars: wie oft 1., 2. und 3. Stern">Sterne</th></tr>
+                <tr><th>Saison</th><th>Verein</th><th data-tip="Spiele">Sp</th><th data-tip="Tore">T</th><th data-tip="Vorlagen">V</th><th data-tip="Punkte">P</th><th data-tip="Plus/Minus">+/−</th><th data-tip="Strafminuten">SM</th><th data-tip="Schüsse aufs Tor">Sch</th><th data-tip="Notenschnitt (Schulnoten 1–6)">Ø Note</th><th data-tip="Three Stars: wie oft er 1., 2. und 3. Stern des Spiels war">Sterne 1.·2.·3.</th></tr>
               )}
             </thead>
             <tbody>

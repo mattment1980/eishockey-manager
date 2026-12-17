@@ -33,15 +33,7 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
 
   if (own) {
     return (
-      <PlayerSheet player={p} date={world.date} onClose={onClose} clubName={club.name} world={world}>
-        {p.position !== 'G' && (
-          <div className="sheet-retrain">
-            <span className="muted small" data-tip="Positionsumschulung: dauert je nach Wechsel 3 bis 12 Monate, im Sommer geht es schneller. Auf fremder Position spielt ein Spieler schwächer – ein Seitenwechsel kostet wenig, vom Flügel ins Zentrum schon mehr, zwischen Sturm und Abwehr sehr viel; die Umschulung baut den Abzug schrittweise ab.">Umschulung</span>
-            <RetrainCell p={p} />
-          </div>
-        )}
-        <CombineCard p={p} />
-        {p12On() && (
+      <PlayerSheet player={p} date={world.date} onClose={onClose} clubName={club.name} world={world} footer={p12On() && (
           <div className="sheet-suspend">
             {p.suspended > 0 ? (
               <>
@@ -58,7 +50,15 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
               <button className="btn small ghost" onClick={() => setSusp(true)} data-tip="Er fehlt im Kader und in der Kabine. Seine Freunde nehmen es übel, seine Gegner atmen auf – und die Mannschaft sieht, dass du durchgreifst.">Suspendieren …</button>
             )}
           </div>
+        
+        )}>
+        {p.position !== 'G' && (
+          <div className="sheet-retrain">
+            <span className="muted small" data-tip="Positionsumschulung: dauert je nach Wechsel 3 bis 12 Monate, im Sommer geht es schneller. Auf fremder Position spielt ein Spieler schwächer – ein Seitenwechsel kostet wenig, vom Flügel ins Zentrum schon mehr, zwischen Sturm und Abwehr sehr viel; die Umschulung baut den Abzug schrittweise ab.">Umschulung</span>
+            <RetrainCell p={p} />
+          </div>
         )}
+        <CombineCard p={p} />
         {offerNote}
         {av.ok && <button className="btn primary block" onClick={() => setNego(true)}>{info?.myOffer ? 'Verlängerungsangebot ansehen / ändern' : 'Vertrag verlängern'}</button>}
       </PlayerSheet>

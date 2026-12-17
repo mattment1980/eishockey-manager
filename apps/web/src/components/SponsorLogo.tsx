@@ -3,6 +3,7 @@ import type { Club, SponsorSlot } from '@ehm/schema';
 import { dealOf } from '@ehm/core';
 import { sponsorLogo, jerseyImage } from '../images.ts';
 import { Scene } from './Scene.tsx';
+import { isLightColor } from '../format.ts';
 
 /**
  * Sponsorenlogo: Konzerne als fertiges Logo, alle anderen als Bildmarke mit dem Namen in Sportschrift daneben.
@@ -26,13 +27,6 @@ const slotLogo = (club: Club, season: number, slot: SponsorSlot, size: number, s
 };
 
 /** Helle Fläche? (relative Leuchtdichte einer Hex-Farbe) – auf dunklem Trikot steht der Name hell (UI-027) */
-function isLightColor(hex: string): boolean {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex);
-  if (!m) return true;
-  const [r, g, b] = m.slice(1).map((h) => { const v = parseInt(h, 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.35;
-}
-
 /**
  * Trikot in Vereinsfarbe mit dem Hauptsponsor auf der Brust. Design = Wahl der Trikotvorstellung (A-13, gilt bis Saisonende);
  * ohne Wahl das leere Trikot.

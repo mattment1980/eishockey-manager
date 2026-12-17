@@ -18,7 +18,10 @@ const KIND: Record<MagazineIssue['kind'], string> = { month: '', playoffs: 'Play
 const pad = (n: number) => String(n).padStart(2, '0');
 /** Bild mit Rückfall: fehlt das eigene Bild (Pakete 21–23), nimmt die Ausgabe ein vorhandenes */
 const img = (key: string, fallback: string) => (sceneImage(key) ? key : fallback);
-export const coverKey = (i: MagazineIssue) => img(`magazine/cover-${i.cover}`, 'media/eiszeit-cover');
+/** Allgemeines Titelbild wechselt mit der Ausgabe, damit aufeinanderfolgende Hefte nicht gleich aussehen (UI-038) */
+const NEUTRAL_COVERS = ['zweikampf', 'zuschauer', 'torhueter', 'serie'];
+const coverOf = (i: MagazineIssue) => (i.cover === 'zweikampf' ? NEUTRAL_COVERS[i.no % NEUTRAL_COVERS.length] : i.cover);
+export const coverKey = (i: MagazineIssue) => img(`magazine/cover-${coverOf(i)}`, 'media/eiszeit-cover');
 export const issueTitle = (i: MagazineIssue) => `${MAGAZINE.name} – ${i.league} · Ausgabe ${i.no}`;
 
 /** Kopf mit Titelbild, Magazinname, Liga, Ausgabe, Monat, Schlagzeile */

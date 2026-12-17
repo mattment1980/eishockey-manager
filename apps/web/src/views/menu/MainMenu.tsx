@@ -10,12 +10,9 @@ import { sound } from '../../sound.ts';
 import logo from '../../assets/logo-large.webp';
 import bg from '../../assets/menu-bg.webp';
 import { HelpSheet } from '../../components/HelpSheet.tsx';
+import { ConfirmBar } from '../../components/ConfirmBar.tsx';
 
 type Panel = 'load' | 'multi' | 'settings' | null;
-
-function ask(text: string): boolean {
-  try { return window.confirm(text); } catch { return true; }
-}
 
 /**
  * Hauptmenü (V1.0 Schritt 3, Wunsch Matthias): erscheint bei jedem Start und über Logo/„Menü“ im Spiel.
@@ -25,11 +22,11 @@ export function MainMenu({ onContinue, onNewGame, onEditor, onTour }: { onContin
   const { world, club, newGame, loadNotice, dismissLoadNotice } = useStore();
   const [panel, setPanel] = useState<Panel>(null);
   const [help, setHelp] = useState(false);
+  const [askNew, setAskNew] = useState(false);
   const open = (p: Panel) => { sound.play('click'); setPanel(p); };
 
   const startNew = () => {
-    if (club && !ask('Neues Spiel beginnen? Der aktuelle Spielstand wird überschrieben. Tipp: vorher unter „Spiel laden“ als Datei sichern.')) return;
-    if (club) newGame();
+    if (club) { sound.play('click'); setAskNew(true); return; }
     onNewGame();
   };
 
@@ -42,6 +39,7 @@ export function MainMenu({ onContinue, onNewGame, onEditor, onTour }: { onContin
           <nav className="mm-list" aria-label="Hauptmenü">
             {club && <ContinueButton onClick={onContinue} />}
             <MenuItem label="Neues Spiel" sub="Verein wählen und loslegen" onClick={startNew} primary={!club} />
+            {askNew && <ConfirmBar text="Neues Spiel beginnen? Der aktuelle Spielstand wird überschrieben. Tipp: vorher unter „Spiel laden“ als Datei sichern." yes="Neues Spiel" danger onYes={() => { setAskNew(false); newGame(); onNewGame(); }} onNo={() => setAskNew(false)} />}
             <MenuItem label="Spiel laden" sub="Sicherung aus einer Datei" onClick={() => open('load')} />
             <MenuItem label="Mehrspieler" sub="Private Ligen mit Freunden" onClick={() => open('multi')} soon />
             <MenuItem label="Editor" sub={club ? 'Namen und Farben anpassen' : 'Vereine, Kader und Daten bearbeiten oder laden'} onClick={onEditor} />
@@ -111,8 +109,9 @@ function LoadPanel({ onLoaded }: { onLoaded: () => void }) {
   const { world, club, exportSave, importSave } = useStore();
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, setPending] = useState<File | null>(null);
   const load = async (f: File) => {
-    if (club && !ask('Sicherung laden? Der aktuelle Spielstand wird ersetzt.')) return;
+    setPending(null);
     const errors = importSave(await f.text());
     if (errors.length) setMsg({ ok: false, text: `Die Datei konnte nicht geladen werden: ${errors.slice(0, 3).join('; ')}` });
     else onLoaded();
@@ -129,7 +128,8 @@ function LoadPanel({ onLoaded }: { onLoaded: () => void }) {
           </button>
         )}
       </div>
-      <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void load(f); }} />
+      <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (club) setPending(f); else void load(f); }} />
+      {pending && <ConfirmBar text={`Sicherung „${pending.name}“ laden? Der aktuelle Spielstand wird ersetzt.`} yes="Laden" danger onYes={() => void load(pending)} onNo={() => { setPending(null); setMsg({ ok: false, text: 'Nicht geladen – der aktuelle Spielstand bleibt.' }); }} />}
       {msg && <p className={`small ${msg.ok ? 'win' : 'loss'}`}>{msg.text}</p>}
       <p className="muted small">Mehrere Spielstände im Spiel selbst kommen später.</p>
     </section>

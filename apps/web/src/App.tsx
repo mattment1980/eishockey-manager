@@ -57,6 +57,19 @@ export function App() {
   const [help, setHelp] = useState(false);
   const inGame = screen === 'game' && !!club;
   useEffect(() => { if (inGame && !loadUiFlag('tourDone')) setTour(0); }, [inGame]);
+  // Unterreiter: der aktive Reiter wird in die waagerecht scrollende Leiste gerollt (UI-041)
+  useEffect(() => {
+    const center = () => document.querySelectorAll<HTMLElement>('.tabs').forEach((bar) => {
+      const on = bar.querySelector<HTMLElement>('button.on');
+      if (!on || bar.scrollWidth <= bar.clientWidth) return;
+      const b = bar.getBoundingClientRect(), o = on.getBoundingClientRect();
+      bar.scrollLeft += o.left - b.left - (b.width - o.width) / 2;
+    });
+    const later = () => requestAnimationFrame(center);
+    later();
+    document.addEventListener('click', later);
+    return () => document.removeEventListener('click', later);
+  }, [tab]);
   const endTour = () => { setTour(null); saveUiFlag('tourDone', true); };
   if (screen === 'menu') {
     return <UiProvider><MainMenu onContinue={() => setScreen('game')} onNewGame={() => setScreen('game')} onEditor={() => setScreen('editor')} onTour={() => { setScreen('game'); setTour(0); }} /></UiProvider>;
@@ -108,13 +121,16 @@ export function App() {
         {tab === 'roster' && <Roster />}
         {tab === 'youth' && <YouthView go={setTab} />}
         {(tab === 'lineup' || tab === 'tactics') && (
-          <div className="stack">
-            <div className="segmented small-seg lineup-switch" data-tour="lineup-switch">
-              <button className={tab === 'lineup' ? 'on' : ''} onClick={() => setTab('lineup')}>Reihen</button>
-              <button className={tab === 'tactics' ? 'on' : ''} onClick={() => setTab('tactics')}>Taktik</button>
-            </div>
-            {tab === 'lineup' ? <Lineup /> : <TacticsView />}
-          </div>
+          (() => {
+            // Umschalter Reihen/Taktik unter dem Seitenkopf, wie die Unterreiter anderer Seiten (UI-032)
+            const sw = (
+              <div className="segmented small-seg lineup-switch" data-tour="lineup-switch">
+                <button className={tab === 'lineup' ? 'on' : ''} onClick={() => setTab('lineup')}>Reihen</button>
+                <button className={tab === 'tactics' ? 'on' : ''} onClick={() => setTab('tactics')}>Taktik</button>
+              </div>
+            );
+            return tab === 'lineup' ? <Lineup nav={sw} /> : <TacticsView nav={sw} />;
+          })()
         )}
         {tab === 'training' && <TrainingView />}
         {tab === 'match' && <Matchday onLeague={() => setTab('league')} onLineup={() => setTab('lineup')} />}

@@ -46,6 +46,8 @@
 .tabs { display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-bottom: 1px solid var(--line); }
 /* Unterreiter: wischbar am Handy, aber ohne sichtbaren Scrollbalken (Windows zeigt sonst Pfeile) */
 .tabs::-webkit-scrollbar { display: none; }
+/* Handy: weicher Rand rechts zeigt, dass die Leiste weiterläuft (UI-041) */
+@media (max-width: 560px) { .tabs { mask-image: linear-gradient(90deg, #000 88%, transparent); } }
 .tabs button {
   flex: 1; background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 8px 4px; color: var(--muted);
   font-family: var(--cond); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
@@ -180,6 +182,7 @@ td.good { color: var(--good); font-weight: 700; } td.bad { color: #fca5a5; font-
 .pm-now-line { stroke: var(--ice, #3ee6f2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pm-goal { stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pm-sides { display: flex; flex-direction: column; justify-content: space-between; height: 64px; font-family: var(--cond, sans-serif); font-weight: 700; font-size: 0.78rem; filter: brightness(1.3); }
+.pm-chip { align-self: flex-start; padding: 1px 5px; line-height: 1.2; clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
 @media (max-width: 560px) { .pressure { grid-template-columns: 1fr 34px; } .pm-now { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; } .pm-bar { flex: 1; } .pm-chart { height: 52px; } .pm-sides { height: 52px; } }
 .pm-chart-wrap { position: relative; }
 .pm-goals i { position: absolute; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; transform: translate(-50%, -50%); }

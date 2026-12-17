@@ -140,7 +140,7 @@ export {
 export {
   OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason, characterYear, clubTitles, inductLegends, updateRecords,
   auctionCandidates, clubHonors, coachTalks, countFanVote, departures, fanVoteNominees, honorFarewell, kickoffReport,
-  licenceCheck, offseasonPhase, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewTopicDef, reviewView,
+  licenceCheck, offseasonPhase, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewView,
   runAuction, seasonAwards, summerReport, talkDone, talkDrive, talkView, talksReport, topicDef, trainingCamp,
   trainingReport, transferReport, vacation, yearbook,
 } from './season/index.ts';

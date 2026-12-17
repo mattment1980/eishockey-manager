@@ -120,7 +120,7 @@ export function StaffView() {
             )}
             {s.traits.map((t) => <p key={t.id} className="muted small trait-text">{TRAIT_LABEL[t.id].name}: {TRAIT_LABEL[t.id].text}</p>)}
             {RATINGS.filter((r) => relevant.includes(r.key)).map((r) => (
-              <Bar key={r.key} label={r.label} value={s.ratings[r.key]} note={r.key === 'medical' ? MEDICAL_EFFECT[s.role] ?? '' : r.effect} />
+              <Bar key={r.key} label={r.label} value={s.ratings[r.key]} note={r.key === 'medical' ? MEDICAL_EFFECT[s.role] ?? '' : r.key === 'discipline' && s.role !== 'headCoach' ? 'im Spiel zählt die Disziplin des Cheftrainers' : r.effect} />
             ))}
             {s.role === 'scout' && (
               <div className="scout-assign">

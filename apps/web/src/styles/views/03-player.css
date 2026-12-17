@@ -2,7 +2,7 @@
 /* Spielerblatt */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
 .sheet {
-  background: var(--panel); width: 100%; max-width: 620px; max-height: 88vh; overflow: auto; border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--panel); width: 100%; max-width: 620px; max-height: 88vh; overflow: auto; overscroll-behavior: contain; border-radius: var(--radius) var(--radius) 0 0;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border: 1px solid var(--line); position: relative;
 }
 @media (min-width: 700px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: var(--radius); } }
@@ -29,6 +29,8 @@
   background: var(--ice); color: var(--ice-ink); clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
 }
 .ph-rating small { font-size: 0.75rem; color: var(--muted); }
+/* Einschätzung als Wort statt Zahl (UI-044) */
+.ph-rating b.ph-word { font-size: 1.7rem; text-transform: uppercase; padding: 8px 18px; }
 .ph-rating small strong { color: var(--text); }
 @media (max-width: 560px) {
   .ph-head { flex-wrap: wrap; min-height: 0; }
@@ -81,7 +83,7 @@
 .cp-facts { display: grid; gap: 4px; margin: 0 0 8px; }
 .cp-facts > div { display: flex; justify-content: space-between; font-size: 0.85rem; }
 .cp-facts dt { color: var(--muted); } .cp-facts dd { margin: 0; font-weight: 600; }
-.sheet-suspend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.sheet-suspend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 /* P-12 12c: Zug-Symbole klein in Listen, Zug-Auswahl im Filter */
 .trait-mini { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
 .trait-mini .cp-trait.small .cp-trait-icon { width: 22px; height: 22px; font-size: 0.6rem; }

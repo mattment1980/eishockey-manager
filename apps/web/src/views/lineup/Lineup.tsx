@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
 import { freshOf, autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG, p12On } from '@ehm/core';
 import { useStore } from '../../store.tsx';
@@ -171,7 +171,7 @@ function useDrag(onDrop: (id: string, slot: Slot) => void) {
   return { drag, over, handle };
 }
 
-export function Lineup() {
+export function Lineup({ nav }: { nav?: ReactNode }) {
   const { club, players, world, setMatchplan, byId } = useStore();
   // P-25: was der Co-Trainer im nächsten Spiel von sich aus ändern würde (Markierung an den Plätzen)
   const rotMove = useMemo(() => {
@@ -276,10 +276,11 @@ export function Lineup() {
 
   return (
     <div className="stack">
-      <PageBanner img="ui/tab-reihen" title="Reihen" sub="Aufstellung" help="lineup" right={<button className="btn" data-tour="lu-auto" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, slots: slotsOption(world, club.id), grid, tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
+      <PageBanner img="ui/tab-reihen" title="Reihen" sub={club?.name ?? 'Aufstellung'} help="lineup" right={<button className="btn" data-tour="lu-auto" onClick={() => setMatchplan(autoMatchplan(players.filter((p) => isAvailable(p, world.date)), { countryCode: 'DE', importSlotsGame: rules.importSlotsGame, slots: slotsOption(world, club.id), grid, tactics: plan.tactics, keep: { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain } }))}
           data-tip="Aufstellung nach Grundstärke automatisch bauen (Über-/Unterzahl inklusive)">
           Automatisch
         </button>} />
+      {nav}
       <p className="muted small">Spieler aus der Spielerliste (oder aus einer Reihe) per Drag & Drop auf eine Position ziehen – am Handy über den Griff ⠿; am Rand scrollt die Seite mit. Oder über ▾ aus der Liste wählen. Belegte Positionen werden getauscht. Die große Zahl ist die <b>aktuelle Stärke</b> (Kondition, Frische, Form, Moral), der Balken die Frische. Der kleine Knopf am Platz ist die Belastungsstufe: voll, dosiert, Pause oder geschützt.</p>
       {rules.young && check && (
         <div className="rule-counters" data-tour="lu-rules">

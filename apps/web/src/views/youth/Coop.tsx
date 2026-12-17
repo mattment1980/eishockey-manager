@@ -22,7 +22,7 @@ export function CoopPage() {
   return (
     <div className="stack">
       <section className="card" data-tour="coop-info">
-        <Scene img="youth/tab-akademie" className="card-scene" />
+        <Scene img="youth/foerdervertrag" className="card-scene" />
         <p className="small">Mit einem Kooperationspartner eine oder zwei Ligen tiefer bekommen eure jungen Deutschen Eiszeit, statt auf der Tribüne zu sitzen. Förderspieler bleiben bei euch unter Vertrag, spielen und trainieren aber beim Partner; der Partner zahlt die Hälfte dessen, was der Spieler in seiner Liga verdienen würde – den Rest ihr. Abgeschlossen wird in der Sommerpause für die nächste Saison.</p>
       </section>
       <Offers />

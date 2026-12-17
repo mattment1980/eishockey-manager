@@ -34,7 +34,7 @@ export function League() {
       <div className="segmented league-pick" data-tour="league-pick" role="tablist" aria-label="Liga">
         {leagues.map((l) => (
           <button key={l.id} className={l.id === league.id ? 'on' : ''} onClick={() => setLid(l.id)} data-tip={l.name}>
-            {leagueShort(l)}{l.id === club?.leagueId ? ' ★' : ''}
+            <span className="cn-long">{l.name}</span><span className="cn-short">{leagueShort(l)}</span>{l.id === club?.leagueId ? ' ★' : ''}
           </button>
         ))}
       </div>
@@ -83,7 +83,7 @@ function Table({ sel }: { sel: Sel }) {
             return (
               <tr key={r.clubId} className={`${zone(i + 1)} ${c.id === club?.id ? 'me' : ''} clickable`} onClick={() => openClub(c.id)}>
                 <td>{i + 1}</td>
-                <td><ClubName c={c} crest={20} /></td>
+                <td><ClubName c={c} crest={20} auto /></td>
                 <td>{r.gp}</td><td>{r.w}</td><td>{r.otw}</td><td>{r.otl}</td><td>{r.l}</td>
                 <td className="hide-sm">{r.gf}:{r.ga}</td>
                 <td>{r.gf - r.ga > 0 ? '+' : ''}{r.gf - r.ga}</td>
@@ -172,22 +172,52 @@ function FixtureList({ list, comp }: { list: Fixture[]; comp: Competition }) {
 function Playoffs({ sel }: { sel: Sel }) {
   const comp = sel.comp;
   if (!comp.finalStandings) {
-    return <section className="card" data-tour="league-playoffs"><p className="muted">Die Playoffs beginnen nach dem letzten Hauptrundenspieltag. {formatText(sel.league, comp.groups.length)}</p></section>;
+    return (
+      <section className="card" data-tour="league-playoffs">
+        <p className="muted">Die Playoffs beginnen nach dem letzten Hauptrundenspieltag. {formatText(sel.league, comp.groups.length)}</p>
+        <PlayoffPreview sel={sel} />
+      </section>
+    );
   }
   const groups = new Map<string, Series[]>();
   const rank = (s: Series) => (s.stage === 'playdowns' ? 100 : 0) + s.roundNo;
   // Staffel: Pre-Playoffs und Playdowns der eigenen Staffel, ab dem Achtelfinale alle
   const shown = comp.series.filter((s) => s.stage === 'playoffs' || sel.ids.has(s.high) || sel.ids.has(s.low));
   for (const s of [...shown].sort((a, b) => rank(a) - rank(b))) groups.set(s.roundName, [...(groups.get(s.roundName) ?? []), s]);
+  // Runden als Spalten nebeneinander (Baum), Playdowns darunter (UI-037)
+  const rounds = [...groups.entries()];
+  const tree = rounds.filter(([, l]) => l[0].stage !== 'playdowns');
+  const downs = rounds.filter(([, l]) => l[0].stage === 'playdowns');
+  const col = ([name, list]: [string, Series[]]) => (
+    <section key={name} className="po-round">
+      <h3>{name}</h3>
+      <div className="po-list">{list.map((s) => <SeriesRow key={s.id} s={s} comp={comp} />)}</div>
+    </section>
+  );
   return (
     <>
-      {[...groups.entries()].map(([name, list]) => (
-        <section key={name} className="card" data-tour="league-playoffs">
-          <h3>{name}</h3>
-          {list.map((s) => <SeriesRow key={s.id} s={s} comp={comp} />)}
-        </section>
-      ))}
+      <div className="card po-tree scroll-x" data-tour="league-playoffs">{tree.map(col)}</div>
+      {downs.length > 0 && <div className="card po-tree scroll-x">{downs.map(col)}</div>}
     </>
+  );
+}
+
+/** Vorschau vor den Playoffs: Paarungen nach aktuellem Tabellenstand (UI-037) */
+function PlayoffPreview({ sel }: { sel: Sel }) {
+  const { world, clubById } = useStore();
+  const table = regularTable(world, sel.league.id);
+  const fmt = sel.league.format;
+  const name = (i: number) => { const c = clubById.get(table[i - 1]?.clubId ?? ''); return c ? <><b>{i}.</b> <ClubName c={c} auto /></> : null; };
+  const pairs = (a: number, b: number) => Array.from({ length: Math.floor((b - a + 1) / 2) }, (_, k) => [a + k, b - k] as const);
+  const direct = Array.from({ length: fmt.directPlayoffs[1] - fmt.directPlayoffs[0] + 1 }, (_, k) => fmt.directPlayoffs[0] + k);
+  if (!table.length) return null;
+  return (
+    <div className="po-preview">
+      <h4>Nach aktuellem Stand</h4>
+      <p className="small"><span className="muted">Direkt in den Playoffs:</span> {direct.map((i, k) => <span key={i}>{k ? ' · ' : ''}{name(i)}</span>)}</p>
+      {fmt.prePlayoffs && <p className="small"><span className="muted">Pre-Playoffs:</span> {pairs(fmt.prePlayoffs[0], fmt.prePlayoffs[1]).map(([a, b], k) => <span key={a}>{k ? ' · ' : ''}{name(a)} – {name(b)}</span>)}</p>}
+      {fmt.playdowns && <p className="small"><span className="muted">Playdowns:</span> {pairs(fmt.playdowns[0], Math.min(fmt.playdowns[1], table.length)).map(([a, b], k) => <span key={a}>{k ? ' · ' : ''}{name(a)} – {name(b)}</span>)}</p>}
+    </div>
   );
 }
 
@@ -352,6 +382,7 @@ const EMPTY: Omit<TeamSeasonStats, 'clubId'> = { gp: 0, gf: 0, ga: 0, sog: 0, so
 
 function TeamStats({ sel }: { sel: Sel }) {
   const { world, club, clubById } = useStore();
+  const { openClub } = useUi();
   const comp = sel.comp;
   const lid = sel.league.id;
   const [bucket, setBucket] = useState<'regular' | 'post'>('regular');
@@ -409,7 +440,7 @@ function TeamStats({ sel }: { sel: Sel }) {
             </thead>
             <tbody>
               {sorted.map((r) => (
-                <tr key={r.clubId} className={r.clubId === club?.id ? 'me' : ''}>
+                <tr key={r.clubId} className={`${r.clubId === club?.id ? 'me' : ''}${clubById.has(r.clubId) ? ' clickable' : ''}`} onClick={() => clubById.has(r.clubId) && openClub(r.clubId)}>
                   <td>{clubLabel(r.clubId)}</td>
                   {cols.map((c) => {
                     const v = c.value(r);

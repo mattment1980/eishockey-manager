@@ -81,9 +81,11 @@ export function SummerWeek() {
           const dueToday = termine.filter((t) => t.due === d);
           const game = tests.find((t) => t.date === d);
           const camp = newSeason && inCamp(world, club.id, d);
+          const empty = !items.length && !dueToday.length && !game && !camp && d !== youthDeadline(world);
           return (
-            <div key={d} className={`wday${d === today ? ' today' : ''}${d < today ? ' past' : ''}${camp ? ' sw-campday' : ''}${game ? ' game' : ''}`}>
+            <div key={d} className={`wday${d === today ? ' today' : ''}${d < today ? ' past' : ''}${camp ? ' sw-campday' : ''}${game ? ' game' : ''}${empty ? ' empty' : ''}`}>
               <div className="wday-head"><b>{DAY[i]}</b><span>{dm(d)}</span></div>
+              {empty && <span className="muted small">frei</span>}
               {items.map((t) => (
                 <button key={t.key} className={`tag termin sw-termin${seen.has(t.key) ? ' seen' : ''}${t.date > world.date ? ' future' : ''}`} disabled={t.date > world.date} onClick={() => openTermin(t.key)} data-tip={t.date > world.date ? `Am ${formatDate(t.date)}` : 'Fenster öffnen'}>
                   {seen.has(t.key) ? '✓ ' : ''}{t.title}

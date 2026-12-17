@@ -45,13 +45,13 @@ export function PlayerNameId({ id, full }: { id: string; full?: boolean }) {
 }
 
 /** Vereinsname: Klick öffnet den Kader */
-export function ClubName({ c, crest = 0, full }: { c: Club; crest?: number; full?: boolean }) {
+export function ClubName({ c, crest = 0, full, auto }: { c: Club; crest?: number; full?: boolean; auto?: boolean }) {
   const { openClub } = useUi();
   return (
     <span className="cname tteam" role="button" tabIndex={0} data-tip={`${c.name} – Kader ansehen`}
       onClick={(e) => { e.stopPropagation(); openClub(c.id); }}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); openClub(c.id); } }}>
-      {crest > 0 && <Crest club={c} size={crest} />}{full ? c.name : c.shortName}
+      {crest > 0 && <Crest club={c} size={crest} />}{auto ? <><span className="cn-long">{c.name}</span><span className="cn-short">{c.shortName}</span></> : full ? c.name : c.shortName}
     </span>
   );
 }

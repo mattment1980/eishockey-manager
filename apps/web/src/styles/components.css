@@ -95,7 +95,7 @@ tr.clickable:hover td { background: color-mix(in srgb, var(--ice) 6%, transparen
 }
 .cond-grid > div.good { --tone: var(--good); } .cond-grid > div.warn { --tone: var(--warn); }
 .cond-grid span { display: flex; justify-content: space-between; gap: 4px; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.cond-grid span small { letter-spacing: 0; text-transform: none; }
+.cond-grid span small { letter-spacing: 0; text-transform: none; font-size: 0.64rem; }
 .cond-grid b { font-family: var(--cond); font-size: 1.7rem; font-weight: 800; line-height: 1; }
 .cond-grid i { display: block; height: 5px; background: #1b2740; }
 .cond-grid em { display: block; height: 100%; max-width: 100%; background: var(--tone); }
@@ -116,6 +116,8 @@ tr.clickable:hover td { background: color-mix(in srgb, var(--ice) 6%, transparen
 
 /* Teamstatistik */
 .scroll-x { overflow-x: auto; }
+/* Handy: weicher Rand rechts als Hinweis auf weitere Spalten (UI-042) */
+@media (max-width: 560px) { .scroll-x { mask-image: linear-gradient(90deg, #000 90%, rgba(0, 0, 0, 0.35)); } }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { color: var(--text); }
 th.sorted { color: var(--ice); }
@@ -149,9 +151,16 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .career-table tr.total td { font-weight: 700; border-top: 1px solid var(--line); }
 
 /* Verletzungen */
-.inj-badge { display: inline-grid; place-items: center; width: 15px; height: 15px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); font-size: 0.62rem; font-weight: 900; line-height: 1; color: #fff; background: var(--goal); flex: none; }
+/* Verletzt-Marke groß genug und kontrastreich (UI-053): dunkleres Rot, weißes Kreuz */
+.inj-badge { display: inline-grid; place-items: center; width: 19px; height: 18px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); font-size: 0.8rem; font-weight: 900; line-height: 1; color: #fff; background: #b91c1c; flex: none; }
 .inj-badge.knock { background: var(--warn); color: #3a2700; }
 .inj-badge.susp { background: #64748b; }
+/* Rückfrage im Spiel-Stil (UI-046, UI-033) */
+.confirm-bar { margin: 10px 0; padding: 12px 14px; background: var(--panel-2); border: 1px solid var(--line); border-left: 3px solid var(--goal); }
+.confirm-bar p { margin: 0 0 10px; }
+/* leiser Knopf für entfernende Aktionen: Schrift statt Fläche */
+.btn.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.quiet:hover { color: #f87171; border-color: transparent; background: transparent; }
 .btn.danger { background: color-mix(in srgb, var(--goal) 28%, var(--panel-2)); border-color: var(--goal); color: #fff; }
 .inj-now.injured b { color: var(--goal); } .inj-now.knock b { color: var(--warn); }
 .tag.pos { width: auto; padding: 0 6px; font-size: 0.7rem; font-weight: 400; text-align: left; }
@@ -188,8 +197,11 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 .thumb { width: 64px; height: 40px; flex: none; border-radius: 0; }
 /* Bilder 24–34: Vorschaubild vor dem Titel einer Zeile (Akademie, Räume), Bildstreifen über Teams/Kaderplanung */
 .yo-thumb-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-.yo-team-img { height: 150px; }
-@media (max-width: 560px) { .yo-team-img { height: 110px; } }
+.yo-team-img { height: 90px; }
+@media (max-width: 560px) { .yo-team-img { height: 70px; } }
+/* Tabellen: Team-Spalte nimmt den Platz, Zahlenspalten bleiben schmal neben dem Rang (UI-039) */
+.yo-table-stats { width: auto; min-width: min(100%, 560px); }
+.yo-table-stats td:nth-child(2) { width: 100%; }
 /* leerer Zustand mit kleiner Illustration */
 .empty-state { display: flex; align-items: center; gap: 14px; }
 .empty-state .scene { width: 96px; height: 54px; flex: none; border-radius: 0; }
@@ -273,3 +285,6 @@ tr.me td.good, tr.me td.bad { background: color-mix(in srgb, var(--ice) 12%, tra
 /* P-25: Fenster „Physio ausgelastet“ – je Spieler Name und die vier Wege */
 .physio-full { display: grid; gap: .6rem; margin: .6rem 0; }
 .physio-full li { display: grid; gap: .25rem; }
+/* Namen: ab Desktopbreite ausgeschrieben, darunter Kürzel (UI-036) */
+.cn-short { display: none; }
+@media (max-width: 700px) { .cn-long { display: none; } .cn-short { display: inline; } }

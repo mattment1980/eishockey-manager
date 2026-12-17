@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Club } from '@ehm/schema';
 import { PRESSURE_BIN, pressureSeries, type Timeline } from '../rinkShow.ts';
+import { isLightColor } from '../format.ts';
 
 interface Props {
   tl: Timeline;
@@ -62,7 +63,7 @@ export function PressureMeter({ tl, now: now0, sides, colors }: Props) {
         {goals.map((g) => <i key={g.t} data-tip={`Tor ${sides[g.team].shortName}`} style={{ left: `${(x(g.t) / W) * 100}%`, top: g.team === 0 ? '14%' : '86%', background: colors[g.team] }} />)}
       </div>
       </div>
-      <div className="pm-sides"><span style={{ color: colors[0] }}>{sides[0].shortName}</span><span style={{ color: colors[1] }}>{sides[1].shortName}</span></div>
+      <div className="pm-sides">{[0, 1].map((i) => <span key={i} className="pm-chip" style={{ background: colors[i], color: isLightColor(colors[i]) ? '#0b1324' : '#fff' }}>{sides[i].shortName}</span>)}</div>
     </div>
   );
 }

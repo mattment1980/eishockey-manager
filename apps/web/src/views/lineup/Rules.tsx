@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ConfirmBar } from '../../components/ConfirmBar.tsx';
 import type { CoachingRule, RuleCondition, RuleAction, Tactics } from '@ehm/schema';
 import {
   RULE_TEMPLATES, coachingCapacity, describeCondition, describeAction, TACTIC_KEY_LABEL, tacticValueLabel,
@@ -12,6 +13,7 @@ const newId = () => `r${Date.now().toString(36)}${Math.floor(Math.random() * 100
 export function RulesEditor() {
   const { world, club, setMatchplan } = useStore();
   const [edit, setEdit] = useState<CoachingRule | null>(null);
+  const [del, setDel] = useState<string | null>(null);
   const plan = club?.matchplan;
   if (!club || !plan) return null;
   const cap = coachingCapacity(world, club.id);
@@ -57,8 +59,9 @@ export function RulesEditor() {
             <p className="small"><span className="muted">dann</span> {r.actions.map(describeAction).join(', ')}</p>
             <div className="btn-row">
               <button className="btn" onClick={() => setEdit(structuredClone(r))}>Bearbeiten</button>
-              <button className="btn ghost" onClick={() => save(rules.filter((x) => x.id !== r.id))}>Löschen</button>
+              <button className="btn quiet" onClick={() => setDel(r.id)}>Löschen</button>
             </div>
+            {del === r.id && <ConfirmBar text={`Regel „${r.name}“ löschen?`} yes="Löschen" danger onYes={() => { save(rules.filter((x) => x.id !== r.id)); setDel(null); }} onNo={() => setDel(null)} />}
           </section>
         );
       })}

@@ -101,14 +101,14 @@ function Overview({ go, setSub }: { go: (t: Tab) => void; setSub: (s: Sub) => vo
           return (
             <div key={t} className="row-between small">
               <b>{TEAM_LABEL[t]}</b>
-              <span>{youthPlayers(world, club.id, t).length} Spieler · {lg ? `Stufe ${lg.tier}${lg.group ? ` ${lg.group}` : ''}, Platz ${place}/${rows.length}` : 'keine Liga'}</span>
+              <span>{youthPlayers(world, club.id, t).length} Spieler · {lg ? `${youthLeagueName(lg)} · Platz ${place}/${rows.length}` : 'keine Liga'}</span>
             </div>
           );
         })}
         {(['u15', 'u13', 'u11', 'u9'] as BasisTeam[]).map((t) => {
           const lg = youthLeagueOf(world, club.id, t);
           const rows = lg ? sortRows(lg.rows) : [];
-          return <div key={t} className="row-between small"><b>{TEAM_LABEL[t]}</b><span>{lg ? `${youthLeagueName(lg)}, Platz ${rows.findIndex((r) => r.clubId === club.id) + 1}/${rows.length}` : 'keine Liga'}</span></div>;
+          return <div key={t} className="row-between small"><b>{TEAM_LABEL[t]}</b><span>{lg ? `${youthLeagueName(lg)} · Platz ${rows.findIndex((r) => r.clubId === club.id) + 1}/${rows.length}` : 'keine Liga'}</span></div>;
         })}
         <div className="row-between small muted"><span>Basis gesamt</span><span>{club.academy.rinks * ACADEMY.BASIS_AGE_GROUPS} Teams · ≈ {Math.round(poolPerYear(club))} Kinder je Jahrgang</span></div>
       </section>
@@ -140,7 +140,7 @@ function Teams() {
         <>
           <section className="card flush" data-tour="yo-table">
             <h3 className="card-title">{youthLeagueName(lg)} <span className="muted small">Spieltag {lg.played}/{lg.rounds}</span></h3>
-            <table className="stats">
+            <table className="stats yo-table-stats">
               <thead><tr><th>#</th><th>Team</th><th>Sp</th><th>S</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead>
               <tbody>
                 {sortRows(lg.rows).map((r, i) => (

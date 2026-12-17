@@ -46,7 +46,7 @@ export function Scouting() {
         <span data-tip="Deine Scouts arbeiten nach der Beobachtungsliste die Spieler der gewählten Ligen ab – unabhängig von ihrer Einsatzregion.">Ligen scouten</span>
         <div className="chip-row" data-tour="sc-leagues">
           {leaguesByLevel(world).filter((l) => l.playable).map((l) => (
-            <button key={l.id} className={`fchip ${st?.leagues.includes(l.id) ? 'on' : ''}`} onClick={() => toggleScoutLeague(l.id)} data-tip={l.name}>👁 {leagueShort(l)}</button>
+            <button key={l.id} className={`fchip ${st?.leagues.includes(l.id) ? 'on' : ''}`} onClick={() => toggleScoutLeague(l.id)} data-tip={l.name}>👁 <span className="cn-long">{l.name}</span><span className="cn-short">{leagueShort(l)}</span></button>
           ))}
         </div>
       </div>

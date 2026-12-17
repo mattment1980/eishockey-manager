@@ -97,6 +97,7 @@ export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => 
           <div className="bc-date"><span>{weekday(world.date)}</span><b>{shortDate(world.date)}<em>{world.date.slice(0, 4)}</em></b></div>
         </div>
         <button className="bc-help" aria-label="Hilfe" onClick={onHelp} data-tour="help" data-tip="Hilfe, Tour und Feedback">?</button>
+        {tab === 'match' && <span className="bc-go spacer" aria-hidden="true"><span className="bc-go-label">Weiter </span>▸</span>}
         {tab !== 'match' && (
           <button className="bc-go" aria-label="Weiter" onClick={() => go('match')} data-tip={offseason ? 'Zur Sommerpause' : `Zur Woche${next ? ` (${formatDate(next.date)})` : ''}`}>
             <span className="bc-go-label">Weiter </span><span aria-hidden="true">▸</span>

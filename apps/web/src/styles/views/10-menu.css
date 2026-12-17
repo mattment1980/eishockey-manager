@@ -22,7 +22,8 @@
 .mm-item.primary { background: var(--ice); color: var(--ice-ink); border-left-color: #fff; }
 .mm-item.primary > span, .mm-item.primary .mm-cont-text > span { color: color-mix(in srgb, var(--ice-ink) 75%, transparent); }
 .mm-item.primary:hover { background: color-mix(in srgb, var(--ice) 85%, #fff); }
-.mm-item.soon { opacity: 0.75; }
+.mm-item.soon { opacity: 0.5; background: rgba(15, 24, 42, 0.7); }
+.mm-item.soon:hover { transform: none; background: rgba(15, 24, 42, 0.85); }
 .mm-item em { font-style: normal; font-size: 0.7rem; letter-spacing: 0.08em; padding: 1px 8px; background: #2b3a5c; color: #c9d6ee; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
 .mm-continue { flex-direction: row; align-items: center; gap: 14px; border-left: 6px solid var(--club); padding-top: 12px; padding-bottom: 12px; }
 .mm-crest { flex: none; display: grid; place-items: center; }

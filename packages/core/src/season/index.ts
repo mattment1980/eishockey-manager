@@ -4,7 +4,7 @@ export {
   runAuction, seasonAwards, yearbook,
 } from './awards.ts';
 export {
-  TOPICS, answerReview, answerTalk, applyTalkMorale, coachTalks, openExitTalks, reviewTopicDef, reviewView, talkDone,
+  TOPICS, answerReview, answerTalk, applyTalkMorale, coachTalks, openExitTalks, reviewView, talkDone,
   talkDrive, talkView, topicDef,
 } from './exitTalks.ts';
 export { archiveSeason } from './history.ts';

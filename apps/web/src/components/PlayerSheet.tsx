@@ -78,9 +78,11 @@ interface Props {
   clubName?: ReactNode;
   /** Zusätzliche Aktionen (Scouting, Angebot …) */
   children?: ReactNode;
+  /** harte Aktionen (Suspendieren) am Ende des Blatts, nicht unter dem Kopf (UI-043) */
+  footer?: ReactNode;
 }
 
-export function PlayerSheet({ player, date, onClose, view, clubName, children, world }: Props) {
+export function PlayerSheet({ player, date, onClose, view, clubName, children, world, footer }: Props) {
   const p = player;
   const age = ageOn(p.birthDate, date);
   const exact = (v: number): AttrView => ({ exact: toDisplay(v) });
@@ -116,8 +118,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
         {ov ? (
           <div className="ph-rating" data-tip="Gesamtstärke laut Scouting">
             <span>{'category' in ov ? 'Einschätzung' : 'Gesamt'}</span>
-            <b>{'exact' in ov ? ov.exact : 'range' in ov ? `${ov.range[0]}–${ov.range[1]}` : '~'}</b>
-            {'category' in ov && <small>{ov.category}</small>}
+            {'category' in ov ? <b className="ph-word">{ov.category}</b> : 'exact' in ov ? <b>{ov.exact}</b> : 'range' in ov ? <b>{ov.range[0]}–{ov.range[1]}</b> : <b className="ph-word">unbekannt</b>}
           </div>
         ) : (
           <div className="ph-rating" data-tip="Grundstärke auf der Position; darunter die aktuelle Stärke mit Fitness, Form und Moral, wie das Trainerteam sie einschätzt">
@@ -167,7 +168,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
             <span><b>Entwicklung</b> <span className="muted small">seit Saisonbeginn</span> <DevArrow delta={ovrChange(p)} always /></span>
             <span className="small">Tempo <DevTempo f={devFactors(world, p, date)} /></span>
           </div>
-          <DevSparkline values={p.dev.history.map((h) => h.ovr)} />
+          {p.dev.history.length < 2 ? <p className="muted small">Noch kein Verlauf – die Kurve beginnt mit dem ersten Monatsschritt.</p> : <DevSparkline values={p.dev.history.map((h) => h.ovr)} />}
           <p className="muted small">Monatlich kleine Schritte während der Saison, im Sommer der große Schritt. Pfeile an den Werten zeigen die Veränderung seit Saisonbeginn.</p>
         </div>
       )}
@@ -238,6 +239,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
         </div>
       )}
       </>}
+      {footer}
     </Sheet>
   );
 }

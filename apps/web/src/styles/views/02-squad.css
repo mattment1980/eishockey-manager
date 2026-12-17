@@ -8,7 +8,7 @@
 .roster-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .roster-main small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Marken und Charaktersymbole auf einer Mittellinie, gleiche Höhe (UI-006 / B-22) */
-.roster-main small { display: flex; align-items: center; gap: 4px; min-height: 24px; }
+.roster-main small { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-height: 24px; white-space: normal; }
 .roster-main small .tag { margin-left: 0; line-height: 18px; }
 .roster-main small .trait-mini { margin-left: 2px; align-items: center; }
 .roster-main small .trait-mini .cp-trait.small { gap: 0; }

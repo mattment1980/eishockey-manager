@@ -135,7 +135,7 @@ export function LoadCard() {
                   <select className="select" value={Math.min(camp.days, slot.maxDays)} onChange={(e) => setCamp({ ...camp, days: Number(e.target.value) })} aria-label="Dauer">
                     {Array.from({ length: slot.maxDays - S.MIN_DAYS + 1 }, (_, i) => S.MIN_DAYS + i).map((d) => <option key={d} value={d}>{d} Tage</option>)}
                   </select>
-                  <button className="btn small primary" onClick={() => bookShortCamp(camp.kind, slot.start, Math.min(camp.days, slot.maxDays))}>Buchen · {euro(shortCampCost(Math.min(camp.days, slot.maxDays)))}</button>
+                  <button className="btn primary lc-book" onClick={() => bookShortCamp(camp.kind, slot.start, Math.min(camp.days, slot.maxDays))}>Buchen · {euro(shortCampCost(Math.min(camp.days, slot.maxDays)))}</button>
                 </div>
                 <p className="small muted">{SHORT_CAMPS.find((c) => c.id === camp.kind)?.text} Bis {formatDate(addDays(slot.start, Math.min(camp.days, slot.maxDays) - 1), true)}.</p>
               </>
