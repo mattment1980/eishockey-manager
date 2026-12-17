@@ -30,11 +30,11 @@ export const DUELS = {
   MOD_REF: 140,
   /**
    * Grundwert m je Modifikator: Punkte des effektiven Werts je Punkt Modifikator über MOD_REF (E4). Spanne 0–1.
-   * Startwerte vorläufig gleich; Schritt 5 setzt sie so, dass die Wirkungskarte das Soll trifft (Spielintelligenz groß, Einsatz klein …).
+   * Startwerte aus der Wirkungskarte (P-29 Schritt 5, `docs/t14-daten/wirkungskarte.md`): Spielintelligenz groß, Antizipation, Nervenstärke und Einsatz klein (Abwehr: Antizipation groß über die Häufigkeit).
    */
-  M: { hockeyIQ: 0.3, anticipation: 0.3, composure: 0.2, workRate: 0.15 } as Record<string, number>,
-  /** Grundwert m der Torhüter-Modifikatoren: Konzentration (Aussetzer), Nervenstärke (Schlussphase), Puckspiel (Hilfe für die Verteidiger, Soll kein). Spanne 0–1 */
-  M_G: { concentration: 0.2, composure: 0.2, puckPlaying: 0.1 } as Record<string, number>,
+  M: { hockeyIQ: 0.6, anticipation: 0.3, composure: 0.2, workRate: 0.3 } as Record<string, number>,
+  /** Grundwert m der Torhüter-Modifikatoren: Konzentration (jeder Schuss), Nervenstärke (nur knappe Schlussphase, daher größer), Puckspiel (Hilfe für die Verteidiger, Soll kein). Startwerte aus der Wirkungskarte; Spanne 0–1 */
+  M_G: { concentration: 0.07, composure: 0.6, puckPlaying: 0.1 } as Record<string, number>,
   /** Abweichung von m je Situation: `M_SIT[situation][modifikator]`. Anfangs leer (E4: erst differenzieren, wenn einzelne Szenen nicht gefallen) */
   M_SIT: {} as Record<string, Record<string, number>>,
   /** Anteil der Abwehrform an den Werten des Deckenden in den Drittel-Szenen (E2.4: Szene 70 / Form 30). Spanne 0–0,5 */

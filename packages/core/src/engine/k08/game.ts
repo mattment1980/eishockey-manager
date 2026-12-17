@@ -468,6 +468,7 @@ export class Game {
       const fast = maxBy(ua.slice(0, 3), (p) => eff(p, 'rush.att'));
       const back = maxBy(ub, (p) => eff(p, 'rush.back'));
       const d = DUELS.PTS_PER_UNIT * this.k * (eff(fast, 'rush.att') - eff(back, 'rush.back')) / 20;
+      if (this.rec.keep) this.rec.proto('konterduell', att, { actor: fast.id, opp: back.id, werte: { angriff: parts(fast, 'rush.att'), abwehr: parts(back, 'rush.back') } });
       return Math.max(0, base + Math.max(K08.RUSH_MIN, Math.min(K08.RUSH_MAX, d)));
     }
     if (!(K08.SK_RUSH || K08.WR_BACK)) return base;
@@ -525,6 +526,7 @@ export class Game {
       // P-29: Icing-Rennen als Duell; Grundquote über die Lage `DUELS.ICING_RACE`, Puckspiel des Torhüters hilft dem Verteidiger
       const lost = P29 ? this.duel(eff(race, 'icing.att'), eff(dman, 'icing.def') + goalieHelp(A, 'icing.def'), DUELS.ICING_RACE) >= 0
         : this.rng.next() < K08.SK_ICING + K08.ICING_SKATE * (race.v.skating - dman.v.skating) - K08.ICING_GPUCK * gp; // alt (vor P-29)
+      if (P29 && this.rec.keep) this.rec.proto('icingrennen', b, { actor: race.id, opp: dman.id, gewonnen: lost });
       if (lost) {
         if (K08.AST_VIS) { this.touch[b] = [race.id]; this.touch[a] = []; }
         this.rec.event('breakout', a, { giver: dman.id, taker: race.id }, 'turnover');
