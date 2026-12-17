@@ -151,6 +151,17 @@ Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“ (je Situation ein Blatt). Ge
 
 **E2.5 Vorbeischießen** (Matthias 17.12.2026, Variante b): wird ein Duell Schütze (Spalte „Vorbeischießen“) gegen die **Bedrängnis** durch den Deckenden (Werte der Spalte „Bedrängnis: Deckender“). Freistehend trifft der Schütze fast immer das Tor, eng gedeckt verzieht er öfter. Die mittlere Quote (heute ≈ 37 %) bleibt Lage-Größe je Szene. `MISS` als eigener Faktor fällt weg.
 
+**E2.6 Pass-Einstieg** (Matthias 17.12.2026, Variante a): dritter Weg in der neutralen Zone neben Einstieg mit Scheibe und Dump-in. Bei Einstieg „automatisch“ wird gepasst, wenn der beste Passgeber der Reihe deutlich besser ist als der Träger (Schwelle als Lage-Größe in `config/`); ohne neue Einstellung im Taktikmenü (kommt mit P-11). Duell Passgeber gegen den Abfangenden (Gap-Verteidiger bzw. Stopper der Falle); Ausgänge wie beim Einstieg mit Scheibe.
+
+| Wert | Pass-Einstieg: Passgeber | Pass-Einstieg: Abfangender |
+|---|---|---|
+| Laufen | 0,2 | |
+| Passen | 0,8 | |
+| Stellungsspiel | | 0,5 |
+| Stockcheck | | 0,5 |
+| Mod. Spielintelligenz | x | |
+| Mod. Antizipation | | x |
+
 **Wegfallende Sonderkanäle in E2** (Einzelheiten E5): `FO_K`, `WR_DUEL`, `IQ_K`, `STK_K`, `CHK_K`, `SK_RUSH`, `WR_BACK`, `SP_K`, `COMP_K`, `AG_BLOCK`, `BLK_K`, `MISS`; ihre Werte stehen jetzt in der Tabelle. Noch offen für E5: Abseits beim Einstieg (`OFFSIDE_W`: Spielintelligenz 0,6, Laufen 0,4), Icing (`SK_ICING`), Mismatch (E7), Zielen auf die Torhüterseite (E3).
 
 ### E3 Torhüter – offen
