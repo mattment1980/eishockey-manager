@@ -35,7 +35,29 @@ Befund: Drei Paare aus Grundeigenschaft (P-12) und Spielwert mit gleichem Sinn e
 
 Entscheidung: **koppeln**. Beide Werte bleiben; der Spielwert wird beim Erzeugen eines Spielers zum Teil aus der Grundeigenschaft abgeleitet und bleibt trainierbar bzw. entwickelt sich wie bisher. Kopplungsanteil benannt in `config/` (Startvorschlag beim Bau); Generator hinter Schalter `P29`; wirkt nur auf neu erzeugte Spieler (neue Welten, Nachwuchs, Markt). Nicht gekoppelt: Einsatz ↔ Ehrgeiz/Professionalität (Matthias 17.12.2026).
 
-### E2 Duell-Tabelle Feldspieler – offen
+### E2 Duell-Tabelle Feldspieler
+
+Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“ (je Situation ein Blatt). Gewichte der Primärwerte je Seite Summe 1; Modifikator „x“ = wirkt, Stärke m nach E4.
+
+**E2.1 Bully** (Matthias 17.12.2026): Center gegen Center, Bully 0,85 + Kraft 0,15, Modifikator Spielintelligenz (Timing). `FO_K` fällt weg. Heimvorteil am Bully (`HOME_FO`, Gast legt den Schläger zuerst aufs Eis) bleibt als Lage-Größe; Größe in Schicht 2a, klein im Verhältnis zum Wert Bully (heute ≈ 20 Bully-Punkte).
+
+**E2.2 Aufbau** (Matthias 17.12.2026): ein Duell Scheibenführender gegen Gegenspieler; beim Steilpass zählt der Passgeber (der Empfänger erst im Konter nach klarem Sieg). `WR_DUEL` im Forecheck fällt weg; Taktik-Zuschläge (Aufbau gegen Forecheck-System, Tempo) bleiben als Lage.
+
+| Wert | Kurz (D) | D zu D | Bande (W) | Steilpass | Tragen | Forecheck | Bandenduell |
+|---|---|---|---|---|---|---|---|
+| Laufen | | 0,2 | | | 0,5 | 0,3 | |
+| Beweglichkeit | | 0,1 | 0,2 | | 0,1 | 0,1 | |
+| Puckführung | | | 0,4 | | 0,4 | | |
+| Passen | 0,8 | 0,5 | | 0,8 | | | |
+| Stellungsspiel | 0,2 | 0,2 | | 0,2 | | 0,1 | |
+| Stockcheck | | | | | | 0,3 | 0,2 |
+| Körpercheck | | | | | | 0,2 | 0,3 |
+| Kraft | | | 0,4 | | | | 0,5 |
+| Mod. Spielintelligenz | x | x | | x | x | x | |
+| Mod. Antizipation | | | | | | x | |
+| Mod. Nervenstärke | | | | x | | | |
+| Mod. Einsatz | | | x | | | x | x |
+
 ### E3 Torhüter – offen
 ### E4 Form der Modifikatoren – offen
 ### E5 Heutige Sonderfaktoren – offen
