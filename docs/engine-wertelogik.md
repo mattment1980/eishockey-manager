@@ -164,7 +164,23 @@ Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“ (je Situation ein Blatt). Ge
 
 **Wegfallende Sonderkanäle in E2** (Einzelheiten E5): `FO_K`, `WR_DUEL`, `IQ_K`, `STK_K`, `CHK_K`, `SK_RUSH`, `WR_BACK`, `SP_K`, `COMP_K`, `AG_BLOCK`, `BLK_K`, `MISS`; ihre Werte stehen jetzt in der Tabelle. Noch offen für E5: Abseits beim Einstieg (`OFFSIDE_W`: Spielintelligenz 0,6, Laufen 0,4), Icing (`SK_ICING`), Mismatch (E7), Zielen auf die Torhüterseite (E3).
 
-### E3 Torhüter – offen
+### E3 Torhüter (Matthias 17.12.2026)
+
+Spalten 1–4 und 6: Torhüter gegen den Schützen (Blatt Schuss, „Schütze …“ bzw. „Penalty: Schütze“). **Schussseite** = die Seite, auf die geschossen wird (Fanghand, Stockhand, Tiefe Schüsse; im Torraum immer tief); welche Seite, entscheidet wie heute das Zielen. **Konzentration** = Aussetzer nach langer Ruhe, **Nervenstärke** = knappe Schlussphase, beide als Modifikator (Spielwert des Torhüters, E1). **Puckspiel** kämpft nicht selbst: kleiner Modifikator auf die eigenen Verteidiger im Aufbau und beim Dump-in/Icing (Soll „kein“); `GPUCK`, `GPP_BO`, `ICING_GPUCK` als eigene Faktoren fallen weg.
+
+| Wert | Normaler Schuss | Nach Quer-/Slotpass | Nachschuss | Torraum | Abpraller vermeiden | Penalty | Aufbau | Dump-in/Icing |
+|---|---|---|---|---|---|---|---|---|
+| Reflexe | 0,3 | 0,4 | 0,5 | 0,2 | | 0,4 | | |
+| Stellungsspiel | 0,45 | | | 0,5 | | 0,3 | | |
+| Beweglichkeit | | 0,35 | 0,3 | | | 0,3 | | |
+| Schussseite | 0,25 | 0,25 | 0,2 | 0,3 (tief) | | | | |
+| Abpraller | | | | | 1,0 | | | |
+| Mod. Konzentration | x | x | x | x | x | | | |
+| Mod. Nervenstärke | x | x | x | x | | x | | |
+| Hilfe-Mod. Puckspiel | | | | | | | x | x |
+
+**Abpraller** (Variante a): Duell Torhüter (Abpraller) gegen die **Schusskraft des Schützen** – harte Schüsse prallen eher ab. Die mittlere Abprallquote bleibt Lage-Größe; `RB_CTRL`/`RB_DANGER` als eigene Faktoren fallen weg.
+
 ### E4 Form der Modifikatoren – offen
 ### E5 Heutige Sonderfaktoren – offen
 ### E6 `EDGE` – offen
