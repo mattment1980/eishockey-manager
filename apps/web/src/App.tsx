@@ -19,7 +19,7 @@ import { MainMenu } from './views/menu/MainMenu.tsx';
 import { Tour } from './components/Tour.tsx';
 import { HelpSheet } from './components/HelpSheet.tsx';
 import { GuideProvider, useGuide } from './guide.tsx';
-import { onNavigate } from './nav.ts';
+import { onNavigate, navigate } from './nav.ts';
 import { TerminHost } from './components/summer/TerminHost.tsx';
 import { FirstHints } from './components/FirstHints.tsx';
 import { pageGuide } from './tutorial/pages.ts';
@@ -42,6 +42,30 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'league', label: 'Statistiken', icon: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4' },
 ];
 
+/** Handy: diese Reiter direkt in der Leiste (links zwei, rechts zwei), der Rest hinter „Mehr“ (UI-041, Matthias 17.12.2026) */
+const DIRECT: Tab[] = ['match', 'roster', 'lineup', 'overview'];
+const MORE_ICON = 'M5 12h.01M12 12h.01M19 12h.01';
+const CLOSE_ICON = 'M6 6l12 12M18 6L6 18';
+const MORE_GROUPS: { title: string; items: { label: string; icon: string; tab?: Tab; sub?: string; action?: 'menu' | 'help' }[] }[] = [
+  { title: 'Mannschaft', items: [
+    { label: 'Training', tab: 'training', icon: TABS_ICON('training') },
+    { label: 'Staff', tab: 'staff', icon: TABS_ICON('staff') },
+    { label: 'Nachwuchs', tab: 'youth', icon: TABS_ICON('youth') },
+  ] },
+  { title: 'Liga', items: [
+    { label: 'Liga', tab: 'league', icon: TABS_ICON('league') },
+    { label: 'Eiszeit', tab: 'league', sub: 'eiszeit', icon: 'M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5' },
+  ] },
+  { title: 'Spiel', items: [
+    { label: 'Hauptmenü', action: 'menu', icon: 'M4 6h16M4 12h16M4 18h16' },
+    { label: 'Hilfe & Handbuch', action: 'help', icon: 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' },
+  ] },
+];
+function TABS_ICON(id: Tab): string { return TABS.find((t) => t.id === id)!.icon; }
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+);
+
 const LIVE_LOCK_TIP = 'Erst nach dem Spiel – oder vorher „Zum Ergebnis“';
 
 export function App() {
@@ -55,6 +79,7 @@ export function App() {
   /** Geführte Tour: Schritt (null = aus); startet beim ersten Spiel von selbst */
   const [tour, setTour] = useState<number | null>(null);
   const [help, setHelp] = useState(false);
+  const [more, setMore] = useState(false);
   const inGame = screen === 'game' && !!club;
   useEffect(() => { if (inGame && !loadUiFlag('tourDone')) setTour(0); }, [inGame]);
   // Unterreiter: der aktive Reiter wird in die waagerecht scrollende Leiste gerollt (UI-041)
@@ -138,19 +163,49 @@ export function App() {
         {tab === 'staff' && <StaffView />}
       </main>
       <nav className={liveLock ? 'tabbar locked' : 'tabbar'}>
-        <button className="tab-menu" onClick={toMenu} disabled={liveLock} data-tip={liveLock ? LIVE_LOCK_TIP : 'Hauptmenü: Spielstand, Editor, Einstellungen'}>
+        <button className="tab-menu tab-extra" onClick={toMenu} disabled={liveLock} data-tip={liveLock ? LIVE_LOCK_TIP : 'Hauptmenü: Spielstand, Editor, Einstellungen'}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
           <span>Menü</span>
         </button>
         {TABS.map((t) => (
-          <button key={t.id} data-tour={`tab-${t.id}`} className={tab === t.id || (t.id === 'lineup' && tab === 'tactics') ? 'active' : ''} disabled={liveLock && t.id !== tab} data-tip={liveLock && t.id !== tab ? LIVE_LOCK_TIP : undefined} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
+          <button key={t.id} data-tour={`tab-${t.id}`} className={`${tab === t.id || (t.id === 'lineup' && tab === 'tactics') ? 'active' : ''} ${DIRECT.includes(t.id) ? `tab-direct d${DIRECT.indexOf(t.id)}` : 'tab-extra'}`} disabled={liveLock && t.id !== tab} data-tip={liveLock && t.id !== tab ? LIVE_LOCK_TIP : undefined} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.icon} />
             </svg>
             <span>{t.label}</span>
           </button>
         ))}
+        {/* Handy: runder Knopf in der Mitte klappt die übrigen Seiten auf (UI-041) */}
+        <button className={`tab-more${more ? ' open' : ''}${!DIRECT.includes((tab === 'tactics' ? 'lineup' : tab)) ? ' active' : ''}`} data-tour="tab-more" aria-expanded={more} aria-label={more ? 'Schließen' : 'Mehr'} disabled={liveLock} data-tip={liveLock ? LIVE_LOCK_TIP : undefined} onClick={() => { sound.play('click'); setMore(!more); }}>
+          <Icon d={more ? CLOSE_ICON : MORE_ICON} />
+          <span>{more ? 'Schließen' : 'Mehr'}</span>
+        </button>
       </nav>
+      {more && !liveLock && (
+        <div className="more-backdrop" onClick={() => setMore(false)}>
+          <div className="more-panel" role="dialog" aria-label="Weitere Seiten" onClick={(e) => e.stopPropagation()}>
+            {MORE_GROUPS.map((g) => (
+              <section key={g.title}>
+                <h4>{g.title}</h4>
+                <div className="more-grid">
+                  {g.items.map((it) => {
+                    const on = it.tab && tab === it.tab && !it.sub;
+                    return (
+                      <button key={it.label} className={on ? 'on' : ''} onClick={() => {
+                        setMore(false); sound.play('click');
+                        if (it.action === 'menu') toMenu();
+                        else if (it.action === 'help') setHelp(true);
+                        else if (it.sub) navigate(it.tab!, it.sub);
+                        else setTab(it.tab!);
+                      }}><Icon d={it.icon} /><span>{it.label}</span></button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
     </GuideProvider>
     </UiProvider>

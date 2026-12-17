@@ -169,9 +169,35 @@ ul.plain li:last-child { border-bottom: 0; }
 /* Live-Spiel läuft: übrige Reiter und Menü gesperrt (B-19) */
 .tabbar button:disabled { opacity: 0.35; cursor: not-allowed; }
 .tabbar button:disabled:hover { color: var(--muted); }
+/* Handy (UI-041): vier Reiter direkt, runder Knopf „Mehr“ in der Mitte; am PC alle Reiter wie gehabt */
+.tabbar .tab-more, .more-backdrop { display: none; }
 @media (max-width: 560px) {
-  .tabbar button { font-size: 0.64rem; letter-spacing: 0; }
+  .tabbar { overflow: visible; }
+  .tabbar button { font-size: 0.72rem; letter-spacing: 0.04em; }
   .tabbar button::before { --slant: 6px; inset: 4px 1px 2px; }
+  .tabbar .tab-extra { display: none; }
+  .tabbar .d0 { order: 1; } .tabbar .d1 { order: 2; } .tabbar .tab-more { order: 3; } .tabbar .d2 { order: 4; } .tabbar .d3 { order: 5; }
+  .tabbar .tab-more { display: flex; justify-content: flex-end; color: var(--text); }
+  .tabbar .tab-more::before { display: none; }
+  .tabbar .tab-more svg {
+    box-sizing: content-box; width: 26px; height: 26px; padding: 14px; margin-top: -26px; border-radius: 50%;
+    background: var(--club); color: #fff; border: 3px solid rgba(4, 6, 12, 0.97); box-shadow: 0 0 0 2px var(--club);
+  }
+  .tabbar .tab-more.active:not(.open) svg { box-shadow: 0 0 0 2px #fff; }
+  .more-backdrop { display: block; position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, 0.55); }
+  .more-panel {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 60px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 3px solid var(--club);
+  }
+  .more-panel h4 { margin: 10px 0 8px; font-family: var(--cond); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ice); }
+  .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .more-grid button {
+    display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; text-align: left;
+    background: var(--panel); border: 1px solid var(--line); color: var(--text); font-family: var(--cond); font-weight: 700; font-size: 1rem;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .more-grid button svg { color: var(--ice); flex: none; }
+  .more-grid button.on { border-color: var(--ice); background: var(--panel-2); }
 }
 
 /* Karten & Buttons */

@@ -8,7 +8,10 @@ interface Box { top: number; left: number; width: number; height: number }
 /** Sichtbares Ziel `[data-tour=…]` suchen (bei doppelten Zielen, z. B. Handy/PC, das sichtbare) */
 function findTarget(id: string): HTMLElement | null {
   const all = [...document.querySelectorAll<HTMLElement>(`[data-tour="${id}"]`)];
-  return all.find((el) => el.offsetParent !== null || el.getClientRects().length > 0) ?? null;
+  const hit = all.find((el) => el.offsetParent !== null || el.getClientRects().length > 0) ?? null;
+  // Handy: Reiter hinter „Mehr“ – dann den Mehr-Knopf zeigen (UI-041)
+  if (!hit && id.startsWith('tab-') && id !== 'tab-more') return findTarget('tab-more');
+  return hit;
 }
 
 /**
