@@ -221,6 +221,21 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 - **1a Bestandsaufnahme Affentest** (17.12.2026, `docs/t14-laeufe.md`): siehe Backlog B-26–B-30, A-57. Neu gegenüber P-27: Absturz `setBusiness`, Ausländergrenze überschritten (B-29), NaN an Spielern (B-30).
 - **1b Reparatur** (17.12.2026, Zweig `t14-runde`, noch nicht online): Wertprüfung in rund 45 Eingaben nach E1.4, Absturz-Netz in `runCommand`; Regelfehler B-29 (Ausländergrenze in der Ersatzsuche, traf auch den Manager), B-31 (KI erkennt Abgänge in der Aufstellung nicht), B-32 (Notfall-Freigabe unter die Mindestbesetzung). Einzelheiten CHANGELOG.
 - **1c Nachweis:** Affentest ohne Absturz, ohne Format- und NaN-Fehler; Tests grün; Fingerabdruck nur „Manager Folge“ geändert (B-29) → neue Basis (`check:full --save`). Die KI-Welt ist bitgleich, L1 bleibt gültig.
+- **L1** (17.12.2026, 1 h 52 min, `docs/t14-laeufe.md`):
+
+| Kennzahl | Ergebnis | Ampel |
+|---|---|---|
+| K1 Bitgleichheit | 600/600 je Liga (gleicher Startwert, mit/ohne Aufzeichnung, Web-Worker-Kopie, 1 gegen 4 Worker), Spieltag-Weg 366/366, zwei Engine-Welt-Läufe 8 × 3 zeilengleich | grün |
+| K2 Abstürze, Hänger, NaN | Grenzfälle: kein Hänger, kein Absturz (Ablehnungen mit Meldung wie gewollt); Welt ohne Absturz; Affentest nach 1b ohne Absturz und NaN | grün |
+| K3 Dauerprüfungen | Welt 8 × 3 ohne Befund; Affentest nur O-68 (Manager-Verein) | gelb (O-68) |
+| K4 Eingaben | ≈ 45 Eingaben mit Wertprüfung, Meldung statt still (Zweig `t14-runde`) | grün (nach Deploy) |
+| K5 Regel-Exploits | Sonden siehe unten; A-59 Playoff-Prämie | rot (A-59) |
+| K6 Rauschgrenze | Siegchance ±1,22 / 0,80 / 0,52 Punkte (Spiegel, L1/L2/L3); Tore ±0,05 | Info |
+| K7 Rechenzeit, Spielstand | Labor ≈ 40–45 s je 10.000 Spiele (13.12.: 24–29 s), Welt 8 × 3 ≈ 16 min, Spielstand ≈ 8 MB | Info (O-69) |
+
+- **Exploit-Sonden (M5, am Code; Sonde 3 gerechnet):** 1 Kaufen/Verkaufen – keine Ablöse im Spiel, nur vereinslose Spieler: kein Exploit · 2 Staff entlassen/neu verpflichten – Abfindung 50 % der Restlaufzeit: kein Geldgewinn · **3 Vertragsangebote – Exploit A-59** (Playoff-Prämie ohne Chance bewertet) · 4 Ticketpreis 0/Höchstwert – Preise auf 1–500 € begrenzt, Wirkung auf Nachfrage → Schicht 6 · 5 Förderlizenz hin und zurück – offen (Regeln K-18) · 6 Zusatzaktionen – Einzelgespräch 3 je Spieler und Saison, Kurz-Lager 2 je Saison begrenzt, Rest offen · 7 Bau abbrechen – keine Eingabe zum Abbrechen; Stilllegen und Wiedereröffnen kostet Gebühr: kein Exploit · 8 Prestigebau verfallen lassen – Renovierung = ausgelassener Unterhalt + 50 %: kein Exploit · 9 Reihenwechsel im Spiel ohne Grenze – Oberfläche, → Schicht 2/10 · dazu A-58 (Testspiel-Ergebnis von außen).
+- **M6 Plattform** (Fingerabdruck Laptop gegen Cloud): noch offen; die Bitgleichheit der Welt-Läufe unter Windows spricht dafür.
+- **Ausgangswerte für Schicht 2** (Labor, nicht neutral): +1 Stärkepunkt 70,7–75,2 % (Spiegel), Liga-Szenario 68,1–72,6 %; Tore L1 6,45–6,59; Verlängerung 14,8–18,7 %; Einzelheiten `docs/t14-daten/L1/pruefkette-phase1.md`.
 - **Offen für H1:** O-68 (Abgegangener bleibt bis zum Spieltag in der Aufstellung des Managers, Mindestbesetzung kurz unterschritten; am Spieltag greift die Personalnot-Regel, das Spiel rechnet richtig), B-32 (Grenze für den Manager bestätigen), A-58 (Testspiel-Ergebnis von außen), O-69 (Rechenzeit, Laufplan anpassen).
 
 ## Schicht 2 – Einzelspiel (entschieden 16.12.2026)
