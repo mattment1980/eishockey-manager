@@ -6,7 +6,7 @@ export interface LabParam { path: string; label: string; text: string; min: numb
 
 const P = (group: string, path: string, label: string, min: number, max: number, step: number, text: string): LabParam => ({ group, path, label, min, max, step, text });
 
-export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)', 'Vereinsgelände (P-23)'] as const;
+export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)', 'Vereinsgelände (P-23)', 'Wertelogik (P-29)'] as const;
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
@@ -301,4 +301,14 @@ export const LAB_PARAMS: LabParam[] = [
   P('Vereinsgelände (P-23)', 'GROUNDS.DECAY_MONTHS', 'Monate je Verfallsstufe', 6, 24, 1, 'P-23 B3: Monate ohne Unterhalt, bis ein Bauwerk eine Zustandsstufe verliert'),
   P('Vereinsgelände (P-23)', 'GROUNDS.RENOVATE_MARKUP', 'Aufschlag der Renovierung', 1, 2, 0.1, 'P-23 V21: Renovierung = ausgelassener Unterhalt × Aufschlag'),
   P('Vereinsgelände (P-23)', 'GROUNDS.STATUE_PRICE', 'Preis der ersten Statue (€)', 100_000, 600_000, 50_000, 'P-23 V9: jede weitere Statue teurer um STATUE_STEP'),
+  P('Wertelogik (P-29)', 'DUELS.K', 'Schärfe aller Duelle', 0.02, 0.5, 0.005, 'P-29: Gewicht des Unterschieds der effektiven Werte je 20 Punkte; der eine Stärkeregler der Duelle'),
+  P('Wertelogik (P-29)', 'DUELS.K_G', 'Torchance: Schütze gegen Torhüter und Bedrängnis', 0.03, 0.3, 0.0025, 'P-29 E5: ein Faktor für Torhüter und Bedrängnis'),
+  P('Wertelogik (P-29)', 'DUELS.M.hockeyIQ', 'Modifikator Spielintelligenz (m)', 0, 1, 0.05, 'P-29 E4: Punkte je Punkt Spielintelligenz über 140'),
+  P('Wertelogik (P-29)', 'DUELS.M.anticipation', 'Modifikator Antizipation (m)', 0, 1, 0.05, 'P-29 E4: Punkte je Punkt Antizipation über 140'),
+  P('Wertelogik (P-29)', 'DUELS.M.composure', 'Modifikator Nervenstärke (m)', 0, 1, 0.05, 'P-29 E4: Punkte je Punkt Nervenstärke über 140'),
+  P('Wertelogik (P-29)', 'DUELS.M.workRate', 'Modifikator Einsatz (m)', 0, 1, 0.05, 'P-29 E4: Punkte je Punkt Einsatz über 140'),
+  P('Wertelogik (P-29)', 'DUELS.M_G.concentration', 'Torhüter: Modifikator Konzentration (m)', 0, 1, 0.05, 'P-29 E3/E4: Aussetzer nach langer Ruhe'),
+  P('Wertelogik (P-29)', 'DUELS.M_G.composure', 'Torhüter: Modifikator Nervenstärke (m)', 0, 1, 0.05, 'P-29 E3/E4: knappe Schlussphase'),
+  P('Wertelogik (P-29)', 'DUELS.M_G.puckPlaying', 'Torhüter: Puckspiel als Hilfe (m)', 0, 1, 0.05, 'P-29 E3: hilft den eigenen Verteidigern in Aufbau, Dump-in und Icing'),
+  P('Wertelogik (P-29)', 'DUELS.DZ_MIX', 'Anteil der Abwehrform', 0, 0.5, 0.05, 'P-29 E2.4: Szene 70 / Form 30'),
 ];

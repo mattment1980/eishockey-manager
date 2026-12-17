@@ -1,0 +1,130 @@
+/**
+ * Duell-Tabelle der Engine (P-29 Wertelogik, Entscheidungen `docs/engine-wertelogik.md`). Gilt nur bei eingeschaltetem `P29`.
+ *
+ * Jede Situation hat je Seite einen Eintrag: `w` = Primärwerte mit Gewicht (Summe 1, je 0–1), `mods` = Modifikatoren, die dort wirken.
+ * Effektiver Wert = Σ Gewicht × Primärwert + Σ m × (Modifikator − MOD_REF). m kommt aus `M` (Grundwert je Modifikator),
+ * eine Abweichung je Situation aus `M_SIT`. Ausgang eines Duells = K × (Angriff − Abwehr) / 20 + Zufall N(0,1) − Lage;
+ * Torchance (Schütze gegen Torhüter, Bedrängnis) im Maßstab `K_G`.
+ *
+ * Kein Spielwert wirkt in der Engine außerhalb dieser Tabelle; Ausnahmen sind nur die eigenen Aufgaben
+ * Ausdauer (Tank), Disziplin (Strafen) und Führung (außerhalb des Eises).
+ */
+
+/** Eine Seite eines Duells: Primärwerte mit Gewicht und Modifikatoren */
+export interface DuelSide {
+  /** Primärwerte (Schlüssel wie in `skater`/`goalie`), Gewichte Summe 1; `side` = die Torhüterseite, auf die geschossen wird */
+  w: Record<string, number>;
+  /** Modifikatoren, die hier wirken (Stärke aus `DUELS.M` bzw. `DUELS.M_SIT`) */
+  mods: string[];
+}
+
+const S = (w: Record<string, number>, ...mods: string[]): DuelSide => ({ w, mods });
+
+/** Regler und Stärken der Modifikatoren */
+export const DUELS = {
+  /** Schärfe aller Duelle: Gewicht des Unterschieds der effektiven Werte je 20 Punkte. Startwert, wird in P-29 Schritt 5 über die Wirkungskarte gesetzt; Spanne 0,02–0,5 */
+  K: 0.028,
+  /** Torchance: Gewicht Schütze gegen Torhüter und Bedrängnis je 20 Punkte (exp-Form). Startwert wie `K08.K_G`, Schritt 5; Spanne 0,03–0,3 */
+  K_G: 0.049,
+  /** Nullpunkt der Modifikatoren (= `K08.ATTR_REF`): Modifikator 140 verschiebt nichts. Fester Bezug, keine Stellschraube */
+  MOD_REF: 140,
+  /**
+   * Grundwert m je Modifikator: Punkte des effektiven Werts je Punkt Modifikator über MOD_REF (E4). Spanne 0–1.
+   * Startwerte vorläufig gleich; Schritt 5 setzt sie so, dass die Wirkungskarte das Soll trifft (Spielintelligenz groß, Einsatz klein …).
+   */
+  M: { hockeyIQ: 0.3, anticipation: 0.3, composure: 0.2, workRate: 0.15 } as Record<string, number>,
+  /** Grundwert m der Torhüter-Modifikatoren: Konzentration (Aussetzer), Nervenstärke (Schlussphase), Puckspiel (Hilfe für die Verteidiger, Soll kein). Spanne 0–1 */
+  M_G: { concentration: 0.2, composure: 0.2, puckPlaying: 0.1 } as Record<string, number>,
+  /** Abweichung von m je Situation: `M_SIT[situation][modifikator]`. Anfangs leer (E4: erst differenzieren, wenn einzelne Szenen nicht gefallen) */
+  M_SIT: {} as Record<string, Record<string, number>>,
+  /** Anteil der Abwehrform an den Werten des Deckenden in den Drittel-Szenen (E2.4: Szene 70 / Form 30). Spanne 0–0,5 */
+  DZ_MIX: 0.3,
+};
+
+/**
+ * Feldspieler-Duelle (E1, E2). Schlüssel `bereich.situation`; Seiten tragen ihren Namen in der Situation
+ * (z. B. `nz.carry` gegen `nz.gap` bzw. `nz.trap`). Spalten des Arbeitsblatts „P-29 Duell-Tabelle“.
+ */
+export const DUEL_TABLE: Record<string, DuelSide> = {
+  // Bully (E2.1): Center gegen Center
+  'fo': S({ faceoffs: 0.85, strength: 0.15 }, 'hockeyIQ'),
+
+  // Aufbau (E2.2): Scheibenführender je Aufbau-Art gegen Forecheck bzw. Bandenduell
+  'bo.short': S({ passing: 0.8, defPositioning: 0.2 }, 'hockeyIQ'),
+  'bo.d2d': S({ passing: 0.5, skating: 0.2, defPositioning: 0.2, agility: 0.1 }, 'hockeyIQ'),
+  'bo.boards': S({ puckHandling: 0.4, strength: 0.4, agility: 0.2 }, 'workRate'),
+  'bo.stretch': S({ passing: 0.8, defPositioning: 0.2 }, 'hockeyIQ', 'composure'),
+  'bo.carry': S({ skating: 0.5, puckHandling: 0.4, agility: 0.1 }, 'hockeyIQ'),
+  'bo.forecheck': S({ skating: 0.3, stickChecking: 0.3, bodyChecking: 0.2, agility: 0.1, defPositioning: 0.1 }, 'hockeyIQ', 'anticipation', 'workRate'),
+  'bo.boardsD': S({ strength: 0.5, bodyChecking: 0.3, stickChecking: 0.2 }, 'workRate'),
+
+  // Neutrale Zone (E2.3, E2.6, E5): Einstieg mit Scheibe / Pass gegen Gap bzw. Falle; Dump-in Jäger gegen Verteidiger; Abseits gegen festen Wert
+  'nz.carry': S({ skating: 0.4, puckHandling: 0.4, agility: 0.2 }, 'hockeyIQ'),
+  'nz.gap': S({ skating: 0.4, defPositioning: 0.4, stickChecking: 0.2 }, 'anticipation'),
+  'nz.trap': S({ defPositioning: 0.4, agility: 0.3, stickChecking: 0.3 }, 'anticipation'),
+  'nz.pass': S({ passing: 0.8, skating: 0.2 }, 'hockeyIQ'),
+  'nz.passD': S({ defPositioning: 0.5, stickChecking: 0.5 }, 'anticipation'),
+  'nz.chase': S({ skating: 0.7, strength: 0.3 }, 'anticipation', 'workRate'),
+  'nz.retrieve': S({ skating: 0.4, puckHandling: 0.3, strength: 0.3 }, 'workRate'),
+  'nz.offside': S({ skating: 0.5, defPositioning: 0.5 }, 'hockeyIQ', 'anticipation'),
+
+  // Angriffsdrittel (E2.3): Angreifer der Szene gegen seinen Deckenden (zu 1 − DZ_MIX Szene, zu DZ_MIX Abwehrform)
+  'oz.ecke': S({ strength: 0.65, bodyChecking: 0.35 }, 'workRate'),
+  'oz.kreisen': S({ puckHandling: 0.5, agility: 0.3, skating: 0.2 }),
+  'oz.linie': S({ passing: 0.5, defPositioning: 0.3, skating: 0.2 }, 'hockeyIQ'),
+  'oz.slotpass': S({ passing: 0.7, agility: 0.3 }, 'hockeyIQ', 'composure'),
+  'oz.quer': S({ passing: 0.7, agility: 0.2, defPositioning: 0.1 }, 'hockeyIQ'),
+  'oz.torraum': S({ strength: 0.6, bodyChecking: 0.2, defPositioning: 0.2 }, 'anticipation', 'workRate'),
+  'dz.ecke': S({ strength: 0.4, bodyChecking: 0.4, defPositioning: 0.2 }, 'workRate'),
+  'dz.kreisen': S({ defPositioning: 0.5, stickChecking: 0.3, skating: 0.2 }, 'anticipation'),
+  'dz.linie': S({ defPositioning: 0.5, stickChecking: 0.3, skating: 0.2 }, 'anticipation'),
+  'dz.slotpass': S({ defPositioning: 0.4, stickChecking: 0.4, agility: 0.2 }, 'anticipation'),
+  'dz.quer': S({ defPositioning: 0.4, stickChecking: 0.4, agility: 0.2 }, 'anticipation'),
+  'dz.torraum': S({ strength: 0.5, defPositioning: 0.3, bodyChecking: 0.2 }, 'anticipation', 'workRate'),
+  // Abwehrform (E2.4)
+  'form.zone': S({ defPositioning: 0.6, stickChecking: 0.4 }, 'anticipation'),
+  'form.man': S({ skating: 0.4, strength: 0.3, bodyChecking: 0.3 }, 'workRate'),
+  'form.swarm': S({ defPositioning: 0.5, shotBlocking: 0.5 }, 'anticipation'),
+  // Mismatch (E7): Eingespieltheit der Reihe (Lage) mit Modifikator Spielintelligenz, keine Primärwerte
+  'mism': S({}, 'hockeyIQ'),
+
+  // Schuss (E2.3, E2.5, E5): Schütze je Angriffstaktik gegen den Torhüter; Block; Vorbeischießen und Torchance gegen Bedrängnis
+  'shot.slot': S({ shotAccuracy: 0.6, shotPower: 0.2, agility: 0.2 }, 'composure'),
+  'shot.point': S({ shotPower: 0.6, shotAccuracy: 0.4 }, 'composure'),
+  'shot.netFront': S({ shotAccuracy: 0.3, puckHandling: 0.3, defPositioning: 0.2, strength: 0.2 }, 'composure'),
+  'shot.cycle': S({ shotAccuracy: 0.4, shotPower: 0.3, puckHandling: 0.3 }, 'composure'),
+  'shot.rebound': S({ strength: 0.4, shotAccuracy: 0.2, agility: 0.2, defPositioning: 0.2 }, 'anticipation', 'workRate'),
+  'shot.miss': S({ shotAccuracy: 1 }, 'composure'),
+  'shot.block': S({ shotAccuracy: 0.5, puckHandling: 0.2, agility: 0.2, defPositioning: 0.1 }),
+  'shot.blocker': S({ shotBlocking: 0.7, defPositioning: 0.3 }, 'anticipation'),
+  'shot.aim': S({ shotAccuracy: 1 }, 'hockeyIQ'),
+  'shot.power': S({ shotPower: 1 }),
+  'press.att': S({ puckHandling: 0.5, agility: 0.5 }, 'composure'),
+  'press.def': S({ defPositioning: 0.6, stickChecking: 0.4 }, 'anticipation'),
+
+  // Lose Scheibe, Konter, Icing-Rennen, Verlängerung, Penalty (E2.3, E5)
+  'loose': S({ skating: 0.6, strength: 0.4 }, 'anticipation', 'workRate'),
+  'rush.att': S({ skating: 0.8, puckHandling: 0.2 }, 'hockeyIQ', 'composure'),
+  'rush.back': S({ skating: 0.8, stickChecking: 0.2 }, 'workRate'),
+  'icing.att': S({ skating: 1 }, 'workRate'),
+  'icing.def': S({ skating: 1 }, 'workRate'),
+  'ot.att': S({ skating: 0.5, puckHandling: 0.5 }, 'hockeyIQ'),
+  'ot.def': S({ skating: 0.4, defPositioning: 0.3, stickChecking: 0.3 }, 'anticipation'),
+  'so': S({ puckHandling: 0.5, shotAccuracy: 0.5 }, 'composure'),
+};
+
+/**
+ * Torhüter-Duelle (E3). `side` = Fanghand, Stockhand oder Tiefe Schüsse, je nachdem, wohin geschossen wird.
+ * Puckspiel kämpft nicht selbst: Hilfe-Modifikator für die eigenen Verteidiger (`GOALIE_HELP`).
+ */
+export const GOALIE_TABLE: Record<string, DuelSide> = {
+  'g.shot': S({ positioning: 0.45, reflexes: 0.3, side: 0.25 }, 'concentration', 'composure'),
+  'g.pass': S({ reflexes: 0.4, agility: 0.35, side: 0.25 }, 'concentration', 'composure'),
+  'g.rebound': S({ reflexes: 0.5, agility: 0.3, side: 0.2 }, 'concentration', 'composure'),
+  'g.crease': S({ positioning: 0.5, lowShots: 0.3, reflexes: 0.2 }, 'concentration', 'composure'),
+  'g.rebCtrl': S({ reboundControl: 1 }, 'concentration'),
+  'g.so': S({ reflexes: 0.4, positioning: 0.3, agility: 0.3 }, 'composure'),
+};
+
+/** Situationen der eigenen Verteidiger, in denen das Puckspiel des Torhüters als Hilfe-Modifikator wirkt (E3) */
+export const GOALIE_HELP: string[] = ['bo.short', 'bo.d2d', 'bo.stretch', 'bo.carry', 'nz.retrieve', 'icing.def'];
