@@ -12,7 +12,7 @@ import { contractCost } from '../base/index.ts';
 import { marketSalary } from '../market/index.ts';
 import { refreshLineup } from '../market/index.ts';
 import { releasePlayer } from './marketRelease.ts';
-import { mayReleaseAuto } from './squadMinimum.ts';
+import { belowMinimumText, keepsMinimum, mayReleaseAuto } from './squadMinimum.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
@@ -95,6 +95,8 @@ export function offerTermination(world: World, clubId: string, playerId: string)
   const p = world.players.find((x) => x.id === playerId);
   const r = club?.finances.restructuring;
   if (!club || !p || !r || !contractedTo(p, clubId) || r.asked.includes(playerId)) return { world, accepted: false, text: 'Nicht möglich.', error: 'Nicht möglich.' };
+  // Abgaben des Managers nie unter die Mindestbesetzung (wie Notfall-Freigabe und KI); vor der Frage, damit sie nicht verbraucht wird (B-32)
+  if (!keepsMinimum(world, clubId, p)) return { world, accepted: false, text: belowMinimumText(), error: belowMinimumText() };
   const accepted = hash01(`aufloesung:${playerId}:${r.season}`) < terminationChance(world, p);
   let w: World = updateClub(world, clubId, (c) => ({ ...c, finances: { ...c.finances, restructuring: { ...r, asked: [...r.asked, playerId] } } }));
   const name = `${p.firstName} ${p.lastName}`;
