@@ -215,6 +215,7 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 - **E1.3** Affentest wird gebaut, als V9 in P-27.
 - **E1.4** (Matthias 17.12.2026) Eingaben robust nach **Variante c**: Jede Eingabe prüft ihre Werte selbst, in ihrem Teilsystem, und meldet Ungültiges; dazu in `runCommand` nur ein Absturz-Netz (Absturz → Meldung, Welt unverändert). Begründung: Regel am Ort der Eingabe (ein Ort je Thema), das Netz fängt Übersehenes; eine Schemaprüfung nach jeder Eingabe wäre zu teuer und bleibt in Affentest und Tests. Eine Meldung bekommen nur wirklich ungültige Werte; „nichts zu tun“ bei gültigem Wert bleibt still.
 - **E1.5** (Matthias 17.12.2026) In der Nacht 16./17.12. nur L1 (Welt-Rauchlauf und Prüfkette Phase 1); Nacht 1 mit L2 + L3 erst, wenn die Varianten-Listen zu Beginn von Schicht 2 stehen. Der große Affentest (M4) läuft nach der Reparatur.
+- **E1.6** (Matthias 17.12.2026) A-59 nach **Variante a**: Die Playoff-Prämie bewertet der Spieler nach der Chance des Vereins, das Viertelfinale zu erreichen (wie Titel- und Finalprämie, P-09 F5), statt mit festen 40 %. Bau in einem Bau-Chat auf Zweig `t14-a59` (von `t14-runde`), Wirkung auf den Markt wird in Schicht 5 gemessen.
 
 ### Ergebnis (in Arbeit)
 
