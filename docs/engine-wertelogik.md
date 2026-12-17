@@ -203,5 +203,8 @@ Spalten 1–4 und 6: Torhüter gegen den Schützen (Blatt Schuss, „Schütze �
 
 **Stärkeregler:** `K` für alle Duelle, `K_G` für die Torchance (Schütze gegen Torhüter, Bedrängnis).
 
-### E6 `EDGE` – offen
+### E6 `EDGE` (Matthias 17.12.2026): gestrichen
+
+Heute zählte jeder Wert über dem eigenen Schnitt eines Spielers extra (Schnitt 140, Passen 170 → 185). Das macht die Wirkung eines Werts abhängig von allen anderen Werten des Spielers und ist nicht aus der Tabelle ablesbar. Neu zählt jeder Wert, wie er ist; Spielertypen entstehen nur über ihre Werte (Weltgenerator). Den Verlust an Gesamtwirkung gleicht `K` beim Bau aus.
+
 ### E7 Folgestellen – offen
