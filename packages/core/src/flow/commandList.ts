@@ -64,7 +64,9 @@ export const COMMANDS = {
   prepareMatchday: worldOnly(prepareMatchday),
   // K-18 Stufe 2: Kooperation und Förderlizenz (Prüfungen in core/youth/coop.ts: eigener Spieler, Fenster, Regeln)
   offerCoop, answerCoop, sendOnLoan, recallLoan,
-  coverLineup, markMagazine, setTraining, setInjuryPlay,
+  // Datum kommt nie von außen: Ersatz für den vorbereiteten Spieltag
+  coverLineup: (w: World, clubId: string) => coverLineup(w, clubId),
+  markMagazine, setTraining, setInjuryPlay,
   // P-12 b5b: Kapitänswechsel mit Wirkung (ohne Schalter wie vorher); Suspendierung
   setMatchplan: setMatchplanP12,
   suspendPlayer: (w: World, clubId: string, playerId: string, games: number) => (ownsPlayer(w, clubId, playerId) ? suspendPlayer(w, clubId, playerId, games) : refuse(w)),

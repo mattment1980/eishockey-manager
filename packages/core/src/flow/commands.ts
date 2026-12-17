@@ -5,7 +5,7 @@
  */
 import type { ClubBusiness, ClubStadium, StandValues, TerminPlan, Training, World } from '@ehm/schema';
 import { ClubBusinessSchema, ClubSponsorsSchema, ClubStadiumSchema, StandValuesSchema, TerminPlanSchema, TrainingSchema } from '@ehm/schema';
-import { INPUT_MSG, type Refused, clubOf, fitsSchema, isOneOf, isRecord, refuseInput } from '../base/index.ts';
+import { INPUT_MSG, type Refused, clubOf, fitsSchema, isDay, isOneOf, isRecord, refuseInput } from '../base/index.ts';
 import { REGIONS } from '../people/index.ts';
 import { bizOf } from '../business/index.ts';
 import { updateClub, playsFor, contractedTo } from '../base/index.ts';
@@ -57,6 +57,7 @@ export function setScoutRegion(w: World, clubId: ClubId, scoutId: string, region
 export function setTermine(w: World, clubId: ClubId, plan: TerminPlan[]): World;
 export function setTermine(w: World, clubId: ClubId, plan: TerminPlan[]): World | Refused {
   if (!Array.isArray(plan) || !plan.every((t) => fitsSchema(TerminPlanSchema, t))) return refuseInput(w);
+  if (!plan.every((t) => t.day === undefined || isDay(t.day))) return refuseInput(w, INPUT_MSG.date);
   // Höchstens `terminSlots` Termine je Woche (1 bei drei Spielen, sonst 2) – dieselbe Regel wie im Wochenstreifen (T-14 Sonde 6).
   // Termine, die ein Ereignis selbst eingeplant hat (`planTermin`), dürfen darüber liegen; neue kommen dann nicht mehr dazu.
   const count = (list: TerminPlan[]) => { const m = new Map<string, number>(); for (const t of list) { const wk = mondayOf(t.day ?? w.date); m.set(wk, (m.get(wk) ?? 0) + 1); } return m; };
