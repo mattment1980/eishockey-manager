@@ -207,4 +207,14 @@ Spalten 1–4 und 6: Torhüter gegen den Schützen (Blatt Schuss, „Schütze �
 
 Heute zählte jeder Wert über dem eigenen Schnitt eines Spielers extra (Schnitt 140, Passen 170 → 185). Das macht die Wirkung eines Werts abhängig von allen anderen Werten des Spielers und ist nicht aus der Tabelle ablesbar. Neu zählt jeder Wert, wie er ist; Spielertypen entstehen nur über ihre Werte (Weltgenerator). Den Verlust an Gesamtwirkung gleicht `K` beim Bau aus.
 
-### E7 Folgestellen – offen
+### E7 Folgestellen (Matthias 17.12.2026)
+
+- **Auswahl des Spielers – eine Regel:** Wer eine Situation bestreitet (Rolle in den Drittel-Szenen, Schütze, Blocker, Träger, Jäger, Forechecker, Konter, Icing-Rennen, Verlängerung …), wird nach dem **effektiven Wert seiner eigenen Spalte** gewählt. `K08_ROLE_W` und `K08_SHOT_W` als eigene Auswahlgewichte fallen weg; Positionsregeln (z. B. blaue Linie = Verteidiger), Charakterzüge (Egoist, opferbereit) und Lage bleiben.
+- **Zufall bei der Auswahl:** Fehlbesetzung hängt nur noch an der Eingespieltheit der Taktik (Lage); die Spielintelligenz der Reihe fällt hier weg (sie wirkt als Modifikator in den Duellen). Der feste Zufall (`ROLE_TOP` 0,75) bleibt als Lage. Heute bekommt der passendste Spieler eine Drittel-Szene in rund 60–70 % der Fälle.
+- **Mismatch:** Duell beider Seiten aus der **Eingespieltheit ihrer Reihe** (Lage-Wert) mit **Modifikator Spielintelligenz** des beteiligten Spielers (Angreifer bzw. Deckender); heute Spielintelligenz + Passen gegen Spielintelligenz + Antizipation. Rechenart wie alle Duelle.
+- **Spielertypen** (`K08_TYPES_*`, Weltgenerator): beim Bau nur prüfen, ob die Typ-Stärken zur Tabelle passen.
+- **Gesamtstärke** `OVERALL_W`: in P-29 nicht ändern (T-14 Schicht 8); festhalten, wie sie sich aus der Tabelle ableiten lässt (Wirkungskarte).
+
+## Stand
+
+E1–E7 entschieden (17.12.2026). Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“. Nächster Schritt: Bau auf `t14-runde` hinter Schalter `P29` (Bauanleitung Schritt 2).

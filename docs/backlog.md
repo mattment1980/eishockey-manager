@@ -14,7 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-- **P-29** Wertelogik der Engine: Primärwerte im Zweikampf, Kopf-/Charakterwerte als Modifikatoren, eigene Aufgaben (Ausdauer, Disziplin, Führung); eine Rechenart für alle Duelle mit einem Stärkeregler K, Sonderfaktoren in die Tabelle, Wirkungskarte je Wert, Test „kein Spielwert außerhalb der Tabelle“, Szenenprotokoll mit effektiven Werten; Schalter P29 · L · A — Bau-Chat: Entscheidungen E1–E7 mit Matthias (Duell-Tabelle Situation für Situation), dann Bau auf t14-runde; danach misst T-14 Schicht 2a neu *(Claude)*
+- **P-29** Wertelogik der Engine: Primärwerte im Zweikampf, Kopf-/Charakterwerte als Modifikatoren, eigene Aufgaben (Ausdauer, Disziplin, Führung); eine Rechenart für alle Duelle mit einem Stärkeregler K, Sonderfaktoren in die Tabelle, Wirkungskarte je Wert, Test „kein Spielwert außerhalb der Tabelle“, Szenenprotokoll mit effektiven Werten; Schalter P29 · L · A ▶ — E1–E7 entschieden (docs/engine-wertelogik.md); Bau auf t14-runde hinter Schalter P29; danach misst T-14 Schicht 2a neu *(Claude)*
 
 ### Next
 
