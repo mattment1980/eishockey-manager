@@ -14,7 +14,7 @@ import { COSTS } from '../config/economy.ts';
 import { addDays, daysBetween } from '../base/index.ts';
 import { toDisplay, ageOn, overall } from '../base/index.ts';
 import { updateClub, clubOf, contractedTo } from '../base/index.ts';
-import { addNews, group, isHuman, myNews, rosterOf } from '../base/index.ts';
+import { addNews, contractSquadOf, group, isHuman, myNews } from '../base/index.ts';
 import { ROSTER_MIN, STAFF_QUALITY } from '../config/market.ts';
 import { VENUE } from '../config/venue.ts';
 import { book } from '../base/index.ts';
@@ -397,7 +397,7 @@ export function warnTempUpEnd(world: World, date: string): World {
   let w = world;
   for (const p of due) {
     const g = group(p.position) as 'F' | 'D' | 'G';
-    const squad = rosterOf(w, p.youthClub).filter((x) => group(x.position) === g && !x.loan);
+    const squad = contractSquadOf(w, p.youthClub).filter((x) => group(x.position) === g && !x.loan);
     const after = squad.filter((x) => !(x.youth?.upUntil && x.youth.upUntil <= day)).length;
     if (after >= ROSTER_MIN[g]) continue;
     w = addNews(w, myNews(date, `In ${A.UP_WARN_DAYS} Tagen endet das Hochziehen von ${p.firstName} ${p.lastName}. Danach ist der Kader unter der Mindestbesetzung (mindestens ${ROSTER_MIN.F} Stürmer, ${ROSTER_MIN.D} Verteidiger, ${ROSTER_MIN.G} Torhüter) – verlängern oder Ersatz holen.`, 'lineup.cover'));
