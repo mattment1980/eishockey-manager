@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude UI-Chat (Cloud) | Oberfläche | T-14 (Schicht 9) | Oberfläche prüfen: Bestandsaufnahme, Spielstände, Fotos, Befundliste `docs/t14-ui-befunde.md` | `t14-ui` | 16.12.2026 23:55 |
-| Claude Runde-Chat (Cloud + Laptop) | Spiellogik | T-14 (Schicht 1) | pausiert: H1-Punkte als Paket P-28 an einen Bau-Chat übergeben (docs/p28-bauanleitung.md); der Bau-Chat übernimmt diese Zeile auf `t14-runde` | `t14-runde` | 17.12.2026 05:50 |
+| Claude Bau-Chat P-28 (Cloud) | Spiellogik | T-14 (Schicht 1), P-28 | Bau-Chat P-28 auf `t14-runde` (H1-Punkte, `docs/p28-bauanleitung.md`); Runde-Chat pausiert | `t14-runde` | 17.12.2026 06:20 |
