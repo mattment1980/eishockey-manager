@@ -42,29 +42,31 @@ Ruhe: −100 … +100 (Wortstufen „unruhig“ ab −45, „harmonisch“ ab 50
 
 | Schwere | offen | in Arbeit | behoben | im Backlog | verworfen | gesamt |
 |---|---|---|---|---|---|---|
-| A | 7 | 0 | 0 | 0 | 0 | 7 |
+| A | 0 | 0 | 7 | 0 | 0 | 7 |
 | B | 17 | 0 | 0 | 0 | 0 | 17 |
-| C | 30 | 0 | 0 | 0 | 0 | 30 |
-| **gesamt** | **54** | 0 | 0 | 0 | 0 | **54** |
+| C | 31 | 0 | 0 | 0 | 0 | 31 |
+| **gesamt** | **48** | 0 | **7** | 0 | 0 | **55** |
 
 ## Befunde
 
-Schwere: A stört das Spiel · B sieht unfertig aus · C Feinschliff. Aufwand S/M/L. Bilder unter `Documents\phm\t14-ui\<Datum>\` (Durchgang 1: `2026-12-17`). Geräte: 1004 = Browserbereich am Laptop (1004 × 906), 390 = Handybreite.
+Schwere: A stört das Spiel · B sieht unfertig aus · C Feinschliff. Aufwand S/M/L. Bilder unter `Documents\phm\t14-ui\<Datum>\` (Durchgang 1: `2026-12-17`; Vorher/Nachher von Block 1: `2026-12-17\block1\`, gerechnet mit Chrome in der Cloud, 390 × 844 und 1004 × 906).
+
+**Entscheidung Matthias 17.12.2026:** alle Befunde beheben; Bau auf Zweig `t14-ui-fix` parallel zu H1, Deploy nach H1. Block 1 (alle A-Befunde) fertig. Geräte: 1004 = Browserbereich am Laptop (1004 × 906), 390 = Handybreite.
 
 | Nr. | Ansicht | Zustand und Gerät | Befund | Schwere | Vorschlag | Bild | Entscheidung | Status |
 |---|---|---|---|---|---|---|---|---|
-| UI-001 | Agentenanruf, Probetraining-Ende – `components/Z5Windows.tsx` | jeder Anruf | „Verhandeln“ öffnet kein Verhandlungsfenster (P-24 **B-16**) | A | `useZ5Window` merkt sich den Verhandlungsspieler selbst (Option A in B-16), S | – | offen | offen (Backlog B-16) |
-| UI-002 | Live-Spiel – `components/LiveRink.tsx`, `rinkShow.ts` | Unterzahl | Zu wenige Spieler auf dem Eis dargestellt (2 gegen 3 bei 4 gegen 5) (P-24 **B-17**) | A | Fehler in der Darstellung suchen, Engine liefert richtig, S | – | offen | offen (Backlog B-17) |
-| UI-003 | Live-Spiel – `rinkShow.ts`, `choreo/` | Pass und Schuss | Puck fliegt auf einer Kurve (P-24 **B-18**) | A | Glättung nur für den geführten Puck, S | – | offen | offen (Backlog B-18) |
-| UI-004 | Live-Spiel – `App.tsx` (Reiterleiste), `components/LiveMatch.tsx` | Saisonmitte, 1004 | Über das Menü verlässt man das laufende Spiel (P-24 **B-19**); bestätigt 17.12.: Klick auf „Verein“ mitten im 1. Drittel, zurück in der Woche ist das Spiel fertig (2:6), ohne Bericht oder Hinweis | A | Reiter und Menü während des Live-Spiels sperren, S | `UI-004-live-verlassen-ueber-reiter-saisonmitte-1004.png`, `UI-004-live-verlassen-ergebnis-saisonmitte-1004.png` | offen | offen (Backlog B-19) |
-| UI-005 | Live-Spiel – Szenenstart (`choreo/`) | Szenenbeginn | Spieler stehen zu Szenenbeginn im Abseits (P-24 **B-20**) | A | Startpositionen gegen die blaue Linie prüfen, S–M | – | offen | offen (Backlog B-20) |
+| UI-001 | Agentenanruf, Probetraining-Ende – `components/Z5Windows.tsx` | jeder Anruf | „Verhandeln“ öffnet kein Verhandlungsfenster (P-24 **B-16**) | A | `useZ5Window` merkt sich den Verhandlungsspieler selbst (Option A in B-16), S | – | Matthias 17.12.: beheben | behoben (Block 1, `t14-ui-fix` 08f97f3; Deploy nach H1) |
+| UI-002 | Live-Spiel – `components/LiveRink.tsx`, `rinkShow.ts` | Unterzahl | Zu wenige Spieler auf dem Eis dargestellt (2 gegen 3 bei 4 gegen 5) (P-24 **B-17**) | A | Fehler in der Darstellung suchen, Engine liefert richtig, S | – | Matthias 17.12.: beheben | behoben (Block 1: Mitspieler übereinander 1.525 → 11 von 2.144 Takten) |
+| UI-003 | Live-Spiel – `rinkShow.ts`, `choreo/` | Pass und Schuss | Puck fliegt auf einer Kurve (P-24 **B-18**) | A | Glättung nur für den geführten Puck, S | – | Matthias 17.12.: beheben | behoben (Block 1) |
+| UI-004 | Live-Spiel – `App.tsx` (Reiterleiste), `components/LiveMatch.tsx` | Saisonmitte, 1004 | Über das Menü verlässt man das laufende Spiel (P-24 **B-19**); bestätigt 17.12.: Klick auf „Verein“ mitten im 1. Drittel, zurück in der Woche ist das Spiel fertig (2:6), ohne Bericht oder Hinweis | A | Reiter und Menü während des Live-Spiels sperren, S | `UI-004-live-verlassen-ueber-reiter-saisonmitte-1004.png`, `UI-004-live-verlassen-ergebnis-saisonmitte-1004.png` | Matthias 17.12.: beheben | behoben (Block 1: 8 Reiter gesperrt, Klick bleibt im Spiel) |
+| UI-005 | Live-Spiel – Szenenstart (`choreo/`) | Szenenbeginn | Spieler stehen zu Szenenbeginn im Abseits (P-24 **B-20**) | A | Startpositionen gegen die blaue Linie prüfen, S–M | – | Matthias 17.12.: beheben | behoben (Block 1: Abseits-Takte 34 → 0) |
 | UI-006 | Kader › Kader – `views/squad/Roster.tsx` | Browser | Symbole in der Spielerzeile nicht sauber ausgerichtet (P-24 **B-22**) | B | Größe und Grundlinie der Symbole vereinheitlichen, S | – | offen | offen (Backlog B-22) |
 | UI-007 | Staff – `views/staff/StaffView.tsx` | eigene Staff-Liste | Sportdirektor steht vor dem Cheftrainer, fehlt in `ORDER` (P-24 **B-24**) | B | in `ORDER` nach dem Cheftrainer aufnehmen, XS | – | offen | offen (Backlog B-24) |
 | UI-008 | Staff – `views/staff/StaffView.tsx` | Co-Trainer, Zeugwart | „Disziplin – weniger Strafen“ steht auch dort, wo sie nicht wirkt (P-24 **A-52**) | C | Text anpassen (Entscheidung Matthias), XS | – | offen | offen (Backlog A-52) |
 | UI-009 | Symbole Form, Moral, Fitness – mehrere Ansichten | alle | Emojis statt eigener Zeichen im TV-Look (**A-47**) | B | eigene Symbole, S | – | offen | offen (Backlog A-47) |
 | UI-010 | `views/offseason/ExitTalks.tsx` | – | Datei wird nirgends eingebunden; Exit-Gespräche laufen über `components/summer/ExitWindow.tsx` | C | toten Rest entfernen, XS | – | offen | offen |
-| UI-011 | Kader › Kader – `views/squad/Roster.tsx` | Saisonmitte, Handy 390 | Spielerzeile zerfällt: Vor- und Nachname umbrochen, Zustandssymbole liegen über dem Namen, Infozeile auf „3…“ gekürzt (Alter, Nation, Marken unsichtbar) | A | eigene Handy-Zeile: Name einzeilig, Infos darunter, Symbole hinter die Werte, M | `UI-011-kader-saisonmitte-390.png` | offen | offen |
-| UI-012 | Reihen – `views/lineup/Lineup.tsx` | Saisonmitte, Handy 390 | Namen in den Reihen auf 3–5 Zeichen gekürzt („T. Lin“, „M. Ludw“), Symbole überdecken den Namen; Spielerliste steht vollständig über den Reihen (weiter Weg beim Ziehen) | A | Handy: Symbole kleiner/hinter Wert, Nachname vollständig, Spielerliste einklappbar oder als Auswahl beim Tippen auf eine Position, M | `UI-012-reihen-saisonmitte-390.png` | offen | offen |
+| UI-011 | Kader › Kader – `views/squad/Roster.tsx` | Saisonmitte, Handy 390 | Spielerzeile zerfällt: Vor- und Nachname umbrochen, Zustandssymbole liegen über dem Namen, Infozeile auf „3…“ gekürzt (Alter, Nation, Marken unsichtbar) | A | eigene Handy-Zeile: Name einzeilig, Infos darunter, Symbole hinter die Werte, M | `UI-011-kader-saisonmitte-390.png` | Matthias 17.12.: beheben | behoben (Block 1) |
+| UI-012 | Reihen – `views/lineup/Lineup.tsx` | Saisonmitte, Handy 390 | Namen in den Reihen auf 3–5 Zeichen gekürzt („T. Lin“, „M. Ludw“), Symbole überdecken den Namen; Spielerliste steht vollständig über den Reihen (weiter Weg beim Ziehen) | A | Handy: Symbole kleiner/hinter Wert, Nachname vollständig, Spielerliste einklappbar oder als Auswahl beim Tippen auf eine Position, M | `UI-012-reihen-saisonmitte-390.png` | Matthias 17.12.: beheben | behoben (Block 1) |
 | UI-013 | Verein › Zuschauer – `views/club/Stadium.tsx` | Saisonmitte, 1004 | Chips mit Prozentwirkungen („Tabellenplatz 2 +8 %“, „Form +1 %“, „Sonntag +4 %“ …) und „schwankt um bis zu ±5 %“ – verstößt gegen „keine Prozentwirkungen“ | B | Wirkung als Pfeil/Wort (stärkt, leicht, bremst) wie auf der Sponsorenseite, S | `UI-013-zuschauer-saisonmitte-1004.png` | offen | offen |
 | UI-014 | Staff – `views/staff/StaffView.tsx` | Saisonmitte, 1004 | Medizinische Abteilung zeigt Prozentwirkungen (Verletzungsrisiko −18 %, Ausfallzeiten −15 %, Rückfälle −22 %) | B | Stufenwort statt Prozent (z. B. „deutlich weniger“), S | `UI-014-staff-saisonmitte-1004.png` | offen | offen |
 | UI-015 | Laden / Spielbeginn – `components/Tour.tsx`, `FirstHints.tsx`, `NewsDigest.tsx`, Eiszeit-Fenster | Saisonmitte, 1004 | Nach dem Laden liegen Fenster übereinander: Tour „Willkommen“, dann Eiszeit-Fenster und Co-Trainer-Tipp gleichzeitig, danach weiterer Tipp | B | eine Warteschlange: immer nur ein Fenster, Tipps erst nach Tour und Meldungen, S–M | `UI-015-laden-fenster-saisonmitte-1004.png` | offen | offen |
@@ -107,3 +109,4 @@ Schwere: A stört das Spiel · B sieht unfertig aus · C Feinschliff. Aufwand S/
 | UI-052 | Sommerpläne – `components/summer/PlanWindow.tsx` | Sommer Phase 3, 1004 | Spalte „Saison +0,1“ ohne Erklärung | C | Spaltenkopf mit Tooltip, XS | `UI-052-sommerplaene-sommer3-1004.png` | offen | offen |
 | UI-053 | Kader, Reihen – Verletzungsmarke `inj-badge` | 1004 | Verletzt-Symbol ✚ 9,3 px, Kontrast 3,8:1 | C | mit A-47 (eigene Symbole) lösen, XS | `UI-053-kader-saisonmitte-1004.png` | offen | offen |
 | UI-054 | Woche im Sommer – `views/matchday/SummerWeek.tsx` | Kader nach Abgängen (01.08.), 1004 | Tageskarten Mo–Sa leer und groß | C | leere Tage schmal oder mit Hinweis („Urlaub“), XS | – | offen | offen |
+| UI-055 | Kader, Reihen – Frischebalken `components/Load.tsx` (`FitnessBar`) | alle | Tooltip beginnt mit „$Frische zum nächsten Spiel …“ (Dollarzeichen aus der Vorlage) | C | `$` streichen, XS | – | offen | offen |
