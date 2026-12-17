@@ -1,4 +1,4 @@
-import type { SkaterAttribute, GoalieAttribute, TraitId, Tactics, Position, ClubProfile } from '@ehm/schema';
+import type { SkaterAttribute, GoalieAttribute, TraitId, Tactics, Position, ClubProfile, Competition } from '@ehm/schema';
 
 export const POSITION_LABEL: Record<Position, string> = {
   C: 'Center', LW: 'Linksaußen', RW: 'Rechtsaußen', LD: 'Verteidiger links', RD: 'Verteidiger rechts', G: 'Torhüter',
@@ -182,3 +182,12 @@ export const PSYCHE_LABEL: Record<string, { name: string; text: string; low: str
   selfControl: { name: 'Selbstbeherrschung', text: 'Wie gut er seine Emotionen im Griff hat – auf dem Eis und daneben.', low: 'hitzköpfig', high: 'kontrolliert' },
 };
 
+
+/**
+ * Spieltagsnummer aus Sicht des Vereins: das wievielte Hauptrundenspiel (bis einschließlich `day`). Eine Zählung für Kopf,
+ * Woche, Live-Spiel und Spiele des Tages – auch in Ligen mit zwei Staffeln, wo der Ligatag anders zählt (UI-025).
+ * Gleich `stageLabel` in `core` („Spieltag x von y“).
+ */
+export function ownRound(comp: Competition, clubId: string, day: number): number {
+  return comp.fixtures.filter((f) => f.stage === 'regular' && f.day <= day && (f.home === clubId || f.away === clubId)).length;
+}

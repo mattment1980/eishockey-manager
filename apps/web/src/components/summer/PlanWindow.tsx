@@ -48,7 +48,7 @@ export function PlanWindow({ onClose }: { onClose: () => void }) {
           <button className="btn ghost small" onClick={resetPlans}>Vorschlag des Co-Trainers</button>
         </div>
         <table className="stats pw-table">
-          <thead><tr><th /><th>Spieler</th><th>Saison</th><th>Stimmung</th><th>Sommer</th><th>Schwerpunkt</th></tr></thead>
+          <thead><tr><th /><th>Spieler</th><th data-tip="Veränderung der Gesamtstärke in der abgelaufenen Saison">Saison ±</th><th>Stimmung</th><th>Sommer</th><th>Schwerpunkt</th></tr></thead>
           <tbody>
             {roster.map((p) => {
               const plan = planOf(world, p);

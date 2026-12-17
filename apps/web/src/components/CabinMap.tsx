@@ -127,7 +127,7 @@ export function CabinMap({ world, clubId }: { world: World; clubId: string }) {
         {outsiders.length > 0 && <p className="small"><b className="muted">Noch nicht angekommen:</b> {outsiders.map(name).join(', ')}</p>}
         {trouble.length > 0 && <p className="small"><b className="loss">Unruhestifter:</b> {trouble.map(name).join(', ')}</p>}
         {data.camps && <p className="small"><b className="warn">Zwei Lager</b> – die Kabine ist gespalten.</p>}
-        {!data.edges.length && <p className="small">Noch keine engen Freundschaften oder offenen Spannungen bekannt – die Mannschaft lernt sich gerade kennen.</p>}
+        {!data.edges.length && <p className="small">Das Trainerteam kennt noch keine engen Freundschaften oder offenen Spannungen.</p>}
         <p className="muted small">Das Trainerteam sieht nur, was es weiß: Je besser der Draht zu einem Spieler, desto mehr erfährt es über seine Beziehungen. Ein Psychologe hilft.</p>
       </aside>
     </div>

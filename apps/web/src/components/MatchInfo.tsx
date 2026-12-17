@@ -13,7 +13,9 @@ const ROLE_TEXT = { home: 'Favorit', away: 'Außenseiter', open: 'offen' } as co
 
 /** Vorbericht vor dem Anpfiff (Live-Spiel): Schlagzeile, Tabelle/Form, Stärke, Schlüsselduell, Ausfälle, Saisonduelle */
 export function PreviewCard({ preview: pv, sides }: { preview: MatchPreview; sides: [Club, Club] }) {
-  const { byId } = useStore();
+  const { byId, club } = useStore();
+  // Saisonduelle immer aus Sicht des eigenen Vereins (UI-047); Ergebnisse kommen aus Sicht von sides[0]
+  const me = sides[1].id === club?.id ? 1 : 0;
   const name = (id: string) => { const p = byId.get(id); return p ? <PlayerName p={p} /> : id; };
   const total = pv.teams[0].strength + pv.teams[1].strength || 1;
   const role = (i: 0 | 1) => (pv.role === 'open' ? ROLE_TEXT.open : (pv.role === 'home') === (i === 0) ? ROLE_TEXT.home : ROLE_TEXT.away);
@@ -64,7 +66,7 @@ export function PreviewCard({ preview: pv, sides }: { preview: MatchPreview; sid
         {pv.meetings.length > 0 && (
           <div>
             <h4>Duelle der Saison</h4>
-            <p className="small">{pv.meetings.map((m) => `${m.score[0]}:${m.score[1]}${m.decidedIn === 'OT' ? ' n.V.' : m.decidedIn === 'SO' ? ' n.P.' : ''}`).join(' · ')} <span className="muted">(aus Sicht {sides[0].shortName})</span></p>
+            <p className="small">{pv.meetings.map((m) => `${m.score[me]}:${m.score[1 - me]}${m.decidedIn === 'OT' ? ' n.V.' : m.decidedIn === 'SO' ? ' n.P.' : ''}`).join(' · ')} <span className="muted">(aus Sicht {sides[me].shortName})</span></p>
           </div>
         )}
       </div>

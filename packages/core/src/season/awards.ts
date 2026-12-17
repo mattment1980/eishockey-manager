@@ -2,7 +2,7 @@ import type { World, Player, StatLine, Fixture, Competition, ClubSummer } from '
 import { summerOf, setSummer } from '../base/index.ts';
 import { compOf, finalPlaceOf, humanComp } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
-import { ageOn, overall } from '../base/index.ts';
+import { ageOn, overall, fmtNum } from '../base/index.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
 import { applyEffects, eventCtx } from '../effects/index.ts';
@@ -188,8 +188,9 @@ export function yearbook(world: World, clubId: string): { places: number[]; fact
   if (big && my(big) > their(big)) facts.push({ label: 'Höchster Sieg', value: `${my(big)}:${their(big)} ${big.home === clubId ? 'gegen' : 'bei'} ${name(big.home === clubId ? big.away : big.home)}` });
   if (derbies.length) facts.push({ label: 'Derbys', value: `${derbies.filter(won).length} von ${derbies.length} gewonnen` });
   if (record) facts.push({ label: 'Zuschauerrekord', value: `${total(record).toLocaleString('de-DE')} gegen ${name(record.opponent)}` });
-  if (att.length) facts.push({ label: 'Zuschauerschnitt', value: `${Math.round(att.reduce((t, g) => t + total(g), 0) / att.length).toLocaleString('de-DE')} (${Math.round((att.reduce((t, g) => t + total(g), 0) / att.length / club.arena.capacity) * 100)} %)` });
-  facts.push({ label: 'Saisonergebnis', value: `${result >= 0 ? '+' : '−'}${Math.round(Math.abs(result) / 1000).toLocaleString('de-DE')} T€` });
+  // ohne Auslastung: die Halle kann sich seit den Spielen verändert haben (Umbau), der Anteil wäre dann falsch (UI-050)
+  if (att.length) facts.push({ label: 'Zuschauerschnitt', value: Math.round(att.reduce((t, g) => t + total(g), 0) / att.length).toLocaleString('de-DE') });
+  facts.push({ label: 'Saisonergebnis', value: `${result >= 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(result)))} €` });
   return { places: placeHistory(world, clubId), facts };
 }
 

@@ -13,6 +13,7 @@ function Opp({ id }: { id: string }) {
   return c ? <ClubName c={c} /> : <span>{id}</span>;
 }
 import { euro } from '../../labels.ts';
+import { effectStrength } from '../../format.ts';
 import { fmtK, fmtNum } from '@ehm/core';
 import { Scene } from '../../components/Scene.tsx';
 import { actionImage } from '../../images.ts';
@@ -23,7 +24,6 @@ import { SecurityCard } from './Office.tsx';
 /** Bild je Platzbereich */
 const STAND_IMG: Record<Stand, string> = { standing: 'stadium/block-steh', seated: 'stadium/block-sitz', business: 'stadium/block-vip' };
 
-const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)} %`;
 const num = fmtNum;
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 const tk = (v: number) => fmtK(v);
@@ -107,9 +107,9 @@ function NextGame({ club, fixture }: { club: Club; fixture: Fixture }) {
       <StandBars fc={fc} />
       <div className="st-factors small">
         <span className="muted">Grundnachfrage {num(fc.base)} (Fanbasis {Math.round(club.fanBase)})</span>
-        {fc.factors.map((f) => <span key={f.key} className={`tag ${f.pct > 0 ? 'up' : 'down'}`}>{f.label} {pct(f.pct)}</span>)}
+        {fc.factors.map((f) => <span key={f.key} className={`tag ${f.pct > 0 ? 'up' : 'down'}`}>{f.label}: {f.pct > 0 ? '▲' : '▼'} {effectStrength(f.pct)}</span>)}
       </div>
-      <p className="muted small">Die Erwartung rechnet mit dem heutigen Stand (Tabelle, Form, Stimmung); am Spieltag schwankt die Zahl um bis zu ±5 %. Der Vorverkauf steigt bis zum Spieltag. Preise wirken je Bereich: Stehplätze reagieren am stärksten, Business-Plätze am wenigsten.</p>
+      <p className="muted small">Die Erwartung rechnet mit dem heutigen Stand (Tabelle, Form, Stimmung); am Spieltag schwankt die Zahl noch etwas. Der Vorverkauf steigt bis zum Spieltag. Preise wirken je Bereich: Stehplätze reagieren am stärksten, Business-Plätze am wenigsten.</p>
     </section>
   );
 }

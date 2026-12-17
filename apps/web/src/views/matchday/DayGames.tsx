@@ -5,6 +5,7 @@ import { useStore } from '../../store.tsx';
 import { ClubName, useUi } from '../../ui.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { Scene } from '../../components/Scene.tsx';
+import { ownRound } from '../../labels.ts';
 
 const resultText = (f: Fixture) =>
   f.result ? `${f.result.score[0]}:${f.result.score[1]}${f.result.decidedIn === 'OT' ? ' n.V.' : f.result.decidedIn === 'SO' ? ' n.P.' : ''}` : '–';
@@ -27,7 +28,7 @@ export function DayGames({ next }: { next: Fixture | null }) {
   const mode = pick ?? auto;
   const list = mode === 'last' ? last : upcoming;
   const seriesOf = (f: Fixture) => comp.series.find((s) => s.id === f.seriesId);
-  const title = mode === 'last' ? (last[0]?.stage === 'regular' ? `Spieltag ${lastDay}` : 'Letzter Spieltag') : next?.stage === 'regular' ? `Spieltag ${next.day}` : 'Nächster Spieltag';
+  const title = mode === 'last' ? (last[0]?.stage === 'regular' ? `Spieltag ${ownRound(comp, club.id, lastDay)}` : 'Letzter Spieltag') : next?.stage === 'regular' ? `Spieltag ${ownRound(comp, club.id, next.day)}` : 'Nächster Spieltag';
   return (
     <section className="card flush wk-daygames" data-tour="week-games">
       <div className="row-between card-title">

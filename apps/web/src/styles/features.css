@@ -98,7 +98,7 @@
 .vote-bar span { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--ice) 45%, transparent); }
 .vote-bar b { position: relative; padding-left: 6px; font-size: 0.78rem; }
 .yb-chart { width: 100%; height: auto; max-height: 180px; display: block; }
-.yb-grid { stroke: var(--line); stroke-width: 1; }
+.yb-grid { stroke: var(--muted); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 4 4; }
 .yb-label { fill: var(--muted); font-size: 11px; }
 .yb-line { fill: none; stroke: var(--ice); stroke-width: 2.5; stroke-linejoin: round; }
 .yb-dot { fill: var(--ice); }

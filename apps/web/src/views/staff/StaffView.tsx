@@ -7,6 +7,7 @@ import {
 import { useStore } from '../../store.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
 import { TRAIT_LABEL, NATION_LABEL, euro } from '../../labels.ts';
+import { effectMoreLess } from '../../format.ts';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 
 const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'psychologist', 'equipmentManager', 'manager', 'sponsorManager'];
@@ -57,7 +58,8 @@ function Bar({ label, value, note }: { label: string; value: number; note: strin
   );
 }
 
-const pctChange = (f: number) => { const v = Math.round(Math.abs(1 - f) * 100); return v === 0 ? '±0 %' : `${f < 1 ? '−' : '+'}${v} %`; };
+/** Wirkung der Abteilung in Worten (UI-014): Faktor 0,82 → „spürbar weniger“ */
+const medWord = (f: number) => effectMoreLess(f - 1);
 
 export function StaffView() {
   const { world, club, setScoutRegion, releaseStaff } = useStore();
@@ -77,9 +79,9 @@ export function StaffView() {
         <Scene img="ui/tab-medizin" className="card-scene" />
         <h3>Medizinische Abteilung</h3>
         <div className="kpis">
-          <div className="kpi" data-tip="Athletiktrainer: Vorbeugung gegen Verletzungen im Spiel und durch Überlastung"><span>Verletzungsrisiko</span><strong className={med.risk <= 1 ? 'up' : 'down'}>{pctChange(med.risk)}</strong></div>
-          <div className="kpi" data-tip="Physiotherapeut: wie schnell verletzte Spieler zurückkommen"><span>Ausfallzeiten</span><strong className={med.duration <= 1 ? 'up' : 'down'}>{pctChange(med.duration)}</strong></div>
-          <div className="kpi" data-tip="Mannschaftsarzt: Rückfallrisiko angeschlagener Spieler und Genauigkeit der Prognose"><span>Rückfälle</span><strong className={med.relapse <= 1 ? 'up' : 'down'}>{pctChange(med.relapse)}</strong></div>
+          <div className="kpi" data-tip="Athletiktrainer: Vorbeugung gegen Verletzungen im Spiel und durch Überlastung"><span>Verletzungsrisiko</span><strong className={med.risk <= 1 ? 'up' : 'down'}>{medWord(med.risk)}</strong></div>
+          <div className="kpi" data-tip="Physiotherapeut: wie schnell verletzte Spieler zurückkommen"><span>Ausfallzeiten</span><strong className={med.duration <= 1 ? 'up' : 'down'}>{medWord(med.duration)}</strong></div>
+          <div className="kpi" data-tip="Mannschaftsarzt: Rückfallrisiko angeschlagener Spieler und Genauigkeit der Prognose"><span>Rückfälle</span><strong className={med.relapse <= 1 ? 'up' : 'down'}>{medWord(med.relapse)}</strong></div>
           <div className="kpi" data-tip="Physiotherapeut: so viele Spieler kann er nach einer Verletzung gleichzeitig aufbauen. Ein besserer Physio betreut mehr Spieler; ist kein Platz frei, bleibt die Spezialklinik."><span>Plätze im Aufbau</span><strong>{rehabUsed(world, club.id)} / {rehabCapacity(world, club.id)}</strong></div>
         </div>
         {vacant.length > 0 && <p className="alert small">Unbesetzt: {vacant.map((r) => ROLE_LABEL[r]).join(', ')} – das erhöht Risiko und Ausfallzeiten. Unten auf dem Staff-Markt findest du Kandidaten.</p>}

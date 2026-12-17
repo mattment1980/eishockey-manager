@@ -14,6 +14,7 @@ import { Alerts } from './Alerts.tsx';
 import { PageHelp } from '../../guide.tsx';
 import { digestHold } from '../../digest.ts';
 import { savePendingLive, loadPendingLive, clearPendingLive, type PendingLive } from '../../store/persistence.ts';
+import { ownRound } from '../../labels.ts';
 
 export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineup: () => void }) {
   const { world, club, byId, clubById, simulate, simulating, ticker, decideEvent, prepareMatchday: prepareStore } = useStore();
@@ -110,7 +111,7 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
         plan={plan}
         format={format}
         playoff={live.fixture.stage !== 'regular'}
-        subtitle={ser ? `${ser.roundName} · Spiel ${live.fixture.gameNo}` : `Spieltag ${live.fixture.day}`}
+        subtitle={ser ? `${ser.roundName} · Spiel ${live.fixture.gameNo}` : `Spieltag ${ownRound(comp, club.id, live.fixture.day)}`}
         doneLabel="Zurück zur Woche"
         bookingLabel="Simuliere übrige Spiele …"
         book={async () => { await simulate((w) => simDay(w, { [live.fixture.id]: live.result })); await clearPendingLive(); }}

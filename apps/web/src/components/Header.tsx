@@ -28,7 +28,8 @@ export function Header({ tab, go, onMenu, onHelp }: { tab: Tab; go: (t: Tab) => 
     const ownDays = [...new Set(comp.fixtures.filter((f) => f.stage === 'regular' && own.has(f.home)).map((f) => f.day))].sort((a, b) => a - b);
     const roundLabel = (games: Fixture[]) => games[0].stage === 'regular' ? `${ownDays.indexOf(games[0].day) + 1}. Spieltag` : comp.series.find((s) => s.id === games[0].seriesId)?.roundName ?? 'Playoffs';
     const played = comp.fixtures.filter((f) => f.day === comp.day && f.result && mine(f));
-    if (played.length) return { label: roundLabel(played), games: played };
+    // „Ergebnisse“ davor: der Kopf nennt schon den nächsten Spieltag (UI-030)
+    if (played.length) return { label: `Ergebnisse ${roundLabel(played)}`, games: played };
     const nextDay = Math.min(...comp.fixtures.filter((f) => f.day > comp.day && mine(f)).map((f) => f.day));
     const upcoming = comp.fixtures.filter((f) => f.day === nextDay && mine(f));
     return { label: upcoming.length ? `Vorschau ${roundLabel(upcoming)}` : '', games: upcoming };

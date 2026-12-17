@@ -15,6 +15,7 @@ import { FormStrip } from '../../components/FormStrip.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
 import { TerminPicker, TerminChip } from '../club/Events.tsx';
 import { SponsorPick } from '../../components/SponsorPick.tsx';
+import { ownRound } from '../../labels.ts';
 
 const d1 = (v: number) => v.toFixed(1).replace('.', ',');
 const DAY = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -187,7 +188,7 @@ export function NextGameTile({ fixture }: { fixture: Fixture | null }) {
   const table = regularTable(world);
   const rank = (id: string) => table.findIndex((r) => r.clubId === id) + 1;
   const ser = comp.series.find((s) => s.id === fixture.seriesId);
-  let head = `Spieltag ${fixture.day} · ${home.id === club.id ? 'Heimspiel' : 'Auswärts'}`;
+  let head = `Spieltag ${ownRound(comp, club.id, fixture.day)} · ${home.id === club.id ? 'Heimspiel' : 'Auswärts'}`;
   if (ser) {
     const [me, them] = ser.high === club.id ? [ser.winsHigh, ser.winsLow] : [ser.winsLow, ser.winsHigh];
     head = `${ser.roundName} · Spiel ${fixture.gameNo} · Serie ${me}:${them}`;

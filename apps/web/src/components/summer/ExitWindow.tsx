@@ -17,7 +17,8 @@ const verdictLabel = (l: Line) => (l.verdict === 'flop' ? 'Leistung nicht gebrac
 function Aaw({ line, revealed, onRevealed, coach }: { line: Line; revealed: boolean; onRevealed: () => void; coach: string }) {
   const { world, byId } = useStore();
   const p = byId.get(line.playerId)!;
-  const d = (line.after - line.before) / 10;
+  // Differenz aus den angezeigten (gerundeten) Werten, sonst steht „12,8 → 12,8 −0,1“ da (UI-049)
+  const d = Math.round(Math.round(line.after) - Math.round(line.before)) / 10;
   const ups = Object.entries(line.attrs).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const downs = Object.entries(line.attrs).filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]).slice(0, 2);
   const chips = line.reasons.map((r) => reasonChip(r, (id) => planById(id).name)).filter((c) => c !== null && (c.label !== 'Entwicklungssprung' || line.jump));
@@ -34,7 +35,7 @@ function Aaw({ line, revealed, onRevealed, coach }: { line: Line; revealed: bool
       {revealed && (
         <>
           <div className="td-chips">
-            {line.grade !== null && <span className={`grade avg ${gradeTone(line.grade)}`} data-tip={`Notenschnitt aus ${line.games} Spielen`}>{line.grade.toFixed(2).replace('.', ',')}</span>}
+            {line.grade !== null && <span className={`grade avg ${gradeTone(line.grade)}`} data-tip={`Notenschnitt aus ${line.games} Spielen`}>Ø Note {line.grade.toFixed(2).replace('.', ',')}</span>}
             {line.verdict && <span className={`tag ${line.verdict === 'flop' ? 'down' : 'up'}`}>{verdictLabel(line)}</span>}
             {ups.map(([k, v]) => <span key={k} className="chip top">{attrLabel(k)} +{fmt1(v / 10)}</span>)}
             {downs.map(([k, v]) => <span key={k} className="chip low">{attrLabel(k)} −{fmt1(-v / 10)}</span>)}
