@@ -100,6 +100,13 @@ export const FINE = {
   /** Erfolgschance nach Stärkerang in der Liga (1 = stärkster), gemessen in `abschluss-3` (Meister je Rang); Summe Titel ≈ 1, Finale ≈ 2 */
   TITLE_CHANCE: [0.36, 0.22, 0.13, 0.09, 0.06, 0.05, 0.03, 0.02, 0.02, 0.01, 0.01] as number[],
   FINAL_CHANCE: [0.6, 0.45, 0.3, 0.2, 0.14, 0.1, 0.07, 0.05, 0.04, 0.03, 0.02] as number[],
+  /**
+   * Chance, die Playoffs zu erreichen (erste Runde nach den Pre-Playoffs; Playdowns zählen nicht), nach Stärkerang in der Liga. Bewertet die
+   * Playoff-Prämie für den Spieler (× BONUS_RISK). Gemessen im T-14-Lauf L1 (8 Welten × 2 Saisons, alle vier Ligen zusammen, je Rang 64 Werte;
+   * die Ligen liegen nah beieinander, weil überall 8 Vereine je Liga bzw. Staffel weiterkommen), geglättet: fällt mit dem Rang, auf 0,05 gerundet.
+   * Summe ≈ 8. Ränge ohne Eintrag: 0 (A-59)
+   */
+  PLAYOFF_CHANCE: [1, 1, 0.95, 0.95, 0.95, 0.85, 0.8, 0.65, 0.3, 0.3, 0.15, 0.05, 0.05, 0.05] as number[],
 };
 
 export type KnowledgeArea = 'player' | 'income' | 'youth' | 'strength';

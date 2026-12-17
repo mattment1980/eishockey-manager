@@ -40,7 +40,7 @@ import { updateClub, clubOf, contractedTo } from '../base/index.ts';
 import { seasonPriceStep } from '../club/index.ts';
 import { leaguesOfLevel, levels } from '../base/index.ts';
 import { seasonEndDebt } from '../finance/index.ts';
-import { createCompetition, prepareNextDay } from '../competition/index.ts';
+import { createCompetition, postseasonReached, prepareNextDay } from '../competition/index.ts';
 
 export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
 
@@ -80,8 +80,9 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
   if (balance > st.upper) { oneOff = (balance - st.upper) / LEAD.ONE_OFF_YEARS; budget += oneOff; }
   budget = Math.round(budget / 10_000) * 10_000;
   const path = balance < 0 ? Math.round(balance * (1 - DEBT.CARRY_SHARE)) : null;
-  // P-09 F5: erwartete Final- und Meisterprämien gehören in den erwarteten Fall (die Playoff-Erlöse dazu stehen in `inc.total`)
-  const successBonus = world.players.reduce((t, p) => t + (contractedTo(p, c.id) ? successBonusValue(world, c.id, p.contract.bonus, 1) : 0), 0);
+  // P-09 F5: erwartete Final- und Meisterprämien gehören in den erwarteten Fall (die Playoff-Erlöse dazu stehen in `inc.total`);
+  // Punkt- und Playoff-Prämien stehen hier wie bisher nicht
+  const successBonus = world.players.reduce((t, p) => t + (contractedTo(p, c.id) ? successBonusValue(world, c.id, { final: p.contract.bonus.final, title: p.contract.bonus.title }, 1) : 0), 0);
   const planEnd = Math.round(balance + inc.total - budget - successBonus);
   const prev = c.lead;
   return {
@@ -341,14 +342,14 @@ export function evaluateSeason(world: World): World {
     // Das Vertrauen bewertet der Vorstand erst in der Saisonbilanz (board.ts)
     let x = c;
     // Prämien auszahlen
-    const quarter = reached(c.id, 'Viertelfinale') || reached(c.id, 'Halbfinale') || reached(c.id, 'Finale');
-    const finalist = reached(c.id, 'Finale'), champion = comp.champion === c.id;
+    const done = postseasonReached(world, c.id);
+    const finalist = done.final, champion = done.champion;
     let bonus = 0;
     for (const p of world.players) {
       if (!contractedTo(p, c.id)) continue;
       const st = [comp.stats.regular[p.id], comp.stats.post[p.id]];
       const points = st.reduce((s, l) => s + (l ? l.g + l.a : 0), 0);
-      bonus += p.contract.bonus.perPoint * points + (quarter ? p.contract.bonus.playoffs : 0);
+      bonus += p.contract.bonus.perPoint * points + (done.playoffs ? p.contract.bonus.playoffs : 0);
       // P-09 F5: Final- und Meisterprämie
       bonus += (finalist ? p.contract.bonus.final ?? 0 : 0) + (champion ? p.contract.bonus.title ?? 0 : 0);
     }

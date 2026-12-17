@@ -3,7 +3,7 @@ import { comp } from './helpers.ts';
 import { describe, it, expect } from 'vitest';
 
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY } from '@ehm/core';
+import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60, startWorld } from './fixtures.ts';
 
@@ -255,3 +255,37 @@ describe('P-12 b6 Unruhe im Angebot', () => {
   });
 });
 
+describe('Playoff-Prämie nach Chance (A-59)', () => {
+  const w = startWorld(2026, { singleLeague: true });
+  const league = w.clubs[0].leagueId;
+  const ranked = strengthRanking(w).filter((id) => w.clubs.find((c) => c.id === id)?.leagueId === league);
+  const free = w.players.filter((p) => !p.contract && !p.youth).slice(0, 10);
+  // Trick aus T-14 (M5 Sonde 3): halbes Gehalt plus Playoff-Prämie in Höhe von 1,25 Jahresgehältern
+  const trick = (t: ReturnType<typeof standardTerms>) => ({ ...t, salary: Math.round(t.salary / 2), bonus: { ...t.bonus, playoffs: Math.round(t.salary * 1.25) } });
+  const gap = (clubId: string) => free.map((p) => {
+    const std = standardTerms(w, p, w.clubs.find((c) => c.id === clubId)!, 1);
+    return offerUtility(w, p, clubId, trick(std), w.season) - offerUtility(w, p, clubId, std, w.season);
+  });
+
+  it('schwacher Verein: halbes Gehalt plus Prämie ist klar weniger wert als das Standardangebot', () => {
+    expect(free.length).toBeGreaterThan(0);
+    for (const d of gap(ranked.at(-1)!)) expect(d).toBeLessThan(-0.3);
+  });
+
+  it('starker Verein: die Prämie hat fast ihren vollen Abschlagswert', () => {
+    const v = successBonusValue(w, ranked[0], { playoffs: 100_000 });
+    expect(v).toBeCloseTo(100_000 * CONFIG.FINE.PLAYOFF_CHANCE[0] * CONFIG.FINE.BONUS_RISK, 0);
+    expect(v).toBeGreaterThan(100_000 * CONFIG.FINE.BONUS_RISK * 0.9);
+    for (const d of gap(ranked[0])) expect(d).toBeGreaterThan(0);
+  });
+
+  it('Auszahlung ab der ersten Playoff-Runde: je Liga bzw. Staffel erreichen 8 Vereine die Playoffs, Pre-Playoff-Verlierer nicht', () => {
+    const s = aiSeason();
+    const byComp = new Map<string, number>();
+    for (const c of s.clubs) {
+      const cp = compOf(s, c.id);
+      if (cp && postseasonReached(s, c.id).playoffs) byComp.set(cp.leagueId, (byComp.get(cp.leagueId) ?? 0) + 1);
+    }
+    for (const cp of s.competitions) expect(byComp.get(cp.leagueId)).toBe(8 * Math.max(1, cp.groups.length));
+  });
+});

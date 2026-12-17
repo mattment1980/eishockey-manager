@@ -39,9 +39,12 @@ export function postseasonOver(world: World, clubId: string): boolean {
   return true;
 }
 
-/** Erreichte Runden nach der Hauptrunde (gleiche Regel wie die Auszahlung der Prämien in `economy.ts`) */
-export function postseasonReached(world: World, clubId: string): { quarter: boolean; final: boolean; champion: boolean } {
+/**
+ * Erreichte Runden nach der Hauptrunde (eine Regel für Auszahlung der Prämien in `economy.ts` und Hochrechnung in `budget.ts`).
+ * `playoffs`: in den Playoffs nach den Pre-Playoffs (erste Runde: Viertelfinale bzw. Achtelfinale über Kreuz), Playdowns zählen nicht (A-59)
+ */
+export function postseasonReached(world: World, clubId: string): { playoffs: boolean; final: boolean; champion: boolean } {
   const comp = compOf(world, clubId);
-  const reached = (round: string) => !!comp?.series.some((s) => s.roundName === round && inSeries(s, clubId));
-  return { quarter: reached('Viertelfinale') || reached('Halbfinale') || reached('Finale'), final: reached('Finale'), champion: comp?.champion === clubId };
+  const mine = comp?.series.filter((s) => inSeries(s, clubId)) ?? [];
+  return { playoffs: mine.some((s) => s.stage === 'playoffs'), final: mine.some((s) => s.roundName === 'Finale'), champion: comp?.champion === clubId };
 }

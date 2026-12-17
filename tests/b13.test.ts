@@ -54,12 +54,14 @@ describe('B-13 B1: nach der Hauptrunde', () => {
   it('Playoffs verpasst (nicht gesetzt, keine Serie): vorbei', () => {
     expect(postseasonOver(put(table.length, { series: [] }), ai.id)).toBe(true);
   });
-  it('in offener Serie: nicht vorbei; ausgeschieden: vorbei; Viertelfinale erreicht zählt für die Prämie', () => {
+  it('in offener Serie: nicht vorbei; ausgeschieden: vorbei; erste Playoff-Runde erreicht zählt für die Prämie (A-59)', () => {
     const [a, b, c] = table.filter((x) => x !== ai.id);
     expect(postseasonOver(put(1, { series: [s('x', 'playoffs', 2, ai.id, a, null)] }), ai.id)).toBe(false);
     const out = put(1, { series: [s('x', 'playoffs', 2, ai.id, a, a), s('y', 'playoffs', 2, b, c, null)] });
     expect(postseasonOver(out, ai.id)).toBe(true);
-    expect(postseasonReached(out, ai.id)).toEqual({ quarter: true, final: false, champion: false });
+    // Pre-Playoffs allein zählen nicht
+    expect(postseasonReached(put(8, { series: [s('z', 'prePlayoffs', 1, ai.id, a, a)] }), ai.id).playoffs).toBe(false);
+    expect(postseasonReached(out, ai.id)).toEqual({ playoffs: true, final: false, champion: false });
   });
   it('direkt gesetzt, Pre-Playoffs laufen noch: nicht vorbei', () => {
     if (!fmt.prePlayoffs) return;

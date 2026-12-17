@@ -84,17 +84,18 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const outletFixed = outletsMonth(club, 0, mk).costs;
   const shopRev = shopBase * sh.rev + outlets.revenue;
   const shopCost = shopBase * sh.rev * ST.SHOP_COST + sh.fixed * months.length + (outlets.costs - outletFixed) + outletFixed * months.length;
-  // Prämien: erwartete Scorerpunkte der restlichen Spiele, Playoff-Prämie ab Viertelfinale
+  // Prämien: erwartete Scorerpunkte der restlichen Spiele, Playoff-Prämie ab der ersten Playoff-Runde (Plan: ab Viertelfinale)
   const games = homes + aways;
   // B-13 (B1): Ist für den Verein nach der Hauptrunde nichts mehr offen, gelten die tatsächlich erreichten Runden (wie bei der Auszahlung)
   const done = over ? postseasonReached(world, clubId) : null;
-  const quarter = done ? done.quarter : a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
+  const inPlayoffs = done ? done.playoffs : a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
   let bonus = 0;
   for (const p of world.players) {
     if (!contractedTo(p, clubId)) continue;
     const b = p.contract.bonus;
-    const success = done ? (done.final ? b.final ?? 0 : 0) + (done.champion ? b.title ?? 0 : 0) : successBonusValue(world, clubId, b, 1);
-    bonus += b.perPoint * CALC.PPG[posGroup(p.position)] * games + (quarter ? b.playoffs : 0) + success;
+    // Playoff-Prämie folgt hier dem Plan (Annahme `playoffs`), Final- und Meisterprämie der erwarteten Chance
+    const success = done ? (done.final ? b.final ?? 0 : 0) + (done.champion ? b.title ?? 0 : 0) : successBonusValue(world, clubId, { final: b.final, title: b.title }, 1);
+    bonus += b.perPoint * CALC.PPG[posGroup(p.position)] * games + (inPlayoffs ? b.playoffs : 0) + success;
   }
   bonus *= CALC.BONUS[a.bonus];
   const fm = fixedMonth(world, club);
