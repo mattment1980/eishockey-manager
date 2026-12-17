@@ -5,7 +5,7 @@
 import { overall, type TeamInput } from '@ehm/core';
 
 export type P3Mod =
-  | { k: 'attr'; group: 'skater' | 'goalie'; attr: string | '*'; mul?: number; set?: number }
+  | { k: 'attr'; group: 'skater' | 'goalie' | 'F' | 'D'; attr: string | '*'; mul?: number; set?: number; add?: number }
   | { k: 'slot'; slot: 'F1C' | 'F1LW' | 'F2C' | 'F4C' | 'F4LW' | 'D1LD' | 'D3LD' | 'G1'; mul: number }
   | { k: 'profile'; group: 'F' | 'D'; plus: string[]; pct: number }
   | { k: 'shares'; f?: number[]; d?: number[] }
@@ -49,12 +49,13 @@ export function applyP3(t: TeamInput, m: P3Mod | undefined): TeamInput {
   switch (m.k) {
     case 'multi': return m.mods.reduce(applyP3, t);
     case 'attr': {
-      const ids = new Set(m.group === 'goalie' ? plan.goalies : [...plan.forwardLines.flat(), ...plan.defensePairs.flat()]);
+      // F/D: nur Stürmer bzw. Verteidiger der Aufstellung (T-14 Schicht 2a); skater: alle Feldspieler
+      const ids = new Set(m.group === 'goalie' ? plan.goalies : m.group === 'F' ? plan.forwardLines.flat() : m.group === 'D' ? plan.defensePairs.flat() : [...plan.forwardLines.flat(), ...plan.defensePairs.flat()]);
       return mapPlayers(t, (p) => {
         if (!ids.has(p.id)) return p;
         const src = (m.group === 'goalie' ? p.goalie : p.skater) as Record<string, number> | undefined;
         if (!src) return p;
-        const out = Object.fromEntries(Object.entries(src).map(([k, v]) => [k, m.attr === '*' || m.attr === k ? clampR(m.set ?? v * (m.mul ?? 1)) : v]));
+        const out = Object.fromEntries(Object.entries(src).map(([k, v]) => [k, m.attr === '*' || m.attr === k ? clampR(m.set ?? v * (m.mul ?? 1) + (m.add ?? 0)) : v]));
         return m.group === 'goalie' ? { ...p, goalie: out as NonNullable<P['goalie']> } : { ...p, skater: out as P['skater'] };
       });
     }
