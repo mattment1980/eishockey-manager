@@ -22,17 +22,17 @@ const S = (w: Record<string, number>, ...mods: string[]): DuelSide => ({ w, mods
 
 /** Regler und Stärken der Modifikatoren */
 export const DUELS = {
-  /** Schärfe aller Duelle: Gewicht des Unterschieds der effektiven Werte je 20 Punkte. Startwert, wird in P-29 Schritt 5 über die Wirkungskarte gesetzt; Spanne 0,02–0,5 */
+  /** Schärfe aller Duelle: Gewicht des Unterschieds der effektiven Werte je 20 Punkte. 0,028 (wie vor P-29): größer macht die Spiele schnell einseitig (0,06 → 3+ Tore Unterschied 43,6 %); Spanne 0,02–0,1 */
   K: 0.028,
-  /** Torchance: Gewicht Schütze gegen Torhüter und Bedrängnis je 20 Punkte (exp-Form). Startwert wie `K08.K_G`, Schritt 5; Spanne 0,03–0,3 */
-  K_G: 0.049,
+  /** Torchance: Gewicht Schütze gegen Torhüter und Bedrängnis je 20 Punkte (exp-Form). 0,08: Labor Liga 1 Tag 39 +1 Stärkepunkt 65,7 %, +3 87,5 % (P-29 Schritt 5); Spanne 0,03–0,3 */
+  K_G: 0.08,
   /** Nullpunkt der Modifikatoren (= `K08.ATTR_REF`): Modifikator 140 verschiebt nichts. Fester Bezug, keine Stellschraube */
   MOD_REF: 140,
   /**
    * Grundwert m je Modifikator: Punkte des effektiven Werts je Punkt Modifikator über MOD_REF (E4). Spanne 0–1.
    * Startwerte aus der Wirkungskarte (P-29 Schritt 5, `docs/t14-daten/wirkungskarte.md`): Spielintelligenz groß, Antizipation, Nervenstärke und Einsatz klein (Abwehr: Antizipation groß über die Häufigkeit).
    */
-  M: { hockeyIQ: 0.6, anticipation: 0.3, composure: 0.2, workRate: 0.3 } as Record<string, number>,
+  M: { hockeyIQ: 0.7, anticipation: 0.3, composure: 0.2, workRate: 0.3 } as Record<string, number>,
   /** Grundwert m der Torhüter-Modifikatoren: Konzentration (jeder Schuss), Nervenstärke (nur knappe Schlussphase, daher größer), Puckspiel (Hilfe für die Verteidiger, Soll kein). Startwerte aus der Wirkungskarte; Spanne 0–1 */
   M_G: { concentration: 0.07, composure: 0.6, puckPlaying: 0.1 } as Record<string, number>,
   /** Abweichung von m je Situation: `M_SIT[situation][modifikator]`. Anfangs leer (E4: erst differenzieren, wenn einzelne Szenen nicht gefallen) */
