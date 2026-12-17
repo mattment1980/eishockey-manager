@@ -187,6 +187,21 @@ Spalten 1–4 und 6: Torhüter gegen den Schützen (Blatt Schuss, „Schütze �
 - **m je Modifikator und Situation** (jedes „x“ der Tabellen hat ein eigenes Feld), **Start mit einem gleichen Wert je Modifikator:** `config/duels.ts` hält je Modifikator einen Grundwert (7: Spielintelligenz, Antizipation, Nervenstärke, Einsatz; Torhüter Konzentration, Nervenstärke, Puckspiel) und eine anfangs leere Liste von Abweichungen je Situation. Differenziert wird erst, wenn einzelne Szenen nicht gefallen.
 - Startwerte der Grundwerte setzt der Bau so, dass die Wirkungskarte das Soll trifft; Feineinstellung in Schicht 2a.
 
-### E5 Heutige Sonderfaktoren – offen
+### E5 Heutige Sonderfaktoren (Matthias 17.12.2026)
+
+**(a) Werden Tabelle** (über E2/E3): `FO_K` → Bully · `WR_DUEL` → Forecheck, Lose Scheibe (Mod. Einsatz) · `SK_RUSH`, `WR_BACK` → Konter · `IQ_K`, `STK_K` → Passszenen (Mod. Spielintelligenz, Stockcheck im Duell) · `CHK_K` → Ecke/Torraum · `SP_K`, `COMP_K` → Schütze-Spalten · `AG_BLOCK`, `BLK_K` → Block · `MISS` → Vorbeischießen gegen Bedrängnis · `GPUCK`, `GPP_BO`, `ICING_GPUCK` → Puckspiel als Hilfe-Modifikator · `RB_CTRL`, `RB_DANGER` → Abpraller gegen Schusskraft · `LAPSE`, `NERVE` → Mod. Konzentration/Nervenstärke Torhüter · `PRESS.DEF_W`/`ATT_W` → Bedrängnis-Spalten.
+
+**Neu entschieden:**
+- **Bedrängnis** rechnet mit demselben Faktor wie Schütze gegen Torhüter (`K_G`); `PRESS.K` fällt weg.
+- **Abseits** beim Einstieg: Spalte „Abseits vermeiden“ gegen einen festen Wert – Laufen 0,5 + Stellungsspiel 0,5 (Startvorschlag), Mod. Spielintelligenz und Antizipation; `OFFSIDE_W` fällt weg. Grundquote und Tempo bleiben Lage.
+- **Icing-Rennen**: Duell Stürmer (Laufen 1,0, Mod. Einsatz) gegen Verteidiger (Laufen 1,0, Mod. Einsatz), Puckspiel des eigenen Torhüters als Hilfe-Modifikator; `SK_ICING`-Anteil der Werte und `ICING_SKATE` fallen weg, die Grundquote bleibt Lage.
+- **Zielen** auf die schwächere Torhüterseite: Zeile „Zielen“ im Blatt Schuss – Schussgenauigkeit 1,0, Mod. Spielintelligenz; `AIM` mit festen Gewichten fällt weg.
+
+**(b) Bleibt Lage** (kein Spielwert): Heimvorteil (`HOME_FO`, Heim im Duell), Taktik-Zuschläge (`K08_BO_FC`, `TEMPO_RISK`, `FC_INT`, `GAP`, Härte, `K08_DZ_SC`, `K08_PK_SC`), Eingespieltheit (`FAM_DZ_*`, `TRAP_*`), Chemie, Grundquoten (Block, vorbei, Abpraller, Icing, Abseits), Torgefahr der Szene, Überzahl, Form und Druck der Mannschaft, Charakterzüge.
+
+**(c) Bleibt eigene Aufgabe:** Ausdauer (Tank), Disziplin (Strafen).
+
+**Stärkeregler:** `K` für alle Duelle, `K_G` für die Torchance (Schütze gegen Torhüter, Bedrängnis).
+
 ### E6 `EDGE` – offen
 ### E7 Folgestellen – offen
