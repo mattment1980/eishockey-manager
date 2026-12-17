@@ -177,7 +177,9 @@ export function checkBooks(res: MatchResult, input: MatchInput): string[] {
     if (ps.reduce((a, p) => a + p.pim, 0) !== ts.pim) fail(`Summe Strafminuten Spieler ≠ Team (Seite ${i})`);
     if (ps.reduce((a, p) => a + p.faceoffsWon, 0) !== ts.faceoffsWon) fail(`Bullys Spieler ≠ Team (Seite ${i})`);
     if (ps.some((p) => p.goals > p.shotsOnGoal)) fail(`Spieler mit mehr Toren als Schüssen (Seite ${i})`);
-    if (ts.powerPlayGoals > ts.powerPlays) fail(`mehr Überzahltore als Überzahlspiele (Seite ${i})`);
+    // Eine Überzahl kann mehrere Tore bringen: 2+2 zwei, große Strafe (5 Min) beliebig viele – regelgerecht (O-70)
+    const oppPens = res.events.filter((e) => e.type === 'penalty' && e.team === 1 - i).map((e) => String((e as { result?: unknown }).result ?? ''));
+    if (!oppPens.some((x) => x.includes('5 Min')) && ts.powerPlayGoals > ts.powerPlays + oppPens.filter((x) => x.includes('2+2')).length) fail(`mehr Überzahltore als Überzahlspiele (Seite ${i})`);
     // Torhüter: Paraden + Gegentore = Schüsse gegen; Summe der Gegentore = gegnerische Tore ohne leeres Tor
     const gk = ps.filter((p) => p.shotsAgainst > 0 || p.saves > 0 || p.goalsAgainst > 0);
     if (gk.some((p) => p.saves + p.goalsAgainst !== p.shotsAgainst)) fail(`Torhüter: Paraden + Gegentore ≠ Schüsse (Seite ${i})`);
