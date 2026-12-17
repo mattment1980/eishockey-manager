@@ -215,6 +215,37 @@ Heute zählte jeder Wert über dem eigenen Schnitt eines Spielers extra (Schnitt
 - **Spielertypen** (`K08_TYPES_*`, Weltgenerator): beim Bau nur prüfen, ob die Typ-Stärken zur Tabelle passen.
 - **Gesamtstärke** `OVERALL_W`: in P-29 nicht ändern (T-14 Schicht 8); festhalten, wie sie sich aus der Tabelle ableiten lässt (Wirkungskarte).
 
+## Rechenweg (gebaut, P-29 Schritte 1–5)
+
+**Ort:** Tabelle `core/src/config/duels.ts` (`DUEL_TABLE`, `GOALIE_TABLE`, `GOALIE_HELP`, Regler `DUELS`), Rechenweg `core/src/engine/k08/duel.ts`. Bei eingeschaltetem Schalter `P29` liest die Engine Spielwerte nur dort (Test in `tests/engine.test.ts`); Ausnahmen sind die eigenen Aufgaben Ausdauer (Tank) und Disziplin (Strafen).
+
+```
+effektiver Wert  = Σ Gewicht × Primärwert + Σ m × (Modifikator − 140)
+Duell            = K × (effektiver Wert Angriff − effektiver Wert Abwehr) / 20 + Zufall N(0,1) − Lage
+Torchance        = Grundwert × exp(K_G × (Schütze − Torhüter) / 20) × Bedrängnis,  Bedrängnis = exp(−K_G × (Deckender − Schütze) / 20)
+Quote (Block, vorbei, Abseits, Abpraller) = Grundquote × 2 × P(Duell > 0)   → bei gleich guten Spielern genau die Grundquote
+```
+
+**Beispiel Querpass:** Angreifer Passen 150, Beweglichkeit 140, Stellungsspiel 130, Spielintelligenz 170 → 0,7×150 + 0,2×140 + 0,1×130 + 0,7×30 = 146 + 21 = **167**. Deckender (Szene 70 %, Abwehrform Zone 30 %): Stellungsspiel 145, Stockcheck 140, Beweglichkeit 135, Antizipation 120 → 0,7 × (0,4×145 + 0,4×140 + 0,2×135 − 0,3×20) + 0,3 × (0,6×145 + 0,4×140 − 0,3×20) = 0,7 × 135 + 0,3 × 137 = **135,6**. Vorsprung 31 Punkte → K 0,028 × 31 / 20 = +0,044 im Duell (Siegchance ≈ 52 % statt 50 % vor Lage, Form und Druck).
+
+**Regler (Stand 18.12.2026):** `K` 0,028 (wie vor P-29), `K_G` 0,08, m Spielintelligenz 0,7 · Antizipation 0,3 · Nervenstärke 0,2 · Einsatz 0,3; Torhüter Konzentration 0,07 · Nervenstärke 0,6 (nur knappe Schlussphase) · Puckspiel 0,1; Abwehrform 0,3; Lage `PTS_PER_UNIT` 5, `ICING_RACE` 0,67, `PASS_ENTRY_EDGE` 5; Kopplung `PSYCHE.COUPLE` 0,5 je Paar.
+
+**Auslegungen beim Bau:** Konzentration des Torhüters wirkt als Modifikator in jedem Schuss; die Aussetzer nach langer Ruhe bleiben, ihre Wahrscheinlichkeit hängt nur an der Ruhe. Nervenstärke des Torhüters wirkt wie vorher nur in knappen Schlussphasen (Penalty immer). Penalty rechnet im Maßstab `K_G` (vorher `K_SO`). Wahl der Checking-Reihe und der Verteidigerpaare für Matchups nach dem Mittel der Drittel-Szenen.
+
+## Messung Schritt 5 (Labor Liga 1, Spieltag 39, je 2.000 Spiele, Cloud)
+
+| Stand | +1 Stärkepunkt | +3 Stärkepunkte | 1 Tor Unterschied | 3+ Tore Unterschied | Verlängerung | Tore |
+|---|---|---|---|---|---|---|
+| vor P-29 (Schalter aus) | 75,2 % | 96,5 % | 31,1 % | 50,0 % | 14,9 % | 6,39 |
+| P-29, K 0,028 / K_G 0,049 | 63,3 % | 83,6 % | 39,5 % | 39,4 % | 18,1 % | 6,35 |
+| P-29, K 0,06 | 69,3 % | 92,0 % | | 43,6 % | | 6,49 |
+| P-29, K 0,10 | 77,3 % | 97,5 % | 26,8 % | 54,6 % | 11,9 % | 7,10 |
+| **P-29, K_G 0,08 (gewählt)** | **65,7 %** | **87,5 %** | | 40,0 % | | 6,38 |
+
+Ziel Labor (T-14 E2.2): +1 Stärkepunkt 64–66 %, +3 85–88 %. Die Bauanleitung nannte „Kurve wie heute (≈ 71–75 %)“; heute ist die Kurve aber steiler als das Ziel der Runde – eingestellt auf das Ziel.
+
+**Wirkungskarte** (`scripts/wirkungskarte.ts`, Ausgabe `docs/t14-daten/wirkungskarte.md` auf `t14-runde`): Häufigkeit jeder Situation je Spiel und Position aus dem Szenenprotokoll, Wert einer Situation aus der Tordifferenz bis zur nächsten Unterbrechung (Bully 0,02, Aufbau 0,03, neutrale Zone 0,03, Drittel-Szene 0,05 Tore). Im Soll: Sturm Puckführung, Spielintelligenz groß; Abwehr Stellungsspiel, Stockcheck, Antizipation groß; Torhüter Reflexe, Stellungsspiel groß; die meisten kleinen Werte klein. Abweichungen aus Gewichten und Lage → O-74 (T-14 Schicht 2a).
+
 ## Stand
 
-E1–E7 entschieden (17.12.2026). Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“. Nächster Schritt: Bau auf `t14-runde` hinter Schalter `P29` (Bauanleitung Schritt 2).
+E1–E7 entschieden (17.12.2026), Schritte 1–5 gebaut (18.12.2026, Zweig `t14-runde`, Schalter `P29` an; Schalter aus: Fingerabdruck gleich der Basis, 688 Tests grün). Offen: Gegenprobe Wirkungskarte gegen Messung (3–4 Werte), `check:full` mit Schalter an und `--save` nach Zustimmung (Test „Tank erste Reihe“ fällt, O-73), `simlab eichen` (Laptop), dann Schicht 2a im Runde-Chat. Abbau des Schalters nach dem Deploy: A-62.
