@@ -127,9 +127,9 @@ export class Recorder {
     this.push('faceoff', win, { winner: actor, loser: opp }, zoneOf === null ? 'center' : zoneOf === win ? 'defense' : 'offense');
     this.proto('bully', win, { actor, opp, zone: zoneOf === null ? 'mitte' : zoneOf === win ? 'abwehr' : 'angriff' });
   }
-  scene(side: Side, scene: string, actor: string, opp: string, r: number, ausgang: string, mismatch: boolean, grund: string | undefined, i: number, zustand?: string) {
-    // P-22: `zustand` = Grund, wenn der Zustand das Duell entschieden hat (moral, muede, trotz, einbruch)
-    this.proto('szene', side, { scene, actor, opp, r, ausgang, mismatch, grund: grund ?? null, ...(zustand ? { zustand } : {}) });
+  scene(side: Side, scene: string, actor: string, opp: string, r: number, ausgang: string, mismatch: boolean, grund: string | undefined, i: number, zustand?: string, werte?: Record<string, unknown>) {
+    // P-22: `zustand` = Grund, wenn der Zustand das Duell entschieden hat (moral, muede, trotz, einbruch); P-29: `werte` = effektive Werte beider Seiten
+    this.proto('szene', side, { scene, actor, opp, r, ausgang, mismatch, grund: grund ?? null, ...(zustand ? { zustand } : {}), ...(werte ? { werte } : {}) });
     if (this.keep) { this.sceneN = i + 1; this.replay.steps.push({ t: Math.round(this.g.clock * 10) / 10, k: 'offense', team: side, n: this.sceneN }); }
   }
   hit(side: Side, hitter: string, victim: string, ort: string, hart: boolean) {

@@ -37,6 +37,21 @@ export function eff(p: SK, sit: string): number {
   return primary(p, sit) + modPart(p, sit);
 }
 
+/** Szenenprotokoll: effektiver Wert und Beitrag jedes Modifikators (Punkte, gerundet) – nur mit `rec.keep` aufrufen */
+export interface DuelParts { eff: number; mods: Record<string, number> }
+export function parts(p: SK, sit: string, share = 1): DuelParts {
+  const mods: Record<string, number> = {};
+  for (const k of entry(DUEL_TABLE, sit).mods) mods[k] = Math.round(share * mOf(sit, k) * (p.v[k] - DUELS.MOD_REF) * 10) / 10;
+  return { eff: Math.round(share * eff(p, sit) * 10) / 10, mods };
+}
+/** Szenenprotokoll für den Deckenden einer Drittel-Szene (Szene und Abwehrform gemischt) */
+export function partsCover(p: SK, scene: string, dz: string): DuelParts {
+  const a = parts(p, 'dz.' + scene, 1 - DUELS.DZ_MIX), b = parts(p, 'form.' + dz, DUELS.DZ_MIX);
+  const mods = { ...a.mods };
+  for (const k in b.mods) mods[k] = Math.round(((mods[k] ?? 0) + b.mods[k]) * 10) / 10;
+  return { eff: Math.round((a.eff + b.eff) * 10) / 10, mods };
+}
+
 /** Hilfe des eigenen Torhüters durch sein Puckspiel (nur in den Situationen aus `GOALIE_HELP`), Punkte */
 export function goalieHelp(T: TK, sit: string): number {
   return GOALIE_HELP.includes(sit) ? mOf(sit, 'puckPlaying', true) * (T.g.puckPlaying - DUELS.MOD_REF) : 0;
@@ -62,4 +77,20 @@ export function effG(g: GV, sit: string, side: string, nerve: boolean): number {
 /** Mismatch (E7): Eingespieltheit der Reihe (Lage-Wert, 0–100) mit Modifikator Spielintelligenz */
 export function effMism(p: SK, familiarity: number): number {
   return familiarity + modPart(p, 'mism');
+}
+
+/** Zielen: wie viel stärker der Torhüter mit der Stockhand hält als mit der Fanghand (> 0: Schütze zielt eher auf die Fanghand) */
+export function sideGap(g: GV): number {
+  return g.blocker - g.glove;
+}
+
+/** Kommentar: worin der Angreifer dem Gegenspieler am deutlichsten überlegen ist (Mismatch-Grund im Szenenprotokoll) */
+const MM_GRUPPEN: Record<string, [string, string]> = { tempo: ['skating', 'agility'], kraft: ['strength', 'bodyChecking'], technik: ['puckHandling', 'passing'], uebersicht: ['hockeyIQ', 'anticipation'] };
+export function mmGrund(a: SK, d: SK): string {
+  let best = 'tempo', bv = -Infinity;
+  for (const g in MM_GRUPPEN) {
+    const v = MM_GRUPPEN[g].reduce((s, x) => s + a.v[x] - d.v[x], 0);
+    if (v > bv) { bv = v; best = g; }
+  }
+  return best;
 }

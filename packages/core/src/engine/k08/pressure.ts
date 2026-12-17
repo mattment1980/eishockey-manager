@@ -15,5 +15,5 @@ export function pressure(shooter: SK, ud: SK[]): number {
   const def = ud[K08_COVER[shooter.pos]];
   // P-29 (E5): Spalten `press.def` gegen `press.att`, im Maßstab der Torchance `DUELS.K_G`
   if (p29On()) return Math.exp(-DUELS.K_G * (eff(def, 'press.def') - eff(shooter, 'press.att')) / 20);
-  return Math.exp(-PRESS.K * (w(def, PRESS.DEF_W) - w(shooter, PRESS.ATT_W)) / 20);
+  return Math.exp(-PRESS.K * (w(def, PRESS.DEF_W) - w(shooter, PRESS.ATT_W)) / 20); // alt (vor P-29)
 }

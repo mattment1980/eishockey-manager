@@ -313,5 +313,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Wertelogik (P-29)', 'DUELS.DZ_MIX', 'Anteil der Abwehrform', 0, 0.5, 0.05, 'P-29 E2.4: Szene 70 / Form 30'),
   P('Wertelogik (P-29)', 'DUELS.PTS_PER_UNIT', 'Angriffspunkte je Duell-Einheit', 1, 20, 0.5, 'P-29: Konter und Gefahr des Abprallers – Punkte je Einheit K × Vorsprung / 20'),
   P('Wertelogik (P-29)', 'DUELS.ICING_RACE', 'Icing-Rennen: Lage gegen den Stürmer', 0, 2, 0.05, 'P-29 E5: 0,67 ≈ 25 % Sieg des Stürmers bei Gleichstand'),
+  P('Wertelogik (P-29)', 'PSYCHE.COUPLE.composure', 'Kopplung Nervenstärke an den Charakter', 0, 1, 0.1, 'P-29 E1b: Anteil, mit dem die Grundeigenschaft den Spielwert neuer Spieler verschiebt'),
+  P('Wertelogik (P-29)', 'PSYCHE.COUPLE.discipline', 'Kopplung Disziplin an Selbstbeherrschung', 0, 1, 0.1, 'P-29 E1b'),
+  P('Wertelogik (P-29)', 'PSYCHE.COUPLE.leadership', 'Kopplung Führung an Führungswille', 0, 1, 0.1, 'P-29 E1b'),
   P('Wertelogik (P-29)', 'DUELS.PASS_ENTRY_EDGE', 'Pass-Einstieg: Vorsprung vor dem Tragen', 0, 30, 1, 'P-29 E2.6: so viele Punkte muss der Pass besser sein, damit „automatisch“ passt'),
 ];

@@ -37,11 +37,11 @@ export interface SK {
 export type GV = Record<string, number>;
 
 /** Gewichteter Wert; Feldspieler: Teil über dem eigenen Schnitt zählt mehr (EDGE) */
-export function w(p: SK, ws: Record<string, number>): number {
+export function w(p: SK, ws: Record<string, number>): number { // alt (vor P-29)
   const e = K08.EDGE;
   let s = 0, t = 0;
   for (const k in ws) {
-    const x = p.v[k];
+    const x = p.v[k]; // alt (vor P-29)
     s += (e ? x + e * Math.max(0, x - p.m) : x) * ws[k];
     t += ws[k];
   }
@@ -90,7 +90,7 @@ export function drawDayForm(tm: TK, rng: Rng): void {
   tm.gform = tm.gNoise + tm.gShift;
 }
 
-export function wg(g: GV, ws: Record<string, number>): number {
+export function wg(g: GV, ws: Record<string, number>): number { // alt (vor P-29)
   let s = 0, t = 0;
   for (const k in ws) { s += g[k] * ws[k]; t += ws[k]; }
   return s / t;
@@ -191,7 +191,7 @@ export class TK {
     this.pku = plan.penaltyKill?.length ? plan.penaltyKill.map((u) => [mk(u.forwards[0], 'LW'), mk(u.forwards[1], 'C'), mk(u.forwards[0], 'RW'), mk(u.defense[0], 'LD'), mk(u.defense[1], 'RD')]) : null;
     // Checking-Reihe: stärkste Abwehr gegenüber dem eigenen Angriff; P-29 aus der Duell-Tabelle (Mittel der Drittel-Szenen)
     const defv = (l: SK[]) => l.reduce((s, p) => s + (p29On() ? sceneMean(p, 'dz.') - sceneMean(p, 'oz.')
-      : w(p, { defPositioning: 0.4, stickChecking: 0.3, workRate: 0.3 }) - w(p, { shotAccuracy: 0.5, passing: 0.5 })), 0);
+      : w(p, { defPositioning: 0.4, stickChecking: 0.3, workRate: 0.3 }) - w(p, { shotAccuracy: 0.5, passing: 0.5 })), 0); // alt (vor P-29)
     this.checking = [1, 2, 3].reduce((b, i) => (defv(this.lines[i]) > defv(this.lines[b]) ? i : b), 1);
     this.dpair = this.pairs.reduce((b, l, i) => (this.pairVal(l) > this.pairVal(this.pairs[b]) ? i : b), 0);
     // Taktik je Reihe (Matchplan), sonst Mannschaftstaktik
@@ -203,7 +203,7 @@ export class TK {
     moodInit(this);
   }
 
-  private pairVal(l: SK[]) { return l.reduce((s, p) => s + (p29On() ? sceneMean(p, 'dz.') : w(p, { defPositioning: 0.5, stickChecking: 0.5 })), 0); }
+  private pairVal(l: SK[]) { return l.reduce((s, p) => s + (p29On() ? sceneMean(p, 'dz.') : w(p, { defPositioning: 0.5, stickChecking: 0.5 })), 0); } // alt (vor P-29)
 
   /** Torhüter ins Tor (Start oder Wechsel): Fähigkeiten, Zustand vor dem Spiel, voller Tank (P-22) */
   setGoalie(p: Player) {
@@ -226,10 +226,10 @@ export function pickRole(rng: Rng, A: TK, unit: SK[], role: string, sit?: string
   const P29 = p29On() && sit !== undefined;
   const rw = K08_ROLE_W[role];
   // P-29 (E7): der Beste nach seiner Spalte der Szene; Fehlbesetzung nur nach Eingespieltheit
-  const val = (p: SK) => (P29 ? eff(p, sit!) : w(p, rw));
+  const val = (p: SK) => (P29 ? eff(p, sit!) : w(p, rw)); // alt (vor P-29)
   let best = pool[0];
   for (const p of pool) if (val(p) > val(best)) best = p;
-  const iq = P29 ? K08.MISFIT_IQ_REF : unit.reduce((s, p) => s + p.v.hockeyIQ, 0) / unit.length;
+  const iq = P29 ? K08.MISFIT_IQ_REF : unit.reduce((s, p) => s + p.v.hockeyIQ, 0) / unit.length; // alt (vor P-29)
   const misfit = K08.MISFIT * (1 - (A.mo - K08.MISFIT_FAM_REF) / K08.MISFIT_FAM_SPAN) * (1 - (iq - K08.MISFIT_IQ_REF) / K08.MISFIT_IQ_SPAN);
   if (rng.next() < misfit || rng.next() > K08.ROLE_TOP) {
     const others = pool.filter((p) => p !== best);

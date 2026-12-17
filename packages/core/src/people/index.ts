@@ -9,5 +9,5 @@ export {
   ROLE_MAIN, STAFF_ROLE_LABEL, aiMoneyTight, askingSalary, expiringStaff, extendStaff, extendStaffContracts, hireStaff,
   recentCoachChanges, releaseStaff, setStaffLeave, severance, staffDemand, staffLevel, staffQualityFor, staffSalary,
 } from './staff.ts';
-export { type PsycheSeen, neutralPsyche, psycheView, rollPsyche } from './psyche.ts';
+export { type PsycheSeen, coupleToPsyche, neutralPsyche, psycheView, rollPsyche } from './psyche.ts';
 export { type TraitHolder, deriveTraits, playerTraitIds, initialTraits, newImport, traitCount, traitFits, traitScore } from './traits.ts';
