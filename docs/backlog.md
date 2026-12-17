@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-17). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-29, K-20, I-58, B-33, A-62, O-73, T-16.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-30, K-20, I-58, B-33, A-62, O-73, T-16.
 
 ## Releases
 
@@ -14,7 +14,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 
 ### Now
 
-*– leer –*
+- **P-29** Wertelogik der Engine: Primärwerte im Zweikampf, Kopf-/Charakterwerte als Modifikatoren, eigene Aufgaben (Ausdauer, Disziplin, Führung); eine Rechenart für alle Duelle mit einem Stärkeregler K, Sonderfaktoren in die Tabelle, Wirkungskarte je Wert, Test „kein Spielwert außerhalb der Tabelle“, Szenenprotokoll mit effektiven Werten; Schalter P29 · L · A — Bau-Chat: Entscheidungen E1–E7 mit Matthias (Duell-Tabelle Situation für Situation), dann Bau auf t14-runde; danach misst T-14 Schicht 2a neu *(Claude)*
 
 ### Next
 

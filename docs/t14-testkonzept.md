@@ -322,6 +322,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - kein < 1 Punkt (Messgenauigkeit).
   - Vor der Messung legt Matthias je Wert ein **Soll** fest. Nachgestellt wird nur, wo Soll und Ist auseinanderliegen.
   - **E2.7** (Matthias 17.12.2026, nach Nacht 1): Das Soll gilt als **Rangfolge**, nicht als feste Punktzahl. Nachgestellt wird durch **Umverteilen** der vorhandenen Wirkung (Werte ohne Soll-Wirkung geben ab, große Werte bekommen), nicht durch mehr Gesamtwirkung; die Stärkekurve bleibt über `K` steuerbar. Die Klassen gelten als **Anteil an der Summe der Wirkungen** der Position: groß ≥ 1/10, klein 1/30–1/10, kein darunter (Ist Nacht 1: Sturm 23,6 · Abwehr 9,2 · Torhüter 7,5 Punkte). Befund und Ursachen: `t14-daten/L2-L3/ist-gegen-soll.md`, `ursachen.md`.
+  - **E2.8** (Matthias 17.12.2026): Statt nur Zahlen nachzustellen, wird die Engine umgebaut: Primärwerte im Zweikampf, Kopf-/Charakterwerte als Modifikatoren, eigene Aufgaben; eine Rechenart mit einem Stärkeregler `K` und eine Wirkungskarte je Wert (Paket **P-29**, `docs/p29-bauanleitung.md`). Schicht 2a pausiert bis dahin; Nacht 1 dient als Messung „vorher“ und wird danach mit den gleichen Variantenlisten wiederholt.
 - **E2.4 Taktik:**
   - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
   - Konter über Kreuz bleiben.
