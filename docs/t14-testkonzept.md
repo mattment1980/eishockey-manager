@@ -219,6 +219,9 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 ### Ergebnis (in Arbeit)
 
 - **1a Bestandsaufnahme Affentest** (17.12.2026, `docs/t14-laeufe.md`): siehe Backlog B-26–B-30, A-57. Neu gegenüber P-27: Absturz `setBusiness`, Ausländergrenze überschritten (B-29), NaN an Spielern (B-30).
+- **1b Reparatur** (17.12.2026, Zweig `t14-runde`, noch nicht online): Wertprüfung in rund 45 Eingaben nach E1.4, Absturz-Netz in `runCommand`; Regelfehler B-29 (Ausländergrenze in der Ersatzsuche, traf auch den Manager), B-31 (KI erkennt Abgänge in der Aufstellung nicht), B-32 (Notfall-Freigabe unter die Mindestbesetzung). Einzelheiten CHANGELOG.
+- **1c Nachweis:** Affentest ohne Absturz, ohne Format- und NaN-Fehler; Tests grün; Fingerabdruck nur „Manager Folge“ geändert (B-29) → neue Basis (`check:full --save`). Die KI-Welt ist bitgleich, L1 bleibt gültig.
+- **Offen für H1:** O-68 (Abgegangener bleibt bis zum Spieltag in der Aufstellung des Managers, Mindestbesetzung kurz unterschritten; am Spieltag greift die Personalnot-Regel, das Spiel rechnet richtig), B-32 (Grenze für den Manager bestätigen), A-58 (Testspiel-Ergebnis von außen), O-69 (Rechenzeit, Laufplan anpassen).
 
 ## Schicht 2 – Einzelspiel (entschieden 16.12.2026)
 
