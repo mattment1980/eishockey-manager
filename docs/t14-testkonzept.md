@@ -239,7 +239,7 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 - **Ausgangswerte für Schicht 2** (Labor, nicht neutral): +1 Stärkepunkt 70,7–75,2 % (Spiegel), Liga-Szenario 68,1–72,6 %; Tore L1 6,45–6,59; Verlängerung 14,8–18,7 %; Einzelheiten `docs/t14-daten/L1/pruefkette-phase1.md`.
 - **H1-Punkte als Paket P-28** (Wunsch Matthias 17.12.2026, Bau-Chat auf `t14-runde`, `docs/p28-bauanleitung.md`); danach Freigabe und Wechselwirkungs-Check im Runde-Chat.
 - **P-28 Nacharbeit** (17.12.2026, Zweig `t14-runde`, Entscheidungen Matthias): A-59 gebaut (Prämie ab erster Playoff-Runde, `PLAYOFF_CHANCE` × 0,6); B-32 Grenze auch für die Sanierungs-Auflösung, Meldung mit Weg; O-68 Lösung a2 (Meldung, Platz als frei, Vorwarnung, Hinweis statt Fehler; echter leerer Platz → A-61); O-70 regelgerecht (nur Prüfregel); O-71 Torhüter-Tank ≥ 0; A-58 `core` rechnet selbst; Sonden 5, 9 ohne Befund, Sonde 6 behoben (Werbedreh-Erlös → A-60, Schicht 6); O-69 Laufplan neu (≈ 40 h). Nachweis: Affentest 4 × 300 (eine Liga) + 2 × 80 (alle Ligen) ohne Absturz und Befund, `check:full` Fingerabdruck gleich der Basis, M6 grün. Einzelheiten CHANGELOG „P-28 Nacharbeit H1“.
-- **Offen für H1 (Runde-Chat):** Freigabe Matthias, Wechselwirkungs-Check 8 × 6, Tag `t14/schicht-1`.
+- **H1** (17.12.2026): Schicht 1 **freigegeben** (Matthias, 11:37). Wechselwirkungs-Check Q1 (Welt 8 × 6, 35 min): Dauerprüfungen ohne Befund, keine Wechselwirkung; über 6 Saisons sichtbar und schon einsortiert: Stärke-Drift +0,55 (Schicht 7), Jahresüberschuss Liga 1 4,9 % (Schicht 6), Top 4 gegen Bottom 4 86–92 % (Schicht 2/4). Deploy von Schicht 1 vorgezogen (Vorschlag Runde-Chat, auf Matthias' „Deploy“).
 
 ## Schicht 2 – Einzelspiel (entschieden 16.12.2026)
 
