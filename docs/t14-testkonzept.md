@@ -217,7 +217,7 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 - **E1.5** (Matthias 17.12.2026) In der Nacht 16./17.12. nur L1 (Welt-Rauchlauf und Prüfkette Phase 1); Nacht 1 mit L2 + L3 erst, wenn die Varianten-Listen zu Beginn von Schicht 2 stehen. Der große Affentest (M4) läuft nach der Reparatur.
 - **E1.6** (Matthias 17.12.2026) A-59 nach **Variante a**: Die Playoff-Prämie bewertet der Spieler nach der Chance des Vereins, das Viertelfinale zu erreichen (wie Titel- und Finalprämie, P-09 F5), statt mit festen 40 %. Bau in einem Bau-Chat auf Zweig `t14-a59` (von `t14-runde`), Wirkung auf den Markt wird in Schicht 5 gemessen. Präzisiert im Bau-Chat (Matthias 17.12.2026): Die Prämie gilt für die Playoff-Teilnahme (erste Runde nach den Pre-Playoffs, in der Oberliga also das Achtelfinale; Playdowns zählen nicht), daher eine gemeinsame Chancentabelle `FINE.PLAYOFF_CHANCE` für alle Ligen; Abschlag wie Titel/Finale `FINE.BONUS_RISK` 0,6, `UTILITY.BONUS_PLAYOFF_RISK` entfällt.
 
-### Ergebnis (in Arbeit)
+### Ergebnis (bereit für H1)
 
 - **1a Bestandsaufnahme Affentest** (17.12.2026, `docs/t14-laeufe.md`): siehe Backlog B-26–B-30, A-57. Neu gegenüber P-27: Absturz `setBusiness`, Ausländergrenze überschritten (B-29), NaN an Spielern (B-30).
 - **1b Reparatur** (17.12.2026, Zweig `t14-runde`, noch nicht online): Wertprüfung in rund 45 Eingaben nach E1.4, Absturz-Netz in `runCommand`; Regelfehler B-29 (Ausländergrenze in der Ersatzsuche, traf auch den Manager), B-31 (KI erkennt Abgänge in der Aufstellung nicht), B-32 (Notfall-Freigabe unter die Mindestbesetzung). Einzelheiten CHANGELOG.
@@ -228,17 +228,18 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 |---|---|---|
 | K1 Bitgleichheit | 600/600 je Liga (gleicher Startwert, mit/ohne Aufzeichnung, Web-Worker-Kopie, 1 gegen 4 Worker), Spieltag-Weg 366/366, zwei Engine-Welt-Läufe 8 × 3 zeilengleich | grün |
 | K2 Abstürze, Hänger, NaN | Grenzfälle: kein Hänger, kein Absturz (Ablehnungen mit Meldung wie gewollt); Welt ohne Absturz; Affentest nach 1b ohne Absturz und NaN | grün |
-| K3 Dauerprüfungen | Welt 8 × 3 ohne Befund; Affentest nur O-68 (Manager-Verein) | gelb (O-68) |
+| K3 Dauerprüfungen | Welt 8 × 3 ohne Befund; Affentest nach P-28 (6 Läufe) ohne Befund – O-68 beim Manager jetzt Hinweis, kein Fehler (Lösung a2) | grün (nach P-28) |
 | K4 Eingaben | ≈ 45 Eingaben mit Wertprüfung, Meldung statt still (Zweig `t14-runde`) | grün (nach Deploy) |
-| K5 Regel-Exploits | Sonden siehe unten; A-59 Playoff-Prämie | rot (A-59) |
+| K5 Regel-Exploits | alle 9 Sonden „kein Exploit“ oder behoben: A-59 Playoff-Prämie nach Chance, Sonde 6 Termine je Woche in `core` und Werbedreh-Wartezeit, A-58 kein Ergebnis von außen (P-28) | grün (nach P-28, Deploy offen) |
 | K6 Rauschgrenze | Siegchance ±1,22 / 0,80 / 0,52 Punkte (Spiegel, L1/L2/L3); Tore ±0,05 | Info |
 | K7 Rechenzeit, Spielstand | Labor ≈ 40–45 s je 10.000 Spiele (13.12.: 24–29 s), Welt 8 × 3 ≈ 16 min, Spielstand ≈ 8 MB | Info (O-69) |
 
 - **Exploit-Sonden (M5, am Code; Sonde 3 gerechnet):** 1 Kaufen/Verkaufen – keine Ablöse im Spiel, nur vereinslose Spieler: kein Exploit · 2 Staff entlassen/neu verpflichten – Abfindung 50 % der Restlaufzeit: kein Geldgewinn · **3 Vertragsangebote – Exploit A-59** (Playoff-Prämie ohne Chance bewertet) · 4 Ticketpreis 0/Höchstwert – Preise auf 1–500 € begrenzt, Wirkung auf Nachfrage → Schicht 6 · 5 Förderlizenz hin und zurück – offen (Regeln K-18) · 6 Zusatzaktionen – Einzelgespräch 3 je Spieler und Saison, Kurz-Lager 2 je Saison begrenzt, Rest offen · 7 Bau abbrechen – keine Eingabe zum Abbrechen; Stilllegen und Wiedereröffnen kostet Gebühr: kein Exploit · 8 Prestigebau verfallen lassen – Renovierung = ausgelassener Unterhalt + 50 %: kein Exploit · 9 Reihenwechsel im Spiel ohne Grenze – Oberfläche, → Schicht 2/10 · dazu A-58 (Testspiel-Ergebnis von außen).
-- **M6 Plattform** (Fingerabdruck Laptop gegen Cloud): noch offen; die Bitgleichheit der Welt-Läufe unter Windows spricht dafür.
+- **M6 Plattform** (17.12.2026, P-28): Laptop (Windows, Stand `t14-runde` 293f05c) rechnet alle 7 Teile des Fingerabdrucks gleich wie die Cloud → K1 auch über Plattformen grün.
 - **Ausgangswerte für Schicht 2** (Labor, nicht neutral): +1 Stärkepunkt 70,7–75,2 % (Spiegel), Liga-Szenario 68,1–72,6 %; Tore L1 6,45–6,59; Verlängerung 14,8–18,7 %; Einzelheiten `docs/t14-daten/L1/pruefkette-phase1.md`.
 - **H1-Punkte als Paket P-28** (Wunsch Matthias 17.12.2026, Bau-Chat auf `t14-runde`, `docs/p28-bauanleitung.md`); danach Freigabe und Wechselwirkungs-Check im Runde-Chat.
-- **Offen für H1:** O-68 (Abgegangener bleibt bis zum Spieltag in der Aufstellung des Managers, Mindestbesetzung kurz unterschritten; am Spieltag greift die Personalnot-Regel, das Spiel rechnet richtig), B-32 (Grenze für den Manager bestätigen), A-58 (Testspiel-Ergebnis von außen), O-69 (Rechenzeit, Laufplan anpassen).
+- **P-28 Nacharbeit** (17.12.2026, Zweig `t14-runde`, Entscheidungen Matthias): A-59 gebaut (Prämie ab erster Playoff-Runde, `PLAYOFF_CHANCE` × 0,6); B-32 Grenze auch für die Sanierungs-Auflösung, Meldung mit Weg; O-68 Lösung a2 (Meldung, Platz als frei, Vorwarnung, Hinweis statt Fehler; echter leerer Platz → A-61); O-70 regelgerecht (nur Prüfregel); O-71 Torhüter-Tank ≥ 0; A-58 `core` rechnet selbst; Sonden 5, 9 ohne Befund, Sonde 6 behoben (Werbedreh-Erlös → A-60, Schicht 6); O-69 Laufplan neu (≈ 40 h). Nachweis: Affentest 4 × 300 (eine Liga) + 2 × 80 (alle Ligen) ohne Absturz und Befund, `check:full` Fingerabdruck gleich der Basis, M6 grün. Einzelheiten CHANGELOG „P-28 Nacharbeit H1“.
+- **Offen für H1 (Runde-Chat):** Freigabe Matthias, Wechselwirkungs-Check 8 × 6, Tag `t14/schicht-1`.
 
 ## Schicht 2 – Einzelspiel (entschieden 16.12.2026)
 
