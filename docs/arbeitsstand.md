@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude UI-Chat (Cloud) | Oberfläche | T-14 (Schicht 9) | Befunde `docs/t14-ui-befunde.md` beheben – Block 1 und 2 fertig, jetzt Block 3 (übrige B-Befunde); nur `apps/web`, Deploy erst nach H1 | `t14-ui-fix` | 17.12.2026 11:40 |
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 2) | Schicht 1 online (f27650a); Schicht 2 vorbereiten: Variantenlisten Spielerwerte, Probelauf, Nacht 1 (L2 + L3) | `t14-runde` | 17.12.2026 14:45 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 2a) | Spielerwerte: Werkzeug und Variantenlisten fertig (Probelauf ok), Nacht 1 (L2a/b, L3a/b, ≈ 5 h) auf dem Laptop `hm-t14s2-a469412` – Start nach Matthias' Wort; UI-Chat deployt nach H2 (Matthias 17.12.2026) | `t14-runde` | 17.12.2026 15:30 |

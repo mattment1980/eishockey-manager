@@ -243,6 +243,8 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 
 ## Schicht 2 – Einzelspiel (entschieden 16.12.2026)
 
+> **Stand 17.12.2026:** Nacht 1 vorbereitet (`docs/t14-laufplan.md`). Deploy der Korrekturen des UI-Chats (Schicht 9) nach H2 (Matthias 17.12.2026).
+
 **Ausgangslage** (Labor, Liga 1, Spieltag 39, nach P-26 E15; Welt aus E17):
 
 | Kennzahl | heute | Ziel | Richtung |

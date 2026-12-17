@@ -56,6 +56,8 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | **L15** | Abschluss | **langer Lauf** 16 × 25, alle Messfühler | 400 WS | ≈ 4 h 20 (über Nacht; einzige Ausnahme von der 2-Stunden-Grenze) | alle |
 | **H-Ende** | | Freigabe, neue Grundlage `baseline/r1`, **Deploy R-1** | | | |
 
+**Nacht 1 vorbereitet (17.12.2026, Runde-Chat):** Werkzeug `scripts/t12/varianten-t14.ts` (Zweig `t14-runde` a469412), Wert nur bei einer Position geändert, Stufen ×0,9 · ×1,1 · ±1 Streuung · ÷2 · ×2 · Rand 1 · Rand 200, neutraler Zustand, Liga 1 Spieltag 39, 4 Welten, 10.000 Spiele je Variante (Plätze 20.000). Streuung je Wert und Position aus den Labor-Mannschaften von L1 (`scripts/t12/t14-streuung.json`, typisch ≈ 20 Punkte). Teile: **L2a** Sturm 152 Varianten (≈ 1 h 50) · **L2b** Torhüter 80 (≈ 1 h) · **L3a** Abwehr 152 (≈ 1 h 50) · **L3b** Plätze und Spezialisten 28 (≈ 35 min); zusammen ≈ 5 h 15, je Teil Zeitgrenze 115 min. Laptop `hm-t14s2-a469412`, Startdatei `_t14-nacht1.bat`, Log `t14-nacht1.log`, Ergebnisse `t14-nacht1/phase3-*-neutral/`.
+
 ## Nachtläufe (Matthias 16.12.2026)
 
 Läufe ohne Entscheidung dazwischen dürfen als eine Startdatei über Nacht laufen:
