@@ -50,7 +50,7 @@ export function PreviewCard({ preview: pv, sides }: { preview: MatchPreview; sid
             <h4>Schlüsselduell</h4>
             <ul className="plain small">
               {duels.map((d) => (
-                <li key={d.i}>{name(d.s!.playerId)} <span className="muted">({d.s!.goals} T, {d.s!.points} P)</span> gegen {name(d.g!.playerId)}{d.g!.svPct != null && <span className="muted"> ({d1(d.g!.svPct * 100)} %)</span>}</li>
+                <li key={d.i}>{name(d.s!.playerId)} <span className="muted">({d.s!.goals} T, {d.s!.points} P)</span> gegen {name(d.g!.playerId)}{d.g!.svPct != null && <span className="muted"> (Fangquote {d1(d.g!.svPct * 100)} %)</span>}</li>
               ))}
             </ul>
           </div>

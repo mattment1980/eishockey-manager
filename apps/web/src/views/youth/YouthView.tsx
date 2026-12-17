@@ -389,7 +389,7 @@ export function Planning({ compact }: { compact?: boolean }) {
   const all = youthPlayers(world, club.id).filter((p) => !p.youth!.upUntil);
   const open = all.some((p) => p.youth!.team === 'cand');
   if (!open) {
-    return compact ? null : <p className="muted">Die Kaderplanung für den Nachwuchs findet im Sommer statt (Sommerpause, Phase „Sommertraining“): Dann stellt der Nachwuchsleiter den neuen Jahrgang vor und schlägt die Kader für die kommende Saison vor.</p>;
+    return compact ? null : <p className="muted" data-tour="yo-plan">Die Kaderplanung für den Nachwuchs findet im Sommer statt (Sommerpause, Phase „Sommertraining“): Dann stellt der Nachwuchsleiter den neuen Jahrgang vor und schlägt die Kader für die kommende Saison vor.</p>;
   }
   const groups: { id: YouthTeam | 'pro'; title: string; hint: string }[] = [
     { id: 'u17', title: `U17 ${season}/${String(season + 1).slice(2)}`, hint: `Neue aus dem Jahrgang ${season - 15} und wer in der U17 bleibt` },

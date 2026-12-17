@@ -71,7 +71,7 @@ export function Locker() {
     <div className="stack">
       {p12On() && (
         <section data-tour="lk-map" className="card cmap-card">
-          <div className="row-between"><h3>Kabine</h3><span className="small">Ruhe im Verein <b>{CALM_LABEL(calmOf(world, club.id))}</b> · Kabine <b>{CALM_LABEL(cabinMood(world, club.id))}</b> · Kapitän {data.captain ? <PlayerName p={data.captain} /> : '–'}</span></div>
+          <div className="row-between"><h3>Kabine</h3><span className="small" data-tour="lk-climate">Ruhe im Verein <b>{CALM_LABEL(calmOf(world, club.id))}</b> · Kabine <b>{CALM_LABEL(cabinMood(world, club.id))}</b> · Kapitän {data.captain ? <PlayerName p={data.captain} /> : '–'}</span></div>
           <CabinMap world={world} clubId={club.id} />
         </section>
       )}

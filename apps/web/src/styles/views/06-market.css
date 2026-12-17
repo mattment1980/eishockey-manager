@@ -10,7 +10,7 @@ table.stats td.win, table.stats td.loss { font-weight: 600; }
 .kdots i { width: 6px; height: 6px; border-radius: 50%; background: #2b3a5c; }
 .kdots i.on { background: var(--ice); }
 .range-badge { font-size: 0.8rem; }
-.cat-badge { font-size: 0.68rem; font-weight: 700; min-width: 64px; }
+.cat-badge { font-size: 0.78rem; font-weight: 700; min-width: 72px; }
 .attr-bar .range { height: 100%; background: color-mix(in srgb, var(--ice) 70%, transparent); border-radius: 0; }
 .attr-bar .fuzzy { height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--ice) 55%, transparent), transparent); }
 .attr.cat b { font-size: 0.72rem; text-align: right; }

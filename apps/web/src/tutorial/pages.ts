@@ -34,7 +34,7 @@ export const PAGE_GUIDES: PageGuide[] = [
   {
     id: 'overview.club', tab: 'overview', sub: 'club', group: 'Verein', title: 'Vereinsübersicht',
     steps: [
-      { target: 'page-banner', title: 'Dein Verein', text: 'Die Startseite deines Vereins: wie es sportlich und wirtschaftlich steht und wie die Stimmung ist. Über die Leiste darunter geht es zu Finanzen, Stadion, Sponsoren und Standort.' },
+      { target: 'page-banner', title: 'Dein Verein', text: 'Die Startseite deines Vereins: wie es sportlich und wirtschaftlich steht und wie die Stimmung ist. Über die Leiste darunter geht es zu Finanzen, Zuschauern, Stadion & Gelände, Sponsoren und Geschäftsstelle.' },
       { target: 'ov-hero', title: 'Auf einen Blick', text: 'Wappen, Vereinstyp und Halle. Der Vereinstyp – Traditionsverein, Mäzen, Konzern, Ausbildungsverein – bestimmt, wer dir in der Not hilft und wie geduldig der Vorstand ist.' },
       { target: 'ov-mood', title: 'Stimmungsbarometer', text: 'Vorstand, Fans und Sponsoren. Das Vertrauen des Vorstands ist dein Job-Barometer: Fällt es zu tief, wirst du entlassen. Fans und Sponsoren wirken auf Zuschauer und Einnahmen.' },
       { target: 'ov-calm', title: 'Ruhe im Verein', text: 'Wie ruhig es im Verein ist – aus der Stimmung in der Kabine und der Lage der Führung. Unruhe drückt die Moral, bringt Gerüchte in Presse und Social Media und schreckt Spieler bei Verhandlungen ab. Gegenmittel findest du unter Vereinsleben (Termine, Gespräche, Psychologe).' },
@@ -127,7 +127,7 @@ export const PAGE_GUIDES: PageGuide[] = [
   {
     id: 'roster.roster', tab: 'roster', sub: 'roster', group: 'Kader', title: 'Kader',
     steps: [
-      { target: 'page-banner', title: 'Dein Kader', text: 'Alle Spieler mit Vertrag bei dir, aufgeteilt nach Sturm, Verteidigung und Tor. Oben über die Leiste kommst du zu Kabine, Planer, Markt, Scouting und Nachwuchs.' },
+      { target: 'page-banner', title: 'Dein Kader', text: 'Alle Spieler mit Vertrag bei dir, aufgeteilt nach Sturm, Verteidigung und Tor. Oben über die Leiste kommst du zu Kabine, Planer, Markt und Scouting.' },
       { target: 'roster-views', title: 'Ansichten', text: 'Übersicht, Leistung in dieser Saison, Stärken, Entwicklung und Vertrag – je nachdem, was du gerade wissen willst. Die Liste bleibt dieselbe, nur die Spalten wechseln.' },
       { target: 'roster-sort', title: 'Sortieren', text: `Nach Stärke, aktueller Stärke (mit Form und Frische), Punkten, Alter, Gehalt und mehr. Praktisch, um schnell die Wackelkandidaten oder die teuersten Verträge zu finden.` },
       { target: 'roster-tired', title: 'Kondition und Frische', text: 'Jeder Spieler hat zwei Werte: Die Kondition ist sein Niveau über Wochen – Training und Spiele bauen sie auf, Pausen bauen sie ab. Die Frische ist der Stand von heute – sie sinkt mit Eiszeit und erholt sich an freien Tagen. Der Filter zeigt nur, wer müde oder gefährdet ist.' },
@@ -153,7 +153,7 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'page-banner', title: 'Kabine', text: 'Wie es in der Mannschaft aussieht: wer verletzt ist, Klima, Moral, Charaktere und wer mit wem gut kann.' },
       { target: 'lk-map', title: 'Kabine', text: 'Wer mit wem kann: Freunde ziehen sich an, Streithähne stoßen sich ab, Integrationsfiguren stehen in der Mitte. Du siehst nur, was dein Trainerteam weiß. Fahr über einen Spieler, um seine Beziehungen zu sehen; ein Klick öffnet ihn.' },
       { target: 'lk-injuries', title: 'Lazarett', text: 'Wer verletzt oder angeschlagen ist und wann er zurückkommt. Ist ein Spieler wieder belastbar, hast du vier Wege: einsetzen (früh, mit Risiko), warten, Aufbau mit dem Physio (kommt später, dafür austrainiert) oder Spezialklinik (ohne Verspätung, kostet je Tag). Ohne deine Wahl entscheidet die medizinische Abteilung.' },
-      { target: 'lk-climate', title: 'Teamklima', text: 'Die Stimmung im ganzen Team. Ein gutes Klima hält die Moral oben, Grüppchen und Streit ziehen sie runter.' },
+      { target: 'lk-climate', title: 'Ruhe und Stimmung', text: 'Wie ruhig es im Verein und in der Kabine ist, dazu dein Kapitän. Ruhe hält die Moral oben, Grüppchen und Streit ziehen sie runter.' },
       { target: 'lk-hints', title: 'Hinweise', text: 'Worauf du achten solltest: unzufriedene Spieler, Reibung zwischen Charakteren, Wünsche nach mehr Eiszeit.' },
       { target: 'lk-chem', title: 'Reihen-Eingespieltheit', text: 'Reihen, die oft zusammen spielen, werden besser – lass sie also nicht ständig auseinanderreißen. Passen Charaktere nicht zusammen, gibt es Reibung.' },
       { target: 'lk-morale', title: 'Moral', text: 'Moral steigt mit Siegen, Eiszeit und lockerem Training und sinkt bei Niederlagen, harter Belastung und Bankdrücken.' },
