@@ -181,7 +181,12 @@ Spalten 1–4 und 6: Torhüter gegen den Schützen (Blatt Schuss, „Schütze �
 
 **Abpraller** (Variante a): Duell Torhüter (Abpraller) gegen die **Schusskraft des Schützen** – harte Schüsse prallen eher ab. Die mittlere Abprallquote bleibt Lage-Größe; `RB_CTRL`/`RB_DANGER` als eigene Faktoren fallen weg.
 
-### E4 Form der Modifikatoren – offen
+### E4 Form der Modifikatoren (Matthias 17.12.2026)
+
+- **Additiv:** effektiver Wert = Σ Gewicht × Primärwert + Σ m × (Modifikator − 140). 140 = `ATTR_REF`, fester Nullpunkt. m ist der Umrechnungskurs vom Modifikator in Punkte des Primärwerts (Beispiel: Passen 150, Spielintelligenz 170, m 0,3 → 159).
+- **m je Modifikator und Situation** (jedes „x“ der Tabellen hat ein eigenes Feld), **Start mit einem gleichen Wert je Modifikator:** `config/duels.ts` hält je Modifikator einen Grundwert (7: Spielintelligenz, Antizipation, Nervenstärke, Einsatz; Torhüter Konzentration, Nervenstärke, Puckspiel) und eine anfangs leere Liste von Abweichungen je Situation. Differenziert wird erst, wenn einzelne Szenen nicht gefallen.
+- Startwerte der Grundwerte setzt der Bau so, dass die Wirkungskarte das Soll trifft; Feineinstellung in Schicht 2a.
+
 ### E5 Heutige Sonderfaktoren – offen
 ### E6 `EDGE` – offen
 ### E7 Folgestellen – offen
