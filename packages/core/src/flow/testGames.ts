@@ -4,7 +4,6 @@ import { outsidePressures } from '../team/index.ts';
 import type { World, Fixture, TestGame } from '@ehm/schema';
 import { humanComp } from '../base/index.ts';
 import { simulateMatch } from '../engine/index.ts';
-import type { MatchResult } from '../base/index.ts';
 import { matchInputFor } from './matchday.ts';
 import { updateAfterGames } from '../lineup/index.ts';
 import { updateCondition } from '../training/index.ts';
@@ -105,12 +104,15 @@ export function testInput(world: World, clubId: string, t: TestGame) {
   return { ...matchInputFor(world, f), homeEdge: TEST.HOME_EDGE };
 }
 
-/** Testspiel austragen (optional mit dem Ergebnis aus dem Live-Spiel) */
-export function playTest(world: World, clubId: string, testId: string, pre?: MatchResult): World {
+/**
+ * Testspiel austragen. Das Ergebnis rechnet immer `core` selbst – gleiche Eingabe und gleicher Startwert ergeben dasselbe Spiel wie
+ * das Live-Spiel der Oberfläche; ein Ergebnis von außen wird nicht angenommen (A-58)
+ */
+export function playTest(world: World, clubId: string, testId: string): World {
   const t = tests(world, clubId).find((x) => x.id === testId);
   if (!t || t.result) return world;
   const fixture = testFixture(world, clubId, t);
-  const result = pre ?? simulateMatch({ ...testInput(world, clubId, t), keepEvents: false });
+  const result = simulateMatch({ ...testInput(world, clubId, t), keepEvents: false });
   const games = [{ fixture, result }];
   let w = updateAfterGames(world, games, p12On() ? outsidePressures(world, [fixture]) : undefined); // P-12: Druck von außen (R18)
   w = updateCondition(w, games);

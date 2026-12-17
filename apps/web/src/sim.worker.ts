@@ -4,7 +4,7 @@ import { simulateMatch, playDay, playDays, nextFixtureOf, type MatchInput, type 
 
 export type WorkerRequest =
   | { type: 'match'; input: MatchInput }
-  | { type: 'day'; world: World; preplayed: Record<string, MatchResult> }
+  | { type: 'day'; world: World }
   | { type: 'days'; world: World; count: number; untilOwnGameOf?: string; untilRegularEnd?: boolean; askLineupOf?: string; coverLineupOf?: string }
   | { type: 'next'; world: World; clubId: string }
   | { type: 'oneDay'; world: World }
@@ -28,7 +28,7 @@ self.onmessage = (e: MessageEvent<WorkerRequest>) => {
 
 function handle(req: WorkerRequest, post: (r: WorkerResponse) => void) {
   if (req.type === 'match') post({ type: 'match', result: simulateMatch(req.input) });
-  if (req.type === 'day') post({ type: 'world', world: playDay(req.world, req.preplayed).world });
+  if (req.type === 'day') post({ type: 'world', world: playDay(req.world).world });
   if (req.type === 'next') post({ type: 'world', world: advanceToNextEvent(req.world, req.clubId) });
   if (req.type === 'oneDay') post({ type: 'world', world: advanceDay(req.world).world });
   if (req.type === 'summerNext') post({ type: 'world', world: advanceSummerToNext(req.world, req.clubId) });

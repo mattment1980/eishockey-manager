@@ -92,7 +92,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         }
       }
       const byId = new Map(before.players.map((p) => [p.id, p]));
-      const r = playDay(before, {}, dayOpts);
+      const r = playDay(before, dayOpts);
       if (!Object.keys(r.results).length) break;
       // Stand am Morgen des Spieltags (nach Erholung und Training der spielfreien Tage) – nur zum Messen, gespielt wird wie bisher
       const pre = prepareMatchday(before);

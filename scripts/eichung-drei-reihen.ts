@@ -70,7 +70,7 @@ if (mode === 'saison') {
   for (let s = 0; s < seasons; s++) {
     for (let i = 0; i < 400; i++) {
       const before = new Map(w.players.map((p) => [p.id, p.injury?.date]));
-      const r = playDay(w, {}, { play });
+      const r = playDay(w, { play });
       if (!Object.keys(r.results).length) break;
       for (const p of r.world.players) {
         if (!p.injury || !p.contract || !test.has(p.contract.clubId) || before.get(p.id) === p.injury.date) continue;
