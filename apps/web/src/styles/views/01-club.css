@@ -43,6 +43,9 @@
 .ov-meter em { display: block; height: 100%; background: var(--text); }
 .ov-meter.ice b { color: var(--ice); } .ov-meter.ice em { background: var(--ice); }
 .ov-meter.warn b { color: var(--warn); } .ov-meter.warn em { background: var(--warn); }
+.ov-meter.alarm b { color: var(--goal); } .ov-meter.alarm em { background: var(--goal); }
+/* Alarmstufe Vorstand (UI-024) */
+.ov-alarm { margin: -2px 0 2px; padding: 6px 10px; border-left: 3px solid var(--goal); background: rgba(239, 68, 68, 0.12); color: #f3d3d3; }
 /* P-12 Ruhe im Verein: Trennlinie über dem Block, Teile darunter als Worte */
 .ov-calm { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
 .ov-calm-parts { display: flex; align-items: center; gap: 16px; font-size: 0.78rem; color: var(--muted); }
@@ -211,7 +214,9 @@
 .gr-foot { margin-top: auto; }
 .gr-act { width: 100%; min-height: 44px; }
 .gr-note { min-height: 44px; display: flex; align-items: center; font-size: 0.85rem; color: var(--muted); }
-.gr-detail { flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.gr-detail { flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; background: var(--panel-2); border-top: 3px solid var(--ice); }
+/* Seitenfeld der Auswahl, keine weitere Baukarte (UI-028) */
+.gr-detail > .muted.small:first-of-type { color: var(--ice); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .gr-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .gr-steps, .gr-statues, .hf-list { list-style: none; margin: 0; padding: 0; }
 .gr-steps li, .gr-statues li, .hf-list li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }

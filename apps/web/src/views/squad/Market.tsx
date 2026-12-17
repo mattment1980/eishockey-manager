@@ -161,8 +161,8 @@ export function Market() {
       </aside>
     <div className="stack">
       <h3 className="market-title">{nodeLabel(node)}</h3>
-      {<p className="small muted" data-tour="market-trend" data-tip="Einschätzung des Sportdirektors – je besser er ist, desto verlässlicher">{trend}</p>}
-      <p className="muted small">{phase}</p>
+      {/* beide Hinweise in einem Absatz, sonst entsteht eine große Lücke (UI-021) */}
+      <p className="small muted"><span data-tour="market-trend" data-tip="Einschätzung des Sportdirektors – je besser er ist, desto verlässlicher">{trend}</span> {phase}</p>
       <QuickFilters f={f} setF={setF}>
         {node.k !== 'available' && <button className={onlyAvailable ? 'on' : ''} onClick={() => setOnlyAvailable((x) => !x)} data-tip="Nur Spieler, um die du gerade bieten kannst">Nur verhandelbar</button>}
       </QuickFilters>

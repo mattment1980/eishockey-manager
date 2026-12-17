@@ -17,7 +17,7 @@ export interface GroundsPlotDef {
 /** Bauflächen in der Reihenfolge der Anzeige (Statuenallee getrennt, siehe `STATUE_ALLEY`) */
 export const GROUNDS_PLOTS: GroundsPlotDef[] = [
   {
-    id: 'office', name: 'Geschäftsstelle',
+    id: 'office', name: 'Verwaltungsgebäude',
     steps: [
       { name: 'Empfang', points: 1 }, { name: 'Besprechungsräume', points: 2 }, { name: 'Fassade mit Wappen', points: 2 },
       { name: 'Vorstandsetage', points: 3 }, { name: 'Anbau mit Atrium', points: 3 }, { name: 'Repräsentativer Neubau', points: 4 },

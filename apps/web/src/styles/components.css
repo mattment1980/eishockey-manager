@@ -73,6 +73,8 @@ tr.clickable:hover td { background: color-mix(in srgb, var(--ice) 6%, transparen
 .fitbar.bad i { background: var(--goal); }
 .cond-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
 .cond-grid.four { grid-template-columns: repeat(4, 1fr); }
+/* Handy: zwei mal zwei, sonst läuft die Reihe aus dem Bild (UI-018) */
+@media (max-width: 560px) { .cond-grid.four { grid-template-columns: repeat(2, 1fr); } }
 .loadcells { display: inline-flex; align-items: center; gap: 6px; flex: none; }
 .loadk { font-family: var(--cond); font-size: 0.95rem; min-width: 34px; text-align: right; color: var(--muted); }
 .loadk b { color: var(--text); font-weight: 800; }

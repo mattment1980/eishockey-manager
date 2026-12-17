@@ -7,6 +7,11 @@
 .roster li:active { background: var(--panel-2); }
 .roster-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .roster-main small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Marken und Charaktersymbole auf einer Mittellinie, gleiche Höhe (UI-006 / B-22) */
+.roster-main small { display: flex; align-items: center; gap: 4px; min-height: 24px; }
+.roster-main small .tag { margin-left: 0; line-height: 18px; }
+.roster-main small .trait-mini { margin-left: 2px; align-items: center; }
+.roster-main small .trait-mini .cp-trait.small { gap: 0; }
 .salary { display: none; }
 @media (min-width: 560px) { .salary { display: block; } }
 .pos {
@@ -29,7 +34,7 @@
   .roster li > .pos { grid-area: av; align-self: start; justify-self: center; position: relative; z-index: 1; width: 24px; margin: 30px 0 0; font-size: 0.72rem; }
   .roster li > .roster-main { display: contents; }
   .roster li > .roster-main > strong { grid-area: name; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
-  .roster li > .roster-main > small { grid-area: info; white-space: normal; overflow: visible; line-height: 1.5; }
+  .roster li > .roster-main > small { grid-area: info; white-space: normal; overflow: visible; line-height: 1.5; flex-wrap: wrap; }
   .roster li > .rating.eff { grid-area: eff; align-self: start; }
   .roster li > .rating:not(.eff) { grid-area: rat; align-self: start; }
   .roster li > .cond-icons { grid-area: stat; justify-self: start; }
@@ -56,6 +61,14 @@ table.youth-plan th:nth-child(2), table.youth-plan td:nth-child(2) { text-align:
 /* P-12 12c Kabinengrafik: Eisfläche bei Nacht, Gesichter als Knoten, leuchtende Linien (TV-Look, eckige Ränder) */
 .cmap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; margin-top: 10px; }
 @media (max-width: 900px) { .cmap { grid-template-columns: 1fr; } }
+/* Handy: Karte in lesbarer Größe, seitlich wischbar (UI-019) */
+.cmap-scroll { min-width: 0; }
+.cmap-swipe { display: none; margin: -6px 0 0; }
+@media (max-width: 560px) {
+  .cmap-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .cmap-scroll .cmap-svg { min-width: 760px; }
+  .cmap-swipe { display: block; }
+}
 .cmap-svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); }
 .cmap-rink circle, .cmap-rink line { fill: none; stroke: rgba(62, 230, 242, 0.07); stroke-width: 2; }
 .cmap-camps text { fill: var(--warn); font-family: var(--cond); font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }

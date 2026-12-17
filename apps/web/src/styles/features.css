@@ -10,6 +10,8 @@
 .mtree-item span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mtree-item small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .mtree-item.d1 { padding-left: 22px; font-size: 0.82rem; }
+/* lange Vereinsnamen brechen um statt abgeschnitten zu werden (UI-021) */
+.mtree-item.d1 span { white-space: normal; line-height: 1.2; }
 .mtree-item:hover { background: var(--panel-2); }
 /* Ligen im Baum: aufklappen (▸/▾), Liga anwählen, Liga scouten (👁) */
 .mtree-row { display: flex; align-items: center; }
@@ -24,7 +26,7 @@
 .market-title { margin: 0; }
 .roster li.locked { opacity: 0.85; }
 @media (min-width: 760px) {
-  .market-layout { grid-template-columns: 230px minmax(0, 1fr); align-items: start; }
+  .market-layout { grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
   .mtree-toggle { display: none; }
   .mtree-wrap .mtree { display: flex; margin-top: 0; position: sticky; top: 70px; max-height: calc(100vh - 170px); }
 }
@@ -137,7 +139,8 @@
 .pool-card h3 { margin-bottom: 4px; }
 .pool-group h4 { margin: 6px 0 2px; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pool { display: grid; gap: 1px; }
-.pool-item { display: grid; grid-template-columns: 14px 24px minmax(0, 1fr) auto 28px auto; align-items: center; gap: 5px; padding: 1px 2px; cursor: grab; user-select: none; font-size: 0.82rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+/* sieben Spalten: Griff, Position, Name, Platz, Zustand, Frische, Stärke (UI-016: vorher sechs, die Stärke rutschte in eine zweite Zeile) */
+.pool-item { display: grid; grid-template-columns: 14px 24px minmax(0, 1fr) auto auto 28px auto; align-items: center; gap: 5px; padding: 1px 2px; cursor: grab; user-select: none; font-size: 0.82rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
 .pool-item:hover { background: var(--panel-2); }
 .pool-item.out .pool-name { opacity: 0.75; }
 .pool-item.dragging { opacity: 0.45; }
@@ -149,6 +152,10 @@
 .pool-at { font-size: 0.68rem; font-weight: 700; color: var(--ice); white-space: nowrap; }
 .pool-at.muted { color: var(--muted); font-weight: 500; }
 .pool-item .rating.eff { min-width: 36px; padding: 1px 4px; font-size: 0.78rem; line-height: 1.3; }
+/* feste Spalten, auch wenn ein Spieler keine Zustandssymbole hat */
+.pool-item > .cond-icons { grid-column: 5; }
+.pool-item > .fitbar { grid-column: 6; }
+.pool-item > .rating.eff { grid-column: 7; }
 @media (min-width: 900px) {
   .pool-card { position: sticky; top: 128px; max-height: calc(100vh - 128px - 72px); overflow-y: auto; }
 }
@@ -421,6 +428,8 @@ table.stats.plans th:first-child, table.stats.plans td:first-child { width: 3rem
 .phase-banner { position: relative; }
 /* Hinweis beim ersten Auftreten (T-12): unten links, über der Reiterleiste */
 .first-hint { position: fixed; left: 12px; bottom: 76px; z-index: 15; width: min(420px, calc(100vw - 24px)); display: flex; gap: 12px; padding: 12px; border-left: 3px solid var(--club, var(--ice)); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+/* Immer nur ein Fenster: solange ein Fenster offen ist, wartet der Tipp (UI-015) */
+body:has([role=dialog]) .first-hint { display: none; }
 .first-hint-guide { flex: 0 0 64px; min-height: 84px; background-size: cover; background-position: top center; }
 .first-hint-body h3 { margin: 2px 0 4px; }
 .first-hint-body p { margin: 0 0 8px; }

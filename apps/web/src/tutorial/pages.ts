@@ -87,7 +87,7 @@ export const PAGE_GUIDES: PageGuide[] = [
     id: 'overview.grounds', tab: 'overview', sub: 'grounds', group: 'Verein', title: 'Stadion & Gelände',
     steps: [
       { target: 'page-banner', title: 'Stadion & Gelände', text: 'Hier liegen die Halle, das Vereinsgelände und die Ruhmeshalle. Die Halle baust du wie bisher aus; auf dem Gelände stehen die Bauten, mit denen sich der Verein zeigt.' },
-      { target: 'gr-sub', title: 'Drei Bereiche', text: 'Halle: Tribünen, Räume und Komfort. Vereinsgelände: Geschäftsstelle, Museum, Lounges, Vorplatz, Statuen. Ruhmeshalle: Pokale, Trikots der Legenden und die Bestenlisten des Vereins.' },
+      { target: 'gr-sub', title: 'Drei Bereiche', text: 'Halle: Tribünen, Räume und Komfort. Vereinsgelände: Verwaltungsgebäude, Museum, Lounges, Vorplatz, Statuen. Ruhmeshalle: Pokale, Trikots der Legenden und die Bestenlisten des Vereins.' },
       { target: 'gr-band', title: 'Ansehen des Vereins', text: 'Wer in der ersten Liga über Jahre Erfolg hat, von dem erwartet die Vereinsführung einen passenden Auftritt. Der Balken zeigt das Gelände, die Marke die Erwartung. Bleibt das Gelände deutlich dahinter, sinkt das Vertrauen leicht – auf dem Eis ändert es nichts.' },
       { target: 'gr-cards', title: 'Bauflächen', text: 'Jede Fläche wächst Stufe für Stufe; der erste Schritt ist günstig, die oberen kosten viel. Gebaut wird aus dem Konto, ein paar Monate lang, auf jeder Fläche einer nach dem anderen.' },
       { target: 'gr-detail', title: 'Unterhalt und Verfall', text: 'Jedes Bauwerk kostet jede Saison Unterhalt. Sparst du ihn, verfällt es Jahr für Jahr bis zur Ruine. Eine Renovierung holt es zurück – sie kostet den gesparten Unterhalt und einen Aufschlag.' },

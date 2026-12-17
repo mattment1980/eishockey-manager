@@ -17,7 +17,7 @@ Keine Wirkung auf die Spielmechanik. Engine, Moral, Markt, Angebote, Marktwert, 
 
 - 8 Bauflächen, 40 Bauschritte, 75 Punkte, 24,5 Mio. € (Katalog `arena/grounds/catalog.ts`). Preis je Punkt nach Stufe 100 / 150 / 250 / 350 / 450 / 550 T€; Statuen 300 T€, jede weitere +200 T€.
 - Bauzeit 2 / 2 / 3 / 4 / 5 / 6 Monate, Statue und Renovierung 2. Je Baufläche ein Auftrag, insgesamt beliebig; Statuenallee immer einer. Bezahlt sofort aus dem Konto (Buchung „Vereinsgelände“), kein Kredit, kein Anteil der Stadt.
-- Kunstsammlung ab Geschäftsstelle Stufe 1; Statuen ab Museum Stufe 3, nur für Legenden ohne Statue, 5 Sockel. Der Manager wählt die Legende.
+- Kunstsammlung ab Verwaltungsgebäude (Kennung `office`) Stufe 1; Statuen ab Museum Stufe 3, nur für Legenden ohne Statue, 5 Sockel. Der Manager wählt die Legende.
 - Ist ein Bauwerk verfallen (ab „Vernachlässigt“), geht die nächste Stufe erst nach der Renovierung.
 
 ## Unterhalt, Verfall, Renovierung

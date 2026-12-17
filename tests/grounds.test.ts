@@ -37,7 +37,7 @@ describe('P-23 Katalog', () => {
     expect([1, 2, 3, 4, 5, 6].map(stepMonths)).toEqual([2, 2, 3, 4, 5, 6]);
   });
 
-  it('Kunstsammlung braucht die Geschäftsstelle ab Stufe 1 (B2)', () => {
+  it('Kunstsammlung braucht das Verwaltungsgebäude ab Stufe 1 (B2)', () => {
     const art = GROUNDS_PLOTS.find((p) => p.id === 'art')!;
     expect(art.needs).toEqual({ plot: 'office', level: 'ART_NEEDS_OFFICE' });
     expect(G[art.needs!.level]).toBe(1);
@@ -94,10 +94,10 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
     expect(conditionLabel(done.grounds!.plots.office!, b.due)).toBe('Neu');
   });
 
-  it('Kunstsammlung erst mit Geschäftsstelle; ohne Geld gesperrt (B2)', () => {
+  it('Kunstsammlung erst mit Verwaltungsgebäude; ohne Geld gesperrt (B2)', () => {
     on();
     let w = rich();
-    expect(groundsOptions(club0(w)).find((o) => o.key === 'art')!.blocked).toBe('Braucht Geschäftsstelle (Stufe 1)');
+    expect(groundsOptions(club0(w)).find((o) => o.key === 'art')!.blocked).toBe('Braucht Verwaltungsgebäude (Stufe 1)');
     w = built(w, 'office');
     expect(groundsOptions(club0(w)).find((o) => o.key === 'art')!.blocked).toBeNull();
     const poor = { ...w, clubs: w.clubs.map((c) => (c.id === club0(w).id ? { ...c, finances: { ...c.finances, balance: 50_000 } } : c)) };
@@ -399,7 +399,7 @@ describe('P-23 Meldungen (Schritt 7)', () => {
     let c = w.clubs.find((x) => x.id === id)!;
     const texts: string[] = [];
     for (let i = 0; i < 48; i++) { const y = groundsMonth(c); texts.push(...decayNews(c, y, w.date).map((n) => n.text)); c = y; }
-    expect(texts).toEqual(['Vereinsgelände: Geschäftsstelle ist baufällig. Ohne Renovierung wird daraus eine Ruine.']);
+    expect(texts).toEqual(['Vereinsgelände: Verwaltungsgebäude ist baufällig. Ohne Renovierung wird daraus eine Ruine.']);
     const ai = { ...c, controller: { type: 'ai' as const } };
     expect(decayNews({ ...ai, grounds: { ...ai.grounds!, plots: { ...ai.grounds!.plots, office: { ...ai.grounds!.plots.office!, neglectMonths: 35 } } } }, ai, w.date)).toEqual([]);
   });

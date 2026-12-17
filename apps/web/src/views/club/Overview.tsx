@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, p23On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub } from '@ehm/core';
+import { BOARD, CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, p23On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
 import { SponsorsView } from './Sponsors.tsx';
@@ -101,9 +101,15 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
         </div>
         <div data-tour="ov-mood" className="ov-mood">
           <h3>Stimmungsbarometer</h3>
-          <Meter label="Vorstand" value={`${trust} %`} pct={trust} tone={trust < 30 ? 'warn' : 'ice'} tip="Vertrauen des Vorstands in dich als Manager" />
-          <Meter label="Fans" value={`${MOOD_LABEL(fans)} · ${Math.round(fans)}`} pct={fans} tip="Fanstimmung (0–100): wirkt auf die Zuschauerzahl (bis ±10 % der Halle). Steigt mit Siegen und Fan-Aktionen." />
-          <Meter label="Sponsoren" value={`${SPONSOR_LABEL(sponsors)} · ${Math.round(sponsors)}`} pct={sponsors} tip="Sponsorenzufriedenheit (0–100): wirkt auf die Sponsoreneinnahmen (bis ±8 %). Folgt der Fanstimmung, steigt mit Sponsorenterminen." />
+          <Meter label="Vorstand" value={`${trust} %`} pct={trust} tone={trust < BOARD.ULTIMATUM_BELOW ? 'alarm' : 'ice'} tip="Vertrauen des Vorstands in dich als Manager" />
+          {/* Alarmstufe (UI-024): unter der Ultimatumsgrenze sagt die Übersicht, was droht und was hilft */}
+          {club.ultimatum ? (
+            <p className="ov-alarm small"><b>Ultimatum:</b> Der Vorstand erwartet das Saisonziel „{GOAL_LABEL[club.seasonGoal ?? 'survival']}“ – sonst trennt er sich zur Saisonbilanz von dir.</p>
+          ) : trust < BOARD.ULTIMATUM_BELOW ? (
+            <p className="ov-alarm small"><b>Der Vorstand verliert die Geduld.</b> Bleibt das Vertrauen so niedrig, stellt er dir zur Saisonbilanz ein Ultimatum. Am meisten zählen sportliche Ergebnisse gegen das Saisonziel, danach die Finanzen.</p>
+          ) : null}
+          <Meter label="Fans" value={`${MOOD_LABEL(fans)} · ${Math.round(fans)}`} pct={fans} tip="Fanstimmung (0–100): wirkt spürbar auf die Zuschauerzahl. Steigt mit Siegen und Fan-Aktionen." />
+          <Meter label="Sponsoren" value={`${SPONSOR_LABEL(sponsors)} · ${Math.round(sponsors)}`} pct={sponsors} tip="Sponsorenzufriedenheit (0–100): wirkt auf die Sponsoreneinnahmen. Folgt der Fanstimmung, steigt mit Sponsorenterminen." />
           {calm && (
             <div data-tour="ov-calm" className="ov-calm">
               <Meter label="Ruhe im Verein" value={`${CALM_LABEL(calm.all)} ${calm.trend > 0 ? '↗' : calm.trend < 0 ? '↘' : '→'}`} pct={(calm.all + 100) / 2} tone={calm.all < -15 ? 'warn' : 'ice'} tip="Wie ruhig es im Verein ist: Stimmung in der Kabine und Lage der Führung (Vorstand, Fans, Finanzen, Mäzen), verstärkt durch das Umfeld des Vereins. Unruhe drückt die Moral und schreckt Spieler bei Verhandlungen ab." />
@@ -230,7 +236,7 @@ function CalmLine({ log }: { log: number[] }) {
   );
 }
 
-function Meter({ label, value, pct, tone, tip }: { label: string; value: string; pct: number; tone?: 'ice' | 'warn'; tip: string }) {
+function Meter({ label, value, pct, tone, tip }: { label: string; value: string; pct: number; tone?: 'ice' | 'warn' | 'alarm'; tip: string }) {
   return (
     <div className={`ov-meter ${tone ?? ''}`} data-tip={tip}>
       <div><span>{label}</span><b>{value}</b></div>

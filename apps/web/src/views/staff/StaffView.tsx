@@ -10,7 +10,7 @@ import { TRAIT_LABEL, NATION_LABEL, euro } from '../../labels.ts';
 import { effectMoreLess } from '../../format.ts';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
 
-const ORDER: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'psychologist', 'equipmentManager', 'manager', 'sponsorManager'];
+const ORDER: StaffRole[] = ['headCoach', 'sportsDirector', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'psychologist', 'equipmentManager', 'manager', 'sponsorManager'];
 const MARKET: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'psychologist', 'equipmentManager', 'sponsorManager'];
 
 const RATINGS: { key: keyof Staff['ratings']; label: string; effect: string }[] = [

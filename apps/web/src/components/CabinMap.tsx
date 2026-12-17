@@ -10,6 +10,8 @@ import { portraitUrl } from '../portraits.ts';
 import { useUi } from '../ui.tsx';
 
 const W = 960, H = 580, CX = W / 2, CY = H / 2 + 20, R = 26;
+/** Platzbedarf je Spieler: Bild mit Namen darunter */
+const LABEL_W = 78, LABEL_H = 68;
 
 interface Pos { id: string; x: number; y: number; vx: number; vy: number }
 
@@ -47,6 +49,21 @@ function layout(data: MapData): Map<string, { x: number; y: number }> {
       p.x = Math.max(R + 8, Math.min(W - R - 8, p.x)); p.y = Math.max(R + 70, Math.min(H - R - 22, p.y));
     }
   }
+  // zum Schluss Platz für Bild und Namen: kein Kasten (Breite LABEL_W, Höhe LABEL_H) überdeckt einen anderen (UI-020)
+  for (let it = 0; it < 80; it++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j];
+      const ox = LABEL_W - Math.abs(a.x - b.x), oy = LABEL_H - Math.abs(a.y - b.y);
+      if (ox <= 0 || oy <= 0) continue;
+      moved = true;
+      // in der Richtung mit der kleineren Überdeckung auseinanderschieben
+      if (ox * 0.6 < oy) { const s = (a.x < b.x ? -1 : 1) * (ox / 2 + 0.5); a.x += s; b.x -= s; }
+      else { const s = (a.y < b.y ? -1 : 1) * (oy / 2 + 0.5); a.y += s; b.y -= s; }
+      for (const p of [a, b]) { p.x = Math.max(R + 8, Math.min(W - R - 8, p.x)); p.y = Math.max(R + 70, Math.min(H - R - 22, p.y)); }
+    }
+    if (!moved) break;
+  }
   return new Map(pts.map((p) => [p.id, { x: p.x, y: p.y }]));
 }
 
@@ -58,11 +75,14 @@ export function CabinMap({ world, clubId }: { world: World; clubId: string }) {
   const coach = data.coach ? world.staff.find((s) => s.id === data.coach!.id) : undefined;
   const coachAt = { x: CX, y: 34 };
   const lit = (a: string, b?: string) => !hover || hover === a || hover === b;
-  const name = (p: Player) => p.lastName;
+  // gleiche Nachnamen im Kader mit Initiale unterscheiden (UI-020)
+  const twins = useMemo(() => { const c = new Map<string, number>(); for (const n of data.nodes) c.set(n.p.lastName, (c.get(n.p.lastName) ?? 0) + 1); return c; }, [data]);
+  const name = (p: Player) => ((twins.get(p.lastName) ?? 0) > 1 ? `${p.firstName[0]}. ${p.lastName}` : p.lastName);
   const list = (f: (n: MapData['nodes'][number]) => boolean) => data.nodes.filter(f).map((n) => n.p);
   const hubs = list((n) => n.hub), outsiders = list((n) => n.outsider), trouble = list((n) => n.trouble);
   return (
     <div className="cmap">
+      <div className="cmap-scroll">
       <svg className="cmap-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Beziehungen in der Kabine">
         <defs>
           <radialGradient id="cmap-ice" cx="50%" cy="55%" r="65%">
@@ -115,6 +135,8 @@ export function CabinMap({ world, clubId }: { world: World; clubId: string }) {
           );
         })}
       </svg>
+      </div>
+      <p className="cmap-swipe muted small">Karte zum Ansehen seitlich wischen</p>
       <aside className="cmap-side">
         <div className="cmap-legend">
           <span><i className="good" /> versteht sich gut</span>

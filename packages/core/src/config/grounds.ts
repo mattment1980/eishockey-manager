@@ -38,7 +38,7 @@ export const GROUNDS = {
   BUILD_MONTHS: [2, 2, 3, 4, 5, 6],
   STATUE_MONTHS: 2,
   RENOVATE_MONTHS: 2,
-  /** Voraussetzungen: Kunstsammlung ab dieser Stufe der Geschäftsstelle (B2); Statuen ab dieser Stufe des Museums (V16) */
+  /** Voraussetzungen: Kunstsammlung ab dieser Stufe des Verwaltungsgebäudes (B2); Statuen ab dieser Stufe des Museums (V16) */
   ART_NEEDS_OFFICE: 1,
   STATUE_NEEDS_MUSEUM: 3,
 
