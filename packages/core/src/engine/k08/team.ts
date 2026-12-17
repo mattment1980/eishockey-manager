@@ -55,6 +55,8 @@ export const drainFactor = (stamina: number): number => Math.exp(-TANK.STAMINA_K
 
 /** Tankstand eines Feldspielers (Fitness im Spiel), nie unter 0 (T-12 B9) */
 export const tankOf = (p: SK): number => Math.max(0, p.fit0 - p.perm - p.temp);
+/** Tankstand des Torhüters: Fitness vor dem Spiel − Verbrauch je Schuss, Untergrenze 0 wie bei Feldspielern (O-71) */
+export const goalieTankOf = (tm: TK): number => Math.max(0, tm.gCond.fitness - tm.gPerm);
 
 /** Spielwerte eines Feldspielers aus Rohwerten und Zustand neu berechnen (P-22: Tankstand als Fitness) */
 export function refreshSkater(sk: SK): void {
@@ -77,7 +79,7 @@ export function refreshSkater(sk: SK): void {
  */
 export function refreshGoalie(tm: TK): void {
   tm.gMAt = tm.gGm;
-  tm.gShift = goalieShift({ fitness: tm.gCond.fitness - tm.gPerm, form: tm.gCond.form, morale: tm.gGm });
+  tm.gShift = goalieShift({ fitness: goalieTankOf(tm), form: tm.gCond.form, morale: tm.gGm });
   tm.gform = tm.gNoise + tm.gShift;
 }
 

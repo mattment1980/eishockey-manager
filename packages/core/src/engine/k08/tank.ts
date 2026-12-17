@@ -7,7 +7,7 @@
 import { MOOD, TANK } from '../../config/playerState.ts';
 import type { Side } from '../../base/index.ts';
 import type { Game } from './game.ts';
-import { refreshGoalie, refreshSkater, tankOf, type SK, type TK } from './team.ts';
+import { goalieTankOf, refreshGoalie, refreshSkater, tankOf, type SK, type TK } from './team.ts';
 
 
 /**
@@ -56,7 +56,7 @@ export function tankEnd(g: Game): Record<string, number> {
   const out: Record<string, number> = {};
   for (const tm of g.T) {
     for (const p of tm.sk.values()) out[p.id] = Math.round(tankOf(p) * 10) / 10;
-    out[tm.goalieId] = Math.round((tm.gCond.fitness - tm.gPerm) * 10) / 10;
+    out[tm.goalieId] = Math.round(goalieTankOf(tm) * 10) / 10;
   }
   return out;
 }

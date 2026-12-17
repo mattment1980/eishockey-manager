@@ -176,6 +176,12 @@ describe('Tank im Spiel (P-22 Schritt 3)', () => {
     expect(avg(l1)).toBeGreaterThan(avg(l4));
     expect(r.tankEnd![h.plan.goalies[0]]).toBeLessThan(fit.get(h.plan.goalies[0])!);
   });
+
+  it('Fitness 0: Tank bleibt bei allen in 0–100, auch beim Torhüter (O-71)', () => {
+    const empty = (id: string) => { const t = input(id); return { ...t, players: t.players.map((p) => ({ ...p, condition: { ...p.condition, freshness: 0 } })) }; };
+    const r = simulateMatch({ home: empty(world.clubs[0].id), away: empty(world.clubs[1].id), seed: 7, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never);
+    expect(Object.values(r.tankEnd!).every((v) => v >= 0 && v <= 100)).toBe(true);
+  });
 });
 
 describe('Spielmoral (P-22 Schritt 4)', () => {
