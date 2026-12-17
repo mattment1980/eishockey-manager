@@ -14,7 +14,8 @@ import { ACTIONS, changePrices } from '../arena/index.ts';
 import { OFFSEASON_PHASES } from '../season/index.ts';
 import { autoDecide } from '../marketing/index.ts';
 import { businessManager } from '../people/index.ts';
-import { summerOf, setSummer } from '../base/index.ts';
+import { summerOf, setSummer, gamesInWeek, mondayOf } from '../base/index.ts';
+import { terminSlots } from '../effects/index.ts';
 
 type ClubId = string | null | undefined;
 
@@ -56,6 +57,11 @@ export function setScoutRegion(w: World, clubId: ClubId, scoutId: string, region
 export function setTermine(w: World, clubId: ClubId, plan: TerminPlan[]): World;
 export function setTermine(w: World, clubId: ClubId, plan: TerminPlan[]): World | Refused {
   if (!Array.isArray(plan) || !plan.every((t) => fitsSchema(TerminPlanSchema, t))) return refuseInput(w);
+  // Höchstens `terminSlots` Termine je Woche (1 bei drei Spielen, sonst 2) – dieselbe Regel wie im Wochenstreifen (T-14 Sonde 6).
+  // Termine, die ein Ereignis selbst eingeplant hat (`planTermin`), dürfen darüber liegen; neue kommen dann nicht mehr dazu.
+  const count = (list: TerminPlan[]) => { const m = new Map<string, number>(); for (const t of list) { const wk = mondayOf(t.day ?? w.date); m.set(wk, (m.get(wk) ?? 0) + 1); } return m; };
+  const before = count(clubOf(w, clubId ?? '')?.events.plan ?? []);
+  if ([...count(plan)].some(([wk, n]) => n > Math.max(terminSlots(gamesInWeek(w, clubId ?? '', wk)), before.get(wk) ?? 0))) return refuseInput(w, INPUT_MSG.termine);
   return updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, plan } }));
 }
 

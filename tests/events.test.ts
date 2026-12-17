@@ -104,3 +104,20 @@ describe('Events: Sperre, Eiszeit-Versprechen, KI-Vereine (Lücken 29.11.2026)',
     expect(WorldSchema.safeParse(w).success).toBe(true);
   });
 });
+
+describe('Termine je Woche und Werbedreh (T-14 Sonde 6)', async () => {
+  const core = await import('@ehm/core');
+  it('setTermine nimmt höchstens terminSlots Termine je Woche an; Werbedreh hat eine Wartezeit', () => {
+    const w = human60();
+    const me = core.humanClub(w)!;
+    const wk = core.addDays(core.mondayOf(w.date), 7);
+    const slots = core.terminSlots(core.gamesInWeek(w, me.id, wk));
+    const day = (k: number) => core.addDays(wk, k);
+    const ok = core.runCommand(w, me.id, 'setTermine', Array.from({ length: slots }, (_, k) => ({ id: 'autogrammstunde', day: day(k) })));
+    expect(ok.error).toBeUndefined();
+    const many = core.runCommand(w, me.id, 'setTermine', Array.from({ length: 5 }, (_, k) => ({ id: 'werbedreh', day: day(k % 7) })));
+    expect(many.error).toMatch(/Zu viele Termine/);
+    expect(many.world).toBe(w);
+    expect(core.terminDef('werbedreh')!.cooldown).toBeGreaterThan(0);
+  });
+});

@@ -13,6 +13,7 @@ export const INPUT_MSG = {
   choice: 'Diese Auswahl gibt es nicht.',
   date: 'Kein gültiges Datum.',
   number: 'Kein gültiger Wert.',
+  termine: 'Zu viele Termine in dieser Woche: höchstens zwei, in einer Woche mit drei Spielen einer.',
   unknown: 'Nicht gefunden.',
   crash: 'Die Eingabe konnte nicht ausgeführt werden. Der Spielstand bleibt unverändert.',
 } as const;

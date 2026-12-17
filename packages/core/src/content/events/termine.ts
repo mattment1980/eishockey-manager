@@ -70,7 +70,7 @@ export const TERMINE_SPEC: TerminSpec[] = [
     outcomes: [{ text: 'Die Mannschaft ist heiß – im nächsten Spiel wird alles reingeworfen.', tone: 'neutral', effects: [{ kind: 'gameOfSeason' }] }],
   },
   {
-    id: 'werbedreh', category: 'economy', label: 'Werbedreh mit einem Star', sponsorTermin: true, image: 'termin-werbedreh',
+    id: 'werbedreh', category: 'economy', label: 'Werbedreh mit einem Star', sponsorTermin: true, cooldown: 4, image: 'termin-werbedreh',
     pros: 'Geld vom Hauptsponsor; zählt als Pflichttermin', cons: 'der Star verliert Frische; Arbeiter nervt es, Diven lieben es',
     outcomes: [
       {
