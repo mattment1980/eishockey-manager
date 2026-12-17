@@ -34,6 +34,8 @@ export const BENCH: [Pt, Pt] = [[80, 91], [120, 91]];
 export const BOX: [Pt, Pt] = [[90, -6], [110, -6]];
 
 /** Weltkoordinate aus Sicht von `side` (Vorlagen greifen nach rechts an) */
+/** Blaue Linie des Angriffsdrittels (Sicht des Angreifers, der nach rechts spielt) */
+export const BLUE = 125;
 export const W = (side: Side, [x, y]: Pt): Pt => (side === 0 ? [x, y] : [200 - x, 85 - y]);
 
 /** Fester Pseudo-Zufall aus Zahlen (gleiches Bild bei gleichem Zeitpunkt) */
@@ -62,7 +64,7 @@ const OFFENSE: Tpl[] = [
 const PP: Tpl = { F: [[180, 44], [158, 15], [158, 70], [170, 42]], D: [[132, 42], [140, 18]] };
 const DEF_ZONE: Tpl = { F: [[160, 42], [142, 25], [142, 60], [150, 42]], D: [[176, 35], [176, 51]] };
 /** Unterzahl: Box vor dem eigenen Tor */
-const PK_BOX: Tpl = { F: [[150, 30], [150, 56], [150, 42], [150, 42]], D: [[174, 32], [174, 54]] };
+const PK_BOX: Tpl = { F: [[150, 30], [150, 56], [158, 42], [142, 42]], D: [[174, 32], [174, 54]] };
 const BREAKOUT: Tpl = { F: [[44, 42], [60, 12], [60, 73], [52, 30]], D: [[21, 31], [29, 58]] };
 const FORECHECK: Tpl = { F: [[32, 36], [50, 60], [70, 30], [60, 45]], D: [[90, 24], [90, 61]] };
 const NEUTRAL: Tpl = { F: [[104, 42], [110, 17], [110, 68], [100, 30]], D: [[84, 28], [84, 57]] };
@@ -74,9 +76,18 @@ function place(tpl: Tpl, ids: string[], nF: number): Map<string, Pt> {
     const isF = i < nF;
     const list = isF ? tpl.F : tpl.D;
     const k = isF ? i : i - nF;
-    out.set(id, list[Math.min(k, list.length - 1)]);
+    out.set(id, k < list.length ? list[k] : spare(list[list.length - 1], k - list.length + 1));
   });
   return out;
+}
+
+/**
+ * Platz für einen Spieler mehr, als die Vorlage vorsieht (etwa drei Verteidiger in einer Reihe): neben den letzten Platz
+ * aufgefächert, nie auf denselben Punkt – sonst sieht man zwei Spieler als einen (B-17)
+ */
+function spare([x, y]: Pt, n: number): Pt {
+  const dy = (n % 2 ? 1 : -1) * 9 * Math.ceil(n / 2);
+  return [x - 4 * n, Math.min(80, Math.max(5, y + dy))];
 }
 
 /** Bully-Aufstellung eines Teams, das (in seiner Sicht) nach rechts spielt, am Punkt `dot` (in seiner Sicht) */
@@ -86,7 +97,10 @@ function faceoffTpl(dot: Pt, n: number, nF: number): Pt[] {
   const F: Pt[] = [[cx(fx - 2.5), fy], [cx(fx - 4), fy - 13], [cx(fx - 4), fy + 13], [cx(fx - 9), fy]];
   const D: Pt[] = [[cx(fx - 17), fy - 11], [cx(fx - 17), fy + 11]];
   const out: Pt[] = [];
-  for (let i = 0; i < n; i++) out.push(i < nF ? F[Math.min(i, 3)] : D[Math.min(i - nF, 1)]);
+  for (let i = 0; i < n; i++) {
+    const k = i < nF ? i : i - nF, list = i < nF ? F : D;
+    out.push(k < list.length ? list[k] : spare(list[list.length - 1], k - list.length + 1));
+  }
   return out;
 }
 
@@ -305,6 +319,13 @@ export function playFrame(tl: Timeline, now: number): RinkFrame {
       const pull = step.team !== null && s !== step.team ? 0.18 : 0.06;
       x += (puck[0] - x) * pull;
       y += (puck[1] - y) * pull;
+    }
+    // Abseits (B-20): solange die Scheibe nicht im Angriffsdrittel ist, läuft kein Angreifer ohne Scheibe über die blaue Linie
+    if (step.team === s && id !== carrier && id !== shooter) {
+      const lx = s === 0 ? x : 200 - x, lp = s === 0 ? puck[0] : 200 - puck[0];
+      // an der Linie leicht gestaffelt, damit nicht alle auf einem Strich stehen
+      const nx = BLUE - 1 - rnd(si, h + 2) * 6;
+      if (lp < BLUE && lx > nx) x = s === 0 ? nx : 200 - nx;
     }
     players.push({ id, side: s, x: clampX(x), y: clampY(y) });
   }

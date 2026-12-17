@@ -81,7 +81,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
   const frame = useRef<RinkFrame | null>(null);
   const beat = useRef<{ i: number; p: number } | null>(null);
   /** Scheibe in der Szene: an wessen Schläger sie gerade klebt */
-  const pk = useRef<{ stuck: string | null; moving: boolean }>({ stuck: null, moving: false });
+  const pk = useRef<{ stuck: string | null; moving: boolean; aim?: Pt; aimKey?: string }>({ stuck: null, moving: false });
   const [, redraw] = useState(0);
 
   useEffect(() => {
@@ -130,7 +130,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
         // Scheibe: klebt am Schläger des Führenden; ein Pass fliegt zum Empfänger (wo immer er gerade ist);
         // frei gespielt (Schuss, Einwurf, Bully) ist sie schnell am Ziel und liegt dann still – nie gleitet sie allein über das Eis
         const P = pk.current;
-        if (fresh) { puck.current = [...B.puck[0]]; P.stuck = null; P.moving = false; }
+        if (fresh) { puck.current = [...B.puck[0]]; P.stuck = null; P.moving = false; P.aimKey = undefined; }
         const live = (id?: string | null) => { const d = id ? dots.current.get(id) : undefined; return d && !d.gone ? d : undefined; };
         // Scheibe vor dem Spieler in Laufrichtung, leicht zur Schlägerseite
         const stick = (d: Dot): Pt => [d.x + (d.hx ?? 1) * 2.1 - (d.hy ?? 0) * 0.7, d.y + (d.hy ?? 0) * 2.1 + (d.hx ?? 1) * 0.7];
@@ -143,13 +143,30 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
           puck.current = l <= st ? to : [puck.current[0] + dx / l * st, puck.current[1] + dy / l * st];
           return l <= st;
         };
+        // Pass geradeaus (B-18): beim Abspielen einmal den Treffpunkt bestimmen – wo der Empfänger sein wird, wenn die Scheibe
+        // ankommt – und dorthin fliegen; nur am Schläger folgt die Scheibe der Kurve des Spielers
+        const aimAt = (id: string, d: Dot): Pt => {
+          const key = `${b.i}:${id}`;
+          if (P.aimKey !== key || !P.aim) {
+            const cur = stick(d);
+            const eta = Math.hypot(cur[0] - puck.current[0], cur[1] - puck.current[1]) / V_PASS * 1000;
+            const tr = trs!.get(id);
+            if (tr) {
+              const [fx, fy] = pathAt(tr, T + eta), [gx, gy] = pathAt(tr, T + eta + 120);
+              const hl = Math.hypot(gx - fx, gy - fy), hx = hl > 0.4 ? (gx - fx) / hl : (d.hx ?? 1), hy = hl > 0.4 ? (gy - fy) / hl : (d.hy ?? 0);
+              P.aim = [fx + hx * 2.1 - hy * 0.7, fy + hy * 2.1 + hx * 0.7];
+            } else P.aim = cur;
+            P.aimKey = key;
+          }
+          return P.aim;
+        };
         if (td) {
-          if (P.stuck === B.to || fly(stick(td), V_PASS)) { P.stuck = B.to!; puck.current = stick(td); P.moving = false; } else P.moving = true;
+          if (P.stuck === B.to || fly(aimAt(B.to!, td), V_PASS)) { P.stuck = B.to!; puck.current = stick(td); P.moving = false; } else P.moving = true;
         } else if (cd) {
           const s = stick(cd);
           if (P.stuck === B.carrier || Math.hypot(s[0] - puck.current[0], s[1] - puck.current[1]) < 3.5) { P.stuck = B.carrier; puck.current = s; }
           // ein Pass, der noch unterwegs ist, fliegt weiter zum Annehmenden; eine liegende Scheibe wartet, bis er da ist
-          else if ((P.moving || b.p > 0.55) && fly(s, V_PASS)) { P.stuck = B.carrier; P.moving = false; }
+          else if ((P.moving || b.p > 0.55) && fly(aimAt(B.carrier!, cd), V_PASS)) { P.stuck = B.carrier; puck.current = s; P.moving = false; }
         } else {
           P.stuck = null;
           P.moving = !fly(B.puck[1], B.shot ? V_SHOT : V_FREE, !B.shot);

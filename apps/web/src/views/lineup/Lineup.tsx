@@ -184,6 +184,9 @@ export function Lineup() {
   }, [world, club]);
   const { openPlayer } = useUi();
   const [msg, setMsg] = useState<string | null>(null);
+  // Am Handy steht die Spielerliste über den Reihen: eingeklappt, damit die Reihen gleich im Bild sind (UI-012);
+  // Spieler lassen sich dann über die Auswahl ▾ an jeder Position setzen
+  const [poolOpen, setPoolOpen] = useState(() => typeof window === 'undefined' || !window.matchMedia?.('(max-width: 899px)').matches);
   const plan = club?.matchplan;
   const rules = rulesOf(world, club?.id ?? '');
   /** Aktuelle Stärke, wie das eigene Trainerteam sie einschätzt (P-22): Grundlage von Sortierung, Reihenschnitt und Anzeige */
@@ -248,11 +251,12 @@ export function Lineup() {
                 </span>
               )}
             </span>
+            <EffectiveBadge p={p} base={base(p)} />
+            <i className="slot-break" aria-hidden />
             <ConditionIcons p={p} />
             {rotMove.get(p.id) && <span className="tag rot-tag" data-tip={`Der Co-Trainer will ihn im nächsten Spiel ${rotMove.get(p.id) === 'rest' ? 'pausieren lassen' : 'dosiert einsetzen (eine Reihe tiefer, keine Über- und Unterzahl)'}. Mit der Stufe „geschützt“ bleibt er, wo er ist.`}>{rotMove.get(p.id) === 'rest' ? 'Pause' : 'dosiert'}</span>}
             <FitnessBar value={freshOf(p.condition)} />
             <LoadLevelButton p={p} />
-            <EffectiveBadge p={p} base={base(p)} />
           </div>
         ) : <span className="muted">–</span>}
         <select className="slot-swap" value={id} onChange={(e) => drop(e.target.value, slot)} aria-label={`${label} wählen`} data-tip="Spieler aus Liste wählen">
@@ -298,8 +302,10 @@ export function Lineup() {
       {msg && <div className="alert">{msg}</div>}
 
       <div className="lineup-grid">
-        <aside className="card pool-card" aria-label="Alle Spieler" data-tour="lu-pool">
-          <h3 className="row-between">Spieler <span className="muted small">{dressed.size} im Kader · {bench.length} Tribüne</span></h3>
+        <aside className={`card pool-card${poolOpen ? '' : ' collapsed'}`} aria-label="Alle Spieler" data-tour="lu-pool">
+          <h3 className="row-between">Spieler <span className="pool-head"><span className="muted small">{dressed.size} im Kader · {bench.length} Tribüne</span>
+            <button className="btn small pool-toggle" onClick={() => setPoolOpen((o) => !o)} aria-expanded={poolOpen}>{poolOpen ? 'Liste einklappen' : 'Liste zeigen'}</button></span>
+          </h3>
           {GROUPS.map(([g, of]) => (
             <div key={g} className="pool-group">
               <h4>{g}</h4>

@@ -11,11 +11,13 @@
  * Koordinaten im Katalog: Angriff nach rechts (Tor bei x = 189), y = 0 obere Bande; Seite 1 wird gespiegelt.
  */
 import type { Side, SlowBeat } from '@ehm/core';
-import { W, type Pt } from '../rinkShow.ts';
+import { W, BLUE, type Pt } from '../rinkShow.ts';
 import { CHOREO, type Key, type Variant } from './catalog.ts';
 
 /** Höchsttempo eines Spielers auf der Eisfläche (Einheiten je echter Sekunde, Tempo Normal); Rink 200 × 85 */
 export const VMAX = 42;
+/** Kleinster Abstand zweier Mitspieler in einem Bild (Einheiten; Spielerpunkt hat Radius ≈ 1,6) */
+const MIN_GAP = 3;
 
 export interface ChoreoPlayer { id: string; side: Side; group: 'F' | 'D' | 'G' }
 export interface ChoreoBeat {
@@ -131,6 +133,7 @@ export class Choreo {
 
   /** Takt anhängen; dauert so lange, wie die Rollen für ihren Weg brauchen (Tempolimit), höchstens +50 % (Puffer 1,35 für die Kurven der Laufwege) */
   private push(text: string, sub: boolean, ms: number, next: Map<string, Pt>, puckTo: Pt, carrier: string | null, flash?: 'goal', to?: string) {
+    this.settle(next, puckTo, carrier, to);
     // erstes Bild der Zeitlupe: alle stehen sofort an ihren Plätzen (die Punkte blenden dort ein)
     if (!this.beats.length) { this.pos = new Map(next); this.puck = puckTo; }
     let need = 0;
@@ -143,6 +146,44 @@ export class Choreo {
     for (const [id, p] of next) targets.set(id, this.world(p));
     this.beats.push({ text, sub, ms: Math.round(dur), targets, puck: [this.world(this.puck), this.world(puckTo)], carrier, flash, to });
     this.pos = next; this.puck = puckTo; this.carrier = carrier ?? to ?? null;
+  }
+
+  /**
+   * Regeln für jedes Bild eines Takts (reine Darstellung):
+   *  - Abseits (B-20): Liegt die Scheibe den ganzen Takt vor der blauen Linie, steht kein Angreifer ohne Scheibe dahinter.
+   *  - Eigener Platz (B-17): Zwei Spieler eines Teams stehen nie auf demselben Fleck – der ohne Scheibe weicht zur Seite aus.
+   */
+  private settle(next: Map<string, Pt>, puckTo: Pt, carrier: string | null, to?: string) {
+    const keep = new Set([carrier, to, this.carrier].filter(Boolean) as string[]);
+    // im ersten Takt steht die Scheibe sofort an ihrem Platz (siehe push), sonst zählt ihr Weg im Takt
+    const from = this.beats.length ? this.puck : puckTo;
+    if (Math.max(from[0], puckTo[0]) < BLUE) {
+      for (const p of this.players) {
+        const q = next.get(p.id);
+        if (p.side === this.a && p.group !== 'G' && q && !keep.has(p.id) && q[0] > BLUE - 1) next.set(p.id, [BLUE - 1, q[1]]);
+      }
+    }
+    for (let round = 0; round < 3; round++) {
+      let moved = false;
+      for (let i = 0; i < this.players.length; i++) {
+        for (let j = i + 1; j < this.players.length; j++) {
+          const a = this.players[i], b = this.players[j];
+          if (a.side !== b.side || a.group === 'G' || b.group === 'G') continue;
+          const pa = next.get(a.id), pb = next.get(b.id);
+          if (!pa || !pb || dist(pa, pb) >= MIN_GAP) continue;
+          // wer die Scheibe hat oder bekommt, bleibt stehen
+          const [mv, fix] = keep.has(b.id) && !keep.has(a.id) ? [a, pb] : [b, pa];
+          const q = next.get(mv.id)!;
+          const dir = q[1] >= fix[1] ? 1 : -1;
+          let np = clampPt([q[0], fix[1] + dir * MIN_GAP * 1.6]);
+          // an der Bande geht es nicht weiter: dann zur anderen Seite
+          if (dist(np, fix) < MIN_GAP) np = clampPt([q[0], fix[1] - dir * MIN_GAP * 1.6]);
+          next.set(mv.id, np);
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
   }
 
   /**

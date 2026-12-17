@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { Club, LeagueFormat, Matchplan } from '@ehm/schema';
 import { Narrator, threeStars, fmtNum, type CommentaryContext, type MatchPreview, type MatchResult, type Side } from '@ehm/core';
 import { useStore } from '../store.tsx';
-import { PlayerName } from '../ui.tsx';
+import { PlayerName, useUi } from '../ui.tsx';
 import { Crest } from './Crest.tsx';
 import { Rink } from './Rink.tsx';
 import { LiveRink, type SceneRun } from './LiveRink.tsx';
@@ -127,6 +127,11 @@ export function LiveMatch({ result, sides, mySide, plan, format, playoff, subtit
   const finished = now >= endT;
   const booking = useBooking(book, finished);
   const timeline = useMemo(() => buildTimeline(result), [result]);
+  // B-19: Reiter und Menü gesperrt, bis das Ergebnis gebucht ist (das Ergebnis steht schon vor dem Anpfiff fest)
+  const { setLiveLock } = useUi();
+  const locked = booking.state !== 'done';
+  useEffect(() => { setLiveLock(locked); }, [locked, setLiveLock]);
+  useEffect(() => () => setLiveLock(false), [setLiveLock]);
 
   const sceneMode = speed === 'fast' ? 'goals' : 'all';
   const allScenes = useMemo(() => (timeline ? buildScenes(timeline, byId, sides, narrator) : []), [timeline, byId, sides, narrator]);

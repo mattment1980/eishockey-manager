@@ -17,9 +17,23 @@
 .avatar { position: relative; flex: none; display: inline-block; border-radius: 50%; overflow: hidden; background: var(--club); box-shadow: 0 0 0 2px var(--club); }
 .avatar img { width: 100%; height: 125%; object-fit: cover; object-position: center 12%; display: block; }
 @media (max-width: 560px) {
-  /* Am Handy: Positionsschild über das Porträt legen, damit der Name Platz hat */
-  .roster li { gap: 8px; padding: 8px 10px; }
-  .roster li > .pos { position: relative; z-index: 1; width: 24px; margin: 22px 0 0 -26px; font-size: 0.72rem; }
+  /*
+   * Am Handy zwei Zeilen je Spieler (UI-011): oben Name und Stärke, unten Alter/Nation/Marken und Zustand.
+   * Positionsschild liegt auf dem Porträt, damit der Name die ganze Breite hat.
+   */
+  .roster li {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; grid-template-areas: 'av name eff rat' 'av info info info' 'av stat stat stat';
+    column-gap: 8px; row-gap: 3px; padding: 8px 10px;
+  }
+  .roster li > .avatar { grid-area: av; align-self: start; margin-top: 2px; }
+  .roster li > .pos { grid-area: av; align-self: start; justify-self: center; position: relative; z-index: 1; width: 24px; margin: 30px 0 0; font-size: 0.72rem; }
+  .roster li > .roster-main { display: contents; }
+  .roster li > .roster-main > strong { grid-area: name; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
+  .roster li > .roster-main > small { grid-area: info; white-space: normal; overflow: visible; line-height: 1.5; }
+  .roster li > .rating.eff { grid-area: eff; align-self: start; }
+  .roster li > .rating:not(.eff) { grid-area: rat; align-self: start; }
+  .roster li > .cond-icons { grid-area: stat; justify-self: start; }
+  .roster li > .loadcells { grid-area: stat; justify-self: end; }
 }
 @media (max-width: 420px) { .slot .avatar { display: none; } }
 .pos-C { background: #2a4b8d; } .pos-LW, .pos-RW { background: #315f7a; } .pos-LD, .pos-RD { background: #3d4f2e; } .pos-G { background: #6b3e1f; }

@@ -42,11 +42,16 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'league', label: 'Statistiken', icon: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4' },
 ];
 
+const LIVE_LOCK_TIP = 'Erst nach dem Spiel – oder vorher „Zum Ergebnis“';
+
 export function App() {
   const { club, world, saveError, cmdError, clearCmdError, newGame, lastChance } = useStore();
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tab, setTabRaw] = useState<Tab>('overview');
   const [screen, setScreen] = useState<Screen>('menu');
-  const toMenu = () => { sound.play('click'); setScreen('menu'); };
+  // B-19: während eines Live-Spiels führt kein Weg aus dem Spiel heraus (Reiter, Menü, Links in Kopf und Fenstern)
+  const [liveLock, setLiveLock] = useState(false);
+  const setTab = (t: Tab) => { if (!liveLock) setTabRaw(t); };
+  const toMenu = () => { if (liveLock) return; sound.play('click'); setScreen('menu'); };
   /** Geführte Tour: Schritt (null = aus); startet beim ersten Spiel von selbst */
   const [tour, setTour] = useState<number | null>(null);
   const [help, setHelp] = useState(false);
@@ -67,7 +72,7 @@ export function App() {
   if (!club) return <UiProvider><ClubSelect onWorkshop={() => setScreen('editor')} onMenu={toMenu} /></UiProvider>;
 
   return (
-    <UiProvider>
+    <UiProvider onLiveLock={setLiveLock}>
     <GuideProvider>
     <div className="app" style={{ ['--club' as string]: club.colors.primary }}>
       <Header tab={tab} go={setTab} onMenu={toMenu} onHelp={() => { sound.play('click'); setHelp(true); }} />
@@ -116,13 +121,13 @@ export function App() {
         {tab === 'league' && <League />}
         {tab === 'staff' && <StaffView />}
       </main>
-      <nav className="tabbar">
-        <button className="tab-menu" onClick={toMenu} data-tip="Hauptmenü: Spielstand, Editor, Einstellungen">
+      <nav className={liveLock ? 'tabbar locked' : 'tabbar'}>
+        <button className="tab-menu" onClick={toMenu} disabled={liveLock} data-tip={liveLock ? LIVE_LOCK_TIP : 'Hauptmenü: Spielstand, Editor, Einstellungen'}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
           <span>Menü</span>
         </button>
         {TABS.map((t) => (
-          <button key={t.id} data-tour={`tab-${t.id}`} className={tab === t.id || (t.id === 'lineup' && tab === 'tactics') ? 'active' : ''} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
+          <button key={t.id} data-tour={`tab-${t.id}`} className={tab === t.id || (t.id === 'lineup' && tab === 'tactics') ? 'active' : ''} disabled={liveLock && t.id !== tab} data-tip={liveLock && t.id !== tab ? LIVE_LOCK_TIP : undefined} onClick={() => { if (t.id !== tab) sound.play('click'); setTab(t.id); }}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.icon} />
             </svg>

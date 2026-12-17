@@ -153,6 +153,23 @@
   .pool-card { position: sticky; top: 128px; max-height: calc(100vh - 128px - 72px); overflow-y: auto; }
 }
 @media (max-width: 899px) { .pool-card { max-height: 55vh; overflow-y: auto; } }
+/* Spielerliste ein-/ausklappen gibt es nur bis 899 px (UI-012) */
+.pool-toggle { display: none; }
+.pool-head { display: inline-flex; align-items: center; gap: 10px; }
+@media (max-width: 899px) {
+  .pool-toggle { display: inline-block; }
+  .pool-card.collapsed .pool-group { display: none; }
+}
+/* Handy: Reihenplatz in zwei Zeilen – oben Name und Stärke, darunter Zustand, Frische und Belastung (UI-012) */
+.slot-break { display: none; }
+.slot-player > .rating.eff { order: 9; }
+@media (max-width: 560px) {
+  .slot-player { flex-wrap: wrap; row-gap: 2px; }
+  .slot-player > .rating.eff { order: 0; flex: none; }
+  .slot-player .slot-name .pname { overflow: hidden; text-overflow: ellipsis; }
+  .slot-break { display: block; flex-basis: 100%; height: 0; }
+  .slot-break + * { margin-left: 22px; }
+}
 .lines-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .slot.dnd { grid-template-columns: 38px 1fr 28px; border-radius: 0; padding: 4px 4px; border: 1px dashed transparent; position: relative; }
 .slot.dnd.over { border-color: var(--ice); background: color-mix(in srgb, var(--ice) 12%, transparent); }

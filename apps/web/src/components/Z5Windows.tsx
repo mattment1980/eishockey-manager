@@ -34,12 +34,10 @@ function ScoutView({ p }: { p: Player }) {
 }
 
 /** Fenster: Anruf eines Spielerberaters (Geheimtipp oder Vereinsloser) */
-export function AgentCallCard({ a, onLater }: { a: AgentCall; onLater: () => void }) {
+export function AgentCallCard({ a, onLater, onTalks }: { a: AgentCall; onLater: () => void; onTalks: (p: Player) => void }) {
   const { world, answerAgent } = useStore();
   const [msg, setMsg] = useState<string | null>(null);
-  const [nego, setNego] = useState<Player | null>(null);
   const p = world.players.find((x) => x.id === a.playerId);
-  if (nego) return <Negotiation player={nego} onClose={() => setNego(null)} />;
   if (!p) return <p className="muted">Der Spieler ist nicht mehr zu haben.</p>;
   const age = ageOn(p.birthDate, world.date);
   const land = COUNTRY[p.nationalities[0]] ?? p.nationalities[0];
@@ -61,7 +59,7 @@ export function AgentCallCard({ a, onLater }: { a: AgentCall; onLater: () => voi
   const run = (choice: 'sign' | 'tryout' | 'talks' | 'decline') => {
     const err = answerAgent(a.id, choice);
     if (err) setMsg(err);
-    else if (choice === 'talks') setNego(p);
+    else if (choice === 'talks') onTalks(p);
   };
   return (
     <div className="ag-card">
@@ -95,13 +93,11 @@ export function AgentCallCard({ a, onLater }: { a: AgentCall; onLater: () => voi
 }
 
 /** Fenster: Tryout ist vorbei – jetzt kennt man ihn genau */
-export function TryoutEndCard({ a, onDone }: { a: AgentCall; onDone: () => void }) {
+export function TryoutEndCard({ a, onDone, onTalks }: { a: AgentCall; onDone: () => void; onTalks: (p: Player) => void }) {
   const { world, club, answerAgent, markTryoutSeen } = useStore();
   const [msg, setMsg] = useState<string | null>(null);
-  const [nego, setNego] = useState<Player | null>(null);
   const p = world.players.find((x) => x.id === a.playerId);
   const coach = club && world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'headCoach');
-  if (nego) return <Negotiation player={nego} onClose={() => { setNego(null); onDone(); }} />;
   if (!p) { return <><p>Der Spieler ist nicht mehr zu haben.</p><button className="btn primary" onClick={() => { markTryoutSeen(a.id); onDone(); }}>Schließen</button></>; }
   const quote = a.tier === 'gem'
     ? pick(['Den müssen wir haben. So einen Spieler bekommen wir nicht noch einmal.', 'Ein echter Glücksgriff. Er war in jedem Training einer der Besten.'], `${a.id}:q`)
@@ -111,7 +107,7 @@ export function TryoutEndCard({ a, onDone }: { a: AgentCall; onDone: () => void 
   const run = (choice: 'sign' | 'talks' | 'decline') => {
     const err = answerAgent(a.id, choice);
     if (err) { setMsg(err); return; }
-    if (choice === 'talks') setNego(p); else onDone();
+    if (choice === 'talks') onTalks(p); else onDone();
   };
   return (
     <div className="ag-card">
@@ -175,19 +171,26 @@ export function SiteNoticeCard({ onDone }: { onDone: () => void }) {
 /**
  * Z-5-Fenster der Reihe nach: Baustellen-Ereignis, Berater-Anruf, Tryout-Ende, Meilenstein. „Später“ merkt sich das Fenster bis
  * zum nächsten Tag (die Entscheidung bleibt mit Frist offen). Aufruf im Fenster-Ablauf von `NewsDigest`.
+ * „Verhandeln“ erledigt den Anruf sofort; die Verhandlung merkt sich deshalb dieser Ablauf selbst, nicht das Anruf-Fenster (B-16).
  */
 export function useZ5Window(): ReactNode {
   const { world, club } = useStore();
   const [later, setLater] = useState<string[]>([]);
+  const [nego, setNego] = useState<{ playerId: string; after?: string } | null>(null);
   if (!club) return null;
   const skip = (k: string) => setLater((l) => [...l, k]);
+  if (nego) {
+    const np = world.players.find((x) => x.id === nego.playerId);
+    const close = () => { if (nego.after) skip(nego.after); setNego(null); };
+    if (np) return <Negotiation player={np} onClose={close} />;
+  }
   const site = sitePending(world, club.id);
   const siteKey = site ? `site:${site.date}:${world.date}` : '';
   if (site && !later.includes(siteKey)) return <Sheet onClose={() => skip(siteKey)} label="Baustelle" wide><SiteEventCard onLater={() => skip(siteKey)} /></Sheet>;
   const call = openAgentCalls(world, club.id).find((a) => !later.includes(`${a.id}:${world.date}`));
-  if (call) return <Sheet onClose={() => skip(`${call.id}:${world.date}`)} label="Anruf" wide><AgentCallCard key={call.id} a={call} onLater={() => skip(`${call.id}:${world.date}`)} /></Sheet>;
+  if (call) return <Sheet onClose={() => skip(`${call.id}:${world.date}`)} label="Anruf" wide><AgentCallCard key={call.id} a={call} onLater={() => skip(`${call.id}:${world.date}`)} onTalks={(p) => setNego({ playerId: p.id })} /></Sheet>;
   const end = tryoutsEnding(world, club.id).find((a) => !later.includes(`${a.id}:${world.date}`));
-  if (end) return <Sheet onClose={() => skip(`${end.id}:${world.date}`)} label="Tryout" wide><TryoutEndCard key={end.id} a={end} onDone={() => skip(`${end.id}:${world.date}`)} /></Sheet>;
+  if (end) return <Sheet onClose={() => skip(`${end.id}:${world.date}`)} label="Tryout" wide><TryoutEndCard key={end.id} a={end} onDone={() => skip(`${end.id}:${world.date}`)} onTalks={(p) => setNego({ playerId: p.id, after: `${end.id}:${world.date}` })} /></Sheet>;
   const n = openSiteNotices(world, club.id)[0];
   if (n && !later.includes(n.key)) return <Sheet onClose={() => skip(n.key)} label="Baustelle" wide><SiteNoticeCard onDone={() => skip(n.key)} /></Sheet>;
   return null;
