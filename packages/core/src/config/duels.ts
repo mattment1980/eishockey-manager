@@ -39,6 +39,15 @@ export const DUELS = {
   M_SIT: {} as Record<string, Record<string, number>>,
   /** Anteil der Abwehrform an den Werten des Deckenden in den Drittel-Szenen (E2.4: Szene 70 / Form 30). Spanne 0–0,5 */
   DZ_MIX: 0.3,
+  /**
+   * Angriffspunkte je Einheit des Duell-Ausgangs (K × Vorsprung / 20), wo ein Vorsprung Punkte verschiebt statt ein Duell zu entscheiden:
+   * Konter (begrenzt `K08.RUSH_MIN`/`RUSH_MAX`) und Gefahr des Abprallers (begrenzt `K08.RB_DANGER_MIN`/`MAX`). Startwert, Schritt 5; Spanne 1–20
+   */
+  PTS_PER_UNIT: 5,
+  /** Icing-Rennen: Lage gegen den Stürmer; 0,67 ≈ 25 % Sieg des Stürmers bei gleich guten Spielern (wie heute `K08.SK_ICING`). Spanne 0–2 */
+  ICING_RACE: 0.67,
+  /** Pass-Einstieg (E2.6): Bei Einstieg „automatisch“ wird gepasst, wenn der Vorteil des Passes den des Tragens um mehr als so viele Punkte übertrifft. Lage; Spanne 0–30 */
+  PASS_ENTRY_EDGE: 5,
 };
 
 /**
