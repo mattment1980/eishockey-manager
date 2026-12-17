@@ -58,6 +58,101 @@ Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“ (je Situation ein Blatt). Ge
 | Mod. Nervenstärke | | | | x | | | |
 | Mod. Einsatz | | | x | | | x | x |
 
+**E2.3 Übrige Situationen** (Matthias 17.12.2026, im Sheet ausgefüllt). Je Spalte ein Spieler in einem Duell: Neutrale Zone 1 gegen 2 oder 3 (Einstieg mit Scheibe, ohne bzw. mit Falle des Gegners) und 4 gegen 5 (Dump-in); Drittel Angriff gegen dieselbe Spalte in Drittel Abwehr (Angreifer der Szene gegen seinen Deckenden); Schuss: Block (Schütze gegen Blocker) → Vorbeischießen → Torhüter (E3), Bedrängnis wirkt auf Vorbeischießen und Torchance; Konter Angreifer gegen Rückwärtsspieler; Verlängerung 3 gegen 3 Angreifer gegen Verteidiger; Penalty Schütze gegen Torhüter (E3).
+
+**Neutrale Zone**
+
+| Wert | Einstieg: Träger | Gap-Verteidiger | Falle: Stopper | Dump-in: Jäger | Dump-in: Verteidiger |
+|---|---|---|---|---|---|
+| Laufen | 0,4 | 0,4 |  | 0,7 | 0,4 |
+| Beweglichkeit | 0,2 |  | 0,3 |  |  |
+| Puckführung | 0,4 |  |  |  | 0,3 |
+| Stellungsspiel |  | 0,4 | 0,4 |  |  |
+| Stockcheck |  | 0,2 | 0,3 |  |  |
+| Kraft |  |  |  | 0,3 | 0,3 |
+| Mod. Spielintelligenz | x |  |  |  |  |
+| Mod. Antizipation |  | x | x | x |  |
+| Mod. Einsatz |  |  |  | x | x |
+
+**Drittel Angriff**
+
+| Wert | Ecke | Kreisen | Pass blaue Linie | Pass in den Slot | Querpass | Torraum |
+|---|---|---|---|---|---|---|
+| Laufen |  | 0,2 | 0,2 |  |  |  |
+| Beweglichkeit |  | 0,3 |  | 0,3 | 0,2 |  |
+| Puckführung |  | 0,5 |  |  |  |  |
+| Passen |  |  | 0,5 | 0,7 | 0,7 |  |
+| Stellungsspiel |  |  | 0,3 |  | 0,1 | 0,2 |
+| Körpercheck | 0,35 |  |  |  |  | 0,2 |
+| Kraft | 0,65 |  |  |  |  | 0,6 |
+| Mod. Spielintelligenz |  |  | x | x | x |  |
+| Mod. Antizipation |  |  |  |  |  | x |
+| Mod. Nervenstärke |  |  |  | x |  |  |
+| Mod. Einsatz | x |  |  |  |  | x |
+
+**Drittel Abwehr**
+
+| Wert | Ecke | Kreisen | Pass blaue Linie | Pass in den Slot | Querpass | Torraum |
+|---|---|---|---|---|---|---|
+| Laufen |  | 0,2 | 0,2 |  |  |  |
+| Beweglichkeit |  |  |  | 0,2 | 0,2 |  |
+| Stellungsspiel | 0,2 | 0,5 | 0,5 | 0,4 | 0,4 | 0,3 |
+| Stockcheck |  | 0,3 | 0,3 | 0,4 | 0,4 |  |
+| Körpercheck | 0,4 |  |  |  |  | 0,2 |
+| Kraft | 0,4 |  |  |  |  | 0,5 |
+| Mod. Antizipation |  | x | x | x | x | x |
+| Mod. Einsatz | x |  |  |  |  | x |
+
+**Abwehrform**
+
+| Wert | Zone | Mann | Schwarm |
+|---|---|---|---|
+| Laufen |  | 0,4 |  |
+| Stellungsspiel | 0,6 |  | 0,5 |
+| Stockcheck | 0,4 |  |  |
+| Körpercheck |  | 0,3 |  |
+| Schüsse blocken |  |  | 0,5 |
+| Kraft |  | 0,3 |  |
+| Mod. Antizipation | x |  | x |
+| Mod. Einsatz |  | x |  |
+
+**Schuss**
+
+| Wert | Schütze Slot | Schütze Linie | Schütze Netzfront | Schütze Kreisen | Nachschuss | Vorbeischießen | Block: Schütze | Block: Blocker | Bedrängnis: Schütze | Bedrängnis: Deckender |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Beweglichkeit | 0,2 |  |  |  | 0,2 |  | 0,2 |  | 0,5 |  |
+| Puckführung |  |  | 0,3 | 0,3 |  |  | 0,2 |  | 0,5 |  |
+| Schusskraft | 0,2 | 0,6 |  | 0,3 |  |  |  |  |  |  |
+| Schussgenauigkeit | 0,6 | 0,4 | 0,3 | 0,4 | 0,2 | 1 | 0,5 |  |  |  |
+| Stellungsspiel |  |  | 0,2 |  | 0,2 |  | 0,1 | 0,3 |  | 0,6 |
+| Stockcheck |  |  |  |  |  |  |  |  |  | 0,4 |
+| Schüsse blocken |  |  |  |  |  |  |  | 0,7 |  |  |
+| Kraft |  |  | 0,2 |  | 0,4 |  |  |  |  |  |
+| Mod. Antizipation |  |  |  |  | x |  |  | x |  | x |
+| Mod. Nervenstärke | x | x | x | x |  | x |  |  | x |  |
+| Mod. Einsatz |  |  |  |  | x |  |  |  |  |  |
+
+**Lose Scheibe, Konter, Verlängerung**
+
+| Wert | Lose Scheibe (beide) | Konter: Angreifer | Konter: Rückwärts | OT 3:3 Angreifer | OT 3:3 Verteidiger | Penalty: Schütze |
+|---|---|---|---|---|---|---|
+| Laufen | 0,6 | 0,8 | 0,8 | 0,5 | 0,4 |  |
+| Puckführung |  | 0,2 |  | 0,5 |  | 0,5 |
+| Schussgenauigkeit |  |  |  |  |  | 0,5 |
+| Stellungsspiel |  |  |  |  | 0,3 |  |
+| Stockcheck |  |  | 0,2 |  | 0,3 |  |
+| Kraft | 0,4 |  |  |  |  |  |
+| Mod. Spielintelligenz |  | x |  | x |  |  |
+| Mod. Antizipation | x |  |  |  | x |  |
+| Mod. Nervenstärke |  | x |  |  |  | x |
+| Mod. Einsatz | x |  | x |  |  |  |
+
+**E2.4 Mischung mit der Abwehrform** (Matthias 17.12.2026, Variante b): In jeder Abwehrszene zählt der Deckende zu **70 %** mit den Werten der Szene (Drittel Abwehr) und zu **30 %** mit den Werten seiner Abwehrform (heute 50/50). Anteil benannt in `config/`. Modifikatoren aus beiden wirken. Stein-Schere-Papier der Abwehrform gegen die Szenen (`K08_DZ_SC`) bleibt als Lage.
+
+**E2.5 Vorbeischießen** (Matthias 17.12.2026, Variante b): wird ein Duell Schütze (Spalte „Vorbeischießen“) gegen die **Bedrängnis** durch den Deckenden (Werte der Spalte „Bedrängnis: Deckender“). Freistehend trifft der Schütze fast immer das Tor, eng gedeckt verzieht er öfter. Die mittlere Quote (heute ≈ 37 %) bleibt Lage-Größe je Szene. `MISS` als eigener Faktor fällt weg.
+
+**Wegfallende Sonderkanäle in E2** (Einzelheiten E5): `FO_K`, `WR_DUEL`, `IQ_K`, `STK_K`, `CHK_K`, `SK_RUSH`, `WR_BACK`, `SP_K`, `COMP_K`, `AG_BLOCK`, `BLK_K`, `MISS`; ihre Werte stehen jetzt in der Tabelle. Noch offen für E5: Abseits beim Einstieg (`OFFSIDE_W`: Spielintelligenz 0,6, Laufen 0,4), Icing (`SK_ICING`), Mismatch (E7), Zielen auf die Torhüterseite (E3).
+
 ### E3 Torhüter – offen
 ### E4 Form der Modifikatoren – offen
 ### E5 Heutige Sonderfaktoren – offen
