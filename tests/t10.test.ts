@@ -26,6 +26,10 @@ describe('T-10 Stufe 0', () => {
     const gs = s.players.filter((p) => p.contract?.clubId === club.id && p.position === 'G').slice(1).map((p) => p.id);
     const noG = { ...s, players: s.players.map((p) => (gs.includes(p.id) ? { ...p, contract: null } : p)) };
     expect(LAB.invariants(noG, 'x').some((x) => x.includes('Mindestbesetzung unterschritten'))).toBe(true);
+    // O-68: beim Manager-Verein ein Hinweis, kein Fehler
+    const mine = { ...noG, clubs: noG.clubs.map((c) => (c.id === club.id ? { ...c, controller: { type: 'human' as const } } : c)) };
+    expect(LAB.invariants(mine, 'x').some((x) => x.includes(`Mindestbesetzung unterschritten (${club.id}`))).toBe(false);
+    expect(LAB.managerHints(mine, 'x').some((x) => x.includes(`Hinweis Manager: Mindestbesetzung unterschritten (${club.id}`))).toBe(true);
     // Verein in eine andere Liga verschoben → Vereinszahl falsch, Spiele mit Verein außerhalb der Liga
     const moved = { ...s, leagues: [...s.leagues, { ...s.leagues[0], id: 'x-liga', playable: false }], clubs: s.clubs.map((c) => (c.id === club.id ? { ...c, leagueId: 'x-liga' } : c)) };
     const m = LAB.invariants(moved, 'x');

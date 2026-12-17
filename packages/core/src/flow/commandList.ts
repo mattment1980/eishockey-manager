@@ -31,7 +31,7 @@ import { resolvePending } from './eventWeek.ts';
 import { setSeasonPlan } from '../finance/index.ts';
 import { INPUT_MSG, clubOf, contractedTo, toggleImportRelease } from '../base/index.ts';
 import { prepareMatchday } from './matchday.ts';
-import { submitOffer, withdrawOffer } from '../market/index.ts';
+import { refreshLineup, submitOffer, withdrawOffer } from '../market/index.ts';
 import type { World } from '@ehm/schema';
 import { askPsychologist } from './psychologist.ts';
 import { liftSuspension, setMatchplanP12, suspendPlayer } from './personnel.ts';
@@ -111,7 +111,8 @@ export const COMMANDS = {
   orderBuild, setHousing, setEquipment, setHelpers, reopenAcademy,
   mothballAcademy: (w: World, clubId: string, kind: 'rink' | 'center') => { const r = mothballAcademy(w, clubId, kind); return r.error ? r : { ...r, world: leadLog(r.world, clubId, 'stilllegung', 'Teil der Akademie stillgelegt') }; },
   tempUp: ownPlayer(tempUp),
-  sendDown: ownPlayer(sendDown),
+  // O-68: zurück in die Akademie → Aufstellung nachziehen (Ersatz oder Meldung „kein Ersatz“)
+  sendDown: (w: World, clubId: string, id: string) => (ownsPlayer(w, clubId, id) ? refreshLineup(sendDown(w, id), clubId) : refuse(w)),
   extendUp: ownPlayer(extendUp),
   setYouthKeep, setFocus, setBreadth,
   recommend: (w: World, clubId: string) => recommend(w, clubId, w.season + 1),

@@ -26,7 +26,7 @@ export const NEWS_GROUP: Record<NewsGroup, { label: string }> = {
 export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; label: string }> = {
   'injury': { group: 'injuries', popup: true, label: 'Verletzung, Rückfall (Spiel, Training, Trainingslager)' },
   'injury.back': { group: 'injuries', popup: true, label: 'Wieder fit, Sperre abgesessen' },
-  'lineup.cover': { group: 'injuries', popup: true, label: 'Co-Trainer ersetzt einen Ausfall in der Aufstellung' },
+  'lineup.cover': { group: 'injuries', popup: true, label: 'Co-Trainer ersetzt einen Ausfall in der Aufstellung oder meldet eine Lücke' },
   'load.week': { group: 'injuries', popup: false, label: 'Belastung: Sammelmeldung der Woche – Rotation und gebremste Woche durch den Co-Trainer (P-25)' },
   'load.low': { group: 'injuries', popup: false, label: 'Belastung: Kondition eines Stammspielers im Keller (P-25)' },
   'load.physio': { group: 'injuries', popup: false, label: 'Belastung: Beim Physio ist kein Platz für den Aufbau frei (eigenes Fenster, P-25)' },

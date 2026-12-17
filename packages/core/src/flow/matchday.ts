@@ -4,7 +4,7 @@ import { freshOf, withFresh } from '../base/index.ts';
 import { loanDay, trackLoans } from '../youth/index.ts';
 import { equipmentMorale, travelMorale } from '../business/index.ts';
 import { tripOf } from '../business/index.ts';
-import { finishBuilds, expireTempUps } from '../academy/index.ts';
+import { finishBuilds, expireTempUps, warnTempUpEnd } from '../academy/index.ts';
 import { finishGroundsBuilds, finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
 import { agentDay, aiClinic, aiCoachChanges, aiCoverMinimum, aiLoadWeek, aiReleaseTroublemakers } from '../club/index.ts';
@@ -31,7 +31,7 @@ import { reviewLicences } from '../season/index.ts';
 import { coachingCapacity, defaultRules, teamStrength } from '../lineup/index.ts';
 import { updateAfterGames, unitChemistry, captainOf } from '../lineup/index.ts';
 import { updateRelations } from '../team/index.ts';
-import { updateBonds } from '../market/index.ts';
+import { refreshLineup, updateBonds } from '../market/index.ts';
 import { overall } from '../base/index.ts';
 import { partyNights, recoverFitness, stepConditioning, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
@@ -308,7 +308,12 @@ export function prepareDay(world: World): World {
   w = loanDay(w, date);
   // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen
   // O-57: KI-Vereine unter der Mindestbesetzung ziehen Akademiespieler hoch (gleich nach dem Ende abgelaufener Phasen)
-  w = playYouthRounds(aiCoverMinimum(expireTempUps(finishBuilds(w, date), date)), date);
+  // O-68: Manager-Vereine, deren Hochgezogene heute zurückgehen, ziehen die Aufstellung nach (Ersatz oder Meldung „kein Ersatz“); Vorwarnung vorher
+  w = finishBuilds(w, date);
+  const sentDown = [...new Set(w.players.filter((p) => p.youth?.upUntil && p.youth.upUntil <= date && p.youthClub).map((p) => p.youthClub!))].filter((id) => isHuman(clubOf(w, id)));
+  w = expireTempUps(w, date);
+  for (const id of sentDown) w = refreshLineup(w, id);
+  w = playYouthRounds(aiCoverMinimum(warnTempUpEnd(w, date)), date);
   // Halle (S-02a): fertige Baustellen
   w = finishVenueBuilds(w, date);
   // P-23: fertige Bauten auf dem Vereinsgelände

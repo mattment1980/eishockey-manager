@@ -160,6 +160,8 @@ const crashes: { step: number; date: string; name: string; bad: boolean; wrongTy
 /** erstes Auftreten je Befund (ein kaputter Zustand bleibt meist bestehen) mit den Eingaben des Schritts; `n` = Schritte mit Befund */
 const broken: { step: number; date: string; after: string; issue: string; n: number }[] = [];
 const silentEx: Record<string, string> = {};
+/** Hinweise beim Manager-Verein (O-68): Zustände, die er selbst beheben muss – zählen nicht als kaputter Spielstand */
+const hints: Record<string, { step: number; n: number }> = {};
 PROBE.on = true;
 
 const checkWorld = (x: World, i: number, after: string) => {
@@ -171,6 +173,10 @@ const checkWorld = (x: World, i: number, after: string) => {
     const key = issue.replace(/^Schritt \d+: /, '');
     const seen = broken.find((b) => b.issue === key);
     if (seen) seen.n++; else broken.push({ step: i, date: x.date, after, issue: key, n: 1 });
+  }
+  for (const h of LAB.managerHints(x, `Schritt ${i}`)) {
+    const key = h.replace(/^Schritt \d+: Hinweis Manager: /, '').replace(/ \(.*$/, '');
+    if (hints[key]) hints[key].n++; else hints[key] = { step: i, n: 1 };
   }
   PROBE.log.length = 0;
   return issues.length;
@@ -217,6 +223,7 @@ const md = [
   crashes.length ? crashes.map((c) => `- Schritt ${c.step} (${c.date}) **${c.name}**${c.wrongType ? ' (falscher Typ)' : c.bad ? ' (ungültige Werte)' : ''}: ${c.args} → \`${c.error}\``).join('\n') : '- ✓ keine', '',
   '## Kaputte Spielstände (Dauerprüfungen, Schema, Verweise)', '', 'Erstes Auftreten je Befund, mit den Eingaben des Schritts (die Ursache kann auch früher liegen); in Klammern: Schritte mit Befund.', '',
   broken.length ? broken.slice(0, 80).map((b) => `- Schritt ${b.step} (${b.date}, ${b.n}×) nach ${b.after}: ${b.issue}`).join('\n') : '- ✓ ohne Befund', '',
+  '## Hinweise beim Manager (kein Fehler, O-68)', '', Object.keys(hints).length ? Object.entries(hints).map(([k, v]) => `- ${k}: ab Schritt ${v.step}, ${v.n}×`).join('\n') : '- keine', '',
   '## Eingaben ohne Wirkung und ohne Meldung', '', 'Welt unverändert, keine Fehlermeldung – bei ungültigen Werten sollte eine Meldung kommen.', '',
   '| Eingabe | Aufrufe | davon ungültig | Meldung | ohne Wirkung/Meldung | Absturz | Beispiel ohne Meldung |', '|---|---|---|---|---|---|---|',
   ...rows.sort((a, b) => b[1].silent - a[1].silent).map(([n, s]) => `| ${n} | ${s.calls} | ${s.bad} | ${s.errors} | ${s.silent} | ${s.crashes} | ${silentEx[n] ? '`' + silentEx[n].replace(/\|/g, '/') + '`' : ''} |`),

@@ -14,8 +14,8 @@ import { COSTS } from '../config/economy.ts';
 import { addDays, daysBetween } from '../base/index.ts';
 import { toDisplay, ageOn, overall } from '../base/index.ts';
 import { updateClub, clubOf, contractedTo } from '../base/index.ts';
-import { isHuman } from '../base/index.ts';
-import { STAFF_QUALITY } from '../config/market.ts';
+import { addNews, group, isHuman, myNews, rosterOf } from '../base/index.ts';
+import { ROSTER_MIN, STAFF_QUALITY } from '../config/market.ts';
 import { VENUE } from '../config/venue.ts';
 import { book } from '../base/index.ts';
 import { monthKey } from '../base/index.ts';
@@ -386,6 +386,24 @@ export function sendDown(world: World, playerId: string): World {
 /** Verlängern um weitere UP_DAYS */
 export const extendUp = (world: World, playerId: string): World =>
   ({ ...world, players: world.players.map((x) => (x.id === playerId && x.youth?.upUntil ? { ...x, youth: { ...x.youth, upUntil: addDays(world.date, A.UP_DAYS) } } : x)) });
+
+/**
+ * Manager: Vorwarnung `A.UP_WARN_DAYS` Tage vor Ende des Hochziehens, wenn die Positionsgruppe danach unter der Mindestbesetzung
+ * `ROSTER_MIN` liegt (verliehene zählen nicht, wie `keepsMinimum`) (O-68)
+ */
+export function warnTempUpEnd(world: World, date: string): World {
+  const day = addDays(date, A.UP_WARN_DAYS);
+  const due = world.players.filter((p) => p.youth?.upUntil === day && p.youthClub && isHuman(clubOf(world, p.youthClub)));
+  let w = world;
+  for (const p of due) {
+    const g = group(p.position) as 'F' | 'D' | 'G';
+    const squad = rosterOf(w, p.youthClub).filter((x) => group(x.position) === g && !x.loan);
+    const after = squad.filter((x) => !(x.youth?.upUntil && x.youth.upUntil <= day)).length;
+    if (after >= ROSTER_MIN[g]) continue;
+    w = addNews(w, myNews(date, `In ${A.UP_WARN_DAYS} Tagen endet das Hochziehen von ${p.firstName} ${p.lastName}. Danach ist der Kader unter der Mindestbesetzung (mindestens ${ROSTER_MIN.F} Stürmer, ${ROSTER_MIN.D} Verteidiger, ${ROSTER_MIN.G} Torhüter) – verlängern oder Ersatz holen.`, 'lineup.cover'));
+  }
+  return w;
+}
 
 /** Abgelaufene temporäre Hochzieh-Phasen beenden */
 export function expireTempUps(world: World, date: string): World {

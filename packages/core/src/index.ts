@@ -43,7 +43,7 @@ export {
   type PoachOffer, RINK_LABEL, TEAM_LABEL, UPGRADES, YOUTH_NOTE_IDS, academyAtStandard, academyCost, academyDegree,
   academyDormant, academyIndices, academyReopenFee, aiStrength, basisStrength, basisYear, belowYouthLicence,
   boardingPlaces, buildReady, buildYouthLeagues, canOfferHousing, checkPromises, decideDueApproaches, dropoutChance,
-  ensureBasisLeagues, exceptionalChance, expireTempUps, fillStrength, finishBuilds, finishYouthSeason, focusBlend,
+  ensureBasisLeagues, exceptionalChance, expireTempUps, warnTempUpEnd, fillStrength, finishBuilds, finishYouthSeason, focusBlend,
   focusShare, helperFactor, helpersNeeded, indexLabel, initBasis, loanPerYear, meetsStandard, mothballAcademy, nextBuild,
   nextYouthTeam, noteYouth, orderBuild, pendingApproach, playYouthRounds, poachChance, poachTalent, poolPerYear,
   raiseToStandard, realStars, reopenAcademy, resetTried, resolveApproach, rollApproaches, seedTiers, setFocus, setHelpers,
