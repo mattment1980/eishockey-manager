@@ -246,6 +246,17 @@ Ziel Labor (T-14 E2.2): +1 Stärkepunkt 64–66 %, +3 85–88 %. Die Bauanleitun
 
 **Wirkungskarte** (`scripts/wirkungskarte.ts`, Ausgabe `docs/t14-daten/wirkungskarte.md` auf `t14-runde`): Häufigkeit jeder Situation je Spiel und Position aus dem Szenenprotokoll, Wert einer Situation aus der Tordifferenz bis zur nächsten Unterbrechung (Bully 0,02, Aufbau 0,03, neutrale Zone 0,03, Drittel-Szene 0,05 Tore). Im Soll: Sturm Puckführung, Spielintelligenz groß; Abwehr Stellungsspiel, Stockcheck, Antizipation groß; Torhüter Reflexe, Stellungsspiel groß; die meisten kleinen Werte klein. Abweichungen aus Gewichten und Lage → O-74 (T-14 Schicht 2a).
 
+**Gegenprobe** (`scripts/wirkungskarte-probe.ts`, Mannschaft gegen ihr Spiegelbild, ±20 auf den Wert, je 12.000 Spiele gepaart, 18.12.2026):
+
+| Wert | Karte (Tore je Spiel bei +20) | gemessen | Siegchance gemessen |
+|---|---|---|---|
+| Sturm Puckführung | 0,157 | 0,129 ± 0,035 | +2,4 Punkte |
+| Abwehr Stellungsspiel | 0,125 | 0,090 ± 0,036 | +1,5 Punkte |
+| Sturm Passen | 0,033 | 0,057 ± 0,035 | +1,1 Punkte |
+| Torhüter Reflexe | 0,083 | 0,053 ± 0,024 | +1,0 Punkte |
+
+Rangfolge stimmt; die Abweichungen liegen unter ≈ 0,6 Punkten Siegchance (Grenze der Bauanleitung ≈ 1 Punkt). Die Karte überschätzt die Werte mit Schuss- und Torhüter-Anteil leicht (Näherung der Torchance), Passen leicht unterschätzt.
+
 ## Stand
 
-E1–E7 entschieden (17.12.2026), Schritte 1–5 gebaut (18.12.2026, Zweig `t14-runde`, Schalter `P29` an; Schalter aus: Fingerabdruck gleich der Basis, 688 Tests grün). Offen: Gegenprobe Wirkungskarte gegen Messung (3–4 Werte), `check:full` mit Schalter an und `--save` nach Zustimmung (Test „Tank erste Reihe“ fällt, O-73), `simlab eichen` (Laptop), dann Schicht 2a im Runde-Chat. Abbau des Schalters nach dem Deploy: A-62.
+E1–E7 entschieden (17.12.2026), Schritte 1–5 gebaut (18.12.2026, Zweig `t14-runde`, Schalter `P29` an; Schalter aus: Fingerabdruck gleich der Basis, 688 Tests grün). Gegenprobe erledigt (siehe oben). Offen: `check:full` mit Schalter an und `--save` nach Zustimmung (Test „Tank erste Reihe“ fällt, O-73), `simlab eichen` (Laptop), dann Schicht 2a im Runde-Chat. Abbau des Schalters nach dem Deploy: A-62.
