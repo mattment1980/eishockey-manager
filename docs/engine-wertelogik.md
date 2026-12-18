@@ -79,9 +79,9 @@ Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“ (je Situation ein Blatt). Ge
 | Wert | Ecke | Kreisen | Pass blaue Linie | Pass in den Slot | Querpass | Torraum |
 |---|---|---|---|---|---|---|
 | Laufen |  | 0,2 | 0,2 |  |  |  |
-| Beweglichkeit |  | 0,3 |  | 0,3 | 0,2 |  |
-| Puckführung |  | 0,5 |  |  |  |  |
-| Passen |  |  | 0,5 | 0,7 | 0,7 |  |
+| Beweglichkeit |  | 0,2 (18.12., vorher 0,3) |  | 0,3 | 0,2 |  |
+| Puckführung |  | 0,3 (18.12., vorher 0,5) |  |  |  |  |
+| Passen |  | 0,3 (18.12., T-14 E2.15) | 0,5 | 0,7 | 0,7 |  |
 | Stellungsspiel |  |  | 0,3 |  | 0,1 | 0,2 |
 | Körpercheck | 0,35 |  |  |  |  | 0,2 |
 | Kraft | 0,65 |  |  |  |  | 0,6 |
