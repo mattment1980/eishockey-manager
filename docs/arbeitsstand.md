@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Claude UI-Chat (Cloud) | Oberfläche | T-14 (Schicht 9) | Befunde `docs/t14-ui-befunde.md` beheben – Block 1–4, Handy-Leiste und zweiter Durchgang fertig (61 Befunde, alle gebaut); wartet auf Deploy nach H2 | `t14-ui-fix` | 17.12.2026 11:40 |
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 2a) | Runde-Chat T-14: P-29 fertig, Schicht 2a misst neu (Nacht 1 mit gleichen Variantenlisten auf Stand `t14-runde` a7a4afe; Eichen und `check:full --save` erst nach Schicht 2a) | `t14-runde` | 18.12.2026 00:50 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 2a) | Nacht 1b (P-29, gleiche Variantenlisten) läuft auf dem Laptop seit 18.12. 06:30 (`hm-t14s2b-a7a4afe`, Log `t14-nacht1b.log`, ≈ 4½ h); danach Auswertung Ist neu/alt/Karte/Soll | `t14-runde` | 18.12.2026 06:30 |
