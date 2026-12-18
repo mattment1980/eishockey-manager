@@ -39,3 +39,17 @@ Liga 1 im Ziel bis auf 10+ (8,5 %) und Stärkekurve (+1 Punkt zu steil). Liga 2 
 - Die Engine hat keine Liga-Parameter; Unterschiede kommen aus den Kadern. Kaderwerte (3 Welten, Saisonstart): Stärke 12,6 / 10,1 / 8,4, Streuung zwischen den Teams 1,09 / **0,73** / 1,05; Kopfwerte im Schnitt ≈ 120 / 94 / 78.
 - **Stärkekurve Liga 2 flacher:** wahrscheinlich Messeffekt der engen Liga (kleine Streuung) → Schicht 4.
 - **Weniger Tore in Liga 2/3:** Modifikatoren zählen gegen den festen Bezugspunkt `DUELS.MOD_REF` 140. In tiefen Ligen liegen die Kopfwerte weit darunter; wo die Seiten ungleiche m haben (Schütze Nervenstärke 0,2 gegen Torhüter Konzentration 0,07), verliert die Seite mit größerem m. Gegentest Liga 3 mit `MOD_REF` 80 (nur Diagnose): Tore 5,65 → 5,99, Schüsse 27,0 → 28,2 – praktisch Liga-1-Niveau. Ursache bestätigt.
+
+## Nach E2.24 (Modifikatoren gegen das eigene Niveau, `t14-runde` 281fb7f): alle drei Ligen
+
+| Kennzahl | Liga 1 | Liga 2 | Liga 3 |
+|---|---|---|---|
+| Tore je Spiel | 6,09 | 5,97 | 5,89 |
+| Schüsse je Team | 28,6 | 28,1 | 28,2 |
+| Verlängerung | 19,4 % | 22,6 % | 21,6 % |
+| 1 Tor Unterschied | 41,5 % | 45,3 % | 45,1 % |
+| 10+ Tore | 10,0 % | 10,5 % | 9,5 % |
+| +1 Stärkepunkt | 63,8 % | 63,6 % | 63,1 % |
+| +3 Stärkepunkte | 84,5 % | 84,2 % | 83,3 % |
+
+Die Ligen verhalten sich jetzt gleich (Schüsse überall ≈ 28, Tore 5,9–6,1, Stärkekurve 63–64 %). Offen: Stärkekurve knapp unter 64 %, 10+-Spiele 9,5–10,5 %.
