@@ -143,7 +143,7 @@ function lever(sit: string): number {
   const p = 0.8 * DUELS.K / 20; // Quote: Grundquote × 2φ(0) × K / 20 je Punkt
   if (base === 'shot.block' || base === 'shot.blocker') return K08.BLOCK * 0.8 * DUELS.K_G / 20 * xg * (shotsOn / attempts); // Block im Maßstab K_G (T-14 E2.13)
   if (base === 'shot.miss' || sit === 'press.def:miss') return K08.MISS * p * xg;
-  if (base === 'g.rebCtrl' || base === 'shot.power') return K08.REBOUND * p * xg * 1.5;
+  if (base === 'g.rebCtrl' || base === 'shot.power') return K08.REBOUND * 0.8 * DUELS.K_G / 20 * xg * 1.5; // Abpraller im Maßstab K_G (T-14 E2.14)
   if (base === 'nz.offside') return K08.OFFSIDE * p * vOf('nz');
   if (base.startsWith('icing.')) return 0.25 * p * vOf('bo');
   if (base.startsWith('rush.')) return DUELS.PTS_PER_UNIT * DUELS.K / 20 / Math.max(1, K08.THR * 10) * xg;

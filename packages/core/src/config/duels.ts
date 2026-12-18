@@ -135,8 +135,8 @@ export const DUEL_TABLE: Record<string, DuelSide> = {
  */
 export const GOALIE_TABLE: Record<string, DuelSide> = {
   'g.shot': S({ positioning: 0.45, reflexes: 0.3, side: 0.25 }, 'concentration', 'composure'),
-  'g.pass': S({ reflexes: 0.4, agility: 0.35, side: 0.25 }, 'concentration', 'composure'),
-  'g.rebound': S({ reflexes: 0.5, agility: 0.3, side: 0.2 }, 'concentration', 'composure'),
+  'g.pass': S({ reflexes: 0.55, agility: 0.2, side: 0.25 }, 'concentration', 'composure'),
+  'g.rebound': S({ reflexes: 0.6, agility: 0.2, side: 0.2 }, 'concentration', 'composure'),
   'g.crease': S({ positioning: 0.5, lowShots: 0.3, reflexes: 0.2 }, 'concentration', 'composure'),
   'g.rebCtrl': S({ reboundControl: 1 }, 'concentration'),
   'g.so': S({ reflexes: 0.4, positioning: 0.3, agility: 0.3 }, 'composure'),

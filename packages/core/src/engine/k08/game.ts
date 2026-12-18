@@ -684,9 +684,9 @@ export class Game {
     }
     if (res === 'save') {
       const x = this.rng.next(), rc = B.g.reboundControl - 135; // alt (vor P-29)
-      // P-29 (E3): Abpraller als Duell Torhüter gegen die Schusskraft des Schützen; Grundquote REBOUND bleibt Lage
+      // P-29 (E3): Abpraller als Duell Torhüter gegen die Schusskraft des Schützen im Maßstab der Torchance `DUELS.K_G` (T-14 E2.14); Grundquote REBOUND bleibt Lage
       const shooterSk = p29On() ? ua.find((p) => p.id === ctx.shooter) : undefined;
-      const rbD = shooterSk ? this.k * (effG(B.g, 'g.rebCtrl', '', false) - eff(shooterSk, 'shot.power')) / 20 : 0;
+      const rbD = shooterSk ? DUELS.K_G * (effG(B.g, 'g.rebCtrl', '', false) - eff(shooterSk, 'shot.power')) / 20 : 0;
       const rb = p29On() ? K08.REBOUND * 2 * chancePositive(-rbD, 1) : K08.REBOUND * Math.max(K08.RB_MIN, 1 - K08.RB_CTRL * rc / 100);
       const danger = p29On() ? Math.max(K08.RB_DANGER_MIN, Math.min(K08.RB_DANGER_MAX, -DUELS.PTS_PER_UNIT * rbD))
         : Math.max(K08.RB_DANGER_MIN, Math.min(K08.RB_DANGER_MAX, -K08.RB_DANGER * rc / 20));

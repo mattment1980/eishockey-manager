@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 18.12.2026 T-14 Schicht 2a (E2.14, Matthias): Torhüter – Abpraller-Duell (Abpraller gegen Schusskraft) im Maßstab `DUELS.K_G` statt `K` (Quote und Gefahr des Abprallers); `g.pass` Reflexe 0,4 / Beweglichkeit 0,35 → 0,55 / 0,2, `g.rebound` Reflexe 0,5 / Beweglichkeit 0,3 → 0,6 / 0,2. Karte Torhüter: Abpraller 3,8 → 10,0 %, Beweglichkeit 11,9 → 6,5 %, Reflexe 28,7 → 31,3 %; alle Torhüterwerte im Soll.
 - 18.12.2026 T-14 Schicht 2a (E2.13, Matthias): Blockduell (Blocker gegen Schütze) rechnet im Maßstab der Torchance `DUELS.K_G` statt `K` (Grundquote bleibt). Karte: Schüsse blocken Abwehr 0,6 → 1,4 %, Sturm 0,2 → 0,6 %. Dazu Typfehler aus E2.10 behoben (`PASS_SCENES.has(last ?? '')`).
 - 18.12.2026 T-14 Schicht 2a (E2.12, Matthias): Spalte `press.def` (Bedrängnis: Deckender) Stellungsspiel 0,6 / Stockcheck 0,4 → Stellungsspiel 0,4 / Stockcheck 0,3 / Körpercheck 0,3. Karte: Sturm Stellungsspiel 10,3 → 7,9 %, Körpercheck 1,7 → 5,2 %; Abwehr Stellungsspiel 21,5 → 17,0 %, Stockcheck 13,8 → 11,5 %, Körpercheck 1,7 → 8,6 %.
 - 18.12.2026 T-14 Schicht 2a (E2.11, Matthias): Spalte `press.att` (Bedrängnis: Schütze) Puckführung 0,5 / Beweglichkeit 0,5 → Puckführung 0,4 / Beweglichkeit 0,3 / Laufen 0,3 (sich freilaufen). Karte Sturm: Laufen 8,1 → 11,5 %, Beweglichkeit 9,0 → 6,8 %, Puckführung 10,9 → 9,8 %.
