@@ -10,7 +10,7 @@ Festgelegt von Matthias am 17.12.2026 (vor Ansicht der Messwerte aus Nacht 1). M
 | Passen | groß | groß |
 | Schusskraft | klein | klein |
 | Schussgenauigkeit | groß | kein |
-| Bully | groß* | kein |
+| Bully | klein (18.12., vorher groß*) | kein |
 | Stellungsspiel (Abwehr) | klein | groß |
 | Stockcheck | klein | groß* |
 | Körpercheck | klein | groß* |
@@ -38,3 +38,5 @@ Festgelegt von Matthias am 17.12.2026 (vor Ansicht der Messwerte aus Nacht 1). M
 | Nervenstärke | klein |
 
 Zählung: Sturm {'groß': 6, 'klein': 12, 'kein': 1}, Abwehr {'groß': 7, 'klein': 9, 'kein': 3}, Torhüter {'groß': 3, 'klein': 6, 'kein': 1}. Maschinenlesbar: `soll.json`.
+
+**Änderung 18.12.2026 (Matthias, T-14 Schicht 2a):** Bully Sturm groß → klein. Ein gewonnenes Bully bringt nur Scheibenbesitz (≈ 0,02 Tore) und nur Center nehmen Bullys; realistisch kleine Mannschaftswirkung. Als Anteil der Position bleibt Bully auch so unter der Schwelle „klein“ (≈ 1 % < 3,3 %) – bewusst hingenommen, Bully wirkt beim einzelnen Center.
