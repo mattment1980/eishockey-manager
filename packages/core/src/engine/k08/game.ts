@@ -6,7 +6,7 @@
  */
 import { Rng, chancePositive, p29On } from '../../base/index.ts';
 import { DUELS } from '../../config/duels.ts';
-import { eff, effG, goalieHelp, parts } from './duel.ts';
+import { eff, effG, goalieHelp, levelF, parts } from './duel.ts';
 import { C } from '../../config/engine.ts';
 import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
@@ -567,8 +567,8 @@ export class Game {
     }
     if (entry === 'controlled' || entry === 'pass') {
       const mod = trap + K08.GAP[B.tac.gap] + K08.TEMPO_RISK[A.tac.tempo] + (K08.NZ_INT[B.tac.forecheckIntensity] ?? 0);
-      // P-29: Abseits als Duell gegen den festen Wert MOD_REF; Grundquote und Tempo bleiben Lage
-      const offside = P29 ? K08.OFFSIDE * 2 * chancePositive(-this.k * (eff(carrier, 'nz.offside') - DUELS.MOD_REF) / 20, 1) * K08.TEMPO[A.tac.tempo] ** K08.OFFSIDE_TEMPO_EXP
+      // P-29: Abseits als Duell gegen das eigene Niveau des Puckführers (T-14 E2.25); Grundquote und Tempo bleiben Lage
+      const offside = P29 ? K08.OFFSIDE * 2 * chancePositive(-this.k * (eff(carrier, 'nz.offside') - levelF(carrier)) / 20, 1) * K08.TEMPO[A.tac.tempo] ** K08.OFFSIDE_TEMPO_EXP
         : K08.OFFSIDE * (1 + (140 - w(carrier, K08.OFFSIDE_W)) / 60) * K08.TEMPO[A.tac.tempo] ** K08.OFFSIDE_TEMPO_EXP; // alt (vor P-29)
       if (K08.OFFSIDE && this.rng.next() < offside) {
         this.rec.event('entry', a, { player: carrier.id }, 'offside');

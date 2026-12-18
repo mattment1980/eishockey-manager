@@ -20,7 +20,7 @@ function levelOf(v: Record<string, number>, keys: readonly string[]): number {
   return l;
 }
 // Feldspieler: `v` = Rohwerte × Zustandsfaktor `f` (wird im Spiel neu gesetzt) → Niveau aus den unveränderten Rohwerten × f
-const levelF = (p: SK): number => levelOf(p.raw, DUELS.LEVEL_F) * (p.v === p.raw ? 1 : p.f);
+export const levelF = (p: SK): number => levelOf(p.raw, DUELS.LEVEL_F) * (p.v === p.raw ? 1 : p.f);
 const levelG = (g: GV): number => levelOf(g as unknown as Record<string, number>, DUELS.LEVEL_G);
 
 /** Stärke m eines Modifikators in einer Situation: Abweichung aus `M_SIT`, sonst Grundwert */
