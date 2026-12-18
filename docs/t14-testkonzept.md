@@ -327,6 +327,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - **E2.10** (Matthias 18.12.2026): **Pass öffnet den Schuss.** Nach gewonnener Pass-Szene (Querpass, Pass in den Slot, Pass an die blaue Linie) zählt der Passgeber mit Passen (Mod. Spielintelligenz) zur Hälfte in der Bedrängnis des Schützen (`DUELS.PASS_OPEN` 0,5). Passen im Kreisen nicht. Karte: Passen Sturm 2,7 → 5,9 %, Abwehr 4,3 → 6,3 % (Soll groß ≥ 10 % bleibt offen). Gebaut auf `t14-runde`.
   - **E2.11** (Matthias 18.12.2026): Soll Bully Sturm groß → klein (Bully nur Scheibenbesitz, nur Center; bleibt als Anteil unter 3,3 %, hingenommen). Bedrängnis Schütze (`press.att`) Puckführung 0,4 · Beweglichkeit 0,3 · Laufen 0,3 (vorher 0,5 · 0,5): Karte Laufen 8,1 → 11,5 %, Beweglichkeit 9,0 → 6,8 %. Gebaut auf `t14-runde`.
   - **E2.12** (Matthias 18.12.2026): Bedrängnis Deckender (`press.def`) Stellungsspiel 0,4 · Stockcheck 0,3 · Körpercheck 0,3 (vorher 0,6 · 0,4). Karte: Sturm Stellungsspiel 10,3 → 7,9 % (klein), Körpercheck 1,7 → 5,2 %; Abwehr Stellungsspiel 21,5 → 17,0 %, Stockcheck 13,8 → 11,5 %, Körpercheck 1,7 → 8,6 %. Gebaut auf `t14-runde`.
+  - **E2.13** (Matthias 18.12.2026): Blockduell im Maßstab der Torchance (`K_G` statt `K`). Karte: Schüsse blocken Abwehr 0,6 → 1,4 % (Soll groß, bleibt deutlich darunter – Block verhindert nur einen Schuss von ≈ 0,06 Toren). Gebaut auf `t14-runde`.
 - **E2.4 Taktik:**
   - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
   - Konter über Kreuz bleiben.

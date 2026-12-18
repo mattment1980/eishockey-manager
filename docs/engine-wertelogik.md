@@ -203,7 +203,7 @@ Spalten 1–4 und 6: Torhüter gegen den Schützen (Blatt Schuss, „Schütze �
 
 **(c) Bleibt eigene Aufgabe:** Ausdauer (Tank), Disziplin (Strafen).
 
-**Stärkeregler:** `K` für alle Duelle, `K_G` für die Torchance (Schütze gegen Torhüter, Bedrängnis).
+**Stärkeregler:** `K` für alle Duelle, `K_G` für die Torchance (Schütze gegen Torhüter, Bedrängnis) und seit 18.12.2026 auch für das Blockduell (T-14 E2.13).
 
 ### E6 `EDGE` (Matthias 17.12.2026): gestrichen
 
