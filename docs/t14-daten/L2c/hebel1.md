@@ -53,3 +53,11 @@ Liga 1 im Ziel bis auf 10+ (8,5 %) und Stärkekurve (+1 Punkt zu steil). Liga 2 
 | +3 Stärkepunkte | 84,5 % | 84,2 % | 83,3 % |
 
 Die Ligen verhalten sich jetzt gleich (Schüsse überall ≈ 28, Tore 5,9–6,1, Stärkekurve 63–64 %). Offen: Stärkekurve knapp unter 64 %, 10+-Spiele 9,5–10,5 %.
+
+## Ableitung 10+-Spiele (aus den drei Läufen nach E2.24, ohne neuen Lauf)
+
+- Tore je Spiel streuen fast wie reiner Zufall um den Mittelwert (Varianz/Mittel 1,09–1,16; reiner Zufall = 1,0).
+- Reiner Zufall allein ergibt bei 6,1 Toren schon 9 % 10+-Spiele, bei 5,8 Toren 7 %, bei 5,6 Toren 6 %.
+- 10+-Spiele sind meist knapp (Ø 3 Tore Abstand) und treten bei gleich starken Teams ebenso auf (L1: 8,8 % bei Stärkeabstand < 1).
+- Folgerung: kein eigener Torflut-Mechanismus; die 10+-Quote folgt dem Torniveau. Ziel ≤ 7 % in Liga 1 verlangt rund 5,6–5,7 Tore je Spiel.
+- Stärkekurve: durch E2.24 in Liga 1 von 67,1 auf 63,8 %, Liga 3 von 67,4 auf 63,1 %. Grund: Kopfwerte zählen in der Engine jetzt gegen das eigene Niveau, die Stärkeanzeige (`slotRating`) zählt sie weiter absolut.
