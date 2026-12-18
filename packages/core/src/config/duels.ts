@@ -41,7 +41,7 @@ export const DUELS = {
    */
   M: { hockeyIQ: 0.7, anticipation: 0.3, composure: 0.2, workRate: 0.3 } as Record<string, number>,
   /** Grundwert m der Torhüter-Modifikatoren: Konzentration (jeder Schuss), Nervenstärke (nur knappe Schlussphase, daher größer), Puckspiel (Hilfe für die Verteidiger, Soll kein). Startwerte aus der Wirkungskarte; Spanne 0–1 */
-  M_G: { concentration: 0.07, composure: 0.6, puckPlaying: 0.1 } as Record<string, number>,
+  M_G: { concentration: 0.07, composure: 0.3, puckPlaying: 0.1 } as Record<string, number>, // Nervenstärke 0,6 → 0,3: gemessen 11 % statt Soll klein (T-14 E2.31)
   /** Abweichung von m je Situation: `M_SIT[situation][modifikator]`. Anfangs leer (E4: erst differenzieren, wenn einzelne Szenen nicht gefallen) */
   M_SIT: {} as Record<string, Record<string, number>>,
   /** Anteil der Abwehrform an den Werten des Deckenden in den Drittel-Szenen (E2.4: Szene 70 / Form 30). Spanne 0–0,5 */
@@ -121,7 +121,8 @@ export const DUEL_TABLE: Record<string, DuelSide> = {
   'shot.aim': S({ shotAccuracy: 1 }, 'hockeyIQ'),
   'shot.power': S({ shotPower: 1 }),
   'press.att': S({ puckHandling: 0.4, agility: 0.3, skating: 0.3 }, 'composure'),
-  'press.def': S({ defPositioning: 0.4, stickChecking: 0.3, bodyChecking: 0.3 }, 'anticipation'),
+  // Blocken stellt die Schussbahn zu (T-14 E2.31)
+  'press.def': S({ defPositioning: 0.25, stickChecking: 0.25, bodyChecking: 0.25, shotBlocking: 0.25 }, 'anticipation'),
   // Passgeber nach Querpass, Slotpass oder Pass an die blaue Linie: wie gut der Pass den Schützen freispielt (Anteil `DUELS.PASS_OPEN`, T-14 E2.10)
   'press.pass': S({ passing: 1 }, 'hockeyIQ'),
 
