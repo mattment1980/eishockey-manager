@@ -220,7 +220,8 @@ describe('Spielmoral (P-22 Schritt 4)', () => {
     const home = world.clubs[0], away = world.clubs[1];
     const withMorale = (morale: number) => { const h = input(home.id); return { ...h, players: h.players.map((p) => ({ ...p, condition: { ...p.condition, morale } })) }; };
     let hi = 0, lo = 0;
-    for (let seed = 1; seed <= 40; seed++) {
+    // 200 Spiele: Die Moralwirkung ist klein (400 Spiele: Siege 281 gegen 261), 40 Spiele sind Rauschen (T-14 E2.28)
+    for (let seed = 1; seed <= 200; seed++) {
       const g = (m: number) => simulateMatch({ home: withMorale(m), away: input(away.id), seed, phase: 'regular', format: world.leagues[0].format, keepEvents: false } as never);
       const a = g(85), b = g(40);
       hi += a.score[0] - a.score[1]; lo += b.score[0] - b.score[1];
@@ -322,12 +323,13 @@ describe('Spielstand-Effekt (P-22 T-5)', () => {
     expect(two.off).toBeGreaterThan(one.off); expect(two.def).toBeLessThan(one.def);
     expect(scoreEffect(K.PUSH_MAX + 2)).toEqual(scoreEffect(K.PUSH_MAX));
   });
-  it('Führung mit 1–2 Toren ändert nichts, ab 3 Toren sinken Angriff und Abwehr', () => {
+  it('Führung mit 1–2 Toren ändert nichts, ab 3 Toren sinkt der Angriff', () => {
     const zero = (x: { off: number; def: number }) => { expect(x.off).toBeCloseTo(0, 12); expect(x.def).toBeCloseTo(0, 12); };
     zero(scoreEffect(-1));
     zero(scoreEffect(-(K.LEAD_RELAX_FROM - 1)));
     const three = scoreEffect(-K.LEAD_RELAX_FROM), four = scoreEffect(-K.LEAD_RELAX_FROM - 1);
-    expect(three.off).toBeLessThan(0); expect(three.def).toBeLessThan(0);
+    // E2.28: Einsatz nur im Angriff heraus, die Abwehr bleibt voll (LEAD_RELAX_DEF 0); dazu langsames Tempo (LEAD_SLOW_FROM)
+    expect(three.off).toBeLessThan(0); expect(three.def).toBeCloseTo(-K.LEAD_RELAX_DEF, 12);
     expect(four.off).toBeLessThan(three.off);
   });
   it('im Spiel: Stufenwechsel im Szenenprotokoll (nur mit keepEvents), Ergebnis unabhängig davon', () => {
