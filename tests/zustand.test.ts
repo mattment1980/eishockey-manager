@@ -169,7 +169,8 @@ describe('Tank im Spiel (P-22 Schritt 3)', () => {
     const r = go();
     expect(go().tankEnd).toEqual(r.tankEnd);
     const h = input(home.id);
-    const fit = new Map(h.players.map((p) => [p.id, p.condition.fitness]));
+    // Fitness vor dem Spiel wie in der Engine (Kondition × Frische); `condition.fitness` ist seit P-25 ein totes Feld (A-55, O-73)
+    const fit = new Map(h.players.map((p) => [p.id, fitnessOf(p.condition)]));
     const drop = (id: string) => fit.get(id)! - r.tankEnd![id];
     const l1 = h.plan.forwardLines[0].map(drop), l4 = h.plan.forwardLines[3].map(drop);
     const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;

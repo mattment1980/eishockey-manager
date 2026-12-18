@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 18.12.2026 T-14 O-73: Messfehler, kein Engine-Fehler. Test „erste Reihe verliert mehr“ rechnete den Verlust gegen das tote Feld `condition.fitness` (≈ 97) statt gegen die Fitness vor dem Spiel (`fitnessOf`, Kondition × Frische ≈ 71–76). Richtig gemessen (60 Spiele): Eiszeit 1.–4. Reihe 22,4 / 18,6 / 11,2 / 7,0 min, Tankverlust 5,3 / 5,0 / 3,1 / 2,0. Test korrigiert.
 - 18.12.2026 T-14 Schicht 2d (Matthias): `K08.PEN` 0,012 → 0,0145. Anlass: Strafminuten 5,8 je Team unter Ziel 6–9; erwartet ≈ 7, dazu ≈ +0,2 Tore je Spiel über Überzahl (wird mit der Bündelmessung geprüft).
 - 18.12.2026 T-14 Schicht 2c (E2.24, Matthias): Nullpunkt der Modifikatoren = eigenes Niveau des Spielers (Durchschnitt der Primärwerte `DUELS.LEVEL_F` bzw. `LEVEL_G`, im Spiel × Zustandsfaktor) statt fester 140. Grund: Der feste Nullpunkt bremste in tiefen Ligen den Schützen (Nervenstärke m 0,2) stärker als den Torhüter (Konzentration 0,07) – Liga 3 mit Nullpunkt 80 (Diagnose): Tore 5,65 → 5,99. Wirkung je Punkt (m) unverändert, Wirkungskarte praktisch gleich. `MOD_REF` bleibt nur für Abseits und Aussetzer.
 - 18.12.2026 T-14 Schicht 2c/2d (E2.23, Matthias): `K08.TSCALE` 0,9 → 1,0 (Zeit je Spielzug). Labor Liga 1: Tore 6,76 → 5,96, Schüsse je Team 31,4 → 28,3, Verlängerung 16,3 → 19,6 %, 1 Tor Unterschied 37,3 → 40,9 %, 10+ 15,9 → 9,2 %, +1 Stärkepunkt 67,3 → 66,5 %.
