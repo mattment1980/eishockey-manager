@@ -493,7 +493,7 @@ export class Game {
     if (kind === 'W') { checker = ub[carrier.pos === 'LW' ? 3 : 4]; wd = K08_W.BOARDS_D; }
     else { checker = P29 ? maxBy(ub.slice(0, 3), (p) => eff(p, sitD)) : maxBy(ub.slice(0, 3), (p) => w(p, K08_W.FC)); wd = K08_W.FC; } // alt (vor P-29)
     const mod = K08_BO_FC[A.tac.breakout][B.tac.forecheck] + K08.FC_INT[B.tac.forecheckIntensity] + K08.TEMPO_RISK[A.tac.tempo]
-      + (K08.TEMPO_FC[A.tac.tempo]?.[B.tac.forecheckIntensity] ?? 0);
+      + (K08.TEMPO_FC[A.tac.tempo]?.[B.tac.forecheckIntensity] ?? 0) + (K08.BO_INT[A.tac.breakout]?.[B.tac.forecheckIntensity] ?? 0);
     const r = P29
       ? this.duel(eff(carrier, sitA) + goalieHelp(A, sitA), eff(checker, sitD), mod) + A.form + A.pushOff - B.form - B.pushDef
       : this.duel(w(carrier, wa), w(checker, wd), mod) + A.form + A.pushOff - B.form - B.pushDef // alt (vor P-29)

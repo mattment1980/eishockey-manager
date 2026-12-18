@@ -115,6 +115,11 @@ export const K08 = {
    * Spanne je Wert −0,3 bis +0,3 (T-14 E2.18)
    */
   TEMPO_FC: { slow: { aggressive: 0.15 }, normal: {}, high: { aggressive: -0.1 } } as Record<string, Record<string, number>>,
+  /**
+   * Spielaufbau gegen die Forecheck-Intensität (Zuschlag aufs Risiko des Aufbauenden, + = schwerer), zusätzlich zu `FC_INT`: Ein passiver
+   * Forecheck steht tief und macht die Passwege zu – er kontert den Steilpass. Spanne je Wert −0,3 bis +0,6 (T-14 E2.20)
+   */
+  BO_INT: { stretch: { passive: 0.45 } } as Record<string, Record<string, number>>,
 
   // ---------------------------------------------------------------- Aufbau, neutrale Zone, Einwurf
   /** Startpunkte im Angriffsdrittel nach Puckverlust im Aufbau / tief im Drittel / Konter / Einstieg / klarer Einstieg / Einwurf */
