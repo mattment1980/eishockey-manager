@@ -1,6 +1,6 @@
 /**
  * P-29 Wertelogik: der eine Rechenweg vom Spielwert zum Duell (Tabelle `config/duels.ts`, Entscheidungen `docs/engine-wertelogik.md`).
- * Effektiver Wert = Σ Gewicht × Primärwert + Σ m × (Modifikator − MOD_REF). Spielwerte liest die Engine bei eingeschaltetem
+ * Effektiver Wert = Σ Gewicht × Primärwert + Σ m × (Modifikator − eigenes Niveau) (T-14 E2.24). Spielwerte liest die Engine bei eingeschaltetem
  * `P29` nur hier; die eigenen Aufgaben Ausdauer (Tank) und Disziplin (Strafen) bleiben an ihrem Ort.
  */
 import { DUELS, DUEL_TABLE, GOALIE_HELP, GOALIE_TABLE, type DuelSide } from '../../config/duels.ts';
@@ -11,6 +11,17 @@ function entry(table: Record<string, DuelSide>, sit: string): DuelSide {
   if (!e) throw new Error(`Duell-Tabelle: Situation ${sit} fehlt`);
   return e;
 }
+
+/** Eigenes Niveau = Nullpunkt der Modifikatoren: Durchschnitt der Primärwerte des Spielers (`DUELS.LEVEL_F` / `LEVEL_G`), je Rohwert-Objekt einmal gerechnet */
+const LEVEL = new WeakMap<object, number>();
+function levelOf(v: Record<string, number>, keys: readonly string[]): number {
+  let l = LEVEL.get(v);
+  if (l === undefined) { l = keys.reduce((s, k) => s + v[k], 0) / keys.length; LEVEL.set(v, l); }
+  return l;
+}
+// Feldspieler: `v` = Rohwerte × Zustandsfaktor `f` (wird im Spiel neu gesetzt) → Niveau aus den unveränderten Rohwerten × f
+const levelF = (p: SK): number => levelOf(p.raw, DUELS.LEVEL_F) * (p.v === p.raw ? 1 : p.f);
+const levelG = (g: GV): number => levelOf(g as unknown as Record<string, number>, DUELS.LEVEL_G);
 
 /** Stärke m eines Modifikators in einer Situation: Abweichung aus `M_SIT`, sonst Grundwert */
 export function mOf(sit: string, mod: string, goalie = false): number {
@@ -28,7 +39,7 @@ export function primary(p: SK, sit: string): number {
 /** Beitrag der Modifikatoren eines Feldspielers in einer Situation (Punkte) */
 export function modPart(p: SK, sit: string): number {
   let s = 0;
-  for (const k of entry(DUEL_TABLE, sit).mods) s += mOf(sit, k) * (p.v[k] - DUELS.MOD_REF);
+  for (const k of entry(DUEL_TABLE, sit).mods) s += mOf(sit, k) * (p.v[k] - levelF(p));
   return s;
 }
 
@@ -41,7 +52,7 @@ export function eff(p: SK, sit: string): number {
 export interface DuelParts { eff: number; mods: Record<string, number> }
 export function parts(p: SK, sit: string, share = 1): DuelParts {
   const mods: Record<string, number> = {};
-  for (const k of entry(DUEL_TABLE, sit).mods) mods[k] = Math.round(share * mOf(sit, k) * (p.v[k] - DUELS.MOD_REF) * 10) / 10;
+  for (const k of entry(DUEL_TABLE, sit).mods) mods[k] = Math.round(share * mOf(sit, k) * (p.v[k] - levelF(p)) * 10) / 10;
   return { eff: Math.round(share * eff(p, sit) * 10) / 10, mods };
 }
 /** Szenenprotokoll für den Deckenden einer Drittel-Szene (Szene und Abwehrform gemischt) */
@@ -54,7 +65,7 @@ export function partsCover(p: SK, scene: string, dz: string): DuelParts {
 
 /** Hilfe des eigenen Torhüters durch sein Puckspiel (nur in den Situationen aus `GOALIE_HELP`), Punkte */
 export function goalieHelp(T: TK, sit: string): number {
-  return GOALIE_HELP.includes(sit) ? mOf(sit, 'puckPlaying', true) * (T.g.puckPlaying - DUELS.MOD_REF) : 0;
+  return GOALIE_HELP.includes(sit) ? mOf(sit, 'puckPlaying', true) * (T.g.puckPlaying - levelG(T.g)) : 0;
 }
 
 /** Deckender in einer Drittel-Szene: Szene und Abwehrform gemischt (E2.4) */
@@ -70,7 +81,7 @@ export function effG(g: GV, sit: string, side: string, nerve: boolean): number {
   const { w, mods } = entry(GOALIE_TABLE, sit);
   let s = 0;
   for (const k in w) s += w[k] * g[k === 'side' ? side : k];
-  for (const k of mods) if (k !== 'composure' || nerve) s += mOf(sit, k, true) * (g[k] - DUELS.MOD_REF);
+  for (const k of mods) if (k !== 'composure' || nerve) s += mOf(sit, k, true) * (g[k] - levelG(g));
   return s;
 }
 

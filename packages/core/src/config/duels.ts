@@ -26,10 +26,17 @@ export const DUELS = {
   K: 0.028,
   /** Torchance: Gewicht Schütze gegen Torhüter und Bedrängnis je 20 Punkte (exp-Form). 0,08: Labor Liga 1 Tag 39 +1 Stärkepunkt 65,7 %, +3 87,5 % (P-29 Schritt 5); Spanne 0,03–0,3 */
   K_G: 0.08,
-  /** Nullpunkt der Modifikatoren (= `K08.ATTR_REF`): Modifikator 140 verschiebt nichts. Fester Bezug, keine Stellschraube */
+  /** Fester Bezugswert (= `K08.ATTR_REF`) für Duelle gegen einen festen Wert (Abseits) und den Aussetzer des Torhüters. Keine Stellschraube */
   MOD_REF: 140,
   /**
-   * Grundwert m je Modifikator: Punkte des effektiven Werts je Punkt Modifikator über MOD_REF (E4). Spanne 0–1.
+   * Nullpunkt der Modifikatoren = eigenes Niveau des Spielers: Durchschnitt dieser Primärwerte (Feldspieler) bzw. der Torhüter-Primärwerte.
+   * Ein Kopfwert über dem eigenen Können verbessert, darunter verschlechtert; die Wirkung je Punkt (m) bleibt. Damit wirken Modifikatoren
+   * in jeder Liga gleich – vorher fester Nullpunkt 140, der in tiefen Ligen den Schützen stärker bremste als den Torhüter (T-14 E2.24)
+   */
+  LEVEL_F: ['skating', 'agility', 'puckHandling', 'passing', 'shotPower', 'shotAccuracy', 'faceoffs', 'defPositioning', 'stickChecking', 'bodyChecking', 'shotBlocking', 'strength'],
+  LEVEL_G: ['reflexes', 'positioning', 'agility', 'glove', 'blocker', 'lowShots', 'reboundControl'],
+  /**
+   * Grundwert m je Modifikator: Punkte des effektiven Werts je Punkt Modifikator über dem eigenen Niveau (E4, T-14 E2.24). Spanne 0–1.
    * Startwerte aus der Wirkungskarte (P-29 Schritt 5, `docs/t14-daten/wirkungskarte.md`): Spielintelligenz groß, Antizipation, Nervenstärke und Einsatz klein (Abwehr: Antizipation groß über die Häufigkeit).
    */
   M: { hockeyIQ: 0.7, anticipation: 0.3, composure: 0.2, workRate: 0.3 } as Record<string, number>,
