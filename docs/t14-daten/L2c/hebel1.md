@@ -33,3 +33,9 @@ Cloud, Spiel-Labor, Spieltag 39, neutral, 1.500 Spiele je Liga.
 | +3 Stärkepunkte | 89,5 % | 83,8 % | 89,8 % |
 
 Liga 1 im Ziel bis auf 10+ (8,5 %) und Stärkekurve (+1 Punkt zu steil). Liga 2 und 3 jetzt knapp unter dem Torziel; Liga 2 mit flacherer Stärkekurve.
+
+## Ligen-Unterschied: Ursache (18.12.2026, 20:15)
+
+- Die Engine hat keine Liga-Parameter; Unterschiede kommen aus den Kadern. Kaderwerte (3 Welten, Saisonstart): Stärke 12,6 / 10,1 / 8,4, Streuung zwischen den Teams 1,09 / **0,73** / 1,05; Kopfwerte im Schnitt ≈ 120 / 94 / 78.
+- **Stärkekurve Liga 2 flacher:** wahrscheinlich Messeffekt der engen Liga (kleine Streuung) → Schicht 4.
+- **Weniger Tore in Liga 2/3:** Modifikatoren zählen gegen den festen Bezugspunkt `DUELS.MOD_REF` 140. In tiefen Ligen liegen die Kopfwerte weit darunter; wo die Seiten ungleiche m haben (Schütze Nervenstärke 0,2 gegen Torhüter Konzentration 0,07), verliert die Seite mit größerem m. Gegentest Liga 3 mit `MOD_REF` 80 (nur Diagnose): Tore 5,65 → 5,99, Schüsse 27,0 → 28,2 – praktisch Liga-1-Niveau. Ursache bestätigt.
