@@ -336,6 +336,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - **E2.18** (Matthias 18.12.2026): Konter eingebaut – Manndeckung gegen das Spiel über die blaue Linie (`K08_DZ_SC.man.linie` 0,2), Tempo gegen aggressiven Forecheck im Aufbau (`K08.TEMPO_FC`), Über-/Unterzahl-Formationen stärker gespreizt (`ST_MASTERY` 1,5). Einstieg gegen Gap bleibt. Härte = mehr gewonnene Zweikämpfe gegen mehr Strafen (so gewollt, wirkt schon).
   - **E2.19** (Matthias 18.12.2026): Taktik wirkt über zwei Wege – die Formation selbst (feste Vorteile der Tabellen) und die provozierten Duelle, die zum Kader passen. Zielbild etwa **50/50**; so kann ein bei den Werten unterlegener Gegner über die Taktik ausgleichen (Obergrenze je Zelle ± 8 nach E2.17). Prüfung des Kader-Anteils: Messung „Kader-Profil gegen Taktik“ in 2b.
   - **E2.20** (Matthias 18.12.2026): **Passiver Forecheck kontert den Steilpass** (`K08.BO_INT.stretch.passive` +0,45; Kreuztabelle 2: Steilpass gegen passiv 60 %). Vorgehen Schicht 2b Schritt für Schritt: erst die reine Kreuztabelle kalibrieren, danach die Wechselwirkung mit den Kadern (E2.19).
+  - **E2.21** (Matthias 18.12.2026): Tempo gegen aggressiven Forecheck gespreizt (`TEMPO_FC` langsam +0,3, hoch −0,3) – Kette langsam > hoch > aggressiv > langsam; passiver Forecheck macht die neutrale Zone dicht (`NZ_INT` passiv +0,2, aggressiv −0,2 auf den Einstieg des Gegners).
 - **E2.4 Taktik:**
   - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
   - Konter über Kreuz bleiben.
