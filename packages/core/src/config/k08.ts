@@ -100,7 +100,7 @@ export const K08 = {
   /** TSCALE: Zeit je Spielzug ×TSCALE (0,7–1,1). Eichung im Spiel 07.12.2026: 0,8 → 0,9 (Welten mit Spielertypen, mehr hohes Tempo als im Prototyp): Tore L1/L2/L3 6,3/5,9/5,9, Bullys 58–62.
    * `TSCALE` **Heikel:** wirkt schief (×0,75 → +1,8 bis +2,3 Tore und +20–25 Punkte 10+-Spiele; ×1,25 → nur −1,0 bis −1,5); `THR` und `TSCALE` verstärken sich; −0,01 bei `THR` ≈ +0,11 Tore und +1 Punkt 10+-Spiele. Nur in kleinen Schritten, immer mit `simlab` über alle drei Ligen (T-12 B15). Muss größer 0 sein, sonst steht die Uhr (T-12 B13).
    */
-  CLOCK: 3600, TSCALE: 0.9,
+  CLOCK: 3600, TSCALE: 1.0, // 0,9 → 1,0 (T-14 E2.23): Liga 1 Tore 6,76 → 5,96, Schüsse 31 → 28, Verlängerung 16 → 20 %
   T_FACEOFF: 3, T_BREAKOUT: 7, T_NEUTRAL: 5, T_LOOSE: 4,
   T_SCENE: { ecke: 5, kreisen: 4, linie: 2.5, slotpass: 1.5, quer: 1.5, torraum: 4 } as Record<string, number>,
   /** Jede Szene läuft mit eigener Zeit auf der Uhr (A-14) */
