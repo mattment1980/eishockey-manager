@@ -346,6 +346,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - **E2.28** (Matthias 18.12.2026): Spielstand-Effekt – wer mit 3+ Toren führt, spielt langsames Tempo und nimmt Einsatz nur im Angriff heraus, die Abwehr bleibt voll; das Anrennen des Zurückliegenden bleibt („soll Spaß machen“). Liga 1: 10+ 10,9 → 8,9 %, Verlängerung 20,1 %, 1 Tor Unterschied 43,9 % (`t14-runde` 16ebeb2, Daten `t14-daten/L2c/hebel1.md`). **O-73** war ein Messfehler im Test (totes Feld `condition.fitness`), erledigt. Strafen `PEN` 0,0145: 6,9 Strafminuten je Team. 10+ bleibt knapp über dem Ziel (8,9 gegen 7 %) → mit E2.5 (DEL-Werte) prüfen.
   - **E2.5 erledigt** (Matthias 18.12.2026): DEL-Bänder in einem anderen Chat bestätigt; die Zielwerte bleiben, wie sie sind.
   - **E2.29** (Matthias 18.12.2026, O-50): Deckel der Abwehrform und der Falle (1,2) entfernt – griffen ab Eingespieltheit 88, in gespielten Saisons bei allen Teams (89–97), Taktikfuchs ohne Wirkung. Skala gestreckt (`FAM_DZ_SPAN`, `TRAP_SPAN` 40 → 44): Eingespieltheit 93 = 1,2 wie bisher. Prüfung im gebündelten Lauf.
+  - **E2.30** (Matthias 18.12.2026, 22:16): 10+-Spiele akzeptiert, Ziel höchstens 10 % in allen Ligen (heute ≈ 9 %). Bully mit kleiner Wirkung akzeptiert (E2.13). Beides kein offener Rest mehr.
 - **E2.4 Taktik:**
   - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
   - Konter über Kreuz bleiben.
