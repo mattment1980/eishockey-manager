@@ -1,0 +1,18 @@
+# T-14 Schicht 2c/2d – Ausgangslage und Hebel fürs Torniveau (18.12.2026)
+
+Stand `t14-runde` c673c54 (Code wie fb59c69). Cloud, Spiel-Labor Liga 1, Spieltag 39, neutral, 4 Welten × 2.000 Spiele gepaart.
+
+| Kennzahl | Ausgang | THR 0,68 → 0,74 | TSCALE 0,9 → 1,0 | SHOT_BASE 0,06 → 0,053 | SHOT_DANGER 0,022 → 0,018 | Ziel |
+|---|---|---|---|---|---|---|
+| Tore je Spiel | 6,76 | 6,10 | **5,96** | 6,24 | 6,28 | 5,6–6 |
+| Schüsse je Team | 31,4 | 27,6 | 28,3 | 31,4 | 31,4 | – |
+| Verlängerung | 16,3 % | 19,0 | **19,6** | 18,1 | 18,1 | 20–25 |
+| 1 Tor Unterschied | 37,3 % | 41,1 | 40,9 | 39,6 | 38,6 | 41–47 |
+| 3+ Tore Unterschied | 40,2 % | 36,3 | 37,6 | 39,5 | 41,3 | 33–39 |
+| 10+ Tore | 15,9 % | 9,4 | 9,2 | 10,8 | 12,8 | ≤ 7 |
+| +1 Stärkepunkt | 67,3 % | 67,5 | 66,5 | 66,6 | **65,8** | 64–66 |
+| +3 Stärkepunkte | 89,7 % | 90,0 | 88,7 | 88,8 | **87,7** | 85–88 |
+
+- `THR` = Punkte, die ein Angriff sammeln muss, bevor geschossen wird (höher = später, weniger Schüsse). `TSCALE` = Spielzeit je Spielzug (höher = weniger Spielzüge je 60 Minuten). `SHOT_BASE` = Grund-Torchance je Schuss. `SHOT_DANGER` = Zuschlag für gefährliche Chancen.
+- Bester Einzelhebel: `TSCALE` 1,0 – alle Torniveau-Kennzahlen bewegen sich ins Ziel oder nahe dran, Schüsse realistisch 28. 10+-Spiele bleiben bei 9 %. Die Stärkekurve flacht am meisten über `SHOT_DANGER` ab.
+- Hinweis aus `config/k08.ts`: `THR` und `TSCALE` wirken schief – nur in kleinen Schritten und über alle drei Ligen prüfen.
