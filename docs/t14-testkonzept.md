@@ -261,14 +261,14 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 **Vier Blöcke in fester Reihenfolge:**
 
 - **2a Spielerwerte:** Wirkung je Wert und Position (Sturm, Abwehr, Torhüter), normale Schwankung und Extreme.
-- **2b Taktik:** einebnen (B22), tote Wahlen (B23), Eingespieltheit über 90 (B24, Rest O-50).
+- **2b Taktik:** einebnen (B22), tote Wahlen (B23), Eingespieltheit über 90 (B24, Rest O-50), Offenheit und Bilanz der Spielstile gegen DEL (O-76).
 - **2c Stärkekurve:** Favorit +1/+3, Abnahmetest Abwehr (B21 nachprüfen).
 - **2d Torniveau und Spielbild:** zuletzt, weil `THR` heikel ist (B15) und 2b das Torniveau verschiebt.
 
 ### 1 Fragen
 
 - **2a:** Welche Werte wirken groß, klein oder gar nicht, je Position? Passt das zur Eishockey-Logik?
-- **2b:** Gibt es eine Taktik oder Kombination, die immer gewinnt? Welche Wahl bleibt ohne Folge?
+- **2b:** Gibt es eine Taktik oder Kombination, die immer gewinnt? Welche Wahl bleibt ohne Folge? Verschiebt ein Spielstil Tore für und gegen in DEL-Größe (offen/geschlossen), ohne die Bilanz zu kaufen?
 - **2c:** Wie stark entscheidet die Kaderstärke ein Spiel? Kann die Abwehr ein Spiel gewinnen?
 - **2d:** Sieht ein Spiel aus wie DEL? Gemeint sind Torzahl, Spannung, Verlängerung, Heimvorteil und Überzahl.
 
@@ -278,6 +278,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 - **Neu:**
   - Einfluss je Spielwert (2a);
   - beste Option und Kombination gegen den Standard (2b);
+  - je Spielstil gegen eine gemischte Liga: Offenheit (Tore für + gegen) und Bilanz (für − gegen) (2b, O-76);
   - Abnahmetest Abwehr 48–52 % (2c);
   - Überzahlquote 17–22 %, Strafminuten 6–9 je Team, Tore ins leere Tor 0,3–0,5 (2d; bisher nur in `kalibrierung.md`).
 - **E2.2 Stärkekurve – zwei Zielwerte:**
@@ -334,6 +335,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - Konter über Kreuz bleiben.
   - Tote Wahlen bleiben für R-1 stehen; P-11 ordnet sie neu.
   - Den Deckel `FAM_DZ_MAX`/`TRAP_MAX` ohne Deckel messen. Wird es ohne ihn nicht absurd, fällt er weg (keine Hilfsgröße).
+  - **Spielstile gegen DEL (O-76, Vorschlag, mit Matthias festlegen):** Ein Stil verschiebt die Tore je Spiel (für + gegen) gegenüber Standard um höchstens ≈ ±0,3–0,5 (DEL: echte Streuung der Offenheit ≈ 0,2–0,3; heute 5,3–7,0) und bringt gegen eine gemischte Liga höchstens ≈ ±0,1 Tore Bilanz (heute −0,39 Schnell bis +0,21 Offensiv). Offen und geschlossen soll es geben, Vorteile nur gegen passende Gegner. Messen mit Standard-Taktik als Basis bzw. ≥ 8 Welten, weil die zugelosten Stile das Torniveau einer Liga verschieben. Daten: `t14-daten/taktik/spielstile-gegen-del.md`.
 
 ### 5 Einfrieren
 
@@ -354,7 +356,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 - **Hierher:**
   - B19/B20 (messen in 2a, Anzeige in Schicht 8);
   - B21 nachprüfen;
-  - B22, B23, B24, O-43, O-42;
+  - B22, B23, B24, O-43, O-42, O-76;
   - Rest von O-50;
   - Labor-Teil von O-51;
   - O-60 (2c, dazu 4);
