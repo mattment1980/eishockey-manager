@@ -125,8 +125,9 @@ Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“ (je Situation ein Blatt). Ge
 | Laufen |  |  |  |  |  |  |  |  | 0,3 (18.12., T-14 E2.11) |  |
 | Schusskraft | 0,2 | 0,6 |  | 0,3 |  |  |  |  |  |  |
 | Schussgenauigkeit | 0,6 | 0,4 | 0,3 | 0,4 | 0,2 | 1 | 0,5 |  |  |  |
-| Stellungsspiel |  |  | 0,2 |  | 0,2 |  | 0,1 | 0,3 |  | 0,6 |
-| Stockcheck |  |  |  |  |  |  |  |  |  | 0,4 |
+| Stellungsspiel |  |  | 0,2 |  | 0,2 |  | 0,1 | 0,3 |  | 0,4 (18.12., vorher 0,6) |
+| Stockcheck |  |  |  |  |  |  |  |  |  | 0,3 (18.12., vorher 0,4) |
+| Körpercheck |  |  |  |  |  |  |  |  |  | 0,3 (18.12., T-14 E2.12) |
 | Schüsse blocken |  |  |  |  |  |  |  | 0,7 |  |  |
 | Kraft |  |  | 0,2 |  | 0,4 |  |  |  |  |  |
 | Mod. Antizipation |  |  |  |  | x |  |  | x |  | x |
