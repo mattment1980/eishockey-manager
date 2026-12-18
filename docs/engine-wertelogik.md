@@ -172,16 +172,16 @@ Spalten 1–4 und 6: Torhüter gegen den Schützen (Blatt Schuss, „Schütze �
 
 | Wert | Normaler Schuss | Nach Quer-/Slotpass | Nachschuss | Torraum | Abpraller vermeiden | Penalty | Aufbau | Dump-in/Icing |
 |---|---|---|---|---|---|---|---|---|
-| Reflexe | 0,3 | 0,4 | 0,5 | 0,2 | | 0,4 | | |
+| Reflexe | 0,3 | 0,55 (18.12., vorher 0,4) | 0,6 (18.12., vorher 0,5) | 0,2 | | 0,4 | | |
 | Stellungsspiel | 0,45 | | | 0,5 | | 0,3 | | |
-| Beweglichkeit | | 0,35 | 0,3 | | | 0,3 | | |
+| Beweglichkeit | | 0,2 (18.12., vorher 0,35) | 0,2 (18.12., vorher 0,3) | | | 0,3 | | |
 | Schussseite | 0,25 | 0,25 | 0,2 | 0,3 (tief) | | | | |
 | Abpraller | | | | | 1,0 | | | |
 | Mod. Konzentration | x | x | x | x | x | | | |
 | Mod. Nervenstärke | x | x | x | x | | x | | |
 | Hilfe-Mod. Puckspiel | | | | | | | x | x |
 
-**Abpraller** (Variante a): Duell Torhüter (Abpraller) gegen die **Schusskraft des Schützen** – harte Schüsse prallen eher ab. Die mittlere Abprallquote bleibt Lage-Größe; `RB_CTRL`/`RB_DANGER` als eigene Faktoren fallen weg.
+**Abpraller** (Variante a): Duell Torhüter (Abpraller) gegen die **Schusskraft des Schützen** – harte Schüsse prallen eher ab. Die mittlere Abprallquote bleibt Lage-Größe; `RB_CTRL`/`RB_DANGER` als eigene Faktoren fallen weg. Seit 18.12.2026 rechnet das Abpraller-Duell im Maßstab `K_G` (T-14 E2.14).
 
 ### E4 Form der Modifikatoren (Matthias 17.12.2026)
 
