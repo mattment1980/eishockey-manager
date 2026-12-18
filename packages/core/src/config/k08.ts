@@ -168,12 +168,12 @@ export const K08 = {
    * Spielstand-Effekt (P-22 T-5, Matthias 12.12.2026), für alle Mannschaften unabhängig von der Moral: Wer zurückliegt, geht ins Risiko –
    * je Tor Rückstand (höchstens PUSH_MAX) TRAIL_OFF mehr in eigenen Angriffsduellen und TRAIL_DEF weniger in eigenen Abwehrduellen
    * (trifft öfter, fängt sich eher Konter). Wer ab LEAD_RELAX_FROM Toren führt, nimmt je Tor ab dort LEAD_RELAX Einsatz heraus
-   * (Angriff; in der Abwehr LEAD_RELAX_DEF). Einheit wie der übrige Mannschaftsdruck (Zuschlag im Duell). Spannen: TRAIL_OFF 0–0,08, TRAIL_DEF 0–0,05, LEAD_RELAX 0–0,05.
+   * (Angriff; in der Abwehr LEAD_RELAX_DEF, seit T-14 E2.28 0: die Abwehr bleibt voll). Einheit wie der übrige Mannschaftsdruck (Zuschlag im Duell). Spannen: TRAIL_OFF 0–0,08, TRAIL_DEF 0–0,05, LEAD_RELAX 0–0,05.
    */
   /** 0,03 / 0,015 / 0,02 → 0,05 / 0,015 / 0,04 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Liga 1 Ein-Tor-Spiele 37,3 %, 3+ Tore 41,0 % (DEL 39,6 / 37,9) */
-  TRAIL_OFF: 0.05, TRAIL_DEF: 0.015, LEAD_RELAX: 0.04, LEAD_RELAX_DEF: 0.04, LEAD_RELAX_FROM: 3,
-  /** Wer mit so vielen Toren führt, spielt langsames Tempo (Trainer stellt um, wie der Forecheck bei Rückstand); 0 = aus. Spanne 0 oder 2–5 (T-14 2d) */
-  LEAD_SLOW_FROM: 0,
+  TRAIL_OFF: 0.05, TRAIL_DEF: 0.015, LEAD_RELAX: 0.04, LEAD_RELAX_DEF: 0, LEAD_RELAX_FROM: 3,
+  /** Wer mit so vielen Toren führt, spielt langsames Tempo (Trainer stellt um, wie der Forecheck bei Rückstand); 0 = aus. Spanne 0 oder 2–5 (T-14 E2.28) */
+  LEAD_SLOW_FROM: 3,
   /**
    * Heimvorteil: einziger Umrechner vom Heimvorteil aus Halle und Stimmung (`homeEdge`, Zuschauerformel 0–≈0,05; Rückfall `C.HOME`)
    * in den Zuschlag des Heimteams im Duell. Ein Regler für die Stärke des Heimvorteils im Spiel. Spanne 0–1,2 (T-12 B17)

@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 18.12.2026 T-14 E2.28 (Matthias): Spielstand-Effekt – wer mit 3+ Toren führt, stellt auf langsames Tempo (`K08.LEAD_SLOW_FROM` 3, neu) und nimmt Einsatz nur noch im Angriff heraus (`K08.LEAD_RELAX_DEF` 0, neu; vorher wie Angriff 0,04). Anrennen des Zurückliegenden bleibt. Liga 1: 10+ 10,9 → 8,9 %, Verlängerung 18,5 → 20,1 %, 1 Tor Unterschied 42,6 → 43,9 %, Tore 6,12 → 6,05.
 - 18.12.2026 T-14 O-73: Messfehler, kein Engine-Fehler. Test „erste Reihe verliert mehr“ rechnete den Verlust gegen das tote Feld `condition.fitness` (≈ 97) statt gegen die Fitness vor dem Spiel (`fitnessOf`, Kondition × Frische ≈ 71–76). Richtig gemessen (60 Spiele): Eiszeit 1.–4. Reihe 22,4 / 18,6 / 11,2 / 7,0 min, Tankverlust 5,3 / 5,0 / 3,1 / 2,0. Test korrigiert.
 - 18.12.2026 T-14 Schicht 2d (Matthias): `K08.PEN` 0,012 → 0,0145. Anlass: Strafminuten 5,8 je Team unter Ziel 6–9; erwartet ≈ 7, dazu ≈ +0,2 Tore je Spiel über Überzahl (wird mit der Bündelmessung geprüft).
 - 18.12.2026 T-14 Schicht 2c (E2.24, Matthias): Nullpunkt der Modifikatoren = eigenes Niveau des Spielers (Durchschnitt der Primärwerte `DUELS.LEVEL_F` bzw. `LEVEL_G`, im Spiel × Zustandsfaktor) statt fester 140. Grund: Der feste Nullpunkt bremste in tiefen Ligen den Schützen (Nervenstärke m 0,2) stärker als den Torhüter (Konzentration 0,07) – Liga 3 mit Nullpunkt 80 (Diagnose): Tore 5,65 → 5,99. Wirkung je Punkt (m) unverändert, Wirkungskarte praktisch gleich. `MOD_REF` bleibt nur für Abseits und Aussetzer.
