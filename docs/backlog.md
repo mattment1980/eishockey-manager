@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-18). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-30, K-20, I-58, B-34, A-63, O-77, T-16.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-30, K-20, I-58, B-34, A-64, O-77, T-16.
 
 ## Releases
 
@@ -57,6 +57,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 ### Nach R1
 
 - **P-11** Taktik & KI-Trainer: Taktik-Oberfläche (K-03) und KI-Trainer (K-16) · L · C — auf Release 2 verschoben (Matthias 15.12.2026: zuerst eine spielfähige Version) – Paket mit K-03, K-16 und B16 (Verlängerung, mit I-52). B22 und B23 sind herausgenommen und gehen in die Test- und Kalibrierrunde T-14 Schicht 2 (Matthias 15.12.2026). Bekannte Lücke in R-1: Verlängerung fast Münzwurf (B16); KI wählt die Taktik nicht nach Gegner. Vor dem Start Triage und Konzept-Runde; danach Nachkalibrierung des Einzelspiels (T-14 Schicht 2–4) *(Claude)*
+  - **A-63** Taktik Kader-Fit im Spielaufbau und für schnelle Kader: Beim Aufbau zählt der Kader weniger als die Formation (Kader-Spanne 1–3 gegen Formation 3,5; Kraftteam profitiert nicht von der Bande, Tempoteam kaum vom Tragen); ein Tempoteam findet keine passende Taktik (T-14 Messung Kader gegen Taktik) · M · B — in P-11: Aufbau-Gewichte und eine Taktik für schnelle Kader, Ziel 50/50 wie Angriffszone (E2.19) *(Claude)*
   - **K-03** Taktik-Oberfläche: Taktik-Training, Gegnertaktik im Live-Spiel, Wechsel in Pausen, Beherrschung als Stufe · M–L · C — Konzept abschließen (erst unter der Haube, dann Oberfläche als ein Paket); T-01 entfernt (Matthias 09.12.2026); T-12 B16/B22/B23 aufnehmen (docs/engine-vollpruefung-aktionen.md, Matrizen docs/engine-vollpruefung-daten/phase-4/auswertung.md) *(Matthias)*
     - **I-01** Spielertypen aus Attributen (Sniper, Spielmacher, Abwehrturm …), rein darstellend · M · C — mit K-03 konzipieren *(Matthias)*
     - **I-02** Tagesform sichtbar machen (Vorbericht, Ticker, Kommentar ohne Zahlen) · S–M · C — mit K-03 konzipieren *(Matthias)*
