@@ -149,8 +149,9 @@ function applyRuleEffects(g: Game, tm: TK) {
     }
   }
   if (R.baseFs[3] === 0 && shares[3] > 0) { const s = shares.slice(0, 3); const t = s.reduce((x, y) => x + y, 0); shares = [...s.map((x) => x / t), 0]; }
-  // Umstellung des Trainers (Forecheck bei Rückstand) bleibt erhalten
+  // Umstellungen des Trainers (Forecheck bei Rückstand, Tempo bei klarer Führung) bleiben erhalten
   if (tm.adjusted) tac.forecheckIntensity = 'aggressive';
+  if (tm.slowed) tac.tempo = 'slow';
   tm.tac = tac;
   tm.lineOz = oz ? R.baseOz.map(() => oz!) : [...R.baseOz];
   tm.lineDz = dz ? R.baseDz.map(() => dz!) : [...R.baseDz];

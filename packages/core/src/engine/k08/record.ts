@@ -153,6 +153,8 @@ export class Recorder {
     this.proto('umstellung', side, { art, anlass, ...extra });
     const txt = art === 'forecheck_aggressiv' ? `${tm.shortName} stellt um: Forecheck jetzt aggressiv.`
       : art === 'forecheck_zurueck' ? `${tm.shortName} nimmt den Druck im Forecheck wieder heraus.`
+        : art === 'tempo_langsam' ? `${tm.shortName} nimmt Tempo heraus und verwaltet die Führung.`
+          : art === 'tempo_zurueck' ? `${tm.shortName} zieht das Tempo wieder an.`
         : `${tm.shortName} stellt die Abwehr auf das Angriffsspiel des Gegners ein.`;
     this.tick('coach', txt, side);
   }

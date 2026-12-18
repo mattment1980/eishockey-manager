@@ -239,6 +239,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.TRAIL_DEF', 'Spielstand: Lücken in der Abwehr je Tor Rückstand', 0, 0.05, 0.005, 'P-22 T-5: Abschlag in eigenen Abwehrduellen je Tor Rückstand – Konter'),
   P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX', 'Spielstand: Zurückschalten je Tor klarer Führung', 0, 0.05, 0.005, 'P-22 T-5: Abschlag in Angriff und Abwehr je Tor Führung ab LEAD_RELAX_FROM'),
   P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX_FROM', 'Spielstand: Zurückschalten ab Führung (Tore)', 2, 5, 1, 'P-22 T-5: ab so vielen Toren Führung nimmt eine Mannschaft Einsatz heraus'),
+  P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX_DEF', 'Spielstand: Zurückschalten in der Abwehr je Tor klarer Führung', 0, 0.05, 0.005, 'T-14 2d: Abschlag in Abwehrduellen je Tor Führung ab LEAD_RELAX_FROM'),
+  P('Zustand im Spiel (P-22)', 'K08.LEAD_SLOW_FROM', 'Spielstand: langsames Tempo ab Führung (Tore, 0 = aus)', 0, 5, 1, 'T-14 2d: Trainer stellt bei klarer Führung auf langsames Tempo'),
   P('Fitness und Belastung (P-25)', 'LOAD.BASE_MIN', 'Kondition: Grundniveau bei Ausdauer 1', 45, 65, 1, 'P-25 F12: Kondition ohne Training bei der niedrigsten Ausdauer'),
   P('Fitness und Belastung (P-25)', 'LOAD.BASE_SPAN', 'Kondition: Spanne des Grundniveaus bis Ausdauer 20', 10, 30, 1, 'P-25 F12: so viel höher liegt das Grundniveau bei Ausdauer 20'),
   P('Fitness und Belastung (P-25)', 'LOAD.BASE_GOALIE', 'Kondition: Grundniveau Torhüter', 55, 75, 1, 'P-25 F27 b: festes Grundniveau für alle Torhüter'),

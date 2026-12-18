@@ -33,7 +33,7 @@ const st = (k: StateKind, s: Side | null, p = 0, q?: St['q']): St => ({ k, s, p,
 export function scoreEffect(d: number): { off: number; def: number; trail: number; relax: number } {
   const trail = Math.min(K08.PUSH_MAX, Math.max(0, d));
   const relax = Math.max(0, -d - K08.LEAD_RELAX_FROM + 1);
-  return { off: K08.TRAIL_OFF * trail - K08.LEAD_RELAX * relax, def: -K08.TRAIL_DEF * trail - K08.LEAD_RELAX * relax, trail, relax };
+  return { off: K08.TRAIL_OFF * trail - K08.LEAD_RELAX * relax, def: -K08.TRAIL_DEF * trail - K08.LEAD_RELAX_DEF * relax, trail, relax };
 }
 
 export class Game {
@@ -184,6 +184,15 @@ export class Game {
     } else if (!want && T.adjusted) {
       T.tac = { ...T.tac, forecheckIntensity: T.adjusted as typeof T.tac.forecheckIntensity }; T.adjusted = null;
       this.rec.coach(i, 'forecheck_zurueck', 'ausgleich_oder_fuehrung');
+    }
+    // Klare Führung: Tempo herausnehmen (T-14 2d)
+    const slow = K08.LEAD_SLOW_FROM > 0 && -d >= K08.LEAD_SLOW_FROM;
+    if (slow && !T.slowed) {
+      T.slowed = T.tac.tempo; T.tac = { ...T.tac, tempo: 'slow' };
+      this.rec.coach(i, 'tempo_langsam', 'fuehrung');
+    } else if (!slow && T.slowed) {
+      T.tac = { ...T.tac, tempo: T.slowed as typeof T.tac.tempo }; T.slowed = null;
+      this.rec.coach(i, 'tempo_zurueck', 'fuehrung_kleiner');
     }
     if (T.ctraits.has('taktikfuchs') && Math.floor(per) > T.foxPer) {
       T.foxPer = Math.floor(per);
