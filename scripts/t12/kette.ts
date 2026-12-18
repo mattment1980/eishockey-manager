@@ -6,7 +6,7 @@
  */
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -39,7 +39,17 @@ let bundleP: Promise<string> | null = null;
 const getBundle = () => (bundleP ??= makeBundle());
 async function makeBundle(): Promise<string> {
   let bundle = '';
-  const h = createHash('sha1').update(readFileSync(join(ROOT, 'scripts/t12/worker.ts'))).update(readFileSync(join(ROOT, 'scripts/t12/lib.ts'))).update(readFileSync(join(ROOT, 'scripts/t12/edge.ts'))).digest('hex').slice(0, 8);
+  // Schlüssel über das Werkzeug UND den Spielcode (core, data, sim, schema): sonst rechnet ein altes Bündel nach einer Engine-Änderung weiter (B-33)
+  const hash = createHash('sha1');
+  for (const f of ['scripts/t12/worker.ts', 'scripts/t12/lib.ts', 'scripts/t12/edge.ts', 'scripts/t12/labparams.ts']) hash.update(readFileSync(join(ROOT, f)));
+  const walk = (dir: string): void => {
+    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) walk(p); else if (e.name.endsWith('.ts') || e.name.endsWith('.json')) hash.update(p).update(readFileSync(p));
+    }
+  };
+  for (const pkg of ['core', 'data', 'sim', 'schema']) walk(join(ROOT, 'packages', pkg, 'src'));
+  const h = hash.digest('hex').slice(0, 12);
   bundle = join(ROOT, 'node_modules/.cache', `t12-worker-${h}.mjs`);
   mkdirSync(dirname(bundle), { recursive: true });
   if (!existsSync(bundle)) await build({ entryPoints: [join(ROOT, 'scripts/t12/worker.ts')], bundle: true, platform: 'node', format: 'esm', outfile: bundle, logLevel: 'warning' });
