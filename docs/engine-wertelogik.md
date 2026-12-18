@@ -215,6 +215,10 @@ Heute zählte jeder Wert über dem eigenen Schnitt eines Spielers extra (Schnitt
 - **Spielertypen** (`K08_TYPES_*`, Weltgenerator): beim Bau nur prüfen, ob die Typ-Stärken zur Tabelle passen.
 - **Gesamtstärke** `OVERALL_W`: in P-29 nicht ändern (T-14 Schicht 8); festhalten, wie sie sich aus der Tabelle ableiten lässt (Wirkungskarte).
 
+### E8 Pass öffnet den Schuss (Matthias 18.12.2026, T-14 E2.10)
+
+Nach gewonnener Pass-Szene (Querpass, Pass in den Slot, Pass an die blaue Linie) geht der Passgeber in die Bedrängnis des Schützen ein: Angriffsseite = (1 − `PASS_OPEN`) × Schütze (`press.att`) + `PASS_OPEN` × Passgeber (`press.pass`: Passen 1,0, Mod. Spielintelligenz); `PASS_OPEN` 0,5. Grund: Passen wirkte sonst nur in Pass-Duellen, deren Sieg ≈ 0,05 Tore wert ist, die Bedrängnis wirkt direkt auf die Torchance. Schießt der Passgeber selbst, zählt nur der Schütze.
+
 ## Rechenweg (gebaut, P-29 Schritte 1–5)
 
 **Ort:** Tabelle `core/src/config/duels.ts` (`DUEL_TABLE`, `GOALIE_TABLE`, `GOALIE_HELP`, Regler `DUELS`), Rechenweg `core/src/engine/k08/duel.ts`. Bei eingeschaltetem Schalter `P29` liest die Engine Spielwerte nur dort (Test in `tests/engine.test.ts`); Ausnahmen sind die eigenen Aufgaben Ausdauer (Tank) und Disziplin (Strafen).
