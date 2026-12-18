@@ -120,8 +120,9 @@ Arbeitsblatt: Claude-Sheet „P-29 Duell-Tabelle“ (je Situation ein Blatt). Ge
 
 | Wert | Schütze Slot | Schütze Linie | Schütze Netzfront | Schütze Kreisen | Nachschuss | Vorbeischießen | Block: Schütze | Block: Blocker | Bedrängnis: Schütze | Bedrängnis: Deckender |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Beweglichkeit | 0,2 |  |  |  | 0,2 |  | 0,2 |  | 0,5 |  |
-| Puckführung |  |  | 0,3 | 0,3 |  |  | 0,2 |  | 0,5 |  |
+| Beweglichkeit | 0,2 |  |  |  | 0,2 |  | 0,2 |  | 0,3 (18.12., vorher 0,5) |  |
+| Puckführung |  |  | 0,3 | 0,3 |  |  | 0,2 |  | 0,4 (18.12., vorher 0,5) |  |
+| Laufen |  |  |  |  |  |  |  |  | 0,3 (18.12., T-14 E2.11) |  |
 | Schusskraft | 0,2 | 0,6 |  | 0,3 |  |  |  |  |  |  |
 | Schussgenauigkeit | 0,6 | 0,4 | 0,3 | 0,4 | 0,2 | 1 | 0,5 |  |  |  |
 | Stellungsspiel |  |  | 0,2 |  | 0,2 |  | 0,1 | 0,3 |  | 0,6 |
