@@ -112,9 +112,9 @@ export const K08 = {
   /**
    * Tempo gegen die Forecheck-Intensität des Gegners im Aufbau (Zuschlag aufs Risiko des Aufbauenden, + = schwerer): Wer langsam aufbaut,
    * wird vom aggressiven Forecheck bestraft; hohes Tempo überspielt ihn. Stein-Schere-Papier langsam > hoch > aggressiver Forecheck > langsam.
-   * Spanne je Wert −0,3 bis +0,3 (T-14 E2.18)
+   * Spanne je Wert −0,4 bis +0,4 (T-14 E2.18, E2.21)
    */
-  TEMPO_FC: { slow: { aggressive: 0.15 }, normal: {}, high: { aggressive: -0.1 } } as Record<string, Record<string, number>>,
+  TEMPO_FC: { slow: { aggressive: 0.3 }, normal: {}, high: { aggressive: -0.3 } } as Record<string, Record<string, number>>,
   /**
    * Spielaufbau gegen die Forecheck-Intensität (Zuschlag aufs Risiko des Aufbauenden, + = schwerer), zusätzlich zu `FC_INT`: Ein passiver
    * Forecheck steht tief und macht die Passwege zu – er kontert den Steilpass. Spanne je Wert −0,3 bis +0,6 (T-14 E2.20)
@@ -129,6 +129,11 @@ export const K08 = {
   TRAP_DUMP: -0.1,
   FC_INT: { passive: -0.3, normal: 0, aggressive: 0.3 } as Record<string, number>,
   GAP: { tight: 0.2, medium: 0, loose: -0.2 } as Record<string, number>,
+  /**
+   * Einstieg ins Drittel gegen die Forecheck-Intensität des Gegners (Zuschlag aufs Risiko des Einsteigenden, + = schwerer): Ein passives Team steht
+   * kompakt in der neutralen Zone, ein aggressives ist dort entblößt (seine Stürmer stehen tief). Spanne je Wert −0,4 bis +0,4 (T-14 E2.21)
+   */
+  NZ_INT: { passive: 0.2, normal: 0, aggressive: -0.2 } as Record<string, number>,
   /** Torhüter-Puckspiel stoppt Einwürfe (0,4–1) und hilft im Aufbau (0–0,3) */
   GPUCK: 0.8, GPP_BO: 0.15,
   /** Unterbrechungen: Icing (Anteil der Befreiungen), Abseits (Einstiege), Scheibe raus (Angriffe). → ~55 Bullys je Spiel.

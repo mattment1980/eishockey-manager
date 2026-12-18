@@ -12,7 +12,7 @@ const fix = (set: Record<string, string> = {}): P3Mod => {
   return { k: 'tac', set: rest, ...(pp ? { pp } : {}), ...(pk ? { pk } : {}), fam: 90, rules: 'pullOnly' } as P3Mod;
 };
 const ONLY = process.argv[3] ? process.argv[3].split(',') : null;
-const PAIRS_ALL: [string, string][] = [['breakout', 'forecheck'], ['breakout', 'forecheckIntensity'], ['entry', 'gap'], ['entry', 'forecheck'], ['offensiveZone', 'defensiveZone'], ['pp', 'pk'], ['tempo', 'tempo'], ['tempo', 'forecheckIntensity'], ['physicality', 'physicality']];
+const PAIRS_ALL: [string, string][] = [['breakout', 'forecheck'], ['breakout', 'forecheckIntensity'], ['entry', 'gap'], ['entry', 'forecheck'], ['entry', 'forecheckIntensity'], ['offensiveZone', 'defensiveZone'], ['pp', 'pk'], ['tempo', 'tempo'], ['tempo', 'forecheckIntensity'], ['physicality', 'physicality']];
 const PAIRS = ONLY ? PAIRS_ALL.filter(([x, y]) => ONLY.includes(`${x}×${y}`)) : PAIRS_ALL;
 const out: unknown[] = [];
 for (const [x, y] of PAIRS) for (const o of TAC_OPTIONS[x]) for (const q of TAC_OPTIONS[y])
