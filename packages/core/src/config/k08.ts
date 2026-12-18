@@ -109,6 +109,12 @@ export const K08 = {
   TEMPO: { slow: 1.2, normal: 1.0, high: 0.85 } as Record<string, number>,
   /** Risiko-Zuschlag des Tempos in Pass-Szenen und im Aufbau */
   TEMPO_RISK: { slow: -0.05, normal: 0, high: 0.07 } as Record<string, number>,
+  /**
+   * Tempo gegen die Forecheck-Intensität des Gegners im Aufbau (Zuschlag aufs Risiko des Aufbauenden, + = schwerer): Wer langsam aufbaut,
+   * wird vom aggressiven Forecheck bestraft; hohes Tempo überspielt ihn. Stein-Schere-Papier langsam > hoch > aggressiver Forecheck > langsam.
+   * Spanne je Wert −0,3 bis +0,3 (T-14 E2.18)
+   */
+  TEMPO_FC: { slow: { aggressive: 0.15 }, normal: {}, high: { aggressive: -0.1 } } as Record<string, Record<string, number>>,
 
   // ---------------------------------------------------------------- Aufbau, neutrale Zone, Einwurf
   /** Startpunkte im Angriffsdrittel nach Puckverlust im Aufbau / tief im Drittel / Konter / Einstieg / klarer Einstieg / Einwurf */
@@ -142,7 +148,7 @@ export const K08 = {
   /** Torhüter: Abprallkontrolle macht Abpraller seltener (RB_CTRL) und schwacher Wert gefährlicher (RB_DANGER) */
   RB_CTRL: 3.0, RB_DANGER: 2.0,
   /** Unterzahl-Formation gegen Szene: Wirkung (0,5–1) */
-  ST_MASTERY: 0.75,
+  ST_MASTERY: 1.5,
 
   // ---------------------------------------------------------------- Mannschaft, Form, Spielstand
   /** Tagesform je Team und Torhüter (Standardabweichung) */
@@ -330,7 +336,7 @@ export const K08_DZ_W: Record<string, Record<string, number>> = {
 /** Szene gegen Abwehrform (+ = Vorteil Abwehr). Zuschlag auf das Risiko, Spanne −0,5 bis +0,5 */
 export const K08_DZ_SC: Record<string, Record<string, number>> = {
   zone: { ecke: 0, kreisen: 0, linie: 0, slotpass: 0.1, quer: 0, torraum: -0.1 },
-  man: { ecke: 0.1, kreisen: 0.3, linie: 0, slotpass: 0, quer: -0.3, torraum: 0.1 },
+  man: { ecke: 0.1, kreisen: 0.3, linie: 0.2, slotpass: 0, quer: -0.3, torraum: 0.1 }, // linie 0,2: Manndecker greifen die Linie an (T-14 E2.18)
   swarm: { ecke: 0.05, kreisen: 0.08, linie: -0.15, slotpass: 0.12, quer: 0.08, torraum: 0.12 },
 };
 /** Aufbau: Träger (D = Verteidiger, W = Flügel) und seine Werte. Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */

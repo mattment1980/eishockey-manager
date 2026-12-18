@@ -178,7 +178,7 @@ describe('Spieler auf fremder Position', () => {
     expect(teamStrength(plan, byId)).toBeLessThan(teamStrength(base.plan, byId));
     const a = world.clubs[1].id;
     let gNormal = 0, gSwapped = 0;
-    for (let s = 0; s < 300; s++) { // 300 statt 60: bei 60 Spielen überdeckt die Streuung den Effekt (S-20)
+    for (let s = 0; s < 800; s++) { // 800: bei 300 Spielen kippte der Vergleich nach einer Taktik-Änderung durch Streuung (T-14 E2.18; 2.000 Spiele: Tordifferenz 1.292 gegen 432)
       // Tordifferenz statt nur eigener Tore: robuster gegen Spielstandseffekte (M-07 Kantersieg-Dämpfung)
       const n = simulateMatch({ home: base, away: input(a), seed: s, phase: 'regular', format: fmt }).score;
       const w = simulateMatch({ home: { ...base, plan }, away: input(a), seed: s, phase: 'regular', format: fmt }).score;
