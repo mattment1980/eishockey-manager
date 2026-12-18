@@ -43,7 +43,7 @@ export const DUELS = {
    * Pass öffnet den Schuss: Nach gewonnenem Querpass, Pass in den Slot oder Pass an die blaue Linie zählt der Passgeber zu diesem Anteil mit seiner Spalte `press.pass`
    * auf der Seite des Schützen in der Bedrängnis (Schütze zum Rest mit `press.att`). 0 = Pass wirkt nur im Duell der Szene. Spanne 0–0,6 (T-14 E2.10)
    */
-  PASS_OPEN: 0.5,
+  PASS_OPEN: 0.6,
   /**
    * Angriffspunkte je Einheit des Duell-Ausgangs (K × Vorsprung / 20), wo ein Vorsprung Punkte verschiebt statt ein Duell zu entscheiden:
    * Konter (begrenzt `K08.RUSH_MIN`/`RUSH_MAX`) und Gefahr des Abprallers (begrenzt `K08.RB_DANGER_MIN`/`MAX`). Startwert, Schritt 5; Spanne 1–20
@@ -84,7 +84,7 @@ export const DUEL_TABLE: Record<string, DuelSide> = {
 
   // Angriffsdrittel (E2.3): Angreifer der Szene gegen seinen Deckenden (zu 1 − DZ_MIX Szene, zu DZ_MIX Abwehrform)
   'oz.ecke': S({ strength: 0.65, bodyChecking: 0.35 }, 'workRate'),
-  'oz.kreisen': S({ puckHandling: 0.5, agility: 0.3, skating: 0.2 }),
+  'oz.kreisen': S({ skating: 0.2, agility: 0.2, puckHandling: 0.3, passing: 0.3 }),
   'oz.linie': S({ passing: 0.5, defPositioning: 0.3, skating: 0.2 }, 'hockeyIQ'),
   'oz.slotpass': S({ passing: 0.7, agility: 0.3 }, 'hockeyIQ', 'composure'),
   'oz.quer': S({ passing: 0.7, agility: 0.2, defPositioning: 0.1 }, 'hockeyIQ'),
