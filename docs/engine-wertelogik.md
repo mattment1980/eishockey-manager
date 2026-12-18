@@ -219,7 +219,7 @@ Heute zählte jeder Wert über dem eigenen Schnitt eines Spielers extra (Schnitt
 
 ### E8 Pass öffnet den Schuss (Matthias 18.12.2026, T-14 E2.10)
 
-Nach gewonnener Pass-Szene (Querpass, Pass in den Slot, Pass an die blaue Linie) geht der Passgeber in die Bedrängnis des Schützen ein: Angriffsseite = (1 − `PASS_OPEN`) × Schütze (`press.att`) + `PASS_OPEN` × Passgeber (`press.pass`: Passen 1,0, Mod. Spielintelligenz); `PASS_OPEN` 0,5. Grund: Passen wirkte sonst nur in Pass-Duellen, deren Sieg ≈ 0,05 Tore wert ist, die Bedrängnis wirkt direkt auf die Torchance. Schießt der Passgeber selbst, zählt nur der Schütze.
+Nach gewonnener Pass-Szene (Querpass, Pass in den Slot, Pass an die blaue Linie) geht der Passgeber in die Bedrängnis des Schützen ein: Angriffsseite = (1 − `PASS_OPEN`) × Schütze (`press.att`) + `PASS_OPEN` × Passgeber (`press.pass`: Passen 1,0, Mod. Spielintelligenz); `PASS_OPEN` 0,6 (18.12.2026, zuerst 0,5). Grund: Passen wirkte sonst nur in Pass-Duellen, deren Sieg ≈ 0,05 Tore wert ist, die Bedrängnis wirkt direkt auf die Torchance. Schießt der Passgeber selbst, zählt nur der Schütze.
 
 ## Rechenweg (gebaut, P-29 Schritte 1–5)
 

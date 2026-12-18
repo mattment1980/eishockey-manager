@@ -330,6 +330,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - **E2.12** (Matthias 18.12.2026): Bedrängnis Deckender (`press.def`) Stellungsspiel 0,4 · Stockcheck 0,3 · Körpercheck 0,3 (vorher 0,6 · 0,4). Karte: Sturm Stellungsspiel 10,3 → 7,9 % (klein), Körpercheck 1,7 → 5,2 %; Abwehr Stellungsspiel 21,5 → 17,0 %, Stockcheck 13,8 → 11,5 %, Körpercheck 1,7 → 8,6 %. Gebaut auf `t14-runde`.
   - **E2.13** (Matthias 18.12.2026): Blockduell im Maßstab der Torchance (`K_G` statt `K`). Karte: Schüsse blocken Abwehr 0,6 → 1,4 % (Soll groß, bleibt deutlich darunter – Block verhindert nur einen Schuss von ≈ 0,06 Toren). Gebaut auf `t14-runde`.
   - **E2.14** (Matthias 18.12.2026): Torhüter – Abpraller-Duell im Maßstab `K_G`; nach Quer-/Slotpass Reflexe 0,55 · Beweglichkeit 0,2 · Seite 0,25, Nachschuss Reflexe 0,6 · Beweglichkeit 0,2 · Seite 0,2. Karte: Abpraller 3,8 → 10,0 %, Beweglichkeit 11,9 → 6,5 %; alle Torhüterwerte im Soll. Gebaut auf `t14-runde`.
+  - **E2.15** (Matthias 18.12.2026): Passen nachgezogen – `PASS_OPEN` 0,6; Kreisen Puckführung 0,3 · Beweglichkeit 0,2 · Laufen 0,2 · Passen 0,3. Karte: Passen Sturm 7,1 %, Abwehr 6,4 %; Puckführung Sturm 9,0 % (Trade-off). Gebaut auf `t14-runde`.
 - **E2.4 Taktik:**
   - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
   - Konter über Kreuz bleiben.
