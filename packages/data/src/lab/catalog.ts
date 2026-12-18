@@ -216,8 +216,6 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.MISM_FAM_REF', 'Eingespieltheit: Bezug im Mismatch', 50, 90, 1, 'P-22 Zusammenspiel: Eingespieltheit, ab der sie im Vergleich Angreifer gegen Verteidiger hilft'),
   P('Zustand im Spiel (P-22)', 'K08.FAM_DZ_SPAN', 'Eingespieltheit: Abwehrform voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit über 40, bis die Abwehrform voll wirkt'),
   P('Zustand im Spiel (P-22)', 'K08.TRAP_SPAN', 'Eingespieltheit: Falle voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit des Forechecks über 40, bis die Falle voll wirkt'),
-  P('Zustand im Spiel (P-22)', 'K08.FAM_DZ_MAX', 'Deckel: Abwehrform höchstens', 1, 3, 0.05, 'P-22 Prüfung der Deckel (O-50): Obergrenze des Faktors der Abwehrform; greift ab Eingespieltheit 88'),
-  P('Zustand im Spiel (P-22)', 'K08.TRAP_MAX', 'Deckel: Falle höchstens', 1, 3, 0.05, 'P-22 Prüfung der Deckel (O-50): Obergrenze der Falle; greift ab Eingespieltheit des Forechecks 88'),
   P('Zustand im Spiel (P-22)', 'K08.K', 'Schärfe der Duelle', 0.02, 0.045, 0.001, 'Testprotokoll P-22 (Z9a): Gewicht des Wertunterschieds im Duell; hebt die Stärkewirkung ohne den Zustand zu deckeln'),
   P('Zustand im Spiel (P-22)', 'K08.FORM_SD', 'Zufall der Team-Tagesform', 0, 0.2, 0.01, 'Testprotokoll P-22: Streuung der zufälligen Tagesform je Mannschaft und Spiel'),
   P('Zustand im Spiel (P-22)', 'COND.OVERLOAD_PER_MIN', 'Überlastung: Fitnessverlust je Minute über der Schwelle', 0, 4, 0.1, 'P-22 T-3: Zuschlag auf den Verlust nach dem Spiel je Eiszeitminute über der normalen Eiszeit (× Ausdauerfaktor); nur Welt-Läufe'),

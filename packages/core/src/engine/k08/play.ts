@@ -84,7 +84,7 @@ export function possession(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], start: 
     const wd: Record<string, number> = {};
     for (const k of new Set([...Object.keys(wd0), ...Object.keys(dzw)])) wd[k] = (wd0[k] ?? 0) * 0.5 + (dzw[k] ?? 0) * 0.5;
     if (pp) risk += K08_PK_SC[D.special.pkFormation][sc] * K08.ST_MASTERY;
-    else risk += (K08_DZ_SC[D.dz][sc] + K08.DZ_ADJ[D.dz]) * Math.max(0, Math.min(K08.FAM_DZ_MAX, (D.md - K08.FAM_DZ_FROM) / K08.FAM_DZ_SPAN)) + K08.TEMPO_RISK[A.tac.tempo] * (sc === 'slotpass' || sc === 'quer' ? 1 : 0);
+    else risk += (K08_DZ_SC[D.dz][sc] + K08.DZ_ADJ[D.dz]) * Math.max(0, (D.md - K08.FAM_DZ_FROM) / K08.FAM_DZ_SPAN) + K08.TEMPO_RISK[A.tac.tempo] * (sc === 'slotpass' || sc === 'quer' ? 1 : 0);
     const P29 = p29On();
     const actor = pickRole(rng, A, ua, role, P29 ? 'oz.' + sc : undefined);
     // P-29: Deckender nach Szene und Abwehrform gemischt (E2.4)

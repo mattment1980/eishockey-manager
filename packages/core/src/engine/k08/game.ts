@@ -559,7 +559,7 @@ export class Game {
     const [ua, ub] = this.unitsFor(a);
     const P29 = p29On();
     const carrier = P29 ? maxBy(ua.slice(0, 3), (p) => eff(p, 'nz.carry')) : maxBy(ua.slice(0, 3), (p) => w(p, K08_W.CARRY)); // alt (vor P-29)
-    const trap = K08.TRAP[B.tac.forecheck] * Math.max(0, Math.min(K08.TRAP_MAX, (B.mfc - K08.TRAP_FROM) / K08.TRAP_SPAN));
+    const trap = K08.TRAP[B.tac.forecheck] * Math.max(0, (B.mfc - K08.TRAP_FROM) / K08.TRAP_SPAN);
     let stopper: SK, wd: Record<string, number>;
     if (trap > 0) { stopper = ub[B.tac.forecheck === 'leftWingLock' ? 0 : 1]; wd = K08_W.TRAP; }
     else { stopper = ub[K08_COVER[carrier.pos]]; wd = K08_W.GAP; }

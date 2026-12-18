@@ -42,10 +42,10 @@ export const K08 = {
   MISFIT_FAM_REF: 50, MISFIT_FAM_SPAN: 100, MISFIT_IQ_REF: 120, MISFIT_IQ_SPAN: 200,
   /** Mismatch: Eingespieltheit über MISM_FAM_REF zählt je Punkt wie ein Wertpunkt im Vergleich Angreifer gegen Verteidiger; Chance = Siegwahrscheinlichkeit × MISM_SHARE, also höchstens MISM_SHARE (T-12 O-50: Deckel MISM_CAP entfallen, griff nie) */
   MISM_FAM_REF: 75, MISM_SHARE: 0.5,
-  /** Abwehrform: Risiko der Szenen × (Eingespieltheit − FAM_DZ_FROM) / FAM_DZ_SPAN, zwischen 0 und FAM_DZ_MAX */
-  FAM_DZ_FROM: 40, FAM_DZ_SPAN: 40, FAM_DZ_MAX: 1.2,
-  /** Falle: Wirkung × (Eingespieltheit des Forechecks − TRAP_FROM) / TRAP_SPAN, zwischen 0 und TRAP_MAX */
-  TRAP_FROM: 40, TRAP_SPAN: 40,
+  /** Abwehrform: Risiko der Szenen × (Eingespieltheit − FAM_DZ_FROM) / FAM_DZ_SPAN, mindestens 0, ohne Obergrenze (Eingespieltheit 93 → 1,2; Taktikfuchs zählt voll; T-14 O-50) */
+  FAM_DZ_FROM: 40, FAM_DZ_SPAN: 44,
+  /** Falle: Wirkung × (Eingespieltheit des Forechecks − TRAP_FROM) / TRAP_SPAN, mindestens 0, ohne Obergrenze (T-14 O-50) */
+  TRAP_FROM: 40, TRAP_SPAN: 44,
   /** Chemie der Reihe: Zuschlag CHEM_K × (Chemie − CHEM_REF) / CHEM_SPAN in Pass-Szenen (Chemie 0–100) */
   CHEM_REF: 50, CHEM_SPAN: 50,
   /** Aufschlag auf den Teil eines Werts über dem eigenen Schnitt (Spezialisten zählen mehr). Spanne 0–1 */
@@ -283,8 +283,8 @@ export const K08 = {
   RUSH_MIN: -3, RUSH_MAX: 4,
   /** Icing: Chance je Eislauf-Vorsprung und Abzug je Mitspiel des Torhüters */
   ICING_SKATE: 0.01, ICING_GPUCK: 0.1,
-  /** Falle: Wirkung höchstens TRAP_MAX; automatischer Einstieg kontrolliert, wenn Vorteil − ENTRY_TRAP × Falle > ENTRY_MIN */
-  TRAP_MAX: 1.2, ENTRY_TRAP: 20, ENTRY_MIN: -5,
+  /** Automatischer Einstieg kontrolliert, wenn Vorteil − ENTRY_TRAP × Falle > ENTRY_MIN */
+  ENTRY_TRAP: 20, ENTRY_MIN: -5,
   /** Abseits: Gewichte des Puckführers, Exponent des Tempos */
   OFFSIDE_W: { hockeyIQ: 0.6, skating: 0.4 } as Record<string, number>, OFFSIDE_TEMPO_EXP: -2,
   /** Einwurf nach verlorenem Einstieg (Abzug), Anteil der Forecheck-Intensität beim Einwurf */
