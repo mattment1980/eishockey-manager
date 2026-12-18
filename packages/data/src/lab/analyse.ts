@@ -34,10 +34,11 @@ export function curve(pairs: [number, number][]) {
 export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number };
 export const T: Target[] = [
   // DEL echt 5,78 (5,67–5,93), DEL2 echt 5,88 (5,82–5,99)
-  // T-14 (Matthias 18.12.2026): 5,7–6,4 Tore in allen Ligen; 10+ bleibt eng (zu viele 10+-Spiele trotz passender Torzahl)
+  // T-14 (Matthias 18.12.2026): 5,7–6,4 Tore in allen Ligen
   { key: 'goals', label: 'Tore pro Spiel', unit: '', lo: 5.7, hi: 6.4, group: 'Spiel', mde: 0.1 },
   // DEL echt 5,2 %, DEL2 echt 7,1 %
-  { key: 'ge10', label: 'Spiele mit 10+ Toren', unit: '%', lo: 0, hi: 8, group: 'Spiel', byLv: { 1: [0, 7] }, mde: 1 },
+  // T-14 (Matthias 18.12.2026): höchstens 10 % in allen Ligen – Anrennen des Zurückliegenden bleibt bewusst (E2.28)
+  { key: 'ge10', label: 'Spiele mit 10+ Toren', unit: '%', lo: 0, hi: 10, group: 'Spiel', mde: 1 },
   // DEL echt 22,1 %, DEL2 echt 22,5 %
   { key: 'ot', label: 'Spiele mit Verlängerung', unit: '%', lo: 20, hi: 25, group: 'Spiel', byLv: { 3: [18, 25] }, mde: 1.5 },
   // DEL echt 57,5 %, DEL2 echt 57,0 % (Saisons 53–61 %)
