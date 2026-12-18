@@ -61,3 +61,18 @@ Die Ligen verhalten sich jetzt gleich (Schüsse überall ≈ 28, Tore 5,9–6,1,
 - 10+-Spiele sind meist knapp (Ø 3 Tore Abstand) und treten bei gleich starken Teams ebenso auf (L1: 8,8 % bei Stärkeabstand < 1).
 - Folgerung: kein eigener Torflut-Mechanismus; die 10+-Quote folgt dem Torniveau. Ziel ≤ 7 % in Liga 1 verlangt rund 5,6–5,7 Tore je Spiel.
 - Stärkekurve: durch E2.24 in Liga 1 von 67,1 auf 63,8 %, Liga 3 von 67,4 auf 63,1 %. Grund: Kopfwerte zählen in der Engine jetzt gegen das eigene Niveau, die Stärkeanzeige (`slotRating`) zählt sie weiter absolut.
+
+## Spielstand-Effekt (Liga 1, 1.500 Spiele je Stand, neutral, Spieltag 39; `t14-runde` 488eeeb + PEN 0,0145)
+
+| Kennzahl | heute | Effekt ganz aus | Führung → langsam (Einsatz raus wie heute) | Führung → langsam, Einsatz nur im Angriff raus |
+|---|---|---|---|---|
+| Tore je Spiel | 6,12 | 5,88 | 6,09 | 6,05 |
+| 10+ Tore | 10,9 % | **7,1 %** | 10,0 % | **8,9 %** |
+| Verlängerung | 18,5 % | 15,6 % | 19,5 % | 20,1 % |
+| 1 Tor Unterschied | 42,6 % | 37,3 % | 42,4 % | 43,9 % |
+| 3+ Tore Unterschied | 35,2 % | 40,5 % | 36,1 % | 35,2 % |
+| Siege nach 2+ Toren Rückstand | 11,5 % | 9,3 % | 10,9 % | 12,1 % |
+| Schlussdrittel des Zurückliegenden | −0,22 | −0,44 | −0,18 | −0,12 |
+| +1 Stärkepunkt | 61,7 % | 61,9 % | 61,8 % | 61,6 % |
+
+Strafminuten nach PEN 0,0145: 6,9 je Team (vorher 5,8). Signifikant gegen heute: „aus“ bei allen ★-Werten; „nur Angriff“ bei 10+ (−2,1). Rohdaten `sim-ergebnisse/t14-2d-spielstand` (Cloud).
