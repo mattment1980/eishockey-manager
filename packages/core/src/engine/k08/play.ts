@@ -194,10 +194,10 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const loc = ctx.rebound ? 'rebound' : last === 'linie' || isD ? 'point' : last === 'slotpass' || last === 'quer' || last === 'torraum' ? 'slot' : 'circle';
   const rec = game.rec;
   // Bedrängnis durch den deckenden Verteidiger (kein Zufallszug, T-12 B21)
-  const opener = P29 && passer && passer !== shooter.id && PASS_SCENES.has(last) ? ua.find((p) => p.id === passer) ?? null : null;
+  const opener = P29 && passer && passer !== shooter.id && PASS_SCENES.has(last ?? '') ? ua.find((p) => p.id === passer) ?? null : null;
   const press = pressure(shooter, ud, opener);
-  // P-29: Block als Duell Blocker gegen Schütze, Grundquote `blk` bleibt Lage (2 × P(Sieg) = 1 bei Gleichstand)
-  const pBlock = P29 ? blk * 2 * chancePositive(game.k * (eff(blocker, 'shot.blocker') - eff(shooter, 'shot.block')) / 20, 1) * opfer(blocker)
+  // P-29: Block als Duell Blocker gegen Schütze im Maßstab der Torchance `DUELS.K_G` (T-14 E2.13), Grundquote `blk` bleibt Lage (2 × P(Sieg) = 1 bei Gleichstand)
+  const pBlock = P29 ? blk * 2 * chancePositive(DUELS.K_G * (eff(blocker, 'shot.blocker') - eff(shooter, 'shot.block')) / 20, 1) * opfer(blocker)
     : blk * (1 + (w(blocker, { shotBlocking: 0.7, anticipation: 0.3 }) - w(shooter, { shotAccuracy: 1 })) / 150) // alt (vor P-29)
       * attrFactor(-K08.AG_BLOCK, shooter.v.agility) * attrFactor(K08.BLK_K, blocker.v.shotBlocking) * opfer(blocker); // alt (vor P-29)
   if (rng.next() < pBlock) {

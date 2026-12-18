@@ -141,7 +141,7 @@ function lever(sit: string): number {
     return DUELS.K_G / 20 * xg; // Torchance: relative Änderung × Torerwartung
   }
   const p = 0.8 * DUELS.K / 20; // Quote: Grundquote × 2φ(0) × K / 20 je Punkt
-  if (base === 'shot.block' || base === 'shot.blocker') return K08.BLOCK * p * xg * (shotsOn / attempts);
+  if (base === 'shot.block' || base === 'shot.blocker') return K08.BLOCK * 0.8 * DUELS.K_G / 20 * xg * (shotsOn / attempts); // Block im Maßstab K_G (T-14 E2.13)
   if (base === 'shot.miss' || sit === 'press.def:miss') return K08.MISS * p * xg;
   if (base === 'g.rebCtrl' || base === 'shot.power') return K08.REBOUND * p * xg * 1.5;
   if (base === 'nz.offside') return K08.OFFSIDE * p * vOf('nz');

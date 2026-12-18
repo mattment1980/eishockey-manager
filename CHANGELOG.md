@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 18.12.2026 T-14 Schicht 2a (E2.13, Matthias): Blockduell (Blocker gegen Schütze) rechnet im Maßstab der Torchance `DUELS.K_G` statt `K` (Grundquote bleibt). Karte: Schüsse blocken Abwehr 0,6 → 1,4 %, Sturm 0,2 → 0,6 %. Dazu Typfehler aus E2.10 behoben (`PASS_SCENES.has(last ?? '')`).
 - 18.12.2026 T-14 Schicht 2a (E2.12, Matthias): Spalte `press.def` (Bedrängnis: Deckender) Stellungsspiel 0,6 / Stockcheck 0,4 → Stellungsspiel 0,4 / Stockcheck 0,3 / Körpercheck 0,3. Karte: Sturm Stellungsspiel 10,3 → 7,9 %, Körpercheck 1,7 → 5,2 %; Abwehr Stellungsspiel 21,5 → 17,0 %, Stockcheck 13,8 → 11,5 %, Körpercheck 1,7 → 8,6 %.
 - 18.12.2026 T-14 Schicht 2a (E2.11, Matthias): Spalte `press.att` (Bedrängnis: Schütze) Puckführung 0,5 / Beweglichkeit 0,5 → Puckführung 0,4 / Beweglichkeit 0,3 / Laufen 0,3 (sich freilaufen). Karte Sturm: Laufen 8,1 → 11,5 %, Beweglichkeit 9,0 → 6,8 %, Puckführung 10,9 → 9,8 %.
 - 18.12.2026 **T-14 Schicht 2a: Pass öffnet den Schuss** (Zweig `t14-runde`, hinter `P29`; Entscheidung Matthias E2.10). Nach gewonnener Pass-Szene (Querpass, Pass in den Slot, Pass an die blaue Linie) zählt der Passgeber in der Bedrängnis des Schützen zu `DUELS.PASS_OPEN` 0,5 mit seiner neuen Spalte `press.pass` (Passen 1,0, Mod. Spielintelligenz), der Schütze zum Rest mit `press.att`. Wirkungskarte: Passen Sturm 2,7 → 5,9 %, Abwehr 4,3 → 6,3 %, Spielintelligenz Sturm 10,3 → 12,3 %; Karte zählt die neue Spalte mit. Katalog `DUELS.PASS_OPEN`.
