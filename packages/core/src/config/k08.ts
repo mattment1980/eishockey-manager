@@ -202,7 +202,7 @@ export const K08 = {
 
   // ---------------------------------------------------------------- Strafen
   /** Grundwert je Zweikampf (×Situationsgewicht ×Disziplin ×Härte) */
-  PEN: 0.012,
+  PEN: 0.0145, // T-14 2d: 0,012 → 0,0145 (Strafminuten 5,8 → ≈ 7 je Team, Ziel 6–9)
   /** Hitzkopf, Disziplinfanatiker (Trainer), in Unterzahl vorsichtiger, Gast eine Spur mehr */
   HOTHEAD: 1.4, DISZ_COACH: 0.85, PEN_SH: 0.3, PEN_AWAY: 1.08,
   /**

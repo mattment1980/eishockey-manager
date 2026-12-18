@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 18.12.2026 T-14 Schicht 2d (Matthias): `K08.PEN` 0,012 → 0,0145. Anlass: Strafminuten 5,8 je Team unter Ziel 6–9; erwartet ≈ 7, dazu ≈ +0,2 Tore je Spiel über Überzahl (wird mit der Bündelmessung geprüft).
 - 18.12.2026 T-14 Schicht 2c (E2.24, Matthias): Nullpunkt der Modifikatoren = eigenes Niveau des Spielers (Durchschnitt der Primärwerte `DUELS.LEVEL_F` bzw. `LEVEL_G`, im Spiel × Zustandsfaktor) statt fester 140. Grund: Der feste Nullpunkt bremste in tiefen Ligen den Schützen (Nervenstärke m 0,2) stärker als den Torhüter (Konzentration 0,07) – Liga 3 mit Nullpunkt 80 (Diagnose): Tore 5,65 → 5,99. Wirkung je Punkt (m) unverändert, Wirkungskarte praktisch gleich. `MOD_REF` bleibt nur für Abseits und Aussetzer.
 - 18.12.2026 T-14 Schicht 2c/2d (E2.23, Matthias): `K08.TSCALE` 0,9 → 1,0 (Zeit je Spielzug). Labor Liga 1: Tore 6,76 → 5,96, Schüsse je Team 31,4 → 28,3, Verlängerung 16,3 → 19,6 %, 1 Tor Unterschied 37,3 → 40,9 %, 10+ 15,9 → 9,2 %, +1 Stärkepunkt 67,3 → 66,5 %.
 - 18.12.2026 T-14 Schicht 2b (E2.21, Matthias): `K08.TEMPO_FC` gespreizt (langsam gegen aggressiven Forecheck +0,15 → +0,3, hoch −0,1 → −0,3; Kreuztabelle 3: hoch nirgends besser als langsam); neu `K08.NZ_INT` – Einstieg gegen passiven Forecheck +0,2 schwerer, gegen aggressiven −0,2 leichter (passiver Forecheck hatte nur Nachteile). Kreuztabelle um Einstieg × Forecheck-Intensität ergänzt.
