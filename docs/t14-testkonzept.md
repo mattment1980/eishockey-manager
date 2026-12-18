@@ -341,6 +341,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - **E2.23** (Matthias 18.12.2026): Torniveau über die Spielzeit je Spielzug – `K08.TSCALE` 0,9 → 1,0 (weniger Spielzüge, Schüsse 31 → 28). Liga 1: 5,92 Tore, Verlängerung 19,9 %, 1 Tor Unterschied 41,7 %, 10+ 8,5 %; Liga 2/3 jetzt knapp unter dem Torziel.
   - **E2.24** (Matthias 18.12.2026): Kein Parameter nur für eine Liga. Modifikatoren zählen gegen das **eigene Niveau des Spielers** (Durchschnitt seiner Primärwerte) statt gegen den festen Nullpunkt 140, der in tiefen Ligen wie ein versteckter Liga-Parameter wirkte. Danach verhalten sich alle drei Ligen gleich (Tore 5,9–6,1, Schüsse ≈ 28, +1 Stärkepunkt 63–64 %).
   - **E2.25** (Matthias 18.12.2026): Abseits ebenfalls gegen das eigene Niveau des Puckführers statt fester 140 (`t14-runde` 3eab43b). Damit hängt keine Duellrechnung mehr am Liga-Niveau; nur der Aussetzer des Torhüters nutzt noch den festen Bezug (dort konstant, ohne Spielerwert).
+  - **E2.26** (Matthias 18.12.2026): Torniveau 5,7–6,4 je Spiel ist in allen Ligen in Ordnung; kein weiterer Eingriff über die Spielzeit. Folge: 10+-Ziel auf höchstens 12 % (folgt dem Torniveau, siehe `t14-daten/L2c/hebel1.md`). Laborziele in `analyse.ts` angepasst (`t14-runde`).
 - **E2.4 Taktik:**
   - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
   - Konter über Kreuz bleiben.
