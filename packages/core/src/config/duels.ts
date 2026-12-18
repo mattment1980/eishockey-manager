@@ -113,7 +113,7 @@ export const DUEL_TABLE: Record<string, DuelSide> = {
   'shot.blocker': S({ shotBlocking: 0.7, defPositioning: 0.3 }, 'anticipation'),
   'shot.aim': S({ shotAccuracy: 1 }, 'hockeyIQ'),
   'shot.power': S({ shotPower: 1 }),
-  'press.att': S({ puckHandling: 0.5, agility: 0.5 }, 'composure'),
+  'press.att': S({ puckHandling: 0.4, agility: 0.3, skating: 0.3 }, 'composure'),
   'press.def': S({ defPositioning: 0.6, stickChecking: 0.4 }, 'anticipation'),
   // Passgeber nach Querpass, Slotpass oder Pass an die blaue Linie: wie gut der Pass den Schützen freispielt (Anteil `DUELS.PASS_OPEN`, T-14 E2.10)
   'press.pass': S({ passing: 1 }, 'hockeyIQ'),
