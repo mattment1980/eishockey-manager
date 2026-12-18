@@ -11,9 +11,12 @@ import { eff } from './duel.ts';
  * von der Linie, ist das der gegnerische Flügel, der dort stört. Gleich gute Spieler → Faktor 1. `ud` hat immer 5 Einträge
  * (Unterzahl über die Formation, Verlängerung aufgefüllt).
  */
-export function pressure(shooter: SK, ud: SK[]): number {
+export function pressure(shooter: SK, ud: SK[], passer: SK | null = null): number {
   const def = ud[K08_COVER[shooter.pos]];
-  // P-29 (E5): Spalten `press.def` gegen `press.att`, im Maßstab der Torchance `DUELS.K_G`
-  if (p29On()) return Math.exp(-DUELS.K_G * (eff(def, 'press.def') - eff(shooter, 'press.att')) / 20);
+  // P-29 (E5): Spalten `press.def` gegen `press.att`, im Maßstab der Torchance `DUELS.K_G`; nach einer Pass-Szene zählt der Passgeber mit (T-14 E2.10)
+  if (p29On()) {
+    const att = passer ? (1 - DUELS.PASS_OPEN) * eff(shooter, 'press.att') + DUELS.PASS_OPEN * eff(passer, 'press.pass') : eff(shooter, 'press.att');
+    return Math.exp(-DUELS.K_G * (eff(def, 'press.def') - att) / 20);
+  }
   return Math.exp(-PRESS.K * (w(def, PRESS.DEF_W) - w(shooter, PRESS.ATT_W)) / 20); // alt (vor P-29)
 }

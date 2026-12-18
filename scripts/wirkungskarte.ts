@@ -113,9 +113,11 @@ for (let i = 0; i < N; i++) {
         add('shot.miss', grp(shooter)); add('press.def:miss', coverGrp(shooter));
         if (erg === 'vorbei') break;
         shotsOn++; if (erg === 'tor') goals++; else saves++;
-        const oz = tac[e.side].offensiveZone;
+        const oz = tac[e.side].offensiveZone, sz0 = e.szene as string | null;
         add(e.nachschuss ? 'shot.rebound' : 'shot.' + oz, grp(shooter));
-        add('press.att', grp(shooter)); add('press.def', coverGrp(shooter)); add('shot.aim', grp(shooter));
+        const opens = e.passer && e.passer !== shooter && (sz0 === 'quer' || sz0 === 'slotpass' || sz0 === 'linie');
+        if (opens) { add('press.att', grp(shooter), 1 - DUELS.PASS_OPEN); add('press.pass', grp(e.passer as string), DUELS.PASS_OPEN); } else add('press.att', grp(shooter));
+        add('press.def', coverGrp(shooter)); add('shot.aim', grp(shooter));
         const sz = e.szene as string | null;
         add(e.nachschuss ? 'g.rebound' : sz === 'quer' || sz === 'slotpass' ? 'g.pass' : sz === 'torraum' ? 'g.crease' : 'g.shot', 'G');
         if (erg === 'gehalten') { add('g.rebCtrl', 'G'); add('shot.power', grp(shooter)); }
@@ -134,7 +136,7 @@ const famOf = (sit: string) => (sit === 'fo' ? 'fo' : sit.startsWith('bo.') ? 'b
 /** Hebel einer Situation: Tordifferenz je Spiel je Punkt effektiver Wert (vor ×20) */
 function lever(sit: string): number {
   const base = sit.replace(/^help:/, '').replace(/:miss$/, '');
-  if (base.startsWith('shot.') && !['shot.block', 'shot.blocker', 'shot.miss', 'shot.power'].includes(base) || base.startsWith('g.') && base !== 'g.rebCtrl' || base === 'press.att' || (base === 'press.def' && !sit.endsWith(':miss'))) {
+  if (base.startsWith('shot.') && !['shot.block', 'shot.blocker', 'shot.miss', 'shot.power'].includes(base) || base.startsWith('g.') && base !== 'g.rebCtrl' || base === 'press.att' || base === 'press.pass' || (base === 'press.def' && !sit.endsWith(':miss'))) {
     if (base === 'shot.aim') return 0; // Zielen wählt nur die Seite
     return DUELS.K_G / 20 * xg; // Torchance: relative Änderung × Torerwartung
   }

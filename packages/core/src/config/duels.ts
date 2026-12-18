@@ -40,6 +40,11 @@ export const DUELS = {
   /** Anteil der Abwehrform an den Werten des Deckenden in den Drittel-Szenen (E2.4: Szene 70 / Form 30). Spanne 0–0,5 */
   DZ_MIX: 0.3,
   /**
+   * Pass öffnet den Schuss: Nach gewonnenem Querpass, Pass in den Slot oder Pass an die blaue Linie zählt der Passgeber zu diesem Anteil mit seiner Spalte `press.pass`
+   * auf der Seite des Schützen in der Bedrängnis (Schütze zum Rest mit `press.att`). 0 = Pass wirkt nur im Duell der Szene. Spanne 0–0,6 (T-14 E2.10)
+   */
+  PASS_OPEN: 0.5,
+  /**
    * Angriffspunkte je Einheit des Duell-Ausgangs (K × Vorsprung / 20), wo ein Vorsprung Punkte verschiebt statt ein Duell zu entscheiden:
    * Konter (begrenzt `K08.RUSH_MIN`/`RUSH_MAX`) und Gefahr des Abprallers (begrenzt `K08.RB_DANGER_MIN`/`MAX`). Startwert, Schritt 5; Spanne 1–20
    */
@@ -110,6 +115,8 @@ export const DUEL_TABLE: Record<string, DuelSide> = {
   'shot.power': S({ shotPower: 1 }),
   'press.att': S({ puckHandling: 0.5, agility: 0.5 }, 'composure'),
   'press.def': S({ defPositioning: 0.6, stickChecking: 0.4 }, 'anticipation'),
+  // Passgeber nach Querpass, Slotpass oder Pass an die blaue Linie: wie gut der Pass den Schützen freispielt (Anteil `DUELS.PASS_OPEN`, T-14 E2.10)
+  'press.pass': S({ passing: 1 }, 'hockeyIQ'),
 
   // Lose Scheibe, Konter, Icing-Rennen, Verlängerung, Penalty (E2.3, E5)
   'loose': S({ skating: 0.6, strength: 0.4 }, 'anticipation', 'workRate'),
