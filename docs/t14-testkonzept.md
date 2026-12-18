@@ -338,6 +338,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - **E2.20** (Matthias 18.12.2026): **Passiver Forecheck kontert den Steilpass** (`K08.BO_INT.stretch.passive` +0,45; Kreuztabelle 2: Steilpass gegen passiv 60 %). Vorgehen Schicht 2b Schritt für Schritt: erst die reine Kreuztabelle kalibrieren, danach die Wechselwirkung mit den Kadern (E2.19).
   - **E2.21** (Matthias 18.12.2026): Tempo gegen aggressiven Forecheck gespreizt (`TEMPO_FC` langsam +0,3, hoch −0,3) – Kette langsam > hoch > aggressiv > langsam; passiver Forecheck macht die neutrale Zone dicht (`NZ_INT` passiv +0,2, aggressiv −0,2 auf den Einstieg des Gegners).
   - **E2.22** (Matthias 18.12.2026): **Schicht 2b vorläufig „OK“** (Stand `t14-runde` fb59c69): Kreuztabelle nach Stein-Schere-Papier, Grenzzellen Steilpass/2-1-2 59 % und Slot/Mann 58 % in der Schlussmessung prüfen. Kader gegen Taktik: Angriffszone ≈ 50/50; Spielaufbau und Tempoteam bleiben bis P-11 (A-63). Weiter mit 2c/2d.
+  - **E2.23** (Matthias 18.12.2026): Torniveau über die Spielzeit je Spielzug – `K08.TSCALE` 0,9 → 1,0 (weniger Spielzüge, Schüsse 31 → 28). Liga 1: 5,92 Tore, Verlängerung 19,9 %, 1 Tor Unterschied 41,7 %, 10+ 8,5 %; Liga 2/3 jetzt knapp unter dem Torziel.
 - **E2.4 Taktik:**
   - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
   - Konter über Kreuz bleiben.

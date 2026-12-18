@@ -16,3 +16,20 @@ Stand `t14-runde` c673c54 (Code wie fb59c69). Cloud, Spiel-Labor Liga 1, Spielta
 - `THR` = Punkte, die ein Angriff sammeln muss, bevor geschossen wird (höher = später, weniger Schüsse). `TSCALE` = Spielzeit je Spielzug (höher = weniger Spielzüge je 60 Minuten). `SHOT_BASE` = Grund-Torchance je Schuss. `SHOT_DANGER` = Zuschlag für gefährliche Chancen.
 - Bester Einzelhebel: `TSCALE` 1,0 – alle Torniveau-Kennzahlen bewegen sich ins Ziel oder nahe dran, Schüsse realistisch 28. 10+-Spiele bleiben bei 9 %. Die Stärkekurve flacht am meisten über `SHOT_DANGER` ab.
 - Hinweis aus `config/k08.ts`: `THR` und `TSCALE` wirken schief – nur in kleinen Schritten und über alle drei Ligen prüfen.
+
+## Nach E2.23 (`TSCALE` 1,0, `t14-runde` 627636c): alle drei Ligen
+
+Cloud, Spiel-Labor, Spieltag 39, neutral, 1.500 Spiele je Liga.
+
+| Kennzahl | Liga 1 | Liga 2 | Liga 3 |
+|---|---|---|---|
+| Tore je Spiel | 5,92 (Ziel 5,6–6) | 5,54 (5,7–6,1) | 5,65 (5,8–6,8) |
+| Schüsse je Team | 28,3 | 26,8 | 27,0 |
+| Verlängerung | 19,9 % | 21,7 % | 20,9 % |
+| 1 Tor Unterschied | 41,7 % | 46,3 % | 45,1 % |
+| 3+ Tore Unterschied | 36,9 % | 32,1 % | 33,1 % |
+| 10+ Tore | 8,5 % (≤ 7) | 6,5 % (≤ 8) | 8,6 % (≤ 8) |
+| +1 Stärkepunkt | 67,1 % | 63,4 % | 67,4 % |
+| +3 Stärkepunkte | 89,5 % | 83,8 % | 89,8 % |
+
+Liga 1 im Ziel bis auf 10+ (8,5 %) und Stärkekurve (+1 Punkt zu steil). Liga 2 und 3 jetzt knapp unter dem Torziel; Liga 2 mit flacherer Stärkekurve.
