@@ -38,18 +38,21 @@ export const LINEUP = {
   OFF_POSITION_MARGIN: 20,
 } as const;
 
+/** Anteil des Torhüters an der Mannschaftsstärke (`teamStrength`, `dayStrength`), Rest Feldspieler. Wirkungskarte: Torhüter 13 % der Wirkung aller Positionen. Spanne 0,1–0,35 (T-14 E8.3) */
+export const TEAM_GOALIE_SHARE = 0.13;
+/** Anteil der Verteidiger an der Feldspieler-Stärke (Rest Stürmer); je Gruppe nach Eiszeit gewichtet. Wirkungskarte: Abwehr 33 % der Feldspieler-Wirkung (vorher fest 40 % nach Kopfzahl). Spanne 0,2–0,5 (T-14 E8.3) */
+export const TEAM_DEF_SHARE = 0.33;
+
 /**
  * Gesamtstärke eines Spielers (`overall`, Anzeige, Marktwert, KI-Kader, Aufstellung): Gewichte der Spielwerte je Position
- * (C = Center, W = Flügel, D = Verteidiger, G = Torhüter). Gewichte sind relativ (geteilt durch ihre Summe). Spanne je Gewicht 0–3.
- * Angriff und Einsatz sind an die gemessene Wirkung im Spiel angeglichen, Abwehr und Torhüter unverändert (T-12 B19 Option c,
- * P-26 E16, Preise je Spielwert in `docs/p26-entscheidungen.md`).
+ * (C = Center, W = Flügel, D = Verteidiger, G = Torhüter). Gewichte sind relativ (geteilt durch ihre Summe). Spanne je Gewicht 0–4.
+ * Einfache Formel (Matthias 19.12.2026): Gewicht = Anteil des Werts an der Wirkung der Position laut Wirkungskarte in Prozent ÷ 10
+ * (`scripts/wirkungskarte.ts` mit `KARTE_CW=1`, dann `scripts/t14-gewichte.ts`). Ausdauer zählt nicht (Tank = Zustand), Führung wirkt nicht im Spiel.
+ * Der Center ist in der Engine Two-Way-Center (Bully, Deckung in der eigenen Zone), deshalb zählen seine Abwehrwerte mehr als beim Flügel. (T-14 E8.2)
  */
-/** Anteil des Torhüters an der Mannschaftsstärke (`teamStrength`, `dayStrength`), Rest Feldspieler nach Eiszeit. Gemessen trägt der Torhüter ein Fünftel der Feldspieler-Wirkung: 0,25 → 0,17 (T-12 B20, P-26 E16). Spanne 0,1–0,35 */
-export const TEAM_GOALIE_SHARE = 0.17;
-
 export const OVERALL_W = {
-  C: { passing: 0.27, hockeyIQ: 0.78, puckHandling: 1.64, skating: 1.11, faceoffs: 0.76, shotAccuracy: 2.1, defPositioning: 1, anticipation: 1, workRate: 2.67, strength: 0.1, shotPower: 0.14, composure: 0.82, agility: 1.56, discipline: 0.4 },
-  W: { shotAccuracy: 3.49, shotPower: 0.29, skating: 1.35, puckHandling: 1.64, passing: 0.16, hockeyIQ: 0.47, workRate: 3.33, strength: 0.14, defPositioning: 0.6, anticipation: 0.8, composure: 0.82, agility: 1.56, discipline: 0.4 },
-  D: { defPositioning: 2, stickChecking: 1.2, shotBlocking: 1, strength: 0.21, skating: 1.04, passing: 0.19, hockeyIQ: 0.47, anticipation: 1.2, bodyChecking: 0.8, shotPower: 0.14, puckHandling: 0.88, agility: 1.56, discipline: 0.4 },
-  G: { reflexes: 0.3, positioning: 0.3, glove: 0.1, blocker: 0.1, lowShots: 0.1, concentration: 0.1 },
+  C: { skating: 0.73, agility: 0.56, puckHandling: 0.77, passing: 0.52, shotPower: 0.48, shotAccuracy: 0.84, faceoffs: 0.18, defPositioning: 0.83, stickChecking: 0.66, bodyChecking: 0.53, shotBlocking: 0.43, strength: 0.34, hockeyIQ: 0.97, anticipation: 0.76, composure: 0.54, discipline: 0.61, workRate: 0.24 },
+  W: { skating: 1.12, agility: 0.64, puckHandling: 0.94, passing: 0.76, shotPower: 0.52, shotAccuracy: 0.89, faceoffs: 0.02, defPositioning: 0.46, stickChecking: 0.41, bodyChecking: 0.38, shotBlocking: 0.28, strength: 0.35, hockeyIQ: 1.31, anticipation: 0.5, composure: 0.64, discipline: 0.44, workRate: 0.34 },
+  D: { skating: 0.56, agility: 0.35, puckHandling: 0.47, passing: 0.63, shotPower: 0.36, shotAccuracy: 0.62, defPositioning: 1.26, stickChecking: 0.93, bodyChecking: 0.65, shotBlocking: 0.63, strength: 0.25, hockeyIQ: 0.82, anticipation: 0.97, composure: 0.38, discipline: 0.85, workRate: 0.25 },
+  G: { reflexes: 3.19, positioning: 2.18, lowShots: 0.87, glove: 0.56, blocker: 0.56, reboundControl: 1.03, puckPlaying: 0.09, agility: 0.64, concentration: 0.63, composure: 0.24 },
 } as { C: Record<string, number>; W: Record<string, number>; D: Record<string, number>; G: Record<string, number> };

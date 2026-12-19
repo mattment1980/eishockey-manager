@@ -1,7 +1,7 @@
 import { DEFAULT_TACTICS, DEFAULT_SPECIAL_TEAMS, type Matchplan, type Player, type Position, type Tactics } from '@ehm/schema';
 import { defaultRules } from './coaching.ts';
 import { overall, offenseRating, defenseRating, weightedSkater, W, slotRating, effectiveRating, estimatedRating } from '../base/index.ts';
-import { LINEUP, TEAM_GOALIE_SHARE } from '../config/index.ts';
+import { LINEUP, TEAM_DEF_SHARE, TEAM_GOALIE_SHARE } from '../config/index.ts';
 import { checkDressed, isImport, type YoungSlots } from '../base/index.ts';
 
 export interface LineupOptions {
@@ -178,15 +178,15 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
 }
 
 /**
- * Stärke einer Aufstellung: Feldspieler nach Eiszeit gewichtet (je mit `skater(p, Position)`), dazu der Torhüter (`goalie(p)`),
- * Anteil `TEAM_GOALIE_SHARE`. Gemeinsame Rechnung für `teamStrength` und `dayStrength`.
+ * Stärke einer Aufstellung: Stürmer und Verteidiger je nach Eiszeit gewichtet (je mit `skater(p, Position)`), Verteidiger mit Anteil `TEAM_DEF_SHARE`
+ * an den Feldspielern, dazu der Torhüter (`goalie(p)`), Anteil `TEAM_GOALIE_SHARE`. Gemeinsame Rechnung für `teamStrength` und `dayStrength`.
  */
 function lineupStrength(plan: Matchplan, byId: Map<string, Player>, skater: (p: Player, slot: Position) => number, goalie: (p: Player) => number): number {
-  let sum = 0, tot = 0;
+  let fSum = 0, fTot = 0, dSum = 0, dTot = 0;
   // Jeder Spieler mit seiner Stärke auf dem Platz (fremde Position kostet, siehe positionFit)
-  plan.forwardLines.forEach((line, i) => line.forEach((id, k) => { sum += skater(byId.get(id)!, F_SLOTS[k]) * plan.forwardShares[i]; tot += plan.forwardShares[i]; }));
-  plan.defensePairs.forEach((pair, i) => pair.forEach((id, k) => { sum += skater(byId.get(id)!, D_SLOTS[k]) * plan.defenseShares[i]; tot += plan.defenseShares[i]; }));
-  const skaters = sum / tot;
+  plan.forwardLines.forEach((line, i) => line.forEach((id, k) => { fSum += skater(byId.get(id)!, F_SLOTS[k]) * plan.forwardShares[i]; fTot += plan.forwardShares[i]; }));
+  plan.defensePairs.forEach((pair, i) => pair.forEach((id, k) => { dSum += skater(byId.get(id)!, D_SLOTS[k]) * plan.defenseShares[i]; dTot += plan.defenseShares[i]; }));
+  const skaters = (fSum / fTot) * (1 - TEAM_DEF_SHARE) + (dSum / dTot) * TEAM_DEF_SHARE;
   const g = goalie(byId.get(plan.goalies[0])!);
   return skaters * (1 - TEAM_GOALIE_SHARE) + g * TEAM_GOALIE_SHARE;
 }

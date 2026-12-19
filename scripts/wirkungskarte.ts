@@ -211,7 +211,7 @@ if (CW) {
   process.exit(0);
 }
 const soll = JSON.parse(readFileSync('docs/t14-daten/L2-L3/soll.json', 'utf8')) as Record<string, Record<string, string>>;
-const sollOf = (g: Grp, k: string): string => soll[{ F: 'Sturm', D: 'Abwehr', G: 'Torhüter' }[g]]?.[k] ?? '–';
+const sollOf = (g: Grp, k: string): string => soll[({ F: 'Sturm', C: 'Sturm', W: 'Sturm', D: 'Abwehr', G: 'Torhüter' } as Record<Grp, string>)[g]]?.[k] ?? '–';
 const cls = (share: number) => (share >= 1 / 10 ? 'groß' : share >= 1 / 30 ? 'klein' : 'kein');
 const lines: string[] = [];
 lines.push('# P-29 Wirkungskarte (aus der Duell-Tabelle)', '');

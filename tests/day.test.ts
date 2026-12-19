@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
 import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub, offseasonPhase, CONFIG, matchInputFor, nextFixtureOf, simulateMatch, compOf } from '@ehm/core';
-import { human60, humanSeason } from './fixtures.ts';
+import { human60, humanSeason, startWorld } from './fixtures.ts';
 import { offseasonDay, advanceOffseason, milestoneDate } from '@ehm/data';
 import { OFFSEASON_PHASES } from '@ehm/core';
 
@@ -27,8 +27,10 @@ describe('Tagesschritt', () => {
   });
 
   it('Live-Spiel = gebuchtes Spiel: core rechnet selbst und kommt zum selben Ergebnis wie die Oberfläche (A-58)', () => {
-    let w = human60();
-    const me = humanClub(w)!.id;
+    // Hauptrunde am Saisonstart: dort hat der Manager sicher Spiele (am Tag 60 kann er schon aus den Playoffs sein)
+    const s = startWorld(2027, { singleLeague: true });
+    const me = s.clubs[0].id;
+    let w: World = { ...s, clubs: s.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
     for (let k = 0; k < 20; k++) {
       const ready = prepareMatchday(w);
       const comp = compOf(ready, me);
