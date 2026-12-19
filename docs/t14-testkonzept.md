@@ -466,7 +466,7 @@ Alle Vergleiche laufen bei +1 Streuung des Werts, in Punkten Siegchance (wie 2a)
 | K8.3 | Werte ohne Einfluss | ja | höchstens wie ein „kleiner“ Wert | ✓ |
 | K8.4 | Plätze in der Aufstellung (Torhüter, Reihe 1–4, Paar 1–3) | Phase 3 B/C | 0,5–2,0 je Platz | Torhüter 1,4 ✓ · Star Reihe 1: 0,53 (knapp) |
 | K8.5 | **neu:** Wirkung je 100.000 € Gehalt je Spielertyp (Schütze, Spielmacher, Arbeiter, Abwehr, Torhüter) | fehlt | bester Typ ≤ 1,5× des schlechtesten | – |
-| K8.6 | **neu (Teil 2):** Siegquote je Stufe der Vorschau | fehlt | stimmig je Stufe; Bänder nach Schicht 3 | – |
+| K8.6 | ~~Siegquote je Stufe der Vorschau~~ | entfällt (E3.11, 19.12.2026): Favorit = stärkerer Kader, nominell | – | – |
 
 **Begründung K8.5:** Schnäppchen sind gewollt, ein ganzer Spielertyp, der alle anderen ersetzt, nicht. Auch echte Ligen haben unterschätzte Typen, aber keine, die alle anderen ersetzen.
 
@@ -480,7 +480,7 @@ Die Anzeige ändert die Engine nicht, deshalb wird das meiste gerechnet statt si
 | M8b Anzeige gegen Wirkung | K8.1–K8.3 | aus M2a; nach jedem Vorschlag für neue Gewichte neu rechnen | Cloud, Sekunden |
 | M8c Preis je Spielertyp | K8.5 | am Standbild (Start, nach Saison 2 aus dem Rauchlauf von Schicht 1): Marktgehalt gegen Wirkung (Werte × Wirkung je Wert aus 2a) je Typ; neues kleines Skript | Cloud, Minuten |
 | M8d Gegenprobe Stärkekurve | Nebenwirkung | p1/p3 im Labor neu, weil sich Auto-Aufstellung und Maßstab ändern | Laptop ≈ 20 min |
-| M8e Vorschau (Teil 2) | K8.6 | im ersten Welt-Lauf von Schicht 3 mitschreiben (Stufe der Vorschau und Ergebnis je Spiel) | – |
+| ~~M8e Vorschau (Teil 2)~~ | K8.6 | entfällt (E3.11) | – |
 
 **Summe:** etwa 40 Minuten Laptop. Die Werkzeuge für M8c und M8e werden zu Beginn der Schicht gebaut, die sie braucht (nur Labor, nicht in P-27).
 
@@ -607,7 +607,7 @@ Gebaut auf `t14-runde` 43a675b (alle Tests grün; Test A-58 prüft jetzt in der 
 | K3.14 | Vielspieler (Ø Eiszeit > 25 min) | wächst über Saisons ≤ 10 % | O-59 |
 | K3.15 | Würfel gegen Engine: p1, Top 4, Punkteabstand | ≤ 1 Punkt | O-45 |
 | K3.16 | Spielbild in der Welt | wie `analyse.ts` (nach DEL-Recherche) | ✓ |
-| K3.17 | Vorschau je Stufe (K8.6) | Bänder hier festlegen | Schicht 8 |
+| K3.17 | ~~Vorschau je Stufe (K8.6)~~ | entfällt: Favorit = stärkerer Kader, nominell (Matthias 19.12.2026, E3.11) | – |
 
 Die Zielwerte aus R21/R23 kommen in der Runde nach `analyse.ts` (Rest von T-07).
 
@@ -627,7 +627,6 @@ Die Zielwerte aus R21/R23 kommen in der Runde nach `analyse.ts` (Rest von T-07).
 - `--zustand` (Erweiterung von V10);
 - R21/R23-Messfühler aus `p12-rauchtest`/`p12-diagnose` in den Bericht von `simlab`;
 - Vielspieler aus `p25-rauchtest`;
-- Protokoll der Vorschau (M8e);
 - Varianten „Zustand 0“ und „KI ohne Steuerung“.
 
 ### 4 Stellschrauben
