@@ -25,6 +25,8 @@ export const MORALE = {
   TOI_GRACE: 2, TOI_PER_MIN: 0.4, TOI_MAX: 3,
   /** Exit-Gespräch: Spieler fühlt sich übergangen, wenn seine Ø-Eiszeit so viele Minuten unter EXPECTED_TOI liegt (2–5) */
   EXIT_TOI_SHORT: 3,
+  /** Untergrenze der Moral nach Abzügen (Spiel, Exit-Gespräch, Sommerplan, Gehaltsverzicht, Versprechen). Spanne 0–20 */
+  FLOOR: 5,
 };
 
 /**

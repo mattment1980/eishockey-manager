@@ -6,7 +6,7 @@ export interface LabParam { path: string; label: string; text: string; min: numb
 
 const P = (group: string, path: string, label: string, min: number, max: number, step: number, text: string): LabParam => ({ group, path, label, min, max, step, text });
 
-export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)', 'Vereinsgelände (P-23)', 'Wertelogik (P-29)'] as const;
+export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)', 'Vereinsgelände (P-23)', 'Wertelogik (P-29)', 'Sommer (A-71)'] as const;
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
@@ -319,4 +319,14 @@ export const LAB_PARAMS: LabParam[] = [
   P('Wertelogik (P-29)', 'PSYCHE.COUPLE.discipline', 'Kopplung Disziplin an Selbstbeherrschung', 0, 1, 0.1, 'P-29 E1b'),
   P('Wertelogik (P-29)', 'PSYCHE.COUPLE.leadership', 'Kopplung Führung an Führungswille', 0, 1, 0.1, 'P-29 E1b'),
   P('Wertelogik (P-29)', 'DUELS.PASS_ENTRY_EDGE', 'Pass-Einstieg: Vorsprung vor dem Tragen', 0, 30, 1, 'P-29 E2.6: so viele Punkte muss der Pass besser sein, damit „automatisch“ passt'),
+  P('Sommer (A-71)', 'SUMMER.VAC_FORM_KEEP', 'Urlaub: Form behält Abstand zu 50', 0, 1, 0.05, 'A-71: 0 = alle starten mit Form 50, 1 = Form bleibt'),
+  P('Sommer (A-71)', 'SUMMER.VAC_MORALE_WEIGHT', 'Urlaub: Gewicht der alten Moral', 0, 5, 0.25, 'A-71: Moral = (Moral × Gewicht + Ziel) ÷ (Gewicht + 1)'),
+  P('Sommer (A-71)', 'SUMMER.VAC_MORALE_TARGET', 'Urlaub: Moralziel', 40, 70, 1, 'A-71: Richtung, in die die Moral im Urlaub rückt'),
+  P('Sommer (A-71)', 'SUMMER.VAC_FAM_KEEP', 'Urlaub: Eingespieltheit behält Überschuss', 0, 1, 0.05, 'A-71: Anteil des Überschusses über VAC_FAM_FROM'),
+  P('Sommer (A-71)', 'SUMMER.CAMP_CHEM_RATE', 'Trainingsphase: Chemie-Zuwachs', 0, 0.4, 0.01, 'A-71: Anteil des Abstands zu CAMP_CHEM_TARGET je Phase × Intensität'),
+  P('Sommer (A-71)', 'SUMMER.CAMP_CHEM_TARGET', 'Trainingsphase: Chemie-Ziel', 70, 100, 1, 'A-71: Chemie der Reihen wächst in Richtung dieses Werts'),
+  P('Sommer (A-71)', 'SUMMER.CAMP_FORM_KEEP', 'Trainingsphase: Form behält Abstand zu 50', 0, 1, 0.05, 'A-71: dazu Zufall ± CAMP_FORM_NOISE ÷ 2'),
+  P('Sommer (A-71)', 'SUMMER.CAMP_INTENSITY.CAMP', 'Trainingslager der KI: Intensität', 0, 1, 0.05, 'A-71: Pauschale für das Trainingslager (Auftakt 0,3, Vorbereitung 0,6)'),
+  P('Sommer (A-71)', 'AWARDS.MORALE_AWARD', 'Ehrung: Moral', 0, 10, 0.5, 'A-71: Moral für Auszeichnung oder All-Star-Team'),
+  P('Sommer (A-71)', 'MORALE.FLOOR', 'Untergrenze der Moral', 0, 20, 1, 'A-71: Moral fällt nach Abzügen nicht darunter'),
 ];

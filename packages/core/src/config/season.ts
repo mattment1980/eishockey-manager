@@ -83,6 +83,30 @@ export const SUMMER = {
   TALK_DAYS: 7,
   /** Z-3: Frist der Kadereinteilung U17/U20 nach dem Saisonwechsel am 01.08. (MM-TT) */
   YOUTH_DEADLINE: '08-10',
+  /** Urlaub: Form behält diesen Anteil ihres Abstands zu 50 (normal); 0 = alle starten bei 50, 1 = Form bleibt. Spanne 0–1 */
+  VAC_FORM_KEEP: 0.4,
+  /** Urlaub: Moral = (Moral × VAC_MORALE_WEIGHT + VAC_MORALE_TARGET) ÷ (VAC_MORALE_WEIGHT + 1). Gewicht 0–5, Ziel 40–70 */
+  VAC_MORALE_WEIGHT: 2, VAC_MORALE_TARGET: 60,
+  /** Urlaub: Eingespieltheit über VAC_FAM_FROM behält diesen Anteil ihres Überschusses (darunter bleibt sie). Spanne 0–1 / 30–70 */
+  VAC_FAM_KEEP: 0.7, VAC_FAM_FROM: 50,
+  /** Trainingsphase: Chemie der Reihen wächst um CAMP_CHEM_RATE × Intensität des Abstands zu CAMP_CHEM_TARGET. Spanne 0–0,4 / 70–100 */
+  CAMP_CHEM_RATE: 0.18, CAMP_CHEM_TARGET: 88,
+  /** Trainingsphase: Lernschritt der Systeme = Lerntempo des Vereins × CAMP_LEARN × Intensität, höchstens CAMP_LEARN_MAX. Spanne 1–8 / 0,2–1 */
+  CAMP_LEARN: 4, CAMP_LEARN_MAX: 0.5,
+  /** Trainingsphase: Form behält diesen Anteil ihres Abstands zu 50, dazu Zufall ± CAMP_FORM_NOISE ÷ 2. Spanne 0–1 / 0–20 */
+  CAMP_FORM_KEEP: 0.5, CAMP_FORM_NOISE: 10,
+  /** Intensität der Trainingsphasen (0–1): Trainingsauftakt, Trainingslager (KI-Pauschale), Vorbereitungsspiele */
+  CAMP_INTENSITY: { KICKOFF: 0.3, CAMP: 1, PRESEASON: 0.6 },
+};
+
+/** Ehrungen zum Saisonende: Moral (Punkte 0–100) und Fans. Spannen Moral 0–10, Fans 0–5 */
+export const AWARDS = {
+  /** Auszeichnung oder All-Star-Team */
+  MORALE_AWARD: 4,
+  /** Sieger der Fanwahl: Moral und Fanstimmung */
+  MORALE_FAN_VOTE: 5, FANS_FAN_VOTE: 1,
+  /** Verabschiedung mit Ehrenrunde: Fans und Moral der Mannschaft, für Legenden höher */
+  FAREWELL_FANS: 1, FAREWELL_FANS_LEGEND: 2.5, FAREWELL_MORALE: 0.3, FAREWELL_MORALE_LEGEND: 1,
 };
 
 /** L-03 Three Stars: Moral-Plus für den 1. Stern eines Spiels (Punkte 0–100). Spanne 0–3 */

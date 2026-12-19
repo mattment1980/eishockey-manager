@@ -80,7 +80,7 @@ function pickKind(key: string, cause: 'game' | 'training', goalie: boolean): Inj
 export function withInjury(p: Player, injury: Injury, share = 1): Player {
   const weeks = (injury.est[0] + injury.est[1]) / 2 / 7;
   const hit = clamp(weeks * INJ.FORM_HIT_PER_WEEK, INJ.FORM_HIT_MIN, INJ.FORM_HIT_MAX) * share;
-  return { ...p, injury, condition: { ...p.condition, form: Math.round(Math.max(10, p.condition.form - hit) * 10) / 10 } };
+  return { ...p, injury, condition: { ...p.condition, form: Math.round(Math.max(INJ.FORM_FLOOR, p.condition.form - hit) * 10) / 10 } };
 }
 
 export function makeInjury(world: World, p: Player, date: string, cause: 'game' | 'training', key: string): Injury {

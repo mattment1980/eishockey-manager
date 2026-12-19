@@ -327,7 +327,7 @@ export function applyTalkMorale(world: World): World {
     players: world.players.map((p) => {
       const t = talks[p.id];
       const m = t ? t.startMorale + t.reviewMorale : 0;
-      return m ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + m)) * 10) / 10 } } : p;
+      return m ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(MORALE.FLOOR, Math.min(100, p.condition.morale + m)) * 10) / 10 } } : p;
     }),
   };
 }

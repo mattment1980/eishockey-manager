@@ -189,7 +189,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           if (!p.injury) { const prev = avg ?? expectedIce(p); avg = prev + iceAlpha * ((st ? st.toi / 60 : 0) - prev); ice.set(p.id, Math.round(avg * 100) / 100); }
           const mid = moraleMiddle(world, { ...p, iceAvg: avg }, clubId, outside?.get(clubId) ?? 0);
           const m0 = p.condition.morale;
-          morale.set(p.id, Math.max(5, Math.min(100, m0 + (mid - m0) * drift * (clown && m0 < mid ? MORALE_MIDDLE.CLOWN : 1))));
+          morale.set(p.id, Math.max(MORALE.FLOOR, Math.min(100, m0 + (mid - m0) * drift * (clown && m0 < mid ? MORALE_MIDDLE.CLOWN : 1))));
           continue;
         }
         let d = won ? 2 : result.decidedIn !== 'REG' ? -1 : -2;
@@ -215,7 +215,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         if (fanatic && hasTrait(p, 'freigeist')) d -= 1;
         if (d < 0) d *= softener;
         const m = p.condition.morale + d;
-        morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - m) * drift)));
+        morale.set(p.id, Math.max(MORALE.FLOOR, Math.min(100, m + (60 + lockerMorale(club) - m) * drift)));
       }
       // Chemie: gemeinsame Einheiten wachsen
       const soulHere = roster.some((p) => hasTrait(p, 'seeleDerMannschaft'));

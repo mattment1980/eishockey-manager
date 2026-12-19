@@ -101,6 +101,9 @@ export const ROLE_SHARE = { STAR: 0.12, TOP: 0.38, REGULAR: 0.75, PROSPECT: 0.5,
 /** Tatsächliche Rolle im Verein: Anzahl besserer Mitspieler, bis zu der star/top/regular/depth gilt */
 export const ROLE_SLOTS = { F: [2, 6, 9, 12], D: [1, 3, 5, 6], G: [0, 1, 1, 2] };
 
+/** Versprechen im Vertrag: Moralverlust je neu gebrochenem Versprechen (auch verpasste Playoffs beim Saisonwechsel) und je Versprechen „in Gefahr“ (Punkte 0–100). Spannen 5–30 / 0–5 */
+export const PROMISE_MORALE = { BROKEN: 15, RISK: 2 };
+
 /** Nutzen eines Angebots aus Sicht des Spielers (market/valuation.ts, offerUtility) */
 export const UTILITY = {
   /** Gewicht der tatsächlich zu erwartenden Rolle (Konkurrenz im Kader) gegenüber der erwarteten */

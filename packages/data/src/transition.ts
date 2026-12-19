@@ -8,7 +8,7 @@ import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_I
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
-import { posGroup, youthFundSettlement, chargeFee } from '@ehm/core';
+import { posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
@@ -108,7 +108,7 @@ function settleContracts(t: Transition): Player[] {
     let nextContract = p.nextContract;
     const mine = !!contract && human.has(contract.clubId);
     if (contract?.promises.some((x) => x.type === 'playoffs') && place(contract.clubId) > 10) {
-      p = { ...p, condition: { ...p.condition, morale: Math.max(5, p.condition.morale - 15) } };
+      p = { ...p, condition: { ...p.condition, morale: Math.max(MORALE.FLOOR, p.condition.morale - PROMISE_MORALE.BROKEN) } };
       contract = { ...contract, promises: contract.promises.map((x) => (x.type === 'playoffs' ? { ...x, status: 'broken' as const } : x)) };
       if (mine) say(`Versprechen gebrochen: Playoffs verpasst – ${p.firstName} ${p.lastName} ist enttäuscht.`, true);
     }

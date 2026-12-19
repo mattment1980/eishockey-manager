@@ -10,6 +10,7 @@ import { ovrChange } from '../training/index.ts';
 import { applyEffects, eventCtx } from '../effects/index.ts';
 import { isDefenseman } from '../base/index.ts';
 import { updatePlayer, clubOf, playClubId, squadOf, contractedTo } from '../base/index.ts';
+import { AWARDS } from '../config/season.ts';
 
 /**
  * Saisonfinale (Sommerpause, Phase Saisonende): Ligaehrungen, All-Star-Team, Vereinsehrungen (Fanwahl,
@@ -211,7 +212,7 @@ export function departures(world: World, clubId: string): { p: Player; seasons: 
 export function applyAwardsMorale(world: World): World {
   const winners = new Set([...seasonAwards(world), ...allStarTeam(world)].map((a) => a.playerId).filter((x): x is string => !!x));
   if (!winners.size) return world;
-  return { ...world, players: world.players.map((p) => (winners.has(p.id) ? { ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + 4) } } : p)) };
+  return { ...world, players: world.players.map((p) => (winners.has(p.id) ? { ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + AWARDS.MORALE_AWARD) } } : p)) };
 }
 
 const updShow = (world: World, clubId: string, f: (s: ClubSummer['show']) => ClubSummer['show']): World =>
@@ -222,8 +223,8 @@ export function countFanVote(world: World, clubId: string): World {
   if (!world.offseason || summerOf(world, clubId).show.fanVote) return world;
   const win = fanVoteNominees(world, clubId)[0];
   if (!win) return world;
-  const w = updatePlayer(world, win.playerId, (p) => ({ ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + 5) } }));
-  return updShow(applyEffects(w, clubId, [{ kind: 'fans', amount: 1 }], eventCtx(w, clubId, w.date)), clubId, (s) => ({ ...s, fanVote: win.playerId }));
+  const w = updatePlayer(world, win.playerId, (p) => ({ ...p, condition: { ...p.condition, morale: Math.min(100, p.condition.morale + AWARDS.MORALE_FAN_VOTE) } }));
+  return updShow(applyEffects(w, clubId, [{ kind: 'fans', amount: AWARDS.FANS_FAN_VOTE }], eventCtx(w, clubId, w.date)), clubId, (s) => ({ ...s, fanVote: win.playerId }));
 }
 
 /** Verabschiedung mit Ehrenrunde (höchstens 3): Fans und Kabine danken es */
@@ -233,7 +234,7 @@ export function honorFarewell(world: World, clubId: string, playerId: string): W
   if (show && !departures(world, clubId).some((d) => d.p.id === playerId)) return refuseInput(world, INPUT_MSG.unknown);
   if (!show || show.farewells.includes(playerId) || show.farewells.length >= 3) return world;
   const legend = departures(world, clubId).find((d) => d.p.id === playerId)?.legend;
-  const w = applyEffects(world, clubId, [{ kind: 'fans', amount: legend ? 2.5 : 1 }, { kind: 'morale', target: 'team', amount: legend ? 1 : 0.3 }], eventCtx(world, clubId, world.date));
+  const w = applyEffects(world, clubId, [{ kind: 'fans', amount: legend ? AWARDS.FAREWELL_FANS_LEGEND : AWARDS.FAREWELL_FANS }, { kind: 'morale', target: 'team', amount: legend ? AWARDS.FAREWELL_MORALE_LEGEND : AWARDS.FAREWELL_MORALE }], eventCtx(world, clubId, world.date));
   return updShow(w, clubId, (s) => ({ ...s, farewells: [...s.farewells, playerId] }));
 }
 

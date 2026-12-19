@@ -20,6 +20,8 @@ export const INJURY: Record<InjuryKind, { label: string; days: [number, number];
 };
 
 export const INJ = {
+  /** Untergrenze der Form nach dem Formverlust durch eine neue Verletzung (FORM_HIT_*). Spanne 0–30 */
+  FORM_FLOOR: 10,
   /** Grundrisiko je Spiel für einen Feldspieler mit 16 Minuten Eiszeit */
   GAME_BASE: 0.011,
   /** P-12 Opferbereit (a4b): Verletzungsrisiko im Spiel × (1 + OPFER_PER_BLOCK × geblockte Schüsse), nur für Opferbereite (Ziel 0,08). Startwert 0. Spanne 0–0,2 */

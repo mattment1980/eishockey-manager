@@ -393,7 +393,7 @@ function runMilestone(world: World): World {
     if (human) w = applyBoardMeeting(w, summerOf(world, human.id).board, human.id);
     // Z-6: Stimmung nach dem Urlaub je Spieler (Entspannen oder Trainingsplan)
     if (human) w = applyVacationMorale(w, human.id, BOARD.REST_MORALE, BOARD.PLANS_MORALE);
-    w = trainingCamp(w, 0.3, `${w.season}:auftakt`);
+    w = trainingCamp(w, SUMMER.CAMP_INTENSITY.KICKOFF, `${w.season}:auftakt`);
     // Combine zum Trainingsauftakt: Leistungsdaten des eigenen Kaders
     if (human) w = runCombine(w, human.id);
     // Trainingsauftakt: erste Trainingswoche nach dem Wochenplan
@@ -415,10 +415,10 @@ function runMilestone(world: World): World {
     // ohne Buchung: Trainingslager zu Hause (nächster freier Zeitraum)
     if (human) w = campAutoBook(w, human.id);
     // KI-Vereine: Trainingslager-Pauschale wie bisher
-    w = trainingCamp(w, 1, `${w.season}:${ph.id}`);
+    w = trainingCamp(w, SUMMER.CAMP_INTENSITY.CAMP, `${w.season}:${ph.id}`);
   }
   if (ph.id === 'preseason') {
-    w = trainingCamp(w, 0.6, `${w.season}:${ph.id}`);
+    w = trainingCamp(w, SUMMER.CAMP_INTENSITY.PRESEASON, `${w.season}:${ph.id}`);
   }
   w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
   w = recoverFitness(w, 2);

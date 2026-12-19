@@ -18,7 +18,8 @@ import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from '../market/index.ts';
 import { credibilityOf, expectedRole, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor, successChance } from '../market/index.ts';
 import { aiPerceived } from '../people/index.ts';
-import { TARGET, SALARY } from '../config/market.ts';
+import { TARGET, SALARY, PROMISE_MORALE } from '../config/market.ts';
+import { MORALE } from '../config/chemistry.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../finance/index.ts';
 import { salaryMarketMonth } from '../market/index.ts';
@@ -332,7 +333,7 @@ export function checkContractPromises(world: World): World {
         return { ...pr, strikes, status: status as 'ok' | 'risk' | 'broken' };
       });
       const brokenNow = promises.filter((x) => x.status === 'broken').length - p.contract.promises.filter((x) => x.status === 'broken').length;
-      const morale = Math.max(5, p.condition.morale - brokenNow * 15 - promises.filter((x) => x.status === 'risk').length * 2);
+      const morale = Math.max(MORALE.FLOOR, p.condition.morale - brokenNow * PROMISE_MORALE.BROKEN - promises.filter((x) => x.status === 'risk').length * PROMISE_MORALE.RISK);
       return { ...p, condition: { ...p.condition, morale }, contract: { ...p.contract, promises } };
     });
     let market = { ...w.market, credibility: { ...w.market.credibility, [club.id]: cred } };

@@ -9,6 +9,7 @@
 import { marketAge } from '../base/index.ts';
 import type { Club, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
+import { MORALE } from '../config/chemistry.ts';
 import { seasonOutlook } from '../finance/index.ts';
 import { revenueOf } from '../base/index.ts';
 import { aiBusinessChoice } from './businessAi.ts';
@@ -43,7 +44,7 @@ export function askWaiver(world: World, clubId: string): { world: World; error?:
     yes++;
     const amount = Math.round((p.contract!.salary * share) / 500) * 500;
     saved += amount;
-    return { ...p, condition: { ...p.condition, morale: Math.max(5, p.condition.morale - AI_MONEY.WAIVER_MORALE) }, contract: { ...p.contract!, salary: p.contract!.salary - amount, waiver: { season: world.season, amount } } };
+    return { ...p, condition: { ...p.condition, morale: Math.max(MORALE.FLOOR, p.condition.morale - AI_MONEY.WAIVER_MORALE) }, contract: { ...p.contract!, salary: p.contract!.salary - amount, waiver: { season: world.season, amount } } };
   });
   const rescue = { season: world.season, waiverShare: share };
   let w: World = { ...world, players, clubs: world.clubs.map((c) => (c.id === clubId ? { ...c, finances: { ...c.finances, rescue } } : c)) };
