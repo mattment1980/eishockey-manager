@@ -109,3 +109,23 @@ Blocks und Checks veröffentlicht die DEL2 nicht.
 
 Auffällig gegen die DEL: DEL2 mit mehr Schüssen aufs Tor (≈ 31 statt 29), weniger Verteidiger-Toren (14–15 % statt 16–18 %)
 und einer breiteren Scorer-Spitze (mehr Spieler mit 50+ Punkten). Liga 3 (Oberliga) ist nicht erhoben.
+
+## 5 DEL – weitere Zeilen der Abdeckungsliste (Runde-Chat, 19.12.2026)
+
+Quelle: penny-del.org, Hauptrunde (Tabelle, Teamstats „Team Play“, Goaliestats „Basis“, Playerstats „TOI“/„Basis“).
+14 Teams, 364 Spiele je Saison. Eiszeit: Spieler ab 40 Spielen.
+
+| Kennzahl | 2023/24 | 2024/25 | 2025/26 | Band (Vorschlag) |
+|---|---|---|---|---|
+| Bullys je Spiel | 59,0 | 59,2 | 58,1 | 57–60 (DEL2 ≈ 58) |
+| Spiele mit Penaltyschießen | 10,4 % | 10,7 % | 6,0 % | 6–11 % |
+| Spiele mit Verlängerung (Kontrolle) | 20,6 % | 22,3 % | 15,4 % | Ziel bleibt 20–25 % |
+| Zu-null-Spiele (Anteil Torhüter-Spiele) | 5,4 % | 5,5 % | 5,4 % | 5–6 % |
+| Zu-null-Spiele je Team und Saison | 2,8 | 2,9 | 2,8 | Info |
+| Eiszeit Stürmer: Top 3 / Median | 20,9 · 20,8 · 20,7 / 16,0 | 21,4 · 20,7 · 20,7 / 16,4 | 20,7 · 20,6 · 20,5 / 16,5 | Top 20–22, Median 16–16,5 min |
+| Eiszeit Verteidiger: Top 3 / Median | 26,1 · 26,0 · 25,0 / 19,1 | 24,7 · 24,3 · 24,1 / 18,7 | 24,8 · 24,4 · 23,8 / 19,2 | Top 24–26, Median 18,5–19,5 min |
+| Schichtlänge (Median) Stürmer / Verteidiger | 46 / 47 s | 47 / 48 s | 47 / 47 s | Info (Spiel: `SHIFT_F` 45, `SHIFT_D` 50) |
+| xG je Spiel (DEL-Modell) | 5,82 | 5,74 | 5,82 | Info (eigenes Modell, nicht vergleichbar) |
+
+**Nicht erhoben:** Tore ins leere Tor und Tore je Drittel veröffentlicht die DEL nicht in den Saisonstatistiken (nur je Spiel
+im Spielbericht). Vorschlag: ohne Ziel, Plausibilität.
