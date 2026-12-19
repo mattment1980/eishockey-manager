@@ -39,11 +39,12 @@ export const LINEUP = {
   /**
    * Eiszeitanteile bei 5 gegen 5 (Sturmreihen 1–4, Verteidigerpaare 1–3): Vorlagen der Aufstellung, `standard` gilt für die KI und als
    * Startwert des Managers. standard Sturm 0,34/0,30/0,22/0,14 → 0,31/0,29/0,23/0,17: Eiszeit Top-3-Stürmer Liga 1 24,1 → Ziel 20–22 min
-   * (DEL), weniger Punkte an der Spitze (T-14 E2.39). Je Zeile Summe 1.
+   * (DEL), weniger Punkte an der Spitze (T-14 E2.39); Verteidiger 0,40/0,34/0,26 → 0,38/0,34/0,28: Top-3-Verteidiger 26,6 → 25,6 min
+   * (Ziel 24–26) (T-14 E2.41). Je Zeile Summe 1.
    */
   SHARES: {
     balanced: { f: [0.28, 0.27, 0.24, 0.21], d: [0.36, 0.33, 0.31] },
-    standard: { f: [0.31, 0.29, 0.23, 0.17], d: [0.4, 0.34, 0.26] },
+    standard: { f: [0.31, 0.29, 0.23, 0.17], d: [0.38, 0.34, 0.28] },
     top: { f: [0.4, 0.32, 0.18, 0.1], d: [0.45, 0.33, 0.22] },
   } as Record<'balanced' | 'standard' | 'top', { f: number[]; d: number[] }>,
 } as const;

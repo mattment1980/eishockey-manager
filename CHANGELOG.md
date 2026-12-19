@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 19.12.2026 T-14 Schicht 2 E2.41 (Matthias, gemeinsamer Lauf S2b): `K08.PUCK_STOP` 0,06 → 0,09 (Bullys 55,5 → 59), `LINEUP.SHARES.standard.d` 0,40/0,34/0,26 → 0,38/0,34/0,28 (Top-3-Verteidiger 26,6 → 25,6 min). Verworfen: `THR`-Varianten (10+ steigt), `PEN` 0,0154 (Liga 3 Gelegenheiten über Band), `K` ×1,20, `D_SHOOT_IN` 0,4.
 - 19.12.2026 T-14 Schicht 2 E2.40 (Matthias, `t14-runde`): `K08.PP_ADV` 0,10 → 0,12 (Überzahlquote 18 → Ziel 18–22 %, Anteil Überzahltore 18 → 20–23 %); `PEN` 0,0145/0,0154 als Variante im gemeinsamen Lauf.
 - 19.12.2026 T-14 Schicht 2 E2.39 (Matthias, `t14-runde`): Eiszeitanteile nach `config/engine.ts` `LINEUP.SHARES` (eine Quelle für KI, Startaufstellung und die Vorlagen der Oberfläche); standard Sturm 0,34/0,30/0,22/0,14 → 0,31/0,29/0,23/0,17 (Top-3-Stürmer Liga 1 24,1 → Ziel 20–22 min). Eiszeit-Mediane im Labor als strukturell ohne Ziel (12 F/6 D je Spiel; `analyse.ts` Feld `info`). Verteidigeranteile 0,38/0,34/0,28 als Variante im gemeinsamen Lauf.
 - 19.12.2026 T-14 Schicht 2 E2.38 (Matthias, `t14-runde`): `K08.FREEZE` 0,3 → 0,4 (Bullys je Spiel 51 → Ziel 57–60); `PUCK_STOP` 0,06/0,09 als Variante im gemeinsamen Lauf.

@@ -140,7 +140,8 @@ export const K08 = {
   NZ_INT: { passive: 0.2, normal: 0, aggressive: -0.2 } as Record<string, number>,
   /** Unterbrechungen: Icing (Anteil der Befreiungen), Abseits (Einstiege), Scheibe raus (Angriffe). → ~55 Bullys je Spiel.
    *  Eichung 07.12.2026: OFFSIDE 0,09 → 0,06 (mehr kontrollierte Einstiege in den heutigen Welten): Bullys L1/L3 54/57 */
-  ICING: 0.18, OFFSIDE: 0.06, PUCK_STOP: 0.06, SK_ICING: 0.25,
+  // PUCK_STOP 0,06 → 0,09: Bullys je Spiel 55,5 → 59 (Ziel 57–60), Tore gleich (T-14 E2.41)
+  ICING: 0.18, OFFSIDE: 0.06, PUCK_STOP: 0.09, SK_ICING: 0.25,
   /** Bully: Heimvorteil */
   HOME_FO: 0.1,
 
