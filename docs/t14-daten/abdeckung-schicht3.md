@@ -121,6 +121,13 @@ Entfällt (E3.2): Schicht 3 prüft gegen Designziele und Plausibilität, nicht g
 
 **Reihenfolge:** 1 Umbau → 2 Messfühler → 3 Probelauf in der Cloud → 4 erster Durchgang auf dem Laptop (Abschnitt H).
 
+**Stand 20.12.2026, 00:20 (`t14-runde` 8b69e08):** 1–3 erledigt. Messfühler gebaut: Spiel-Labor `--zustand` (M3a, Ziele `LAB.ZUSTAND_ZIELE`), Welt-Sammler `data/lab/state.ts` mit Bericht `schicht3.md` je Lauf (Ketten-Tabellen, Definitionen `LAB.ZUSTAND_DEF`), Varianten `zustand-0`, `p12-aus`, `ki-ohne-steuerung`. `check:full --umbau` grün, Fingerabdruck gleich (geprüft ohne A30). Probeläufe (1 Welt × 2 Saisons; Spiel-Labor 60 Spiele) nur zur Funktion – keine Messung. A-71 Nachtrag: Sommer-Ausgleich der Moral im Saisonwechsel (`transition.ts`, (Moral + 60) ÷ 2) nach `SUMMER.CHANGE_MORALE_*`, von der Gegenprüfung nicht gefunden.
+
+**Befunde aus der Probe (vor dem Lauf, zur Einordnung):**
+- **O-84 Moral zum Saisonstart:** nach dem ersten Sommer Ø 21 (Saison 1: 62), 1.386 von 1.432 Spielern unter 30. Verlauf durch den Sommer: Saisonende 52 → Saisonbilanz 54 → Saisonwechsel 46 → Trainingslager 38 → Vorbereitung 30 → 1. Spieltag 21. Vermutung (nicht belegt): Vorbereitungstraining kostet Moral, der Weg zur persönlichen Mitte (P-12) läuft nur nach Pflichtspielen. A31 wird rot.
+- **A14:** Das Soll 1–3 gilt für Anlässe **mit Handlung** (b3a); die stillen laufen als Information mit.
+- **K3.3 Top-Zustand** (Ø Fitness ≥ 82 und Ø Moral ≥ 85 der Aufgestellten): in der Probe 0 % – Definition offen, siehe Vorlage an Matthias.
+
 **1 Umbau (reiner Umbau, `check:full --umbau`, Fingerabdruck gleich)**
 - ✓ **A-71** (gebaut, Fingerabdruck gleich): Zahlen von Sommer (`SUMMER`), Auszeichnungen (`AWARDS`) und Untergrenzen von Moral und Form nach `config/`; neue Stellschrauben in `docs/parameter.md` und `data/lab/catalog.ts`.
 
@@ -204,6 +211,16 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 | M3f Würfeltabelle | A26 (Eichung + gepaart) | ≈ 15 min |
 | **Erster Durchgang** | M3a–M3f in einem Auftrag | **≈ 57 min** |
 | M3g Einstellrunden | je M3b + Varianten nach Bedarf | je ≈ 10 min |
+
+**Erster Durchgang (Laptop, ein Start, Code `t14-runde` 8b69e08):**
+
+| Schritt | Befehl | Zeilen | Schätzung |
+|---|---|---|---|
+| 1 M3a | `pnpm simlab spiel spiegel1 --zustand --n 20000 --welten 4 --name t14-s3-m3a` | A1–A5, A30, A7 (Labor Liga 1) | ≈ 24 min |
+| 2 Labor neutral Liga 2/3 | `pnpm simlab spiel liga2 --neutral --n 12000 --welten 4 --name t14-s3-l2n`, dasselbe `liga3` | A7 (Labor Liga 2/3) | ≈ 2 min |
+| 3 M3b–M3e | `pnpm simlab --welten 8 --saisons 6 --kerne 8 --name t14-s3-m3 zustand-0 p12-aus ki-ohne-steuerung` | alle W-Zeilen, A23, A28, A29 (Varianten 8 × 6 statt 8 × 3 / 4 × 2: gepaart und in einem Auftrag) | ≈ 24 min |
+| 4 M3f | `pnpm simlab eichen`, dann `pnpm simlab --welten 8 --saisons 6 --spiele wuerfel --name t14-s3-wuerfel` (gegen Schritt 3) | A26 | ≈ 15 min |
+| | **Summe** | | **≈ 65 min** |
 
 - **Budget:** erster Durchgang + höchstens 3 Einstellrunden = **≈ 1,5 h Laptop, höchstens 4 Starts**. M3a nur erneut bei geänderter Größe (A1–A4, A30); zählt dann als eine Runde.
 - Je Runde mehrere Stellschrauben gemeinsam; keine einzelnen Kennzahlen nachlaufen.
