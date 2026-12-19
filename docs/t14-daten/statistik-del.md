@@ -35,19 +35,41 @@ Fangquote ≈ 90 % (Ziel im Labor 90,2–91 %).
 | Anteil der Tore von Verteidigern | 16,1 % | 16,3 % | 16,2 % | 18,1 % | 15–19 % |
 | Bester Verteidiger, Punkte (Top 3) | 45, 45, 43 | 46, 43, 38 | 49, 48, 46 | 50, 50, 43 | Bester 45–50 |
 
-## 2 Spiel heute (Labor Liga 1, `t14-daten/L2d/liga1-tag0.md`, Stand vor dem Einfrieren)
+## 2 Spiel heute: eine gespielte Saison (Welt Startwert 2026, alle Ligen, Stand `main` nach Deploy Schicht 2)
 
-| Kennzahl | Spiel | DEL-Band | Lage |
-|---|---|---|---|
-| Schüsse aufs Tor je Team | 28,5 | 28–30 | passt |
-| Überzahlquote | 18,5 % | 18–22 % | am unteren Rand |
-| Strafminuten je Team | 6,8 | kleine Strafen 3,4–4,0 (≈ 6,8–8,0 Min.) | am unteren Rand |
-| Tore ins leere Tor je Spiel | 0,31 | – | – |
-| Schussversuche, Blocks, daneben, Vorlagen je Tor, Scorer-Verteilung | **nicht ausgewertet** | siehe oben | offen |
+Gerechnet am 19.12.2026 im Begleit-Chat (Cloud, 61 s, ein Lauf mit Freigabe Matthias). Hauptrunde, je Team und Spiel.
+**Eine Saison je Liga – Scorer-Werte streuen stark, Teamwerte sind belastbarer.** Die Welt hat weniger Tore als das Labor (O-79).
 
-## 3 Nächster Schritt
+| Kennzahl | DEL-Band | Liga 1 | Liga 2 | Liga 3 | Lage |
+|---|---|---|---|---|---|
+| Tore je Spiel | 5,8–6,2 | 5,65 | 5,12 | 5,68 | niedrig (O-79) |
+| Schüsse aufs Tor | 28–30 | 27,4 | 25,9 | 28,2 | leicht niedrig |
+| Schussversuche gesamt | 50–54 | 45,4 | 43,7 | 47,0 | **zu niedrig (−10 bis −15 %)** |
+| Anteil aufs Tor an den Versuchen | 53–57 % | 60,4 % | 59,3 % | 60,0 % | **zu hoch: zu wenig daneben/geblockt** |
+| Schussquote | ≈ 10 % | 10,3 % | 9,9 % | 10,1 % | passt |
+| Eigene Blocks | 9–10,5 | 6,9 | 8,1 | 7,7 | **zu niedrig** |
+| Strafminuten | ≈ 7–8 aus kleinen Strafen | 7,4 | 6,1 | 7,3 | passt (Liga 2 niedrig) |
+| Überzahl-Gelegenheiten | 2,8–3,3 | 3,51 | 2,90 | 3,47 | leicht hoch |
+| Überzahlquote | 18–22 % | 17,8 % | 15,0 % | 18,0 % | unterer Rand, Liga 2 darunter |
+| Vorlagen je Tor | 1,65–1,8 | 1,58 | 1,55 | 1,58 | **zu niedrig (zu viele Tore ohne Vorlage)** |
+| Anteil der Tore von Verteidigern | 15–19 % | 22,1 % | 22,5 % | 22,0 % | **zu hoch** |
+| Topscorer, Punkte (Top 5) | Bester 55–75 | 81, 72, 67, 65, 61 | 61, 56, 55, 53, 49 | 67, 63, 63, 62, 60 (48 Sp.) | Liga 1 Spitze hoch |
+| Ø Punkte der Top 10 | 47–57 | 60,0 | 50,1 | 56,7 | Liga 1 leicht hoch |
+| Spieler mit 50+ / 40+ Punkten | 3–10 / 20–30 | 8 / 22 | 4 / 15 | 8 / 35 (26 Teams) | passt |
+| Torjäger (Top 5) | Bester 27–37 | 35, 29, 28, 25, 24 | 27, 27, 26, 24, 22 | 26, 25, 25, 25, 24 | passt |
+| Spieler mit 20+ Toren | 12–19 | 12 | 9 | 19 (26 Teams) | passt |
+| Bester Verteidiger, Punkte (Top 3) | Bester 45–50 | 37, 33, 33 | 45, 44, 35 | 50, 43, 41 | Liga 1 niedrig |
+| Checks | – (DEL veröffentlicht keine) | 18,3 | 13,9 | 17,7 | Info |
 
-Die Engine zeichnet alle Größen auf (`engine/k08/record.ts`: Versuche, aufs Tor, daneben, geblockt, Blocks, Checks,
-Bullys; Tore und Vorlagen je Spieler). In den abgelegten Laufdaten (`L2d/*.jsonl.gz`, `Q2/`) stehen sie nicht.
-Für Abschnitt 2 braucht es deshalb eine kleine Auswertung einer gespielten Saison (Vorschlag: eine Welt, eine Saison,
-alle drei Ligen; nur lesen, kein Code nach `main`).
+## 3 Befunde (Vorschlag)
+
+1. **Zu wenig Schussversuche, zu wenig daneben und geblockt.** Schüsse aufs Tor und Schussquote passen fast, aber rund
+   6–7 Versuche je Team fehlen, und es sind genau die, die nicht aufs Tor kommen (daneben, geblockt). Passt zu den
+   niedrigen Blocks. Wirkung auf das Ergebnis gering, aber sichtbar in Statistik und Corsi.
+2. **Verteidiger treffen zu oft, sammeln aber zu wenig Punkte.** 22 % der Tore statt 16–18 %, zugleich hat der beste
+   Verteidiger in Liga 1 nur 37 Punkte statt 45–50. Verteidiger bekommen also zu wenig Vorlagen.
+3. **Zu wenig Vorlagen je Tor** (1,58 statt ≈ 1,7): zu viele Tore ohne oder mit nur einer Vorlage.
+4. Überzahl leicht häufig und leicht schwach, Liga 2 unter dem Band. Topscorer Liga 1 eher hoch (eine Saison).
+
+Alle vier sind Statistik- und Verteilungsfragen; die Ergebniskennzahlen aus Schicht 2 hängen kaum daran. Entscheidung
+Matthias: in Schicht 2 zurück (Abbruchregel) oder als eigener kleiner Engine-Nachschliff vor R-1.
