@@ -525,7 +525,13 @@ Die Anzeige ändert die Engine nicht, deshalb wird das meiste gerechnet statt si
 - **E8.4** (Matthias 19.12.2026) **Center bleibt Two-Way-Center:** Spielintelligenz und Passen zählen beim Center weniger als beim Flügel, weil er zusätzlich Bullys nimmt und in der eigenen Zone deckt (Abwehr-Szenen ≈ 6× so oft wie ein Flügel); je Spieler wirken sie gleich viel (0,012 / 0,013). Angriffsszenen bekommt der Beste der drei Stürmer (`pickRole`), der Center spielt den Slotpass in 29 % der Fälle (je Flügel 35 %). Playmaker-Rolle für den Center → A-65 (P-11); danach Karte und Gewichte neu (Sekunden).
 - **E8.5** (Matthias 19.12.2026) Stärkekurve (Labor 61,5 %, Welt an der Anzeige 60–62 % laut Q2) wird in **Schicht 3** entschieden: erst Welt-p1 mit der neuen Anzeige messen, dann nur falls nötig `K`.
 
-Gebaut auf `t14-runde` 43a675b (alle Tests grün; Test A-58 prüft jetzt in der Hauptrunde, am Tag 60 war der Manager-Verein schon aus den Playoffs). Offen: M8a Plätze, `simlab eichen`, M8c Preis je Spielertyp, M8d Gegenprobe Stärkekurve, Freigabe.
+Gebaut auf `t14-runde` 43a675b (alle Tests grün; Test A-58 prüft jetzt in der Hauptrunde, am Tag 60 war der Manager-Verein schon aus den Playoffs).
+
+- **E8.6** (Matthias 19.12.2026) **M8a und M8d entfallen:** Die Karte ist die Grundlage (E8.2), M8a wäre nur Gegenprobe; die Labor-Kurve hängt nicht an den Gewichten, die Kurve entscheidet Schicht 3 (E8.5). Gegenprobe der Plätze läuft bei Bedarf im Welt-Lauf von Schicht 3 mit.
+- **Würfeltabelle** neu geeicht (Cloud, `t14-runde` ec0be89; nur Mess-Werkzeug, das Spiel rechnet immer mit der Engine): +1 Stärkepunkt an Kadern von Spieltag 39 Liga 1/2/3 61,5 → 62,5 %, 59,8 → 60,7 %, 60,8 → 61,9 % – die neue Anzeige sagt den Sieger besser voraus.
+- **M8c Preis je Spielertyp (K8.5)** (Cloud, `scripts/t14-preis.ts`, 2 Welten, Start und nach 1 Saison): Stürmer gegen Verteidiger 0,96–1,12 ✓; **Torhüter 1,5–2,3× Wirkung je €** ✗ (Stammtorhüter = 13 % der Mannschaft, Feldspieler ≈ 5 %, Preis bei gleicher Anzeige etwa gleich).
+- **E8.7** (Matthias 19.12.2026) Torhüter-Preis wird im **Markt in Schicht 5** gelöst (Gehalt/Nachfrage nach Wirkung je Position), nicht in der Anzeige (E8.1) → **O-80**.
+- **Freigabe Teil 1** (Matthias 19.12.2026): Gewichte aus der Karte, Anteile 58/29/13, Eichung. Danach `check:full --save`, Tag `t14/schicht-8`, Q-Check nach Schicht 8. Teil 2 (Vorschau) mit Schicht 3.
 
 ---
 
