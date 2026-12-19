@@ -129,3 +129,19 @@ Quelle: penny-del.org, Hauptrunde (Tabelle, Teamstats „Team Play“, Goaliesta
 
 **Nicht erhoben:** Tore ins leere Tor und Tore je Drittel veröffentlicht die DEL nicht in den Saisonstatistiken (nur je Spiel
 im Spielbericht). Vorschlag: ohne Ziel, Plausibilität.
+
+## 6 Nachträge zur Gegenprüfung (19.12.2026, Runde-Chat)
+
+Erhoben für die Lücken L1–L5 aus `abdeckung-schicht2-pruefung.md`. Hauptrunde, Spalten 2023/24 · 2024/25 · 2025/26.
+
+| Kennzahl | Liga | Werte | Quelle, Rechnung |
+|---|---|---|---|
+| Anteil Überzahltore an allen Toren | DEL | 20,8 · 21,5 · 20,4 % | penny-del `teamstats/special-teams` (PP-Tore) ÷ Tore aus `playerstats/basis` |
+| Große Strafen (5 Min.) je Team und Spiel | DEL | 0,14 · 0,17 · 0,17 | penny-del `teamstats/strafen` (Info) |
+| Torhüterwechsel je Spiel | DEL | 6 · 10 · 9 % (Untergrenze) | penny-del `goaliestats/basis`: Einsätze − (S + N); Liste ohne Torhüter mit wenigen Spielen |
+| Torhüterwechsel je Spiel | DEL2 | 10,9 · 9,0 · 10,6 % | del-2.org `stats/goalies`: Einsätze − (W + L); Liste vollständig |
+| Zu-null-Spiele je Torhüter-Spiel | DEL2 | 5,5 · 6,6 · 5,5 % | del-2.org `stats/goalies`: SO ÷ Team-Spiele (Eiszeit ÷ 60) |
+| Fangquote (Torhüterliste) | DEL2 | 91,2 · 91,1 · 90,6 % | del-2.org `stats/goalies`: 1 − GA ÷ SOG (ohne Tore ins leere Tor; Abschnitt 4 mit leerem Tor 90,0–90,7) |
+| Heimsiege (alle Siege inkl. Verlängerung/Penalty) | DEL2 | 54,1 · 61,3 · 56,0 % | del-2.org `tabelle/heim` (S + OTG + PSG) ÷ Sp |
+
+Nicht veröffentlicht: Heimtabelle DEL (penny-del), Trefferquote im Penaltyschießen, Torhüter mit 6+ Gegentoren (nur aus Spielberichten).
