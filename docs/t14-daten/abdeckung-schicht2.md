@@ -63,12 +63,18 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor (`simlab spiel`), **S** S
 | B18 | Live | Druck-Grafik (Momentum), Ticker-Zonen, Auszeit | A20 |
 | B19 | Ticker | Texte (Patzer `PATZER_XG`, Torszenen) | **offen** (Erzählung, ohne Zahl) |
 
-## C Offene Entscheidungen (Matthias)
+## C Entscheidungen
 
-1. **Liga 3:** DEL2-Band übernehmen (Vorschlag) oder eigene Oberliga-Recherche.
-2. **Momentum (A20, O-82):** Erzählung lassen oder spürbare Wirkung; davon hängt die Kennzahl ab.
-3. **Ohne öffentliche Daten:** Checks (B8), xG (B9), Breakout/Eintritte/Dump-ins/Puckverluste/Zonenzeit (B10), Bullys je Spiel und Icing/Abseits (A11/A12), Tore ins leere Tor (A21), Penaltyschießen Liga 1 (A22), Tore je Drittel (B11), Zu-null-Spiele (B13), Noten/Sterne (B16), Ticker (B19), Charakterzüge (A23), Siege nach Rückstand (A17), Tore je Reihe (B17), Eiszeit Liga 1 (A24): je Zeile „ohne Ziel“ oder ein Band, das ich recherchiere bzw. vorschlage.
-4. **Strafminuten:** Die DEL zählt 10-Minuten-Strafen mit (≈ 9,5 je Team). Vorschlag: Ziel auf kleine Strafen je Team stellen, Strafminuten gesamt nur Info.
+**Matthias 19.12.2026:**
+- **E-A1 Liga 3:** DEL2-Band.
+- **E-A2 Momentum (O-82):** bleibt Erzählung (Ticker, Druck-Grafik, Auszeit). Kennzahl (Plausibilität, ohne Band): nach einem Tor keine messbare Torserie über den Zufall hinaus; Auszeiten je Spiel.
+- **E-A3 Strafen:** Ziel auf kleine Strafen je Team (3,4–4,0 DEL / 3,6–4,0 DEL2), Strafminuten gesamt nur Info.
+- **E-A4 Ohne öffentliche Daten** (Checks, xG, PDO, Breakout/Eintritte/Dump-ins/Puckverluste/Zonenzeit, Noten/Sterne, Ticker, Charakterzüge): ohne Ziel, Werte werden gezeigt und nur auf Plausibilität geprüft.
+
+**Noch offen:**
+
+- Zeilen, die sich aus DEL-Daten erheben ließen: Bullys je Spiel (A11), Penaltyschießen Liga 1 (A22), Eiszeit Liga 1 (A24), Zu-null-Spiele (B13), Tore ins leere Tor (A21), Tore je Drittel (B11).
+- Zeilen ohne Datenquelle: Icing/Abseits (A12), Siege nach Rückstand (A17), Tore je Reihe (B17).
 
 ## D Werkzeug und Laufbudget (für Schritt 4)
 
