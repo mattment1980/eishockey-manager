@@ -1,6 +1,6 @@
 # T-14 Schicht 3 – Abdeckungsliste (Entwurf)
 
-Stand 19.12.2026, 21:30, Runde-Chat. Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
+Stand 19.12.2026, 21:45, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat. Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
 oder eine Zahl, die der Spieler sieht. Jede Zeile bekommt eine Kennzahl mit **DEL-/DEL2-Band**, ein **Designziel von Matthias**
 (beschlossen, z. B. R21/R23, P-25) oder Matthias' Entscheidung **„ohne Ziel“**. **Noch nichts gerechnet.**
 
@@ -16,9 +16,9 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 |---|---|---|---|---|---|---|---|
 | A1 | Bereitschaft aus Fitness und Moral (schwächstes Glied), Form oben drauf | `STATE.REF_*`, `READY_*`, `FORM_UP/DOWN` | Wirkung top gegen normal je Größe in Stärkepunkten (K3.1) | Moral 0,36 · Form 0,24 · Fitness 0,16 (±30 %), Summe 1,1–1,4; Moral größte | Design (P-22) | – | Z |
 | A2 | Alles top gegen schwach | wie A1 | Stärkepunkte (K3.2) | 2,0–3,0 | Design (P-22) | – | Z |
-| A3 | Torhüter-Tagesform | `STATE.G_*`, `G_DAYFORM_SD`; Umrechnung `K08.K_G` in `goalieStatePoints` (B-34) | Wirkung top gegen normal; Fangquote je Torhüter über die Saison | 0,25 (Design); Streuung Fangquote der Stammtorhüter ? | Design / ? | – | Z, W |
+| A3 | Torhüter-Tagesform | `STATE.G_*`, `G_DAYFORM_SD`; Umrechnung `K08.K_G` in `goalieStatePoints` (B-34) | Wirkung top gegen normal; Fangquote je Torhüter über die Saison | 0,25 (Design); Streuung Fangquote ohne Ziel (E3.2) | Design | – | Z, W |
 | A4 | Chemie im Zusammenspiel | `CHEM`, `CHEM_START`, `CHEM_TRAITS`, `TRAIN.CHEM`, `CHEM_CAP` | Wirkung top gegen normal; Verlauf über die Saison | 0,24 (P-22); Verlauf ? | Design / ? | – | Z, W |
-| A5 | Tank im Spiel (Ermüdung je Schicht, Bank, Pause) | `TANK.*`, `COND.DRAIN_*`, `OVERLOAD_*` | Leistung 3. Drittel gegen 1. Drittel; 4. Reihe gegen 1. Reihe (A-54) | ? | ? | – | L |
+| A5 | Tank im Spiel (Ermüdung je Schicht, Bank, Pause) | `TANK.*`, `COND.DRAIN_*`, `OVERLOAD_*` | Leistung 3. Drittel gegen 1. Drittel; 4. Reihe gegen 1. Reihe (A-54) | ohne Ziel – Plausibilität: spätes Drittel und Vielspieler sichtbar müder, kein Einbruch (E3.4) | ohne Ziel | – | L |
 | A6 | Spielmoral (Momentum, Rückenwind) | `MOOD.*` | Wirkung im Spiel | ohne Ziel (in Schicht 2 A20 geprüft) | – | – | – |
 | A7 | Gesamtabstand nominell (Labor neutral) gegen real (Welt) | alles aus A-I und A-II | p1 Welt minus p1 Labor (K3.6) | 2–4 Punkte | Design (E2.2) | Welt 64,4 / Labor 65,0 (S2final) → ≈ 0 | W + L |
 
@@ -36,15 +36,15 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | A15 | Charakter und Psyche (Grundeigenschaften, Reifen, Verschiebung) | `PSYCHE.*`, `PSYCHE_SHIFT.*`, `TRAITS` | Verteilung der Züge, Veränderung je Saison | ohne Ziel (Schicht 7: über die Jahre) | ? | – | W |
 | A16 | Bindung, Fanliebling, Wechselwunsch aus der Moral | `BOND.*`, `FAN_FAV.*`, `TROUBLE.*` | Fanlieblinge je Verein; Wechselwünsche | 0–2 (R21); Wechselwünsche → Schicht 5 | Design / andere Schicht | ~1 % (P-12) | W |
 | A17 | Gegenmittel (Einzelgespräch, Psychologe, Coach, Event, Suspendierung, Pressekonferenz) | `EVT.TALK/PSY/PRESS`, `PSYCH_STAFF`, `COACH_CHANGE` | Nutzung durch die KI je Saison; Wirkung | ohne Ziel (Plausibilität) | ? | – | W |
-| A18 | Vorstand und Trainer in der Krise | `BOARD_STREAK`, `COACH_FIRE.*`, `COACH_CHANGE.*` | Trainerentlassungen je Liga und Saison | DEL/DEL2 (Recherche D3) | DEL | 1–2 (P-12) | W |
+| A18 | Vorstand und Trainer in der Krise | `BOARD_STREAK`, `COACH_FIRE.*`, `COACH_CHANGE.*` | Trainerentlassungen je Liga und Saison | ohne Ziel (E3.3) | ohne Ziel | 1–2 (P-12) | W |
 
 ### A-III Belastung, Fitness, Verletzungen (P-25)
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band / Ziel | Art | Heute L1 / L2 / L3 | Messung |
 |---|---|---|---|---|---|---|---|
 | A19 | Kondition und Frische | `LOAD.*`, `COND.*`, `PHASE_INTENSITIES`, `TRAIN.RECOVERY_*`, `INTENSITY` | Fitness am Spieltag; Frische; Kondition im März; Zuspitzen; rote Frische (K3.12) | wie `analyse.ts` (72–76 / 68–72 / 65–69; 88–93 %; 72–76; +2–4; ≤ 5 %) | Design (P-25) | 74,1 / 69,8 / 67,5; Frische 93,1 🟡; März 76,9 🟡 / 73,7 / 71,5 🟡 | W |
-| A20 | Serien und Schwankung der Teams (Zustand macht Serien) | A1–A9 zusammen | Längste Niederlagen- und Siegesserie je Liga und Saison (K3.10); Schwankung der Punkte je 10-Spiele-Fenster gegen Zufall | DEL/DEL2 (Recherche D1, D2) | DEL | – | W |
-| A21 | Verletzungen (Häufigkeit, Dauer, Rückfall, Angeschlagen) | `INJURY.*`, `INJ.*`, `LOAD.INJURED_BELOW/REHAB_ABOVE`, `ATHLETICS` | Verletzungen je Team und Saison; gleichzeitig Verletzte; 4+ Verletzte; Ausfalltage je Team | 12–30 (Richtwert); 1–2; ≤ 10 %; Ausfalltage DEL (Recherche D4) | Design / DEL | 18,3 / 22,2 / 22,9; 1,1 / 1,5 / 1,7 | W |
+| A20 | Serien und Schwankung der Teams (Zustand macht Serien) | A1–A9 zusammen | Längste Niederlagen- und Siegesserie je Liga und Saison (K3.10); Schwankung der Punkte je 10-Spiele-Fenster gegen Zufall | ohne Ziel (E3.3; K3.10 entfällt) | ohne Ziel | – | W |
+| A21 | Verletzungen (Häufigkeit, Dauer, Rückfall, Angeschlagen) | `INJURY.*`, `INJ.*`, `LOAD.INJURED_BELOW/REHAB_ABOVE`, `ATHLETICS` | Verletzungen je Team und Saison; gleichzeitig Verletzte; 4+ Verletzte; Ausfalltage je Team | 12–30 (Richtwert); 1–2; ≤ 10 %; Ausfalltage ohne Ziel (E3.2) | Design | 18,3 / 22,2 / 22,9; 1,1 / 1,5 / 1,7 | W |
 | A22 | Rotation und Schonung (Co-Trainer, Teamregel) | `LOAD.ROTATION*`, `LINEUP.SHARES` | Vielspieler mit Ø > 25 min (K3.14) | ≤ 10 %, wächst nicht | Design (O-59) | – | W |
 | A23 | Wert der Steuerung (gut gegen schlecht geführt) | `LOAD.PLAN_GOOD_FROM`, `PEAK_WEEKS`, `PHYSIO`, Diagnostik, Kurzlager | Stärkepunkte gut gesteuert gegen ohne Steuerung (K3.13) | 0,3–0,5 | Design (P-25 F32) | – | V (KI ohne Steuerung) |
 | A24 | Staff-Skala (Physio, Athletik, Co-Trainer) | `STAFF_QUALITY.*`, `LOAD.PHYSIO`, `TRAIN.COACH_*_BELOW` | Wirkung bester gegen schwächster Staff | ? (O-61: Entscheidung am Haltepunkt) | ? | – | V |
@@ -85,16 +85,9 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 - Charakter über die Jahre, Entwicklung → Schicht 7.
 - Anzeige-Gewichte → Schicht 8 (A-70 am Ende); hier nur Teil 2 (Vorschau, B-34).
 
-## D Recherche vor dem ersten Lauf (DEL / DEL2)
+## D Recherche
 
-| # | Kennzahl | Für Zeile | Quelle |
-|---|---|---|---|
-| D1 | Längste Niederlagenserie je Liga und Saison (Ø, Spanne) | A20 | Spielergebnisse DEL/DEL2 5 Saisons |
-| D2 | Längste Siegesserie; Schwankung der Punkte je 10 Spiele gegen Zufall | A20 | wie D1 |
-| D3 | Trainerentlassungen je Saison während der Saison | A18 | Saisonchroniken DEL/DEL2 |
-| D4 | Ausfälle durch Verletzung je Team und Saison (Spielerspiele), falls veröffentlicht | A21 | Kaderlisten/Verletztenlisten; sonst „ohne Ziel“ |
-| D5 | Streuung der Fangquote der Stammtorhüter | A3 | Torhüterstatistik DEL/DEL2 |
-| D6 | Eiszeit > 25 min (Stürmer/Verteidiger) je Liga | A22 | Spielerstatistik (schon teils in Schicht 2 A24) |
+Entfällt (E3.2): Schicht 3 prüft gegen Designziele und Plausibilität, nicht gegen die DEL. Das Spielbild der Welt (A27) behält die Bänder aus Schicht 2.
 
 ## E Werkzeuge vor dem ersten Lauf (nur Labor)
 
