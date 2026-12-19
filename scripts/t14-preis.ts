@@ -4,7 +4,8 @@
  * Feldspieler (1 − TEAM_GOALIE_SHARE) × Anteil der Gruppe ÷ Zahl der Aufgestellten). Preis = Marktgehalt (`marketSalary`) im Stärkeband.
  *   pnpm tsx scripts/t14-preis.ts [Spieltage=0]
  */
-import { CONFIG, marketSalary, overall, playDays, toDisplay, type Player, type World } from '@ehm/core';
+import { CONFIG, marketSalary, overall, playDays, toDisplay } from '@ehm/core';
+import type { Player, World } from '@ehm/schema';
 import { generateWorld } from '@ehm/data';
 
 const DAYS = Number(process.argv[2] ?? 0);
