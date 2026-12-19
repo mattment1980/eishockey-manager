@@ -81,6 +81,24 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 - **Ein langer Lauf erst ganz am Ende** (Abschluss, siehe `docs/t14-laufplan.md`).
 - **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11; Schicht 9 läuft daneben.
 
+## Prüfen und Kalibrieren je Schicht (Projektanweisung D, Matthias 19.12.2026)
+
+Gilt für Schicht 2 (nachgezogen) und **Pflicht vor den Schichten 3–7** und jedem Paket mit Kalibrierung.
+
+1. **Abdeckungsliste vor dem ersten Lauf** (`docs/t14-daten/abdeckung-schichtN.md`, Vorbild `abdeckung-schicht2.md`): jede Zeile ein Mechanismus mit Stellschrauben (jede Gruppe in `config/`) oder eine Zahl, die der Spieler sieht. Jede Zeile hat eine Kennzahl mit DEL-/DEL2-Band oder Matthias' Entscheidung „ohne Ziel“. Ohne vollständige Liste wird nicht gerechnet.
+2. **Bänder vor dem ersten Lauf** recherchieren (`docs/t14-daten/statistik-del.md`) und in `data/lab/analyse.ts` eintragen.
+3. **Gegenprüfung:** ein frischer Begleit-Chat, der nicht kalibriert, prüft die Liste mit der Frage „Was fehlt?“ (Vorbild `docs/t14-abdeckung-pruefauftrag.md`); Funde einarbeiten, Matthias entscheidet offene Punkte.
+4. **Laufbudget** vorher mit Matthias festlegen; wer es überschreitet, fragt.
+5. **Ein Lauf misst alles:** ein Standardbericht über alle Zeilen der Liste (Statistik-Bericht im Welt-Lauf, Spiel-Labor für die L-Zeilen); keine einzelnen Kennzahlen nachlaufen.
+6. **Ergebnistabelle nach jedem Standardbericht** (Wunsch Matthias 19.12.2026) – im Chat und als `docs/t14-daten/<Lauf>/ergebnis.md`:
+   - eine Tabelle je Kette bzw. Thema der Abdeckungsliste (Querbezüge zusammen);
+   - Spalten **Prüfkriterium · Soll (L1 / L2 / L3) · Liga 1 · Liga 2 · Liga 3 · Vorschlag**;
+   - Ampel hinter jedem Wert: 🟢 im Band, 🟡 knapp daneben, 🔴 deutlich daneben (Regel `ampel` in `analyse.ts`);
+   - Vorschlag je Zeile kurz: halten / beobachten / folgt aus … / Stellschraube … / erst Code bzw. Messung prüfen / andere Schicht;
+   - zum Schluss die Zeilen „ohne Ziel“ (Plausibilität, Summenregeln), der Abschnitt **„Nicht geprüft“** und die Reihenfolge der nächsten Schritte.
+7. **Freigabe** nennt auch die Lücken; „grün“ heißt nur: alle Zeilen grün oder bewusst ohne Ziel.
+8. **Lücke nach der Freigabe:** Ursache benennen, Abdeckungslisten der betroffenen und aller folgenden Schichten ergänzen, dann genau einmal zurückspringen.
+
 ---
 
 ## Teil A – Vor der Runde (Paket P-27 „Vorarbeit T-14“)
@@ -350,6 +368,18 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - **E2.31** (Matthias 19.12.2026): Abwehr und Torhüter schlank gemessen (`t14-daten/L2c/abwehr-tw.md`, Karte–Messung r = 0,77 / 0,89, Spitze stimmt). Blocken: in der Bedrängnis `press.def` je 0,25 Stellungsspiel, Stockcheck, Körpercheck, Blocken (Karte Abwehr-Blocken 1,4 → 6,9 %), Soll Abwehr-Blocken groß → klein. Torhüter-Nervenstärke `M_G` 0,6 → 0,3 (gemessen 11 %, die Karte unterschätzt sie ≈ × 2; erwartet ≈ 5 %). Prüfung im gebündelten Lauf (`t14-runde` a7f23d7).
   - **E2.32** (Matthias 19.12.2026): Bündellauf ausgewertet (`t14-daten/L2d/buendel.md`): Ligen im Ziel, Taktik ±0,5 Tore (O-76 erledigt), B21 52,1 %, Kopfspieler ohne Lücke, Spitzenwerte aller Positionen wie Soll. Trap-Systeme (leftWingLock, 1-3-1) hatten keinen Konter → `K08.TRAP_DUMP` −0,1 → −1,0: Dump and Chase schlägt die Trap (54,4 / 55,6 %), sonst ohne Wirkung. Nebenwirkung Liga 1: Tore 6,12 → 6,24, 10+ 9,7 → 10,2 % (Grenze 10).
   - **E2.33 Schicht 2 eingefroren** (Matthias 19.12.2026, `t14-runde` 0c982e1): Würfeltabelle neu geeicht (+1 Stärkepunkt 61,5 / 59,8 / 60,8 %), `check:full --save` grün (688 Tests, neue Fingerabdruck- und Kennzahlen-Basis). Bewusste Reste: Stärkekurve über die Anzeige (Schicht 8), Schlusslicht Liga 1 (O-60, Schicht 4), Verlängerung Münzwurf (B16, P-11). Neu für Schicht 3: Welt hat weniger Tore als das neutrale Labor (O-79, Kennzahlen 2,78 je Team); Auslastung Liga 1 87 % (Schicht 6).
+  - **E2.34** (Matthias 19.12.2026): Zielen auf die schwächere Torhüterseite (`K08.AIM`) zählt gegen das eigene Niveau des Schützen statt gegen den festen Bezug 140 (`K08.ATTR_REF` entfällt); Zahlen aus `play.ts` nach `config/k08.ts` (`t14-runde` 5baa9d9). Wirkung im Standardbericht Schicht 2.
+  - **E2.35** (Matthias 19.12.2026): Stärkekurve wird in Schicht 2 gelöst (statt Schicht 3, E8.5): `DUELS.K` 0,028 → 0,035 und `K_G` 0,08 → 0,10 (×1,25). Labor +1 Punkt ≈ 65 % (L1/L3), Nebenwirkungen klein (`t14-daten/S2std/k-szenarien.md`). Rückfall ×1,20, falls im gemeinsamen Welt-Lauf verschiedene Meister < 4 oder Top 4 > 80 %. Schicht 8 rechnet danach Karte und Gewichte neu.
+  - **E2.36** (Matthias 19.12.2026) Schuss-Kette: `BLOCK` 0,12 → 0,135, `COUNT_XG` 0,075 → 0,05 (nur Zählung, DEL zählt jeden Schuss). Mehr ungefährliche Schüsse (`THR` −0,01/−0,02 mit `SHOT_BASE` für gleiche Tore) als Variante im gemeinsamen Lauf; Rückfall: Band Schüsse aufs Tor L2/L3 auf DEL-Band.
+  - **E2.37** (Matthias 19.12.2026) Punkte-Kette: neue Stellschrauben `K08.D_SHOOT_IN` 0,3 (Verteidiger schießt außerhalb des Linienspiels, vorher feste 0,5) und `K08.ENTRY_CHAIN` 2 (Spielaufbau bleibt für Vorlagen in der Kette, vorher fest 1). Varianten 0,4 bzw. 1.
+  - **E2.38** (Matthias 19.12.2026) Bullys: `FREEZE` 0,3 → 0,4; `PUCK_STOP` 0,09 als Variante; `ICING` bleibt (Aufbau in 2b geeicht).
+  - **E2.39** (Matthias 19.12.2026) Eiszeit: Anteile nach `config/engine.ts` `LINEUP.SHARES`, standard Sturm 0,31/0,29/0,23/0,17; Verteidiger 0,38/0,34/0,28 als Variante. Mediane strukturell ohne Ziel (12 F/6 D je Spiel, DEL oft 13/7) → I-Eintrag 13. Stürmer/7. Verteidiger.
+  - **E2.40** (Matthias 19.12.2026) Überzahl: `PP_ADV` 0,10 → 0,12; `PEN` 0,0154 als Variante. Kleine Strafen bleiben gelb: es fehlen gleichzeitige Strafen (4 gegen 4) → I-Eintrag, neue Mechanik.
+  - **E2.41** (Matthias 19.12.2026, gemeinsamer Lauf S2b): übernommen `PUCK_STOP` 0,09 (Bullys 59) und Verteidigeranteile 0,38/0,34/0,28 (Top-3 25,6 min); verworfen `THR`-Varianten (10+ steigt), `PEN` 0,0154, `K` ×1,20, `D_SHOOT_IN` 0,4. Ergebnistabelle `t14-daten/S2b/ergebnis.md`.
+  - **E2.42** (Matthias 19.12.2026): Scorer-Spitze Liga 1 (Top 10 62, 50+ 14, 20+ 22) zu hoch, Liga 2/3 im Band – Engine rechnet in allen Ligen gleich, Ursache vermutlich Kaderverteilung Liga 1 → Befund akzeptiert, **Schicht 4/5** prüft (Zeile in deren Abdeckungsliste, O-Eintrag). Überzahl-Einheiten 0,6/0,4 nur nach `config/` (Umbau).
+  - **E2.43** (Matthias 19.12.2026): Ballkette für Vorlagen läuft im Besitz weiter (`keepChain`): Aufbau und zurückeroberter Einwurf hängen an statt zurückzusetzen; Vorlagen 1,57 → 1,60–1,61. Gilt auch im Live-Spiel.
+  - **E2.44** (Matthias 19.12.2026): `MISS` 0,37 → 0,33, `SHOT_BASE` 0,06 → 0,055, `PUCK_STOP` 0,09 → 0,08 (Schnellprüfung 4 Welten × 1 Saison, dann Abrundung): Schüsse aufs Tor 28 → 29,5–29,7, Schussquote 10,9 → 10,3–10,6 %, Fangquote 89,5 → 89,9–90,1 %, Bullys 59.
+  - **E2.45** (Matthias 19.12.2026): **Schicht 2 freigegeben** mit Abschlusslauf `t14-daten/S2final/ergebnis.md` (Stand d08d464, Basen 632c392, `check:full` grün, Würfeltabelle neu geeicht). Gelbe Zeilen bewusst akzeptiert (10+ L1/L2, Fangquote, Schüsse aufs Tor/Blocks L2/L3, Vorlagen, PP-Anteil L1, Torjäger, Top 4 L1). Nicht gelöst: Scorer-Spitze L1 → Schicht 4/5 (O-83), kleine Strafen → I-61, B-34 → Schicht 8 Teil 2. Kreuztabelle 5 (`L2b/kreuz5.md`): Stein-Schere-Papier erhalten, Grenzzellen 58/59 % wie zuvor.
   - **Deploy Schicht 2** (Matthias 19.12.2026): online 07:45 (`main` 9ee2407, Rücksprung `release/v1.52`); Abbau Schalter `P29` (A-62) online 08:45 (`main` b77d1b9, Rücksprung `release/v1.53`, Fingerabdruck gleich). Weiter mit Schicht 8 Teil 1 nach dem Deploy des UI-Chats.
   - **Wechselwirkungs-Check Q2** (19.12.2026, Welt 8 × 6, `docs/t14-daten/Q2/`): ohne Befund, keine Wechselwirkung in Wirtschaft, Zuschauern, Jugend und Drift. Spielbild der Welt jetzt im Ziel (vorher rot: 10+ L1 11,4 → 7,9 %, Verlängerung 17 → 21 %, 1 Tor Unterschied 36 → 44 %, 3+ Tore 45 → 34 %, Top 4 gegen Bottom 4 92 → 75 %, Erster minus Letzter 2,0 → 1,2 P/Sp.). Stärkekurve an der Anzeige 60–62 % (Ziel 64–66, Schicht 8). Neu gelb: Fangquote 90,0 % (Ziel 90,2–91) → Schicht 8/3. O-79 entschärft: Tore der Welt L1 5,83 im Ziel.
 - **E2.4 Taktik:**

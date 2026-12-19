@@ -109,3 +109,39 @@ Blocks und Checks veröffentlicht die DEL2 nicht.
 
 Auffällig gegen die DEL: DEL2 mit mehr Schüssen aufs Tor (≈ 31 statt 29), weniger Verteidiger-Toren (14–15 % statt 16–18 %)
 und einer breiteren Scorer-Spitze (mehr Spieler mit 50+ Punkten). Liga 3 (Oberliga) ist nicht erhoben.
+
+## 5 DEL – weitere Zeilen der Abdeckungsliste (Runde-Chat, 19.12.2026)
+
+Quelle: penny-del.org, Hauptrunde (Tabelle, Teamstats „Team Play“, Goaliestats „Basis“, Playerstats „TOI“/„Basis“).
+14 Teams, 364 Spiele je Saison. Eiszeit: Spieler ab 40 Spielen.
+
+| Kennzahl | 2023/24 | 2024/25 | 2025/26 | Band (Vorschlag) |
+|---|---|---|---|---|
+| Bullys je Spiel | 59,0 | 59,2 | 58,1 | 57–60 (DEL2 ≈ 58) |
+| Spiele mit Penaltyschießen | 10,4 % | 10,7 % | 6,0 % | 6–11 % |
+| Spiele mit Verlängerung (Kontrolle) | 20,6 % | 22,3 % | 15,4 % | Ziel bleibt 20–25 % |
+| Zu-null-Spiele (Anteil Torhüter-Spiele) | 5,4 % | 5,5 % | 5,4 % | 5–6 % |
+| Zu-null-Spiele je Team und Saison | 2,8 | 2,9 | 2,8 | Info |
+| Eiszeit Stürmer: Top 3 / Median | 20,9 · 20,8 · 20,7 / 16,0 | 21,4 · 20,7 · 20,7 / 16,4 | 20,7 · 20,6 · 20,5 / 16,5 | Top 20–22, Median 16–16,5 min |
+| Eiszeit Verteidiger: Top 3 / Median | 26,1 · 26,0 · 25,0 / 19,1 | 24,7 · 24,3 · 24,1 / 18,7 | 24,8 · 24,4 · 23,8 / 19,2 | Top 24–26, Median 18,5–19,5 min |
+| Schichtlänge (Median) Stürmer / Verteidiger | 46 / 47 s | 47 / 48 s | 47 / 47 s | Info (Spiel: `SHIFT_F` 45, `SHIFT_D` 50) |
+| xG je Spiel (DEL-Modell) | 5,82 | 5,74 | 5,82 | Info (eigenes Modell, nicht vergleichbar) |
+
+**Nicht erhoben:** Tore ins leere Tor und Tore je Drittel veröffentlicht die DEL nicht in den Saisonstatistiken (nur je Spiel
+im Spielbericht). Vorschlag: ohne Ziel, Plausibilität.
+
+## 6 Nachträge zur Gegenprüfung (19.12.2026, Runde-Chat)
+
+Erhoben für die Lücken L1–L5 aus `abdeckung-schicht2-pruefung.md`. Hauptrunde, Spalten 2023/24 · 2024/25 · 2025/26.
+
+| Kennzahl | Liga | Werte | Quelle, Rechnung |
+|---|---|---|---|
+| Anteil Überzahltore an allen Toren | DEL | 20,8 · 21,5 · 20,4 % | penny-del `teamstats/special-teams` (PP-Tore) ÷ Tore aus `playerstats/basis` |
+| Große Strafen (5 Min.) je Team und Spiel | DEL | 0,14 · 0,17 · 0,17 | penny-del `teamstats/strafen` (Info) |
+| Torhüterwechsel je Spiel | DEL | 6 · 10 · 9 % (Untergrenze) | penny-del `goaliestats/basis`: Einsätze − (S + N); Liste ohne Torhüter mit wenigen Spielen |
+| Torhüterwechsel je Spiel | DEL2 | 10,9 · 9,0 · 10,6 % | del-2.org `stats/goalies`: Einsätze − (W + L); Liste vollständig |
+| Zu-null-Spiele je Torhüter-Spiel | DEL2 | 5,5 · 6,6 · 5,5 % | del-2.org `stats/goalies`: SO ÷ Team-Spiele (Eiszeit ÷ 60) |
+| Fangquote (Torhüterliste) | DEL2 | 91,2 · 91,1 · 90,6 % | del-2.org `stats/goalies`: 1 − GA ÷ SOG (ohne Tore ins leere Tor; Abschnitt 4 mit leerem Tor 90,0–90,7) |
+| Heimsiege (alle Siege inkl. Verlängerung/Penalty) | DEL2 | 54,1 · 61,3 · 56,0 % | del-2.org `tabelle/heim` (S + OTG + PSG) ÷ Sp |
+
+Nicht veröffentlicht: Heimtabelle DEL (penny-del), Trefferquote im Penaltyschießen, Torhüter mit 6+ Gegentoren (nur aus Spielberichten).

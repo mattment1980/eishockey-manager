@@ -42,6 +42,7 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | **H3-1** | | Befund; Entscheidungen O-61, A-54, Abbau P-12 | | | |
 | **L10** | 3 | Einstellrunden (höchstens 2 Varianten × 8 × 6 je Lauf), bei Bedarf 2c nachstellen | | ≈ 2 h | 3 |
 | **H3**, **Q** | | Freigabe 3; P12.ON abbauen (reiner Umbau) | | ≈ 1 h | |
+| – | – | **eingeschoben (Matthias 19.12.2026):** A-69 Vereinslogos als Daten im Import (Schema-Feld `crest`, `crestImage()`), `check:full --umbau` | keine Rechnung | Minuten | – |
 | **L11a/b** | 4 | a: Welt 8 × 10 · b: Varianten Spreizung (2–3 × 4 × 4), Einstellrunde | | je ≈ 1 h | 4 (Vorschau auf 5–7) |
 | **H4**, **Q** | | Freigabe 4; **Deploy 2** | | ≈ 1 h | |
 | **L12a/b** | 5 | a: Welt 8 × 10 · b: Strategie-Lauf 3 × 8, Rahmen +15 %, Einstellrunde; Cloud: Wertansatz der KI am Standbild | | je ≈ 1 h | 5 |

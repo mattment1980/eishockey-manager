@@ -1,0 +1,20 @@
+Abgleich live.ts gegen record.ts: 200 Spiele, 400 Team-Spiele
+Kennzahl | Engine je Team | Live je Team | Team-Spiele mit Abweichung
+Tore | 2.88 | 2.88 | 0 %
+Schüsse aufs Tor | 27.71 | 27.71 | 0 %
+Schussversuche | 45.64 | 45.64 | 0 %
+Geblockt (eigene) | 6.70 | 6.70 | 0 %
+Daneben | 11.23 | 11.23 | 0 %
+Überzahl | 3.52 | 3.56 | 3 %
+PP-Tore | 0.59 | 0.59 | 0 %
+Strafminuten | 7.39 | 7.11 | 10 %
+Bullys gewonnen | 24.80 | 24.80 | 0 %
+Checks | 17.96 | 17.96 | 0 %
+Breakouts | 85.19 | 84.76 | 35 %
+Breakouts sauber | 37.67 | 37.24 | 35 %
+Kontrollierte Eintritte | 34.56 | 26.61 | 76 %
+… erfolgreich | 17.95 | 17.95 | 0 %
+Dump-ins | 38.98 | 38.98 | 0 %
+… zurückerobert | 22.37 | 22.37 | 0 %
+Puckverluste | 37.36 | 38.60 | 70 %
+Puckgewinne | 37.36 | 38.60 | 70 %
