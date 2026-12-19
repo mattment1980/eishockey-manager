@@ -139,7 +139,7 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     const rules = { importSlotsGame: opts.importSlotsGame, young: sl.young };
     const ctx = { season: sl.season, nation: opts.countryCode, noCount: sl.noCount };
     const bench = players.filter((p) => !used.has(p.id) && !isImport(p, opts.countryCode));
-    repairYoung({ LW: lw, C: centers, RW: rw, LD: ld, RD: rd }, bench, { f: [0.34, 0.3, 0.22, 0.14], d: [0.4, 0.34, 0.26] }, (sk) => checkDressed(sk, [], rules, ctx).missing, true, opts.grid);
+    repairYoung({ LW: lw, C: centers, RW: rw, LD: ld, RD: rd }, bench, LINEUP.SHARES.standard, (sk) => checkDressed(sk, [], rules, ctx).missing, true, opts.grid);
   }
 
   const forwards = [...centers, ...lw, ...rw];
@@ -158,8 +158,8 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     tactics: opts.tactics ?? { ...DEFAULT_TACTICS },
     forwardLines: [0, 1, 2, 3].map((i) => [lw[i].id, centers[i].id, rw[i].id] as [string, string, string]),
     defensePairs: [0, 1, 2].map((i) => [ld[i].id, rd[i].id] as [string, string]),
-    forwardShares: [0.34, 0.3, 0.22, 0.14],
-    defenseShares: [0.4, 0.34, 0.26],
+    forwardShares: [...LINEUP.SHARES.standard.f],
+    defenseShares: [...LINEUP.SHARES.standard.d],
     goalies: [goalies[0].id, goalies[1].id],
     powerPlay: [
       { forwards: ppF.slice(0, 3).map((p) => p.id), defense: ppD.slice(0, 2).map((p) => p.id) },

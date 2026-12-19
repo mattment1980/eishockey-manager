@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 19.12.2026 T-14 Schicht 2 E2.39 (Matthias, `t14-runde`): Eiszeitanteile nach `config/engine.ts` `LINEUP.SHARES` (eine Quelle für KI, Startaufstellung und die Vorlagen der Oberfläche); standard Sturm 0,34/0,30/0,22/0,14 → 0,31/0,29/0,23/0,17 (Top-3-Stürmer Liga 1 24,1 → Ziel 20–22 min). Eiszeit-Mediane im Labor als strukturell ohne Ziel (12 F/6 D je Spiel; `analyse.ts` Feld `info`). Verteidigeranteile 0,38/0,34/0,28 als Variante im gemeinsamen Lauf.
 - 19.12.2026 T-14 Schicht 2 E2.38 (Matthias, `t14-runde`): `K08.FREEZE` 0,3 → 0,4 (Bullys je Spiel 51 → Ziel 57–60); `PUCK_STOP` 0,06/0,09 als Variante im gemeinsamen Lauf.
 - 19.12.2026 T-14 Schicht 2 E2.37 (Matthias, `t14-runde`): neue Stellschrauben `K08.D_SHOOT_IN` 0,3 (vorher feste 0,5: Verteidiger schießt seltener außerhalb des Linienspiels; Anteil Tore der Verteidiger 22 % → Ziel 15–19 %) und `K08.ENTRY_CHAIN` 2 (vorher fest 1: Spielaufbau bleibt für Vorlagen in der Kette; Vorlagen je Tor 1,55 → Ziel 1,65–1,8). Wirkung im gemeinsamen Lauf.
 - 19.12.2026 T-14 Schicht 2 E2.36 (Matthias, `t14-runde`): `K08.BLOCK` 0,12 → 0,135 (Blocks je Team 8,4 → Ziel 9–10,5), `K08.COUNT_XG` 0,075 → 0,05 (nur Zählung: Schussversuche 48 → Ziel 50–54, Anteil aufs Tor 59 → 53–57 %). Wirkung im gemeinsamen Lauf.

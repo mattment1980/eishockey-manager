@@ -36,6 +36,16 @@ export const LINEUP = {
   /** Fremde Position nur, wenn der Spieler dort (mit Positionsabzug) mindestens so viel besser ist als ein Spieler mit dieser Stammposition –
    *  in internen Punkten (10 = 1 Stärkepunkt der Anzeige). 20 = 2 Stärkepunkte (Matthias 01.12.2026); 0 = rein nach Stärke. Spanne 0–30 */
   OFF_POSITION_MARGIN: 20,
+  /**
+   * Eiszeitanteile bei 5 gegen 5 (Sturmreihen 1–4, Verteidigerpaare 1–3): Vorlagen der Aufstellung, `standard` gilt für die KI und als
+   * Startwert des Managers. standard Sturm 0,34/0,30/0,22/0,14 → 0,31/0,29/0,23/0,17: Eiszeit Top-3-Stürmer Liga 1 24,1 → Ziel 20–22 min
+   * (DEL), weniger Punkte an der Spitze (T-14 E2.39). Je Zeile Summe 1.
+   */
+  SHARES: {
+    balanced: { f: [0.28, 0.27, 0.24, 0.21], d: [0.36, 0.33, 0.31] },
+    standard: { f: [0.31, 0.29, 0.23, 0.17], d: [0.4, 0.34, 0.26] },
+    top: { f: [0.4, 0.32, 0.18, 0.1], d: [0.45, 0.33, 0.22] },
+  } as Record<'balanced' | 'standard' | 'top', { f: number[]; d: number[] }>,
 } as const;
 
 /** Anteil des Torhüters an der Mannschaftsstärke (`teamStrength`, `dayStrength`), Rest Feldspieler. Wirkungskarte: Torhüter 13 % der Wirkung aller Positionen. Spanne 0,1–0,35 (T-14 E8.3) */

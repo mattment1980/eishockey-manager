@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Matchplan, Player, Position } from '@ehm/schema';
-import { freshOf, autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG, p12On } from '@ehm/core';
+import { CONFIG, freshOf, autoMatchplan, isAvailable, injuryStatus, overall, toDisplay, toDisplay1, estimatedRating, coachGrid, isImport, offenseRating, defenseRating, unitChemistry, slotRating, positionFit, F_SLOTS, D_SLOTS, rulesOf, planCheck, slotsOption, belowYouthLicence, YOUNG, p12On } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { chemLabel, chemClass, chemTip } from '../squad/Locker.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
@@ -76,11 +76,7 @@ function assign(plan: Matchplan, slot: Slot, id: string): Matchplan {
   return next;
 }
 
-const SHARES: Record<string, { f: number[]; d: number[] }> = {
-  balanced: { f: [0.28, 0.27, 0.24, 0.21], d: [0.36, 0.33, 0.31] },
-  standard: { f: [0.34, 0.3, 0.22, 0.14], d: [0.4, 0.34, 0.26] },
-  top: { f: [0.4, 0.32, 0.18, 0.1], d: [0.45, 0.33, 0.22] },
-};
+const SHARES: Record<string, { f: number[]; d: number[] }> = CONFIG.LINEUP.SHARES;
 
 function ChemChip({ ids }: { ids: string[] }) {
   const { world, byId } = useStore();

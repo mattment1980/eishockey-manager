@@ -32,7 +32,7 @@ export function curve(pairs: [number, number][]) {
  * Quellen der Spielwerte: echte DEL und DEL2, Hauptrunden 2022/23–2024/25 (2.247 Spiele, Abgleich 04.12.2026,
  * Projekt `simulationsumgebung-v2-nachtrag.md`). Liga 3: bis zum Abgleich mit der Oberliga die bisherigen Werte.
  */
-export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number };
+export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number; info?: boolean };
 export const T: Target[] = [
   // DEL echt 5,78 (5,67–5,93), DEL2 echt 5,88 (5,82–5,99)
   // T-14 (Matthias 18.12.2026): 5,7–6,4 Tore in allen Ligen
@@ -104,9 +104,9 @@ export const T: Target[] = [
   { key: 'stFo', label: 'Bullys je Spiel', unit: '', lo: 57, hi: 60, group: 'Spielstatistik' },
   { key: 'stShutout', label: 'Zu-null-Spiele (Anteil Torhüter-Spiele)', unit: '%', lo: 5, hi: 7, group: 'Spielstatistik', byLv: { 1: [5, 6] }, note: 'DEL 5–6 %, DEL2 5,5–6,6 % (E-B4)' },
   { key: 'stToiFTop', label: 'Eiszeit Stürmer, Ø der Top 3 (min)', unit: '', lo: 22, hi: 24, group: 'Spielstatistik', byLv: { 1: [20, 22] } },
-  { key: 'stToiFMed', label: 'Eiszeit Stürmer, Median ab 40 Spielen (min)', unit: '', lo: 17, hi: 18, group: 'Spielstatistik', byLv: { 1: [16, 16.5] } },
+  { key: 'stToiFMed', label: 'Eiszeit Stürmer, Median ab 40 Spielen (min)', unit: '', lo: 17, hi: 18, group: 'Spielstatistik', info: true, note: 'strukturell: 12 Stürmer/6 Verteidiger je Spiel, DEL oft 13/7 (E2.39)', byLv: { 1: [16, 16.5] } },
   { key: 'stToiDTop', label: 'Eiszeit Verteidiger, Ø der Top 3 (min)', unit: '', lo: 24, hi: 28, group: 'Spielstatistik', byLv: { 1: [24, 26] } },
-  { key: 'stToiDMed', label: 'Eiszeit Verteidiger, Median ab 40 Spielen (min)', unit: '', lo: 18.5, hi: 19.5, group: 'Spielstatistik' },
+  { key: 'stToiDMed', label: 'Eiszeit Verteidiger, Median ab 40 Spielen (min)', unit: '', lo: 18.5, hi: 19.5, group: 'Spielstatistik', info: true, note: 'strukturell: 12 Stürmer/6 Verteidiger je Spiel, DEL oft 13/7 (E2.39)' },
   { key: 'fill', label: 'Auslastung der Heimspiele', unit: '%', lo: 68, hi: 86, group: 'Zuschauer', byLv: { 1: [78, 86], 2: [74, 82], 3: [68, 76] }, mde: 2 },
   // Hauptkennzahl der Wirtschaft (Matthias 04.12.2026): schwarze Null, im Mittel etwa 2 % vom Umsatz
   { key: 'result', label: 'Jahresüberschuss in % vom Umsatz', unit: '%', lo: 1, hi: 3, group: 'Finanzen', mde: 0.5 },
@@ -196,13 +196,13 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
   }
   const ampel = (t: Target, lv: number, v: number) => {
     if (Number.isNaN(v)) return 'keine Daten';
-    if (t.key === 'strAvg') return 'Info';
+    if (t.key === 'strAvg' || t.info) return 'Info';
     const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi];
     if (v >= lo && v <= hi) return 'grün';
     const span = Math.max(0.5, (hi - lo) * 0.25, Math.abs(hi) * 0.05);
     return v >= lo - span && v <= hi + span ? 'gelb' : 'rot';
   };
-  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : lo <= 0 && t.key !== 'strDrift' && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
+  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; if (t.info) return `ohne Ziel (DEL ${t.lo}–${t.hi})`; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : lo <= 0 && t.key !== 'strDrift' && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
   const ziele: (string | number | null)[][] = [['bereich', 'kennzahl', 'einheit', 'liga', 'wert', 'ziel', 'ampel', 'hinweis']];
   for (const t of T) for (const lv of LV) {
     if (t.key === 'promoSurvive' && lv === 3) continue;
