@@ -1,4 +1,4 @@
-import { policyOf, aiMoneyTight, CONFIG, p12On, startCondition, PSYCH_STAFF, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
+import { policyOf, aiMoneyTight, CONFIG, coupleToPsyche, p12On, startCondition, PSYCH_STAFF, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
@@ -390,9 +390,11 @@ export class WorldGenerator {
       suspended: 0,
       tryout: null,
     };
-    made.hidden.potential = clamp(Math.ceil(overall(made) + headroom), 1, 200); // aufrunden: Potenzial ganzzahlig, nie unter der Stärke
+    // P-29 E1b: Nervenstärke, Disziplin und Führung folgen zum Teil dem Charakter (Schalter aus: unverändert)
+    const coupled = coupleToPsyche(made);
+    coupled.hidden.potential = clamp(Math.ceil(overall(coupled) + headroom), 1, 200); // aufrunden: Potenzial ganzzahlig, nie unter der Stärke
     // Züge aus den Grundeigenschaften (P-12 a4a); Schalter aus: die Zufallszüge von oben
-    return { ...made, traits: initialTraits(made.psyche, o.age, { kind: 'player' }, made.traits) };
+    return { ...coupled, traits: initialTraits(coupled.psyche, o.age, { kind: 'player' }, coupled.traits) };
   }
 
   /** Staff-Mitglied mit Rolle und Qualität (für Markt und medizinische Abteilung) */

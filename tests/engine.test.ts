@@ -1,6 +1,9 @@
 /** Tests: Match-Engine, Coaching-Regeln, Matchups, Special Teams */
 import { describe, it, expect } from 'vitest';
-import { matchInputFor, simulateMatch } from '@ehm/core';
+import { CONFIG, matchInputFor, simulateMatch } from '@ehm/core';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { generateWorld } from '@ehm/data';
 import type { Matchplan } from '@ehm/schema';
 import { world, input } from './helpers.ts';
@@ -175,7 +178,7 @@ describe('Spieler auf fremder Position', () => {
     expect(teamStrength(plan, byId)).toBeLessThan(teamStrength(base.plan, byId));
     const a = world.clubs[1].id;
     let gNormal = 0, gSwapped = 0;
-    for (let s = 0; s < 300; s++) { // 300 statt 60: bei 60 Spielen überdeckt die Streuung den Effekt (S-20)
+    for (let s = 0; s < 800; s++) { // 800: bei 300 Spielen kippte der Vergleich nach einer Taktik-Änderung durch Streuung (T-14 E2.18; 2.000 Spiele: Tordifferenz 1.292 gegen 432)
       // Tordifferenz statt nur eigener Tore: robuster gegen Spielstandseffekte (M-07 Kantersieg-Dämpfung)
       const n = simulateMatch({ home: base, away: input(a), seed: s, phase: 'regular', format: fmt }).score;
       const w = simulateMatch({ home: { ...base, plan }, away: input(a), seed: s, phase: 'regular', format: fmt }).score;
@@ -202,5 +205,62 @@ describe('P-26 Regeln', () => {
       const against = r.playerStats.filter((p) => p.team === side).reduce((x, p) => x + ((p as { shotsAgainst?: number }).shotsAgainst ?? 0), 0);
       expect(against).toBe(r.teamStats[1 - side].shotsOnGoal - r.emptyNetGoals[1 - side]);
     }
+  });
+});
+
+// ------------------------------------------------------------------ P-29 Wertelogik: nachvollziehbar
+
+describe('P-29 Wertelogik: kein Spielwert außerhalb der Tabelle', () => {
+  const K08DIR = join(dirname(fileURLToPath(import.meta.url)), '../packages/core/src/engine/k08');
+  // Rollen der Werte (E1, E3): Primärwerte kämpfen, Modifikatoren verbessern, eigene Aufgaben wirken nur an ihrem Ort
+  const PRIMARY = ['skating', 'agility', 'puckHandling', 'passing', 'shotPower', 'shotAccuracy', 'faceoffs', 'defPositioning', 'stickChecking', 'bodyChecking', 'shotBlocking', 'strength'];
+  const MODS = ['hockeyIQ', 'anticipation', 'composure', 'workRate'];
+  const OWN = ['stamina', 'discipline'];
+  const G_PRIMARY = ['reflexes', 'positioning', 'agility', 'side', 'lowShots', 'reboundControl'];
+  const G_MODS = ['concentration', 'composure'];
+  const READ = /\.v\.[a-zA-Z]+|\.v\[|\bw\(|\bwg\(|\b(g|G\.g|A\.g|B\.g|D\.g)\.(reflexes|positioning|lowShots|glove|blocker|reboundControl|puckPlaying|agility|concentration|composure)\b/;
+  const OWN_READ = new RegExp(`\\.v\\.(${OWN.join('|')})\\b`);
+
+  it('die Engine liest Spielwerte nur in duel.ts (außer eigenen Aufgaben und dem markierten alten Weg bis zum Abbau des Schalters)', () => {
+    const bad: string[] = [];
+    for (const f of readdirSync(K08DIR).filter((x) => x.endsWith('.ts') && x !== 'duel.ts')) {
+      const src = readFileSync(join(K08DIR, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+      src.split('\n').forEach((line, i) => {
+        const code = line.replace(/\/\/.*$/, '');
+        if (!READ.test(code) || line.includes('// alt (vor P-29)')) return;
+        if (OWN_READ.test(code) && !READ.test(code.replace(OWN_READ, ''))) return;
+        bad.push(`${f}:${i + 1}: ${line.trim()}`);
+      });
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('die Tabelle hält die Rollen aus E1/E3 ein: Gewichte Summe 1, nur Primärwerte kämpfen, Modifikatoren nur als Modifikator', () => {
+    for (const [sit, e] of Object.entries(CONFIG.DUEL_TABLE)) {
+      const sum = Object.values(e.w).reduce((s, x) => s + x, 0);
+      if (sit !== 'mism') expect(Math.abs(sum - 1), sit).toBeLessThan(1e-9);
+      for (const k of Object.keys(e.w)) expect(PRIMARY, `${sit}: ${k}`).toContain(k);
+      for (const k of e.mods) expect(MODS, `${sit}: ${k}`).toContain(k);
+    }
+    for (const [sit, e] of Object.entries(CONFIG.GOALIE_TABLE)) {
+      expect(Math.abs(Object.values(e.w).reduce((s, x) => s + x, 0) - 1), sit).toBeLessThan(1e-9);
+      for (const k of Object.keys(e.w)) expect(G_PRIMARY, `${sit}: ${k}`).toContain(k);
+      for (const k of e.mods) expect(G_MODS, `${sit}: ${k}`).toContain(k);
+    }
+    for (const sit of CONFIG.GOALIE_HELP) expect(Object.keys(CONFIG.DUEL_TABLE)).toContain(sit);
+    // jeder Primärwert und Modifikator kommt in mindestens einer Situation vor
+    const used = new Set(Object.values(CONFIG.DUEL_TABLE).flatMap((e) => [...Object.keys(e.w), ...e.mods]));
+    for (const k of [...PRIMARY, ...MODS]) expect([...used], k).toContain(k);
+  });
+
+  it('Szenenprotokoll zeigt im Live-Spiel effektive Werte und Modifikatoren beider Seiten', () => {
+    if (!CONFIG.P29.ON) return;
+    const [h, a] = [world.clubs[0].id, world.clubs[1].id];
+    const r = simulateMatch({ home: input(h), away: input(a), seed: 3, phase: 'regular', format: fmt, keepEvents: true });
+    const sz = (r.scenes ?? []).find((s) => s.kind === 'szene') as { werte?: { angriff: { eff: number; mods: Record<string, number> }; abwehr: { eff: number } } } | undefined;
+    expect(sz?.werte?.angriff.eff).toBeGreaterThan(0);
+    expect(sz?.werte?.abwehr.eff).toBeGreaterThan(0);
+    const r2 = simulateMatch({ home: input(h), away: input(a), seed: 3, phase: 'regular', format: fmt });
+    expect(r2.score).toEqual(r.score); // das Protokoll ändert das Spiel nicht
   });
 });

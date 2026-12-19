@@ -1,0 +1,200 @@
+{
+"F": {
+"skating": {
+"m": 116.4,
+"sd": 21.3
+},
+"agility": {
+"m": 115.0,
+"sd": 21.0
+},
+"puckHandling": {
+"m": 116.3,
+"sd": 20.9
+},
+"passing": {
+"m": 115.8,
+"sd": 20.7
+},
+"shotPower": {
+"m": 119.9,
+"sd": 21.7
+},
+"shotAccuracy": {
+"m": 117.7,
+"sd": 21.6
+},
+"faceoffs": {
+"m": 92.4,
+"sd": 34.1
+},
+"defPositioning": {
+"m": 116.8,
+"sd": 24.2
+},
+"stickChecking": {
+"m": 120.6,
+"sd": 21.8
+},
+"bodyChecking": {
+"m": 120.0,
+"sd": 23.6
+},
+"shotBlocking": {
+"m": 101.1,
+"sd": 19.0
+},
+"strength": {
+"m": 118.8,
+"sd": 23.2
+},
+"stamina": {
+"m": 115.4,
+"sd": 19.3
+},
+"hockeyIQ": {
+"m": 115.5,
+"sd": 22.0
+},
+"anticipation": {
+"m": 115.6,
+"sd": 22.0
+},
+"composure": {
+"m": 116.3,
+"sd": 21.9
+},
+"discipline": {
+"m": 103.8,
+"sd": 22.0
+},
+"workRate": {
+"m": 129.1,
+"sd": 24.1
+},
+"leadership": {
+"m": 78.6,
+"sd": 27.5
+}
+},
+"D": {
+"skating": {
+"m": 123.3,
+"sd": 23.0
+},
+"agility": {
+"m": 112.5,
+"sd": 17.0
+},
+"puckHandling": {
+"m": 108.1,
+"sd": 18.4
+},
+"passing": {
+"m": 121.4,
+"sd": 22.7
+},
+"shotPower": {
+"m": 122.9,
+"sd": 22.3
+},
+"shotAccuracy": {
+"m": 102.2,
+"sd": 17.6
+},
+"faceoffs": {
+"m": 54.5,
+"sd": 17.2
+},
+"defPositioning": {
+"m": 139.7,
+"sd": 21.8
+},
+"stickChecking": {
+"m": 123.4,
+"sd": 20.5
+},
+"bodyChecking": {
+"m": 119.8,
+"sd": 20.9
+},
+"shotBlocking": {
+"m": 137.9,
+"sd": 20.7
+},
+"strength": {
+"m": 127.8,
+"sd": 20.5
+},
+"stamina": {
+"m": 116.6,
+"sd": 17.5
+},
+"hockeyIQ": {
+"m": 115.3,
+"sd": 19.8
+},
+"anticipation": {
+"m": 129.1,
+"sd": 21.3
+},
+"composure": {
+"m": 115.5,
+"sd": 19.4
+},
+"discipline": {
+"m": 105.6,
+"sd": 23.5
+},
+"workRate": {
+"m": 114.9,
+"sd": 17.5
+},
+"leadership": {
+"m": 81.3,
+"sd": 29.0
+}
+},
+"G": {
+"reflexes": {
+"m": 122.9,
+"sd": 22.0
+},
+"positioning": {
+"m": 129.3,
+"sd": 26.0
+},
+"lowShots": {
+"m": 131.6,
+"sd": 24.4
+},
+"glove": {
+"m": 122.9,
+"sd": 21.6
+},
+"blocker": {
+"m": 109.7,
+"sd": 15.4
+},
+"reboundControl": {
+"m": 130.1,
+"sd": 24.6
+},
+"puckPlaying": {
+"m": 114.3,
+"sd": 18.5
+},
+"agility": {
+"m": 124.6,
+"sd": 21.8
+},
+"concentration": {
+"m": 125.8,
+"sd": 14.4
+},
+"composure": {
+"m": 123.8,
+"sd": 15.8
+}
+}
+}

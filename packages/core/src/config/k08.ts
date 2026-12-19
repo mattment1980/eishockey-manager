@@ -42,10 +42,10 @@ export const K08 = {
   MISFIT_FAM_REF: 50, MISFIT_FAM_SPAN: 100, MISFIT_IQ_REF: 120, MISFIT_IQ_SPAN: 200,
   /** Mismatch: Eingespieltheit über MISM_FAM_REF zählt je Punkt wie ein Wertpunkt im Vergleich Angreifer gegen Verteidiger; Chance = Siegwahrscheinlichkeit × MISM_SHARE, also höchstens MISM_SHARE (T-12 O-50: Deckel MISM_CAP entfallen, griff nie) */
   MISM_FAM_REF: 75, MISM_SHARE: 0.5,
-  /** Abwehrform: Risiko der Szenen × (Eingespieltheit − FAM_DZ_FROM) / FAM_DZ_SPAN, zwischen 0 und FAM_DZ_MAX */
-  FAM_DZ_FROM: 40, FAM_DZ_SPAN: 40, FAM_DZ_MAX: 1.2,
-  /** Falle: Wirkung × (Eingespieltheit des Forechecks − TRAP_FROM) / TRAP_SPAN, zwischen 0 und TRAP_MAX */
-  TRAP_FROM: 40, TRAP_SPAN: 40,
+  /** Abwehrform: Risiko der Szenen × (Eingespieltheit − FAM_DZ_FROM) / FAM_DZ_SPAN, mindestens 0, ohne Obergrenze (Eingespieltheit 93 → 1,2; Taktikfuchs zählt voll; T-14 O-50) */
+  FAM_DZ_FROM: 40, FAM_DZ_SPAN: 44,
+  /** Falle: Wirkung × (Eingespieltheit des Forechecks − TRAP_FROM) / TRAP_SPAN, mindestens 0, ohne Obergrenze (T-14 O-50) */
+  TRAP_FROM: 40, TRAP_SPAN: 44,
   /** Chemie der Reihe: Zuschlag CHEM_K × (Chemie − CHEM_REF) / CHEM_SPAN in Pass-Szenen (Chemie 0–100) */
   CHEM_REF: 50, CHEM_SPAN: 50,
   /** Aufschlag auf den Teil eines Werts über dem eigenen Schnitt (Spezialisten zählen mehr). Spanne 0–1 */
@@ -100,7 +100,7 @@ export const K08 = {
   /** TSCALE: Zeit je Spielzug ×TSCALE (0,7–1,1). Eichung im Spiel 07.12.2026: 0,8 → 0,9 (Welten mit Spielertypen, mehr hohes Tempo als im Prototyp): Tore L1/L2/L3 6,3/5,9/5,9, Bullys 58–62.
    * `TSCALE` **Heikel:** wirkt schief (×0,75 → +1,8 bis +2,3 Tore und +20–25 Punkte 10+-Spiele; ×1,25 → nur −1,0 bis −1,5); `THR` und `TSCALE` verstärken sich; −0,01 bei `THR` ≈ +0,11 Tore und +1 Punkt 10+-Spiele. Nur in kleinen Schritten, immer mit `simlab` über alle drei Ligen (T-12 B15). Muss größer 0 sein, sonst steht die Uhr (T-12 B13).
    */
-  CLOCK: 3600, TSCALE: 0.9,
+  CLOCK: 3600, TSCALE: 1.0, // 0,9 → 1,0 (T-14 E2.23): Liga 1 Tore 6,76 → 5,96, Schüsse 31 → 28, Verlängerung 16 → 20 %
   T_FACEOFF: 3, T_BREAKOUT: 7, T_NEUTRAL: 5, T_LOOSE: 4,
   T_SCENE: { ecke: 5, kreisen: 4, linie: 2.5, slotpass: 1.5, quer: 1.5, torraum: 4 } as Record<string, number>,
   /** Jede Szene läuft mit eigener Zeit auf der Uhr (A-14) */
@@ -109,15 +109,31 @@ export const K08 = {
   TEMPO: { slow: 1.2, normal: 1.0, high: 0.85 } as Record<string, number>,
   /** Risiko-Zuschlag des Tempos in Pass-Szenen und im Aufbau */
   TEMPO_RISK: { slow: -0.05, normal: 0, high: 0.07 } as Record<string, number>,
+  /**
+   * Tempo gegen die Forecheck-Intensität des Gegners im Aufbau (Zuschlag aufs Risiko des Aufbauenden, + = schwerer): Wer langsam aufbaut,
+   * wird vom aggressiven Forecheck bestraft; hohes Tempo überspielt ihn. Stein-Schere-Papier langsam > hoch > aggressiver Forecheck > langsam.
+   * Spanne je Wert −0,4 bis +0,4 (T-14 E2.18, E2.21)
+   */
+  TEMPO_FC: { slow: { aggressive: 0.3 }, normal: {}, high: { aggressive: -0.3 } } as Record<string, Record<string, number>>,
+  /**
+   * Spielaufbau gegen die Forecheck-Intensität (Zuschlag aufs Risiko des Aufbauenden, + = schwerer), zusätzlich zu `FC_INT`: Ein passiver
+   * Forecheck steht tief und macht die Passwege zu – er kontert den Steilpass. Spanne je Wert −0,3 bis +0,6 (T-14 E2.20)
+   */
+  BO_INT: { stretch: { passive: 0.45 } } as Record<string, Record<string, number>>,
 
   // ---------------------------------------------------------------- Aufbau, neutrale Zone, Einwurf
   /** Startpunkte im Angriffsdrittel nach Puckverlust im Aufbau / tief im Drittel / Konter / Einstieg / klarer Einstieg / Einwurf */
   BO_TURN_PTS: 3, BO_DEEP_PTS: 7, RUSH_PTS: 6, ENTRY_PTS: 2, ENTRY_BIG_PTS: 4, DUMP_PTS: 0,
   /** Falle je Forecheck-System (Zuschlag Abwehr in der neutralen Zone) */
   TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.4, '1-3-1': 0.5 } as Record<string, number>,
-  TRAP_DUMP: -0.1,
+  TRAP_DUMP: -1, // Dump and Chase kontert die Trap (leftWingLock, 1-3-1); T-14 E2.32, vorher −0,1
   FC_INT: { passive: -0.3, normal: 0, aggressive: 0.3 } as Record<string, number>,
   GAP: { tight: 0.2, medium: 0, loose: -0.2 } as Record<string, number>,
+  /**
+   * Einstieg ins Drittel gegen die Forecheck-Intensität des Gegners (Zuschlag aufs Risiko des Einsteigenden, + = schwerer): Ein passives Team steht
+   * kompakt in der neutralen Zone, ein aggressives ist dort entblößt (seine Stürmer stehen tief). Spanne je Wert −0,4 bis +0,4 (T-14 E2.21)
+   */
+  NZ_INT: { passive: 0.2, normal: 0, aggressive: -0.2 } as Record<string, number>,
   /** Torhüter-Puckspiel stoppt Einwürfe (0,4–1) und hilft im Aufbau (0–0,3) */
   GPUCK: 0.8, GPP_BO: 0.15,
   /** Unterbrechungen: Icing (Anteil der Befreiungen), Abseits (Einstiege), Scheibe raus (Angriffe). → ~55 Bullys je Spiel.
@@ -142,7 +158,7 @@ export const K08 = {
   /** Torhüter: Abprallkontrolle macht Abpraller seltener (RB_CTRL) und schwacher Wert gefährlicher (RB_DANGER) */
   RB_CTRL: 3.0, RB_DANGER: 2.0,
   /** Unterzahl-Formation gegen Szene: Wirkung (0,5–1) */
-  ST_MASTERY: 0.75,
+  ST_MASTERY: 1.5,
 
   // ---------------------------------------------------------------- Mannschaft, Form, Spielstand
   /** Tagesform je Team und Torhüter (Standardabweichung) */
@@ -152,10 +168,12 @@ export const K08 = {
    * Spielstand-Effekt (P-22 T-5, Matthias 12.12.2026), für alle Mannschaften unabhängig von der Moral: Wer zurückliegt, geht ins Risiko –
    * je Tor Rückstand (höchstens PUSH_MAX) TRAIL_OFF mehr in eigenen Angriffsduellen und TRAIL_DEF weniger in eigenen Abwehrduellen
    * (trifft öfter, fängt sich eher Konter). Wer ab LEAD_RELAX_FROM Toren führt, nimmt je Tor ab dort LEAD_RELAX Einsatz heraus
-   * (Angriff und Abwehr). Einheit wie der übrige Mannschaftsdruck (Zuschlag im Duell). Spannen: TRAIL_OFF 0–0,08, TRAIL_DEF 0–0,05, LEAD_RELAX 0–0,05.
+   * (Angriff; in der Abwehr LEAD_RELAX_DEF, seit T-14 E2.28 0: die Abwehr bleibt voll). Einheit wie der übrige Mannschaftsdruck (Zuschlag im Duell). Spannen: TRAIL_OFF 0–0,08, TRAIL_DEF 0–0,05, LEAD_RELAX 0–0,05.
    */
   /** 0,03 / 0,015 / 0,02 → 0,05 / 0,015 / 0,04 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Liga 1 Ein-Tor-Spiele 37,3 %, 3+ Tore 41,0 % (DEL 39,6 / 37,9) */
-  TRAIL_OFF: 0.05, TRAIL_DEF: 0.015, LEAD_RELAX: 0.04, LEAD_RELAX_FROM: 3,
+  TRAIL_OFF: 0.05, TRAIL_DEF: 0.015, LEAD_RELAX: 0.04, LEAD_RELAX_DEF: 0, LEAD_RELAX_FROM: 3,
+  /** Wer mit so vielen Toren führt, spielt langsames Tempo (Trainer stellt um, wie der Forecheck bei Rückstand); 0 = aus. Spanne 0 oder 2–5 (T-14 E2.28) */
+  LEAD_SLOW_FROM: 3,
   /**
    * Heimvorteil: einziger Umrechner vom Heimvorteil aus Halle und Stimmung (`homeEdge`, Zuschauerformel 0–≈0,05; Rückfall `C.HOME`)
    * in den Zuschlag des Heimteams im Duell. Ein Regler für die Stärke des Heimvorteils im Spiel. Spanne 0–1,2 (T-12 B17)
@@ -186,7 +204,7 @@ export const K08 = {
 
   // ---------------------------------------------------------------- Strafen
   /** Grundwert je Zweikampf (×Situationsgewicht ×Disziplin ×Härte) */
-  PEN: 0.012,
+  PEN: 0.0145, // T-14 2d: 0,012 → 0,0145 (Strafminuten 5,8 → ≈ 7 je Team, Ziel 6–9)
   /** Hitzkopf, Disziplinfanatiker (Trainer), in Unterzahl vorsichtiger, Gast eine Spur mehr */
   HOTHEAD: 1.4, DISZ_COACH: 0.85, PEN_SH: 0.3, PEN_AWAY: 1.08,
   /**
@@ -265,8 +283,8 @@ export const K08 = {
   RUSH_MIN: -3, RUSH_MAX: 4,
   /** Icing: Chance je Eislauf-Vorsprung und Abzug je Mitspiel des Torhüters */
   ICING_SKATE: 0.01, ICING_GPUCK: 0.1,
-  /** Falle: Wirkung höchstens TRAP_MAX; automatischer Einstieg kontrolliert, wenn Vorteil − ENTRY_TRAP × Falle > ENTRY_MIN */
-  TRAP_MAX: 1.2, ENTRY_TRAP: 20, ENTRY_MIN: -5,
+  /** Automatischer Einstieg kontrolliert, wenn Vorteil − ENTRY_TRAP × Falle > ENTRY_MIN */
+  ENTRY_TRAP: 20, ENTRY_MIN: -5,
   /** Abseits: Gewichte des Puckführers, Exponent des Tempos */
   OFFSIDE_W: { hockeyIQ: 0.6, skating: 0.4 } as Record<string, number>, OFFSIDE_TEMPO_EXP: -2,
   /** Einwurf nach verlorenem Einstieg (Abzug), Anteil der Forecheck-Intensität beim Einwurf */
@@ -330,7 +348,7 @@ export const K08_DZ_W: Record<string, Record<string, number>> = {
 /** Szene gegen Abwehrform (+ = Vorteil Abwehr). Zuschlag auf das Risiko, Spanne −0,5 bis +0,5 */
 export const K08_DZ_SC: Record<string, Record<string, number>> = {
   zone: { ecke: 0, kreisen: 0, linie: 0, slotpass: 0.1, quer: 0, torraum: -0.1 },
-  man: { ecke: 0.1, kreisen: 0.3, linie: 0, slotpass: 0, quer: -0.3, torraum: 0.1 },
+  man: { ecke: 0.1, kreisen: 0.3, linie: 0.2, slotpass: 0, quer: -0.3, torraum: 0.1 }, // linie 0,2: Manndecker greifen die Linie an (T-14 E2.18)
   swarm: { ecke: 0.05, kreisen: 0.08, linie: -0.15, slotpass: 0.12, quer: 0.08, torraum: 0.12 },
 };
 /** Aufbau: Träger (D = Verteidiger, W = Flügel) und seine Werte. Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */

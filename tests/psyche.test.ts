@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
+import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import type { Player } from '@ehm/schema';
 import { LAB } from '@ehm/data';
@@ -541,3 +541,20 @@ describe('Grundeigenschaften (P-12)', () => {
   });
 });
 
+describe('P-29 E1b: Spielwert folgt beim Erzeugen zum Teil dem Charakter', () => {
+  it('Nervenstärke, Disziplin und Führung verschieben sich um COUPLE × (Grundeigenschaft − Mitte); Schalter aus: unverändert', () => {
+    const p = world.players.find((x) => x.position !== 'G')!;
+    const ref = CONFIG.PSYCHE.NEUTRAL;
+    const q: Player = { ...p, psyche: { ...p.psyche, composure: ref - 60, selfControl: ref + 40, dominance: ref }, skater: { ...p.skater, composure: 150, discipline: 100, leadership: 90 } };
+    const undo = LAB.applyParams({ 'P29.ON': true });
+    const c = coupleToPsyche(q);
+    undo();
+    const k = CONFIG.PSYCHE.COUPLE;
+    expect(c.skater.composure).toBe(Math.round(150 - 60 * k.composure));
+    expect(c.skater.discipline).toBe(Math.round(100 + 40 * k.discipline));
+    expect(c.skater.leadership).toBe(90);
+    const undo2 = LAB.applyParams({ 'P29.ON': false });
+    expect(coupleToPsyche(q)).toBe(q);
+    undo2();
+  });
+});

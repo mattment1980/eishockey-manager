@@ -6,7 +6,7 @@ export interface LabParam { path: string; label: string; text: string; min: numb
 
 const P = (group: string, path: string, label: string, min: number, max: number, step: number, text: string): LabParam => ({ group, path, label, min, max, step, text });
 
-export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)', 'Vereinsgelände (P-23)'] as const;
+export const LAB_GROUPS = ['Spiel', 'Fitness & Verletzungen', 'Entwicklung', 'Zuschauer', 'Wirtschaft', 'Auf- und Abstieg', 'Markt', 'Nachwuchs (K-18)', 'Zustand im Spiel (P-22)', 'Charakter (P-12)', 'Fitness und Belastung (P-25)', 'Vereinsgelände (P-23)', 'Wertelogik (P-29)'] as const;
 
 export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'C.HOME_BASE', 'Heimvorteil (Grundwert)', 0, 0.03, 0.001, 'Heimvorteil ohne Zuschauer'),
@@ -216,8 +216,6 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.MISM_FAM_REF', 'Eingespieltheit: Bezug im Mismatch', 50, 90, 1, 'P-22 Zusammenspiel: Eingespieltheit, ab der sie im Vergleich Angreifer gegen Verteidiger hilft'),
   P('Zustand im Spiel (P-22)', 'K08.FAM_DZ_SPAN', 'Eingespieltheit: Abwehrform voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit über 40, bis die Abwehrform voll wirkt'),
   P('Zustand im Spiel (P-22)', 'K08.TRAP_SPAN', 'Eingespieltheit: Falle voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit des Forechecks über 40, bis die Falle voll wirkt'),
-  P('Zustand im Spiel (P-22)', 'K08.FAM_DZ_MAX', 'Deckel: Abwehrform höchstens', 1, 3, 0.05, 'P-22 Prüfung der Deckel (O-50): Obergrenze des Faktors der Abwehrform; greift ab Eingespieltheit 88'),
-  P('Zustand im Spiel (P-22)', 'K08.TRAP_MAX', 'Deckel: Falle höchstens', 1, 3, 0.05, 'P-22 Prüfung der Deckel (O-50): Obergrenze der Falle; greift ab Eingespieltheit des Forechecks 88'),
   P('Zustand im Spiel (P-22)', 'K08.K', 'Schärfe der Duelle', 0.02, 0.045, 0.001, 'Testprotokoll P-22 (Z9a): Gewicht des Wertunterschieds im Duell; hebt die Stärkewirkung ohne den Zustand zu deckeln'),
   P('Zustand im Spiel (P-22)', 'K08.FORM_SD', 'Zufall der Team-Tagesform', 0, 0.2, 0.01, 'Testprotokoll P-22: Streuung der zufälligen Tagesform je Mannschaft und Spiel'),
   P('Zustand im Spiel (P-22)', 'COND.OVERLOAD_PER_MIN', 'Überlastung: Fitnessverlust je Minute über der Schwelle', 0, 4, 0.1, 'P-22 T-3: Zuschlag auf den Verlust nach dem Spiel je Eiszeitminute über der normalen Eiszeit (× Ausdauerfaktor); nur Welt-Läufe'),
@@ -239,6 +237,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.TRAIL_DEF', 'Spielstand: Lücken in der Abwehr je Tor Rückstand', 0, 0.05, 0.005, 'P-22 T-5: Abschlag in eigenen Abwehrduellen je Tor Rückstand – Konter'),
   P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX', 'Spielstand: Zurückschalten je Tor klarer Führung', 0, 0.05, 0.005, 'P-22 T-5: Abschlag in Angriff und Abwehr je Tor Führung ab LEAD_RELAX_FROM'),
   P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX_FROM', 'Spielstand: Zurückschalten ab Führung (Tore)', 2, 5, 1, 'P-22 T-5: ab so vielen Toren Führung nimmt eine Mannschaft Einsatz heraus'),
+  P('Zustand im Spiel (P-22)', 'K08.LEAD_RELAX_DEF', 'Spielstand: Zurückschalten in der Abwehr je Tor klarer Führung', 0, 0.05, 0.005, 'T-14 2d: Abschlag in Abwehrduellen je Tor Führung ab LEAD_RELAX_FROM'),
+  P('Zustand im Spiel (P-22)', 'K08.LEAD_SLOW_FROM', 'Spielstand: langsames Tempo ab Führung (Tore, 0 = aus)', 0, 5, 1, 'T-14 2d: Trainer stellt bei klarer Führung auf langsames Tempo'),
   P('Fitness und Belastung (P-25)', 'LOAD.BASE_MIN', 'Kondition: Grundniveau bei Ausdauer 1', 45, 65, 1, 'P-25 F12: Kondition ohne Training bei der niedrigsten Ausdauer'),
   P('Fitness und Belastung (P-25)', 'LOAD.BASE_SPAN', 'Kondition: Spanne des Grundniveaus bis Ausdauer 20', 10, 30, 1, 'P-25 F12: so viel höher liegt das Grundniveau bei Ausdauer 20'),
   P('Fitness und Belastung (P-25)', 'LOAD.BASE_GOALIE', 'Kondition: Grundniveau Torhüter', 55, 75, 1, 'P-25 F27 b: festes Grundniveau für alle Torhüter'),
@@ -301,4 +301,21 @@ export const LAB_PARAMS: LabParam[] = [
   P('Vereinsgelände (P-23)', 'GROUNDS.DECAY_MONTHS', 'Monate je Verfallsstufe', 6, 24, 1, 'P-23 B3: Monate ohne Unterhalt, bis ein Bauwerk eine Zustandsstufe verliert'),
   P('Vereinsgelände (P-23)', 'GROUNDS.RENOVATE_MARKUP', 'Aufschlag der Renovierung', 1, 2, 0.1, 'P-23 V21: Renovierung = ausgelassener Unterhalt × Aufschlag'),
   P('Vereinsgelände (P-23)', 'GROUNDS.STATUE_PRICE', 'Preis der ersten Statue (€)', 100_000, 600_000, 50_000, 'P-23 V9: jede weitere Statue teurer um STATUE_STEP'),
+  P('Wertelogik (P-29)', 'DUELS.K', 'Schärfe aller Duelle', 0.02, 0.5, 0.005, 'P-29: Gewicht des Unterschieds der effektiven Werte je 20 Punkte; der eine Stärkeregler der Duelle'),
+  P('Wertelogik (P-29)', 'DUELS.K_G', 'Torchance: Schütze gegen Torhüter und Bedrängnis', 0.03, 0.3, 0.0025, 'P-29 E5: ein Faktor für Torhüter und Bedrängnis'),
+  P('Wertelogik (P-29)', 'DUELS.M.hockeyIQ', 'Modifikator Spielintelligenz (m)', 0, 1, 0.05, 'P-29 E4: Punkte je Punkt Spielintelligenz über 140'),
+  P('Wertelogik (P-29)', 'DUELS.M.anticipation', 'Modifikator Antizipation (m)', 0, 1, 0.05, 'P-29 E4: Punkte je Punkt Antizipation über 140'),
+  P('Wertelogik (P-29)', 'DUELS.M.composure', 'Modifikator Nervenstärke (m)', 0, 1, 0.05, 'P-29 E4: Punkte je Punkt Nervenstärke über 140'),
+  P('Wertelogik (P-29)', 'DUELS.M.workRate', 'Modifikator Einsatz (m)', 0, 1, 0.05, 'P-29 E4: Punkte je Punkt Einsatz über 140'),
+  P('Wertelogik (P-29)', 'DUELS.M_G.concentration', 'Torhüter: Modifikator Konzentration (m)', 0, 1, 0.05, 'P-29 E3/E4: Aussetzer nach langer Ruhe'),
+  P('Wertelogik (P-29)', 'DUELS.M_G.composure', 'Torhüter: Modifikator Nervenstärke (m)', 0, 1, 0.05, 'P-29 E3/E4: knappe Schlussphase'),
+  P('Wertelogik (P-29)', 'DUELS.M_G.puckPlaying', 'Torhüter: Puckspiel als Hilfe (m)', 0, 1, 0.05, 'P-29 E3: hilft den eigenen Verteidigern in Aufbau, Dump-in und Icing'),
+  P('Wertelogik (P-29)', 'DUELS.DZ_MIX', 'Anteil der Abwehrform', 0, 0.5, 0.05, 'P-29 E2.4: Szene 70 / Form 30'),
+  P('Wertelogik (P-29)', 'DUELS.PASS_OPEN', 'Pass öffnet den Schuss: Anteil des Passgebers in der Bedrängnis', 0, 0.6, 0.05, 'T-14 E2.10'),
+  P('Wertelogik (P-29)', 'DUELS.PTS_PER_UNIT', 'Angriffspunkte je Duell-Einheit', 1, 20, 0.5, 'P-29: Konter und Gefahr des Abprallers – Punkte je Einheit K × Vorsprung / 20'),
+  P('Wertelogik (P-29)', 'DUELS.ICING_RACE', 'Icing-Rennen: Lage gegen den Stürmer', 0, 2, 0.05, 'P-29 E5: 0,67 ≈ 25 % Sieg des Stürmers bei Gleichstand'),
+  P('Wertelogik (P-29)', 'PSYCHE.COUPLE.composure', 'Kopplung Nervenstärke an den Charakter', 0, 1, 0.1, 'P-29 E1b: Anteil, mit dem die Grundeigenschaft den Spielwert neuer Spieler verschiebt'),
+  P('Wertelogik (P-29)', 'PSYCHE.COUPLE.discipline', 'Kopplung Disziplin an Selbstbeherrschung', 0, 1, 0.1, 'P-29 E1b'),
+  P('Wertelogik (P-29)', 'PSYCHE.COUPLE.leadership', 'Kopplung Führung an Führungswille', 0, 1, 0.1, 'P-29 E1b'),
+  P('Wertelogik (P-29)', 'DUELS.PASS_ENTRY_EDGE', 'Pass-Einstieg: Vorsprung vor dem Tragen', 0, 30, 1, 'P-29 E2.6: so viele Punkte muss der Pass besser sein, damit „automatisch“ passt'),
 ];

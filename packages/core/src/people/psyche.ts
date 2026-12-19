@@ -5,7 +5,7 @@
 import { PSYCHE_KEYS, type Player, type Psyche, type PsycheKey, type World } from '@ehm/schema';
 import { PSYCHE, PSYCHE_VIEW } from '../config/psyche.ts';
 import { characterStage } from './scouting.ts';
-import { Rng, clamp, hash01, p12On } from '../base/index.ts';
+import { Rng, clamp, hash01, p12On, p29On } from '../base/index.ts';
 
 /** Charakter in der Mitte der Skala, einzelne Werte überschreibbar (z. B. aus dem bisherigen Weltaufbau) */
 export function neutralPsyche(over: Partial<Psyche> = {}): Psyche {
@@ -58,4 +58,20 @@ export function psycheView(world: World, p: Player, clubId: string): { stage: nu
   });
   const m = p.psyche.malleability;
   return { stage, seen, malleable: stage >= V.MALLEABLE_FROM ? (m >= V.MALLEABLE[1] ? 'formbar' : m <= V.MALLEABLE[0] ? 'gefestigt' : 'mittel') : null };
+}
+
+/** Spielwert → Grundeigenschaft, aus der er beim Erzeugen zum Teil folgt (P-29 E1b) */
+const COUPLE_FROM: Record<string, PsycheKey> = { composure: 'composure', discipline: 'selfControl', leadership: 'dominance' };
+
+/**
+ * Neuer Spieler (P-29 E1b): Spielwerte, die es auch als Grundeigenschaft gibt, folgen ihr zum Teil
+ * (Spielwert + `PSYCHE.COUPLE` × (Grundeigenschaft − Mitte)); beim Torhüter auch seine Nervenstärke. Schalter aus: unverändert.
+ */
+export function coupleToPsyche(p: Player): Player {
+  if (!p29On()) return p;
+  const shift = (v: number, key: string) => Math.round(clamp(v + (PSYCHE.COUPLE[key] ?? 0) * (p.psyche[COUPLE_FROM[key]] - PSYCHE.NEUTRAL), 1, 200));
+  const skater = { ...p.skater };
+  for (const k in COUPLE_FROM) (skater as Record<string, number>)[k] = shift((p.skater as Record<string, number>)[k], k);
+  const goalie = p.goalie ? { ...p.goalie, composure: shift(p.goalie.composure, 'composure') } : p.goalie;
+  return { ...p, skater, goalie };
 }
