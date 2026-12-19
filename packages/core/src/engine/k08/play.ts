@@ -7,7 +7,7 @@ import {
 } from '../../config/k08.ts';
 import { chancePositive, p12On, type Side } from '../../base/index.ts';
 import { DUELS } from '../../config/duels.ts';
-import { eff, effCover, effG, effMism, mmGrund, parts, partsCover, sideGap } from './duel.ts';
+import { eff, effCover, effG, effMism, levelF, mmGrund, parts, partsCover, sideGap } from './duel.ts';
 import type { Game } from './game.ts';
 import { ausgang, rd, type Ctx } from './util.ts';
 import { pickRole, type SK, type TK } from './team.ts';
@@ -196,10 +196,10 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   }
   game.stat(shooter.id, 'shotAttempts');
   const g = D.g;
-  const low = rng.next() < (A.oz === 'point' || A.oz === 'netFront' ? 0.6 : 0.4);
-  // Schützen zielen auf die schwächere Seite – je besser Spielverständnis und Genauigkeit, desto gezielter
-  const aim = K08.AIM * (1 + (eff(shooter, 'shot.aim') - K08.ATTR_REF) / 100);
-  const pgSide = 0.5 + (shooter.hand === D.catches ? 0.08 : -0.08) + aim * sideGap(g) / 40;
+  const low = rng.next() < (A.oz === 'point' || A.oz === 'netFront' ? K08.LOW_NEAR : K08.LOW_FAR);
+  // Schützen zielen auf die schwächere Seite – je stärker Genauigkeit und Spielverständnis gegen das eigene Niveau, desto gezielter
+  const aim = K08.AIM * (1 + (eff(shooter, 'shot.aim') - levelF(shooter)) / 100);
+  const pgSide = 0.5 + (shooter.hand === D.catches ? K08.HAND_SIDE : -K08.HAND_SIDE) + aim * sideGap(g) / K08.SIDE_GAP_DIV;
   const side = rng.next() < Math.min(K08.SIDE_MAX, Math.max(K08.SIDE_MIN, pgSide)) ? 'glove' : 'blocker';
   const hand = low ? 'lowShots' : side;
   // Torhüter nach seiner Spalte; Konzentration und (in knapper Schlussphase) Nervenstärke als Modifikatoren

@@ -66,8 +66,14 @@ export const K08 = {
   BLOCK: 0.12, MISS: 0.37, BLOCK_POINT: 1.4, BLOCK_SWARM: 1.4,
   /** Schützenwahl: Exponent auf die Schusswerte (0,5–2); Passgeber schießt selbst (0–0,5); Egoist ×EGO */
   SHOOT_EXP3: 0.8, PASSER_SHOOT: 0.15, EGO: 1.3,
-  /** Zielen auf die schwächere Torhüterseite (0–1) */
+  /** Zielen auf die schwächere Torhüterseite (0–1); Bezug ist das eigene Niveau des Schützen, nicht ein fester Wert (E2.34) */
   AIM: 0.6,
+  /** Anteil tiefer Schüsse: von der blauen Linie und vor dem Tor (0,5–0,7), sonst (0,3–0,5) */
+  LOW_NEAR: 0.6, LOW_FAR: 0.4,
+  /** Schusshand: Vorteil Richtung Fanghand, wenn Schusshand und Fanghand des Torhüters gleich sind (0–0,15) */
+  HAND_SIDE: 0.08,
+  /** Teiler der Seitenlücke des Torhüters beim Zielen (20–60; kleiner = Zielen wirkt stärker) */
+  SIDE_GAP_DIV: 40,
   /** Zielen: Seite des Schusses (Fanghand) mit höchstens SIDE_MAX und mindestens SIDE_MIN Wahrscheinlichkeit – eine Wahl der Seite, kein Korridor des Ergebnisses (0–0,5 / 0,5–1) (T-12 B18) */
   SIDE_MIN: 0.2, SIDE_MAX: 0.8,
   /** Torhüter: Aussetzer-Chance (0–0,1) und Wirkung (Wertpunkte, 10–40); Ruhe-Bezug in Sekunden (Teiler, 120–480, größer 0, T-12 B13) */
@@ -133,8 +139,6 @@ export const K08 = {
   HOME_FO: 0.1,
 
   // ---------------------------------------------------------------- Eigene Aufgaben je Wert (Lauf E/m10), 0 = aus
-  /** Bezugswert der eigenen Aufgaben: ein Spielwert in dieser Höhe wirkt neutral (Skala 0–200; 140 ≈ Anzeige 14) (T-12 B18) */
-  ATTR_REF: 140,
   /** Härte der Taktik im Zweikampf an Bande und Tor */
   PHYS_DUEL: 0.03,
   /** Ausgleich je Abwehrform (Risiko-Zuschlag) */

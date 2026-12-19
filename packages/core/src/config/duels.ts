@@ -26,7 +26,7 @@ export const DUELS = {
   K: 0.028,
   /** Torchance: Gewicht Schütze gegen Torhüter und Bedrängnis je 20 Punkte (exp-Form). 0,08: Labor Liga 1 Tag 39 +1 Stärkepunkt 65,7 %, +3 87,5 % (P-29 Schritt 5); Spanne 0,03–0,3 */
   K_G: 0.08,
-  /** Fester Bezugswert (= `K08.ATTR_REF`) für den Aussetzer des Torhüters. Keine Stellschraube */
+  /** Fester Bezugswert für den Aussetzer des Torhüters. Keine Stellschraube */
   MOD_REF: 140,
   /**
    * Nullpunkt der Modifikatoren = eigenes Niveau des Spielers: Durchschnitt dieser Primärwerte (Feldspieler) bzw. der Torhüter-Primärwerte.
