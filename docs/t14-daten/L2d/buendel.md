@@ -213,3 +213,15 @@ Entry gegen Forecheck bei `K08.TRAP_DUMP` (Zuschlag für den Einwurf gegen Trap-
 | dump gegen 1-2-2 / 2-1-2 | 50,0 / 49,4 | 49,9 / 49,5 | 49,9 / 49,3 |
 
 Wirkung nur gegen Trap-Systeme, ≈ +1,2 Punkte je −0,3. Rohdaten `phase4-t14c.jsonl.gz`.
+
+## 6 Kontrolle `TRAP_DUMP` −1,0 (19.12.2026, 06:39–06:45, `hm-t14s2l-bdb607a`, je 4.000 Spiele)
+
+| Zelle | Siegchance | Tore |
+|---|---|---|
+| dump gegen leftWingLock | **54,4 %** | 6,20 |
+| dump gegen 1-3-1 | **55,6 %** | 6,20 |
+| dump gegen 1-2-2 / 2-1-2 | 49,8 / 49,4 % | 5,84 / 5,88 |
+| controlled gegen leftWingLock / 1-3-1 | 44,9 / 44,0 % | – |
+| auto gegen leftWingLock / 1-3-1 | 45,7 / 48,7 % | – |
+
+Basis (Liga 1, Tag 39, 20.000 Spiele): Tore 6,24, 10+ 10,2 %, Verlängerung 19,4 %, +1 Stärkepunkt 61,4 %.
