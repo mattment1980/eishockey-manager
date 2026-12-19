@@ -1,0 +1,237 @@
+[
+ {
+  "key": "moral_fitness_top",
+  "$team": {
+   "morale": 85,
+   "fitness": 82
+  }
+ },
+ {
+  "key": "moral_top",
+  "$team": {
+   "morale": 85
+  }
+ },
+ {
+  "key": "moral_schwach",
+  "$team": {
+   "morale": 35
+  }
+ },
+ {
+  "key": "fitness_top",
+  "$team": {
+   "fitness": 82
+  }
+ },
+ {
+  "key": "fitness_schwach",
+  "$team": {
+   "fitness": 62
+  }
+ },
+ {
+  "key": "form_top",
+  "$team": {
+   "form": 65
+  }
+ },
+ {
+  "key": "form_schwach",
+  "$team": {
+   "form": 35
+  }
+ },
+ {
+  "key": "chemie_top",
+  "$team": {
+   "chemistry": 75,
+   "familiarity": 90
+  }
+ },
+ {
+  "key": "chemie_schwach",
+  "$team": {
+   "chemistry": 25,
+   "familiarity": 40
+  }
+ },
+ {
+  "key": "torhueter_top",
+  "$team": {
+   "goalieState": {
+    "form": 65,
+    "morale": 85,
+    "fitness": 82
+   }
+  }
+ },
+ {
+  "key": "torhueter_schwach",
+  "$team": {
+   "goalieState": {
+    "form": 35,
+    "morale": 35,
+    "fitness": 62
+   }
+  }
+ },
+ {
+  "key": "alles_top",
+  "$team": {
+   "fitness": 82,
+   "form": 65,
+   "morale": 85,
+   "chemistry": 75,
+   "familiarity": 90
+  }
+ },
+ {
+  "key": "alles_schwach",
+  "$team": {
+   "fitness": 62,
+   "form": 35,
+   "morale": 35,
+   "chemistry": 25,
+   "familiarity": 40
+  }
+ },
+ {
+  "key": "top_gegen_schwach",
+  "$team": {
+   "fitness": 82,
+   "form": 65,
+   "morale": 85,
+   "chemistry": 75,
+   "familiarity": 90
+  },
+  "$teamB": {
+   "fitness": 62,
+   "form": 35,
+   "morale": 35,
+   "chemistry": 25,
+   "familiarity": 40
+  }
+ },
+ {
+  "key": "moral_top_muede",
+  "$team": {
+   "morale": 85,
+   "fitness": 62
+  }
+ },
+ {
+  "key": "fit_top_moral_schwach",
+  "$team": {
+   "fitness": 82,
+   "morale": 35
+  }
+ },
+ {
+  "key": "erste_reihe_unzufrieden",
+  "$team": {
+   "firstLine": {
+    "morale": 35
+   }
+  }
+ },
+ {
+  "key": "zug_psycho",
+  "$team": {
+   "traits": [
+    {
+     "id": "psycho",
+     "n": 2
+    }
+   ]
+  }
+ },
+ {
+  "key": "zug_provokateur",
+  "$team": {
+   "traits": [
+    {
+     "id": "provokateur",
+     "n": 2
+    }
+   ]
+  }
+ },
+ {
+  "key": "zug_opferbereit",
+  "$team": {
+   "traits": [
+    {
+     "id": "opferbereit",
+     "n": 3
+    }
+   ]
+  }
+ },
+ {
+  "key": "zug_eiskalt",
+  "$team": {
+   "traits": [
+    {
+     "id": "eiskalt",
+     "n": 2
+    }
+   ]
+  }
+ },
+ {
+  "key": "zug_freigeist",
+  "$team": {
+   "traits": [
+    {
+     "id": "freigeist",
+     "n": 2
+    }
+   ]
+  }
+ },
+ {
+  "key": "zug_diva",
+  "$team": {
+   "traits": [
+    {
+     "id": "diva",
+     "n": 2
+    }
+   ]
+  }
+ },
+ {
+  "key": "zug_kaempfer",
+  "$team": {
+   "traits": [
+    {
+     "id": "kaempfer",
+     "n": 3
+    }
+   ]
+  }
+ },
+ {
+  "key": "zug_nervenbuendel",
+  "$team": {
+   "traits": [
+    {
+     "id": "nervenbuendel",
+     "n": 3
+    }
+   ]
+  }
+ },
+ {
+  "key": "zug_leader",
+  "$team": {
+   "traits": [
+    {
+     "id": "leader",
+     "n": 1
+    }
+   ]
+  }
+ }
+]

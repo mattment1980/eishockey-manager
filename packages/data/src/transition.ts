@@ -8,7 +8,7 @@ import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_I
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
-import { posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE } from '@ehm/core';
+import { posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
@@ -430,7 +430,7 @@ function summerReset(t: Transition, w0: World, fans: ReturnType<typeof fanChange
   const { fanBase, fansNext } = fans;
   let w = w0;
   // Sommerpause: Moral pendelt sich ein, neue Reihen bekommen Vorbereitungs-Chemie
-  w = { ...w, players: w.players.map((p) => ({ ...p, condition: { ...p.condition, morale: Math.round((p.condition.morale + 60) / 2) } })) };
+  w = { ...w, players: w.players.map((p) => ({ ...p, condition: { ...p.condition, morale: Math.round((p.condition.morale * SUMMER.CHANGE_MORALE_WEIGHT + SUMMER.CHANGE_MORALE_TARGET) / (SUMMER.CHANGE_MORALE_WEIGHT + 1)) } })) };
   const seedRng = new Rng(w.seed + next * 7);
   w = seedChemistry(pruneChemistry(w), () => seedRng.next());
   // Staff: Verträge laufen weiter, Staff-Markt wird aufgefüllt

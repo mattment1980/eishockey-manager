@@ -27,6 +27,19 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'Großstädte mit niedrigerem Grundniveau der Fanbasis (stärkere Konkurrenz, K-13)',
     params: { 'FAN_POTENTIAL.BASE': { A: 24, B: 32, C: 45, D: 47, E: 58 } },
   },
+  // T-14 Schicht 3 (Abdeckungsliste Abschnitt E, M3c–M3e)
+  'zustand-0': {
+    text: 'A28: Wirkung des Zustands im Spiel 0 – Bereitschaft (Moral, Fitness), Form, Torhüter-Tagesform aus dem Zustand und Chemie der Reihen ohne Wirkung; Tank, Spielmoral und Eingespieltheit bleiben',
+    params: { 'STATE.READY_UP': 0, 'STATE.READY_DOWN': 0, 'STATE.FORM_UP': 0, 'STATE.FORM_DOWN': 0, 'STATE.G_FORM_SHIFT_UP': 0, 'STATE.G_FORM_SHIFT_DOWN': 0, 'STATE.G_READY_SHIFT_UP': 0, 'STATE.G_READY_SHIFT_DOWN': 0, 'K08.CHEM_K': 0 },
+  },
+  'p12-aus': {
+    text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
+    params: { 'P12.ON': false },
+  },
+  'ki-ohne-steuerung': {
+    text: 'A23: Die KI steuert die Belastung nicht – keine Rotation und keine Bremse des Co-Trainers, Saisonplan nach Schablone, keine Kurzlager, keine Spezialklinik',
+    params: { 'LOAD.ROTATION': { dose: 0, rest: 0 }, 'LOAD.ROTATION_MIN': 0, 'LOAD.BRAKE': { build: 0, hold: 0 }, 'LOAD.PLAN_GOOD_FROM': 21, 'LOAD.AI_CAMPS': { title: 0, semifinal: 0, quarterfinal: 0, prePlayoffs: 0, survival: 0 }, 'LOAD.AI_CLINIC_TOP': 0 },
+  },
   'auslaender-mehr': {
     text: 'Wieder mehr frische starke Ausländer für Liga 1 (Stand vor M-06)',
     params: { 'STRONG_IMPORTS.1.perSlot': 1, 'STRONG_IMPORTS.1.extra': 4 },

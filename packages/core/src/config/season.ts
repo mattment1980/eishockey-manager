@@ -95,6 +95,8 @@ export const SUMMER = {
   CAMP_LEARN: 4, CAMP_LEARN_MAX: 0.5,
   /** Trainingsphase: Form behält diesen Anteil ihres Abstands zu 50, dazu Zufall ± CAMP_FORM_NOISE ÷ 2. Spanne 0–1 / 0–20 */
   CAMP_FORM_KEEP: 0.5, CAMP_FORM_NOISE: 10,
+  /** Saisonwechsel (Sommer-Ausgleich): Moral = (Moral × CHANGE_MORALE_WEIGHT + CHANGE_MORALE_TARGET) ÷ (CHANGE_MORALE_WEIGHT + 1), gerundet. Gewicht 0–5, Ziel 40–70 */
+  CHANGE_MORALE_WEIGHT: 1, CHANGE_MORALE_TARGET: 60,
   /** Intensität der Trainingsphasen (0–1): Trainingsauftakt, Trainingslager (KI-Pauschale), Vorbereitungsspiele */
   CAMP_INTENSITY: { KICKOFF: 0.3, CAMP: 1, PRESEASON: 0.6 },
 };

@@ -180,6 +180,11 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
   const p25 = LAB.loadReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
   if (p25) { writeFileSync(join(outDir, 'p25.md'), p25.md); console.log(`\nP-25: Kennzahlen je Stand in sim-ergebnisse/${name}/p25.md`); }
 }
+// T-14 Schicht 3: Ergebnistabellen je Kette (Zustand über die Saison), Varianten gegen die Basis
+{
+  const z = LAB.stateReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
+  if (z) { writeFileSync(join(outDir, 'schicht3.md'), z.md); writeFileSync(join(outDir, 'schicht3.json'), JSON.stringify(z.data)); console.log(`\nSchicht 3: Ergebnistabellen je Kette in sim-ergebnisse/${name}/schicht3.md`); }
+}
 // P-23: Vereinsgelände (nur mit Schalter P23.ON)
 {
   const p23 = LAB.groundsReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
