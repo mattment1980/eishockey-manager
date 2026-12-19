@@ -42,13 +42,13 @@ export const T: Target[] = [
   // DEL echt 22,1 %, DEL2 echt 22,5 %
   { key: 'ot', label: 'Spiele mit Verlängerung', unit: '%', lo: 20, hi: 25, group: 'Spiel', byLv: { 3: [18, 25] }, mde: 1.5 },
   // DEL echt 57,5 %, DEL2 echt 57,0 % (Saisons 53–61 %)
-  { key: 'home', label: 'Heimsiege', unit: '%', lo: 54, hi: 60, group: 'Spiel', byLv: { 1: [55, 60], 3: [52, 56] }, mde: 1.5 },
+  { key: 'home', label: 'Heimsiege', unit: '%', lo: 54, hi: 60, group: 'Spiel', byLv: { 1: [55, 60] }, mde: 1.5, note: 'DEL Abgleich 04.12.; Liga 2/3 DEL2 54,1–61,3 % (E-B4)' },
   // DEL echt 44,0 %, DEL2 echt 43,7 % (einschließlich Verlängerung/Penaltyschießen)
   { key: 'one', label: 'Spiele mit einem Tor Unterschied', unit: '%', lo: 41, hi: 47, group: 'Spiel', mde: 2 },
   // DEL echt 35,7 %, DEL2 echt 36,1 %
   { key: 'big', label: 'Spiele mit 3+ Toren Unterschied', unit: '%', lo: 33, hi: 39, group: 'Spiel', mde: 2 },
   { key: 'ga6', label: 'Torhüter mit 6+ Gegentoren', unit: '%', lo: 4, hi: 10, group: 'Spiel' },
-  { key: 'pulled', label: 'Torhüterwechsel', unit: '%', lo: 8, hi: 15, group: 'Spiel' },
+  { key: 'pulled', label: 'Torhüterwechsel', unit: '%', lo: 6, hi: 12, group: 'Spiel', note: 'DEL 6–10 % (Untergrenze), DEL2 9–11 % (E-B1)' },
   // O-08 (07.12.2026): echte DEL 2020/21–2024/25 Ligaschnitt 90,2–91,0 % je Saison (Torhüter mit mehr als 10 Spielen 90,7 %)
   { key: 'svPct', label: 'Fangquote der Torhüter (Ligaschnitt)', unit: '%', lo: 90.2, hi: 91, group: 'Spiel' },
   // 60–63 → 64–66 (Matthias 07.12.2026): mit K-08 vorerst eingefroren, im Spiel beobachten; schwächere Teams haben die Taktik
@@ -81,15 +81,15 @@ export const T: Target[] = [
   // Ziele je Liga (W-14, Entscheidung Matthias 02.12.2026): ≈ 82 / 78 / 72 %
   // Spielstatistik (T-14 O-81, Abdeckungsliste Schicht 2): Liga 1 = DEL, Liga 2 und 3 = DEL2 (E-A1; docs/t14-daten/statistik-del.md).
   // Werte je Team und Spiel bzw. je Liga und Saison (52 Spiele); Messung über den Statistik-Bericht (Werkzeug folgt)
-  { key: 'stAtt', label: 'Schussversuche je Team und Spiel', unit: '', lo: 50, hi: 54, group: 'Spielstatistik', note: 'DEL; DEL2 nicht veröffentlicht' },
+  { key: 'stAtt', label: 'Schussversuche je Team und Spiel', unit: '', lo: 50, hi: 54, group: 'Spielstatistik', note: 'DEL, auch Liga 2/3 (DEL2 nicht veröffentlicht, E-B4)' },
   { key: 'stSog', label: 'Schüsse aufs Tor je Team und Spiel', unit: '', lo: 30, hi: 32, group: 'Spielstatistik', byLv: { 1: [28, 30] } },
-  { key: 'stOnTarget', label: 'Anteil aufs Tor an den Schussversuchen', unit: '%', lo: 53, hi: 57, group: 'Spielstatistik', note: 'DEL' },
-  { key: 'stBlocks', label: 'Geblockte Schüsse je Team und Spiel', unit: '', lo: 9, hi: 10.5, group: 'Spielstatistik', note: 'DEL' },
+  { key: 'stOnTarget', label: 'Anteil aufs Tor an den Schussversuchen', unit: '%', lo: 53, hi: 57, group: 'Spielstatistik', note: 'DEL, auch Liga 2/3 (E-B4)' },
+  { key: 'stBlocks', label: 'Geblockte Schüsse je Team und Spiel', unit: '', lo: 9, hi: 10.5, group: 'Spielstatistik', note: 'DEL, auch Liga 2/3 (E-B4)' },
   { key: 'stShPct', label: 'Schussquote', unit: '%', lo: 9, hi: 10.5, group: 'Spielstatistik', byLv: { 1: [9.5, 10.5] } },
   { key: 'stMinors', label: 'Kleine Strafen je Team und Spiel', unit: '', lo: 3.6, hi: 4.0, group: 'Spielstatistik', byLv: { 1: [3.4, 4.0] } },
   { key: 'stPpOpp', label: 'Überzahl-Gelegenheiten je Team und Spiel', unit: '', lo: 3.1, hi: 3.3, group: 'Spielstatistik', byLv: { 1: [2.8, 3.3] } },
   { key: 'stPpPct', label: 'Überzahlquote (Liga)', unit: '%', lo: 19, hi: 22, group: 'Spielstatistik', byLv: { 1: [18, 22] } },
-  { key: 'stPpShare', label: 'Anteil Überzahltore an allen Toren', unit: '%', lo: 20, hi: 23, group: 'Spielstatistik' },
+  { key: 'stPpShare', label: 'Anteil Überzahltore an allen Toren', unit: '%', lo: 20, hi: 23, group: 'Spielstatistik', note: 'DEL 20,4–21,5 %, DEL2 20,6–23,1 % (E-B4)' },
   { key: 'stApg', label: 'Vorlagen je Tor', unit: '', lo: 1.65, hi: 1.75, group: 'Spielstatistik', byLv: { 1: [1.65, 1.8] } },
   { key: 'stDShare', label: 'Anteil der Tore von Verteidigern', unit: '%', lo: 14, hi: 16, group: 'Spielstatistik', byLv: { 1: [15, 19] } },
   { key: 'stTop', label: 'Topscorer, Punkte (52 Spiele)', unit: '', lo: 65, hi: 80, group: 'Spielstatistik', byLv: { 1: [55, 75] } },
@@ -101,7 +101,7 @@ export const T: Target[] = [
   { key: 'stBestD', label: 'Bester Verteidiger, Punkte (52 Spiele)', unit: '', lo: 44, hi: 56, group: 'Spielstatistik', byLv: { 1: [45, 50] } },
   { key: 'stSo', label: 'Spiele mit Penaltyschießen', unit: '%', lo: 7, hi: 10, group: 'Spielstatistik', byLv: { 1: [6, 11] } },
   { key: 'stFo', label: 'Bullys je Spiel', unit: '', lo: 57, hi: 60, group: 'Spielstatistik' },
-  { key: 'stShutout', label: 'Zu-null-Spiele (Anteil Torhüter-Spiele)', unit: '%', lo: 5, hi: 6, group: 'Spielstatistik', note: 'DEL; Liga 2/3 vorläufig gleich' },
+  { key: 'stShutout', label: 'Zu-null-Spiele (Anteil Torhüter-Spiele)', unit: '%', lo: 5, hi: 7, group: 'Spielstatistik', byLv: { 1: [5, 6] }, note: 'DEL 5–6 %, DEL2 5,5–6,6 % (E-B4)' },
   { key: 'stToiFTop', label: 'Eiszeit Stürmer, Ø der Top 3 (min)', unit: '', lo: 22, hi: 24, group: 'Spielstatistik', byLv: { 1: [20, 22] } },
   { key: 'stToiFMed', label: 'Eiszeit Stürmer, Median ab 40 Spielen (min)', unit: '', lo: 17, hi: 18, group: 'Spielstatistik', byLv: { 1: [16, 16.5] } },
   { key: 'stToiDTop', label: 'Eiszeit Verteidiger, Ø der Top 3 (min)', unit: '', lo: 24, hi: 28, group: 'Spielstatistik', byLv: { 1: [24, 26] } },
