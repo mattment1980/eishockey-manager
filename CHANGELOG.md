@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 19.12.2026 T-14 Schicht 2 E2.35 (Matthias, `t14-runde`): `DUELS.K` 0,028 → 0,035 und `DUELS.K_G` 0,08 → 0,10 (×1,25) – Stärkekurve Labor neutral Tag 39 +1 Punkt L1/L3 62,7/61,5 → ≈ 65 %, +3 Punkte → 85–88 %; Tore +0,05–0,16, 3+ Tore +1,3. Szenarien ×1,15/1,20/1,25/1,35 in `docs/t14-daten/S2std/k-szenarien.md`.
 - 19.12.2026 T-14 D1 Statistik-Bericht (Zweig `t14-runde`, nur Labor): Der Welt-Lauf zählt die Spielstatistik der Hauptrunde mit (`data/lab/stats.ts`) und füllt die 25 Zielwerte der Gruppe „Spielstatistik“, dazu Info-Zeilen ohne Band und Summenregeln (Abdeckungsliste Schicht 2, E-B5, E-C1–E-C3). Abgleich Live-Anzeige gegen Engine `scripts/t14/live-abgleich.ts` (E-C2). Spiel unverändert.
 - 19.12.2026 T-14 Abdeckung Schicht 2 (Gegenprüfung, E-B1/E-B4): Zielwerte in `data/lab/analyse.ts` – Torhüterwechsel 8–15 → 6–12 % (DEL/DEL2 erhoben), Heimsiege Liga 3 52–56 → 54–60 % (DEL2), Zu-null-Spiele Liga 2/3 5–6 → 5–7 % (DEL2); Quellen in den Notizen. Nur Labor.
 - 19.12.2026 T-14 Schicht 2 E2.34 (Matthias, Zweig `t14-runde`, noch nicht online): Zielen auf die schwächere Torhüterseite zählt gegen das eigene Niveau des Schützen statt gegen den festen Bezug 140 (`K08.ATTR_REF` entfällt, kein versteckter Liga-Parameter mehr). Zahlen aus `play.ts` benannt nach `config/k08.ts`: `LOW_NEAR`/`LOW_FAR` 0,6/0,4, `HAND_SIDE` 0,08, `SIDE_GAP_DIV` 40 (Werte gleich). Wirkung wird im Standardbericht Schicht 2 gemessen.

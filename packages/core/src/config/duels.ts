@@ -22,10 +22,10 @@ const S = (w: Record<string, number>, ...mods: string[]): DuelSide => ({ w, mods
 
 /** Regler und Stärken der Modifikatoren */
 export const DUELS = {
-  /** Schärfe aller Duelle: Gewicht des Unterschieds der effektiven Werte je 20 Punkte. 0,028 (wie vor P-29): größer macht die Spiele schnell einseitig (0,06 → 3+ Tore Unterschied 43,6 %); Spanne 0,02–0,1 */
-  K: 0.028,
-  /** Torchance: Gewicht Schütze gegen Torhüter und Bedrängnis je 20 Punkte (exp-Form). 0,08: Labor Liga 1 Tag 39 +1 Stärkepunkt 65,7 %, +3 87,5 % (P-29 Schritt 5); Spanne 0,03–0,3 */
-  K_G: 0.08,
+  /** Schärfe aller Duelle: Gewicht des Unterschieds der effektiven Werte je 20 Punkte. 0,035 (×1,25 mit K_G): Labor neutral Tag 39 +1 Stärkepunkt L1/L3 ≈ 65 %, 3+ Tore +1,3; größer macht die Spiele schnell einseitig (0,06 → 3+ Tore 43,6 %); Spanne 0,02–0,1 (T-14 E2.35) */
+  K: 0.035,
+  /** Torchance: Gewicht Schütze gegen Torhüter und Bedrängnis je 20 Punkte (exp-Form). 0,10 (×1,25 mit K, gleiches Verhältnis zu den Feldspielern); Spanne 0,03–0,3 (T-14 E2.35) */
+  K_G: 0.1,
   /** Fester Bezugswert für den Aussetzer des Torhüters. Keine Stellschraube */
   MOD_REF: 140,
   /**
