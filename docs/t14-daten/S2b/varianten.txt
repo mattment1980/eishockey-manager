@@ -1,0 +1,400 @@
+## Spiel | Tore pro Spiel | Ziel 5.7 bis 6.4
+  Basis 1:6.05gr | 2:6.08gr | 3:6.00gr
+   thr1      1:6.21gr | 2:6.04gr | 3:5.96gr
+   thr2      1:6.18gr | 2:6.27gr | 3:6.13gr
+   puck      1:6.11gr | 2:6.04gr | 3:6.03gr
+   dpaare    1:6.18gr | 2:6.04gr | 3:5.95gr
+   kette1    1:6.07gr | 2:5.99gr | 3:5.99gr
+   dschuss04 1:6.08gr | 2:5.94gr | 3:5.91gr
+   pen       1:6.21gr | 2:6.08gr | 3:5.95gr
+   k120      1:6.06gr | 2:5.95gr | 3:5.97gr
+## Spiel | Spiele mit 10+ Toren | Ziel höchstens 10
+  Basis 1:9.69gr | 2:10.24ge | 3:8.85gr
+   thr1      1:10.51ge | 2:9.55gr | 3:8.65gr
+   thr2      1:10.32ge | 2:11.50ge* | 3:10.18ge
+   puck      1:10.03ge | 2:10.01ge | 3:8.86gr
+   dpaare    1:10.92ge | 2:9.58gr | 3:8.88gr
+   kette1    1:9.54gr | 2:9.51gr | 3:9.21gr
+   dschuss04 1:9.46gr | 2:8.98gr | 3:8.61gr
+   pen       1:10.77ge | 2:9.97gr | 3:8.74gr
+   k120      1:9.46gr | 2:9.54gr | 3:9.17gr
+## Spiel | Spiele mit Verlängerung | Ziel 20 bis 25
+  Basis 1:20.41gr | 2:21.14gr | 3:20.69gr
+   thr1      1:20.88gr | 2:21.46gr | 3:20.95gr
+   thr2      1:19.88ge | 2:21.37gr | 3:20.70gr
+   puck      1:20.05gr | 2:22.51gr | 3:20.74gr
+   dpaare    1:20.61gr | 2:22.02gr | 3:21.62gr
+   kette1    1:20.94gr | 2:22.62gr | 3:20.93gr
+   dschuss04 1:20.85gr | 2:21.26gr | 3:20.94gr
+   pen       1:20.73gr | 2:21.66gr | 3:21.06gr
+   k120      1:20.98gr | 2:21.96gr | 3:21.17gr
+## Spiel | Heimsiege | Ziel 55 bis 60
+  Basis 1:55.87gr | 2:56.04gr | 3:55.81gr
+   thr1      1:55.81gr | 2:56.17gr | 3:55.54gr
+   thr2      1:55.45gr | 2:56.71gr | 3:56.16gr
+   puck      1:55.71gr | 2:56.34gr | 3:55.08gr
+   dpaare    1:55.43gr | 2:56.60gr | 3:56.05gr
+   kette1    1:56.08gr | 2:55.90gr | 3:55.23gr
+   dschuss04 1:55.58gr | 2:56.33gr | 3:55.83gr
+   pen       1:56.37gr | 2:55.64gr | 3:54.89gr
+   k120      1:55.82gr | 2:56.75gr | 3:55.87gr
+## Spiel | Spiele mit einem Tor Unterschied | Ziel 41 bis 47
+  Basis 1:44.70gr | 2:43.71gr | 3:44.93gr
+   thr1      1:44.02gr | 2:45.34gr | 3:45.12gr
+   thr2      1:43.28gr | 2:44.09gr | 3:44.30gr
+   puck      1:43.69gr | 2:46.48gr | 3:44.57gr
+   dpaare    1:43.55gr | 2:45.47gr | 3:45.76gr
+   kette1    1:43.86gr | 2:45.87gr | 3:44.36gr
+   dschuss04 1:45.08gr | 2:45.57gr | 3:44.13gr
+   pen       1:44.55gr | 2:46.26gr | 3:45.06gr
+   k120      1:44.54gr | 2:44.78gr | 3:44.76gr
+## Spiel | Spiele mit 3+ Toren Unterschied | Ziel 33 bis 39
+  Basis 1:34.56gr | 2:34.44gr | 3:33.55gr
+   thr1      1:34.69gr | 2:33.63gr | 3:33.67gr
+   thr2      1:35.31gr | 2:34.40gr | 3:34.40gr
+   puck      1:34.68gr | 2:31.46ge | 3:33.80gr
+   dpaare    1:35.00gr | 2:33.21gr | 3:33.22gr
+   kette1    1:34.68gr | 2:33.50gr | 3:34.31gr
+   dschuss04 1:33.99gr | 2:33.12gr | 3:34.17gr
+   pen       1:35.09gr | 2:32.31ge | 3:33.41gr
+   k120      1:33.99gr | 2:32.85ge | 3:33.81gr
+## Spiel | Torhüter mit 6+ Gegentoren | Ziel 4 bis 10
+  Basis 1:8.13gr | 2:8.07gr | 3:7.57gr
+   thr1      1:8.25gr | 2:7.69gr | 3:7.03gr
+   thr2      1:8.03gr | 2:8.39gr | 3:7.75gr
+   puck      1:7.87gr | 2:7.91gr | 3:7.77gr
+   dpaare    1:8.49gr | 2:7.50gr | 3:7.27gr
+   kette1    1:7.71gr | 2:7.12gr | 3:7.90gr
+   dschuss04 1:7.24gr | 2:6.97gr | 3:7.45gr
+   pen       1:8.25gr | 2:7.91gr | 3:7.41gr
+   k120      1:7.53gr | 2:7.20gr | 3:7.59gr
+## Spiel | Torhüterwechsel | Ziel 6 bis 12
+  Basis 1:11.98gr | 2:11.21gr | 3:10.39gr
+   thr1      1:13.01ge | 2:10.71gr | 3:10.99gr
+   thr2      1:12.17ge | 2:12.87ge* | 3:12.30ge*
+   puck      1:12.23ge | 2:11.51gr | 3:11.40gr
+   dpaare    1:12.78ge | 2:11.66gr | 3:11.21gr
+   kette1    1:11.90gr | 2:11.85gr | 3:11.29gr
+   dschuss04 1:11.87gr | 2:10.49gr | 3:10.80gr
+   pen       1:12.95ge | 2:11.43gr | 3:10.78gr
+   k120      1:11.63gr | 2:11.18gr | 3:11.59gr
+## Spiel | Fangquote der Torhüter (Ligaschnitt) | Ziel 90.2 bis 91
+  Basis 1:89.55ge | 2:89.47ge | 3:89.50ge
+   thr1      1:89.51ge | 2:89.42ge | 3:89.58ge
+   thr2      1:89.73ge | 2:89.36ge | 3:89.54ge
+   puck      1:89.53ge | 2:89.43ge | 3:89.54ge
+   dpaare    1:89.45ge | 2:89.54ge | 3:89.52ge
+   kette1    1:89.58ge | 2:89.52ge | 3:89.53ge
+   dschuss04 1:89.51ge | 2:89.71ge | 3:89.66ge
+   pen       1:89.42ge | 2:89.42ge | 3:89.57ge
+   k120      1:89.57ge | 2:89.58ge | 3:89.63ge
+## Ausgeglichenheit | Siegchance bei +1 Stärkepunkt | Ziel 64 bis 66
+  Basis 1:64.30gr | 2:63.15ge | 3:65.67gr
+   thr1      1:63.29ge | 2:64.45gr | 3:65.30gr
+   thr2      1:63.44ge | 2:66.08ge | 3:66.11ge
+   puck      1:63.85ge | 2:63.48ge | 3:64.45gr
+   dpaare    1:64.11gr | 2:63.81ge | 3:64.61gr
+   kette1    1:63.93ge | 2:64.79gr | 3:65.61gr
+   dschuss04 1:63.97ge | 2:62.64ge | 3:65.21gr
+   pen       1:64.06gr | 2:63.35ge | 3:65.52gr
+   k120      1:63.50ge | 2:63.30ge | 3:64.82gr
+## Ausgeglichenheit | Siegchance bei +3 Stärkepunkten | Ziel 85 bis 88
+  Basis 1:85.38gr | 2:83.43ge | 3:87.49gr
+   thr1      1:83.68ge | 2:85.63gr | 3:86.95gr
+   thr2      1:83.94ge | 2:88.09ge | 3:88.12ge
+   puck      1:84.64ge | 2:84.01ge | 3:85.63gr
+   dpaare    1:85.07gr | 2:84.57ge | 3:85.88gr
+   kette1    1:84.77ge | 2:86.17gr | 3:87.40gr
+   dschuss04 1:84.84ge | 2:82.50ge | 3:86.82gr
+   pen       1:84.99ge | 2:83.77ge | 3:87.29gr
+   k120      1:84.04ge | 2:83.70ge | 3:86.22gr
+## Ausgeglichenheit | Top 4 gewinnen gegen Bottom 4 (Hauptrunde) | Ziel 74 bis 80
+  Basis 1:80.66ge | 2:76.37gr | 3:77.83gr
+   thr1      1:79.59gr | 2:78.22gr | 3:77.64gr
+   thr2      1:81.35ge | 2:77.25gr | 3:78.22gr
+   puck      1:79.39gr | 2:73.54ge | 3:77.10gr
+   dpaare    1:80.96ge | 2:74.12gr | 3:77.29gr
+   kette1    1:79.79gr | 2:76.66gr | 3:78.61gr
+   dschuss04 1:80.57ge | 2:74.51gr | 3:78.27gr
+   pen       1:81.74ge | 2:74.22gr | 3:78.86gr
+   k120      1:82.03ge | 2:75.00gr | 3:77.25gr
+## Ausgeglichenheit | Top 4 gegen Bottom 4: Anteil Verlängerung | Ziel 15 bis 25
+  Basis 1:15.23gr | 2:18.55gr | 3:17.33gr
+   thr1      1:17.38gr | 2:18.95gr | 3:17.24gr
+   thr2      1:16.60gr | 2:19.82gr | 3:16.85gr
+   puck      1:16.89gr | 2:20.61gr | 3:18.75gr
+   dpaare    1:16.89gr | 2:17.68gr | 3:18.60gr
+   kette1    1:17.48gr | 2:20.80gr | 3:17.87gr
+   dschuss04 1:15.72gr | 2:18.36gr | 3:16.89gr
+   pen       1:15.33gr | 2:20.80gr | 3:17.53gr
+   k120      1:16.60gr | 2:19.34gr | 3:18.85gr
+## Ausgeglichenheit | Verschiedene Meister in 10 Saisons | Ziel mind. 4
+  Basis 1:3.00ge | 2:4.00gr | 3:4.00gr
+   thr1      1:2.75ge | 2:4.00gr | 3:4.00gr
+   thr2      1:2.75ge | 2:4.00gr | 3:4.00gr
+   puck      1:3.00ge | 2:3.75ge | 3:3.75ge
+   dpaare    1:2.50ge | 2:4.00gr | 3:4.00gr
+   kette1    1:3.50ge | 2:3.75ge | 3:4.00gr
+   dschuss04 1:2.75ge | 2:3.50ge | 3:4.00gr
+   pen       1:2.50ge | 2:3.50ge | 3:4.00gr
+   k120      1:2.75ge | 2:3.50ge | 3:3.75ge
+## Ausgeglichenheit | Punkte/Spiel: Erster minus Letzter | Ziel 0.9 bis 1.6
+  Basis 1:1.37gr | 2:1.22gr | 3:1.58gr
+   thr1      1:1.41gr | 2:1.28gr | 3:1.55gr
+   thr2      1:1.43gr | 2:1.32gr | 3:1.67ge
+   puck      1:1.41gr | 2:1.16gr | 3:1.63ge
+   dpaare    1:1.48gr | 2:1.25gr | 3:1.58gr
+   kette1    1:1.47gr | 2:1.24gr | 3:1.61ge
+   dschuss04 1:1.53gr* | 2:1.22gr | 3:1.56gr
+   pen       1:1.47gr | 2:1.26gr | 3:1.60ge
+   k120      1:1.41gr | 2:1.18gr | 3:1.63ge
+## Spielstatistik | Schussversuche je Team und Spiel | Ziel 50 bis 54
+  Basis 1:52.56gr | 2:52.37gr | 3:51.80gr
+   thr1      1:53.75gr | 2:51.67gr | 3:52.02gr
+   thr2      1:54.53ge | 2:53.48gr | 3:53.16gr
+   puck      1:52.76gr | 2:52.12gr | 3:52.13gr
+   dpaare    1:52.90gr | 2:52.77gr | 3:51.24gr
+   kette1    1:53.40gr | 2:52.09gr | 3:51.91gr
+   dschuss04 1:52.51gr | 2:52.67gr | 3:52.02gr
+   pen       1:53.24gr | 2:52.53gr | 3:51.72gr
+   k120      1:52.74gr | 2:51.92gr | 3:52.25gr
+## Spielstatistik | Schüsse aufs Tor je Team und Spiel | Ziel 28 bis 30
+  Basis 1:28.02gr | 2:27.70ro | 3:27.58ro
+   thr1      1:28.50gr | 2:27.48ro | 3:27.62ro
+   thr2      1:28.99gr | 2:28.47ge | 3:28.35ro
+   puck      1:28.10gr | 2:27.48ro | 3:27.69ro
+   dpaare    1:28.24gr | 2:27.84ro | 3:27.38ro
+   kette1    1:28.28gr | 2:27.59ro | 3:27.66ro
+   dschuss04 1:27.98ge | 2:27.80ro | 3:27.62ro
+   pen       1:28.34gr | 2:27.74ro | 3:27.61ro
+   k120      1:28.10gr | 2:27.52ro | 3:27.82ro
+## Spielstatistik | Anteil aufs Tor an den Schussversuchen | Ziel 53 bis 57
+  Basis 1:53.33gr | 2:52.89ge | 3:53.26gr
+   thr1      1:53.05gr | 2:53.19gr | 3:53.10gr
+   thr2      1:53.17gr | 2:53.22gr | 3:53.33gr
+   puck      1:53.30gr | 2:52.73ge | 3:53.13gr
+   dpaare    1:53.40gr | 2:52.74ge | 3:53.45gr
+   kette1    1:53.00ge | 2:52.95ge | 3:53.31gr
+   dschuss04 1:53.30gr | 2:52.80ge | 3:53.09gr
+   pen       1:53.26gr | 2:52.81ge | 3:53.40gr
+   k120      1:53.31gr | 2:53.01gr | 3:53.26gr
+## Spielstatistik | Geblockte Schüsse je Team und Spiel | Ziel 9 bis 10.5
+  Basis 1:9.02gr | 2:9.12gr | 3:8.53ge
+   thr1      1:9.44gr | 2:8.80ge | 3:8.79ge
+   thr2      1:9.68gr | 2:9.14gr | 3:8.85ge
+   puck      1:9.10gr | 2:9.23gr | 3:8.70ge
+   dpaare    1:9.04gr | 2:9.37gr | 3:8.40ro
+   kette1    1:9.45gr | 2:9.09gr | 3:8.63ge
+   dschuss04 1:9.02gr | 2:9.35gr | 3:8.83ge
+   pen       1:9.18gr | 2:9.27gr | 3:8.51ge
+   k120      1:9.01gr | 2:9.01gr | 3:8.77ge
+## Spielstatistik | Schussquote | Ziel 9.5 bis 10.5
+  Basis 1:10.88ge | 2:11.00ge | 3:10.92ge
+   thr1      1:10.94ge | 2:11.03ro | 3:10.84ge
+   thr2      1:10.72ge | 2:11.06ro | 3:10.88ge
+   puck      1:10.90ge | 2:11.00ge | 3:10.89ge
+   dpaare    1:10.99ge | 2:10.87ge | 3:10.89ge
+   kette1    1:10.84ge | 2:10.89ge | 3:10.88ge
+   dschuss04 1:10.91ge | 2:10.72ge | 3:10.76ge
+   pen       1:10.99ge | 2:10.99ge | 3:10.84ge
+   k120      1:10.86ge | 2:10.86ge | 3:10.77ge
+## Spielstatistik | Kleine Strafen je Team und Spiel | Ziel 3.4 bis 4
+  Basis 1:3.07ge | 2:3.01ro | 3:3.44ge
+   thr1      1:2.99ge | 2:3.12ge | 3:3.39ge
+   thr2      1:3.03ge | 2:3.10ro | 3:3.36ge
+   puck      1:3.07ge | 2:3.04ro | 3:3.35ge
+   dpaare    1:3.04ge | 2:3.10ge | 3:3.42ge
+   kette1    1:3.03ge | 2:3.10ro | 3:3.33ge
+   dschuss04 1:3.07ge | 2:3.03ro | 3:3.36ge
+   pen       1:3.16ge | 2:3.30ge | 3:3.55ge
+   k120      1:3.09ge | 2:3.11ge | 3:3.31ge
+## Spielstatistik | Überzahl-Gelegenheiten je Team und Spiel | Ziel 2.8 bis 3.3
+  Basis 1:3.04gr | 2:2.98ge | 3:3.41ge
+   thr1      1:2.95gr | 2:3.10ge | 3:3.36ge
+   thr2      1:3.00gr | 2:3.06ge | 3:3.32ge
+   puck      1:3.04gr | 2:3.02ge | 3:3.32ge
+   dpaare    1:3.01gr | 2:3.07ge | 3:3.38ge
+   kette1    1:3.00gr | 2:3.07ge | 3:3.30gr
+   dschuss04 1:3.04gr | 2:3.00ge | 3:3.33ge
+   pen       1:3.12gr | 2:3.26gr | 3:3.52ge
+   k120      1:3.06gr | 2:3.08ge | 3:3.27gr
+## Spielstatistik | Überzahlquote (Liga) | Ziel 18 bis 22
+  Basis 1:20.27gr | 2:20.44gr | 3:19.75gr
+   thr1      1:20.50gr | 2:20.26gr | 3:19.70gr
+   thr2      1:20.70gr | 2:20.68gr | 3:20.58gr
+   puck      1:20.47gr | 2:19.85gr | 3:20.08gr
+   dpaare    1:20.53gr | 2:19.85gr | 3:20.08gr
+   kette1    1:20.20gr | 2:19.78gr | 3:19.96gr
+   dschuss04 1:20.59gr | 2:19.80gr | 3:19.48gr
+   pen       1:20.85gr | 2:20.11gr | 3:19.66gr
+   k120      1:20.38gr | 2:19.69gr | 3:19.82gr
+## Spielstatistik | Anteil Überzahltore an allen Toren | Ziel 20 bis 23
+  Basis 1:20.26gr | 2:19.98ge | 3:22.35gr
+   thr1      1:19.44ge | 2:20.74gr | 3:22.09gr
+   thr2      1:19.95ge | 2:20.12gr | 3:22.15gr
+   puck      1:20.40gr | 2:19.80ge | 3:22.10gr
+   dpaare    1:19.93ge | 2:20.06gr | 3:22.78gr
+   kette1    1:19.78ge | 2:20.20gr | 3:21.85gr
+   dschuss04 1:20.57gr | 2:19.93ge | 3:21.81gr
+   pen       1:20.95gr | 2:21.51gr | 3:23.10ge
+   k120      1:20.45gr | 2:20.25gr | 3:21.67gr
+## Spielstatistik | Vorlagen je Tor | Ziel 1.65 bis 1.8
+  Basis 1:1.57ge | 2:1.57ge | 3:1.57ge
+   thr1      1:1.56ge | 2:1.57ge | 3:1.57ge
+   thr2      1:1.56ge | 2:1.56ge | 3:1.57ge
+   puck      1:1.57ge | 2:1.58ge | 3:1.57ge
+   dpaare    1:1.57ge | 2:1.56ge | 3:1.58ge
+   kette1    1:1.55ge* | 2:1.55ge | 3:1.56ge
+   dschuss04 1:1.57ge | 2:1.58ge | 3:1.59ge
+   pen       1:1.57ge | 2:1.57ge | 3:1.58ge
+   k120      1:1.57ge | 2:1.56ge | 3:1.58ge
+## Spielstatistik | Anteil der Tore von Verteidigern | Ziel 15 bis 19
+  Basis 1:15.46gr | 2:16.50ge | 3:14.98gr
+   thr1      1:16.19gr | 2:15.77gr | 3:15.51gr
+   thr2      1:16.03gr | 2:15.46gr | 3:15.25gr
+   puck      1:16.09gr | 2:16.77ge | 3:15.48gr
+   dpaare    1:15.81gr | 2:16.76ge | 3:14.97gr
+   kette1    1:15.87gr | 2:16.52ge | 3:15.48gr
+   dschuss04 1:18.61gr* | 2:19.21ro | 3:18.75ro*
+   pen       1:15.66gr | 2:16.76ge | 3:15.25gr
+   k120      1:16.29gr* | 2:16.46ge | 3:15.65gr
+## Spielstatistik | Topscorer, Punkte (52 Spiele) | Ziel 55 bis 75
+  Basis 1:79.75ge | 2:75.56gr | 3:76.77gr
+   thr1      1:79.25ge | 2:78.44gr | 3:76.36gr
+   thr2      1:79.88ge | 2:78.38gr | 3:77.40gr
+   puck      1:75.75ge | 2:74.81gr | 3:75.63gr
+   dpaare    1:78.12ge | 2:83.44ge | 3:76.59gr
+   kette1    1:75.75ge | 2:77.56gr | 3:75.34gr
+   dschuss04 1:75.31ge | 2:78.50gr | 3:73.06gr
+   pen       1:74.94gr | 2:74.12gr | 3:75.50gr
+   k120      1:75.06ge | 2:73.69gr | 3:73.40gr
+## Spielstatistik | Ø Punkte der Top 10 (52 Spiele) | Ziel 47 bis 57
+  Basis 1:62.25ro | 2:61.24gr | 3:58.36gr
+   thr1      1:63.47ro | 2:61.76gr | 3:57.90gr
+   thr2      1:62.95ro | 2:63.01gr | 3:59.74gr
+   puck      1:62.04ro | 2:60.69gr | 3:58.58gr
+   dpaare    1:64.46ro | 2:62.01gr | 3:58.50gr
+   kette1    1:61.59ro | 2:60.49gr | 3:57.49gr
+   dschuss04 1:61.43ro | 2:59.78gr | 3:56.19ge
+   pen       1:62.10ro | 2:60.62gr | 3:58.23gr
+   k120      1:61.40ro | 2:60.04gr | 3:57.64gr
+## Spielstatistik | Spieler mit 50+ Punkten (14 Teams) | Ziel 3 bis 10
+  Basis 1:14.19ro | 2:13.25gr | 3:10.47gr
+   thr1      1:15.81ro | 2:14.25gr | 3:9.76gr
+   thr2      1:14.88ro | 2:15.50gr | 3:11.36gr
+   puck      1:15.00ro | 2:13.25gr | 3:10.46gr
+   dpaare    1:18.25ro | 2:13.06gr | 3:10.43gr
+   kette1    1:13.38ro | 2:12.44gr | 3:9.74gr
+   dschuss04 1:13.94ro | 2:11.19gr | 3:8.49gr*
+   pen       1:15.62ro | 2:13.12gr | 3:10.05gr
+   k120      1:13.94ro | 2:11.69gr | 3:9.74gr
+## Spielstatistik | Spieler mit 40+ Punkten (14 Teams) | Ziel 20 bis 30
+  Basis 1:32.12ge | 2:29.94gr | 3:26.45ge
+   thr1      1:35.06ro | 2:29.25gr | 3:25.03ro
+   thr2      1:33.88ro | 2:33.69ge | 3:28.11gr
+   puck      1:33.50ro | 2:28.44gr | 3:26.78ge
+   dpaare    1:35.38ro | 2:28.12gr | 3:25.39ro
+   kette1    1:32.62ro | 2:27.56ge | 3:25.65ro
+   dschuss04 1:33.12ro | 2:26.75ge | 3:24.75ro
+   pen       1:35.94ro | 2:30.12gr | 3:26.09ro
+   k120      1:32.19ge | 2:28.06gr | 3:26.22ro
+## Spielstatistik | Torjäger, Tore (52 Spiele) | Ziel 27 bis 37
+  Basis 1:36.94gr | 2:37.56gr | 3:37.75gr
+   thr1      1:37.44ge | 2:39.56ge | 3:36.80gr
+   thr2      1:37.69ge | 2:39.19ge | 3:37.95gr
+   puck      1:36.19gr | 2:37.12gr | 3:36.73gr
+   dpaare    1:37.50ge | 2:38.88ge | 3:38.26ge
+   kette1    1:36.12gr | 2:37.50gr | 3:37.24gr
+   dschuss04 1:35.81gr | 2:35.88gr | 3:34.78ge
+   pen       1:37.69ge | 2:38.31ge | 3:37.70gr
+   k120      1:35.94gr | 2:36.25gr | 3:37.54gr
+## Spielstatistik | Spieler mit 20+ Toren (14 Teams) | Ziel 12 bis 19
+  Basis 1:21.88ro | 2:20.75gr | 3:19.43gr
+   thr1      1:23.81ro | 2:21.19gr | 3:18.83gr
+   thr2      1:23.88ro | 2:24.06ro | 3:20.98gr
+   puck      1:22.94ro | 2:19.56gr | 3:20.44gr
+   dpaare    1:24.69ro | 2:21.38gr | 3:19.32gr
+   kette1    1:22.31ro | 2:19.00gr | 3:18.58gr
+   dschuss04 1:20.56ge | 2:17.12ge | 3:16.48ro
+   pen       1:25.44ro | 2:21.00gr | 3:19.80gr
+   k120      1:22.88ro | 2:18.75gr | 3:19.56gr
+## Spielstatistik | Bester Verteidiger, Punkte (52 Spiele) | Ziel 45 bis 50
+  Basis 1:50.38ge | 2:52.25gr | 3:44.46gr
+   thr1      1:50.56ge | 2:49.00gr | 3:45.36gr
+   thr2      1:48.06gr | 2:51.56gr | 3:45.53gr
+   puck      1:49.88gr | 2:50.12gr | 3:44.02gr
+   dpaare    1:52.50ge | 2:53.25gr | 3:42.87ge
+   kette1    1:47.19gr | 2:51.81gr | 3:42.53ge
+   dschuss04 1:51.31ge | 2:50.62gr | 3:45.20gr
+   pen       1:50.75ge | 2:52.31gr | 3:44.84gr
+   k120      1:48.88gr | 2:49.56gr | 3:47.41gr
+## Spielstatistik | Spiele mit Penaltyschießen | Ziel 6 bis 11
+  Basis 1:8.45gr | 2:9.68gr | 3:9.23gr
+   thr1      1:8.95gr | 2:9.55gr | 3:9.66gr
+   thr2      1:8.69gr | 2:9.25gr | 3:9.38gr
+   puck      1:8.71gr | 2:9.84gr | 3:9.35gr
+   dpaare    1:9.01gr | 2:9.67gr | 3:9.53gr
+   kette1    1:9.60gr | 2:9.68gr | 3:9.39gr
+   dschuss04 1:9.41gr | 2:9.29gr | 3:9.87gr
+   pen       1:9.03gr | 2:9.72gr | 3:9.20gr
+   k120      1:9.51gr | 2:9.80gr | 3:10.04ge
+## Spielstatistik | Bullys je Spiel | Ziel 57 bis 60
+  Basis 1:55.45ge | 2:55.55ge | 3:55.35ge
+   thr1      1:56.39ge | 2:54.64ge | 3:55.36ge
+   thr2      1:56.54ge | 2:56.18ge | 3:56.04ge
+   puck      1:59.52gr* | 2:58.50gr | 3:59.37gr*
+   dpaare    1:56.08ge | 2:55.46ge | 3:54.84ge
+   kette1    1:56.09ge | 2:55.02ge | 3:55.52ge
+   dschuss04 1:55.54ge | 2:55.43ge | 3:55.46ge
+   pen       1:56.39ge | 2:55.22ge | 3:55.81ge
+   k120      1:55.96ge | 2:54.82ge | 3:55.67ge
+## Spielstatistik | Zu-null-Spiele (Anteil Torhüter-Spiele) | Ziel 5 bis 6
+  Basis 1:6.24ge | 2:6.13gr | 3:5.88gr
+   thr1      1:5.87gr | 2:6.16gr | 3:6.24gr
+   thr2      1:5.86gr | 2:5.22gr | 3:6.00gr
+   puck      1:6.13ge | 2:5.92gr | 3:6.15gr
+   dpaare    1:5.85gr | 2:5.84gr | 3:6.63gr
+   kette1    1:5.98gr | 2:6.38gr | 3:6.36gr
+   dschuss04 1:6.33ge | 2:6.16gr | 3:6.65gr
+   pen       1:5.84gr | 2:5.57gr | 3:6.31gr
+   k120      1:6.04ge | 2:6.46gr | 3:6.47gr
+## Spielstatistik | Eiszeit Stürmer, Ø der Top 3 (min) | Ziel 20 bis 22
+  Basis 1:22.41ge | 2:22.72gr | 3:22.84gr
+   thr1      1:22.46ge | 2:22.83gr | 3:22.80gr
+   thr2      1:22.60ge | 2:22.76gr | 3:22.75gr
+   puck      1:22.54ge | 2:22.80gr | 3:22.76gr
+   dpaare    1:22.63ge | 2:22.84gr | 3:22.82gr
+   kette1    1:22.66ge | 2:22.98gr | 3:22.65gr
+   dschuss04 1:22.52ge | 2:22.80gr | 3:22.73gr
+   pen       1:22.63ge | 2:22.83gr | 3:22.80gr
+   k120      1:22.48ge | 2:22.80gr | 3:22.65gr
+## Spielstatistik | Eiszeit Stürmer, Median ab 40 Spielen (min) | Ziel ohne Ziel (DEL 17–18)
+  Basis 1:15.14In | 2:15.25In | 3:15.02In
+   thr1      1:15.08In | 2:15.13In | 3:14.96In
+   thr2      1:15.10In | 2:15.14In | 3:14.97In
+   puck      1:14.96In | 2:15.27In | 3:14.97In
+   dpaare    1:14.93In | 2:15.11In | 3:15.03In
+   kette1    1:15.19In | 2:15.20In | 3:14.99In
+   dschuss04 1:15.12In | 2:15.23In | 3:14.94In
+   pen       1:15.21In | 2:15.32In | 3:14.92In
+   k120      1:15.05In | 2:15.15In | 3:15.11In
+## Spielstatistik | Eiszeit Verteidiger, Ø der Top 3 (min) | Ziel 24 bis 26
+  Basis 1:26.58ge | 2:26.41gr | 3:26.66gr
+   thr1      1:26.57ge | 2:26.64gr | 3:26.54gr
+   thr2      1:26.50ge | 2:26.66gr | 3:26.61gr
+   puck      1:26.62ge | 2:26.55gr | 3:26.58gr
+   dpaare    1:25.56gr* | 2:25.68gr* | 3:25.70gr*
+   kette1    1:26.53ge | 2:26.66gr | 3:26.47gr
+   dschuss04 1:26.49ge | 2:26.66gr | 3:26.61gr
+   pen       1:26.65ge | 2:26.56gr | 3:26.74gr
+   k120      1:26.69ge | 2:26.57gr | 3:26.70gr
+## Spielstatistik | Eiszeit Verteidiger, Median ab 40 Spielen (min) | Ziel ohne Ziel (DEL 18.5–19.5)
+  Basis 1:21.31In | 2:21.03In | 3:20.93In
+   thr1      1:21.12In | 2:21.13In | 3:21.01In
+   thr2      1:21.17In | 2:21.11In | 3:20.92In
+   puck      1:21.46In | 2:20.91In | 3:21.06In
+   dpaare    1:21.17In | 2:21.02In | 3:20.76In
+   kette1    1:21.16In | 2:21.19In | 3:20.86In
+   dschuss04 1:21.33In | 2:20.96In | 3:20.95In
+   pen       1:21.22In | 2:20.84In | 3:21.09In
+   k120      1:21.36In | 2:21.05In | 3:20.91In
