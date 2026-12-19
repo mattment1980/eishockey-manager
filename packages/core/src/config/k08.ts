@@ -59,11 +59,12 @@ export const K08 = {
   /** Startpunkte eines Konters (4–8) */
   COUNTER_PTS: 6,
   /** Torchance: Grundwert + je Punkt über der Schwelle. 0,04–0,08 / 0,01–0,04 (Tore je Spiel ~6) */
-  SHOT_BASE: 0.06, SHOT_DANGER: 0.022,
+  // SHOT_BASE 0,06 → 0,057 mit MISS 0,37 → 0,33: mehr Schüsse aufs Tor bei gleichen Toren, Schussquote 10,9 → ≈ 10,3 %, Fangquote → ≈ 90 % (T-14 E2.44)
+  SHOT_BASE: 0.057, SHOT_DANGER: 0.022,
   /** Schütze gegen Torhüter (0,04–0,12; 0,07 → 0,049 als Ausgleich der Stärkekurve nach der Bedrängnis, P-26 E15); Torhüter gegen gegnerischen Torhüter (0 = aus) */
   K_G: 0.049, K_GG: 0.0,
   /** Grundchance Block (0,08–0,2) und Vorbei (0,25–0,45); Block von der blauen Linie bzw. gegen Swarm ×1,4. BLOCK 0,12 → 0,135: Blocks je Team 8,4 → Ziel 9–10,5 (DEL) (T-14 E2.36) */
-  BLOCK: 0.135, MISS: 0.37, BLOCK_POINT: 1.4, BLOCK_SWARM: 1.4,
+  BLOCK: 0.135, MISS: 0.33, BLOCK_POINT: 1.4, BLOCK_SWARM: 1.4,
   /** Schützenwahl: Exponent auf die Schusswerte (0,5–2); Passgeber schießt selbst (0–0,5); Egoist ×EGO */
   SHOOT_EXP3: 0.8, PASSER_SHOOT: 0.15, EGO: 1.3,
   /** Verteidiger als Schütze außerhalb des Spiels über die blaue Linie (0–1): 0,5 → 0,3, Anteil Tore der Verteidiger 22 % → Ziel 15–19 % (T-14 E2.37) */
