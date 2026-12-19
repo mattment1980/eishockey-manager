@@ -6,7 +6,7 @@
  */
 import type { Fixture, Player, World } from '@ehm/schema';
 import {
-  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, cabinMood, cabinPairs, calmOf, clubOf, coachGrid, compOf, dayStrength, fitnessOf, freshOf, hasTrait,
+  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, clubOf, coachGrid, compOf, dayStrength, fitnessOf, freshOf, hasTrait,
   isFillTemp, isTemp, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
 } from '@ehm/core';
 import { ZUSTAND_DEF } from './analyse.ts';
@@ -238,7 +238,7 @@ export function stateCollector(levels: number[]) {
         s.rel.best += squad.filter((p) => p.bestFriend && squad.some((q) => q.id === p.bestFriend)).length / 2;
         const fan = squad.filter((p) => p.fanFavorite).length;
         s.rel.fanFav += fan; s.rel.fanFavMax = Math.max(s.rel.fanFavMax, fan);
-        const wish = squad.filter((p) => p.contract?.clubId === c.id && p.bond && p.bond.value < CONFIG.BOND.WISH).length;
+        const wish = squad.filter((p) => contractedTo(p, c.id) && p.bond && p.bond.value < CONFIG.BOND.WISH).length;
         s.wish.players += wish; s.wish.maxClub = Math.max(s.wish.maxClub, wish);
         const done = c.events.done.filter((d) => d.date >= start);
         s.events.n += done.filter((d) => ACTION_IDS.has(d.id)).length; s.events.all += done.filter((d) => RANDOM_IDS.has(d.id)).length; s.events.clubMonths += months;
@@ -248,7 +248,7 @@ export function stateCollector(levels: number[]) {
           if (d.id === 'suspendierung' || d.id === 'unruhestifterAufgeloest') add(d.id);
         }
         add('coachChanges', c.events.coaching.changes.filter((x) => x >= start).length);
-        if (w.staff.some((x) => x.role === 'psychologist' && x.contract?.clubId === c.id)) add('psyClubs');
+        if (staffOfClub(w, c.id).some((x) => x.role === 'psychologist')) add('psyClubs');
         const camps = (c.shortCamps ?? []).filter((x) => x.season === w.season && x.done);
         s.camps.clubs++; if (camps.length) s.camps.withCamp++;
         for (const x of camps) s.camps.byKind[x.kind] = (s.camps.byKind[x.kind] ?? 0) + 1;
