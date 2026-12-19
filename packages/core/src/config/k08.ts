@@ -66,6 +66,8 @@ export const K08 = {
   BLOCK: 0.135, MISS: 0.37, BLOCK_POINT: 1.4, BLOCK_SWARM: 1.4,
   /** Schützenwahl: Exponent auf die Schusswerte (0,5–2); Passgeber schießt selbst (0–0,5); Egoist ×EGO */
   SHOOT_EXP3: 0.8, PASSER_SHOOT: 0.15, EGO: 1.3,
+  /** Verteidiger als Schütze außerhalb des Spiels über die blaue Linie (0–1): 0,5 → 0,3, Anteil Tore der Verteidiger 22 % → Ziel 15–19 % (T-14 E2.37) */
+  D_SHOOT_IN: 0.3,
   /** Zielen auf die schwächere Torhüterseite (0–1); Bezug ist das eigene Niveau des Schützen, nicht ein fester Wert (E2.34) */
   AIM: 0.6,
   /** Anteil tiefer Schüsse: von der blauen Linie und vor dem Tor (0,5–0,7), sonst (0,3–0,5) */
@@ -94,6 +96,8 @@ export const K08 = {
   PP_ADV: 0.10, PP_Q: 1.1, PP_2X: 1.3,
   /** Vorlagen: Wahrscheinlichkeit erste/zweite Vorlage aus der sichtbaren Kette (AST_VIS) */
   AST1: 1.0, AST2: 1.0, AST_VIS: true,
+  /** Ballkette beim Einstieg und Pass: so viele Spieler davor bleiben für Vorlagen stehen (1–2): 1 → 2, der Spielaufbau zählt mit; Vorlagen je Tor 1,55 → Ziel 1,65–1,8 (T-14 E2.37) */
+  ENTRY_CHAIN: 2,
 
   // ---------------------------------------------------------------- Spieluhr (Sekunden je Szene, ×TSCALE ×Tempo)
   /** TSCALE: Zeit je Spielzug ×TSCALE (0,7–1,1). Eichung im Spiel 07.12.2026: 0,8 → 0,9 (Welten mit Spielertypen, mehr hohes Tempo als im Prototyp): Tore L1/L2/L3 6,3/5,9/5,9, Bullys 58–62.

@@ -162,7 +162,7 @@ export function shot(game: Game, A: TK, ua: SK[], D: TK, ud: SK[], over: number,
   const sit = ctx.rebound ? 'shot.rebound' : 'shot.' + A.oz;
   const sval = (p: SK) => Math.max(1, eff(p, sit));
   const shooter = rng.weighted(ua, ua.map((p) => (sval(p) / 150) ** K08.SHOOT_EXP3 * (p.id === passer ? K08.PASSER_SHOOT : 1)
-    * ((p.pos === 'LD' || p.pos === 'RD') && A.oz !== 'point' ? 0.5 : 1) * (p.traits.has('egoist') ? K08.EGO : 1)));
+    * ((p.pos === 'LD' || p.pos === 'RD') && A.oz !== 'point' ? K08.D_SHOOT_IN : 1) * (p.traits.has('egoist') ? K08.EGO : 1)));
   ctx.shooter = shooter.id;
   // P-12 Opferbereit: wirft sich öfter in Schüsse, in Unterzahl noch mehr
   const pk = game.adv(ctx.b) < 0 ? K08.OPFER_PK : 1;

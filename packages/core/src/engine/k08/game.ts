@@ -560,16 +560,16 @@ export class Game {
         return st('faceoff', null);
       }
       const isPass = entry === 'pass';
-      if (isPass) this.touch[a] = [...this.touch[a].slice(-1), passer.id];
+      if (isPass) this.touch[a] = [...this.touch[a].slice(-K08.ENTRY_CHAIN), passer.id];
       const r = this.duel(isPass ? eff(passer, 'nz.pass') : eff(carrier, 'nz.carry'), eff(stopper, isPass ? 'nz.passD' : sitStop), mod) + A.form + A.pushOff - B.form - B.pushDef;
       if (r >= K08.T_BIG && this.penCheck(b, stopper, K08.PEN_ENTRY, 'neutral', false, carrier)) return st('faceoff', null);
       this.rec.proto('einstieg', a, { actor: isPass ? passer.id : carrier.id, opp: stopper.id, r: rd(r), ausgang: ausgang(r), falle: trap > 0,
         ...(this.rec.keep ? { art: isPass ? 'pass' : 'tragen', werte: { angriff: isPass ? parts(passer, 'nz.pass') : parts(carrier, 'nz.carry'), abwehr: parts(stopper, isPass ? 'nz.passD' : sitStop) } } : {}) });
       this.rec.tstat(a, 'entriesControlled'); if (r >= 0) this.rec.tstat(a, 'entriesControlledSuccess');
-      if (K08.AST_VIS && r >= K08.T_BIG) this.touch[a] = [...this.touch[a].slice(-1), carrier.id];
+      if (K08.AST_VIS && r >= K08.T_BIG) this.touch[a] = [...this.touch[a].slice(-K08.ENTRY_CHAIN), carrier.id];
       if (K08.AST_VIS && r < K08.T_LOSE) { this.touch[b] = [stopper.id]; this.touch[a] = []; }
       if (r >= K08.T_BIG) { this.rec.event('entry', a, { player: carrier.id }, 'rush'); return st('oz', a, B.tac.gap === 'tight' ? K08.RUSH_PTS : K08.ENTRY_BIG_PTS, 'rush'); }
-      if (r >= 0) { this.touch[a] = [...this.touch[a].slice(-1), carrier.id]; this.rec.event('entry', a, { player: carrier.id }, 'controlled'); return st('oz', a, K08.ENTRY_PTS, 'controlled'); }
+      if (r >= 0) { this.touch[a] = [...this.touch[a].slice(-K08.ENTRY_CHAIN), carrier.id]; this.rec.event('entry', a, { player: carrier.id }, 'controlled'); return st('oz', a, K08.ENTRY_PTS, 'controlled'); }
       if (r >= K08.T_LOSE) return this.dump(a, ua, ub, K08.DUMP_AFTER_ENTRY);
       this.rec.event('entry', a, { giver: carrier.id, taker: stopper.id }, 'turnover');
       this.stat(carrier.id, 'giveaways'); this.stat(stopper.id, 'takeaways');
