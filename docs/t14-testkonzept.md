@@ -531,7 +531,7 @@ Gebaut auf `t14-runde` 43a675b (alle Tests grün; Test A-58 prüft jetzt in der 
 - **Würfeltabelle** neu geeicht (Cloud, `t14-runde` ec0be89; nur Mess-Werkzeug, das Spiel rechnet immer mit der Engine): +1 Stärkepunkt an Kadern von Spieltag 39 Liga 1/2/3 61,5 → 62,5 %, 59,8 → 60,7 %, 60,8 → 61,9 % – die neue Anzeige sagt den Sieger besser voraus.
 - **M8c Preis je Spielertyp (K8.5)** (Cloud, `scripts/t14-preis.ts`, 2 Welten, Start und nach 1 Saison): Stürmer gegen Verteidiger 0,96–1,12 ✓; **Torhüter 1,5–2,3× Wirkung je €** ✗ (Stammtorhüter = 13 % der Mannschaft, Feldspieler ≈ 5 %, Preis bei gleicher Anzeige etwa gleich).
 - **E8.7** (Matthias 19.12.2026) Torhüter-Preis wird im **Markt in Schicht 5** gelöst (Gehalt/Nachfrage nach Wirkung je Position), nicht in der Anzeige (E8.1) → **O-80**.
-- **Freigabe Teil 1** (Matthias 19.12.2026): Gewichte aus der Karte, Anteile 58/29/13, Eichung. Danach `check:full --save`, Tag `t14/schicht-8`, Q-Check nach Schicht 8. Teil 2 (Vorschau) mit Schicht 3.
+- **Freigabe Teil 1** (Matthias 19.12.2026): Gewichte aus der Karte, Anteile 58/29/13, Eichung. **Eingefroren** (`t14-runde` 341cb09): `check:full --save` grün (688 Tests, neue Fingerabdruck- und Kennzahlen-Basis; einzige Kennzahl außerhalb: Auslastung Liga 1 86,7 %, wie vorher → Schicht 6). Git-Tag `t14/schicht-8` konnte nicht gepusht werden (Server 403), Bezug ist der Commit. Offen: Q-Check nach Schicht 8, Deploy (gebündelt nach 2 + 8). Teil 2 (Vorschau) mit Schicht 3.
 
 ---
 
