@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | Abdeckungsliste Schicht 3 fertig bis auf Gegenprüfung (Auftrag `docs/t14-abdeckung-pruefauftrag-schicht3.md`); wartet auf den Prüf-Chat | `t14-runde` | 19.12.2026 21:00 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | Funde der Gegenprüfung einarbeiten, Liste fertigstellen (`docs/t14-daten/abdeckung-schicht3.md`) | `t14-runde` | 19.12.2026 21:20 |
