@@ -95,6 +95,8 @@ export const K08 = {
   /** Überzahl: Zuschlag im Duell je Mann mehr (0,05–0,2), bessere Schussqualität (1–1,3), 5-gegen-3 verstärkt */
   // PP_ADV 0,10 → 0,12: Überzahlquote 18 → Ziel 18–22 %, Anteil Überzahltore 18 → Ziel 20–23 % (T-14 E2.40)
   PP_ADV: 0.12, PP_Q: 1.1, PP_2X: 1.3,
+  /** Einsatzanteile der beiden Überzahl- bzw. Unterzahl-Formationen (Summe 1) (T-14 E2.42, vorher feste Zahlen in team.ts) */
+  PP_UNITS: [0.6, 0.4] as number[], PK_UNITS: [0.55, 0.45] as number[],
   /** Vorlagen: Wahrscheinlichkeit erste/zweite Vorlage aus der sichtbaren Kette (AST_VIS) */
   AST1: 1.0, AST2: 1.0, AST_VIS: true,
   /** Ballkette beim Einstieg und Pass: so viele Spieler davor bleiben für Vorlagen stehen (1–2): 1 → 2, der Spielaufbau zählt mit; Vorlagen je Tor 1,55 → Ziel 1,65–1,8 (T-14 E2.37) */

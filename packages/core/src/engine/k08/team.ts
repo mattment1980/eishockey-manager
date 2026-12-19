@@ -197,8 +197,8 @@ export class TK {
   unit(rng: Rng): SK[] {
     return [...rng.weighted(this.lines, this.fs), ...rng.weighted(this.pairs, this.ds)];
   }
-  ppUnit(rng: Rng): SK[] { return this.ppu ? rng.weighted(this.ppu, [0.6, 0.4]) : this.unit(rng); }
-  pkUnit(rng: Rng): SK[] { return this.pku ? rng.weighted(this.pku, [0.55, 0.45]) : this.unit(rng); }
+  ppUnit(rng: Rng): SK[] { return this.ppu ? rng.weighted(this.ppu, K08.PP_UNITS) : this.unit(rng); }
+  pkUnit(rng: Rng): SK[] { return this.pku ? rng.weighted(this.pku, K08.PK_UNITS) : this.unit(rng); }
 }
 
 /** Rolle in der Einheit: meist der beste Rollenspieler, sonst ein anderer passender (Fehlbesetzung bei schwacher Eingespieltheit) */
