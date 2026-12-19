@@ -133,8 +133,8 @@ export const UTILITY = {
   RELEGATION_CUT_WEIGHT: 1.3,
   /** Ligavertrag: Grundabzug und Abzug je Wahrscheinlichkeit, dass der Vertrag nicht gilt; Reiz der höheren Liga je Sportwunsch */
   LEAGUE_CLAUSE_BASE: 0.04, LEAGUE_CLAUSE_INVALID: 0.18, LEAGUE_CLAUSE_HIGHER: 0.04,
-  /** Erfolgsprämien: erwartete Scorerpunkte je Anzeige-Punkt über BONUS_POINTS_FROM (Feldspieler); Abschlag auf Punkt- und Playoff-Prämie */
-  BONUS_POINTS_FROM: 6, BONUS_POINTS_PER: 4, BONUS_PER_POINT_RISK: 0.7, BONUS_PLAYOFF_RISK: 0.4,
+  /** Punktprämie: erwartete Scorerpunkte je Anzeige-Punkt über BONUS_POINTS_FROM (Feldspieler) und Abschlag. Playoff-Prämie: nach Chance wie Titel/Finale (`FINE.PLAYOFF_CHANCE`, `FINE.BONUS_RISK`) */
+  BONUS_POINTS_FROM: 6, BONUS_POINTS_PER: 4, BONUS_PER_POINT_RISK: 0.7,
   /** Gewicht der Rolle im Nutzen und Anteil der versprochenen Rolle, der zählt (× Glaubwürdigkeit) */
   ROLE_WEIGHT: 0.15, ROLE_PROMISED: 0.5,
   /** Gewünschte Vertragslaufzeit: ab SECURITY_OLD_FROM Jahre YEARS_OLD, bis SECURITY_YOUNG_UNTIL YEARS_YOUNG, sonst YEARS_MID */

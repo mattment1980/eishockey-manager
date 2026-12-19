@@ -4,7 +4,7 @@ import { freshOf, withFresh } from '../base/index.ts';
 import { loanDay, trackLoans } from '../youth/index.ts';
 import { equipmentMorale, travelMorale } from '../business/index.ts';
 import { tripOf } from '../business/index.ts';
-import { finishBuilds, expireTempUps } from '../academy/index.ts';
+import { finishBuilds, expireTempUps, warnTempUpEnd } from '../academy/index.ts';
 import { finishGroundsBuilds, finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
 import { agentDay, aiClinic, aiCoachChanges, aiCoverMinimum, aiLoadWeek, aiReleaseTroublemakers } from '../club/index.ts';
@@ -31,7 +31,7 @@ import { reviewLicences } from '../season/index.ts';
 import { coachingCapacity, defaultRules, teamStrength } from '../lineup/index.ts';
 import { updateAfterGames, unitChemistry, captainOf } from '../lineup/index.ts';
 import { updateRelations } from '../team/index.ts';
-import { updateBonds } from '../market/index.ts';
+import { refreshLineup, updateBonds } from '../market/index.ts';
 import { overall } from '../base/index.ts';
 import { partyNights, recoverFitness, stepConditioning, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
@@ -308,7 +308,12 @@ export function prepareDay(world: World): World {
   w = loanDay(w, date);
   // Jugend (S-01): fertige Bauten, Ende temporärer Hochzieh-Phasen, Spieltage der Nachwuchsligen
   // O-57: KI-Vereine unter der Mindestbesetzung ziehen Akademiespieler hoch (gleich nach dem Ende abgelaufener Phasen)
-  w = playYouthRounds(aiCoverMinimum(expireTempUps(finishBuilds(w, date), date)), date);
+  // O-68: Manager-Vereine, deren Hochgezogene heute zurückgehen, ziehen die Aufstellung nach (Ersatz oder Meldung „kein Ersatz“); Vorwarnung vorher
+  w = finishBuilds(w, date);
+  const sentDown = [...new Set(w.players.filter((p) => p.youth?.upUntil && p.youth.upUntil <= date && p.youthClub).map((p) => p.youthClub!))].filter((id) => isHuman(clubOf(w, id)));
+  w = expireTempUps(w, date);
+  for (const id of sentDown) w = refreshLineup(w, id);
+  w = playYouthRounds(aiCoverMinimum(warnTempUpEnd(w, date)), date);
   // Halle (S-02a): fertige Baustellen
   w = finishVenueBuilds(w, date);
   // P-23: fertige Bauten auf dem Vereinsgelände
@@ -327,12 +332,15 @@ export function prepareDay(world: World): World {
   return { ...w, prepared: date };
 }
 
-/** Tagesende: Spiele des vorbereiteten Tages (bereits live gespielte Partien können übergeben werden), Markt, Erholung */
+/**
+ * Tagesende: Spiele des vorbereiteten Tages, Markt, Erholung. Jedes Spiel rechnet `core` selbst – das Live-Spiel der Oberfläche nutzt
+ * dieselbe Eingabe (`matchInputFor`) und denselben Startwert und geht deshalb genauso aus; Ergebnisse von außen gibt es nicht (A-58)
+ */
 /** Austauschbare Spielfunktion (Simulationsumgebung): statt der Engine z. B. ein gewürfeltes Ergebnis (`quickResult` in `packages/sim`) */
 export type MatchPlayer = (input: MatchInput, ctx: { world: World; fixture: Fixture }) => MatchResult;
 export interface DayOptions { play?: MatchPlayer }
 
-export function finishDay(world: World, preplayed: Record<string, MatchResult> = {}, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
+export function finishDay(world: World, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
   let w = prepareDay(world);
   const prev = w.date;
   const date = w.prepared!;
@@ -371,7 +379,7 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
       for (const f0 of x.games) {
         const f = comp.fixtures.find((y) => y.id === f0.id)!;
         const input = matchInputFor(w, f, forecasts.get(f.id)!.homeEdge);
-        const res = preplayed[f.id] ?? (opts.play ? opts.play(input, { world: w, fixture: f }) : simulateMatch(input));
+        const res = opts.play ? opts.play(input, { world: w, fixture: f }) : simulateMatch(input);
         results[f.id] = res;
         const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
         record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId), homeNation(w, f.home));
@@ -442,10 +450,10 @@ export function finishDay(world: World, preplayed: Record<string, MatchResult> =
 }
 
 /** Einen Tag weiter (Tagesbeginn + Tagesende). Während der Sommerpause ohne Wirkung (Sommer-Ablauf: `data/offseason.ts`). */
-export function advanceDay(world: World, preplayed: Record<string, MatchResult> = {}, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
+export function advanceDay(world: World, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
   world = ensureJerseyNumbers(world); // Neuzugänge bekommen ihre Rückennummer (I-32)
   if (world.offseason || !seasonRunning(world)) return { world: finishSeason(world), results: {} };
-  return finishDay(world, preplayed, opts);
+  return finishDay(world, opts);
 }
 
 /** Mehrere Tage am Stück, höchstens `days`; `stopAt` wird nach jedem Tag geprüft. */
@@ -464,11 +472,11 @@ export function advanceDays(world: World, days: number, stopAt?: (w: World) => b
  * Nächsten Spieltag spielen: Tage ohne Spiele laufen durch, dann der nächste Tag mit Spielen (irgendeiner Liga).
  * Bereits (z. B. live) gespielte Partien können übergeben werden. Gibt die neue Welt und alle Ergebnisse des Spieltags zurück.
  */
-export function playDay(world: World, preplayed: Record<string, MatchResult> = {}, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
+export function playDay(world: World, opts: DayOptions = {}): { world: World; results: Record<string, MatchResult> } {
   let w = world;
   for (let i = 0; i < 400; i++) {
     if (w.offseason || !seasonRunning(w)) return { world: finishSeason(w), results: {} };
-    const r = advanceDay(w, preplayed, opts);
+    const r = advanceDay(w, opts);
     w = r.world;
     if (Object.keys(r.results).length) return r;
   }

@@ -10,6 +10,7 @@ import { CONFIG,
   boardingPlaces, ACADEMY as AC,
   POACH, rollApproaches, resolveApproach, pendingApproach, checkPromises, poachTalent, poachChance, topTalents, trainingFee, realStars, addDays, academyAtStandard, applyYouthPlans } from '@ehm/core';
 import { generateWorld, ensureAcademy, youthYear, exportWorldJson, importWorldJson } from '@ehm/data';
+import { human60 } from './fixtures.ts';
 
 const fresh = (seed = 31): { w: World; me: string } => {
   let w = generateWorld(seed, { singleLeague: true });
@@ -350,5 +351,51 @@ describe('Abwerbung (S-01b Teil 2)', () => {
     const b = w.players.find((p) => p.youth?.boarding && p.youthClub === me)!;
     w = { ...w, players: w.players.map((p) => (p.id === b.id ? { ...p, youth: null } : p)) };
     expect(boardingPlaces(w, club()).used).toBe(Math.min(n, AC.BOARDING_PLACES.smallBoarding) - 1);
+  });
+});
+
+describe('O-68: Ende des Hochziehens beim Manager – Vorwarnung, Lücke sichtbar', async () => {
+  const core = await import('@ehm/core');
+  const { addDays, rosterOf, posGroup, tempUp, warnTempUpEnd, runCommand, ROSTER_MIN } = core;
+  /** Manager-Verein mit genau der Mindestbesetzung, einer davon hochgezogener Stürmer, alle Stürmer und Verteidiger aufgestellt */
+  const setup = () => {
+    let w = human60();
+    const club = core.humanClub(w)!;
+    const youth = w.players.find((p) => p.youthClub === club.id && p.youth && p.youth.team !== 'cand' && posGroup(p.position) === 'F' && core.ageOn(p.birthDate, w.date) >= 17);
+    if (!youth) return null;
+    w = tempUp(w, youth.id).world;
+    const mp = club.matchplan!;
+    const keepF = rosterOf(w, club.id).filter((p) => posGroup(p.position) === 'F' && p.id !== youth.id).slice(0, ROSTER_MIN.F - 1);
+    const keepD = rosterOf(w, club.id).filter((p) => posGroup(p.position) === 'D').slice(0, ROSTER_MIN.D);
+    const keep = new Set([...keepF, ...keepD, youth].map((p) => p.id));
+    w = { ...w, players: w.players.map((p) => (p.contract?.clubId === club.id && posGroup(p.position) !== 'G' && !keep.has(p.id) ? { ...p, contract: null } : p)) };
+    const f = [youth, ...keepF].map((p) => p.id), d = keepD.map((p) => p.id);
+    const plan = { ...mp, forwardLines: [0, 1, 2, 3].map((k) => [f[3 * k], f[3 * k + 1], f[3 * k + 2]]) as typeof mp.forwardLines, defensePairs: [0, 1, 2].map((k) => [d[2 * k], d[2 * k + 1]]) as typeof mp.defensePairs };
+    w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, matchplan: plan } : c)) };
+    return { w, club, youth: w.players.find((p) => p.id === youth.id)! };
+  };
+
+  it('Vorwarnung: UP_WARN_DAYS vor dem Ende, wenn der Kader danach unter der Mindestbesetzung liegt', () => {
+    const s = setup();
+    expect(s).not.toBeNull();
+    if (!s) return;
+    const day = addDays(s.youth.youth!.upUntil!, -CONFIG.ACADEMY.UP_WARN_DAYS);
+    const w = warnTempUpEnd(s.w, day);
+    expect(w.market.news[0].text).toMatch(new RegExp(`endet das Hochziehen von ${s.youth.firstName} ${s.youth.lastName}.*Mindestbesetzung`));
+    expect(w.market.news[0].topic).toBe('lineup.cover');
+    expect(warnTempUpEnd(s.w, addDays(day, 1))).toBe(s.w);
+  });
+
+  it('Zurück in die Akademie ohne Ersatz: bleibt im Plan, Meldung „kein Ersatz“ einmal', () => {
+    const s = setup();
+    expect(s).not.toBeNull();
+    if (!s) return;
+    const r = runCommand(s.w, s.club.id, 'sendDown', s.youth.id);
+    expect(r.error).toBeUndefined();
+    const news = r.world.market.news.filter((n) => n.text.startsWith(`Kein Ersatz für ${s.youth.firstName} ${s.youth.lastName}`));
+    expect(news).toHaveLength(1);
+    expect(r.world.clubs.find((c) => c.id === s.club.id)!.matchplan!.forwardLines.flat()).toContain(s.youth.id);
+    const again = core.refreshLineup(r.world, s.club.id);
+    expect(again.market.news.filter((n) => n.text === news[0].text)).toHaveLength(1);
   });
 });

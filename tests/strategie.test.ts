@@ -56,7 +56,7 @@ describe('Gewürfeltes Spielergebnis', () => {
   });
 
   it('der Spieltag läuft mit gewürfelten Ergebnissen durch (Statistik, Tabelle, Müdigkeit)', () => {
-    const r = playDay(world, {}, { play: quickPlayer(cal) });
+    const r = playDay(world, { play: quickPlayer(cal) });
     const ids = Object.keys(r.results);
     expect(ids.length).toBeGreaterThan(10);
     expect(Object.values(r.results).every((x) => x.synthetic)).toBe(true);

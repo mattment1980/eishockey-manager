@@ -1,4 +1,6 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
+import { INPUT_MSG, fitsSchema } from '../base/index.ts';
+import { TermsSchema } from '@ehm/schema';
 import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
@@ -8,7 +10,7 @@ import { autoMatchplan } from '../lineup/index.ts';
 import { coverPlan } from '../training/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
-import { NEWS_MAX } from '../base/index.ts';
+import { NEWS_MAX, addNews, myNews } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { coachGrid, overall, toDisplay } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
@@ -120,8 +122,11 @@ export function checkLimits(world: World, p: Player, clubId: string, forSeason: 
 }
 
 /** Angebot abgeben (oder ersetzen) und sofortige Reaktion des Spielers erhalten. */
-export function submitOffer(world: World, playerId: string, clubId: string, terms: Terms): { world: World; response: OfferResponse } {
-  const p = playerIndex(world).get(playerId)!;
+export function submitOffer(world: World, playerId: string, clubId: string, terms: Terms): { world: World; response: OfferResponse; error?: string } {
+  const p0 = playerIndex(world).get(playerId);
+  if (!p0) return { world, error: INPUT_MSG.unknown, response: { kind: 'invalid', text: INPUT_MSG.unknown } };
+  if (!fitsSchema(TermsSchema, terms)) return { world, error: INPUT_MSG.number, response: { kind: 'invalid', text: INPUT_MSG.number } };
+  const p = p0;
   const av = availability(world, p, clubId, !!terms.fromNext);
   if (!av.ok) return { world, response: { kind: 'blocked', text: `${p.lastName} ${av.reason}.` } };
   const limit = checkLimits(world, p, clubId, av.forSeason, terms);
@@ -287,6 +292,20 @@ export function sign(world: World, offer: Offer): World {
   return w;
 }
 
+/**
+ * Manager: Abgang ohne Ersatz im Kader – er bleibt in der gespeicherten Aufstellung (die Personalnot-Regel füllt die Lücke am Spieltag),
+ * der Manager bekommt einmal eine Meldung mit dem Weg (O-68)
+ */
+function noteLineupGaps(world: World, plan: NonNullable<World['clubs'][number]['matchplan']>, squadIds: ReadonlySet<string>): World {
+  const gone = [...new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies])].filter((id) => !squadIds.has(id));
+  const idx = playerIndex(world);
+  const news = gone.map((id) => {
+    const p = idx.get(id);
+    return myNews(world.date, `Kein Ersatz für ${p ? `${p.firstName} ${p.lastName}` : 'einen Abgang'}: Er ist nicht mehr im Kader, sein Platz in der Aufstellung ist frei. Im Kader ist niemand mehr frei – zieh einen Nachwuchsspieler hoch oder verpflichte einen Vereinslosen.`, 'lineup.cover');
+  }).filter((n) => !world.market.news.some((x) => x.text === n.text));
+  return addNews(world, news);
+}
+
 /** Aufstellung eines KI-Vereins nach Kaderänderung neu bauen; beim Menschen nur Abgänge ersetzen, wenn sie ungültig ist. */
 export function refreshLineup(world: World, clubId: string): World {
   const club = clubOf(world, clubId)!;
@@ -298,7 +317,8 @@ export function refreshLineup(world: World, clubId: string): World {
   // Manager: gespeicherte Aufstellung behalten, nur Abgänge ersetzen (S-12) – kein stiller Neuaufbau
   if (isHuman(club) && plan) {
     try {
-      return updateClub(world, clubId, (c) => ({ ...c, matchplan: coverPlan(plan, roster, world.date, coverCheck(world, clubId, roster), coachGrid(world, clubId)).plan }));
+      const next = coverPlan(plan, roster, world.date, coverCheck(world, clubId, roster), coachGrid(world, clubId)).plan;
+      return noteLineupGaps(updateClub(world, clubId, (c) => ({ ...c, matchplan: next })), next, ids);
     } catch { /* unten neu aufbauen */ }
   }
   try {

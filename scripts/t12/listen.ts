@@ -50,12 +50,12 @@ function phaseOfEngine(root: string, k: string): [string, string, string] {
     return ['6', 'gering', 'Fitness, Form, Torhüter im Spiel'];
   }
   if (root === 'C') return /^HOME/.test(k) ? ['2', 'keine', 'Heimvorteil'] : /^POS_FIT/.test(k) ? ['3', 'keine', 'fremde Position'] : ['2', 'keine', 'Torhüterwechsel durch den Trainer'];
-  if (['K08_TACTIC', 'K08_FOX_COUNTER', 'K08_BO', 'K08_BO_FC', 'K08_DZ_SC', 'K08_DZ_W', 'K08_PK_SC', 'K08_PP_TAC'].includes(root)) return ['4', 'keine', 'Taktik-Tabelle'];
+  if (['K08_TACTIC', 'K08_FOX_COUNTER', 'K08_BO', 'K08_BO_FC', 'K08_DZ_SC', 'K08_PK_SC', 'K08_PP_TAC'].includes(root)) return ['4', 'keine', 'Taktik-Tabelle'];
   if (root.startsWith('K08_')) return ['2', 'keine', 'Tabelle der Spielmechanik'];
   // K08-Schlüssel
   if (/^(PROF_)/.test(k)) return ['ausgeschlossen', 'keine', 'nur Weltgenerator (Spielerprofile)'];
   if (/^(TB_|CHEM_|HOTHEAD|EGO$|MOM_|PUSH_MAX)/.test(k) || k === 'CHEM_K') return ['7', 'deutlich', 'Chemie, Züge, Momentum'];
-  if (/^(FORM_SD|TRAIL_|LEAD_RELAX|FAM_|MISFIT_FAM|MISM_FAM|TRAP_FROM|TRAP_SPAN|TRAP_MAX)/.test(k)) return ['6', 'gering', 'Tagesform, Spielstand, Eingespieltheit'];
+  if (/^(FORM_SD|TRAIL_|LEAD_RELAX|FAM_|MISFIT_FAM|MISM_FAM|TRAP_FROM|TRAP_SPAN)/.test(k)) return ['6', 'gering', 'Tagesform, Spielstand, Eingespieltheit'];
   if (/^(TEMPO|TRAP$|TRAP_DUMP|FC_INT|GAP$|PEN_TACTIC|PHYS_DUEL_TAC|DZ_ADJ|BLOCK_POINT|BLOCK_SWARM|THR_|ENTRY_TRAP|FOX_MASTERY|ST_MASTERY|OT_STYLE)/.test(k)) return ['4', 'keine', 'Taktik'];
   if (/^(DISZ_COACH|COACH_REACT)/.test(k)) return ['3', 'keine', 'Trainer'];
   return ['2', 'keine', 'Spielmechanik'];

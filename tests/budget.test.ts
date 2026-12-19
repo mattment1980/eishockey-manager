@@ -78,7 +78,12 @@ describe('Schulden', () => {
       w = r.world;
       if (r.accepted) { accepted++; expect(w.players.find((x) => x.id === p.id)!.contract).toBeNull(); }
     }
-    expect(terminationCandidates(w, me.id)).toHaveLength(0);
+    // B-32: wer den Kader unter die Mindestbesetzung brächte, wird nicht gefragt – Meldung mit dem Weg (Nachwuchs hochziehen), Frage bleibt offen
+    for (const p of terminationCandidates(w, me.id)) {
+      const r = offerTermination(w, me.id, p.id);
+      expect(r.error).toMatch(/nicht mehr spielfähig.*Nachwuchsspieler hoch/);
+      expect(r.world).toBe(w);
+    }
     expect(accepted).toBeGreaterThan(0);
     expect(restructureStatus(w, me.id)!.payroll).toBeLessThan(st.payroll);
     // Ziel künstlich unerreichbar: gilt als gescheitert

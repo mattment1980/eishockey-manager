@@ -5,8 +5,9 @@
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../base/index.ts';
 import { blankState, goalieShift, positionFit, stateFactor, stateOf, toDisplay1 } from '../../base/index.ts';
+import { eff } from './duel.ts';
 import { teamStrength } from '../../lineup/index.ts';
-import { K08, K08_ATTR, K08_ROLE_W } from '../../config/k08.ts';
+import { K08, K08_ATTR } from '../../config/k08.ts';
 import { MOOD, STATE, TANK } from '../../config/playerState.ts';
 import type { Side, TeamInput } from '../../base/index.ts';
 import type { RuleTeam } from './rules.ts';
@@ -35,18 +36,6 @@ export interface SK {
 }
 export type GV = Record<string, number>;
 
-/** Gewichteter Wert; Feldspieler: Teil über dem eigenen Schnitt zählt mehr (EDGE) */
-export function w(p: SK, ws: Record<string, number>): number {
-  const e = K08.EDGE;
-  let s = 0, t = 0;
-  for (const k in ws) {
-    const x = p.v[k];
-    s += (e ? x + e * Math.max(0, x - p.m) : x) * ws[k];
-    t += ws[k];
-  }
-  return s / t;
-}
-/** Gewichteter Torhüterwert */
 /** Zustand eines Spielers über den gemeinsamen Helfer (fehlt er ganz: Fitness top, Form und Moral 50) */
 const conditionOf = (p: Player) => (p.condition ? stateOf(p.condition) : blankState());
 
@@ -55,6 +44,8 @@ export const drainFactor = (stamina: number): number => Math.exp(-TANK.STAMINA_K
 
 /** Tankstand eines Feldspielers (Fitness im Spiel), nie unter 0 (T-12 B9) */
 export const tankOf = (p: SK): number => Math.max(0, p.fit0 - p.perm - p.temp);
+/** Tankstand des Torhüters: Fitness vor dem Spiel − Verbrauch je Schuss, Untergrenze 0 wie bei Feldspielern (O-71) */
+export const goalieTankOf = (tm: TK): number => Math.max(0, tm.gCond.fitness - tm.gPerm);
 
 /** Spielwerte eines Feldspielers aus Rohwerten und Zustand neu berechnen (P-22: Tankstand als Fitness) */
 export function refreshSkater(sk: SK): void {
@@ -77,7 +68,7 @@ export function refreshSkater(sk: SK): void {
  */
 export function refreshGoalie(tm: TK): void {
   tm.gMAt = tm.gGm;
-  tm.gShift = goalieShift({ fitness: tm.gCond.fitness - tm.gPerm, form: tm.gCond.form, morale: tm.gGm });
+  tm.gShift = goalieShift({ fitness: goalieTankOf(tm), form: tm.gCond.form, morale: tm.gGm });
   tm.gform = tm.gNoise + tm.gShift;
 }
 
@@ -85,12 +76,6 @@ export function refreshGoalie(tm: TK): void {
 export function drawDayForm(tm: TK, rng: Rng): void {
   tm.gNoise = rng.normal(0, STATE.G_DAYFORM_SD);
   tm.gform = tm.gNoise + tm.gShift;
-}
-
-export function wg(g: GV, ws: Record<string, number>): number {
-  let s = 0, t = 0;
-  for (const k in ws) { s += g[k] * ws[k]; t += ws[k]; }
-  return s / t;
 }
 
 export class TK {
@@ -119,7 +104,7 @@ export class TK {
   atraits: Set<string>;
   chem: { lines: number[]; pairs: number[] };
   curF = 0; curD = 0; shiftEndF = -1; shiftEndD = -1;
-  adjusted: string | null = null; foxPer = 0;
+  adjusted: string | null = null; slowed: string | null = null; foxPer = 0;
   special: { ppFormation: string; pkFormation: string };
   ppu: SK[][] | null; pku: SK[][] | null;
   lineOz: string[]; lineDz: string[];
@@ -186,7 +171,8 @@ export class TK {
     this.ppu = plan.powerPlay?.length ? plan.powerPlay.map((u) => [mk(u.forwards[0], 'LW'), mk(u.forwards[1], 'C'), mk(u.forwards[2], 'RW'), mk(u.defense[0], 'LD'), mk(u.defense[1], 'RD')]) : null;
     // Unterzahl: 2 Stürmer + 2 Verteidiger; der erste Stürmer füllt den Platz rechts (wie im Prototyp)
     this.pku = plan.penaltyKill?.length ? plan.penaltyKill.map((u) => [mk(u.forwards[0], 'LW'), mk(u.forwards[1], 'C'), mk(u.forwards[0], 'RW'), mk(u.defense[0], 'LD'), mk(u.defense[1], 'RD')]) : null;
-    const defv = (l: SK[]) => l.reduce((s, p) => s + w(p, { defPositioning: 0.4, stickChecking: 0.3, workRate: 0.3 }) - w(p, { shotAccuracy: 0.5, passing: 0.5 }), 0);
+    // Checking-Reihe: stärkste Abwehr gegenüber dem eigenen Angriff, aus der Duell-Tabelle (Mittel der Drittel-Szenen, P-29)
+    const defv = (l: SK[]) => l.reduce((s, p) => s + (sceneMean(p, 'dz.') - sceneMean(p, 'oz.')), 0);
     this.checking = [1, 2, 3].reduce((b, i) => (defv(this.lines[i]) > defv(this.lines[b]) ? i : b), 1);
     this.dpair = this.pairs.reduce((b, l, i) => (this.pairVal(l) > this.pairVal(this.pairs[b]) ? i : b), 0);
     // Taktik je Reihe (Matchplan), sonst Mannschaftstaktik
@@ -198,7 +184,7 @@ export class TK {
     moodInit(this);
   }
 
-  private pairVal(l: SK[]) { return l.reduce((s, p) => s + w(p, { defPositioning: 0.5, stickChecking: 0.5 }), 0); }
+  private pairVal(l: SK[]) { return l.reduce((s, p) => s + sceneMean(p, 'dz.'), 0); }
 
   /** Torhüter ins Tor (Start oder Wechsel): Fähigkeiten, Zustand vor dem Spiel, voller Tank (P-22) */
   setGoalie(p: Player) {
@@ -216,16 +202,23 @@ export class TK {
 }
 
 /** Rolle in der Einheit: meist der beste Rollenspieler, sonst ein anderer passender (Fehlbesetzung bei schwacher Eingespieltheit) */
-export function pickRole(rng: Rng, A: TK, unit: SK[], role: string): SK {
+export function pickRole(rng: Rng, A: TK, unit: SK[], role: string, sit: string): SK {
   const pool = role === 'verteidiger' ? unit.slice(3) : unit.slice(0, 3);
-  const rw = K08_ROLE_W[role];
+  // Der Beste nach seiner Spalte der Szene; Fehlbesetzung nur nach Eingespieltheit (P-29 E7)
+  const val = (p: SK) => eff(p, sit);
   let best = pool[0];
-  for (const p of pool) if (w(p, rw) > w(best, rw)) best = p;
-  const iq = unit.reduce((s, p) => s + p.v.hockeyIQ, 0) / unit.length;
+  for (const p of pool) if (val(p) > val(best)) best = p;
+  const iq = K08.MISFIT_IQ_REF;
   const misfit = K08.MISFIT * (1 - (A.mo - K08.MISFIT_FAM_REF) / K08.MISFIT_FAM_SPAN) * (1 - (iq - K08.MISFIT_IQ_REF) / K08.MISFIT_IQ_SPAN);
   if (rng.next() < misfit || rng.next() > K08.ROLE_TOP) {
     const others = pool.filter((p) => p !== best);
     return rng.pick(others.length ? others : pool);
   }
   return best;
+}
+
+/** Mittel des effektiven Werts über die sechs Drittel-Szenen einer Seite (`oz.` Angriff, `dz.` Abwehr) – P-29 Wahl der Checking-Reihe */
+const SCENES = ['ecke', 'kreisen', 'linie', 'slotpass', 'quer', 'torraum'];
+function sceneMean(p: SK, side: 'oz.' | 'dz.'): number {
+  return SCENES.reduce((s, sc) => s + eff(p, side + sc), 0) / SCENES.length;
 }

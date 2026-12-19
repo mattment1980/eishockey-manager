@@ -1,7 +1,7 @@
 /** Tagesschritt (Z-1/T-20): Die Sprunglänge darf das Ergebnis nie verändern. */
 import { describe, it, expect } from 'vitest';
 import type { World } from '@ehm/schema';
-import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub, offseasonPhase, CONFIG } from '@ehm/core';
+import { advanceDay, advanceDays, playDay, prepareMatchday, addDays, mondayOf, humanClub, offseasonPhase, CONFIG, matchInputFor, nextFixtureOf, simulateMatch, compOf } from '@ehm/core';
 import { human60, humanSeason } from './fixtures.ts';
 import { offseasonDay, advanceOffseason, milestoneDate } from '@ehm/data';
 import { OFFSEASON_PHASES } from '@ehm/core';
@@ -24,6 +24,27 @@ describe('Tagesschritt', () => {
     const before = JSON.stringify(start);
     advanceDays(start, 45);
     expect(JSON.stringify(start) === before).toBe(true);
+  });
+
+  it('Live-Spiel = gebuchtes Spiel: core rechnet selbst und kommt zum selben Ergebnis wie die Oberfläche (A-58)', () => {
+    let w = human60();
+    const me = humanClub(w)!.id;
+    for (let k = 0; k < 20; k++) {
+      const ready = prepareMatchday(w);
+      const comp = compOf(ready, me);
+      const f = comp ? nextFixtureOf(comp, me) : null;
+      const today = f && f.date === ready.prepared;
+      const live = today ? simulateMatch({ ...matchInputFor(ready, f), keepEvents: true }) : null;
+      const r = playDay(w);
+      if (live && f) {
+        const booked = r.results[f.id];
+        expect(booked.score).toEqual(live.score);
+        expect(booked.teamStats).toEqual(live.teamStats);
+        return;
+      }
+      w = r.world;
+    }
+    throw new Error('kein Spiel des Managers in 20 Tagen');
   });
 
   it('Vorbereiten bis zum Anpfiff (Aufstellungs-Rückfrage) ändert den Spieltag nicht', () => {

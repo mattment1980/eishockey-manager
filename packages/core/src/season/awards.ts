@@ -1,4 +1,6 @@
 import type { World, Player, StatLine, Fixture, Competition, ClubSummer } from '@ehm/schema';
+import { INPUT_MSG, type Refused, isOneOf, refuseInput } from '../base/index.ts';
+import { ClubSummerSchema } from '@ehm/schema';
 import { summerOf, setSummer } from '../base/index.ts';
 import { compOf, finalPlaceOf, humanComp } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
@@ -225,8 +227,10 @@ export function countFanVote(world: World, clubId: string): World {
 }
 
 /** Verabschiedung mit Ehrenrunde (höchstens 3): Fans und Kabine danken es */
-export function honorFarewell(world: World, clubId: string, playerId: string): World {
+export function honorFarewell(world: World, clubId: string, playerId: string): World;
+export function honorFarewell(world: World, clubId: string, playerId: string): World | Refused {
   const show = world.offseason ? summerOf(world, clubId).show : null;
+  if (show && !departures(world, clubId).some((d) => d.p.id === playerId)) return refuseInput(world, INPUT_MSG.unknown);
   if (!show || show.farewells.includes(playerId) || show.farewells.length >= 3) return world;
   const legend = departures(world, clubId).find((d) => d.p.id === playerId)?.legend;
   const w = applyEffects(world, clubId, [{ kind: 'fans', amount: legend ? 2.5 : 1 }, { kind: 'morale', target: 'team', amount: legend ? 1 : 0.3 }], eventCtx(world, clubId, world.date));
@@ -238,8 +242,11 @@ export const auctionCandidates = (world: World, clubId: string) =>
   squadOf(world, clubId).sort((a, b) => popularity(world, b) - popularity(world, a)).slice(0, 8);
 
 /** Trikotversteigerung: Erlös je Spieler; Vereinskasse oder guter Zweck */
-export function runAuction(world: World, clubId: string, playerIds: string[], purpose: 'club' | 'charity'): World {
-  if (!world.offseason || summerOf(world, clubId).show.auction || !playerIds.length) return world;
+export function runAuction(world: World, clubId: string, playerIds: string[], purpose: 'club' | 'charity'): World;
+export function runAuction(world: World, clubId: string, playerIds: string[], purpose: 'club' | 'charity'): World | Refused {
+  if (!world.offseason || summerOf(world, clubId).show.auction || (Array.isArray(playerIds) && !playerIds.length)) return world;
+  if (!isOneOf(purpose, ClubSummerSchema.shape.show.removeDefault().shape.auction.removeDefault().unwrap().shape.purpose.options)) return refuseInput(world);
+  if (!Array.isArray(playerIds) || !playerIds.every((id) => typeof id === 'string' && world.players.some((x) => x.id === id))) return refuseInput(world, INPUT_MSG.unknown);
   const club = clubOf(world, clubId)!;
   const results = playerIds.slice(0, 5).map((id) => {
     const p = world.players.find((x) => x.id === id)!;

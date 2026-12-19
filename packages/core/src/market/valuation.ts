@@ -252,20 +252,20 @@ export function leagueOutlook(world: World, clubId: string): { level: number; up
   };
 }
 
-/** P-09 F5: Chance auf Finale und Meisterschaft nach Stärkerang in der eigenen Liga (gemessen, `FINE.TITLE_CHANCE`/`FINAL_CHANCE`) */
-export function successChance(world: World, clubId: string): { title: number; final: number } {
+/** Chance auf Playoffs, Finale und Meisterschaft nach Stärkerang in der eigenen Liga (gemessen, `FINE.PLAYOFF_CHANCE`/`FINAL_CHANCE`/`TITLE_CHANCE`) (P-09 F5, A-59) */
+export function successChance(world: World, clubId: string): { title: number; final: number; playoffs: number } {
   const league = leagueOfClub(world, clubId);
   const same = new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id));
   const rank = strengthRanking(world).filter((id) => same.has(id)).indexOf(clubId);
-  if (rank < 0) return { title: 0, final: 0 };
-  return { title: FINE.TITLE_CHANCE[rank] ?? 0, final: FINE.FINAL_CHANCE[rank] ?? 0 };
+  if (rank < 0) return { title: 0, final: 0, playoffs: 0 };
+  return { title: FINE.TITLE_CHANCE[rank] ?? 0, final: FINE.FINAL_CHANCE[rank] ?? 0, playoffs: FINE.PLAYOFF_CHANCE[rank] ?? 0 };
 }
 
-/** P-09 F5: Wert der Erfolgsprämien für den Spieler (unsicher: Chance × Abschlag) bzw. erwartete Kosten für den Verein (`risk` = 1) */
-export function successBonusValue(world: World, clubId: string, bonus: { final?: number; title?: number }, risk = FINE.BONUS_RISK): number {
-  if (!bonus.final && !bonus.title) return 0;
+/** Wert der Playoff-, Final- und Meisterprämie für den Spieler (unsicher: Chance × Abschlag) bzw. erwartete Kosten für den Verein (`risk` = 1) (P-09 F5, A-59) */
+export function successBonusValue(world: World, clubId: string, bonus: { playoffs?: number; final?: number; title?: number }, risk = FINE.BONUS_RISK): number {
+  if (!bonus.playoffs && !bonus.final && !bonus.title) return 0;
   const ch = successChance(world, clubId);
-  return ((bonus.final ?? 0) * ch.final + (bonus.title ?? 0) * ch.title) * risk;
+  return ((bonus.playoffs ?? 0) * ch.playoffs + (bonus.final ?? 0) * ch.final + (bonus.title ?? 0) * ch.title) * risk;
 }
 
 /** Wert der Vertragsklauseln aus Sicht des Spielers (Anteil am Nutzen) */
@@ -360,7 +360,7 @@ export function utilityParts(world: World, p: Player, clubId: string, terms: Ter
   const exp = marketSalary(world, p) * (p12On() && hasTrait(p, 'diva') ? 1 + MARKET_TRAITS.diva.PAY : 1);
   const age = marketAge(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - UTILITY.BONUS_POINTS_FROM) * UTILITY.BONUS_POINTS_PER);
-  const bonusValue = terms.bonus.perPoint * expPoints * UTILITY.BONUS_PER_POINT_RISK + terms.bonus.playoffs * UTILITY.BONUS_PLAYOFF_RISK + successBonusValue(world, clubId, terms.bonus);
+  const bonusValue = terms.bonus.perPoint * expPoints * UTILITY.BONUS_PER_POINT_RISK + successBonusValue(world, clubId, terms.bonus);
   const money = (terms.salary + perceivedPerks(world, p, terms.perks) + bonusValue) / exp - 1;
 
   const cred = credibilityOf(world, clubId);

@@ -1,0 +1,5 @@
+[
+ {"key": "aus", "K08.TRAIL_OFF": 0, "K08.TRAIL_DEF": 0, "K08.LEAD_RELAX": 0, "K08.LEAD_RELAX_DEF": 0},
+ {"key": "langsam-beides", "K08.LEAD_SLOW_FROM": 3},
+ {"key": "langsam-nur-angriff", "K08.LEAD_SLOW_FROM": 3, "K08.LEAD_RELAX_DEF": 0}
+]

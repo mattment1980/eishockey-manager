@@ -200,6 +200,17 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?
   // `rest`: Spieler, die heute pausieren (Rotation, P-25) – sie werden wie Ausfälle ersetzt und kommen nicht als Ersatz in Frage
   const missing = [...dressed].filter((id) => { const p = byId.get(id); return !p || !isAvailable(p, date) || !!rest?.has(id); });
   if (!missing.length) return { plan, swaps: [] };
+  const first = coverRound(plan, roster, byId, missing, date, rule, grid, rest, new Set());
+  // Bleibt ein Ausfall ohne Ersatz, steht er weiter in der Aufstellung („muss ran“) und zählt für die Ausländergrenze mit.
+  // Die erste Runde hat ihn beim Prüfen schon als ersetzt angenommen – dann eine zweite Runde mit ihm als festem Teil (B-29).
+  if (!rule || !first.stay.size || checkPlan(first.plan, byId, rule.rules, rule.ctx).importsOver === 0) return { plan: sanitizePlan(first.plan, byId), swaps: first.swaps };
+  const second = coverRound(plan, roster, byId, missing, date, rule, grid, rest, first.stay);
+  return { plan: sanitizePlan(second.plan, byId), swaps: second.swaps };
+}
+
+/** Eine Runde der Ersatzsuche; `stay`: Ausfälle, die ohne Ersatz bleiben und beim Prüfen mitzählen */
+function coverRound(plan: Matchplan, roster: Player[], byId: Map<string, Player>, missing: string[], date: string, rule: { rules: CheckRules; ctx: CheckContext } | undefined, grid: number | undefined, rest: ReadonlySet<string> | undefined, stay: ReadonlySet<string>): { plan: Matchplan; swaps: { out: string; in: string }[]; stay: Set<string> } {
+  const dressed = new Set([...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies]);
   const group = groupOf;
   const used = new Set(dressed);
   const free = roster.filter((p) => !used.has(p.id) && isAvailable(p, date) && !rest?.has(p.id)).sort((a, b) => overall(b) - overall(a));
@@ -212,6 +223,7 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?
   const best = (list: Player[], slot: Position) => list.reduce<Player | undefined>((b, x) => (!b || slotPick(x, slot, grid) > slotPick(b, slot, grid) ? x : b), undefined);
   const next: Matchplan = structuredClone(plan);
   const swaps: { out: string; in: string }[] = [];
+  const unfilled = new Set<string>();
   const replace = (outId: string, inId: string) => {
     next.forwardLines = next.forwardLines.map((l) => l.map((x) => (x === outId ? inId : x)) as [string, string, string]);
     next.defensePairs = next.defensePairs.map((l) => l.map((x) => (x === outId ? inId : x)) as [string, string]);
@@ -225,7 +237,7 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?
     let open = free.filter((x) => !used.has(x.id));
     if (rule) {
       // K-18 1l: gemeinsame Prüfung – kein Ersatz über der Ausländergrenze; unter den übrigen zuerst, wer die Pflichtplätze am besten füllt
-      const gone = new Set(missing.filter((m) => !swaps.some((w) => w.out === m)));
+      const gone = new Set(missing.filter((m) => !stay.has(m) && !swaps.some((w) => w.out === m)));
       const after = (x: Player) => {
         const ids = (list: string[]) => list.map((q) => (q === id ? x.id : q)).filter((q) => q === x.id || !gone.has(q));
         const trial = { ...next, forwardLines: next.forwardLines.map(ids), defensePairs: next.defensePairs.map(ids), goalies: ids(next.goalies) } as unknown as Matchplan;
@@ -240,13 +252,14 @@ export function coverPlan(plan: Matchplan, roster: Player[], date: string, rule?
     if (!sub) {
       // niemand mehr da – der Spieler muss ran; fehlt der Starttorhüter, rückt wenigstens der Ersatz ins Tor
       if (g === 'G' && next.goalies[0] === id) next.goalies = [next.goalies[1], id];
+      unfilled.add(id);
       continue;
     }
     used.add(sub.id);
     replace(id, sub.id);
     swaps.push({ out: id, in: sub.id });
   }
-  return { plan: sanitizePlan(next, byId), swaps };
+  return { plan: next, swaps, stay: unfilled };
 }
 
 /** Vor einem Spieltag: Ausfälle in allen Aufstellungen ersetzen; KI baut nach Rückkehrern neu auf */
@@ -259,7 +272,9 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
     if (c.controller.type === 'ai') {
       // KI: Ob ein Angeschlagener spielt, entscheidet die Tagesrunde der medizinischen Abteilung (`medicalRound`)
       const dressed = new Set([...c.matchplan.forwardLines.flat(), ...c.matchplan.defensePairs.flat(), ...c.matchplan.goalies]);
-      const blocked = roster.some((p) => dressed.has(p.id) && !isAvailable(p, date));
+      // blockiert: aufgestellt und nicht einsetzbar – oder gar nicht mehr im Kader (zurück in die Akademie, freigegeben)
+      const inRoster = new Map(roster.map((p) => [p.id, p]));
+      const blocked = [...dressed].some((id) => { const p = inRoster.get(id); return !p || !isAvailable(p, date); });
       const returned = roster.some((p) => !dressed.has(p.id) && isAvailable(p, date) && p.injuries.length > 0 && daysBetween(p.injuries.at(-1)!.date, date) <= p.injuries.at(-1)!.days + 7);
       if (blocked || returned) {
         try {

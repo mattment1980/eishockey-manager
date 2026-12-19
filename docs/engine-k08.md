@@ -2,6 +2,8 @@
 
 Stand: 07.12.2026 · Zweig `k08-engine` · Grundlage: Prototyp `prototyp/k08/oz3.py` (Zweig `k08-prototyp`, Stand Lauf m10, Freigabe Matthias 06.12.2026) · Doku zum Auditieren: Claude-Doc „K-08 Spielengine – Dokumentation zum Auditieren“ und HTML-Präsentation (Projekt).
 
+Wertelogik (Rollen der Werte, Duell-Tabelle, eine Rechenart): `docs/engine-wertelogik.md` (P-29).
+
 ## Schalter und Aufbau
 
 - **Einstieg:** `simulateMatch` (`engine/match.ts`) ruft K-08; alle Aufrufer (Spieltag, Live-Spiel, Testspiele, Simlab) nutzen nur diesen Einstieg. Die bisherige Engine „classic“ wurde in P-10 Block A entfernt (Rücksprung über Git, Zweig `fallback_Architecture_review_p10`).

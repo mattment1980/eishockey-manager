@@ -98,7 +98,7 @@ try {
     for (let d = 0; d < job.days; d++) {
       const ready = prepareMatchday(w);
       const captured = new Map<string, { input: MatchInput; res: MatchResult }>();
-      const out = playDay(w, {}, { play: (input, ctx) => { const res = simulateMatch(input); captured.set(ctx.fixture.id, { input, res }); return res; } });
+      const out = playDay(w, { play: (input, ctx) => { const res = simulateMatch(input); captured.set(ctx.fixture.id, { input, res }); return res; } });
       for (const [fid, c] of captured) {
         const f = ready.competitions.flatMap((x) => x.fixtures).find((x) => x.id === fid);
         if (!f) { rows.push({ day: w.date, fixture: fid, sameInput: false, sameResult: false, samePre: false, diff: 'Spiel im Live-Stand nicht gefunden' }); continue; }
@@ -109,11 +109,7 @@ try {
         const liveRes = simulateMatch(live);
         rows.push({ day: w.date, fixture: fid, sameInput: a === b2, sameResult: JSON.stringify(core(liveRes)) === JSON.stringify(core(c.res)), samePre: true, diff });
       }
-      // „preplayed“: Ergebnis aus dem Live-Spiel wird übernommen – derselbe Tag mit vorab gerechneten Ergebnissen muss gleich ausgehen
-      const pre = Object.fromEntries([...captured].map(([id, c]) => [id, c.res]));
-      const outPre = playDay(w, pre);
-      const same = JSON.stringify(outPre.world.competitions) === JSON.stringify(out.world.competitions) && JSON.stringify(outPre.world.players) === JSON.stringify(out.world.players);
-      if (!same) rows.push({ day: w.date, fixture: '*', sameInput: true, sameResult: true, samePre: false, diff: 'Tag mit preplayed weicht ab' });
+      // Seit A-58 rechnet `core` jeden Spieltag selbst (kein „preplayed“ mehr); maßgeblich ist sameInput/sameResult oben
       w = out.world;
       tick(d);
     }

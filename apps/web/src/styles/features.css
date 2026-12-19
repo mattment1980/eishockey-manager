@@ -183,6 +183,7 @@
 .slot.dnd.dragging { opacity: 0.45; }
 .slot-player { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: grab; user-select: none; }
 .slot-name { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
+.slot-gone { flex: 1; color: var(--goal); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot-swap { width: 28px; height: 28px; opacity: 0.9; background: var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238ea0bf'/%3E%3C/svg%3E") center no-repeat; color: transparent; border: 1px solid var(--line); border-radius: 0; appearance: none; -webkit-appearance: none; cursor: pointer; padding: 0; }
 .slot-swap option { color: var(--text); background: var(--panel); }
 .grip { color: var(--muted); cursor: grab; touch-action: none; padding: 2px 4px; font-size: 1rem; line-height: 1; }

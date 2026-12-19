@@ -5,6 +5,7 @@
  */
 import type { Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
+import { ROSTER_MIN } from '../config/market.ts';
 import { compOf, contractSquadOf, group, isHuman, overall } from '../base/index.ts';
 import { tempUp } from '../academy/index.ts';
 import { refreshLineup } from '../market/index.ts';
@@ -14,6 +15,16 @@ type Group = 'F' | 'D' | 'G';
 /** Verfügbare Spieler einer Positionsgruppe mit Vertrag beim Verein (verliehene zählen nicht) */
 const available = (world: World, clubId: string, g: Group) =>
   contractSquadOf(world, clubId).filter((x) => group(x.position) === g && !x.loan).length;
+
+/** Bleibt der Verein nach dem Abgang des Spielers spielfähig (Mindestbesetzung `ROSTER_MIN` seiner Positionsgruppe)? Grenze für Abgaben des Managers (T-14 Schicht 1) */
+export function keepsMinimum(world: World, clubId: string, p: Player): boolean {
+  const g = group(p.position) as Group;
+  return available(world, clubId, g) - (p.loan ? 0 : 1) >= ROSTER_MIN[g];
+}
+
+/** Meldung, wenn eine Abgabe des Managers unter die Mindestbesetzung führen würde – mit dem Weg, wie es trotzdem geht (B-32) */
+export const belowMinimumText = () =>
+  `Ohne ihn wäre der Kader nicht mehr spielfähig (mindestens ${ROSTER_MIN.F} Stürmer, ${ROSTER_MIN.D} Verteidiger, ${ROSTER_MIN.G} Torhüter). Zieh zuerst einen Nachwuchsspieler hoch oder verpflichte einen Vereinslosen.`;
 
 /** Darf der Verein den Spieler abgeben, ohne dass der Manager selbst entscheidet? Nur über der Mindestbesetzung seiner Positionsgruppe. */
 export function mayReleaseAuto(world: World, clubId: string, p: Player): boolean {

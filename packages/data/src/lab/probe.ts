@@ -3,7 +3,7 @@
  * Geldfluss-Bilanz (0.6) und Dauerprüfungen (0.7) je Saison. Aufgerufen aus `run.ts`; Ergebnis je Saison unter `t10` im Lauf.
  */
 import type { World } from '@ehm/schema';
-import { PROBE, fitnessOf, levelOfClub, squadOf, contractSquadOf, clubOf, planCheck, lineupIssues, type ProbeEntry, ROSTER_MIN, posGroup, compOfLeague, regularTable } from '@ehm/core';
+import { PROBE, fitnessOf, levelOfClub, squadOf, contractSquadOf, clubOf, planCheck, lineupIssues, type ProbeEntry, ROSTER_MIN, posGroup, compOfLeague, regularTable, isHuman } from '@ehm/core';
 
 /** Arten, deren Einzelentscheidungen roh gespeichert werden (wenige je Saison; für „erwartet gegen eingetreten“, Stufe E) */
 const RAW = new Set(['keep', 'academy', 'venue', 'coop', 'recall', 'loan', 'release', 'stage']);
@@ -106,6 +106,22 @@ export function moneyOf(w: World, season: number): Record<number, Record<string,
 }
 
 /** Dauerprüfungen (0.7): Rückgabe = verletzte Prüfungen mit Beispiel (leer = in Ordnung) */
+/** Spielfähige Aufstellung (keine fremden Spieler im Plan) und Mindestbesetzung je Positionsgruppe (P-27 V7, `ROSTER_MIN`) */
+function squadGaps(w: World, clubId: string): [string, string][] {
+  const out: [string, string][] = [];
+  const issues = lineupIssues(w, clubId, w.date).filter((x) => x.reason === 'nicht im Kader');
+  if (issues.length) out.push(['Aufstellung mit Spieler, der nicht für den Verein spielt', `${clubId}: ${issues[0].playerId}`]);
+  const squad = squadOf(w, clubId);
+  const short = (['G', 'D', 'F'] as const).filter((g) => squad.filter((p) => posGroup(p.position) === g).length < ROSTER_MIN[g]);
+  if (short.length) out.push(['Mindestbesetzung unterschritten', `${clubId}: ${short.map((g) => `${g} ${squad.filter((p) => posGroup(p.position) === g).length}/${ROSTER_MIN[g]}`).join(', ')}`]);
+  return out;
+}
+
+/** Hinweise beim Manager-Verein: Zustände, die er selbst beheben muss (Lücke in der Aufstellung, Mindestbesetzung) – kein Fehler des Spiels (O-68) */
+export function managerHints(w: World, when: string): string[] {
+  return w.clubs.filter((c) => isHuman(c) && c.matchplan).flatMap((c) => squadGaps(w, c.id).map(([k, ex]) => `${when}: Hinweis Manager: ${k} (${ex})`));
+}
+
 export function invariants(w: World, when: string): string[] {
   const bad: string[] = [];
   const note = (k: string, ex: string) => bad.push(`${when}: ${k} (${ex})`);
@@ -125,14 +141,9 @@ export function invariants(w: World, when: string): string[] {
     const f = c.finances;
     if (![f.balance, f.budget, f.salaryBudget].every(Number.isFinite)) note('NaN in den Finanzen', c.id);
     if (!c.matchplan) continue;
-    // spielfähige Aufstellung: keine fremden Spieler, keine Verletzten im Plan, Regel erfüllt (Ausländer, U23)
-    const issues = lineupIssues(w, c.id, w.date).filter((x) => x.reason === 'nicht im Kader');
-    if (issues.length) note('Aufstellung mit Spieler, der nicht für den Verein spielt', `${c.id}: ${issues[0].playerId}`);
+    // Lücke in der Aufstellung und Mindestbesetzung: beim Manager ein Hinweis (`managerHints`) – er behebt sie selbst (O-68)
+    if (!isHuman(c)) for (const [k, ex] of squadGaps(w, c.id)) note(k, ex);
     if (squadOf(w, c.id).filter((p) => p.position === 'G').length < 1) note('Verein ohne Torhüter', c.id);
-    // P-27 V7: Mindestbesetzung zum Spieltag je Positionsgruppe (config ROSTER_MIN)
-    const squad = squadOf(w, c.id);
-    const short = (['G', 'D', 'F'] as const).filter((g) => squad.filter((p) => posGroup(p.position) === g).length < ROSTER_MIN[g]);
-    if (short.length) note('Mindestbesetzung unterschritten', `${c.id}: ${short.map((g) => `${g} ${squad.filter((p) => posGroup(p.position) === g).length}/${ROSTER_MIN[g]}`).join(', ')}`);
     const chk = planCheck(w, c.id);
     if (chk && chk.importsOver > 0) note('Ausländergrenze in der Aufstellung überschritten', c.id);
     if (contractSquadOf(w, c.id).length === 0) note('Verein ohne Vertragsspieler', c.id);

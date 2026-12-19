@@ -10,7 +10,7 @@ function run(req: WorkerRequest): Promise<WorkerResponse> {
     const fallback = () => { try { compute(); } catch (err) { reject(err); } };
     const compute = () => {
       if (req.type === 'match') return resolve({ type: 'match', result: simulateMatch(req.input) });
-      if (req.type === 'day') return resolve({ type: 'world', world: playDay(req.world, req.preplayed).world });
+      if (req.type === 'day') return resolve({ type: 'world', world: playDay(req.world).world });
       if (req.type === 'next') return resolve({ type: 'world', world: advanceToNextEvent(req.world, req.clubId) });
       if (req.type === 'oneDay') return resolve({ type: 'world', world: advanceDay(req.world).world });
       if (req.type === 'summerNext') return resolve({ type: 'world', world: advanceSummerToNext(req.world, req.clubId) });
@@ -41,8 +41,8 @@ export async function simMatch(input: MatchInput): Promise<MatchResult> {
   return (r as Extract<WorkerResponse, { type: 'match' }>).result;
 }
 
-export async function simDay(world: World, preplayed: Record<string, MatchResult> = {}): Promise<World> {
-  const r = await run({ type: 'day', world, preplayed });
+export async function simDay(world: World): Promise<World> {
+  const r = await run({ type: 'day', world });
   return (r as Extract<WorkerResponse, { type: 'world' }>).world;
 }
 

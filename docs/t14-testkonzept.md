@@ -239,9 +239,11 @@ Dann: beheben, Kurzprüfung (Tests + M2, ≈ 10 min). Neu gemessen wird ab der b
 - **Ausgangswerte für Schicht 2** (Labor, nicht neutral): +1 Stärkepunkt 70,7–75,2 % (Spiegel), Liga-Szenario 68,1–72,6 %; Tore L1 6,45–6,59; Verlängerung 14,8–18,7 %; Einzelheiten `docs/t14-daten/L1/pruefkette-phase1.md`.
 - **H1-Punkte als Paket P-28** (Wunsch Matthias 17.12.2026, Bau-Chat auf `t14-runde`, `docs/p28-bauanleitung.md`); danach Freigabe und Wechselwirkungs-Check im Runde-Chat.
 - **P-28 Nacharbeit** (17.12.2026, Zweig `t14-runde`, Entscheidungen Matthias): A-59 gebaut (Prämie ab erster Playoff-Runde, `PLAYOFF_CHANCE` × 0,6); B-32 Grenze auch für die Sanierungs-Auflösung, Meldung mit Weg; O-68 Lösung a2 (Meldung, Platz als frei, Vorwarnung, Hinweis statt Fehler; echter leerer Platz → A-61); O-70 regelgerecht (nur Prüfregel); O-71 Torhüter-Tank ≥ 0; A-58 `core` rechnet selbst; Sonden 5, 9 ohne Befund, Sonde 6 behoben (Werbedreh-Erlös → A-60, Schicht 6); O-69 Laufplan neu (≈ 40 h). Nachweis: Affentest 4 × 300 (eine Liga) + 2 × 80 (alle Ligen) ohne Absturz und Befund, `check:full` Fingerabdruck gleich der Basis, M6 grün. Einzelheiten CHANGELOG „P-28 Nacharbeit H1“.
-- **Offen für H1 (Runde-Chat):** Freigabe Matthias, Wechselwirkungs-Check 8 × 6, Tag `t14/schicht-1`.
+- **H1** (17.12.2026): Schicht 1 **freigegeben** (Matthias, 11:37). Wechselwirkungs-Check Q1 (Welt 8 × 6, 35 min): Dauerprüfungen ohne Befund, keine Wechselwirkung; über 6 Saisons sichtbar und schon einsortiert: Stärke-Drift +0,55 (Schicht 7), Jahresüberschuss Liga 1 4,9 % (Schicht 6), Top 4 gegen Bottom 4 86–92 % (Schicht 2/4). Deploy von Schicht 1 vorgezogen: **online seit 17.12.2026** (`main` f27650a = Stand `t14/schicht-1`; Git-Tags sind über den Zugang des Chats gesperrt, daher Commit-Kennung; Rücksprung `release/v1.51`).
 
 ## Schicht 2 – Einzelspiel (entschieden 16.12.2026)
+
+> **Stand 17.12.2026:** Nacht 1 vorbereitet (`docs/t14-laufplan.md`). Deploy der Korrekturen des UI-Chats (Schicht 9) nach H2 (Matthias 17.12.2026).
 
 **Ausgangslage** (Labor, Liga 1, Spieltag 39, nach P-26 E15; Welt aus E17):
 
@@ -259,14 +261,14 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 **Vier Blöcke in fester Reihenfolge:**
 
 - **2a Spielerwerte:** Wirkung je Wert und Position (Sturm, Abwehr, Torhüter), normale Schwankung und Extreme.
-- **2b Taktik:** einebnen (B22), tote Wahlen (B23), Eingespieltheit über 90 (B24, Rest O-50).
+- **2b Taktik:** einebnen (B22), tote Wahlen (B23), Eingespieltheit über 90 (B24, Rest O-50), Offenheit und Bilanz der Spielstile gegen DEL (O-76).
 - **2c Stärkekurve:** Favorit +1/+3, Abnahmetest Abwehr (B21 nachprüfen).
 - **2d Torniveau und Spielbild:** zuletzt, weil `THR` heikel ist (B15) und 2b das Torniveau verschiebt.
 
 ### 1 Fragen
 
 - **2a:** Welche Werte wirken groß, klein oder gar nicht, je Position? Passt das zur Eishockey-Logik?
-- **2b:** Gibt es eine Taktik oder Kombination, die immer gewinnt? Welche Wahl bleibt ohne Folge?
+- **2b:** Gibt es eine Taktik oder Kombination, die immer gewinnt? Welche Wahl bleibt ohne Folge? Verschiebt ein Spielstil Tore für und gegen in DEL-Größe (offen/geschlossen), ohne die Bilanz zu kaufen?
 - **2c:** Wie stark entscheidet die Kaderstärke ein Spiel? Kann die Abwehr ein Spiel gewinnen?
 - **2d:** Sieht ein Spiel aus wie DEL? Gemeint sind Torzahl, Spannung, Verlängerung, Heimvorteil und Überzahl.
 
@@ -276,6 +278,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 - **Neu:**
   - Einfluss je Spielwert (2a);
   - beste Option und Kombination gegen den Standard (2b);
+  - je Spielstil gegen eine gemischte Liga: Offenheit (Tore für + gegen) und Bilanz (für − gegen) (2b, O-76);
   - Abnahmetest Abwehr 48–52 % (2c);
   - Überzahlquote 17–22 %, Strafminuten 6–9 je Team, Tore ins leere Tor 0,3–0,5 (2d; bisher nur in `kalibrierung.md`).
 - **E2.2 Stärkekurve – zwei Zielwerte:**
@@ -319,11 +322,41 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
   - klein 1–3 Punkte;
   - kein < 1 Punkt (Messgenauigkeit).
   - Vor der Messung legt Matthias je Wert ein **Soll** fest. Nachgestellt wird nur, wo Soll und Ist auseinanderliegen.
+  - **E2.7** (Matthias 17.12.2026, nach Nacht 1): Das Soll gilt als **Rangfolge**, nicht als feste Punktzahl. Nachgestellt wird durch **Umverteilen** der vorhandenen Wirkung (Werte ohne Soll-Wirkung geben ab, große Werte bekommen), nicht durch mehr Gesamtwirkung; die Stärkekurve bleibt über `K` steuerbar. Die Klassen gelten als **Anteil an der Summe der Wirkungen** der Position: groß ≥ 1/10, klein 1/30–1/10, kein darunter (Ist Nacht 1: Sturm 23,6 · Abwehr 9,2 · Torhüter 7,5 Punkte). Befund und Ursachen: `t14-daten/L2-L3/ist-gegen-soll.md`, `ursachen.md`.
+  - **E2.8** (Matthias 17.12.2026): Statt nur Zahlen nachzustellen, wird die Engine umgebaut: Primärwerte im Zweikampf, Kopf-/Charakterwerte als Modifikatoren, eigene Aufgaben; eine Rechenart mit einem Stärkeregler `K` und eine Wirkungskarte je Wert (Paket **P-29**, `docs/p29-bauanleitung.md`). Schicht 2a pausiert bis dahin; Nacht 1 dient als Messung „vorher“ und wird danach mit den gleichen Variantenlisten wiederholt.
+  - **E2.9** (Matthias 18.12.2026, 07:10): Nach P-29 erst herantasten statt groß messen. Nacht 1b rechnet nur den Sturm-Teil (L2a) als breite Gegenprobe der Wirkungskarte; Torhüter, Abwehr und Plätze entfallen (Listen auf dem Laptop als `*.voll.json` gesichert). Danach Schleife: Änderung → Wirkungskarte (Cloud, Sekunden) → bei Zweifel kleine Probe (`wirkungskarte-probe.ts`, Cloud, Minuten); eine große Messung erst zum Einfrieren von Schicht 2a.
+  - **E2.10** (Matthias 18.12.2026): **Pass öffnet den Schuss.** Nach gewonnener Pass-Szene (Querpass, Pass in den Slot, Pass an die blaue Linie) zählt der Passgeber mit Passen (Mod. Spielintelligenz) zur Hälfte in der Bedrängnis des Schützen (`DUELS.PASS_OPEN` 0,5). Passen im Kreisen nicht. Karte: Passen Sturm 2,7 → 5,9 %, Abwehr 4,3 → 6,3 % (Soll groß ≥ 10 % bleibt offen). Gebaut auf `t14-runde`.
+  - **E2.11** (Matthias 18.12.2026): Soll Bully Sturm groß → klein (Bully nur Scheibenbesitz, nur Center; bleibt als Anteil unter 3,3 %, hingenommen). Bedrängnis Schütze (`press.att`) Puckführung 0,4 · Beweglichkeit 0,3 · Laufen 0,3 (vorher 0,5 · 0,5): Karte Laufen 8,1 → 11,5 %, Beweglichkeit 9,0 → 6,8 %. Gebaut auf `t14-runde`.
+  - **E2.12** (Matthias 18.12.2026): Bedrängnis Deckender (`press.def`) Stellungsspiel 0,4 · Stockcheck 0,3 · Körpercheck 0,3 (vorher 0,6 · 0,4). Karte: Sturm Stellungsspiel 10,3 → 7,9 % (klein), Körpercheck 1,7 → 5,2 %; Abwehr Stellungsspiel 21,5 → 17,0 %, Stockcheck 13,8 → 11,5 %, Körpercheck 1,7 → 8,6 %. Gebaut auf `t14-runde`.
+  - **E2.13** (Matthias 18.12.2026): Blockduell im Maßstab der Torchance (`K_G` statt `K`). Karte: Schüsse blocken Abwehr 0,6 → 1,4 % (Soll groß, bleibt deutlich darunter – Block verhindert nur einen Schuss von ≈ 0,06 Toren). Gebaut auf `t14-runde`.
+  - **E2.14** (Matthias 18.12.2026): Torhüter – Abpraller-Duell im Maßstab `K_G`; nach Quer-/Slotpass Reflexe 0,55 · Beweglichkeit 0,2 · Seite 0,25, Nachschuss Reflexe 0,6 · Beweglichkeit 0,2 · Seite 0,2. Karte: Abpraller 3,8 → 10,0 %, Beweglichkeit 11,9 → 6,5 %; alle Torhüterwerte im Soll. Gebaut auf `t14-runde`.
+  - **E2.15** (Matthias 18.12.2026): Passen nachgezogen – `PASS_OPEN` 0,6; Kreisen Puckführung 0,3 · Beweglichkeit 0,2 · Laufen 0,2 · Passen 0,3. Karte: Passen Sturm 7,1 %, Abwehr 6,4 %; Puckführung Sturm 9,0 % (Trade-off). Gebaut auf `t14-runde`.
+  - **E2.16** (Matthias 18.12.2026): **Schicht 2a vorläufig „OK“, nicht eingefroren.** Stand `t14-runde` bac62e9, belegt durch die Wirkungskarte und Teilmessungen (Nacht 1b Sturm, Probe 1, Probe 2). Bekannte Reste: Passen (Sturm ≈ 8–9 % gemessen, Abwehr 6 %), Puckführung/Schussgenauigkeit Sturm knapp unter groß, Abwehr Spielintelligenz/Körpercheck knapp, Abwehr Schussgenauigkeit zu groß (Karte), Schüsse blocken, Ausdauer (→ Schicht 3, O-73), Bully hingenommen. Eingefroren wird erst Schicht 2 als Ganzes (2a–2d) nach einer vollständigen Messung aller Werte; dann auch `simlab eichen` und `check:full --save`.
+  - **E2.17** (Matthias 18.12.2026, ersetzt das Taktik-Ziel aus E2.4): **Stein-Schere-Papier statt Einebnen.** Eine Taktik darf den Standard deutlich schlagen – sonst wären die Entscheidungen des Trainers wirkungslos. Geprüft wird in einer Kreuztabelle (Angriffswahl gegen die Abwehrwahl, die ihr begegnet): (1) kein Allesbesieger – jede Option hat mindestens einen Konter unter 50 %; (2) kein Totalausfall – keine Option verliert gegen alles; (3) Vorteil je Zelle höchstens ± 8 Punkte Siegchance (halber Wert von +1 Stärkepunkt ≈ 16); (4) Torniveau getrennt in 2d. Paare: Aufbau × Forecheck-System und -Intensität, Einstieg × Gap und Forecheck-System, Angriffszone × Abwehrzone, Überzahl × Unterzahl, Tempo × Tempo, Härte × Härte. Erst Kurzlauf (1.000 Spiele je Zelle) für ein Gefühl.
+  - **E2.18** (Matthias 18.12.2026): Konter eingebaut – Manndeckung gegen das Spiel über die blaue Linie (`K08_DZ_SC.man.linie` 0,2), Tempo gegen aggressiven Forecheck im Aufbau (`K08.TEMPO_FC`), Über-/Unterzahl-Formationen stärker gespreizt (`ST_MASTERY` 1,5). Einstieg gegen Gap bleibt. Härte = mehr gewonnene Zweikämpfe gegen mehr Strafen (so gewollt, wirkt schon).
+  - **E2.19** (Matthias 18.12.2026): Taktik wirkt über zwei Wege – die Formation selbst (feste Vorteile der Tabellen) und die provozierten Duelle, die zum Kader passen. Zielbild etwa **50/50**; so kann ein bei den Werten unterlegener Gegner über die Taktik ausgleichen (Obergrenze je Zelle ± 8 nach E2.17). Prüfung des Kader-Anteils: Messung „Kader-Profil gegen Taktik“ in 2b.
+  - **E2.20** (Matthias 18.12.2026): **Passiver Forecheck kontert den Steilpass** (`K08.BO_INT.stretch.passive` +0,45; Kreuztabelle 2: Steilpass gegen passiv 60 %). Vorgehen Schicht 2b Schritt für Schritt: erst die reine Kreuztabelle kalibrieren, danach die Wechselwirkung mit den Kadern (E2.19).
+  - **E2.21** (Matthias 18.12.2026): Tempo gegen aggressiven Forecheck gespreizt (`TEMPO_FC` langsam +0,3, hoch −0,3) – Kette langsam > hoch > aggressiv > langsam; passiver Forecheck macht die neutrale Zone dicht (`NZ_INT` passiv +0,2, aggressiv −0,2 auf den Einstieg des Gegners).
+  - **E2.22** (Matthias 18.12.2026): **Schicht 2b vorläufig „OK“** (Stand `t14-runde` fb59c69): Kreuztabelle nach Stein-Schere-Papier, Grenzzellen Steilpass/2-1-2 59 % und Slot/Mann 58 % in der Schlussmessung prüfen. Kader gegen Taktik: Angriffszone ≈ 50/50; Spielaufbau und Tempoteam bleiben bis P-11 (A-63). Weiter mit 2c/2d.
+  - **E2.23** (Matthias 18.12.2026): Torniveau über die Spielzeit je Spielzug – `K08.TSCALE` 0,9 → 1,0 (weniger Spielzüge, Schüsse 31 → 28). Liga 1: 5,92 Tore, Verlängerung 19,9 %, 1 Tor Unterschied 41,7 %, 10+ 8,5 %; Liga 2/3 jetzt knapp unter dem Torziel.
+  - **E2.24** (Matthias 18.12.2026): Kein Parameter nur für eine Liga. Modifikatoren zählen gegen das **eigene Niveau des Spielers** (Durchschnitt seiner Primärwerte) statt gegen den festen Nullpunkt 140, der in tiefen Ligen wie ein versteckter Liga-Parameter wirkte. Danach verhalten sich alle drei Ligen gleich (Tore 5,9–6,1, Schüsse ≈ 28, +1 Stärkepunkt 63–64 %).
+  - **E2.25** (Matthias 18.12.2026): Abseits ebenfalls gegen das eigene Niveau des Puckführers statt fester 140 (`t14-runde` 3eab43b). Damit hängt keine Duellrechnung mehr am Liga-Niveau; nur der Aussetzer des Torhüters nutzt noch den festen Bezug (dort konstant, ohne Spielerwert).
+  - **E2.26** (Matthias 18.12.2026): Torniveau 5,7–6,4 je Spiel ist in allen Ligen in Ordnung; kein weiterer Eingriff über die Spielzeit. **Korrektur (Matthias 18.12.2026, 21:08):** 10+-Ziel bleibt bei höchstens 7 % (Liga 1) bzw. 8 % – heute 3–4 Punkte zu viele, bei passender Torzahl. Gesucht ist ein Hebel gegen die Streuung, nicht gegen das Torniveau.
+  - **E2.27** (Matthias 18.12.2026): Stärkekurve 63–64 % (Ziel 64–66) wird nicht über die Engine nachgezogen. Ursache ist die Anzeige (`OVERALL_W` zählt Kopfwerte absolut, die Engine seit E2.24 gegen das eigene Niveau). Lösung in Schicht 8 (Leitplanke „Summe stimmt“), danach Kurve neu messen. Bis dahin gilt die Kurve als „gegen die alte Anzeige gemessen“.
+  - **E2.28** (Matthias 18.12.2026): Spielstand-Effekt – wer mit 3+ Toren führt, spielt langsames Tempo und nimmt Einsatz nur im Angriff heraus, die Abwehr bleibt voll; das Anrennen des Zurückliegenden bleibt („soll Spaß machen“). Liga 1: 10+ 10,9 → 8,9 %, Verlängerung 20,1 %, 1 Tor Unterschied 43,9 % (`t14-runde` 16ebeb2, Daten `t14-daten/L2c/hebel1.md`). **O-73** war ein Messfehler im Test (totes Feld `condition.fitness`), erledigt. Strafen `PEN` 0,0145: 6,9 Strafminuten je Team. 10+ bleibt knapp über dem Ziel (8,9 gegen 7 %) → mit E2.5 (DEL-Werte) prüfen.
+  - **E2.5 erledigt** (Matthias 18.12.2026): DEL-Bänder in einem anderen Chat bestätigt; die Zielwerte bleiben, wie sie sind.
+  - **E2.29** (Matthias 18.12.2026, O-50): Deckel der Abwehrform und der Falle (1,2) entfernt – griffen ab Eingespieltheit 88, in gespielten Saisons bei allen Teams (89–97), Taktikfuchs ohne Wirkung. Skala gestreckt (`FAM_DZ_SPAN`, `TRAP_SPAN` 40 → 44): Eingespieltheit 93 = 1,2 wie bisher. Prüfung im gebündelten Lauf.
+  - **E2.30** (Matthias 18.12.2026, 22:16): 10+-Spiele akzeptiert, Ziel höchstens 10 % in allen Ligen (heute ≈ 9 %). Bully mit kleiner Wirkung akzeptiert (E2.13). Beides kein offener Rest mehr.
+  - **E2.31** (Matthias 19.12.2026): Abwehr und Torhüter schlank gemessen (`t14-daten/L2c/abwehr-tw.md`, Karte–Messung r = 0,77 / 0,89, Spitze stimmt). Blocken: in der Bedrängnis `press.def` je 0,25 Stellungsspiel, Stockcheck, Körpercheck, Blocken (Karte Abwehr-Blocken 1,4 → 6,9 %), Soll Abwehr-Blocken groß → klein. Torhüter-Nervenstärke `M_G` 0,6 → 0,3 (gemessen 11 %, die Karte unterschätzt sie ≈ × 2; erwartet ≈ 5 %). Prüfung im gebündelten Lauf (`t14-runde` a7f23d7).
+  - **E2.32** (Matthias 19.12.2026): Bündellauf ausgewertet (`t14-daten/L2d/buendel.md`): Ligen im Ziel, Taktik ±0,5 Tore (O-76 erledigt), B21 52,1 %, Kopfspieler ohne Lücke, Spitzenwerte aller Positionen wie Soll. Trap-Systeme (leftWingLock, 1-3-1) hatten keinen Konter → `K08.TRAP_DUMP` −0,1 → −1,0: Dump and Chase schlägt die Trap (54,4 / 55,6 %), sonst ohne Wirkung. Nebenwirkung Liga 1: Tore 6,12 → 6,24, 10+ 9,7 → 10,2 % (Grenze 10).
+  - **E2.33 Schicht 2 eingefroren** (Matthias 19.12.2026, `t14-runde` 0c982e1): Würfeltabelle neu geeicht (+1 Stärkepunkt 61,5 / 59,8 / 60,8 %), `check:full --save` grün (688 Tests, neue Fingerabdruck- und Kennzahlen-Basis). Bewusste Reste: Stärkekurve über die Anzeige (Schicht 8), Schlusslicht Liga 1 (O-60, Schicht 4), Verlängerung Münzwurf (B16, P-11). Neu für Schicht 3: Welt hat weniger Tore als das neutrale Labor (O-79, Kennzahlen 2,78 je Team); Auslastung Liga 1 87 % (Schicht 6).
+  - **Deploy Schicht 2** (Matthias 19.12.2026): online 07:45 (`main` 9ee2407, Rücksprung `release/v1.52`); Abbau Schalter `P29` (A-62) online 08:45 (`main` b77d1b9, Rücksprung `release/v1.53`, Fingerabdruck gleich). Weiter mit Schicht 8 Teil 1 nach dem Deploy des UI-Chats.
 - **E2.4 Taktik:**
   - Keine Option mehr als +1,5 Punkte über dem Standard, die beste Kombination höchstens +3 (heute +15,2).
   - Konter über Kreuz bleiben.
   - Tote Wahlen bleiben für R-1 stehen; P-11 ordnet sie neu.
   - Den Deckel `FAM_DZ_MAX`/`TRAP_MAX` ohne Deckel messen. Wird es ohne ihn nicht absurd, fällt er weg (keine Hilfsgröße).
+  - **Spielstile gegen DEL (O-76, Vorschlag, mit Matthias festlegen):** Ein Stil verschiebt die Tore je Spiel (für + gegen) gegenüber Standard um höchstens ≈ ±0,3–0,5 (DEL: echte Streuung der Offenheit ≈ 0,2–0,3; heute 5,3–7,0) und bringt gegen eine gemischte Liga höchstens ≈ ±0,1 Tore Bilanz (heute −0,39 Schnell bis +0,21 Offensiv). Offen und geschlossen soll es geben, Vorteile nur gegen passende Gegner. Messen mit Standard-Taktik als Basis bzw. ≥ 8 Welten, weil die zugelosten Stile das Torniveau einer Liga verschieben. Daten: `t14-daten/taktik/spielstile-gegen-del.md`.
 
 ### 5 Einfrieren
 
@@ -344,7 +377,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 - **Hierher:**
   - B19/B20 (messen in 2a, Anzeige in Schicht 8);
   - B21 nachprüfen;
-  - B22, B23, B24, O-43, O-42;
+  - B22, B23, B24, O-43, O-42, O-76;
   - Rest von O-50;
   - Labor-Teil von O-51;
   - O-60 (2c, dazu 4);

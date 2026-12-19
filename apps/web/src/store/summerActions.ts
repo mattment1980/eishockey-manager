@@ -1,5 +1,5 @@
 import type { Position } from '@ehm/schema';
-import { type MatchResult, ST, type PlanGroup } from '@ehm/core';
+import { ST, type PlanGroup } from '@ehm/core';
 import { commander, type Act } from './types.ts';
 
 /** Eingaben in der Sommerpause (und Nachwuchs, Umschulung, Entlassung) */
@@ -20,7 +20,7 @@ export interface SummerActions {
   removeTest: (id: string) => void;
   coachPlanTests: () => void;
   /** Testspiel austragen (mit Ergebnis aus dem Live-Spiel oder sofort) */
-  playTest: (id: string, result?: MatchResult) => void;
+  playTest: (id: string) => void;
   /** Sommer 2: Saisonfinale, Vorstandssitzung, Medientag, Trainingslager */
   countFanVote: () => void;
   honorFarewell: (playerId: string) => void;

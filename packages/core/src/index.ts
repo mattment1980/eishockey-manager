@@ -29,7 +29,7 @@ export {
 export {
   type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
   aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, formatView,
-  characterStage, hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, psycheView, type PsycheSeen, playerTraitIds, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
+  characterStage, coupleToPsyche, hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, psycheView, type PsycheSeen, playerTraitIds, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
   severance, sponsorWork, staffDemand, staffLevel, staffQualityFor, staffSalary, toggleScoutLeague, traitScore, updateScouting,
 } from './people/index.ts';
 export {
@@ -43,7 +43,7 @@ export {
   type PoachOffer, RINK_LABEL, TEAM_LABEL, UPGRADES, YOUTH_NOTE_IDS, academyAtStandard, academyCost, academyDegree,
   academyDormant, academyIndices, academyReopenFee, aiStrength, basisStrength, basisYear, belowYouthLicence,
   boardingPlaces, buildReady, buildYouthLeagues, canOfferHousing, checkPromises, decideDueApproaches, dropoutChance,
-  ensureBasisLeagues, exceptionalChance, expireTempUps, fillStrength, finishBuilds, finishYouthSeason, focusBlend,
+  ensureBasisLeagues, exceptionalChance, expireTempUps, warnTempUpEnd, fillStrength, finishBuilds, finishYouthSeason, focusBlend,
   focusShare, helperFactor, helpersNeeded, indexLabel, initBasis, loanPerYear, meetsStandard, mothballAcademy, nextBuild,
   nextYouthTeam, noteYouth, orderBuild, pendingApproach, playYouthRounds, poachChance, poachTalent, poolPerYear,
   raiseToStandard, realStars, reopenAcademy, resetTried, resolveApproach, rollApproaches, seedTiers, setFocus, setHelpers,

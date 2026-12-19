@@ -1,4 +1,5 @@
 import type { World, Player, Position, News } from '@ehm/schema';
+import { type Refused, refuseInput } from '../base/index.ts';
 import { summerOf, setSummer } from '../base/index.ts';
 import { overall, ageOn, toDisplay } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
@@ -80,7 +81,9 @@ const setPlans = (world: World, clubId: string, plans: Record<string, string>): 
   world.offseason ? setSummer(world, clubId, (s) => ({ ...s, plans })) : world;
 const plansOf = (world: World, clubId: string | undefined) => ({ ...summerOf(world, clubId).plans });
 
-export function setPlan(world: World, playerId: string, planId: string): World {
+export function setPlan(world: World, playerId: string, planId: string): World;
+export function setPlan(world: World, playerId: string, planId: string): World | Refused {
+  if (!PLANS.some((x) => x.id === planId)) return refuseInput(world);
   const clubId = world.players.find((p) => p.id === playerId)?.contract?.clubId;
   if (!clubId) return world;
   const plans = plansOf(world, clubId);
@@ -89,7 +92,9 @@ export function setPlan(world: World, playerId: string, planId: string): World {
 }
 
 /** Plan für eine ganze Gruppe des Vereins setzen (überschreibt Einzelpläne der Gruppe) */
-export function setGroupPlan(world: World, clubId: string, group: PlanGroup, planId: string): World {
+export function setGroupPlan(world: World, clubId: string, group: PlanGroup, planId: string): World;
+export function setGroupPlan(world: World, clubId: string, group: PlanGroup, planId: string): World | Refused {
+  if (!PLAN_GROUPS.some((g) => g.id === group) || !plansFor(group).some((x) => x.id === planId)) return refuseInput(world);
   const plans = plansOf(world, clubId);
   for (const p of world.players) {
     if (!contractedTo(p, clubId) || groupOf(p) !== group) continue;

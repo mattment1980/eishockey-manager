@@ -1,4 +1,5 @@
 import { traitCount } from '../people/index.ts';
+import { INPUT_MSG, type Refused, refuseInput } from '../base/index.ts';
 import { EVENT_TRAITS } from '../config/events.ts';
 import type { World, Player, Club, ClubSummer } from '@ehm/schema';
 import { staffOfClub, summerOf, setSummer } from '../base/index.ts';
@@ -92,10 +93,11 @@ export function pressQuestions(world: World, clubId: string): { q: PressQuestion
 const updMedia = (world: World, clubId: string, f: (m: ClubSummer['media']) => ClubSummer['media']): World =>
   world.offseason ? setSummer(world, clubId, (s) => ({ ...s, media: f(s.media) })) : world;
 
-export function answerPress(world: World, clubId: string, qId: string, answerId: string): World {
+export function answerPress(world: World, clubId: string, qId: string, answerId: string): World;
+export function answerPress(world: World, clubId: string, qId: string, answerId: string): World | Refused {
   if (!world.offseason || summerOf(world, clubId).media.press[qId]) return world;
   const item = pressQuestions(world, clubId).find((x) => x.q.id === qId);
-  if (!item) return world;
+  if (!item || !item.q.answers.some((a) => a.id === answerId)) return refuseInput(world, INPUT_MSG.unknown);
   const ans = item.q.answers.find((a) => a.id === answerId) ?? item.q.answers.find((a) => a.id === item.q.fallback)!;
   const res = ans.resolve(item.ctx);
   // P-12 Medienliebling im Kader: positive Fan-Wirkung des Pressetermins stärker
@@ -110,8 +112,10 @@ export function answerPress(world: World, clubId: string, qId: string, answerId:
 }
 
 /** Trikotvorstellung: Verkauf zum Saisonstart, Fans, Pflichttermin des Hauptsponsors */
-export function presentJersey(world: World, clubId: string, designId: string): World {
+export function presentJersey(world: World, clubId: string, designId: string): World;
+export function presentJersey(world: World, clubId: string, designId: string): World | Refused {
   if (!world.offseason || summerOf(world, clubId).media.jersey) return world;
+  if (!JERSEYS.some((x) => x.id === designId)) return refuseInput(world);
   const d = JERSEYS.find((x) => x.id === designId) ?? JERSEYS[0];
   const club = clubOf(world, clubId)!;
   const roll = hash01(`trikot:${world.season}:${clubId}`);

@@ -23,7 +23,7 @@ import { addNews, myNews } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { monthsLeft } from './marketRelease.ts';
-import { mayReleaseAuto } from './squadMinimum.ts';
+import { belowMinimumText, keepsMinimum, mayReleaseAuto } from './squadMinimum.ts';
 import { refreshLineup } from '../market/index.ts';
 import { terminationChance } from './restructuring.ts';
 import { creditLineOf } from '../lead/index.ts';
@@ -73,6 +73,7 @@ export function emergencyRelease(world: World, clubId: string, playerId: string,
   const p = world.players.find((x) => x.id === playerId);
   if (!club || !p || !contractedTo(p, clubId)) return { world, error: 'Nicht möglich.' };
   if ((club.lead?.stage ?? 0) < 3 || club.finances.balance >= 0) return { world, error: 'Vertragsauflösungen in der Saison gibt es nur in der Notlage: Hochrechnung unter der Kreditlinie und Konto im Minus.' };
+  if (!keepsMinimum(world, clubId, p)) return { world, error: belowMinimumText() };
   const agreed = !forced && hash01(`notausgang:${p.id}:${world.date.slice(0, 7)}`) < terminationChance(world, p);
   const name = `${p.firstName} ${p.lastName}`;
   if (!forced && !agreed) {

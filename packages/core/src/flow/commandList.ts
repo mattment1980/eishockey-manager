@@ -29,9 +29,9 @@ import { markSiteNotice, mothballVenue, orderGroundsBuild, orderVenueBuild, setG
 import { extendUp, mothballAcademy, orderBuild, poachTalent, reopenAcademy, resolveApproach, sendDown, setBreadth, setEquipment, setFocus, setHelpers, setHousing, setYouthKeep, tempUp } from '../academy/index.ts';
 import { resolvePending } from './eventWeek.ts';
 import { setSeasonPlan } from '../finance/index.ts';
-import { clubOf, contractedTo, toggleImportRelease } from '../base/index.ts';
+import { INPUT_MSG, clubOf, contractedTo, toggleImportRelease } from '../base/index.ts';
 import { prepareMatchday } from './matchday.ts';
-import { submitOffer, withdrawOffer } from '../market/index.ts';
+import { refreshLineup, submitOffer, withdrawOffer } from '../market/index.ts';
 import type { World } from '@ehm/schema';
 import { askPsychologist } from './psychologist.ts';
 import { liftSuspension, setMatchplanP12, suspendPlayer } from './personnel.ts';
@@ -64,11 +64,13 @@ export const COMMANDS = {
   prepareMatchday: worldOnly(prepareMatchday),
   // K-18 Stufe 2: Kooperation und Förderlizenz (Prüfungen in core/youth/coop.ts: eigener Spieler, Fenster, Regeln)
   offerCoop, answerCoop, sendOnLoan, recallLoan,
-  coverLineup, markMagazine, setTraining, setInjuryPlay,
+  // Datum kommt nie von außen: Ersatz für den vorbereiteten Spieltag
+  coverLineup: (w: World, clubId: string) => coverLineup(w, clubId),
+  markMagazine, setTraining, setInjuryPlay,
   // P-12 b5b: Kapitänswechsel mit Wirkung (ohne Schalter wie vorher); Suspendierung
   setMatchplan: setMatchplanP12,
-  suspendPlayer: (w: World, clubId: string, playerId: string, games: number) => (ownsPlayer(w, clubId, playerId) ? suspendPlayer(w, clubId, playerId, games) : w),
-  liftSuspension: (w: World, clubId: string, playerId: string) => (ownsPlayer(w, clubId, playerId) ? liftSuspension(w, clubId, playerId) : w),
+  suspendPlayer: (w: World, clubId: string, playerId: string, games: number) => (ownsPlayer(w, clubId, playerId) ? suspendPlayer(w, clubId, playerId, games) : refuse(w)),
+  liftSuspension: (w: World, clubId: string, playerId: string) => (ownsPlayer(w, clubId, playerId) ? liftSuspension(w, clubId, playerId) : refuse(w)),
   hireStaff,
   releaseStaff: ownStaff(releaseStaff),
   withdrawOffer: (w: World, clubId: string, playerId: string) => withdrawOffer(w, playerId, clubId),
@@ -111,7 +113,8 @@ export const COMMANDS = {
   orderBuild, setHousing, setEquipment, setHelpers, reopenAcademy,
   mothballAcademy: (w: World, clubId: string, kind: 'rink' | 'center') => { const r = mothballAcademy(w, clubId, kind); return r.error ? r : { ...r, world: leadLog(r.world, clubId, 'stilllegung', 'Teil der Akademie stillgelegt') }; },
   tempUp: ownPlayer(tempUp),
-  sendDown: ownPlayer(sendDown),
+  // O-68: zurück in die Akademie → Aufstellung nachziehen (Ersatz oder Meldung „kein Ersatz“)
+  sendDown: (w: World, clubId: string, id: string) => (ownsPlayer(w, clubId, id) ? refreshLineup(sendDown(w, id), clubId) : refuse(w)),
   extendUp: ownPlayer(extendUp),
   setYouthKeep, setFocus, setBreadth,
   recommend: (w: World, clubId: string) => recommend(w, clubId, w.season + 1),
@@ -126,6 +129,8 @@ export interface CommandResult<K extends CommandName = CommandName> {
   error?: string;
   /** Antwort der Regel für die Anzeige (z. B. Reaktion auf ein Vertragsangebot); bei einfachen Eingaben die neue Welt */
   reply: ReturnType<(typeof COMMANDS)[K]> | null;
+  /** nur bei einem abgefangenen Absturz: Fehlertext für Prüfwerkzeuge (Affentest); der Manager sieht `error` */
+  crash?: string;
 }
 export const COMMAND_NAMES = Object.keys(COMMANDS) as CommandName[];
 
@@ -133,7 +138,11 @@ export const COMMAND_NAMES = Object.keys(COMMANDS) as CommandName[];
 export function runCommand<K extends CommandName>(world: World, clubId: string | null, name: K, ...args: CommandArgs<K>): CommandResult<K> {
   const fn = COMMANDS[name] as unknown as ((w: World, clubId: string, ...a: unknown[]) => Out) & { noClub?: boolean };
   if (!clubId && !fn.noClub) return { world, error: 'Kein Verein gewählt.', reply: null };
-  const out = fn(world, clubId ?? '', ...args);
+  // Absturz-Netz (T-14 E1.4): die Prüfung der Werte steht in jeder Eingabe; was sie übersieht, darf den Spielstand nicht treffen
+  let out: Out;
+  try { out = fn(world, clubId ?? '', ...args); } catch (e) {
+    return { world, error: INPUT_MSG.crash, reply: null, crash: String((e as Error)?.stack ?? e).split('\n').slice(0, 3).join(' | ') };
+  }
   const reply = out as ReturnType<(typeof COMMANDS)[K]>;
   if (out && typeof out === 'object' && 'clubs' in out) return { world: out as World, reply };
   const r = out as { world?: World; error?: string };

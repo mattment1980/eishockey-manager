@@ -100,6 +100,8 @@ export const ACADEMY = {
   ROSTER: 23,
   /** temporär hochgezogen: höchstens so viele gleichzeitig, Dauer in Tagen */
   UP_MAX: 3, UP_DAYS: 30,
+  /** Manager: so viele Tage vor Ende des Hochziehens kommt eine Vorwarnung, wenn der Kader danach unter der Mindestbesetzung liegt. Spanne 3–14 (O-68) */
+  UP_WARN_DAYS: 7,
   /** Nachwuchstrainer je Verein (U20, U17, Basis) */
   COACHES: 3,
   /** KI: Jugendkosten-Ziel = Anteil am Etat × Vereinstyp (wie bisher COSTS.YOUTH_*); Ausbau bei Kosten unter UP, Abbau über DOWN */

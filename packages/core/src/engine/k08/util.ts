@@ -17,16 +17,6 @@ export interface Box { rem: number; major: boolean; pid: string }
 export function ausgang(r: number): string {
   return r >= K08.T_BIG ? 'klar_gewonnen' : r >= 0 ? 'gewonnen' : r >= K08.T_CLEAR ? 'verloren' : 'klar_verloren';
 }
-const MM_GRUPPEN: Record<string, [string, string]> = { tempo: ['skating', 'agility'], kraft: ['strength', 'bodyChecking'], technik: ['puckHandling', 'passing'], uebersicht: ['hockeyIQ', 'anticipation'] };
-/** Worin der Angreifer dem Gegenspieler am deutlichsten überlegen ist (Kommentar nennt den Unterschied) */
-export function mmGrund(a: SK, d: SK): string {
-  let best = 'tempo', bv = -Infinity;
-  for (const g in MM_GRUPPEN) {
-    const v = MM_GRUPPEN[g].reduce((s, x) => s + a.v[x] - d.v[x], 0);
-    if (v > bv) { bv = v; best = g; }
-  }
-  return best;
-}
 export function clutch(p: SK): number {
   return (p.traits.has('bigGame') ? K08.CLUTCH_BIG : 0) + (p.traits.has('leader') ? K08.CLUTCH_LEADER : 0) - (p.traits.has('nervenbuendel') ? K08.CLUTCH_NERV : 0);
 }

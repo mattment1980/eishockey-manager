@@ -77,7 +77,7 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
     setLive({ result: p.result, fixture: next, sides: [clubById.get(next.home)!, clubById.get(next.away)!], context: p.context, preview: p.preview!, spectators: p.spectators });
   };
   const bookPaused = (p: PendingLive) => run('day', async () => {
-    await simulate((w) => simDay(w, { [p.fixtureId]: p.result }));
+    await simulate((w) => simDay(w));
     await clearPendingLive();
     setPaused(null);
   });
@@ -114,7 +114,7 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
         subtitle={ser ? `${ser.roundName} · Spiel ${live.fixture.gameNo}` : `Spieltag ${ownRound(comp, club.id, live.fixture.day)}`}
         doneLabel="Zurück zur Woche"
         bookingLabel="Simuliere übrige Spiele …"
-        book={async () => { await simulate((w) => simDay(w, { [live.fixture.id]: live.result })); await clearPendingLive(); }}
+        book={async () => { await simulate((w) => simDay(w)); await clearPendingLive(); }}
         onDone={() => { setLive(null); setPaused(null); }}
         context={live.context}
         preview={live.preview}

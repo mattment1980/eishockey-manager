@@ -5,6 +5,11 @@
 export const PSYCHE = {
   /** Mitte der Skala 1–200: Durchschnitt; darunter geringe, darüber große Ausprägung (R24). Fester Bezugspunkt, keine Stellschraube */
   NEUTRAL: 100,
+  /**
+   * P-29 E1b: Kopplung Spielwert ← Grundeigenschaft beim Erzeugen eines Spielers: Spielwert + Anteil × (Grundeigenschaft − NEUTRAL).
+   * Nervenstärke ← Nervenstärke, Disziplin ← Selbstbeherrschung, Führung ← Führungswille. Nur neue Spieler; Spanne 0–1 (0 = unabhängig wie vor P-29)
+   */
+  COUPLE: { composure: 0.5, discipline: 0.5, leadership: 0.5 } as Record<string, number>,
   /** Streuung je Grundeigenschaft um die Mitte (Standardabweichung, Skalenpunkte); 15–35 (R10). 22 statt 25: sonst hätte jeder Dritte einen extremen Wert (Rauchtest a3) */
   SD: 22,
   /**

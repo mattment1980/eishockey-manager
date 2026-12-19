@@ -3,6 +3,7 @@
  * zweigleisige Stufen (Oberliga Nord/Süd) als ein Wettbewerb mit Staffeln. Hilfen, um für einen Verein
  * Liga, Wettbewerb und Regeln zu finden – überall statt fester „einer Liga“ verwenden.
  */
+import { INPUT_MSG, type Refused, refuseInput } from './input.ts';
 import { clubOf, contractedTo } from './update.ts';
 import type { Club, Competition, Fixture, League, Player, World } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
@@ -203,9 +204,11 @@ export function importSurplus(world: World, clubId: string): { limit: number; im
 }
 
 /** Manager wählt die Ausländer, die beim Ligawechsel gehen (umschalten) */
-export function toggleImportRelease(world: World, clubId: string, playerId: string): World {
+export function toggleImportRelease(world: World, clubId: string, playerId: string): World;
+export function toggleImportRelease(world: World, clubId: string, playerId: string): World | Refused {
   if (!world.offseason) return world;
   const cur = summerOf(world, clubId).importRelease;
+  if (!cur.includes(playerId) && !world.players.some((p) => p.id === playerId && contractedTo(p, clubId))) return refuseInput(world, INPUT_MSG.unknown);
   const importRelease = cur.includes(playerId) ? cur.filter((x) => x !== playerId) : [...cur, playerId];
   return setSummer(world, clubId, (s) => ({ ...s, importRelease }));
 }

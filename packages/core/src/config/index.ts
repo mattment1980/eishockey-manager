@@ -3,7 +3,6 @@
  */
 export * from './engine.ts';
 export * from './k08.ts';
-export * from './pressure.ts';
 export * from './commentary.ts';
 export * from './development.ts';
 export * from './condition.ts';
@@ -33,6 +32,7 @@ export * from './playerState.ts';
 export * from './psyche.ts';
 export * from './p12.ts';
 export * from './p23.ts';
+export * from './duels.ts';
 export * from './grounds.ts';
 export * from './load.ts';
 export * from './camp.ts';

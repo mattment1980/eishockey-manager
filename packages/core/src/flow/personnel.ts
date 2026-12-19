@@ -3,6 +3,7 @@
  * Wirkungen über das Event-Vokabular (Moral, Beziehungen, Bindung, Sperre); Stellschrauben `COACH_CHANGE` (config/market.ts),
  * `PERSONNEL` (config/events.ts). Die Sperre nimmt den Spieler aus der Kabine (`cabinPairs`).
  */
+import { INPUT_MSG, type Refused, isNum, refuseInput } from '../base/index.ts';
 import type { Matchplan, World } from '@ehm/schema';
 import { COACH_CHANGE } from '../config/market.ts';
 import { EVT } from '../config/events.ts';
@@ -17,7 +18,9 @@ import { lageCtx } from './lageEvents.ts';
 const name = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
 
 /** Spieler suspendieren: 1, 3 oder bis auf Weiteres (`EVT.PERSONNEL.UNTIL_FURTHER` Spiele) – raus aus Aufstellung und Kabine */
-export function suspendPlayer(world: World, clubId: string, playerId: string, games: number): World {
+export function suspendPlayer(world: World, clubId: string, playerId: string, games: number): World;
+export function suspendPlayer(world: World, clubId: string, playerId: string, games: number): World | Refused {
+  if (!isNum(games, 1)) return refuseInput(world, INPUT_MSG.number);
   const p = squadOf(world, clubId).find((x) => x.id === playerId);
   if (!p || p.suspended > 0) return world;
   const n = Math.max(1, Math.min(EVT.PERSONNEL.UNTIL_FURTHER, Math.round(games)));

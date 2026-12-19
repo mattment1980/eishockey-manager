@@ -35,7 +35,7 @@ export function LiveTestMatch({ live, onClose }: { live: LiveTest; onClose: () =
       playoff={false}
       subtitle={`Testspiel · ${formatDate(live.t.date, true)}`}
       doneLabel="Zurück zur Sommerpause"
-      book={async () => { await playTest(live.t.id, live.result); await clearPendingLive(); }}
+      book={async () => { await playTest(live.t.id); await clearPendingLive(); }}
       onDone={onClose}
       context={context}
       preview={live.preview}
@@ -107,7 +107,7 @@ export function TestGames({ onLive }: { onLive: (l: LiveTest) => void }) {
                 ) : due ? (
                   <span className="test-actions">
                     <button className="btn primary small" disabled={!!busy} onClick={() => playLive(t)}>{busy === t.id ? 'Lade …' : paused?.fixtureId === t.id ? 'Fortsetzen' : 'Live'}</button>
-                    <button className="btn small" disabled={!!busy} onClick={() => { if (paused?.fixtureId === t.id) { playTest(t.id, paused.result); void clearPendingLive(); setPaused(null); } else playTest(t.id); }}>Sofort</button>
+                    <button className="btn small" disabled={!!busy} onClick={() => { if (paused?.fixtureId === t.id) { playTest(t.id); void clearPendingLive(); setPaused(null); } else playTest(t.id); }}>Sofort</button>
                   </span>
                 ) : (
                   <span className="test-actions"><span className="muted small">später</span><button className="btn ghost small" onClick={() => removeTest(t.id)} aria-label="Testspiel absagen">Absagen</button></span>

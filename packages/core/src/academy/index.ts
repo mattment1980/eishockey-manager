@@ -2,7 +2,7 @@
 export {
   BREADTH_LABEL, type BuildKind, CENTER_LABEL, EQUIPMENT_LABEL, FOCUS_LABEL, HOUSING_LABEL, RINK_LABEL, TEAM_LABEL,
   YOUTH_NOTE_IDS, academyCost, academyDormant, academyIndices, academyReopenFee, basisStrength, basisYear, buildReady,
-  coachOf, dropoutChance, exceptionalChance, expireTempUps, extendUp, finishBuilds, focusBlend, focusShare, helperFactor,
+  coachOf, dropoutChance, exceptionalChance, expireTempUps, extendUp, warnTempUpEnd, finishBuilds, focusBlend, focusShare, helperFactor,
   helpersNeeded, indexLabel, initBasis, loanPerYear, mothballAcademy, nextBuild, nextYouthTeam, noteYouth, orderBuild,
   poolPerYear, reopenAcademy, sendDown, setBreadth, setEquipment, setFocus, setHelpers, setHousing, setYouthKeep,
   talentIndex, teamDevFactor, tempUp, u15Bonus, upCount, updateReputation, youthAge, youthBelowMinimum, youthCoaches,

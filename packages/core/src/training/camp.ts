@@ -1,4 +1,5 @@
 import type { World, Player, ClubSummer, ShortCamp } from '@ehm/schema';
+import { INPUT_MSG, type Refused, isDay, isInt, isNum, refuseInput } from '../base/index.ts';
 import { summerOf, setSummer } from '../base/index.ts';
 import { hash01, addDays, daysBetween, fixturesOfClub, isHuman, myNews } from '../base/index.ts';
 import { COND } from '../config/condition.ts';
@@ -84,7 +85,11 @@ export function campBlocked(world: World, clubId: string, start: string, days: n
 }
 
 /** Trainingslager buchen: Camp, erster Tag, Dauer (1–14 Tage, innerhalb des Fensters); nach dem Start nicht mehr änderbar */
-export function bookCamp(world: World, clubId: string, id: string, start: string, days: number): World {
+export function bookCamp(world: World, clubId: string, id: string, start: string, days: number): World;
+export function bookCamp(world: World, clubId: string, id: string, start: string, days: number): World | Refused {
+  if (!CAMPS.some((x) => x.id === id)) return refuseInput(world);
+  if (!isDay(start)) return refuseInput(world, INPUT_MSG.date);
+  if (!isNum(days, 1, CAMP.MAX_DAYS)) return refuseInput(world, INPUT_MSG.number);
   const d = Math.max(1, Math.min(CAMP.MAX_DAYS, Math.round(days)));
   if (campBlocked(world, clubId, start, d)) return world;
   return upd(world, clubId, (c) => ({ ...c, choice: campDef(id).id, start, days: d, weeks: d > 7 ? 2 : 1 }));
@@ -191,9 +196,11 @@ export function campEventView(world: World, clubId: string, id: string) {
   return { ev, ctx, state: st };
 }
 
-export function answerCampEvent(world: World, clubId: string, id: string, answerId: string): World {
+export function answerCampEvent(world: World, clubId: string, id: string, answerId: string): World;
+export function answerCampEvent(world: World, clubId: string, id: string, answerId: string): World | Refused {
   const v = campEventView(world, clubId, id);
   if (!v || v.state.result) return world;
+  if (!v.ev.answers.some((a) => a.id === answerId)) return refuseInput(world);
   const ans = v.ev.answers.find((a) => a.id === answerId) ?? v.ev.answers.find((a) => a.id === v.ev.fallback)!;
   const res = ans.resolve(v.ctx);
   const w = applyEffects(world, clubId, res.effects, v.ctx);
@@ -255,6 +262,8 @@ export function nextShortCampSlot(world: World, clubId: string, within = 70): { 
 /** Eingabe: Kurz-Trainingslager buchen (Art, erster Tag, Dauer); bezahlt und wirksam wird es am ersten Tag */
 export function bookShortCamp(world: World, clubId: string, kind: ShortCamp['kind'], start: string, days: number): { world: World; error?: string } {
   if (!SHORT_CAMPS.some((c) => c.id === kind)) return { world, error: 'Unbekanntes Lager.' };
+  if (!isDay(start)) return refuseInput(world, INPUT_MSG.date);
+  if (!isInt(days, 1)) return refuseInput(world, INPUT_MSG.number);
   const why = shortCampBlocked(world, clubId, start, days);
   if (why) return { world, error: `Kurz-Trainingslager nicht möglich: ${why}.` };
   return { world: updateClub(world, clubId, (c) => ({ ...c, shortCamps: [...(c.shortCamps ?? []), { season: world.season, kind, start, days }] })) };

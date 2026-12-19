@@ -210,6 +210,7 @@ export function Lineup({ nav }: { nav?: ReactNode }) {
   if (!club || !plan) return null;
 
   const dressed = dressedSet;
+  const own = new Set(players.map((p) => p.id));
   const imports = [...dressed].filter((id) => isImport(byId.get(id)!, 'DE')).length;
   const bench = players.filter((p) => !dressed.has(p.id)).sort((a, b) => cur(b) - cur(a));
   // K-18: gemeinsame Prüfung (Ausländer + Pflichtplätze junger Deutscher); Auffüllen aus der Akademie nur über der Lizenzschwelle
@@ -229,7 +230,9 @@ export function Lineup({ nav }: { nav?: ReactNode }) {
 
   const pick = (slot: Slot, label: string, list: Player[], rate: Rate = overall) => {
     const id = get(plan, slot);
-    const p = byId.get(id);
+    // O-68: Abgang ohne Ersatz steht noch im Plan, gehört aber nicht mehr zum Kader – Platz als frei zeigen
+    const gone = byId.get(id) && !own.has(id) ? byId.get(id) : undefined;
+    const p = gone ? undefined : byId.get(id);
     const key = slotKey(slot);
     const sp = slotPos(label);
     const base = (o: Player) => (sp ? slotRating(o, sp) : rate(o));
@@ -258,7 +261,7 @@ export function Lineup({ nav }: { nav?: ReactNode }) {
             <FitnessBar value={freshOf(p.condition)} />
             <LoadLevelButton p={p} />
           </div>
-        ) : <span className="muted">–</span>}
+        ) : gone ? <span className="slot-gone" data-tip="Im Kader ist niemand mehr frei. Am Spieltag füllt der Co-Trainer die Lücke notfalls mit der 4. Reihe oder dem Nachwuchs. Zieh einen Nachwuchsspieler hoch oder verpflichte einen Vereinslosen.">frei – {gone.lastName} hat den Verein verlassen</span> : <span className="muted">–</span>}
         <select className="slot-swap" value={id} onChange={(e) => drop(e.target.value, slot)} aria-label={`${label} wählen`} data-tip="Spieler aus Liste wählen">
           {list.map((o) => <option key={o.id} value={o.id}>{opt(o)}</option>)}
         </select>
