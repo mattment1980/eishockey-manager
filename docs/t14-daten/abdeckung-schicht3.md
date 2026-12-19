@@ -1,6 +1,6 @@
 # T-14 Schicht 3 – Abdeckungsliste (Entwurf)
 
-Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13. Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
+Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30). Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
 oder eine Zahl, die der Spieler sieht. Jede Zeile bekommt eine Kennzahl mit **DEL-/DEL2-Band**, ein **Designziel von Matthias**
 (beschlossen, z. B. R21/R23, P-25) oder Matthias' Entscheidung **„ohne Ziel“**. Gegenprüfung: `abdeckung-schicht3-pruefung.md` (Auftrag `docs/t14-abdeckung-pruefauftrag-schicht3.md`).
 **Funde der Gegenprüfung:** ohne Entscheidung eingearbeitet (F2, F5–F7, F12-Zuordnung, L2, L7, L14, L16–L18, B-a–B-d, Abschnitt C); offen sind die Punkte in Abschnitt G. A24 (O-61) bleibt am Haltepunkt. **Noch nichts gerechnet.**
@@ -21,7 +21,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | A3 | Torhüter-Tagesform | `STATE.G_*`, `G_DAYFORM_SD`; Umrechnung `K08.K_G` in `goalieStatePoints` (B-34) | Wirkung top gegen normal; Fangquote je Torhüter über die Saison | 0,25 (Design); Streuung Fangquote offen (G5, L4) | Design | – | Z, W |
 | A4 | Chemie im Zusammenspiel | `CHEM`, `CHEM_START`, `CHEM_TRAITS`, `TRAIN.CHEM`, `CHEM_CAP`; Eingang Lager `CAMP`, `CAMP_VALUES`, `SHORT_CAMP_VALUES` (F2) | Wirkung top gegen normal; Verlauf über die Saison | 0,24 (P-22); Verlauf ohne Ziel (E3.6) | Design | – | Z, W |
 | A5 | Tank im Spiel (Ermüdung je Schicht, Bank, Pause) | `TANK.*`, `COND.DRAIN_*`, `OVERLOAD_*` | Leistung 3. Drittel gegen 1. Drittel; 4. Reihe gegen 1. Reihe (A-54) | ohne Ziel (E3.4) – Plausibilität: spätes Drittel und Vielspieler sichtbar müder, kein Einbruch. **Maß der Plausibilität** (L7): Richtwert aus `TANK`/P-22, Vielspieler −5 bis −8, vierte Reihe −1 bis −2 | ohne Ziel | – | L |
-| A6 | Spielmoral (Momentum, Rückenwind) | `MOOD.*` | Wirkung im Spiel | ohne Ziel (in Schicht 2 A20 geprüft); Plausibilität offen (L15, mit G1) | – | – | – |
+| A6 | Spielmoral (Momentum, Rückenwind) | `MOOD.*` | Wirkung im Spiel | ohne Ziel (in Schicht 2 A20 geprüft); Plausibilität über A30 (Psycho, Charakter-Schwellen) | – | – | – |
 | A7 | Gesamtabstand nominell (Labor neutral) gegen real (Welt) | alles aus A-I und A-II | p1 Welt minus p1 Labor (K3.6) | 2–4 Punkte | Design (E2.2) | Welt 64,4 / Labor 65,0 (S2final) → ≈ 0 | W + L |
 
 ### A-II Dynamik des Zustands über die Saison
@@ -39,6 +39,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | A16 | Bindung, Fanliebling, Wechselwunsch aus der Moral | `BOND.*`, `FAN_FAV.*`, `TROUBLE.*` | Fanlieblinge je Verein; Wechselwünsche | 0–2 (R21); Wechselwünsche → Schicht 5, Grundlinie hier offen (F11, O-65) | Design / andere Schicht | ~1 % (P-12) | W |
 | A17 | Gegenmittel (Einzelgespräch, Psychologe, Coach, Event, Suspendierung, Pressekonferenz) | `EVT.TALK/PSY/PRESS`, `PSYCH_STAFF`, `COACH_CHANGE` | Nutzung durch die KI je Saison; Wirkung | ohne Ziel (E3.6) | ohne Ziel | – | W |
 | A18 | Vorstand und Trainer in der Krise | `BOARD_STREAK`, `COACH_FIRE.*`, `COACH_CHANGE.*` | Trainerentlassungen je Liga und Saison | ohne Ziel (E3.3) | ohne Ziel | 1–2 (P-12) | W |
+| A30 | Wirkung der Züge auf den Zustand (F4, L15) | (a) eingeschaltet (E3.7): `MOOD.PSYCHO_INTIMIDATE` 0 → 10, `INJ.OPFER_PER_BLOCK` 0 → 0,08, `K08.OPFER`/`OPFER_PK` 1 → 1,3 (Engine, gehört zum Zug Opferbereit); (b) `MOOD.TRAIT_SHIFT`, `SHIFT_LEADER`, `SHIFT_MOTIVATOR`, `COND_TRAITS`, `TRAIN_TRAITS` | (a) Wirkung im Labor: Stärkepunkte Psycho auf dem Eis; Blocks und Verletzungen je Opferbereitem; A27 unverändert grün. (b) Wirkung je Zug in Stärkepunkten | (a) Zielwerte aus `config/` (Psycho 10, Opferbereit 1,3 / 0,08); (b) ohne Ziel – Maß der Plausibilität: kein Zug wirkt stärker als die Größe Form (0,24) | (a) Design (E3.7); (b) ohne Ziel (E3.7) | – (heute (a) ohne Wirkung) | Z (je Zug ein Fall in M3a), W |
 
 ### A-III Belastung, Fitness, Verletzungen (P-25)
 
@@ -115,7 +116,8 @@ Entfällt (E3.2): Schicht 3 prüft gegen Designziele und Plausibilität, nicht g
 - Serien (A20), Vielspieler (A22), Trainerentlassungen (A18), Verteilung von Form und Moral (A8, A9) in den Bericht.
 - P-25-Zahlen aus `lab/load.ts` (F12) in den Standardbericht.
 - Varianten im Welt-Lauf: „Zustand 0“ (A28), „KI ohne Steuerung“ (A23), „P-12 aus“ (A29), Würfel gegen Engine gepaart (A26).
-- Neue Messfühler aus G1–G4: folgen nach den Entscheidungen.
+- Labor-Fälle je Zug (A30) in M3a; Zähler Blocks und Verletzungen je Opferbereitem.
+- Neue Messfühler aus G2–G4: folgen nach den Entscheidungen.
 
 ## F Ketten (Ergebnistabellen je Kette, L17)
 
@@ -123,7 +125,7 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 
 | Kette | Zeilen | Querbezug |
 |---|---|---|
-| **Größe** | A1–A4, A7, A26, A28, F9 | Labor-Ziel aus K3.6 (E2.2) |
+| **Größe** | A1–A4, A7, A26, A28, A30, F9 | Labor-Ziel aus K3.6 (E2.2) |
 | **Kopplung Erfolg ↔ Zustand** | A8, A9, A12, A13, A20, A29, F1 | O-52, O-60; Zielkonflikt „Größe gegen Abstand“ (Testkonzept Schicht 3, Abschnitt 4) |
 | **Kabine** | A10, A11, A14, A16, A17, F10, F11, F13 | O-54, O-65 |
 | **Belastung** | A19, A21–A25, F2, F6, F8, F12 | O-59, O-61, A-54; „Reihenchemie nach Rotation“ (laut P-25-Messlauf nicht gemessen) |
@@ -140,7 +142,7 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 
 | # | Thema | Funde |
 |---|---|---|
-| G1 | Zugwirkungen mit Startwert 0 bzw. ungeeicht: Zielwert aus `config/` oder ohne Ziel | F4, L15 |
+| G1 | ✓ entschieden (E3.7) → A30 | F4, L15 |
 | G2 | Sommerpause und Zahlen in der Logik: Umzug nach `config/` (reiner Umbau) vor dem ersten Lauf; Ziel für den Zustand zum Saisonstart | F1, Gegenprüfung Abschnitt 4 |
 | G3 | Neue Zeilen: Designziel oder ohne Ziel | F2, F3, F8–F14 |
 | G4 | Definitionen Kippen, „gut gebaut“, Euphorie | L12, L13 |
