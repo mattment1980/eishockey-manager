@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-
+| Begleit-Chat T-14 | Doku/Recherche | O-81 | Statistik-Abgleich DEL (Recherche, Auswertung vorhandener Laufdaten, kein Code) | main | 19.12.2026 10:40 |
