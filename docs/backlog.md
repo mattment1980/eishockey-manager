@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-19). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-31, K-20, I-63, B-35, A-69, O-84, T-16.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-31, K-20, I-63, B-35, A-70, O-84, T-16.
 
 ## Releases
 
@@ -137,6 +137,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-66** Live-Spiel zählt Breakout, Eintritte, Dump-ins selbst aus den Ereignissen (web/live.ts) statt aus der Teamstatistik der Engine (record.ts); Puckverluste gibt es nur in live.ts · S · B — Schicht 9: Anzeige auf die Engine-Zahlen umstellen, Puckverluste in die Teamstatistik übernehmen; bis dahin gleicht der Statistik-Bericht beide ab (E-C2) *(Claude)*
   - **A-67** Spielbericht zeigt jede Strafe als „2 Min.“, auch 5-Minuten- und 2+2-Strafen (Schema pens speichert keine Dauer) · S · B — Schicht 9: Dauer der Strafe im Spielergebnis speichern und anzeigen *(Claude)*
   - **A-68** Aussetzer des Torhüters: Faktor (165 − MOD_REF) / 50 mit Zahlen direkt in play.ts ist immer 0,5 – Konstante ohne Spielerwert, gehört benannt nach config/k08.ts (LAPSE) · S · B — Schicht 2: als reiner Umbau in LAPSE einrechnen (Fingerabdruck gleich), zusammen mit dem nächsten Engine-Umbau *(Claude)*
+  - **A-69** Vereinslogos als Daten im Import: optionales Feld crest (kleines WebP) am Verein, crestImage() nimmt es vor der eingebauten Vorlage; Logos stehen nur in der lokalen Import-Datei, das Spiel enthält keine echten Marken (Anlass: Import-Datensatz echte Ligen 2026/27, 54 SVG-Logos) · S · B — Nach T-14 Schicht 3 einschieben (Matthias 19.12.2026): Schema-Feld + SCHEMA_VERSION, crestImage(), Bauskript tmp-import um Logos (SVG → WebP) erweitern, Datensatz neu bauen; check:full --umbau (Fingerabdruck gleich); Deploy nur auf „Deploy“ *(Claude)*
   - **O-75** Wirkungskarte gegen Messung Sturm (Nacht 1b): Disziplin fehlt in der Karte (Strafen, gemessen ≈ 6 % Anteil), Laufen ≈ 2× und Spielintelligenz ≈ 1,4× überschätzt; Rest innerhalb ± 2 Punkte Anteil · S · B — Schicht 2a: Karte um Strafen ergänzen, Konter-Hebel und Mismatch prüfen; bis dahin bei diesen Werten die Abweichung mitdenken *(Claude)*
   - **B-28** Abstürze bei Eingaben mit ungültigen Werten: setStadiumOptions(null), setBrake mit ungültigem Datum · 1a: dazu setBusiness (TypeError office) · S · B? ✔ — online seit 17.12.2026 (Deploy Schicht 1, main f27650a, Rücksprung release/v1.51) *(Claude)*
   - **O-34** K-18 Sichtung (3 × 6, gewürfelt): Liga 3 mit K-18 etwas mehr Vereine in Eskalationsstufe 2 (6,1 gegen 5,4) und mehr Transfersperren (1,8 gegen 0,3 %); Aufsteiger hält die Klasse in Liga 1 nur 33 % (5 von 15, mit Abgang 19: 60 % – vermutlich Rauschen) · S · B? — T-14 Schicht 6 (docs/t14-testkonzept.md) · bisher: im Lauf 8 × 15 der Stufe 2 (Stand „Stufe-2-Schalter aus“) bestätigen; Gegenprobe mit K18.SEASON_AGE aus *(Claude)*
