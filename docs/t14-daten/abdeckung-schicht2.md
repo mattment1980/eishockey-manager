@@ -71,12 +71,12 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor (`simlab spiel`), **S** S
 - **E-A3 Strafen:** Ziel auf kleine Strafen je Team (3,4–4,0 DEL / 3,6–4,0 DEL2), Strafminuten gesamt nur Info.
 - **E-A4 Ohne öffentliche Daten** (Checks, xG, PDO, Breakout/Eintritte/Dump-ins/Puckverluste/Zonenzeit, Noten/Sterne, Ticker, Charakterzüge): ohne Ziel, Werte werden gezeigt und nur auf Plausibilität geprüft.
 
-**Noch offen:**
+- **E-A5 DEL erheben** (`statistik-del.md` Abschnitt 5): Bullys je Spiel 57–60 (A11), Penaltyschießen 6–11 % (A22, Liga 1), Eiszeit Liga 1 Stürmer Top 20–22 / Median 16–16,5 min, Verteidiger Top 24–26 / Median 18,5–19,5 min (A24), Zu-null-Spiele 5–6 % der Torhüter-Spiele (B13). Tore ins leere Tor (A21) und Tore je Drittel (B11) sind nicht erhebbar → ohne Ziel, Plausibilität.
+- **E-A6 ohne Datenquelle:** Icing/Abseits (A12), Siege nach Rückstand (A17), Tore je Reihe (B17) → ohne Ziel, Plausibilität.
 
-- Zeilen, die sich aus DEL-Daten erheben ließen: Bullys je Spiel (A11), Penaltyschießen Liga 1 (A22), Eiszeit Liga 1 (A24), Zu-null-Spiele (B13), Tore ins leere Tor (A21), Tore je Drittel (B11).
-- Zeilen ohne Datenquelle: Icing/Abseits (A12), Siege nach Rückstand (A17), Tore je Reihe (B17).
+Damit hat jede Zeile ein Band oder die Entscheidung „ohne Ziel“. Nächster Schritt: Gegenprüfung durch einen frischen Begleit-Chat (`docs/t14-abdeckung-pruefauftrag.md`).
 
 ## D Werkzeug und Laufbudget (für Schritt 4)
 
 1. **Statistik-Bericht fehlt:** Schussversuche, Blocks, Vorlagen, Scorer-Verteilung, Überzahl, Eiszeit werden heute nirgends regelmäßig ausgewertet. Vorschlag: der Welt-Lauf (`simlab`) schreibt sie aus der Ligastatistik der Saisons mit (Labor-Werkzeug, Fingerabdruck gleich); dann misst **ein** Standardbericht alle Zeilen aus A und B.
-2. Die Bänder stehen in `packages/data/src/lab/analyse.ts` (Gruppe „Spielstatistik“, `t14-runde`); bis das Werkzeug da ist, zeigen sie „keine Daten“.
+2. Die Bänder stehen in `packages/data/src/lab/analyse.ts` (Gruppe „Spielstatistik“, 26 Zeilen, `t14-runde` 4b34385); bis das Werkzeug da ist, zeigen sie „keine Daten“.
