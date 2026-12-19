@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude Runde-Chat T-14 | Messung (Laptop) | T-14 (Schicht 2) | Wechselwirkungs-Check Q2 nach Schicht 2 (Welt 8 × 6, ≈ 35 min), kein Code | – | 19.12.2026 08:58 |
