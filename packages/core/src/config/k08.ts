@@ -126,7 +126,7 @@ export const K08 = {
   BO_TURN_PTS: 3, BO_DEEP_PTS: 7, RUSH_PTS: 6, ENTRY_PTS: 2, ENTRY_BIG_PTS: 4, DUMP_PTS: 0,
   /** Falle je Forecheck-System (Zuschlag Abwehr in der neutralen Zone) */
   TRAP: { '1-2-2': 0, '2-1-2': -0.1, leftWingLock: 0.4, '1-3-1': 0.5 } as Record<string, number>,
-  TRAP_DUMP: -0.1,
+  TRAP_DUMP: -1, // Dump and Chase kontert die Trap (leftWingLock, 1-3-1); T-14 E2.32, vorher −0,1
   FC_INT: { passive: -0.3, normal: 0, aggressive: 0.3 } as Record<string, number>,
   GAP: { tight: 0.2, medium: 0, loose: -0.2 } as Record<string, number>,
   /**

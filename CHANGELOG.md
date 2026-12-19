@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 19.12.2026 T-14 E2.32 (Matthias): `K08.TRAP_DUMP` −0,1 → −1,0 – Dump and Chase kontert die Trap-Systeme leftWingLock und 1-3-1 (vorher ohne Konter). Messung −0,7: dump gegen leftWingLock 53,2 %, gegen 1-3-1 54,4 %; gegen 1-2-2/2-1-2 ohne Wirkung.
 - 18.12.2026 T-14 E2.31 (Matthias): Bedrängnis `press.def` je 0,25 Stellungsspiel, Stockcheck, Körpercheck, Blocken (vorher 0,4/0,3/0,3 ohne Blocken) – Blocken stellt die Schussbahn zu; Karte Abwehr-Blocken 1,4 → 6,9 %. Torhüter-Nervenstärke `DUELS.M_G.composure` 0,6 → 0,3 (gemessen 11 %, Soll klein).
 - 18.12.2026 T-14 O-50 (Matthias): Deckel `K08.FAM_DZ_MAX` und `K08.TRAP_MAX` (1,2) entfernt – griffen ab Eingespieltheit 88, in gespielten Saisons bei allen Teams (89–97), und schluckten den Taktikfuchs. Dafür `FAM_DZ_SPAN` und `TRAP_SPAN` 40 → 44: Eingespieltheit 93 ergibt wie bisher 1,2 (89 → 1,11, 97 → 1,30).
 - 18.12.2026 T-14 E2.28 (Matthias): Spielstand-Effekt – wer mit 3+ Toren führt, stellt auf langsames Tempo (`K08.LEAD_SLOW_FROM` 3, neu) und nimmt Einsatz nur noch im Angriff heraus (`K08.LEAD_RELAX_DEF` 0, neu; vorher wie Angriff 0,04). Anrennen des Zurückliegenden bleibt. Liga 1: 10+ 10,9 → 8,9 %, Verlängerung 18,5 → 20,1 %, 1 Tor Unterschied 42,6 → 43,9 %, Tore 6,12 → 6,05.
