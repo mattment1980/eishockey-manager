@@ -1,6 +1,6 @@
 # T-14 Schicht 3 – Abdeckungsliste (Entwurf)
 
-Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30); E3.8 (G2, 19.12.) Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/` (A-71, reiner Umbau vor dem ersten Lauf); Zustand zum Saisonstart mit Designziel (A31); E3.9 (G3, 19.12.) neue Zeilen A32–A39 und F12-Ziele wie vorgeschlagen. Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
+Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30); E3.8 (G2, 19.12.) Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/` (A-71, reiner Umbau vor dem ersten Lauf); Zustand zum Saisonstart mit Designziel (A31); E3.9 (G3, 19.12.) neue Zeilen A32–A39 und F12-Ziele wie vorgeschlagen; E3.10 (G4, 19.12.) Definitionen Kippen, Zurück, gut gebaut, Euphorie (Abschnitt E). Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
 oder eine Zahl, die der Spieler sieht. Jede Zeile bekommt eine Kennzahl mit **DEL-/DEL2-Band**, ein **Designziel von Matthias**
 (beschlossen, z. B. R21/R23, P-25) oder Matthias' Entscheidung **„ohne Ziel“**. Gegenprüfung: `abdeckung-schicht3-pruefung.md` (Auftrag `docs/t14-abdeckung-pruefauftrag-schicht3.md`).
 **Funde der Gegenprüfung:** ohne Entscheidung eingearbeitet (F2, F5–F7, F12-Zuordnung, L2, L7, L14, L16–L18, B-a–B-d, Abschnitt C); offen sind die Punkte in Abschnitt G. A24 (O-61) bleibt am Haltepunkt. **Noch nichts gerechnet.**
@@ -32,8 +32,8 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | A9 | Moral aus Eiszeit, Rolle, Ergebnissen | `MORALE.*`, `MORALE_MIDDLE.*`, Untergrenze Moral (nach A-71); weitere Quellen (F5): `CAPTAIN_PICK`, `THREE_STARS.MORALE_FIRST`, Auszeichnungen (`AWARDS` nach A-71), `COACH_CHANGE.BOOST`; Training (F7): `TRAIN.HARD2/HARD3`, `CRAMMED_MORALE`, `INDIV_MORALE`, `INTENSITY.*.morale`, `TRAIN_TRAITS.schleifer`, `COACH_INTENSITIES`; Eingang Lager (F2) `CAMP_VALUES`, `SHORT_CAMP_VALUES`; Eingang Betrieb (F6) `DEGRESSIVE.TRAVEL_MORALE`, `EQUIPMENT_MORALE` | Verteilung der Moral; Anteil Team-Spieltage mit Top-Zustand (K3.3) | Verteilung ohne Ziel (E3.6; **ersetzt** R21 „Moral-Verteilung passend zur Nacheichung von P-22“, L2); ≤ 10 % Top | Design | – | W |
 | A10 | Kabine: Beziehungen, Lager, Außenseiter (Unruhestifter A36) | `REL.*`, `REL_MATRIX`, `CABIN.*` | Freundschaften, Feindschaften, beste Freunde je Verein; Lager je Vereins-Saison (K3.5) | R21: einige Freundschaften, 1–2 Feindschaften, 0–2 beste Freunde; Lager ≈ 4 von 28 | Design (R21, O-54) | P-12-Rauchtest | W |
 | A11 | Kabinenstimmung | `CABIN`, `MORALE_MIDDLE` | Team-Wochen mit Extremen > +80 / < −80 (K3.4) | ≤ 5 % | Design (R21) | – | W |
-| A12 | Ruhe im Verein (Kabine, Umfeld, Führung, Geld) | `CALM.*`, `CALM_LOG`, `LAGE.*` | Kippende Vereine je Liga und Saison; gut gebaute kippen; Erholung (K3.8); Abwärtsspirale ohne Ausweg (O-53) | 1–2; < 10 %; > 70 % zurück (Definitionen G4) | Design (R21) | – | W |
-| A13 | Euphorie | `CALM`, `MORALE`, `FORM_EXP` (Bremsen R23) | Häufigkeit, Dauer (K3.9) | kommt vor, hält selten eine Saison (Definition G4) | Design (R23) | – | W |
+| A12 | Ruhe im Verein (Kabine, Umfeld, Führung, Geld) | `CALM.*`, `CALM_LOG`, `LAGE.*` | Kippende Vereine je Liga und Saison; gut gebaute kippen; Erholung (K3.8); Abwärtsspirale ohne Ausweg (O-53) | 1–2; gut gebaute < 10 % der Kipper; > 70 % zurück (Definitionen E3.10, Abschnitt E) | Design (R21) | – | W |
+| A13 | Euphorie | `CALM`, `MORALE`, `FORM_EXP` (Bremsen R23) | Häufigkeit, Dauer (K3.9) | kommt vor: ≥ 1 Phase je Liga und Saison (Mittel); hält selten: ≤ 20 % der Phasen ≥ 20 Wochen (E3.10) | Design (R23; Zahlen E3.10) | – | W |
 | A14 | Anlässe und Ereignisse (Kabine, Züge, Lage, Privates) | `EVT.*`, `LAGE.*`, `EVENT_TRAITS` | Events je Verein und Monat (K3.5) | 1–3 | Design (R21) | – | W |
 | A15 | Charakter und Psyche (Grundeigenschaften, Reifen, Verschiebung) | `PSYCHE.*`, `PSYCHE_SHIFT.*`, `TRAITS` | Verteilung der Züge, Veränderung je Saison | ohne Ziel (E3.6; über die Jahre Schicht 7); Häufigkeit bei der Erzeugung siehe G5 (L1) | ohne Ziel | – | W |
 | A16 | Bindung, Fanliebling, Wechselwunsch aus der Moral | `BOND.*`, `FAN_FAV.*`, `TROUBLE.*` | Fanlieblinge je Verein; Wechselwünsche | 0–2 (R21); Wechselwünsche → Schicht 5, Grundlinie A37 | Design / andere Schicht | ~1 % (P-12) | W |
@@ -129,7 +129,11 @@ Entfällt (E3.2): Schicht 3 prüft gegen Designziele und Plausibilität, nicht g
 - Varianten im Welt-Lauf: „Zustand 0“ (A28), „KI ohne Steuerung“ (A23), „P-12 aus“ (A29), Würfel gegen Engine gepaart (A26).
 - Labor-Fälle je Zug (A30) in M3a; Zähler Blocks und Verletzungen je Opferbereitem.
 - Neue Zeilen A32–A39 in den Bericht: Lager je Verein und Verletzungen im Lager (A32), Eingespieltheit je System (A33), Platzhalter-Spiele (A34), Rasterstufen der Startwelt (A35, ohne Lauf), Unruhestifter und Auflösungen (A36), Wechselwünsche je Verein (A37), Median Kabinenstimmung (A38), Serien Außenseiter mit besserem Zustand (A39).
-- Neue Messfühler aus G4: folgen nach der Entscheidung.
+- **Definitionen A12/A13 (E3.10)**, Messfühler auf Basis `p12-rauchtest`:
+  - **Kippen:** Ruhe im Verein < −40 an ≥ 6 Wochen in Folge (R21; Schwelle aus dem Rauchtest).
+  - **Zurück:** Ruhe > −10 am 1. Spieltag der nächsten Saison (R21); „binnen 8 Wochen über −10“ läuft als Information mit.
+  - **Gut gebaut** (Messgruppe, keine Spielwirkung): zu Saisonbeginn Finanzen Stufe ≤ 1, ≥ 1 Leader im Kader und ≤ 2 Spieler mit Egoist, Diva oder Intrigant (R21 „Struktur“, R23). Anteil an allen Vereinen vorab an der Startwelt prüfen; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig → Matthias melden.
+  - **Euphorie:** Ruhe > +40 an ≥ 6 Wochen in Folge (Spiegel zum Kippen, R23); Dauer je Phase.
 
 ## F Ketten (Ergebnistabellen je Kette, L17)
 
@@ -158,6 +162,6 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 | G1 | ✓ entschieden (E3.7) → A30 | F4, L15 |
 | G2 | ✓ entschieden (E3.8) → A31, Umzug A-71 | F1, Gegenprüfung Abschnitt 4 |
 | G3 | ✓ entschieden (E3.9) → A32–A39, F12 in A19/A21/A22 | F2, F3, F8–F14 |
-| G4 | Definitionen Kippen, „gut gebaut“, Euphorie | L12, L13 |
+| G4 | ✓ entschieden (E3.10) → A12, A13, Abschnitt E | L12, L13 |
 | G5 | Ziele je Liga, Quellen, Formalien | L1, L3–L6, L8–L11 |
 | G6 | Laufbudget | L19 |
