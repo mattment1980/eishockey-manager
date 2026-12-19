@@ -4,7 +4,8 @@
  */
 import type { Acc, LoadLg, StreakLg, Tier } from './load.ts';
 import type { GroundsLg } from './grounds.ts';
-export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg; grounds?: GroundsLg };
+import { STAT_INFO, type StatLg } from './stats.ts';
+export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg; grounds?: GroundsLg; stats?: StatLg };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
@@ -141,6 +142,8 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     set('big', lv, (100 * sum((l) => l.big ?? 0)) / g);
     set('ga6', lv, (100 * sum((l) => l.ga6)) / g);
     set('pulled', lv, (100 * sum((l) => l.pulled)) / g);
+    // T-14 D1: Spielstatistik – Mittel der Saisonwerte
+    for (const t of T) if (t.key.startsWith('st')) { const xs = ls.map((l) => l.stats?.st[t.key]).filter((x): x is number => typeof x === 'number' && !Number.isNaN(x)); set(t.key, lv, xs.length ? mean(xs) : NaN); }
     { const sa = sum((l) => l.gSa ?? 0); set('svPct', lv, sa ? (100 * (sa - sum((l) => l.gGa ?? 0))) / sa : NaN); }
     const c = curve(ls.flatMap((l) => l.pairs));
     set('p1', lv, c.p1); set('p3', lv, c.p3);
@@ -228,6 +231,15 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     ['Markt', 'Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer', '', 'alle Ligen', mean(allS.map((s) => s.moves.filter(([f, t, st, age]) => t > f && st >= 12.5 && age < 30).length)), 'höchstens 1', 'Info', ''],
     ['Spieler', 'Vereinslose ab Stärke 11 zum Saisonstart', '', 'alle Ligen', mean(allS.map((s) => s.faStart.ge11)), 'Info', 'Info', ''],
   ];
+  // T-14 D1: Info-Zeilen ohne Band (E-C1) und Summenregeln der Spielstatistik
+  for (const lv of LV) {
+    const ss = allS.map((s) => s.leagues.find((l) => l.lv === lv)?.stats).filter((x): x is StatLg => !!x);
+    if (!ss.length) continue;
+    for (const [k, label, unit] of STAT_INFO) extra.push(['Spielstatistik (Info)', label, unit, `Liga ${lv}`, mean(ss.map((x) => x.info[k])), 'ohne Ziel', 'Info', 'Plausibilität (E-C1)']);
+    const ck = (k: string) => ss.reduce((t, x) => t + (x.checks[k] ?? 0), 0);
+    const bad = ['shots', 'blocks', 'periods', 'goalie', 'assists'].map((k) => [k, ck(k)] as const).filter(([, n]) => n > 0);
+    extra.push(['Spielstatistik (Info)', 'Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)', '', `Liga ${lv}`, bad.reduce((t, [, n]) => t + n, 0), '0 Verstöße', bad.length ? 'rot' : 'grün', bad.length ? bad.map(([k, n]) => `${k} ${n}`).join(', ') + ` von ${ck('games')} Spielen` : `${ck('games')} Spiele`]);
+  }
   // P-06 (Matthias 07.12.2026): Beobachtungen der Wirtschaft auf realen Daten – Ziele als Vorschlag, noch nicht abgestimmt
   {
     type C = { lv: number; balance: number; income: number; revenue?: number; frozen?: boolean; youthLow?: boolean; patron?: { gone: boolean; asks: number; grant: number } | null };

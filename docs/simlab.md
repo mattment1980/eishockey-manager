@@ -37,6 +37,16 @@ Ausgabe: Konsole (Zielkennzahlen, alles außerhalb des Ziels, bei Varianten nur 
 
 Rechenzeit: eine Welt braucht je Saison etwa 30 s (mit Engine; vor dem Tempo-Umbau der Lieferung 2 etwa 40 s). 8 Welten × 15 Saisons laufen auf 8 Kernen in rund 8–10 Minuten. Die Basis wird je Code-Stand in `node_modules/.cache/simlab/` gespeichert und nur neu gerechnet, wenn sich Quelltext ändert.
 
+## Statistik-Bericht (T-14 D1)
+
+Der Welt-Lauf zählt in jeder Saison die Spielstatistik der Hauptrunde mit (`packages/data/src/lab/stats.ts`, nur messen): Schüsse, Blocks,
+Strafen, Überzahl, Vorlagen, Scorer-Verteilung, Eiszeit, Bullys, Zu-null, Penaltyschießen. Die Werte erscheinen in den Zielzeilen der Gruppe
+„Spielstatistik“ (Bänder in `analyse.ts`), Werte ohne Band als „Spielstatistik (Info)“ (Checks, xG, Breakout/Eintritte/Dump-ins,
+Puckverluste, Zonenzeit, Tore je Drittel und Reihe, leeres Tor, große Strafen, Wende nach 2+ Rückstand, Trefferquote Penaltyschießen,
+Auszeiten, Momentum) und eine Zeile „Summenregeln“ (Versuche = aufs Tor + daneben + geblockt, Blocks = geblockte Schüsse des Gegners,
+Drittel = Tore, Paraden + Gegentore = Schüsse gegen, Vorlagen ≤ 2 × Tore). Liga 3: Scorer und Eiszeit je Staffel auf 14 Teams und
+52 Spiele hochgerechnet. Abgleich der Live-Anzeige mit der Engine: `pnpm tsx scripts/t14/live-abgleich.ts [spiele]`.
+
 ## Spiel-Labor (`pnpm simlab spiel`)
 
 Rechnet nur die Engine, ohne Saisonbetrieb. Die Mannschaften kommen aus erzeugten Welten.

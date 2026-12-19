@@ -187,3 +187,30 @@ describe('Standbilder: Zuschauer der Vorsaison (A-45a)', () => {
     }
   });
 });
+
+describe('Statistik-Bericht (T-14 D1)', () => {
+  it('zählt Hauptrundenspiele, rechnet Kennzahlen und hält die Summenregeln', async () => {
+    const { playDay, levelOfClub } = await import('@ehm/core');
+    const { startWorld } = await import('./fixtures.ts');
+    let w = startWorld(41);
+    const sc = LAB.statCollector([1, 2, 3]);
+    for (let d = 0, played = 0; d < 60 && played < 3; d++) {
+      const byId = new Map(w.players.map((p) => [p.id, p]));
+      const r = playDay(w, {});
+      const fx = w.competitions.flatMap((c) => c.fixtures);
+      for (const [fid, res] of Object.entries(r.results)) {
+        const f = fx.find((x) => x.id === fid)!;
+        sc.game(w, byId, f, levelOfClub(w, f.home), res);
+      }
+      if (Object.keys(r.results).length) played++;
+      w = r.world;
+    }
+    const s = sc.end(1);
+    expect(s.checks.games).toBeGreaterThan(0);
+    for (const k of ['shots', 'blocks', 'periods', 'goalie', 'assists']) expect(s.checks[k], k).toBe(0);
+    expect(s.st.stAtt).toBeGreaterThan(s.st.stSog);
+    expect(s.st.stApg).toBeGreaterThan(1);
+    expect(s.st.stApg).toBeLessThan(2);
+    expect(s.info.goalsP1 + s.info.goalsP2 + s.info.goalsP3 + s.info.goalsOT).toBeCloseTo(100, 5);
+  });
+});
