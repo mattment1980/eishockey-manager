@@ -4,6 +4,7 @@ Auftrag: `docs/t14-schicht9-startprompt.md` · Konzept: `docs/t14-testkonzept.md
 
 ## Kopf
 
+- **Ausgeliefert:** Deploy 19.12.2026 (`t14-ui-fix` → `main`, Rücksprung `release/v1.54`)
 - **Geprüfter Code-Stand:** `4149883` (main, 16.12.2026)
 - **Datum:** Beginn 16.12.2026, erster Prüfdurchgang 17.12.2026 (veröffentlichte Seite, eingebauter Browser, 1004 px und 390 px)
 - **Stand der Prüfung:** Durchgang 1 fertig – alle Hauptreiter und Unterseiten in „Saisonmitte“ (groß und Handy), dazu Playoffs, Krise/Liga 3, Sommer Phase 0/2/3/4, Live-Spiel, Spielerprofil, Vereinsblatt, Verhandlung. **Noch offen:** Euphorie, Wechselfrist (Markt), Sommer Phase 1/5/6, Datenwerkstatt, Einstellungen/Hilfe, Seiten-Touren (34), Handy für Fenster und Live-Spiel.
