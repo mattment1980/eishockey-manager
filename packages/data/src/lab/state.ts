@@ -19,7 +19,7 @@ export type StateLg = {
   /** A8/A9: aufgestellte Feldspieler vor dem Spiel – Form und Moral (Summe, Quadratsumme, Anteile über 70 bzw. unter 30) */
   dist: { n: number; form: number; formSq: number; formHi: number; formLo: number; mor: number; morSq: number; morHi: number; morLo: number };
   /** K3.3: Team-Spieltage, an denen Ø Fitness und Ø Moral der Aufgestellten beide mindestens auf dem Bezugswert „top“ liegen */
-  top: { teamGames: number; top: number };
+  top: { teamGames: number; top: number; half?: number; gapTop?: number };
   /** A23/A28: Tagesstärke minus Nennstärke der Aufstellung je Team-Spiel (Stärkepunkte) – [Anzahl, Summe] */
   gap: [number, number];
   /** A31: Zustand zum Saisonstart (alle Spieler im Kader); Chemie der Reihen und Paare der Aufstellung, Eingespieltheit der Systeme */
@@ -165,10 +165,14 @@ export function stateCollector(levels: number[]) {
           fr[0]++; fr[1] += freshOf(p.condition); freshOfPlayer.set(p.id, fr);
         }
         s.top.teamGames++;
-        if (dressed.length && fit / dressed.length >= CONFIG.STATE.REF_FITNESS.top && mor / dressed.length >= CONFIG.STATE.REF_MORALE.top) s.top.top++;
+        const R = CONFIG.STATE, fm = dressed.length ? fit / dressed.length : NaN, mm = dressed.length ? mor / dressed.length : NaN;
+        if (fm >= R.REF_FITNESS.top && mm >= R.REF_MORALE.top) s.top.top++;
+        // K3.3 Varianten der Definition (Entscheidung offen): halbe Strecke normal → top; Tagesstärke mindestens TOP_GAP über der Nennstärke
+        if (fm >= (R.REF_FITNESS.normal + R.REF_FITNESS.top) / 2 && mm >= (R.REF_MORALE.normal + R.REF_MORALE.top) / 2) s.top.half = (s.top.half ?? 0) + 1;
         nom.push(toDisplay1(teamStrength(c.matchplan, byId)));
         day.push(toDisplay1(dayStrength(c.matchplan, byId)));
         s.gap[0]++; s.gap[1] += day.at(-1)! - nom.at(-1)!;
+        if (day.at(-1)! - nom.at(-1)! >= Z.TOP_GAP) s.top.gapTop = (s.top.gapTop ?? 0) + 1;
       }
       if (f.stage !== 'regular') s.po.push([f.home, f.away, r2(nom[0]), r2(nom[1]), r2(day[0]), r2(day[1]), 0]);
     },

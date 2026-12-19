@@ -139,6 +139,8 @@ export const ZUSTAND_DEF = {
   WINDOW: 10,
   /** Vielspieler: Ø Eiszeit über HEAVY_TOI Minuten bei mindestens MIN_GP Spielen; auch Mindestspiele der Torhüter für die Fangquote (A22, A3) */
   HEAVY_TOI: 25, MIN_GP: 20,
+  /** K3.3 Variante „über die Wirkung“: Tagesstärke mindestens TOP_GAP Stärkepunkte über der Nennstärke (≈ halbes „alles top“) */
+  TOP_GAP: 0.6,
 };
 
 /**
@@ -591,6 +593,8 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A9', label: 'Moral der Aufgestellten: über 70 / unter 30', unit: '%', plaus: 'ohne Ziel (E3.6)', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.dist.n); return n ? `${pct0(sumS(ls, (s) => s.dist.morHi), n).toFixed(1)} / ${pct0(sumS(ls, (s) => s.dist.morLo), n).toFixed(1)}` : NaN; } },
     { id: 'A9', label: 'Moral der Aufgestellten: Ø (Streuung)', unit: '', plaus: 'ohne Ziel (E3.6)', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.dist.n); if (!n) return NaN; const m = sumS(ls, (s) => s.dist.mor) / n; return `${m.toFixed(1)} (${Math.sqrt(Math.max(0, sumS(ls, (s) => s.dist.morSq) / n - m * m)).toFixed(1)})`; } },
     { id: 'A9 (K3.3)', label: 'Team-Spieltage mit Top-Zustand (Ø Fitness und Ø Moral ≥ Bezugswert top)', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.top.top), sumS(ls, (s) => s.top.teamGames)); } },
+    { id: 'A9 (K3.3)', label: 'Top-Zustand, Variante halbe Strecke (Ø Fitness ≥ 77 und Ø Moral ≥ 72,5)', unit: '%', soll: () => [0, 10], plaus: 'Definition offen', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.top.half ?? 0), sumS(ls, (s) => s.top.teamGames)); } },
+    { id: 'A9 (K3.3)', label: `Top-Zustand, Variante Wirkung (Tagesstärke ≥ Nennstärke + ${ZK.TOP_GAP})`, unit: '%', soll: () => [0, 10], plaus: 'Definition offen', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.top.gapTop ?? 0), sumS(ls, (s) => s.top.teamGames)); } },
     { id: 'A12 (K3.8)', label: 'Kippende Vereine je Liga und Saison (14 Teams)', unit: '', soll: () => [1, 2], val: (r, lv) => mean(stLeagues(r, lv).map((l) => new Set(l.state.calm.kipp.map(([c]) => c)).size * perTeams(l))) },
     { id: 'A12 (K3.8)', label: 'Gut gebaute unter den Kippern', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); let n = 0, w = 0; for (const l of ls) for (const id of new Set(l.state.calm.kipp.map(([c]) => c))) { n++; if (l.state.calm.well.includes(id)) w++; } return pct0(w, n); } },
     { id: 'A12', label: 'Anteil „gut gebaut“ an allen Vereinen', unit: '%', plaus: 'Information; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig (E3.10)', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.calm.well.length), sumS(ls, (s) => s.calm.clubs.length)); } },
