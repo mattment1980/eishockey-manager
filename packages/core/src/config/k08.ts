@@ -59,8 +59,8 @@ export const K08 = {
   /** Startpunkte eines Konters (4–8) */
   COUNTER_PTS: 6,
   /** Torchance: Grundwert + je Punkt über der Schwelle. 0,04–0,08 / 0,01–0,04 (Tore je Spiel ~6) */
-  // SHOT_BASE 0,06 → 0,057 mit MISS 0,37 → 0,33: mehr Schüsse aufs Tor bei gleichen Toren, Schussquote 10,9 → ≈ 10,3 %, Fangquote → ≈ 90 % (T-14 E2.44)
-  SHOT_BASE: 0.057, SHOT_DANGER: 0.022,
+  // SHOT_BASE 0,06 → 0,055 mit MISS 0,37 → 0,33: mehr Schüsse aufs Tor bei gleichen Toren (0,057 ergab Tore 6,3), Schussquote 10,9 → ≈ 10,2 %, Fangquote → ≈ 90,2 % (T-14 E2.44)
+  SHOT_BASE: 0.055, SHOT_DANGER: 0.022,
   /** Schütze gegen Torhüter (0,04–0,12; 0,07 → 0,049 als Ausgleich der Stärkekurve nach der Bedrängnis, P-26 E15); Torhüter gegen gegnerischen Torhüter (0 = aus) */
   K_G: 0.049, K_GG: 0.0,
   /** Grundchance Block (0,08–0,2) und Vorbei (0,25–0,45); Block von der blauen Linie bzw. gegen Swarm ×1,4. BLOCK 0,12 → 0,135: Blocks je Team 8,4 → Ziel 9–10,5 (DEL) (T-14 E2.36) */
@@ -143,8 +143,8 @@ export const K08 = {
   NZ_INT: { passive: 0.2, normal: 0, aggressive: -0.2 } as Record<string, number>,
   /** Unterbrechungen: Icing (Anteil der Befreiungen), Abseits (Einstiege), Scheibe raus (Angriffe). → ~55 Bullys je Spiel.
    *  Eichung 07.12.2026: OFFSIDE 0,09 → 0,06 (mehr kontrollierte Einstiege in den heutigen Welten): Bullys L1/L3 54/57 */
-  // PUCK_STOP 0,06 → 0,09: Bullys je Spiel 55,5 → 59 (Ziel 57–60), Tore gleich (T-14 E2.41)
-  ICING: 0.18, OFFSIDE: 0.06, PUCK_STOP: 0.09, SK_ICING: 0.25,
+  // PUCK_STOP 0,06 → 0,08: Bullys je Spiel 55,5 → ≈ 59–60 (Ziel 57–60); 0,09 ergab mit E2.44 (mehr Paraden) 60,8 (T-14 E2.41, E2.44)
+  ICING: 0.18, OFFSIDE: 0.06, PUCK_STOP: 0.08, SK_ICING: 0.25,
   /** Bully: Heimvorteil */
   HOME_FO: 0.1,
 

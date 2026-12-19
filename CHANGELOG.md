@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 19.12.2026 T-14 Schicht 2 E2.44 (Matthias, `t14-runde`): `K08.MISS` 0,37 → 0,33, `K08.SHOT_BASE` 0,06 → 0,057 (mehr Schüsse aufs Tor bei gleichen Toren; Schussquote 10,9 → ≈ 10,3 %, Fangquote 89,5 → ≈ 90 %). Schnellprüfung 4 Welten × 1 Saison.
+- 19.12.2026 T-14 Schicht 2 E2.44 (Matthias, `t14-runde`): `K08.MISS` 0,37 → 0,33, `K08.SHOT_BASE` 0,06 → 0,055 (mehr Schüsse aufs Tor bei gleichen Toren; Schnellprüfung mit 0,057: Schüsse aufs Tor 28 → 29,5, Anteil aufs Tor 56–57 %, Tore 6,1–6,3); `PUCK_STOP` 0,09 → 0,08 (Bullys 60,8 → ≈ 59–60).
 - 19.12.2026 T-14 Schicht 2 E2.43 (Matthias, `t14-runde`): Ballkette für Vorlagen läuft im Besitz weiter – sauberer Aufbau und zurückeroberter Einwurf hängen an (`keepChain`, bis `ENTRY_CHAIN` Spieler davor) statt zurückzusetzen; Bully-Gewinner und erster Pass können Vorlagen bekommen (auch im Live-Spiel). Ergebnisse unverändert, nur die Vergabe der Vorlagen (Ziel 1,65–1,8 je Tor).
 - 19.12.2026 T-14 Schicht 2 E2.42 (Umbau, Werte gleich): Einsatzanteile der Über-/Unterzahl-Formationen nach `config/k08.ts` (`PP_UNITS` 0,6/0,4, `PK_UNITS` 0,55/0,45). Befund Scorer-Spitze Liga 1 → Schicht 4/5 (Kaderverteilung).
 - 19.12.2026 T-14 Schicht 2 E2.41 (Matthias, gemeinsamer Lauf S2b): `K08.PUCK_STOP` 0,06 → 0,09 (Bullys 55,5 → 59), `LINEUP.SHARES.standard.d` 0,40/0,34/0,26 → 0,38/0,34/0,28 (Top-3-Verteidiger 26,6 → 25,6 min). Verworfen: `THR`-Varianten (10+ steigt), `PEN` 0,0154 (Liga 3 Gelegenheiten über Band), `K` ×1,20, `D_SHOOT_IN` 0,4.
