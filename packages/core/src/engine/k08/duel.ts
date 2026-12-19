@@ -1,7 +1,7 @@
 /**
  * P-29 Wertelogik: der eine Rechenweg vom Spielwert zum Duell (Tabelle `config/duels.ts`, Entscheidungen `docs/engine-wertelogik.md`).
- * Effektiver Wert = Σ Gewicht × Primärwert + Σ m × (Modifikator − eigenes Niveau) (T-14 E2.24). Spielwerte liest die Engine bei eingeschaltetem
- * `P29` nur hier; die eigenen Aufgaben Ausdauer (Tank) und Disziplin (Strafen) bleiben an ihrem Ort.
+ * Effektiver Wert = Σ Gewicht × Primärwert + Σ m × (Modifikator − eigenes Niveau) (T-14 E2.24). Spielwerte liest die Engine
+ * nur hier; die eigenen Aufgaben Ausdauer (Tank) und Disziplin (Strafen) bleiben an ihrem Ort.
  */
 import { DUELS, DUEL_TABLE, GOALIE_HELP, GOALIE_TABLE, type DuelSide } from '../../config/duels.ts';
 import type { GV, SK, TK } from './team.ts';

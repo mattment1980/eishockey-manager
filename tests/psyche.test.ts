@@ -542,19 +542,14 @@ describe('Grundeigenschaften (P-12)', () => {
 });
 
 describe('P-29 E1b: Spielwert folgt beim Erzeugen zum Teil dem Charakter', () => {
-  it('Nervenstärke, Disziplin und Führung verschieben sich um COUPLE × (Grundeigenschaft − Mitte); Schalter aus: unverändert', () => {
+  it('Nervenstärke, Disziplin und Führung verschieben sich um COUPLE × (Grundeigenschaft − Mitte)', () => {
     const p = world.players.find((x) => x.position !== 'G')!;
     const ref = CONFIG.PSYCHE.NEUTRAL;
     const q: Player = { ...p, psyche: { ...p.psyche, composure: ref - 60, selfControl: ref + 40, dominance: ref }, skater: { ...p.skater, composure: 150, discipline: 100, leadership: 90 } };
-    const undo = LAB.applyParams({ 'P29.ON': true });
     const c = coupleToPsyche(q);
-    undo();
     const k = CONFIG.PSYCHE.COUPLE;
     expect(c.skater.composure).toBe(Math.round(150 - 60 * k.composure));
     expect(c.skater.discipline).toBe(Math.round(100 + 40 * k.discipline));
     expect(c.skater.leadership).toBe(90);
-    const undo2 = LAB.applyParams({ 'P29.ON': false });
-    expect(coupleToPsyche(q)).toBe(q);
-    undo2();
   });
 });

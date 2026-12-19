@@ -4,15 +4,15 @@
  * Zufall nur über `Rng`. Die Statistik (Spieler, Mannschaft, Reihen) und das Szenenprotokoll entstehen nebenbei
  * und wirken nicht auf den Ablauf.
  */
-import { Rng, chancePositive, p29On } from '../../base/index.ts';
+import { Rng, chancePositive } from '../../base/index.ts';
 import { DUELS } from '../../config/duels.ts';
 import { eff, effG, goalieHelp, levelF, parts } from './duel.ts';
 import { C } from '../../config/engine.ts';
 import {
-  K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS, K08_W,
+  K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS,
 } from '../../config/k08.ts';
 import type { MatchInput, PlayerGameStats, Side } from '../../base/index.ts';
-import { TK, drawDayForm, w, wg, type SK } from './team.ts';
+import { TK, drawDayForm, type SK } from './team.ts';
 import { possession, shot } from './play.ts';
 import { Recorder } from './record.ts';
 import { tankBreak, tankIce, tankTime, tankTimeout } from './tank.ts';
@@ -78,7 +78,7 @@ export class Game {
   ps = new Map<string, PlayerGameStats>();
   /** Duellschärfe */
   /** Duellschärfe: P-29 der eine Regler `DUELS.K`, sonst `K08.K` */
-  readonly k = p29On() ? DUELS.K : K08.K;
+  readonly k = DUELS.K;
   rec: Recorder;
   shootoutRes?: { attempts: { team: Side; shooterId: string; goalieId: string; scored: boolean }[]; score: [number, number] };
 
@@ -444,8 +444,7 @@ export class Game {
     this.tick(0, K08.T_FACEOFF);
     const u = this.units();
     const c = [u[0][1], u[1][1]];
-    const r = p29On() ? this.duel(eff(c[0], 'fo'), eff(c[1], 'fo'), -K08.HOME_FO)
-      : this.duel(w(c[0], K08_W.FO), w(c[1], K08_W.FO), -K08.HOME_FO) + K08.FO_K * (c[0].v.faceoffs - c[1].v.faceoffs) / 20; // alt (vor P-29)
+    const r = this.duel(eff(c[0], 'fo'), eff(c[1], 'fo'), -K08.HOME_FO);
     const win: Side = r >= 0 ? 0 : 1;
     if (K08.AST_VIS) { this.touch[win] = [c[win].id]; this.touch[1 - win] = []; }
     this.rec.faceoff(win, c[win].id, c[1 - win].id, zoneOf);
@@ -459,8 +458,7 @@ export class Game {
     const u = this.units();
     const a = this.rng.pick(u[0].slice(0, 3)), b = this.rng.pick(u[1].slice(0, 3));
     const kb = (p: SK) => (p.traits.has('kaempfer') ? K08.TB_KAEMPFER : 0);
-    const r = p29On() ? this.duel(eff(a, 'loose') + kb(a), eff(b, 'loose') + kb(b), this.phys(1) - this.phys(0))
-      : K08.WR_DUEL * (a.v.workRate - b.v.workRate) / 20 + this.duel(w(a, K08_W.LOOSE) + kb(a), w(b, K08_W.LOOSE) + kb(b), this.phys(1) - this.phys(0)); // alt (vor P-29)
+    const r = this.duel(eff(a, 'loose') + kb(a), eff(b, 'loose') + kb(b), this.phys(1) - this.phys(0));
     const lo: Side = r >= 0 ? 1 : 0;
     const winner = lo ? a : b, loser = lo ? b : a;
     if (K08.AST_VIS) { this.touch[(1 - lo) as Side] = [winner.id]; this.touch[lo] = []; }
@@ -471,20 +469,12 @@ export class Game {
 
   /** Konter: schnellster Angreifer gegen den Spieler, der zurückarbeitet – verschiebt die Startpunkte */
   rush(att: Side, base: number): number {
-    if (p29On()) {
-      // P-29: schnellster Angreifer gegen den besten Rückwärtsspieler, beide nach ihrer Spalte; Vorsprung im Maßstab der Duelle
-      const [ua, ub] = this.unitsFor(att);
-      const fast = maxBy(ua.slice(0, 3), (p) => eff(p, 'rush.att'));
-      const back = maxBy(ub, (p) => eff(p, 'rush.back'));
-      const d = DUELS.PTS_PER_UNIT * this.k * (eff(fast, 'rush.att') - eff(back, 'rush.back')) / 20;
-      if (this.rec.keep) this.rec.proto('konterduell', att, { actor: fast.id, opp: back.id, werte: { angriff: parts(fast, 'rush.att'), abwehr: parts(back, 'rush.back') } });
-      return Math.max(0, base + Math.max(K08.RUSH_MIN, Math.min(K08.RUSH_MAX, d)));
-    }
-    if (!(K08.SK_RUSH || K08.WR_BACK)) return base;
+    // Schnellster Angreifer gegen den besten Rückwärtsspieler, beide nach ihrer Spalte; Vorsprung im Maßstab der Duelle (P-29)
     const [ua, ub] = this.unitsFor(att);
-    const fast = ua.slice(0, 3).reduce((x, p) => (p.v.skating > x.v.skating ? p : x)); // alt (vor P-29)
-    const back = ub.reduce((x, p) => (p.v.skating + p.v.workRate > x.v.skating + x.v.workRate ? p : x)); // alt (vor P-29)
-    const d = K08.SK_RUSH * (fast.v.skating - back.v.skating) / 10 - K08.WR_BACK * (back.v.workRate - 140) / 10; // alt (vor P-29)
+    const fast = maxBy(ua.slice(0, 3), (p) => eff(p, 'rush.att'));
+    const back = maxBy(ub, (p) => eff(p, 'rush.back'));
+    const d = DUELS.PTS_PER_UNIT * this.k * (eff(fast, 'rush.att') - eff(back, 'rush.back')) / 20;
+    if (this.rec.keep) this.rec.proto('konterduell', att, { actor: fast.id, opp: back.id, werte: { angriff: parts(fast, 'rush.att'), abwehr: parts(back, 'rush.back') } });
     return Math.max(0, base + Math.max(K08.RUSH_MIN, Math.min(K08.RUSH_MAX, d)));
   }
 
@@ -492,24 +482,17 @@ export class Game {
     const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
     this.tick(a, K08.T_BREAKOUT);
     const [ua, ub] = this.unitsFor(a);
-    const [kind, wa] = K08_BO[A.tac.breakout];
-    const P29 = p29On();
-    // P-29: Träger und Gegenspieler nach ihrer Spalte (`bo.<Aufbau-Art>` gegen `bo.forecheck` bzw. `bo.boardsD`)
+    const kind = K08_BO[A.tac.breakout];
+    // Träger und Gegenspieler nach ihrer Spalte (`bo.<Aufbau-Art>` gegen `bo.forecheck` bzw. `bo.boardsD`)
     const sitA = 'bo.' + A.tac.breakout, sitD = kind === 'W' ? 'bo.boardsD' : 'bo.forecheck';
-    const carrier = P29 ? (kind === 'D' ? maxBy(ua.slice(3), (p) => eff(p, sitA)) : maxBy([ua[0], ua[2]], (p) => eff(p, sitA)))
-      : kind === 'D' ? maxBy(ua.slice(3), (p) => w(p, wa)) : maxBy([ua[0], ua[2]], (p) => w(p, wa)); // alt (vor P-29)
-    let checker: SK, wd: Record<string, number>;
-    if (kind === 'W') { checker = ub[carrier.pos === 'LW' ? 3 : 4]; wd = K08_W.BOARDS_D; }
-    else { checker = P29 ? maxBy(ub.slice(0, 3), (p) => eff(p, sitD)) : maxBy(ub.slice(0, 3), (p) => w(p, K08_W.FC)); wd = K08_W.FC; } // alt (vor P-29)
+    const carrier = kind === 'D' ? maxBy(ua.slice(3), (p) => eff(p, sitA)) : maxBy([ua[0], ua[2]], (p) => eff(p, sitA));
+    const checker = kind === 'W' ? ub[carrier.pos === 'LW' ? 3 : 4] : maxBy(ub.slice(0, 3), (p) => eff(p, sitD));
     const mod = K08_BO_FC[A.tac.breakout][B.tac.forecheck] + K08.FC_INT[B.tac.forecheckIntensity] + K08.TEMPO_RISK[A.tac.tempo]
       + (K08.TEMPO_FC[A.tac.tempo]?.[B.tac.forecheckIntensity] ?? 0) + (K08.BO_INT[A.tac.breakout]?.[B.tac.forecheckIntensity] ?? 0);
-    const r = P29
-      ? this.duel(eff(carrier, sitA) + goalieHelp(A, sitA), eff(checker, sitD), mod) + A.form + A.pushOff - B.form - B.pushDef
-      : this.duel(w(carrier, wa), w(checker, wd), mod) + A.form + A.pushOff - B.form - B.pushDef // alt (vor P-29)
-        - (wd === K08_W.FC ? K08.WR_DUEL * (checker.v.workRate - 140) / 20 : 0) + K08.GPP_BO * (A.g.puckPlaying - 130) / 40; // alt (vor P-29)
+    const r = this.duel(eff(carrier, sitA) + goalieHelp(A, sitA), eff(checker, sitD), mod) + A.form + A.pushOff - B.form - B.pushDef;
     this.rec.tstat(a, 'breakouts'); if (r >= 0) this.rec.tstat(a, 'breakoutsClean');
     this.rec.proto('aufbau', a, { art: A.tac.breakout, actor: carrier.id, opp: checker.id, r: rd(r), ausgang: ausgang(r),
-      ...(P29 && this.rec.keep ? { werte: { angriff: parts(carrier, sitA), abwehr: parts(checker, sitD) } } : {}) });
+      ...(this.rec.keep ? { werte: { angriff: parts(carrier, sitA), abwehr: parts(checker, sitD) } } : {}) });
     if (r >= 0 && this.penCheck(b, checker, 0.5, 'forecheck', false, carrier)) return st('faceoff', b);
     if (r >= K08.T_BIG && (A.tac.breakout === 'stretch' || B.tac.forecheckIntensity === 'aggressive')) {
       if (K08.AST_VIS) { this.touch[a] = [carrier.id]; this.touch[b] = []; }
@@ -520,7 +503,7 @@ export class Game {
     if (r >= 0 && this.pulled[b]) {
       // Scheibe aus der eigenen Zone – Schuss aufs leere Tor
       if (this.rng.next() < K08.EN_BO) {
-        const sc = maxBy(ua.slice(0, 3), (p) => (P29 ? eff(p, 'ot.att') : w(p, K08_W.OT))); // alt (vor P-29)
+        const sc = maxBy(ua.slice(0, 3), (p) => eff(p, 'ot.att'));
         if (!this.horn) this.enShot(sc.id); // das Tor ins leere Tor ist ein Schuss aufs Tor (T-12 B6)
         this.score(a, sc.id, [carrier.id], this.onice[a], true);
         return st('faceoff', null);
@@ -530,13 +513,11 @@ export class Game {
     if (K08.AST_VIS && r < K08.T_LOSE) { this.touch[b] = [checker.id]; this.touch[a] = []; }
     if (r >= K08.T_LOSE && K08.ICING && this.rng.next() < K08.ICING) {
       // Scheibe über alle Linien → Icing, außer der Angreifer gewinnt das Rennen
-      const race = P29 ? maxBy(ub.slice(0, 3), (p) => eff(p, 'icing.att')) : maxBy(ub.slice(0, 3), (p) => p.v.skating); // alt (vor P-29)
-      const dman = P29 ? maxBy(ua.slice(3), (p) => eff(p, 'icing.def')) : maxBy(ua.slice(3), (p) => p.v.skating); // alt (vor P-29)
-      const gp = P29 ? 0 : K08.GPUCK * (A.g.puckPlaying - 130) / 40; // alt (vor P-29)
-      // P-29: Icing-Rennen als Duell; Grundquote über die Lage `DUELS.ICING_RACE`, Puckspiel des Torhüters hilft dem Verteidiger
-      const lost = P29 ? this.duel(eff(race, 'icing.att'), eff(dman, 'icing.def') + goalieHelp(A, 'icing.def'), DUELS.ICING_RACE) >= 0
-        : this.rng.next() < K08.SK_ICING + K08.ICING_SKATE * (race.v.skating - dman.v.skating) - K08.ICING_GPUCK * gp; // alt (vor P-29)
-      if (P29 && this.rec.keep) this.rec.proto('icingrennen', b, { actor: race.id, opp: dman.id, gewonnen: lost });
+      const race = maxBy(ub.slice(0, 3), (p) => eff(p, 'icing.att'));
+      const dman = maxBy(ua.slice(3), (p) => eff(p, 'icing.def'));
+      // Icing-Rennen als Duell; Grundquote über die Lage `DUELS.ICING_RACE`, Puckspiel des Torhüters hilft dem Verteidiger (P-29)
+      const lost = this.duel(eff(race, 'icing.att'), eff(dman, 'icing.def') + goalieHelp(A, 'icing.def'), DUELS.ICING_RACE) >= 0;
+      if (this.rec.keep) this.rec.proto('icingrennen', b, { actor: race.id, opp: dman.id, gewonnen: lost });
       if (lost) {
         if (K08.AST_VIS) { this.touch[b] = [race.id]; this.touch[a] = []; }
         this.rec.event('breakout', a, { giver: dman.id, taker: race.id }, 'turnover');
@@ -557,28 +538,22 @@ export class Game {
     const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
     this.tick(a, K08.T_NEUTRAL);
     const [ua, ub] = this.unitsFor(a);
-    const P29 = p29On();
-    const carrier = P29 ? maxBy(ua.slice(0, 3), (p) => eff(p, 'nz.carry')) : maxBy(ua.slice(0, 3), (p) => w(p, K08_W.CARRY)); // alt (vor P-29)
+    const carrier = maxBy(ua.slice(0, 3), (p) => eff(p, 'nz.carry'));
     const trap = K08.TRAP[B.tac.forecheck] * Math.max(0, (B.mfc - K08.TRAP_FROM) / K08.TRAP_SPAN);
-    let stopper: SK, wd: Record<string, number>;
-    if (trap > 0) { stopper = ub[B.tac.forecheck === 'leftWingLock' ? 0 : 1]; wd = K08_W.TRAP; }
-    else { stopper = ub[K08_COVER[carrier.pos]]; wd = K08_W.GAP; }
+    const stopper = trap > 0 ? ub[B.tac.forecheck === 'leftWingLock' ? 0 : 1] : ub[K08_COVER[carrier.pos]];
     const sitStop = trap > 0 ? 'nz.trap' : 'nz.gap';
-    // P-29 Pass-Einstieg (E2.6): bester Passgeber der Reihe gegen den Abfangenden (derselbe Stopper)
-    const passer = P29 ? maxBy(ua.slice(0, 3), (p) => eff(p, 'nz.pass')) : carrier;
+    // Pass-Einstieg (P-29 E2.6): bester Passgeber der Reihe gegen den Abfangenden (derselbe Stopper)
+    const passer = maxBy(ua.slice(0, 3), (p) => eff(p, 'nz.pass'));
     let entry: string = A.tac.entry;
     if (entry === 'auto') {
-      if (P29) {
-        const carryAdv = eff(carrier, 'nz.carry') - eff(stopper, sitStop) - K08.ENTRY_TRAP * trap;
-        const passAdv = eff(passer, 'nz.pass') - eff(stopper, 'nz.passD') - K08.ENTRY_TRAP * trap;
-        entry = Math.max(carryAdv, passAdv) > K08.ENTRY_MIN ? (passAdv > carryAdv + DUELS.PASS_ENTRY_EDGE ? 'pass' : 'controlled') : 'dump';
-      } else entry = w(carrier, K08_W.CARRY) - w(stopper, wd) - K08.ENTRY_TRAP * trap > K08.ENTRY_MIN ? 'controlled' : 'dump'; // alt (vor P-29)
+      const carryAdv = eff(carrier, 'nz.carry') - eff(stopper, sitStop) - K08.ENTRY_TRAP * trap;
+      const passAdv = eff(passer, 'nz.pass') - eff(stopper, 'nz.passD') - K08.ENTRY_TRAP * trap;
+      entry = Math.max(carryAdv, passAdv) > K08.ENTRY_MIN ? (passAdv > carryAdv + DUELS.PASS_ENTRY_EDGE ? 'pass' : 'controlled') : 'dump';
     }
     if (entry === 'controlled' || entry === 'pass') {
       const mod = trap + K08.GAP[B.tac.gap] + K08.TEMPO_RISK[A.tac.tempo] + (K08.NZ_INT[B.tac.forecheckIntensity] ?? 0);
-      // P-29: Abseits als Duell gegen das eigene Niveau des Puckführers (T-14 E2.25); Grundquote und Tempo bleiben Lage
-      const offside = P29 ? K08.OFFSIDE * 2 * chancePositive(-this.k * (eff(carrier, 'nz.offside') - levelF(carrier)) / 20, 1) * K08.TEMPO[A.tac.tempo] ** K08.OFFSIDE_TEMPO_EXP
-        : K08.OFFSIDE * (1 + (140 - w(carrier, K08.OFFSIDE_W)) / 60) * K08.TEMPO[A.tac.tempo] ** K08.OFFSIDE_TEMPO_EXP; // alt (vor P-29)
+      // Abseits als Duell gegen das eigene Niveau des Puckführers (T-14 E2.25); Grundquote und Tempo bleiben Lage
+      const offside = K08.OFFSIDE * 2 * chancePositive(-this.k * (eff(carrier, 'nz.offside') - levelF(carrier)) / 20, 1) * K08.TEMPO[A.tac.tempo] ** K08.OFFSIDE_TEMPO_EXP;
       if (K08.OFFSIDE && this.rng.next() < offside) {
         this.rec.event('entry', a, { player: carrier.id }, 'offside');
         this.rec.proto('abseits', a, { actor: carrier.id });
@@ -586,11 +561,10 @@ export class Game {
       }
       const isPass = entry === 'pass';
       if (isPass) this.touch[a] = [...this.touch[a].slice(-1), passer.id];
-      const r = !P29 ? this.duel(w(carrier, K08_W.CARRY), w(stopper, wd), mod) + A.form + A.pushOff - B.form - B.pushDef // alt (vor P-29)
-        : this.duel(isPass ? eff(passer, 'nz.pass') : eff(carrier, 'nz.carry'), eff(stopper, isPass ? 'nz.passD' : sitStop), mod) + A.form + A.pushOff - B.form - B.pushDef;
+      const r = this.duel(isPass ? eff(passer, 'nz.pass') : eff(carrier, 'nz.carry'), eff(stopper, isPass ? 'nz.passD' : sitStop), mod) + A.form + A.pushOff - B.form - B.pushDef;
       if (r >= K08.T_BIG && this.penCheck(b, stopper, K08.PEN_ENTRY, 'neutral', false, carrier)) return st('faceoff', null);
       this.rec.proto('einstieg', a, { actor: isPass ? passer.id : carrier.id, opp: stopper.id, r: rd(r), ausgang: ausgang(r), falle: trap > 0,
-        ...(P29 && this.rec.keep ? { art: isPass ? 'pass' : 'tragen', werte: { angriff: isPass ? parts(passer, 'nz.pass') : parts(carrier, 'nz.carry'), abwehr: parts(stopper, isPass ? 'nz.passD' : sitStop) } } : {}) });
+        ...(this.rec.keep ? { art: isPass ? 'pass' : 'tragen', werte: { angriff: isPass ? parts(passer, 'nz.pass') : parts(carrier, 'nz.carry'), abwehr: parts(stopper, isPass ? 'nz.passD' : sitStop) } } : {}) });
       this.rec.tstat(a, 'entriesControlled'); if (r >= 0) this.rec.tstat(a, 'entriesControlledSuccess');
       if (K08.AST_VIS && r >= K08.T_BIG) this.touch[a] = [...this.touch[a].slice(-1), carrier.id];
       if (K08.AST_VIS && r < K08.T_LOSE) { this.touch[b] = [stopper.id]; this.touch[a] = []; }
@@ -608,20 +582,17 @@ export class Game {
 
   dump(a: Side, ua: SK[], ub: SK[], mod: number): St {
     const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
-    const P29 = p29On();
-    const chaser = P29 ? maxBy(ua.slice(0, 3), (p) => eff(p, 'nz.chase')) : maxBy(ua.slice(0, 3), (p) => w(p, K08_W.CHASE)); // alt (vor P-29)
-    const ret = chaser.pos !== 'C' ? ub[chaser.pos === 'RW' ? 3 : 4]
-      : P29 ? maxBy(ub.slice(3), (p) => eff(p, 'nz.retrieve')) : maxBy(ub.slice(3), (p) => w(p, K08_W.RETRIEVE)); // alt (vor P-29)
-    const gp = P29 ? 0 : K08.GPUCK * (B.g.puckPlaying - 130) / 40; // alt (vor P-29): Torhüter stoppt Einwürfe; P-29 Hilfe-Modifikator
-    mod += gp - K08.FC_INT[A.tac.forecheckIntensity] * K08.FC_INT_DUMP + this.phys(b) - this.phys(a);
-    const r = (P29 ? this.duel(eff(chaser, 'nz.chase'), eff(ret, 'nz.retrieve') + goalieHelp(B, 'nz.retrieve'), mod)
-      : this.duel(w(chaser, K08_W.CHASE), w(ret, K08_W.RETRIEVE), mod)) + A.form + A.pushOff - B.form - B.pushDef; // alt (vor P-29)
+    const chaser = maxBy(ua.slice(0, 3), (p) => eff(p, 'nz.chase'));
+    const ret = chaser.pos !== 'C' ? ub[chaser.pos === 'RW' ? 3 : 4] : maxBy(ub.slice(3), (p) => eff(p, 'nz.retrieve'));
+    // Puckspiel des Torhüters hilft beim Einwurf als Hilfe-Modifikator (`goalieHelp`, P-29)
+    mod += 0 - K08.FC_INT[A.tac.forecheckIntensity] * K08.FC_INT_DUMP + this.phys(b) - this.phys(a);
+    const r = this.duel(eff(chaser, 'nz.chase'), eff(ret, 'nz.retrieve') + goalieHelp(B, 'nz.retrieve'), mod) + A.form + A.pushOff - B.form - B.pushDef;
     if (r >= 0 && this.penCheck(b, ret, K08.PEN_DUMP_DEF, 'einwurf', false, chaser)) return st('faceoff', b);
     if (r < 0 && this.penCheck(a, chaser, K08.PEN_DUMP_ATT, 'einwurf_att', true, ret)) return st('faceoff', null);
     if (r >= 0) { this.touch[a] = [chaser.id]; this.touch[b] = []; }
     else if (K08.AST_VIS) { this.touch[b] = [ret.id]; this.touch[a] = []; }
     this.rec.proto('einwurf', a, { actor: chaser.id, opp: ret.id, r: rd(r), ausgang: ausgang(r),
-      ...(P29 && this.rec.keep ? { werte: { angriff: parts(chaser, 'nz.chase'), abwehr: parts(ret, 'nz.retrieve') } } : {}) });
+      ...(this.rec.keep ? { werte: { angriff: parts(chaser, 'nz.chase'), abwehr: parts(ret, 'nz.retrieve') } } : {}) });
     this.rec.tstat(a, 'dumpIns'); if (r >= 0) this.rec.tstat(a, 'dumpInsRecovered');
     this.rec.event('entry', a, { player: chaser.id, opp: ret.id }, r >= 0 ? 'dumpRecovered' : 'dumpLost');
     return r >= 0 ? st('oz', a, K08.DUMP_PTS, 'dump') : st('breakout', b);
@@ -693,13 +664,12 @@ export class Game {
       return st('faceoff', null);
     }
     if (res === 'save') {
-      const x = this.rng.next(), rc = B.g.reboundControl - 135; // alt (vor P-29)
+      const x = this.rng.next();
       // P-29 (E3): Abpraller als Duell Torhüter gegen die Schusskraft des Schützen im Maßstab der Torchance `DUELS.K_G` (T-14 E2.14); Grundquote REBOUND bleibt Lage
-      const shooterSk = p29On() ? ua.find((p) => p.id === ctx.shooter) : undefined;
+      const shooterSk = ua.find((p) => p.id === ctx.shooter);
       const rbD = shooterSk ? DUELS.K_G * (effG(B.g, 'g.rebCtrl', '', false) - eff(shooterSk, 'shot.power')) / 20 : 0;
-      const rb = p29On() ? K08.REBOUND * 2 * chancePositive(-rbD, 1) : K08.REBOUND * Math.max(K08.RB_MIN, 1 - K08.RB_CTRL * rc / 100);
-      const danger = p29On() ? Math.max(K08.RB_DANGER_MIN, Math.min(K08.RB_DANGER_MAX, -DUELS.PTS_PER_UNIT * rbD))
-        : Math.max(K08.RB_DANGER_MIN, Math.min(K08.RB_DANGER_MAX, -K08.RB_DANGER * rc / 20));
+      const rb = K08.REBOUND * 2 * chancePositive(-rbD, 1);
+      const danger = Math.max(K08.RB_DANGER_MIN, Math.min(K08.RB_DANGER_MAX, -DUELS.PTS_PER_UNIT * rbD));
       if (x < rb) { this.reb = true; this.rbOver = K08.RB_OVER + danger; return st('oz', a, K08.KEEP_PTS + danger, 'controlled'); }
       if (x < rb + K08.FREEZE) { this.rec.proto('festgehalten', b, { goalie: B.goalieId }); return st('faceoff', b); }
       return st('breakout', b);
@@ -759,9 +729,8 @@ export class Game {
   otUnit(side: Side): SK[] {
     const T = this.T[side];
     const F = T.lines.flat(), D = T.pairs.flat();
-    const P29 = p29On();
-    const key = (p: SK) => (P29 ? eff(p, 'ot.att') : w(p, K08_W.OT)); // alt (vor P-29)
-    const keyD = (p: SK) => (P29 ? eff(p, 'ot.def') : w(p, K08_W.OT)); // alt (vor P-29)
+    const key = (p: SK) => eff(p, 'ot.att');
+    const keyD = (p: SK) => eff(p, 'ot.def');
     if (this.rng.next() < K08.OT_TOP) {
       const fs = [...F].sort((x, y) => key(x) - key(y));
       return [...fs.slice(-2), maxBy(D, keyD)];
@@ -790,8 +759,7 @@ export class Game {
       this.rec.accountOt(dt);
       tankTime(this, dt);
       this.clock += dt;
-      const P29 = p29On();
-      const otA = (p: SK) => (P29 ? eff(p, 'ot.att') : w(p, K08_W.OT)), otD = (p: SK) => (P29 ? eff(p, 'ot.def') : w(p, K08_W.OT_D)); // alt (vor P-29)
+      const otA = (p: SK) => eff(p, 'ot.att'), otD = (p: SK) => eff(p, 'ot.def');
       const att = maxBy(ua, (p) => otA(p) + this.rng.normal(0, K08.OT_PICK_NOISE));
       const de = this.rng.pick(ub);
       const r = this.duel(otA(att) + K08.OT_CLUTCH * clutch(att), otD(de) + K08.OT_CLUTCH * clutch(de))
@@ -821,8 +789,7 @@ export class Game {
     this.kind = 'SO';
     const sc: [number, number] = [0, 0];
     const attempts: { team: Side; shooterId: string; goalieId: string; scored: boolean }[] = [];
-    const P29 = p29On();
-    const val = (p: SK) => (P29 ? eff(p, 'so') : w(p, K08_W.SO)) + K08.OT_CLUTCH * clutch(p); // alt (vor P-29)
+    const val = (p: SK) => eff(p, 'so') + K08.OT_CLUTCH * clutch(p);
     // erst die Schützen aus dem Matchplan, dann die übrigen nach Stärke
     const shooters = this.T.map((T) => {
       const all = T.all.filter((p, i, arr) => arr.indexOf(p) === i);
@@ -836,9 +803,9 @@ export class Game {
       const list = shooters[side];
       const p = list[k % list.length];
       const G = this.T[1 - side];
-      // P-29: Torhüter nach seiner Spalte `g.so` (Nervenstärke wirkt immer), Torchance im Maßstab `DUELS.K_G`
-      const gv = P29 ? effG(G.g, 'g.so', '', true) : wg(G.g, K08.SO_GOALIE_W); // alt (vor P-29)
-      const hit = this.rng.next() < K08.SO_BASE * Math.exp((P29 ? DUELS.K_G : K08.K_SO) * (val(p) - gv) / 20);
+      // Torhüter nach seiner Spalte `g.so` (Nervenstärke wirkt immer), Torchance im Maßstab `DUELS.K_G` (P-29)
+      const gv = effG(G.g, 'g.so', '', true);
+      const hit = this.rng.next() < K08.SO_BASE * Math.exp(DUELS.K_G * (val(p) - gv) / 20);
       sc[side] += hit ? 1 : 0;
       attempts.push({ team: side, shooterId: p.id, goalieId: G.goalieId, scored: hit });
       this.rec.shootoutAttempt(side, p.id, G.goalieId, hit, k + 1, [...sc]);

@@ -8,13 +8,7 @@
  */
 export const K08 = {
   // ---------------------------------------------------------------- Duell
-  /** Duellschärfe: Wirkung von 20 Wertpunkten Unterschied in Standardabweichungen des Zufalls. Spanne 0,02–0,08; m10 0,03 (Stärkewirkung p1 64–66 %) */
-  /**
-   * P-22 T-9 (Matthias 13.12.2026, Variante A): 0,030 → 0,028. Welt-Lauf T-8 (8 × 3): Top 4 gegen Bottom 4 Liga 1 −2,7 Punkte,
-   * Siegchance +1 Stärkepunkt −0,3 bis −1,3, Liga 2 −0,11 Tore. Das frühere Gegenargument (Saisonbeginn) entfällt seit T-8, weil die
-   * Form für Starke und Schwache gleich ist.
-   */
-  K: 0.028,
+  // Duellschärfe: `DUELS.K` (config/duels.ts, P-29)
   /**
    * Schwellen des Duells: klar gewonnen / verloren (Scheibe weg) / klar verloren (Konter). Spannen 0,8–1,2 / −1,2 … −0,7 / −2 … −1,4.
    * `T_CLEAR` **Heikel:** wirkt schief (×0,75 → +1,8 bis +2,3 Tore und +20–25 Punkte 10+-Spiele; ×1,25 → nur −1,0 bis −1,5); `THR` und `TSCALE` verstärken sich; −0,01 bei `THR` ≈ +0,11 Tore und +1 Punkt 10+-Spiele. Nur in kleinen Schritten, immer mit `simlab` über alle drei Ligen (T-12 B15).
@@ -48,8 +42,6 @@ export const K08 = {
   TRAP_FROM: 40, TRAP_SPAN: 44,
   /** Chemie der Reihe: Zuschlag CHEM_K × (Chemie − CHEM_REF) / CHEM_SPAN in Pass-Szenen (Chemie 0–100) */
   CHEM_REF: 50, CHEM_SPAN: 50,
-  /** Aufschlag auf den Teil eines Werts über dem eigenen Schnitt (Spezialisten zählen mehr). Spanne 0–1 */
-  EDGE: 0.5,
 
   // ---------------------------------------------------------------- Angriffsdrittel und Schuss
   /**
@@ -78,8 +70,8 @@ export const K08 = {
   AIM: 0.6,
   /** Zielen: Seite des Schusses (Fanghand) mit höchstens SIDE_MAX und mindestens SIDE_MIN Wahrscheinlichkeit – eine Wahl der Seite, kein Korridor des Ergebnisses (0–0,5 / 0,5–1) (T-12 B18) */
   SIDE_MIN: 0.2, SIDE_MAX: 0.8,
-  /** Torhüter: Aussetzer-Chance (0–0,1) und Wirkung (Wertpunkte, 10–40); Ruhe-Bezug in Sekunden (Teiler, 120–480, größer 0, T-12 B13); Nerven im engen Spielende (0–4) */
-  LAPSE: 0.06, LAPSE_PTS: 25, QUIET: 240, NERVE: 2.0,
+  /** Torhüter: Aussetzer-Chance (0–0,1) und Wirkung (Wertpunkte, 10–40); Ruhe-Bezug in Sekunden (Teiler, 120–480, größer 0, T-12 B13) */
+  LAPSE: 0.06, LAPSE_PTS: 25, QUIET: 240,
   /** Abpraller wird festgehalten statt freigegeben (0,2–0,4) */
   FREEZE: 0.3,
   /** Verteidiger-Schüsse ×D_SHOT_Q (meist von weit, 0,5–1) */
@@ -134,29 +126,19 @@ export const K08 = {
    * kompakt in der neutralen Zone, ein aggressives ist dort entblößt (seine Stürmer stehen tief). Spanne je Wert −0,4 bis +0,4 (T-14 E2.21)
    */
   NZ_INT: { passive: 0.2, normal: 0, aggressive: -0.2 } as Record<string, number>,
-  /** Torhüter-Puckspiel stoppt Einwürfe (0,4–1) und hilft im Aufbau (0–0,3) */
-  GPUCK: 0.8, GPP_BO: 0.15,
   /** Unterbrechungen: Icing (Anteil der Befreiungen), Abseits (Einstiege), Scheibe raus (Angriffe). → ~55 Bullys je Spiel.
    *  Eichung 07.12.2026: OFFSIDE 0,09 → 0,06 (mehr kontrollierte Einstiege in den heutigen Welten): Bullys L1/L3 54/57 */
   ICING: 0.18, OFFSIDE: 0.06, PUCK_STOP: 0.06, SK_ICING: 0.25,
-  /** Konter: Eislaufen des schnellsten Angreifers gegen den Zurückarbeitenden; Einsatz beim Zurückarbeiten / in Zweikämpfen */
-  SK_RUSH: 0.5, WR_BACK: 0.5, WR_DUEL: 0.1,
-  /** Bully: Gewicht des Bullywerts zusätzlich zu W_FO (0–0,3); Heimvorteil beim Bully */
-  FO_K: 0.1, HOME_FO: 0.1,
+  /** Bully: Heimvorteil */
+  HOME_FO: 0.1,
 
   // ---------------------------------------------------------------- Eigene Aufgaben je Wert (Lauf E/m10), 0 = aus
-  /** Checks (Ecke/Torraum), Stockarbeit (gegen Pässe), Spielverständnis (Pässe), Nervenstärke (Abschluss), Blocken, Schusskraft */
-  CHK_K: 0.2, STK_K: 0.2, IQ_K: 0.2, COMP_K: 0.2, BLK_K: 0.5, SP_K: 0.3,
   /** Bezugswert der eigenen Aufgaben: ein Spielwert in dieser Höhe wirkt neutral (Skala 0–200; 140 ≈ Anzeige 14) (T-12 B18) */
   ATTR_REF: 140,
-  /** Wendigkeit: am Blocker vorbei (0–2) */
-  AG_BLOCK: 1.0,
   /** Härte der Taktik im Zweikampf an Bande und Tor */
   PHYS_DUEL: 0.03,
   /** Ausgleich je Abwehrform (Risiko-Zuschlag) */
   DZ_ADJ: { zone: 0.04, man: 0.0, swarm: -0.05 } as Record<string, number>,
-  /** Torhüter: Abprallkontrolle macht Abpraller seltener (RB_CTRL) und schwacher Wert gefährlicher (RB_DANGER) */
-  RB_CTRL: 3.0, RB_DANGER: 2.0,
   /** Unterzahl-Formation gegen Szene: Wirkung (0,5–1) */
   ST_MASTERY: 1.5,
 
@@ -260,7 +242,7 @@ export const K08 = {
   /** Höchstzahl der Abschnitte einer Verlängerung „bis entschieden“ (Playoffs: 12 Drittel nach der regulären Zeit); Dauer und Besetzung stehen im Ligaformat (T-12 B7) */
   OT_PERIODS_MAX: 12,
   T_OT: 12, OT_TOP: 0.6, OT_CLUTCH: 1.0, OT_BIG: 6, OT_WIN: 2.5,
-  SO_BASE: 0.33, K_SO: 0.3,
+  SO_BASE: 0.33,
 
   // ---------------------------------------------------------------- Spielertypen (Weltgenerator)
   /** Profil: Typ-Werte +S (S zwischen PROF_MIN und PROF_MAX), übrige so gesenkt, dass der Schnitt gleich bleibt */
@@ -281,23 +263,19 @@ export const K08 = {
   PUSH_MAX: 3,
   /** Konter: Verschiebung der Startpunkte begrenzt RUSH_MIN–RUSH_MAX */
   RUSH_MIN: -3, RUSH_MAX: 4,
-  /** Icing: Chance je Eislauf-Vorsprung und Abzug je Mitspiel des Torhüters */
-  ICING_SKATE: 0.01, ICING_GPUCK: 0.1,
   /** Automatischer Einstieg kontrolliert, wenn Vorteil − ENTRY_TRAP × Falle > ENTRY_MIN */
   ENTRY_TRAP: 20, ENTRY_MIN: -5,
-  /** Abseits: Gewichte des Puckführers, Exponent des Tempos */
-  OFFSIDE_W: { hockeyIQ: 0.6, skating: 0.4 } as Record<string, number>, OFFSIDE_TEMPO_EXP: -2,
+  /** Abseits: Exponent des Tempos */
+  OFFSIDE_TEMPO_EXP: -2,
   /** Einwurf nach verlorenem Einstieg (Abzug), Anteil der Forecheck-Intensität beim Einwurf */
   DUMP_AFTER_ENTRY: 0.2, FC_INT_DUMP: 0.5,
-  /** Abpraller: Chance mindestens RB_MIN; Gefahr begrenzt RB_DANGER_MIN–RB_DANGER_MAX; Startpunkte nach Block/Fehlschuss im Drittel */
-  RB_MIN: 0.2, RB_DANGER_MIN: -2, RB_DANGER_MAX: 3, KEEP_MISS_PTS: 3,
+  /** Abpraller: Gefahr begrenzt RB_DANGER_MIN–RB_DANGER_MAX; Startpunkte nach Block/Fehlschuss im Drittel */
+  RB_DANGER_MIN: -2, RB_DANGER_MAX: 3, KEEP_MISS_PTS: 3,
   /** Schlussphase (für „spät“) in Sekunden vor Ende der regulären Zeit */
   LATE_SECONDS: 600,
   /** Verlängerung: Auswahl-Streuung des Angreifers; Abschluss ab OT_SHOT_FROM; Klärung unter T_CLEAR × OT_CLEAR; Seite nach Abschluss */
   OT_PICK_NOISE: 10,
   OT_SHOT_FROM: 0.3, OT_CLEAR: 0.8, OT_SWITCH: 0.6,
-  /** Penaltyschießen: Gewichte des Torhüters */
-  SO_GOALIE_W: { reflexes: 0.4, agility: 0.3, composure: 0.3 } as Record<string, number>,
 };
 export type K08Params = typeof K08;
 
@@ -329,36 +307,14 @@ export const K08_PK_SC: Record<string, Record<string, number>> = {
   diamond: { linie: 0.2, slotpass: 0, quer: -0.2, torraum: 0, ecke: 0, kreisen: 0.05 },
   aggressive: { kreisen: 0.2, ecke: -0.1, linie: 0.1, quer: -0.25, slotpass: -0.1, torraum: -0.15 },
 };
-/** Abschluss je Angriffstaktik. Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */
-export const K08_SHOT_W: Record<string, Record<string, number>> = {
-  slot: { shotAccuracy: 0.6, composure: 0.2, agility: 0.2 }, point: { shotPower: 0.6, shotAccuracy: 0.4 },
-  netFront: { strength: 0.4, shotAccuracy: 0.3, puckHandling: 0.3 }, cycle: { shotAccuracy: 0.4, shotPower: 0.3, puckHandling: 0.3 },
-};
-/** Spielertypen in den Szenen: Werte je Rolle. Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */
-export const K08_ROLE_W: Record<string, Record<string, number>> = {
-  spielmacher: { passing: 0.5, hockeyIQ: 0.5 }, kraft: { strength: 0.6, bodyChecking: 0.4 },
-  techniker: { puckHandling: 0.5, agility: 0.5 }, verteidiger: { passing: 0.5, shotPower: 0.5 },
-};
-/** Abwehrform: Werte der Deckung (zur Hälfte zusätzlich zu den Szenen-Werten). Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */
-export const K08_DZ_W: Record<string, Record<string, number>> = {
-  zone: { defPositioning: 0.5, stickChecking: 0.3, anticipation: 0.2 },
-  man: { skating: 0.4, strength: 0.3, bodyChecking: 0.3 },
-  swarm: { shotBlocking: 0.4, anticipation: 0.3, defPositioning: 0.3 },
-};
 /** Szene gegen Abwehrform (+ = Vorteil Abwehr). Zuschlag auf das Risiko, Spanne −0,5 bis +0,5 */
 export const K08_DZ_SC: Record<string, Record<string, number>> = {
   zone: { ecke: 0, kreisen: 0, linie: 0, slotpass: 0.1, quer: 0, torraum: -0.1 },
   man: { ecke: 0.1, kreisen: 0.3, linie: 0.2, slotpass: 0, quer: -0.3, torraum: 0.1 }, // linie 0,2: Manndecker greifen die Linie an (T-14 E2.18)
   swarm: { ecke: 0.05, kreisen: 0.08, linie: -0.15, slotpass: 0.12, quer: 0.08, torraum: 0.12 },
 };
-/** Aufbau: Träger (D = Verteidiger, W = Flügel) und seine Werte. Gewichte je Zeile summieren auf 1, Spanne je Gewicht 0–1 */
-export const K08_BO: Record<string, ['D' | 'W', Record<string, number>]> = {
-  short: ['D', { passing: 0.5, hockeyIQ: 0.3, composure: 0.2 }],
-  d2d: ['D', { passing: 0.4, agility: 0.3, skating: 0.3 }],
-  boards: ['W', { strength: 0.5, puckHandling: 0.3, workRate: 0.2 }],
-  stretch: ['D', { passing: 0.6, hockeyIQ: 0.4 }],
-  carry: ['D', { skating: 0.5, puckHandling: 0.5 }],
-};
+/** Aufbau: Träger (D = Verteidiger, W = Flügel); seine Werte stehen in der Duell-Tabelle (`bo.<Art>`, P-29) */
+export const K08_BO: Record<string, 'D' | 'W'> = { short: 'D', d2d: 'D', boards: 'W', stretch: 'D', carry: 'D' };
 /** Aufbau gegen Forecheck (+ = Vorteil Forecheck). Zuschlag im Duell, Spanne −0,4 bis +0,4 */
 export const K08_BO_FC: Record<string, Record<string, number>> = {
   short: { '1-2-2': 0, '2-1-2': 0.1, leftWingLock: 0, '1-3-1': -0.1 },
@@ -367,21 +323,6 @@ export const K08_BO_FC: Record<string, Record<string, number>> = {
   stretch: { '1-2-2': 0, '2-1-2': -0.2, leftWingLock: 0.2, '1-3-1': 0.2 },
   carry: { '1-2-2': 0.1, '2-1-2': 0.1, leftWingLock: -0.1, '1-3-1': -0.1 },
 };
-/** Werte je Duell-Art */
-export const K08_W = {
-  FC: { workRate: 0.4, skating: 0.3, bodyChecking: 0.3 },
-  BOARDS_D: { strength: 0.5, bodyChecking: 0.3, stickChecking: 0.2 },
-  CARRY: { skating: 0.4, puckHandling: 0.4, agility: 0.2 },
-  TRAP: { anticipation: 0.4, agility: 0.3, stickChecking: 0.3 },
-  GAP: { skating: 0.4, defPositioning: 0.4, stickChecking: 0.2 },
-  CHASE: { skating: 0.4, workRate: 0.4, strength: 0.2 },
-  RETRIEVE: { skating: 0.4, strength: 0.3, puckHandling: 0.3 },
-  LOOSE: { skating: 0.3, workRate: 0.3, anticipation: 0.2, strength: 0.2 },
-  OT: { skating: 0.4, puckHandling: 0.35, hockeyIQ: 0.25 },
-  OT_D: { skating: 0.4, defPositioning: 0.3, stickChecking: 0.3 },
-  SO: { puckHandling: 0.4, shotAccuracy: 0.35, composure: 0.25 },
-  FO: { faceoffs: 0.7, strength: 0.15, hockeyIQ: 0.15 },
-} satisfies Record<string, Record<string, number>>;
 /** Wer deckt wen (Index in der Einheit LW C RW LD RD) */
 export const K08_COVER: Record<string, number> = { LW: 4, RW: 3, C: 1, LD: 2, RD: 0 };
 /** Taktikfuchs: Abwehrform gegen das Angriffsspiel des Gegners */
@@ -401,7 +342,7 @@ export const K08_PEN_KINDS: Record<string, Record<string, number>> = {
   frei: { 'Hoher Stock': 3, Stockschlag: 3, Halten: 1 },
 };
 export const K08_HARD_PENS = new Set(['Check von hinten', 'Check gegen die Bande', 'Ellbogencheck', 'Crosscheck', 'Check gegen Kopf und Nacken']);
-/** Die 15 Feldspieler-Werte, auf die Form und Schnitt (EDGE) wirken */
+/** Die 15 Feldspieler-Werte, auf die der Zustand wirkt */
 export const K08_ATTR = ['skating', 'agility', 'puckHandling', 'passing', 'shotPower', 'shotAccuracy', 'strength', 'bodyChecking',
   'defPositioning', 'stickChecking', 'shotBlocking', 'hockeyIQ', 'anticipation', 'workRate', 'composure'] as const;
 /** Spielertypen (Weltgenerator): Typ → drei Stärken; Häufigkeit (null = Allrounder) */

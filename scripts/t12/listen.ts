@@ -50,7 +50,7 @@ function phaseOfEngine(root: string, k: string): [string, string, string] {
     return ['6', 'gering', 'Fitness, Form, Torhüter im Spiel'];
   }
   if (root === 'C') return /^HOME/.test(k) ? ['2', 'keine', 'Heimvorteil'] : /^POS_FIT/.test(k) ? ['3', 'keine', 'fremde Position'] : ['2', 'keine', 'Torhüterwechsel durch den Trainer'];
-  if (['K08_TACTIC', 'K08_FOX_COUNTER', 'K08_BO', 'K08_BO_FC', 'K08_DZ_SC', 'K08_DZ_W', 'K08_PK_SC', 'K08_PP_TAC'].includes(root)) return ['4', 'keine', 'Taktik-Tabelle'];
+  if (['K08_TACTIC', 'K08_FOX_COUNTER', 'K08_BO', 'K08_BO_FC', 'K08_DZ_SC', 'K08_PK_SC', 'K08_PP_TAC'].includes(root)) return ['4', 'keine', 'Taktik-Tabelle'];
   if (root.startsWith('K08_')) return ['2', 'keine', 'Tabelle der Spielmechanik'];
   // K08-Schlüssel
   if (/^(PROF_)/.test(k)) return ['ausgeschlossen', 'keine', 'nur Weltgenerator (Spielerprofile)'];

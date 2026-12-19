@@ -1,5 +1,5 @@
 /**
- * Duell-Tabelle der Engine (P-29 Wertelogik, Entscheidungen `docs/engine-wertelogik.md`). Gilt nur bei eingeschaltetem `P29`.
+ * Duell-Tabelle der Engine (P-29 Wertelogik, Entscheidungen `docs/engine-wertelogik.md`).
  *
  * Jede Situation hat je Seite einen Eintrag: `w` = Primärwerte mit Gewicht (Summe 1, je 0–1), `mods` = Modifikatoren, die dort wirken.
  * Effektiver Wert = Σ Gewicht × Primärwert + Σ m × (Modifikator − MOD_REF). m kommt aus `M` (Grundwert je Modifikator),

@@ -254,7 +254,6 @@ describe('P-29 Wertelogik: kein Spielwert außerhalb der Tabelle', () => {
   });
 
   it('Szenenprotokoll zeigt im Live-Spiel effektive Werte und Modifikatoren beider Seiten', () => {
-    if (!CONFIG.P29.ON) return;
     const [h, a] = [world.clubs[0].id, world.clubs[1].id];
     const r = simulateMatch({ home: input(h), away: input(a), seed: 3, phase: 'regular', format: fmt, keepEvents: true });
     const sz = (r.scenes ?? []).find((s) => s.kind === 'szene') as { werte?: { angriff: { eff: number; mods: Record<string, number> }; abwehr: { eff: number } } } | undefined;
