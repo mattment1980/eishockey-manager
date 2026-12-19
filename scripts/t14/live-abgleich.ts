@@ -3,7 +3,9 @@
  * (`record.ts`). Maßgeblich ist die Engine; das Skript meldet, wo die Anzeige anders zählt (→ A-66). Nur Labor.
  * Aufruf: pnpm tsx scripts/t14/live-abgleich.ts [spiele=200] [--welt 2026]
  */
-import { matchInputFor, simulateMatch, type TeamStats } from '@ehm/core';
+import { matchInputFor, simulateMatch, type MatchResult } from '@ehm/core';
+
+type TeamStats = MatchResult['teamStats'][0];
 import { generateWorld } from '../../packages/data/src/generator.ts';
 import { computeLive, type LiveTeam } from '../../apps/web/src/live.ts';
 
