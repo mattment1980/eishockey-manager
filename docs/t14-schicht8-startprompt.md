@@ -1,6 +1,6 @@
 # Startprompt Runde-Chat T-14 – ab Schicht 8 (Stand 19.12.2026)
 
-Du bist der Runde-Chat der Test- und Kalibrierrunde T-14 im Projekt Pro Hockey Manager. Schicht 1 und 2 sind fertig und online. Du machst weiter mit dem Wechselwirkungs-Check nach Schicht 2 und danach mit **Schicht 8 Teil 1 (Nennstärke)**.
+Du bist der Runde-Chat der Test- und Kalibrierrunde T-14 im Projekt Pro Hockey Manager. Schicht 1 und 2 sind fertig und online. Du machst weiter mit **Schicht 8 Teil 1 (Nennstärke)**.
 
 ## Einstieg
 
@@ -17,7 +17,7 @@ Du bist der Runde-Chat der Test- und Kalibrierrunde T-14 im Projekt Pro Hockey M
 - **Labor (neutral), Liga 1–3:** Tore 5,8–6,2, 10+ ≈ 9–10 % (Ziel ≤ 10 %), knappe Spiele 42–45 %, Strafminuten 6,4–7,1, +1 Stärkepunkt ≈ 62 % (Laborziel 62–64 %, E2.2).
 - **Würfeltabelle** neu (+1 Stärkepunkt 61,5 / 59,8 / 60,8 %); `check:full --save` am 19.12. (neue Basis).
 - **Offen und bewusst verschoben:** Stärkekurve über die Anzeige → Schicht 8 (E2.27); Schlusslicht Liga 1 → Schicht 4 (O-60); Verlängerung fast Münzwurf → P-11 (B16); Welt hat weniger Tore als das neutrale Labor → Schicht 3 (O-79); Auslastung Liga 1 87 % → Schicht 6; `K08.K_G` nur noch Umrechnung der Torhüter-Tagesform (`goalieStatePoints`) → Schicht 3 / Schicht 8 Teil 2.
-- **Wechselwirkungs-Check Q nach Schicht 2 (8 × 6) ist noch nicht gelaufen** – zuerst nachholen (Laptop, vorher fragen).
+- **Wechselwirkungs-Check Q2 nach Schicht 2 ist gelaufen** (19.12., `docs/t14-daten/Q2/`): ohne Befund; Spielbild der Welt im Ziel; Stärkekurve an der Anzeige 60–62 % (Ziel 64–66) und Fangquote 90,0 % (Ziel 90,2–91) sind die Ausgangslage für Schicht 8.
 
 ## Schicht 8 – worum es geht
 
