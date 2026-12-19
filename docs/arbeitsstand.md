@@ -8,3 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | Abdeckungsliste Schicht 3 (Entwurf, noch keine Läufe) | `t14-runde` | 19.12.2026 21:00 |
