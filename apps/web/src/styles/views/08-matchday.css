@@ -188,7 +188,7 @@
   .wk-weeksel { align-self: stretch; }
   /* Platz für die Feed-Laschen am Rand, damit sie keine Karte verdecken (UI-042) */
   .wk-grid { grid-template-columns: minmax(0, 1fr); }
-  .wk { padding-inline: 24px; }
+  .wk:has(> .wk-grip) { padding-inline: 24px; }
   .wk-side { position: fixed; top: 0; bottom: 0; z-index: 40; width: min(88vw, 380px); overflow-y: auto; background: var(--bg, #04060c); transition: transform 0.22s ease; box-shadow: 0 0 30px rgba(0, 0, 0, 0.6); }
   .wk-left { left: 0; transform: translateX(-102%); }
   .wk-right { right: 0; transform: translateX(102%); }
