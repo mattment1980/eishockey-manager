@@ -1,6 +1,6 @@
 # T-14 Schicht 3 – Abdeckungsliste (Entwurf)
 
-Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30); E3.8 (G2, 19.12.) Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/` (A-71, reiner Umbau vor dem ersten Lauf); Zustand zum Saisonstart mit Designziel (A31). Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
+Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30); E3.8 (G2, 19.12.) Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/` (A-71, reiner Umbau vor dem ersten Lauf); Zustand zum Saisonstart mit Designziel (A31); E3.9 (G3, 19.12.) neue Zeilen A32–A39 und F12-Ziele wie vorgeschlagen. Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
 oder eine Zahl, die der Spieler sieht. Jede Zeile bekommt eine Kennzahl mit **DEL-/DEL2-Band**, ein **Designziel von Matthias**
 (beschlossen, z. B. R21/R23, P-25) oder Matthias' Entscheidung **„ohne Ziel“**. Gegenprüfung: `abdeckung-schicht3-pruefung.md` (Auftrag `docs/t14-abdeckung-pruefauftrag-schicht3.md`).
 **Funde der Gegenprüfung:** ohne Entscheidung eingearbeitet (F2, F5–F7, F12-Zuordnung, L2, L7, L14, L16–L18, B-a–B-d, Abschnitt C); offen sind die Punkte in Abschnitt G. A24 (O-61) bleibt am Haltepunkt. **Noch nichts gerechnet.**
@@ -30,26 +30,34 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 |---|---|---|---|---|---|---|---|
 | A8 | Form aus Leistung (Punkte, xG, ±, Siege) | `FORM_EXP.*`, `COND.FORM_REVERT*` | Verteilung der Form (Anteil > 70 / < 30); Serien der Teams (A20) | ohne Ziel (E3.6) | ohne Ziel | – | W |
 | A9 | Moral aus Eiszeit, Rolle, Ergebnissen | `MORALE.*`, `MORALE_MIDDLE.*`, Untergrenze Moral (nach A-71); weitere Quellen (F5): `CAPTAIN_PICK`, `THREE_STARS.MORALE_FIRST`, Auszeichnungen (`AWARDS` nach A-71), `COACH_CHANGE.BOOST`; Training (F7): `TRAIN.HARD2/HARD3`, `CRAMMED_MORALE`, `INDIV_MORALE`, `INTENSITY.*.morale`, `TRAIN_TRAITS.schleifer`, `COACH_INTENSITIES`; Eingang Lager (F2) `CAMP_VALUES`, `SHORT_CAMP_VALUES`; Eingang Betrieb (F6) `DEGRESSIVE.TRAVEL_MORALE`, `EQUIPMENT_MORALE` | Verteilung der Moral; Anteil Team-Spieltage mit Top-Zustand (K3.3) | Verteilung ohne Ziel (E3.6; **ersetzt** R21 „Moral-Verteilung passend zur Nacheichung von P-22“, L2); ≤ 10 % Top | Design | – | W |
-| A10 | Kabine: Beziehungen, Lager, Außenseiter | `REL.*`, `REL_MATRIX`, `CABIN.*` | Freundschaften, Feindschaften, beste Freunde je Verein; Lager je Vereins-Saison (K3.5) | R21: einige Freundschaften, 1–2 Feindschaften, 0–2 beste Freunde; Lager ≈ 4 von 28 | Design (R21, O-54) | P-12-Rauchtest | W |
+| A10 | Kabine: Beziehungen, Lager, Außenseiter (Unruhestifter A36) | `REL.*`, `REL_MATRIX`, `CABIN.*` | Freundschaften, Feindschaften, beste Freunde je Verein; Lager je Vereins-Saison (K3.5) | R21: einige Freundschaften, 1–2 Feindschaften, 0–2 beste Freunde; Lager ≈ 4 von 28 | Design (R21, O-54) | P-12-Rauchtest | W |
 | A11 | Kabinenstimmung | `CABIN`, `MORALE_MIDDLE` | Team-Wochen mit Extremen > +80 / < −80 (K3.4) | ≤ 5 % | Design (R21) | – | W |
 | A12 | Ruhe im Verein (Kabine, Umfeld, Führung, Geld) | `CALM.*`, `CALM_LOG`, `LAGE.*` | Kippende Vereine je Liga und Saison; gut gebaute kippen; Erholung (K3.8); Abwärtsspirale ohne Ausweg (O-53) | 1–2; < 10 %; > 70 % zurück (Definitionen G4) | Design (R21) | – | W |
 | A13 | Euphorie | `CALM`, `MORALE`, `FORM_EXP` (Bremsen R23) | Häufigkeit, Dauer (K3.9) | kommt vor, hält selten eine Saison (Definition G4) | Design (R23) | – | W |
 | A14 | Anlässe und Ereignisse (Kabine, Züge, Lage, Privates) | `EVT.*`, `LAGE.*`, `EVENT_TRAITS` | Events je Verein und Monat (K3.5) | 1–3 | Design (R21) | – | W |
 | A15 | Charakter und Psyche (Grundeigenschaften, Reifen, Verschiebung) | `PSYCHE.*`, `PSYCHE_SHIFT.*`, `TRAITS` | Verteilung der Züge, Veränderung je Saison | ohne Ziel (E3.6; über die Jahre Schicht 7); Häufigkeit bei der Erzeugung siehe G5 (L1) | ohne Ziel | – | W |
-| A16 | Bindung, Fanliebling, Wechselwunsch aus der Moral | `BOND.*`, `FAN_FAV.*`, `TROUBLE.*` | Fanlieblinge je Verein; Wechselwünsche | 0–2 (R21); Wechselwünsche → Schicht 5, Grundlinie hier offen (F11, O-65) | Design / andere Schicht | ~1 % (P-12) | W |
+| A16 | Bindung, Fanliebling, Wechselwunsch aus der Moral | `BOND.*`, `FAN_FAV.*`, `TROUBLE.*` | Fanlieblinge je Verein; Wechselwünsche | 0–2 (R21); Wechselwünsche → Schicht 5, Grundlinie A37 | Design / andere Schicht | ~1 % (P-12) | W |
 | A17 | Gegenmittel (Einzelgespräch, Psychologe, Coach, Event, Suspendierung, Pressekonferenz) | `EVT.TALK/PSY/PRESS`, `PSYCH_STAFF`, `COACH_CHANGE` | Nutzung durch die KI je Saison; Wirkung | ohne Ziel (E3.6) | ohne Ziel | – | W |
 | A18 | Vorstand und Trainer in der Krise | `BOARD_STREAK`, `COACH_FIRE.*`, `COACH_CHANGE.*` | Trainerentlassungen je Liga und Saison | ohne Ziel (E3.3) | ohne Ziel | 1–2 (P-12) | W |
 | A30 | Wirkung der Züge auf den Zustand (F4, L15) | (a) eingeschaltet (E3.7): `MOOD.PSYCHO_INTIMIDATE` 0 → 10, `INJ.OPFER_PER_BLOCK` 0 → 0,08, `K08.OPFER`/`OPFER_PK` 1 → 1,3 (Engine, gehört zum Zug Opferbereit); (b) `MOOD.TRAIT_SHIFT`, `SHIFT_LEADER`, `SHIFT_MOTIVATOR`, `COND_TRAITS`, `TRAIN_TRAITS` | (a) Wirkung im Labor: Stärkepunkte Psycho auf dem Eis; Blocks und Verletzungen je Opferbereitem; A27 unverändert grün. (b) Wirkung je Zug in Stärkepunkten | (a) Zielwerte aus `config/` (Psycho 10, Opferbereit 1,3 / 0,08); (b) ohne Ziel – Maß der Plausibilität: kein Zug wirkt stärker als die Größe Form (0,24) | (a) Design (E3.7); (b) ohne Ziel (E3.7) | – (heute (a) ohne Wirkung) | Z (je Zug ein Fall in M3a), W |
 | A31 | Zustand über den Sommer (F1): Urlaub, Trainingslager, Intensitäten der Sommerphasen | nach Umzug A-71: `SUMMER.*` (heute fest in `season/offseason.ts`, `data/summerFlow.ts`); `BOARD.REST_MORALE`, `PLANS_MORALE` (nur Manager); Eingang Lager (F2) | Ø Moral und Ø Form am 1. Spieltag je Liga; Chemie und Eingespieltheit am 1. Spieltag; Drift: Ø Moral und Ø Form zum Saisonstart, Saison 6 gegen Saison 1 | Moral und Form 50 ± 5; Drift ≤ 3 Punkte; Chemie und Eingespieltheit ohne Ziel (E3.8) | Design (E3.8, Vorschlag Runde-Chat) | – | W |
+| A32 | Trainingslager (F2): Sommer und Kurzlager, Wahl der KI | `CAMP`, `CAMP_VALUES`, `SHORT_CAMP_VALUES`, `LOAD.AI_CAMPS`, `AI_CAMP_*` | Lager je Verein und Saison (Art); Verletzungen im Lager | ohne Ziel (E3.9) – Maß: jeder Verein ein Sommerlager, Verletzungen im Lager selten; Wirkung über A4, A9, A19, A21 | ohne Ziel | – | W |
+| A33 | Eingespieltheit im Saisonverlauf (F3) | `TRAIN.FAM`, `FAM_DEFAULT/NEUTRAL/FLOOR` (`trainFamiliarity`); Abbau im Sommer A31 | Eingespieltheit je System über die Saison | ohne Ziel (E3.9, wie Chemie-Verlauf E3.6); Wirkung im Spiel Schicht 2 A15 | ohne Ziel | – | W |
+| A34 | Personalmangel (F8): Platzhalter aus dem Nachwuchs | `SHORTAGE` (`season.ts`), `YOUNG.FILL_SPREAD` | Spiele mit Platzhaltern je Team und Saison | ohne Ziel (E3.9) – Maß: selten (wenige Spiele je Team) | ohne Ziel | – | W |
+| A35 | Schätzung des Trainerteams (F9) | `STATE.GRID_STEPS/GRID_FROM/GRID_HEAD_SHARE` | Raster je Stufe; Anteil Vereine je Rasterstufe und Liga | Raster 0,5 / 0,3 / 0,2 / 0,1 Stärkepunkte (P-22 E7); Verteilung ohne Ziel (E3.9) | Design (P-22 E7) | – | Startwelt (ohne Lauf) |
+| A36 | Unruhestifter und ihre Auflösung (F10, O-54) | `TROUBLE`, `TROUBLE_RELEASE` (`board.ts`) | Unruhestifter je Liga und Saison; Auflösungen durch die KI | 0–2 je Saison und Liga (O-54/P-12); Auflösungen ohne Ziel (E3.9) | Design (O-54) | „nie“ (P-12-Rauchtest) | W |
+| A37 | Wechselwunsch aus der Moral (F11, O-65) | `TROUBLE`, `team/relations.ts` | Wechselwünsche je Verein und Saison | nur Information, Grundlinie für Schicht 5 (Abbruchregel 5); Ausreißer > 20 je Verein melden (O-65) | ohne Ziel (E3.9) | ~1 % (P-12) | W |
+| A38 | Kabinenstimmung im Mittel (F13) | `CABIN`, `MORALE_MIDDLE`, `relations.ts` | Median der Kabinenstimmung je Liga | > 0 („meist leicht positiv“) | Design (R21) | – | W |
+| A39 | Außenseiter mit Top-Zustand gewinnt eine Playoff-Serie (F14, Zielbild P-22) | A1–A9 zusammen | Anteil Serien, die das nominell schwächere Team mit besserem Zustand gewinnt | nur Information; Band → Schicht 4 | ohne Ziel (E3.9) | – | W |
 
 ### A-III Belastung, Fitness, Verletzungen (P-25)
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band / Ziel | Art | Heute L1 / L2 / L3 | Messung |
 |---|---|---|---|---|---|---|---|
-| A19 | Kondition und Frische | `LOAD.*`, `COND.*`, `PHASE_INTENSITIES`, `TRAIN.RECOVERY_*`, `INTENSITY`; Training (F7): `TRAIN.HARD2/HARD3`, `COACH_INTENSITIES` (T-12 Phase 6); Eingang Lager (F2) `CAMP`, `CAMP_VALUES`, `SHORT_CAMP_VALUES`, KI-Wahl `LOAD.AI_CAMPS`, `AI_CAMP_*`; Eingang Betrieb (F6) `TRAVEL.FATIGUE_*` | Fitness am Spieltag; Frische; Kondition im März; Zuspitzen; rote Frische (K3.12); dazu aus `lab/load.ts` (F12): Playoff-Reserve je Athletiktrainer (`condPo`, F33), Ausdauer hoch gegen niedrig (`fitStamina`) | wie `analyse.ts` (72–76 / 68–72 / 65–69; 88–93 %; 72–76; +2–4; ≤ 5 %); Ziele je Liga offen (G5, L9); F12-Zahlen offen (G3) | Design (P-25) | 74,1 / 69,8 / 67,5; Frische 93,1 🟡; März 76,9 🟡 / 73,7 / 71,5 🟡 | W |
+| A19 | Kondition und Frische | `LOAD.*`, `COND.*`, `PHASE_INTENSITIES`, `TRAIN.RECOVERY_*`, `INTENSITY`; Training (F7): `TRAIN.HARD2/HARD3`, `COACH_INTENSITIES` (T-12 Phase 6); Eingang Lager (F2) `CAMP`, `CAMP_VALUES`, `SHORT_CAMP_VALUES`, KI-Wahl `LOAD.AI_CAMPS`, `AI_CAMP_*`; Eingang Betrieb (F6) `TRAVEL.FATIGUE_*` | Fitness am Spieltag; Frische; Kondition im März; Zuspitzen; rote Frische (K3.12); dazu aus `lab/load.ts` (F12): Playoff-Reserve je Athletiktrainer (`condPo`, F33), Ausdauer hoch gegen niedrig (`fitStamina`) | wie `analyse.ts` (72–76 / 68–72 / 65–69; 88–93 %; 72–76; +2–4; ≤ 5 %); Ziele je Liga offen (G5, L9); Playoff-Reserve, Ausdauer hoch/niedrig ohne Ziel (E3.9) | Design (P-25) | 74,1 / 69,8 / 67,5; Frische 93,1 🟡; März 76,9 🟡 / 73,7 / 71,5 🟡 | W |
 | A20 | Serien und Schwankung der Teams (Zustand macht Serien) | A1–A9 zusammen | Längste Niederlagen- und Siegesserie je Liga und Saison (K3.10); Schwankung der Punkte je 10-Spiele-Fenster gegen Zufall | ohne Ziel (E3.3; K3.10 entfällt) | ohne Ziel | – | W |
-| A21 | Verletzungen (Häufigkeit, Dauer, Rückfall, Angeschlagen) | `INJURY.*`, `INJ.*`, `LOAD.INJURED_BELOW/REHAB_ABOVE`, `ATHLETICS`; Eingang Lager (F2) `CAMP_VALUES`, `SHORT_CAMP_VALUES`; Eingang Betrieb (F6) `EQUIPMENT_INJURY`, `EQUIPMENT.KEEPER_*`; aus `lab/load.ts` (F12): Wege der Verletzten (Aufbau/einsetzen/Klinik/warten) | Verletzungen je Team und Saison; gleichzeitig Verletzte; 4+ Verletzte; Ausfalltage je Team | 12–30 (Richtwert, Quelle offen G5/L3); 1–2; ≤ 10 %; Ausfalltage offen (G5, L4) | Design | 18,3 / 22,2 / 22,9; 1,1 / 1,5 / 1,7 | W |
-| A22 | Rotation und Schonung (Co-Trainer, Teamregel) | `LOAD.ROTATION*`, `LINEUP.SHARES` | Vielspieler mit Ø > 25 min (K3.14; Rest von A-49); aus `lab/load.ts` (F12): Frische der Vielspieler, dosierte Einsätze und Pausen je 100 Spiele | ≤ 10 %, wächst nicht; F12-Zahlen offen (G3) | Design (O-59) | – | W |
+| A21 | Verletzungen (Häufigkeit, Dauer, Rückfall, Angeschlagen) | `INJURY.*`, `INJ.*`, `LOAD.INJURED_BELOW/REHAB_ABOVE`, `ATHLETICS`; Eingang Lager (F2) `CAMP_VALUES`, `SHORT_CAMP_VALUES`; Eingang Betrieb (F6) `EQUIPMENT_INJURY`, `EQUIPMENT.KEEPER_*`; aus `lab/load.ts` (F12): Wege der Verletzten (Aufbau/einsetzen/Klinik/warten, ohne Ziel E3.9) | Verletzungen je Team und Saison; gleichzeitig Verletzte; 4+ Verletzte; Ausfalltage je Team | 12–30 (Richtwert, Quelle offen G5/L3); 1–2; ≤ 10 %; Ausfalltage offen (G5, L4) | Design | 18,3 / 22,2 / 22,9; 1,1 / 1,5 / 1,7 | W |
+| A22 | Rotation und Schonung (Co-Trainer, Teamregel) | `LOAD.ROTATION*`, `LINEUP.SHARES` | Vielspieler mit Ø > 25 min (K3.14; Rest von A-49); aus `lab/load.ts` (F12): Frische der Vielspieler, dosierte Einsätze und Pausen je 100 Spiele | ≤ 10 %, wächst nicht; Frische der Vielspieler 80–82 % (P-25 F14, E3.9); Einsätze und Pausen ohne Ziel (E3.9) | Design (O-59) | – | W |
 | A23 | Wert der Steuerung (gut gegen schlecht geführt) | `LOAD.PLAN_GOOD_FROM`, `PEAK_WEEKS`, `PHYSIO`, Diagnostik, Kurzlager | Stärkepunkte gut gesteuert gegen ohne Steuerung (K3.13) | 0,3–0,5 | Design (P-25 F32) | – | V (KI ohne Steuerung) |
 | A24 | Staff-Skala (Physio, Athletik, Co-Trainer, Arzt, Zeugwart, Psychologe) | `STAFF_QUALITY.*`, `LOAD.PHYSIO`, `TRAIN.COACH_*_BELOW`; Arzt `INJ.MED` (Rückfall, Prognose), Zeugwart `EQUIPMENT`, Psychologe `PSYCH_STAFF` (L16); Playoff-Reserve je Athletiktrainer (F12, Zeile A19) | Wirkung bester gegen schwächster Staff | ? (O-61: Entscheidung am Haltepunkt) | ? | – | V |
 | A25 | Geld für Belastung | `LOAD.DIAGNOSTICS_COST`, `SHORT_CAMP`, `INJ.CLINIC_PER_DAY` | Ausgaben je Verein | ≤ 350 T€ | Design (P-25) | ≈ 30 | W |
@@ -70,7 +78,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | B1 | Kader, Spielerprofil | Form (50 = normal) | A8 (ohne Ziel) |
 | B2 | Kader, Spielerprofil | Moral | A9 |
 | B3 | Kader, Fitness-Seite | Kondition, Frische, Fitness | A19 |
-| B4 | Kader, Aufstellung | „Aktuelle Stärke“ (Grundstärke mit Fitness, Form, Moral, „wie das Trainerteam sie einschätzt“); Stärke je Reihe/Paar | A1–A3; Torhüter mit B-34 falsch skaliert → Schicht 8 Teil 2; Raster der Schätzung F9 (G3) |
+| B4 | Kader, Aufstellung | „Aktuelle Stärke“ (Grundstärke mit Fitness, Form, Moral, „wie das Trainerteam sie einschätzt“); Stärke je Reihe/Paar | A1–A3, A35; Torhüter mit B-34 falsch skaliert → Schicht 8 Teil 2 |
 | B5 | Spielvorschau | Favorit, Topspiel (`PREVIEW`) | Schicht 8 Teil 2 (K3.17): Band oder ohne Ziel offen (G5, L8) |
 | B6 | Verletzungen, Physio | Art, Dauer, Angeschlagen, Rückfall, Aufbau-Plätze | A21 |
 | B7 | Kabine | Beziehungen (Freund, Feind, bester Freund), Lager, Außenseiter | A10 |
@@ -81,14 +89,14 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | B12 | Tabelle, Verein | Serien (Form-Spalte der Tabelle) | A20 |
 | B13 | Vorstand | Vertrauen, Trainerwechsel | A18 (Vertrauen → Schicht 4) |
 | B14 | Statistik | Eiszeit je Spieler (Vielspieler) | A22 |
-| B15 | Taktik; Kabine | Eingespieltheit der Systeme (x/100); Reihen-Eingespieltheit (Chemie) (B-a) | A4; Verlauf der Eingespieltheit F3 (G3) |
+| B15 | Taktik; Kabine | Eingespieltheit der Systeme (x/100); Reihen-Eingespieltheit (Chemie) (B-a) | A4, A33 |
 | B16 | Training, Belastungskarte | Wochenbelastung (Summe der Intensitäten), Phase, „gebremst“, müde Spieler laut Vorausschau (B-b) | A19 |
 | B17 | Saisonfinale; Aufstellung, Staff-Gespräche | „Moral +5 für den Sieger“; Kapitänswahl (B-c) | A9 (F5) |
 | B18 | Staff-Seite | Wirkung von Arzt und Physio (Rückfall, Prognose) (B-d) | A21, A24 |
 
 ## C Nicht in Schicht 3
 
-- Wechselwünsche, Vertragsgespräche, Staff-Preise → Schicht 5 (Zeile A16 nur Fanliebling/Bindung; Grundlinie Wechselwünsche siehe F11 in G3).
+- Wechselwünsche, Vertragsgespräche, Staff-Preise → Schicht 5 (Zeile A16 nur Fanliebling/Bindung; Grundlinie Wechselwünsche A37).
 - Zuschauer und Stimmung in der Halle (`homeEdge`) → Schicht 2 A18 / Schicht 6.
 - Charakter über die Jahre, Entwicklung → Schicht 7.
 - Anzeige-Gewichte → Schicht 8 (A-70 am Ende); hier nur Teil 2 (Vorschau, B-34).
@@ -120,7 +128,8 @@ Entfällt (E3.2): Schicht 3 prüft gegen Designziele und Plausibilität, nicht g
 - P-25-Zahlen aus `lab/load.ts` (F12) in den Standardbericht.
 - Varianten im Welt-Lauf: „Zustand 0“ (A28), „KI ohne Steuerung“ (A23), „P-12 aus“ (A29), Würfel gegen Engine gepaart (A26).
 - Labor-Fälle je Zug (A30) in M3a; Zähler Blocks und Verletzungen je Opferbereitem.
-- Neue Messfühler aus G2–G4: folgen nach den Entscheidungen.
+- Neue Zeilen A32–A39 in den Bericht: Lager je Verein und Verletzungen im Lager (A32), Eingespieltheit je System (A33), Platzhalter-Spiele (A34), Rasterstufen der Startwelt (A35, ohne Lauf), Unruhestifter und Auflösungen (A36), Wechselwünsche je Verein (A37), Median Kabinenstimmung (A38), Serien Außenseiter mit besserem Zustand (A39).
+- Neue Messfühler aus G4: folgen nach der Entscheidung.
 
 ## F Ketten (Ergebnistabellen je Kette, L17)
 
@@ -128,16 +137,17 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 
 | Kette | Zeilen | Querbezug |
 |---|---|---|
-| **Größe** | A1–A4, A7, A26, A28, A30, F9 | Labor-Ziel aus K3.6 (E2.2) |
-| **Kopplung Erfolg ↔ Zustand** | A8, A9, A12, A13, A20, A29, A31 | O-52, O-60; Zielkonflikt „Größe gegen Abstand“ (Testkonzept Schicht 3, Abschnitt 4) |
-| **Kabine** | A10, A11, A14, A16, A17, F10, F11, F13 | O-54, O-65 |
-| **Belastung** | A19, A21–A25, F2, F6, F8, F12 | O-59, O-61, A-54; „Reihenchemie nach Rotation“ (laut P-25-Messlauf nicht gemessen) |
-| **Sommer** | A31, F2, F3 | Abbruchregel 7 (Drift über Jahre) |
+| **Größe** | A1–A4, A7, A26, A28, A30, A35 | Labor-Ziel aus K3.6 (E2.2) |
+| **Kopplung Erfolg ↔ Zustand** | A8, A9, A12, A13, A20, A29, A31, A39 | O-52, O-60; Zielkonflikt „Größe gegen Abstand“ (Testkonzept Schicht 3, Abschnitt 4) |
+| **Kabine** | A10, A11, A14, A16, A17, A36, A37, A38 | O-54, O-65 |
+| **Belastung** | A19, A21–A25, A32, A34 (Eingang Betrieb F6 in A9/A19/A21) | O-59, O-61, A-54; „Reihenchemie nach Rotation“ (laut P-25-Messlauf nicht gemessen) |
+| **Sommer** | A31, A32, A33 | Abbruchregel 7 (Drift über Jahre) |
 
 ## Verweise (L18)
 
 - **O-53** (Abwärtsspirale ohne Ausweg) → A12.
-- **O-65** (Crimmitschau: > 20 Wechselwünsche, Ruhe −91) → F11 (Grundlinie Wechselwünsche), A12.
+- **O-65** (Crimmitschau: > 20 Wechselwünsche, Ruhe −91) → A37 (Grundlinie Wechselwünsche), A12.
+- **O-54** (Unruhestifter kommen nie vor) → A36.
 - **A-49** (Rest: Rotation, Vielspieler) → A22.
 - **T-12 Phase 6 und 7** (Stellschrauben aus `engine-vollpruefung-daten/phase-1/stellschrauben.csv`): abgedeckt durch A1–A25; nach der Gegenprüfung offen nur `COACH_INTENSITIES` (→ A9/A19), `CAPTAIN_PICK` und `THREE_STARS` (→ A9) sowie `CHARACTER` (→ Schicht 4, Abschnitt C).
 
@@ -147,7 +157,7 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 |---|---|---|
 | G1 | ✓ entschieden (E3.7) → A30 | F4, L15 |
 | G2 | ✓ entschieden (E3.8) → A31, Umzug A-71 | F1, Gegenprüfung Abschnitt 4 |
-| G3 | Neue Zeilen: Designziel oder ohne Ziel | F2, F3, F8–F14 |
+| G3 | ✓ entschieden (E3.9) → A32–A39, F12 in A19/A21/A22 | F2, F3, F8–F14 |
 | G4 | Definitionen Kippen, „gut gebaut“, Euphorie | L12, L13 |
 | G5 | Ziele je Liga, Quellen, Formalien | L1, L3–L6, L8–L11 |
 | G6 | Laufbudget | L19 |
