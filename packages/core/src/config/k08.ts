@@ -80,8 +80,8 @@ export const K08 = {
   SIDE_MIN: 0.2, SIDE_MAX: 0.8,
   /** Torhüter: Aussetzer-Chance (0–0,1) und Wirkung (Wertpunkte, 10–40); Ruhe-Bezug in Sekunden (Teiler, 120–480, größer 0, T-12 B13) */
   LAPSE: 0.06, LAPSE_PTS: 25, QUIET: 240,
-  /** Abpraller wird festgehalten statt freigegeben (0,2–0,4) */
-  FREEZE: 0.3,
+  /** Abpraller wird festgehalten statt freigegeben (0,2–0,5). 0,3 → 0,4: Bullys je Spiel 51 → Ziel 57–60 (DEL) (T-14 E2.38) */
+  FREEZE: 0.4,
   /** Verteidiger-Schüsse ×D_SHOT_Q (meist von weit, 0,5–1) */
   D_SHOT_Q: 0.75,
   /** Abpraller als direkter Nachschuss (sonst wirkt Abprallkontrolle nicht); Gefahr des Nachschusses; Zeit */
