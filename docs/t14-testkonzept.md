@@ -928,7 +928,7 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 
 ---
 
-## Schicht 9 – Oberfläche (geplant, läuft neben 2–7)
+## Schicht 9 – Oberfläche (erledigt 19.12.2026, läuft neben 2–7)
 
 **Ziel:** Alle Seiten und Menüs (51 Ansichten, 34 Seiten-Touren) mit dem Blick eines kritischen Game-UI-Designers prüfen.
 
@@ -961,6 +961,14 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 Keine. CSS-Änderungen mit Bildschirmfotos vorher/nachher (`CLAUDE.md`).
 
 ---
+
+### Ergebnis (19.12.2026)
+
+- **Gefunden 61, behoben 59, verworfen 2, verschoben 0.** Je Stufe: A 7/7 behoben, B 16 behoben und 1 verworfen (UI-022, Bild lud nur verzögert), C 36 behoben und 1 verworfen (UI-055, Fehllesung). Liste mit Ursache, Fotos und Status: `docs/t14-ui-befunde.md`.
+- **Ausgeliefert** mit dem Deploy vom 19.12.2026 (Zweig `t14-ui-fix`, Rücksprung `release/v1.54`); `check:full --umbau` mit Fingerabdruck gleich der Basis nach H2. Backlog B-16 … B-20, B-22, B-24, A-47, A-52 erledigt.
+- **Zusätzlich auf Wunsch von Matthias:** Handy-Leiste mit vier direkten Reitern (Woche, Kader, Reihen, Verein) und Knopf „Mehr“ in der Mitte (UI-041).
+- **Zweiter Durchgang:** alle 34 Seiten-Touren am PC, auf dem Handy und in der Sommerpause gestartet; Sommer 22 Tage echt gespielt – die Feier öffnet einmal (UI-050 kein Fehler).
+- **Offen für Schicht 10:** Tour-Schritte, die nur in bestimmten Lagen ein Ziel haben (Finanzkrise, Abgang, Kabinenhinweise, Kooperationspartner), beim Spielen beobachten; Eiszeit hat je Titelgeschichte nur ein Bild (gleiche Geschichte zweimal hintereinander = gleiches Titelbild).
 
 ## Schicht 10 – Spielgefühl (geplant)
 
