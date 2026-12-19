@@ -10,11 +10,16 @@
  * 3. Rechnet je Spielwert und Position die erwartete Wirkung von +20 Punkten (≈ 1 Streuung) auf die Tordifferenz je Spiel:
  *    Duell: Häufigkeit × Gewicht (bzw. m) × 0,4 × K × Wert der Situation; Torchance: Schüsse × Gewicht × K_G × Torerwartung;
  *    Quoten (Block, vorbei, Abseits, Abpraller): Häufigkeit × Grundquote × 0,8 × K × Gewicht × Torwert.
+ *    Disziplin (eigene Aufgabe, Strafen): je Strafe der Position die relative Änderung der Strafquote bei +20 (Faktor 1 + (140 − Disziplin) / 60,
+ *    `penCheck`) × Tore je Überzahl (T-14 Schicht 8). Ausdauer (Tank) zählt die Karte nicht – sie gehört zum Zustand.
  * 4. Gibt die Anteile an der Summe der Position aus und vergleicht sie mit dem Soll (`docs/t14-daten/L2-L3/soll.json`, E2.7:
  *    groß ≥ 1/10, klein 1/30–1/10, kein darunter). Ausgabe nach `docs/t14-daten/wirkungskarte.md`.
  *
  * Näherung: lineare Wirkung kleiner Verschiebungen (Steigung der Normalverteilung bei 0 ≈ 0,4); Verlängerung und Penaltyschießen
  * nicht gezählt. Die Messung in T-14 Schicht 2a ist die Gegenprobe.
+ *
+ * Mit `KARTE_CW=1` wird der Sturm in Center (C) und Flügel (W) geteilt (T-14 Schicht 8, Anzeige-Gewichte je Position);
+ * Ausgabe dann nur `docs/t14-daten/wirkungskarte-cw.json` (Wirkung je Gruppe und Wert), die Tabelle bleibt unverändert.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { CONFIG, simulateMatch, type TeamInput } from '@ehm/core';
@@ -25,7 +30,9 @@ const SEED = Number(process.argv[3] ?? 1);
 const PARAMS = process.argv[4] ? JSON.parse(process.argv[4]) as Record<string, unknown> : {};
 LAB.applyParams(PARAMS);
 const { DUELS, DUEL_TABLE, GOALIE_TABLE, GOALIE_HELP, K08, K08_COVER } = CONFIG;
-type Grp = 'F' | 'D' | 'G';
+const CW = process.env.KARTE_CW === '1';
+type Grp = 'F' | 'C' | 'W' | 'D' | 'G';
+const FG: Grp[] = CW ? ['C', 'W'] : ['F'];
 
 const world = generateWorld(SEED);
 const league = world.leagues[0];
@@ -35,21 +42,25 @@ const input = (id: string): TeamInput => {
   return { clubId: c.id, name: c.name, shortName: c.shortName, plan: c.matchplan!, players: world.players.filter((p) => p.contract?.clubId === c.id) };
 };
 const posOf = new Map(world.players.map((p) => [p.id, p.position]));
+const discOf = new Map(world.players.map((p) => [p.id, p.skater.discipline]));
+/** Disziplin: Summe der relativen Änderung der Strafquote bei +20 je Strafe und Position; Überzahl-Bilanz */
+const discAcc: Record<Grp, number> = { F: 0, C: 0, W: 0, D: 0, G: 0 };
+let ppCount = 0, ppGoals = 0;
 const grp = (id: string | undefined): Grp | null => {
   const p = id ? posOf.get(id) : undefined;
-  return !p ? null : p === 'G' ? 'G' : p === 'LD' || p === 'RD' ? 'D' : 'F';
+  return !p ? null : p === 'G' ? 'G' : p === 'LD' || p === 'RD' ? 'D' : !CW ? 'F' : p === 'C' ? 'C' : 'W';
 };
 const coverGrp = (shooter: string): Grp => {
   const p = posOf.get(shooter);
   const idx = p ? K08_COVER[p] : 1; // Index in der Einheit LW C RW LD RD
-  return idx >= 3 ? 'D' : 'F';
+  return idx >= 3 ? 'D' : !CW ? 'F' : idx === 1 ? 'C' : 'W';
 };
 
 /** Zählung: Situation → Position → Anzahl je Mannschaft und Spiel (beide Seiten zusammen, später ÷ 2N) */
 const freq = new Map<string, Record<Grp, number>>();
 const add = (sit: string, g: Grp | null, n = 1) => {
   if (!g) return;
-  const f = freq.get(sit) ?? { F: 0, D: 0, G: 0 };
+  const f = freq.get(sit) ?? { F: 0, C: 0, W: 0, D: 0, G: 0 };
   f[g] += n; freq.set(sit, f);
 };
 /** Wert je Situation: Tordifferenz nach Sieg und nach Niederlage */
@@ -77,6 +88,13 @@ for (let i = 0; i < N; i++) {
     const end = stopT.find((x) => x > t) ?? Infinity;
     return goalT.filter((g) => g.t >= t && g.t < end).reduce((s, g) => s + (g.side === side ? 1 : -1), 0);
   };
+  for (const ev of res.events ?? []) {
+    if (ev.type !== 'penalty') continue;
+    const pid = ev.players?.player, g = grp(pid), dv = pid ? discOf.get(pid) : undefined;
+    const D = dv === undefined ? 0 : 1 + (140 - dv) / 60;
+    if (g && D > K08.DISC_MIN) discAcc[g] += Math.min(20 / 60, D - K08.DISC_MIN) / D;
+  }
+  for (const ts of res.teamStats) { ppCount += ts.powerPlays; ppGoals += ts.powerPlayGoals; }
   for (const e of sc) {
     kindsCount.set(e.kind, (kindsCount.get(e.kind) ?? 0) + 1);
     const won = e.ausgang === 'gewonnen' || e.ausgang === 'klar_gewonnen';
@@ -108,7 +126,7 @@ for (let i = 0; i < N; i++) {
       case 'schuss': {
         const shooter = e.shooter as string, erg = e.ergebnis as string;
         attempts++;
-        add('shot.block', grp(shooter)); add('shot.blocker', 'D', 0.5); add('shot.blocker', 'F', 0.5);
+        add('shot.block', grp(shooter)); add('shot.blocker', 'D', 0.5); if (CW) { add('shot.blocker', 'C', 0.5 / 3); add('shot.blocker', 'W', 1 / 3); } else add('shot.blocker', 'F', 0.5);
         if (erg === 'geblockt') break;
         add('shot.miss', grp(shooter)); add('press.def:miss', coverGrp(shooter));
         if (erg === 'vorbei') break;
@@ -160,12 +178,12 @@ const DE: Record<string, string> = {
 };
 
 /** Wirkung von +20 Punkten eines Werts bei allen Spielern einer Position: Tordifferenz je Spiel */
-const effect: Record<Grp, Map<string, number>> = { F: new Map(), D: new Map(), G: new Map() };
+const effect: Record<Grp, Map<string, number>> = { F: new Map(), C: new Map(), W: new Map(), D: new Map(), G: new Map() };
 const plus = (g: Grp, k: string, x: number) => effect[g].set(k, (effect[g].get(k) ?? 0) + x);
 for (const [sit, f] of freq) {
   const base = sit.replace(/^help:/, '').replace(/:miss$/, '');
   const L = lever(sit) * 20;
-  for (const g of ['F', 'D', 'G'] as Grp[]) {
+  for (const g of [...FG, 'D', 'G'] as Grp[]) {
     const n = f[g] / games;
     if (!n) continue;
     if (sit.startsWith('help:')) { plus('G', 'puckPlaying', n * L * (DUELS.M_SIT[base]?.puckPlaying ?? DUELS.M_G.puckPlaying)); continue; }
@@ -184,6 +202,14 @@ for (const [sit, f] of freq) {
   }
 }
 
+const ppValue = ppGoals / Math.max(1, ppCount);
+for (const g of [...FG, 'D'] as Grp[]) plus(g, 'discipline', (discAcc[g] / games) * ppValue);
+if (CW) {
+  const out = Object.fromEntries((['C', 'W', 'D', 'G'] as Grp[]).map((g) => [g, Object.fromEntries([...(g === 'G' ? GOALIE : SKATER)].map((k) => [k, Math.round((effect[g].get(k) ?? 0) * 1e5) / 1e5]))]));
+  writeFileSync('docs/t14-daten/wirkungskarte-cw.json', JSON.stringify({ spiele: N, startwert: SEED, wirkung: out }, null, 1) + '\n');
+  console.log(JSON.stringify(out));
+  process.exit(0);
+}
 const soll = JSON.parse(readFileSync('docs/t14-daten/L2-L3/soll.json', 'utf8')) as Record<string, Record<string, string>>;
 const sollOf = (g: Grp, k: string): string => soll[{ F: 'Sturm', D: 'Abwehr', G: 'Torhüter' }[g]]?.[k] ?? '–';
 const cls = (share: number) => (share >= 1 / 10 ? 'groß' : share >= 1 / 30 ? 'klein' : 'kein');
