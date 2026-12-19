@@ -8,4 +8,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 (Schicht 8) | Spiellogik | T-14 (Schicht 8) | Schicht 8 Teil 1 eingefroren (341cb09); als Nächstes Q-Check nach Schicht 8, Deploy auf „Deploy“ | `t14-runde` | 19.12.2026 11:05 |
