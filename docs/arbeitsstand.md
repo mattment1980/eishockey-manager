@@ -8,4 +8,3 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 (Schicht 8) | Spiellogik | T-14 (Schicht 8) | Nachzug nach Schicht 2: Wirkungskarte und Gewichte auf der neuen Engine (Cloud) | `t14-runde` | 19.12.2026 20:15 |
