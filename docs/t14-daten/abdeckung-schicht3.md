@@ -1,6 +1,6 @@
 # T-14 Schicht 3 – Abdeckungsliste (Entwurf)
 
-Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30). Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
+Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30); E3.8 (G2, 19.12.) Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/` (A-71, reiner Umbau vor dem ersten Lauf); Zustand zum Saisonstart mit Designziel (A31). Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
 oder eine Zahl, die der Spieler sieht. Jede Zeile bekommt eine Kennzahl mit **DEL-/DEL2-Band**, ein **Designziel von Matthias**
 (beschlossen, z. B. R21/R23, P-25) oder Matthias' Entscheidung **„ohne Ziel“**. Gegenprüfung: `abdeckung-schicht3-pruefung.md` (Auftrag `docs/t14-abdeckung-pruefauftrag-schicht3.md`).
 **Funde der Gegenprüfung:** ohne Entscheidung eingearbeitet (F2, F5–F7, F12-Zuordnung, L2, L7, L14, L16–L18, B-a–B-d, Abschnitt C); offen sind die Punkte in Abschnitt G. A24 (O-61) bleibt am Haltepunkt. **Noch nichts gerechnet.**
@@ -29,7 +29,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band / Ziel | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
 | A8 | Form aus Leistung (Punkte, xG, ±, Siege) | `FORM_EXP.*`, `COND.FORM_REVERT*` | Verteilung der Form (Anteil > 70 / < 30); Serien der Teams (A20) | ohne Ziel (E3.6) | ohne Ziel | – | W |
-| A9 | Moral aus Eiszeit, Rolle, Ergebnissen | `MORALE.*`, `MORALE_MIDDLE.*`; weitere Quellen (F5): `CAPTAIN_PICK`, `THREE_STARS.MORALE_FIRST`, Auszeichnungen (`season/awards.ts`, +4/+5 **fest im Code**, G2), `COACH_CHANGE.BOOST`; Training (F7): `TRAIN.HARD2/HARD3`, `CRAMMED_MORALE`, `INDIV_MORALE`, `INTENSITY.*.morale`, `TRAIN_TRAITS.schleifer`, `COACH_INTENSITIES`; Eingang Lager (F2) `CAMP_VALUES`, `SHORT_CAMP_VALUES`; Eingang Betrieb (F6) `DEGRESSIVE.TRAVEL_MORALE`, `EQUIPMENT_MORALE` | Verteilung der Moral; Anteil Team-Spieltage mit Top-Zustand (K3.3) | Verteilung ohne Ziel (E3.6; **ersetzt** R21 „Moral-Verteilung passend zur Nacheichung von P-22“, L2); ≤ 10 % Top | Design | – | W |
+| A9 | Moral aus Eiszeit, Rolle, Ergebnissen | `MORALE.*`, `MORALE_MIDDLE.*`, Untergrenze Moral (nach A-71); weitere Quellen (F5): `CAPTAIN_PICK`, `THREE_STARS.MORALE_FIRST`, Auszeichnungen (`AWARDS` nach A-71), `COACH_CHANGE.BOOST`; Training (F7): `TRAIN.HARD2/HARD3`, `CRAMMED_MORALE`, `INDIV_MORALE`, `INTENSITY.*.morale`, `TRAIN_TRAITS.schleifer`, `COACH_INTENSITIES`; Eingang Lager (F2) `CAMP_VALUES`, `SHORT_CAMP_VALUES`; Eingang Betrieb (F6) `DEGRESSIVE.TRAVEL_MORALE`, `EQUIPMENT_MORALE` | Verteilung der Moral; Anteil Team-Spieltage mit Top-Zustand (K3.3) | Verteilung ohne Ziel (E3.6; **ersetzt** R21 „Moral-Verteilung passend zur Nacheichung von P-22“, L2); ≤ 10 % Top | Design | – | W |
 | A10 | Kabine: Beziehungen, Lager, Außenseiter | `REL.*`, `REL_MATRIX`, `CABIN.*` | Freundschaften, Feindschaften, beste Freunde je Verein; Lager je Vereins-Saison (K3.5) | R21: einige Freundschaften, 1–2 Feindschaften, 0–2 beste Freunde; Lager ≈ 4 von 28 | Design (R21, O-54) | P-12-Rauchtest | W |
 | A11 | Kabinenstimmung | `CABIN`, `MORALE_MIDDLE` | Team-Wochen mit Extremen > +80 / < −80 (K3.4) | ≤ 5 % | Design (R21) | – | W |
 | A12 | Ruhe im Verein (Kabine, Umfeld, Führung, Geld) | `CALM.*`, `CALM_LOG`, `LAGE.*` | Kippende Vereine je Liga und Saison; gut gebaute kippen; Erholung (K3.8); Abwärtsspirale ohne Ausweg (O-53) | 1–2; < 10 %; > 70 % zurück (Definitionen G4) | Design (R21) | – | W |
@@ -40,6 +40,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | A17 | Gegenmittel (Einzelgespräch, Psychologe, Coach, Event, Suspendierung, Pressekonferenz) | `EVT.TALK/PSY/PRESS`, `PSYCH_STAFF`, `COACH_CHANGE` | Nutzung durch die KI je Saison; Wirkung | ohne Ziel (E3.6) | ohne Ziel | – | W |
 | A18 | Vorstand und Trainer in der Krise | `BOARD_STREAK`, `COACH_FIRE.*`, `COACH_CHANGE.*` | Trainerentlassungen je Liga und Saison | ohne Ziel (E3.3) | ohne Ziel | 1–2 (P-12) | W |
 | A30 | Wirkung der Züge auf den Zustand (F4, L15) | (a) eingeschaltet (E3.7): `MOOD.PSYCHO_INTIMIDATE` 0 → 10, `INJ.OPFER_PER_BLOCK` 0 → 0,08, `K08.OPFER`/`OPFER_PK` 1 → 1,3 (Engine, gehört zum Zug Opferbereit); (b) `MOOD.TRAIT_SHIFT`, `SHIFT_LEADER`, `SHIFT_MOTIVATOR`, `COND_TRAITS`, `TRAIN_TRAITS` | (a) Wirkung im Labor: Stärkepunkte Psycho auf dem Eis; Blocks und Verletzungen je Opferbereitem; A27 unverändert grün. (b) Wirkung je Zug in Stärkepunkten | (a) Zielwerte aus `config/` (Psycho 10, Opferbereit 1,3 / 0,08); (b) ohne Ziel – Maß der Plausibilität: kein Zug wirkt stärker als die Größe Form (0,24) | (a) Design (E3.7); (b) ohne Ziel (E3.7) | – (heute (a) ohne Wirkung) | Z (je Zug ein Fall in M3a), W |
+| A31 | Zustand über den Sommer (F1): Urlaub, Trainingslager, Intensitäten der Sommerphasen | nach Umzug A-71: `SUMMER.*` (heute fest in `season/offseason.ts`, `data/summerFlow.ts`); `BOARD.REST_MORALE`, `PLANS_MORALE` (nur Manager); Eingang Lager (F2) | Ø Moral und Ø Form am 1. Spieltag je Liga; Chemie und Eingespieltheit am 1. Spieltag; Drift: Ø Moral und Ø Form zum Saisonstart, Saison 6 gegen Saison 1 | Moral und Form 50 ± 5; Drift ≤ 3 Punkte; Chemie und Eingespieltheit ohne Ziel (E3.8) | Design (E3.8, Vorschlag Runde-Chat) | – | W |
 
 ### A-III Belastung, Fitness, Verletzungen (P-25)
 
@@ -110,6 +111,8 @@ Entfällt (E3.2): Schicht 3 prüft gegen Designziele und Plausibilität, nicht g
 
 ## E Werkzeuge vor dem ersten Lauf (nur Labor)
 
+- **Zuerst A-71** (reiner Umbau, Fingerabdruck gleich): Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/`.
+- Zustand zum 1. Spieltag je Liga und Saison (A31) in den Bericht.
 - `--zustand` (Labor mit gesetztem Zustand) für A1–A4 (Z).
 - R21/R23-Messfühler (Kabine, Kippen, Euphorie, Events, Lager) aus `p12-rauchtest` in den `simlab`-Bericht; Zielwerte nach `analyse.ts`.
 - Gegenmittel der KI (A17): Zähler für Psychologe, Suspendierung und Presse aus `p12-rauchtest` übernehmen (L14).
@@ -126,10 +129,10 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 | Kette | Zeilen | Querbezug |
 |---|---|---|
 | **Größe** | A1–A4, A7, A26, A28, A30, F9 | Labor-Ziel aus K3.6 (E2.2) |
-| **Kopplung Erfolg ↔ Zustand** | A8, A9, A12, A13, A20, A29, F1 | O-52, O-60; Zielkonflikt „Größe gegen Abstand“ (Testkonzept Schicht 3, Abschnitt 4) |
+| **Kopplung Erfolg ↔ Zustand** | A8, A9, A12, A13, A20, A29, A31 | O-52, O-60; Zielkonflikt „Größe gegen Abstand“ (Testkonzept Schicht 3, Abschnitt 4) |
 | **Kabine** | A10, A11, A14, A16, A17, F10, F11, F13 | O-54, O-65 |
 | **Belastung** | A19, A21–A25, F2, F6, F8, F12 | O-59, O-61, A-54; „Reihenchemie nach Rotation“ (laut P-25-Messlauf nicht gemessen) |
-| **Sommer** | F1, F2, F3 | Abbruchregel 7 (Drift über Jahre) |
+| **Sommer** | A31, F2, F3 | Abbruchregel 7 (Drift über Jahre) |
 
 ## Verweise (L18)
 
@@ -143,7 +146,7 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 | # | Thema | Funde |
 |---|---|---|
 | G1 | ✓ entschieden (E3.7) → A30 | F4, L15 |
-| G2 | Sommerpause und Zahlen in der Logik: Umzug nach `config/` (reiner Umbau) vor dem ersten Lauf; Ziel für den Zustand zum Saisonstart | F1, Gegenprüfung Abschnitt 4 |
+| G2 | ✓ entschieden (E3.8) → A31, Umzug A-71 | F1, Gegenprüfung Abschnitt 4 |
 | G3 | Neue Zeilen: Designziel oder ohne Ziel | F2, F3, F8–F14 |
 | G4 | Definitionen Kippen, „gut gebaut“, Euphorie | L12, L13 |
 | G5 | Ziele je Liga, Quellen, Formalien | L1, L3–L6, L8–L11 |
