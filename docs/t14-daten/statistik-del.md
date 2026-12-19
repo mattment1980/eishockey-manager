@@ -73,3 +73,39 @@ Gerechnet am 19.12.2026 im Begleit-Chat (Cloud, 61 s, ein Lauf mit Freigabe Matt
 
 Alle vier sind Statistik- und Verteilungsfragen; die Ergebniskennzahlen aus Schicht 2 hängen kaum daran. Entscheidung
 Matthias: in Schicht 2 zurück (Abbruchregel) oder als eigener kleiner Engine-Nachschliff vor R-1.
+
+## 4 DEL2-Referenz (Runde-Chat, 19.12.2026)
+
+Quelle: del-2.org, Club-Statistik (Übersicht, Schüsse, Specialteams, Faceoffs, Fairplay) und Scorer (Übersicht, Eiszeit),
+Hauptrunde, je 14 Teams und 52 Spiele. Werte je **Team und Spiel**, sofern nicht anders angegeben. Schussversuche,
+Blocks und Checks veröffentlicht die DEL2 nicht.
+
+| Kennzahl | 2023/24 | 2024/25 | 2025/26 | Band (Vorschlag) |
+|---|---|---|---|---|
+| Tore je Spiel | 5,91 | 5,93 | 5,96 | 5,8–6,1 |
+| Schüsse aufs Tor | 31,8 | 31,4 | 29,9 | 30–32 |
+| Schussquote | 9,3 % | 9,4 % | 10,0 % | 9–10,5 % |
+| Fangquote (Liga) | 90,7 % | 90,6 % | 90,0 % | 90–91 % |
+| Kleine Strafen (2 Min.) | 3,69 | 3,85 | 3,82 | 3,6–4,0 |
+| Strafminuten gesamt (inkl. 5/10/20) | 9,5 | 9,5 | 9,6 | Info |
+| Überzahl-Gelegenheiten | 3,16 | 3,22 | 3,18 | 3,1–3,3 |
+| Überzahlquote (Liga) | 19,3 % | 19,9 % | 21,6 % | 19–22 % |
+| Anteil Überzahltore an allen Toren | 20,6 % | 21,6 % | 23,1 % | 20–23 % |
+| Unterzahltore | 0,08 | 0,09 | 0,08 | Info |
+| Spiele mit Verlängerung | 22,3 % | 24,2 % | 21,2 % | 21–24 % |
+| Spiele mit Penaltyschießen | 9,3 % | 9,3 % | 8,0 % | 7–10 % |
+| Punkte/Spiel Erster minus Letzter | 0,94 | 1,00 | 1,34 | 0,9–1,4 |
+| Bullyquote der Teams (Spannweite) | 42,8–54,7 % | 45,5–57,5 % | 45,6–57,2 % | Info |
+| Vorlagen je Tor | 1,70 | 1,69 | 1,68 | 1,65–1,75 |
+| Anteil der Tore von Verteidigern | 15,3 % | 15,0 % | 14,2 % | 14–16 % |
+| Topscorer, Punkte (Top 5) | 80, 71, 70, 58, 56 | 69, 64, 63, 59, 57 | 73, 67, 67, 63, 62 | Bester 65–80 |
+| Ø Punkte der Top 10 | 58,8 | 59,0 | 62,7 | 57–64 |
+| Spieler mit 50+ / 40+ Punkten | 8 / 28 | 19 / 33 | 16 / 32 | 8–19 / 28–33 |
+| Torjäger, Tore (Top 5) | 35, 35, 31, 27, 25 | 38, 29, 28, 27, 27 | 38, 34, 29, 29, 28 | Bester 35–38 |
+| Spieler mit 20+ Toren | 18 | 22 | 20 | 18–22 |
+| Bester Verteidiger, Punkte (Top 3) | 44, 42, 38 | 56, 40, 37 | 53, 46, 43 | Bester 44–56 |
+| Eiszeit Stürmer: Top 3 / Median (ab 40 Sp.) | – | 23,2 · 22,5 · 22,0 / 17,2 min | 23,3 · 22,7 · 22,4 / 17,7 min | Top 22–24, Median 17–18 |
+| Eiszeit Verteidiger: Top 3 / Median (ab 40 Sp.) | – | 25,7 · 25,4 · 25,1 / 18,6 min | 28,4 · 25,1 · 24,5 / 19,1 min | Top 24–28, Median 18,5–19,5 |
+
+Auffällig gegen die DEL: DEL2 mit mehr Schüssen aufs Tor (≈ 31 statt 29), weniger Verteidiger-Toren (14–15 % statt 16–18 %)
+und einer breiteren Scorer-Spitze (mehr Spieler mit 50+ Punkten). Liga 3 (Oberliga) ist nicht erhoben.
