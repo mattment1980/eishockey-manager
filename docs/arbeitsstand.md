@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | A-71 Zahlen des Zustands nach `config/` (reiner Umbau), danach Parameter A30 und Messfühler | `t14-runde` | 19.12.2026 22:00 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | A-71 gebaut (Fingerabdruck gleich); als Nächstes Parameter A30, dann Messfühler (Abschnitt E) | `t14-runde` | 19.12.2026 22:15 |
