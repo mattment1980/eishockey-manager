@@ -81,6 +81,24 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 - **Ein langer Lauf erst ganz am Ende** (Abschluss, siehe `docs/t14-laufplan.md`).
 - **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11; Schicht 9 läuft daneben.
 
+## Prüfen und Kalibrieren je Schicht (Projektanweisung D, Matthias 19.12.2026)
+
+Gilt für Schicht 2 (nachgezogen) und **Pflicht vor den Schichten 3–7** und jedem Paket mit Kalibrierung.
+
+1. **Abdeckungsliste vor dem ersten Lauf** (`docs/t14-daten/abdeckung-schichtN.md`, Vorbild `abdeckung-schicht2.md`): jede Zeile ein Mechanismus mit Stellschrauben (jede Gruppe in `config/`) oder eine Zahl, die der Spieler sieht. Jede Zeile hat eine Kennzahl mit DEL-/DEL2-Band oder Matthias' Entscheidung „ohne Ziel“. Ohne vollständige Liste wird nicht gerechnet.
+2. **Bänder vor dem ersten Lauf** recherchieren (`docs/t14-daten/statistik-del.md`) und in `data/lab/analyse.ts` eintragen.
+3. **Gegenprüfung:** ein frischer Begleit-Chat, der nicht kalibriert, prüft die Liste mit der Frage „Was fehlt?“ (Vorbild `docs/t14-abdeckung-pruefauftrag.md`); Funde einarbeiten, Matthias entscheidet offene Punkte.
+4. **Laufbudget** vorher mit Matthias festlegen; wer es überschreitet, fragt.
+5. **Ein Lauf misst alles:** ein Standardbericht über alle Zeilen der Liste (Statistik-Bericht im Welt-Lauf, Spiel-Labor für die L-Zeilen); keine einzelnen Kennzahlen nachlaufen.
+6. **Ergebnistabelle nach jedem Standardbericht** (Wunsch Matthias 19.12.2026) – im Chat und als `docs/t14-daten/<Lauf>/ergebnis.md`:
+   - eine Tabelle je Kette bzw. Thema der Abdeckungsliste (Querbezüge zusammen);
+   - Spalten **Prüfkriterium · Soll (L1 / L2 / L3) · Liga 1 · Liga 2 · Liga 3 · Vorschlag**;
+   - Ampel hinter jedem Wert: 🟢 im Band, 🟡 knapp daneben, 🔴 deutlich daneben (Regel `ampel` in `analyse.ts`);
+   - Vorschlag je Zeile kurz: halten / beobachten / folgt aus … / Stellschraube … / erst Code bzw. Messung prüfen / andere Schicht;
+   - zum Schluss die Zeilen „ohne Ziel“ (Plausibilität, Summenregeln), der Abschnitt **„Nicht geprüft“** und die Reihenfolge der nächsten Schritte.
+7. **Freigabe** nennt auch die Lücken; „grün“ heißt nur: alle Zeilen grün oder bewusst ohne Ziel.
+8. **Lücke nach der Freigabe:** Ursache benennen, Abdeckungslisten der betroffenen und aller folgenden Schichten ergänzen, dann genau einmal zurückspringen.
+
 ---
 
 ## Teil A – Vor der Runde (Paket P-27 „Vorarbeit T-14“)
