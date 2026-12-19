@@ -79,6 +79,31 @@ export const T: Target[] = [
   // kein Mindestwert (Matthias 16.12.2026): P-25 ist keine Geldsenke, Ausgaben folgen aus Entscheidungen mit Nutzen
   { key: 'loadMoney', label: 'P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein', unit: 'T€', lo: 0, hi: 350, group: 'Fitness und Verletzungen', note: 'nur Obergrenze' },
   // Ziele je Liga (W-14, Entscheidung Matthias 02.12.2026): ≈ 82 / 78 / 72 %
+  // Spielstatistik (T-14 O-81, Abdeckungsliste Schicht 2): Liga 1 = DEL, Liga 2 = DEL2 (docs/t14-daten/statistik-del.md), Liga 3 vorläufig DEL2.
+  // Werte je Team und Spiel bzw. je Liga und Saison (52 Spiele); Messung über den Statistik-Bericht (Werkzeug folgt)
+  { key: 'stAtt', label: 'Schussversuche je Team und Spiel', unit: '', lo: 50, hi: 54, group: 'Spielstatistik', note: 'DEL; DEL2 nicht veröffentlicht' },
+  { key: 'stSog', label: 'Schüsse aufs Tor je Team und Spiel', unit: '', lo: 30, hi: 32, group: 'Spielstatistik', byLv: { 1: [28, 30] } },
+  { key: 'stOnTarget', label: 'Anteil aufs Tor an den Schussversuchen', unit: '%', lo: 53, hi: 57, group: 'Spielstatistik', note: 'DEL' },
+  { key: 'stBlocks', label: 'Geblockte Schüsse je Team und Spiel', unit: '', lo: 9, hi: 10.5, group: 'Spielstatistik', note: 'DEL' },
+  { key: 'stShPct', label: 'Schussquote', unit: '%', lo: 9, hi: 10.5, group: 'Spielstatistik', byLv: { 1: [9.5, 10.5] } },
+  { key: 'stMinors', label: 'Kleine Strafen je Team und Spiel', unit: '', lo: 3.6, hi: 4.0, group: 'Spielstatistik', byLv: { 1: [3.4, 4.0] } },
+  { key: 'stPpOpp', label: 'Überzahl-Gelegenheiten je Team und Spiel', unit: '', lo: 3.1, hi: 3.3, group: 'Spielstatistik', byLv: { 1: [2.8, 3.3] } },
+  { key: 'stPpPct', label: 'Überzahlquote (Liga)', unit: '%', lo: 19, hi: 22, group: 'Spielstatistik', byLv: { 1: [18, 22] } },
+  { key: 'stPpShare', label: 'Anteil Überzahltore an allen Toren', unit: '%', lo: 20, hi: 23, group: 'Spielstatistik' },
+  { key: 'stApg', label: 'Vorlagen je Tor', unit: '', lo: 1.65, hi: 1.75, group: 'Spielstatistik', byLv: { 1: [1.65, 1.8] } },
+  { key: 'stDShare', label: 'Anteil der Tore von Verteidigern', unit: '%', lo: 14, hi: 16, group: 'Spielstatistik', byLv: { 1: [15, 19] } },
+  { key: 'stTop', label: 'Topscorer, Punkte (52 Spiele)', unit: '', lo: 65, hi: 80, group: 'Spielstatistik', byLv: { 1: [55, 75] } },
+  { key: 'stTop10', label: 'Ø Punkte der Top 10 (52 Spiele)', unit: '', lo: 57, hi: 64, group: 'Spielstatistik', byLv: { 1: [47, 57] } },
+  { key: 'stP50', label: 'Spieler mit 50+ Punkten (14 Teams)', unit: '', lo: 8, hi: 19, group: 'Spielstatistik', byLv: { 1: [3, 10] } },
+  { key: 'stP40', label: 'Spieler mit 40+ Punkten (14 Teams)', unit: '', lo: 28, hi: 33, group: 'Spielstatistik', byLv: { 1: [20, 30] } },
+  { key: 'stTopG', label: 'Torjäger, Tore (52 Spiele)', unit: '', lo: 35, hi: 38, group: 'Spielstatistik', byLv: { 1: [27, 37] } },
+  { key: 'stG20', label: 'Spieler mit 20+ Toren (14 Teams)', unit: '', lo: 18, hi: 22, group: 'Spielstatistik', byLv: { 1: [12, 19] } },
+  { key: 'stBestD', label: 'Bester Verteidiger, Punkte (52 Spiele)', unit: '', lo: 44, hi: 56, group: 'Spielstatistik', byLv: { 1: [45, 50] } },
+  { key: 'stSo', label: 'Spiele mit Penaltyschießen', unit: '%', lo: 7, hi: 10, group: 'Spielstatistik', note: 'DEL2; Liga 1 offen' },
+  { key: 'stToiFTop', label: 'Eiszeit Stürmer, Ø der Top 3 (min)', unit: '', lo: 22, hi: 24, group: 'Spielstatistik', note: 'DEL2; Liga 1 offen' },
+  { key: 'stToiFMed', label: 'Eiszeit Stürmer, Median ab 40 Spielen (min)', unit: '', lo: 17, hi: 18, group: 'Spielstatistik', note: 'DEL2; Liga 1 offen' },
+  { key: 'stToiDTop', label: 'Eiszeit Verteidiger, Ø der Top 3 (min)', unit: '', lo: 24, hi: 28, group: 'Spielstatistik', note: 'DEL2; Liga 1 offen' },
+  { key: 'stToiDMed', label: 'Eiszeit Verteidiger, Median ab 40 Spielen (min)', unit: '', lo: 18.5, hi: 19.5, group: 'Spielstatistik', note: 'DEL2; Liga 1 offen' },
   { key: 'fill', label: 'Auslastung der Heimspiele', unit: '%', lo: 68, hi: 86, group: 'Zuschauer', byLv: { 1: [78, 86], 2: [74, 82], 3: [68, 76] }, mde: 2 },
   // Hauptkennzahl der Wirtschaft (Matthias 04.12.2026): schwarze Null, im Mittel etwa 2 % vom Umsatz
   { key: 'result', label: 'Jahresüberschuss in % vom Umsatz', unit: '%', lo: 1, hi: 3, group: 'Finanzen', mde: 0.5 },
