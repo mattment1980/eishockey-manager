@@ -478,6 +478,12 @@ export class Game {
     return Math.max(0, base + Math.max(K08.RUSH_MIN, Math.min(K08.RUSH_MAX, d)));
   }
 
+  /** Ballkette für Vorlagen: solange die Mannschaft die Scheibe hat, wird angehängt statt zurückgesetzt (Bully-Gewinner, erster Pass bleiben) (T-14 E2.43) */
+  keepChain(a: Side, id: string): void {
+    const prev = this.touch[a].slice(-K08.ENTRY_CHAIN).filter((x) => x !== id);
+    this.touch[a] = [...prev, id];
+  }
+
   breakout(a: Side): St {
     const b = (1 - a) as Side, A = this.T[a], B = this.T[b];
     this.tick(a, K08.T_BREAKOUT);
@@ -495,7 +501,7 @@ export class Game {
       ...(this.rec.keep ? { werte: { angriff: parts(carrier, sitA), abwehr: parts(checker, sitD) } } : {}) });
     if (r >= 0 && this.penCheck(b, checker, 0.5, 'forecheck', false, carrier)) return st('faceoff', b);
     if (r >= K08.T_BIG && (A.tac.breakout === 'stretch' || B.tac.forecheckIntensity === 'aggressive')) {
-      if (K08.AST_VIS) { this.touch[a] = [carrier.id]; this.touch[b] = []; }
+      if (K08.AST_VIS) { this.keepChain(a, carrier.id); this.touch[b] = []; }
       this.rec.event('breakout', a, {}, 'clean');
       this.rec.proto('konter', a, { starter: carrier.id, art: 'aufbau_ueberspielt' });
       return st('oz', a, this.rush(a, K08.RUSH_PTS), 'rush');
@@ -509,7 +515,7 @@ export class Game {
         return st('faceoff', null);
       }
     }
-    if (r >= 0) { this.touch[a] = [carrier.id]; this.touch[b] = []; this.rec.event('breakout', a, {}, 'clean'); return st('neutral', a); }
+    if (r >= 0) { this.keepChain(a, carrier.id); this.touch[b] = []; this.rec.event('breakout', a, {}, 'clean'); return st('neutral', a); }
     if (K08.AST_VIS && r < K08.T_LOSE) { this.touch[b] = [checker.id]; this.touch[a] = []; }
     if (r >= K08.T_LOSE && K08.ICING && this.rng.next() < K08.ICING) {
       // Scheibe über alle Linien → Icing, außer der Angreifer gewinnt das Rennen
@@ -589,7 +595,7 @@ export class Game {
     const r = this.duel(eff(chaser, 'nz.chase'), eff(ret, 'nz.retrieve') + goalieHelp(B, 'nz.retrieve'), mod) + A.form + A.pushOff - B.form - B.pushDef;
     if (r >= 0 && this.penCheck(b, ret, K08.PEN_DUMP_DEF, 'einwurf', false, chaser)) return st('faceoff', b);
     if (r < 0 && this.penCheck(a, chaser, K08.PEN_DUMP_ATT, 'einwurf_att', true, ret)) return st('faceoff', null);
-    if (r >= 0) { this.touch[a] = [chaser.id]; this.touch[b] = []; }
+    if (r >= 0) { this.keepChain(a, chaser.id); this.touch[b] = []; }
     else if (K08.AST_VIS) { this.touch[b] = [ret.id]; this.touch[a] = []; }
     this.rec.proto('einwurf', a, { actor: chaser.id, opp: ret.id, r: rd(r), ausgang: ausgang(r),
       ...(this.rec.keep ? { werte: { angriff: parts(chaser, 'nz.chase'), abwehr: parts(ret, 'nz.retrieve') } } : {}) });

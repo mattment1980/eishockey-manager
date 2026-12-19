@@ -99,7 +99,7 @@ export const K08 = {
   PP_UNITS: [0.6, 0.4] as number[], PK_UNITS: [0.55, 0.45] as number[],
   /** Vorlagen: Wahrscheinlichkeit erste/zweite Vorlage aus der sichtbaren Kette (AST_VIS) */
   AST1: 1.0, AST2: 1.0, AST_VIS: true,
-  /** Ballkette beim Einstieg und Pass: so viele Spieler davor bleiben für Vorlagen stehen (1–2): 1 → 2, der Spielaufbau zählt mit; Vorlagen je Tor 1,55 → Ziel 1,65–1,8 (T-14 E2.37) */
+  /** Ballkette bei Aufbau, Einwurf, Einstieg und Pass: so viele Spieler davor bleiben für Vorlagen stehen (1–2); mit `keepChain` (E2.43) läuft die Kette im Besitz weiter. Vorlagen je Tor 1,57 → Ziel 1,65–1,8 (T-14 E2.37, E2.43) */
   ENTRY_CHAIN: 2,
 
   // ---------------------------------------------------------------- Spieluhr (Sekunden je Szene, ×TSCALE ×Tempo)
