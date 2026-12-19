@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 2, Abdeckung) | Abdeckungsliste Schicht 2 vervollständigen nach Gegenprüfung (Block A Doku, B Entscheidungen, C Messweg); noch kein Lauf | `t14-runde` | 19.12.2026 11:50 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 2) | Abdeckungsliste Schicht 2 vollständig (E-B1–E-C4); als Nächstes Statistik-Bericht (D1) bauen, Laufbudget mit Matthias, dann Standardbericht | `t14-runde` | 19.12.2026 12:50 |

@@ -2,8 +2,8 @@
 
 Stand 19.12.2026, Runde-Chat. Projektanweisung D: jede Zeile ist ein Mechanismus mit Stellschrauben (`config/k08.ts`,
 `config/duels.ts`) oder eine Zahl, die der Spieler aus dem Spiel sieht. Jede Zeile hat eine Kennzahl mit DEL-/DEL2-Band
-oder die Entscheidung „**ohne Ziel**“ (Plausibilität). Gegenprüfung: `abdeckung-schicht2-pruefung.md` (Funde F/L, eingearbeitet;
-Punkte mit „→ B…“ warten auf Matthias). **Noch nichts gerechnet.**
+oder die Entscheidung „**ohne Ziel**“ (Plausibilität). Gegenprüfung: `abdeckung-schicht2-pruefung.md` (Funde F/L, eingearbeitet,
+Entscheidungen E-B1 bis E-C4). **Noch nichts gerechnet.**
 
 Bänder: Liga 1 = DEL (`statistik-del.md` Abschnitt 1, Ergebnis-Kennzahlen aus dem Abgleich 04.12.2026),
 Liga 2 = DEL2 (`statistik-del.md` Abschnitt 4). Liga 3 = DEL2-Band (E-A1).
@@ -33,7 +33,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor (`simlab spiel`), **S** S
 | A17 | Spielstand-Effekt | `TRAIL_*`, `LEAD_*`, `PUSH_MAX`, `COACH_REACT` | 1 Tor Unterschied; 3+ Tore; 10+; Siege nach 2+ Rückstand | 41–47; 33–39; ≤ 10; ohne Ziel (E-A6) | 44,2 🟢; 34,1 🟢; 7,9 🟢; 11,5 % | W, L |
 | A18 | Heimvorteil | `HOME_K`, `HOME_FO`, `PEN_AWAY`; Eingang `homeEdge` aus der Halle (E-B2) | Heimsiege | 55–60 / 54–60 % (Liga 3 = Liga 2, E-B4) | 55,9 🟢 | W |
 | A19 | Tagesform | `FORM_SD` | Stärkekurve, Top 4 gegen Bottom 4, verschiedene Meister | Schicht 8 (Kurve); 74–80; ≥ 4 | 60–62 🔴 (Anzeige); 75,4 🟢; 4 🟢 | W |
-| A20 | **Momentum (O-82)** | `MOM_TAU_*`, `MOM_BREAK`, `MOM_PP`, `MOM_*`-Anstöße, `MOM_ZONE_*`, `MOM_GOAL2_WINDOW`, `TO_AT`, `TO_WINDOW`, `TO_RESET`; Wirkung über `MOOD.TAILWIND` | Spürbare Wirkung (z. B. Tore in den 2 min nach einem Tor gegen Zufall); Auszeiten je Spiel | ohne Ziel, Plausibilität (E-A2) | wirkt kaum | → C |
+| A20 | **Momentum (O-82)** | `MOM_TAU_*`, `MOM_BREAK`, `MOM_PP`, `MOM_*`-Anstöße, `MOM_ZONE_*`, `MOM_GOAL2_WINDOW`, `TO_AT`, `TO_WINDOW`, `TO_RESET`; Wirkung über `MOOD.TAILWIND` | Spürbare Wirkung (z. B. Tore in den 2 min nach einem Tor gegen Zufall); Auszeiten je Spiel | ohne Ziel, Plausibilität (E-A2) | wirkt kaum | S (E-C3) |
 | A21 | Torhüter raus, leeres Tor | `PULL1`, `PULL2`, `EN_BO`, `EN_CNT` | Tore ins leere Tor je Spiel; Ausgleich mit 6. Feldspieler | ohne Ziel (E-A5, nicht erhebbar) | – | L |
 | A22 | Verlängerung, Penaltyschießen | `OT_*`, `T_OT`, `OT_PERIODS_MAX`, `SO_BASE`, `CLUTCH_*`, `HAUDEGEN` | Verlängerung; Penaltyschießen | 20–25 / 21–24 %; 6–11 % (E-A5) / 7–10 %; Trefferquote je Versuch ohne Ziel (E-B3) | 20,8 🟢; – | W, L |
 | A23 | Charakterzüge im Spiel | `TB_*`, `EISKALT*`, `TB_FREI*`, `TB_DIVA`, `DISZ_ASSIST`, `LATE_SECONDS` („spät“) | Wirkung je Zug | ohne Ziel (E-A4) | – | L |
@@ -49,11 +49,11 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor (`simlab spiel`), **S** S
 | B3 | Spielbericht, Live, Ligastatistik | Schussversuche (Corsi), Corsi % | A1, A4 |
 | B4 | Spielbericht, Live, Ligastatistik | Geblockte Schüsse | A3 |
 | B5 | Spielbericht, Live, Ligastatistik | Überzahl x/y, ÜZ %, UZ %, Unterzahltore | A9 |
-| B6 | Spielbericht, Live, Ligastatistik | Strafminuten, Strafen mit Grund | A10 (Strafarten je Grund: ohne Ziel, E-A3); 5-Min.-Strafen werden als „2 Min.“ gezeigt → Backlog |
+| B6 | Spielbericht, Live, Ligastatistik | Strafminuten, Strafen mit Grund | A10 (Strafarten je Grund: ohne Ziel, E-A3); 5-Min.-Strafen werden als „2 Min.“ gezeigt → A-67 |
 | B7 | Spielbericht, Live, Ligastatistik | Bullys gewonnen, Bully % | A12, A13 |
 | B8 | Spielbericht, Live, Ligastatistik | Checks | ohne Ziel (E-A4; heute 14–18 je Team) |
 | B9 | Live, Ligastatistik | xG, xGA, PDO | ohne Ziel (E-A4; PDO folgt aus A2/A8; DEL-xG nur Info) |
-| B10 | Live | Breakout sauber %, kontrollierte Eintritte, Dump-ins zurückerobert, Puckverluste, Zeit in der Angriffszone | ohne Ziel (E-A4); Quelle der Messung → C |
+| B10 | Live | Breakout sauber %, kontrollierte Eintritte, Dump-ins zurückerobert, Puckverluste, Zeit in der Angriffszone | ohne Ziel (E-A4); gemessen aus `record.ts`, Abgleich mit `live.ts` (E-C2) |
 | B11 | Spielbericht | Tore je Drittel | ohne Ziel (E-A5, nicht erhebbar) |
 | B12 | Spielbericht | Torfolge mit Situation (EV/PP/SH/EN) | A9, A21 |
 | B13 | Spielbericht, Torhüterstatistik | Schüsse gegen, Paraden, Fangquote, GAA, Zu-null-Spiele | A8; Zu-null-Spiele 5–6 % L1 (E-A5), 5–7 % L2/L3 (E-B4) |
@@ -77,7 +77,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor (`simlab spiel`), **S** S
 - **E-A5 DEL erheben** (`statistik-del.md` Abschnitt 5): Bullys je Spiel 57–60 (A11), Penaltyschießen 6–11 % (A22, Liga 1), Eiszeit Liga 1 Stürmer Top 20–22 / Median 16–16,5 min, Verteidiger Top 24–26 / Median 18,5–19,5 min (A24), Zu-null-Spiele 5–6 % der Torhüter-Spiele (B13). Tore ins leere Tor (A21) und Tore je Drittel (B11) sind nicht erhebbar → ohne Ziel, Plausibilität.
 - **E-A6 ohne Datenquelle:** Icing/Abseits (A12), Siege nach Rückstand (A17), Tore je Reihe (B17) → ohne Ziel, Plausibilität.
 
-Gegenprüfung (19.12.2026) fand weitere Lücken; Entscheidungen dazu folgen als E-B1 ff.
+Gegenprüfung (19.12.2026) fand weitere Lücken; Entscheidungen dazu E-B1 bis E-C4.
 
 - **E-B1 Torhüterwechsel (F1):** Band 6–12 % der Spiele (alle Ligen). Quelle: DEL 2023/24–2025/26, Einsätze aller Torhüter minus Entscheidungen (S+N) = 25–39 Wechsel je 390 Spiele (6–10 %, Untergrenze: Wechsel mit Entscheidung des Backups fehlen). Messung W.
 - **E-B2 Heimvorteil (F2):** `homeEdge` ist Eingang von A18; Ziel Heimsiege bleibt in A18, gemessen nur im Welt-Lauf (das Spiel-Labor nutzt den Ersatzwert `C.HOME`). `HOME_K` wird in Schicht 2 gestellt, die Zuschauerformel (`venue.ts`) in Schicht 6.
@@ -86,11 +86,22 @@ Gegenprüfung (19.12.2026) fand weitere Lücken; Entscheidungen dazu folgen als 
 - **E-B4 Quellen (L1–L6, `statistik-del.md` Abschnitt 6):** Anteil Überzahltore 20–23 % für alle Ligen (DEL 20,4–21,5 %, DEL2 20,6–23,1 %). Schussversuche, Anteil aufs Tor, Blocks: DEL-Band auch für Liga 2/3 (DEL2 veröffentlicht nichts). Zu-null-Spiele Liga 2/3 5–7 % (DEL2 5,5–6,6 %). Heimsiege Liga 2/3 54–60 % (DEL2 54,1–61,3 %); das frühere Liga-3-Band 52–56 % entfällt. Torhüter mit 6+ Gegentoren 4–10 % bleibt als Annahme (Abgleich 04.12.2026), ohne Quelle. Fangquote Liga 2 bestätigt (DEL2 90,6–91,2 % ohne leeres Tor). Schussquote Liga 1 ist abgeleitet, kein eigenes Band.
 - **E-B5 Scorer-Kennzahlen Liga 3 (L9):** beide Staffeln auf 14 Teams und 52 Spiele hochrechnen: Spitzenwerte (Topscorer, Torjäger, bester Verteidiger) × 52 ÷ Spiele der Staffel; Zählungen (50+/40+ Punkte, 20+ Tore) mit der hochgerechneten Punktzahl je Spieler und × 14 ÷ Teams der Staffel. Gilt für den Statistik-Bericht (D1); Band wie Liga 2.
 - **E-B6 Widersprüche:** `TANK.*` wird in Schicht 2 mit Tank an gemessen und in Schicht 3 gestellt; ändert Schicht 3 den Tank, werden Eiszeit (A24) und Scorer (A7) neu geprüft. `K08.K_G` (0,049) in `goalieStatePoints` gegen `DUELS.K_G` (0,08) in der Engine: Bug, wird mit Schicht 8 Teil 2 gebaut (Anzeige auf `DUELS.K_G`, `K08.K_G` entfällt). `AIM` gegen festen Bezug 140: sofort umgestellt auf das eigene Niveau des Schützen, Zahlen aus `play.ts` nach `config/k08.ts` (E2.34, `t14-runde` 5baa9d9).
+- **E-C1 Plausibilität (L10):** Zeilen „ohne Ziel“ erscheinen im Bericht als Info je Liga (Mittel, Spanne über die Saisons). Automatisch geprüft werden Summenregeln (Abschnitt D3). In der Freigabevorlage gibt es eine Zeile „Sichtprüfung“: Der Runde-Chat legt Auffälliges vor, Matthias bestätigt.
+- **E-C2 Live-Werte (L11):** Maßgeblich ist die Teamstatistik der Engine (`record.ts`). Der Bericht zählt Breakout, Eintritte, Dump-ins und Puckverluste zusätzlich wie `web/live.ts` und meldet Abweichungen. Umstellung der Anzeige → A-66 (Schicht 9).
+- **E-C3 Momentum (L12):** aus der Ereignisliste im Labor: Anteil der Tore innerhalb von 2 Minuten nach einem Tor (gleiches Team / Gegner) gegen die Erwartung aus der normalen Torrate; Auszeiten je Spiel. Ohne Band.
+- **E-C4 Unterbrechungen (L13):** nur Bullys gesamt (57–60); Icing, Abseits und Freeze werden nicht getrennt gezählt.
 
 ## D Werkzeug und Laufbudget (für Schritt 4)
 
-1. **Statistik-Bericht fehlt:** Schussversuche, Blocks, Vorlagen, Scorer-Verteilung, Überzahl, Eiszeit werden heute nirgends regelmäßig ausgewertet. Vorschlag: der Welt-Lauf (`simlab`) schreibt sie aus der Ligastatistik der Saisons mit (Labor-Werkzeug, Fingerabdruck gleich); dann misst **ein** Standardbericht alle Zeilen aus A und B.
-2. Die Bänder stehen in `packages/data/src/lab/analyse.ts` (Gruppe „Spielstatistik“, 25 Zeilen, `t14-runde` 4b34385); bis das Werkzeug da ist, zeigen sie „keine Daten“.
+1. **Statistik-Bericht (D1) fehlt** – Anforderungen:
+   - Der Welt-Lauf (`simlab`) schreibt aus der Ligastatistik jeder Saison alle Zeilen aus A und B mit Band (Gruppe „Spielstatistik“ und „Spiel“ in `analyse.ts`); Labor-Werkzeug, Fingerabdruck gleich. **Ein** Standardbericht misst alle Zeilen; Abschnitt B ohne eigene Spalte „Messung“ heißt: gemessen im Bericht (S), sonst steht der Weg in der Zeile.
+   - Liga 3: Scorer-Kennzahlen je Staffel auf 14 Teams und 52 Spiele hochgerechnet (E-B5).
+   - Info-Zeilen ohne Band (E-C1): Checks, xG/xGA/PDO, Breakout/Eintritte/Dump-ins/Puckverluste/Zonenzeit, Tore je Drittel, Tore ins leere Tor, Siege nach 2+ Rückstand, Tore je Reihe, große Strafen, Trefferquote Penaltyschießen, Noten-Schnitt.
+   - Momentum (E-C3): Tore in 2 min nach einem Tor gegen Erwartung, Auszeiten je Spiel.
+   - Abgleich `record.ts` gegen Zählweise `live.ts` (E-C2).
+2. Die Bänder stehen in `packages/data/src/lab/analyse.ts` (Gruppe „Spielstatistik“, 25 Zeilen, dazu Gruppe „Spiel“; nur `t14-runde` 09c918e); bis das Werkzeug da ist, zeigen sie „keine Daten“.
+3. **Summenregeln** (automatisch, E-C1): Versuche = aufs Tor + daneben + geblockt; Blocks eines Teams = geblockte Schüsse des Gegners; Tore je Drittel + Verlängerung = Tore; Paraden + Gegentore = Schüsse gegen; Vorlagen ≤ 2 × Tore; Eiszeit je Team = 5 × Spielzeit (ohne Strafen/leeres Tor nur Info).
+4. **Laufbudget:** wird vor dem Lauf mit Matthias festgelegt (Projektanweisung D).
 
 ## E Stellschrauben anderer Schichten (wirken im Spiel, werden dort kalibriert)
 
