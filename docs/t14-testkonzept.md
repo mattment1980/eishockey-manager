@@ -623,6 +623,8 @@ Die Zielwerte aus R21/R23 kommen in der Runde nach `analyse.ts` (Rest von T-07).
 | M3f Würfeltabelle | `simlab eichen`, danach Würfel gegen Engine gepaart | Eichung + 4 × 3 | ≈ 15 min |
 | M3g Einstellrunden | M3b neu (M3a nur bei geänderter Größe) | 2–3 Runden | je ≈ 10 min |
 
+**Laufbudget** (E3.12, 19.12.2026): erster Durchgang M3a–M3f ≈ 55 min + höchstens 3 Einstellrunden, zusammen ≈ 1,5 h Laptop und höchstens 4 Starts; Einzelheiten und Abdeckungsliste in `docs/t14-daten/abdeckung-schicht3.md`.
+
 **Werkzeuge zu Beginn** (nur Labor):
 - `--zustand` (Erweiterung von V10);
 - R21/R23-Messfühler aus `p12-rauchtest`/`p12-diagnose` in den Bericht von `simlab`;

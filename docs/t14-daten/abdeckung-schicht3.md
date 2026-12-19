@@ -1,9 +1,9 @@
-# T-14 Schicht 3 – Abdeckungsliste (Entwurf)
+# T-14 Schicht 3 – Abdeckungsliste (fertig, 19.12.2026)
 
-Stand 19.12.2026, 21:30, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30); E3.8 (G2, 19.12.) Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/` (A-71, reiner Umbau vor dem ersten Lauf); Zustand zum Saisonstart mit Designziel (A31); E3.9 (G3, 19.12.) neue Zeilen A32–A39 und F12-Ziele wie vorgeschlagen; E3.10 (G4, 19.12.) Definitionen Kippen, Zurück, gut gebaut, Euphorie (Abschnitt E); E3.11 (G5, 19.12.) Ziele je Liga, Quellen und Formalien wie vorgeschlagen; Vorschau: Favorit ist, wer den stärkeren Kader hat (nominell), keine Kennzahl (K3.17/K8.6 entfallen). Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
+Stand 19.12.2026, 22:00, Runde-Chat. Entscheidungen Matthias: E3.1 Zielart „Designziel“ (beschlossene Ziele aus R21/R23, P-25, P-22) zählt wie ein Band; E3.2 **keine DEL-Recherche** für Schicht 3; E3.3 Serien, Krisen und Trainerentlassungen ohne Ziel; E3.4 Tank ohne Ziel (Plausibilität); E3.5 Gegenprüfung durch einen zweiten Chat; E3.6 Verteilung von Form und Moral, Chemie-Verlauf, Charakter und Gegenmittel der KI ohne Ziel (Plausibilität) – ihre Wirkung prüfen A1–A3, A9 (Top-Zustand) und A12/A13; E3.7 (G1, 19.12.) Zugwirkungen: Psycho und Opferbereit einschalten mit den Zielwerten aus `config/` als Designziel (A27 muss grün bleiben), übrige Zugwirkungen ohne Ziel mit Maß „kein Zug stärker als Form 0,24“ (A30); E3.8 (G2, 19.12.) Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/` (A-71, reiner Umbau vor dem ersten Lauf); Zustand zum Saisonstart mit Designziel (A31); E3.9 (G3, 19.12.) neue Zeilen A32–A39 und F12-Ziele wie vorgeschlagen; E3.10 (G4, 19.12.) Definitionen Kippen, Zurück, gut gebaut, Euphorie (Abschnitt E); E3.11 (G5, 19.12.) Ziele je Liga, Quellen und Formalien wie vorgeschlagen; Vorschau: Favorit ist, wer den stärkeren Kader hat (nominell), keine Kennzahl (K3.17/K8.6 entfallen); E3.12 (G6, 19.12.) Laufbudget ≈ 1,5 h Laptop, höchstens 4 Starts (Abschnitt H). Projektanweisung D: Jede Zeile ist ein Mechanismus mit Stellschrauben (Gruppe in `config/`)
 oder eine Zahl, die der Spieler sieht. Jede Zeile bekommt eine Kennzahl mit **DEL-/DEL2-Band**, ein **Designziel von Matthias**
 (beschlossen, z. B. R21/R23, P-25) oder Matthias' Entscheidung **„ohne Ziel“**. Gegenprüfung: `abdeckung-schicht3-pruefung.md` (Auftrag `docs/t14-abdeckung-pruefauftrag-schicht3.md`).
-**Funde der Gegenprüfung:** ohne Entscheidung eingearbeitet (F2, F5–F7, F12-Zuordnung, L2, L7, L14, L16–L18, B-a–B-d, Abschnitt C); offen sind die Punkte in Abschnitt G. A24 (O-61) bleibt am Haltepunkt. **Noch nichts gerechnet.**
+**Funde der Gegenprüfung:** alle eingearbeitet – ohne Entscheidung (F2, F5–F7, F12-Zuordnung, L2, L7, L14, L16–L18, B-a–B-d, Abschnitt C) bzw. mit E3.7–E3.12 (Abschnitt G). **Liste vollständig:** jede Zeile hat eine Kennzahl und ein Designziel, das Band aus Schicht 2 (A27) oder die Entscheidung „ohne Ziel“; einzige Ausnahme A24 (O-61, Entscheidung am Haltepunkt 1 mit Daten, Testkonzept Schicht 3 Abschnitt 4). **Noch nichts gerechnet.**
 
 Spalte „Art“: **DEL** = Band aus echter Statistik (Recherche vor dem ersten Lauf, Abschnitt D) · **Design** = beschlossenes Ziel ·
 **?** = Matthias entscheidet (Band, Designziel oder ohne Ziel). „Heute“ = Q2 (19.12. vormittags, vor E2.35–E2.45) bzw. „–“ (nicht gemessen).
@@ -21,7 +21,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | A3 | Torhüter-Tagesform | `STATE.G_*`, `G_DAYFORM_SD`; Umrechnung `K08.K_G` in `goalieStatePoints` (B-34) | Wirkung top gegen normal; Fangquote je Torhüter über die Saison | 0,25 (Design); Streuung Fangquote ohne Ziel (E3.11, L4) | Design | – | Z, W |
 | A4 | Chemie im Zusammenspiel | `CHEM`, `CHEM_START`, `CHEM_TRAITS`, `TRAIN.CHEM`, `CHEM_CAP`; Eingang Lager `CAMP`, `CAMP_VALUES`, `SHORT_CAMP_VALUES` (F2) | Wirkung top gegen normal; Verlauf über die Saison | 0,24 (P-22); Verlauf ohne Ziel (E3.6) | Design | – | Z, W |
 | A5 | Tank im Spiel (Ermüdung je Schicht, Bank, Pause) | `TANK.*`, `COND.DRAIN_*`, `OVERLOAD_*` | Leistung 3. Drittel gegen 1. Drittel; 4. Reihe gegen 1. Reihe (A-54) | ohne Ziel (E3.4) – Plausibilität: spätes Drittel und Vielspieler sichtbar müder, kein Einbruch. **Maß der Plausibilität** (L7): Richtwert aus `TANK`/P-22, Vielspieler −5 bis −8, vierte Reihe −1 bis −2 | ohne Ziel | – | L |
-| A6 | Spielmoral (Momentum, Rückenwind) | `MOOD.*` | Wirkung im Spiel | ohne Ziel (in Schicht 2 A20 geprüft); Plausibilität über A30 (Psycho, Charakter-Schwellen) | – | – | – |
+| A6 | Spielmoral (Momentum, Rückenwind) | `MOOD.*` | Wirkung im Spiel | ohne Ziel (in Schicht 2 A20 geprüft); Plausibilität über A30 (Psycho, Charakter-Schwellen) | ohne Ziel (Schicht 2) | – | – (Schicht 2; Züge über A30) |
 | A7 | Gesamtabstand nominell (Labor neutral) gegen real (Welt) | alles aus A-I und A-II | p1 Welt minus p1 Labor (K3.6) | 2–4 Punkte | Design (E2.2) | Welt 64,4 / Labor 65,0 (S2final) → ≈ 0 | W + L |
 
 ### A-II Dynamik des Zustands über die Saison
@@ -117,25 +117,49 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 
 Entfällt (E3.2): Schicht 3 prüft gegen Designziele und Plausibilität, nicht gegen die DEL. Das Spielbild der Welt (A27) behält die Bänder aus Schicht 2.
 
-## E Werkzeuge vor dem ersten Lauf (nur Labor)
+## E Werkzeuge vor dem ersten Lauf
 
-- **Zuerst A-71** (reiner Umbau, Fingerabdruck gleich): Zahlen von Sommer, Auszeichnungen und Untergrenzen nach `config/`.
-- Zustand zum 1. Spieltag je Liga und Saison (A31) in den Bericht.
-- `--zustand` (Labor mit gesetztem Zustand) für A1–A4 (Z).
-- R21/R23-Messfühler (Kabine, Kippen, Euphorie, Events, Lager) aus `p12-rauchtest` in den `simlab`-Bericht; Zielwerte nach `analyse.ts`.
-- Gegenmittel der KI (A17): Zähler für Psychologe, Suspendierung und Presse aus `p12-rauchtest` übernehmen (L14).
-- Serien (A20), Vielspieler (A22), Trainerentlassungen (A18), Verteilung von Form und Moral (A8, A9) in den Bericht.
-- P-25-Zahlen aus `lab/load.ts` (F12) in den Standardbericht.
-- Varianten im Welt-Lauf: „Zustand 0“ (A28), „KI ohne Steuerung“ (A23), „P-12 aus“ (A29), Würfel gegen Engine gepaart (A26).
-- Labor-Fälle je Zug (A30) in M3a; Zähler Blocks und Verletzungen je Opferbereitem.
-- Neue Zeilen A32–A39 in den Bericht: Lager je Verein und Verletzungen im Lager (A32), Eingespieltheit je System (A33), Platzhalter-Spiele (A34), Rasterstufen der Startwelt (A35, ohne Lauf), Unruhestifter und Auflösungen (A36), Wechselwünsche je Verein (A37), Median Kabinenstimmung (A38), Serien Außenseiter mit besserem Zustand (A39).
-- **Definitionen A12/A13 (E3.10)**, Messfühler auf Basis `p12-rauchtest`:
-  - **Kippen:** Ruhe im Verein < −40 an ≥ 6 Wochen in Folge (R21; Schwelle aus dem Rauchtest).
-  - **Zurück:** Ruhe > −10 am 1. Spieltag der nächsten Saison (R21); „binnen 8 Wochen über −10“ läuft als Information mit.
-  - **Gut gebaut** (Messgruppe, keine Spielwirkung): zu Saisonbeginn Finanzen Stufe ≤ 1, ≥ 1 Leader im Kader und ≤ 2 Spieler mit Egoist, Diva oder Intrigant (R21 „Struktur“, R23). Anteil an allen Vereinen vorab an der Startwelt prüfen; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig → Matthias melden.
-  - **Euphorie:** Ruhe > +40 an ≥ 6 Wochen in Folge (Spiegel zum Kippen, R23); Dauer je Phase.
+**Reihenfolge:** 1 Umbau → 2 Messfühler → 3 Probelauf in der Cloud → 4 erster Durchgang auf dem Laptop (Abschnitt H).
+
+**1 Umbau (reiner Umbau, `check:full --umbau`, Fingerabdruck gleich)**
+- **A-71:** Zahlen von Sommer (`SUMMER`), Auszeichnungen (`AWARDS`) und Untergrenzen von Moral und Form nach `config/`; neue Stellschrauben in `docs/parameter.md` und `data/lab/catalog.ts`.
+
+**2 Parameter (gewollte Wirkung, `check:params`, eigener Commit)**
+- **A30 (E3.7):** `MOOD.PSYCHO_INTIMIDATE` 0 → 10, `INJ.OPFER_PER_BLOCK` 0 → 0,08, `K08.OPFER`/`OPFER_PK` 1 → 1,3; wegen `K08` zusätzlich `simlab spiel liga1–3` vor dem Laptop-Lauf (A27 bleibt grün).
+
+**3 Messfühler (nur Labor, Fingerabdruck gleich)**
+
+| Messfühler | Zeilen | Quelle / Messweg |
+|---|---|---|
+| `--zustand` (Labor mit gesetztem Zustand, Erweiterung V10): je Größe top/schwach; je Zug ein Fall | A1–A4, A30 | neu |
+| Zähler Blocks und Verletzungen je Opferbereitem; Stärkepunkte Psycho auf dem Eis | A30 | neu |
+| Kabine: Beziehungen, Lager, Events je Monat, Fanlieblinge, Extreme der Kabinenstimmung, **Median der Kabinenstimmung** | A10, A11, A14, A16, A38 | `p12-rauchtest` → `simlab`-Bericht, Ziele nach `analyse.ts` |
+| **Kippen, Zurück, gut gebaut, Euphorie** nach den Definitionen unten | A12, A13 | `p12-rauchtest` (Schwelle −40) erweitern |
+| Gegenmittel der KI: Psychologe, Suspendierung, Presse, Einzelgespräch | A17 | `p12-rauchtest` (L14) |
+| Unruhestifter und Auflösungen durch die KI; Wechselwünsche je Verein (Ausreißer > 20 melden) | A36, A37 | neu, Grundlinie für Schicht 5 |
+| Trainerentlassungen je Liga | A18 | P-12 |
+| Verteilung von Form und Moral; Top-Zustand je Team-Spieltag | A8, A9 | neu |
+| Zustand zum 1. Spieltag (Moral, Form, Chemie, Eingespieltheit) je Liga und Saison; Drift Saison 6 gegen 1 | A31 | neu |
+| Serien (längste Sieges- und Niederlagenserie), Schwankung je 10-Spiele-Fenster | A20 | neu |
+| Serien gewonnen von Außenseiter mit besserem Zustand | A39 | neu |
+| Vielspieler (Ø > 25 min), Frische der Vielspieler, dosierte Einsätze und Pausen | A22 | `p25-rauchtest`, `lab/load.ts` |
+| Playoff-Reserve je Athletiktrainer, Ausdauer hoch/niedrig, Wege der Verletzten, Kondition im März je Liga | A19, A21, A23 | `lab/load.ts` |
+| Lager je Verein (Art), Verletzungen im Lager | A32 | neu |
+| Eingespieltheit je System über die Saison | A33 | neu |
+| Spiele mit Platzhaltern je Team | A34 | neu |
+| Rasterstufen der Trainerschätzung je Liga (Startwelt, ohne Lauf); Anteil „gut gebaut“ (Startwelt, ohne Lauf) | A35, A12 | neu |
+| Ergebnistabellen je Kette (Abschnitt F), Normierung Liga 3 auf 52 Spiele und 14 Teams | alle | wie Schicht 2 E-B5 |
+| Varianten im Welt-Lauf: „Zustand 0“, „KI ohne Steuerung“, „P-12 aus“, Würfel gegen Engine gepaart | A28, A23, A29, A26 | `simlab` |
+
+**Definitionen A12/A13 (E3.10):**
+- **Kippen:** Ruhe im Verein < −40 an ≥ 6 Wochen in Folge (R21; Schwelle aus dem Rauchtest).
+- **Zurück:** Ruhe > −10 am 1. Spieltag der nächsten Saison (R21); „binnen 8 Wochen über −10“ läuft als Information mit.
+- **Gut gebaut** (Messgruppe, keine Spielwirkung): zu Saisonbeginn Finanzen Stufe ≤ 1, ≥ 1 Leader im Kader und ≤ 2 Spieler mit Egoist, Diva oder Intrigant (R21 „Struktur“, R23). Anteil an allen Vereinen vorab an der Startwelt prüfen; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig → Matthias melden.
+- **Euphorie:** Ruhe > +40 an ≥ 6 Wochen in Folge (Spiegel zum Kippen, R23); Dauer je Phase.
 
 **Ligen (E3.11):** Ziele in A21–A23 gelten für alle Ligen (Abweichung für Liga 3 nur über O-61 am Haltepunkt). Zählgrößen je Saison in Liga 3 (Serien, Vielspieler, Verletzungen, Lager, Platzhalter, Kippen …) auf 52 Spiele und 14 Teams hochrechnen wie Schicht 2 E-B5.
+
+**4 Probelauf** in der Cloud (1 Welt, 1 Saison): prüft nur, ob alle Messfühler Werte liefern; zählt nicht ins Budget.
 
 ## F Ketten (Ergebnistabellen je Kette, L17)
 
@@ -155,9 +179,9 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 - **O-65** (Crimmitschau: > 20 Wechselwünsche, Ruhe −91) → A37 (Grundlinie Wechselwünsche), A12.
 - **O-54** (Unruhestifter kommen nie vor) → A36.
 - **A-49** (Rest: Rotation, Vielspieler) → A22.
-- **T-12 Phase 6 und 7** (Stellschrauben aus `engine-vollpruefung-daten/phase-1/stellschrauben.csv`): abgedeckt durch A1–A25; nach der Gegenprüfung offen nur `COACH_INTENSITIES` (→ A9/A19), `CAPTAIN_PICK` und `THREE_STARS` (→ A9) sowie `CHARACTER` (→ Schicht 4, Abschnitt C).
+- **T-12 Phase 6 und 7** (Stellschrauben aus `engine-vollpruefung-daten/phase-1/stellschrauben.csv`): abgedeckt durch A1–A25; die in der Gegenprüfung offenen `COACH_INTENSITIES` (→ A9/A19), `CAPTAIN_PICK` und `THREE_STARS` (→ A9) sowie `CHARACTER` (→ Schicht 4, Abschnitt C) sind zugeordnet.
 
-## G Offen – Matthias entscheidet (Reihenfolge der Vorlage)
+## G Entscheidungen zu den Funden (alle getroffen)
 
 | # | Thema | Funde |
 |---|---|---|
@@ -166,4 +190,22 @@ Der Standardbericht hat je Kette eine Tabelle (Testkonzept „Prüfen und Kalibr
 | G3 | ✓ entschieden (E3.9) → A32–A39, F12 in A19/A21/A22 | F2, F3, F8–F14 |
 | G4 | ✓ entschieden (E3.10) → A12, A13, Abschnitt E | L12, L13 |
 | G5 | ✓ entschieden (E3.11) | L1, L3–L6, L8–L11 |
-| G6 | Laufbudget | L19 |
+| G6 | ✓ entschieden (E3.12) → Abschnitt H | L19 |
+
+## H Laufbudget (E3.12)
+
+| Lauf | Zweck | Laptop |
+|---|---|---|
+| M3a Labor Größe | A1–A4, A30 (17 + 7 Fälle × 20.000) | ≈ 22 min |
+| M3b Welt-Basis | alle W-Zeilen (8 Welten × 6 Saisons) | ≈ 6 min |
+| M3c ohne P-12 | A29 | ≈ 6 min |
+| M3d Zustand 0 | A28, Abbruchregel 2d | ≈ 3 min |
+| M3e ohne Steuerung | A23 | ≈ 2 min |
+| M3f Würfeltabelle | A26 (Eichung + gepaart) | ≈ 15 min |
+| **Erster Durchgang** | M3a–M3f in einem Auftrag | **≈ 55 min** |
+| M3g Einstellrunden | je M3b + Varianten nach Bedarf | je ≈ 10 min |
+
+- **Budget:** erster Durchgang + höchstens 3 Einstellrunden = **≈ 1,5 h Laptop, höchstens 4 Starts**. M3a nur erneut bei geänderter Größe (A1–A4, A30); zählt dann als eine Runde.
+- Je Runde mehrere Stellschrauben gemeinsam; keine einzelnen Kennzahlen nachlaufen.
+- Dauert der erste Durchgang > 70 min: Matthias melden, bevor die Runden geplant werden. Jede Überschreitung (auch ein einzelner Nachlauf) nur nach Rückfrage.
+- Probelauf (Abschnitt E, Schritt 4) und `check:full --umbau` laufen in der Cloud und zählen nicht.
