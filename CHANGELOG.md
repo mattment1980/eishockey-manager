@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 19.12.2026 T-14 Schicht 2 eingefroren: Würfeltabelle neu geeicht (+1 Stärkepunkt 61,5 / 59,8 / 60,8 %), `check:full --save` (63 Dateien, 688 Tests grün; neue Fingerabdruck- und Kennzahlen-Basis). Kennzahlen der Welt außerhalb des Ziels: Tore je Team 2,78 (Ziel 2,85–3,2; Labor neutral 3,0–3,1 → Zustand, Schicht 3), Auslastung Liga 1 87,1 % (Schicht 6).
 - 19.12.2026 T-14 E2.32 (Matthias): `K08.TRAP_DUMP` −0,1 → −1,0 – Dump and Chase kontert die Trap-Systeme leftWingLock und 1-3-1 (vorher ohne Konter). Messung −0,7: dump gegen leftWingLock 53,2 %, gegen 1-3-1 54,4 %; gegen 1-2-2/2-1-2 ohne Wirkung.
 - 18.12.2026 T-14 E2.31 (Matthias): Bedrängnis `press.def` je 0,25 Stellungsspiel, Stockcheck, Körpercheck, Blocken (vorher 0,4/0,3/0,3 ohne Blocken) – Blocken stellt die Schussbahn zu; Karte Abwehr-Blocken 1,4 → 6,9 %. Torhüter-Nervenstärke `DUELS.M_G.composure` 0,6 → 0,3 (gemessen 11 %, Soll klein).
 - 18.12.2026 T-14 O-50 (Matthias): Deckel `K08.FAM_DZ_MAX` und `K08.TRAP_MAX` (1,2) entfernt – griffen ab Eingespieltheit 88, in gespielten Saisons bei allen Teams (89–97), und schluckten den Taktikfuchs. Dafür `FAM_DZ_SPAN` und `TRAP_SPAN` 40 → 44: Eingespieltheit 93 ergibt wie bisher 1,2 (89 → 1,11, 97 → 1,30).
