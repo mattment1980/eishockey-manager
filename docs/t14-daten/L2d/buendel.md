@@ -197,3 +197,19 @@ Summe der Wirkungen Abwehr: 5.4 Punkte
 | Fanghand | klein | -0.1 ± 0.3 | 0.0 % | kein ↓ | 5.6 % |
 
 Summe der Wirkungen Torhüter: 3.5 Punkte
+
+## 5 Konter gegen die Falle (19.12.2026, 06:20–06:28, Laptop `hm-t14s2k-6df1796`, je 4.000 Spiele)
+
+Entry gegen Forecheck bei `K08.TRAP_DUMP` (Zuschlag für den Einwurf gegen Trap-Systeme): Siegchance der Entry-Option in % (Tore je Spiel).
+
+| Zelle | −0,1 (heute) | −0,4 | −0,7 |
+|---|---|---|---|
+| dump gegen leftWingLock | 49,6 (5,88) | 51,9 (6,00) | 53,2 (6,02) |
+| dump gegen 1-3-1 | 52,6 (5,81) | 53,2 (5,96) | 54,4 (6,03) |
+| controlled gegen leftWingLock | 44,9 | 44,2 | 43,9 |
+| controlled gegen 1-3-1 | 45,1 | 44,9 | 44,3 |
+| auto gegen leftWingLock | 47,0 | 46,9 | 46,0 |
+| auto gegen 1-3-1 | 47,4 | 47,6 | 47,9 |
+| dump gegen 1-2-2 / 2-1-2 | 50,0 / 49,4 | 49,9 / 49,5 | 49,9 / 49,3 |
+
+Wirkung nur gegen Trap-Systeme, ≈ +1,2 Punkte je −0,3. Rohdaten `phase4-t14c.jsonl.gz`.
