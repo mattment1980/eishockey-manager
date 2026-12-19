@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-19). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-31, K-20, I-61, B-34, A-65, O-80, T-16.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-31, K-20, I-61, B-34, A-66, O-80, T-16.
 
 ## Releases
 
@@ -73,6 +73,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
     - **I-39** Weitere Leitlinien der KI für die sportliche Planung: Spielertyp und Taktik-Passung, Ausländerstrategie, Eigengewächs-Quote, Staff-Schwerpunkt · M · C — Erweiterung für später (Matthias 08.12.2026), erst nach der ersten Eichung der vier Leitlinien aus K-14; zusammen mit K-16 (KI-Trainer) und K-03 planen *(Matthias)*
     - **I-47** KI-Trainer verteilt die Eiszeit nach Tankstand und Zustand (Vorausschau auf den Spielverlauf), statt nur zum Zeitpunkt der Aufstellung optimal aufzustellen · M · C — mit K-16 konzipieren; setzt den Tank aus P-22 voraus *(Matthias)*
   - **I-60** Taktik-Eingespieltheit je Spieler statt je Verein: Die Eingespieltheit des Teams ergibt sich aus der Eiszeit von Spielern, die das System kennen; Neuzugänge bringen ihre Eingespieltheit aus dem alten Verein mit (gleiches System) oder starten niedrig – saubere Nachfolge der R-1-Lösung aus O-78 (Abzug je Neuzugang) (Matthias 19.12.2026) · M–L? · C — mit K-03/K-16 in P-11 (R-2) konzipieren; ersetzt dann den Abzug je Neuzugang aus O-78 *(Matthias)*
+  - **A-65** Center als Spielmacher: Engine bevorzugt den Center in Pass-Szenen (Rolle statt „Bester der drei Stürmer“); danach Wirkungskarte und OVERALL_W neu · M · C — im Rollen-Konzept von P-11 klären; danach KARTE_CW=1 pnpm tsx scripts/wirkungskarte.ts 3000 1 und scripts/t14-gewichte.ts *(Matthias)*
 - **P-13** Auslandsligen (K-02): simulierte ausländische Ligen, Wechsel per Ablöse/Klausel · L · B — Triage und Konzept-Runde mit Matthias vor dem Start (Hierarchie 09.12.2026) *(Claude)*
   - **K-02** Simulierte ausländische Ligen (Ausländer unter Vertrag, Wechsel per Ablöse/Klausel) · L · A — klären: Länder/Ligen, Vereinszahl, Stärke, Ablösen, Wechsel deutscher Spieler ins Ausland *(Matthias)*
     - **A-10** 'DE'-Literale auf homeNation umstellen · S · B — erster Schritt von K-02 *(Claude)*

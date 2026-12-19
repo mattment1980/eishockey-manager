@@ -514,6 +514,19 @@ Die Anzeige ändert die Engine nicht, deshalb wird das meiste gerechnet statt si
   - A-16 (Spielertyp im Profil) bleibt bei K-03 (Release 2);
   - O-51 → Schicht 2/3.
 
+### Ergebnis Teil 1 (läuft, 19.12.2026)
+
+**Ausgangslage M8b** (Cloud, `scripts/t14-anzeige.ts`; Wirkung = Bündellauf ±1 Streuung, Anzeige = Verschiebung `teamStrength` × 11,5 Punkte je Stärkepunkt; Liga 1, Startwelten 2026–2029): Summe aller Positionen 1,02 ✓, aber Sturm 0,83, Abwehr 1,43, Torhüter 1,26. Je Wert grobe Verstöße: Sturm Einsatz zählt am meisten (≈ 22 % der Anzeige) bei Wirkung 0, Spielintelligenz 0,21, Kraft 0,10, Passen 0,18, Körper-/Stockcheck 0, Beweglichkeit 3,2; Abwehr Einsatz und Nervenstärke 0; Torhüter Beweglichkeit und Abpraller 0, Fang-/Stockhand zählen ohne Wirkung.
+
+**Befund zu E2.27:** Die Labor-Stärkekurve hängt nicht an den Anzeige-Gewichten – sie wird gemessen, indem alle Werte gleich angehoben werden (Faktor für +1 Stärkepunkt mit/ohne Kopfwerte in der Anzeige 1,0764 / 1,0772). Die Gewichte wirken nur in der Welt (ungleiche Kader: trifft die Favoritenanzeige?).
+
+- **E8.2** (Matthias 19.12.2026) **Grundstärke = einfache Formel aus der Wirkungskarte:** Gewicht = Anteil des Werts an der Wirkung der Position in % ÷ 10, alle Gewichte neu (Spielstände egal). Die reale Stärke (Form, Moral, Fitness) kommt aus der Simulation. Karte dafür erweitert: Center und Flügel getrennt (`KARTE_CW=1` → `t14-daten/wirkungskarte-cw.json`), 3.000 Spiele, **Disziplin** über Strafen × Tore je Überzahl (Karte Sturm 5,0 % / Abwehr 8,5 %, gemessen 5,2 / 10,7 %). Ausdauer zählt nicht (Tank = Zustand). Ergebnis: innerhalb jeder Position alle großen/kleinen Werte bei halb bis doppelt, außer Kraft Sturm 0,41 und Einsatz Abwehr 0,29 (beide im Messrauschen, Karte klein). Rangfolge je Position fast gleich (Spearman 0,986–0,996), höchstens 1,1 Stärkepunkte Verschiebung; Ø Gesamtstärke Flügel −0,24, Center −0,15, Abwehr −0,10, Torhüter +0,07.
+- **E8.3** (Matthias 19.12.2026) **Anteile in der Mannschaftsstärke aus der Karte:** Torhüter `TEAM_GOALIE_SHARE` 0,17 → 0,13, Verteidiger neu `TEAM_DEF_SHARE` 0,33 der Feldspieler (vorher fest 40 % nach Kopfzahl). M8b danach: Sturm 0,95 ✓, Torhüter 0,98 ✓, Abwehr 1,25 (Messrauschen ± 2,6 Punkte bei 5,5) → Gegenprobe M8a.
+- **E8.4** (Matthias 19.12.2026) **Center bleibt Two-Way-Center:** Spielintelligenz und Passen zählen beim Center weniger als beim Flügel, weil er zusätzlich Bullys nimmt und in der eigenen Zone deckt (Abwehr-Szenen ≈ 6× so oft wie ein Flügel); je Spieler wirken sie gleich viel (0,012 / 0,013). Angriffsszenen bekommt der Beste der drei Stürmer (`pickRole`), der Center spielt den Slotpass in 29 % der Fälle (je Flügel 35 %). Playmaker-Rolle für den Center → A-65 (P-11); danach Karte und Gewichte neu (Sekunden).
+- **E8.5** (Matthias 19.12.2026) Stärkekurve (Labor 61,5 %, Welt an der Anzeige 60–62 % laut Q2) wird in **Schicht 3** entschieden: erst Welt-p1 mit der neuen Anzeige messen, dann nur falls nötig `K`.
+
+Gebaut auf `t14-runde` 43a675b (alle Tests grün; Test A-58 prüft jetzt in der Hauptrunde, am Tag 60 war der Manager-Verein schon aus den Playoffs). Offen: M8a Plätze, `simlab eichen`, M8c Preis je Spielertyp, M8d Gegenprobe Stärkekurve, Freigabe.
+
 ---
 
 ## Schicht 3 – Zustand (entschieden 16.12.2026)
