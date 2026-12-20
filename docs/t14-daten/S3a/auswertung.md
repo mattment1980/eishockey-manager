@@ -179,3 +179,14 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 - K3.3-Grenze 0,6 auf fehlerhafter Messung (Torhüter doppelt, E3.21) festgelegt; neu zu bestimmen.
 - Verletzungen L3 mit `p5-belastung` 12,2 % (Grenze 10): Müdigkeitsrisiko × kleine Kader.
 - Hypothese Kippen/Euphorie/Erholung: Ruhe = (Kabine ±35 + Führungslage ±100) × Umfeld, Führungslage aus trägen Größen (Vorstand ändert sich fast nur am Saisonende, Finanzstufe über Jahre, Feindschaften über den Sommer) → Ruhe misst einen Zustand, keine Phase. Beleg über Diagnose der Teile je Woche.
+
+### Diagnose Fitness nach unten (Laptop 20.12. 19:05, Spiel-Labor L1, 12.000 Spiele je Fall, `docs/t14-daten/S3b-fitdiag/`)
+Wirkung „Fitness 62“ jeweils gegen den Bezug mit denselben Stellschrauben:
+| Fall | Stärkepunkte |
+|---|---|
+| heute (`READY_DOWN` 0,027) | −0,23 |
+| ohne Bereitschaftswirkung | 0,00 → die ganze Wirkung läuft über die Bereitschaft |
+| Abschlag doppelt (0,054) | −0,41 → skaliert (× 1,8) |
+| ohne Tankverbrauch | −0,17 → der Tank trägt ≈ −0,06 bei |
+| Grenze „schwach“ 66 statt 62 | −0,37 → wirkt nur auf die Fitness |
+Korrektur: Die Rückrechnung „nur −0,04 über die Bereitschaft“ war Rauschen (Messung E3.22 −0,26, Intervall bis −0,34); E3.22 hätte ≈ −0,34 ergeben. Der Tank-Effekt auf beiden Seiten ist klein.
