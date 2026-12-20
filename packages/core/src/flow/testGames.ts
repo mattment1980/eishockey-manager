@@ -1,7 +1,7 @@
 import { clubOf, p12On } from '../base/index.ts';
 import { INPUT_MSG, type Refused, isDay, refuseInput } from '../base/index.ts';
 import { outsidePressures } from '../team/index.ts';
-import type { World, Fixture, TestGame } from '@ehm/schema';
+import type { World, Fixture, Matchplan, TestGame } from '@ehm/schema';
 import { humanComp } from '../base/index.ts';
 import { simulateMatch } from '../engine/index.ts';
 import { matchInputFor } from './matchday.ts';
@@ -112,8 +112,9 @@ export function playTest(world: World, clubId: string, testId: string): World {
   const t = tests(world, clubId).find((x) => x.id === testId);
   if (!t || t.result) return world;
   const fixture = testFixture(world, clubId, t);
-  const result = simulateMatch({ ...testInput(world, clubId, t), keepEvents: false });
-  const games = [{ fixture, result }];
+  const input = testInput(world, clubId, t);
+  const result = simulateMatch({ ...input, keepEvents: false });
+  const games = [{ fixture, result, plans: [input.home.plan, input.away.plan] as [Matchplan, Matchplan], temps: [...input.home.players, ...input.away.players] }];
   let w = updateAfterGames(world, games, p12On() ? outsidePressures(world, [fixture]) : undefined); // P-12: Druck von außen (R18)
   w = updateCondition(w, games);
   w = updateFamiliarity(w, [fixture]);

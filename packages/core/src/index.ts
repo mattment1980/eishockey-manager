@@ -76,7 +76,7 @@ export {
   lineupIssues, lineupStuck, loadLabel, makeInjury, medicalFactors, nextMatchDate, nextTrainingWeek, overallAt, ovrChange,
   planById, planOf, plansFor, prognosisText, progressRetrain, recoverFitness, recoveryFactor, resetDevRef,
   retrainMonthsLeft, retrainOptions, retrainPace, rosterAverages, runTraining, seedDevRef, setGroupPlan, startCamp,
-  startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect, expectedGame, lineupDefense, winExpectation, gradeMatch, winningGoalScorer,
+  startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect, expectedGame, lineupDefense, winExpectation, gradeMatch, gradeExpect, gradeSamples, gradeValues, winningGoalScorer,
   weekStatus, withInjury,
   conditioningPace, conditioningTarget, stepConditioning, coachLoadPlan, phaseIntensities, plannedPhase, weekPhase,
   rotatePlan, rotationOf, noteRotation, loadWeekNews,

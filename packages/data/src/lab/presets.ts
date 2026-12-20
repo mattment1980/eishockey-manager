@@ -33,9 +33,9 @@ export const VARIANTEN: Record<string, Variante> = {
     params: { 'STATE.READY_UP': 0, 'STATE.READY_DOWN': 0, 'STATE.FORM_UP': 0, 'STATE.FORM_DOWN': 0, 'STATE.G_FORM_SHIFT_UP': 0, 'STATE.G_FORM_SHIFT_DOWN': 0, 'STATE.G_READY_SHIFT_UP': 0, 'STATE.G_READY_SHIFT_DOWN': 0, 'K08.CHEM_K': 0 },
   },
   // T-14 Schicht 3 P3: Einzeländerungen, jede als eigene Variante gegen die Basis, dazu alle zusammen
-  'p3-form-ausschlag': {
-    text: 'P3 Form sprunghafter: Formpunkte je Notenpunkt 4 → 6 (Streuung der Form ≈ 8 → 11)',
-    params: { 'COND.FORM_PERF': 6 },
+  'p3-formnote': {
+    text: 'P3 Note gegen die Erwartung (E3.18/E3.19): eine Note für Anzeige und Form, Form = (Mittelnote − Note) × 4,2, ohne eigenen Formzufall (Streuung der Form ≈ 11)',
+    params: { 'GRADES.REL.ON': true },
   },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',

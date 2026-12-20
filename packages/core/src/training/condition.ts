@@ -1,4 +1,4 @@
-import type { World, Player, Fixture } from '@ehm/schema';
+import type { World, Player, Fixture, Matchplan } from '@ehm/schema';
 import type { MatchResult } from '../base/index.ts';
 import { hash01, daysBetween } from '../base/index.ts';
 import { recoveryFactor } from './weekLoad.ts';
@@ -6,6 +6,8 @@ import { drainByConditioning, physioRecovery, recoverByConditioning, withGame } 
 import { clamp } from '../base/index.ts';
 import { COND, FORM_EXP } from '../config/condition.ts';
 import { expectedGame, lineupDefense } from './expectation.ts';
+import { gradeExpect, gradeRelative, gradeValues } from './grades.ts';
+import { GRADES } from '../config/grades.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { hasTrait } from '../team/index.ts';
 import { COND_TRAITS } from '../config/condition.ts';
@@ -13,7 +15,7 @@ import { addDays, fixturesOfClub, freshOf, p12On, withFresh } from '../base/inde
 import { STATE } from '../config/playerState.ts';
 import { LOAD } from '../config/load.ts';
 import { INJ } from '../config/injuries.ts';
-import { isDefensePos, playClubId, playerIndex } from '../base/index.ts';
+import { clubOf, isDefensePos, playClubId, playerIndex } from '../base/index.ts';
 
 /**
  * Zustand der Spieler zwischen den Spielen:
@@ -125,10 +127,22 @@ function performanceVsExpectation(p: Player, s: MatchResult['playerStats'][numbe
 }
 
 /** Fitness und Form nach den Spielen eines Spieltags */
-export function updateCondition(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
+export function updateCondition(world: World, games: { fixture: Fixture; result: MatchResult; plans?: [Matchplan, Matchplan]; temps?: Player[] }[]): World {
   const played = new Map<string, { stats: MatchResult['playerStats'][number]; won: boolean; fixtureId: string; date: string; gap: number; teamStr: number; oppDef: number }>();
   const clubsPlaying = new Set<string>();
   const byId = playerIndex(world);
+  // T-14 S3 P3: Note gegen die Erwartung (ungerundet) je Spieler – eine Quelle für Anzeige und Form
+  const grade = new Map<string, number>();
+  if (gradeRelative()) for (const { fixture, result, plans, temps } of games) {
+    const pl = plans ?? [clubOf(world, fixture.home)?.matchplan, clubOf(world, fixture.away)?.matchplan];
+    if (!pl[0] || !pl[1] || result.synthetic) continue;
+    const both = pl as [Matchplan, Matchplan];
+    // Nachwuchs-Platzhalter des Spiels gehören zur Aufstellung (Stärke), bekommen selbst aber keine Note
+    const all = temps?.length ? new Map([...byId, ...temps.map((p) => [p.id, p] as const)]) : byId;
+    const ex = gradeExpect(both, all);
+    if (!ex) continue;
+    for (const [id, v] of Object.entries(gradeValues(result, both, (x) => byId.get(x)?.position, ex))) grade.set(id, v);
+  }
   for (const { fixture, result } of games) {
     clubsPlaying.add(fixture.home); clubsPlaying.add(fixture.away);
     // T-4: Stärke beider Mannschaften (Anzeigepunkte) für die Erwartung
@@ -155,8 +169,14 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       const drain = freshDrain(p, minutes);
       const fitness = clamp(freshOf(p.condition) - drain, COND.FITNESS_MIN, 100);
       const steady = COND.STEADY_MAX - p.hidden.consistency / COND.STEADY_DIV; // 0,4 (sehr beständig) … 1,4 (launisch)
-      const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * COND.FORM_NOISE * steady;
-      const perf = performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * COND.FORM_PERF * (COND.STEADY_PERF_BASE + steady * (1 - COND.STEADY_PERF_BASE));
+      const steadyK = COND.STEADY_PERF_BASE + steady * (1 - COND.STEADY_PERF_BASE);
+      // Note gegen die Erwartung: Form folgt der Note, linear um die Mittelnote, ohne eigenen Würfel; ohne Note (zu wenig Eiszeit) nur Rücklauf
+      const gr = grade.get(p.id);
+      const rel = gradeRelative();
+      const noise = rel ? 0 : (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * COND.FORM_NOISE * steady;
+      const perf = rel
+        ? (gr === undefined ? 0 : (GRADES.REL.BASE - gr) * COND.FORM_GRADE_K * steadyK)
+        : performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * COND.FORM_PERF * steadyK;
       const f0 = p.condition.form;
       // P-12: Trainingsweltmeister schwankt am Spieltag stärker, der Stille Arbeiter weniger
       const swing = (hasTrait(p, 'trainingsweltmeister') ? COND_TRAITS.trainingsweltmeister.FORM_SWING : 1) * (p12On() && hasTrait(p, 'stillerArbeiter') ? COND_TRAITS.stillerArbeiter.FORM_SWING : 1);

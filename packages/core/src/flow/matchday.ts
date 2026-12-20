@@ -33,7 +33,7 @@ import { updateAfterGames, unitChemistry, captainOf } from '../lineup/index.ts';
 import { updateRelations } from '../team/index.ts';
 import { refreshLineup, updateBonds } from '../market/index.ts';
 import { overall } from '../base/index.ts';
-import { gradeMatch, partyNights, recoverFitness, stepConditioning, updateCondition } from '../training/index.ts';
+import { gradeExpect, gradeMatch, gradeRelative, partyNights, recoverFitness, stepConditioning, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
 import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
@@ -211,8 +211,9 @@ export function reportOf(res: MatchResult, byId: Map<string, Player>): Pick<NonN
 
 function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map<string, Player>, temps: Player[] = [], input?: MatchInput, keepGrades = false, nation = '') {
   // Spielernoten (L-02, rein darstellend): Saisonschnitt für alle, Einzelnoten nur in Ligen mit Manager-Verein
-  const grades = input && !res.synthetic ? gradeMatch(res, [input.home.plan, input.away.plan], (id) => byId.get(id)?.position) : {};
+  const plans: [Matchplan, Matchplan] | undefined = input ? [input.home.plan, input.away.plan] : undefined;
   const withTemps = temps.length ? new Map([...byId, ...temps.map((p) => [p.id, p] as const)]) : byId;
+  const grades = plans && !res.synthetic ? gradeMatch(res, plans, (id) => byId.get(id)?.position, gradeRelative() ? gradeExpect(plans, withTemps) : undefined) : {};
   const teamLine = (t: MatchResult['teamStats'][number]) => ({
     att: t.shotAttempts, pim: t.pim, pp: t.powerPlays, ppg: t.powerPlayGoals, shg: t.shortHandedGoals,
     fow: t.faceoffsWon, hits: t.hits, blocks: t.blocks, xg: Math.round(t.xg * 100) / 100,
@@ -370,6 +371,8 @@ export function finishDay(world: World, opts: DayOptions = {}): { world: World; 
     const forecasts = new Map<string, GameForecast>(todays.map((f) => [f.id, homeGameForecast(w, f, { gameDay: true })]));
     // P-25: Eingriffe des Co-Trainers beim Manager-Verein für die Sammelmeldung der Woche
     const rotated: [string, ReturnType<typeof rotatePlan>['moves']][] = [];
+    // Aufstellungen der Spiele (Note gegen die Erwartung und Form nach dem Spiel, T-14 S3 P3)
+    const plansOf = new Map<string, { plans: [Matchplan, Matchplan]; temps: Player[] }>();
     for (const f of todays) for (const id of [f.home, f.away]) {
       const c = clubOf(w, id);
       if (c?.matchplan && isHuman(c)) rotated.push([id, rotatePlan(w, c, planFor(w, c, f), squadOf(w, id), f.date).moves]);
@@ -383,6 +386,7 @@ export function finishDay(world: World, opts: DayOptions = {}): { world: World; 
         results[f.id] = res;
         const temps = [...input.home.players, ...input.away.players].filter((p) => isTemp(p.id));
         record(comp, f, res, byId, temps, input, gradesKept.has(x.c.leagueId), homeNation(w, f.home));
+        plansOf.set(f.id, { plans: [input.home.plan, input.away.plan], temps });
         shortNews.push(...shortageNews(w, f, input));
       }
       comp.day += 1;
@@ -397,7 +401,7 @@ export function finishDay(world: World, opts: DayOptions = {}): { world: World; 
     // Einnahmen/Ausgaben der Spiele, Spieltagsaktionen
     for (const f of played) w = bookFixture(w, f, forecasts.get(f.id)!);
     // Moral und Chemie
-    const games = played.map((f) => ({ fixture: f, result: results[f.id] }));
+    const games = played.map((f) => ({ fixture: f, result: results[f.id], plans: plansOf.get(f.id)?.plans, temps: plansOf.get(f.id)?.temps }));
     // K-18 Stufe 2: Eiszeit der Förderspieler (vor den neuen Verletzungen des Spiels)
     w = trackLoans(w, games);
     w = updateAfterGames(w, games, p12On() ? outsidePressures(w, played) : undefined); // P-12: Druck von außen (R18)

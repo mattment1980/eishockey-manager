@@ -39,6 +39,11 @@ export const COND = {
    * Die Note wirkt mit (STEADY_PERF_BASE + steady × (1 − STEADY_PERF_BASE)), der Zufall voll mit steady.
    */
   STEADY_MAX: 1.4, STEADY_DIV: 200, STEADY_PERF_BASE: 0.6,
+  /**
+   * Note gegen die Erwartung (`GRADES.REL.ON`, T-14 S3 P3): Formpunkte je Note Abstand zur Mittelnote `GRADES.REL.BASE`, linear;
+   * kein eigener Zufall (die Note trägt die Schwankung des Spiels), Beständigkeit über STEADY_*. Geeicht auf Streuung der Form ≈ 11 (E3.18; Näherung aus `scripts/t14/noten-erwartung.ts`: Streuung je Spiel 0,90 → 5,3; Probelauf 1 Welt × 1 Saison ergab Streuung 13–14, daher × 11/13,8 → 4,2). Spanne 2–10.
+   */
+  FORM_GRADE_K: 4.2,
   /** Grenzen der Form nach einem Spiel; Spanne FORM_MIN 0–20, FORM_MAX 80–100 */
   FORM_MIN: 10, FORM_MAX: 90,
 };
