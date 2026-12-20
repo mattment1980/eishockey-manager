@@ -146,3 +146,15 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 ### E3.20 / E3.21 Torhüter
 - Ursache nicht E2.35: Die Verschiebung der Tagesform wirkt im Exponenten der Torchance unabhängig von `K_G`. Gemessen 2,9 Stärkepunkte je Einheit Verschiebung (top +0,36 bei 0,126, schwach −0,30 bei 0,101), bei der P-22-Eichung ≈ 2,0. Korrektur × 0,7 (Variante `p3-torhueter`).
 - Fehler: `goalieStatePoints` rechnete mit `K08.K_G` 0,049, die Engine seit P-29 mit `DUELS.K_G` 0,1 → Zustand des Torhüters in Anzeige, Trainerschätzung, Tagesstärke und KI-Aufstellung ≈ doppelt so groß wie im Spiel (Variante `p3-th-umrechnung`).
+
+### Messung P3 (Laptop 20.12., Spiel-Labor Liga 1, 8.000 Spiele je Fall, `docs/t14-daten/S3b-p3/`)
+| Fall | Stärkepunkte | Ziel | Befund |
+|---|---|---|---|
+| Moral + Fitness top (nur Feldspieler) | +0,58 | 0,36–0,68 | 🟢 Messfehler bestätigt (vorher +0,74 mit Torhüter) |
+| Form top (nur Feldspieler) | +0,23 | 0,17–0,31 | 🟢 (vorher +0,45) |
+| Fitness ÷ Moral bei vollem Tank | 0,17 / 0,28 = 0,59 | 0,35–0,65 | 🟢 E3.17 erfüllt (≈ 1 : 1,7) |
+| Torhüter top heute / mit `p3-torhueter` | +0,38 / +0,25 | 0,175–0,325 | 🔴 → 🟢 |
+| Torhüter schwach heute / mit `p3-torhueter` | −0,32 / −0,22 | ohne Ziel | |
+| Fitness schwach (nur Feldspieler) | −0,24 | −0,32 bis −0,58 | 🔴 offen |
+| Moral schwach / Form schwach | −0,28 / −0,21 | ohne Ziel | |
+| Moral führt (Moral-Anteil gegen größte andere Größe) | 0,38 gegen 0,25 | Moral größer | 🟢 |
