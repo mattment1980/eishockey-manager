@@ -65,6 +65,13 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P5 Eiszeit macht müde (E3.28): Frischeverlust je Eiszeitminute 0,7 → 1,0 – Vielspieler vor dem Spiel ≈ 88 % → 83–84 % (Ziel 80–82), vierte Reihe bleibt ≈ 94 %',
     params: { 'COND.DRAIN_PER_MIN': 1.0 },
   },
+  'p6-moral-mitte': {
+    text: 'P6 Moral muss hoch gehen können (E3.34/E3.35): Treiber der Moral-Mitte stärker – Kabine × 2 (beste 0,08 → 0,16, schlechteste 0,12 → 0,24), Trainer 0,08 → 0,12, Druck von außen 0,06 → 0,08, Heimkabine [−3, 0, 1,5, 3] → [−3, 0, 2,5, 5], Eiszeit: Abzug höchstens 8 → 12, neu Zuschlag 0,6 je Minute über Rolle + 2, höchstens 4',
+    params: {
+      'MORALE_MIDDLE.BEST_W': 0.16, 'MORALE_MIDDLE.WORST_W': 0.24, 'MORALE_MIDDLE.COACH_W': 0.12, 'MORALE_MIDDLE.OUTSIDE_W': 0.08,
+      'ROOMS.LOCKER_MORALE': [-3, 0, 2.5, 5], 'MORALE_MIDDLE.ICE_MAX': 12, 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0.6, 'MORALE_MIDDLE.ICE_UP_MAX': 4,
+    },
+  },
   'p3p5-alle': {
     text: 'T-14 S3 P3–P5 alle zusammen: p3-formnote, p3-torhueter, p3-th-umrechnung, p4-rollen, p4-kabine, p4-ki-lager, p4-anlaesse, p5-belastung',
     params: {

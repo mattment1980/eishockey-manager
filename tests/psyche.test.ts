@@ -346,6 +346,18 @@ describe('Grundeigenschaften (P-12)', () => {
     expect(drop(calm)).toBeGreaterThanOrEqual(0);
   });
 
+  it('Eiszeit über der Rolle hebt die Moral-Mitte (E3.35), aus = unverändert', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const p0 = squadOf(w, club.id).find((x) => x.position !== 'G' && x.contract?.role === 'depth')!;
+    const over = { ...p0, iceAvg: 16 }, fit = { ...p0, iceAvg: 8 };
+    expect(moraleMiddle(w, over, club.id)).toBe(moraleMiddle(w, fit, club.id));
+    const undo = LAB.applyParams({ 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0.6, 'MORALE_MIDDLE.ICE_UP_MAX': 4 });
+    try {
+      expect(moraleMiddle(w, over, club.id) - moraleMiddle(w, fit, club.id)).toBeCloseTo(3.6, 5);
+    } finally { undo(); }
+  });
+
   it('Playoff-Prämie (b4): Favorit fordert mehr, gezahlt wird nur je erreichter Runde', () => {
     const w = startWorld(2026, { singleLeague: true });
     const club = w.clubs[0];

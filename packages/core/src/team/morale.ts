@@ -1,6 +1,6 @@
 /**
  * P-12 a7 Persönliche Mitte der Moral (R11, `docs/p12-moral-entwurf.md`): wohin die Moral eines Spielers nach jedem Spiel zurückläuft.
- * Berechnet, nicht gespeichert: Charakter, Kabine (Ausreißer zählen mehr), Trainer, Rolle und Eiszeit (gleitender Schnitt), Heimkabine,
+ * Berechnet, nicht gespeichert: Charakter, Kabine (Ausreißer zählen mehr), Trainer, Rolle und Eiszeit (gleitender Schnitt; darunter Abzug, deutlich darüber Zuschlag), Heimkabine,
  * Heimweh und Druck von außen (Führungslage × Umfeld, R18; von `flow` als Zahl übergeben, berechnet im Bereich `club`). Stellschrauben `MORALE_MIDDLE` in config/chemistry.ts.
  */
 import type { Player, World } from '@ehm/schema';
@@ -35,6 +35,8 @@ export function moraleMiddle(world: World, p: Player, clubId: string, outside = 
   if (p.iceAvg !== null) {
     const short = expectedIce(p) - MORALE.TOI_GRACE - p.iceAvg;
     if (short > 0) v -= Math.min(M.ICE_MAX, short * M.ICE_PER_MIN) * Math.max(0, 1 + hi(ps.ego) - hi(ps.agreeableness));
+    const extra = p.iceAvg - expectedIce(p) - M.ICE_UP_GRACE;
+    if (extra > 0) v += Math.min(M.ICE_UP_MAX, extra * M.ICE_UP_PER_MIN);
   }
   // Heimkabine, Heimweh
   const club = clubOf(world, clubId);
