@@ -37,6 +37,14 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P3 Note gegen die Erwartung (E3.18/E3.19): eine Note für Anzeige und Form, Form = (Mittelnote − Note) × 4,2, ohne eigenen Formzufall (Streuung der Form ≈ 11)',
     params: { 'GRADES.REL.ON': true },
   },
+  'p3-torhueter': {
+    text: 'P3 Torhüter schwächer (E3.20): Verschiebung der Tagesform aus Form und Bereitschaft × 0,7 – Torhüter top ≈ +0,25 statt +0,36 Stärkepunkte',
+    params: { 'STATE.G_FORM_SHIFT_UP': 0.053, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.035, 'STATE.G_READY_SHIFT_DOWN': 0.017 },
+  },
+  'p3-th-umrechnung': {
+    text: 'P3 Umrechnung Torhüterzustand in Punkte mit der Schärfe der Engine (E3.21): K08.K_G 0,049 (toter Wert) → 0,1 wie DUELS.K_G – Anzeige, Schätzung, Tagesstärke, KI-Aufstellung',
+    params: { 'K08.K_G': 0.1 },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },
