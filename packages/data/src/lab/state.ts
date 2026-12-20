@@ -6,7 +6,7 @@
  */
 import type { Fixture, Player, World } from '@ehm/schema';
 import {
-  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, clubOf, coachGrid, compOf, dayStrength, fitnessOf, freshOf, hasTrait,
+  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, clubOf, coachGrid, compOf, dayStrength, freshOf, hasTrait,
   isFillTemp, isTemp, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
 } from '@ehm/core';
 import { ZUSTAND_DEF } from './analyse.ts';
@@ -18,8 +18,8 @@ type Res = { score: [number, number]; decidedIn: string; playerStats: { playerId
 export type StateLg = {
   /** A8/A9: aufgestellte Feldspieler vor dem Spiel – Form und Moral (Summe, Quadratsumme, Anteile über 70 bzw. unter 30) */
   dist: { n: number; form: number; formSq: number; formHi: number; formLo: number; mor: number; morSq: number; morHi: number; morLo: number };
-  /** K3.3: Team-Spieltage, an denen Ø Fitness und Ø Moral der Aufgestellten beide mindestens auf dem Bezugswert „top“ liegen */
-  top: { teamGames: number; top: number; half?: number; gapTop?: number };
+  /** K3.3 (E3.16): Team-Spieltage, an denen die Tagesstärke mindestens TOP_GAP über der Nennstärke liegt */
+  top: { teamGames: number; gapTop: number };
   /** A23/A28: Tagesstärke minus Nennstärke der Aufstellung je Team-Spiel (Stärkepunkte) – [Anzahl, Summe] */
   gap: [number, number];
   /** A31: Zustand zum Saisonstart (alle Spieler im Kader); Chemie der Reihen und Paare der Aufstellung, Eingespieltheit der Systeme */
@@ -63,7 +63,7 @@ const RANDOM_IDS = new Set(RANDOM_EVENTS.map((d) => d.id));
 const ACTION_IDS = new Set(RANDOM_EVENTS.filter((d) => !(d as { silent?: boolean }).silent).map((d) => d.id));
 const blank = (): StateLg => ({
   dist: { n: 0, form: 0, formSq: 0, formHi: 0, formLo: 0, mor: 0, morSq: 0, morHi: 0, morLo: 0 },
-  top: { teamGames: 0, top: 0 },
+  top: { teamGames: 0, gapTop: 0 },
   gap: [0, 0],
   start: { n: 0, morale: 0, form: 0, chem: 0, chemN: 0, fam: 0, famN: 0 },
   famPath: [NaN, NaN, NaN],
@@ -154,25 +154,19 @@ export function stateCollector(levels: number[]) {
         const c = clubOf(pre, id);
         if (!c?.matchplan) { day.push(NaN); nom.push(NaN); continue; }
         const dressed = [...c.matchplan.forwardLines.flat(), ...c.matchplan.defensePairs.flat()].map((pid) => byId.get(pid)).filter((p): p is Player => !!p);
-        let fit = 0, mor = 0;
         for (const p of dressed) {
           const fo = p.condition.form, mo = p.condition.morale;
           s.dist.n++; s.dist.form += fo; s.dist.formSq += fo * fo; s.dist.mor += mo; s.dist.morSq += mo * mo;
           if (fo > Z.DIST_HI) s.dist.formHi++; if (fo < Z.DIST_LO) s.dist.formLo++;
           if (mo > Z.DIST_HI) s.dist.morHi++; if (mo < Z.DIST_LO) s.dist.morLo++;
-          fit += fitnessOf(p.condition); mor += mo;
           const fr = freshOfPlayer.get(p.id) ?? [0, 0];
           fr[0]++; fr[1] += freshOf(p.condition); freshOfPlayer.set(p.id, fr);
         }
         s.top.teamGames++;
-        const R = CONFIG.STATE, fm = dressed.length ? fit / dressed.length : NaN, mm = dressed.length ? mor / dressed.length : NaN;
-        if (fm >= R.REF_FITNESS.top && mm >= R.REF_MORALE.top) s.top.top++;
-        // K3.3 Varianten der Definition (Entscheidung offen): halbe Strecke normal → top; Tagesstärke mindestens TOP_GAP über der Nennstärke
-        if (fm >= (R.REF_FITNESS.normal + R.REF_FITNESS.top) / 2 && mm >= (R.REF_MORALE.normal + R.REF_MORALE.top) / 2) s.top.half = (s.top.half ?? 0) + 1;
         nom.push(toDisplay1(teamStrength(c.matchplan, byId)));
         day.push(toDisplay1(dayStrength(c.matchplan, byId)));
         s.gap[0]++; s.gap[1] += day.at(-1)! - nom.at(-1)!;
-        if (day.at(-1)! - nom.at(-1)! >= Z.TOP_GAP) s.top.gapTop = (s.top.gapTop ?? 0) + 1;
+        if (day.at(-1)! - nom.at(-1)! >= Z.TOP_GAP) s.top.gapTop++;
       }
       if (f.stage !== 'regular') s.po.push([f.home, f.away, r2(nom[0]), r2(nom[1]), r2(day[0]), r2(day[1]), 0]);
     },

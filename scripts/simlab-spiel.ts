@@ -205,16 +205,22 @@ if (zustand) {
   // Moral führt (P-22): Anteil der Moral an „Moral und Fitness top“ (ohne den Fitness-Anteil) größer als Form, Chemie, Torhüter
   const moral = val('moral_fitness_top') - val('fitness_top');
   const others = Math.max(val('form_top'), val('chemie_top'), val('torhueter_top'));
+  // E3.17: Fitness zu Moral bei vollem Tank (Tankverbrauch 0, beide gegen denselben Bezug ohne Verbrauch)
+  const vt = LAB.VOLLTANK_ZIEL, vtM = val('volltank_moral_top') - val('volltank_basis'), vtF = val('volltank_fitness_top') - val('volltank_basis');
+  const ratio = vtM > 0 ? vtF / vtM : NaN;
+  const ratioAmpel = !Number.isFinite(ratio) ? 'rot' : ratio >= vt.lo && ratio <= vt.hi ? 'grün' : ratio >= vt.lo - 0.075 && ratio <= vt.hi + 0.075 ? 'gelb' : 'rot';
   console.log(`\nZustand in Stärkepunkten (M3a, Liga ${level}, +1 Stärkepunkt in der neutralen Liga ${fmt(p1, 1)} %, ${lr.recs.length} Spiele):`);
   for (const x of z) console.log(`  ${x.label.padEnd(44)} ${fmt(x.win, 1).padStart(6)} % Siege  ${sign(x.v, 2).padStart(7)} Punkte  [${sign(x.lo, 2)} … ${sign(x.hi, 2)}]  Ziel ${x.ziel}  ${x.ampel}`);
   console.log(`  Moral führt: Moral-Anteil ${sign(moral, 2)} gegen größte andere Größe ${sign(others, 2)} → ${moral > others ? 'ja' : 'nein'}`);
+  console.log(`  Voller Tank (E3.17): Fitness ${sign(vtF, 2)} ÷ Moral ${sign(vtM, 2)} = ${fmt(ratio, 2)}  Ziel ${fmt(vt.lo, 2)} bis ${fmt(vt.hi, 2)}  ${ratioAmpel}`);
   for (const r of tank) console.log(`  ${r.label.padEnd(44)} ${fmt(r.value, r.digits)}  (A5, Richtwert Vielspieler −5 bis −8, vierte Reihe −1 bis −2)`);
   md.push(`## Zustand in Stärkepunkten (M3a)`, '', `Stärkekurve der neutralen Liga ${level}: +1 Stärkepunkt = ${fmt(p1, 1)} % (${lr.recs.length} Spiele). Wirkung = (Logit Siege A − Logit Siege A in der Basis) ÷ Logit(+1 Stärkepunkt). Ziele: \`LAB.ZUSTAND_ZIELE\` (T-14 Schicht 3, A1–A4, A30).`, '',
     '| Fall | Siege A | Stärkepunkte | 95-%-Intervall | Ziel | Ampel | Hinweis |', '|---|---|---|---|---|---|---|',
     ...z.map((x) => `| ${x.label} | ${fmt(x.win, 1)} % | ${sign(x.v, 2)} | ${sign(x.lo, 2)} bis ${sign(x.hi, 2)} | ${x.ziel} | ${x.ampel} | ${x.note} |`),
     `| Moral führt (Moral-Anteil gegen größte andere Größe) | – | ${sign(moral, 2)} / ${sign(others, 2)} | – | Moral größer | ${moral > others ? 'grün' : 'rot'} | P-22 |`,
+    `| Fitness ÷ Moral bei vollem Tank | – | ${sign(vtF, 2)} / ${sign(vtM, 2)} = ${fmt(ratio, 2)} | – | ${fmt(vt.lo, 2)} bis ${fmt(vt.hi, 2)} | ${ratioAmpel} | ${vt.note} |`,
     ...tank.map((r) => `| ${r.label} (A5, Liga neutral) | – | ${fmt(r.value, r.digits)} | – | ohne Ziel | Info | Richtwert Vielspieler −5 bis −8, vierte Reihe −1 bis −2 (L7) |`), '');
-  writeFileSync(join(outDir, 'zustand.json'), JSON.stringify({ level, p1, ligaSpiele: lr.recs.length, faelle: z, moral, others, tank }));
+  writeFileSync(join(outDir, 'zustand.json'), JSON.stringify({ level, p1, ligaSpiele: lr.recs.length, faelle: z, moral, others, volltank: { moral: vtM, fitness: vtF, ratio }, tank }));
 }
 if (withTarget.length) md.splice(md.findIndex((l) => l.startsWith('|')), 0, chart({ type: 'targets', title: 'Kennzahlen mit Zielbereich', rows: withTarget.map((r) => ({ label: r.label + (r.unit ? ` (${r.unit})` : ''), value: r.value, lo: r.lo, hi: r.hi, ziel: r.ziel, ampel: r.ampel, digits: r.digits })), note: 'Intervall: 95 % über die Spiele. Jede Zeile hat ihre eigene Skala.' }), '');
 const html = writeReport(name, 'Spiel-Labor', md, { commit, summary: `${name0}, ${base.recs.length} Spiele je Stand${varianten.length ? ` · ${varianten.map((v) => v.key).join(', ')}` : ''}` });

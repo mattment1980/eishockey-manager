@@ -31,6 +31,24 @@
   }
  },
  {
+  "key": "volltank_basis",
+  "TANK.DRAIN_PER_MIN": 0
+ },
+ {
+  "key": "volltank_moral_top",
+  "TANK.DRAIN_PER_MIN": 0,
+  "$team": {
+   "morale": 85
+  }
+ },
+ {
+  "key": "volltank_fitness_top",
+  "TANK.DRAIN_PER_MIN": 0,
+  "$team": {
+   "fitness": 82
+  }
+ },
+ {
   "key": "form_top",
   "$team": {
    "form": 65

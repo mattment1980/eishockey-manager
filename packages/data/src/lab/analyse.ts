@@ -139,7 +139,7 @@ export const ZUSTAND_DEF = {
   WINDOW: 10,
   /** Vielspieler: Ø Eiszeit über HEAVY_TOI Minuten bei mindestens MIN_GP Spielen; auch Mindestspiele der Torhüter für die Fangquote (A22, A3) */
   HEAVY_TOI: 25, MIN_GP: 20,
-  /** K3.3 Variante „über die Wirkung“: Tagesstärke mindestens TOP_GAP Stärkepunkte über der Nennstärke (≈ halbes „alles top“) */
+  /** K3.3 Top-Zustand (E3.16): Tagesstärke mindestens TOP_GAP Stärkepunkte über der Nennstärke (≈ halbes „alles top“) */
   TOP_GAP: 0.6,
 };
 
@@ -153,6 +153,7 @@ export const ZUSTAND_ZIELE: { key: string; label: string; lo: number; hi: number
   { key: 'form_top', label: 'Form top', lo: 0.17, hi: 0.31, note: 'P-22 0,24 ± 30 %' },
   { key: 'chemie_top', label: 'Chemie und Eingespieltheit top', lo: 0.17, hi: 0.31, note: 'P-22 0,24 ± 30 %' },
   { key: 'torhueter_top', label: 'Torhüter top', lo: 0.175, hi: 0.325, note: 'P-22 0,25 ± 30 %' },
+  { key: 'volltank_basis', label: 'Ohne Tankverbrauch, Zustand neutral (Bezug der Vollen-Tank-Fälle)', lo: -0.15, hi: 0.15, note: 'E3.17: nur Bezug, sollte ≈ 0 sein' },
   { key: 'fitness_schwach', label: 'Fitness schwach (nach unten)', lo: -0.585, hi: -0.315, note: 'P-22 ≈ 0,45 ± 30 % (L6)' },
   { key: 'alles_top', label: 'Alles top gegen normal (K3.1 Summe)', lo: 1.1, hi: 1.4, note: 'P-22 E1' },
   { key: 'top_gegen_schwach', label: 'Alles top gegen alles schwach (K3.2)', lo: 2.0, hi: 3.0, note: 'P-22 E1' },
@@ -160,6 +161,9 @@ export const ZUSTAND_ZIELE: { key: string; label: string; lo: number; hi: number
 ];
 
 /** Zielbereich einer Kennzahl (optional je Ligaebene) – die eine Quelle auch für `scripts/kennzahlen.ts` und `pnpm sim calibrate` */
+/** E3.17 (Matthias 20.12.2026): bei vollem Tank wirkt Fitness halb so stark wie Moral (1 : 2); im Spielverlauf darf die Fitness über den Tank übernehmen */
+export const VOLLTANK_ZIEL = { lo: 0.35, hi: 0.65, note: 'E3.17: Fitness ÷ Moral bei vollem Tank ≈ 1 : 2 (± 30 %)' };
+
 export function targetRange(key: string, level?: number): [number, number] {
   const t = T.find((x) => x.key === key);
   if (!t) throw new Error(`Zielwert ${key} gibt es nicht`);
@@ -592,9 +596,7 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A8', label: 'Form der Aufgestellten: Ø (Streuung)', unit: '', plaus: 'ohne Ziel (E3.6)', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.dist.n); if (!n) return NaN; const m = sumS(ls, (s) => s.dist.form) / n; return `${m.toFixed(1)} (${Math.sqrt(Math.max(0, sumS(ls, (s) => s.dist.formSq) / n - m * m)).toFixed(1)})`; } },
     { id: 'A9', label: 'Moral der Aufgestellten: über 70 / unter 30', unit: '%', plaus: 'ohne Ziel (E3.6)', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.dist.n); return n ? `${pct0(sumS(ls, (s) => s.dist.morHi), n).toFixed(1)} / ${pct0(sumS(ls, (s) => s.dist.morLo), n).toFixed(1)}` : NaN; } },
     { id: 'A9', label: 'Moral der Aufgestellten: Ø (Streuung)', unit: '', plaus: 'ohne Ziel (E3.6)', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.dist.n); if (!n) return NaN; const m = sumS(ls, (s) => s.dist.mor) / n; return `${m.toFixed(1)} (${Math.sqrt(Math.max(0, sumS(ls, (s) => s.dist.morSq) / n - m * m)).toFixed(1)})`; } },
-    { id: 'A9 (K3.3)', label: 'Team-Spieltage mit Top-Zustand (Ø Fitness und Ø Moral ≥ Bezugswert top)', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.top.top), sumS(ls, (s) => s.top.teamGames)); } },
-    { id: 'A9 (K3.3)', label: 'Top-Zustand, Variante halbe Strecke (Ø Fitness ≥ 77 und Ø Moral ≥ 72,5)', unit: '%', soll: () => [0, 10], plaus: 'Definition offen', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.top.half ?? 0), sumS(ls, (s) => s.top.teamGames)); } },
-    { id: 'A9 (K3.3)', label: `Top-Zustand, Variante Wirkung (Tagesstärke ≥ Nennstärke + ${ZK.TOP_GAP})`, unit: '%', soll: () => [0, 10], plaus: 'Definition offen', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.top.gapTop ?? 0), sumS(ls, (s) => s.top.teamGames)); } },
+    { id: 'A9 (K3.3)', label: `Team-Spieltage mit Top-Zustand (Tagesstärke ≥ Nennstärke + ${ZK.TOP_GAP}, E3.16)`, unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.top.gapTop), sumS(ls, (s) => s.top.teamGames)); } },
     { id: 'A12 (K3.8)', label: 'Kippende Vereine je Liga und Saison (14 Teams)', unit: '', soll: () => [1, 2], val: (r, lv) => mean(stLeagues(r, lv).map((l) => new Set(l.state.calm.kipp.map(([c]) => c)).size * perTeams(l))) },
     { id: 'A12 (K3.8)', label: 'Gut gebaute unter den Kippern', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); let n = 0, w = 0; for (const l of ls) for (const id of new Set(l.state.calm.kipp.map(([c]) => c))) { n++; if (l.state.calm.well.includes(id)) w++; } return pct0(w, n); } },
     { id: 'A12', label: 'Anteil „gut gebaut“ an allen Vereinen', unit: '%', plaus: 'Information; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig (E3.10)', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.calm.well.length), sumS(ls, (s) => s.calm.clubs.length)); } },
