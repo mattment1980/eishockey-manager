@@ -147,6 +147,7 @@ export const ZUSTAND_DEF = {
  * T-14 Schicht 3, Messung M3a (Spiel-Labor `pnpm simlab spiel spiegel1 --zustand`): Wirkung des Zustands in Stärkepunkten, Mannschaft A gegen ihr
  * neutrales Spiegelbild. Designziele P-22 (`docs/zustand-im-spiel.md`, Budget je Größe ±30 %), A30 (E3.7/E3.13: kein Zug stärker als die Form).
  * Schlüssel = Name der Variante in `scripts/t14/zustand-m3a.json`; ohne Eintrag = Information (Plausibilität, z. B. schwächstes Glied).
+ * Fälle zu Moral, Fitness und Form gelten nur für die Feldspieler: der Torhüter bleibt neutral (`goalieState`), seine Wirkung misst `torhueter_*` (P-22 Z3).
  */
 export const ZUSTAND_ZIELE: { key: string; label: string; lo: number; hi: number; note: string }[] = [
   { key: 'moral_fitness_top', label: 'Moral und Fitness top (Bereitschaft)', lo: 0.36, hi: 0.68, note: 'P-22 0,36 + 0,16 = 0,52 ± 30 % (schwächstes Glied: nur gemeinsam voll)' },

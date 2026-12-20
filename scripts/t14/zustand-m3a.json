@@ -3,31 +3,56 @@
   "key": "moral_fitness_top",
   "$team": {
    "morale": 85,
-   "fitness": 82
+   "fitness": 82,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
   "key": "moral_top",
   "$team": {
-   "morale": 85
+   "morale": 85,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
   "key": "moral_schwach",
   "$team": {
-   "morale": 35
+   "morale": 35,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
   "key": "fitness_top",
   "$team": {
-   "fitness": 82
+   "fitness": 82,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
   "key": "fitness_schwach",
   "$team": {
-   "fitness": 62
+   "fitness": 62,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
@@ -38,26 +63,46 @@
   "key": "volltank_moral_top",
   "TANK.DRAIN_PER_MIN": 0,
   "$team": {
-   "morale": 85
+   "morale": 85,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
   "key": "volltank_fitness_top",
   "TANK.DRAIN_PER_MIN": 0,
   "$team": {
-   "fitness": 82
+   "fitness": 82,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
   "key": "form_top",
   "$team": {
-   "form": 65
+   "form": 65,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
   "key": "form_schwach",
   "$team": {
-   "form": 35
+   "form": 35,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
@@ -135,14 +180,24 @@
   "key": "moral_top_muede",
   "$team": {
    "morale": 85,
-   "fitness": 62
+   "fitness": 62,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
   "key": "fit_top_moral_schwach",
   "$team": {
    "fitness": 82,
-   "morale": 35
+   "morale": 35,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
   }
  },
  {
