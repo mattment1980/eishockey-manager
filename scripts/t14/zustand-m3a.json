@@ -47,6 +47,17 @@
  {
   "key": "fitness_schwach",
   "$team": {
+   "fitness": 52,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "key": "fitness_schlapp",
+  "$team": {
    "fitness": 62,
    "goalieState": {
     "form": 50,

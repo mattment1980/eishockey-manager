@@ -45,10 +45,6 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P3 Umrechnung Torhüterzustand in Punkte mit der Schärfe der Engine (E3.21): K08.K_G 0,049 (toter Wert) → 0,1 wie DUELS.K_G – Anzeige, Schätzung, Tagesstärke, KI-Aufstellung',
     params: { 'K08.K_G': 0.1 },
   },
-  'p3-fitness-unten': {
-    text: 'P3 Zustand nach unten stärker (E3.22): READY_DOWN 0,027 → 0,04 – Fitness schwach ≈ −0,24 → −0,36, Moral schwach ≈ −0,28 → −0,41 Stärkepunkte',
-    params: { 'STATE.READY_DOWN': 0.04 },
-  },
   'p4-rollen': {
     text: 'P4 Unklare Rollen erzeugen Konflikte (E3.23): benachbarte Spieler gleicher Position mit weniger als 0,5 Punkten Abstand reiben sich (1,0 je Spiel × Ego/Ehrgeiz)',
     params: { 'REL.ROLE_ON': true },
@@ -70,11 +66,11 @@ export const VARIANTEN: Record<string, Variante> = {
     params: { 'COND.DRAIN_PER_MIN': 1.0 },
   },
   'p3p5-alle': {
-    text: 'T-14 S3 P3–P5 alle zusammen: p3-formnote, p3-torhueter, p3-th-umrechnung, p3-fitness-unten, p4-rollen, p4-kabine, p4-ki-lager, p4-anlaesse, p5-belastung',
+    text: 'T-14 S3 P3–P5 alle zusammen: p3-formnote, p3-torhueter, p3-th-umrechnung, p4-rollen, p4-kabine, p4-ki-lager, p4-anlaesse, p5-belastung',
     params: {
       'GRADES.REL.ON': true,
       'STATE.G_FORM_SHIFT_UP': 0.053, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.035, 'STATE.G_READY_SHIFT_DOWN': 0.017,
-      'K08.K_G': 0.1, 'STATE.READY_DOWN': 0.04,
+      'K08.K_G': 0.1,
       'REL.ROLE_ON': true, 'CABIN.DISLIKE_W': 8, 'CABIN.ENEMY_W': 16, 'CAMP.AI_ON': true,
       'LAGE.RATE': { cabin: 0.6, lead: 0.5 }, 'LAGE.NEUTRAL': 0.3, 'LAGE.STRENGTH': 1 / 0.6, 'EVT.AI_P12.PRESS_GAP': 6,
       'COND.DRAIN_PER_MIN': 1.0,
