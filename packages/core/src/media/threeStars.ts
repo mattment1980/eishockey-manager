@@ -4,6 +4,7 @@
  */
 import type { MatchResult, PlayerGameStats, Side } from '../base/index.ts';
 import { STARS } from '../config/index.ts';
+import { winningGoalScorer } from '../training/index.ts';
 
 export interface Star {
   playerId: string;
@@ -13,19 +14,6 @@ export interface Star {
   reason: string;
 }
 
-/** Torschütze des Siegtors (null bei Penaltyschießen oder ohne Tor-Ereignisse) */
-export function winningGoalScorer(res: MatchResult): string | null {
-  if (res.decidedIn === 'SO' || res.score[0] === res.score[1]) return null;
-  const winner: Side = res.score[0] > res.score[1] ? 0 : 1;
-  const needed = res.score[1 - winner] + 1;
-  let n = 0;
-  for (const e of res.events) {
-    if (e.type !== 'goal' || e.team !== winner) continue;
-    n++;
-    if (n === needed) return e.players?.scorer ?? e.players?.shooter ?? null;
-  }
-  return null;
-}
 
 const isGoalie = (s: PlayerGameStats) => s.shotsAgainst > 0;
 

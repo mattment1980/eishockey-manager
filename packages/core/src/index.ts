@@ -76,7 +76,7 @@ export {
   lineupIssues, lineupStuck, loadLabel, makeInjury, medicalFactors, nextMatchDate, nextTrainingWeek, overallAt, ovrChange,
   planById, planOf, plansFor, prognosisText, progressRetrain, recoverFitness, recoveryFactor, resetDevRef,
   retrainMonthsLeft, retrainOptions, retrainPace, rosterAverages, runTraining, seedDevRef, setGroupPlan, startCamp,
-  startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect, expectedGame, lineupDefense, winExpectation,
+  startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect, expectedGame, lineupDefense, winExpectation, gradeMatch, winningGoalScorer,
   weekStatus, withInjury,
   conditioningPace, conditioningTarget, stepConditioning, coachLoadPlan, phaseIntensities, plannedPhase, weekPhase,
   rotatePlan, rotationOf, noteRotation, loadWeekNews,
@@ -147,9 +147,9 @@ export {
 export {
   CATALOG, type CommentaryContext, FEED_IMAGE_POOLS, FEED_POSTS, JERSEYS, MAGAZINE, type MatchPreview, Narrator,
   type PreviewTeam, SUMMER_FEED_EVENTS, type SlowBeat, type Star, answerPress, avgGrade, columnistOf, commentaryContext,
-  fmtAvg, fmtGrade, friendlyContext, friendlyPreview, gradeMatch, gradesOf, magazineOf, matchPreview, mediaDefaults,
+  fmtAvg, fmtGrade, friendlyContext, friendlyPreview, gradesOf, magazineOf, matchPreview, mediaDefaults,
   placeholders, presentJersey, pressQuestions, runFeed, seasonPreview, snapshotRosters, stadiumRubric, summerEcho,
-  threeStars, winningGoalScorer, withTempPlayers, youthRubric,
+  threeStars, withTempPlayers, youthRubric,
 } from './media/index.ts';
 export {
   type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure, aiVenueSummer, aiGroundsClub, aiGroundsSummer, aiVenueWishes, answerAgent, askWaiver, calcSpread, checkContractPromises, directorReports, directorWeek, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay, marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls, openReports, openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease, removeSearch, reserveOf, restructureFailures, restructureStatus, scoutingRound, seasonPriceStep, stageOf, standardTerms, summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,

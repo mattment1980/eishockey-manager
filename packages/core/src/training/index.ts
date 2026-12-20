@@ -16,6 +16,7 @@ export {
   conditionRisk, coverInjuries, coverLineup, coverPlan, gameInjuries, healInjuries, injuredCount, injuryLabel, lineupIssues, lineupStuck,
   makeInjury, matchReady, medicalFactors, prognosisText, serveSuspensions, withInjury,
 } from './injuries.ts';
+export { type Grade2, gradeMatch, gradePoints, toGrade2, winningGoalScorer } from './grades.ts';
 export { loadWeekNews } from './loadNews.ts';
 export { clearRest, noteRotation, rotatePlan, rotationOf, setLoadLevel, setRotationRule } from './rotation.ts';
 export { chooseInjuryPlay, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, rehabView, startRehab, stopRehab } from './rehab.ts';
