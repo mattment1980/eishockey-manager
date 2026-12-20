@@ -53,6 +53,10 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P4 Unklare Rollen erzeugen Konflikte (E3.23): benachbarte Spieler gleicher Position mit weniger als 0,5 Punkten Abstand reiben sich (1,0 je Spiel × Ego/Ehrgeiz)',
     params: { 'REL.ROLE_ON': true },
   },
+  'p4-kabine': {
+    text: 'P4 Konflikte schlagen auf die Kabine durch (E3.24): Gewicht von Paaren in Abneigung 2 → 8, in Feindschaft 4 → 16 (Probe: zerstrittene Kabinen −6 → −22, Median +8 → +2)',
+    params: { 'CABIN.DISLIKE_W': 8, 'CABIN.ENEMY_W': 16 },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },
