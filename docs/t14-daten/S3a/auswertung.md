@@ -160,3 +160,8 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 | Moral führt (Moral-Anteil gegen größte andere Größe) | 0,38 gegen 0,25 | Moral größer | 🟢 |
 
 - E3.22 (Matthias): Fitness nach unten über `READY_DOWN` 0,027 → 0,04 (Option A; Moral schwach wird mit härter, Abwärtsspirale spürbarer). Variante `p3-fitness-unten`. P3 damit vollständig als Varianten: `p3-formnote`, `p3-torhueter`, `p3-th-umrechnung`, `p3-fitness-unten`.
+
+### P4 Kabine und Ruhe – Stand 20.12. mittags
+- E3.23 unklare Rollen (Variante `p4-rollen`, R27): Probe 1 Welt × 80 Spieltage – unklare Paare Ø Beziehung +10 → −4, in Abneigung 5 → 17; Kabine im Schnitt unverändert.
+- Ursache „Kabine reagiert zu schwach“: Kabinenstimmung = Schnitt über ≈ 300 Paare; Konflikte gehen unter. Probe (162 Stichproben): Kabine min −15, Median +8; Verein mit 35 Abneigungen/13 Feindschaften nur −15; mit Lagern +4 gegen +9 ohne.
+- E3.24 (Option A): Gewichte Abneigung/Feindschaft 2/4 → 8/16, Variante `p4-kabine`. Momentaufnahme: Kabine min −35, 10 % unter −17, Median +2, zerstrittene Vereine Ø −22.
