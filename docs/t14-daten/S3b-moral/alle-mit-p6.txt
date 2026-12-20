@@ -1,0 +1,24 @@
+Lauf Startwert 11, 2 Saisons, Varianten: p3p5-alle, p6-moral-mitte
+
+=== Zerlegung am Ende der Saison 2027 (vor der Sommerpause) ===
+
+Spanne über alle Vereine: min … p10 … Ø … p90 … max
+  mid     41.4 … 53.6 … 61.0 … 70.0 … 74.6
+  morale  28.8 … 46.7 … 57.4 … 69.0 … 75.1
+  char    -1.8 … -0.9 … -0.3 … 0.5 … 1.0
+  cabin   -11.0 … -3.7 … 0.9 … 6.0 … 9.5
+  coach   -5.2 … -1.7 … 1.0 … 3.6 … 4.5
+  ice     -3.4 … -2.3 … -0.5 … 0.6 … 1.5
+  locker  -3.0 … -3.0 … -0.9 … 2.5 … 2.5
+  home    -0.4 … 0.0 … -0.0 … 0.0 … 0.0
+  out     -3.0 … -2.4 … 0.7 … 3.5 … 4.9
+  roh: beste Beziehungen 17 … 60, schlechteste -61 … -0, Trainer -43 … 38, außen -43 … 68
+  Kontrolle eigene Summe gegen moraleMiddle: max Abweichung 0.00
+
+=== Moral der Vereine über die Saison (ab Saison 2) ===
+L1: Vereins-Saisons 14; Ø Moral min 53.9 / Ø 64.2 / max 72.0; Höchstwert 83.5; Vereins-Saisons mit ≥ 75 über ≥ 8 Spieltage (≈ 4 Wochen): 4
+     beste 3: Regensburg Drachen Ø 72.0 max 83.5 Strecke≥75 24 | Augsburg Legionäre Ø 71.2 max 81.0 Strecke≥75 14 | Stuttgart Hengste Ø 71.0 max 81.7 Strecke≥75 23
+L2: Vereins-Saisons 14; Ø Moral min 47.9 / Ø 60.2 / max 68.1; Höchstwert 76.3; Vereins-Saisons mit ≥ 75 über ≥ 8 Spieltage (≈ 4 Wochen): 0
+     beste 3: Weißwasser Tiger Ø 68.1 max 73.5 Strecke≥75 0 | Kaufbeuren Eisbrecher Ø 67.1 max 76.3 Strecke≥75 2 | Rostock Seebären Ø 66.5 max 74.5 Strecke≥75 0
+L3: Vereins-Saisons 26; Ø Moral min 35.9 / Ø 56.7 / max 65.9; Höchstwert 80.1; Vereins-Saisons mit ≥ 75 über ≥ 8 Spieltage (≈ 4 Wochen): 0
+     beste 3: Hamm Elefanten Ø 65.9 max 77.3 Strecke≥75 3 | Freising Bären Ø 64.4 max 71.7 Strecke≥75 0 | Minden Keiler Ø 64.4 max 80.1 Strecke≥75 5

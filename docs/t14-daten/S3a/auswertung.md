@@ -200,3 +200,19 @@ Korrektur: Die Rückrechnung „nur −0,04 über die Bereitschaft“ war Rausch
 - Bremsen: (1) Moral der Mannschaften (größte Lücke), (2) Form gleicht sich im Mannschaftsschnitt aus (gegen die eigene Erwartung, rein individuell), (3) Fitness top liegt außerhalb des P-25-Korridors, und das schwächste Glied halbiert Moral allein.
 - Gute Mannschaft in guter Phase (Moral 70, Fitness 77, Form 55) ≈ +0,5 → erreichbar, wenn gut geführte Vereine ihre Moral auf 70–75 bringen.
 - Zuordnung: K3.3 wird unter **Punkt 5** (Kippen/Euphorie/Erholung, träge Führungslage) gelöst. Frage dort zusätzlich: Was deckelt die Moral der Mannschaft nach oben? Ideen „Form mit Mannschaftsteil“ (Erfolg ist Form, P-22) und „schwächstes Glied nur unter normal“ (Trade-off E3.17) erst nach der Diagnose bewerten.
+
+### Moral muss hoch gehen können – Variante `p6-moral-mitte` (E3.34/E3.35, Cloud 20.12. abends, `docs/t14-daten/S3b-moral/`)
+Probe 1 Welt (Startwert 11) × 2 Saisons, Zerlegung am Ende von Saison 2 (vor der Sommerpause), Moral je Spieltag nur Saison 2 (E3.30). Beide mit `p3p5-alle`.
+| Größe (Vereinsschnitt Feldspieler) | ohne p6 | mit p6 | Ziel E3.34/E3.35 |
+|---|---|---|---|
+| Mitte min … p10 … Ø … p90 … max | 49 … 53 … 58 … 65 … 69 | 41 … 54 … 61 … 70 … 75 | 40–45 / 60 / 75–80 |
+| Kabine | −4,1 … +4,5 | −11,0 … +9,5 | ±8 |
+| Trainer | −3,3 … +3,2 | −5,2 … +4,5 | ±4 |
+| Druck von außen | −2,0 … +5,0 | −3,0 … +4,9 | ±4 |
+| Heimkabine | −3 … +1,5 | −3 … +2,5 (kein Verein auf Stufe 3) | −3 … +5 |
+| Eiszeit/Rolle | −3,2 … −0,3 | −3,4 … +1,5 | −4 … +3 |
+| Vereins-Saisons mit Moral ≥ 75 über ≥ 8 Spieltage, L1/L2/L3 | 0/0/0 | 4/0/0 | beste 2–3 je Liga |
+| Ø Moral je Liga | 62,0 / 59,3 / 54,4 | 64,2 / 60,2 / 56,7 | |
+- Die Treiber erreichen ihre Spannen; die Mitte der besten Vereine bleibt knapp unter dem Ziel (75 statt 75–80), weil kein KI-Verein überall gut ist und keiner die Heimkabine auf Stufe 3 hat. Die Moral liegt im Schnitt ≈ 3–4 unter der Mitte (Trainingskosten, Anlässe).
+- Liga 1 erreicht Phasen ≥ 75 (Regensburg 24, Stuttgart 23, Augsburg 14 Spieltage), Liga 2/3 nicht. Untergrenze schärfer (Mitte 41, Moral eines Vereins 29) → Kippen im gemeinsamen Lauf (Punkt 5) prüfen.
+- Nur 1 Welt: Größenordnung, keine Freigabe.

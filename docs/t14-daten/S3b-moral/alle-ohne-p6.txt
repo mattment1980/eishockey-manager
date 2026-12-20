@@ -1,0 +1,24 @@
+Lauf Startwert 11, 2 Saisons, Varianten: p3p5-alle
+
+=== Zerlegung am Ende der Saison 2027 (vor der Sommerpause) ===
+
+Spanne über alle Vereine: min … p10 … Ø … p90 … max
+  mid     49.3 … 53.0 … 58.4 … 64.7 … 68.5
+  morale  38.6 … 46.2 … 55.4 … 64.1 … 69.3
+  char    -1.9 … -1.1 … -0.2 … 0.6 … 1.7
+  cabin   -4.1 … -1.4 … 0.4 … 2.3 … 4.5
+  coach   -3.3 … -1.2 … 0.6 … 2.0 … 3.2
+  ice     -3.2 … -2.2 … -1.5 … -0.6 … -0.3
+  locker  -3.0 … -3.0 … -1.1 … 1.5 … 1.5
+  home    -0.5 … 0.0 … -0.0 … 0.0 … 0.0
+  out     -2.0 … -1.3 … 0.4 … 2.5 … 5.0
+  roh: beste Beziehungen 20 … 53, schlechteste -54 … 5, Trainer -41 … 40, außen -37 … 90
+  Kontrolle eigene Summe gegen moraleMiddle: max Abweichung 0.00
+
+=== Moral der Vereine über die Saison (ab Saison 2) ===
+L1: Vereins-Saisons 14; Ø Moral min 56.0 / Ø 62.0 / max 69.0; Höchstwert 78.2; Vereins-Saisons mit ≥ 75 über ≥ 8 Spieltage (≈ 4 Wochen): 0
+     beste 3: Bonn Rheinpiraten Ø 69.0 max 76.9 Strecke≥75 5 | Leverkusen Rheinkraft Ø 65.9 max 70.0 Strecke≥75 0 | Regensburg Drachen Ø 65.9 max 75.1 Strecke≥75 1
+L2: Vereins-Saisons 14; Ø Moral min 52.0 / Ø 59.3 / max 65.4; Höchstwert 76.3; Vereins-Saisons mit ≥ 75 über ≥ 8 Spieltage (≈ 4 Wochen): 0
+     beste 3: Kaufbeuren Eisbrecher Ø 65.4 max 75.7 Strecke≥75 1 | Bietigheim-Bissingen Blizzards Ø 64.2 max 74.5 Strecke≥75 0 | Bad Nauheim Mammuts Ø 64.0 max 76.3 Strecke≥75 3
+L3: Vereins-Saisons 26; Ø Moral min 46.0 / Ø 54.4 / max 62.5; Höchstwert 70.5; Vereins-Saisons mit ≥ 75 über ≥ 8 Spieltage (≈ 4 Wochen): 0
+     beste 3: Peißenberg Knappen Ø 62.5 max 69.7 Strecke≥75 0 | Salzgitter Salzhechte Ø 61.1 max 70.5 Strecke≥75 0 | Hamm Elefanten Ø 59.2 max 66.1 Strecke≥75 0
