@@ -166,3 +166,8 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 - Ursache „Kabine reagiert zu schwach“: Kabinenstimmung = Schnitt über ≈ 300 Paare; Konflikte gehen unter. Probe (162 Stichproben): Kabine min −15, Median +8; Verein mit 35 Abneigungen/13 Feindschaften nur −15; mit Lagern +4 gegen +9 ohne.
 - E3.24 (Option A): Gewichte Abneigung/Feindschaft 2/4 → 8/16, Variante `p4-kabine`. Momentaufnahme: Kabine min −35, 10 % unter −17, Median +2, zerstrittene Vereine Ø −22.
 - Sommer: Termine gibt es im Sommer für niemanden (auch nicht für den Manager); der Manager kann den Verlust der Vorbereitung (≈ 12) mit Teambuilding-Lager bis +4,5 ausgleichen, die KI bisher nicht. E3.25: KI bucht ein eigenes Lager (Variante `p4-ki-lager`, Wirkung über `campImpact`, eine Quelle). Termine in der Vorbereitung → K-20 (Konzept).
+
+### P5 Belastung – Stand 20.12.
+- Korrektur: Kondition im März liegt über dem Ziel (77,1 / 74,0 / 71,7 gegen 72–76 / 68–72 / 65–69), nicht darunter.
+- Vielspieler zu frisch: Rechnung 25 Min. ≈ −19 je Spiel, Erholung 23 % des Rückstands je Tag → ≈ 88 % vor dem Spiel (gemessen 85,7–89,7, Ziel 80–82). Steuerung greift erst unter 84/78 % → A23 ≈ 0.
+- E3.28 (Option A): Verbrauch je Eiszeitminute 0,7 → 1,0, Variante `p5-belastung`.
