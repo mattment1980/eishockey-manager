@@ -135,3 +135,10 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 - E3.18 Form sprunghafter (Option A): `COND.FORM_PERF` 4 → 6 als Variante. Ein schlechtes Spiel kostet weniger als ein gutes bringt (Stürmer unauffällig ≈ −3 heute / −5 mit A, stark ≈ +8 / +12; Torhüter symmetrisch, 5 Gegentore bei 3 erwarteten ≈ −6 / −10): Formtiefs kommen über Serien.
 - Vorgabe Matthias: jede Änderung einzeln als Variante gegen die Basis testen, dazu alle zusammen.
 - Offen: Notenbildung (Matthias will sie sich ansehen), Torhüter, Fitness nach unten.
+
+### E3.19 Note gegen die Erwartung (`t14-runde` 8c942fc, Variante `p3-formnote`)
+- Vorgabe Matthias: sichtbare Note und Formnote sind eins; die Anzeige misst gegen die erwartete Leistung (ein schwächerer Spieler, der seinen Job macht, bekommt keine 4 oder 5); je schlechter die Note, desto stärker der Formrückgang, je besser, desto größer die Steigerung; Erwartung aus den Nennwerten. Linear, ohne eigenen Formzufall, Faktor auf Streuung ≈ 11.
+- Eichung (1 Welt × 60 Spieltage, ≈ 55.000 Noten): Ø Note je Gruppe 3,30, je Liga 3,22–3,41; Verteilung 4,5 / 21 / 45,5 / 21,5 / 7 % (Ziel 3 / 20 / 45 / 25 / 7). Die Erwartung erklärt nur einen kleinen Teil der Streuung (Stürmer 1,18 → 1,05 Punkte) – der Rest ist das Spiel selbst.
+- Probelauf 1 Welt × 1 Saison mit Faktor 5,3: Streuung der Form 8–9 → 13–14, über 70: 5–7 %, unter 30: 5–11 % → Faktor 4,2. Bestätigung im gemeinsamen Lauf.
+- Basis mit Schalter aus an einer Welt geprüft: alle Ergebnisse gleich.
+- Folgearbeit, falls übernommen: Liga-Ansicht „Noten“ zeigt dann „über Erwartung“ statt „die Besten“ (Überschrift anpassen); Magazin „Star/Flop des Monats“ passt.
