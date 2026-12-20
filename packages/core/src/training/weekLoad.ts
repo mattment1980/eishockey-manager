@@ -30,7 +30,9 @@ export function weekEffect(p: Player, units: TrainingUnit[], games: number, indi
   const hard = units.filter((u) => u.intensity === 'hard').length * (boost > 1 ? TRAIN.CAMP_HARD : 1);
   const tolerance = (TRAIN.TOL_BASE - p.psyche.professionalism / 200 * TRAIN.TOL_SPAN) // Profis stecken harte Wochen besser weg
     * (hasTrait(p, 'trainingsweltmeister') ? TRAIN_TRAITS.trainingsweltmeister.TOLERANCE : 1); // P-12
-  if (hard >= 3) morale += TRAIN.HARD3 * tolerance; else if (hard >= 2) morale += TRAIN.HARD2 * tolerance;
+  // O-84: ohne Pflichtspiel in der Woche (Vorbereitung, Pause) nur ein Teil der Strafe für harte Wochen
+  const idle = games === 0 ? TRAIN.HARD_IDLE : 1;
+  if (hard >= 3) morale += TRAIN.HARD3 * tolerance * idle; else if (hard >= 2) morale += TRAIN.HARD2 * tolerance * idle;
   if (games >= TRAIN.CRAMMED_GAMES && hard >= 1) { fitness -= TRAIN.CRAMMED_FITNESS; morale -= TRAIN.CRAMMED_MORALE; }
   if (individual) { morale += TRAIN.INDIV_MORALE; fitness -= TRAIN.INDIV_FITNESS; }
   return { fitness: r1(fitness), morale: r1(morale) };

@@ -329,5 +329,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Sommer (A-71)', 'SUMMER.CAMP_INTENSITY.CAMP', 'Trainingslager der KI: Intensität', 0, 1, 0.05, 'A-71: Pauschale für das Trainingslager (Auftakt 0,3, Vorbereitung 0,6)'),
   P('Sommer (A-71)', 'SUMMER.CHANGE_MORALE_TARGET', 'Saisonwechsel: Moralziel', 40, 70, 1, 'A-71: Sommer-Ausgleich beim Saisonwechsel, Moral rückt zur Hälfte (Gewicht 1) in Richtung dieses Werts'),
   P('Sommer (A-71)', 'AWARDS.MORALE_AWARD', 'Ehrung: Moral', 0, 10, 0.5, 'A-71: Moral für Auszeichnung oder All-Star-Team'),
+  P('Sommer (A-71)', 'MORALE.IDLE_WEEK_GAMES', 'Woche ohne Spiel: Rückkehr der Moral (Spiele)', 0, 4, 0.5, 'O-84: Rückkehr zur persönlichen Mitte wie nach so vielen Spielen'),
+  P('Sommer (A-71)', 'TRAIN.HARD_IDLE', 'Woche ohne Spiel: Anteil der Strafe für harte Wochen', 0, 1, 0.1, 'O-84: Vorbereitung kostet nur einen Teil der Strafe HARD2/HARD3'),
   P('Sommer (A-71)', 'MORALE.FLOOR', 'Untergrenze der Moral', 0, 20, 1, 'A-71: Moral fällt nach Abzügen nicht darunter'),
 ];

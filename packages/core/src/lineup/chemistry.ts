@@ -10,7 +10,7 @@ import { REL } from '../config/relations.ts';
 import { hasTrait, pairKey } from '../team/index.ts';
 import { relationOf, seesRelation } from '../team/index.ts';
 import { cabinMood, cabinPairs } from '../team/index.ts';
-import { expectedIce, moraleMiddle } from '../team/index.ts';
+import { expectedIce, moraleMiddle, outsidePressure } from '../team/index.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 
@@ -155,6 +155,24 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
 
 
 /** Moral und Chemie nach den Spielen eines Spieltags aktualisieren; `outside` = Druck von außen je Verein (P-12 b2, aus `flow`) */
+/** Anteil, um den die Moral je Spiel zur Mitte zurückrückt: MORALE.DRIFT + Motivation des Cheftrainers ÷ 400 (ohne Cheftrainer DRIFT_NO_COACH) */
+export function moraleDrift(world: World, clubId: string): number {
+  const head = staffOfClub(world, clubId).find((s) => s.role === 'headCoach');
+  return MORALE.DRIFT + (head ? toDisplay(head.ratings.motivation) / 400 : MORALE.DRIFT_NO_COACH);
+}
+
+/**
+ * Woche ohne Pflichtspiel (P-12, O-84): Moral `m` rückt so weit zur persönlichen Mitte wie nach `MORALE.IDLE_WEEK_GAMES` Spielen
+ * (gleiches Tempo wie nach dem Spiel, ohne Kabinenclown-Zuschlag), Untergrenze `MORALE.FLOOR`
+ */
+export function idleWeekMorale(world: World, clubId: string, p: Player, m: number): number {
+  const club = clubOf(world, clubId);
+  if (!club) return m;
+  const mid = moraleMiddle(world, p, clubId, outsidePressure(club));
+  const k = 1 - (1 - moraleDrift(world, clubId)) ** MORALE.IDLE_WEEK_GAMES;
+  return Math.max(MORALE.FLOOR, Math.min(100, m + (mid - m) * k));
+}
+
 export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[], outside?: ReadonlyMap<string, number>): World {
   const morale = new Map<string, number>();
   const p12 = p12On();
@@ -172,8 +190,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
       playing.add(clubId);
       const plan = club.matchplan;
       const staff = staffOf(world, clubId);
-      const head = staff.find((s) => s.role === 'headCoach');
-      const drift = MORALE.DRIFT + (head ? toDisplay(head.ratings.motivation) / 400 : MORALE.DRIFT_NO_COACH);
+      const drift = moraleDrift(world, clubId);
       const softener = staff.some((s) => s.traits.some((t) => t.id === 'spielerversteher')) ? 0.7 : 1;
       const fanatic = staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker'));
       const won = result.score[side] > result.score[1 - side];

@@ -73,7 +73,10 @@ describe('Grundeigenschaften (P-12)', () => {
       }
       return { pim };
     };
-    const off = run(12);
+    // neutrale Werte ausdrücklich setzen (seit T-14 E3.13 sind die Zugwirkungen im Standard eingeschaltet)
+    const neutral = LAB.applyParams({ 'K08.PSYCHO_PEN': 1, 'K08.PSYCHO_MAJOR': 1, 'MOOD.PSYCHO_INTIMIDATE': 0 });
+    let off: { pim: number };
+    try { off = run(12); } finally { neutral(); }
     const undo = LAB.applyParams({ 'K08.PSYCHO_PEN': 2.5, 'K08.PSYCHO_MAJOR': 4, 'MOOD.PSYCHO_INTIMIDATE': 20 });
     try {
       const on = run(12);
@@ -95,7 +98,10 @@ describe('Grundeigenschaften (P-12)', () => {
       }
       return { awayPim, homeBlocks };
     };
-    const off = run(10);
+    // neutrale Werte ausdrücklich setzen (seit T-14 E3.13 sind die Zugwirkungen im Standard eingeschaltet)
+    const neutral = LAB.applyParams({ 'K08.PROVO': 1, 'K08.PROVO_HOT': 1, 'K08.PROVO_SELF': 1, 'K08.OPFER': 1, 'K08.OPFER_PK': 1 });
+    let off: { awayPim: number; homeBlocks: number };
+    try { off = run(10); } finally { neutral(); }
     const undo = LAB.applyParams({ 'K08.PROVO': 2, 'K08.OPFER': 2, 'K08.OPFER_PK': 2 });
     try {
       const on = run(10);

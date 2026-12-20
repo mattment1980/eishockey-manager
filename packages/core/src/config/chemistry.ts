@@ -21,6 +21,12 @@ export const MORALE = {
   DRIFT: 0.04,
   /** Ersatzwert für die Trainer-Motivation, wenn kein Cheftrainer da ist */
   DRIFT_NO_COACH: 0.025,
+  /**
+   * Woche ohne Pflichtspiel (Vorbereitung, Spielpause; nur P-12): Die Moral rückt nach dem Training so weit zur persönlichen Mitte
+   * wie nach IDLE_WEEK_GAMES Spielen – sonst summieren sich die Trainingskosten der Vorbereitung ohne Gegengewicht (O-84).
+   * 2 ≈ Spiele einer Saisonwoche. Spanne 0–4 (T-14 Schicht 3)
+   */
+  IDLE_WEEK_GAMES: 2,
   /** Weniger Eiszeit als erwartet: Moral je Minute unter (Erwartung − TOI_GRACE), höchstens TOI_MAX je Spiel (× Diva, ÷ Teamplayer) */
   TOI_GRACE: 2, TOI_PER_MIN: 0.4, TOI_MAX: 3,
   /** Exit-Gespräch: Spieler fühlt sich übergangen, wenn seine Ø-Eiszeit so viele Minuten unter EXPECTED_TOI liegt (2–5) */
