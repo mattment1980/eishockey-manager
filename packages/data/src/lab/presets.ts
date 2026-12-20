@@ -72,9 +72,9 @@ export const VARIANTEN: Record<string, Variante> = {
       'ROOMS.LOCKER_MORALE': [-3, 0, 2.5, 5], 'MORALE_MIDDLE.ICE_MAX': 12, 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0.6, 'MORALE_MIDDLE.ICE_UP_MAX': 4,
     },
   },
-  'p6-form-mitte': {
-    text: 'P6 Form muss hoch gehen können (E3.36, nur mit p3-formnote): Rücklauf zur Mitte je Spiel 0,10 → 0,04 (Formphasen halten 4–6 Wochen), Formpunkte je Note 4,2 → 3,4 – Mannschaft mit Moral + Fitness top ≈ Form 60 (heute 54), Einzelstreuung ≈ 15 (heute ≈ 12); gerechnet aus `scripts/t14/form-spirale.ts`',
-    params: { 'GRADES.REL.ON': true, 'COND.FORM_REVERT': 0.04, 'COND.FORM_GRADE_K': 3.4 },
+  'p6-form': {
+    text: 'P6 Form muss hoch gehen können (E3.36, nur mit p3-formnote): Rücklauf zur Mitte je Spiel 0,10 → 0,04 (Formphasen halten 4–6 Wochen), Formpunkte je Note 4,2 → 2,7 (gleiche Einzelstreuung ≈ 12) – Mannschaft mit Moral + Fitness top ≈ Form 62 (heute 57); gerechnet aus `scripts/t14/form-spirale.ts`',
+    params: { 'GRADES.REL.ON': true, 'COND.FORM_REVERT': 0.04, 'COND.FORM_GRADE_K': 2.7 },
   },
   'p3p5-alle': {
     text: 'T-14 S3 P3–P5 alle zusammen: p3-formnote, p3-torhueter, p3-th-umrechnung, p4-rollen, p4-kabine, p4-ki-lager, p4-anlaesse, p5-belastung',
