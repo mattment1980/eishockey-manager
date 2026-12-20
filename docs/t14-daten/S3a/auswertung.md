@@ -191,3 +191,12 @@ Wirkung „Fitness 62“ jeweils gegen den Bezug mit denselben Stellschrauben:
 | Grenze „schwach“ 66 statt 62 | −0,37 → wirkt nur auf die Fitness |
 Korrektur: Die Rückrechnung „nur −0,04 über die Bereitschaft“ war Rauschen (Messung E3.22 −0,26, Intervall bis −0,34); E3.22 hätte ≈ −0,34 ergeben. Der Tank-Effekt auf beiden Seiten ist klein.
 - E3.33 (Matthias): 72 normal, 62 etwas schlapp (≈ −0,25 ok), 52 ziemlich platt (≈ −0,46), darunter weiter linear (Fitness 40 vor dem Spiel ≈ −5 % Werte, ≈ −0,74). `p3-fitness-unten` verworfen; Messfall „Fitness schwach“ auf 52.
+
+### K3.3 Top-Zustand – Befund und Zuordnung zu Punkt 5 (20.12. abends)
+- Designziel P-22 E1 unverändert und erfüllt: alles top gegen normal +1,30, top gegen schwach +2,49 (Spiel-Labor). K3.3 misst dagegen, wie oft **reale** Mannschaften einen Teil davon erreichen (Tagesstärke ≥ Nennstärke + 0,6).
+- Mit richtig gezähltem Torhüter (E3.21) erreicht praktisch keine Mannschaft 0,6 (L1 0,06 %, L2/L3 0 %). Matthias: „So können wir das nicht lassen – Moral und Form wären fast nutzlos.“
+- Wirkung je Wert allein auf top (Rest normal): Moral +0,34, Fitness +0,14, Form +0,40; Moral + Fitness +0,85; alles +1,25.
+- Ø Aufgestellte L1 heute: Moral 62,5, Fitness 74,7, Form 50,8 → ≈ +0,1. 0,6 ohne Form braucht Moral ≈ 80 und Fitness ≈ 78 im Schnitt der Aufstellung; nur 20 % der Spieler liegen über Moral 70.
+- Bremsen: (1) Moral der Mannschaften (größte Lücke), (2) Form gleicht sich im Mannschaftsschnitt aus (gegen die eigene Erwartung, rein individuell), (3) Fitness top liegt außerhalb des P-25-Korridors, und das schwächste Glied halbiert Moral allein.
+- Gute Mannschaft in guter Phase (Moral 70, Fitness 77, Form 55) ≈ +0,5 → erreichbar, wenn gut geführte Vereine ihre Moral auf 70–75 bringen.
+- Zuordnung: K3.3 wird unter **Punkt 5** (Kippen/Euphorie/Erholung, träge Führungslage) gelöst. Frage dort zusätzlich: Was deckelt die Moral der Mannschaft nach oben? Ideen „Form mit Mannschaftsteil“ (Erfolg ist Form, P-22) und „schwächstes Glied nur unter normal“ (Trade-off E3.17) erst nach der Diagnose bewerten.
