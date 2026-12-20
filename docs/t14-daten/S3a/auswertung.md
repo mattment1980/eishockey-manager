@@ -227,3 +227,13 @@ Liga 1 einer Startwelt, 4.000 Spiele je Fall, Mannschaft A mit gesetztem Zustand
 - Gleichgewicht = 50 + Formgewinn je Spiel ÷ Rücklauf (`COND.FORM_REVERT` 0,1). Selbst Moral und Fitness top heben die Form nur auf ≈ 54 (top 65): die Spirale trägt heute < 1/3 des Formbudgets.
 - Ursachen: (1) Mannschaftsanteil der Note klein (Mannschaftsfaktor Sieg +0,15 / Niederlage −0,10 Punkte, `GRADES.TEAM`), der Rest ist eigene Leistung und Zufall; (2) Rücklauf 10 % je Spiel (Halbwert ≈ 7 Spiele).
 - Langsamerer Rücklauf allein (0,04, Faktor für gleiche Einzelstreuung ≈ 2,7) brächte ≈ 56 statt 54 → reicht nicht. Hebel ist der Mannschaftsanteil der Note.
+
+### Diagnose H und Prüfung A/F (Cloud 20.12. 23:55, Spiegel Landshut, 4.000 Spiele je Fall, `S3b-form/form-spirale-spiegel.txt`)
+- **H: Die Wirkung fehlt nicht.** Mein Vergleichswert „≈ 5 Pp“ war falsch: Er stammt aus dem Budget der ganzen Mannschaft **mit Torhüter**. Nur Feldspieler: Moral 85 → Tagesstärke +0,12, Siege +2,7 Pp; Moral + Fitness top → +0,25 / +6,3 Pp; dazu Form 70 → +0,54 / +9,1 Pp. Siege folgen der Tagesstärke (eher etwas mehr).
+- **Befund für die Wirkung (Ende der Reihe):** Der Zustand aller Feldspieler zusammen trägt ≈ 0,5 Stärkepunkte, der Rest des Budgets „alles top ≈ 1,3“ liegt beim Torhüter. Moral allein (Feldspieler) ≈ +3 Pp Siegchance.
+- **A/F (Gleichgewicht der Mannschaftsform mit Rückkopplung, Streuung nur aus der Notenschwankung; gemessen heute ≈ 11,7 statt 8,4 → × 1,4):**
+| Variante | Rücklauf | Faktor | Streuung Einzelform (gerechnet / ≈ real) | Moral top | Moral + Fitness top |
+|---|---|---|---|---|---|
+| heute | 0,10 | 4,2 | 8,4 / ≈ 12 | 52,0 | 53,9 |
+| A | 0,04 | 2,7 | 8,4 / ≈ 12 | 53,6 | 57,0 |
+| F | 0,04 | 4,2 | 13,1 / ≈ 18 | 56,8 | 63,1 |
