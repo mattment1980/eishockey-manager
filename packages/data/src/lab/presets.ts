@@ -50,7 +50,7 @@ export const VARIANTEN: Record<string, Variante> = {
     params: { 'STATE.READY_DOWN': 0.04 },
   },
   'p4-rollen': {
-    text: 'P4 Unklare Rollen erzeugen Konflikte (E3.23): benachbarte Spieler gleicher Position mit weniger als 0,5 Punkten Abstand reiben sich (0,3 je Spiel × Ego/Ehrgeiz)',
+    text: 'P4 Unklare Rollen erzeugen Konflikte (E3.23): benachbarte Spieler gleicher Position mit weniger als 0,5 Punkten Abstand reiben sich (1,0 je Spiel × Ego/Ehrgeiz)',
     params: { 'REL.ROLE_ON': true },
   },
   'p12-aus': {

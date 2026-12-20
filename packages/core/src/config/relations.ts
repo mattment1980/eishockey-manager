@@ -52,9 +52,9 @@ export const REL = {
    * (C1–C2, C2–C3, C3–C4, ebenso LW, RW, LD, RD; Torhüter 1–2). Liegen beide in der Stärke auf dem Platz (Anzeigepunkte) weniger als ROLE_CLEAR
    * auseinander, ist nicht klar, wer die Nummer vor dem anderen ist: Beziehung − ROLE × (1 − Abstand / ROLE_CLEAR) × (1 + Ehrgeiz/Ego beider,
    * Gewichte ROLE_TOUCHY, nur der Teil über der Mitte). Gilt in jeder Liga gleich. ROLE_ON: Schalter der Variante `p4-rollen`.
-   * Spannen ROLE_CLEAR 0,2–1 (0,5 → in der Startwelt 26–31 % der Nachbarpaare unklar) · ROLE 0–1 · Gewichte 0–2
+   * Spannen ROLE_CLEAR 0,2–1 (0,5 → in der Startwelt 26–31 % der Nachbarpaare unklar) · ROLE 0–2 (1,0 → unklares Paar ≈ −14 gegenüber ohne, Matthias 20.12.2026) · Gewichte 0–2
    */
-  ROLE_ON: false, ROLE_CLEAR: 0.5, ROLE: 0.3, ROLE_TOUCHY: { ego: 1, ambition: 1 } as Partial<Record<PsycheKey, number>>,
+  ROLE_ON: false, ROLE_CLEAR: 0.5, ROLE: 1, ROLE_TOUCHY: { ego: 1, ambition: 1 } as Partial<Record<PsycheKey, number>>,
   /**
    * Spieler ↔ Cheftrainer je Spiel: − COACH_TOI je fehlender Minute Eiszeit gegen die Rolle (höchstens COACH_TOI_MAX),
    * − COACH_SCRATCH für Star/Top auf der Tribüne, + COACH_PLAY bei mindestens erwarteter Eiszeit; Spielerversteher halbiert Abzüge (× COACH_SOFT);
