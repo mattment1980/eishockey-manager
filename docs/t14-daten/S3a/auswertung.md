@@ -111,3 +111,8 @@ Alle Schicht-2-Kennzahlen in der vollen Welt mit Zustand und Zugwirkungen: Schic
 - 🟡 Moral und Fitness +0,74 · Fitness nach unten zu schwach · Kondition im März · Frische L1 · Würfeltabelle L2/L3 · K3.3 L1 · Wechselwünsche bis 20.
 - ❓ A23 Variante „ohne Steuerung“.
 - Ohne Ziel auffällig: KI-Pressekonferenzen 3,5–7 je Saison, Freundschaften 27–32 je Verein.
+
+## Vorgaben Matthias zur Auswertung (20.12.2026, Fragerunde)
+- **A1 Moral gegen Fitness:** Dass die Fitness im Spiel über den Tank „die Tür für die Moral“ ist (müdes Team verliert die Moral-Wirkung, Außenseiter geht hinten raus die Luft aus), ist gewollt. Bei **vollem Tank** soll Fitness zu Moral etwa **1 : 2** wirken; im Spielverlauf darf die Fitness übernehmen. Prüfung „Moral führt“ im Paket Größen entsprechend neu fassen (nicht die Fitness schwächen).
+- **Form-Erwartung:** bleibt an der **Nominalstärke** (ohne Zustand) – guter Zustand darf Form erzeugen (Kreislauf Zustand → Überleistung → Form).
+- **Form-Dynamik:** Richtung **sprunghafter** (öffentliche Wahrnehmung nach wenigen Spielen); Bildung der Leistungsnote im Paket Größen gemeinsam neu besprechen; dabei Zielkonflikt beachten (Form wirkt heute schon zu stark: mehr Ausschlag nur mit weniger Wirkung je Formpunkt).
