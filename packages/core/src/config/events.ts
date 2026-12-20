@@ -90,6 +90,11 @@ export const LAGE = {
   RATE: { cabin: 1, lead: 0.8 },
   /** neutrale Anlässe (Wirtschaft, Grippe …) je Monat, unabhängig von der Lage. Spanne 0,2–1,5 */
   NEUTRAL: 0.5,
+  /**
+   * Schärfe der Anlässe (T-14 S3 P4, E3.27): Faktor auf die psychologischen Wirkungen (Moral, Beziehung, Bindung, Fans, Vorstand, Mäzen) aller
+   * Anlässe, nicht auf Geld, Zuschauer oder Spielwerte. Variante `p4-anlaesse`: Raten × 0,6, Schärfe 1 / 0,6 – gleicher Druck, weniger Fragen. Spanne 0,5–2,5
+   */
+  STRENGTH: 1,
   /** Verdopplung der Rate je so viele Punkte Lage. Spanne 25–100 */
   DOUBLE: 50,
   /** Drossel nur für die Fragen an den Manager: Tage Abstand zwischen zwei Popups (10 = höchstens 3 im Monat, Matthias 13.12.2026; später ggf. mehr). Spanne 3–21 */

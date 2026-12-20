@@ -220,6 +220,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.TRAP_SPAN', 'Eingespieltheit: Falle voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit des Forechecks über 40, bis die Falle voll wirkt'),
   P('Zustand im Spiel (P-22)', 'K08.FORM_SD', 'Zufall der Team-Tagesform', 0, 0.2, 0.01, 'Testprotokoll P-22: Streuung der zufälligen Tagesform je Mannschaft und Spiel'),
   P('Sommer (A-71)', 'CAMP.AI_TEAM_BELOW', 'KI-Sommerlager: Teambuilding unter Ø Moral', 40, 60, 1, 'T-14 S3 P4 E3.25: nur mit CAMP.AI_ON'),
+  P('Charakter (P-12)', 'LAGE.STRENGTH', 'Schärfe der Anlässe (psychologische Wirkungen)', 0.5, 2.5, 0.05, 'T-14 S3 P4 E3.27: Moral, Beziehung, Bindung, Fans, Vorstand, Mäzen'),
   P('Charakter (P-12)', 'REL.ROLE', 'Unklare Rollen: Reibung je Spiel und Paar', 0, 2, 0.05, 'T-14 S3 P4: nur mit REL.ROLE_ON; Nachbarn gleicher Position unter ROLE_CLEAR Abstand'),
   P('Charakter (P-12)', 'REL.ROLE_CLEAR', 'Unklare Rollen: Abstand, ab dem die Rolle klar ist (Anzeigepunkte)', 0.2, 1, 0.05, 'T-14 S3 P4: 0,5 → 26–31 % der Nachbarpaare unklar'),
   P('Zustand im Spiel (P-22)', 'COND.FORM_GRADE_K', 'Form: Punkte je Note Abstand zur Mittelnote (Note gegen Erwartung)', 2, 10, 0.1, 'T-14 S3 P3: nur mit GRADES.REL.ON'),

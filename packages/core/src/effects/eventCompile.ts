@@ -11,6 +11,7 @@ import { MORALE } from '../config/chemistry.ts';
 import { overall, ageOn, addDays, daysBetween, fixturesOfClub, homeNation, isImport, mondayOf, staffOfClub, posGroup } from '../base/index.ts';
 import { regularTable } from '../competition/index.ts';
 import { PLAN } from '../config/economy.ts';
+import { LAGE } from '../config/events.ts';
 import { fmtNum, fmtK } from '../base/index.ts';
 import { bonusMax } from './teamBonus.ts';
 import { realStars } from '../academy/index.ts';
@@ -248,7 +249,10 @@ export function textOf(t: TextSpec, ctx: EventCtx, empty?: string, key = 'text')
   return fill((t.find((v) => !v.if || check(v.if, ctx)) ?? t[t.length - 1]).text, ctx, {}, empty);
 }
 
-interface OutOpts { k?: number; report?: HomeGameReport; empty?: string }
+interface OutOpts { k?: number; report?: HomeGameReport; empty?: string; scale?: number }
+
+/** Psychologische Wirkungen, die mit der Schärfe der Anlässe (`LAGE.STRENGTH`) skalieren */
+const PSYCH_KINDS = new Set<Effect['kind']>(['morale', 'relation', 'bond', 'fans', 'board', 'backer']);
 
 export function outcome(id: string, list: OutcomeSpec[], ctx: EventCtx, opt: OutOpts = {}): Outcome {
   const k = opt.k ?? wear(ctx, id);
@@ -261,12 +265,14 @@ export function outcome(id: string, list: OutcomeSpec[], ctx: EventCtx, opt: Out
     }
     if (o.if && (!check(o.if, c) || (o.if.wearBelow !== undefined && !(k < o.if.wearBelow)))) continue;
     let share: number | undefined;
+    const sc = opt.scale ?? 1;
     const effects: Effect[] = o.effects.map(({ wear: w, round, ticketShare, ...e }) => {
       if (ticketShare !== undefined && 'amount' in e) { share = ticketShare; return { ...e, amount: e.amount * Math.round(opt.report!.tickets * ticketShare) } as Effect; }
-      if (!w && !round) return e as Effect;
+      const s = sc !== 1 && PSYCH_KINDS.has(e.kind) && 'amount' in e ? sc : 1;
+      if (!w && !round && s === 1) return e as Effect;
       if (e.kind === 'attendance') return { ...e, pct: w ? e.pct * k : e.pct };
       if (!('amount' in e)) return e as Effect;
-      const v = w ? e.amount * k : e.amount;
+      const v = (w ? e.amount * k : e.amount) * s;
       return { ...e, amount: round ? Math.round(v) : v } as Effect;
     });
     const r = opt.report;
@@ -309,7 +315,7 @@ export function compileRandom(s: RandomSpec): RandomDef {
     }),
     title: (ctx) => fill(s.title, ctx),
     text: (ctx) => textOf(s.text, ctx),
-    options: s.options.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (ctx: EventCtx) => outcome(s.id, o.outcomes, ctx), ...(o.lean && { lean: o.lean }) })),
+    options: s.options.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (ctx: EventCtx) => outcome(s.id, o.outcomes, ctx, { scale: LAGE.STRENGTH }), ...(o.lean && { lean: o.lean }) })),
     fallback: s.fallback,
     ...(s.alwaysAsk && { alwaysAsk: true }),
     ...(s.aiRule && { aiRule: s.aiRule }),
@@ -321,7 +327,7 @@ export function compileRandom(s: RandomSpec): RandomDef {
     leak: s.leak ?? 0,
     ...(s.trigger && { trigger: s.trigger }),
     ...(s.only && { only: s.only }),
-    ...(s.outcomes && { silent: (ctx: EventCtx) => outcome(s.id, s.outcomes!, ctx) }),
+    ...(s.outcomes && { silent: (ctx: EventCtx) => outcome(s.id, s.outcomes!, ctx, { scale: LAGE.STRENGTH }) }),
   };
 }
 
