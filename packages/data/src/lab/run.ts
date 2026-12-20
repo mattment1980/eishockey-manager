@@ -16,7 +16,7 @@ import { loadCollector, streakCollector } from './load.ts';
 import { groundsStats } from './grounds.ts';
 import { statCollector } from './stats.ts';
 import { stateCollector } from './state.ts';
-import { prepareMatchday } from '@ehm/core';
+import { simulateMatch } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
 
 /** Zusätze der Simulationsumgebung: gewürfelte Spielergebnisse (`play`) und Eingriff in die Startwelt (`setup`, z. B. Vereinsstrategien) */
@@ -42,7 +42,10 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
   let w: World = opts.start ?? generateWorld(seed);
   if (opts.setup && !opts.start) w = opts.setup(w);
   const t10 = opts.t10 !== false;
-  const dayOpts = opts.play ? { play: opts.play } : undefined;
+  // Stand am Morgen des Spieltags (Training, Heilung, ersetzte Ausfälle) – beim Anpfiff abgegriffen, gespielt wird unverändert
+  let matchWorld: World | undefined;
+  const play: MatchPlayer = (input, ctx) => { matchWorld = ctx.world; return opts.play ? opts.play(input, ctx) : simulateMatch(input); };
+  const dayOpts = { play };
   const levels = [1, 2, 3];
   // K-18 Stufe 2: Spieler, deren Entschädigung schon gezählt ist
   const feeSeen = new Set<string>();
@@ -100,10 +103,10 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         }
       }
       const byId = new Map(before.players.map((p) => [p.id, p]));
+      matchWorld = undefined;
       const r = playDay(before, dayOpts);
       if (!Object.keys(r.results).length) break;
-      // Stand am Morgen des Spieltags (nach Erholung und Training der spielfreien Tage) – nur zum Messen, gespielt wird wie bisher
-      const pre = prepareMatchday(before);
+      const pre = matchWorld ?? before;
       loadStats.day(pre, (id) => levelAtStart.get(id));
       for (const [fid, res] of Object.entries(r.results)) {
         const f = before.competitions.flatMap((c) => c.fixtures).find((x) => x.id === fid)!;
