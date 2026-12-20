@@ -1104,3 +1104,5 @@ Vorher jeweils der Rücksprungzweig `release/vX`.
 | T-15 Vergleich mit/ohne P-23 | Schicht 6 | bleibt als Teilschritt unter T-14 |
 
 Die zugehörigen Beobachtungen hängen ab 16.12.2026 an T-14, mit der Schicht im nächsten Schritt.
+
+**Einschwingen (Matthias 20.12.2026, E3.30):** In allen T-14-Auswertungen wird Saison 1 ausgeklammert – die Startwelt ist nicht im Gleichgewicht (Moral 62 gegen 45–50 ab Saison 2). Läufe planen deshalb eine Saison mehr ein; Drift-Kennzahlen vergleichen die letzte mit der zweiten Saison.

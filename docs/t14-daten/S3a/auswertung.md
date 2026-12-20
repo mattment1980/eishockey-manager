@@ -171,3 +171,11 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 - Korrektur: Kondition im März liegt über dem Ziel (77,1 / 74,0 / 71,7 gegen 72–76 / 68–72 / 65–69), nicht darunter.
 - Vielspieler zu frisch: Rechnung 25 Min. ≈ −19 je Spiel, Erholung 23 % des Rückstands je Tag → ≈ 88 % vor dem Spiel (gemessen 85,7–89,7, Ziel 80–82). Steuerung greift erst unter 84/78 % → A23 ≈ 0.
 - E3.28 (Option A): Verbrauch je Eiszeitminute 0,7 → 1,0, Variante `p5-belastung`.
+
+### Analyse der offenen Punkte nach P6 (20.12. abends)
+- Drift Moral = Fehlstart der Startwelt (62 → 49/47/43 → 49/46/43); E3.30: Saison 1 in allen T-14-Auswertungen ausklammern.
+- Vielspieler L1 zu frisch hängt an der zu hohen Kondition (Erholung × bis 1,25, Verbrauch × bis 0,9 über die Kondition); mit E3.29 ein Thema.
+- `p3-fitness-unten`: Bezugswert „normal“ (72) gilt vor dem Spiel, wird aber auf den Tank im Spiel angewendet – ab dem 2. Drittel sind beide Teams „unter normal“, der Abschlag trifft beide.
+- K3.3-Grenze 0,6 auf fehlerhafter Messung (Torhüter doppelt, E3.21) festgelegt; neu zu bestimmen.
+- Verletzungen L3 mit `p5-belastung` 12,2 % (Grenze 10): Müdigkeitsrisiko × kleine Kader.
+- Hypothese Kippen/Euphorie/Erholung: Ruhe = (Kabine ±35 + Führungslage ±100) × Umfeld, Führungslage aus trägen Größen (Vorstand ändert sich fast nur am Saisonende, Finanzstufe über Jahre, Feindschaften über den Sommer) → Ruhe misst einen Zustand, keine Phase. Beleg über Diagnose der Teile je Woche.
