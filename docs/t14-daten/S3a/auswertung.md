@@ -142,3 +142,7 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 - Probelauf 1 Welt × 1 Saison mit Faktor 5,3: Streuung der Form 8–9 → 13–14, über 70: 5–7 %, unter 30: 5–11 % → Faktor 4,2. Bestätigung im gemeinsamen Lauf.
 - Basis mit Schalter aus an einer Welt geprüft: alle Ergebnisse gleich.
 - Folgearbeit, falls übernommen: Liga-Ansicht „Noten“ zeigt dann „über Erwartung“ statt „die Besten“ (Überschrift anpassen); Magazin „Star/Flop des Monats“ passt.
+
+### E3.20 / E3.21 Torhüter
+- Ursache nicht E2.35: Die Verschiebung der Tagesform wirkt im Exponenten der Torchance unabhängig von `K_G`. Gemessen 2,9 Stärkepunkte je Einheit Verschiebung (top +0,36 bei 0,126, schwach −0,30 bei 0,101), bei der P-22-Eichung ≈ 2,0. Korrektur × 0,7 (Variante `p3-torhueter`).
+- Fehler: `goalieStatePoints` rechnete mit `K08.K_G` 0,049, die Engine seit P-29 mit `DUELS.K_G` 0,1 → Zustand des Torhüters in Anzeige, Trainerschätzung, Tagesstärke und KI-Aufstellung ≈ doppelt so groß wie im Spiel (Variante `p3-th-umrechnung`).
