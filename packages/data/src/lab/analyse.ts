@@ -141,6 +141,8 @@ export const ZUSTAND_DEF = {
   HEAVY_TOI: 25, MIN_GP: 20,
   /** K3.3 Top-Zustand (E3.16): Tagesstärke mindestens TOP_GAP Stärkepunkte über der Nennstärke (≈ halbes „alles top“) */
   TOP_GAP: 0.6,
+  /** Mittleres Personal (Physio, Athletiktrainer) für das Frische-Ziel der Vielspieler (E3.31), Stufen wie im P-25-Bericht */
+  STAFF_MID: [8, 14] as [number, number],
 };
 
 /**
@@ -639,7 +641,8 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     ...(['loadFit', 'loadFresh', 'loadPeak', 'loadLow', 'loadCondMar', 'inj', 'loadInjNow', 'loadFour', 'loadMoney'] as const).map((k): ZRow => ({ id: k === 'inj' || k === 'loadInjNow' || k === 'loadFour' ? 'A21' : k === 'loadMoney' ? 'A25' : 'A19', label: T.find((t) => t.key === k)!.label, unit: T.find((t) => t.key === k)!.unit, soll: tSoll(k), val: (r, lv) => tVal(r, k, lv) })),
     { id: 'A22 (K3.14)', label: 'Vielspieler: Feldspieler ab 20 Spielen mit Ø Eiszeit über 25 Minuten', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.heavy.heavy), sumS(ls, (s) => s.heavy.players)); } },
     { id: 'A22', label: 'Vielspieler: Zuwachs letzte minus erste Saison', unit: 'Pp', plaus: '„wächst nicht“ (O-59)', val: (r, lv) => driftOf(r, lv, (s) => pct0(s.heavy.heavy, s.heavy.players)) },
-    { id: 'A22 (F12)', label: 'Frische der Vielspieler vor dem Spiel', unit: '%', soll: () => [80, 82], plaus: 'P-25 F14', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.heavy.fresh[0]); return n ? sumS(ls, (s) => s.heavy.fresh[1]) / n : NaN; } },
+    { id: 'A22 (F12)', label: 'Frische der Vielspieler vor dem Spiel, mittleres Personal (Physio und Athletiktrainer 8–14)', unit: '%', soll: () => [80, 82], plaus: 'P-25 F14, E3.31', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.heavy.freshMid?.[0] ?? 0); return n ? sumS(ls, (s) => s.heavy.freshMid![1]) / n : NaN; } },
+    { id: 'A22', label: 'Frische der Vielspieler vor dem Spiel, alle Vereine', unit: '%', plaus: 'Information: besseres Personal hält frischer (E3.31)', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.heavy.fresh[0]); return n ? sumS(ls, (s) => s.heavy.fresh[1]) / n : NaN; } },
     { id: 'A32', label: 'Vereine mit Kurzlager je Saison; Lager je Art', unit: '', plaus: 'ohne Ziel (E3.9)', val: (r, lv) => { const ls = stLeagues(r, lv); const k: Record<string, number> = {}; for (const l of ls) for (const [a, b] of Object.entries(l.state.camps.byKind)) k[a] = (k[a] ?? 0) + b; return `${pct0(sumS(ls, (s) => s.camps.withCamp), sumS(ls, (s) => s.camps.clubs)).toFixed(0)} % · ${Object.entries(k).map(([a, b]) => `${a} ${b}`).join(', ') || 'keine'}`; } },
     { id: 'A32', label: 'Verletzungen während eines Kurzlagers je Liga und Saison', unit: '', plaus: 'selten', val: (r, lv) => mean(stLeagues(r, lv).map((l) => l.state.camps.inj * perTeams(l))) },
     { id: 'A34', label: 'Spiele mit Platzhaltern (Personalmangel) je Team und Saison (52 Spiele)', unit: '', plaus: 'selten (E3.9)', val: (r, lv) => mean(stLeagues(r, lv).map((l) => (l.state.temps.withTemp / Math.max(1, l.state.temps.teamGames)) * 52)) },

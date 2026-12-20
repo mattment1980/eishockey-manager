@@ -6,7 +6,7 @@
  */
 import type { Fixture, Player, World } from '@ehm/schema';
 import {
-  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, clubOf, coachGrid, compOf, dayStrength, freshOf, hasTrait,
+  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, staffLevel, clubOf, coachGrid, compOf, dayStrength, freshOf, hasTrait,
   isFillTemp, isTemp, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
 } from '@ehm/core';
 import { ZUSTAND_DEF } from './analyse.ts';
@@ -43,7 +43,8 @@ export type StateLg = {
   /** A20: längste Sieges- und Niederlagenserie der Liga; Verhältnis der Schwankung je 10-Spiele-Fenster zur Schwankung bei unabhängigen Spielen */
   series: { maxWin: number; maxLoss: number; varRatio: number };
   /** A22: Feldspieler ab 20 Spielen – Anzahl, davon Ø Eiszeit über 25 Minuten; Frische dieser Vielspieler vor dem Spiel */
-  heavy: { players: number; heavy: number; fresh: [number, number] };
+  /** A22: Vielspieler; `freshMid` nur bei Vereinen mit mittlerem Physio und Athletiktrainer (8–14, E3.31) */
+  heavy: { players: number; heavy: number; fresh: [number, number]; freshMid?: [number, number] };
   /** A32: Kurz-Trainingslager je Art, Vereine mit Lager, Verletzungen während eines Kurzlagers */
   camps: { clubs: number; withCamp: number; byKind: Record<string, number>; inj: number };
   /** A34: Team-Spiele mit Platzhaltern aus dem Nachwuchs wegen Personalmangels */
@@ -75,7 +76,7 @@ const blank = (): StateLg => ({
   trouble: { clubWeeks: 0, weeks: 0, players: 0, clubSeasons: 0 },
   wish: { players: 0, maxClub: 0 },
   series: { maxWin: 0, maxLoss: 0, varRatio: NaN },
-  heavy: { players: 0, heavy: 0, fresh: [0, 0] },
+  heavy: { players: 0, heavy: 0, fresh: [0, 0], freshMid: [0, 0] },
   camps: { clubs: 0, withCamp: 0, byKind: {}, inj: 0 },
   temps: { teamGames: 0, withTemp: 0 },
   grid: {},
@@ -298,7 +299,12 @@ export function stateCollector(levels: number[]) {
           if (st.toi / st.gp / 60 > Z.HEAVY_TOI) {
             s.heavy.heavy++;
             const fr = freshOfPlayer.get(pid);
-            if (fr) { s.heavy.fresh[0] += fr[0]; s.heavy.fresh[1] += fr[1]; }
+            if (fr) {
+              s.heavy.fresh[0] += fr[0]; s.heavy.fresh[1] += fr[1];
+              // E3.31: Ziel 80–82 % gilt bei mittlerem Personal – besseres Personal darf frischer halten
+              const mid = (role: 'physio' | 'athleticsCoach') => { const v = staffLevel(w, st.clubId, role); return v >= Z.STAFF_MID[0] && v <= Z.STAFF_MID[1]; };
+              if (mid('physio') && mid('athleticsCoach')) { s.heavy.freshMid![0] += fr[0]; s.heavy.freshMid![1] += fr[1]; }
+            }
           }
         }
       }
