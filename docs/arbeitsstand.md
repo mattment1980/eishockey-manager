@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | P1–P5 gebaut (Varianten); als Nächstes P6 gemeinsamer Lauf (Plan bei Matthias) | `t14-runde` | 20.12.2026 15:20 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | P6 gemeinsamer Lauf läuft auf dem Laptop (`hm-t14p6-c8a608e`, Log `t14-p6.log`, Start 15:25, ≈ 2 h) | `t14-runde` | 20.12.2026 15:25 |
