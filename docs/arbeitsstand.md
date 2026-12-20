@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | P3 fertig (4 Varianten); als Nächstes P4 Kabine und Ruhe | `t14-runde` | 20.12.2026 12:30 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | P4: unklare Rollen gebaut (E3.23); weiter Kabine reagiert zu schwach, Euphorie, Anlässe, KI im Sommer | `t14-runde` | 20.12.2026 13:10 |
