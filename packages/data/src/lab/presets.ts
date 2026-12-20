@@ -49,6 +49,10 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P3 Zustand nach unten stärker (E3.22): READY_DOWN 0,027 → 0,04 – Fitness schwach ≈ −0,24 → −0,36, Moral schwach ≈ −0,28 → −0,41 Stärkepunkte',
     params: { 'STATE.READY_DOWN': 0.04 },
   },
+  'p4-rollen': {
+    text: 'P4 Unklare Rollen erzeugen Konflikte (E3.23): benachbarte Spieler gleicher Position mit weniger als 0,5 Punkten Abstand reiben sich (0,3 je Spiel × Ego/Ehrgeiz)',
+    params: { 'REL.ROLE_ON': true },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },

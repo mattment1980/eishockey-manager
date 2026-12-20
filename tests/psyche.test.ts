@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
+import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps, unclearRoles } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import type { Player } from '@ehm/schema';
 import { LAB } from '@ehm/data';
@@ -557,5 +557,26 @@ describe('P-29 E1b: Spielwert folgt beim Erzeugen zum Teil dem Charakter', () =>
     expect(c.skater.composure).toBe(Math.round(150 - 60 * k.composure));
     expect(c.skater.discipline).toBe(Math.round(100 + 40 * k.discipline));
     expect(c.skater.leadership).toBe(90);
+  });
+});
+
+describe('Unklare Rollen (T-14 S3 P4)', () => {
+  it('Nachbarn auf gleicher Position mit fast gleicher Stärke reiben sich; klare Abstände und Schalter aus ohne Wirkung', () => {
+    const w = startWorld(2026);
+    const club = w.clubs.find((c) => c.matchplan)!;
+    const plan = club.matchplan!;
+    const byId = new Map(w.players.map((p) => [p.id, p]));
+    const [a, b] = [plan.forwardLines[0][1], plan.forwardLines[1][1]];
+    // C2 genau so stark wie C1 → volle Unklarheit
+    const twin = new Map(byId); twin.set(b, { ...byId.get(b)!, skater: { ...byId.get(a)!.skater! }, position: byId.get(a)!.position, psyche: byId.get(a)!.psyche });
+    const hit = unclearRoles(plan, twin).find(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    expect(hit).toBeDefined();
+    expect(hit![2]).toBeGreaterThanOrEqual(CONFIG.REL.ROLE);
+    // C2 deutlich schwächer → kein Paar
+    const weak = new Map(byId); const pb = byId.get(b)!;
+    weak.set(b, { ...pb, skater: Object.fromEntries(Object.entries(pb.skater!).map(([k, v]) => [k, Math.max(1, (v as number) - 60)])) as typeof pb.skater });
+    expect(unclearRoles(plan, weak).some(([x, y]) => (x === a && y === b) || (x === b && y === a))).toBe(false);
+    // Schalter aus: updateRelations unverändert gegenüber heute (Wirkung nur mit ROLE_ON)
+    expect(CONFIG.REL.ROLE_ON).toBe(false);
   });
 });

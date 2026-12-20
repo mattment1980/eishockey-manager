@@ -7,7 +7,7 @@ import type { Fixture, Player, Psyche, PsycheKey, Staff, World } from '@ehm/sche
 import { COACH_CHANGE } from '../config/market.ts';
 import { REL, REL_MATRIX } from '../config/relations.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { ageOn, clamp, clubOf, daysBetween, hash01, homeNation, losingStreak, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
+import { ageOn, clamp, clubOf, overall, slotRating, daysBetween, hash01, homeNation, losingStreak, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
 import { hasTrait, pairKey } from './pairs.ts';
 
 type Person = Player | Staff;
@@ -73,6 +73,34 @@ export function touchiness(p: Psyche): number {
 /** K-1e Zermürbung einer Pleitenserie: × (1 + STEP × (Serie − LOSS_STREAK + 1)) ab der LOSS_STREAK. Pleite, ohne Deckel (auch Vorstand, K-3) */
 export function streakWear(streak: number): number {
   return 1 + REL.LOSS_STREAK_STEP * Math.max(0, streak - REL.LOSS_STREAK + 1);
+}
+
+/** Ehrgeiz und Ego einer Person im Rollengerangel (nur der Teil über der Mitte, Gewichte `REL.ROLE_TOUCHY`) */
+function roleTouchiness(p: Psyche): number {
+  let v = 0;
+  for (const [k, w] of Object.entries(REL.ROLE_TOUCHY) as [PsycheKey, number][]) v += w * hi(p[k]);
+  return v;
+}
+
+/**
+ * Unklare Rollen (T-14 S3 P4): benachbarte Paare auf gleicher Position in der Aufstellung, deren Stärke auf dem Platz weniger als
+ * `REL.ROLE_CLEAR` Anzeigepunkte auseinanderliegt, mit der Reibung je Spiel (≥ 0). Unklarheit von Rollen erzeugt Konflikte.
+ */
+export function unclearRoles(plan: { forwardLines: string[][]; defensePairs: string[][]; goalies: string[] }, byId: Map<string, Player>): [string, string, number][] {
+  const out: [string, string, number][] = [];
+  const pair = (a: string | undefined, b: string | undefined, rate: (p: Player) => number) => {
+    const pa = a ? byId.get(a) : undefined, pb = b ? byId.get(b) : undefined;
+    if (!pa || !pb) return;
+    const gap = Math.abs(rate(pa) - rate(pb)) / 10;
+    if (gap >= REL.ROLE_CLEAR) return;
+    out.push([pa.id, pb.id, REL.ROLE * (1 - gap / REL.ROLE_CLEAR) * (1 + roleTouchiness(pa.psyche) + roleTouchiness(pb.psyche))]);
+  };
+  // Reihenfolge der Plätze wie `F_SLOTS`/`D_SLOTS` in `lineup` (LW, C, RW; LD, RD)
+  const F = ['LW', 'C', 'RW'] as const, D = ['LD', 'RD'] as const;
+  for (let i = 0; i + 1 < plan.forwardLines.length; i++) F.forEach((s, k) => pair(plan.forwardLines[i][k], plan.forwardLines[i + 1][k], (p) => slotRating(p, s)));
+  for (let i = 0; i + 1 < plan.defensePairs.length; i++) D.forEach((s, k) => pair(plan.defensePairs[i][k], plan.defensePairs[i + 1][k], (p) => slotRating(p, s)));
+  pair(plan.goalies[0], plan.goalies[1], overall);
+  return out;
 }
 
 const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || p.position === 'RD' ? 'D' : 'F');
@@ -153,6 +181,7 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       // Konkurrenz: aufgestellt gegen gesund draußen, gleiche Positionsgruppe
       const fit = roster.filter((p) => !p.injury);
       for (const a of fit) if (dressed.has(a.id)) for (const b of fit) if (!dressed.has(b.id) && group(a) === group(b)) add(a.id, b.id, -REL.RIVAL);
+      if (REL.ROLE_ON) for (const [a, b, x] of unclearRoles(plan, new Map(roster.map((p) => [p.id, p])))) add(a, b, -x);
     }
   }
   // Verblassen zum Basiswert (zusammen Spielende langsamer), Aufräumen nach Wechseln

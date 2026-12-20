@@ -219,6 +219,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'K08.FAM_DZ_SPAN', 'Eingespieltheit: Abwehrform voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit über 40, bis die Abwehrform voll wirkt'),
   P('Zustand im Spiel (P-22)', 'K08.TRAP_SPAN', 'Eingespieltheit: Falle voll nach', 20, 80, 5, 'P-22 Zusammenspiel: Punkte Eingespieltheit des Forechecks über 40, bis die Falle voll wirkt'),
   P('Zustand im Spiel (P-22)', 'K08.FORM_SD', 'Zufall der Team-Tagesform', 0, 0.2, 0.01, 'Testprotokoll P-22: Streuung der zufälligen Tagesform je Mannschaft und Spiel'),
+  P('Charakter (P-12)', 'REL.ROLE', 'Unklare Rollen: Reibung je Spiel und Paar', 0, 1, 0.05, 'T-14 S3 P4: nur mit REL.ROLE_ON; Nachbarn gleicher Position unter ROLE_CLEAR Abstand'),
+  P('Charakter (P-12)', 'REL.ROLE_CLEAR', 'Unklare Rollen: Abstand, ab dem die Rolle klar ist (Anzeigepunkte)', 0.2, 1, 0.05, 'T-14 S3 P4: 0,5 → 26–31 % der Nachbarpaare unklar'),
   P('Zustand im Spiel (P-22)', 'COND.FORM_GRADE_K', 'Form: Punkte je Note Abstand zur Mittelnote (Note gegen Erwartung)', 2, 10, 0.1, 'T-14 S3 P3: nur mit GRADES.REL.ON'),
   P('Zustand im Spiel (P-22)', 'COND.FORM_PERF', 'Form: Punkte je Notenpunkt nach dem Spiel', 2, 8, 0.5, 'T-14 S3 P3: Ausschlag der Form; 4 → Streuung ≈ 8, 6 → ≈ 11'),
   P('Zustand im Spiel (P-22)', 'COND.FORM_NOISE', 'Form: Breite des Zufalls nach dem Spiel', 0, 10, 0.5, 'T-14 S3 P3: gleichverteilt ±Hälfte, × Schwankung der Beständigkeit'),
