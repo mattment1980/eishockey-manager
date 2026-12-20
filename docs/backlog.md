@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-20). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-31, K-21, I-64, B-35, A-73, O-85, T-16.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-31, K-21, I-65, B-35, A-73, O-85, T-16.
 
 ## Releases
 
@@ -191,6 +191,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-44 | KI baut die Akademie nach Ertrag aus bzw. ab (früher K-18-Schalter YIELD_UP/YIELD_DOWN, beide nie eingeschaltet; Code in P-10 entfernt). Ertragsrechnung academyYield bleibt als Kennzahl | C? | S | neu | erst nach P-23 Geldsenken und Eichung der Akademiekosten neu denken (Entscheidung Matthias 11.12.2026: entfernen, als Idee behalten) | Matthias |  |  |
 | I-57 | Leistungsdiagnostik mit echter Wirkung: Heute verlängert sie nur die Vorausschau für die Bremse, die bei normaler Belastung fast nie greift – im P-25-Messlauf kein Unterschied zwischen „keiner hat sie“ und „alle Stufe 3“ (Fitness, roter Bereich, Verletzte). Idee: Mit Diagnostik schätzt der Co-Trainer die Frische der Spieler genauer ein und rotiert treffsicherer; die KI kauft bis dahin keine (Matthias 16.12.2026) | C? | M? | neu | Idee – wartet auf „will ich“; vorher kleiner Zusatzlauf, ob die Diagnostik dem Manager bei hartem Training etwas bringt | Matthias | P-25 |  |
 | I-62 | 13. Stürmer und 7. Verteidiger im Aufgebot (wie in der DEL üblich): verteilt die Eiszeit realistischer, heute strukturell 15 min je Stürmer und 20 min je Verteidiger | C? |  | neu | Matthias: will ich? Wirkung auf Aufstellung, U23-Regel, Eiszeit-Mediane | Matthias |  |  |
+| I-64 | Verbrauch nach Gegnerstärke: Frischeverlust je Eiszeitminute steigt mit der Stärke des Gegners (schnellere, stärkere Gegner kosten mehr Kraft) – Liga 1 wird von selbst anstrengender, Geld für Physio hält das Niveau statt es zu kaufen; Nebeneffekt: nach Spielen gegen Spitzenteams müder (Matthias 20.12.2026, T-14 Schicht 3). Rechnung: +15 % in Liga 1 schließt nur ≈ ein Viertel des Frische-Abstands zwischen den Ligen | C? | S | neu | später: Stellschraube und Test, Wirkung auf die Stärkekurve prüfen | Claude |  |  |
 
 ## Bugs & Anpassungen (noch keinem Paket zugeordnet)
 
