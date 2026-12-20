@@ -26,6 +26,21 @@ export const COND = {
   FORM_REVERT: 0.1,
   /** Rückkehr zur Mitte je Spieltag ohne Einsatz */
   FORM_REVERT_IDLE: 0.04,
+  /**
+   * Formausschlag nach einem Spiel = (Leistungsnote × FORM_PERF + Zufall) × Zug; die Leistungsnote (`FORM_EXP`) ist auf ±FORM_PERF_CAP begrenzt.
+   * FORM_PERF: Formpunkte je Notenpunkt, Spanne 2–8 (4 → Streuung der Form ≈ 8; 6 → ≈ 11, sprunghafter, T-14 S3 P3).
+   * FORM_NOISE: Breite des Zufalls (gleichverteilt ±FORM_NOISE/2) bei mittlerer Beständigkeit, Spanne 0–10.
+   */
+  FORM_PERF: 4,
+  FORM_PERF_CAP: 2,
+  FORM_NOISE: 6,
+  /**
+   * Beständigkeit (verdeckter Wert 0–200) → Schwankung: steady = STEADY_MAX − Beständigkeit / STEADY_DIV (1,4 launisch … 0,4 sehr beständig).
+   * Die Note wirkt mit (STEADY_PERF_BASE + steady × (1 − STEADY_PERF_BASE)), der Zufall voll mit steady.
+   */
+  STEADY_MAX: 1.4, STEADY_DIV: 200, STEADY_PERF_BASE: 0.6,
+  /** Grenzen der Form nach einem Spiel; Spanne FORM_MIN 0–20, FORM_MAX 80–100 */
+  FORM_MIN: 10, FORM_MAX: 90,
 };
 
 /**

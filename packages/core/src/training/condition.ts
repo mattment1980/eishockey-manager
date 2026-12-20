@@ -118,10 +118,10 @@ function performanceVsExpectation(p: Player, s: MatchResult['playerStats'][numbe
   const E = FORM_EXP, e = expectedGame(p, s.toi / 60, gap, teamStr, oppDef), w = (won ? 1 : 0) - e.win;
   if (p.position === 'G') {
     if (s.shotsAgainst < E.SV_MIN_SHOTS) return 0;
-    return clamp(((s.xgaNominal ?? 0) - s.goalsAgainst) * E.GA_W, -2, 2) + E.W_WIN * w;
+    return clamp(((s.xgaNominal ?? 0) - s.goalsAgainst) * E.GA_W, -COND.FORM_PERF_CAP, COND.FORM_PERF_CAP) + E.W_WIN * w;
   }
   return clamp(E.W_PTS * (s.goals + s.assists - e.points) + E.W_XG * (s.xg - e.xg) + E.W_PM * (s.plusMinus - e.plusMinus) + E.W_WIN * w
-    - (s.pim >= E.PIM_FROM ? E.PIM_HIT : 0), -2, 2);
+    - (s.pim >= E.PIM_FROM ? E.PIM_HIT : 0), -COND.FORM_PERF_CAP, COND.FORM_PERF_CAP);
 }
 
 /** Fitness und Form nach den Spielen eines Spieltags */
@@ -154,13 +154,13 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       // Verbrauch nach der Kondition (hohe Kondition verbraucht weniger), Zuschlag über der normalen Eiszeit; Torhüter nach Spielzeit
       const drain = freshDrain(p, minutes);
       const fitness = clamp(freshOf(p.condition) - drain, COND.FITNESS_MIN, 100);
-      const steady = 1.4 - p.hidden.consistency / 200; // 0,4 (sehr beständig) … 1,4 (launisch)
-      const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * 6 * steady;
-      const perf = performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * 4 * (0.6 + steady * 0.4);
+      const steady = COND.STEADY_MAX - p.hidden.consistency / COND.STEADY_DIV; // 0,4 (sehr beständig) … 1,4 (launisch)
+      const noise = (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * COND.FORM_NOISE * steady;
+      const perf = performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * COND.FORM_PERF * (COND.STEADY_PERF_BASE + steady * (1 - COND.STEADY_PERF_BASE));
       const f0 = p.condition.form;
       // P-12: Trainingsweltmeister schwankt am Spieltag stärker, der Stille Arbeiter weniger
       const swing = (hasTrait(p, 'trainingsweltmeister') ? COND_TRAITS.trainingsweltmeister.FORM_SWING : 1) * (p12On() && hasTrait(p, 'stillerArbeiter') ? COND_TRAITS.stillerArbeiter.FORM_SWING : 1);
-      const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + (perf + noise) * swing, 10, 90);
+      const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + (perf + noise) * swing, COND.FORM_MIN, COND.FORM_MAX);
       // der Einsatz zählt als Training für die Kondition (letzte 7 Tage)
       const base = withGame(p, g.date, minutes);
       return { ...p, condition: withFresh({ ...base, form: Math.round(form * 10) / 10 }, Math.round(fitness * 10) / 10) };

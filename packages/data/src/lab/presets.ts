@@ -32,6 +32,11 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'A28: Wirkung des Zustands im Spiel 0 – Bereitschaft (Moral, Fitness), Form, Torhüter-Tagesform aus dem Zustand und Chemie der Reihen ohne Wirkung; Tank, Spielmoral und Eingespieltheit bleiben',
     params: { 'STATE.READY_UP': 0, 'STATE.READY_DOWN': 0, 'STATE.FORM_UP': 0, 'STATE.FORM_DOWN': 0, 'STATE.G_FORM_SHIFT_UP': 0, 'STATE.G_FORM_SHIFT_DOWN': 0, 'STATE.G_READY_SHIFT_UP': 0, 'STATE.G_READY_SHIFT_DOWN': 0, 'K08.CHEM_K': 0 },
   },
+  // T-14 Schicht 3 P3: Einzeländerungen, jede als eigene Variante gegen die Basis, dazu alle zusammen
+  'p3-form-ausschlag': {
+    text: 'P3 Form sprunghafter: Formpunkte je Notenpunkt 4 → 6 (Streuung der Form ≈ 8 → 11)',
+    params: { 'COND.FORM_PERF': 6 },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },
