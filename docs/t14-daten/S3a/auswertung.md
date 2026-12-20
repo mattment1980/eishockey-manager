@@ -237,3 +237,19 @@ Liga 1 einer Startwelt, 4.000 Spiele je Fall, Mannschaft A mit gesetztem Zustand
 | heute | 0,10 | 4,2 | 8,4 / ≈ 12 | 52,0 | 53,9 |
 | A | 0,04 | 2,7 | 8,4 / ≈ 12 | 53,6 | 57,0 |
 | F | 0,04 | 4,2 | 13,1 / ≈ 18 | 56,8 | 63,1 |
+
+### Korrektur der Form-Messungen (21.12. 00:15, `S3b-form/form-spirale-spiegel-korrigiert.txt`)
+Messfehler: Das Skript setzte „Fitness 72/82“ als **Frische** (%), nicht als Fitness (Kondition × Frische) → beide Mannschaften standen deutlich unter „normal fit“, das schwächste Glied bremste die Moral. Die Tabellen „Messung Spirale“ und „Diagnose H und Prüfung A/F“ oben gelten nicht. Neu (Spiegel, 4.000 Spiele je Fall, Fitness über `withFitness`):
+| Feldspieler A | Tagesstärke | Siege |
+|---|---|---|
+| Moral 85 | +0,19 | +5,3 Pp |
+| Moral 85 + Fitness 82 | +0,46 | +9,4 Pp |
+| dazu Form 70 | +0,75 | +13,1 Pp |
+| Variante | Rücklauf | Faktor | Streuung Einzelform (gerechnet / ≈ real) | Moral top | Moral + Fitness top |
+|---|---|---|---|---|---|
+| heute | 0,10 | 4,2 | 8,4 / ≈ 12 | 53,5 | 56,9 |
+| A | 0,04 | 2,7 | 8,4 / ≈ 12 | 56,3 | 62,2 |
+| Mitte (E3.36) | 0,04 | 3,4 | 10,6 / ≈ 15 | ≈ 59 | ≈ 66 |
+| F | 0,04 | 4,2 | 13,1 / ≈ 18 | 62,2 | 72,2 |
+- H: Feldspieler alles top ≈ 0,75 Stärkepunkte (≈ +13 Pp), Torhüter-Anteil am Budget „alles top ≈ 1,3“ ≈ 0,5. Wirkung folgt der Tagesstärke.
+- Mit den richtigen Zahlen erreicht schon A das Ziel 60–65 bei gleicher Einzelstreuung; E3.36 („Mitte“) liegt darüber → Entscheidung Matthias offen.

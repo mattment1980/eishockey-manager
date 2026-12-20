@@ -1,0 +1,12 @@
+Welt 2026, Spiegel (Landshut Stiere, Heimrecht abwechselnd), 4000 Spiele je Fall; Formnote an
+Fall / Form A        | Tagesstärke A−B | Siege A | Tordiff A | Note über Erwartung (Δ) | Formgewinn je Spiel ÷ Faktor (Δ)
+neutral / 50         | +0.000 | 48.4 % (+0.0 Pp) | -0.092 | 0.033 (+0.000) | 0.036 (+0.000)
+moral_top / 50       | +0.187 | 53.7 % (+5.3 Pp) | +0.231 | 0.105 (+0.072) | 0.106 (+0.070)
+moral_top / 70       | +0.475 | 57.5 % (+9.1 Pp) | +0.497 | 0.184 (+0.151) | 0.182 (+0.146)
+moral_fitness_top / 50 | +0.464 | 57.8 % (+9.4 Pp) | +0.485 | 0.182 (+0.149) | 0.181 (+0.144)
+moral_fitness_top / 70 | +0.752 | 61.5 % (+13.1 Pp) | +0.668 | 0.244 (+0.212) | 0.241 (+0.205)
+
+Variante                | Rücklauf | Faktor | Streuung Einzelform (≈, nur Notenschwankung) | Gleichgewicht Form: Moral top | Moral + Fitness top
+heute                   | 0.1 | 4.20 | 8.4 | 53.5 | 56.9
+A (gleiche Streuung)    | 0.04 | 2.70 | 8.4 | 56.3 | 62.2
+F (Faktor bleibt)       | 0.04 | 4.20 | 13.1 | 62.2 | 72.2
