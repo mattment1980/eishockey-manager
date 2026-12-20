@@ -1,0 +1,6 @@
+Welt 2026, 14 Paarungen Liga 1, 4000 Spiele je Fall; Rücklauf FORM_REVERT 0.1, Faktor 4.2
+Fall               | Tordiff A | Siege A | Note besser als erwartet (Δ zu neutral) | Formgewinn/Spiel (Δ) | Gleichgewicht Form
+neutral            | 0.62 | 59.0 % | 0.217 (+0.000) | 0.879 (+0.000) | 50.0
+moral_top          | 0.78 | 61.7 % | 0.261 (+0.043) | 1.055 (+0.176) | 51.8
+moral_fitness_top  | 0.98 | 63.8 % | 0.308 (+0.090) | 1.247 (+0.367) | 53.7
+moral_75           | 0.77 | 61.1 % | 0.256 (+0.038) | 1.036 (+0.157) | 51.6

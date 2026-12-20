@@ -216,3 +216,14 @@ Probe 1 Welt (Startwert 11) × 2 Saisons, Zerlegung am Ende von Saison 2 (vor de
 - Die Treiber erreichen ihre Spannen; die Mitte der besten Vereine bleibt knapp unter dem Ziel (75 statt 75–80), weil kein KI-Verein überall gut ist und keiner die Heimkabine auf Stufe 3 hat. Die Moral liegt im Schnitt ≈ 3–4 unter der Mitte (Trainingskosten, Anlässe).
 - Liga 1 erreicht Phasen ≥ 75 (Regensburg 24, Stuttgart 23, Augsburg 14 Spieltage), Liga 2/3 nicht. Untergrenze schärfer (Mitte 41, Moral eines Vereins 29) → Kippen im gemeinsamen Lauf (Punkt 5) prüfen.
 - Nur 1 Welt: Größenordnung, keine Freigabe.
+
+### Form muss hoch gehen können – Messung Spirale (Cloud 20.12. 23:30, `scripts/t14/form-spirale.ts`, `docs/t14-daten/S3b-form/`)
+Liga 1 einer Startwelt, 4.000 Spiele je Fall, Mannschaft A mit gesetztem Zustand gegen neutral, Formnote an (E3.19).
+| Fall A | Siege A (neutral 59,0 %) | Note besser als erwartet (Δ) | Formgewinn je Spiel (Δ) | Gleichgewicht Form |
+|---|---|---|---|---|
+| Moral 85 | 61,7 % | +0,043 | +0,18 | 51,8 |
+| Moral 85 + Fitness 82 | 63,8 % | +0,090 | +0,37 | 53,7 |
+| Moral 75, Fitness 74 | 61,1 % | +0,038 | +0,16 | 51,6 |
+- Gleichgewicht = 50 + Formgewinn je Spiel ÷ Rücklauf (`COND.FORM_REVERT` 0,1). Selbst Moral und Fitness top heben die Form nur auf ≈ 54 (top 65): die Spirale trägt heute < 1/3 des Formbudgets.
+- Ursachen: (1) Mannschaftsanteil der Note klein (Mannschaftsfaktor Sieg +0,15 / Niederlage −0,10 Punkte, `GRADES.TEAM`), der Rest ist eigene Leistung und Zufall; (2) Rücklauf 10 % je Spiel (Halbwert ≈ 7 Spiele).
+- Langsamerer Rücklauf allein (0,04, Faktor für gleiche Einzelstreuung ≈ 2,7) brächte ≈ 56 statt 54 → reicht nicht. Hebel ist der Mannschaftsanteil der Note.
