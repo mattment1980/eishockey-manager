@@ -1,0 +1,113 @@
+# T-14 Schicht 3 – Auswertung erster Durchgang (S3a)
+
+Stand 20.12.2026, Runde-Chat. Lauf 20.12.2026 00:17–03:18 (Laptop, `t14-runde` a209aec): M3a Spiel-Labor (Liga 1 neutral, 20.000 Spiele je Fall), Labor neutral Liga 2/3, Welt 8 × 6 mit Varianten `zustand-0`, `p12-aus`, `ki-ohne-steuerung`, Würfeltabelle 8 × 6. Laufzeit 3 h statt geschätzt 65 min (Budget E3.12 ≈ 1,5 h überschritten; Ursache vermutlich die wöchentlichen Kabinen-Messfühler). Rohberichte in diesem Ordner. Entscheidung danach: E3.14 (A7 Ziel −1 bis +2).
+
+Zeichen: 🟢 im Ziel · 🟡 knapp · 🔴 deutlich daneben · ℹ️ ohne Ziel · ❓ Messung zweifelhaft.
+
+## Größe im Spiel-Labor (M3a)
+Durchschnittliche Liga-1-Mannschaft A gegen ihr Spiegelbild B (gleich stark, neutraler Zustand, abwechselnd Heimrecht); bei A wird eine Sache verändert; Siegquote in Stärkepunkte umgerechnet (+1 Stärkepunkt = 64,5 % in derselben Liga).
+
+| Zeile | Was gemessen | Ziel | Wert | Befund |
+|---|---|---|---|---|
+| A1 | Moral 85 und Fitness 82 (Bereitschaft, beide Glieder oben) | 0,36–0,68 | +0,74 | 🟡 etwas zu stark |
+| A1 | nur Moral 85 / 35 | ℹ️ | +0,30 / −0,33 | ℹ️ |
+| A1 | nur Fitness 82 / 62 | schwach −0,32 bis −0,58 | +0,31 / −0,27 | 🟡 Müdigkeit schadet zu wenig |
+| A1 | nur Form 65 / 35 | 0,17–0,31 | +0,45 / −0,44 | 🔴 fast doppelt so stark |
+| A4 | Chemie und Eingespieltheit ±25 | 0,17–0,31 | +0,25 / −0,21 | 🟢 |
+| A3 | nur Torhüter top / schwach | 0,175–0,325 | +0,36 / −0,30 | 🔴 zu stark |
+| A1 | Moral-Anteil gegen größte andere Größe | Moral größte | 0,43 gegen Form 0,45 | 🔴 |
+| A2 | alles top gegen normal | 1,1–1,4 | +1,39 | 🟢 oberer Rand |
+| A2 | alles schwach gegen normal | ℹ️ | −1,15 | ℹ️ |
+| A2 | alles top gegen alles schwach | 2,0–3,0 | +2,55 | 🟢 |
+| A1 | Moral top, aber müde (schwächstes Glied) | ℹ️ | −0,02 | ℹ️ wirkt wie gewollt |
+| A1 | erste Reihe Moral 35 | ℹ️ | −0,13 | ℹ️ |
+| A30 | je Zug 1–3 Spieler mit vollem Zug (9 Züge), Netto aus Vorteil und Preis | ±0,24 | −0,04 … +0,05 | 🟢 |
+| A5 | Tankverlust Vielspieler / vierte Reihe im Spiel | Richtwert 5–8 / 1–2 | 5,6 / 2,1 | 🟢 / 🟡 |
+
+## Größe in der Welt
+| Zeile | Was gemessen | Ziel | L1 | L2 | L3 | Befund |
+|---|---|---|---|---|---|---|
+| A7 | Siegchance des nominell um +1 besseren Teams, Welt | ℹ️ | 64,7 | 65,0 | 65,8 | |
+| A7 | dasselbe im Labor neutral | ℹ️ | 64,5 | 63,7 | 65,9 | |
+| A7 | Abstand Welt minus Labor | −1 bis +2 (E3.14) | +0,2 | +1,3 | −0,1 | 🟢 |
+| A7/A28 | Ø Tagesstärke minus Nennstärke je Team-Spiel | ℹ️ | +0,15 | +0,06 | 0,00 | ℹ️ |
+| A26 | Siegchance +1: Würfeltabelle gegen Engine, gleiche Welten | ≤ 1 | 0,2 | 1,4 | 1,2 | 🟢 / 🟡 / 🟡 |
+| A35 | Vereine je Rasterstufe der Trainerschätzung 0,5/0,3/0,2/0,1 | ℹ️ | 0/0/25/74 | 4/23/62/11 | 48/33/19/0 | ℹ️ |
+
+## Kopplung Erfolg ↔ Zustand
+| Zeile | Was gemessen | Ziel | L1 | L2 | L3 | Befund |
+|---|---|---|---|---|---|---|
+| A8 | Form der Aufgestellten am Spieltag: Ø (Streuung) | ℹ️ | 50,6 (7,8) | 50,9 (7,9) | 50,3 (7,7) | ℹ️ eng |
+| A8 | Anteil Form > 70 / < 30 | ℹ️ | 1,7 / 0,3 | 2,0 / 0,2 | 1,5 / 0,2 | ℹ️ |
+| A9 | Moral der Aufgestellten: Ø (Streuung) | ℹ️ | 57,8 (12,4) | 55,0 (12,1) | 50,8 (12,1) | ℹ️ |
+| A9 | Anteil Moral > 70 / < 30 | ℹ️ | 14,8 / 2,8 | 8,5 / 3,6 | 3,9 / 6,0 | ℹ️ |
+| K3.3 | Team-Spieltage „top“: streng / halbe Strecke / Wirkung ≥ +0,6 | ≤ 10 % | 0 / 0,4 / 10,2 | 0 / 0 / 5,9 | 0 / 0 / 3,2 | Definition offen |
+| A12 | Vereine mit Ruhe ≥ 6 Wochen unter −40, je Liga und Saison | 1–2 | 0,23 | 0,21 | 1,09 | 🔴 / 🔴 / 🟢 |
+| A12 | davon zum Saisonstart „gut gebaut“ | < 10 % | 55 % | 20 % | 31 % | 🔴 (O-84?) |
+| A12 | Anteil „gut gebaut“ an allen | ℹ️ | 55 % | 48 % | 44 % | ℹ️ |
+| A12 | Kipper mit Ruhe > −10 am 1. Spieltag der nächsten Saison | > 70 % | 0 % | 25 % | 12 % | 🔴 (O-84?) |
+| A12 | nach Einbruch < −40 binnen 8 Wochen über −10 | ℹ️ | 9 % | 11 % | 3 % | ℹ️ |
+| A13 | Euphorie (Ruhe ≥ 6 Wochen über +40), je Liga und Saison | ≥ 1 | 5,6 | 4,3 | 2,5 | 🟢 |
+| A13 | Anteil Euphorie-Phasen ≥ 20 Wochen | ≤ 20 % | 55 % | 43 % | 39 % | 🔴 |
+| A20 | längste Sieges- / Niederlagenserie | ℹ️ | 11,7 / 12,2 | 11,5 / 12,0 | 12,0 / 16,6 | ℹ️ |
+| A20 | Streuung der 10-Spiele-Punkte gegen unabhängige Spiele | ℹ️ | 0,80 | 0,84 | 0,78 | ℹ️ keine Serien-Dynamik |
+| A31 | Ø Moral aller Kaderspieler am 1. Spieltag | 45–55 | 29,1 | 28,4 | 27,9 | 🔴 O-84 |
+| A31 | Drift Moral zum Start, Saison 6 minus 1 | ±3 | −38,4 | −39,3 | −40,7 | 🔴 O-84 |
+| A31 | Form am 1. Spieltag / Drift | 45–55 / ±3 | 49,9 / −0,2 | 49,8 / +0,1 | 49,7 / −0,4 | 🟢 |
+| A39 | Playoff-Serien, in denen der nominelle Außenseiter mit besserem Zustand gewinnt | ℹ️ | 44 % (239) | 46 % (329) | 41 % (491) | ℹ️ |
+
+## Kabine
+| Zeile | Was gemessen | Ziel | L1 | L2 | L3 | Befund |
+|---|---|---|---|---|---|---|
+| A10 | Freundschaften je Verein zum Saisonende | „einige“ | 32 | 29 | 27 | ℹ️ sehr viele |
+| A10 | Feindschaften je Verein | 1–2 | 1,3 | 1,5 | 1,9 | 🟢 |
+| A10 | beste Freunde (Paare im Kader) | 0–2 | 0,27 | 0,25 | 0,20 | 🟢 |
+| A10 | Vereins-Saisons mit zwei Lagern | 7–21 % | 16 % | 15 % | 9 % | 🟢 |
+| A11 | Team-Wochen mit Kabinenstimmung > +80 / < −80 | ≤ 5 % | 0 | 0 | 0 | 🟢 |
+| A38 | Median der wöchentlichen Kabinenstimmung | > 0 | +11,6 | +10,7 | +10,2 | 🟢 |
+| A14 | Anlässe mit Entscheidung je Verein und Monat | 1–3 | 3,6 | 4,3 | 4,9 | 🔴 |
+| A14 | alle Anlässe inkl. stille | ℹ️ | 7,7 | 8,6 | 8,8 | ℹ️ |
+| A16 | Fanlieblinge je Verein (höchster) | 0–2 | 0,47 (5) | 0,49 (5) | 0,36 (5) | 🟢 |
+| A17 | Gegenmittel der KI je Verein und Saison | ℹ️ | Presse 3,5, Psychologe 49 % | Presse 5,6, 26 % | Presse 7,1, 12 % | ℹ️ Presse häufig |
+| A18 | Trainerwechsel je Liga und Saison | ℹ️ | 1,0 | 1,9 | 2,1 | ℹ️ |
+| A36 | Unruhestifter (Spieler) je Liga und Saison | 0–2 | 0,79 | 0,44 | 0,43 | 🟢 O-54 gelöst |
+| A36 | Auflösungen durch die KI | ℹ️ | 0 | 0 | 0,01 | ℹ️ |
+| A37 | Spieler mit Wechselwunsch je Verein (höchster) | ℹ️, > 20 melden | 0,21 (18) | 0,41 (16) | 0,72 (20) | 🟡 |
+
+## Belastung
+| Zeile | Was gemessen | Ziel | L1 | L2 | L3 | Befund |
+|---|---|---|---|---|---|---|
+| A19 | Ø Fitness der Aufgestellten vor dem Spiel | 72–76 / 68–72 / 65–69 | 74,5 | 70,2 | 67,8 | 🟢 |
+| A19 | Ø Frische der Aufgestellten | 88–93 % | 93,2 | 91,3 | 90,6 | 🟡 / 🟢 / 🟢 |
+| A19 | Frische vor den Playoffs über dem Saisonschnitt | +2–4 | 2,6 | 2,8 | 2,8 | 🟢 |
+| A19 | Aufgestellte mit roter Frische | ≤ 5 % | 0,3 | 1,3 | 1,7 | 🟢 |
+| A19 | Ø Kondition im März | 72–76 / 68–72 / 65–69 | 77,1 | 74,0 | 71,7 | 🟡 |
+| A21 | Verletzungen je Team und Saison | 12–30 | 18,3 | 21,9 | 22,7 | 🟢 |
+| A21 | gleichzeitig Verletzte / Spieltage mit 4+ | 1–2 / ≤ 10 % | 1,1 / 3 | 1,5 / 7 | 1,7 / 9,6 | 🟢 |
+| A22 | Feldspieler mit Ø > 25 min Eiszeit / Zuwachs S6−S1 | ≤ 10 % / wächst nicht | 2,3 / −0,8 | 1,8 / 0,0 | 1,6 / −1,6 | 🟢 |
+| A22 | Frische dieser Vielspieler vor dem Spiel | 80–82 % | 89,7 | 86,9 | 85,7 | 🔴 / 🔴 / 🟡 |
+| A23 | Tagesstärke minus Nennstärke: Basis gegen „KI ohne Steuerung“ | 0,3–0,5 | 0,00 | 0,01 | −0,01 | ❓ Variante greift nicht |
+| A25 | Ausgaben für Diagnostik, Kurzlager, Klinik je Verein | ≤ 350 T€ | 30 | 30 | 31 | 🟢 |
+| A32 | Vereine mit Kurzlager / Verletzungen im Lager je Liga | ℹ️ | 42 % / 1,0 | 42 % / 1,0 | 42 % / 1,2 | ℹ️ |
+| A34 | Spiele mit Nachwuchs-Platzhalter wegen Personalmangel je Team | selten | 0,9 | 1,2 | 1,3 | 🟢 |
+| A3 | Streuung der Saison-Fangquote je Torhüter (ab 20 Spielen) | ℹ️ | 1,9 | 1,6 | 1,8 | ℹ️ |
+
+## Sommer
+| Zeile | Was gemessen | L1 | L2 | L3 | Befund |
+|---|---|---|---|---|---|
+| A31 | Ø Chemie / Ø Eingespieltheit am 1. Spieltag | 59,5 / 81,9 | 59,4 / 81,3 | 58,7 / 77,6 | ℹ️ |
+| A33 | Ø Eingespieltheit Start / Jahreswechsel / Ende | 81 / 90 / 94 | 81 / 89 / 94 | 77 / 86 / 91 | ℹ️ |
+
+## Spielbild aus Schicht 2 (A27)
+Alle Schicht-2-Kennzahlen in der vollen Welt mit Zustand und Zugwirkungen: Schicht 3 hat das Spielbild nicht nennenswert verschoben. Rot nur Scorer-Spitze Liga 1 (O-83, Schicht 4/5) und Spieler mit 40+ Punkten Liga 3 (26, Ziel 28–33). Gelb: kleine Strafen 3,1–3,3 (Ziel ab 3,4/3,6), Vorlagen je Tor 1,60–1,61, Fangquote 90,0 %, Top 4 gegen Bottom 4 L1 81 %, Schüsse aufs Tor L2/L3 29,6/29,1 und weitere knappe Zeilen.
+
+## Varianten gegen die Basis (gleiche Welten, gleicher Startwert)
+- **Zustand 0 (A28):** Moral, Form, Fitness, Chemie ohne Wirkung im Spiel → Stärkekurve gleich, Top 4 gegen Bottom 4 leicht tiefer, Pleiteserien ≈ 1 Spiel kürzer.
+- **P-12 aus (A29):** → Kipper 0, Top 4 gegen Bottom 4 81 → 84 % (L1): P-12 bremst die Spitze.
+- **KI ohne Steuerung (A23):** → Kondition, Frische, Verletzungen exakt gleich ❓ Variante greift nicht.
+
+## Zusammenfassung
+- 🔴 Form und Torhüter zu stark (Moral führt nicht) · O-84 Moral zum Saisonstart (zieht Kippen und Erholung mit) · Euphorie zu lang · Anlässe mit Handlung zu häufig · Vielspieler zu frisch.
+- 🟡 Moral und Fitness +0,74 · Fitness nach unten zu schwach · Kondition im März · Frische L1 · Würfeltabelle L2/L3 · K3.3 L1 · Wechselwünsche bis 20.
+- ❓ A23 Variante „ohne Steuerung“.
+- Ohne Ziel auffällig: KI-Pressekonferenzen 3,5–7 je Saison, Freundschaften 27–32 je Verein.
