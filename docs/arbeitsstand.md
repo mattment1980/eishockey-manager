@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | P1 (O-84) gebaut; als Nächstes P2 Messwerkzeug | `t14-runde` | 20.12.2026 09:45 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | P1, P2 gebaut; als Nächstes P3 Größen (Form, Note, Torhüter, Moral/Fitness) | `t14-runde` | 20.12.2026 10:20 |

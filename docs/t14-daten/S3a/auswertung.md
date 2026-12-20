@@ -123,3 +123,9 @@ P1 Moral zum Saisonstart (O-84) · P2 Messwerkzeug (A23-Variante, Laufzeit der K
 
 ### P1 erledigt (E3.15, `t14-runde` a6e5865)
 Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 × −0,4 + `HARD3` −3 × Toleranz), Rückkehr zur persönlichen Mitte nur nach Pflichtspielen (`updateAfterGames`), die KI plant im Sommer keine Termine und ihr Trainingslager ist eine Pauschale ohne Moral. Änderung: Woche ohne Pflichtspiel = Rückkehr wie nach `MORALE.IDLE_WEEK_GAMES` 2 Spielen; Strafe für harte Wochen ohne Spiel `TRAIN.HARD_IDLE` 0,5. Diagnose (Cloud, 1 Welt, erster Sommer): Saisonende 55,6 → Saisonwechsel 52,6 → Lager 49,4 → Vorbereitung 47,0 → **1. Spieltag 45,0** (vorher 21; unter 30: 1 % statt 97 %). Matthias: Rest-Verlust gewollt, Ausgleich über Moral-Trainingslager und Team-Event (P4).
+
+### P2 Messwerkzeug (`t14-runde` ddcb605, 65c9358)
+- Laufzeit: Das Welt-Labor bereitete jeden Spieltag zum Messen ein zweites Mal vor (ein Drittel der Rechenzeit). Jetzt wird der Stand beim Anpfiff abgegriffen: Welt-Saison ≈ 160 → 116 s, alle Ergebnisse und Messwerte gleich. Die Kabinen-Messfühler selbst kosten ≈ 2 s je Saison. Nebenbefund: Die Zähler der T-10-Entscheidungsstichprobe waren bisher doppelt (Anteile stimmten).
+- A23: Die Variante „KI ohne Steuerung“ wirkt (Rotation, Bremse, Kosten 0). Wert ≈ 0, weil die Steuerung bei Frische ≈ 93 % kaum etwas zu tun hat (3 dosierte Einsätze je 100 Spiele, 0,1 % gebremste Wochen) → mit P5 (Vielspieler zu frisch).
+- K3.3 nur noch nach E3.16 (Tagesstärke ≥ Nennstärke + 0,6).
+- „Moral führt“ neu nach E3.17: Fälle ohne Tankverbrauch im Spiel-Labor, Fitness ÷ Moral, Ziel 0,35–0,65.
