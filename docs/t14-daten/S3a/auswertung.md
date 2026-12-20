@@ -190,3 +190,4 @@ Wirkung „Fitness 62“ jeweils gegen den Bezug mit denselben Stellschrauben:
 | ohne Tankverbrauch | −0,17 → der Tank trägt ≈ −0,06 bei |
 | Grenze „schwach“ 66 statt 62 | −0,37 → wirkt nur auf die Fitness |
 Korrektur: Die Rückrechnung „nur −0,04 über die Bereitschaft“ war Rauschen (Messung E3.22 −0,26, Intervall bis −0,34); E3.22 hätte ≈ −0,34 ergeben. Der Tank-Effekt auf beiden Seiten ist klein.
+- E3.33 (Matthias): 72 normal, 62 etwas schlapp (≈ −0,25 ok), 52 ziemlich platt (≈ −0,46), darunter weiter linear (Fitness 40 vor dem Spiel ≈ −5 % Werte, ≈ −0,74). `p3-fitness-unten` verworfen; Messfall „Fitness schwach“ auf 52.
