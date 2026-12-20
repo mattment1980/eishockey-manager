@@ -69,6 +69,17 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P5 Eiszeit macht müde (E3.28): Frischeverlust je Eiszeitminute 0,7 → 1,0 – Vielspieler vor dem Spiel ≈ 88 % → 83–84 % (Ziel 80–82), vierte Reihe bleibt ≈ 94 %',
     params: { 'COND.DRAIN_PER_MIN': 1.0 },
   },
+  'p3p5-alle': {
+    text: 'T-14 S3 P3–P5 alle zusammen: p3-formnote, p3-torhueter, p3-th-umrechnung, p3-fitness-unten, p4-rollen, p4-kabine, p4-ki-lager, p4-anlaesse, p5-belastung',
+    params: {
+      'GRADES.REL.ON': true,
+      'STATE.G_FORM_SHIFT_UP': 0.053, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.035, 'STATE.G_READY_SHIFT_DOWN': 0.017,
+      'K08.K_G': 0.1, 'STATE.READY_DOWN': 0.04,
+      'REL.ROLE_ON': true, 'CABIN.DISLIKE_W': 8, 'CABIN.ENEMY_W': 16, 'CAMP.AI_ON': true,
+      'LAGE.RATE': { cabin: 0.6, lead: 0.5 }, 'LAGE.NEUTRAL': 0.3, 'LAGE.STRENGTH': 1 / 0.6, 'EVT.AI_P12.PRESS_GAP': 6,
+      'COND.DRAIN_PER_MIN': 1.0,
+    },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },

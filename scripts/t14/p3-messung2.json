@@ -1,0 +1,86 @@
+[
+ {
+  "STATE.READY_DOWN": 0.04,
+  "STATE.G_FORM_SHIFT_UP": 0.053,
+  "STATE.G_FORM_SHIFT_DOWN": 0.053,
+  "STATE.G_READY_SHIFT_UP": 0.035,
+  "STATE.G_READY_SHIFT_DOWN": 0.017,
+  "key": "fitness_schwach_p3",
+  "$team": {
+   "fitness": 62,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "STATE.READY_DOWN": 0.04,
+  "STATE.G_FORM_SHIFT_UP": 0.053,
+  "STATE.G_FORM_SHIFT_DOWN": 0.053,
+  "STATE.G_READY_SHIFT_UP": 0.035,
+  "STATE.G_READY_SHIFT_DOWN": 0.017,
+  "key": "moral_schwach_p3",
+  "$team": {
+   "morale": 35,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "STATE.READY_DOWN": 0.04,
+  "STATE.G_FORM_SHIFT_UP": 0.053,
+  "STATE.G_FORM_SHIFT_DOWN": 0.053,
+  "STATE.G_READY_SHIFT_UP": 0.035,
+  "STATE.G_READY_SHIFT_DOWN": 0.017,
+  "key": "alles_top_p3",
+  "$team": {
+   "fitness": 82,
+   "form": 65,
+   "morale": 85,
+   "chemistry": 75,
+   "familiarity": 90
+  }
+ },
+ {
+  "STATE.READY_DOWN": 0.04,
+  "STATE.G_FORM_SHIFT_UP": 0.053,
+  "STATE.G_FORM_SHIFT_DOWN": 0.053,
+  "STATE.G_READY_SHIFT_UP": 0.035,
+  "STATE.G_READY_SHIFT_DOWN": 0.017,
+  "key": "alles_schwach_p3",
+  "$team": {
+   "fitness": 62,
+   "form": 35,
+   "morale": 35,
+   "chemistry": 25,
+   "familiarity": 40
+  }
+ },
+ {
+  "STATE.READY_DOWN": 0.04,
+  "STATE.G_FORM_SHIFT_UP": 0.053,
+  "STATE.G_FORM_SHIFT_DOWN": 0.053,
+  "STATE.G_READY_SHIFT_UP": 0.035,
+  "STATE.G_READY_SHIFT_DOWN": 0.017,
+  "key": "top_gegen_schwach_p3",
+  "$team": {
+   "fitness": 82,
+   "form": 65,
+   "morale": 85,
+   "chemistry": 75,
+   "familiarity": 90
+  },
+  "$teamB": {
+   "fitness": 62,
+   "form": 35,
+   "morale": 35,
+   "chemistry": 25,
+   "familiarity": 40
+  }
+ }
+]
