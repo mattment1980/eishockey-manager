@@ -43,4 +43,12 @@ export const CAMP = {
   ALPS_STAMINA: 0.5,
   /** Verletzung im Lager trifft einen der besten … Spieler */
   INJURY_AMONG: 18,
+  /**
+   * KI bucht ein eigenes Sommerlager wie der Manager (T-14 S3 P4, E3.25; gleiche Arten, Werte, Kosten über `campImpact`). AI_ON: Schalter der
+   * Variante `p4-ki-lager`. Wahl: Teambuilding, wenn die Ø Moral des Kaders unter AI_TEAM_BELOW liegt oder die Ruhe unter AI_CALM_BELOW;
+   * sonst Turnier in Skandinavien bei Saisonziel in AI_NORDIC_GOALS; sonst zu Hause. Dauer AI_DAYS_LONG, wenn das Geld reicht (Platz im
+   * Saisonplan über der Untergrenze des Kontokorridors, wie Kurz-Trainingslager), sonst AI_DAYS_SHORT; reicht es nicht, zu Hause.
+   * Spannen AI_TEAM_BELOW 40–60 · AI_CALM_BELOW −20–20 · Tage 3–14
+   */
+  AI_ON: false, AI_TEAM_BELOW: 52, AI_CALM_BELOW: 0, AI_NORDIC_GOALS: ['title', 'semifinal'] as string[], AI_DAYS_LONG: 14, AI_DAYS_SHORT: 7,
 };

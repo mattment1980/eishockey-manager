@@ -1,6 +1,6 @@
 /** Bereich `training`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
 export {
-  CAMPS, answerCampEvent, bookCamp, campAutoBook, campBlocked, campCost, campDaysInWeek, campDef, campDefaults,
+  CAMPS, answerCampEvent, bookCamp, campAutoBook, campBlocked, campImpact, campCost, campDaysInWeek, campDef, campDefaults,
   campEventView, campWindow, inCamp, startCamp,
   SHORT_CAMPS, bookShortCamp, cancelShortCamp, nextShortCampSlot, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength,
 } from './camp.ts';

@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -414,8 +414,8 @@ function runMilestone(world: World): World {
     w = sellSeasonTickets(w);
     // ohne Buchung: Trainingslager zu Hause (nächster freier Zeitraum)
     if (human) w = campAutoBook(w, human.id);
-    // KI-Vereine: Trainingslager-Pauschale wie bisher
-    w = trainingCamp(w, SUMMER.CAMP_INTENSITY.CAMP, `${w.season}:${ph.id}`);
+    // KI-Vereine: Trainingslager-Pauschale wie bisher, dazu (T-14 S3 P4, Schalter CAMP.AI_ON) ein eigenes Lager wie der Manager
+    w = aiSummerCamps(trainingCamp(w, SUMMER.CAMP_INTENSITY.CAMP, `${w.season}:${ph.id}`));
   }
   if (ph.id === 'preseason') {
     w = trainingCamp(w, SUMMER.CAMP_INTENSITY.PRESEASON, `${w.season}:${ph.id}`);

@@ -57,6 +57,10 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P4 Konflikte schlagen auf die Kabine durch (E3.24): Gewicht von Paaren in Abneigung 2 → 8, in Feindschaft 4 → 16 (Probe: zerstrittene Kabinen −6 → −22, Median +8 → +2)',
     params: { 'CABIN.DISLIKE_W': 8, 'CABIN.ENEMY_W': 16 },
   },
+  'p4-ki-lager': {
+    text: 'P4 KI bucht ein eigenes Sommerlager wie der Manager (E3.25): Teambuilding bei Ø Moral < 52 oder Ruhe < 0, Skandinavien bei Ziel Titel/Halbfinale, sonst zu Hause; 14 bzw. 7 Tage nach Geld',
+    params: { 'CAMP.AI_ON': true },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },
