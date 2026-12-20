@@ -192,7 +192,7 @@ export function planAiTermine(world: World, date: string): World {
     const advice = p12On() ? aiAdvice(w, club.id, date) : null;
     const AI = EVT.AI_P12;
     if (advice && ok(advice.id)) pick = { id: advice.id, ...(advice.option && { option: advice.option }), ...(advice.subject && { subject: advice.subject }) };
-    else if (p12On() && (club.boardConfidence < AI.PRESS_BELOW || club.mood.fans < AI.PRESS_BELOW) && ok('pressekonferenz')) pick = { id: 'pressekonferenz' };
+    else if (p12On() && (club.boardConfidence < AI.PRESS_BELOW || club.mood.fans < AI.PRESS_BELOW) && ctx.recent('pressekonferenz', AI.PRESS_GAP) === 0 && ok('pressekonferenz')) pick = { id: 'pressekonferenz' };
     else if (p12On() && club.backer.mood < AI.BACKER_BELOW && ok('maezenAbend')) pick = { id: 'maezenAbend', option: 'dinner' };
     else if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
     else if (morale < 42 && ok(abend)) pick = { id: abend };

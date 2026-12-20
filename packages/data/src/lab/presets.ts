@@ -61,6 +61,10 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P4 KI bucht ein eigenes Sommerlager wie der Manager (E3.25): Teambuilding bei Ø Moral < 52 oder Ruhe < 0, Skandinavien bei Ziel Titel/Halbfinale, sonst zu Hause; 14 bzw. 7 Tage nach Geld',
     params: { 'CAMP.AI_ON': true },
   },
+  'p4-anlaesse': {
+    text: 'P4 Anlässe seltener (E3.26): Raten aus der Lage × 0,6 (Kabine 1 → 0,6, Führung 0,8 → 0,5, neutral 0,5 → 0,3); KI-Pressekonferenz frühestens alle 6 Wochen',
+    params: { 'LAGE.RATE': { cabin: 0.6, lead: 0.5 }, 'LAGE.NEUTRAL': 0.3, 'EVT.AI_P12.PRESS_GAP': 6 },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },

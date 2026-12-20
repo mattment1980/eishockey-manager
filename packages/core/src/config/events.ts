@@ -59,7 +59,8 @@ export const EVT = {
   PSY: { WARN_PSY: -15, WARN_Q: 15, WARN_COACH: -45, WARN_WEEKS: 4, ADVICE_MIN: 0.45, ADVICE_MAX: 0.9, COACH_Q: 0.35 },
   /** P-12 b7 KI (Matthias 14.12.2026): fragt ihren Psychologen, wenn die Ruhe unter ASK_CALM liegt (Co-Trainer erst unter ASK_CALM_COACH), und bucht den Rat; ohne Psychologen
    *  Pressekonferenz bei Vorstandsvertrauen oder Fanstimmung unter PRESS_BELOW, Mäzen-Abend bei Mäzen-Stimmung unter BACKER_BELOW. Spannen −20–30 / 25–45 / 25–50 */
-  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40 },
+  /** PRESS_GAP: KI hält eine Pressekonferenz frühestens PRESS_GAP Wochen nach der letzten (T-14 S3 P4, E3.26; 2 = Sperrzeit des Termins wie beim Manager; Variante `p4-anlaesse` 6). Spanne 2–12 */
+  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40, PRESS_GAP: 2 },
   /**
    * P-12 b5b Gegenmittel am Personal: Suspendierung (Moral, Bindung, Beziehung zum Trainer; Freunde rücken ab, Gegner heran;
    * „bis auf Weiteres“ = UNTIL_FURTHER Spiele ≈ 6 Wochen, Wirkung doppelt), Kapitänswechsel (neuer/alter Kapitän, zweiter Wechsel in einer Saison kostet bei allen).
