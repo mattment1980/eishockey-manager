@@ -45,6 +45,10 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P3 Umrechnung Torhüterzustand in Punkte mit der Schärfe der Engine (E3.21): K08.K_G 0,049 (toter Wert) → 0,1 wie DUELS.K_G – Anzeige, Schätzung, Tagesstärke, KI-Aufstellung',
     params: { 'K08.K_G': 0.1 },
   },
+  'p3-fitness-unten': {
+    text: 'P3 Zustand nach unten stärker (E3.22): READY_DOWN 0,027 → 0,04 – Fitness schwach ≈ −0,24 → −0,36, Moral schwach ≈ −0,28 → −0,41 Stärkepunkte',
+    params: { 'STATE.READY_DOWN': 0.04 },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },
