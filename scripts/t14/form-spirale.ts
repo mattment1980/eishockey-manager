@@ -11,7 +11,7 @@ import { CONFIG, compOf, dayStrength, gradeExpect, gradeValues, levelOfClub, mat
 import type { MatchInput, TeamInput } from '@ehm/core';
 import { generateWorld, LAB } from '@ehm/data';
 import { mirrorTeam } from '@ehm/sim';
-import { withFresh } from '../../packages/core/src/base/playerState.ts';
+import { withFitness } from '../../packages/core/src/base/playerState.ts';
 
 const args = process.argv.slice(2);
 const flag = (k: string) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
@@ -32,8 +32,8 @@ const mid = [...inputs].sort((a, b) => teamStrength(a.home.plan, byIdW) - teamSt
 type St = { morale: number; fitness: number; form: number };
 const NEUTRAL: St = { morale: 60, fitness: 72, form: 50 };
 const setState = (p: Player, s: St) => (p.position === 'G'
-  ? { ...p, condition: withFresh({ ...p.condition, morale: 60, form: 50 }, 72) }
-  : { ...p, condition: withFresh({ ...p.condition, morale: s.morale, form: s.form }, s.fitness) });
+  ? { ...p, condition: withFitness({ ...p.condition, morale: 60, form: 50 }, 72) }
+  : { ...p, condition: withFitness({ ...p.condition, morale: s.morale, form: s.form }, s.fitness) });
 const team = (t: TeamInput, s: St): TeamInput => ({ ...t, players: t.players.map((p) => setState(p, s)) });
 const dayStr = (t: TeamInput) => dayStrength(t.plan, new Map(t.players.map((p) => [p.id, p]))) / 10;
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
