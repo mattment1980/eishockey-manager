@@ -129,3 +129,9 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 - A23: Die Variante „KI ohne Steuerung“ wirkt (Rotation, Bremse, Kosten 0). Wert ≈ 0, weil die Steuerung bei Frische ≈ 93 % kaum etwas zu tun hat (3 dosierte Einsätze je 100 Spiele, 0,1 % gebremste Wochen) → mit P5 (Vielspieler zu frisch).
 - K3.3 nur noch nach E3.16 (Tagesstärke ≥ Nennstärke + 0,6).
 - „Moral führt“ neu nach E3.17: Fälle ohne Tankverbrauch im Spiel-Labor, Fitness ÷ Moral, Ziel 0,35–0,65.
+
+### P3 Größen – Stand 20.12.
+- Messfehler M3a: „Form top“ und „Moral + Fitness top“ setzten den Torhüter mit auf top; sein Anteil war doppelt gezählt. Grob herausgerechnet (Torhüter-Anteil nach `G_FORM_SHIFT` 0,076 : `G_READY_SHIFT` 0,05): Form der Feldspieler ≈ +0,23 (Ziel 0,17–0,31), Moral + Fitness ≈ +0,60 (0,36–0,68), Summe „alles top“ 1,39 unverändert im Ziel. Wirklich zu stark: Torhüter +0,36 (Ziel 0,175–0,325), vermutlich aus E2.35 (`K_G` +25 %). Fälle korrigiert (Torhüter neutral), Bestätigung im gemeinsamen Lauf.
+- E3.18 Form sprunghafter (Option A): `COND.FORM_PERF` 4 → 6 als Variante. Ein schlechtes Spiel kostet weniger als ein gutes bringt (Stürmer unauffällig ≈ −3 heute / −5 mit A, stark ≈ +8 / +12; Torhüter symmetrisch, 5 Gegentore bei 3 erwarteten ≈ −6 / −10): Formtiefs kommen über Serien.
+- Vorgabe Matthias: jede Änderung einzeln als Variante gegen die Basis testen, dazu alle zusammen.
+- Offen: Notenbildung (Matthias will sie sich ansehen), Torhüter, Fitness nach unten.
