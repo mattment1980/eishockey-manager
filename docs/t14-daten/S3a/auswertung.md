@@ -158,3 +158,5 @@ Ursache am Code: Vorbereitung 5 Wochen 3 × hart (≈ −4,5 Moral je Woche: 3 �
 | Fitness schwach (nur Feldspieler) | −0,24 | −0,32 bis −0,58 | 🔴 offen |
 | Moral schwach / Form schwach | −0,28 / −0,21 | ohne Ziel | |
 | Moral führt (Moral-Anteil gegen größte andere Größe) | 0,38 gegen 0,25 | Moral größer | 🟢 |
+
+- E3.22 (Matthias): Fitness nach unten über `READY_DOWN` 0,027 → 0,04 (Option A; Moral schwach wird mit härter, Abwärtsspirale spürbarer). Variante `p3-fitness-unten`. P3 damit vollständig als Varianten: `p3-formnote`, `p3-torhueter`, `p3-th-umrechnung`, `p3-fitness-unten`.
