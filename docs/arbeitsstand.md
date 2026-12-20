@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | A-71, A30 und Messfühler gebaut (`t14-runde` 8b69e08); wartet auf Freigabe des ersten Laptop-Durchgangs | `t14-runde` | 20.12.2026 00:20 |
+| Claude Runde-Chat T-14 | Spiellogik | T-14 (Schicht 3) | Auswertung S3a fertig; Paket P1 O-84 Moral zum Saisonstart (Ursache am Code), dann P2–P6 | `t14-runde` | 20.12.2026 09:20 |
