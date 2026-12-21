@@ -281,3 +281,17 @@ Mannschaftsschnitt der aufgestellten Feldspieler je Team-Spiel (aus `ergebnis.js
 - Über +0,6 kommt in keiner Liga nennenswert jemand (höchstens 1,2 %) → Wirkung ist der nächste Hebel.
 - Moral Liga 3 im Schnitt 58,5, Phasen 0,45 je Saison (Ziel 2–3): Ursache offen (Mitte tiefer in Liga 3?).
 - Spiel unverändert in Kennzahlen (Siegchance +1, Heimsiege, Verlängerung, Spreizung); Kipper Liga 3 2,0 (Obergrenze), Liga 1 0,58 (unter Ziel).
+
+### Lauf P6d – Schritt 6 komplett (Laptop 21.12. 09:51–10:33, Code 093080f, 8 Welten × 4 Saisons, Saison 1 nicht gezählt; `S3b-p6d/`)
+| Stand | Liga | Moral / Form / Fitness Ø | Team-Spiele Moral ≥ 75 / Form ≥ 60 / Fitness ≥ top | Tagesstärke ≥ Nenn + 0,3 / 0,4 / 0,5 / 0,6 / 0,8 / 1,0 (%) | Moral-Phasen | Kipper |
+|---|---|---|---|---|---|---|
+| p6-alle-punkte | L1 | 65,8 / 50,1 / 72,7 | 11,7 / 8,4 / 6,3 | 14,5 / 7,0 / 2,9 / 0,5 / 0,1 / 0 | 3,00 | 0,54 |
+| | L2 | 62,6 / 49,7 / 67,9 | 5,6 / 10,9 / 2,7 | 10,3 / 5,1 / 2,3 / 0,3 / 0 / 0 | 1,83 | 0,96 |
+| | L3 | 58,7 / 49,9 / 65,5 | 2,2 / 7,6 / 3,1 | 7,0 / 3,1 / 1,2 / 0,2 / 0 / 0 | 0,47 | 1,79 |
+| p6-final | L1 | 66,0 / 50,0 / 72,6 | 12,9 / 10,2 / 6,5 | **35,7 / 25,9 / 17,9 / 6,8 / 2,6 / 0,7** | 3,46 | 0,88 |
+| | L2 | 62,9 / 49,7 / 68,1 | 6,1 / 9,9 / 2,8 | **26,3 / 18,5 / 12,0 / 3,9 / 1,2 / 0,3** | 1,71 | 1,08 |
+| | L3 | 58,4 / 49,7 / 65,4 | 1,8 / 7,1 / 3,0 | **18,9 / 12,8 / 8,3 / 2,9 / 1,1 / 0,3** | 0,43 | 1,57 |
+- Zustand in Punkten gleicht die Ligen an (≥ 0,3: 14,5 / 10,3 / 7,0 statt 17,9 / 8,3 / 4,6); Wirkung × 1,5 hebt alle Stufen deutlich.
+- Spielbild p6-final gegen Basis stabil: Siegchance +1 Stärkepunkt 63,2 / 63,6 / 65,7 (Basis 64,4 / 64,3 / 65,2), Heimsiege, Verlängerung, Spreizung unverändert; Kipper 0,88 / 1,08 / 1,57 (Ziel 1–2: L1 knapp darunter).
+- Tempo je Saison (alle Stände gleich, auch Basis): L1 12,3 → 11,8, L2 9,7 → 9,9, L3 7,9 → 8,6 – die Ligen rücken zusammen (Weltdynamik, nicht durch E3.38 verursacht); Anspruch folgt dem echten Tempo → Beobachtung für Spielerentwicklung/Auf- und Abstieg.
+- Offen: Moral-Phasen Liga 3 (0,43; Ziel 2–3), Moral Ø Liga 3 58,4.
