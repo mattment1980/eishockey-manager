@@ -21,6 +21,12 @@ Ursachen (Lauf 1 ohne Eingriffe, nachgerechnet aus Rahmen und Gehältern je Vere
 - Strafe je Überzug (`PLAN.TRUST_OVERSPEND`) bleibt.
 - In Lauf 2 mitmessen: Zugänge über den Rahmen nach bewilligtem Antrag und Mindestbesetzung getrennt.
 
+### E3.46 Pleiten- und Siegesserie des Vorstands gegen die Erwartung (Matthias 21.12.2026, 23:37: B × 1,5)
+Ab dem 3. regulären Ergebnis in Folge: Niederlage −, Sieg + `BOARD_STREAK.TRUST` × Zermürbung (`streakWear`) × 2 × Abstand zur Erwartung (Niederlage: eigene Siegchance; Sieg: 1 − Siegchance; dieselbe Siegchance wie bei den Fans, E3.42). `TRUST` 1 → 1,5. Ergebnis n. V./P. beendet beide Serien. Kein neuer gespeicherter Wert. Ersetzt Punkt 6 der Gesamtvorlage 1 („keine Siegesserie“); **nur zusammen mit dem Dämpfer** (starke Vereine bekommen mehr Rückenwind).
+- Überschlag (Zufallsrechnung, keine Spielsimulation; Vertrauen je Saison): Schnitt −6 → 0, schwaches Viertel −13 → −8, starkes −1 → +8, enttäuschender Verein −9 → −10.
+- Bau: die Siegchance (`homeWinChance`, heute in `flow/eventWeek.ts`) liegt über dem Bereich `board` → an einen gemeinsamen tieferen Ort verschieben, keine Kopie.
+- In Lauf 2 prüfen: Trainerwechsel je Liga, Euphorie ≥ 20 Wochen, Vorstand je Viertel der Liga.
+
 Lauf 1: `pnpm simlab --welten 8 --saisons 4 --kerne 8 --basis p7-fans-vorstand --name t14-ruhe-l1 p7-fans-vorstand+ohne-eingriffe`; dazu die Zerlegung je Welt 11, 12, 13, 14.
 
 ## Aus
