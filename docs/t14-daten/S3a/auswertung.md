@@ -267,3 +267,17 @@ Mannschaftsschnitt der aufgestellten Feldspieler je Team-Spiel (aus `ergebnis.js
 - Moral: Ziel E3.34 (2–3 Vereine je Liga) in L1 erreicht, L2 knapp darunter, L3 deutlich darunter.
 - Fitness ist jetzt der Engpass: Mannschaftsschnitt L1 72,6, L2 68,0, L3 65,5 (P-25-Korridor je Liga, dazu −2 durch `p5-belastung`); in L2/L3 liegt der Schnitt **unter „normal“ (72)** → das schwächste Glied bremst die Moral fast immer, Fitness ≥ 78 kommt in L2/L3 praktisch nicht vor.
 - Kippen p6-alle 0,42 / 1,08 / 1,46 (Basis 0,08 / 0,25 / 0,74).
+
+### Lauf P6c – Anspruch des Spiels (Laptop 21.12. 08:34–09:16, Code 8369bc4, 8 Welten × 4 Saisons, Saison 1 nicht gezählt; `S3b-p6c/`)
+| Stand | Liga | Moral / Form / Fitness Ø | Team-Spiele Moral ≥ 75 / Form ≥ 60 / Fitness ≥ top (am Anspruch) | Tagesstärke ≥ Nenn + 0,3 / 0,4 / 0,5 / 0,6 / 0,8 / 1,0 (%) | Moral-Phasen je Liga und Saison | Kipper |
+|---|---|---|---|---|---|---|
+| p6-alle | L1 | 65,9 / 50,0 / 72,6 | 11,2 / 10,5 / 6,1 | 17,0 / 9,3 / 4,4 / 0,8 / 0,2 / 0 | 2,71 | 0,42 |
+| | L2 | 62,4 / 49,7 / 68,0 | 5,5 / 8,2 / 1,0 | 2,8 / 0,8 / 0,2 / 0 / 0 / 0 | 1,46 | 1,08 |
+| | L3 | 58,1 / 49,7 / 65,5 | 1,6 / 6,7 / 0,1 | 0,7 / 0,1 / 0 / 0 / 0 / 0 | 0,40 | 1,46 |
+| p6-alle-anspruch | L1 | 66,2 / 50,1 / 72,7 | 12,5 / 11,2 / 6,5 | 17,9 / 10,2 / 5,6 / 1,2 / 0,3 / 0 | **3,33** | 0,58 |
+| | L2 | 62,2 / 49,6 / 68,0 | 5,8 / 10,4 / 2,6 | **8,3** / 3,6 / 1,2 / 0,1 / 0 / 0 | **1,83** | 1,25 |
+| | L3 | 58,5 / 49,9 / 65,5 | 1,7 / 7,1 / 3,0 | **4,6** / 1,5 / 0,4 / 0 / 0 / 0 | 0,45 | 2,00 |
+- Anspruch: Liga 2/3 kommen deutlich öfter über +0,3 (2,8 → 8,3 %, 0,7 → 4,6 %); Liga 1 unverändert. Rest der Lücke: Zustand wirkt in Prozent, tiefere Ligen haben niedrigere Werte (Punkt „Wirkung“).
+- Über +0,6 kommt in keiner Liga nennenswert jemand (höchstens 1,2 %) → Wirkung ist der nächste Hebel.
+- Moral Liga 3 im Schnitt 58,5, Phasen 0,45 je Saison (Ziel 2–3): Ursache offen (Mitte tiefer in Liga 3?).
+- Spiel unverändert in Kennzahlen (Siegchance +1, Heimsiege, Verlängerung, Spreizung); Kipper Liga 3 2,0 (Obergrenze), Liga 1 0,58 (unter Ziel).
