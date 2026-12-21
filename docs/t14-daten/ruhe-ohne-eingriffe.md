@@ -8,8 +8,18 @@ In einer ungesteuerten Zufallswelt liegt **jeder Teil der Ruhe für sich** im Sc
 ## Ablauf (Matthias 21.12.2026, 21:48; ersetzt den Plan im Start-Briefing)
 1. **Lauf 1 ohne Eingriffe** mit vollem Bericht (8 Welten × 4 Saisons, Basis = `p7-fans-vorstand`) und Zerlegung (Welten 11–14)
 2. **Vorlage 1 Grundlinie:** Gegenstücke (bringen den Schnitt je Wert auf ±0; Negatives nicht abschwächen, sonst sterben Spiralen) und Dämpfer an den Rändern (2 Niederlagen in der Euphorie wiegen schwerer, 2 Siege in der Krise bringen mehr – Stoß, kein Reset; Struktur entscheidet mit) → bauen → **Lauf 2** (±0 je Wert **und** weiter Kipp-Phasen in allen Ligen)
-3. **Vorlage 2 Führung:** KI-Eingriffe, Gehälter (O-86), Belastungssteuerung nachmessen (A23), Staff-Skala (A24, O-61) → bauen → **Lauf 3** mit KI
+3. **Vorlage 2 Führung:** KI-Eingriffe, Belastungssteuerung nachmessen (A23), Staff-Skala (A24, O-61) → bauen → **Lauf 3** mit KI
 4. Überarbeitung (einmal), **Bestätigungslauf**, Gegenprüfung durch zweiten Chat, Freigabe. Abgeschlossen = jede Zeile grün oder bewusst akzeptiert
+
+**Reihenfolge der Themen in Vorlage 1 (Matthias 21.12.2026, 23:23):** 1. Gehalt über dem Rahmen (aus Vorlage 2 vorgezogen) → 2. Pleitenserie → 3. Dämpfer in der Euphorie; dann alles zusammen bauen → Lauf 2.
+
+### E3.45 Gehalt über dem Rahmen (O-86, Matthias 21.12.2026: A + B + C)
+Ursachen (Lauf 1 ohne Eingriffe, nachgerechnet aus Rahmen und Gehältern je Verein, Nebenleistungen im Ligaschnitt; Anteil am Vertrauensverlust L2/L3): Rahmen sinkt, Verträge laufen weiter 47/49 % · Abstieg 35/16 % (Rahmen ≈ −30 %, Gehälter ≈ −5 %) · Zugänge über den Rahmen 16/27 % · Rest Aufsteiger und neue Vereine.
+- **A** Vorplanung der KI bindet nur einen Teil des geschätzten Rahmens (Richtwert 90 %), Puffer nach der Leitlinie „Absicherung“; im Sommer mit dem echten Rahmen auffüllen.
+- **B** KI vereinbart weniger Gehalt bei Abstieg (`relegationCut` ist im Vertrag vorhanden, KI nutzt sie nie).
+- **C** Von der Vereinsführung bewilligte Ausgaben über dem Rahmen zählen im Monatsabschluss nicht als Überzug (KI und Manager).
+- Strafe je Überzug (`PLAN.TRUST_OVERSPEND`) bleibt.
+- In Lauf 2 mitmessen: Zugänge über den Rahmen nach bewilligtem Antrag und Mindestbesetzung getrennt.
 
 Lauf 1: `pnpm simlab --welten 8 --saisons 4 --kerne 8 --basis p7-fans-vorstand --name t14-ruhe-l1 p7-fans-vorstand+ohne-eingriffe`; dazu die Zerlegung je Welt 11, 12, 13, 14.
 
