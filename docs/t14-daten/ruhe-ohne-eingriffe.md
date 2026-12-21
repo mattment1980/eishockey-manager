@@ -37,6 +37,11 @@ Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabin
 4. Grenze: „±0“ = im Schnitt höchstens 5 Punkte Beitrag zur Ruhe je Wert und Liga.
 - Zufallsereignisse: Wunsch Matthias – unterschiedliche **Schweregrade**, auch welche, die wirklich weh tun oder ordentlich etwas bringen, insgesamt balanciert (Vorschlag in Arbeit). Volle Halle und Kabinen-Anlässe bleiben bis Lauf 2.
 
+### Zufallsereignisse mit Schweregrad (in Klärung; Vorgabe Matthias 21.12.2026, 23:51)
+- Schwere Ereignisse **ohne finanzielle Wirkung** (sonst Gefahr für die Finanzlage); Wirkung auf Motivation (Moral), Fitness oder Ruhe (Fans, Vorstand, Kabine).
+- Beispiele von Matthias: Grippewelle (Fitness), Medienskandal z. B. Alkoholexzess (Vorstand), Eskalation mit den Fans (Fanstimmung), Handgreiflichkeiten bei der Vorstandssitzung (Vorstandsvertrauen).
+- Vorschlag: fester Grad je Ereignis (klein ±2–3, mittel ±5–7, schwer ±15–20 auf einen Wert; schwer etwa alle 2 Saisons je Verein), je Grad gut = schlecht, Test prüft die Balance; Antwort kann Schaden halbieren, nicht in Gewinn drehen (auch Fanprotest).
+
 ### Pflichtmessung in Lauf 2: Top-Zustand (Wunsch Matthias 21.12.2026, 23:41)
 Frage: Wie oft kommen Vereine nach Serien-, Gehalts- und Dämpferregel noch in einen Zustand mit deutlichem Bonus aus Fitness + Moral + Form?
 - Anteil der Team-Spieltage mit Tagesstärke ≥ Nennstärke + 0,6 (vorhandene Zeile A9/K3.3), dazu ≥ + 0,3 und ≥ + 1,0
