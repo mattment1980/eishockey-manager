@@ -1,11 +1,11 @@
 /**
  * T-14 S3 Punkt 5: Ruhe im Verein je Woche in ihre Teile zerlegt – Kabinenstimmung, Führungslage (Vorstand, Fans, Finanzstufe, Mäzen),
- * Umfeld. Dazu (E3.42/E3.43): Sprung der Saisonbilanz, Sommersprung bis zum 1. Spieltag, Fanstimmung nach Platz gegen Stärkerang. Für Kipp-Phasen (Ruhe < −40 über ≥ 6 Wochen) und lange Euphorie-Phasen (> +40 über ≥ 20 Wochen): Teile in der Phase, zum
+ * Umfeld. Dazu: Änderung des Vorstandsvertrauens nach Quelle (zwischen zwei Spielen eines Vereins nachgerechnet, Rest nach Anlass). Dazu (E3.42/E3.43): Sprung der Saisonbilanz, Sommersprung bis zum 1. Spieltag, Fanstimmung nach Platz gegen Stärkerang. Für Kipp-Phasen (Ruhe < −40 über ≥ 6 Wochen) und lange Euphorie-Phasen (> +40 über ≥ 20 Wochen): Teile in der Phase, zum
  * Saisonende und zum 1. Spieltag der nächsten Saison. Nur lesen, Spiel unverändert.
  *   pnpm tsx scripts/t14/ruhe-zerlegung.ts <startwert> <saisons> [variante…]
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, applySeasonReviews, cabinMood, calmOf, clubOf, compOf, hasPatron, levelOfClub, mondayOf, playerIndex, regularTableOf, simulateMatch, teamStrength } from '@ehm/core';
+import { CONFIG, applySeasonReviews, cabinMood, calmOf, clubOf, compOf, creditLine, hasPatron, levelOfClub, losingStreak, mondayOf, payrollOf, playerIndex, regularTableOf, simulateMatch, streakWear, teamStrength } from '@ehm/core';
 import { LAB } from '@ehm/data';
 
 const [seedS, seasonsS, ...variants] = process.argv.slice(2);
@@ -26,6 +26,48 @@ function parts(c: Club) {
   return { board: o.board, fans: o.fans, fin: o.fin, backer: o.backer ?? null, lead: Object.values(o).reduce((a, b) => a + b, 0) };
 }
 const log = new Map<string, Row[]>();
+
+// Vorstandsvertrauen nach Quelle: zwischen zwei Spielen eines Vereins (Welt vor dem Spiel) wird die Änderung aufgeteilt.
+// Nachgerechnet: Pleitenserie (BOARD_STREAK × streakWear), Monatsabschluss (Zwischenstand E3.43 bzw. Platzregel, Überziehung, Minus, unter der Kreditlinie).
+// Rest nach Anlass im Abstand: Trainerwechsel, Eskalationsstufe 2, Geldgeber, Wechsel an der Vereinsspitze, Ereignisse, sonst „Rest“ (Rundung u. a.).
+const CF = CONFIG as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const SRC = ['serie', 'zwischenstand', 'platz', 'ueberzogen', 'minus', 'kreditlinie', 'trainer', 'eskalation', 'geldgeber', 'spitze', 'ereignis', 'rest'] as const;
+type Src = (typeof SRC)[number];
+type Snap = { date: string; season: number; board: number; snap: number; coach: number; stage: number; corp: number | null; done: number; low: number };
+const lastSnap = new Map<string, Snap>();
+const flows = new Map<string, Record<Src, number>>(); // Schlüssel Verein|Saison
+const flowLv = new Map<string, number>();
+const snapOf = (c: Club, w: World): Snap => ({ date: w.date, season: w.season, board: c.boardConfidence, snap: (c as Club & { boardSnap?: number }).boardSnap ?? 0, coach: c.events.coaching.changes.length, stage: c.lead?.stage ?? 0, corp: c.backer.corp ?? null, done: c.events.done.length, low: c.lead?.lowMonths ?? 0 });
+function attribute(w: World, c: Club) {
+  const now = snapOf(c, w), prev = lastSnap.get(c.id);
+  lastSnap.set(c.id, now);
+  if (!prev || prev.season !== now.season) return; // Saisonwechsel (Bilanz, Sommer) getrennt gemessen
+  const key = `${c.id}|${now.season}`;
+  const f = flows.get(key) ?? (Object.fromEntries(SRC.map((k) => [k, 0])) as Record<Src, number>);
+  flows.set(key, f); flowLv.set(key, levelOfClub(w, c.id));
+  let d = now.board - prev.board;
+  const take = (k: Src, v: number) => { f[k] += v; d -= v; };
+  // Pleitenserie nach dem vorigen Spiel
+  const n = losingStreak(w, c.id);
+  if (n >= CF.REL.LOSS_STREAK) take('serie', -Math.min(prev.board, CF.BOARD_STREAK.TRUST * streakWear(n)));
+  // Monatsabschluss(e) dazwischen
+  const months = (Number(now.date.slice(0, 4)) - Number(prev.date.slice(0, 4))) * 12 + Number(now.date.slice(5, 7)) - Number(prev.date.slice(5, 7));
+  if (months > 0) {
+    if (CF.BOARD_T14.ON) take('zwischenstand', now.snap - prev.snap);
+    else if (c.seasonGoal) { const t = regularTableOf(w, compOf(w, c.id)!, c.leagueId).findIndex((r) => r.clubId === c.id) + 1; if (t > 0) take('platz', months * Math.max(-CF.PLAN.TRUST_PLACE_MAX, Math.min(CF.PLAN.TRUST_PLACE_MAX, (CF.PLAN.GOAL_PLACE[c.seasonGoal] - t) * CF.PLAN.TRUST_PER_PLACE))); }
+    const pay = payrollOf(w, c.id), ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
+    if (ratio > 1) take('ueberzogen', -months * Math.min(CF.PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * CF.PLAN.TRUST_OVERSPEND));
+    const tol = c.profile === 'development' || c.profile === 'promoted' ? CF.BACKER.TOLERANT : 1;
+    const st = c.lead ? c.lead.stage : null;
+    if (c.finances.balance < 0 && (st === null || st === 1)) take('minus', -months * CF.DEBT.TRUST_NEGATIVE * tol);
+    if (c.finances.balance < -creditLine(c) && (st === null || st < 2)) take('kreditlinie', -months * (CF.DEBT.TRUST_BELOW_LINE - CF.DEBT.TRUST_NEGATIVE) * tol);
+  }
+  // Rest nach Anlass
+  if (Math.abs(d) < 1e-9) return;
+  const k: Src = now.coach > prev.coach ? 'trainer' : now.stage >= 2 && prev.stage < 2 ? 'eskalation' : now.corp !== prev.corp ? 'geldgeber'
+    : prev.low > 0 && now.low === 0 && now.board === CF.LEAD.RESET_TO ? 'spitze' : now.done > prev.done ? 'ereignis' : 'rest';
+  take(k, d);
+}
 let lastWeek = '', first = -1;
 const sample = (w: World) => {
   for (const c of w.clubs) {
@@ -60,7 +102,7 @@ const beforeSummer = (w: World, _s: number) => {
 LAB.simulateLab(seed, seasons, (_r, d, sec) => console.error(`Saison ${d} fertig (${sec.toFixed(0)} s)`), {
   t10: false,
   beforeSummer,
-  play: (input, ctx) => { const w = ctx.world; if (first < 0) first = w.season; const wk = mondayOf(w.date); if (wk !== lastWeek) { lastWeek = wk; sample(w); } return simulateMatch(input); },
+  play: (input, ctx) => { const w = ctx.world; if (first < 0) first = w.season; for (const id of [input.home.clubId, input.away.clubId]) { const c = clubOf(w, id); if (c) attribute(w, c); } const wk = mondayOf(w.date); if (wk !== lastWeek) { lastWeek = wk; sample(w); } return simulateMatch(input); },
 });
 undo();
 
@@ -125,3 +167,12 @@ for (const lv of [1, 2, 3]) {
   const g = (f: (e: End) => boolean) => { const xs = ev.filter((e) => e.lv === lv && f(e)); return `${mean(xs.map((e) => e.fansSeason)).toFixed(0)} (n ${xs.length})`; };
   console.log(`  L${lv}: ≥ 3 Plätze besser ${g((e) => e.rankGap >= 3)} · ±2 ${g((e) => Math.abs(e.rankGap) <= 2)} · ≥ 3 Plätze schlechter ${g((e) => e.rankGap <= -3)}`);
 }
+
+// Vorstandsvertrauen nach Quelle: Summe je Vereins-Saison (ohne Saison 1), je Liga und für die Vereins-Saisons mit Kipp-Phase
+const kippKeys = new Set(kipp.map((p) => `${p.id}|${p.season}`));
+const fl = (pick: (key: string) => boolean) => { const ks = [...flows.keys()].filter((k) => Number(k.split('|')[1]) !== first && pick(k)); return { n: ks.length, v: Object.fromEntries(SRC.map((s) => [s, mean(ks.map((k) => flows.get(k)![s]))])) as Record<Src, number> }; };
+const fmtF = (x: { n: number; v: Record<Src, number> }) => `n ${String(x.n).padStart(3)} | Summe ${f1(SRC.reduce((t, s) => t + (x.v[s] || 0), 0))} = ` + SRC.map((s) => `${s} ${(x.v[s] || 0).toFixed(1)}`).join(' · ');
+console.log('\nVorstandsvertrauen nach Quelle, Änderung je Vereins-Saison während der Saison (ohne Bilanz und Sommer):');
+for (const lv of [1, 2, 3]) console.log(`  L${lv}: ${fmtF(fl((k) => flowLv.get(k) === lv))}`);
+console.log(`  Vereins-Saisons mit Kipp-Phase: ${fmtF(fl((k) => kippKeys.has(k)))}`);
+console.log(`  übrige: ${fmtF(fl((k) => !kippKeys.has(k)))}`);

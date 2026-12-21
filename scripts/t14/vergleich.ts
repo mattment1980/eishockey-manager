@@ -12,4 +12,4 @@ console.log(`${a.key} → ${b.key}: ${rows.length} Zeilen`);
 const verdicts: Record<string, number> = {};
 for (const r of rows) verdicts[r.verdict] = (verdicts[r.verdict] ?? 0) + 1;
 console.log(verdicts);
-for (const r of rows) if (r.verdict !== 'kein Unterschied' || r.ampelChange) console.log(`${r.line.label} · ${r.line.liga} | ${f(r.line.value)} (${r.line.ampel}) → ${f(r.variant.value)} (${r.variant.ampel}) | ${f(r.diff)} | ${r.up}/${r.n} | ${r.verdict}${r.ampelChange ? ' · Ampelwechsel' : ''}`);
+for (const r of rows) if ((r.verdict !== 'gleich' && r.verdict !== 'nicht unterscheidbar') || r.ampelChange) console.log(`${r.line.label} · ${r.line.liga} | ${f(r.line.value)} (${r.line.ampel}) → ${f(r.variant.value)} (${r.variant.ampel}) | ${f(r.diff)} | ${r.up}/${r.n} | ${r.verdict}${r.ampelChange ? ' · Ampelwechsel' : ''}`);
