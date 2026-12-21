@@ -77,3 +77,26 @@ Werbedreh und Sponsorenabend (verpasster Pflichttermin kostet 30 Zufriedenheit),
 ## Funktionsprobe (Welt 11, erste Saison, keine Messung)
 Mit KI je Verein: Fan-Tag 2,0, Lichtshow 1,0, Autogrammstunde 1,2, Fanclub-Besuch 0,9, offenes Training 0,9, Teamabend 2,4, Gespräch 1,7, Besprechung 1,3. Ohne Eingriffe: alle 0, nur Werbedreh und Sponsorenabend.
 Fingerabdruck mit Vorgaben gleich dem Stand davor.
+
+## Bau der Grundlinie und Wirkungstabelle für Lauf 2 (22.12.2026, `t14-runde` 9aaa8fa)
+Alle Schalter aus = Spiel unverändert (Fingerabdruck gleich 9a3ec47, ohne das neue Feld `lead.approved`). 233 Tests der betroffenen Bereiche grün; `check:full` steht vor dem Merge aus.
+
+| Geändert | Wo gelesen | Folge im Spiel | Kennzahl in Lauf 2 |
+|---|---|---|---|
+| `SQUAD.PRE_SHARE` 1 → 0,95/0,9/0,85 | `club/marketAi.ts` (Vorplanung) | weniger früh gebunden, mehr Kauf im Sommer | Vereine über 100 %, Kaderstärke je Liga, Marktzeilen |
+| `SQUAD.RELEGATION_CUT` 0 → 0,1/0,2/0,3; `LEVEL_PAY_NEXT` | `marketAi.ts` `standardTerms`, `market/valuation.ts` (Preis), `data/transition.ts` | Absteiger mit weniger Gehalt; Angebote etwas weniger attraktiv | Überziehung der Absteiger, Abschlüsse/Absagen, Insolvenzen |
+| `PLAN.APPROVED_FREE`, `lead.approved` | `finance/forecast.ts` `frameUse` → Monatsabschluss, Saisonbilanz, Aufstiegslizenz | kein Abzug für bewilligte Gehälter | Vorstand „ueberzogen“, Monate nach Deckung, Lizenzverweigerungen |
+| `BOARD_STREAK.EXPECT`, `TRUST` 1,5 | `board/streak.ts` | Serien in beide Richtungen | Vorstand „serie“, Trainerwechsel, Euphorie |
+| `DAMPER.MAX` 3 | `team/calm.ts` → `team/relations.ts`, `flow/eventWeek.ts` | kürzere Hochs und Tiefs | Euphorie ≥ 20 Wochen, Kipper, zurück, Quelle „daempfer“ |
+| `CALM.FINANCE[0]` 0 | `team/calm.ts` | Ruhe −5 bei gesunden Vereinen | Finanzen-Beitrag, Moral-Mitte, Anlässe |
+| `BACKER.PATRON_TRUST_MID` 60 | `lead/backers.ts` | Mäzen neutral bei 60 | Mäzen-Beitrag, Ausstiege |
+| `FANS_T14.FAV_NORMAL` 1 | `flow/eventWeek.ts` | kein Liebling senkt die Mitte | Fans „mitte“ |
+| `GRADES_T14.ON` | `effects/eventCompile.ts`, `flow/lageEvents.ts` | allgemeine Ereignisse ohne Schärfe 1,67, Fanprotest nie Gewinn, schwere Ereignisse | schwere je Saison, Kipper danach, Fans „ereignis“/„schwer“ |
+
+**Funktionsprobe** (Welt 11, 2 Saisons, ohne Eingriffe, keine Messung): Vorstand +4/+2/−1 (Lauf 1, gleiche Welt: −4/−11/−15), alle Teile innerhalb ±5; schwere Ereignisse 0,36/0,32/0,25 je Saison (Soll 0,33); Anträge decken einen großen Teil der Monate über dem Rahmen.
+
+**Nicht geprüft:** Anzeige für den Manager (Texte zu Serien, neue Ereignisse im Fenster); Wirkung mit KI-Eingriffen (Lauf 3); Anlässe aus Kabine und Führung (unverändert, größter Rest bei den Fans).
+
+**Korrektur zum Vorschlag E3.49:** Seit P4 wirken alle Anlässe × 1,67; die genannten Beträge (+3/−4) waren die Werte vor diesem Faktor. Mit Schalter gelten die Beträge der allgemeinen Ereignisse wie geschrieben (klein × 0,8).
+
+**Vorschlag Lauf 2** (Laptop): `p7-fans-vorstand+ruhe-grundlinie+ohne-eingriffe`, 8 Welten × 4 Saisons (Vergleich: Variante aus Lauf 1, nicht neu gerechnet); Zerlegung Welten 11–14; `kipp-spielstaerke.ts` Welten 11–14 neu und mit altem Stand.
