@@ -295,3 +295,18 @@ Mannschaftsschnitt der aufgestellten Feldspieler je Team-Spiel (aus `ergebnis.js
 - Spielbild p6-final gegen Basis stabil: Siegchance +1 Stärkepunkt 63,2 / 63,6 / 65,7 (Basis 64,4 / 64,3 / 65,2), Heimsiege, Verlängerung, Spreizung unverändert; Kipper 0,88 / 1,08 / 1,57 (Ziel 1–2: L1 knapp darunter).
 - Tempo je Saison (alle Stände gleich, auch Basis): L1 12,3 → 11,8, L2 9,7 → 9,9, L3 7,9 → 8,6 – die Ligen rücken zusammen (Weltdynamik, nicht durch E3.38 verursacht); Anspruch folgt dem echten Tempo → Beobachtung für Spielerentwicklung/Auf- und Abstieg.
 - Offen: Moral-Phasen Liga 3 (0,43; Ziel 2–3), Moral Ø Liga 3 58,4.
+
+### Lauf P6e – Basis gegen p6-final (Laptop 21.12. 12:44–13:13, Code 36f58ae, 8 Welten × 4 Saisons, Saison 1 nicht gezählt; `S3b-p6e/`)
+| # | Frage | Ziel | Liga 1 | Liga 2 | Liga 3 | Urteil |
+|---|---|---|---|---|---|---|
+| 1 | Moral-Mitte je Verein min / p10 / Ø / p90 / max | 40–45 / 60 / 75–80 | 43 / 58 / 64 / 71 / 80 | 46 / 56 / 62 / 69 / 80 | 47 / 54 / 60 / 67 / 77 | erreicht (Ränder), Mitte leicht über 60 |
+| 2 | Vereine mit Moral-Phase ≥ 75 über ≥ 8 Spiele je Saison | 2–3 | 4,4 | 1,5 | 0,9 | L1 darüber, L2/L3 darunter (L3 0,43 → 0,9) |
+| 3 | Heimkabine Stufe 0/1/2/3 (%) | Liga 3 sichtbar Stufe 1 | 0/3/49/49 | 3/58/39/0 | 61/39/0/0 | erreicht |
+| 4 | Form ≥ 60 (Team-Spiele) / Streuung Einzelform | Phasen / ≈ 12 | 9,0 % / 12,5 | 10,6 % / 12,9 | 7,2 % / 11,7 | erreicht |
+| 5 | Fitness ≥ top am Anspruch | sichtbar | 5,5 % | 2,5 % | 2,9 % | erreicht (L1 seltener als Basis 11,5 %: top 82 → 78 mit Anspruch, Fitness −2 durch Belastung) |
+| 6 | Tempo je gezählter Saison | ±0,3 | 12,1 / 11,8 / 11,8 | 9,8 / 9,9 / 9,9 | 8,2 / 8,3 / 8,5 | L1 −0,4, L3 +0,4 (wie Basis, Weltdynamik) |
+| 7 | Tagesstärke ≥ +0,3 / 0,6 / 1,0 | Topphase ≈ +0,75 | 37,5 / 7,0 / 0,5 % | 27,5 / 4,6 / 0,4 % | 21,5 / 3,4 / 0,3 % | erreicht |
+| 8 | Siegchance +1 nach Nennstärke / Tagesstärke | 64–66 | 63,5 / 63,1 | 64,0 / 64,1 | 64,8 / 64,7 | knapp unter/im Band, beide gleich → Engine setzt Tagesstärke 1:1 um |
+| 8 | Tore / 10+ / 1-Tor-Spiele | 5,7–6,4 / ≤ 10 / 41–47 | 6,04 / 9,4 / 46,2 | 6,03 / 9,5 / 44,6 | 5,73 / 7,2 / 46,0 | im Ziel |
+| 9 | Kondition März / Frische Vielspieler / Verletzungen | 72–76 / – / – | 77,2 / 86,0 / 20,5 | 74,0 / 82,8 / 23,8 | 71,6 / 81,6 / 24,4 | Kondition unverändert; Frische −4 (Belastung E3.28), Verletzungen +1,5–2 |
+| 10 | Kipper / zurück / Euphorie ≥ 20 Wochen | 1–2 / ≥ 70 % / ≤ 20 % | 0,71 / 6 % / 49 % | 1,00 / 6 % / 58 % | 1,93 / 15 % / 40 % | Kipper fast im Ziel; Zurück und lange Euphorie weiter rot (Punkt 5) |
