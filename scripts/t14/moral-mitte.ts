@@ -73,6 +73,12 @@ export function report(rows: Row[], detail = true): void {
   for (const k of KEYS) { const xs = rows.map((r) => r[k]); console.log(`  ${k.padEnd(7)} ${Math.min(...xs).toFixed(1)} … ${pct(xs, 0.1).toFixed(1)} … ${mean(xs).toFixed(1)} … ${pct(xs, 0.9).toFixed(1)} … ${Math.max(...xs).toFixed(1)}`); }
   console.log(`  roh: beste Beziehungen ${Math.min(...rows.map((r) => r.best)).toFixed(0)} … ${Math.max(...rows.map((r) => r.best)).toFixed(0)}, schlechteste ${Math.min(...rows.map((r) => r.worst)).toFixed(0)} … ${Math.max(...rows.map((r) => r.worst)).toFixed(0)}, Trainer ${Math.min(...rows.map((r) => r.coachRel)).toFixed(0)} … ${Math.max(...rows.map((r) => r.coachRel)).toFixed(0)}, außen ${Math.min(...rows.map((r) => r.outRaw)).toFixed(0)} … ${Math.max(...rows.map((r) => r.outRaw)).toFixed(0)}`);
   console.log(`  Kontrolle eigene Summe gegen moraleMiddle: max Abweichung ${Math.max(...rows.map((r) => r.check)).toFixed(2)}`);
+  console.log('\nJe Liga: Ø (beste 3 Vereine nach Mitte)');
+  for (const lv of [...new Set(rows.map((r) => r.level))].sort()) {
+    const xs = rows.filter((r) => r.level === lv), top = [...xs].sort((a, b) => b.mid - a.mid).slice(0, 3);
+    const f = (k: (typeof KEYS)[number]) => `${mean(xs.map((r) => r[k])).toFixed(1)} (${mean(top.map((r) => r[k])).toFixed(1)})`;
+    console.log(`  L${lv}: ` + KEYS.map((k) => `${k} ${f(k)}`).join(' · ') + ` · roh außen ${mean(xs.map((r) => r.outRaw)).toFixed(0)} (${mean(top.map((r) => r.outRaw)).toFixed(0)}), Trainer ${mean(xs.map((r) => r.coachRel)).toFixed(0)}, beste/schlechteste Bez. ${mean(xs.map((r) => r.best)).toFixed(0)}/${mean(xs.map((r) => r.worst)).toFixed(0)}`);
+  }
 }
 
 const args = process.argv.slice(2);

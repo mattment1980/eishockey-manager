@@ -148,8 +148,12 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P6 Wirkung × 1,5 nach oben (E3.40): Bereitschaft top 4,3 → 6,45 %, Form top 2,0 → 3,0 %, Torhüter Form 0,053 → 0,0795, Bereitschaft 0,035 → 0,0525 (mit p3-torhueter); nach unten unverändert (E3.33). Topphase ≈ +0,75, alles top ≈ +1,9',
     params: { 'STATE.READY_UP': 0.0645, 'STATE.FORM_UP': 0.03, 'STATE.G_FORM_SHIFT_UP': 0.0795, 'STATE.G_READY_SHIFT_UP': 0.0525 },
   },
+  'p6-kabine': {
+    text: 'P6 KI baut die Heimkabine zuerst (E3.41): Reihenfolge der Räume Heimkabine → Medizin → Kraftraum → VIP → Komfort → Presse (vorher Medizin → Kraftraum → Heimkabine); Sportbauten weiter nur mit Einmalgeld (T-08 F7)',
+    params: { 'AI_VENUE.ROOM_ORDER': ['homeLocker', 'medical', 'gym', 'vip', 'comfort', 'press'] },
+  },
   'p6-final': {
-    text: 'T-14 S3 Schritt 6 komplett: p6-alle-punkte + p6-wirkung (E3.34–E3.40)',
+    text: 'T-14 S3 Schritt 6 komplett: p6-alle-punkte + p6-wirkung + p6-kabine (E3.34–E3.41)',
     params: {
       'GRADES.REL.ON': true,
       'STATE.G_FORM_SHIFT_UP': 0.0795, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.0525, 'STATE.G_READY_SHIFT_DOWN': 0.017,
@@ -164,6 +168,7 @@ export const VARIANTEN: Record<string, Variante> = {
       'STATE.DEMAND_ON': true,
       'STATE.ABS_REF': 120,
       'STATE.READY_UP': 0.0645, 'STATE.FORM_UP': 0.03,
+      'AI_VENUE.ROOM_ORDER': ['homeLocker', 'medical', 'gym', 'vip', 'comfort', 'press'],
     },
   },
 
