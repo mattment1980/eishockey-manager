@@ -7,7 +7,7 @@
 import type { Fixture, Player, World } from '@ehm/schema';
 import {
   CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, staffLevel, clubOf, coachGrid, compOf, dayStrength, fitnessOf, freshOf, hasTrait,
-  isFillTemp, isTemp, leagueDemand, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
+  isFillTemp, isTemp, leagueDemand, moraleMiddle, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
 } from '@ehm/core';
 import { ZUSTAND_DEF } from './analyse.ts';
 
@@ -26,6 +26,8 @@ export type StateLg = {
    * der Nennstärke in Stufen `TOP_BINS`; längste Folge von Team-Spielen mit Moral ≥ TEAM_MOR_HI je Verein und Saison
    */
   team: { n: number; mor: number; form: number; fit: number; morHi: number; formHi: number; fitHi: number; bins: number[]; runs: number[]; tempo?: number };
+  /** E3.35/E3.41 zum Saisonende je Verein: Ø Moral-Mitte der Feldspieler (`moraleMiddle`) und Stufe der Heimkabine */
+  mitte?: number[]; locker?: number[];
   /** A23/A28: Tagesstärke minus Nennstärke der Aufstellung je Team-Spiel (Stärkepunkte) – [Anzahl, Summe] */
   gap: [number, number];
   /** A31: Zustand zum Saisonstart (alle Spieler im Kader); Chemie der Reihen und Paare der Aufstellung, Eingespieltheit der Systeme */
@@ -72,6 +74,7 @@ const blank = (): StateLg => ({
   dist: { n: 0, form: 0, formSq: 0, formHi: 0, formLo: 0, mor: 0, morSq: 0, morHi: 0, morLo: 0 },
   top: { teamGames: 0, gapTop: 0 },
   team: { n: 0, mor: 0, form: 0, fit: 0, morHi: 0, formHi: 0, fitHi: 0, bins: ZUSTAND_DEF.TOP_BINS.map(() => 0), runs: [], tempo: 0 },
+  mitte: [], locker: [],
   gap: [0, 0],
   start: { n: 0, morale: 0, form: 0, chem: 0, chemN: 0, fam: 0, famN: 0 },
   famPath: [NaN, NaN, NaN],
@@ -245,6 +248,13 @@ export function stateCollector(levels: number[]) {
     /** Saisonende (vor der Sommerpause): Beziehungen, Mittel, Wechselwünsche, Lager, Vielspieler, Fangquoten; Auswertung der Wochen */
     end(w: World, levelOf: (id: string) => number | undefined): Record<number, StateLg> {
       for (const r of morRun.values()) S[r.lv]?.team.runs.push(r.best);
+      for (const c of w.clubs) {
+        const lv = levelOf(c.id);
+        if (!c.matchplan || !lv || !S[lv]) continue;
+        const sk = squadOf(w, c.id).filter((p) => p.position !== 'G');
+        if (sk.length) (S[lv].mitte ??= []).push(sk.reduce((t, p) => t + moraleMiddle(w, p, c.id), 0) / sk.length);
+        (S[lv].locker ??= []).push(c.venue.facilities.homeLocker);
+      }
       const months = Math.max(1, (Date.parse(w.date) - Date.parse(start)) / 86400000 / 30.44);
       for (const lv of levels) S[lv].famPath[2] = avgFam(w, lv, levelOf);
       for (const c of w.clubs) {
