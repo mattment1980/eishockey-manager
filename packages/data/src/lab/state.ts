@@ -25,7 +25,7 @@ export type StateLg = {
    * Fitness (Kondition × Frische); Team-Spiele mit Moral ≥ TEAM_MOR_HI, Form ≥ TEAM_FORM_HI, Fitness ≥ TEAM_FIT_HI; Tagesstärke über
    * der Nennstärke in Stufen `TOP_BINS`; längste Folge von Team-Spielen mit Moral ≥ TEAM_MOR_HI je Verein und Saison
    */
-  team: { n: number; mor: number; form: number; fit: number; morHi: number; formHi: number; fitHi: number; bins: number[]; runs: number[] };
+  team: { n: number; mor: number; form: number; fit: number; morHi: number; formHi: number; fitHi: number; bins: number[]; runs: number[]; tempo?: number };
   /** A23/A28: Tagesstärke minus Nennstärke der Aufstellung je Team-Spiel (Stärkepunkte) – [Anzahl, Summe] */
   gap: [number, number];
   /** A31: Zustand zum Saisonstart (alle Spieler im Kader); Chemie der Reihen und Paare der Aufstellung, Eingespieltheit der Systeme */
@@ -71,7 +71,7 @@ const ACTION_IDS = new Set(RANDOM_EVENTS.filter((d) => !(d as { silent?: boolean
 const blank = (): StateLg => ({
   dist: { n: 0, form: 0, formSq: 0, formHi: 0, formLo: 0, mor: 0, morSq: 0, morHi: 0, morLo: 0 },
   top: { teamGames: 0, gapTop: 0 },
-  team: { n: 0, mor: 0, form: 0, fit: 0, morHi: 0, formHi: 0, fitHi: 0, bins: ZUSTAND_DEF.TOP_BINS.map(() => 0), runs: [] },
+  team: { n: 0, mor: 0, form: 0, fit: 0, morHi: 0, formHi: 0, fitHi: 0, bins: ZUSTAND_DEF.TOP_BINS.map(() => 0), runs: [], tempo: 0 },
   gap: [0, 0],
   start: { n: 0, morale: 0, form: 0, chem: 0, chemN: 0, fam: 0, famN: 0 },
   famPath: [NaN, NaN, NaN],
@@ -181,7 +181,7 @@ export function stateCollector(levels: number[]) {
           const avg = (g: (p: Player) => number) => dressed.reduce((t, p) => t + g(p), 0) / dressed.length;
           const mo = avg((p) => p.condition.morale), fo = avg((p) => p.condition.form), fi = avg((p) => fitnessOf(p.condition));
           const t = s.team;
-          t.n++; t.mor += mo; t.form += fo; t.fit += fi;
+          t.n++; t.mor += mo; t.form += fo; t.fit += fi; t.tempo = (t.tempo ?? 0) + avg((p) => p.skater.skating) / 10;
           if (mo >= Z.TEAM_MOR_HI) t.morHi++; if (fo >= Z.TEAM_FORM_HI) t.formHi++; if (fi - dem >= Z.TEAM_FIT_HI) t.fitHi++;
           const g = day.at(-1)! - nom.at(-1)!;
           Z.TOP_BINS.forEach((b, i) => { if (g >= b) t.bins[i]++; });

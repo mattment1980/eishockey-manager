@@ -144,6 +144,27 @@ export const VARIANTEN: Record<string, Variante> = {
       'STATE.DEMAND_ON': true,
       'STATE.ABS_REF': 120,
     },
+  },  'p6-wirkung': {
+    text: 'P6 Wirkung × 1,5 nach oben (E3.40): Bereitschaft top 4,3 → 6,45 %, Form top 2,0 → 3,0 %, Torhüter Form 0,053 → 0,0795, Bereitschaft 0,035 → 0,0525 (mit p3-torhueter); nach unten unverändert (E3.33). Topphase ≈ +0,75, alles top ≈ +1,9',
+    params: { 'STATE.READY_UP': 0.0645, 'STATE.FORM_UP': 0.03, 'STATE.G_FORM_SHIFT_UP': 0.0795, 'STATE.G_READY_SHIFT_UP': 0.0525 },
+  },
+  'p6-final': {
+    text: 'T-14 S3 Schritt 6 komplett: p6-alle-punkte + p6-wirkung (E3.34–E3.40)',
+    params: {
+      'GRADES.REL.ON': true,
+      'STATE.G_FORM_SHIFT_UP': 0.0795, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.0525, 'STATE.G_READY_SHIFT_DOWN': 0.017,
+      'K08.K_G': 0.1,
+      'REL.ROLE_ON': true, 'CABIN.DISLIKE_W': 8, 'CABIN.ENEMY_W': 16, 'CAMP.AI_ON': true,
+      'LAGE.RATE': { cabin: 0.6, lead: 0.5 }, 'LAGE.NEUTRAL': 0.3, 'LAGE.STRENGTH': 1 / 0.6, 'EVT.AI_P12.PRESS_GAP': 6,
+      'COND.DRAIN_PER_MIN': 1.0,
+      'MORALE_MIDDLE.BEST_W': 0.16, 'MORALE_MIDDLE.WORST_W': 0.24, 'MORALE_MIDDLE.COACH_W': 0.12, 'MORALE_MIDDLE.OUTSIDE_W': 0.08,
+      'ROOMS.LOCKER_MORALE': [-3, 0, 2.5, 5], 'MORALE_MIDDLE.ICE_MAX': 12, 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0.6, 'MORALE_MIDDLE.ICE_UP_MAX': 4,
+      'COND.FORM_REVERT': 0.04, 'COND.FORM_GRADE_K': 2.7,
+      'STATE.REF_FITNESS.top': 78,
+      'STATE.DEMAND_ON': true,
+      'STATE.ABS_REF': 120,
+      'STATE.READY_UP': 0.0645, 'STATE.FORM_UP': 0.03,
+    },
   },
 
   'p12-aus': {
