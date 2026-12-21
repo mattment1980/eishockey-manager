@@ -1,0 +1,351 @@
+p6-final → p7-fans-vorstand: 344 Zeilen
+{
+  'echt und relevant': 6,
+  'nicht unterscheidbar': 319,
+  'echt, aber klein': 7,
+  gleich: 12
+}
+Jahresüberschuss in % vom Umsatz · Liga 1 | 4,81 (rot) → 3,84 (rot) | -0,97 | 0/8 | echt und relevant
+Jahresüberschuss in % vom Umsatz · Liga 2 | 1,60 (grün) → 1,65 (grün) | 0,05 | 5/8 | nicht unterscheidbar
+Jahresüberschuss in % vom Umsatz · Liga 3 | 2,55 (grün) → 2,03 (grün) | -0,51 | 2/8 | nicht unterscheidbar
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) · Liga 1 | 60,71 (grün) → 60,87 (grün) | 0,17 | 5/8 | nicht unterscheidbar
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) · Liga 2 | 54,38 (gelb) → 54,48 (gelb) | 0,10 | 5/8 | nicht unterscheidbar
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) · Liga 3 | 48,45 (rot) → 48,22 (rot) | -0,23 | 1/8 | nicht unterscheidbar
+Gehaltsrahmen ausgeschöpft · Liga 1 | 85,00 (rot) → 86,12 (gelb) | 1,13 | 7/8 | echt, aber klein · Ampelwechsel
+Gehaltsrahmen ausgeschöpft · Liga 2 | 90,23 (grün) → 90,40 (grün) | 0,16 | 4/8 | nicht unterscheidbar
+Gehaltsrahmen ausgeschöpft · Liga 3 | 82,13 (rot) → 83,33 (rot) | 1,20 | 6/8 | nicht unterscheidbar
+Vereine mit Verlust in der Saison (Anteil) · Liga 1 | 39,73 (grün) → 42,86 (grün) | 3,12 | 6/8 | nicht unterscheidbar
+Vereine mit Verlust in der Saison (Anteil) · Liga 2 | 47,54 (grün) → 47,10 (grün) | -0,45 | 4/8 | nicht unterscheidbar
+Vereine mit Verlust in der Saison (Anteil) · Liga 3 | 49,76 (grün) → 54,45 (gelb) | 4,69 | 7/8 | echt, aber klein · Ampelwechsel
+Vereine mit Kontostand im Minus (Anteil) · Liga 1 | 0,67 (grün) → 1,12 (grün) | 0,45 | 2/8 | nicht unterscheidbar
+Vereine mit Kontostand im Minus (Anteil) · Liga 2 | 3,79 (grün) → 4,02 (grün) | 0,22 | 4/8 | nicht unterscheidbar
+Vereine mit Kontostand im Minus (Anteil) · Liga 3 | 8,77 (grün) → 9,86 (grün) | 1,08 | 4/8 | nicht unterscheidbar
+Tore pro Spiel · Liga 1 | 6,04 (grün) → 6,02 (grün) | -0,02 | 4/8 | nicht unterscheidbar
+Tore pro Spiel · Liga 2 | 6,03 (grün) → 6,01 (grün) | -0,02 | 5/8 | nicht unterscheidbar
+Tore pro Spiel · Liga 3 | 5,73 (grün) → 5,77 (grün) | 0,04 | 4/8 | nicht unterscheidbar
+Spiele mit 10+ Toren · Liga 1 | 9,37 (grün) → 9,32 (grün) | -0,05 | 3/8 | nicht unterscheidbar
+Spiele mit 10+ Toren · Liga 2 | 9,49 (grün) → 9,41 (grün) | -0,08 | 5/8 | nicht unterscheidbar
+Spiele mit 10+ Toren · Liga 3 | 7,22 (grün) → 7,49 (grün) | 0,26 | 4/8 | nicht unterscheidbar
+Spiele mit Verlängerung · Liga 1 | 21,80 (grün) → 21,12 (grün) | -0,68 | 2/8 | nicht unterscheidbar
+Spiele mit Verlängerung · Liga 2 | 20,49 (grün) → 21,02 (grün) | 0,54 | 6/8 | nicht unterscheidbar
+Spiele mit Verlängerung · Liga 3 | 21,92 (grün) → 21,63 (grün) | -0,29 | 2/8 | nicht unterscheidbar
+Heimsiege · Liga 1 | 55,20 (grün) → 55,98 (grün) | 0,78 | 7/8 | nicht unterscheidbar
+Heimsiege · Liga 2 | 55,44 (grün) → 56,53 (grün) | 1,08 | 6/8 | nicht unterscheidbar
+Heimsiege · Liga 3 | 55,83 (grün) → 55,51 (grün) | -0,32 | 2/8 | nicht unterscheidbar
+Spiele mit einem Tor Unterschied · Liga 1 | 46,19 (grün) → 44,80 (grün) | -1,38 | 1/8 | nicht unterscheidbar
+Spiele mit einem Tor Unterschied · Liga 2 | 44,55 (grün) → 44,44 (grün) | -0,10 | 4/8 | nicht unterscheidbar
+Spiele mit einem Tor Unterschied · Liga 3 | 46,01 (grün) → 45,24 (grün) | -0,77 | 1/8 | nicht unterscheidbar
+Spiele mit 3+ Toren Unterschied · Liga 1 | 32,42 (gelb) → 34,12 (grün) | 1,70 | 6/8 | nicht unterscheidbar · Ampelwechsel
+Spiele mit 3+ Toren Unterschied · Liga 2 | 33,39 (grün) → 33,51 (grün) | 0,12 | 3/8 | nicht unterscheidbar
+Spiele mit 3+ Toren Unterschied · Liga 3 | 32,78 (gelb) → 33,22 (grün) | 0,43 | 4/8 | nicht unterscheidbar · Ampelwechsel
+Torhüter mit 6+ Gegentoren · Liga 1 | 7,38 (grün) → 7,54 (grün) | 0,16 | 3/8 | nicht unterscheidbar
+Torhüter mit 6+ Gegentoren · Liga 2 | 7,10 (grün) → 7,09 (grün) | -0,01 | 5/8 | nicht unterscheidbar
+Torhüter mit 6+ Gegentoren · Liga 3 | 6,36 (grün) → 6,49 (grün) | 0,13 | 6/8 | nicht unterscheidbar
+Torhüterwechsel · Liga 1 | 10,89 (grün) → 11,33 (grün) | 0,44 | 6/8 | nicht unterscheidbar
+Torhüterwechsel · Liga 2 | 11,14 (grün) → 11,09 (grün) | -0,06 | 4/8 | nicht unterscheidbar
+Torhüterwechsel · Liga 3 | 9,52 (grün) → 9,98 (grün) | 0,46 | 6/8 | nicht unterscheidbar
+Fangquote der Torhüter (Ligaschnitt) · Liga 1 | 90,12 (gelb) → 90,16 (gelb) | 0,04 | 5/8 | nicht unterscheidbar
+Fangquote der Torhüter (Ligaschnitt) · Liga 2 | 90,24 (grün) → 90,26 (grün) | 0,02 | 4/8 | nicht unterscheidbar
+Fangquote der Torhüter (Ligaschnitt) · Liga 3 | 90,50 (grün) → 90,40 (grün) | -0,10 | 2/8 | nicht unterscheidbar
+Siegchance bei +1 Stärkepunkt · Liga 1 | 63,46 (gelb) → 64,52 (grün) | 0,95 | 6/8 | nicht unterscheidbar · Ampelwechsel
+Siegchance bei +1 Stärkepunkt · Liga 2 | 63,99 (gelb) → 63,87 (gelb) | -0,08 | 4/8 | nicht unterscheidbar
+Siegchance bei +1 Stärkepunkt · Liga 3 | 64,85 (grün) → 65,00 (grün) | 0,21 | 5/8 | nicht unterscheidbar
+Siegchance bei +3 Stärkepunkten · Liga 1 | 83,97 (gelb) → 85,75 (grün) | 1,48 | 6/8 | nicht unterscheidbar · Ampelwechsel
+Siegchance bei +3 Stärkepunkten · Liga 2 | 84,87 (gelb) → 84,67 (gelb) | -0,22 | 4/8 | nicht unterscheidbar
+Siegchance bei +3 Stärkepunkten · Liga 3 | 86,26 (grün) → 86,50 (grün) | 0,45 | 5/8 | nicht unterscheidbar
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) · Liga 1 | 80,18 (gelb) → 82,42 (gelb) | 2,25 | 6/8 | nicht unterscheidbar
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) · Liga 2 | 77,54 (grün) → 77,34 (grün) | -0,20 | 4/8 | nicht unterscheidbar
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) · Liga 3 | 79,00 (grün) → 79,59 (grün) | 0,59 | 3/8 | nicht unterscheidbar
+Top 4 gegen Bottom 4: Anteil Verlängerung · Liga 1 | 17,14 (grün) → 17,04 (grün) | -0,10 | 3/8 | nicht unterscheidbar
+Top 4 gegen Bottom 4: Anteil Verlängerung · Liga 2 | 17,04 (grün) → 16,55 (grün) | -0,49 | 4/8 | nicht unterscheidbar
+Top 4 gegen Bottom 4: Anteil Verlängerung · Liga 3 | 18,26 (grün) → 17,29 (grün) | -0,98 | 2/8 | nicht unterscheidbar
+Verschiedene Meister in 10 Saisons · Liga 1 | 2,75 (gelb) → 2,38 (gelb) | -0,38 | 1/8 | nicht unterscheidbar
+Verschiedene Meister in 10 Saisons · Liga 2 | 3,88 (gelb) → 3,88 (gelb) | 0,00 | 1/8 | nicht unterscheidbar
+Verschiedene Meister in 10 Saisons · Liga 3 | 4,00 (grün) → 3,63 (gelb) | -0,38 | 0/8 | nicht unterscheidbar · Ampelwechsel
+Punkte/Spiel: Erster minus Letzter · Liga 1 | 1,39 (grün) → 1,45 (grün) | 0,06 | 4/8 | nicht unterscheidbar
+Punkte/Spiel: Erster minus Letzter · Liga 2 | 1,30 (grün) → 1,28 (grün) | -0,02 | 4/8 | nicht unterscheidbar
+Punkte/Spiel: Erster minus Letzter · Liga 3 | 1,62 (gelb) → 1,70 (gelb) | 0,09 | 5/8 | nicht unterscheidbar
+Aufsteiger hält die Klasse · Liga 1 | 75,00 (grün) → 62,50 (grün) | -12,50 | 2/8 | nicht unterscheidbar
+Aufsteiger hält die Klasse · Liga 2 | 83,33 (grün) → 70,83 (grün) | -12,50 | 2/8 | nicht unterscheidbar
+Stärke-Drift über die Saisons (letzte minus erste) · Liga 1 | -0,05 (grün) → -0,11 (grün) | -0,05 | 3/8 | nicht unterscheidbar
+Stärke-Drift über die Saisons (letzte minus erste) · Liga 2 | 0,47 (grün) → 0,47 (grün) | 0,00 | 3/8 | nicht unterscheidbar
+Stärke-Drift über die Saisons (letzte minus erste) · Liga 3 | 0,40 (grün) → 0,42 (grün) | 0,02 | 4/8 | nicht unterscheidbar
+Durchschnittsstärke der Liga · Liga 1 | 12,50 (Info) → 12,47 (Info) | -0,03 | 1/8 | nicht unterscheidbar
+Durchschnittsstärke der Liga · Liga 2 | 10,28 (Info) → 10,26 (Info) | -0,01 | 3/8 | nicht unterscheidbar
+Durchschnittsstärke der Liga · Liga 3 | 8,65 (Info) → 8,65 (Info) | 0,00 | 3/8 | nicht unterscheidbar
+Verletzungen pro Team und Saison · Liga 1 | 20,47 (grün) → 20,72 (grün) | 0,25 | 6/8 | nicht unterscheidbar
+Verletzungen pro Team und Saison · Liga 2 | 23,76 (grün) → 23,83 (grün) | 0,08 | 5/8 | nicht unterscheidbar
+Verletzungen pro Team und Saison · Liga 3 | 24,39 (grün) → 24,43 (grün) | 0,04 | 4/8 | nicht unterscheidbar
+P-25 Fitness am Spieltag (Kondition × Frische) · Liga 1 | 72,48 (grün) → 72,45 (grün) | -0,03 | 4/8 | nicht unterscheidbar
+P-25 Fitness am Spieltag (Kondition × Frische) · Liga 2 | 67,85 (gelb) → 67,72 (gelb) | -0,13 | 1/8 | nicht unterscheidbar
+P-25 Fitness am Spieltag (Kondition × Frische) · Liga 3 | 65,24 (grün) → 65,20 (grün) | -0,04 | 1/8 | nicht unterscheidbar
+P-25 Frische am Spieltag (Ø) · Liga 1 | 90,78 (grün) → 90,77 (grün) | -0,01 | 3/8 | nicht unterscheidbar
+P-25 Frische am Spieltag (Ø) · Liga 2 | 88,50 (grün) → 88,43 (grün) | -0,08 | 1/8 | nicht unterscheidbar
+P-25 Frische am Spieltag (Ø) · Liga 3 | 87,60 (gelb) → 87,59 (gelb) | -0,01 | 4/8 | nicht unterscheidbar
+P-25 Zuspitzen: Frische über dem Saisonschnitt · Liga 1 | 2,04 (grün) → 2,08 (grün) | 0,04 | 4/8 | nicht unterscheidbar
+P-25 Zuspitzen: Frische über dem Saisonschnitt · Liga 2 | 0,16 (rot) → 0,11 (rot) | -0,07 | 4/8 | nicht unterscheidbar
+P-25 Zuspitzen: Frische über dem Saisonschnitt · Liga 3 | 0,17 (rot) → 0,16 (rot) | -0,01 | 5/8 | nicht unterscheidbar
+P-25 Aufgestellte mit Frische im roten Bereich · Liga 1 | 2,02 (grün) → 2,01 (grün) | -0,01 | 3/8 | nicht unterscheidbar
+P-25 Aufgestellte mit Frische im roten Bereich · Liga 2 | 5,73 (gelb) → 5,84 (gelb) | 0,11 | 5/8 | nicht unterscheidbar
+P-25 Aufgestellte mit Frische im roten Bereich · Liga 3 | 7,90 (rot) → 8,09 (rot) | 0,19 | 6/8 | nicht unterscheidbar
+P-25 Kondition im März · Liga 1 | 77,15 (gelb) → 77,10 (gelb) | -0,05 | 2/8 | nicht unterscheidbar
+P-25 Kondition im März · Liga 2 | 73,96 (gelb) → 73,89 (gelb) | -0,07 | 2/8 | nicht unterscheidbar
+P-25 Kondition im März · Liga 3 | 71,59 (gelb) → 71,55 (gelb) | -0,04 | 1/8 | nicht unterscheidbar
+P-25 Verletzte je Team gleichzeitig · Liga 1 | 1,23 (grün) → 1,27 (grün) | 0,03 | 5/8 | nicht unterscheidbar
+P-25 Verletzte je Team gleichzeitig · Liga 2 | 1,60 (grün) → 1,62 (grün) | 0,02 | 5/8 | nicht unterscheidbar
+P-25 Verletzte je Team gleichzeitig · Liga 3 | 1,76 (grün) → 1,79 (grün) | 0,03 | 5/8 | nicht unterscheidbar
+P-25 Spieltage mit vier und mehr Verletzten · Liga 1 | 4,69 (grün) → 4,76 (grün) | 0,07 | 4/8 | nicht unterscheidbar
+P-25 Spieltage mit vier und mehr Verletzten · Liga 2 | 8,25 (grün) → 8,97 (grün) | 0,72 | 6/8 | nicht unterscheidbar
+P-25 Spieltage mit vier und mehr Verletzten · Liga 3 | 11,16 (grün) → 11,71 (grün) | 0,55 | 5/8 | nicht unterscheidbar
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein · Liga 1 | 31,37 (grün) → 30,83 (grün) | -0,54 | 2/8 | nicht unterscheidbar
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein · Liga 2 | 32,19 (grün) → 32,34 (grün) | 0,15 | 4/8 | nicht unterscheidbar
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein · Liga 3 | 33,46 (grün) → 33,39 (grün) | -0,07 | 2/8 | nicht unterscheidbar
+Schussversuche je Team und Spiel · Liga 1 | 51,84 (grün) → 51,82 (grün) | -0,02 | 4/8 | nicht unterscheidbar
+Schussversuche je Team und Spiel · Liga 2 | 52,51 (grün) → 52,59 (grün) | 0,07 | 5/8 | nicht unterscheidbar
+Schussversuche je Team und Spiel · Liga 3 | 50,90 (grün) → 50,69 (grün) | -0,21 | 3/8 | nicht unterscheidbar
+Schüsse aufs Tor je Team und Spiel · Liga 1 | 29,51 (grün) → 29,44 (grün) | -0,07 | 5/8 | nicht unterscheidbar
+Schüsse aufs Tor je Team und Spiel · Liga 2 | 29,64 (gelb) → 29,68 (gelb) | 0,04 | 5/8 | nicht unterscheidbar
+Schüsse aufs Tor je Team und Spiel · Liga 3 | 28,98 (gelb) → 28,85 (gelb) | -0,13 | 2/8 | nicht unterscheidbar
+Anteil aufs Tor an den Schussversuchen · Liga 1 | 56,94 (grün) → 56,82 (grün) | -0,12 | 2/8 | nicht unterscheidbar
+Anteil aufs Tor an den Schussversuchen · Liga 2 | 56,45 (grün) → 56,45 (grün) | -0,01 | 4/8 | nicht unterscheidbar
+Anteil aufs Tor an den Schussversuchen · Liga 3 | 56,94 (grün) → 56,93 (grün) | -0,01 | 5/8 | nicht unterscheidbar
+Geblockte Schüsse je Team und Spiel · Liga 1 | 8,93 (gelb) → 9,08 (grün) | 0,15 | 6/8 | nicht unterscheidbar · Ampelwechsel
+Geblockte Schüsse je Team und Spiel · Liga 2 | 9,34 (grün) → 9,31 (grün) | -0,03 | 2/8 | nicht unterscheidbar
+Geblockte Schüsse je Team und Spiel · Liga 3 | 8,56 (gelb) → 8,54 (gelb) | -0,02 | 4/8 | nicht unterscheidbar
+Schussquote · Liga 1 | 10,30 (grün) → 10,27 (grün) | -0,03 | 3/8 | nicht unterscheidbar
+Schussquote · Liga 2 | 10,20 (grün) → 10,15 (grün) | -0,05 | 4/8 | nicht unterscheidbar
+Schussquote · Liga 3 | 9,91 (grün) → 10,01 (grün) | 0,10 | 6/8 | nicht unterscheidbar
+Kleine Strafen je Team und Spiel · Liga 1 | 3,26 (gelb) → 3,21 (gelb) | -0,04 | 4/8 | nicht unterscheidbar
+Kleine Strafen je Team und Spiel · Liga 2 | 3,15 (gelb) → 3,06 (rot) | -0,09 | 2/8 | nicht unterscheidbar · Ampelwechsel
+Kleine Strafen je Team und Spiel · Liga 3 | 3,31 (gelb) → 3,46 (gelb) | 0,14 | 7/8 | echt und relevant
+Überzahl-Gelegenheiten je Team und Spiel · Liga 1 | 3,23 (grün) → 3,18 (grün) | -0,04 | 4/8 | nicht unterscheidbar
+Überzahl-Gelegenheiten je Team und Spiel · Liga 2 | 3,12 (grün) → 3,03 (gelb) | -0,09 | 3/8 | nicht unterscheidbar · Ampelwechsel
+Überzahl-Gelegenheiten je Team und Spiel · Liga 3 | 3,28 (grün) → 3,43 (gelb) | 0,14 | 7/8 | echt und relevant · Ampelwechsel
+Überzahlquote (Liga) · Liga 1 | 19,86 (grün) → 20,02 (grün) | 0,16 | 5/8 | nicht unterscheidbar
+Überzahlquote (Liga) · Liga 2 | 19,85 (grün) → 19,66 (grün) | -0,20 | 5/8 | nicht unterscheidbar
+Überzahlquote (Liga) · Liga 3 | 18,94 (gelb) → 18,85 (gelb) | -0,09 | 4/8 | nicht unterscheidbar
+Anteil Überzahltore an allen Toren · Liga 1 | 21,09 (grün) → 21,07 (grün) | -0,02 | 3/8 | nicht unterscheidbar
+Anteil Überzahltore an allen Toren · Liga 2 | 20,50 (grün) → 19,77 (gelb) | -0,74 | 3/8 | nicht unterscheidbar · Ampelwechsel
+Anteil Überzahltore an allen Toren · Liga 3 | 21,65 (grün) → 22,36 (grün) | 0,71 | 7/8 | nicht unterscheidbar
+Vorlagen je Tor · Liga 1 | 1,60 (gelb) → 1,61 (gelb) | 0,00 | 6/8 | nicht unterscheidbar
+Vorlagen je Tor · Liga 2 | 1,61 (gelb) → 1,60 (gelb) | -0,00 | 2/8 | nicht unterscheidbar
+Vorlagen je Tor · Liga 3 | 1,61 (gelb) → 1,61 (gelb) | 0,00 | 4/8 | nicht unterscheidbar
+Anteil der Tore von Verteidigern · Liga 1 | 15,84 (grün) → 16,09 (grün) | 0,26 | 7/8 | nicht unterscheidbar
+Anteil der Tore von Verteidigern · Liga 2 | 16,62 (gelb) → 16,40 (gelb) | -0,21 | 4/8 | nicht unterscheidbar
+Anteil der Tore von Verteidigern · Liga 3 | 15,60 (grün) → 15,70 (grün) | 0,10 | 4/8 | nicht unterscheidbar
+Topscorer, Punkte (52 Spiele) · Liga 1 | 74,41 (grün) → 78,75 (gelb) | 4,34 | 6/8 | nicht unterscheidbar · Ampelwechsel
+Topscorer, Punkte (52 Spiele) · Liga 2 | 74,84 (grün) → 74,44 (grün) | -0,41 | 3/8 | nicht unterscheidbar
+Topscorer, Punkte (52 Spiele) · Liga 3 | 72,93 (grün) → 73,92 (grün) | 0,99 | 4/8 | nicht unterscheidbar
+Ø Punkte der Top 10 (52 Spiele) · Liga 1 | 60,62 (rot) → 62,06 (rot) | 1,45 | 6/8 | nicht unterscheidbar
+Ø Punkte der Top 10 (52 Spiele) · Liga 2 | 59,56 (grün) → 59,31 (grün) | -0,25 | 4/8 | nicht unterscheidbar
+Ø Punkte der Top 10 (52 Spiele) · Liga 3 | 55,88 (gelb) → 56,24 (gelb) | 0,36 | 3/8 | nicht unterscheidbar
+Spieler mit 50+ Punkten (14 Teams) · Liga 1 | 14,63 (rot) → 13,28 (rot) | -1,34 | 2/8 | nicht unterscheidbar
+Spieler mit 50+ Punkten (14 Teams) · Liga 2 | 11,91 (grün) → 11,63 (grün) | -0,28 | 5/8 | nicht unterscheidbar
+Spieler mit 50+ Punkten (14 Teams) · Liga 3 | 8,25 (grün) → 8,33 (grün) | 0,08 | 5/8 | nicht unterscheidbar
+Spieler mit 40+ Punkten (14 Teams) · Liga 1 | 31,78 (gelb) → 31,16 (gelb) | -0,63 | 3/8 | nicht unterscheidbar
+Spieler mit 40+ Punkten (14 Teams) · Liga 2 | 29,50 (grün) → 27,25 (gelb) | -2,25 | 2/8 | nicht unterscheidbar · Ampelwechsel
+Spieler mit 40+ Punkten (14 Teams) · Liga 3 | 21,72 (rot) → 22,96 (rot) | 1,24 | 5/8 | nicht unterscheidbar
+Torjäger, Tore (52 Spiele) · Liga 1 | 36,31 (grün) → 35,53 (grün) | -0,78 | 2/8 | nicht unterscheidbar
+Torjäger, Tore (52 Spiele) · Liga 2 | 35,81 (grün) → 35,63 (grün) | -0,19 | 3/8 | nicht unterscheidbar
+Torjäger, Tore (52 Spiele) · Liga 3 | 35,30 (grün) → 35,61 (grün) | 0,31 | 4/8 | nicht unterscheidbar
+Spieler mit 20+ Toren (14 Teams) · Liga 1 | 22,34 (rot) → 21,75 (rot) | -0,59 | 5/8 | nicht unterscheidbar
+Spieler mit 20+ Toren (14 Teams) · Liga 2 | 19,53 (grün) → 19,03 (grün) | -0,50 | 3/8 | nicht unterscheidbar
+Spieler mit 20+ Toren (14 Teams) · Liga 3 | 15,71 (rot) → 16,93 (gelb) | 1,23 | 6/8 | nicht unterscheidbar · Ampelwechsel
+Bester Verteidiger, Punkte (52 Spiele) · Liga 1 | 48,03 (grün) → 50,88 (gelb) | 2,84 | 5/8 | nicht unterscheidbar · Ampelwechsel
+Bester Verteidiger, Punkte (52 Spiele) · Liga 2 | 50,25 (grün) → 50,28 (grün) | 0,03 | 4/8 | nicht unterscheidbar
+Bester Verteidiger, Punkte (52 Spiele) · Liga 3 | 43,63 (gelb) → 44,94 (grün) | 1,31 | 5/8 | nicht unterscheidbar · Ampelwechsel
+Spiele mit Penaltyschießen · Liga 1 | 9,37 (grün) → 8,89 (grün) | -0,47 | 2/8 | nicht unterscheidbar
+Spiele mit Penaltyschießen · Liga 2 | 9,34 (grün) → 9,19 (grün) | -0,15 | 4/8 | nicht unterscheidbar
+Spiele mit Penaltyschießen · Liga 3 | 10,02 (gelb) → 9,70 (grün) | -0,32 | 3/8 | nicht unterscheidbar · Ampelwechsel
+Bullys je Spiel · Liga 1 | 58,66 (grün) → 58,65 (grün) | -0,01 | 5/8 | nicht unterscheidbar
+Bullys je Spiel · Liga 2 | 59,47 (grün) → 59,54 (grün) | 0,07 | 5/8 | nicht unterscheidbar
+Bullys je Spiel · Liga 3 | 58,00 (grün) → 57,73 (grün) | -0,28 | 2/8 | nicht unterscheidbar
+Zu-null-Spiele (Anteil Torhüter-Spiele) · Liga 1 | 6,01 (gelb) → 6,25 (gelb) | 0,23 | 5/8 | nicht unterscheidbar
+Zu-null-Spiele (Anteil Torhüter-Spiele) · Liga 2 | 6,21 (grün) → 6,25 (grün) | 0,03 | 5/8 | nicht unterscheidbar
+Zu-null-Spiele (Anteil Torhüter-Spiele) · Liga 3 | 7,23 (gelb) → 6,88 (grün) | -0,35 | 3/8 | nicht unterscheidbar · Ampelwechsel
+Eiszeit Stürmer, Ø der Top 3 (min) · Liga 1 | 22,80 (gelb) → 22,76 (gelb) | -0,04 | 4/8 | nicht unterscheidbar
+Eiszeit Stürmer, Ø der Top 3 (min) · Liga 2 | 23,09 (grün) → 23,01 (grün) | -0,08 | 3/8 | nicht unterscheidbar
+Eiszeit Stürmer, Ø der Top 3 (min) · Liga 3 | 23,06 (grün) → 23,28 (grün) | 0,22 | 7/8 | echt, aber klein
+Eiszeit Stürmer, Median ab 40 Spielen (min) · Liga 1 | 15,09 (Info) → 15,19 (Info) | 0,10 | 6/8 | nicht unterscheidbar
+Eiszeit Stürmer, Median ab 40 Spielen (min) · Liga 2 | 15,23 (Info) → 15,32 (Info) | 0,08 | 5/8 | nicht unterscheidbar
+Eiszeit Stürmer, Median ab 40 Spielen (min) · Liga 3 | 15,06 (Info) → 15,01 (Info) | -0,05 | 4/8 | nicht unterscheidbar
+Eiszeit Verteidiger, Ø der Top 3 (min) · Liga 1 | 25,87 (grün) → 25,93 (grün) | 0,06 | 4/8 | nicht unterscheidbar
+Eiszeit Verteidiger, Ø der Top 3 (min) · Liga 2 | 25,86 (grün) → 25,81 (grün) | -0,05 | 3/8 | nicht unterscheidbar
+Eiszeit Verteidiger, Ø der Top 3 (min) · Liga 3 | 25,92 (grün) → 26,00 (grün) | 0,08 | 3/8 | nicht unterscheidbar
+Eiszeit Verteidiger, Median ab 40 Spielen (min) · Liga 1 | 21,14 (Info) → 21,35 (Info) | 0,22 | 7/8 | nicht unterscheidbar
+Eiszeit Verteidiger, Median ab 40 Spielen (min) · Liga 2 | 20,86 (Info) → 20,81 (Info) | -0,05 | 2/8 | nicht unterscheidbar
+Eiszeit Verteidiger, Median ab 40 Spielen (min) · Liga 3 | 20,74 (Info) → 20,75 (Info) | 0,02 | 4/8 | nicht unterscheidbar
+Auslastung der Heimspiele · Liga 1 | 90,38 (rot) → 89,62 (gelb) | -0,76 | 0/8 | echt, aber klein · Ampelwechsel
+Auslastung der Heimspiele · Liga 2 | 85,41 (gelb) → 82,97 (gelb) | -2,44 | 0/8 | echt und relevant
+Auslastung der Heimspiele · Liga 3 | 77,78 (gelb) → 77,00 (gelb) | -0,78 | 1/8 | echt, aber klein
+Sanierungsfälle pro Sommer (Ø / max.) · alle Ligen | 0,19 (grün) → 0,22 (grün) | 0,03 | 3/8 | nicht unterscheidbar
+Insolvenzen pro Welt (je 10 Saisons) · alle Ligen | 0,94 (grün) → 1,88 (gelb) | 0,94 | 2/8 | nicht unterscheidbar · Ampelwechsel
+Ø Gehalt bei Stärke 8,5–9,5 (T€) · Liga 1 | 24,84 (Info) → 24,96 (Info) | 0,12 | 5/8 | nicht unterscheidbar
+Ø Gehalt bei Stärke 8,5–9,5 (T€) · Liga 2 | 27,95 (Info) → 27,99 (Info) | 0,05 | 3/8 | nicht unterscheidbar
+Ø Gehalt bei Stärke 8,5–9,5 (T€) · Liga 3 | 25,70 (Info) → 25,35 (Info) | -0,35 | 1/8 | nicht unterscheidbar
+Weltschnitt der Stärke: letzte minus erste Saison · alle Ligen | 0,34 (gelb) → 0,35 (gelb) | 0,01 | 5/8 | nicht unterscheidbar
+Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer · alle Ligen | 2,06 (Info) → 2,41 (Info) | 0,34 | 4/8 | nicht unterscheidbar
+Vereinslose ab Stärke 11 zum Saisonstart · alle Ligen | 15,81 (Info) → 18,38 (Info) | 2,56 | 5/8 | nicht unterscheidbar
+Checks je Team und Spiel · Liga 1 | 16,89 (Info) → 16,79 (Info) | -0,10 | 4/8 | nicht unterscheidbar
+xG je Team und Spiel · Liga 1 | 3,02 (Info) → 3,00 (Info) | -0,02 | 4/8 | nicht unterscheidbar
+Puckverluste je Team und Spiel · Liga 1 | 40,17 (Info) → 40,34 (Info) | 0,17 | 6/8 | nicht unterscheidbar
+Puckgewinne je Team und Spiel · Liga 1 | 40,17 (Info) → 40,34 (Info) | 0,17 | 6/8 | nicht unterscheidbar
+Breakout sauber · Liga 1 | 43,76 (Info) → 43,76 (Info) | 0,00 | 4/8 | nicht unterscheidbar
+Kontrollierte Eintritte je Team und Spiel · Liga 1 | 38,92 (Info) → 39,10 (Info) | 0,19 | 5/8 | nicht unterscheidbar
+Kontrollierte Eintritte erfolgreich · Liga 1 | 48,06 (Info) → 47,77 (Info) | -0,29 | 3/8 | nicht unterscheidbar
+Dump-ins je Team und Spiel · Liga 1 | 36,84 (Info) → 36,81 (Info) | -0,03 | 4/8 | nicht unterscheidbar
+Dump-ins zurückerobert · Liga 1 | 58,97 (Info) → 59,12 (Info) | 0,15 | 4/8 | nicht unterscheidbar
+Zeit in der Angriffszone je Team (min) · Liga 1 | 12,10 (Info) → 12,08 (Info) | -0,02 | 4/8 | nicht unterscheidbar
+Anteil Tore 1. Drittel · Liga 1 | 30,97 (Info) → 30,81 (Info) | -0,16 | 3/8 | nicht unterscheidbar
+Anteil Tore 2. Drittel · Liga 1 | 30,75 (Info) → 30,70 (Info) | -0,05 | 4/8 | nicht unterscheidbar
+Anteil Tore 3. Drittel · Liga 1 | 36,24 (Info) → 36,52 (Info) | 0,29 | 5/8 | nicht unterscheidbar
+Anteil Tore Verlängerung · Liga 1 | 2,05 (Info) → 1,97 (Info) | -0,08 | 4/8 | nicht unterscheidbar
+Tore ins leere Tor je Spiel · Liga 1 | 0,27 (Info) → 0,27 (Info) | 0,01 | 6/8 | nicht unterscheidbar
+Große Strafen je Team und Spiel · Liga 1 | 0,06 (Info) → 0,06 (Info) | 0,00 | 6/8 | nicht unterscheidbar
+Unterzahltore je Team und Spiel · Liga 1 | 0,11 (Info) → 0,10 (Info) | -0,00 | 3/8 | nicht unterscheidbar
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) · Liga 1 | 12,55 (Info) → 11,92 (Info) | -0,63 | 2/8 | nicht unterscheidbar
+Trefferquote im Penaltyschießen · Liga 1 | 35,48 (Info) → 36,30 (Info) | 0,82 | 5/8 | nicht unterscheidbar
+Auszeiten je Spiel · Liga 1 | 0,66 (Info) → 0,66 (Info) | 0,01 | 4/8 | nicht unterscheidbar
+Anteil Tore 1. Reihe (5 gegen 5) · Liga 1 | 37,26 (Info) → 37,50 (Info) | 0,24 | 5/8 | nicht unterscheidbar
+Anteil Tore 2. Reihe · Liga 1 | 29,72 (Info) → 29,64 (Info) | -0,09 | 4/8 | nicht unterscheidbar
+Anteil Tore 3. Reihe · Liga 1 | 20,37 (Info) → 20,57 (Info) | 0,20 | 5/8 | nicht unterscheidbar
+Anteil Tore 4. Reihe · Liga 1 | 12,65 (Info) → 12,30 (Info) | -0,36 | 2/8 | nicht unterscheidbar
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min · Liga 1 | 8,88 (Info) → 9,10 (Info) | 0,21 | 5/8 | nicht unterscheidbar
+Momentum: nach einem Tor trifft der Gegner binnen 2 min · Liga 1 | 8,79 (Info) → 8,78 (Info) | -0,01 | 3/8 | nicht unterscheidbar
+Momentum: Erwartung aus der Torrate (2 min) · Liga 1 | 9,63 (Info) → 9,58 (Info) | -0,05 | 4/8 | nicht unterscheidbar
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) · Liga 1 | 0,00 (grün) → 0,00 (grün) | 0,00 | 0/8 | gleich
+Checks je Team und Spiel · Liga 2 | 15,32 (Info) → 14,90 (Info) | -0,42 | 3/8 | nicht unterscheidbar
+xG je Team und Spiel · Liga 2 | 3,01 (Info) → 3,01 (Info) | -0,00 | 4/8 | nicht unterscheidbar
+Puckverluste je Team und Spiel · Liga 2 | 41,43 (Info) → 41,83 (Info) | 0,39 | 5/8 | nicht unterscheidbar
+Puckgewinne je Team und Spiel · Liga 2 | 41,43 (Info) → 41,83 (Info) | 0,39 | 5/8 | nicht unterscheidbar
+Breakout sauber · Liga 2 | 44,97 (Info) → 45,19 (Info) | 0,22 | 5/8 | nicht unterscheidbar
+Kontrollierte Eintritte je Team und Spiel · Liga 2 | 44,24 (Info) → 46,44 (Info) | 2,20 | 5/8 | nicht unterscheidbar
+Kontrollierte Eintritte erfolgreich · Liga 2 | 46,41 (Info) → 46,48 (Info) | 0,07 | 4/8 | nicht unterscheidbar
+Dump-ins je Team und Spiel · Liga 2 | 35,13 (Info) → 34,24 (Info) | -0,89 | 2/8 | nicht unterscheidbar
+Dump-ins zurückerobert · Liga 2 | 58,74 (Info) → 57,53 (Info) | -1,20 | 2/8 | nicht unterscheidbar
+Zeit in der Angriffszone je Team (min) · Liga 2 | 11,87 (Info) → 11,84 (Info) | -0,03 | 4/8 | nicht unterscheidbar
+Anteil Tore 1. Drittel · Liga 2 | 30,37 (Info) → 30,31 (Info) | -0,06 | 4/8 | nicht unterscheidbar
+Anteil Tore 2. Drittel · Liga 2 | 30,89 (Info) → 31,12 (Info) | 0,23 | 6/8 | nicht unterscheidbar
+Anteil Tore 3. Drittel · Liga 2 | 36,92 (Info) → 36,60 (Info) | -0,32 | 3/8 | nicht unterscheidbar
+Anteil Tore Verlängerung · Liga 2 | 1,82 (Info) → 1,97 (Info) | 0,15 | 6/8 | nicht unterscheidbar
+Tore ins leere Tor je Spiel · Liga 2 | 0,29 (Info) → 0,28 (Info) | -0,01 | 2/8 | nicht unterscheidbar
+Große Strafen je Team und Spiel · Liga 2 | 0,06 (Info) → 0,05 (Info) | -0,00 | 3/8 | nicht unterscheidbar
+Unterzahltore je Team und Spiel · Liga 2 | 0,10 (Info) → 0,10 (Info) | -0,00 | 3/8 | nicht unterscheidbar
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) · Liga 2 | 11,64 (Info) → 11,75 (Info) | 0,11 | 3/8 | nicht unterscheidbar
+Trefferquote im Penaltyschießen · Liga 2 | 35,69 (Info) → 35,82 (Info) | 0,12 | 4/8 | nicht unterscheidbar
+Auszeiten je Spiel · Liga 2 | 0,66 (Info) → 0,66 (Info) | -0,01 | 4/8 | nicht unterscheidbar
+Anteil Tore 1. Reihe (5 gegen 5) · Liga 2 | 37,34 (Info) → 37,05 (Info) | -0,29 | 4/8 | nicht unterscheidbar
+Anteil Tore 2. Reihe · Liga 2 | 29,30 (Info) → 29,33 (Info) | 0,02 | 4/8 | nicht unterscheidbar
+Anteil Tore 3. Reihe · Liga 2 | 20,68 (Info) → 20,64 (Info) | -0,04 | 4/8 | nicht unterscheidbar
+Anteil Tore 4. Reihe · Liga 2 | 12,68 (Info) → 12,98 (Info) | 0,30 | 6/8 | nicht unterscheidbar
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min · Liga 2 | 9,01 (Info) → 9,13 (Info) | 0,12 | 5/8 | nicht unterscheidbar
+Momentum: nach einem Tor trifft der Gegner binnen 2 min · Liga 2 | 8,75 (Info) → 8,74 (Info) | -0,01 | 5/8 | nicht unterscheidbar
+Momentum: Erwartung aus der Torrate (2 min) · Liga 2 | 9,59 (Info) → 9,56 (Info) | -0,03 | 5/8 | nicht unterscheidbar
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) · Liga 2 | 0,00 (grün) → 0,00 (grün) | 0,00 | 0/8 | gleich
+Checks je Team und Spiel · Liga 3 | 16,17 (Info) → 16,72 (Info) | 0,55 | 7/8 | echt und relevant
+xG je Team und Spiel · Liga 3 | 2,90 (Info) → 2,89 (Info) | -0,01 | 3/8 | nicht unterscheidbar
+Puckverluste je Team und Spiel · Liga 3 | 39,71 (Info) → 39,15 (Info) | -0,56 | 3/8 | nicht unterscheidbar
+Puckgewinne je Team und Spiel · Liga 3 | 39,71 (Info) → 39,15 (Info) | -0,56 | 3/8 | nicht unterscheidbar
+Breakout sauber · Liga 3 | 45,08 (Info) → 44,81 (Info) | -0,26 | 3/8 | nicht unterscheidbar
+Kontrollierte Eintritte je Team und Spiel · Liga 3 | 42,84 (Info) → 40,64 (Info) | -2,20 | 0/8 | nicht unterscheidbar
+Kontrollierte Eintritte erfolgreich · Liga 3 | 47,63 (Info) → 47,73 (Info) | 0,10 | 4/8 | nicht unterscheidbar
+Dump-ins je Team und Spiel · Liga 3 | 33,86 (Info) → 34,74 (Info) | 0,87 | 6/8 | nicht unterscheidbar
+Dump-ins zurückerobert · Liga 3 | 58,20 (Info) → 58,85 (Info) | 0,64 | 7/8 | nicht unterscheidbar
+Zeit in der Angriffszone je Team (min) · Liga 3 | 12,26 (Info) → 12,30 (Info) | 0,04 | 5/8 | nicht unterscheidbar
+Anteil Tore 1. Drittel · Liga 3 | 30,62 (Info) → 30,50 (Info) | -0,12 | 3/8 | nicht unterscheidbar
+Anteil Tore 2. Drittel · Liga 3 | 30,42 (Info) → 30,80 (Info) | 0,38 | 8/8 | echt, aber klein
+Anteil Tore 3. Drittel · Liga 3 | 36,91 (Info) → 36,66 (Info) | -0,25 | 3/8 | nicht unterscheidbar
+Anteil Tore Verlängerung · Liga 3 | 2,05 (Info) → 2,04 (Info) | -0,01 | 4/8 | nicht unterscheidbar
+Tore ins leere Tor je Spiel · Liga 3 | 0,26 (Info) → 0,26 (Info) | 0,00 | 4/8 | nicht unterscheidbar
+Große Strafen je Team und Spiel · Liga 3 | 0,06 (Info) → 0,06 (Info) | 0,00 | 7/8 | nicht unterscheidbar
+Unterzahltore je Team und Spiel · Liga 3 | 0,10 (Info) → 0,10 (Info) | 0,00 | 8/8 | echt und relevant
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) · Liga 3 | 11,52 (Info) → 11,15 (Info) | -0,37 | 3/8 | nicht unterscheidbar
+Trefferquote im Penaltyschießen · Liga 3 | 35,51 (Info) → 35,41 (Info) | -0,10 | 4/8 | nicht unterscheidbar
+Auszeiten je Spiel · Liga 3 | 0,62 (Info) → 0,62 (Info) | 0,01 | 4/8 | nicht unterscheidbar
+Anteil Tore 1. Reihe (5 gegen 5) · Liga 3 | 36,23 (Info) → 36,21 (Info) | -0,02 | 4/8 | nicht unterscheidbar
+Anteil Tore 2. Reihe · Liga 3 | 29,01 (Info) → 29,34 (Info) | 0,33 | 6/8 | nicht unterscheidbar
+Anteil Tore 3. Reihe · Liga 3 | 21,16 (Info) → 20,80 (Info) | -0,35 | 2/8 | nicht unterscheidbar
+Anteil Tore 4. Reihe · Liga 3 | 13,60 (Info) → 13,65 (Info) | 0,05 | 4/8 | nicht unterscheidbar
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min · Liga 3 | 8,63 (Info) → 8,64 (Info) | 0,01 | 4/8 | nicht unterscheidbar
+Momentum: nach einem Tor trifft der Gegner binnen 2 min · Liga 3 | 8,27 (Info) → 8,22 (Info) | -0,05 | 2/8 | nicht unterscheidbar
+Momentum: Erwartung aus der Torrate (2 min) · Liga 3 | 9,13 (Info) → 9,18 (Info) | 0,05 | 4/8 | nicht unterscheidbar
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) · Liga 3 | 0,00 (grün) → 0,00 (grün) | 0,00 | 0/8 | gleich
+Zwangsabstiege pro Welt (je 10 Saisons) · alle Ligen | 0,00 (grün) → 0,00 (grün) | 0,00 | 0/8 | gleich
+Mäzen steigt aus, pro Welt (je 10 Saisons) · alle Ligen | 0,31 (grün) → 0,00 (grün) | -0,31 | 0/8 | nicht unterscheidbar
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) · Liga 1 | 0,00 (grün) → 0,00 (grün) | 0,00 | 0/8 | gleich
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) · Liga 1 | 0,30 (grün) → 0,00 (grün) | -0,30 | 0/8 | nicht unterscheidbar
+Kontostand Saisonende in % vom Umsatz (Median) · Liga 1 | 20,65 (gelb) → 19,30 (grün) | -0,51 | 3/8 | nicht unterscheidbar · Ampelwechsel
+Mäzen: Bitten je Mäzen-Verein und Saison · Liga 1 | 0,00 (Info) → 0,00 (Info) | 0,00 | 0/8 | gleich
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) · Liga 2 | 0,00 (grün) → 0,30 (grün) | 0,30 | 1/8 | nicht unterscheidbar
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) · Liga 2 | 2,38 (grün) → 1,49 (grün) | -0,89 | 2/8 | nicht unterscheidbar
+Kontostand Saisonende in % vom Umsatz (Median) · Liga 2 | 15,92 (grün) → 14,48 (grün) | -0,79 | 3/8 | nicht unterscheidbar
+Mäzen: Bitten je Mäzen-Verein und Saison · Liga 2 | 0,00 (Info) → 0,00 (Info) | 0,00 | 0/8 | gleich
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) · Liga 3 | 0,00 (grün) → 0,00 (grün) | 0,00 | 0/8 | gleich
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) · Liga 3 | 4,65 (grün) → 6,09 (grün) | 1,44 | 5/8 | nicht unterscheidbar
+Kontostand Saisonende in % vom Umsatz (Median) · Liga 3 | 11,78 (grün) → 9,97 (grün) | -2,25 | 0/8 | echt, aber klein
+Mäzen: Bitten je Mäzen-Verein und Saison · Liga 3 | 0,04 (Info) → 0,03 (Info) | 0,00 | 1/8 | nicht unterscheidbar
+Regel bindet (Anteil Vereine zum Saisonstart) · Liga 1 | 57,81 (Info) → 55,80 (Info) | -2,01 | 3/8 | nicht unterscheidbar
+Stärkekosten der Regel (Vereine, bei denen sie bindet) · Liga 1 | 0,08 (Info) → 0,08 (Info) | -0,00 | 3/8 | nicht unterscheidbar
+Pflichtplätze: Spieler mit Vertrag · Liga 1 | 99,45 (Info) → 99,49 (Info) | 0,04 | 5/8 | nicht unterscheidbar
+Pflichtplätze: Hochgezogene · Liga 1 | 0,00 (Info) → 0,00 (Info) | 0,00 | 0/8 | gleich
+Pflichtplätze: Platzhalter · Liga 1 | 0,55 (Info) → 0,51 (Info) | -0,04 | 3/8 | nicht unterscheidbar
+Pflichtplätze: leer · Liga 1 | 0,00 (Info) → 0,00 (Info) | 0,00 | 0/8 | gleich
+Spiele mit drei Reihen wegen leerer Pflichtplätze · Liga 1 | 0,00 (Info) → 0,00 (Info) | 0,00 | 0/8 | gleich
+Vereine unter dem Mindeststandard (Saisonstart) · Liga 1 | 0,00 (Info) → 0,45 (Info) | 0,45 | 2/8 | nicht unterscheidbar
+Junge Deutsche (U23) im Kader je Verein · Liga 1 | 4,52 (Info) → 4,64 (Info) | 0,11 | 3/8 | nicht unterscheidbar
+Regel bindet (Anteil Vereine zum Saisonstart) · Liga 2 | 65,85 (Info) → 67,19 (Info) | 1,34 | 4/8 | nicht unterscheidbar
+Stärkekosten der Regel (Vereine, bei denen sie bindet) · Liga 2 | 0,08 (Info) → 0,07 (Info) | -0,01 | 3/8 | nicht unterscheidbar
+Pflichtplätze: Spieler mit Vertrag · Liga 2 | 98,21 (Info) → 98,13 (Info) | -0,09 | 4/8 | nicht unterscheidbar
+Pflichtplätze: Hochgezogene · Liga 2 | 0,00 (Info) → 0,00 (Info) | 0,00 | 0/8 | gleich
+Pflichtplätze: Platzhalter · Liga 2 | 1,59 (Info) → 1,86 (Info) | 0,27 | 4/8 | nicht unterscheidbar
+Pflichtplätze: leer · Liga 2 | 0,20 (Info) → 0,01 (Info) | -0,18 | 2/8 | nicht unterscheidbar
+Spiele mit drei Reihen wegen leerer Pflichtplätze · Liga 2 | 0,35 (Info) → 0,04 (Info) | -0,31 | 2/8 | nicht unterscheidbar
+Vereine unter dem Mindeststandard (Saisonstart) · Liga 2 | 1,79 (Info) → 0,67 (Info) | -1,12 | 0/8 | nicht unterscheidbar
+Junge Deutsche (U23) im Kader je Verein · Liga 2 | 5,50 (Info) → 5,36 (Info) | -0,15 | 3/8 | nicht unterscheidbar
+Stärke der Platzhalter (U20 der Akademie minus Abstand) · Liga 1 | 7,09 (Info) → 7,08 (Info) | -0,01 | 2/8 | nicht unterscheidbar
+Eigengewächse unter den 18 Feldspielern · Liga 1 | 0,43 (Info) → 0,44 (Info) | 0,01 | 4/8 | nicht unterscheidbar
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) · Liga 1 | 1,78 (Info) → 1,91 (Info) | 0,13 | 5/8 | nicht unterscheidbar
+Übernahmen aus der eigenen Jugend je Verein und Sommer · Liga 1 | 0,93 (Info) → 0,90 (Info) | -0,03 | 3/8 | nicht unterscheidbar
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein · Liga 1 | 21,95 (Info) → 32,61 (Info) | 10,51 | 5/8 | nicht unterscheidbar
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende · Liga 1 | 0,03 (Info) → 0,06 (Info) | 0,03 | 1/8 | nicht unterscheidbar
+Stärke der Platzhalter (U20 der Akademie minus Abstand) · Liga 2 | 6,09 (Info) → 6,11 (Info) | 0,02 | 7/8 | nicht unterscheidbar
+Eigengewächse unter den 18 Feldspielern · Liga 2 | 0,85 (Info) → 0,88 (Info) | 0,03 | 4/8 | nicht unterscheidbar
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) · Liga 2 | 3,76 (Info) → 3,91 (Info) | 0,15 | 4/8 | nicht unterscheidbar
+Übernahmen aus der eigenen Jugend je Verein und Sommer · Liga 2 | 1,06 (Info) → 1,12 (Info) | 0,05 | 5/8 | nicht unterscheidbar
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein · Liga 2 | 11,39 (Info) → 15,29 (Info) | 3,78 | 5/8 | nicht unterscheidbar
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende · Liga 2 | 0,53 (Info) → 0,63 (Info) | 0,09 | 5/8 | nicht unterscheidbar
+Stärke der Platzhalter (U20 der Akademie minus Abstand) · Liga 3 | 5,64 (Info) → 5,63 (Info) | -0,00 | 2/8 | nicht unterscheidbar
+Eigengewächse unter den 18 Feldspielern · Liga 3 | 0,32 (Info) → 0,36 (Info) | 0,04 | 7/8 | nicht unterscheidbar
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) · Liga 3 | 1,52 (Info) → 1,66 (Info) | 0,14 | 5/8 | nicht unterscheidbar
+Übernahmen aus der eigenen Jugend je Verein und Sommer · Liga 3 | 0,44 (Info) → 0,43 (Info) | -0,00 | 3/8 | nicht unterscheidbar
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein · Liga 3 | 27,27 (Info) → 21,18 (Info) | -5,92 | 4/8 | nicht unterscheidbar
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende · Liga 3 | 2,88 (Info) → 3,00 (Info) | 0,13 | 3/8 | nicht unterscheidbar
+Liga 3: Kadergröße · Liga 3 | 25,66 (Info) → 25,55 (Info) | -0,11 | 1/8 | nicht unterscheidbar
+Liga 3: Anteil Deutscher im Kader · Liga 3 | 87,00 (Info) → 87,17 (Info) | 0,18 | 5/8 | nicht unterscheidbar
+Deutsche U23-Feldspieler ab Stärke 11 in der Welt · alle Ligen | 21,22 (Info) → 21,31 (Info) | 0,09 | 4/8 | nicht unterscheidbar
+Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre · alle Ligen | 94,95 (Info) → 94,54 (Info) | -0,40 | 4/8 | nicht unterscheidbar
+Vereinslose deutsche U23: Stärke unter 9 · alle Ligen | 127,88 (Info) → 125,78 (Info) | -2,09 | 1/8 | nicht unterscheidbar
+Vereinslose deutsche U23: Stärke 9 bis unter 11 · alle Ligen | 1,53 (Info) → 1,75 (Info) | 0,22 | 3/8 | nicht unterscheidbar
+Vereinslose deutsche U23: Stärke ab 11 · alle Ligen | 0,47 (Info) → 0,50 (Info) | 0,03 | 1/8 | nicht unterscheidbar
+Vereinslose deutsche U21 (Stau nach Alter) · alle Ligen | 113,06 (Info) → 111,41 (Info) | -1,66 | 2/8 | nicht unterscheidbar
+Vereinslose deutsche U22/U23 (Stau nach Alter) · alle Ligen | 16,81 (Info) → 16,63 (Info) | -0,19 | 4/8 | nicht unterscheidbar
+Spieler in der Welt · alle Ligen | 1674,00 (Info) → 1667,53 (Info) | -6,47 | 1/8 | nicht unterscheidbar
+Übernommene mit 20/21: noch unter Vertrag · alle Ligen | 95,54 (Info) → 94,15 (Info) | -0,73 | 3/8 | nicht unterscheidbar
+Kooperationen je Saison (abgebender Verein) · Liga 1 | 2,72 (Info) → 2,91 (Info) | 0,19 | 5/8 | nicht unterscheidbar
+Förderspieler geschickt gegen zugesagt · Liga 1 | 55,56 (Info) → 58,33 (Info) | 5,46 | 4/8 | nicht unterscheidbar
+Rückrufe je Saison · Liga 1 | 0,94 (Info) → 0,59 (Info) | -0,34 | 1/8 | nicht unterscheidbar
+Gebrochene Eiszeit-Zusagen je Saison · Liga 1 | 1,22 (Info) → 1,19 (Info) | -0,03 | 3/8 | nicht unterscheidbar
+Vereine mit Strafe unter dem Mindeststandard · Liga 1 | 0,03 (Info) → 0,00 (Info) | -0,03 | 0/8 | nicht unterscheidbar
+Ausbildungsentschädigung (neuer Verein in dieser Liga) · Liga 1 | 50,06 (Info) → 50,55 (Info) | 0,48 | 4/8 | nicht unterscheidbar
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) · Liga 1 | 0,65 (Info) → 0,65 (Info) | 0,00 | 4/8 | nicht unterscheidbar
+Kooperationen je Saison (abgebender Verein) · Liga 2 | 1,50 (Info) → 1,38 (Info) | -0,13 | 3/8 | nicht unterscheidbar
+Förderspieler geschickt gegen zugesagt · Liga 2 | 69,39 (Info) → 38,64 (Info) | -34,22 | 3/8 | nicht unterscheidbar
+Rückrufe je Saison · Liga 2 | 0,75 (Info) → 0,50 (Info) | -0,25 | 3/8 | nicht unterscheidbar
+Gebrochene Eiszeit-Zusagen je Saison · Liga 2 | 1,44 (Info) → 0,28 (Info) | -1,16 | 2/8 | nicht unterscheidbar
+Vereine mit Strafe unter dem Mindeststandard · Liga 2 | 0,06 (Info) → 0,03 (Info) | -0,03 | 1/8 | nicht unterscheidbar
+Ausbildungsentschädigung (neuer Verein in dieser Liga) · Liga 2 | 21,92 (Info) → 17,05 (Info) | -4,88 | 3/8 | nicht unterscheidbar
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) · Liga 2 | 0,55 (Info) → 0,53 (Info) | -0,01 | 3/8 | nicht unterscheidbar
+Ausbildungsentschädigung (neuer Verein in dieser Liga) · Liga 3 | 20,41 (Info) → 17,47 (Info) | -2,94 | 3/8 | nicht unterscheidbar
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) · Liga 3 | 0,12 (Info) → 0,12 (Info) | 0,00 | 5/8 | nicht unterscheidbar
+Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison · Liga 1 | 0,00 (Info) → 0,13 (Info) | 0,13 | 2/8 | nicht unterscheidbar
+Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison · Liga 2 | 0,54 (Info) → 0,21 (Info) | -0,33 | 0/8 | nicht unterscheidbar

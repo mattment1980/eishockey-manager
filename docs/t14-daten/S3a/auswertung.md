@@ -324,3 +324,12 @@ Ruhe = (Kabine + Führungslage) × Umfeld; Führungslage = Vorstand 0,3 / Fans 0
 - Befund 1: **Vorstandsvertrauen ist der Anker.** Kipper haben ≈ 10 (Mitte 60) und starten mit ≈ 12 in die neue Saison → Ruhe bleibt negativ; lange Euphorie hat ≈ 77 über die ganze Saison. Es bewegt sich ≈ 0,7 Punkte je Woche und im Sommer kaum.
 - Befund 2: **Fans liegen dauerhaft hoch** (≈ 70 bei Mitte 50) → +18 bis +21 Grundsockel in allen Ligen; macht Euphorie leicht, Kippen in Liga 1 selten.
 - Befund 3: Finanzstufe spielt kaum eine Rolle (fast immer Stufe 0). Kabine bei Kippern im Mittel −12 zum Saisonstart (Feindschaften bleiben), je Fall sehr verschieden.
+
+### Lauf P7 – Basis, p6-final, p7-fans-vorstand (Laptop 21.12. 15:20–16:13, Code d1e734c, 8 Welten × 4 Saisons, Saison 1 nicht gezählt; `S3b-p7/`)
+
+- Vollvergleich p6-final → p7 (344 Zielzeilen, `vergleich-p6-p7.txt`): 13 echte Änderungen – Auslastung −0,8 / −2,4 / −0,8 Pp, Jahresüberschuss L1 −1 Pp, Vereine mit Verlust L3 +4,7 Pp, L3 etwas mehr Strafen/Checks (Ursache offen). Spielbild, Zustand und Dauerprüfungen unverändert.
+- Wirkung: Euphorie ≥ 20 Wochen 49/58/40 → 41/36/28 %; Vertrauen ab 70: 21/14/6 → 7/3/2 % der Vereinswochen; Wechsel an der Vereinsspitze 1,3/2,9/3,1 → 0; Fanstimmung Ø 72/71/68 → 64/63/61; Moral-Phasen L1 4,4 → 3,3 (im Ziel).
+- Nicht erreicht: Kipper 0,7/1,0/1,9 → 1,0/1,8/2,9 je Liga und Saison; zurück 6/6/15 → 11/12/14 % (Ziel ≥ 70).
+- Ruhe-Zerlegung Welt 11 (`ruhe-w11-*.txt`): Vertrauen vor der Saisonbilanz Ø 37 in beiden Varianten, Bilanz ≈ 0, Sommer +11 (p7) – Abfluss ≈ −12 je Vereins-Saison während der Saison. Bilanzsprünge > 15: 27 → 11. Kipper zurück 1/7 → 4/11. Fans nach Platz gegen Stärkerang L1 70/67/61.
+- Quellen des Abflusses (Test Welt 11, p7, eine gezählte Saison, `ruhe-quellen-test-w11-2s-p7.txt`): Pleitenserie −12,3/−12,1/−12,8 je Vereins-Saison, Kipper −25,8; Gehalt überzogen L2 −2,4, L3 −4,8; Zwischenstand +1,6 bis +2,1; Rest < 1. Ursache: Abzug ab der 3. Niederlage in Folge wächst ohne Deckel, zählt Niederlagen n. V. mit, kein Gegenstück.
+- Welt-12-Zerlegungen abgebrochen (Matthias 21.12.), weil ohne Quellenzerlegung; Quellenlauf folgt mit der nächsten Regeländerung.

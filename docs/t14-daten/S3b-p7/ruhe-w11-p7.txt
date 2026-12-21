@@ -1,0 +1,47 @@
+Welt 11, 4 Saisons, Varianten p7-fans-vorstand; Teile × Umfeld (Ruhe = (Kabine + Führung) × Umfeld)
+Alle Vereinswochen L1              n 1512 | Ruhe +18 = Kabine +5 + Führung +12 (Vorstand -9, Fans +16, Finanzen +5, Mäzen +0) | Vorstand roh 49, Fans roh 66, Stufe 0.04
+Alle Vereinswochen L2              n 1512 | Ruhe +7 = Kabine +5 + Führung +3 (Vorstand -15, Fans +13, Finanzen +5, Mäzen +1) | Vorstand roh 41, Fans roh 63, Stufe 0.01
+Alle Vereinswochen L3              n 2808 | Ruhe -5 = Kabine -1 + Führung -4 (Vorstand -18, Fans +11, Finanzen +3, Mäzen +1) | Vorstand roh 39, Fans roh 62, Stufe 0.21
+
+Kipp-Phasen (Ruhe < −40, ≥ 6 Wochen): 20
+  in der Phase                     n  362 | Ruhe -61 = Kabine -25 + Führung -38 (Vorstand -36, Fans +0, Finanzen -2, Mäzen -4) | Vorstand roh 12, Fans roh 51, Stufe 0.80
+  zum Saisonende                   n   20 | Ruhe -53 = Kabine -19 + Führung -36 (Vorstand -36, Fans +6, Finanzen -4, Mäzen -3) | Vorstand roh 11, Fans roh 56, Stufe 1.00
+  1. Spieltag nächste Saison       n   11 | Ruhe -16 = Kabine +0 + Führung -16 (Vorstand -28, Fans +9, Finanzen +3, Mäzen -4) | Vorstand roh 31, Fans roh 59, Stufe 0.18
+  davon zurück (Ruhe > −10): 4 von 11
+  Einzelfälle (Verein, Saison, Liga, Wochen, Ruhe in der Phase → Ende → nächster Start; Führung / Kabine / Stufe am Start):
+    c-erf                  S2028 L2 26 Wo | -64 → -70 → -19 | Führung -22 (Vorstand -26, Fans -1, Finanzen +5) Kabine +3 Stufe 0 Vorstand roh 30
+    c-cri                  S2028 L3 24 Wo | -59 → -58 → -33 | Führung -24 (Vorstand -26, Fans +6, Finanzen -5) Kabine -9 Stufe 1 Vorstand roh 30
+    c-cri                  S2029 L3 21 Wo | -57 → -43 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-lan                  S2027 L1  7 Wo | -44 → -31 → +17 | Führung +1 (Vorstand -30, Fans +25, Finanzen +6) Kabine +15 Stufe 0 Vorstand roh 33
+    c-kie                  S2027 L1 16 Wo | -51 → -43 → +13 | Führung -21 (Vorstand -29, Fans +18, Finanzen -5) Kabine +34 Stufe 1 Vorstand roh 28
+    c-kie                  S2029 L1 24 Wo | -57 → -53 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-bre                  S2027 L3  7 Wo | -46 → -43 → -8 | Führung -9 (Vorstand -22, Fans +11, Finanzen +5) Kabine +1 Stufe 0 Vorstand roh 35
+    c-bre                  S2028 L3  7 Wo | -44 → -41 → -53 | Führung -28 (Vorstand -29, Fans +1, Finanzen +5) Kabine -25 Stufe 0 Vorstand roh 26
+    c-bre                  S2029 L3 36 Wo | -82 → -78 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-sch                  S2027 L3 29 Wo | -71 → -88 → -46 | Führung -29 (Vorstand -34, Fans +0, Finanzen +6) Kabine -17 Stufe 0 Vorstand roh 27
+    c-sch                  S2028 L3  7 Wo | -50 → -50 → -29 | Führung -20 (Vorstand -31, Fans +5, Finanzen +6) Kabine -8 Stufe 0 Vorstand roh 30
+    c-lub                  S2027 L3 32 Wo | -58 → -67 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-whv                  S2029 L3 17 Wo | -46 → -24 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-toe                  S2027 L3 19 Wo | -50 → -42 → -11 | Führung -5 (Vorstand -31, Fans +20, Finanzen +6) Kabine -6 Stufe 0 Vorstand roh 34
+    c-wei                  S2028 L3  6 Wo | -45 → -32 → +19 | Führung +7 (Vorstand -15, Fans +17, Finanzen +5) Kabine +12 Stufe 0 Vorstand roh 43
+    c-ulm                  S2027 L3  8 Wo | -45 → -29 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-paf                  S2029 L3 15 Wo | -61 → -63 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-sel                  S2028 L3 16 Wo | -52 → -60 → -29 | Führung -32 (Vorstand -33, Fans -4, Finanzen +5) Kabine +2 Stufe 0 Vorstand roh 26
+    c-sel                  S2029 L3 12 Wo | -46 → -45 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-got                  S2029 L3 33 Wo | -88 → -100 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+
+Euphorie-Phasen (Ruhe > +40, ≥ 6 Wochen): 31, davon ≥ 20 Wochen: 12
+  lange (≥ 20 Wo) in der Phase     n  331 | Ruhe +60 = Kabine +19 + Führung +41 (Vorstand +7, Fans +28, Finanzen +6, Mäzen +3) | Vorstand roh 66, Fans roh 74, Stufe 0.00
+  kurze (6–19 Wo) in der Phase     n  187 | Ruhe +50 = Kabine +18 + Führung +32 (Vorstand +3, Fans +24, Finanzen +6, Mäzen +1) | Vorstand roh 63, Fans roh 73, Stufe 0.00
+  lange: zum Saisonende            n   12 | Ruhe +59 = Kabine +21 + Führung +39 (Vorstand +4, Fans +29, Finanzen +6, Mäzen +3) | Vorstand roh 64, Fans roh 76, Stufe 0.00
+  Länge der langen Phasen (Wochen): 36, 32, 32, 29, 29, 28, 27, 27, 25, 24, 21, 21
+
+Tempo der Teile: mittlere Änderung je Woche (Betrag): calm 3.6 · cabin 1.1 · lead 3.0 · board 0.7 · fans 2.5 · fin 0.1 · backer 0.0
+
+Saisonbilanz des Vorstands (124 Vereins-Saisons): Ø vorher 37, Ø nachher 36, Ø Betrag des Sprungs 7.5, Sprünge über 15: 11
+Sommersprung (1. Spieltag − nach der Bilanz): Ø 11.0; nach der Bilanz unter 30: 49 Vereine, Ø 11 → 35; ab 75: 5 Vereine, Ø 80 → 72
+
+Fanstimmung der Saison (Ø) nach Hauptrundenplatz gegen Stärkerang:
+  L1: ≥ 3 Plätze besser 70 (n 9) · ±2 67 (n 25) · ≥ 3 Plätze schlechter 61 (n 8)
+  L2: ≥ 3 Plätze besser 69 (n 12) · ±2 62 (n 20) · ≥ 3 Plätze schlechter 59 (n 10)
+  L3: ≥ 3 Plätze besser 62 (n 27) · ±2 66 (n 10) · ≥ 3 Plätze schlechter 59 (n 3)
