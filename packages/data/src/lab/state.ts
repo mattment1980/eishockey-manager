@@ -7,7 +7,7 @@
 import type { Fixture, Player, World } from '@ehm/schema';
 import {
   CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, staffLevel, clubOf, coachGrid, compOf, dayStrength, fitnessOf, freshOf, hasTrait,
-  isFillTemp, isTemp, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
+  isFillTemp, isTemp, leagueDemand, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
 } from '@ehm/core';
 import { ZUSTAND_DEF } from './analyse.ts';
 
@@ -173,7 +173,8 @@ export function stateCollector(levels: number[]) {
         }
         s.top.teamGames++;
         nom.push(toDisplay1(teamStrength(c.matchplan, byId)));
-        day.push(toDisplay1(dayStrength(c.matchplan, byId)));
+        const dem = leagueDemand(pre, c.id);
+        day.push(toDisplay1(dayStrength(c.matchplan, byId, dem)));
         s.gap[0]++; s.gap[1] += day.at(-1)! - nom.at(-1)!;
         if (day.at(-1)! - nom.at(-1)! >= Z.TOP_GAP) s.top.gapTop++;
         if (dressed.length) {
@@ -181,8 +182,8 @@ export function stateCollector(levels: number[]) {
           const mo = avg((p) => p.condition.morale), fo = avg((p) => p.condition.form), fi = avg((p) => fitnessOf(p.condition));
           const t = s.team;
           t.n++; t.mor += mo; t.form += fo; t.fit += fi;
-          if (mo >= Z.TEAM_MOR_HI) t.morHi++; if (fo >= Z.TEAM_FORM_HI) t.formHi++; if (fi >= Z.TEAM_FIT_HI) t.fitHi++;
-          const g = toDisplay1(dayStrength(c.matchplan, byId)) - toDisplay1(teamStrength(c.matchplan, byId));
+          if (mo >= Z.TEAM_MOR_HI) t.morHi++; if (fo >= Z.TEAM_FORM_HI) t.formHi++; if (fi - dem >= Z.TEAM_FIT_HI) t.fitHi++;
+          const g = day.at(-1)! - nom.at(-1)!;
           Z.TOP_BINS.forEach((b, i) => { if (g >= b) t.bins[i]++; });
           const r = morRun.get(id) ?? { lv, run: 0, best: 0 };
           r.run = mo >= Z.TEAM_MOR_HI ? r.run + 1 : 0; r.best = Math.max(r.best, r.run);

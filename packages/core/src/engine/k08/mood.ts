@@ -51,7 +51,7 @@ function bigMoments(g: Game, side: Side, unit: SK[]): void {
   if (!unit.length) return;
   const tm = g.T[side], d = g.g[1 - side] - g.g[side];
   let mood = 0, tired = 0, tank = 0;
-  for (const p of unit) { mood += p.gm - p.moralev; tired += p.perm + p.temp; tank += p.fit0 - p.perm - p.temp; }
+  for (const p of unit) { mood += p.gm - p.moralev; tired += p.perm + p.temp; tank += p.fit0 - p.perm - p.temp - p.dem; }
   mood /= unit.length; tired /= unit.length; tank /= unit.length;
   const say = (art: string, f: Record<string, unknown> = {}) => {
     if (tm.stateSaid.has(art)) return;

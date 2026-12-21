@@ -4,12 +4,12 @@
  */
 import type { Player, Tactics } from '@ehm/schema';
 import type { Rng } from '../../base/index.ts';
-import { blankState, goalieShift, positionFit, stateFactor, stateOf, toDisplay1 } from '../../base/index.ts';
+import { blankState, fitnessDemand, goalieShift, positionFit, stateFactor, stateOf, tempoOf, toDisplay1 } from '../../base/index.ts';
 import { eff } from './duel.ts';
 import { teamStrength } from '../../lineup/index.ts';
 import { K08, K08_ATTR } from '../../config/k08.ts';
 import { MOOD, STATE, TANK } from '../../config/playerState.ts';
-import type { Side, TeamInput } from '../../base/index.ts';
+import type { MatchInput, Side, TeamInput } from '../../base/index.ts';
 import type { RuleTeam } from './rules.ts';
 import { moodInit } from './mood.ts';
 
@@ -33,6 +33,8 @@ export interface SK {
   sf: number;
   /** Nummer der Eis-Aufstellung, in der der Spieler zuletzt auf dem Eis stand (`Game.iceSeq`) */
   onAt: number;
+  /** Anspruch des Spiels an die Fitness (E3.38, Fitnesspunkte über dem festen Bezug) */
+  dem: number;
 }
 export type GV = Record<string, number>;
 
@@ -41,6 +43,18 @@ const conditionOf = (p: Player) => (p.condition ? stateOf(p.condition) : blankSt
 
 /** Verbrauchsfaktor aus der Ausdauer (P-22 Tank): exp(−STAMINA_K × (Ausdauer − 135) / 20) */
 export const drainFactor = (stamina: number): number => Math.exp(-TANK.STAMINA_K * (stamina - 135) / 20);
+
+/**
+ * Anspruch eines Spiels an die Fitness (E3.38): aus dem Tempo der aufgestellten Feldspieler beider Mannschaften; 0, wenn aus
+ * (dann bleibt die Eingabe unverändert)
+ */
+export function gameDemand(input: Pick<MatchInput, 'home' | 'away'>): number {
+  const dressed = (t: TeamInput) => {
+    const by = new Map(t.players.map((p) => [p.id, p]));
+    return [...t.plan.forwardLines.flat(), ...t.plan.defensePairs.flat()].map((id) => by.get(id)).filter((p): p is Player => !!p);
+  };
+  return fitnessDemand(tempoOf([...dressed(input.home), ...dressed(input.away)]));
+}
 
 /** Tankstand eines Feldspielers (Fitness im Spiel), nie unter 0 (T-12 B9) */
 export const tankOf = (p: SK): number => Math.max(0, p.fit0 - p.perm - p.temp);
@@ -52,7 +66,7 @@ export function refreshSkater(sk: SK): void {
   const fit = tankOf(sk);
   if (sk.f === sk.f && Math.abs(fit - sk.fitAt) < TANK.REFRESH_STEP && Math.abs(sk.gm - sk.mAt) < MOOD.REFRESH_STEP) return;
   sk.fitAt = fit; sk.mAt = sk.gm;
-  sk.sf = stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm });
+  sk.sf = stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm, demand: sk.dem });
   const f = sk.sf * sk.pf;
   if (f === sk.f) return;
   if (sk.v === sk.raw) sk.v = { ...sk.raw };
@@ -68,7 +82,7 @@ export function refreshSkater(sk: SK): void {
  */
 export function refreshGoalie(tm: TK): void {
   tm.gMAt = tm.gGm;
-  tm.gShift = goalieShift({ fitness: goalieTankOf(tm), form: tm.gCond.form, morale: tm.gGm });
+  tm.gShift = goalieShift({ fitness: goalieTankOf(tm), form: tm.gCond.form, morale: tm.gGm, demand: tm.input.demand ?? 0 });
   tm.gform = tm.gNoise + tm.gShift;
 }
 
@@ -141,7 +155,7 @@ export class TK {
       const sk: SK = {
         id, pos, hand: p.shoots, v: raw, m: 0,
         traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)), composure: p.psyche.composure,
-        formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, gm: c.morale, mAt: c.morale, shift: 0, lead: false, sf: 1, onAt: -1, drain: drainFactor(p.skater.stamina),
+        formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, gm: c.morale, mAt: c.morale, shift: 0, lead: false, sf: 1, onAt: -1, drain: drainFactor(p.skater.stamina), dem: input.demand ?? 0,
       };
       refreshSkater(sk);
       made.set(id, sk);

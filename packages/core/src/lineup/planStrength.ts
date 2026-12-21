@@ -13,7 +13,7 @@ import { levelOfClub } from '../base/index.ts';
 import { clubOf, squadOf } from '../base/index.ts';
 import { autoMatchplan } from './lineup.ts';
 import { slotsOption } from './lineupRules.ts';
-import { coachGrid, homeNation, rulesOf } from '../base/index.ts';
+import { coachGrid, leagueDemand, homeNation, rulesOf } from '../base/index.ts';
 
 /** Aufstellung nach der Regel (ohne Ausfälle): Plan und die Spieler dazu (Kader plus Platzhalter) */
 export function ruleLineup(world: World, clubId: string, plan: Matchplan, roster: Player[] = squadOf(world, clubId)): { plan: Matchplan; players: Player[] } {
@@ -44,7 +44,7 @@ export function bestStrength(world: World, clubId: string, byId?: Map<string, Pl
   const map = byId ?? new Map(roster.map((p) => [p.id, p]));
   try {
     const slots = slotsOption(world, clubId, roster);
-    const plan = autoMatchplan(roster, { countryCode: homeNation(world, clubId), importSlotsGame: rulesOf(world, clubId).importSlotsGame, slots, grid: coachGrid(world, clubId) });
+    const plan = autoMatchplan(roster, { countryCode: homeNation(world, clubId), importSlotsGame: rulesOf(world, clubId).importSlotsGame, slots, grid: coachGrid(world, clubId), demand: leagueDemand(world, clubId) });
     // K-18 1l/N10: mit Pflichtplätzen zählt die Aufstellung, die wirklich aufläuft (Platzhalter bzw. drei Reihen mit Abschlag)
     return slots ? ruleStrength(world, clubId, plan, roster, map) : teamStrength(plan, map);
   } catch {

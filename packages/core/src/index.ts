@@ -19,7 +19,7 @@ export {
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
   toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass, hasPatron, p12On, p23On,
-  conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness, lockerMorale,
+  conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness, lockerMorale, leagueDemand, fitnessDemand,
 } from './base/index.ts';
 export {
   type FormCode, type TeamSeasonStats, fixturesOfDay, lastResults, nextFixtureOf, phasedByLevel, postseasonOver,

@@ -7,7 +7,7 @@
  * und für Rücklauf/Faktor-Paare das Gleichgewicht der Form (mit Rückkopplung, aus den Formstufen) und die Streuung der Einzelform.
  */
 import type { Player } from '@ehm/schema';
-import { CONFIG, compOf, dayStrength, gradeExpect, gradeValues, levelOfClub, matchInputFor, simulateMatch, teamStrength, withFitness } from '@ehm/core';
+import { CONFIG, compOf, dayStrength, fitnessDemand, gradeExpect, gradeValues, levelOfClub, matchInputFor, simulateMatch, teamStrength, withFitness } from '@ehm/core';
 import type { MatchInput, TeamInput } from '@ehm/core';
 import { generateWorld, LAB } from '@ehm/data';
 import { mirrorTeam } from '@ehm/sim';
@@ -16,12 +16,14 @@ const args = process.argv.slice(2);
 const flag = (k: string) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const spiegel = args.includes('--spiegel'); if (spiegel) args.splice(args.indexOf('--spiegel'), 1);
 const forms = (flag('--formen') ?? '50').split(',').map(Number);
+const LIGA = Number(flag('--liga') ?? 1), FIT = Number(flag('--fit') ?? 72);
+const extra = flag('--varianten');
 const N = Number(args[0] ?? 1500), SEED = Number(args[1] ?? 2026);
-const undo = LAB.applyParams({ 'GRADES.REL.ON': true });
+const undo = LAB.applyParams(Object.assign({ 'GRADES.REL.ON': true }, ...(extra ? extra.split(',').map((v) => LAB.VARIANTEN[v].params) : [])));
 const { COND, GRADES } = CONFIG as unknown as { COND: Record<string, number>; GRADES: { REL: { BASE: number } } };
 
 const w = generateWorld(SEED);
-const l1 = w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === 1);
+const l1 = w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === LIGA);
 const fixtures = l1.flatMap((c) => compOf(w, c.id)!.fixtures.filter((f) => f.home === c.id && f.stage === 'regular').slice(0, 1));
 const inputs = fixtures.map((f) => matchInputFor(w, f));
 // Spiegel: mittlere Mannschaft nach Nennstärke
@@ -29,12 +31,15 @@ const byIdW = new Map(w.players.map((p) => [p.id, p]));
 const mid = [...inputs].sort((a, b) => teamStrength(a.home.plan, byIdW) - teamStrength(b.home.plan, byIdW))[Math.floor(inputs.length / 2)];
 
 type St = { morale: number; fitness: number; form: number };
-const NEUTRAL: St = { morale: 60, fitness: 72, form: 50 };
+const NEUTRAL: St = { morale: 60, fitness: FIT, form: 50 };
 const setState = (p: Player, s: St) => (p.position === 'G'
-  ? { ...p, condition: withFitness({ ...p.condition, morale: 60, form: 50 }, 72) }
+  ? { ...p, condition: withFitness({ ...p.condition, morale: 60, form: 50 }, FIT) }
   : { ...p, condition: withFitness({ ...p.condition, morale: s.morale, form: s.form }, s.fitness) });
 const team = (t: TeamInput, s: St): TeamInput => ({ ...t, players: t.players.map((p) => setState(p, s)) });
-const dayStr = (t: TeamInput) => dayStrength(t.plan, new Map(t.players.map((p) => [p.id, p]))) / 10;
+const dressedOf = (t: TeamInput) => { const by = new Map(t.players.map((p) => [p.id, p])); return [...t.plan.forwardLines.flat(), ...t.plan.defensePairs.flat()].map((id) => by.get(id)!).filter(Boolean); };
+const demandOf = (i: MatchInput) => { const xs = [...dressedOf(i.home), ...dressedOf(i.away)]; return fitnessDemand(xs.reduce((t, p) => t + p.skater.skating, 0) / xs.length / 10); };
+let curDemand = 0;
+const dayStr = (t: TeamInput) => dayStrength(t.plan, new Map(t.players.map((p) => [p.id, p])), curDemand) / 10;
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 const sd = (xs: number[]) => { const m = mean(xs); return Math.sqrt(mean(xs.map((x) => (x - m) ** 2))); };
 const steadyK = (p: Player) => { const st = COND.STEADY_MAX - p.hidden.consistency / COND.STEADY_DIV; return COND.STEADY_PERF_BASE + st * (1 - COND.STEADY_PERF_BASE); };
@@ -52,6 +57,7 @@ function run(st: St) {
       aSide = 0;
       input = { ...base, seed: `${SEED}:fs:${i}`, home: team(base.home, st), away: team(base.away, NEUTRAL) };
     }
+    curDemand = demandOf(input);
     if (i < inputs.length) ds.push(dayStr(aSide === 0 ? input.home : input.away) - dayStr(aSide === 0 ? input.away : input.home));
     const res = simulateMatch(input);
     const byId = new Map<string, Player>([...input.home.players, ...input.away.players].map((p) => [p.id, p]));
@@ -69,14 +75,14 @@ function run(st: St) {
   return { ds: mean(ds), gd: mean(gd), win: mean(win), rel: mean(rel), unit: mean(unit), unitSd: sd(unit) };
 }
 
-const CASES: Record<string, Omit<St, 'form'>> = { neutral: NEUTRAL, moral_top: { morale: 85, fitness: 72 }, moral_fitness_top: { morale: 85, fitness: 82 } };
+const CASES: Record<string, Omit<St, 'form'>> = { neutral: NEUTRAL, moral_top: { morale: 85, fitness: FIT }, moral_fitness_top: { morale: 85, fitness: FIT + 6 } };
 const res: Record<string, Record<number, ReturnType<typeof run>>> = {};
 for (const [k, c] of Object.entries(CASES)) for (const f of k === 'neutral' ? [50] : forms) (res[k] ??= {})[f] = run({ ...c, form: f });
 undo();
 
 const n0 = res.neutral[50];
 const pp = (x: number) => (x >= 0 ? '+' : '') + x.toFixed(3);
-console.log(`Welt ${SEED}, ${spiegel ? `Spiegel (${mid.home.name}, Heimrecht abwechselnd)` : `${inputs.length} Paarungen Liga 1, A = Heim`}, ${N} Spiele je Fall; Formnote an`);
+console.log(`Liga ${LIGA}, Fitness neutral ${FIT}, Varianten ${extra ?? '–'}, Anspruch des Spiels ${curDemand.toFixed(2)} · Welt ${SEED}, ${spiegel ? `Spiegel (${mid.home.name}, Heimrecht abwechselnd)` : `${inputs.length} Paarungen Liga 1, A = Heim`}, ${N} Spiele je Fall; Formnote an`);
 console.log('Fall / Form A        | Tagesstärke A−B | Siege A | Tordiff A | Note über Erwartung (Δ) | Formgewinn je Spiel ÷ Faktor (Δ)');
 for (const [k, byF] of Object.entries(res)) for (const [f, o] of Object.entries(byF)) {
   console.log(`${(k + ' / ' + f).padEnd(20)} | ${pp(o.ds)} | ${(o.win * 100).toFixed(1)} % (${((o.win - n0.win) * 100 >= 0 ? '+' : '') + ((o.win - n0.win) * 100).toFixed(1)} Pp) | ${pp(o.gd)} | ${o.rel.toFixed(3)} (${pp(o.rel - n0.rel)}) | ${o.unit.toFixed(3)} (${pp(o.unit - n0.unit)})`);

@@ -263,3 +263,19 @@ describe('P-29 Wertelogik: kein Spielwert außerhalb der Tabelle', () => {
     expect(r2.score).toEqual(r.score); // das Protokoll ändert das Spiel nicht
   });
 });
+
+describe('Anspruch des Spiels an die Fitness (T-14 S3 E3.38)', () => {
+  it('Bezug der Fitness folgt dem Tempo: langsames Spiel → gleiche Fitness zählt mehr; aus = unverändert', async () => {
+    const { LAB } = await import('@ehm/data');
+    const { fitnessDemand, readiness } = await import('@ehm/core');
+    const c = { fitness: 66, form: 50, morale: 60 };
+    expect(fitnessDemand(8)).toBe(0);
+    const undo = LAB.applyParams({ 'STATE.DEMAND_ON': true });
+    try {
+      expect(fitnessDemand(12)).toBe(0);
+      expect(fitnessDemand(8)).toBeCloseTo(-6, 9);
+      expect(readiness({ ...c, demand: fitnessDemand(8) })).toBeCloseTo(readiness({ ...c, fitness: 72 }), 9);
+      expect(readiness({ ...c, demand: fitnessDemand(8) })).toBeGreaterThan(readiness(c));
+    } finally { undo(); }
+  });
+});

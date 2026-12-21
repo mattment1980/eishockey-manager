@@ -6,6 +6,8 @@ export type ShotLocation = 'slot' | 'circle' | 'point' | 'rebound';
 
 export interface TeamInput {
   clubId: string;
+  /** Anspruch des Spiels an die Fitness (E3.38), setzt die Engine zu Spielbeginn aus dem Tempo beider Aufstellungen */
+  demand?: number;
   name: string;
   shortName: string;
   plan: Matchplan;

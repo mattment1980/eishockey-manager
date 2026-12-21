@@ -5,7 +5,7 @@ import { conditioningBase, freshOf } from '../base/index.ts';
 import { rulesOf } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { addDays, daysBetween, hash01, formatDate } from '../base/index.ts';
-import { overall, ageOn, coachGrid } from '../base/index.ts';
+import { overall, ageOn, coachGrid, leagueDemand } from '../base/index.ts';
 import { autoMatchplan, sanitizePlan, slotPick, F_SLOTS, D_SLOTS } from '../lineup/index.ts';
 import { hasTrait } from '../team/index.ts';
 import { isImport } from '../base/index.ts';
@@ -282,7 +282,7 @@ export function coverInjuries(world: World, date: string, opts: { human?: boolea
           const plan = autoMatchplan(avail, {
             countryCode: 'DE', importSlotsGame: rulesOf(world, c.id).importSlotsGame, tactics: c.matchplan.tactics,
             keep: { specialTeams: c.matchplan.specialTeams, matchups: c.matchplan.matchups, rules: c.matchplan.rules, captain: c.matchplan.captain },
-            young: youngOption(world, c), slots: slotsOption(world, c.id, roster), grid: coachGrid(world, c.id),
+            young: youngOption(world, c), slots: slotsOption(world, c.id, roster), grid: coachGrid(world, c.id), demand: leagueDemand(world, c.id),
           });
           return { ...c, matchplan: plan };
         } catch {

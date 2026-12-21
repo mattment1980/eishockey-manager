@@ -19,6 +19,14 @@ export const STATE = {
    * Spanne weak 50–68, normal 65–80, top 76–95 (P-25 F32, F39)
    */
   REF_FITNESS: { weak: 62, normal: 72, top: 82 } as Ref,
+  /**
+   * Anspruch des Spiels (T-14 S3 E3.38): Ein schnelles Spiel verlangt mehr Fitness. Die Bezugswerte der Fitness (schwach, normal, top)
+   * verschieben sich je Spiel um DEMAND_PER_TEMPO × (Tempo − DEMAND_REF_TEMPO); Tempo = Ø Schnelligkeit der aufgestellten Feldspieler
+   * beider Mannschaften (Anzeige 1–20). Aufstellung und Anzeige nehmen das Ø-Tempo der eigenen Liga (springt nicht je Gegner).
+   * Bezugstempo = Liga 1 der Startwelt (12,2), Steigung aus den P-25-Korridoren je Liga (F40: 74 / 70 / 67 bei Tempo 12,2 / 9,6 / 8,0
+   * ≈ 1,5 Fitnesspunkte je Punkt Tempo). DEMAND_ON false = Bezug fest (bisher). Spannen REF_TEMPO 10–14, PER_TEMPO 0–3
+   */
+  DEMAND_ON: false, DEMAND_REF_TEMPO: 12, DEMAND_PER_TEMPO: 1.5,
   /** Bezugswerte Form (Mannschaftsschnitt) */
   REF_FORM: { weak: 35, normal: 50, top: 65 } as Ref,
   /** Bezugswerte Moral */
