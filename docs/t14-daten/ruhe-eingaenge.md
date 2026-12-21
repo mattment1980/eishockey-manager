@@ -96,3 +96,23 @@ Saisonstart wieder ausgeglichen (Ruhe > −10). Definition bleibt.
 **Lücken:** (1) Kabine: kein Gegenmittel, das bei Kippern greift (Auflösung nie, Lager ohne Wirkung auf Beziehungen, Sommer ohne Abgabe zerstrittener Spieler).
 (2) Trainer: kein Wechsel im Sommer nach gescheiterter Saison; in der Saison gesperrt ab Stufe 2 – also gerade bei den schlecht geführten Vereinen.
 (3) Gegenmittel und Stufe der Kipper werden in keinem Bericht gezählt → Zeilen in die Zerlegung (Schritt 2).
+
+## Schritt 2: Diagnoselauf P8 (Laptop 21.12. 19:37–19:56, Code 0c99175, p7, Welten 11 und 12 × 4 Saisons, Saison 1 nicht gezählt; `S3b-p8/`)
+
+Teile der Ruhe gegen ihre Mitte (Ø Vereinswochen, Beitrag zur Ruhe; L1 / L2 / L3, beide Welten):
+| Teil | Beitrag | Rohwert | Quellen je Vereins-Saison |
+|---|---|---|---|
+| Kabine | +7…+12 / +4…+6 / +1…+8 | – | Sieg +6…+8, Niederlage −8…−11, n. V. −2…−3, Ereignisse +4…+6, Sommer −2…0 |
+| Vorstand | −3…−5 / −9 / −12…−13 | 54–56 / 49 / 46–47 (Mitte 60) | Serie −5…−6, Gehalt überzogen −1,5…−5, Platz +1…+2; Sommer +6…+7 |
+| Fans | +14…+15 / +13…+14 / +11 | 64–66 / 64 / 61 (Mitte 50) | Gleichgewicht: Ereignisse +15…+25, Mitte +9…+12, Heimspiel +4 gegen Rückpendeln −30…−45; Ergebnis ≈ +1 |
+| Finanzen | +5 / +5 / +3…+4 | Stufe 0 = +20 | fest |
+| Mäzen | +2…+3 / +2…+3 / 0…+1 | – | – |
+| **Ruhe** | **+24…+27 / +13…+16 / +4…+9** | | |
+
+Kipper (25 Phasen in 18 Liga-Saisons ≈ 1,4 je Liga und Saison, Ziel 1–2): in der Phase Vorstand −29…−35, Kabine −18…−20, Fans 0.
+Quellen Vorstand bei Kippern: Serie −9…−14, Gehalt überzogen −10…−11, Platz −5. Kabine: Niederlage −12…−15.
+Zum nächsten Saisonstart: Vorstand roh 31–35 (Beitrag −23…−26), Kabine ≈ 0, Fans ≈ 0…+5 → Ruhe −19…−22; zurück 4 von 13 (31 %, Ziel 70 %).
+Gegenmittel: Trainerwechsel in der Saison 7 von 23 Kipp-Saisons, im Sommer 0 von 12, Auflösung Unruhestifter 0, Pressekonferenzen 3,2–3,7 je Kipp-Saison.
+Eskalationsstufe zum Saisonende 0/1/2: 8/5/10, zum nächsten Start 6/5/1.
+Euphorie: 108 Phasen (6 je Liga und Saison), davon ≥ 20 Wochen 37 (34 %, Ziel ≤ 20 %); in langer Euphorie Fans +25, Vorstand +11…+14, Kabine +21…+22.
+Saisonbilanz: Sprünge über 15: 28 bzw. 18 von 120/126. Sommer: unter 30 → Ø 10 → 35, ab 75 → Ø 88 → 75.
