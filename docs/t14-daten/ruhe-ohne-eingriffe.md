@@ -42,6 +42,7 @@ Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabin
 - Schwere ohne direkte finanzielle Wirkung; nur Fans, Vorstand, Kabine, Moral, Fitness.
 - Schlecht: schwere Grippewelle (nur Winter) · Alkoholexzess in den Medien · Handgreiflichkeiten in der Vorstandssitzung · Eskalation mit der Kurve · Verrat in der Kabine. Gut: Alle Mann an Bord · Rückhalt von ganz oben · Schulterschluss · Gänsehaut-Abend · Der Schwur.
 - Je Grad gut = schlecht (Test); die Antwort kann den Schaden etwa halbieren oder verschlimmern, nicht in Gewinn drehen (auch Fanprotest). Charakter zählt mit.
+- **Vor der Freigabe von Schicht 3:** Bilder und Social-Media-Beiträge dazu (A-74, Matthias 23:54).
 
 ### Pflichtmessung in Lauf 2: Top-Zustand (Wunsch Matthias 21.12.2026, 23:41)
 Frage: Wie oft kommen Vereine nach Serien-, Gehalts- und Dämpferregel noch in einen Zustand mit deutlichem Bonus aus Fitness + Moral + Form?
