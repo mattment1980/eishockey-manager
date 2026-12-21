@@ -1,11 +1,11 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
 import { describe, it, expect } from 'vitest';
 
-import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT, BOARD_T14, boardNewSeason } from '@ehm/core';
+import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT, BOARD_T14, boardNewSeason, boardAfterGames, fixturesOfClub } from '@ehm/core';
 
 import { leagueAssignment } from '@ehm/data';
 import type { World } from '@ehm/schema';
-import { human60, startWorld } from './fixtures.ts';
+import { aiSeason, human60, startWorld } from './fixtures.ts';
 
 const setBalance = (w: World, id: string, balance: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, finances: { ...c.finances, balance } } : c)) });
 
@@ -209,5 +209,27 @@ describe('Vorstand T-14 E3.43: monatlicher Zwischenstand und Neubewertung im Som
       expect(s.clubs.find((c) => c.id === id)!.boardConfidence).toBe(35);
       expect(s.clubs.find((c) => c.id === id)!.boardSnap).toBe(0);
     } finally { undo(); }
+  });
+});
+
+describe('Vorstand T-14 E3.43: Pleitenserie (A: im Zwischenstand, B: nur reguläre Niederlagen)', () => {
+  it('reguläre Serie kostet Vertrauen und steht im Zwischenstand; eine Niederlage n. V. beendet die Serie', () => {
+    const old = BOARD_T14.ON; BOARD_T14.ON = true;
+    try {
+      const base = aiSeason();
+      const id = base.clubs.find((c) => c.matchplan)!.id;
+      const games = fixturesOfClub(base, id).filter((f) => f.result).slice(-4);
+      const lose = (w: World, decided: 'REG' | 'OT') => ({ ...w, competitions: w.competitions.map((comp) => ({ ...comp, fixtures: comp.fixtures.map((f) => {
+        const i = games.findIndex((g) => g.id === f.id);
+        if (i < 0) return f;
+        const d = i === games.length - 1 ? decided : 'REG';
+        return { ...f, result: { ...f.result!, decidedIn: d, score: (f.home === id ? [1, 2] : [2, 1]) as [number, number] } };
+      }) })), clubs: w.clubs.map((c) => (c.id === id ? { ...c, boardConfidence: 50, boardSnap: 0 } : c)) });
+      const reg = boardAfterGames(lose(base, 'REG'), [games[3]]).clubs.find((c) => c.id === id)!;
+      expect(reg.boardConfidence).toBeLessThan(50);
+      expect(reg.boardSnap).toBeCloseTo(reg.boardConfidence - 50, 5);
+      const ot = boardAfterGames(lose(base, 'OT'), [games[3]]).clubs.find((c) => c.id === id)!;
+      expect(ot.boardConfidence).toBe(50);
+    } finally { BOARD_T14.ON = old; }
   });
 });

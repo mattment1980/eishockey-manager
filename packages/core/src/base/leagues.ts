@@ -232,6 +232,18 @@ export function losingStreak(world: World, clubId: string): number {
   return n;
 }
 
+/** Niederlagen nach regulärer Spielzeit in Folge bis zum letzten gespielten Spiel; eine Niederlage n. V./P. (ein Punkt) beendet die Serie (T-14 E3.43) */
+export function regLosingStreak(world: World, clubId: string): number {
+  const games = fixturesOfClub(world, clubId).filter((f) => f.result);
+  let n = 0;
+  for (let i = games.length - 1; i >= 0; i--) {
+    const f = games[i], r = f.result!;
+    const mine = f.home === clubId ? r.score[0] : r.score[1], theirs = f.home === clubId ? r.score[1] : r.score[0];
+    if (mine < theirs && r.decidedIn === 'REG') n++; else break;
+  }
+  return n;
+}
+
 /** Siege in Folge bis zum letzten gespielten Spiel */
 export function winStreak(world: World, clubId: string): number {
   const games = fixturesOfClub(world, clubId).filter((f) => f.result);

@@ -194,6 +194,30 @@ export const VARIANTEN: Record<string, Variante> = {
     },
   },
 
+  'p7-ohne-serie': {
+    text: 'T-14 S3 Punkt 5: p7-fans-vorstand ohne die neue Pleitenserie (Vorgänger für den Vergleich): Serie zählt alle Niederlagen, Abzug dauerhaft',
+    params: {
+      'GRADES.REL.ON': true,
+      'STATE.G_FORM_SHIFT_UP': 0.0795, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.0525, 'STATE.G_READY_SHIFT_DOWN': 0.017,
+      'K08.K_G': 0.1,
+      'REL.ROLE_ON': true, 'CABIN.DISLIKE_W': 8, 'CABIN.ENEMY_W': 16, 'CAMP.AI_ON': true,
+      'LAGE.RATE': { cabin: 0.6, lead: 0.5 }, 'LAGE.NEUTRAL': 0.3, 'LAGE.STRENGTH': 1 / 0.6, 'EVT.AI_P12.PRESS_GAP': 6,
+      'COND.DRAIN_PER_MIN': 1.0,
+      'MORALE_MIDDLE.BEST_W': 0.16, 'MORALE_MIDDLE.WORST_W': 0.24, 'MORALE_MIDDLE.COACH_W': 0.12, 'MORALE_MIDDLE.OUTSIDE_W': 0.08,
+      'ROOMS.LOCKER_MORALE': [-3, 0, 2.5, 5], 'MORALE_MIDDLE.ICE_MAX': 12, 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0.6, 'MORALE_MIDDLE.ICE_UP_MAX': 4,
+      'COND.FORM_REVERT': 0.04, 'COND.FORM_GRADE_K': 2.7,
+      'STATE.REF_FITNESS.top': 78,
+      'STATE.DEMAND_ON': true,
+      'STATE.ABS_REF': 120,
+      'STATE.READY_UP': 0.0645, 'STATE.FORM_UP': 0.03,
+      'AI_VENUE.ROOM_ORDER': ['homeLocker', 'medical', 'gym', 'vip', 'comfort', 'press'],
+      'FANS_T14.ON': true,
+      'BOARD_T14.ON': true,
+          'BOARD_T14.STREAK_REG_ONLY': false,
+      'BOARD_T14.STREAK_SNAP': false,
+    },
+  },
+
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },

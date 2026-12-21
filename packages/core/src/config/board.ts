@@ -58,5 +58,13 @@ export const TROUBLE_RELEASE = { CABIN: -40, CALM: -30, GAP_DAYS: 30 };
  * Zum Start der neuen Saison geht das Vertrauen SUMMER_PULL des Wegs zu SUMMER_MID (neue Saison, neue Chance).
  * Spannen: SNAP_STEP 0,3–0,7, SUMMER_PULL 0,3–0,7, SUMMER_MID 50–65. Im Code nur über `boardSnapOn()` lesen.
  */
-export const BOARD_T14 = { ON: false, SNAP_STEP: 0.5, SUMMER_PULL: 0.5, SUMMER_MID: 60 };
+export const BOARD_T14 = {
+  ON: false, SNAP_STEP: 0.5, SUMMER_PULL: 0.5, SUMMER_MID: 60,
+  /**
+   * Pleitenserie (Matthias 21.12.2026, A und B): STREAK_REG_ONLY – für die Serie des Vorstands zählen nur Niederlagen nach regulärer Spielzeit,
+   * eine Niederlage nach Verlängerung oder Penaltyschießen (ein Punkt) beendet sie. STREAK_SNAP – der Abzug wirkt sofort und wird zugleich Teil des
+   * Zwischenstands, der sich monatlich zum aktuellen Urteil bewegt und am Saisonende durch die Saisonbilanz ersetzt wird (keine Altlast).
+   */
+  STREAK_REG_ONLY: true, STREAK_SNAP: true,
+};
 export const boardSnapOn = (): boolean => BOARD_T14.ON;
