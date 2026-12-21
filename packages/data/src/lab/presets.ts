@@ -76,6 +76,10 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'P6 Form muss hoch gehen können (E3.36, nur mit p3-formnote): Rücklauf zur Mitte je Spiel 0,10 → 0,04 (Formphasen halten 4–6 Wochen), Formpunkte je Note 4,2 → 2,7 (gleiche Einzelstreuung ≈ 12) – Mannschaft mit Moral + Fitness top ≈ Form 62 (heute 57); gerechnet aus `scripts/t14/form-spirale.ts`',
     params: { 'GRADES.REL.ON': true, 'COND.FORM_REVERT': 0.04, 'COND.FORM_GRADE_K': 2.7 },
   },
+  'p6-fitness': {
+    text: 'P6 Fitness muss hoch gehen können (E3.37): Bezugswert top 82 → 78 (= sehr gut geführter Verein in der Saison: Kondition nahe der Grenze 82–85 × Frische ≈ 95 %); jeder Fitnesspunkt über normal (72) zählt × 1,67, Wirkung von „top“ unverändert (E3.17), unter 72 unverändert (E3.33)',
+    params: { 'STATE.REF_FITNESS.top': 78 },
+  },
   'p3p5-alle': {
     text: 'T-14 S3 P3–P5 alle zusammen: p3-formnote, p3-torhueter, p3-th-umrechnung, p4-rollen, p4-kabine, p4-ki-lager, p4-anlaesse, p5-belastung',
     params: {
