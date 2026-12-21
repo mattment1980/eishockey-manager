@@ -1,0 +1,31 @@
+Welt 11, 4 Saisons, Varianten p7-fans-vorstand, ohne-eingriffe; 15 Kipp-Phasen
+Alle Ligen
+  kipp                       n   407 | Ruhe -56 | Zustand -0.30 Punkte (Moral -0.14, Form -0.18) | Ø Moral 47.8, Form 39.0, Fitness 65.1 | Siege gegen Erwartung -7.89 Pp
+  davor                      n   179 | Ruhe -33 | Zustand -0.12 Punkte (Moral -0.10, Form -0.06) | Ø Moral 51.6, Form 45.3, Fitness 67.0 | Siege gegen Erwartung -13.81 Pp
+  mitte                      n  4079 | Ruhe 1 | Zustand +0.08 Punkte (Moral +0.03, Form +0.02) | Ø Moral 60.2, Form 48.2, Fitness 68.7 | Siege gegen Erwartung +0.21 Pp
+  euphorie                   n   521 | Ruhe 58 | Zustand +0.33 Punkte (Moral +0.18, Form +0.12) | Ø Moral 70.5, Form 53.1, Fitness 70.5 | Siege gegen Erwartung +5.45 Pp
+Liga 1
+  kipp                       n     0 | Ruhe NaN | Zustand – Punkte (Moral –, Form –) | Ø Moral NaN, Form NaN, Fitness NaN | Siege gegen Erwartung – Pp
+  davor                      n     0 | Ruhe NaN | Zustand – Punkte (Moral –, Form –) | Ø Moral NaN, Form NaN, Fitness NaN | Siege gegen Erwartung – Pp
+  mitte                      n  1222 | Ruhe 3 | Zustand +0.09 Punkte (Moral +0.09, Form -0.03) | Ø Moral 64.2, Form 46.2, Fitness 72.7 | Siege gegen Erwartung -0.89 Pp
+  euphorie                   n   280 | Ruhe 61 | Zustand +0.35 Punkte (Moral +0.20, Form +0.12) | Ø Moral 72.5, Form 53.6, Fitness 72.7 | Siege gegen Erwartung +4.64 Pp
+Liga 2
+  kipp                       n    70 | Ruhe -47 | Zustand -0.33 Punkte (Moral -0.07, Form -0.23) | Ø Moral 53.8, Form 36.1, Fitness 65.6 | Siege gegen Erwartung -12.54 Pp
+  davor                      n    64 | Ruhe -35 | Zustand -0.17 Punkte (Moral -0.06, Form -0.12) | Ø Moral 53.9, Form 42.5, Fitness 68.1 | Siege gegen Erwartung -13.36 Pp
+  mitte                      n  1164 | Ruhe 0 | Zustand +0.12 Punkte (Moral +0.03, Form +0.05) | Ø Moral 61.1, Form 48.8, Fitness 68.2 | Siege gegen Erwartung +1.77 Pp
+  euphorie                   n   152 | Ruhe 58 | Zustand +0.28 Punkte (Moral +0.14, Form +0.08) | Ø Moral 66.7, Form 51.7, Fitness 69.0 | Siege gegen Erwartung +3.07 Pp
+Liga 3
+  kipp                       n   337 | Ruhe -58 | Zustand -0.30 Punkte (Moral -0.15, Form -0.17) | Ø Moral 46.5, Form 39.6, Fitness 65.0 | Siege gegen Erwartung -6.92 Pp
+  davor                      n   115 | Ruhe -33 | Zustand -0.10 Punkte (Moral -0.12, Form -0.03) | Ø Moral 50.2, Form 46.9, Fitness 66.4 | Siege gegen Erwartung -14.06 Pp
+  mitte                      n  1693 | Ruhe -1 | Zustand +0.04 Punkte (Moral -0.02, Form +0.03) | Ø Moral 56.7, Form 49.2, Fitness 66.1 | Siege gegen Erwartung -0.05 Pp
+  euphorie                   n    89 | Ruhe 49 | Zustand +0.35 Punkte (Moral +0.17, Form +0.16) | Ø Moral 70.8, Form 53.8, Fitness 65.9 | Siege gegen Erwartung +12.05 Pp
+Nach Ruhe-Stufe (alle Ligen)
+  -101 … -60                 n   113 | Ruhe -72 | Zustand -0.35 Punkte (Moral -0.19, Form -0.18) | Ø Moral 43.8, Form 38.3, Fitness 64.3 | Siege gegen Erwartung -4.49 Pp
+  -60 … -40                  n   414 | Ruhe -48 | Zustand -0.25 Punkte (Moral -0.10, Form -0.16) | Ø Moral 50.5, Form 39.6, Fitness 65.7 | Siege gegen Erwartung -7.53 Pp
+  -40 … -20                  n  1354 | Ruhe -28 | Zustand -0.04 Punkte (Moral -0.04, Form -0.03) | Ø Moral 55.3, Form 46.1, Fitness 66.6 | Siege gegen Erwartung -0.48 Pp
+  -20 … 0                    n  2369 | Ruhe -9 | Zustand +0.04 Punkte (Moral +0.00, Form +0.01) | Ø Moral 58.3, Form 48.3, Fitness 67.9 | Siege gegen Erwartung -1.31 Pp
+  0 … 20                     n  2835 | Ruhe 10 | Zustand +0.12 Punkte (Moral +0.05, Form +0.03) | Ø Moral 61.9, Form 48.7, Fitness 69.2 | Siege gegen Erwartung +1.12 Pp
+  20 … 40                    n  1467 | Ruhe 29 | Zustand +0.21 Punkte (Moral +0.09, Form +0.09) | Ø Moral 64.5, Form 51.1, Fitness 69.2 | Siege gegen Erwartung +1.57 Pp
+  40 … 60                    n   500 | Ruhe 48 | Zustand +0.26 Punkte (Moral +0.15, Form +0.09) | Ø Moral 68.0, Form 50.9, Fitness 69.7 | Siege gegen Erwartung +2.52 Pp
+  60 … 101                   n   190 | Ruhe 74 | Zustand +0.43 Punkte (Moral +0.23, Form +0.18) | Ø Moral 73.9, Form 56.1, Fitness 71.3 | Siege gegen Erwartung +3.29 Pp
+JSON {"kipp":[[0,0,0,0,0,0,0,0,0],[70,-3276.8627423123426,-23.000000000000014,-4.799999999999999,-16.29999999999999,3765.038888888889,2527.6944444444453,4591.959989444445,-8.778188456796325],[337,-19410.00533583458,-99.69999999999989,-51.500000000000206,-56.10000000000013,15679.927777777775,13331.422222222218,21895.982641666662,-23.3199723713441]],"davor":[[0,0,0,0,0,0,0,0,0],[64,-2243.364571168466,-10.700000000000014,-3.900000000000002,-7.699999999999999,3451.8833333333337,2720.483333333334,4356.631028888888,-8.549494469077962],[115,-3742.055036684724,-11.099999999999982,-13.499999999999988,-3.1999999999999966,5777.661111111109,5394.644444444444,7640.293451111113,-16.174216451074464]],"mitte":[[1222,3920.966715251915,114.20000000000006,105.59999999999994,-33.60000000000002,78391.61666666674,56478.016666666714,88876.12535111113,-10.929539750099796],[1164,364.1739314483486,133.90000000000003,38.70000000000018,59.10000000000011,71100.16111111103,56859.20555555568,79416.1815277777,20.56140558934514],[1693,-1507.8969031910055,71.89999999999992,-30.100000000000072,48.30000000000015,95946.75000000004,83320.65555555542,111865.91564499997,-0.8803643041685666]],"euphorie":[[280,17120.662905332727,98.80000000000005,57.29999999999998,33.20000000000002,20295.500000000007,15020.75,20364.763685,12.981207467302506],[152,8793.480174502833,42.19999999999998,21.800000000000036,12.700000000000008,10145.52777777778,7854.8444444444485,10493.165944444443,4.670962478071618],[89,4364.67996038912,31.499999999999986,15.399999999999997,14.600000000000005,6297.538888888888,4789.961111111112,5865.946468888887,10.721061663103725]]}

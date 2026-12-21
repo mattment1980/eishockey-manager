@@ -34,3 +34,27 @@ Vollvergleich 344 Zeilen: 7 echt und relevant (Auslastung L2 −2,4, L3 −5,0; 
 
 ## Nicht geprüft
 Einzelne Anlässe; Zerlegung mit KI auf denselben vier Welten (nur 11/12 aus P8); Sommer-Kaderplanung der KI im Einzelnen.
+
+## Spielstärke gekippter Vereine (`kipp-spielstaerke.ts`, Welten 11–14 × 4, ohne Eingriffe, Laptop 23:07–23:16)
+Zustand = Tagesstärke minus Nennstärke der Aufstellung. Nur Wochen mit eigenem Spiel (66 Kipp-Phasen; die Zerlegung zählt auch spielfreie Wochen, 105). „Siege gegen Erwartung“ enthält Auswahl (wer verliert, kippt) und ist keine reine Wirkung.
+
+| Gruppe | Liga | Team-Spiele | Ruhe | Zustand (Pkt) | davon Moral | Form | Ø Moral | Ø Form | Siege gegen Erwartung (Pp) |
+|---|---|---|---|---|---|---|---|---|---|
+| kipp | alle | 1864 | -56 | -0.24 | -0.10 | -0.14 | 50.3 | 40.8 | -8.4 |
+| kipp | 1 | 116 | -53 | -0.15 | -0.03 | -0.12 | 55.9 | 39.7 | -5.3 |
+| kipp | 2 | 689 | -58 | -0.23 | -0.08 | -0.14 | 52.4 | 40.8 | -10.3 |
+| kipp | 3 | 1059 | -56 | -0.25 | -0.13 | -0.14 | 48.3 | 40.9 | -7.5 |
+| davor | alle | 758 | -31 | -0.11 | -0.09 | -0.05 | 52.4 | 45.9 | -12.0 |
+| davor | 1 | 80 | -28 | -0.06 | -0.02 | -0.06 | 56.6 | 44.4 | -13.9 |
+| davor | 2 | 284 | -31 | -0.12 | -0.08 | -0.07 | 53.9 | 45.0 | -14.1 |
+| davor | 3 | 394 | -31 | -0.10 | -0.10 | -0.03 | 50.4 | 46.8 | -10.1 |
+| mitte | alle | 14176 | 0 | +0.07 | +0.01 | +0.03 | 59.5 | 48.6 | -0.0 |
+| mitte | 1 | 3683 | 3 | +0.11 | +0.07 | -0.00 | 63.5 | 47.4 | -0.5 |
+| mitte | 2 | 3798 | -0 | +0.09 | +0.02 | +0.03 | 60.6 | 48.4 | +0.4 |
+| mitte | 3 | 6695 | -1 | +0.04 | -0.03 | +0.04 | 56.8 | 49.3 | -0.0 |
+| euphorie | alle | 2601 | 54 | +0.39 | +0.17 | +0.20 | 70.5 | 55.7 | +7.8 |
+| euphorie | 1 | 1270 | 57 | +0.42 | +0.19 | +0.19 | 71.6 | 55.8 | +6.7 |
+| euphorie | 2 | 672 | 52 | +0.36 | +0.14 | +0.20 | 69.1 | 55.8 | +6.9 |
+| euphorie | 3 | 659 | 50 | +0.38 | +0.16 | +0.21 | 69.6 | 55.2 | +11.0 |
+
+Kipp gegen Mittelfeld ≈ −0,31 Punkte ≈ −4 Pp Siegchance (14 Pp je Punkt). Vor dem Kippen: 12 Pp unter Erwartung bei fast normalem Zustand – Auslöser sind die Ergebnisse, der Zustand verstärkt danach.
