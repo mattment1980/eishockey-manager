@@ -8,6 +8,7 @@
  */
 import type { Club, Fixture, Player, Staff, World } from '@ehm/schema';
 import { LAGE } from '../config/events.ts';
+import { TROUBLE_RELEASE } from '../config/board.ts';
 import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, winStreak, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
@@ -198,7 +199,7 @@ export function fireTrigger(world: World, clubId: string, trigger: Trigger, date
     }
     const coach = decider(w, clubId, human);
     const opt = keepSquad(w, clubId, def, ctx, subs, !human && def.aiRule === 'finance' ? financeChoice(def, clubOf(w, clubId)!)
-      : (!human && def.aiRule === 'troublemaker' && releaseChoice(w, clubId, def, ctx, subs)) || leanChoice(def, coach, ctx.roll(`wahl:${def.id}`)));
+      : (!human && def.aiRule === 'troublemaker' && TROUBLE_RELEASE.ON_WISH && releaseChoice(w, clubId, def, ctx, subs)) || leanChoice(def, coach, ctx.roll(`wahl:${def.id}`)));
     const out = opt.resolve({ ...ctx, pendingOption: { defId: def.id, option: opt.id } });
     w = applyAnlass(w, clubId, def, ctx, out, { option: opt.id, label: opt.label, ...(human && coach && { byCoach: coach }) });
   }

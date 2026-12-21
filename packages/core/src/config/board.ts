@@ -47,8 +47,10 @@ export const COACH_FIRE = {
 };
 
 /** P-12 b7 Vertragsauflösung eines Unruhestifters durch die KI mitten in der Saison: Kabine unter CABIN und Ruhe unter CALM, ohne Eskalation,
- * Saisonende laut Plan nach Abfindung nicht unter der Untergrenze des Korridors, höchstens einer je GAP_DAYS Tage. Spannen −60–−20 / −50–−10 / 14–60 */
-export const TROUBLE_RELEASE = { CABIN: -40, CALM: -30, GAP_DAYS: 30 };
+ * Saisonende laut Plan nach Abfindung nicht unter der Untergrenze des Korridors, höchstens einer je GAP_DAYS Tage. Spannen −60–−20 / −50–−10 / 14–60.
+ * ON_WISH: bittet ein Unruhestifter um Freigabe, löst die KI den Vertrag auf (aus = Wahl nach Charakter des Trainers wie bei jedem anderen).
+ * NO_RENEWAL: die KI verlängert Verträge von Unruhestiftern nicht (aus = sie zählen wie jeder andere) */
+export const TROUBLE_RELEASE = { CABIN: -40, CALM: -30, GAP_DAYS: 30, ON_WISH: true, NO_RENEWAL: true };
 
 /**
  * T-14 E3.43 Neubewertung im Sommer (Matthias 21.12.2026): Zum Start der neuen Saison geht das Vorstandsvertrauen SUMMER_PULL des Wegs

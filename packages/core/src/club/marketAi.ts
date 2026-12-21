@@ -26,6 +26,7 @@ import { salaryMarketMonth } from '../market/index.ts';
 import { aiRescueMonth, reserveOf } from './rescue.ts';
 import { payrollFor } from './restructuring.ts';
 import { AGENTS } from '../config/agents.ts';
+import { TROUBLE_RELEASE } from '../config/board.ts';
 import { aiCostCuts } from './marketRelease.ts';
 import { aiSurplusSpend } from './businessSurplus.ts';
 import { mondayOf } from '../base/index.ts';
@@ -222,7 +223,7 @@ function aiRound(world: World): World {
       upgrades = Math.min(upgrades, fits);
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
-      trouble ??= new Set(p12On() ? troublemakers(w, club.id).map((x) => x.p.id) : []);
+      trouble ??= new Set(p12On() && TROUBLE_RELEASE.NO_RENEWAL ? troublemakers(w, club.id).map((x) => x.p.id) : []);
       // eigene offene Angebote und Gehaltsfaktor einmal je Gruppe statt je Kandidat nachschlagen
       const mine = new Set(w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open').map((o) => o.playerId));
       const pay = payFactorOf(w, club.id);

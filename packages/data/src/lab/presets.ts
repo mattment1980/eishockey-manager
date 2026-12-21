@@ -218,6 +218,21 @@ export const VARIANTEN: Record<string, Variante> = {
     },
   },
 
+  'ohne-eingriffe': {
+    text: 'T-14 S3 Punkt 5: KI ohne Eingriffe in Kabine, Fans, Vorstand und Mäzen – als zweite Variante hinter p7-fans-vorstand; an bleiben Sponsorentermine, Krisengeld ab Stufe 2, Antworten auf Anlässe, Hallenbau',
+    params: {
+      'EVT.AI_P12.ASK_CALM': -101, 'EVT.AI_P12.ASK_CALM_COACH': -101, 'EVT.AI_P12.PRESS_BELOW': 0, 'EVT.AI_P12.BACKER_BELOW': 0,
+      'EVT.AI_TERMIN_CHANCE': 0, 'EVT.AI_TERMINE.TALK_STREAK': 999, 'EVT.AI_TERMINE.EVENING_BELOW': 0, 'EVT.AI_TERMINE.AUTOGRAPH_BELOW': 0,
+      'ST.AI_ACTIONS.OPENER': false, 'ST.AI_ACTIONS.DERBY': false,
+      'COACH_FIRE.TRUST': { patron: 0, tradition: 0, promoted: 0, corporate: 0, development: 0 },
+      'TROUBLE_RELEASE.CABIN': -101, 'TROUBLE_RELEASE.ON_WISH': false, 'TROUBLE_RELEASE.NO_RENEWAL': false,
+      'PSYCH_STAFF.AI_SHARE': { 1: 0, 2: 0, 3: 0, 4: 0 },
+      'CAMP.AI_ON': false, 'LOAD.AI_CAMPS': { title: 0, semifinal: 0, quarterfinal: 0, prePlayoffs: 0, survival: 0 },
+      'DEGRESSIVE.FANCARE_MOOD': { low: 0, normal: 0, high: 0 }, 'DEGRESSIVE.FANCARE_PRICE_ANGER': { low: 1, normal: 1, high: 1 }, 'DEGRESSIVE.FANCARE_RISK': { low: 1, normal: 1, high: 1 },
+      'PRICE_SEASON.STEP': 0, 'LEAD.RESET_MONTHS': 999,
+    },
+  },
+
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },

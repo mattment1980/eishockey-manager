@@ -244,8 +244,8 @@ export function suggestAction(world: World, club: Club, fixture: Fixture): strin
 /** KI-Vereine: Lichtshow zum Saisonauftakt, Fan-Tag im Derby, gelegentlich ein Business-Spieltag für offene Sponsoren-Pflichttermine */
 export function aiAction(world: World, club: Club, fixture: Fixture): string | null {
   const ok = (id: string) => { const d = actionDef(id); return d && !actionBlocked(world, club, fixture, d) ? id : null; };
-  if (isFirstHome(world, club, fixture)) return ok('lichtshow');
-  if (club.rivals.includes(fixture.away)) return ok('fantag');
+  if (ST.AI_ACTIONS.OPENER && isFirstHome(world, club, fixture)) return ok('lichtshow');
+  if (ST.AI_ACTIONS.DERBY && club.rivals.includes(fixture.away)) return ok('fantag');
   const open = club.sponsors.deals.filter((d) => d.untilSeason >= world.season).some((d) => d.termine > d.termineDone);
   if (open && club.stadium.games.length % ST.AI_PROMO_EVERY === ST.AI_PROMO_EVERY - 1) return ok('sponsorenabend');
   return null;

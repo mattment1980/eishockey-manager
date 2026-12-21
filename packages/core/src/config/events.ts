@@ -28,6 +28,11 @@ export const EVT = {
   AI_FALLBACK: 0.5,
   /** KI-Vereine: Wahrscheinlichkeit für einen Termin ohne besonderen Anlass */
   AI_TERMIN_CHANCE: 0.1,
+  /**
+   * KI-Vereine: Termine aus der Lage. Mannschaftsbesprechung ab TALK_STREAK Niederlagen in Folge (2–6), aufbauend unter Ø Moral TALK_SOFT_BELOW,
+   * sonst fordernd (35–60); Teamabend unter Ø Moral EVENING_BELOW (30–55); Autogrammstunde unter Fanstimmung AUTOGRAPH_BELOW (25–50)
+   */
+  AI_TERMINE: { TALK_STREAK: 3, TALK_SOFT_BELOW: 45, EVENING_BELOW: 42, AUTOGRAPH_BELOW: 38 },
   /** KI-Vereine: Werbedreh für offene Sponsoren-Pflichttermine (höchstens alle 6 Wochen) */
   AI_PROMO_CHANCE: 0.15,
   /** Fanstimmung pendelt nach jedem Spiel um diesen Anteil zur Mitte zurück */

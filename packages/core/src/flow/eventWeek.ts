@@ -190,13 +190,13 @@ export function planAiTermine(world: World, date: string): World {
     let pick: { id: string; option?: string; subject?: string } | null = null;
     const abend = p12On() ? 'teamabendP12' : 'teamabend'; // P-12: umgebauter Teamabend
     const advice = p12On() ? aiAdvice(w, club.id, date) : null;
-    const AI = EVT.AI_P12;
+    const AI = EVT.AI_P12, T = EVT.AI_TERMINE;
     if (advice && ok(advice.id)) pick = { id: advice.id, ...(advice.option && { option: advice.option }), ...(advice.subject && { subject: advice.subject }) };
     else if (p12On() && (club.boardConfidence < AI.PRESS_BELOW || club.mood.fans < AI.PRESS_BELOW) && ctx.recent('pressekonferenz', AI.PRESS_GAP) === 0 && ok('pressekonferenz')) pick = { id: 'pressekonferenz' };
     else if (p12On() && club.backer.mood < AI.BACKER_BELOW && ok('maezenAbend')) pick = { id: 'maezenAbend', option: 'dinner' };
-    else if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
-    else if (morale < 42 && ok(abend)) pick = { id: abend };
-    else if (club.mood.fans < 38 && ok('autogrammstunde')) pick = { id: 'autogrammstunde' };
+    else if (ctx.losingStreak >= T.TALK_STREAK && ok('besprechung')) pick = { id: 'besprechung', option: morale < T.TALK_SOFT_BELOW ? 'aufbauend' : 'fordernd' };
+    else if (morale < T.EVENING_BELOW && ok(abend)) pick = { id: abend };
+    else if (club.mood.fans < T.AUTOGRAPH_BELOW && ok('autogrammstunde')) pick = { id: 'autogrammstunde' };
     else if (openSponsorTermine(club, w.season) > 0 && r < EVT.AI_PROMO_CHANCE && ctx.recent('werbedreh', 6) === 0 && ok('werbedreh')) pick = { id: 'werbedreh' };
     else if (r > 1 - EVT.AI_TERMIN_CHANCE) {
       const pool = [abend, 'autogrammstunde', 'offenesTraining', 'fanclubbesuch'].filter((id) => ok(id));
