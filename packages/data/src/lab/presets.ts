@@ -213,7 +213,7 @@ export const VARIANTEN: Record<string, Variante> = {
       'AI_VENUE.ROOM_ORDER': ['homeLocker', 'medical', 'gym', 'vip', 'comfort', 'press'],
       'FANS_T14.ON': true,
       'BOARD_T14.ON': true,
-          'BOARD_T14.STREAK_REG_ONLY': false,
+      'BOARD_T14.STREAK_REG_ONLY': false,
       'BOARD_T14.STREAK_SNAP': false,
     },
   },
