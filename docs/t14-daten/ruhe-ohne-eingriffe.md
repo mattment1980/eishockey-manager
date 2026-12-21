@@ -27,6 +27,11 @@ Ab dem 3. regulären Ergebnis in Folge: Niederlage −, Sieg + `BOARD_STREAK.TRU
 - Bau: die Siegchance (`homeWinChance`, heute in `flow/eventWeek.ts`) liegt über dem Bereich `board` → an einen gemeinsamen tieferen Ort verschieben, keine Kopie.
 - In Lauf 2 prüfen: Trainerwechsel je Liga, Euphorie ≥ 20 Wochen, Vorstand je Viertel der Liga.
 
+### E3.47 Dämpfer an den Rändern (Matthias 21.12.2026, 23:40: Variante A bei Fans und Kabine)
+Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabine (Reibung nach Charakter) stärker, wenn der Verein in der Euphorie ist: × 1 bei Ruhe +25, linear bis × 3 bei +60. Spiegelbildlich in der Krise (−25 … −60) der Sieg ab dem 2. in Folge, dort zählen auch Siege n. V./P. Stoß aus dem Ergebnis, kein Reset, kein gespeicherter Wert. Der Vorstand bekommt keinen Dämpfer (E3.46 wirkt dort). Schwellen und Stärke in `config/`.
+- Verworfen: Zufallsereignis „Ernüchterung“ (trifft unzuverlässig), schnelleres Rückpendeln (schwächt jede Spirale).
+- In Lauf 2 prüfen: Euphorie ≥ 20 Wochen (≤ 20 %), Kipper je Liga (1–2, Liga 1 ohne KI heute 1,3), zurück, Kabine je Teil, Anteil der Kabine am Dämpfer.
+
 Lauf 1: `pnpm simlab --welten 8 --saisons 4 --kerne 8 --basis p7-fans-vorstand --name t14-ruhe-l1 p7-fans-vorstand+ohne-eingriffe`; dazu die Zerlegung je Welt 11, 12, 13, 14.
 
 ## Aus
