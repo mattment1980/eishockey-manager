@@ -32,6 +32,15 @@ Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabin
 - Verworfen: Zufallsereignis „Ernüchterung“ (trifft unzuverlässig), schnelleres Rückpendeln (schwächt jede Spirale).
 - In Lauf 2 prüfen: Euphorie ≥ 20 Wochen (≤ 20 %), Kipper je Liga (1–2, Liga 1 ohne KI heute 1,3), zurück, Kabine je Teil, Anteil der Kabine am Dämpfer.
 
+### Pflichtmessung in Lauf 2: Top-Zustand (Wunsch Matthias 21.12.2026, 23:41)
+Frage: Wie oft kommen Vereine nach Serien-, Gehalts- und Dämpferregel noch in einen Zustand mit deutlichem Bonus aus Fitness + Moral + Form?
+- Anteil der Team-Spieltage mit Tagesstärke ≥ Nennstärke + 0,6 (vorhandene Zeile A9/K3.3), dazu ≥ + 0,3 und ≥ + 1,0
+- **neu:** Zahl der Vereine je Liga und Saison, die + 0,6 mindestens einmal erreichen, und Dauer der Phasen
+- Bonus zerlegt in Moral, Form, Fitness (Werkzeug `scripts/t14/kipp-spielstaerke.ts`, um diese Zeilen erweitern)
+- Vergleich mit dem Stand von Lauf 1 auf denselben Welten (11–14, ohne Eingriffe); die neuen Zeilen dafür mit dem alten Stand (Schalter aus) mitrechnen
+- Stand Lauf 1 mit KI (8 Welten): 6,8 / 3,0 / 2,8 % der Team-Spieltage ≥ + 0,6 (Soll höchstens 10); Euphorie ohne Eingriffe Ø + 0,39 Punkte
+- Zielbild (Matthias 20.12.2026): Mannschaften sollen öfter an 0,6–1,0 Punkte herankommen → sinkt der Anteil durch den Dämpfer deutlich, Dämpferstärke neu vorlegen
+
 Lauf 1: `pnpm simlab --welten 8 --saisons 4 --kerne 8 --basis p7-fans-vorstand --name t14-ruhe-l1 p7-fans-vorstand+ohne-eingriffe`; dazu die Zerlegung je Welt 11, 12, 13, 14.
 
 ## Aus
