@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude (T-14, Ruhe im Verein) | Spiellogik | T-14 | Schicht 3 Punkt 5, Schritt 1: Laborvariante „ohne-eingriffe“ gebaut, Lauf 1 vorbereitet, von Matthias angehalten | `t14-runde` | 21.12.2026 20:45 |
+| Claude (T-14, Ruhe im Verein) | Spiellogik | T-14 | Schicht 3 Punkt 5, Schritt 1: Laborvariante „ohne-eingriffe“ gebaut, Lauf 1 rechnet auf dem Laptop (seit 22:05) | `t14-runde` | 21.12.2026 20:45 |
