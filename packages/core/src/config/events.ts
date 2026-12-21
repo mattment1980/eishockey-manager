@@ -127,3 +127,15 @@ export const EVENT_TRAITS = {
   /** Pressefuchs (Cheftrainer): negative Fan-Folgen von Presseterminen × DAMP (0–1). Lagebild mit 12b */
   pressefuchs: { DAMP: 0.5 },
 };
+
+/**
+ * T-14 E3.42 Fanstimmung gegen die Erwartung (Matthias 21.12.2026).
+ * ON: aus = Fanstimmung wie bisher (feste Beträge je Ergebnis × Erwartungsfaktor, Lieblinge als Plus je Spiel).
+ * An: Änderung je Spiel = K × 2 × (Ergebnis − erwartete Siegchance); Ergebnis Sieg 1, Sieg n. V. OT_WIN, Niederlage n. V. OT_LOSS, Niederlage 0;
+ * ab 3 Toren Abstand × BIG. Erwartung aus der Mannschaftsstärke, Heimteam + HOME_EDGE Stärkepunkte (≈ 55 % Heimsiege bei gleich starken Teams).
+ * Ein ausgeglichenes Spiel bringt ±K, der Favorit gewinnt wenig und verliert viel – im Mittel gleicht es sich aus.
+ * Lieblinge verschieben die Mitte, zu der die Stimmung zurückpendelt: je aufgestelltem Fanliebling FAV_MID, je Medienliebling im Kader MEDIA_MID,
+ * zusammen höchstens MID_MAX. Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
+ */
+export const FANS_T14 = { ON: false, K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3, FAV_MID: 2, MEDIA_MID: 1.5, MID_MAX: 6 };
+export const fansT14On = (): boolean => FANS_T14.ON;

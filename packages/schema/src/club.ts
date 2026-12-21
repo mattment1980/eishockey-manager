@@ -246,6 +246,8 @@ export const ClubSchema = z.object({
   /** Geldgeber (Mäzen, Konzern, Spenden) */
   backer: ClubBackerSchema.default({}),
   boardConfidence: Percent,
+  /** T-14 E3.43: Anteil des monatlichen Zwischenstands der Saisonbilanz am Vertrauen (wird von der Saisonbilanz ersetzt) */
+  boardSnap: z.number().default(0),
   controller: ControllerSchema,
   leagueId: z.string(),
   /** Standort: Einwohnerklasse (null = aus der Hallengröße geschätzt, alte Spielstände) und optionaler fester Standort-Faktor (Editor) */

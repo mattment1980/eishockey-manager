@@ -1,7 +1,7 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
 import { describe, it, expect } from 'vitest';
 
-import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT } from '@ehm/core';
+import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT, BOARD_T14, boardNewSeason } from '@ehm/core';
 
 import { leagueAssignment } from '@ehm/data';
 import type { World } from '@ehm/schema';
@@ -186,5 +186,28 @@ describe('Finanz-Historie (W-09)', () => {
     expect(h.months?.length).toBe(before.ledger.length);
     const ai = beginSeasonFinances(w).clubs.find((c) => c.id !== me.id && c.finances.history.length)!;
     expect(ai.finances.history.at(-1)!.months).toBeUndefined();
+  });
+});
+
+describe('Vorstand T-14 E3.43: monatlicher Zwischenstand und Neubewertung im Sommer', () => {
+  it('Favorit weit hinter dem Ziel verliert Vertrauen über den Zwischenstand; der Sommer zieht halb zur Mitte', () => {
+    const undo = (() => { const old = BOARD_T14.ON; BOARD_T14.ON = true; return () => { BOARD_T14.ON = old; }; })();
+    try {
+      let w: World = human60();
+      const id = humanClub(w)!.id;
+      w = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, seasonGoal: 'title' as const, boardConfidence: 65, boardSnap: 0 } : c)) };
+      const month = monthKey(w.date);
+      const a = closeMonth(w, month, (cid) => (cid === id ? 12 : null));
+      const c1 = a.clubs.find((c) => c.id === id)!;
+      expect(c1.boardSnap).toBeLessThan(-5);
+      expect(c1.boardConfidence).toBeLessThan(65);
+      // zweiter Monat: der Zwischenstand geht weiter zum Ziel, nur der Zuwachs zählt
+      const b = closeMonth(a, month, (cid) => (cid === id ? 12 : null));
+      const c2 = b.clubs.find((c) => c.id === id)!;
+      expect(c2.boardSnap).toBeLessThan(c1.boardSnap);
+      const s = boardNewSeason({ ...b, clubs: b.clubs.map((c) => (c.id === id ? { ...c, boardConfidence: 10 } : c)) });
+      expect(s.clubs.find((c) => c.id === id)!.boardConfidence).toBe(35);
+      expect(s.clubs.find((c) => c.id === id)!.boardSnap).toBe(0);
+    } finally { undo(); }
   });
 });

@@ -12,7 +12,7 @@ import { creditSponsorTermin } from '../marketing/index.ts';
 import { clamp } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { openSponsorTermine } from '../marketing/index.ts';
-import { EVT } from '../config/events.ts';
+import { EVT, FANS_T14, fansT14On } from '../config/events.ts';
 import { updateClub, clubOf, playClubId, squadOf, playerIndex } from '../base/index.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
@@ -213,9 +213,16 @@ export function planAiTermine(world: World, date: string): World {
 // ---------- Stimmung im Umfeld ----------
 
 /** P-12: Siegchance des Heimteams aus der Mannschaftsstärke beider Teams (Erwartung der Fans) */
-function homeWinChance(world: World, home: string, away: string, byId: Map<string, Player>): number {
+function homeWinChance(world: World, home: string, away: string, byId: Map<string, Player>, edge = 0): number {
   const s = (id: string) => { const plan = clubOf(world, id)?.matchplan; return plan ? teamStrength(plan, byId) : 100; };
-  return 1 / (1 + Math.exp(-(s(home) - s(away)) / EVT.EXPECT_SCALE));
+  return 1 / (1 + Math.exp(-(s(home) - s(away) + edge) / EVT.EXPECT_SCALE));
+}
+
+/** E3.42: Lieblinge verschieben die Mitte der Fanstimmung – aufgestellte Fanlieblinge und Medienlieblinge im Kader, gedeckelt */
+function favoriteMid(world: World, clubId: string, byId: Map<string, Player>): number {
+  const plan = clubOf(world, clubId)?.matchplan;
+  const favs = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((pid) => byId.get(pid)?.fanFavorite).length : 0;
+  return Math.min(FANS_T14.MID_MAX, favs * FANS_T14.FAV_MID + traitCount(world, clubId, 'medienliebling') * FANS_T14.MEDIA_MID);
 }
 
 /** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen */
@@ -225,9 +232,26 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
   const gos = new Set<string>();
   const homeIds = new Set<string>();
   const p12 = p12On();
-  const byId = p12 ? playerIndex(world) : undefined;
+  const t14 = fansT14On();
+  const byId = p12 || t14 ? playerIndex(world) : undefined;
+  const mid = new Map<string, number>();
   for (const { fixture, result } of games) {
     const [h, a] = result.score;
+    if (t14) {
+      // E3.42: Ergebnis gegen die Erwartung – K × 2 × (Ergebnis − erwartete Siegchance), Heimvorteil in der Erwartung
+      const ph = homeWinChance(world, fixture.home, fixture.away, byId!, FANS_T14.HOME_EDGE);
+      const otr = result.decidedIn !== 'REG';
+      const res = h > a ? (otr ? FANS_T14.OT_WIN : 1) : otr ? FANS_T14.OT_LOSS : 0;
+      const k = FANS_T14.K * 2 * (Math.abs(h - a) >= 3 ? FANS_T14.BIG : 1);
+      delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + k * (res - ph));
+      delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + k * (1 - res - (1 - ph)));
+      homeIds.add(fixture.home);
+      for (const id of [fixture.home, fixture.away]) {
+        mid.set(id, favoriteMid(world, id, byId!));
+        if (clubOf(world, id)?.events.gameOfSeason === fixture.id) gos.add(id);
+      }
+      continue;
+    }
     const big = Math.abs(h - a) >= 3 ? 1.4 : 1;
     const ot = result.decidedIn !== 'REG';
     // P-12 (R23): Erwartung des Spiels – Pflichtsieg wenig, Überraschung viel, Niederlage als Favorit mehr
@@ -259,7 +283,7 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
       if (d === undefined && !gos.has(c.id)) return c;
       // langsames Zurückpendeln zur Mitte
       // Fanbetreuung (S-02b): die Stimmung pendelt sich je Stufe höher oder tiefer ein
-      const fans = clamp(c.mood.fans + (d ?? 0) + (50 + fanMoodShift(world, c) - c.mood.fans) * EVT.FANS_REVERT, 0, 100);
+      const fans = clamp(c.mood.fans + (d ?? 0) + (50 + fanMoodShift(world, c) + (mid.get(c.id) ?? 0) - c.mood.fans) * EVT.FANS_REVERT, 0, 100);
       // VIP-Bereich (S-02a): Treffpunkt der Sponsoren – die Stimmung pendelt sich je Stufe höher ein
       const sponsors = clamp(c.mood.sponsors + (fans - c.mood.sponsors) * 0.03 + (50 + vipMood(c) - c.mood.sponsors) * 0.01, 0, 100);
       const att = c.events.attendance && homeIds.has(c.id) ? (c.events.attendance.games > 1 ? { ...c.events.attendance, games: c.events.attendance.games - 1 } : null) : c.events.attendance;

@@ -36,6 +36,9 @@ import { COSTS } from '../config/economy.ts';
 import { venueShortfalls, licenceGrace } from '../arena/index.ts';
 import { FACILITY_LABEL } from '../arena/index.ts';
 import { ROOMS } from '../config/venue.ts';
+import { boardSnapOn } from '../config/board.ts';
+import { boardSnapshot } from '../board/index.ts';
+import { playerIndex } from '../base/index.ts';
 import { updateClub, clubOf, contractedTo } from '../base/index.ts';
 import { seasonPriceStep } from '../club/index.ts';
 import { leaguesOfLevel, levels } from '../base/index.ts';
@@ -240,6 +243,7 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */
 export function closeMonth(world: World, month: string, place: (clubId: string) => number | null): World {
   const news: News[] = [];
+  const byIdSnap = boardSnapOn() ? playerIndex(world) : undefined;
   const clubs = world.clubs.map((c0) => {
     let c = c0;
     // Vereine ohne Spielbetrieb (Regionalliga) führen kein Monatsbuch
@@ -292,7 +296,10 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     // Vorstand
     let conf = x.boardConfidence;
     const p = place(c.id);
-    if (p && c.seasonGoal) conf += Math.max(-PLAN.TRUST_PLACE_MAX, Math.min(PLAN.TRUST_PLACE_MAX, (PLAN.GOAL_PLACE[c.seasonGoal] - p) * PLAN.TRUST_PER_PLACE));
+    // T-14 E3.43: monatlicher Zwischenstand der Saisonbilanz statt ±je Platz
+    let snap = x.boardSnap;
+    if (boardSnapOn()) { if (p) { snap = boardSnapshot(world, x, p, byIdSnap!); conf += snap - x.boardSnap; } }
+    else if (p && c.seasonGoal) conf += Math.max(-PLAN.TRUST_PLACE_MAX, Math.min(PLAN.TRUST_PLACE_MAX, (PLAN.GOAL_PLACE[c.seasonGoal] - p) * PLAN.TRUST_PER_PLACE));
     const ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
     if (ratio > 1.0) conf -= Math.min(PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * PLAN.TRUST_OVERSPEND);
     // Schulden: Zinsen, Vertrauen, Transfersperre unter der Kreditlinie (DEBT)
@@ -313,7 +320,7 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
         ? `Krisensitzung bei ${x.name}: Das Konto liegt unter der Kreditlinie (−${fmtK(creditLine(x))}). Bis es wieder darüber liegt, gilt eine Transfersperre für neue Spieler.`
         : `Aufatmen bei ${x.name}: Das Konto liegt wieder über der Kreditlinie – die Transfersperre ist aufgehoben.` });
     }
-    return { ...x, boardConfidence: Math.round(Math.max(0, Math.min(100, conf))) };
+    return { ...x, boardSnap: snap, boardConfidence: Math.round(Math.max(0, Math.min(100, conf))) };
   });
   return addNews({ ...world, clubs }, news);
 }

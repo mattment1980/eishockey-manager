@@ -49,3 +49,14 @@ export const COACH_FIRE = {
 /** P-12 b7 Vertragsauflösung eines Unruhestifters durch die KI mitten in der Saison: Kabine unter CABIN und Ruhe unter CALM, ohne Eskalation,
  * Saisonende laut Plan nach Abfindung nicht unter der Untergrenze des Korridors, höchstens einer je GAP_DAYS Tage. Spannen −60–−20 / −50–−10 / 14–60 */
 export const TROUBLE_RELEASE = { CABIN: -40, CALM: -30, GAP_DAYS: 30 };
+
+/**
+ * T-14 E3.43 Vorstand (Matthias 21.12.2026): monatlicher Zwischenstand und Neubewertung im Sommer.
+ * ON: aus = Vertrauen wie bisher (monatlich ±0,5 je Platz gegen den Zielplatz, Saisonbilanz obendrauf).
+ * An: Jeden Monat rechnet der Vorstand die Saisonbilanz vorläufig (Sport nach aktuellem Platz, Kaderplanung, Junge, Zuschauer)
+ * und sein Anteil am Vertrauen geht SNAP_STEP des Wegs dorthin; die Saisonbilanz ersetzt den Zwischenstand (keine Doppelzählung).
+ * Zum Start der neuen Saison geht das Vertrauen SUMMER_PULL des Wegs zu SUMMER_MID (neue Saison, neue Chance).
+ * Spannen: SNAP_STEP 0,3–0,7, SUMMER_PULL 0,3–0,7, SUMMER_MID 50–65. Im Code nur über `boardSnapOn()` lesen.
+ */
+export const BOARD_T14 = { ON: false, SNAP_STEP: 0.5, SUMMER_PULL: 0.5, SUMMER_MID: 60 };
+export const boardSnapOn = (): boolean => BOARD_T14.ON;

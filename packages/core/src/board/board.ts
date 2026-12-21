@@ -2,11 +2,11 @@ import { marketAge } from '../base/index.ts';
 import { clubOf, contractedTo } from '../base/index.ts';
 import { compOf, finalPlaceOf, leagueOfClub, p23On } from '../base/index.ts';
 import { regularTableOf } from '../competition/index.ts';
-import type { World, Club, PhaseReport } from '@ehm/schema';
+import type { World, Club, PhaseReport, Player } from '@ehm/schema';
 import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
 import { fmtK } from '../base/index.ts';
-import { BOARD_WEIGHTS, BOARD } from '../config/board.ts';
+import { BOARD_WEIGHTS, BOARD, BOARD_T14, boardSnapOn } from '../config/board.ts';
 import { revenueOf } from '../base/index.ts';
 import { DEBT } from '../config/economy.ts';
 import { initialClaims, leadReview, prestigeQuote, TASK_LABEL } from '../lead/index.ts';
@@ -61,6 +61,54 @@ function achieved(world: World, clubId: string): { level: number; text: string }
 
 const euroK = (v: number) => fmtK(v, true);
 
+/** Kaderplanung: Stärke im Vergleich zu den Gehaltskosten (Rang gegen Rang) */
+function squadGrade(world: World, club: Club, byId: Map<string, Player>) {
+  const league = world.clubs.filter((c) => c.leagueId === club.leagueId && c.matchplan);
+  const strengthRank = [...league].sort((x, y) => teamStrength(y.matchplan!, byId) - teamStrength(x.matchplan!, byId)).findIndex((c) => c.id === club.id) + 1;
+  const payRank = [...league].sort((x, y) => { const px = payrollOf(world, x.id), py = payrollOf(world, y.id); return py.players + py.perks - px.players - px.perks; }).findIndex((c) => c.id === club.id) + 1;
+  const eff = payRank - strengthRank;
+  return { squad: clampG(eff >= 3 ? 2 : eff >= 1 ? 1 : eff >= -1 ? 0 : eff >= -3 ? -1 : -2), strengthRank, payRank, league };
+}
+
+/** Junge Spieler: Entwicklung der bis 23-Jährigen seit Saisonbeginn (Note erst ab zwei Spielern) */
+function youthGrade(world: World, clubId: string) {
+  const young = world.players.filter((p) => contractedTo(p, clubId) && marketAge(p.birthDate, world.date) <= 23);
+  const changes = young.map((p) => ovrChange(p)).filter((x): x is number => x !== undefined);
+  const avg = changes.length ? changes.reduce((s, x) => s + x, 0) / changes.length / 10 : 0;
+  const youth: Grade | null = changes.length >= 2 ? clampG(avg >= 0.4 ? 2 : avg >= 0.2 ? 1 : avg >= 0.05 ? 0 : -1) : null;
+  return { youth, changes, avg };
+}
+
+/** Zuschauer: Auslastung gegenüber der Erwartung */
+function fansGrade(club: Club) {
+  const att = club.finances.attendance;
+  const fill = att.length ? att.reduce((s, x) => s + x, 0) / att.length / club.arena.capacity : baseFill(club);
+  const fd = fill - Math.min(1, baseFill(club));
+  return { fans: clampG(fd >= 0.06 ? 2 : fd >= 0.02 ? 1 : fd >= -0.03 ? 0 : fd >= -0.08 ? -1 : -2), fill };
+}
+
+/**
+ * T-14 E3.43: Monatlicher Zwischenstand des Vorstands – die Saisonbilanz so gerechnet, als wäre heute Saisonende:
+ * Sport nach aktuellem Platz gegen das Saisonziel, Kaderplanung, junge Spieler, Zuschauer. Finanzen zählen hier nicht,
+ * weil Minus und Überziehung schon monatlich wirken. Gibt den neuen Anteil am Vertrauen zurück (SNAP_STEP des Wegs).
+ */
+export function boardSnapshot(world: World, club: Club, place: number, byId: Map<string, Player>): number {
+  const fmt = leagueOfClub(world, club.id).format;
+  const playoffLine = fmt.prePlayoffs?.[1] ?? fmt.directPlayoffs?.[1] ?? 10;
+  const level = place <= 2 ? 4 : place <= 4 ? 3 : place <= 6 ? 2 : place <= playoffLine ? 1 : 0;
+  const diff = level - GOAL_LEVEL[club.seasonGoal ?? 'survival'];
+  const sport = clampG(diff >= 2 ? 2 : diff === 1 ? 1 : diff === 0 ? 0 : diff >= -2 ? -1 : -2);
+  const base = Math.max(-25, Math.min(25, sport * BOARD_WEIGHTS.sport + squadGrade(world, club, byId).squad * BOARD_WEIGHTS.squad
+    + (youthGrade(world, club.id).youth ?? 0) * BOARD_WEIGHTS.youth + fansGrade(club).fans * BOARD_WEIGHTS.fans));
+  return club.boardSnap + (base - club.boardSnap) * BOARD_T14.SNAP_STEP;
+}
+
+/** T-14 E3.43: Neubewertung zum Start der neuen Saison – das Vertrauen geht SUMMER_PULL des Wegs zur Mitte */
+export function boardNewSeason(world: World): World {
+  if (!boardSnapOn()) return world;
+  return { ...world, clubs: world.clubs.map((c) => ({ ...c, boardSnap: 0, boardConfidence: Math.round(c.boardConfidence + (BOARD_T14.SUMMER_MID - c.boardConfidence) * BOARD_T14.SUMMER_PULL) })) };
+}
+
 export function seasonReview(world: World, clubId: string, claims?: Map<string, number>): SeasonReview {
   const club = clubOf(world, clubId)!;
   const byId = new Map(world.players.map((p) => [p.id, p]));
@@ -93,28 +141,17 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   lines.push({ label: 'Finanzen', value: GRADE_TEXT[finance], tone: toneOf(finance), note: `Saisonergebnis ${euroK(result)}, Kontostand ${euroK(bal)}, Gehälter ${Math.round(payRatio * 100)} % des Rahmens` });
 
   // Kaderplanung: Stärke im Vergleich zu den Gehaltskosten (Rang gegen Rang)
-  const league = world.clubs.filter((c) => c.leagueId === club.leagueId && c.matchplan);
-  const strengthRank = [...league].sort((x, y) => teamStrength(y.matchplan!, byId) - teamStrength(x.matchplan!, byId)).findIndex((c) => c.id === clubId) + 1;
-  const payRank = [...league].sort((x, y) => { const px = payrollOf(world, x.id), py = payrollOf(world, y.id); return py.players + py.perks - px.players - px.perks; }).findIndex((c) => c.id === clubId) + 1;
-  const eff = payRank - strengthRank;
-  const squad = clampG(eff >= 3 ? 2 : eff >= 1 ? 1 : eff >= -1 ? 0 : eff >= -3 ? -1 : -2);
+  const { squad, strengthRank, payRank, league } = squadGrade(world, club, byId);
   lines.push({ label: 'Kaderplanung', value: GRADE_TEXT[squad], tone: toneOf(squad), note: `Kaderstärke Rang ${strengthRank}, Gehaltskosten Rang ${payRank} von ${league.length}` });
 
   // Junge Spieler: Entwicklung der bis 23-Jährigen seit Saisonbeginn
-  const young = world.players.filter((p) => contractedTo(p, clubId) && marketAge(p.birthDate, world.date) <= 23);
-  const changes = young.map((p) => ovrChange(p)).filter((x): x is number => x !== undefined);
-  let youth: Grade | null = null;
-  if (changes.length >= 2) {
-    const avg = changes.reduce((s, x) => s + x, 0) / changes.length / 10;
-    youth = clampG(avg >= 0.4 ? 2 : avg >= 0.2 ? 1 : avg >= 0.05 ? 0 : -1);
+  const { youth, changes, avg } = youthGrade(world, clubId);
+  if (youth !== null) {
     lines.push({ label: 'Junge Spieler', value: GRADE_TEXT[youth], tone: toneOf(youth), note: `${changes.length} Spieler bis 23 Jahre, im Schnitt ${avg >= 0 ? '+' : ''}${avg.toFixed(2).replace('.', ',')} seit Saisonbeginn` });
   }
 
   // Zuschauer: Auslastung gegenüber der Erwartung
-  const att = club.finances.attendance;
-  const fill = att.length ? att.reduce((s, x) => s + x, 0) / att.length / club.arena.capacity : baseFill(club);
-  const fd = fill - Math.min(1, baseFill(club));
-  const fans = clampG(fd >= 0.06 ? 2 : fd >= 0.02 ? 1 : fd >= -0.03 ? 0 : fd >= -0.08 ? -1 : -2);
+  const { fans, fill } = fansGrade(club);
   lines.push({ label: 'Zuschauer', value: GRADE_TEXT[fans], tone: toneOf(fans), note: `Auslastung ${Math.round(fill * 100)} % (Ø ${Math.round(fill * club.arena.capacity).toLocaleString('de-DE')})` });
 
   const base = Math.max(-25, Math.min(25,
@@ -123,9 +160,11 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   // P-23 B4: Siegquote der Hauptrunde (Siege + Siege nach Verlängerung) ÷ Spiele
   const row = p23On() ? regularTableOf(world, compOf(world, clubId)!, club.leagueId).find((x) => x.clubId === clubId) : undefined;
   const winShare = row ? (row.w + row.otw) / Math.max(1, row.gp) : undefined;
-  const lr = club.lead && claims ? leadReview(world, club, a.level, finalPlaceOf(world, clubId) ?? 99, claims, club.boardConfidence + base, winShare) : null;
+  // T-14 E3.43: die Saisonbilanz ersetzt den monatlichen Zwischenstand (kein doppeltes Zählen)
+  const snap = boardSnapOn() ? club.boardSnap : 0;
+  const lr = club.lead && claims ? leadReview(world, club, a.level, finalPlaceOf(world, clubId) ?? 99, claims, club.boardConfidence - snap + base, winShare) : null;
   for (const l of lr?.lines ?? []) lines.push({ label: l.label, value: l.tone === 'good' ? 'gut' : l.tone === 'bad' ? 'schlecht' : 'neu', tone: l.tone, note: l.text });
-  const delta = base + (lr?.delta ?? 0);
+  const delta = base + (lr?.delta ?? 0) - snap;
   const before = club.boardConfidence;
   const after = Math.max(0, Math.min(100, Math.round(before + delta)));
 
@@ -168,7 +207,7 @@ export function applySeasonReviews(world: World): { world: World; reviews: Map<s
   const inComp = new Set(world.competitions.flatMap((c) => c.finalStandings ?? []));
   const claims = initialClaims(world);
   const reviews = new Map(world.clubs.filter((c) => inComp.has(c.id)).map((c) => [c.id, seasonReview(world, c.id, claims)]));
-  const out = { ...world, clubs: world.clubs.map((c) => { const r = reviews.get(c.id); return r ? { ...c, boardConfidence: r.confidenceAfter, ...(r.lead ? { lead: r.lead } : {}) } : c; }) };
+  const out = { ...world, clubs: world.clubs.map((c) => { const r = reviews.get(c.id); return r ? { ...c, boardConfidence: r.confidenceAfter, boardSnap: 0, ...(r.lead ? { lead: r.lead } : {}) } : c; }) };
   // P-09 E29d: Die Zeitung meldet die Aufträge der Vorstände anderer Vereine
   const news = out.clubs.filter((c) => c.controller.type === 'ai' && c.lead?.task && c.lead.task.season === world.season + 1 && reviews.get(c.id)?.lead)
     .map((c) => ({ date: world.date, kind: 'info' as const, mine: false, topic: 'other' as const, text: `${c.name}: Der ${c.profile === 'patron' ? 'Mäzen' : 'Vorstand'} erwartet in der nächsten Saison, ${TASK_LABEL[c.lead!.task!.id]}.` }));

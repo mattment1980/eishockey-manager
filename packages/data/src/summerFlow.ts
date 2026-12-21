@@ -4,7 +4,7 @@ import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
   OFFSEASON_PHASES, stepConditioning, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, buildTestDay, releaseRemainingYouth, resetDevRef,
-  applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
+  applySeasonReviews, boardNewSeason, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
   applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters, buildYouthLeagues,
@@ -380,6 +380,8 @@ function runMilestone(world: World): World {
     w = healInjuries(releaseRemainingYouth(expireTempUps(w, '9999-12-31'), target), target);
     // Sponsoren: offene Flächen unterschreibt der Vorstand bzw. der Geschäftsführer
     w = sponsorKickoff(w);
+    // T-14 E3.43: Neubewertung des Vorstands zur neuen Saison (nur mit Schalter)
+    w = boardNewSeason(w);
     // K-18 Stufe 2: Förderlizenzen enden vor dem Saisonwechsel (Spieler zählen beim Auffüllen wieder für den Stammverein)
     w = clearTrainingLog(resetDevRef(seasonTransition(endLoansAtSeasonEnd(w))));
     // K-18 Stufe 2: Förderlizenzen enden, Kooperationen werden geprüft; die KI gibt für die neue Saison ab

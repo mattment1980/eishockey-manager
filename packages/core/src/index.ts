@@ -127,7 +127,7 @@ export {
   liquidityForecast, nextSeasonOutlook, payrollOf, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan,
 } from './finance/index.ts';
 export {
-  GOALS, GOAL_TEXT, applyBoardMeeting, applySeasonReviews, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,
+  GOALS, GOAL_TEXT, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,
   choosePackage, lastChance, negotiateBoard, openBoardMeeting, seasonReview,
 } from './board/index.ts';
 export {
@@ -166,7 +166,7 @@ export {
 } from './flow/index.ts';
 export { PERSONNEL_FEED_EVENTS, planAiTermine, psychAdvice } from './flow/index.ts';
 export { AGENTS } from './config/agents.ts';
-export { BOARD } from './config/board.ts';
+export { BOARD, BOARD_T14 } from './config/board.ts';
 export { AI_BUSINESS, OPERATOR } from './config/business.ts';
 export { CAPTAIN_PICK, MORALE, MORALE_MIDDLE } from './config/chemistry.ts';
 export { DEV, YOUTH } from './config/development.ts';
