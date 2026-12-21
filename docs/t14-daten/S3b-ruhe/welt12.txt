@@ -1,0 +1,25 @@
+Welt 12, 4 Saisons, Varianten p6-final; Teile × Umfeld (Ruhe = (Kabine + Führung) × Umfeld)
+Alle Vereinswochen L1              n 1498 | Ruhe +26 = Kabine +10 + Führung +17 (Vorstand -9, Fans +20, Finanzen +5, Mäzen +3) | Vorstand roh 49, Fans roh 71, Stufe 0.00
+Alle Vereinswochen L2              n 1498 | Ruhe +15 = Kabine +6 + Führung +10 (Vorstand -16, Fans +21, Finanzen +5, Mäzen -2) | Vorstand roh 37, Fans roh 73, Stufe 0.02
+Alle Vereinswochen L3              n 2782 | Ruhe +7 = Kabine +7 + Führung -0 (Vorstand -20, Fans +16, Finanzen +4, Mäzen -1) | Vorstand roh 36, Fans roh 67, Stufe 0.18
+
+Kipp-Phasen (Ruhe < −40, ≥ 6 Wochen): 6
+  in der Phase                     n  103 | Ruhe -58 = Kabine -23 + Führung -36 (Vorstand -38, Fans +6, Finanzen -4, Mäzen –) | Vorstand roh 12, Fans roh 56, Stufe 1.13
+  zum Saisonende                   n    6 | Ruhe -51 = Kabine -21 + Führung -29 (Vorstand -30, Fans +6, Finanzen -6, Mäzen –) | Vorstand roh 21, Fans roh 56, Stufe 1.17
+  1. Spieltag nächste Saison       n    3 | Ruhe -17 = Kabine +10 + Führung -27 (Vorstand -39, Fans +12, Finanzen -0, Mäzen –) | Vorstand roh 11, Fans roh 62, Stufe 0.67
+  davon zurück (Ruhe > −10): 0 von 3
+  Einzelfälle (Verein, Saison, Liga, Wochen, Ruhe in der Phase → Ende → nächster Start; Führung / Kabine / Stufe am Start):
+    c-wew                  S2027 L2 26 Wo | -60 → -51 → -11 | Führung -18 (Vorstand -44, Fans +20, Finanzen +6) Kabine +7 Stufe 0 Vorstand roh 2
+    c-cri                  S2028 L3 26 Wo | -49 → -23 → -16 | Führung -24 (Vorstand -30, Fans +18, Finanzen -12) Kabine +8 Stufe 2 Vorstand roh 26
+    c-sal                  S2029 L3  6 Wo | -46 → -26 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-min                  S2027 L3 13 Wo | -68 → -64 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-ulm                  S2028 L3 19 Wo | -73 → -96 → -25 | Führung -40 (Vorstand -42, Fans -3, Finanzen +6) Kabine +14 Stufe 0 Vorstand roh 4
+    c-old                  S2029 L3 13 Wo | -50 → -45 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+
+Euphorie-Phasen (Ruhe > +40, ≥ 6 Wochen): 42, davon ≥ 20 Wochen: 31
+  lange (≥ 20 Wo) in der Phase     n 1014 | Ruhe +70 = Kabine +18 + Führung +53 (Vorstand +18, Fans +29, Finanzen +5, Mäzen +4) | Vorstand roh 78, Fans roh 81, Stufe 0.01
+  kurze (6–19 Wo) in der Phase     n  116 | Ruhe +51 = Kabine +16 + Führung +35 (Vorstand +3, Fans +26, Finanzen +5, Mäzen +4) | Vorstand roh 63, Fans roh 75, Stufe 0.00
+  lange: zum Saisonende            n   31 | Ruhe +70 = Kabine +21 + Führung +51 (Vorstand +15, Fans +30, Finanzen +5, Mäzen +4) | Vorstand roh 75, Fans roh 83, Stufe 0.03
+  Länge der langen Phasen (Wochen): 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 35, 35, 35, 35, 35, 35, 35, 31, 31, 30, 30, 29, 25, 24, 23, 21, 21
+
+Tempo der Teile: mittlere Änderung je Woche (Betrag): calm 3.4 · cabin 1.1 · lead 2.8 · board 0.7 · fans 2.3 · fin 0.0 · backer 0.0

@@ -310,3 +310,17 @@ Mannschaftsschnitt der aufgestellten Feldspieler je Team-Spiel (aus `ergebnis.js
 | 8 | Tore / 10+ / 1-Tor-Spiele | 5,7–6,4 / ≤ 10 / 41–47 | 6,04 / 9,4 / 46,2 | 6,03 / 9,5 / 44,6 | 5,73 / 7,2 / 46,0 | im Ziel |
 | 9 | Kondition März / Frische Vielspieler / Verletzungen | 72–76 / – / – | 77,2 / 86,0 / 20,5 | 74,0 / 82,8 / 23,8 | 71,6 / 81,6 / 24,4 | Kondition unverändert; Frische −4 (Belastung E3.28), Verletzungen +1,5–2 |
 | 10 | Kipper / zurück / Euphorie ≥ 20 Wochen | 1–2 / ≥ 70 % / ≤ 20 % | 0,71 / 6 % / 49 % | 1,00 / 6 % / 58 % | 1,93 / 15 % / 40 % | Kipper fast im Ziel; Zurück und lange Euphorie weiter rot (Punkt 5) |
+
+### Punkt 5 – Ruhe im Verein zerlegt (Cloud 21.12. 14:00, `scripts/t14/ruhe-zerlegung.ts`, 2 Welten × 4 Saisons, p6-final, Saison 1 nicht gezählt; `S3b-ruhe/`)
+Ruhe = (Kabine + Führungslage) × Umfeld; Führungslage = Vorstand 0,3 / Fans 0,3 / Finanzen 0,2 / Mäzen 0,2 (je ±100, Mitte Vorstand 60, Fans 50).
+| | Ruhe | Kabine | Führung | Vorstand | Fans | Finanzen | Vorstand roh | Fans roh |
+|---|---|---|---|---|---|---|---|---|
+| alle Vereinswochen L1 / L2 / L3 (Welt 11) | +21 / +8 / −1 | +6 / +2 / 0 | +15 / +6 / −1 | −10 / −17 / −22 | +21 / +18 / +18 | +5 | 44 / 38 / 32 | 72 / 70 / 69 |
+| Kipp-Phasen (25) in der Phase | −57 | −23 | −35 | −36 | +7 | −2 | ≈ 9 | ≈ 58 |
+| Kipper zum 1. Spieltag der nächsten Saison (10, zurück 1) | ≈ −34 | −12 | −23 | −32 | +11 | +2 | ≈ 12 | ≈ 63 |
+| lange Euphorie (≥ 20 Wochen, 50 Phasen, meist ganze Saison 36 Wochen) | +70 | +16 | +55 | +18 | +31 | +5 | ≈ 77 | ≈ 81 |
+| kurze Euphorie (6–19 Wochen) | +51 | +15 | +36 | 0 | +30 | +5 | ≈ 60 | ≈ 80 |
+- Änderung je Woche (Betrag): Fans 2,3, Kabine 1,1, Vorstand 0,7, Finanzen ≈ 0.
+- Befund 1: **Vorstandsvertrauen ist der Anker.** Kipper haben ≈ 10 (Mitte 60) und starten mit ≈ 12 in die neue Saison → Ruhe bleibt negativ; lange Euphorie hat ≈ 77 über die ganze Saison. Es bewegt sich ≈ 0,7 Punkte je Woche und im Sommer kaum.
+- Befund 2: **Fans liegen dauerhaft hoch** (≈ 70 bei Mitte 50) → +18 bis +21 Grundsockel in allen Ligen; macht Euphorie leicht, Kippen in Liga 1 selten.
+- Befund 3: Finanzstufe spielt kaum eine Rolle (fast immer Stufe 0). Kabine bei Kippern im Mittel −12 zum Saisonstart (Feindschaften bleiben), je Fall sehr verschieden.
