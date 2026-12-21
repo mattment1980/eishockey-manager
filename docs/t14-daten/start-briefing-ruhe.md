@@ -1,6 +1,6 @@
 # Start-Briefing: T-14 Schicht 3 Punkt 5 – Ruhe im Verein (Übergabe 21.12.2026, 20:45)
 
-Für den nächsten Chat. Zuerst `CLAUDE.md`, `docs/arbeitsstand.md`, dann dieses Briefing; Einzelheiten in den verlinkten Dateien.
+**Ablauf ersetzt durch `ruhe-ohne-eingriffe.md` (21.12.2026).** Für den nächsten Chat. Zuerst `CLAUDE.md`, `docs/arbeitsstand.md`, dann dieses Briefing; Einzelheiten in den verlinkten Dateien.
 
 ## Worum es geht
 Ganzheitliche Analyse des Kreislaufs **Form – Moral – Vertrauen** (Schicht 3 „Zustand“ von T-14). Kern ist die **Ruhe im Verein**
