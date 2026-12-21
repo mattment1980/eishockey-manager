@@ -13,6 +13,12 @@
   - Reine Parameteränderung: `pnpm check:params <bereich>` (Typecheck, Tests des Bereichs, Kennzahlen vorher/nachher). Gewollte Wirkung → mit `--save` als neue Basis speichern.
   - Funktionen und Umbauten: beim Bauen nur Bereichstests (`pnpm vitest run tests/<bereich>.test.ts`) bzw. `check:params <bereich>`; `pnpm check:full` **einmal vor dem Merge**; reine Umbauten mit `pnpm check:full --umbau` (Fingerabdruck muss gleich `scripts/fingerprint-basis.txt` bleiben). Gewollte Verhaltensänderung: `pnpm check:full --save`. Unveränderter Stand kommt aus dem Zwischenspeicher, `--frisch` rechnet neu.
   - Engine-Änderungen zusätzlich `pnpm simlab spiel liga1` (`liga2`, `liga3`) und danach `pnpm simlab eichen`. Reine CSS-Umbauten: Bildschirmfotos vorher/nachher.
+- **Wirkungsprüfung vor jedem Lauf** (Matthias 21.12.2026):
+  1. Für jeden geänderten Wert und jede geänderte Regel im Code alle Stellen suchen, die ihn lesen oder setzen; als Tabelle vorlegen: Wert → Stelle → Folge im Spiel → Kennzahl im Bericht.
+  2. Jede Folge hat eine Kennzahl oder steht unter „Nicht geprüft“ mit Grund.
+  3. Jeder Variantenlauf legt den Vollvergleich aller Zielzeilen ab (`bericht.md`, `t10.md`, dazu `schicht3.md`/`p25.md` je nach Lauf) – lesen, bevor ein Ergebnis genannt wird.
+  4. Vergleich mit dem direkten Vorgängerstand auf denselben Welten, nicht mit einer älteren Messung.
+  5. Neue Felder: prüfen, welche anderen Stellen den Wert direkt setzen und ob das Neue dort mitgezogen werden muss.
 - Gemeinsame Hilfen nutzen statt neu schreiben: in `base/`: `positions.ts`, `managers.ts` (`isHuman`, `humanClub`), `news.ts` (`addNews`, `myNews`), `format.ts` (`fmtNum`, `fmtK`, `seasonLabel`), `clamp` aus `rng.ts`, Liga-Helfer aus `leagues.ts`, `updateClub`/`updatePlayer` aus `update.ts` (einen Verein/Spieler ändern), `clubOf(world, id)`/`rosterOf(world, clubId)`/`playerIndex(world)`/`staffOfClub(world, clubId)` aus `update.ts` (nachschlagen statt `clubs.find`/`players.filter`), Buchen über `ledger.ts` (`bookExpense`), Woche über `week.ts` (`mondayOf`, `gamesInWeek`).
 - **Schalter für neue Pakete:** ein Schalterobjekt je Paket in `config/`, im Code nur über einen Helfer gelesen; nach dem Deploy ist der Abbau Pflichtschritt (Schalter, Pfade für „aus“, Prüfmodi, Basen).
 - **Kommentare** sagen, was gilt und warum; Herkunft höchstens als eine Kennung am Ende (`(K-18 1k)`), Verlauf steht im CHANGELOG.
