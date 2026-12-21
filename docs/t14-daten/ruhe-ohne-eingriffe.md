@@ -5,14 +5,13 @@ Code `t14-runde` c3d4615. Aufruf: `pnpm tsx scripts/t14/ruhe-zerlegung.ts <welt>
 ## Grundsatz (Matthias 21.12.2026)
 In einer ungesteuerten Zufallswelt liegt **jeder Teil der Ruhe für sich** im Schnitt bei ±0 (nicht nur die Summe). Eine Regel, die dort nicht 0 ergibt, ist einseitig gebaut.
 
-## Ablauf (Matthias 21.12.2026, ersetzt den Plan im Start-Briefing)
-1. Schalter und Variante bauen (erledigt)
-2. Lauf 1 ohne Eingriffe (Welten 11, 12 × 4 Saisons), Vergleich mit P8 (mit KI)
-3. Gesamtvorlage 1 Grundlinie → Entscheidung → bauen
-4. Lauf 2 ohne Eingriffe: Nachweis ±0 je Teil
-5. Gesamtvorlage 2 Eingriffe (Wirkung, Preis, Gegenmittel bei Kippern) → Entscheidung → bauen
-6. Lauf 3 mit KI: Kipper 1–2, zurück 70 %, Euphorie
-7. voller Lauf, Freigabevorlage
+## Ablauf (Matthias 21.12.2026, 21:48; ersetzt den Plan im Start-Briefing)
+1. **Lauf 1 ohne Eingriffe** mit vollem Bericht (8 Welten × 4 Saisons, Basis = `p7-fans-vorstand`) und Zerlegung (Welten 11–14)
+2. **Vorlage 1 Grundlinie:** Gegenstücke (bringen den Schnitt je Wert auf ±0; Negatives nicht abschwächen, sonst sterben Spiralen) und Dämpfer an den Rändern (2 Niederlagen in der Euphorie wiegen schwerer, 2 Siege in der Krise bringen mehr – Stoß, kein Reset; Struktur entscheidet mit) → bauen → **Lauf 2** (±0 je Wert **und** weiter Kipp-Phasen in allen Ligen)
+3. **Vorlage 2 Führung:** KI-Eingriffe, Gehälter (O-86), Belastungssteuerung nachmessen (A23), Staff-Skala (A24, O-61) → bauen → **Lauf 3** mit KI
+4. Überarbeitung (einmal), **Bestätigungslauf**, Gegenprüfung durch zweiten Chat, Freigabe. Abgeschlossen = jede Zeile grün oder bewusst akzeptiert
+
+Lauf 1: `pnpm simlab --welten 8 --saisons 4 --kerne 8 --basis p7-fans-vorstand --name t14-ruhe-l1 p7-fans-vorstand+ohne-eingriffe`; dazu die Zerlegung je Welt 11, 12, 13, 14.
 
 ## Aus
 | Eingriff | Schalter |
