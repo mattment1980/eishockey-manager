@@ -105,7 +105,6 @@ export const LAB_PARAMS: LabParam[] = [
   P('Zustand im Spiel (P-22)', 'STATE.ABS_REF', 'Zustand in Punkten: Spielwertniveau, bei dem die Prozentwerte gelten (0 = Faktor)', 0, 140, 5, 'E3.39'),
   P('Ruhe im Verein (P-12)', 'FANS_T14.K', 'Fanstimmung je Spiel gegen die Erwartung: ± K bei einem ausgeglichenen Spiel', 1, 2, 0.25, 'E3.42'),
   P('Ruhe im Verein (P-12)', 'FANS_T14.MID_MAX', 'Lieblinge verschieben die Mitte der Fanstimmung höchstens um', 4, 8, 1, 'E3.42'),
-  P('Ruhe im Verein (P-12)', 'BOARD_T14.SNAP_STEP', 'Vorstand: Anteil des Wegs zum monatlichen Zwischenstand der Saisonbilanz', 0.3, 0.7, 0.1, 'E3.43'),
   P('Ruhe im Verein (P-12)', 'BOARD_T14.SUMMER_PULL', 'Vorstand: Anteil des Wegs zur Mitte zum Start der neuen Saison', 0.3, 0.7, 0.1, 'E3.43'),
   P('Zustand im Spiel (P-22)', 'STATE.DEMAND_REF_TEMPO', 'Anspruch des Spiels: Tempo (Ø Schnelligkeit 1–20), bei dem der Bezug der Fitness gilt', 10, 14, 0.1, 'E3.38, nur mit STATE.DEMAND_ON'),
   P('Zustand im Spiel (P-22)', 'STATE.DEMAND_PER_TEMPO', 'Anspruch des Spiels: Fitnesspunkte je Punkt Tempo', 0, 3, 0.1, 'E3.38, nur mit STATE.DEMAND_ON'),

@@ -5,7 +5,7 @@
  *   pnpm tsx scripts/t14/ruhe-zerlegung.ts <startwert> <saisons> [variante…]
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, applySeasonReviews, cabinMood, calmOf, clubOf, compOf, creditLine, hasPatron, levelOfClub, losingStreak, mondayOf, regLosingStreak, payrollOf, playerIndex, regularTableOf, simulateMatch, streakWear, teamStrength } from '@ehm/core';
+import { CONFIG, applySeasonReviews, cabinMood, calmOf, clubOf, compOf, creditLine, hasPatron, levelOfClub, losingStreak, mondayOf, payrollOf, playerIndex, regularTableOf, simulateMatch, streakWear, teamStrength } from '@ehm/core';
 import { LAB } from '@ehm/data';
 
 const [seedS, seasonsS, ...variants] = process.argv.slice(2);
@@ -28,16 +28,16 @@ function parts(c: Club) {
 const log = new Map<string, Row[]>();
 
 // Vorstandsvertrauen nach Quelle: zwischen zwei Spielen eines Vereins (Welt vor dem Spiel) wird die Änderung aufgeteilt.
-// Nachgerechnet: Pleitenserie (BOARD_STREAK × streakWear), Monatsabschluss (Zwischenstand E3.43 bzw. Platzregel, Überziehung, Minus, unter der Kreditlinie).
+// Nachgerechnet: Pleitenserie (BOARD_STREAK × streakWear), Monatsabschluss (Platzregel, Überziehung, Minus, unter der Kreditlinie).
 // Rest nach Anlass im Abstand: Trainerwechsel, Eskalationsstufe 2, Geldgeber, Wechsel an der Vereinsspitze, Ereignisse, sonst „Rest“ (Rundung u. a.).
 const CF = CONFIG as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-const SRC = ['serie', 'zwischenstand', 'platz', 'ueberzogen', 'minus', 'kreditlinie', 'trainer', 'eskalation', 'geldgeber', 'spitze', 'ereignis', 'rest'] as const;
+const SRC = ['serie', 'platz', 'ueberzogen', 'minus', 'kreditlinie', 'trainer', 'eskalation', 'geldgeber', 'spitze', 'ereignis', 'rest'] as const;
 type Src = (typeof SRC)[number];
-type Snap = { date: string; season: number; board: number; snap: number; coach: number; stage: number; corp: number | null; done: number; low: number };
+type Snap = { date: string; season: number; board: number; coach: number; stage: number; corp: number | null; done: number; low: number };
 const lastSnap = new Map<string, Snap>();
 const flows = new Map<string, Record<Src, number>>(); // Schlüssel Verein|Saison
 const flowLv = new Map<string, number>();
-const snapOf = (c: Club, w: World): Snap => ({ date: w.date, season: w.season, board: c.boardConfidence, snap: (c as Club & { boardSnap?: number }).boardSnap ?? 0, coach: c.events.coaching.changes.length, stage: c.lead?.stage ?? 0, corp: c.backer.corp ?? null, done: c.events.done.length, low: c.lead?.lowMonths ?? 0 });
+const snapOf = (c: Club, w: World): Snap => ({ date: w.date, season: w.season, board: c.boardConfidence, coach: c.events.coaching.changes.length, stage: c.lead?.stage ?? 0, corp: c.backer.corp ?? null, done: c.events.done.length, low: c.lead?.lowMonths ?? 0 });
 function attribute(w: World, c: Club) {
   const now = snapOf(c, w), prev = lastSnap.get(c.id);
   lastSnap.set(c.id, now);
@@ -48,17 +48,12 @@ function attribute(w: World, c: Club) {
   let d = now.board - prev.board;
   const take = (k: Src, v: number) => { f[k] += v; d -= v; };
   // Pleitenserie nach dem vorigen Spiel
-  const t14 = CF.BOARD_T14.ON;
-  const n = t14 && CF.BOARD_T14.STREAK_REG_ONLY ? regLosingStreak(w, c.id) : losingStreak(w, c.id);
-  let serie = 0;
-  if (n >= CF.REL.LOSS_STREAK) { serie = -Math.min(prev.board, CF.BOARD_STREAK.TRUST * streakWear(n)); take('serie', serie); }
-  // mit STREAK_SNAP steckt der Serienabzug auch im Zwischenstand – dort nur die Bewegung des Monatsabschlusses zählen
-  const snapMove = now.snap - prev.snap - (t14 && CF.BOARD_T14.STREAK_SNAP ? serie : 0);
+  const n = losingStreak(w, c.id);
+  if (n >= CF.REL.LOSS_STREAK) take('serie', -Math.min(prev.board, CF.BOARD_STREAK.TRUST * streakWear(n)));
   // Monatsabschluss(e) dazwischen
   const months = (Number(now.date.slice(0, 4)) - Number(prev.date.slice(0, 4))) * 12 + Number(now.date.slice(5, 7)) - Number(prev.date.slice(5, 7));
   if (months > 0) {
-    if (t14) take('zwischenstand', snapMove);
-    else if (c.seasonGoal) { const t = regularTableOf(w, compOf(w, c.id)!, c.leagueId).findIndex((r) => r.clubId === c.id) + 1; if (t > 0) take('platz', months * Math.max(-CF.PLAN.TRUST_PLACE_MAX, Math.min(CF.PLAN.TRUST_PLACE_MAX, (CF.PLAN.GOAL_PLACE[c.seasonGoal] - t) * CF.PLAN.TRUST_PER_PLACE))); }
+    if (c.seasonGoal) { const t = regularTableOf(w, compOf(w, c.id)!, c.leagueId).findIndex((r) => r.clubId === c.id) + 1; if (t > 0) take('platz', months * Math.max(-CF.PLAN.TRUST_PLACE_MAX, Math.min(CF.PLAN.TRUST_PLACE_MAX, (CF.PLAN.GOAL_PLACE[c.seasonGoal] - t) * CF.PLAN.TRUST_PER_PLACE))); }
     const pay = payrollOf(w, c.id), ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
     if (ratio > 1) take('ueberzogen', -months * Math.min(CF.PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * CF.PLAN.TRUST_OVERSPEND));
     const tol = c.profile === 'development' || c.profile === 'promoted' ? CF.BACKER.TOLERANT : 1;

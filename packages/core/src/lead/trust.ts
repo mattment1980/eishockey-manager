@@ -126,7 +126,7 @@ export function trustResetMonth(world: World): World {
     const eligible = c.controller.type === 'ai' && (c.profile === 'tradition' || c.profile === 'development' || c.profile === 'promoted');
     if (eligible && low >= LEAD.RESET_MONTHS) {
       news.push({ date: world.date, kind: 'info', mine: false, topic: 'other', text: `Wechsel an der Vereinsspitze bei ${c.name}: Ein neuer Vorstand übernimmt.` });
-      return { ...c, boardConfidence: LEAD.RESET_TO, boardSnap: 0, lead: { ...c.lead, lowMonths: 0 } }; // neuer Vorstand: auch der Zwischenstand (E3.43) beginnt neu
+      return { ...c, boardConfidence: LEAD.RESET_TO, lead: { ...c.lead, lowMonths: 0 } };
     }
     return low !== c.lead.lowMonths ? { ...c, lead: { ...c.lead, lowMonths: low } } : c;
   });

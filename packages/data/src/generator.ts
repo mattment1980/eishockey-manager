@@ -188,7 +188,6 @@ export class WorldGenerator {
       youthWork: null,
       backer: ClubBackerSchema.parse({}),
       boardConfidence: 60,
-      boardSnap: 0,
       controller: { type: 'ai', managerId },
       leagueId: league.id,
       region,

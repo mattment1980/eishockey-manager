@@ -173,7 +173,7 @@ export const VARIANTEN: Record<string, Variante> = {
   },
 
   'p7-fans-vorstand': {
-    text: 'T-14 S3 Punkt 5: p6-final + Fans gegen die Erwartung, Lieblinge verschieben die Mitte (E3.42) + Vorstand mit monatlichem Zwischenstand und Neubewertung im Sommer (E3.43)',
+    text: 'T-14 S3 Punkt 5: p6-final + Fans gegen die Erwartung, Lieblinge verschieben die Mitte (E3.42) + Neubewertung des Vorstands im Sommer (E3.43) + Pleitenserie nur aus regulären Niederlagen',
     params: {
       'GRADES.REL.ON': true,
       'STATE.G_FORM_SHIFT_UP': 0.0795, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.0525, 'STATE.G_READY_SHIFT_DOWN': 0.017,
@@ -191,11 +191,12 @@ export const VARIANTEN: Record<string, Variante> = {
       'AI_VENUE.ROOM_ORDER': ['homeLocker', 'medical', 'gym', 'vip', 'comfort', 'press'],
       'FANS_T14.ON': true,
       'BOARD_T14.ON': true,
+      'REL.STREAK_REG_ONLY': true,
     },
   },
 
   'p7-ohne-serie': {
-    text: 'T-14 S3 Punkt 5: p7-fans-vorstand ohne die neue Pleitenserie (Vorgänger für den Vergleich): Serie zählt alle Niederlagen, Abzug dauerhaft',
+    text: 'T-14 S3 Punkt 5: p7-fans-vorstand ohne die neue Pleitenserie (Vorgänger für den Vergleich): Serie zählt alle Niederlagen',
     params: {
       'GRADES.REL.ON': true,
       'STATE.G_FORM_SHIFT_UP': 0.0795, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.0525, 'STATE.G_READY_SHIFT_DOWN': 0.017,
@@ -213,8 +214,7 @@ export const VARIANTEN: Record<string, Variante> = {
       'AI_VENUE.ROOM_ORDER': ['homeLocker', 'medical', 'gym', 'vip', 'comfort', 'press'],
       'FANS_T14.ON': true,
       'BOARD_T14.ON': true,
-      'BOARD_T14.STREAK_REG_ONLY': false,
-      'BOARD_T14.STREAK_SNAP': false,
+      'REL.STREAK_REG_ONLY': false,
     },
   },
 

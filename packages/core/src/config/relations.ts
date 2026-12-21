@@ -41,6 +41,11 @@ export const REL = {
    */
   LOSS: 0.4, LOSS_TOUCHY: { composure: -1.5, agreeableness: -1.5, selfControl: -1, ego: 1 } as Partial<Record<PsycheKey, number>>,
   LOSS_STREAK: 3, LOSS_STREAK_STEP: 0.3, LOSS_DOUBLE: 25,
+  /**
+   * T-14 (Matthias 21.12.2026): Pleitenserie nur aus Niederlagen nach regulärer Spielzeit – eine Niederlage n. V. oder im Penaltyschießen
+   * (ein Punkt) beendet die Serie. Gilt überall, wo eine Serie zählt (Vorstand, Kabine, Trainerentlassung, Ereignisse). false = jede Niederlage zählt
+   */
+  STREAK_REG_ONLY: false,
   /** je Spiel: Mentor ↔ junger Spieler bis YOUNG_UNTIL (0–1); Seele der Mannschaft ↔ jeder im Kader (0–0,5) */
   MENTOR: 0.3, YOUNG_UNTIL: 23, SOUL: 0.15,
   /** je Spiel und Intrigant: INTRIG_PAIRS zufällige Paare anderer im Kader verlieren INTRIG (0–4); seine Mitspieler auf dem Eis verlieren INTRIG_COACH zum Cheftrainer (0–1) */
