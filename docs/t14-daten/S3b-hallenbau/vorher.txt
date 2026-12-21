@@ -1,0 +1,41 @@
+
+=== Saisonende 2026 (Saison 1 des Laufs) ===
+L1 (14 KI-Vereine) – Stufen 0/1/2/3: homeLocker 0/0/14/0 · medical 0/0/14/0 · gym 0/0/14/0 · vip 1/7/5/1 · kiosks 0/0/14/0 · press 0/0/14/0 · awayLocker 0/0/14/0 · Komfort 0/8/6/0
+     Kasse/Umsatz Ø 0.20, über Schwelle Räume (0.15) 10, über Reserve (0.12) 12, negativ 1, Einmalgeld 6, gesperrt/Sanierung 0; Höchststufe Räume KI 3
+L2 (14 KI-Vereine) – Stufen 0/1/2/3: homeLocker 0/14/0/0 · medical 0/14/0/0 · gym 0/14/0/0 · vip 5/9/0/0 · kiosks 0/14/0/0 · press 0/14/0/0 · awayLocker 0/13/1/0 · Komfort 0/14/0/0
+     Kasse/Umsatz Ø 0.21, über Schwelle Räume (0.15) 12, über Reserve (0.12) 12, negativ 0, Einmalgeld 6, gesperrt/Sanierung 0; Höchststufe Räume KI 2
+L3 (26 KI-Vereine) – Stufen 0/1/2/3: homeLocker 26/0/0/0 · medical 26/0/0/0 · gym 26/0/0/0 · vip 18/8/0/0 · kiosks 0/26/0/0 · press 26/0/0/0 · awayLocker 25/1/0/0 · Komfort 0/26/0/0
+     Kasse/Umsatz Ø 0.21, über Schwelle Räume (0.15) 20, über Reserve (0.12) 22, negativ 0, Einmalgeld 11, gesperrt/Sanierung 0; Höchststufe Räume KI 1
+
+=== Saisonende 2027 (Saison 2 des Laufs) ===
+L1 (14 KI-Vereine) – Stufen 0/1/2/3: homeLocker 0/1/13/0 · medical 0/0/10/4 · gym 0/1/13/0 · vip 1/7/3/3 · kiosks 0/1/11/2 · press 0/1/13/0 · awayLocker 0/0/14/0 · Komfort 0/1/13/0
+     Kasse/Umsatz Ø 0.18, über Schwelle Räume (0.15) 7, über Reserve (0.12) 10, negativ 0, Einmalgeld 7, gesperrt/Sanierung 0; Höchststufe Räume KI 3
+     Veränderung seit Vorsaison: Ligawechsel 2→1 ×1, medical 1→2 ×1, vip 2→3 ×2, kiosks 2→3 ×2, Plätze geändert ×2, medical 2→3 ×4, comfort 1→2 ×7
+L2 (14 KI-Vereine) – Stufen 0/1/2/3: homeLocker 1/13/0/0 · medical 1/8/5/0 · gym 1/13/0/0 · vip 2/12/0/0 · kiosks 0/13/1/0 · press 1/13/0/0 · awayLocker 0/12/2/0 · Komfort 0/13/1/0
+     Kasse/Umsatz Ø 0.14, über Schwelle Räume (0.15) 6, über Reserve (0.12) 7, negativ 0, Einmalgeld 8, gesperrt/Sanierung 0; Höchststufe Räume KI 2
+     Veränderung seit Vorsaison: vip 0→1 ×3, Plätze geändert ×3, medical 1→2 ×5, awayLocker 1→2 ×1, Ligawechsel 1→2 ×1, homeLocker 2→1 ×1, medical 2→1 ×1, gym 2→1 ×1, press 2→1 ×1, comfort 1→2 ×1, Ligawechsel 3→2 ×1
+L3 (26 KI-Vereine) – Stufen 0/1/2/3: homeLocker 26/0/0/0 · medical 20/6/0/0 · gym 26/0/0/0 · vip 14/12/0/0 · kiosks 0/26/0/0 · press 26/0/0/0 · awayLocker 25/1/0/0 · Komfort 0/26/0/0
+     Kasse/Umsatz Ø 0.12, über Schwelle Räume (0.15) 7, über Reserve (0.12) 12, negativ 1, Einmalgeld 21, gesperrt/Sanierung 0; Höchststufe Räume KI 1
+     Veränderung seit Vorsaison: Ligawechsel 2→3 ×1, homeLocker 1→0 ×1, medical 1→0 ×1, gym 1→0 ×1, press 1→0 ×1, awayLocker 1→0 ×1, vip 0→1 ×4, Plätze geändert ×4, medical 0→1 ×6, awayLocker 0→1 ×1
+
+=== Saisonende 2028 (Saison 3 des Laufs) ===
+L1 (14 KI-Vereine) – Stufen 0/1/2/3: homeLocker 0/1/13/0 · medical 0/0/5/9 · gym 0/0/12/2 · vip 1/7/3/3 · kiosks 0/2/9/3 · press 0/1/13/0 · awayLocker 0/0/14/0 · Komfort 0/1/13/0
+     Kasse/Umsatz Ø 0.23, über Schwelle Räume (0.15) 9, über Reserve (0.12) 11, negativ 0, Einmalgeld 7, gesperrt/Sanierung 0; Höchststufe Räume KI 3
+     Veränderung seit Vorsaison: homeLocker 1→2 ×1, gym 1→2 ×2, press 1→2 ×1, comfort 1→2 ×1, Ligawechsel 2→1 ×1, medical 2→3 ×5, gym 2→3 ×2, Plätze geändert ×2, kiosks 2→3 ×1
+L2 (14 KI-Vereine) – Stufen 0/1/2/3: homeLocker 1/13/0/0 · medical 0/9/5/0 · gym 0/13/1/0 · vip 1/12/1/0 · kiosks 0/12/2/0 · press 1/13/0/0 · awayLocker 0/12/2/0 · Komfort 0/12/2/0
+     Kasse/Umsatz Ø 0.15, über Schwelle Räume (0.15) 6, über Reserve (0.12) 9, negativ 0, Einmalgeld 7, gesperrt/Sanierung 0; Höchststufe Räume KI 2
+     Veränderung seit Vorsaison: Plätze geändert ×2, gym 1→2 ×1, vip 1→2 ×1, medical 1→2 ×1, awayLocker 1→2 ×1, Ligawechsel 1→2 ×1, homeLocker 2→1 ×1, medical 2→1 ×1, gym 2→1 ×1, press 2→1 ×1, awayLocker 2→1 ×1, Ligawechsel 3→2 ×1, gym 0→1 ×2, homeLocker 0→1 ×1, medical 0→1 ×1, press 0→1 ×1
+L3 (26 KI-Vereine) – Stufen 0/1/2/3: homeLocker 26/0/0/0 · medical 17/9/0/0 · gym 25/1/0/0 · vip 15/11/0/0 · kiosks 0/26/0/0 · press 26/0/0/0 · awayLocker 25/1/0/0 · Komfort 0/26/0/0
+     Kasse/Umsatz Ø 0.14, über Schwelle Räume (0.15) 12, über Reserve (0.12) 13, negativ 1, Einmalgeld 15, gesperrt/Sanierung 0; Höchststufe Räume KI 1
+     Veränderung seit Vorsaison: Ligawechsel 2→3 ×1, homeLocker 1→0 ×1, medical 1→0 ×1, gym 1→0 ×1, press 1→0 ×1, awayLocker 1→0 ×1, medical 0→1 ×5, Plätze geändert ×1, awayLocker 0→1 ×1, gym 0→1 ×1
+
+=== Saisonende 2029 (Saison 4 des Laufs) ===
+L1 (14 KI-Vereine) – Stufen 0/1/2/3: homeLocker 0/1/11/2 · medical 0/0/5/9 · gym 0/1/6/7 · vip 0/8/3/3 · kiosks 0/3/7/4 · press 0/1/13/0 · awayLocker 0/0/14/0 · Komfort 0/1/12/1
+     Kasse/Umsatz Ø 0.30, über Schwelle Räume (0.15) 11, über Reserve (0.12) 11, negativ 0, Einmalgeld 10, gesperrt/Sanierung 0; Höchststufe Räume KI 3
+     Veränderung seit Vorsaison: homeLocker 1→2 ×1, press 1→2 ×1, comfort 1→2 ×1, Ligawechsel 2→1 ×1, kiosks 2→3 ×1, comfort 2→3 ×1, gym 2→3 ×5, homeLocker 2→3 ×2, Plätze geändert ×2
+L2 (14 KI-Vereine) – Stufen 0/1/2/3: homeLocker 1/12/1/0 · medical 0/9/5/0 · gym 0/12/2/0 · vip 2/11/1/0 · kiosks 0/11/3/0 · press 1/13/0/0 · awayLocker 0/12/2/0 · Komfort 0/11/3/0
+     Kasse/Umsatz Ø 0.20, über Schwelle Räume (0.15) 9, über Reserve (0.12) 9, negativ 1, Einmalgeld 7, gesperrt/Sanierung 0; Höchststufe Räume KI 2
+     Veränderung seit Vorsaison: medical 1→2 ×1, homeLocker 1→2 ×1, gym 1→2 ×1, awayLocker 1→2 ×1, Ligawechsel 1→2 ×1, homeLocker 2→1 ×1, medical 2→1 ×1, gym 2→1 ×1, press 2→1 ×1, awayLocker 2→1 ×1, homeLocker 0→1 ×1, press 0→1 ×1, Ligawechsel 3→2 ×1, gym 0→1 ×1
+L3 (26 KI-Vereine) – Stufen 0/1/2/3: homeLocker 25/1/0/0 · medical 16/10/0/0 · gym 21/5/0/0 · vip 14/12/0/0 · kiosks 0/26/0/0 · press 26/0/0/0 · awayLocker 25/1/0/0 · Komfort 0/26/0/0
+     Kasse/Umsatz Ø 0.15, über Schwelle Räume (0.15) 11, über Reserve (0.12) 11, negativ 4, Einmalgeld 17, gesperrt/Sanierung 0; Höchststufe Räume KI 1
+     Veränderung seit Vorsaison: Ligawechsel 2→3 ×1, homeLocker 1→0 ×1, medical 1→0 ×1, gym 1→0 ×1, press 1→0 ×1, awayLocker 1→0 ×1, medical 0→1 ×3, awayLocker 0→1 ×1, gym 0→1 ×4, homeLocker 0→1 ×1, vip 0→1 ×1, Plätze geändert ×1
