@@ -130,6 +130,18 @@ export const SQUAD = {
   RAISES: [1, 2, 3] as number[],
   /** Absicherung: höchster Anteil eines Einzelvertrags am Rahmen je Stufe (fest · normal · flexibel) */
   MAX_CONTRACT: [0.15, 0.12, 0.1] as number[],
+  /**
+   * Vorplanung (E3.45 A): Anteil des geschätzten Rahmens der nächsten Saison, den die KI vor dem Sommer bindet, je Stufe der Absicherung
+   * (fest · normal · flexibel); der Rest wird im Sommer mit dem echten Rahmen vergeben. 1 = kein Puffer. Spanne 0,75–1
+   */
+  PRE_SHARE: [1, 1, 1] as number[],
+  /**
+   * Gehalt bei Abstieg (E3.45 B): Kürzung laut Klausel, die die KI in Verträgen über die laufende Saison hinaus vereinbart, je Stufe der
+   * Absicherung; der Spieler verlangt dafür einen Ausgleich (`clauseValue`). 0 = nutzt die Klausel nicht. Spanne 0–0,3
+   */
+  RELEGATION_CUT: [0, 0, 0] as number[],
+  /** Klauseln „Gehalt bei Auf-/Abstieg“ gelten auch für Verträge, die vor dem Saisonwechsel für die neue Saison geschlossen wurden (E3.45 B); false = nur für laufende */
+  LEVEL_PAY_NEXT: false,
   /** Kaderbreite: Zuschlag auf das Soll (F, D) je Stufe; Mindestbesetzung bei Stufe 0 */
   DEPTH_EXTRA: [0, 0, 1] as number[],
   /** Antrag „sportliche Chance“: Platz höchstens so weit vom Zielplatz der nächsten Stufe; Kandidat mindestens so viel besser als der Schwächste */

@@ -87,4 +87,20 @@ for (const lv of [0, 1, 2, 3]) {
 }
 console.log('Nach Ruhe-Stufe (alle Ligen)');
 for (const [a, b] of [[-101, -60], [-60, -40], [-40, -20], [-20, 0], [0, 20], [20, 40], [40, 60], [60, 101]]) line(`${a} … ${b}`, games.filter((g) => g.calm >= a && g.calm < b));
+// Pflichtmessung Lauf 2 (Matthias 21.12.2026, 23:41): Wie oft und wie lange haben Vereine einen deutlichen Bonus aus Fitness, Moral und Form?
+console.log('Bonus-Zustand (Tagesstärke über Nennstärke)');
+const TOP = 0.6;
+for (const lv of [1, 2, 3]) {
+  const xs = games.filter((g) => g.lv === lv), pc = (f: (g: G) => boolean) => ((100 * xs.filter(f).length) / Math.max(1, xs.length)).toFixed(1).padStart(4);
+  let clubs = 0, n = 0; const runs: number[] = [];
+  for (const rows of by.values()) {
+    if (rows[0].lv !== lv) continue;
+    n++;
+    if (rows.some((g) => g.gap >= TOP)) clubs++;
+    for (let i = 0; i < rows.length;) { let j = i; while (j < rows.length && rows[j].gap >= TOP) j++; if (j > i) runs.push(j - i); i = Math.max(j, i + 1); }
+  }
+  const top = xs.filter((g) => g.gap >= TOP), m = (f: (g: G) => number) => s2(mean(top.map(f)));
+  runs.sort((a, b) => a - b);
+  console.log(`  Liga ${lv}: Team-Spieltage ≥ +0,3 ${pc((g) => g.gap >= 0.3)} % · ≥ +0,6 ${pc((g) => g.gap >= 0.6)} % · ≥ +1,0 ${pc((g) => g.gap >= 1)} % · ≤ −0,3 ${pc((g) => g.gap <= -0.3)} % | Vereine je Saison mit ≥ +0,6: ${clubs} von ${n} (${((14 * clubs) / Math.max(1, n)).toFixed(1)} je 14) | Phasen ${runs.length}, Spiele am Stück Median ${runs[runs.length >> 1] ?? '–'}, längste ${runs.at(-1) ?? '–'}, ab 5 Spielen ${runs.filter((x) => x >= 5).length} | Bonus dabei ${m((g) => g.gap)} = Moral ${m((g) => g.dMor)}, Form ${m((g) => g.dForm)}, Fitness und Rest ${m((g) => g.gap - g.dMor - g.dForm)}`);
+}
 console.log('JSON ' + JSON.stringify(Object.fromEntries(Object.entries(groups).map(([k, xs]) => [k, [1, 2, 3].map((lv) => { const g = xs.filter((x) => x.lv === lv); return [g.length, ...(['calm', 'gap', 'dMor', 'dForm', 'mor', 'form', 'fit', 'res'] as const).map((f) => g.reduce((t, x) => t + x[f], 0))]; })]))));

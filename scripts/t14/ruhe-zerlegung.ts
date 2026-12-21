@@ -5,7 +5,7 @@
  *   pnpm tsx scripts/t14/ruhe-zerlegung.ts <startwert> <saisons> [variante…]
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, applySeasonReviews, cabinMood, fanMoodShift, fixturesOfClub, squadOf, staffOfClub, calmOf, clubOf, compOf, creditLine, hasPatron, levelOfClub, losingStreak, mondayOf, payrollOf, playerIndex, regularTableOf, simulateMatch, streakWear, teamStrength } from '@ehm/core';
+import { CONFIG, applySeasonReviews, cabinMood, fanMoodShift, fixturesOfClub, squadOf, staffOfClub, calmOf, clubOf, compOf, creditLine, hasPatron, levelOfClub, mondayOf, payrollOf, playerIndex, regularTableOf, simulateMatch, teamStrength, SCHWERE_SPEC, boardAfterGames, damperOf, frameUse } from '@ehm/core';
 import { LAB } from '@ehm/data';
 
 const [seedS, seasonsS, ...variants] = process.argv.slice(2);
@@ -31,7 +31,7 @@ const log = new Map<string, Row[]>();
 // Nachgerechnet: Pleitenserie (BOARD_STREAK × streakWear), Monatsabschluss (Platzregel, Überziehung, Minus, unter der Kreditlinie).
 // Rest nach Anlass im Abstand: Trainerwechsel, Eskalationsstufe 2, Geldgeber, Wechsel an der Vereinsspitze, Ereignisse, sonst „Rest“ (Rundung u. a.).
 const CF = CONFIG as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-const SRC = ['serie', 'platz', 'ueberzogen', 'minus', 'kreditlinie', 'trainer', 'eskalation', 'geldgeber', 'spitze', 'ereignis', 'rest'] as const;
+const SRC = ['serie', 'platz', 'ueberzogen', 'minus', 'kreditlinie', 'trainer', 'eskalation', 'geldgeber', 'spitze', 'schwer', 'ereignis', 'rest'] as const;
 type Src = (typeof SRC)[number];
 type Snap = { date: string; season: number; board: number; coach: number; stage: number; corp: number | null; done: number; low: number };
 const lastSnap = new Map<string, Snap>();
@@ -42,26 +42,33 @@ const snapOf = (c: Club, w: World): Snap => ({ date: w.date, season: w.season, b
 // Fans (Formel E3.42, nur mit FANS_T14.ON nachgerechnet): Ergebnis gegen Erwartung, Rückpendeln zu 50, Verschiebung der Mitte (Fanbetreuung,
 // Lieblinge); Rest nach Anlass: Trainerwechsel, Ereignisse, Heimspiel (volle Halle, Preise), sonst Rest.
 // Kabine: Änderung nach Ausgang des Spiels dazwischen (Sieg, Niederlage regulär, Niederlage n. V./P.); Kaderwechsel und Ereignisse getrennt.
-const FSRC = ['ergebnis', 'zu50', 'mitte', 'trainer', 'ereignis', 'heimspiel', 'rest'] as const;
-const CSRC = ['sieg', 'niederlage', 'niederlageOT', 'kaderwechsel', 'ereignis'] as const;
+const FSRC = ['ergebnis', 'daempfer', 'zu50', 'mitte', 'trainer', 'schwer', 'ereignis', 'heimspiel', 'rest'] as const;
+const CSRC = ['sieg', 'niederlage', 'niederlageOT', 'daempfer', 'kaderwechsel', 'schwer', 'ereignis'] as const;
 type FSrc = (typeof FSRC)[number]; type CSrc = (typeof CSRC)[number];
 type Snap2 = { season: number; fans: number; cabin: number; squad: string; last: string; coach: number; done: number; head: string; date: string };
 const last2 = new Map<string, Snap2>();
 const fFlows = new Map<string, Record<FSrc, number>>(), cFlows = new Map<string, Record<CSrc, number>>(), cSummer: { lv: number; d: number }[] = [];
 const seasonInfo = new Map<string, { start: string; endHead?: string; nextHead?: string; endStage?: number; nextStage?: number }>(); // Verein|Saison
 // Gehalt gegen Rahmen (O-86): je Verein und Saison der Stand beim ersten Spiel jedes Monats
-type Pay = { month: string; players: number; staff: number; frame: number };
+type Pay = { month: string; players: number; staff: number; frame: number; approved: number };
+const SEVERE = new Map(SCHWERE_SPEC.map((e) => [e.id, e.direction]));
+const severeSeen: { lv: number; id: string; key: string }[] = [], severeKeys = new Set<string>();
 const pays = new Map<string, Pay[]>();
 function attributePay(w: World, c: Club) {
   const key = `${c.id}|${w.season}`, month = w.date.slice(0, 7);
   const xs = pays.get(key) ?? pays.set(key, []).get(key)!;
   if (xs[xs.length - 1]?.month === month) return;
   const p = payrollOf(w, c.id);
-  xs.push({ month, players: p.players + p.perks, staff: p.staff, frame: Math.max(1, c.finances.salaryBudget) });
+  xs.push({ month, players: p.players + p.perks, staff: p.staff, frame: Math.max(1, c.finances.salaryBudget), approved: c.lead?.approved ?? 0 });
+}
+/** schwere Ereignisse einmal je Verein, Datum und Eintrag zählen */
+function countSevere(w: World, c: Club) {
+  for (const d of c.events.done) if (SEVERE.has(d.id)) { const k = `${c.id}|${d.date}|${d.id}`; if (!severeKeys.has(k)) { severeKeys.add(k); severeSeen.push({ lv: levelOfClub(w, c.id), id: d.id, key: `${c.id}|${w.season}` }); } }
 }
 let finalClubs: Club[] = [];
 let byIdCache: { date: string; m: ReturnType<typeof playerIndex> } | null = null;
 function attribute2(w: World, c: Club) {
+  countSevere(w, c);
   if (!byIdCache || byIdCache.date !== w.date) byIdCache = { date: w.date, m: playerIndex(w) };
   const byId = byIdCache.m;
   const played = fixturesOfClub(w, c.id).filter((f) => f.result);
@@ -82,6 +89,9 @@ function attribute2(w: World, c: Club) {
   const cf = cFlows.get(sk) ?? (Object.fromEntries(CSRC.map((k) => [k, 0])) as Record<CSrc, number>); cFlows.set(sk, cf);
   const r = lastFix.result!, home = lastFix.home === c.id;
   const mine = home ? r.score[0] : r.score[1], theirs = home ? r.score[1] : r.score[0];
+  // Dämpfer E3.47 (≈: Ruhe nach dem Spiel statt davor), schwere Ereignisse E3.49
+  const swing = damperOf(w, [lastFix]).get(c.id) ?? 1;
+  const heavy = c.events.done.slice(-Math.max(0, now.done - prev.done) || c.events.done.length).some((d) => SEVERE.has(d.id));
   // Fans
   let df = now.fans - prev.fans;
   const takeF = (k: FSrc, v: number) => { ff[k] += v; df -= v; };
@@ -93,19 +103,20 @@ function attribute2(w: World, c: Club) {
     const pWin = 1 / (1 + Math.exp(-((own - oth) + (home ? F.HOME_EDGE : -F.HOME_EDGE)) / CF.EVT.EXPECT_SCALE));
     const ot = r.decidedIn !== 'REG';
     const res = mine > theirs ? (ot ? F.OT_WIN : 1) : ot ? F.OT_LOSS : 0;
-    takeF('ergebnis', F.K * 2 * (Math.abs(mine - theirs) >= 3 ? F.BIG : 1) * (res - pWin));
+    const base = F.K * 2 * (Math.abs(mine - theirs) >= 3 ? F.BIG : 1) * (res - pWin);
+    takeF('ergebnis', base); takeF('daempfer', base * (swing - 1));
     const plan = c.matchplan;
     const favs = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((id) => byId.get(id)?.fanFavorite).length : 0;
     const media = squadOf(w, c.id).filter((p) => p.traits.some((t) => t.id === 'medienliebling')).length;
-    const shift = fanMoodShift(w, c) + Math.min(F.MID_MAX, favs * F.FAV_MID + media * F.MEDIA_MID);
+    const shift = fanMoodShift(w, c) + Math.min(F.MID_MAX, (favs - F.FAV_NORMAL) * F.FAV_MID + media * F.MEDIA_MID);
     takeF('zu50', (50 - prev.fans) * CF.EVT.FANS_REVERT);
     takeF('mitte', shift * CF.EVT.FANS_REVERT);
   }
-  if (Math.abs(df) > 1e-9) takeF(now.coach > prev.coach ? 'trainer' : now.done > prev.done ? 'ereignis' : home ? 'heimspiel' : 'rest', df);
+  if (Math.abs(df) > 1e-9) takeF(now.coach > prev.coach ? 'trainer' : heavy && now.done > prev.done ? 'schwer' : now.done > prev.done ? 'ereignis' : home ? 'heimspiel' : 'rest', df);
   // Kabine
   const dc = now.cabin - prev.cabin;
-  const kc: CSrc = now.squad !== prev.squad ? 'kaderwechsel' : now.done > prev.done ? 'ereignis' : mine > theirs ? 'sieg' : r.decidedIn === 'REG' ? 'niederlage' : 'niederlageOT';
-  cf[kc] += dc;
+  const kc: CSrc = now.squad !== prev.squad ? 'kaderwechsel' : now.done > prev.done ? (heavy ? 'schwer' : 'ereignis') : mine > theirs ? 'sieg' : r.decidedIn === 'REG' ? 'niederlage' : 'niederlageOT';
+  if (swing > 1 && (kc === 'sieg' || kc === 'niederlage')) { cf.daempfer += dc * (1 - 1 / swing); cf[kc] += dc / swing; } else cf[kc] += dc;
 }
 function attribute(w: World, c: Club) {
   const now = snapOf(c, w), prev = lastSnap.get(c.id);
@@ -116,14 +127,14 @@ function attribute(w: World, c: Club) {
   flows.set(key, f); flowLv.set(key, levelOfClub(w, c.id));
   let d = now.board - prev.board;
   const take = (k: Src, v: number) => { f[k] += v; d -= v; };
-  // Pleitenserie nach dem vorigen Spiel
-  const n = losingStreak(w, c.id);
-  if (n >= CF.REL.LOSS_STREAK) take('serie', -Math.min(prev.board, CF.BOARD_STREAK.TRUST * streakWear(n)));
+  // Serie nach dem vorigen Spiel: dieselbe Regel wie im Spiel, auf den Stand davor angewandt
+  const lastFix = fixturesOfClub(w, c.id).filter((x) => x.result).at(-1);
+  if (lastFix) { const w1 = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, boardConfidence: prev.board } : x)) }; take('serie', clubOf(boardAfterGames(w1, [lastFix]), c.id)!.boardConfidence - prev.board); }
   // Monatsabschluss(e) dazwischen
   const months = (Number(now.date.slice(0, 4)) - Number(prev.date.slice(0, 4))) * 12 + Number(now.date.slice(5, 7)) - Number(prev.date.slice(5, 7));
   if (months > 0) {
     if (c.seasonGoal) { const t = regularTableOf(w, compOf(w, c.id)!, c.leagueId).findIndex((r) => r.clubId === c.id) + 1; if (t > 0) take('platz', months * Math.max(-CF.PLAN.TRUST_PLACE_MAX, Math.min(CF.PLAN.TRUST_PLACE_MAX, (CF.PLAN.GOAL_PLACE[c.seasonGoal] - t) * CF.PLAN.TRUST_PER_PLACE))); }
-    const pay = payrollOf(w, c.id), ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
+    const ratio = frameUse(w, c);
     if (ratio > 1) take('ueberzogen', -months * Math.min(CF.PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * CF.PLAN.TRUST_OVERSPEND));
     const tol = c.profile === 'development' || c.profile === 'promoted' ? CF.BACKER.TOLERANT : 1;
     const st = c.lead ? c.lead.stage : null;
@@ -133,7 +144,7 @@ function attribute(w: World, c: Club) {
   // Rest nach Anlass
   if (Math.abs(d) < 1e-9) return;
   const k: Src = now.coach > prev.coach ? 'trainer' : now.stage >= 2 && prev.stage < 2 ? 'eskalation' : now.corp !== prev.corp ? 'geldgeber'
-    : prev.low > 0 && now.low === 0 && now.board === CF.LEAD.RESET_TO ? 'spitze' : now.done > prev.done ? 'ereignis' : 'rest';
+    : prev.low > 0 && now.low === 0 && now.board === CF.LEAD.RESET_TO ? 'spitze' : now.done > prev.done ? (c.events.done.slice(prev.done - now.done).some((x) => SEVERE.has(x.id)) ? 'schwer' : 'ereignis') : 'rest';
   take(k, d);
 }
 let lastWeek = '', first = -1;
@@ -305,3 +316,19 @@ const payLine = (label: string, pick: (k: string) => boolean) => {
 };
 for (const lv of [1, 2, 3]) payLine(`L${lv}`, (k) => flowLv.get(k) === lv);
 payLine('Vereins-Saisons mit Kipp-Phase', (k) => kippKeys.has(k));
+
+// E3.45 C: Monate über dem Rahmen – durch bewilligte Anträge gedeckt oder nicht (Rest in der Saison = Mindestbesetzung)
+console.log('\nMonate über dem Rahmen nach Deckung (ohne Saison 1):');
+for (const lv of [1, 2, 3]) {
+  const ms = [...pays.keys()].filter((k) => Number(k.split('|')[1]) !== first && flowLv.get(k) === lv).flatMap((k) => pays.get(k)!);
+  const over = ms.filter((x) => ratioOf(x) > 1), ok = over.filter((x) => x.players + x.staff - x.approved <= x.frame);
+  console.log(`  L${lv}: ${over.length} von ${ms.length} Monaten darüber, davon ganz durch Anträge gedeckt ${ok.length}, teilweise ${over.filter((x) => x.approved > 0).length - ok.length}`);
+}
+// E3.49: schwere Ereignisse
+console.log('\nSchwere Zufallsereignisse (alle Saisons):');
+for (const lv of [1, 2, 3]) {
+  const xs = severeSeen.filter((x) => x.lv === lv), n = [...flowLv.values()].filter((x) => x === lv).length;
+  console.log(`  L${lv}: ${xs.length} in ${n} Vereins-Saisons = ${(xs.length / Math.max(1, n)).toFixed(2)} je Saison; gut ${xs.filter((x) => SEVERE.get(x.id) === 'good').length}, schlecht ${xs.filter((x) => SEVERE.get(x.id) === 'bad').length}`);
+}
+const hit = severeSeen.filter((x) => SEVERE.get(x.id) === 'bad').map((x) => x.key);
+console.log(`  Kipp-Phase in Saisons mit schlechtem schweren Ereignis: ${new Set(hit.filter((k) => kippKeys.has(k))).size} von ${new Set(hit).size}; Kipp-Saisons insgesamt ${kippKeys.size}`);

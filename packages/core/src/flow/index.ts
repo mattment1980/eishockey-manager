@@ -6,7 +6,7 @@ export {
 } from './commands.ts';
 export { haltCount, openDecisions } from './decisions.ts';
 export { beginSeason, beginSeasonFinances, closeMonth, closeMonthsBetween } from './economy.ts';
-export { pendingCtx, planAiTermine, resolvePending, runWeekEvents } from './eventWeek.ts';
+export { pendingCtx, planAiTermine, resolvePending, runWeekEvents, updateMoods } from './eventWeek.ts';
 export { psychAdvice } from './psychologist.ts';
 export { PERSONNEL_FEED_EVENTS } from './personnel.ts';
 export {
@@ -14,3 +14,4 @@ export {
   playDays, prepareMatchday, shortageFor, shortageYouth, youngRuleFor,
 } from './matchday.ts';
 export { coachPlanTests, playDueTests, playTest, scheduleTest, testBlocked, testInput, testSlots } from './testGames.ts';
+export { rollLage } from './lageEvents.ts';

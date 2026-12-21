@@ -130,6 +130,8 @@ export const ClubLeadSchema = z.object({
   dates: z.object({ autumn: z.string(), winter: z.string(), pre: z.string() }).nullable().default(null),
   /** bewilligte Anträge dieser Saison (Summe der Kosten bis Saisonende) */
   requests: z.number().default(0),
+  /** davon bewilligte Gehälter über dem Rahmen (Jahreswert) – kein Überziehen aus Sicht des Vorstands (E3.45) */
+  approved: z.number().default(0),
   /** neu gegründeter Verein: Startpolster in Höhe des eigenen Korridors bei der ersten Planung (E30) */
   newcomer: z.boolean().default(false),
 });

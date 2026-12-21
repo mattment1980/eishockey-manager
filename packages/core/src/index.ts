@@ -11,7 +11,7 @@ export {
   compOfLeague, contractCost, contractSquadOf, contractedTo, daysBetween, dedupeFaces, dedupeRosterFaces, defenseRating,
   dressedSkaterIds, dropsOutNext, effectiveRating, emptyTeamStats, ensureJerseyNumbers, estimate, faceOf, finalPlaceOf,
   fixturesOfClub, fmtK, fmtNum, formatDate, formatMonth, freeFace, gamesInWeek, groupOf, hash01, homeNation, humanClub,
-  humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isImport, isDefenseman, isHuman, losingStreak, kioskAllows,
+  humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isImport, isDefenseman, isHuman, losingStreak, winStreak, kioskAllows,
   knowledgeSd, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
   loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, offenseRating,
   onOrAfter, overall, partnerShare, patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, policyOf, posGroup,
@@ -59,7 +59,7 @@ export {
   tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry, updateAfterGames, youngOption,
 } from './lineup/index.ts';
 export {
-  CALM_LABEL, cabinCamps, cabinHubs, cabinMap, type CabinMap, cabinMood, cabinPairs, calmOf, calmTrend, relationLabel, relationsSeen, hasTrait, troublemakers, leadershipMood, moraleMiddle, expectedIce, outsidePressure, pairKey, psychFit, psycheRelation, relationOf, streakWear, summerRelations, unclearRoles, updateRelations,
+  CALM_LABEL, cabinCamps, cabinHubs, cabinMap, type CabinMap, cabinMood, cabinPairs, calmOf, calmTrend, damperOf, relationLabel, relationsSeen, hasTrait, troublemakers, leadershipMood, moraleMiddle, expectedIce, outsidePressure, pairKey, psychFit, psycheRelation, relationOf, streakWear, summerRelations, unclearRoles, updateRelations,
   rollEnvironment, seesRelation,
 } from './team/index.ts';
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
@@ -124,7 +124,7 @@ export { teamFundLeft } from './lead/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, GOAL_LABEL, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
-  liquidityForecast, nextSeasonOutlook, payrollOf, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan,
+  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan,
 } from './finance/index.ts';
 export {
   GOALS, GOAL_TEXT, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,
@@ -164,7 +164,7 @@ export {
   readAwayPost, resolvePending, runCommand, runWeekEvents, scheduleTest, setBusiness, setInjuryPlay,
   setScoutRegion, shortageFor, shortageYouth, testBlocked, testInput, testSlots, ticketPricesLocked, youngRuleFor,
 } from './flow/index.ts';
-export { PERSONNEL_FEED_EVENTS, planAiTermine, psychAdvice } from './flow/index.ts';
+export { PERSONNEL_FEED_EVENTS, planAiTermine, psychAdvice, rollLage, updateMoods } from './flow/index.ts';
 export { AGENTS } from './config/agents.ts';
 export { BOARD, BOARD_T14 } from './config/board.ts';
 export { AI_BUSINESS, OPERATOR } from './config/business.ts';
@@ -193,6 +193,7 @@ export { GESPRAECHE_SPEC } from './content/events/gespraeche.ts';
 export { TERMINE_SPEC } from './content/events/termine.ts';
 export { ZUFALL_SPEC } from './content/events/zufall.ts';
 export { KABINE_SPEC, ZUEGE_SPEC, LAGE_SPEC, PRIVAT_SPEC, PRAEMIE_SPEC } from './content/events/kabine.ts';
+export { SCHWERE_SPEC } from './content/events/schwere.ts';
 export { PRESSE_SPEC } from './content/events/presse.ts';
 export { COND_FIELDS } from './content/magazine/format.ts';
 export { MAGAZINE_BLOCKS, MAGAZINE_PARTS } from './content/magazine/index.ts';

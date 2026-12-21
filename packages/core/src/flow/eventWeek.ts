@@ -14,7 +14,7 @@ import { isHuman } from '../base/index.ts';
 import { openSponsorTermine } from '../marketing/index.ts';
 import { EVT, FANS_T14, fansT14On } from '../config/events.ts';
 import { updateClub, clubOf, playClubId, squadOf, playerIndex } from '../base/index.ts';
-import { teamStrength } from '../lineup/index.ts';
+import { homeWinChance } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
 import { r1, p12On } from '../base/index.ts';
 import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
@@ -72,7 +72,7 @@ function rollRandom(world: World, clubId: string, date: string): World {
   if (ctx.roll('zufall') > chance) return world;
   const options = RANDOM_EVENTS.map((d) => {
     // P-12-Einträge (und ausgelöste) nur mit Schalter; ohne Schalter Topf wie vorher
-    if (d.only === 'p12' || d.only === 'p25' || d.trigger) return null;
+    if (d.only === 'p12' || d.only === 'p25' || d.trigger || d.grade === 'severe') return null;
     if (d.cooldown && ctx.recent(d.id, d.cooldown) > 0) return null;
     if (d.when && !d.when(ctx)) return null;
     const subs = d.subjects ? d.subjects(ctx) : [];
@@ -212,21 +212,15 @@ export function planAiTermine(world: World, date: string): World {
 
 // ---------- Stimmung im Umfeld ----------
 
-/** P-12: Siegchance des Heimteams aus der Mannschaftsstärke beider Teams (Erwartung der Fans) */
-function homeWinChance(world: World, home: string, away: string, byId: Map<string, Player>, edge = 0): number {
-  const s = (id: string) => { const plan = clubOf(world, id)?.matchplan; return plan ? teamStrength(plan, byId) : 100; };
-  return 1 / (1 + Math.exp(-(s(home) - s(away) + edge) / EVT.EXPECT_SCALE));
-}
-
-/** E3.42: Lieblinge verschieben die Mitte der Fanstimmung – aufgestellte Fanlieblinge und Medienlieblinge im Kader, gedeckelt */
+/** E3.42/E3.48: Lieblinge verschieben die Mitte der Fanstimmung – aufgestellte Fanlieblinge gegen den Normalfall FAV_NORMAL, dazu Medienlieblinge im Kader, gedeckelt */
 function favoriteMid(world: World, clubId: string, byId: Map<string, Player>): number {
   const plan = clubOf(world, clubId)?.matchplan;
   const favs = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((pid) => byId.get(pid)?.fanFavorite).length : 0;
-  return Math.min(FANS_T14.MID_MAX, favs * FANS_T14.FAV_MID + traitCount(world, clubId, 'medienliebling') * FANS_T14.MEDIA_MID);
+  return Math.min(FANS_T14.MID_MAX, (favs - FANS_T14.FAV_NORMAL) * FANS_T14.FAV_MID + traitCount(world, clubId, 'medienliebling') * FANS_T14.MEDIA_MID);
 }
 
-/** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen */
-export function updateMoods(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
+/** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen. `swing`: Dämpfer an den Rändern (E3.47) */
+export function updateMoods(world: World, games: { fixture: Fixture; result: MatchResult }[], swing?: Map<string, number>): World {
   if (!games.length) return world;
   const delta = new Map<string, number>();
   const gos = new Set<string>();
@@ -243,8 +237,8 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
       const otr = result.decidedIn !== 'REG';
       const res = h > a ? (otr ? FANS_T14.OT_WIN : 1) : otr ? FANS_T14.OT_LOSS : 0;
       const k = FANS_T14.K * 2 * (Math.abs(h - a) >= 3 ? FANS_T14.BIG : 1);
-      delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + k * (res - ph));
-      delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + k * (1 - res - (1 - ph)));
+      delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + k * (res - ph) * (swing?.get(fixture.home) ?? 1));
+      delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + k * (ph - res) * (swing?.get(fixture.away) ?? 1));
       homeIds.add(fixture.home);
       for (const id of [fixture.home, fixture.away]) {
         mid.set(id, favoriteMid(world, id, byId!));

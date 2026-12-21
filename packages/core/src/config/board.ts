@@ -29,8 +29,11 @@ export const BOARD = {
 /**
  * P-12 K-3 Vorstand spürt Pleitenserien (Matthias 14.12.2026): jede Niederlage ab der REL.LOSS_STREAK. in Folge kostet TRUST Vertrauen
  * × Zermürbung der Serie (`streakWear`, wie bei der Reibung). Gilt für KI-Vereine und den Manager. Spanne 0,3–3
+ * EXPECT (E3.46): Serien zählen in beide Richtungen und gegen die Erwartung – Niederlage − TRUST × Zermürbung × 2 × eigene Siegchance,
+ * Sieg + TRUST × Zermürbung × 2 × (1 − Siegchance); nur reguläre Ergebnisse, Siegchance wie bei den Fans (`homeWinChance`).
+ * Der Favorit verliert mit einer Pleitenserie viel, der Außenseiter wenig; im Schnitt der Liga ± 0. false = nur Niederlagen, jede gleich.
  */
-export const BOARD_STREAK = { TRUST: 1 };
+export const BOARD_STREAK = { TRUST: 1, EXPECT: false };
 
 /**
  * P-12 b7 Trainerwechsel der KI (Matthias 14.12.2026): nur in der Hauptrunde, frühestens nach MIN_GAMES Spielen, nicht in den letzten

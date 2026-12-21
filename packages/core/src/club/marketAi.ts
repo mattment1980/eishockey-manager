@@ -90,23 +90,35 @@ export function needsLeagueClause(world: World, p: Player, clubId: string): bool
   return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p) >= SALARY.LEAGUE_CLAUSE_FROM;
 }
 
-export function standardTerms(world: World, p: Player, club: Club, factor: number, g?: Guide): Terms {
+/**
+ * Klausel „weniger Gehalt bei Abstieg“ der KI (E3.45 B) nach der Leitlinie Absicherung. Nur mit einer spielenden Liga darunter (sonst enden bei
+ * Abstieg alle Verträge) und solange die Liga der nächsten Saison offen ist.
+ */
+function relegationCutOf(world: World, club: Club, g: Guide): number {
+  const level = levelOfClub(world, club.id);
+  if (!world.leagues.some((l) => l.playable && l.level > level) || nextLeagueOf(world, club.id).level !== level) return 0;
+  return SQUAD.RELEGATION_CUT[g.hedge];
+}
+
+export function standardTerms(world: World, p: Player, club: Club, factor: number, g?: Guide, forNext = false): Terms {
   const age = marketAge(p.birthDate, world.date);
   const imp = isImportDE(p);
   // P-09 E12/E13: Laufzeit und Klauseln nach den Leitlinien Zeithorizont und Absicherung (statt Altersregel und Reserve)
   const survival = club.seasonGoal === 'survival' || relegationDanger(world, club.id);
+  const years = g ? contractYears(world, p, club.id, g) : age >= 31 || club.finances.balance < reserveOf(club) ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2;
+  const survives = years > 1 || forNext; // reicht der Vertrag über den nächsten Saisonwechsel?
   return {
     // Angebot nach Marktpreis (Stärke × Preis-Index), nicht nach Liga (Entscheidung Matthias 30.11.2026)
     // Eigengewächse bleiben beim Ausbildungsverein günstiger (HOMEGROWN_DISCOUNT)
     salary: Math.round((marketSalary(world, p) * factor * (1 - homegrownDiscount(world, p, club.id))) / 500) * 500,
     // P-08: Vereine ohne Polster (Kontostand unter der Reserve) schließen nur Einjahresverträge – so passt sich das Personal schneller an
-    years: g ? contractYears(world, p, club.id, g) : age >= 31 || club.finances.balance < reserveOf(club) ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2,
+    years,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { ...NO_PERKS, car: hash01(`auto:${p.id}`) < 0.4 ? 1 : 0 },
     bonus: { perPoint: 0, playoffs: 0 },
     // Üblich in Ligen mit Abstieg: Gehalt sinkt bei Abstieg, steigt bei Aufstieg (Gehaltsniveau der Ligen ist sehr verschieden)
     // Ligavertrag (Entscheidung Matthias 30.11.2026): in Liga 1 für Spieler über Zweitliga-Niveau, in Abstiegsgefahr für alle neuen Verträge
-    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: g ? wantsRelegationClause(club, g, survival) : club.profile === 'promoted', league: needsLeagueClause(world, p, club.id) ? levelOfClub(world, club.id) : null, promotionRaise: 0, relegationCut: 0 },
+    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: g ? wantsRelegationClause(club, g, survival) : club.profile === 'promoted', league: needsLeagueClause(world, p, club.id) ? levelOfClub(world, club.id) : null, promotionRaise: 0, relegationCut: g && survives ? relegationCutOf(world, club, g) : 0 },
     promises: [],
   };
 }
@@ -146,7 +158,8 @@ function aiRound(world: World): World {
     // der erwartete Rahmen der nächsten Saison rechnet das Einmalgeld aus dem dann erwarteten Kontostand neu (sinkt, wenn das Polster abschmilzt)
     const nextCap = forSeason > season ? expectedFrameNext(w, club, outlook) : Infinity;
     const frame = forSeason > season ? Math.max(0, Math.min(club.finances.salaryBudget, nextCap)) : club.finances.salaryBudget;
-    let budget = frame - committed - w.staff.filter((s) => contractedTo(s, club.id)).reduce((s, x) => s + x.contract!.salary, 0);
+    // E3.45 A: Vorplanung lässt einen Puffer nach der Absicherung, der Sommer füllt mit dem echten Rahmen auf
+    let budget = frame * (forSeason > season ? SQUAD.PRE_SHARE[gd.hedge] : 1) - committed - w.staff.filter((s) => contractedTo(s, club.id)).reduce((s, x) => s + x.contract!.salary, 0);
     // P-08 Reserve: Aufschläge und Aufrüsten nur aus Geld über dem Polster (Hochrechnung des Kontostands zum Saisonende)
     // P-09: Vorsicht nur über die Eskalationsstufe der Vereinsführung (Stufe ab 1: keine Aufschläge, kein Aufrüsten, keine Anträge)
     const cautious = club.lead!.stage >= 1 || club.finances.frozen;
@@ -254,7 +267,7 @@ function aiRound(world: World): World {
         // P-09 F4 (O-30): mit Einmalgeld verlängert die KI eigene Spieler zur höchsten Zahlungsbereitschaft
         const oneOffOwn = club.lead!.oneOff > 0 && contractedTo(p, club.id);
         const f0 = oneOffOwn ? payFactor({ ...gd, pay: 2 }) : ownKey ? payFactor(gd, true) : factor;
-        let terms = standardTerms(w, p, club, f0 * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd);
+        let terms = standardTerms(w, p, club, f0 * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd, forSeason > season);
         // P-09 F5 (O-30): mit Einmalgeld und Ziel ab Halbfinale einen Teil des Gehalts gegen eine Erfolgsprämie gleichen Werts für den Spieler
         // tauschen – erwartete Kosten für den Verein sind höher (÷ BONUS_RISK), das nimmt Einmalgeld aus dem Spiel
         if (club.lead!.oneOff > 0 && (club.seasonGoal === 'semifinal' || club.seasonGoal === 'title')) {
@@ -285,7 +298,7 @@ function aiRound(world: World): World {
           if (viaRequest) {
             const used = Math.min(request, cost - Math.max(0, budget));
             request -= used;
-            w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id && c.lead ? { ...c, lead: { ...c.lead, requests: c.lead.requests + used, planEnd: c.lead.planEnd - used } } : c)) };
+            w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id && c.lead ? { ...c, lead: { ...c.lead, requests: c.lead.requests + used, approved: c.lead.approved + used, planEnd: c.lead.planEnd - used } } : c)) };
           }
           budget -= cost;
           added++;

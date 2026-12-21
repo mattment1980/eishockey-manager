@@ -218,6 +218,17 @@ export const VARIANTEN: Record<string, Variante> = {
     },
   },
 
+  'ruhe-grundlinie': {
+    text: 'T-14 S3 Punkt 5 E3.45–E3.49 – als zweite Variante hinter p7-fans-vorstand: Gehaltspuffer, Gehalt bei Abstieg, bewilligte Ausgaben frei; Serien des Vorstands gegen die Erwartung × 1,5; Dämpfer an den Rändern; Finanzen 0, Mäzen 60, ein Liebling normal; Zufallsereignisse mit Schweregrad',
+    params: {
+      'SQUAD.PRE_SHARE': [0.95, 0.9, 0.85], 'SQUAD.RELEGATION_CUT': [0.1, 0.2, 0.3], 'SQUAD.LEVEL_PAY_NEXT': true, 'PLAN.APPROVED_FREE': true,
+      'BOARD_STREAK.EXPECT': true, 'BOARD_STREAK.TRUST': 1.5,
+      'DAMPER.MAX': 3,
+      'CALM.FINANCE': [0, -20, -50, -80, -100], 'BACKER.PATRON_TRUST_MID': 60, 'FANS_T14.FAV_NORMAL': 1,
+      'GRADES_T14.ON': true,
+    },
+  },
+
   'ohne-eingriffe': {
     text: 'T-14 S3 Punkt 5: KI ohne Eingriffe in Kabine, Fans, Vorstand und Mäzen – als zweite Variante hinter p7-fans-vorstand; an bleiben Sponsorentermine, Krisengeld ab Stufe 2, Antworten auf Anlässe, Hallenbau',
     params: {

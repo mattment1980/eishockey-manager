@@ -22,7 +22,7 @@ import { leadLog } from '../lead/index.ts';
 import { E, PLAN, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from '../config/economy.ts';
 import { sampleYouthWork } from '../academy/index.ts';
 import { book, sumDetails } from '../base/index.ts';
-import { creditLine, payrollOf, expectedIncome, expectedOtherCosts } from '../finance/index.ts';
+import { creditLine, payrollOf, frameUse, expectedIncome, expectedOtherCosts } from '../finance/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtK, seasonLabel } from '../base/index.ts';
@@ -91,7 +91,7 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
       season: world.season, lower: st.lower, upper: st.upper, floor: st.floor, seasonRisk: st.seasonRisk, structRisk: st.structRisk, path, planEnd,
       oneOff: Math.round(oneOff), stage: prev?.stage ?? 0, stageSince: prev?.stageSince ?? null, goalFinal: false, goalShift: 0,
       guide: prev?.guide ?? { horizon: 1, pay: 0, hedge: 1, depth: 1 }, task: prev?.task ?? null, claim: prev?.claim ?? null, gapYears: prev?.gapYears ?? 0, lowMonths: prev?.lowMonths ?? 0,
-      dates: null, requests: 0, newcomer: false,
+      dates: null, requests: 0, approved: 0, newcomer: false,
       // P-23: Erwartung an das Vereinsgelände bleibt über die Saisonplanung erhalten
       ...(prev?.prestigeClaim !== undefined ? { prestigeClaim: prev.prestigeClaim, prestigeYears: prev.prestigeYears ?? 0, prestigeWarned: prev.prestigeWarned ?? false } : {}),
     },
@@ -293,7 +293,7 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     let conf = x.boardConfidence;
     const p = place(c.id);
     if (p && c.seasonGoal) conf += Math.max(-PLAN.TRUST_PLACE_MAX, Math.min(PLAN.TRUST_PLACE_MAX, (PLAN.GOAL_PLACE[c.seasonGoal] - p) * PLAN.TRUST_PER_PLACE));
-    const ratio = (pay.players + pay.perks + pay.staff) / Math.max(1, c.finances.salaryBudget);
+    const ratio = frameUse(world, c);
     if (ratio > 1.0) conf -= Math.min(PLAN.TRUST_OVERSPEND_MAX, (ratio - 1) * PLAN.TRUST_OVERSPEND);
     // Schulden: Zinsen, Vertrauen, Transfersperre unter der Kreditlinie (DEBT)
     // Ausbildungsverein und Aufsteiger: toleranter Vorstand

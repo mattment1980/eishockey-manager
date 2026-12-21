@@ -7,7 +7,7 @@
  * Lagewerte kommen als Zahlen aus `club` (Führungslage) und `lineup` (Kabinenstimmung) – Option B. Stellschrauben `LAGE` (config/events.ts).
  */
 import type { Club, Fixture, Player, Staff, World } from '@ehm/schema';
-import { LAGE } from '../config/events.ts';
+import { GRADES_T14, LAGE, gradesOn } from '../config/events.ts';
 import { TROUBLE_RELEASE } from '../config/board.ts';
 import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, winStreak, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
@@ -43,11 +43,14 @@ function perWeek(source: 'cabin' | 'lead', dir: 'good' | 'bad', lage: Lage): num
 
 const withSubs = (ctx: EventCtx, subs: Player[]): EventCtx => ({ ...ctx, subject: subs[0], subject2: subs[1], subject3: subs[2] });
 
+/** Topf eines Anlasses: Quelle (Lagewert) oder die schweren Ereignisse (E3.49, unabhängig von der Lage) */
+type Pot = RandomDef['source'] | 'severe';
+
 /** Kandidaten eines Topfs (Quelle, Richtung) mit ihren Beteiligten */
-function pool(ctx: EventCtx, source: RandomDef['source'], dir: 'good' | 'bad' | null, taken: Set<string>): Draw[] {
+function pool(ctx: EventCtx, source: Pot, dir: 'good' | 'bad' | null, taken: Set<string>): Draw[] {
   const out: Draw[] = [];
   for (const def of RANDOM_EVENTS) {
-    if (def.trigger || def.only === 'off' || def.source !== source || taken.has(def.id)) continue;
+    if (def.trigger || def.only === 'off' || (def.grade === 'severe' ? 'severe' : def.source) !== source || taken.has(def.id)) continue;
     if (dir && def.direction !== dir && def.direction !== 'open') continue;
     if (def.cooldown && ctx.recent(def.id, def.cooldown) > 0) continue;
     if (def.when && !def.when(ctx)) continue;
@@ -62,10 +65,12 @@ function pool(ctx: EventCtx, source: RandomDef['source'], dir: 'good' | 'bad' | 
 function drawWeek(ctx: EventCtx, lage: Lage): Draw[] {
   const draws: Draw[] = [];
   const taken = new Set<string>();
-  const slots: [RandomDef['source'], 'good' | 'bad' | null, number][] = [
+  const severe = gradesOn() ? (GRADES_T14.SEVERE_PER_MONTH / 2) * WEEK : 0;
+  const slots: [Pot, 'good' | 'bad' | null, number][] = [
     ['cabin', 'bad', perWeek('cabin', 'bad', lage)], ['cabin', 'good', perWeek('cabin', 'good', lage)],
     ['lead', 'bad', perWeek('lead', 'bad', lage)], ['lead', 'good', perWeek('lead', 'good', lage)],
     ['neutral', null, LAGE.NEUTRAL * WEEK],
+    ['severe', 'bad', severe], ['severe', 'good', severe],
   ];
   for (const [source, dir, lambda] of slots) {
     const n = Math.floor(lambda) + (ctx.roll(`anlass:${source}:${dir}`) < lambda % 1 ? 1 : 0);
@@ -147,7 +152,9 @@ export function rollLage(world: World, clubId: string, date: string): World {
   // Popup: der sichtbare Anlass mit Handlung und höchstem Vorrang, wenn die Drossel es erlaubt
   const lastPopup = [...club.events.done].reverse().find((d) => d.popup)?.date;
   const free = human && !club.events.pending && (!lastPopup || daysBetween(lastPopup, date) >= LAGE.POPUP_GAP);
-  const asked = free ? draws.filter((d) => d.def.options.length && !d.def.silent && visible(w, clubId, d.def, d.subs)).sort((a, b) => b.def.priority - a.def.priority)[0] : undefined;
+  // schwere Ereignisse (E3.49) fragen den Manager auch innerhalb der Drossel
+  const may = (d: Draw) => free || (human && !club.events.pending && d.def.grade === 'severe');
+  const asked = draws.length ? draws.filter((d) => may(d) && d.def.options.length && !d.def.silent && visible(w, clubId, d.def, d.subs)).sort((a, b) => b.def.priority - a.def.priority)[0] : undefined;
   for (const d of draws) {
     if (d === asked) {
       w = updateClub(w, clubId, (c) => ({ ...c, events: { ...c.events, pending: { defId: d.def.id, date, subjects: d.subs.map((p) => p.id) } } }));

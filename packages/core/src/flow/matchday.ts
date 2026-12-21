@@ -8,7 +8,7 @@ import { finishBuilds, expireTempUps, warnTempUpEnd } from '../academy/index.ts'
 import { finishGroundsBuilds, finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
 import { agentDay, aiClinic, aiCoachChanges, aiCoverMinimum, aiLoadWeek, aiReleaseTroublemakers } from '../club/index.ts';
-import { calmOf, outsidePressures } from '../team/index.ts';
+import { calmOf, damperOf, outsidePressures } from '../team/index.ts';
 import { boardAfterGames } from '../board/index.ts';
 import { fireTrigger, gameTriggers } from './lageEvents.ts';
 import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
@@ -412,8 +412,9 @@ export function finishDay(world: World, opts: DayOptions = {}): { world: World; 
       const pById = new Map(w.players.map((p) => [p.id, p]));
       for (const f of played) for (const id of [f.home, f.away]) { const plan = clubOf(w, id)?.matchplan; if (plan) strength.set(id, teamStrength(plan, pById)); }
     }
-    w = updateRelations(w, games, strength);
-    w = boardAfterGames(w, played); // P-12 K-3: Vorstand spürt Pleitenserien (nur mit Schalter)
+    const swing = p12On() ? damperOf(w, played) : undefined; // E3.47: Ruhe vor den Wirkungen der Ergebnisse
+    w = updateRelations(w, games, strength, swing);
+    w = boardAfterGames(w, played); // P-12 K-3: Vorstand spürt Serien (nur mit Schalter)
     // P-12 b3b Nr. 11: neue beste Freunde (einmal je Paar, im Verein des ersten)
     if (bestBefore) for (const p of w.players) if (p.bestFriend && bestBefore.get(p.id) !== p.bestFriend && p.id < p.bestFriend) {
       const club = playClubId(p), friend = w.players.find((x) => x.id === p.bestFriend);
@@ -427,7 +428,7 @@ export function finishDay(world: World, opts: DayOptions = {}): { world: World; 
     w = clearRest(w, new Set(games.flatMap((g) => [g.fixture.home, g.fixture.away])));
     w = gameInjuries(w, games, date);
     w = serveSuspensions(w, played);
-    w = updateMoods(w, games);
+    w = updateMoods(w, games, swing);
     w = updateFamiliarity(w, played);
   } else {
     w = { ...w, date };

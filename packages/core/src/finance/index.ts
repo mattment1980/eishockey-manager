@@ -9,5 +9,5 @@ export {
 } from './costs.ts';
 export {
   GOAL_LABEL, baseFill, creditLine, expectedFrameNext, expectedIncome, expectedOtherCosts, liquidityForecast,
-  nextSeasonOutlook, payrollOf, restructureTargetPlanned, seasonEndDebt,
+  nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonEndDebt,
 } from './forecast.ts';

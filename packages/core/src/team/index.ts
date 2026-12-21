@@ -4,4 +4,4 @@ export { expectedIce, moraleMiddle } from './morale.ts';
 export { type FitReport, psychFit } from './scoutFit.ts';
 export { type CabinMap, type CabinPair, type Camp, cabinCamps, cabinMap, cabinHubs, cabinMood, cabinPairs, friendCounts, relationsSeen, troublemakers } from './cabin.ts';
 export { baseRelation, psycheRelation, relationLabel, relationOf, seesRelation, streakWear, summerRelations, touchiness, unclearRoles, updateRelations } from './relations.ts';
-export { CALM_LABEL, calmOf, calmTrend, logCalm, leadershipMood, outsidePressure, outsidePressures, rollEnvironment } from './calm.ts';
+export { CALM_LABEL, calmOf, damperOf, calmTrend, logCalm, leadershipMood, outsidePressure, outsidePressures, rollEnvironment } from './calm.ts';

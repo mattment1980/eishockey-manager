@@ -140,7 +140,17 @@ export const EVENT_TRAITS = {
  * ab 3 Toren Abstand × BIG. Erwartung aus der Mannschaftsstärke, Heimteam + HOME_EDGE Stärkepunkte (≈ 55 % Heimsiege bei gleich starken Teams).
  * Ein ausgeglichenes Spiel bringt ±K, der Favorit gewinnt wenig und verliert viel – im Mittel gleicht es sich aus.
  * Lieblinge verschieben die Mitte, zu der die Stimmung zurückpendelt: je aufgestelltem Fanliebling FAV_MID, je Medienliebling im Kader MEDIA_MID,
- * zusammen höchstens MID_MAX. Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
+ * zusammen höchstens MID_MAX. FAV_NORMAL (E3.48): so viele aufgestellte Lieblinge gelten als normal (0 oder 1) – mit 1 senkt ein Kader ohne
+ * Liebling die Mitte um FAV_MID, der zweite hebt sie. Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
  */
-export const FANS_T14 = { ON: false, K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3, FAV_MID: 2, MEDIA_MID: 1.5, MID_MAX: 6 };
+export const FANS_T14 = { ON: false, K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3, FAV_MID: 2, FAV_NORMAL: 0, MEDIA_MID: 1.5, MID_MAX: 6 };
 export const fansT14On = (): boolean => FANS_T14.ON;
+
+/**
+ * Zufallsereignisse mit Schweregrad (T-14 E3.49, Matthias 21.12.2026). ON aus = Ereignisse wie bisher, keine schweren.
+ * An: Einträge mit `grade` wirken mit SCALE[Grad] statt mit `LAGE.STRENGTH`; klein ± 2–3, mittel ± 5–7, schwer ± 15–20 auf einen Wert.
+ * SEVERE_PER_MONTH: schwere Ereignisse je Verein und Monat, je zur Hälfte gut und schlecht (0,037 ≈ eines in drei Saisons).
+ * In jedem Grad wiegen gute und schlechte gleich viel (Test `events`). Spannen: SCALE 0,5–1,5 · SEVERE_PER_MONTH 0–0,1. Nur über `gradesOn()` lesen.
+ */
+export const GRADES_T14 = { ON: false, SCALE: { small: 0.8, medium: 1, severe: 1 }, SEVERE_PER_MONTH: 0.037 };
+export const gradesOn = (): boolean => GRADES_T14.ON;

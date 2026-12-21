@@ -108,8 +108,9 @@ const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || 
 /**
  * Beziehungen nach einem Spieltag (R7, Vorgaben a4b): Treiber je Verein, dann Verblassen zum Basiswert und Aufräumen.
  * Nur mit P-12; ohne Schalter bleibt die Welt unverändert. `strength`: Mannschaftsstärke der Aufstellung je Verein (vom Spieltag, K-1b).
+ * `swing`: Dämpfer an den Rändern je Verein (E3.47), Faktor auf Sieg bzw. Reibung.
  */
-export function updateRelations(world: World, games: { fixture: Fixture; result: MatchResult }[], strength?: Map<string, number>): World {
+export function updateRelations(world: World, games: { fixture: Fixture; result: MatchResult }[], strength?: Map<string, number>, swing?: Map<string, number>): World {
   if (!p12On() || !games.length) return world;
   const rel: Record<string, number> = { ...world.relations };
   const add = (a: string, b: string, x: number) => { if (a !== b && x) { const k = pairKey(a, b); rel[k] = (rel[k] ?? 0) + x; } };
@@ -137,9 +138,10 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       const lost = result.score[side] < result.score[1 - side];
       const oppId = side === 0 ? fixture.away : fixture.home;
       const gap = (strength?.get(clubId) ?? 0) - (strength?.get(oppId) ?? 0);
-      const lossW = lost ? REL.LOSS * streakWear(losingStreak(world, clubId)) * 2 ** (gap / REL.LOSS_DOUBLE) : 0;
+      const sw = swing?.get(clubId) ?? 1;
+      const lossW = lost ? sw * REL.LOSS * streakWear(losingStreak(world, clubId)) * 2 ** (gap / REL.LOSS_DOUBLE) : 0;
       const touchy = new Map(lost ? roster.map((p) => [p.id, touchiness(p.psyche)] as const) : []);
-      const outcome = (a: string, b: string) => (won ? REL.WIN : lost ? -lossW * (1 + (touchy.get(a) ?? 0) + (touchy.get(b) ?? 0)) : 0);
+      const outcome = (a: string, b: string) => (won ? REL.WIN * sw : lost ? -lossW * (1 + (touchy.get(a) ?? 0) + (touchy.get(b) ?? 0)) : 0);
       const unitPairs = new Set<string>();
       for (const unit of units) for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
         const k = pairKey(unit[i], unit[j]);

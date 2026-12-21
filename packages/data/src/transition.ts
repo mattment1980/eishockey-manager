@@ -125,13 +125,14 @@ function settleContracts(t: Transition): Player[] {
       contract = null;
     }
     // Gehalt bei Auf- bzw. Abstieg (Vertragsklausel)
-    if (contract && contract.untilSeason > old) {
-      const k = up(contract.clubId) ? 1 + contract.clauses.promotionRaise : down(contract.clubId) ? 1 - contract.clauses.relegationCut : 1;
-      if (k !== 1) {
-        contract = { ...contract, salary: Math.round((contract.salary * k) / 500) * 500 };
-        if (mine) say(`Gehalt von ${p.firstName} ${p.lastName} ${k > 1 ? 'steigt' : 'sinkt'} laut Vertrag um ${Math.round(Math.abs(k - 1) * 100)} %.`, true);
-      }
-    }
+    const levelPay = <T extends NonNullable<Player['contract']>>(c: T): T => {
+      const k = up(c.clubId) ? 1 + c.clauses.promotionRaise : down(c.clubId) ? 1 - c.clauses.relegationCut : 1;
+      if (k === 1) return c;
+      if (human.has(c.clubId)) say(`Gehalt von ${p.firstName} ${p.lastName} ${k > 1 ? 'steigt' : 'sinkt'} laut Vertrag um ${Math.round(Math.abs(k - 1) * 100)} %.`, true);
+      return { ...c, salary: Math.round((c.salary * k) / 500) * 500 };
+    };
+    if (contract && contract.untilSeason > old) contract = levelPay(contract);
+    if (nextContract && CONFIG.SQUAD.LEVEL_PAY_NEXT) nextContract = levelPay(nextContract);
     // Ausstiegsklausel: Angebot aus einer stärkeren Liga
     if (contract && !nextContract && contract.clauses.exit && contract.untilSeason > old && toDisplay(overall(p)) >= 13 && rng.chance(0.35)) {
       say(`${p.firstName} ${p.lastName} zieht die Ausstiegsklausel und wechselt in eine stärkere Liga (${clubName.get(contract.clubId)}).`, mine);

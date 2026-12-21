@@ -199,6 +199,8 @@ export type Lean = Partial<Record<PsycheKey, number>>;
 /** P-12 b3a: Quelle (Lagewert), Richtung, Darstellung eines Anlasses */
 export type Source = 'cabin' | 'lead' | 'neutral';
 export type Direction = 'good' | 'bad' | 'open';
+/** Schweregrad eines Zufallsereignisses (E3.49, `GRADES_T14`): klein, mittel, schwer; schwere laufen in einem eigenen Topf */
+export type EventGrade = 'small' | 'medium' | 'severe';
 export type Display = 'popup' | 'note' | 'feed' | 'noteFeed';
 /** P-12 b3a: ausgelöste Anlässe hängen an einem Ereignis statt an den Raten */
 export type Trigger = 'bestFriends' | 'friendLeft' | 'reunion' | 'birthday' | 'milestone' | 'christmas' | 'transferWish'
@@ -258,13 +260,15 @@ export interface RandomSpec {
   title: string;
   text: TextSpec;
   /** Antworten (Event mit Handlung); stille Anlässe haben keine, sondern `outcomes` */
-  options: { id: string; label: string; hint: string; outcomes: OutcomeSpec[]; lean?: Lean }[];
+  options: { id: string; label: string; hint: string; outcomes: OutcomeSpec[]; /** Ergebnisse mit Schweregraden (E3.49), sonst `outcomes` */ graded?: OutcomeSpec[]; lean?: Lean }[];
   /** Antwort, die der Co-Trainer ohne Entscheidung wählt (P-12: nur noch ohne Trainer-Charakter) */
   fallback: string;
   // ---- P-12 b3a (alle optional; ohne Angabe: Quelle aus `category`, Richtung offen, Popup) ----
   source?: Source;
   direction?: Direction;
   display?: Display;
+  /** Schweregrad (E3.49); ohne Angabe gilt die allgemeine Schärfe der Anlässe */
+  grade?: EventGrade;
   /** Vorrang beim Fragen (Standard 1) */
   priority?: number;
   /** öffentlich: immer sichtbar; sonst Kabine – Meldung nur mit Wissen des Trainers */

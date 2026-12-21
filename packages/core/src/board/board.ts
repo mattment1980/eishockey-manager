@@ -14,7 +14,7 @@ import { isHuman } from '../base/index.ts';
 import { leadLog } from '../lead/index.ts';
 import { addNews, fillVars, myNews } from '../base/index.ts';
 import { GROUNDS_NEWS } from '../content/grounds/texts.ts';
-import { payrollOf, baseFill, GOAL_LABEL } from '../finance/index.ts';
+import { payrollOf, frameUse, baseFill, GOAL_LABEL } from '../finance/index.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).
@@ -86,8 +86,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const income = club.finances.ledger.reduce((s, m) => s + Object.values(m.items).reduce((x, y) => x + (y > 0 ? y : 0), 0), 0);
   const r = (result - planResult) / Math.max(1, income || revenueOf(club));
   const F = BOARD.FINANCE;
-  const pay = payrollOf(world, clubId);
-  const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
+  const payRatio = frameUse(world, club);
   // P-09 E37/E45b: Maßstab ist der erwartete Fall der Vereinsführung einschließlich bewilligter Anträge; Einhalten ist das Beste
   const leadPlan = club.lead && club.lead.season === world.season;
   const rl = leadPlan ? (club.finances.balance - club.lead!.planEnd) / Math.max(1, income || revenueOf(club)) : r;

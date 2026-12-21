@@ -17,7 +17,7 @@ import { EVT } from '../config/events.ts';
 import { REL } from '../config/relations.ts';
 import { bonusFactor } from './teamBonus.ts';
 import { openPress } from './press.ts';
-import type { Direction, Display, Lean, Source, Trigger } from './eventFormat.ts';
+import type { Direction, EventGrade, Display, Lean, Source, Trigger } from './eventFormat.ts';
 import { TERMIN_LIST, RANDOM_LIST } from './eventCatalog.ts';
 import { mergeTable, updateClub, clubOf, squadOf, staffOfClub } from '../base/index.ts';
 
@@ -199,6 +199,7 @@ export interface RandomDef {
   source: Source;
   direction: Direction;
   display: Display;
+  grade?: EventGrade;
   priority: number;
   public: boolean;
   leak: number;

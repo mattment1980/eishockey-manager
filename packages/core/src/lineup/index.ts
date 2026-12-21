@@ -7,6 +7,7 @@ export {
   ONCE_ACTIONS, RULE_TEMPLATES, TACTIC_KEY_LABEL, coachingCapacity, defaultRules, describeAction, describeCondition,
   tacticValueLabel,
 } from './coaching.ts';
+export { homeWinChance } from './expectation.ts';
 export {
   familiarityKeys, familiarityLabel, familiarityValue, learningRate, seedFamiliarity, teamFamiliarity, trainFamiliarity,
   updateFamiliarity,
