@@ -25,7 +25,7 @@ Ursachen (Lauf 1 ohne Eingriffe, nachgerechnet aus Rahmen und Gehältern je Vere
 Ab dem 3. regulären Ergebnis in Folge: Niederlage −, Sieg + `BOARD_STREAK.TRUST` × Zermürbung (`streakWear`) × 2 × Abstand zur Erwartung (Niederlage: eigene Siegchance; Sieg: 1 − Siegchance; dieselbe Siegchance wie bei den Fans, E3.42). `TRUST` 1 → 1,5. Ergebnis n. V./P. beendet beide Serien. Kein neuer gespeicherter Wert. Ersetzt Punkt 6 der Gesamtvorlage 1 („keine Siegesserie“); **nur zusammen mit dem Dämpfer** (starke Vereine bekommen mehr Rückenwind).
 - Überschlag (Zufallsrechnung, keine Spielsimulation; Vertrauen je Saison): Schnitt −6 → 0, schwaches Viertel −13 → −8, starkes −1 → +8, enttäuschender Verein −9 → −10.
 - Bau: die Siegchance (`homeWinChance`, heute in `flow/eventWeek.ts`) liegt über dem Bereich `board` → an einen gemeinsamen tieferen Ort verschieben, keine Kopie.
-- In Lauf 2 prüfen: Trainerwechsel je Liga, Euphorie ≥ 20 Wochen, Vorstand je Viertel der Liga.
+- In Lauf 3 prüfen: Trainerwechsel je Liga (in Lauf 2 abgeschaltet). In Lauf 2 prüfen: Euphorie ≥ 20 Wochen, Vorstand je Viertel der Liga.
 
 ### E3.47 Dämpfer an den Rändern (Matthias 21.12.2026, 23:40: Variante A bei Fans und Kabine)
 Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabine (Reibung nach Charakter) stärker, wenn der Verein in der Euphorie ist: × 1 bei Ruhe +25, linear bis × 3 bei +60. Spiegelbildlich in der Krise (−25 … −60) der Sieg ab dem 2. in Folge, dort zählen auch Siege n. V./P. Stoß aus dem Ergebnis, kein Reset, kein gespeicherter Wert. Der Vorstand bekommt keinen Dämpfer (E3.46 wirkt dort). Schwellen und Stärke in `config/`.
@@ -86,7 +86,7 @@ Alle Schalter aus = Spiel unverändert (Fingerabdruck gleich 9a3ec47, ohne das n
 | `SQUAD.PRE_SHARE` 1 → 0,95/0,9/0,85 | `club/marketAi.ts` (Vorplanung) | weniger früh gebunden, mehr Kauf im Sommer | Vereine über 100 %, Kaderstärke je Liga, Marktzeilen |
 | `SQUAD.RELEGATION_CUT` 0 → 0,1/0,2/0,3; `LEVEL_PAY_NEXT` | `marketAi.ts` `standardTerms`, `market/valuation.ts` (Preis), `data/transition.ts` | Absteiger mit weniger Gehalt; Angebote etwas weniger attraktiv | Überziehung der Absteiger, Abschlüsse/Absagen, Insolvenzen |
 | `PLAN.APPROVED_FREE`, `lead.approved` | `finance/forecast.ts` `frameUse` → Monatsabschluss, Saisonbilanz, Aufstiegslizenz | kein Abzug für bewilligte Gehälter | Vorstand „ueberzogen“, Monate nach Deckung, Lizenzverweigerungen |
-| `BOARD_STREAK.EXPECT`, `TRUST` 1,5 | `board/streak.ts` | Serien in beide Richtungen | Vorstand „serie“, Trainerwechsel, Euphorie |
+| `BOARD_STREAK.EXPECT`, `TRUST` 1,5 | `board/streak.ts` | Serien in beide Richtungen | Vorstand „serie“, Euphorie; Trainerwechsel erst in Lauf 3 (in `ohne-eingriffe` aus) |
 | `DAMPER.MAX` 3 | `team/calm.ts` → `team/relations.ts`, `flow/eventWeek.ts` | kürzere Hochs und Tiefs | Euphorie ≥ 20 Wochen, Kipper, zurück, Quelle „daempfer“ |
 | `CALM.FINANCE[0]` 0 | `team/calm.ts` | Ruhe −5 bei gesunden Vereinen | Finanzen-Beitrag, Moral-Mitte, Anlässe |
 | `BACKER.PATRON_TRUST_MID` 60 | `lead/backers.ts` | Mäzen neutral bei 60 | Mäzen-Beitrag, Ausstiege |
@@ -100,3 +100,16 @@ Alle Schalter aus = Spiel unverändert (Fingerabdruck gleich 9a3ec47, ohne das n
 **Korrektur zum Vorschlag E3.49:** Seit P4 wirken alle Anlässe × 1,67; die genannten Beträge (+3/−4) waren die Werte vor diesem Faktor. Mit Schalter gelten die Beträge der allgemeinen Ereignisse wie geschrieben (klein × 0,8).
 
 **Vorschlag Lauf 2** (Laptop): `p7-fans-vorstand+ruhe-grundlinie+ohne-eingriffe`, 8 Welten × 4 Saisons (Vergleich: Variante aus Lauf 1, nicht neu gerechnet); Zerlegung Welten 11–14; `kipp-spielstaerke.ts` Welten 11–14 neu und mit altem Stand.
+
+## Erwartungen vor Lauf 2 (22.12.2026, festgelegt vor dem Lauf; ohne Eingriffe, Saison 1 nicht gezählt)
+| Prüfung | Lauf 1 (L1/L2/L3) | Erwartung | Wenn nicht |
+|---|---|---|---|
+| Beitrag je Wert | Vorstand −5/−12/−16 · Fans +6/+5/+3 · Kabine +7/+4/+3 · Finanzen +5/+4/+4 · Mäzen +2/+1/+2 | jeder innerhalb ±5; Kabine L1 knapp | Quelle des Werts nachstellen |
+| Kipper je Liga und Saison | 1,3/1,9/3,3 | weniger; L1 evtl. unter 1, L3 noch über 2 | L1 unter 1 → Dämpfer in der Krise schwächer |
+| zurück zum nächsten Start | 23/6/11 % | deutlich höher, unter 70 % (Rest KI, Lauf 3) | gleich → Fehler in der Grundlinie, nicht bei der KI |
+| Euphorie ≥ 20 Wochen | 31/31/27 % | 20–30 %; Risiko: Siegesserien heben den Vorstand | ≥ 30 % → Dämpfer stärker oder Serie 1,5 → 1 |
+| Bonus-Zustand ≥ +0,6 | alter Stand wird mitgerechnet | etwas seltener und kürzer | deutlich weniger → Dämpferstärke neu vorlegen |
+| Vereine über dem Gehaltsrahmen | 14/41/52 % | deutlich weniger, vor allem ungedeckt | Absteiger/Puffer einzeln ansehen |
+| Moral Ø, Moral-Hochs | 64,5/60,8/57,0 · 2,1/0,8/0,4 | Ø gleich bis leicht tiefer, L2/L3 weiter unter Ziel | – |
+| schwere Ereignisse | – | 0,33 je Verein und Saison, gut = schlecht; selten Auslöser eines Kippers | Rate bzw. Stärke anpassen |
+| übriges Spiel (Vollvergleich) | – | kaum Änderung; Markt und Finanzen leicht | Ursache je Zeile benennen |
