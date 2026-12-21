@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Claude (T-14, Ruhe im Verein) | Spiellogik | T-14 | Schicht 3 Punkt 5, Lauf 1 ausgewertet, Vorlage 1: Gehalt entschieden (E3.45), Pleitenserie entschieden (E3.46), Dämpfer entschieden (E3.47), Rest von Vorlage 1 in Klärung; noch nichts gebaut | `t14-runde` | 21.12.2026 20:45 |
+| Claude (T-14, Ruhe im Verein) | Spiellogik | T-14 | Schicht 3 Punkt 5, Lauf 1 ausgewertet, Vorlage 1: E3.45–E3.49 entschieden, Bau läuft auf `t14-runde`, danach Wirkungstabelle und Lauf 2 | `t14-runde` | 21.12.2026 20:45 |
