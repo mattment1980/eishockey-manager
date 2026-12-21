@@ -584,8 +584,9 @@ function underdogSeries(ls: (Lg & { state: StateLg })[]): [number, number] {
   return [n, won];
 }
 const famAt = (ls: (Lg & { state: StateLg })[], i: number) => mean(ls.map((l) => l.state.famPath[i]).filter((x) => !Number.isNaN(x)));
+/** Letzte minus erste gezählte Saison (ohne die Startwelt, E3.30) */
 const driftOf = (runs: Run[], lv: number, f: (s: StateLg) => number) => mean(runs.map((r) => {
-  const xs = r.data.map((s) => s.leagues.find((l) => l.lv === lv)?.state).filter((x): x is StateLg => !!x && x.start.n > 0);
+  const xs = r.data.slice(r.data.length > ZK.SKIP_SEASONS ? ZK.SKIP_SEASONS : 0).map((s) => s.leagues.find((l) => l.lv === lv)?.state).filter((x): x is StateLg => !!x && x.start.n > 0);
   return xs.length >= 2 ? f(xs.at(-1)!) - f(xs[0]) : NaN;
 }).filter((x) => !Number.isNaN(x)));
 
@@ -626,8 +627,8 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A20', label: 'Schwankung der Punkte je 10 Spiele gegen unabhängige Spiele (1 = Zufall)', unit: '', plaus: 'ohne Ziel (E3.3)', val: (r, lv) => mean(stLeagues(r, lv).map((l) => l.state.series.varRatio).filter((x) => !Number.isNaN(x))) },
     { id: 'A31', label: 'Ø Moral zum Saisonstart', unit: '', soll: () => [45, 55], val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.start.n); return n ? sumS(ls, (s) => s.start.morale) / n : NaN; } },
     { id: 'A31', label: 'Ø Form zum Saisonstart', unit: '', soll: () => [45, 55], val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.start.n); return n ? sumS(ls, (s) => s.start.form) / n : NaN; } },
-    { id: 'A31', label: 'Drift Ø Moral zum Saisonstart (letzte minus erste Saison)', unit: 'Pkt', soll: () => [-3, 3], val: (r, lv) => driftOf(r, lv, (s) => s.start.morale / s.start.n) },
-    { id: 'A31', label: 'Drift Ø Form zum Saisonstart (letzte minus erste Saison)', unit: 'Pkt', soll: () => [-3, 3], val: (r, lv) => driftOf(r, lv, (s) => s.start.form / s.start.n) },
+    { id: 'A31', label: 'Drift Ø Moral zum Saisonstart (letzte minus erste gezählte Saison)', unit: 'Pkt', soll: () => [-3, 3], val: (r, lv) => driftOf(r, lv, (s) => s.start.morale / s.start.n) },
+    { id: 'A31', label: 'Drift Ø Form zum Saisonstart (letzte minus erste gezählte Saison)', unit: 'Pkt', soll: () => [-3, 3], val: (r, lv) => driftOf(r, lv, (s) => s.start.form / s.start.n) },
     { id: 'A39', label: 'Playoff-Serien: Außenseiter mit besserem Zustand gewinnt', unit: '%', plaus: 'nur Information, Band → Schicht 4', val: (r, lv) => { const [n, w] = underdogSeries(stLeagues(r, lv)); return n ? `${pct0(w, n).toFixed(0)} (von ${n})` : NaN; } },
   ] },
   { kette: 'Kabine', rows: [
@@ -654,7 +655,7 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
   { kette: 'Belastung', rows: [
     ...(['loadFit', 'loadFresh', 'loadPeak', 'loadLow', 'loadCondMar', 'inj', 'loadInjNow', 'loadFour', 'loadMoney'] as const).map((k): ZRow => ({ id: k === 'inj' || k === 'loadInjNow' || k === 'loadFour' ? 'A21' : k === 'loadMoney' ? 'A25' : 'A19', label: T.find((t) => t.key === k)!.label, unit: T.find((t) => t.key === k)!.unit, soll: tSoll(k), val: (r, lv) => tVal(r, k, lv) })),
     { id: 'A22 (K3.14)', label: 'Vielspieler: Feldspieler ab 20 Spielen mit Ø Eiszeit über 25 Minuten', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.heavy.heavy), sumS(ls, (s) => s.heavy.players)); } },
-    { id: 'A22', label: 'Vielspieler: Zuwachs letzte minus erste Saison', unit: 'Pp', plaus: '„wächst nicht“ (O-59)', val: (r, lv) => driftOf(r, lv, (s) => pct0(s.heavy.heavy, s.heavy.players)) },
+    { id: 'A22', label: 'Vielspieler: Zuwachs letzte minus erste gezählte Saison', unit: 'Pp', plaus: '„wächst nicht“ (O-59)', val: (r, lv) => driftOf(r, lv, (s) => pct0(s.heavy.heavy, s.heavy.players)) },
     { id: 'A22 (F12)', label: 'Frische der Vielspieler vor dem Spiel, mittleres Personal (Physio und Athletiktrainer 8–14)', unit: '%', soll: () => [80, 82], plaus: 'P-25 F14, E3.31', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.heavy.freshMid?.[0] ?? 0); return n ? sumS(ls, (s) => s.heavy.freshMid![1]) / n : NaN; } },
     { id: 'A22', label: 'Frische der Vielspieler vor dem Spiel, alle Vereine', unit: '%', plaus: 'Information: besseres Personal hält frischer (E3.31)', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.heavy.fresh[0]); return n ? sumS(ls, (s) => s.heavy.fresh[1]) / n : NaN; } },
     { id: 'A32', label: 'Vereine mit Kurzlager je Saison; Lager je Art', unit: '', plaus: 'ohne Ziel (E3.9)', val: (r, lv) => { const ls = stLeagues(r, lv); const k: Record<string, number> = {}; for (const l of ls) for (const [a, b] of Object.entries(l.state.camps.byKind)) k[a] = (k[a] ?? 0) + b; return `${pct0(sumS(ls, (s) => s.camps.withCamp), sumS(ls, (s) => s.camps.clubs)).toFixed(0)} % · ${Object.entries(k).map(([a, b]) => `${a} ${b}`).join(', ') || 'keine'}`; } },

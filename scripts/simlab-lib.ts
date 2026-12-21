@@ -130,6 +130,9 @@ export const sign = (v: number, d = 2) => (Number.isFinite(v) ? (v > 0 ? '+' : '
 /** Variante aus Name, Datei oder JSON */
 export function parseVariant(x: string, presets: Record<string, { params: Record<string, unknown> }>): { key: string; params: Record<string, unknown> } {
   if (presets[x]) return { key: x, params: presets[x].params };
+  // mehrere fertige Varianten zusammen: „a+b“, die spätere überschreibt die frühere
+  const teile = x.split('+');
+  if (teile.length > 1 && teile.every((t) => presets[t])) return { key: x, params: Object.assign({}, ...teile.map((t) => presets[t].params)) };
   if (existsSync(x)) return { key: x.replace(/^.*\//, '').replace(/\.json$/, ''), params: JSON.parse(readFileSync(x, 'utf8')) };
   return { key: 'eigen-' + createHash('sha1').update(x).digest('hex').slice(0, 6), params: JSON.parse(x) };
 }

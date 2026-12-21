@@ -49,6 +49,16 @@ type Snap2 = { season: number; fans: number; cabin: number; squad: string; last:
 const last2 = new Map<string, Snap2>();
 const fFlows = new Map<string, Record<FSrc, number>>(), cFlows = new Map<string, Record<CSrc, number>>(), cSummer: { lv: number; d: number }[] = [];
 const seasonInfo = new Map<string, { start: string; endHead?: string; nextHead?: string; endStage?: number; nextStage?: number }>(); // Verein|Saison
+// Gehalt gegen Rahmen (O-86): je Verein und Saison der Stand beim ersten Spiel jedes Monats
+type Pay = { month: string; players: number; staff: number; frame: number };
+const pays = new Map<string, Pay[]>();
+function attributePay(w: World, c: Club) {
+  const key = `${c.id}|${w.season}`, month = w.date.slice(0, 7);
+  const xs = pays.get(key) ?? pays.set(key, []).get(key)!;
+  if (xs[xs.length - 1]?.month === month) return;
+  const p = payrollOf(w, c.id);
+  xs.push({ month, players: p.players + p.perks, staff: p.staff, frame: Math.max(1, c.finances.salaryBudget) });
+}
 let finalClubs: Club[] = [];
 let byIdCache: { date: string; m: ReturnType<typeof playerIndex> } | null = null;
 function attribute2(w: World, c: Club) {
@@ -160,7 +170,7 @@ const beforeSummer = (w: World, _s: number) => {
 LAB.simulateLab(seed, seasons, (_r, d, sec) => console.error(`Saison ${d} fertig (${sec.toFixed(0)} s)`), {
   t10: false,
   beforeSummer,
-  play: (input, ctx) => { const w = ctx.world; if (first < 0) first = w.season; for (const id of [input.home.clubId, input.away.clubId]) { const c = clubOf(w, id); if (c) { attribute(w, c); attribute2(w, c); } } finalClubs = w.clubs; const wk = mondayOf(w.date); if (wk !== lastWeek) { lastWeek = wk; sample(w); } return simulateMatch(input); },
+  play: (input, ctx) => { const w = ctx.world; if (first < 0) first = w.season; for (const id of [input.home.clubId, input.away.clubId]) { const c = clubOf(w, id); if (c) { attribute(w, c); attribute2(w, c); attributePay(w, c); } } finalClubs = w.clubs; const wk = mondayOf(w.date); if (wk !== lastWeek) { lastWeek = wk; sample(w); } return simulateMatch(input); },
 });
 undo();
 
@@ -268,3 +278,30 @@ for (const k of kk) {
 }
 console.log(`  Kipp-Saisons ${kk.length}: mit Trainerwechsel in der Saison ${coachIn} · Trainerwechsel im Sommer ${coachSummer} von ${nNext} · Auflösung Unruhestifter ${rel} · Pressekonferenzen je Kipp-Saison ${(press / Math.max(1, kk.length)).toFixed(1)}`);
 console.log(`  Eskalationsstufe zum Saisonende: ${[0, 1, 2, 3, 4].map((x) => `${x}: ${stEnd.filter((y) => y === x).length}`).join(' · ')} | zum nächsten Saisonstart: ${[0, 1, 2, 3, 4].map((x) => `${x}: ${stNext.filter((y) => y === x).length}`).join(' · ')}`);
+
+// Gehalt über dem Rahmen (O-86): wie oft, ab wann, wodurch. Grund = was sich zum ersten Monat über 100 % geändert hat (Rahmen, Spieler, Staff);
+// „Saisonstart“ = schon beim ersten Spiel darüber (dann: Änderung von Rahmen und Gehältern gegen das Ende der Vorsaison)
+console.log('\nGehalt über dem Rahmen (Spieler + Nebenleistungen + Staff gegen Gehaltsrahmen, ohne Saison 1):');
+const ratioOf = (p: Pay) => (p.players + p.staff) / p.frame;
+const payLine = (label: string, pick: (k: string) => boolean) => {
+  const ks = [...pays.keys()].filter((k) => Number(k.split('|')[1]) !== first && pick(k));
+  const months = ks.flatMap((k) => pays.get(k)!), over = months.filter((m) => ratioOf(m) > 1);
+  const why = { saisonstart: 0, rahmen: 0, spieler: 0, staff: 0 }; const dFrame: number[] = [], dPay: number[] = []; let clubs = 0;
+  for (const k of ks) {
+    const xs = pays.get(k)!, i = xs.findIndex((m) => ratioOf(m) > 1);
+    if (i < 0) continue;
+    clubs++;
+    if (i === 0) {
+      why.saisonstart++;
+      const [id, s] = k.split('|'), old = pays.get(`${id}|${Number(s) - 1}`)?.at(-1);
+      if (old) { dFrame.push(100 * (xs[0].frame / old.frame - 1)); dPay.push(100 * ((xs[0].players + xs[0].staff) / (old.players + old.staff) - 1)); }
+      continue;
+    }
+    const a = xs[i - 1], b = xs[i], parts = { rahmen: a.frame - b.frame, spieler: b.players - a.players, staff: b.staff - a.staff };
+    why[(Object.keys(parts) as (keyof typeof parts)[]).sort((x, y) => parts[y] - parts[x])[0]]++;
+  }
+  const pc = (a: number, b: number) => (b ? ((100 * a) / b).toFixed(0) : '–');
+  console.log(`  ${label.padEnd(30)} n ${String(ks.length).padStart(3)} | Ø ${(100 * mean(months.map(ratioOf))).toFixed(0)} % des Rahmens · Monate darüber ${pc(over.length, months.length)} %, dann Ø ${(100 * mean(over.map(ratioOf))).toFixed(0)} % · Vereine darüber ${pc(clubs, ks.length)} %: ${Object.entries(why).map(([a, b]) => `${a} ${b}`).join(' · ')} | bei Saisonstart gegen Vorsaison: Rahmen ${mean(dFrame).toFixed(0)} %, Gehälter ${mean(dPay).toFixed(0)} %`);
+};
+for (const lv of [1, 2, 3]) payLine(`L${lv}`, (k) => flowLv.get(k) === lv);
+payLine('Vereins-Saisons mit Kipp-Phase', (k) => kippKeys.has(k));
