@@ -7,11 +7,10 @@
  * und für Rücklauf/Faktor-Paare das Gleichgewicht der Form (mit Rückkopplung, aus den Formstufen) und die Streuung der Einzelform.
  */
 import type { Player } from '@ehm/schema';
-import { CONFIG, compOf, dayStrength, gradeExpect, gradeValues, levelOfClub, matchInputFor, simulateMatch, teamStrength } from '@ehm/core';
+import { CONFIG, compOf, dayStrength, gradeExpect, gradeValues, levelOfClub, matchInputFor, simulateMatch, teamStrength, withFitness } from '@ehm/core';
 import type { MatchInput, TeamInput } from '@ehm/core';
 import { generateWorld, LAB } from '@ehm/data';
 import { mirrorTeam } from '@ehm/sim';
-import { withFitness } from '../../packages/core/src/base/playerState.ts';
 
 const args = process.argv.slice(2);
 const flag = (k: string) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : undefined; };

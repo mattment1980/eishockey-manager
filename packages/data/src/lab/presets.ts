@@ -91,6 +91,22 @@ export const VARIANTEN: Record<string, Variante> = {
       'COND.DRAIN_PER_MIN': 1.0,
     },
   },
+  'p6-alle': {
+    text: 'T-14 S3 P3–P6 alle zusammen: p3p5-alle + p6-moral-mitte + p6-form + p6-fitness (gemeinsamer Lauf nach E3.34–E3.37)',
+    params: {
+      'GRADES.REL.ON': true,
+      'STATE.G_FORM_SHIFT_UP': 0.053, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.035, 'STATE.G_READY_SHIFT_DOWN': 0.017,
+      'K08.K_G': 0.1,
+      'REL.ROLE_ON': true, 'CABIN.DISLIKE_W': 8, 'CABIN.ENEMY_W': 16, 'CAMP.AI_ON': true,
+      'LAGE.RATE': { cabin: 0.6, lead: 0.5 }, 'LAGE.NEUTRAL': 0.3, 'LAGE.STRENGTH': 1 / 0.6, 'EVT.AI_P12.PRESS_GAP': 6,
+      'COND.DRAIN_PER_MIN': 1.0,
+      'MORALE_MIDDLE.BEST_W': 0.16, 'MORALE_MIDDLE.WORST_W': 0.24, 'MORALE_MIDDLE.COACH_W': 0.12, 'MORALE_MIDDLE.OUTSIDE_W': 0.08,
+      'ROOMS.LOCKER_MORALE': [-3, 0, 2.5, 5], 'MORALE_MIDDLE.ICE_MAX': 12, 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0.6, 'MORALE_MIDDLE.ICE_UP_MAX': 4,
+      'COND.FORM_REVERT': 0.04, 'COND.FORM_GRADE_K': 2.7,
+      'STATE.REF_FITNESS.top': 78,
+    },
+  },
+
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },

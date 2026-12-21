@@ -6,7 +6,7 @@
  */
 import type { Fixture, Player, World } from '@ehm/schema';
 import {
-  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, staffLevel, clubOf, coachGrid, compOf, dayStrength, freshOf, hasTrait,
+  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, staffLevel, clubOf, coachGrid, compOf, dayStrength, fitnessOf, freshOf, hasTrait,
   isFillTemp, isTemp, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
 } from '@ehm/core';
 import { ZUSTAND_DEF } from './analyse.ts';
@@ -20,6 +20,12 @@ export type StateLg = {
   dist: { n: number; form: number; formSq: number; formHi: number; formLo: number; mor: number; morSq: number; morHi: number; morLo: number };
   /** K3.3 (E3.16): Team-Spieltage, an denen die Tagesstärke mindestens TOP_GAP über der Nennstärke liegt */
   top: { teamGames: number; gapTop: number };
+  /**
+   * E3.34–E3.37 (Werte müssen hoch gehen können): je Team-Spiel der Schnitt der aufgestellten Feldspieler – Summen von Moral, Form,
+   * Fitness (Kondition × Frische); Team-Spiele mit Moral ≥ TEAM_MOR_HI, Form ≥ TEAM_FORM_HI, Fitness ≥ TEAM_FIT_HI; Tagesstärke über
+   * der Nennstärke in Stufen `TOP_BINS`; längste Folge von Team-Spielen mit Moral ≥ TEAM_MOR_HI je Verein und Saison
+   */
+  team: { n: number; mor: number; form: number; fit: number; morHi: number; formHi: number; fitHi: number; bins: number[]; runs: number[] };
   /** A23/A28: Tagesstärke minus Nennstärke der Aufstellung je Team-Spiel (Stärkepunkte) – [Anzahl, Summe] */
   gap: [number, number];
   /** A31: Zustand zum Saisonstart (alle Spieler im Kader); Chemie der Reihen und Paare der Aufstellung, Eingespieltheit der Systeme */
@@ -65,6 +71,7 @@ const ACTION_IDS = new Set(RANDOM_EVENTS.filter((d) => !(d as { silent?: boolean
 const blank = (): StateLg => ({
   dist: { n: 0, form: 0, formSq: 0, formHi: 0, formLo: 0, mor: 0, morSq: 0, morHi: 0, morLo: 0 },
   top: { teamGames: 0, gapTop: 0 },
+  team: { n: 0, mor: 0, form: 0, fit: 0, morHi: 0, formHi: 0, fitHi: 0, bins: ZUSTAND_DEF.TOP_BINS.map(() => 0), runs: [] },
   gap: [0, 0],
   start: { n: 0, morale: 0, form: 0, chem: 0, chemN: 0, fam: 0, famN: 0 },
   famPath: [NaN, NaN, NaN],
@@ -119,6 +126,7 @@ export function stateCollector(levels: number[]) {
   const seq = new Map<string, { lv: number; pts: number[] }>();
   const run = new Map<string, number>(), bestWin = new Map<string, number>(), bestLoss = new Map<string, number>();
   const freshOfPlayer = new Map<string, [number, number]>();
+  const morRun = new Map<string, { lv: number; run: number; best: number }>();
   let lastWeek = '', start = '', janDone = false;
   const avgFam = (w: World, lv: number, levelOf: (id: string) => number | undefined) => {
     const xs = w.clubs.filter((c) => c.matchplan && levelOf(c.id) === lv).flatMap((c) => Object.values(c.familiarity));
@@ -168,6 +176,18 @@ export function stateCollector(levels: number[]) {
         day.push(toDisplay1(dayStrength(c.matchplan, byId)));
         s.gap[0]++; s.gap[1] += day.at(-1)! - nom.at(-1)!;
         if (day.at(-1)! - nom.at(-1)! >= Z.TOP_GAP) s.top.gapTop++;
+        if (dressed.length) {
+          const avg = (g: (p: Player) => number) => dressed.reduce((t, p) => t + g(p), 0) / dressed.length;
+          const mo = avg((p) => p.condition.morale), fo = avg((p) => p.condition.form), fi = avg((p) => fitnessOf(p.condition));
+          const t = s.team;
+          t.n++; t.mor += mo; t.form += fo; t.fit += fi;
+          if (mo >= Z.TEAM_MOR_HI) t.morHi++; if (fo >= Z.TEAM_FORM_HI) t.formHi++; if (fi >= Z.TEAM_FIT_HI) t.fitHi++;
+          const g = toDisplay1(dayStrength(c.matchplan, byId)) - toDisplay1(teamStrength(c.matchplan, byId));
+          Z.TOP_BINS.forEach((b, i) => { if (g >= b) t.bins[i]++; });
+          const r = morRun.get(id) ?? { lv, run: 0, best: 0 };
+          r.run = mo >= Z.TEAM_MOR_HI ? r.run + 1 : 0; r.best = Math.max(r.best, r.run);
+          morRun.set(id, r);
+        }
       }
       if (f.stage !== 'regular') s.po.push([f.home, f.away, r2(nom[0]), r2(nom[1]), r2(day[0]), r2(day[1]), 0]);
     },
@@ -223,6 +243,7 @@ export function stateCollector(levels: number[]) {
     },
     /** Saisonende (vor der Sommerpause): Beziehungen, Mittel, Wechselwünsche, Lager, Vielspieler, Fangquoten; Auswertung der Wochen */
     end(w: World, levelOf: (id: string) => number | undefined): Record<number, StateLg> {
+      for (const r of morRun.values()) S[r.lv]?.team.runs.push(r.best);
       const months = Math.max(1, (Date.parse(w.date) - Date.parse(start)) / 86400000 / 30.44);
       for (const lv of levels) S[lv].famPath[2] = avgFam(w, lv, levelOf);
       for (const c of w.clubs) {

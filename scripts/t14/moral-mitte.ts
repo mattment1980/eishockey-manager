@@ -7,11 +7,10 @@
 import { readFileSync } from 'node:fs';
 import type { Player, World } from '@ehm/schema';
 import { LAB } from '@ehm/data';
-import { simulateMatch } from '@ehm/core';
-import { MORALE, MORALE_MIDDLE as M } from '../../packages/core/src/config/chemistry.ts';
-import { levelOfClub, lockerMorale, squadOf, staffOfClub } from '../../packages/core/src/base/index.ts';
-import { newImport } from '../../packages/core/src/people/index.ts';
-import { expectedIce, hasTrait, moraleMiddle, outsidePressure, relationOf } from '../../packages/core/src/team/index.ts';
+import {
+  MORALE, MORALE_MIDDLE as M, expectedIce, hasTrait, levelOfClub, lockerMorale, moraleMiddle, newImport, outsidePressure, relationOf,
+  simulateMatch, squadOf, staffOfClub,
+} from '@ehm/core';
 
 const d = (x: number) => (x - 100) / 100;
 const hi = (x: number) => Math.max(0, d(x));
