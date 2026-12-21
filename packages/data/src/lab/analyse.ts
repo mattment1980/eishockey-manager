@@ -706,7 +706,8 @@ export function stateReport(stands: { key: string; runs: Run[] }[]): { md: strin
   if (z.length) md.push('| Kennzahl | Liga | Wert | Ziel | Ampel |', '|---|---|---|---|---|', ...z.map((r) => `| ${r[1]} | ${r[3]} | ${typeof r[4] === 'number' ? r[4].toFixed(2).replace('.', ',') : '–'} | ${r[5]} | ${r[6]} |`), '');
   // Varianten gegen die Basis (A23, A28, A29)
   const keyRows: [string, (runs: Run[], lv: number) => number][] = [
-    ['Siegchance +1 Stärkepunkt (%)', (r, lv) => tVal(r, 'p1', lv)],
+    ['Siegchance +1 Stärkepunkt nach Nennstärke (%)', (r, lv) => tVal(r, 'p1', lv)],
+    ['Siegchance +1 Stärkepunkt nach Tagesstärke (%)', (r, lv) => { const ps = stLeagues(r, lv).flatMap((l) => l.state.dayPairs ?? []); return ps.length ? curve(ps).p1 : NaN; }],
     ['Heimsiege (%)', (r, lv) => tVal(r, 'home', lv)],
     ['Verlängerung (%)', (r, lv) => tVal(r, 'ot', lv)],
     ['Top 4 gegen Bottom 4 (%)', (r, lv) => tVal(r, 'top4', lv)],
@@ -720,7 +721,8 @@ export function stateReport(stands: { key: string; runs: Run[] }[]): { md: strin
     ['Tore pro Spiel', (r, lv) => tVal(r, 'goals', lv)],
     ['Spiele mit 10+ Toren (%)', (r, lv) => tVal(r, 'ge10', lv)],
     ['Spiele mit einem Tor Unterschied (%)', (r, lv) => tVal(r, 'one', lv)],
-    ['Siegchance +3 Stärkepunkte (%)', (r, lv) => tVal(r, 'p3', lv)],
+    ['Siegchance +3 Stärkepunkte nach Nennstärke (%)', (r, lv) => tVal(r, 'p3', lv)],
+    ['Siegchance +3 Stärkepunkte nach Tagesstärke (%)', (r, lv) => { const ps = stLeagues(r, lv).flatMap((l) => l.state.dayPairs ?? []); return ps.length ? curve(ps).p3 : NaN; }],
     [`Team-Spieltage Tagesstärke ≥ Nennstärke + 1,0 (%)`, (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.team.bins[ZK.TOP_BINS.length - 1]), sumS(ls, (s) => s.team.n)); }],
     ['Team-Spiele mit Mannschaftsschnitt Form ≥ 60 (%)', (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.team.formHi), sumS(ls, (s) => s.team.n)); }],
     ['Team-Spiele mit Fitness ≥ top am Anspruch (%)', (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.team.fitHi), sumS(ls, (s) => s.team.n)); }],

@@ -28,6 +28,8 @@ export type StateLg = {
   team: { n: number; mor: number; form: number; fit: number; morHi: number; formHi: number; fitHi: number; bins: number[]; runs: number[]; tempo?: number };
   /** E3.35/E3.41 zum Saisonende je Verein: Ø Moral-Mitte der Feldspieler (`moraleMiddle`) und Stufe der Heimkabine */
   mitte?: number[]; locker?: number[];
+  /** Frage 8: je Spiel Tagesstärke Heim − Gast (Anzeigepunkte) und Heimsieg (1/0) – Siegchance nach realer Stärke wie `pairs` nach Nennstärke */
+  dayPairs?: [number, number][];
   /** A23/A28: Tagesstärke minus Nennstärke der Aufstellung je Team-Spiel (Stärkepunkte) – [Anzahl, Summe] */
   gap: [number, number];
   /** A31: Zustand zum Saisonstart (alle Spieler im Kader); Chemie der Reihen und Paare der Aufstellung, Eingespieltheit der Systeme */
@@ -74,7 +76,7 @@ const blank = (): StateLg => ({
   dist: { n: 0, form: 0, formSq: 0, formHi: 0, formLo: 0, mor: 0, morSq: 0, morHi: 0, morLo: 0 },
   top: { teamGames: 0, gapTop: 0 },
   team: { n: 0, mor: 0, form: 0, fit: 0, morHi: 0, formHi: 0, fitHi: 0, bins: ZUSTAND_DEF.TOP_BINS.map(() => 0), runs: [], tempo: 0 },
-  mitte: [], locker: [],
+  mitte: [], locker: [], dayPairs: [],
   gap: [0, 0],
   start: { n: 0, morale: 0, form: 0, chem: 0, chemN: 0, fam: 0, famN: 0 },
   famPath: [NaN, NaN, NaN],
@@ -130,6 +132,8 @@ export function stateCollector(levels: number[]) {
   const run = new Map<string, number>(), bestWin = new Map<string, number>(), bestLoss = new Map<string, number>();
   const freshOfPlayer = new Map<string, [number, number]>();
   const morRun = new Map<string, { lv: number; run: number; best: number }>();
+  const dayGap = new Map<string, number>();
+  const fxKey = (f: Fixture) => `${f.date}|${f.home}|${f.away}`;
   let lastWeek = '', start = '', janDone = false;
   const avgFam = (w: World, lv: number, levelOf: (id: string) => number | undefined) => {
     const xs = w.clubs.filter((c) => c.matchplan && levelOf(c.id) === lv).flatMap((c) => Object.values(c.familiarity));
@@ -194,12 +198,15 @@ export function stateCollector(levels: number[]) {
         }
       }
       if (f.stage !== 'regular') s.po.push([f.home, f.away, r2(nom[0]), r2(nom[1]), r2(day[0]), r2(day[1]), 0]);
+      else if (Number.isFinite(day[0]) && Number.isFinite(day[1])) dayGap.set(fxKey(f), day[0] - day[1]);
     },
     /** nach einem Spiel: Serien (A20), Platzhalter (A34), Ausgang der Playoff-Spiele (A39) */
     result(f: Fixture, lv: number, res: Res): void {
       const s = S[lv];
       if (!s) return;
       const [a, b] = res.score;
+      const g = dayGap.get(fxKey(f));
+      if (g !== undefined) { (s.dayPairs ??= []).push([r2(g), a > b ? 1 : 0]); dayGap.delete(fxKey(f)); }
       if (f.stage !== 'regular') { const last = s.po.at(-1); if (last && last[0] === f.home && last[1] === f.away && last[6] === 0) last[6] = a > b ? 1 : -1; }
       for (const [id, won] of [[f.home, a > b], [f.away, b > a]] as const) {
         const n = won ? Math.max(0, run.get(id) ?? 0) + 1 : Math.min(0, run.get(id) ?? 0) - 1;
