@@ -253,3 +253,17 @@ Messfehler: Das Skript setzte „Fitness 72/82“ als **Frische** (%), nicht als
 | F | 0,04 | 4,2 | 13,1 / ≈ 18 | 62,2 | 72,2 |
 - H: Feldspieler alles top ≈ 0,75 Stärkepunkte (≈ +13 Pp), Torhüter-Anteil am Budget „alles top ≈ 1,3“ ≈ 0,5. Wirkung folgt der Tagesstärke.
 - Mit den richtigen Zahlen erreicht schon A das Ziel 60–65 bei gleicher Einzelstreuung; E3.36 („Mitte“) liegt darüber → Entscheidung Matthias offen.
+
+### Gemeinsamer Lauf P6b (Laptop 21.12. 07:08–07:50, Code 81f9aae, 8 Welten × 4 Saisons, Saison 1 nicht gezählt; `docs/t14-daten/S3b-p6b/`)
+Mannschaftsschnitt der aufgestellten Feldspieler je Team-Spiel (aus `ergebnis.json`, Saisons 2–4):
+| Stand | Liga | Moral / Form / Fitness Ø | Team-Spiele mit Moral ≥ 75 / Form ≥ 60 / Fitness ≥ 78 | Tagesstärke über Nennstärke ≥ 0,3 / 0,4 / 0,5 / 0,6 / 0,8 / 1,0 (%) | Vereine mit Moral-Phase ≥ 75 über ≥ 8 / ≥ 16 Spiele je Liga und Saison |
+|---|---|---|---|---|---|
+| p3p5-alle | L1 | 62,6 / 49,9 / 72,7 | 2,4 / 8,5 / 6,0 % | 7,7 / 2,9 / 0,8 / 0,1 / 0 / 0 | 0,67 / 0,04 |
+| | L2 | 60,2 / 49,9 / 68,0 | 1,2 / 8,5 / 1,0 % | 1,7 / 0,4 / 0,1 / 0 / 0 / 0 | 0,25 / 0,08 |
+| | L3 | 56,2 / 50,1 / 65,5 | 0,2 / 6,1 / 0,1 % | 0,4 / 0 / 0 / 0 / 0 / 0 | 0,02 / 0 |
+| p6-alle | L1 | 65,9 / 50,0 / 72,6 | 11,2 / 10,5 / 6,1 % | 17,0 / 9,3 / 4,4 / 0,8 / 0,2 / 0 | **2,71** / 1,58 |
+| | L2 | 62,4 / 49,7 / 68,0 | 5,5 / 8,2 / 1,0 % | 2,8 / 0,8 / 0,2 / 0 / 0 / 0 | 1,46 / 0,75 |
+| | L3 | 58,1 / 49,7 / 65,5 | 1,6 / 6,7 / 0,1 % | 0,7 / 0,1 / 0 / 0 / 0 / 0 | 0,40 / 0,16 |
+- Moral: Ziel E3.34 (2–3 Vereine je Liga) in L1 erreicht, L2 knapp darunter, L3 deutlich darunter.
+- Fitness ist jetzt der Engpass: Mannschaftsschnitt L1 72,6, L2 68,0, L3 65,5 (P-25-Korridor je Liga, dazu −2 durch `p5-belastung`); in L2/L3 liegt der Schnitt **unter „normal“ (72)** → das schwächste Glied bremst die Moral fast immer, Fitness ≥ 78 kommt in L2/L3 praktisch nicht vor.
+- Kippen p6-alle 0,42 / 1,08 / 1,46 (Basis 0,08 / 0,25 / 0,74).
