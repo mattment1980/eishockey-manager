@@ -705,7 +705,7 @@ export function stateReport(stands: { key: string; runs: Run[] }[]): { md: strin
   md.push('## Spielbild der Welt (A27, Bänder aus Schicht 2)', '', z.length ? `${z.length} Zeile(n) außerhalb des Ziels:` : 'Alle Zeilen der Gruppen Spiel, Ausgeglichenheit und Spielstatistik im Ziel.', '');
   if (z.length) md.push('| Kennzahl | Liga | Wert | Ziel | Ampel |', '|---|---|---|---|---|', ...z.map((r) => `| ${r[1]} | ${r[3]} | ${typeof r[4] === 'number' ? r[4].toFixed(2).replace('.', ',') : '–'} | ${r[5]} | ${r[6]} |`), '');
   // Varianten gegen die Basis (A23, A28, A29)
-  const keyRows: [string, (runs: Run[], lv: number) => number][] = [
+  const keyRows: [string, (runs: Run[], lv: number) => ZVal][] = [
     ['Siegchance +1 Stärkepunkt nach Nennstärke (%)', (r, lv) => tVal(r, 'p1', lv)],
     ['Siegchance +1 Stärkepunkt nach Tagesstärke (%)', (r, lv) => { const ps = stLeagues(r, lv).flatMap((l) => l.state.dayPairs ?? []); return ps.length ? curve(ps).p1 : NaN; }],
     ['Heimsiege (%)', (r, lv) => tVal(r, 'home', lv)],
@@ -734,6 +734,24 @@ export function stateReport(stands: { key: string; runs: Run[] }[]): { md: strin
     ['Euphorie-Phasen ≥ 20 Wochen (%)', (r, lv) => { const xs = stLeagues(r, lv).flatMap((l) => l.state.calm.euph.map(([, n]) => n)); return pct0(xs.filter((n) => n >= ZK.EUPH_LONG).length, xs.length); }],
     ['Kippende Vereine je Liga und Saison', (r, lv) => mean(stLeagues(r, lv).map((l) => new Set(l.state.calm.kipp.map(([c]) => c)).size * perTeams(l)))],
     ['Längste Niederlagenserie (Ø)', (r, lv) => mean(stLeagues(r, lv).map((l) => l.state.series.maxLoss))],
+    // T-14 E3.42/E3.43: Umfeld je Vereinswoche und Folgen für die Vereinsführung
+    ...((): [string, (r: Run[], lv: number) => ZVal][] => {
+      const L = (r: Run[], lv: number) => stLeagues(r, lv).map((l) => l.state.lead).filter((x): x is NonNullable<typeof x> => !!x);
+      const sumL = (r: Run[], lv: number, f: (x: NonNullable<StateLg['lead']>) => number) => L(r, lv).reduce((t, x) => t + f(x), 0);
+      const per = (r: Run[], lv: number, f: (x: NonNullable<StateLg['lead']>) => number) => { const n = sumL(r, lv, (x) => x.n); return n ? sumL(r, lv, f) / n : NaN; };
+      return [
+        ['Fanstimmung je Vereinswoche (Ø)', (r, lv) => per(r, lv, (x) => x.fans)],
+        ['Fanstimmung: Streuung über Vereinswochen', (r, lv) => { const m = per(r, lv, (x) => x.fans); return Math.sqrt(Math.max(0, per(r, lv, (x) => x.fansSq) - m * m)); }],
+        ['Sponsorenstimmung je Vereinswoche (Ø)', (r, lv) => per(r, lv, (x) => x.spons)],
+        ['Vertrauen des Vorstands je Vereinswoche (Ø)', (r, lv) => per(r, lv, (x) => x.board)],
+        ['Vereinswochen mit Vertrauen unter 35 / unter 45 / ab 70 (%)', (r, lv) => (sumL(r, lv, (x) => x.n) ? [(x: NonNullable<StateLg['lead']>) => x.b35, (x: NonNullable<StateLg['lead']>) => x.b45, (x: NonNullable<StateLg['lead']>) => x.b70].map((f) => (per(r, lv, f) * 100).toFixed(0)).join(' / ') : NaN)],
+        ['Wechsel an der Vereinsspitze je Liga und Saison (14 Teams)', (r, lv) => mean(stLeagues(r, lv).map((l) => (l.state.lead?.resets ?? 0) * perTeams(l)))],
+        ['Vereine mit Auftrag des Vorstands in der Saison (%)', (r, lv) => pct0(sumL(r, lv, (x) => x.tasks), sumL(r, lv, (x) => x.clubs))],
+        ['Trainerwechsel je Liga und Saison (14 Teams)', (r, lv) => mean(stLeagues(r, lv).map((l) => (l.state.means.coachChanges ?? 0) * perTeams(l)))],
+        ['Anlässe je Verein und Monat (alle, mit stillen)', (r, lv) => { const ls = stLeagues(r, lv); const m = sumS(ls, (s) => s.events.clubMonths); return m ? sumS(ls, (s) => s.events.all) / m : NaN; }],
+        ['Pressekonferenzen je Verein und Saison', (r, lv) => { const ls = stLeagues(r, lv); return sumS(ls, (s) => s.means.pressekonferenz ?? 0) / Math.max(1, sumS(ls, (s) => s.rel.clubs)); }],
+      ];
+    })(),
     ['Verletzungen je Team und Saison', (r, lv) => tVal(r, 'inj', lv)],
     ['Kondition im März', (r, lv) => tVal(r, 'loadCondMar', lv)],
   ];
@@ -741,7 +759,7 @@ export function stateReport(stands: { key: string; runs: Run[] }[]): { md: strin
     md.push(`## Variante ${v.key} gegen Basis`, '', '| Kennzahl | Liga 1 Basis → Variante | Liga 2 | Liga 3 |', '|---|---|---|---|');
     for (const [label, f] of keyRows) md.push(`| ${label} | ${LV.map((lv) => `${zFmt(f(base.runs, lv), '')} → ${zFmt(f(v.runs, lv), '')}`).join(' | ')} |`);
     if (v.key === 'ki-ohne-steuerung') {
-      const w = LV.map((lv) => { const f = keyRows[5][1]; return f(base.runs, lv) - f(v.runs, lv); });
+      const w = LV.map((lv) => { const f = keyRows[5][1]; return Number(f(base.runs, lv)) - Number(f(v.runs, lv)); });
       md.push('', `**A23 (K3.13) Wert der Steuerung** (Tagesstärke minus Nennstärke, Basis minus ohne Steuerung; Soll 0,3–0,5): ${LV.map((lv, i) => `Liga ${lv} ${zFmt(w[i], '')} ${zAmpel(w[i], [0.3, 0.5])}`).join(' · ')}`);
     }
     md.push('');

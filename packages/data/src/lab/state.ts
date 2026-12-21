@@ -65,6 +65,9 @@ export type StateLg = {
   po: [string, string, number, number, number, number, number][];
   /** A3: Fangquote je Torhüter ab 20 Spielen (Hauptrunde) */
   sv: number[];
+  /** T-14 E3.42/E3.43: Umfeld je Vereinswoche – Fanstimmung (Summe, Quadrate), Sponsorenstimmung, Vertrauen und Anteile unter 35 / unter 45 / ab 70
+   * (Schwellen von Ultimatum, Vorstandsgeld und KI-Zeithorizont); Wechsel an der Vereinsspitze; Vereine mit Auftrag des Vorstands in der Saison */
+  lead?: { n: number; fans: number; fansSq: number; spons: number; board: number; b35: number; b45: number; b70: number; resets: number; tasks: number; clubs: number };
 };
 
 const EGOS = ['egoist', 'diva', 'intrigant'] as const;
@@ -94,6 +97,7 @@ const blank = (): StateLg => ({
   grid: {},
   po: [],
   sv: [],
+  lead: { n: 0, fans: 0, fansSq: 0, spons: 0, board: 0, b35: 0, b45: 0, b70: 0, resets: 0, tasks: 0, clubs: 0 },
 });
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : NaN);
@@ -237,8 +241,21 @@ export function stateCollector(levels: number[]) {
         if (!c || !lv || !S[lv]) continue;
         if ((c.shortCamps ?? []).some((x) => x.season === after.season && p.injury!.date >= x.start && p.injury!.date < addDaysIso(x.start, x.days))) S[lv].camps.inj++;
       }
+      // Wechsel an der Vereinsspitze (LEAD.RESET_*): Monate unter der Schwelle fallen auf 0 und das Vertrauen steht auf RESET_TO
+      for (const c of after.clubs) {
+        const b = clubOf(before, c.id), lv = levelOf(c.id);
+        if (b?.lead && c.lead && lv && S[lv] && b.lead.lowMonths > 0 && c.lead.lowMonths === 0 && c.boardConfidence === CONFIG.LEAD.RESET_TO && b.boardConfidence !== c.boardConfidence) S[lv].lead!.resets++;
+      }
       if (wk === lastWeek) return;
       lastWeek = wk;
+      for (const c of after.clubs) {
+        const lv0 = levelOf(c.id);
+        if (c.matchplan && lv0 && S[lv0]) {
+          const L = S[lv0].lead!, b = c.boardConfidence;
+          L.n++; L.fans += c.mood.fans; L.fansSq += c.mood.fans ** 2; L.spons += c.mood.sponsors; L.board += b;
+          if (b < 35) L.b35++; if (b < 45) L.b45++; if (b >= 70) L.b70++;
+        }
+      }
       for (const c of after.clubs) {
         const lv = levelOf(c.id);
         if (!c.matchplan || !lv || !S[lv]) continue;
@@ -280,6 +297,7 @@ export function stateCollector(levels: number[]) {
         s.wish.players += wish; s.wish.maxClub = Math.max(s.wish.maxClub, wish);
         const done = c.events.done.filter((d) => d.date >= start);
         s.events.n += done.filter((d) => ACTION_IDS.has(d.id)).length; s.events.all += done.filter((d) => RANDOM_IDS.has(d.id)).length; s.events.clubMonths += months;
+        s.lead!.clubs++; if (c.lead?.task && c.lead.task.season === w.season) s.lead!.tasks++;
         const add = (k: string, n = 1) => { s.means[k] = (s.means[k] ?? 0) + n; };
         for (const d of done) {
           if (P12_TERMINE.has(d.id)) add(d.id);

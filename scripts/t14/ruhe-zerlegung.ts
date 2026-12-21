@@ -1,11 +1,11 @@
 /**
  * T-14 S3 Punkt 5: Ruhe im Verein je Woche in ihre Teile zerlegt – Kabinenstimmung, Führungslage (Vorstand, Fans, Finanzstufe, Mäzen),
- * Umfeld. Für Kipp-Phasen (Ruhe < −40 über ≥ 6 Wochen) und lange Euphorie-Phasen (> +40 über ≥ 20 Wochen): Teile in der Phase, zum
+ * Umfeld. Dazu (E3.42/E3.43): Sprung der Saisonbilanz, Sommersprung bis zum 1. Spieltag, Fanstimmung nach Platz gegen Stärkerang. Für Kipp-Phasen (Ruhe < −40 über ≥ 6 Wochen) und lange Euphorie-Phasen (> +40 über ≥ 20 Wochen): Teile in der Phase, zum
  * Saisonende und zum 1. Spieltag der nächsten Saison. Nur lesen, Spiel unverändert.
  *   pnpm tsx scripts/t14/ruhe-zerlegung.ts <startwert> <saisons> [variante…]
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, cabinMood, calmOf, clubOf, hasPatron, levelOfClub, mondayOf, simulateMatch } from '@ehm/core';
+import { CONFIG, applySeasonReviews, cabinMood, calmOf, clubOf, compOf, hasPatron, levelOfClub, mondayOf, playerIndex, regularTableOf, simulateMatch, teamStrength } from '@ehm/core';
 import { LAB } from '@ehm/data';
 
 const [seedS, seasonsS, ...variants] = process.argv.slice(2);
@@ -35,8 +35,31 @@ const sample = (w: World) => {
     (log.get(c.id) ?? log.set(c.id, []).get(c.id)!).push(row);
   }
 };
+// Saisonende: Vertrauen vor/nach der Saisonbilanz (ohne die Welt zu ändern), Platz gegen Stärkerang, Fanstimmung der Saison
+type End = { id: string; season: number; lv: number; before: number; after: number; rankGap: number; fansSeason: number };
+const ends: End[] = [];
+const beforeSummer = (w: World, _s: number) => {
+  const { reviews } = applySeasonReviews(w);
+  const byId = playerIndex(w);
+  for (const lv of [1, 2, 3]) {
+    const clubs = w.clubs.filter((c) => c.matchplan && levelOfClub(w, c.id) === lv);
+    if (!clubs.length) continue;
+    const comp = compOf(w, clubs[0].id);
+    if (!comp) continue;
+    const table = regularTableOf(w, comp, clubs[0].leagueId).map((r) => r.clubId);
+    const sRank = [...clubs].sort((a, b) => teamStrength(b.matchplan!, byId) - teamStrength(a.matchplan!, byId)).map((c) => c.id);
+    for (const c of clubs) {
+      const r = reviews.get(c.id), place = table.indexOf(c.id);
+      if (!r || place < 0) continue;
+      const rows = (log.get(c.id) ?? []).filter((x) => x.season === w.season);
+      ends.push({ id: c.id, season: w.season, lv, before: r.confidenceBefore, after: r.confidenceAfter, rankGap: sRank.indexOf(c.id) - place, fansSeason: rows.length ? rows.reduce((t, x) => t + x.fansRaw, 0) / rows.length : NaN });
+    }
+  }
+  return w;
+};
 LAB.simulateLab(seed, seasons, (_r, d, sec) => console.error(`Saison ${d} fertig (${sec.toFixed(0)} s)`), {
   t10: false,
+  beforeSummer,
   play: (input, ctx) => { const w = ctx.world; if (first < 0) first = w.season; const wk = mondayOf(w.date); if (wk !== lastWeek) { lastWeek = wk; sample(w); } return simulateMatch(input); },
 });
 undo();
@@ -87,3 +110,18 @@ console.log(`  Länge der langen Phasen (Wochen): ${long.map((p) => p.rows.lengt
 // Woche für Woche: wie schnell bewegen sich die Teile? Mittlere Änderung je Woche (Betrag)
 const step = (k: (typeof KEYS)[number]) => { const ds: number[] = []; for (const rows of log.values()) for (let i = 1; i < rows.length; i++) if (rows[i].season === rows[i - 1].season && rows[i].season !== first) { const a = rows[i][k], b = rows[i - 1][k]; if (a !== null && b !== null) ds.push(Math.abs(a - b)); } return mean(ds); };
 console.log(`\nTempo der Teile: mittlere Änderung je Woche (Betrag): ` + KEYS.map((k) => `${k} ${step(k).toFixed(1)}`).join(' · '));
+
+// E3.43: Sprung der Saisonbilanz (nach − vor, Betrag) und Sommersprung (1. Spieltag nächste Saison − nach der Bilanz)
+const ev = ends.filter((e) => e.season !== first);
+console.log(`\nSaisonbilanz des Vorstands (${ev.length} Vereins-Saisons): Ø vorher ${mean(ev.map((e) => e.before)).toFixed(0)}, Ø nachher ${mean(ev.map((e) => e.after)).toFixed(0)}, Ø Betrag des Sprungs ${mean(ev.map((e) => Math.abs(e.after - e.before))).toFixed(1)}, Sprünge über 15: ${ev.filter((e) => Math.abs(e.after - e.before) > 15).length}`);
+const sum: number[] = [];
+for (const e of ev) { const nx = log.get(e.id)?.find((r) => r.season === e.season + 1); if (nx) sum.push(nx.boardRaw - e.after); }
+const lowS = ev.filter((e) => e.after < 30), highS = ev.filter((e) => e.after >= 75);
+const nextOf = (e: End) => log.get(e.id)?.find((r) => r.season === e.season + 1)?.boardRaw;
+console.log(`Sommersprung (1. Spieltag − nach der Bilanz): Ø ${mean(sum).toFixed(1)}; nach der Bilanz unter 30: ${lowS.length} Vereine, Ø ${mean(lowS.map((e) => e.after)).toFixed(0)} → ${mean(lowS.map(nextOf).filter((x): x is number => x !== undefined)).toFixed(0)}; ab 75: ${highS.length} Vereine, Ø ${mean(highS.map((e) => e.after)).toFixed(0)} → ${mean(highS.map(nextOf).filter((x): x is number => x !== undefined)).toFixed(0)}`);
+// E3.42: Fanstimmung der Saison nach Platz gegen Stärkerang (positiv = besser platziert als die Stärke erwarten lässt)
+console.log('\nFanstimmung der Saison (Ø) nach Hauptrundenplatz gegen Stärkerang:');
+for (const lv of [1, 2, 3]) {
+  const g = (f: (e: End) => boolean) => { const xs = ev.filter((e) => e.lv === lv && f(e)); return `${mean(xs.map((e) => e.fansSeason)).toFixed(0)} (n ${xs.length})`; };
+  console.log(`  L${lv}: ≥ 3 Plätze besser ${g((e) => e.rankGap >= 3)} · ±2 ${g((e) => Math.abs(e.rankGap) <= 2)} · ≥ 3 Plätze schlechter ${g((e) => e.rankGap <= -3)}`);
+}

@@ -140,5 +140,5 @@ export function checkDropOut(world: World, clubId: string): World {
 export function lastChance(world: World): World {
   if (!world.fired || world.fired.final) return world;
   const id = world.fired.clubId;
-  return { ...world, fired: null, clubs: world.clubs.map((c) => (c.id === id ? { ...c, boardConfidence: 25 } : c)) };
+  return { ...world, fired: null, clubs: world.clubs.map((c) => (c.id === id ? { ...c, boardConfidence: 25, boardSnap: 0 } : c)) };
 }
