@@ -27,6 +27,13 @@ export const STATE = {
    * ≈ 1,5 Fitnesspunkte je Punkt Tempo). DEMAND_ON false = Bezug fest (bisher). Spannen REF_TEMPO 10–14, PER_TEMPO 0–3
    */
   DEMAND_ON: false, DEMAND_REF_TEMPO: 12, DEMAND_PER_TEMPO: 1.5,
+  /**
+   * Zustand in Punkten (T-14 S3 E3.39): > 0 = der Zustand der Feldspieler wirkt als gleicher Zuschlag (Faktor − 1) × ABS_REF auf jeden
+   * Spielwert statt als Faktor – Duelle entscheidet die Differenz in Punkten, so wirkt derselbe Zustand in jeder Liga und bei jedem
+   * Spieler gleich viel. ABS_REF = Spielwertniveau, bei dem die Prozentwerte (READY_*, FORM_*) gemessen sind: Liga 1 der Startwelt
+   * (Ø Niveau 118, Ø Gesamtwert 122). 0 = Faktor (bisher). Spanne 0 oder 100–140
+   */
+  ABS_REF: 0,
   /** Bezugswerte Form (Mannschaftsschnitt) */
   REF_FORM: { weak: 35, normal: 50, top: 65 } as Ref,
   /** Bezugswerte Moral */

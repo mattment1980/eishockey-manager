@@ -1,5 +1,6 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C, OVERALL_W } from '../config/engine.ts';
+import { STATE } from '../config/playerState.ts';
 import { isDefensePos } from './positions.ts';
 import { coarsestGrid, goalieStatePoints, stateFactor, stateOf } from './playerState.ts';
 
@@ -84,7 +85,9 @@ export const toDisplay1 = (v: number): number => Math.max(1, Math.min(20, Math.r
  * zu Spielbeginn (ohne Position, Chemie, Eingespieltheit und Verlauf im Spiel).
  */
 export function effectiveRating(p: Player, base: number = overall(p), demand = 0): number {
-  return p.position === 'G' ? base + goalieStatePoints(stateOf(p.condition, demand)) : base * stateFactor(stateOf(p.condition, demand));
+  if (p.position === 'G') return base + goalieStatePoints(stateOf(p.condition, demand));
+  const sf = stateFactor(stateOf(p.condition, demand));
+  return STATE.ABS_REF > 0 ? base + (sf - 1) * STATE.ABS_REF : base * sf;
 }
 
 /**

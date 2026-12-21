@@ -35,6 +35,8 @@ export interface SK {
   onAt: number;
   /** Anspruch des Spiels an die Fitness (E3.38, Fitnesspunkte über dem festen Bezug) */
   dem: number;
+  /** E3.39: Zuschlag des Zustands in Punkten auf jeden Spielwert (0, wenn der Zustand als Faktor wirkt) */
+  add: number;
 }
 export type GV = Record<string, number>;
 
@@ -67,13 +69,15 @@ export function refreshSkater(sk: SK): void {
   if (sk.f === sk.f && Math.abs(fit - sk.fitAt) < TANK.REFRESH_STEP && Math.abs(sk.gm - sk.mAt) < MOOD.REFRESH_STEP) return;
   sk.fitAt = fit; sk.mAt = sk.gm;
   sk.sf = stateFactor({ fitness: fit, form: sk.formv, morale: sk.gm, demand: sk.dem });
-  const f = sk.sf * sk.pf;
-  if (f === sk.f) return;
+  // E3.39: Zustand in Punkten (STATE.ABS_REF > 0) – gleicher Zuschlag auf jeden Spielwert; sonst Faktor (bisher)
+  const abs = STATE.ABS_REF > 0;
+  const f = abs ? sk.pf : sk.sf * sk.pf, add = abs ? (sk.sf - 1) * STATE.ABS_REF : 0;
+  if (f === sk.f && add === sk.add) return;
   if (sk.v === sk.raw) sk.v = { ...sk.raw };
   const v = sk.v;
   let m = 0;
-  for (const a of K08_ATTR) { v[a] = sk.raw[a] * f; m += v[a]; }
-  sk.f = f; sk.m = m / K08_ATTR.length;
+  for (const a of K08_ATTR) { v[a] = sk.raw[a] * f + add; m += v[a]; }
+  sk.f = f; sk.add = add; sk.m = m / K08_ATTR.length;
 }
 
 /**
@@ -155,7 +159,7 @@ export class TK {
       const sk: SK = {
         id, pos, hand: p.shoots, v: raw, m: 0,
         traits: new Set(p.traits.filter((t) => t.strength >= 50).map((t) => t.id)), composure: p.psyche.composure,
-        formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, gm: c.morale, mAt: c.morale, shift: 0, lead: false, sf: 1, onAt: -1, drain: drainFactor(p.skater.stamina), dem: input.demand ?? 0,
+        formv: c.form, moralev: c.morale, raw, pf: positionFit(p, pos), fit0: c.fitness, perm: 0, temp: 0, f: NaN, fitAt: c.fitness, gm: c.morale, mAt: c.morale, shift: 0, lead: false, sf: 1, onAt: -1, drain: drainFactor(p.skater.stamina), dem: input.demand ?? 0, add: 0,
       };
       refreshSkater(sk);
       made.set(id, sk);

@@ -279,3 +279,17 @@ describe('Anspruch des Spiels an die Fitness (T-14 S3 E3.38)', () => {
     } finally { undo(); }
   });
 });
+
+describe('Zustand in Punkten (T-14 S3 E3.39)', () => {
+  it('gleicher Zustand bringt bei schwachem und starkem Spieler denselben Zuschlag; aus = Faktor', async () => {
+    const { LAB } = await import('@ehm/data');
+    const { effectiveRating } = await import('@ehm/core');
+    const w = generateWorld(2026);
+    const p = w.players.find((x) => x.position !== 'G' && x.contract)!;
+    const top = { ...p, condition: { ...p.condition, morale: 85 } };
+    const gain = (base: number) => effectiveRating(top, base) - effectiveRating({ ...p, condition: { ...p.condition, morale: 60 } }, base);
+    expect(gain(80) / gain(120)).toBeCloseTo(80 / 120, 6);
+    const undo = LAB.applyParams({ 'STATE.ABS_REF': 120 });
+    try { expect(gain(80)).toBeCloseTo(gain(120), 9); } finally { undo(); }
+  });
+});

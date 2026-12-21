@@ -124,6 +124,26 @@ export const VARIANTEN: Record<string, Variante> = {
       'STATE.REF_FITNESS.top': 78,
       'STATE.DEMAND_ON': true,
     },
+  },  'p6-punkte': {
+    text: 'P6 Zustand in Punkten (E3.39): Zuschlag (Faktor − 1) × 120 auf jeden Spielwert statt Faktor – gleiche Wirkung in jeder Liga, Liga 1 ≈ unverändert',
+    params: { 'STATE.ABS_REF': 120 },
+  },
+  'p6-alle-punkte': {
+    text: 'T-14 S3 P3–P6 alle zusammen mit Anspruch des Spiels und Zustand in Punkten: p6-alle-anspruch + p6-punkte (E3.38, E3.39)',
+    params: {
+      'GRADES.REL.ON': true,
+      'STATE.G_FORM_SHIFT_UP': 0.053, 'STATE.G_FORM_SHIFT_DOWN': 0.053, 'STATE.G_READY_SHIFT_UP': 0.035, 'STATE.G_READY_SHIFT_DOWN': 0.017,
+      'K08.K_G': 0.1,
+      'REL.ROLE_ON': true, 'CABIN.DISLIKE_W': 8, 'CABIN.ENEMY_W': 16, 'CAMP.AI_ON': true,
+      'LAGE.RATE': { cabin: 0.6, lead: 0.5 }, 'LAGE.NEUTRAL': 0.3, 'LAGE.STRENGTH': 1 / 0.6, 'EVT.AI_P12.PRESS_GAP': 6,
+      'COND.DRAIN_PER_MIN': 1.0,
+      'MORALE_MIDDLE.BEST_W': 0.16, 'MORALE_MIDDLE.WORST_W': 0.24, 'MORALE_MIDDLE.COACH_W': 0.12, 'MORALE_MIDDLE.OUTSIDE_W': 0.08,
+      'ROOMS.LOCKER_MORALE': [-3, 0, 2.5, 5], 'MORALE_MIDDLE.ICE_MAX': 12, 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0.6, 'MORALE_MIDDLE.ICE_UP_MAX': 4,
+      'COND.FORM_REVERT': 0.04, 'COND.FORM_GRADE_K': 2.7,
+      'STATE.REF_FITNESS.top': 78,
+      'STATE.DEMAND_ON': true,
+      'STATE.ABS_REF': 120,
+    },
   },
 
   'p12-aus': {

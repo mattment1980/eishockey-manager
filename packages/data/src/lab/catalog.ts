@@ -102,6 +102,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Nachwuchs (K-18)', 'YOUNG.KEEP_MAX', 'Übernahmen je Jahrgang höchstens', 2, 6, 1, 'K-18 4d: Grenze neben der Kadergröße'),
   P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.weak', 'Fitness (Kondition × Frische): Bezugswert schwach', 50, 68, 1, 'P-25 F32: Fitness (Kondition × Frische / 100), die als „schwach“ (−1) gilt; Versuch 62, Rückfall 55'),
   P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.normal', 'Fitness (Kondition × Frische): Bezugswert normal', 65, 80, 1, 'P-25 F32: Fitness ohne Zu- oder Abschlag; Versuch 72, Rückfall 75'),
+  P('Zustand im Spiel (P-22)', 'STATE.ABS_REF', 'Zustand in Punkten: Spielwertniveau, bei dem die Prozentwerte gelten (0 = Faktor)', 0, 140, 5, 'E3.39'),
   P('Zustand im Spiel (P-22)', 'STATE.DEMAND_REF_TEMPO', 'Anspruch des Spiels: Tempo (Ø Schnelligkeit 1–20), bei dem der Bezug der Fitness gilt', 10, 14, 0.1, 'E3.38, nur mit STATE.DEMAND_ON'),
   P('Zustand im Spiel (P-22)', 'STATE.DEMAND_PER_TEMPO', 'Anspruch des Spiels: Fitnesspunkte je Punkt Tempo', 0, 3, 0.1, 'E3.38, nur mit STATE.DEMAND_ON'),
   P('Zustand im Spiel (P-22)', 'STATE.REF_FITNESS.top', 'Fitness (Kondition × Frische): Bezugswert top', 76, 95, 1, 'P-25 F32: Fitness, die als „top“ (+1) gilt; Versuch 82, Rückfall 95'),
