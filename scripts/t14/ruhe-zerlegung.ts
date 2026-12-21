@@ -1,11 +1,11 @@
 /**
  * T-14 S3 Punkt 5: Ruhe im Verein je Woche in ihre Teile zerlegt – Kabinenstimmung, Führungslage (Vorstand, Fans, Finanzstufe, Mäzen),
- * Umfeld. Dazu: Änderung des Vorstandsvertrauens nach Quelle (zwischen zwei Spielen eines Vereins nachgerechnet, Rest nach Anlass). Dazu (E3.42/E3.43): Sprung der Saisonbilanz, Sommersprung bis zum 1. Spieltag, Fanstimmung nach Platz gegen Stärkerang. Für Kipp-Phasen (Ruhe < −40 über ≥ 6 Wochen) und lange Euphorie-Phasen (> +40 über ≥ 20 Wochen): Teile in der Phase, zum
+ * Umfeld. Dazu: Änderung von Vorstandsvertrauen, Fanstimmung und Kabine nach Quelle, Gegenmittel der KI bei Kippern; Änderung des Vorstandsvertrauens nach Quelle (zwischen zwei Spielen eines Vereins nachgerechnet, Rest nach Anlass). Dazu (E3.42/E3.43): Sprung der Saisonbilanz, Sommersprung bis zum 1. Spieltag, Fanstimmung nach Platz gegen Stärkerang. Für Kipp-Phasen (Ruhe < −40 über ≥ 6 Wochen) und lange Euphorie-Phasen (> +40 über ≥ 20 Wochen): Teile in der Phase, zum
  * Saisonende und zum 1. Spieltag der nächsten Saison. Nur lesen, Spiel unverändert.
  *   pnpm tsx scripts/t14/ruhe-zerlegung.ts <startwert> <saisons> [variante…]
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, applySeasonReviews, cabinMood, calmOf, clubOf, compOf, creditLine, hasPatron, levelOfClub, losingStreak, mondayOf, payrollOf, playerIndex, regularTableOf, simulateMatch, streakWear, teamStrength } from '@ehm/core';
+import { CONFIG, applySeasonReviews, cabinMood, fanMoodShift, fixturesOfClub, squadOf, staffOfClub, calmOf, clubOf, compOf, creditLine, hasPatron, levelOfClub, losingStreak, mondayOf, payrollOf, playerIndex, regularTableOf, simulateMatch, streakWear, teamStrength } from '@ehm/core';
 import { LAB } from '@ehm/data';
 
 const [seedS, seasonsS, ...variants] = process.argv.slice(2);
@@ -38,6 +38,65 @@ const lastSnap = new Map<string, Snap>();
 const flows = new Map<string, Record<Src, number>>(); // Schlüssel Verein|Saison
 const flowLv = new Map<string, number>();
 const snapOf = (c: Club, w: World): Snap => ({ date: w.date, season: w.season, board: c.boardConfidence, coach: c.events.coaching.changes.length, stage: c.lead?.stage ?? 0, corp: c.backer.corp ?? null, done: c.events.done.length, low: c.lead?.lowMonths ?? 0 });
+// Fans und Kabine nach Quelle (T-14 S3 Punkt 5 Schritt 2). Zwischen zwei Spielen eines Vereins: das Spiel dazwischen ist bekannt.
+// Fans (Formel E3.42, nur mit FANS_T14.ON nachgerechnet): Ergebnis gegen Erwartung, Rückpendeln zu 50, Verschiebung der Mitte (Fanbetreuung,
+// Lieblinge); Rest nach Anlass: Trainerwechsel, Ereignisse, Heimspiel (volle Halle, Preise), sonst Rest.
+// Kabine: Änderung nach Ausgang des Spiels dazwischen (Sieg, Niederlage regulär, Niederlage n. V./P.); Kaderwechsel und Ereignisse getrennt.
+const FSRC = ['ergebnis', 'zu50', 'mitte', 'trainer', 'ereignis', 'heimspiel', 'rest'] as const;
+const CSRC = ['sieg', 'niederlage', 'niederlageOT', 'kaderwechsel', 'ereignis'] as const;
+type FSrc = (typeof FSRC)[number]; type CSrc = (typeof CSRC)[number];
+type Snap2 = { season: number; fans: number; cabin: number; squad: string; last: string; coach: number; done: number; head: string; date: string };
+const last2 = new Map<string, Snap2>();
+const fFlows = new Map<string, Record<FSrc, number>>(), cFlows = new Map<string, Record<CSrc, number>>(), cSummer: { lv: number; d: number }[] = [];
+const seasonInfo = new Map<string, { start: string; endHead?: string; nextHead?: string; endStage?: number; nextStage?: number }>(); // Verein|Saison
+let finalClubs: Club[] = [];
+let byIdCache: { date: string; m: ReturnType<typeof playerIndex> } | null = null;
+function attribute2(w: World, c: Club) {
+  if (!byIdCache || byIdCache.date !== w.date) byIdCache = { date: w.date, m: playerIndex(w) };
+  const byId = byIdCache.m;
+  const played = fixturesOfClub(w, c.id).filter((f) => f.result);
+  const lastFix = played[played.length - 1];
+  const head = staffOfClub(w, c.id).find((s) => s.role === 'headCoach')?.id ?? '';
+  const now: Snap2 = { season: w.season, fans: c.mood.fans, cabin: cabinMood(w, c.id), squad: squadOf(w, c.id).map((p) => p.id).sort().join(','), last: lastFix?.id ?? '', coach: c.events.coaching.changes.length, done: c.events.done.length, head, date: w.date };
+  const prev = last2.get(c.id);
+  last2.set(c.id, now);
+  const sk = `${c.id}|${w.season}`;
+  if (!seasonInfo.has(sk)) {
+    seasonInfo.set(sk, { start: w.date });
+    const pk = `${c.id}|${w.season - 1}`, pi = seasonInfo.get(pk);
+    if (pi && prev && prev.season === w.season - 1) { pi.endHead = prev.head; pi.nextHead = head; pi.nextStage = c.lead?.stage ?? 0; cSummer.push({ lv: levelOfClub(w, c.id), d: now.cabin - prev.cabin }); }
+  }
+  seasonInfo.get(sk)!.endStage = c.lead?.stage ?? 0;
+  if (!prev || prev.season !== now.season || !lastFix || lastFix.id === prev.last) return;
+  const ff = fFlows.get(sk) ?? (Object.fromEntries(FSRC.map((k) => [k, 0])) as Record<FSrc, number>); fFlows.set(sk, ff);
+  const cf = cFlows.get(sk) ?? (Object.fromEntries(CSRC.map((k) => [k, 0])) as Record<CSrc, number>); cFlows.set(sk, cf);
+  const r = lastFix.result!, home = lastFix.home === c.id;
+  const mine = home ? r.score[0] : r.score[1], theirs = home ? r.score[1] : r.score[0];
+  // Fans
+  let df = now.fans - prev.fans;
+  const takeF = (k: FSrc, v: number) => { ff[k] += v; df -= v; };
+  const F = CF.FANS_T14;
+  if (F.ON) {
+    const opp = clubOf(w, home ? lastFix.away : lastFix.home);
+    const st = (x: Club | undefined) => (x?.matchplan ? teamStrength(x.matchplan, byId) : 100);
+    const own = st(c), oth = st(opp);
+    const pWin = 1 / (1 + Math.exp(-((own - oth) + (home ? F.HOME_EDGE : -F.HOME_EDGE)) / CF.EVT.EXPECT_SCALE));
+    const ot = r.decidedIn !== 'REG';
+    const res = mine > theirs ? (ot ? F.OT_WIN : 1) : ot ? F.OT_LOSS : 0;
+    takeF('ergebnis', F.K * 2 * (Math.abs(mine - theirs) >= 3 ? F.BIG : 1) * (res - pWin));
+    const plan = c.matchplan;
+    const favs = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((id) => byId.get(id)?.fanFavorite).length : 0;
+    const media = squadOf(w, c.id).filter((p) => p.traits.some((t) => t.id === 'medienliebling')).length;
+    const shift = fanMoodShift(w, c) + Math.min(F.MID_MAX, favs * F.FAV_MID + media * F.MEDIA_MID);
+    takeF('zu50', (50 - prev.fans) * CF.EVT.FANS_REVERT);
+    takeF('mitte', shift * CF.EVT.FANS_REVERT);
+  }
+  if (Math.abs(df) > 1e-9) takeF(now.coach > prev.coach ? 'trainer' : now.done > prev.done ? 'ereignis' : home ? 'heimspiel' : 'rest', df);
+  // Kabine
+  const dc = now.cabin - prev.cabin;
+  const kc: CSrc = now.squad !== prev.squad ? 'kaderwechsel' : now.done > prev.done ? 'ereignis' : mine > theirs ? 'sieg' : r.decidedIn === 'REG' ? 'niederlage' : 'niederlageOT';
+  cf[kc] += dc;
+}
 function attribute(w: World, c: Club) {
   const now = snapOf(c, w), prev = lastSnap.get(c.id);
   lastSnap.set(c.id, now);
@@ -101,7 +160,7 @@ const beforeSummer = (w: World, _s: number) => {
 LAB.simulateLab(seed, seasons, (_r, d, sec) => console.error(`Saison ${d} fertig (${sec.toFixed(0)} s)`), {
   t10: false,
   beforeSummer,
-  play: (input, ctx) => { const w = ctx.world; if (first < 0) first = w.season; for (const id of [input.home.clubId, input.away.clubId]) { const c = clubOf(w, id); if (c) attribute(w, c); } const wk = mondayOf(w.date); if (wk !== lastWeek) { lastWeek = wk; sample(w); } return simulateMatch(input); },
+  play: (input, ctx) => { const w = ctx.world; if (first < 0) first = w.season; for (const id of [input.home.clubId, input.away.clubId]) { const c = clubOf(w, id); if (c) { attribute(w, c); attribute2(w, c); } } finalClubs = w.clubs; const wk = mondayOf(w.date); if (wk !== lastWeek) { lastWeek = wk; sample(w); } return simulateMatch(input); },
 });
 undo();
 
@@ -175,3 +234,37 @@ console.log('\nVorstandsvertrauen nach Quelle, Änderung je Vereins-Saison währ
 for (const lv of [1, 2, 3]) console.log(`  L${lv}: ${fmtF(fl((k) => flowLv.get(k) === lv))}`);
 console.log(`  Vereins-Saisons mit Kipp-Phase: ${fmtF(fl((k) => kippKeys.has(k)))}`);
 console.log(`  übrige: ${fmtF(fl((k) => !kippKeys.has(k)))}`);
+
+// Fans und Kabine nach Quelle, je Vereins-Saison (ohne Saison 1)
+const per = <K extends string>(m: Map<string, Record<K, number>>, keys: readonly K[], pick: (k: string) => boolean) => {
+  const ks = [...m.keys()].filter((k) => Number(k.split('|')[1]) !== first && pick(k));
+  return `n ${String(ks.length).padStart(3)} | Summe ${f1(keys.reduce((t, x) => t + mean(ks.map((k) => m.get(k)![x])), 0))} = ` + keys.map((x) => `${x} ${mean(ks.map((k) => m.get(k)![x])).toFixed(1)}`).join(' · ');
+};
+const lvOf = (k: string) => flowLv.get(k);
+console.log('\nFanstimmung nach Quelle, Änderung je Vereins-Saison während der Saison:');
+for (const lv of [1, 2, 3]) console.log(`  L${lv}: ${per(fFlows, FSRC, (k) => lvOf(k) === lv)}`);
+console.log(`  Vereins-Saisons mit Kipp-Phase: ${per(fFlows, FSRC, (k) => kippKeys.has(k))}`);
+console.log('\nKabine nach Quelle, Änderung je Vereins-Saison während der Saison (nach Ausgang des Spiels dazwischen):');
+for (const lv of [1, 2, 3]) console.log(`  L${lv}: ${per(cFlows, CSRC, (k) => lvOf(k) === lv)}`);
+console.log(`  Vereins-Saisons mit Kipp-Phase: ${per(cFlows, CSRC, (k) => kippKeys.has(k))}`);
+console.log(`  Sommer (letztes Spiel → erstes Spiel nächste Saison, Ø): ${[1, 2, 3].map((lv) => `L${lv} ${f1(mean(cSummer.filter((x) => x.lv === lv).map((x) => x.d)))}`).join(' · ')}`);
+
+// Gegenmittel der KI bei Kippern (je Kipp-Saison)
+console.log('\nGegenmittel der KI bei Kippern (je Vereins-Saison mit Kipp-Phase, ohne Saison 1):');
+const kk = [...kippKeys].filter((k) => Number(k.split('|')[1]) !== first);
+let coachIn = 0, coachSummer = 0, rel = 0, press = 0, nNext = 0; const stEnd: number[] = [], stNext: number[] = [];
+for (const k of kk) {
+  const [id, sS] = k.split('|'); const sNo = Number(sS);
+  const info = seasonInfo.get(k); const c = clubOf({ clubs: finalClubs } as unknown as World, id);
+  if (!info || !c) continue;
+  const next = seasonInfo.get(`${id}|${sNo + 1}`);
+  const end = next?.start ?? '9999';
+  coachIn += c.events.coaching.changes.filter((x) => x >= info.start && x < end).length > 0 ? 1 : 0;
+  rel += c.events.done.some((d) => d.id === 'unruhestifterAufgeloest' && d.date >= info.start && d.date < end) ? 1 : 0;
+  press += c.events.done.filter((d) => d.id === 'pressekonferenz' && d.date >= info.start && d.date < end).length;
+  if (info.endHead !== undefined) { nNext++; if (info.endHead !== info.nextHead) coachSummer++; }
+  if (info.endStage !== undefined) stEnd.push(info.endStage);
+  if (info.nextStage !== undefined) stNext.push(info.nextStage);
+}
+console.log(`  Kipp-Saisons ${kk.length}: mit Trainerwechsel in der Saison ${coachIn} · Trainerwechsel im Sommer ${coachSummer} von ${nNext} · Auflösung Unruhestifter ${rel} · Pressekonferenzen je Kipp-Saison ${(press / Math.max(1, kk.length)).toFixed(1)}`);
+console.log(`  Eskalationsstufe zum Saisonende: ${[0, 1, 2, 3, 4].map((x) => `${x}: ${stEnd.filter((y) => y === x).length}`).join(' · ')} | zum nächsten Saisonstart: ${[0, 1, 2, 3, 4].map((x) => `${x}: ${stNext.filter((y) => y === x).length}`).join(' · ')}`);
