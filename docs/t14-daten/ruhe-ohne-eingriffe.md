@@ -32,6 +32,11 @@ Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabin
 - Verworfen: Zufallsereignis „Ernüchterung“ (trifft unzuverlässig), schnelleres Rückpendeln (schwächt jede Spirale).
 - In Lauf 2 prüfen: Euphorie ≥ 20 Wochen (≤ 20 %), Kipper je Liga (1–2, Liga 1 ohne KI heute 1,3), zurück, Kabine je Teil, Anteil der Kabine am Dämpfer.
 
+### E3.48 Rest der Grundlinie (Matthias 21.12.2026, 23:43)
+1. Finanzen: `CALM.FINANCE[0]` +20 → 0 (Konto im Plan ist normal). 2. Mäzen misst das Vorstandsvertrauen an 60 statt 50 (`lead/backers.ts`). 3. Fanlieblinge: ein aufgestellter Liebling ist normal, jeder weitere hebt die Mitte der Fanstimmung, keiner senkt sie.
+4. Grenze: „±0“ = im Schnitt höchstens 5 Punkte Beitrag zur Ruhe je Wert und Liga.
+- Zufallsereignisse: Wunsch Matthias – unterschiedliche **Schweregrade**, auch welche, die wirklich weh tun oder ordentlich etwas bringen, insgesamt balanciert (Vorschlag in Arbeit). Volle Halle und Kabinen-Anlässe bleiben bis Lauf 2.
+
 ### Pflichtmessung in Lauf 2: Top-Zustand (Wunsch Matthias 21.12.2026, 23:41)
 Frage: Wie oft kommen Vereine nach Serien-, Gehalts- und Dämpferregel noch in einen Zustand mit deutlichem Bonus aus Fitness + Moral + Form?
 - Anteil der Team-Spieltage mit Tagesstärke ≥ Nennstärke + 0,6 (vorhandene Zeile A9/K3.3), dazu ≥ + 0,3 und ≥ + 1,0
