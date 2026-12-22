@@ -141,7 +141,7 @@ Alle Vorgaben = Spiel unverändert (Fingerabdruck gleich). 190 Tests der betroff
 - **Schutz der drei Besten** gilt auch bei Verlängerung und Freigabewunsch.
 - **Führungsqualität** in der Messung: Können des Cheftrainers und Motivation von Psychologe bzw. Co-Trainer, je halb; Drittel je Liga und Saison, um die Mannschaftsstärke bereinigt.
 
-**Vorschlag Lauf 3** (Laptop, 8 Welten × 5 Saisons): ohne KI `p7-fans-vorstand+ruhe-grundlinie+ki-massnahmen+ohne-eingriffe`, mit KI dieselbe Kette ohne `ohne-eingriffe`. Kapitän und neue Definition der Unruhestifter gelten in beiden.
+**Lauf 3** (Laptop, 8 Welten × **8** Saisons, Matthias 22.12.2026, 09:51): ohne KI `p7-fans-vorstand+ruhe-grundlinie+ki-massnahmen+ohne-eingriffe`, mit KI dieselbe Kette ohne `ohne-eingriffe`. Kapitän und neue Definition der Unruhestifter gelten in beiden.
 
 **Erwartungen (vor dem Lauf festgelegt):** Trainerwechsel 1–4 je Liga und Saison; erholt 45–60 % (Ziel 70 % eher verfehlt); Krisen mit KI seltener als ohne, Liga 1 unter 1; Euphorie ab 40 Wochen mit KI über 10 %; gut geführte Vereine mit weniger Krisen, Unterschied unsicher.
 
