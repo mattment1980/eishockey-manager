@@ -265,3 +265,10 @@ Maßstab in Schicht 3 ist das Wirtschaften: solide Vereine haben deutlich wenige
 ## E3.58 Restabweichungen angenommen (Matthias 22.12.2026, 15:16)
 Bewusst angenommen mit dem Stand von Lauf 4: kippende Vereine L1/L2 0,7/0,9 (Ziel 1–2), Ruhe +6/+7/+5 über dem Stand ohne KI (Ziel ≤ 5), Euphorien ab 40/60 Spielwochen 14/8 % (Ziel 10/5 %). Gesamtblick im **finalen Endlauf** zusammen mit der Wirtschaft (Schicht 6) und dem Kadermanagement der KI (O-90, Schicht 5).
 Damit ist Punkt 5 „Ruhe im Verein“ inhaltlich entschieden. Offen bis zur Freigabe von Schicht 3: A-74, Technik, Gegenprüfung.
+
+## E3.59 Teststand übernommen (Matthias 22.12.2026, 15:38)
+
+- Schwere Ereignisse lösen immer mehrere, nur eigene Feed-Beiträge aus (Variante C).
+- Alle Werte aus Lauf 4 sind die Vorgabe auf `t14-runde` (nicht online), je Änderung eine Kennung und ein Commit, einzeln zurücknehmbar: `schicht3-aenderungen.md`.
+- Fingerabdruck gleich dem Teststand von Lauf 4. Würfeltabelle neu: +1 Stärkepunkt 64,4 / 64,4 / 65,1 %. Spiel-Labor je Liga ohne nachweisbaren Unterschied zum Vorgänger.
+- Offen: Gegenprüfung durch einen zweiten Chat, Freigabe der Schicht, Deploy.
