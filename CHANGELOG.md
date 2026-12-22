@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 22.12.2026 T-14 Schicht 3 Messung E3.64 (Matthias, nur Zielwert): Frische der Vielspieler 80–82 % → **85–88 / 82–85 / 81–84 %** (Lauf 4: 86,5 / 83,2 / 82,6)
 - 22.12.2026 T-14 Schicht 3 Messung E3.63 (Matthias, nur Zielwert): Kondition im März 72–76 / 68–72 / 65–69 → **75–79 / 72–76 / 70–74** (Lauf 4: 77,0 / 74,0 / 71,9); die Fitness am Spieltag behält ihr Ziel
 - 22.12.2026 T-14 Schicht 3 Messung E3.61 (nur Labor): Ziel „gut gebaute unter den Kippern“ ersetzt durch das Krisenrisiko gut gebauter gegen andere Vereine, alle Ligen (höchstens 0,55; Lauf 4 mit KI 0,52)
 - 22.12.2026 T-14 Schicht 3 Messung (nur Labor, Spiel unverändert, `t14-runde`; Gegenprüfung V1/V5): `schicht3.md` zeigt die volle Ampeltabelle für **jeden** Stand statt nur für die Basis; neue Kette „Fans, Vorstand und KI-Maßnahmen“ (A41–A49), Zeile „Gekippte ohne neue Krise in der Folgesaison“ (E3.56, alte Zeile nur noch Information), A7 −1 bis +2 (E3.14), „alles top“ ≈ 1,9 ± 30 % (E3.40), Zähler schwere Zufallsereignisse. Werkzeug `scripts/t14/bericht-neu.ts` erzeugt die Berichte aus gespeicherten Rohdaten neu
