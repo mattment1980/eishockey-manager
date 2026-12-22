@@ -78,6 +78,20 @@ describe('Trainerwechsel', () => {
     };
     for (const since of [2, 100]) expect([1, 2, 3].map((n) => after(n, since))).toEqual([40, 30, 20]);
   });
+
+  it('ein Wechsel aus früheren Jahren wirkt zum Saisonstart nicht noch einmal (Lauf 3: ungültige Moral)', () => {
+    const { w, id } = setup();
+    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.ON': false });
+    const monday = mondayOf(addDays(fixturesOfClub(w, id)[0].date, 7));
+    for (const ago of [500, 1200]) {
+      const since = addDays(monday, -ago);
+      const x = setClub(w, id, (c) => ({ ...c, boardConfidence: 20, events: { ...c.events, week: null, done: [], coaching: { changes: [since], since, prev: null } } }));
+      const out = runWeekEvents(x, monday);
+      expect(get(out, id).events.done.some((d) => d.id === 'neuerBesen')).toBe(false);
+      expect(get(out, id).boardConfidence).toBe(20);
+      expect(squadOf(out, id).every((p) => Number.isFinite(p.condition.morale))).toBe(true);
+    }
+  });
 });
 
 describe('Unruhestifter und Kapitän', () => {

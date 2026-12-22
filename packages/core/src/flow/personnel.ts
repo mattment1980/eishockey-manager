@@ -55,7 +55,7 @@ export function newCoachWeek(world: World, clubId: string, date: string): World 
   const co = club?.events.coaching;
   if (!club || !co?.since || !co.changes.length) return world;
   // E3.53: Wechsel im Sommer – wirkt in der ersten Woche der Saison, solange unter dem neuen Trainer noch kein Spiel war
-  const summer = COACH_FIRE.SUMMER && !fixturesOfClub(world, clubId).some((f) => f.result && f.date >= co.since!);
+  const summer = COACH_FIRE.SUMMER && daysBetween(co.since, date) < COACH_CHANGE.SUMMER_DAYS && !fixturesOfClub(world, clubId).some((f) => f.result && f.date >= co.since!);
   if (daysBetween(co.since, date) > 7 && !summer) return world;
   if (club.events.done.some((d) => d.id === 'neuerBesen' && d.date >= co.since!)) return world;
   const head = staffOfClub(world, clubId).find((s) => s.role === 'headCoach');
