@@ -792,6 +792,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 - **E4.7** (Matthias 22.12.2026): **Auflagen selten, aber spürbar:** je Liga steigt in 10 Saisons 0–2 Mal der Meister mangels Lizenz nicht auf; Halle und Akademie je Saison und Liga 0–2 Vereine mit Strafe; Prestige-Erwartung hier ohne Ziel (Eichung Schicht 6/7). Kommt eine Verweigerung nie vor: melden.
 - **E4.8** (Matthias 22.12.2026): **Saisonziel** erreichen 40–60 % der Vereine; **Jobgefahr** (Vertrauen unter 35 am Saisonende) 5–15 % der Vereine; **Chancen-Tabelle der Prämien** auf Stärkerang 1–4 höchstens 5 Prozentpunkte neben der Messung, sonst gemessene Werte eintragen. Eine Änderung der Zielränge wirkt auf Schicht 3 zurück und wird vorher vorgelegt.
 - **E4.9** (Matthias 22.12.2026): **Ohne Ziel, nur Plausibilität:** Außenseiter mit besserem Zustand in Serien, durchgereichte Absteiger, Reihenfolge bei Punktgleichheit, Länge der Playoff-Serien, Auszeichnungen und Jahrbuch.
+- **E4.10** (Matthias 22.12.2026): **Jobgefahr** wird **nach der Saisonbilanz** gemessen (Vertrauen unter 35 = Ultimatum), Ziel **10–25 %** der Vereine. Ersetzt die 5–15 % aus E4.8; passt zu E3.62 (Überschlag 10 / 23 / 27 %). Der Wert der letzten Spielwoche bleibt Information. (Gegenprüfung L1)
 
 ---
 

@@ -64,7 +64,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
 | A25 | Saisonziel nach Stärkerang | Ränge 2/4/6/10 (fest in `flow/economy.ts`), `PLAN.GOAL_PLACE` | Vereine, die ihr Ziel erreichen | 40–60 % | Design (E4.8) | – | R |
-| A26 | Vertrauen und Jobgefahr | `BOARD_WEIGHTS`, `BOARD.ULTIMATUM_BELOW` 35, `BOARD.FINANCE`, `CHARACTER` | Vereine unter 35 am Saisonende (Stellvertreter Ultimatum) | 5–15 % (≈ 1–2 Vereine je Liga) | Design (E4.8) | 9,4 / 14,0 / 14,1 % | B |
+| A26 | Vertrauen und Jobgefahr | `BOARD_WEIGHTS`, `BOARD.ULTIMATUM_BELOW` 35, `BOARD.FINANCE`, `CHARACTER`, `LEAD.TASK_*`, `LEAD.PLAN_*`, `LEAD.CLAIM_ADAPT`, `PLAN.TRUST_*`, `BOARD_T14` | Vereine unter 35 **nach der Saisonbilanz** (Ultimatum) | 10–25 % | Design (E4.10) | überschlagen 10 / 23 / 27 % (E3.62); letzte Spielwoche 9,4 / 14,0 / 14,1 % | F |
 | A27 | Chancen-Tabellen der Prämien | `FINE.TITLE_CHANCE`, `FINAL_CHANCE`, `PLAYOFF_CHANCE` | gemessene Quote je Stärkerang gegen Tabelle (z. B. Stärkster wird Meister: Tabelle 36 %) | Abweichung ≤ 5 Punkte auf Rang 1–4 | Design (E4.8); sonst gemessene Werte eintragen | – | R |
 
 ### A-VII Kalender und Fenster
@@ -120,7 +120,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | ✓ E3 | Niederlagenserien und abgeschlagene Vereine | A5, A6, A17 | **entschieden (E4.5, 22.12.2026):** Ø 9–13 (L1) bzw. 8–13 (L2, L3); über 17 bzw. 22 höchstens in 1 von 10 Saisons; Neulinge Ø ≥ 0,7 Punkte je Spiel |
 | ✓ E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | **entschieden (E4.6, 22.12.2026):** höchstens 1,5 Stärkepunkte unter dem Ligaschnitt; derselbe Verein höchstens in der Hälfte der Welten Letzter der Saison 1 |
 | ✓ E5 | Wie oft Auflagen greifen | A21–A24 | **entschieden (E4.7, 22.12.2026):** 0–2 Meister in 10 Saisons ohne Aufstieg je Liga; Halle und Akademie je Saison und Liga 0–2 Vereine mit Strafe; Prestige-Erwartung ohne Ziel |
-| ✓ E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | **entschieden (E4.8, 22.12.2026):** 40–60 % erreichen ihr Ziel; 5–15 % unter Vertrauen 35 am Saisonende; Chancen-Tabelle auf Rang 1–4 höchstens 5 Prozentpunkte neben der Messung |
+| ✓ E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | **entschieden (E4.8, 22.12.2026):** 40–60 % erreichen ihr Ziel; Jobgefahr ersetzt durch E4.10; Chancen-Tabelle auf Rang 1–4 höchstens 5 Prozentpunkte neben der Messung |
 | ✓ E7 | Zeilen ohne Ziel | A10, A19, B1 (Gleichstand), B2 (Serienlänge), B12 | **entschieden (E4.9, 22.12.2026):** ohne Ziel, nur Plausibilität |
 
 ## F Werkzeuge (Schritt 2, 22.12.2026, gebaut auf `t14-runde`, nicht auf `main`)
