@@ -4,6 +4,7 @@
  * Saisonende und zum 1. Spieltag der nächsten Saison. Nur lesen, Spiel unverändert.
  *   pnpm tsx scripts/t14/ruhe-zerlegung.ts <startwert> <saisons> [variante…]
  */
+import { writeFileSync } from 'node:fs';
 import type { Club, World } from '@ehm/schema';
 import { CONFIG, applySeasonReviews, cabinMood, fanMoodShift, fixturesOfClub, squadOf, staffOfClub, calmOf, clubOf, compOf, creditLine, hasPatron, levelOfClub, mondayOf, payrollOf, playerIndex, regularTableOf, simulateMatch, teamStrength, SCHWERE_SPEC, boardAfterGames, damperOf, frameUse } from '@ehm/core';
 import { LAB } from '@ehm/data';
@@ -184,6 +185,8 @@ LAB.simulateLab(seed, seasons, (_r, d, sec) => console.error(`Saison ${d} fertig
   play: (input, ctx) => { const w = ctx.world; if (first < 0) first = w.season; for (const id of [input.home.clubId, input.away.clubId]) { const c = clubOf(w, id); if (c) { attribute(w, c); attribute2(w, c); attributePay(w, c); } } finalClubs = w.clubs; const wk = mondayOf(w.date); if (wk !== lastWeek) { lastWeek = wk; sample(w); } return simulateMatch(input); },
 });
 undo();
+// Rohdaten je Verein und Woche (Datei aus ROHDATEN), für Vergleiche zwischen Ständen auf denselben Welten
+if (process.env.ROHDATEN) writeFileSync(process.env.ROHDATEN, JSON.stringify({ seed, variants, first, clubs: [...log].map(([id, rows]) => ({ id, rows })), coaches: finalClubs.map((c) => ({ id: c.id, changes: c.events.coaching.changes })) }));
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
 const f1 = (x: number) => (Number.isNaN(x) ? '–' : (x >= 0 ? '+' : '') + x.toFixed(0));

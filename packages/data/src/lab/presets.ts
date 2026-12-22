@@ -240,6 +240,15 @@ export const VARIANTEN: Record<string, Variante> = {
     },
   },
 
+  'diag-fans-anlass': {
+    text: 'T-14 S3 Punkt 5 Diagnose nach Lauf 3 – hinter ki-massnahmen: keine Termine ohne Anlass (10 % je Woche: drei für Fans, ein Teamabend), kein Fan-Tag im Derby',
+    params: { 'EVT.AI_TERMIN_CHANCE': 0, 'ST.AI_ACTIONS.DERBY': false },
+  },
+  'diag-ohne-vorschuss': {
+    text: 'T-14 S3 Punkt 5 Diagnose nach Lauf 3 – hinter ki-massnahmen: Trainerwechsel ohne Vertrauensvorschuss',
+    params: { 'COACH_CHANGE.TRUST_SHARE': [0, 0] },
+  },
+
   'ohne-eingriffe': {
     text: 'T-14 S3 Punkt 5: KI ohne Eingriffe in Kabine, Fans, Vorstand und Mäzen – als zweite Variante hinter p7-fans-vorstand; an bleiben Sponsorentermine, Krisengeld ab Stufe 2, Antworten auf Anlässe, Hallenbau',
     params: {
