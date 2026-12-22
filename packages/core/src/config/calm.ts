@@ -33,4 +33,4 @@ export const CALM = {
  * ± FULL. Stoß aus dem Ergebnis, kein Zurücksetzen; wer in der Krise weiter verliert, fällt wie bisher. MAX 1 = aus.
  * Spannen: MAX 1–4 · FROM 10–40 · FULL 50–80 · FROM_GAME 2–3
  */
-export const DAMPER = { MAX: 1, FROM: 25, FULL: 60, FROM_GAME: 2 };
+export const DAMPER = { MAX: 3, FROM: 25, FULL: 60, FROM_GAME: 2 };
