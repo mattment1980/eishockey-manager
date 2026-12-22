@@ -171,5 +171,5 @@ export const fansT14On = (): boolean => FANS_T14.ON;
  * SEVERE_PER_MONTH: schwere Ereignisse je Verein und Monat, je zur Hälfte gut und schlecht (0,037 ≈ eines in drei Saisons).
  * In jedem Grad wiegen gute und schlechte gleich viel (Test `events`). Spannen: SCALE 0,5–1,5 · SEVERE_PER_MONTH 0–0,1. Nur über `gradesOn()` lesen.
  */
-export const GRADES_T14 = { ON: false, SCALE: { small: 0.8, medium: 1, severe: 1 }, SEVERE_PER_MONTH: 0.037 };
+export const GRADES_T14 = { ON: true, SCALE: { small: 0.8, medium: 1, severe: 1 }, SEVERE_PER_MONTH: 0.037 };
 export const gradesOn = (): boolean => GRADES_T14.ON;
