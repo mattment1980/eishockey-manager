@@ -94,7 +94,7 @@ export const GRADES = {
    * Verteilung wie oben (1,0–1,5 ≈ 3 % … 5,0–6,0 ≈ 7 %).
    */
   REL: {
-    ON: false,
+    ON: true,
     BASE: 3.3,
     /** Eichung 20.12.2026, 1 Welt × 60 Spieltage (≈ 55.000 Noten): Ø Note je Gruppe 3,30, je Liga 3,22–3,41; Verteilung 4,5 / 21 / 45,5 / 21,5 / 7 % */
     F: [-0.114, 2.6763, 0.1611, 0.1442, 0.4076, 0.3727, 0.054],
