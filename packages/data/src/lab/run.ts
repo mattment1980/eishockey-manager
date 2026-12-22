@@ -16,6 +16,7 @@ import { loadCollector, streakCollector } from './load.ts';
 import { groundsStats } from './grounds.ts';
 import { statCollector } from './stats.ts';
 import { stateCollector } from './state.ts';
+import { leagueCollector } from './league.ts';
 import { simulateMatch } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
 
@@ -89,6 +90,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const state = stateCollector(levels);
     const levelOfStart = (id: string) => levelAtStart.get(id);
     state.seasonStart(w, levelOfStart);
+    // T-14 Schicht 4: Tabelle, Serien, Lizenzen, Auflagen (nur Messung)
+    const liga = leagueCollector();
 
     // A-31: Vereinsmonate je Eskalationsstufe (B-13), gezählt am Monatswechsel der Saison
     const stageMonths: Record<number, { months: number; ge1: number; ge2: number }> = {};
@@ -155,6 +158,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         if (lv) L[lv].inj++;
       }
       state.day(before, r.world, levelOfStart);
+      liga.day(before, r.world);
       w = r.world;
       // P-06: Transfersperre (Konto unter der Kreditlinie) – Stichprobe am Monatsersten
       if (w.date.endsWith('-01')) for (const c of w.clubs) if (c.matchplan && c.finances.frozen) frozenIds.add(c.id);
@@ -171,6 +175,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const leagueIds = [...new Set(cs.map((c) => c.leagueId))];
       const rows = leagueIds.flatMap((lid) => { const comp = compOfLeague(w, lid); return comp ? regularTableOf(w, comp, lid) : []; });
       rows.sort((x, y) => y.pts / Math.max(1, y.gp) - x.pts / Math.max(1, x.gp));
+      const ligaOut = liga.end(w, lv);
       const champs = [...new Set(leagueIds.map((lid) => compOfLeague(w, lid)?.champion).filter(Boolean) as string[])];
       let inc = 0, exp = 0, pers = 0, neg = 0, bal = 0, pay = 0, sal = 0;
       for (const c of cs) {
@@ -204,7 +209,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           opRent: vv?.operatorRent ?? 0,
           items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
         } : null;
-        clubsOut.push({ biz, venue, id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring,
+        clubsOut.push({ biz, venue, ...ligaOut.clubs.get(c.id), id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring,
           // P-09: Planung der Vereinsführung (Kontostand geplant, Korridor, Stufe, Saisonziel)
           lead: c.lead ? { planEnd: c.lead.planEnd, lower: c.lead.lower, upper: c.lead.upper, path: c.lead.path, stage: c.lead.stage, oneOff: c.lead.oneOff, goal: c.seasonGoal } : null,
           // P-06: Transfersperre in der Saison, Jugend unter dem Mindestbetrag (keine neuen Talente), Mäzen
@@ -241,6 +246,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const sal9 = mid.length ? mid.reduce((t, p) => t + p.contract!.salary, 0) / mid.length : null;
       const worldStr = w.players.reduce((t, p) => t + toDisplay1(overall(p)), 0) / Math.max(1, w.players.length);
       leagues.push({
+        liga: ligaOut.league,
         gSa, gGa, sal9, worldStr, load: loadOut[lv], state: stateOut[lv], streak: streaks.end(cs.map((c) => c.id)), stats: stats.end(lv),
         // P-23: nur mit Schalter (ohne Schalter gibt es nichts zu messen)
         ...(CONFIG.P23.ON ? { grounds: groundsStats(cs) } : {}),

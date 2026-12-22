@@ -6,6 +6,8 @@ import { CONFIG } from '@ehm/core';
 
 const { PLAN, MORALE } = CONFIG;
 import { LAB } from '@ehm/data';
+import { regularTable, levelOfClub } from '@ehm/core';
+import { aiSeason } from './fixtures.ts';
 import { checkOverrides, configHash, fnv, interval, paired, tQuantile, TARGETS } from '@ehm/sim';
 
 describe('Stellschrauben überschreiben (streng)', () => {
@@ -212,5 +214,81 @@ describe('Statistik-Bericht (T-14 D1)', () => {
     expect(s.st.stApg).toBeGreaterThan(1);
     expect(s.st.stApg).toBeLessThan(2);
     expect(s.info.goalsP1 + s.info.goalsP2 + s.info.goalsP3 + s.info.goalsOT).toBeCloseTo(100, 5);
+  });
+});
+
+describe('T-14 Schicht 4: Messfühler Saison und Liga', () => {
+  it('liest Tabelle, Serien, Schlusslicht und Meister aus der gespielten Saison', () => {
+    const w = aiSeason();
+    const comp = w.competitions[0];
+    const lv = levelOfClub(w, comp.champion!);
+    const { league, clubs } = LAB.leagueCollector().end(w, lv);
+    const table = regularTable(w, comp.leagueId);
+    expect(league.groups).toHaveLength(1);
+    expect(league.groups[0].last).toBe(table.at(-1)!.clubId);
+    expect(league.groups[0].bottom).toBeCloseTo(table.at(-1)!.pts / table.at(-1)!.gp, 6);
+    // jede entschiedene Serie genau einmal, der schlechter Platzierte steht hinten
+    expect(league.series).toHaveLength(comp.series.filter((s) => s.winner).length);
+    expect(league.series.every(([, h, l]) => h < l)).toBe(true);
+    expect(league.series.filter(([st, , , u]) => st === 'playoffs' && u).length).toBe(comp.series.filter((s) => s.stage === 'playoffs' && s.winner === s.low).length);
+    expect(clubs.get(comp.champion!)!.post).toBe(3);
+    expect([...clubs.values()].filter((c) => c.post >= 2)).toHaveLength(2);
+    expect(league.champFirst).toBe(table[0].clubId === comp.champion);
+    // Niederlagenserie unabhängig nachgezählt
+    const longest = Math.max(...table.map(({ clubId }) => {
+      let n = 0, best = 0;
+      for (const f of comp.fixtures.filter((x) => x.stage === 'regular' && x.result && (x.home === clubId || x.away === clubId)).sort((a, b) => a.day - b.day)) {
+        const i = f.home === clubId ? 0 : 1;
+        n = f.result!.score[i] < f.result!.score[1 - i] ? n + 1 : 0; best = Math.max(best, n);
+      }
+      return best;
+    }));
+    expect(league.groups[0].streak).toBe(longest);
+  });
+
+  /** Kleiner Lauf: je Saison zwei Staffeln in Liga 3, je ein Aufsteiger und Absteiger, Saison 1 mit Ausreißern */
+  const run = (seasons: number, seed = 1) => {
+    const lg = (lv: number, i: number): LAB.LeagueLg => ({
+      groups: (lv === 3 ? ['N', 'S'] : ['X']).map((id) => ({ id, top: 2, bottom: i === 0 ? 0.1 : id === 'S' ? 0.6 : 1, first: `${id}1`, last: `${id}9`, streak: i === 0 ? 40 : 10, streakClub: `${id}9` })),
+      series: [['playoffs', 1, 8, i % 2 ? 1 : 0], ['prePlayoffs', 7, 10, 1]], champFirst: true, champUp: lv === 1 ? null : i !== 1, noneUp: false, denied: i === 1 && lv === 2 ? ['balance'] : [], venueFine: 1,
+    });
+    const club = (id: string, lv: number, extra = {}) => ({ id, lv, rank: 1, of: 14, ppg: 1, strength: id.startsWith('w') ? 9 : 12, champion: false, lid: `L${lv}`, place: 1, post: 0, goalOk: true, ...extra });
+    const data = Array.from({ length: seasons }, (_, i) => ({
+      season: 2026 + i, events: [], restructuring: 0, moves: [], faStart: { ge11: 0, ge9: 0 }, priceIndex: {},
+      leagues: [1, 2, 3].map((lv) => ({ lv, games: 1, goals: 6, pairs: [[1, 1]], teams: 14, champions: [`m${i % 4}`], favN: 10, favW: i === 0 ? 0 : 8, favOt: 2, strengthAvg: 12, ppgTop: 2, ppgBottom: 1, income: 1, expense: 1, liga: lg(lv, i) })),
+      // Neuling n<i> kommt jede Saison ab der zweiten in Liga 3 dazu
+      clubs: [club('a', 1), club('b', 1), club('w', 1), club('c', 2), club('d', 3), ...(i ? [club(`n${i}`, 3, { ppg: 0.5 })] : [])],
+      levelAfter: { a: 1, b: 1, w: 1, c: 2, d: 3 },
+    }));
+    return { mode: 'basis', seed, seasons, strategies: {}, names: {}, data } as unknown as LAB.Run;
+  };
+  const value = (runs: LAB.Run[], key: string, lv: number) => LAB.stufe1(runs).ziele.find((r) => r[1] === LAB.T.find((t) => t.key === key)!.label && r[3] === `Liga ${lv}`)?.[4];
+
+  it('Saison 1 zählt nicht, Liga 3 je Staffel; Startwelt nur aus Saison 1', () => {
+    const r = [run(3)];
+    expect(value(r, 'top4', 1)).toBe(80);
+    expect(value(r, 'ppgSpread', 1)).toBe(1);
+    expect(value(r, 'ppgSpread', 3)).toBeCloseTo(1.2, 6);
+    expect(value(r, 'lgLast', 3)).toBe(50);
+    expect(value(r, 'lgStreakOut', 1)).toBe(0);
+    expect(value(r, 'lgStartGap', 1)).toBeCloseTo(2, 6);
+    expect(value(r, 'lgSeries', 1)).toBe(50);
+    expect(value(r, 'lgNoUp', 2)).toBe(50);
+    expect(value(r, 'lgNew', 3)).toBe(0.5);
+  });
+
+  it('verschiedene Meister nur mit zehn gezählten Saisons, derselbe Letzte erst ab vier Welten', () => {
+    expect(value([run(10)], 'champs', 1)).toBeNull();
+    expect(value([run(11)], 'champs', 1)).toBe(4);
+    expect(value([run(11)], 'champs', 2)).toBeUndefined();
+    expect(value([run(2)], 'lgStartLast', 1)).toBeNull();
+    expect(value([1, 2, 3, 4].map((s) => run(2, s)), 'lgStartLast', 1)).toBe(100);
+  });
+
+  it('Bericht nennt Lizenzgründe und Wechsel gegen das Format', () => {
+    const md = LAB.leagueReport([{ key: 'x', runs: [run(3)] }])!.md;
+    expect(md).toContain('Kontostand 1');
+    expect(md).toMatch(/3 Abweichungen in 3 Sommern/);
+    expect(LAB.leagueReport([{ key: 'x', runs: [{ ...run(1), data: [] }] }])).toBeNull();
   });
 });

@@ -189,6 +189,11 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
   const z = LAB.stateReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
   if (z) { writeFileSync(join(outDir, 'schicht3.md'), z.md); writeFileSync(join(outDir, 'schicht3.json'), JSON.stringify(z.data)); console.log(`\nSchicht 3: Ergebnistabellen je Kette in sim-ergebnisse/${name}/schicht3.md`); }
 }
+// T-14 Schicht 4: Tabelle, Playoffs, Auf- und Abstieg, Auflagen, Saisonziel
+{
+  const l = LAB.leagueReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
+  if (l) { writeFileSync(join(outDir, 'schicht4.md'), l.md); console.log(`\nSchicht 4: Saison und Liga in sim-ergebnisse/${name}/schicht4.md`); }
+}
 // P-23: Vereinsgelände (nur mit Schalter P23.ON)
 {
   const p23 = LAB.groundsReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
