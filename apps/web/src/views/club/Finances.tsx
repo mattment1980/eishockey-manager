@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
-import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, compOf, seasonLabel, subLabel } from '@ehm/core';
+import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumptions, liquidityForecast, payrollOf, CATEGORY_LABEL, CATEGORY_HINT, INCOME, EXPENSE, formatMonth, formatDate, type LedgerCategory, compOf, seasonLabel, subLabel, frameUse,
+} from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
@@ -86,7 +87,8 @@ export function Finances() {
   const f = club.finances;
   const pay = payrollOf(world, club.id);
   const payroll = pay.players + pay.perks + pay.staff;
-  const usage = payroll / Math.max(1, f.salaryBudget);
+  const usage = frameUse(world, club);
+  const granted = Math.min(club.lead?.approved ?? 0, Math.max(0, payroll - f.salaryBudget));
   const totals = new Map<LedgerCategory, number>();
   for (const m of f.ledger) for (const [k, v] of Object.entries(m.items)) totals.set(k as LedgerCategory, (totals.get(k as LedgerCategory) ?? 0) + v);
   const inc = INCOME.reduce((s, k) => s + (totals.get(k) ?? 0), 0);
@@ -121,6 +123,7 @@ export function Finances() {
         <div className="row-between small"><span>Staff</span><b>{euro(pay.staff)}</b></div>
         <div className="row-between small"><span>Gesamt / Etat</span><b>{euro(payroll)} / {euro(f.salaryBudget)}</b></div>
         <div className="meter big"><div className={usage > 1 ? 'over' : ''} style={{ width: `${Math.min(100, usage * 100)}%` }} /></div>
+        {granted > 0 && <p className="muted small">Davon hat der Vorstand {euro(granted)} zusätzlich bewilligt – das zählt nicht als Überziehung.</p>}
         {usage > 1 && <p className="small loss">Etat {usage < 1.01 ? 'knapp' : `um ${Math.round((usage - 1) * 100)} %`} überzogen – kostet monatlich Vorstandsvertrauen.</p>}
         <p className="muted small">Wechselfrist für Sofortverpflichtungen: {formatDate(comp.transferDeadline)}</p>
       </section>
