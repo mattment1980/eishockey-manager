@@ -791,6 +791,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 2. **Rahmen und freies Geld:**
    - Nutzen die Vereine ihren Rahmen?
    - Bringt die KI freies Geld in den Kader? Reiche Vereine ohne Erfolg sollen in den Sport investieren (O-58).
+   - Ersetzt die KI Stammspieler, die in der Saison gehen, und gibt sie nur mit Ersatz frei (O-90, Matthias 22.12.2026)? Nach der Änderung Krisen je Liga aus Schicht 3 nachmessen.
 3. **KI-Kader:**
    - Größe und Positionen (Rest von O-57);
    - Spielertypen über die Jahre (K8.5);
@@ -810,6 +811,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 | Marktpreise je Liga, Gehalt Spitze (`sal9`) | wie Bericht `simlab` | ✓ (Bänder in der Runde setzen) |
 | **Rücklagen reich und erfolglos:** Vereine mit Polster > 30 % vom Umsatz ohne Playoffs in 2 Saisons | selten (≤ 5 % der Vereine) | neu, O-58 |
 | **Rahmen +15 % kauft Stärke** | ≥ +0,3 Stärkepunkte in Liga 1 | neu, O-27 (heute +0,02 bis +0,29) |
+| **Auflösungen in der Saison ohne Ersatz** (Stammspieler, bei freiem Rahmen) | offen: vor dem ersten Lauf mit Matthias festlegen | neu, O-90 |
 | Vereinslose junge Deutsche mit Stärke 9–11 | ≤ 2 je Welt | neu, O-47 (heute 6,8) |
 | Verlängerungen eigener Spieler je Welt und Saison | ≈ Stand vor B-12 (≈ 290) | neu, A-32 |
 | Preis je Spielertyp über die Saisons (K8.5) | ≤ 1,5× | Schicht 8 |
@@ -848,7 +850,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 
 ### 7 Einsortiert
 
-- O-58, O-27, O-47, O-33;
+- O-58, O-27, O-47, O-33, O-90;
 - A-46 (Entscheidung zu Beginn);
 - A-32 (beobachten; Lösung bleibt bei P-14);
 - A-06 (Strategie-Lauf, Hebel Ticketpreise/Kaderpolitik);
