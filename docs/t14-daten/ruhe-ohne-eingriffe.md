@@ -270,5 +270,5 @@ Damit ist Punkt 5 „Ruhe im Verein“ inhaltlich entschieden. Offen bis zur Fre
 
 - Schwere Ereignisse lösen immer mehrere, nur eigene Feed-Beiträge aus (Variante C).
 - Alle Werte aus Lauf 4 sind die Vorgabe auf `t14-runde` (nicht online), je Änderung eine Kennung und ein Commit, einzeln zurücknehmbar: `schicht3-aenderungen.md`.
-- Fingerabdruck gleich dem Teststand von Lauf 4. Würfeltabelle neu: +1 Stärkepunkt 64,4 / 64,4 / 65,1 %. Spiel-Labor je Liga ohne nachweisbaren Unterschied zum Vorgänger.
+- Fingerabdruck gleich dem Teststand von Lauf 4. Würfeltabelle neu: +1 Stärkepunkt 64,4 / 64,4 / 65,1 %. Spiel-Labor (1.500 Spiele je Liga) gegen den Vorgänger: Liga 1 und 3 ohne nachweisbaren Unterschied; Liga 2 Tore 6,18 → 6,01 (nachweisbar, im Ziel), Siegchance +1 Stärkepunkt 65,8 → 63,4 % (ohne Intervall, Ziel 64–66; Eichung mit 12.000 Spielen 64,4).
 - Offen: Gegenprüfung durch einen zweiten Chat, Freigabe der Schicht, Deploy.
