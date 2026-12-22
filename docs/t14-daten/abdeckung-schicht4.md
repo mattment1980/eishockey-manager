@@ -29,7 +29,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | A9 | Pre-Playoffs (Platz 7–10, best of 3) | `prePlayoffBestOf` | schlechter Platzierter gewinnt | 40–60 / 40–60 % / ? | DEL / DEL2 / ? | – | R |
 | A10 | Außenseiter mit besserem Zustand (Zielbild P-22) | Zustand (gesperrt) | Anteil gewonnener Serien | ohne Ziel – mit A8 abgedeckt | ? | 54 / 55 / 43 % | B |
 | A11 | Meister | Etat, Preisgeld, Stärkekurve; L2/L3: Aufstieg | a) Hauptrunden-Erster wird Meister | 3–6 / 1–4 von 10 / ? | DEL / DEL2 / ? | – | R |
-| | | | b) verschiedene Meister in 10 Saisons | 3–6 / ? / ? | Design (E4.1) / ? | 4,6 / 7,1 / 7,6 (in 8 Saisons) | B, auf 10 Saisons |
+| | | | b) verschiedene Meister in 10 Saisons | 3–6 / ohne Ziel / ohne Ziel | Design (E4.1, E4.3) | 4,6 / 7,1 / 7,6 (in 8 Saisons) | B, auf 10 Saisons |
 
 ### A-III Startwelt
 
@@ -114,7 +114,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 
 | # | Frage | Zeilen | Vorschlag |
 |---|---|---|---|
-| E1 | Verschiedene Meister in Liga 2 und 3 | A11b | E4.1 (3–6) nur für Liga 1; Liga 2 und 3 ohne Ziel (C3) |
+| ✓ E1 | Verschiedene Meister in Liga 2 und 3 | A11b | **entschieden (E4.3, 22.12.2026):** 3–6 nur für Liga 1; Liga 2 und 3 ohne Ziel (C3) |
 | E2 | Bänder für Liga 3 (keine Recherche) | A1–A6, A8, A9, A11a | Designziel: Bänder der Liga 2, je Staffel gemessen |
 | E3 | Niederlagenserien und abgeschlagene Vereine | A5, A6, A17 | Ø-Bänder wie oben; über 17 (L1) bzw. 22 (L2, L3) höchstens in 1 von 10 Saisons |
 | E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | höchstens 1,5 Stärkepunkte unter dem Schnitt; nicht in mehr als der Hälfte der Welten derselbe Letzte |

@@ -785,6 +785,7 @@ Abdeckungsliste (Entwurf 22.12.2026, offene Zeilen in Abschnitt E): `docs/t14-da
 
 - **E4.1** (Matthias 22.12.2026): Verschiedene Meister in 10 Saisons **3–6** (statt ≥ 4). DEL hatte 3 in 9 Saisons, DEL2 6; 3 ist in Ordnung.
 - **E4.2** (Matthias 22.12.2026): Schlusslicht **≥ 0,7 Punkte je Spiel in 7 von 10 Saisons** (statt immer ≥ 0,8). Die DEL hat immer wieder ein abgeschlagenes Schlusslicht (2025/26: 0,50).
+- **E4.3** (Matthias 22.12.2026): Das Ziel aus E4.1 gilt **nur für Liga 1**; Liga 2 und 3 ohne Ziel, weil der Meister dort aufsteigt und den Titel nicht verteidigen kann.
 
 ---
 
