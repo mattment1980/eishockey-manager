@@ -19,3 +19,6 @@ Laptop 13:38–14:53, Code c814113 (Ordner `hm-t14l3-875d84d` überschrieben), 8
 - **Vollvergleich gelesen.** Mit gegen ohne KI echt und relevant: Auslastung L2 +3,4, L3 +4,6 Pp; Konto (Median, % Umsatz) L2 −3,7, L3 −3,4; Überschuss L3 3,5 → 2,3 % (grün); rote Frische L2 5,3, L3 6,9 % (Kurzlager/Termine, bekannt). Ohne KI gegen Lauf 3: 10 Ampelwechsel, alle knapp an der Bandgrenze, nichts mit Bezug zu den Fans außer Überschuss L3 3,4 → 3,5.
 
 **Nicht geprüft:** Ursache und Wirkung zwischen Finanzen und Krise (Stufe steht auch in der Formel); Abfindungen im Sommer; Wirkung einzelner Neuerungen für sich; Anzeige und Texte.
+
+## Wirtschaft: Krisenvereine gegen übrige (Frage von Matthias, 15:08; `geld-krisenvereine.txt`)
+Konto (Median, % Umsatz) in der Saison **vor** der Krise 20/12/5 gegen 26/20/14 (L1/L2/L3), Krisensaison 19/9/3 gegen 29/21/13; Eskalationsstufe ≥ 1 davor 3/38/62 % gegen 1/7/29 %. Umsatz im Folgejahr (gleiche Liga) −6,0/−4,1/−3,4 % gegen +2,4/+0,6/+1,3 %, Auslastung in der Krise −4,1/−1,4/−1,5 Pp. Gehalt/Rahmen gleich (84 gegen 86 %). Unterschied bleibt auch im unteren Tabellendrittel (Stufe ≥ 1 davor 47 gegen 18 %).

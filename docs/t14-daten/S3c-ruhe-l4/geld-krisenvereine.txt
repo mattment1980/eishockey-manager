@@ -1,0 +1,55 @@
+=== Liga alle
+Krise n 228
+   davor  Konto   8.0% (neg 13%) Erg  -2.2% (neg 64%) Geh/Rahmen  87% Stufe>=1 45% >=2 17% Ausl 77%
+   Krise  Konto   4.6% (neg 23%) Erg  -3.4% (neg 72%) Geh/Rahmen  84% Stufe>=1 56% >=2 25% Ausl 73%
+   danach Konto   8.8% (neg 22%) Erg   1.2% (neg 40%) Geh/Rahmen  87% Stufe>=1 42% >=2 20% Ausl 75%
+   Umsatz gg Vorjahr (gleiche Liga) -0.4% | Folgejahr -4.0% | Absteiger 20% | Stärke Folgejahr -0.02 | Umsatz Median 2.62 Mio | Konto Median 101 T€ | Auslastung gg Vorjahr -1.7 Pp
+keine n 2796
+   davor  Konto  19.1% (neg  2%) Erg   1.8% (neg 40%) Geh/Rahmen  87% Stufe>=1 15% >=2  3% Ausl 83%
+   Krise  Konto  19.1% (neg  3%) Erg   1.2% (neg 43%) Geh/Rahmen  86% Stufe>=1 18% >=2  4% Ausl 85%
+   danach Konto  20.9% (neg  4%) Erg   1.9% (neg 40%) Geh/Rahmen  84% Stufe>=1 17% >=2  5% Ausl 86%
+   Umsatz gg Vorjahr (gleiche Liga) 2.8% | Folgejahr 1.5% | Absteiger 3% | Stärke Folgejahr +0.10 | Umsatz Median 4.01 Mio | Konto Median 850 T€ | Auslastung gg Vorjahr +1.4 Pp
+=== Liga 1
+Krise n 39
+   davor  Konto  20.2% (neg  3%) Erg  -1.2% (neg 59%) Geh/Rahmen  86% Stufe>=1  3% >=2  0% Ausl 86%
+   Krise  Konto  18.6% (neg  5%) Erg  -3.0% (neg 62%) Geh/Rahmen  83% Stufe>=1 10% >=2  3% Ausl 83%
+   danach Konto  29.9% (neg  9%) Erg   2.1% (neg 24%) Geh/Rahmen  82% Stufe>=1  6% >=2  0% Ausl 80%
+   Umsatz gg Vorjahr (gleiche Liga) -1.3% | Folgejahr -6.0% | Absteiger 42% | Stärke Folgejahr -0.36 | Umsatz Median 11.60 Mio | Konto Median 2103 T€ | Auslastung gg Vorjahr -4.1 Pp
+keine n 745
+   davor  Konto  26.3% (neg  1%) Erg   4.2% (neg 31%) Geh/Rahmen  85% Stufe>=1  1% >=2  0% Ausl 91%
+   Krise  Konto  29.1% (neg  1%) Erg   3.4% (neg 33%) Geh/Rahmen  82% Stufe>=1  1% >=2  0% Ausl 92%
+   danach Konto  32.1% (neg  1%) Erg   4.9% (neg 28%) Geh/Rahmen  80% Stufe>=1  1% >=2  0% Ausl 91%
+   Umsatz gg Vorjahr (gleiche Liga) 3.2% | Folgejahr 2.4% | Absteiger 5% | Stärke Folgejahr +0.03 | Umsatz Median 14.10 Mio | Konto Median 3755 T€ | Auslastung gg Vorjahr +0.4 Pp
+=== Liga 2
+Krise n 50
+   davor  Konto  11.5% (neg 12%) Erg  -1.6% (neg 62%) Geh/Rahmen  89% Stufe>=1 38% >=2  2% Ausl 79%
+   Krise  Konto   8.6% (neg 14%) Erg  -0.7% (neg 54%) Geh/Rahmen  84% Stufe>=1 40% >=2  4% Ausl 73%
+   danach Konto  11.2% (neg 17%) Erg   1.8% (neg 36%) Geh/Rahmen  90% Stufe>=1 29% >=2  5% Ausl 75%
+   Umsatz gg Vorjahr (gleiche Liga) -0.5% | Folgejahr -4.1% | Absteiger 40% | Stärke Folgejahr +0.04 | Umsatz Median 5.48 Mio | Konto Median 369 T€ | Auslastung gg Vorjahr -1.4 Pp
+keine n 734
+   davor  Konto  20.2% (neg  1%) Erg   1.5% (neg 40%) Geh/Rahmen  90% Stufe>=1  7% >=2  0% Ausl 84%
+   Krise  Konto  20.9% (neg  1%) Erg   1.3% (neg 41%) Geh/Rahmen  89% Stufe>=1  6% >=2  0% Ausl 86%
+   danach Konto  21.1% (neg  2%) Erg   1.2% (neg 42%) Geh/Rahmen  88% Stufe>=1  7% >=2  1% Ausl 86%
+   Umsatz gg Vorjahr (gleiche Liga) 2.5% | Folgejahr 0.6% | Absteiger 5% | Stärke Folgejahr +0.12 | Umsatz Median 5.08 Mio | Konto Median 1082 T€ | Auslastung gg Vorjahr +0.9 Pp
+=== Liga 3
+Krise n 139
+   davor  Konto   5.3% (neg 18%) Erg  -2.9% (neg 67%) Geh/Rahmen  87% Stufe>=1 62% >=2 29% Ausl 75%
+   Krise  Konto   2.5% (neg 31%) Erg  -4.7% (neg 81%) Geh/Rahmen  84% Stufe>=1 75% >=2 40% Ausl 72%
+   danach Konto   3.6% (neg 29%) Erg   0.1% (neg 49%) Geh/Rahmen  88% Stufe>=1 65% >=2 37% Ausl 75%
+   Umsatz gg Vorjahr (gleiche Liga) -0.2% | Folgejahr -3.4% | Absteiger 0% | Stärke Folgejahr +0.04 | Umsatz Median 1.65 Mio | Konto Median 39 T€ | Auslastung gg Vorjahr -1.5 Pp
+keine n 1317
+   davor  Konto  14.1% (neg  4%) Erg   0.8% (neg 46%) Geh/Rahmen  86% Stufe>=1 29% >=2  6% Ausl 78%
+   Krise  Konto  12.9% (neg  5%) Erg   0.1% (neg 50%) Geh/Rahmen  86% Stufe>=1 33% >=2  8% Ausl 79%
+   danach Konto  13.7% (neg  7%) Erg   0.7% (neg 45%) Geh/Rahmen  84% Stufe>=1 33% >=2 10% Ausl 81%
+   Umsatz gg Vorjahr (gleiche Liga) 3.0% | Folgejahr 1.3% | Absteiger 0% | Stärke Folgejahr +0.13 | Umsatz Median 2.19 Mio | Konto Median 264 T€ | Auslastung gg Vorjahr +2.1 Pp
+=== nur unteres Drittel
+Krise n 184
+   davor  Konto   7.6% (neg 13%) Erg  -2.5% (neg 68%) Geh/Rahmen  88% Stufe>=1 47% >=2 19% Ausl 78%
+   Krise  Konto   3.8% (neg 26%) Erg  -3.6% (neg 76%) Geh/Rahmen  84% Stufe>=1 60% >=2 30% Ausl 73%
+   danach Konto   7.2% (neg 24%) Erg   1.2% (neg 40%) Geh/Rahmen  88% Stufe>=1 47% >=2 25% Ausl 75%
+   Umsatz gg Vorjahr (gleiche Liga) -0.5% | Folgejahr -4.1% | Absteiger 27% | Stärke Folgejahr -0.01 | Umsatz Median 2.20 Mio | Konto Median 72 T€ | Auslastung gg Vorjahr -2.2 Pp
+keine n 824
+   davor  Konto  15.4% (neg  3%) Erg  -0.1% (neg 50%) Geh/Rahmen  89% Stufe>=1 18% >=2  4% Ausl 83%
+   Krise  Konto  11.6% (neg  5%) Erg  -2.1% (neg 64%) Geh/Rahmen  87% Stufe>=1 27% >=2  7% Ausl 81%
+   danach Konto  13.7% (neg  6%) Erg   1.0% (neg 42%) Geh/Rahmen  88% Stufe>=1 25% >=2  8% Ausl 83%
+   Umsatz gg Vorjahr (gleiche Liga) 1.9% | Folgejahr -1.1% | Absteiger 10% | Stärke Folgejahr +0.19 | Umsatz Median 3.68 Mio | Konto Median 414 T€ | Auslastung gg Vorjahr -0.5 Pp
