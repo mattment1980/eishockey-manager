@@ -24,6 +24,10 @@ sind fertig und online. Du machst **Schicht 4 – Saison und Liga**.
 - **Für Schicht 4 einsortiert:** O-83 (Scorer-Spitze Liga 1, Kaderverteilung), O-97 (Favoriten L1/L2 etwas zu selten,
   erster Hebel `MOOD.REACT_UP`), A-72 (Meldung Transferfenster auf/zu, für R-1), O-60 (schwächster Verein der Startwelt),
   O-64 (Tabellenrechnung robust), Rest B-25, Zielbild Außenseiter aus P-22.
+- **Vor neuen Läufen nachsehen:** Lauf 4 aus Schicht 3 (`docs/t14-daten/S3c-ruhe-l4/`, mit KI unter `mit-ki/`) enthält
+  schon Saisonzahlen; S3-37 ändert die KI-Welt nicht. Messung zu O-97: `docs/t14-daten/S3d-v4/auswertung.md`.
+- **Gesperrt aus Schicht 3:** `STATE`, `TANK`, `MOOD`, `FORM_EXP`, Kabine, `CALM`. Einzige Ausnahme `MOOD.REACT_UP` nach
+  O-97 (wirkt in allen Ligen, Liga 3 liegt schon oben im Band), nur mit Matthias.
 - **Entschieden:** E4.1 verschiedene Meister in 10 Saisons 3–6; E4.2 Schlusslicht ≥ 0,7 Punkte je Spiel in 7 von 10 Saisons.
 
 ## Auftrag – eins nach dem anderen, jeder Schritt mit Matthias
@@ -48,4 +52,5 @@ sind fertig und online. Du machst **Schicht 4 – Saison und Liga**.
 
 - Deutsch, knapp, einfach, mit Beispiel; Fachbegriffe gerne Englisch.
 - Entscheidungen einzeln nach Schema Situation → Complication → Optionen → Empfehlung, mit anklickbaren Fragen.
+- Nach jedem abgeschlossenen Schritt kurz den Gesamtplan nennen: erledigt, aktueller Punkt, was noch kommt.
 - Keine Parameter nur für eine Liga, keine Hilfsgrößen. Doku nur im Repo; Code nach `main` nur auf „Deploy“.
