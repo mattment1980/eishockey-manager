@@ -69,7 +69,7 @@ export const EVT = {
   AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40, PRESS_GAP: 6,
     // Mäzen ehren
     // (E3.53)
-    HONOR: { CALM: -101, BELOW: 60 },
+    HONOR: { CALM: -30, BELOW: 60 },
   },
   /**
    * P-12 b5b Gegenmittel am Personal: Suspendierung (Moral, Bindung, Beziehung zum Trainer; Freunde rücken ab, Gegner heran;
