@@ -1,0 +1,98 @@
+Welt 14, 4 Saisons, Varianten p7-fans-vorstand, ruhe-grundlinie, ohne-eingriffe; Teile × Umfeld (Ruhe = (Kabine + Führung) × Umfeld)
+Alle Vereinswochen L1              n 1512 | Ruhe +12 = Kabine +4 + Führung +8 (Vorstand +5, Fans +3, Finanzen +0, Mäzen +1) | Vorstand roh 64, Fans roh 54, Stufe 0.00
+Alle Vereinswochen L2              n 1512 | Ruhe +8 = Kabine +5 + Führung +3 (Vorstand -0, Fans +3, Finanzen -0, Mäzen +1) | Vorstand roh 57, Fans roh 54, Stufe 0.05
+Alle Vereinswochen L3              n 2808 | Ruhe -1 = Kabine +4 + Führung -5 (Vorstand -5, Fans +2, Finanzen -2, Mäzen -1) | Vorstand roh 52, Fans roh 51, Stufe 0.28
+
+Kipp-Phasen (Ruhe < −40, ≥ 6 Wochen): 30
+  in der Phase                     n  536 | Ruhe -61 = Kabine -15 + Führung -45 (Vorstand -34, Fans -7, Finanzen -4, Mäzen -4) | Vorstand roh 20, Fans roh 43, Stufe 0.63
+  zum Saisonende                   n   30 | Ruhe -56 = Kabine -13 + Führung -44 (Vorstand -33, Fans -6, Finanzen -4, Mäzen -4) | Vorstand roh 16, Fans roh 43, Stufe 0.70
+  1. Spieltag nächste Saison       n   13 | Ruhe -35 = Kabine -6 + Führung -29 (Vorstand -28, Fans +1, Finanzen -2, Mäzen -7) | Vorstand roh 33, Fans roh 50, Stufe 0.31
+  davon zurück (Ruhe > −10): 1 von 13
+  Einzelfälle (Verein, Saison, Liga, Wochen, Ruhe in der Phase → Ende → nächster Start; Führung / Kabine / Stufe am Start):
+    c-kas                  S2027 L2 24 Wo | -59 → -34 → +1 | Führung +35 (Vorstand +1, Fans +34, Finanzen +0) Kabine -34 Stufe 0 Vorstand roh 61
+    c-wew                  S2029 L2 17 Wo | -61 → -48 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-bna                  S2027 L2 22 Wo | -69 → -73 → -77 | Führung -56 (Vorstand -43, Fans -6, Finanzen -6) Kabine -21 Stufe 1 Vorstand roh 24
+    c-bna                  S2028 L3 36 Wo | -78 → -62 → -61 | Führung -36 (Vorstand -38, Fans +8, Finanzen -6) Kabine -25 Stufe 1 Vorstand roh 28
+    c-bna                  S2029 L3 36 Wo | -76 → -85 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-cri                  S2027 L3 10 Wo | -48 → -36 → -22 | Führung -27 (Vorstand -30, Fans +7, Finanzen -5) Kabine +5 Stufe 1 Vorstand roh 26
+    c-aug                  S2028 L1 18 Wo | -53 → -59 → -17 | Führung -12 (Vorstand -13, Fans +1, Finanzen +0) Kabine -5 Stufe 0 Vorstand roh 49
+    c-aug                  S2029 L1  7 Wo | -50 → -49 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-aug                  S2029 L1 10 Wo | -44 → -49 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-han                  S2029 L2  9 Wo | -44 → -48 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-han                  S2029 L2 19 Wo | -45 → -48 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-tue                  S2027 L2 10 Wo | -56 → -35 → -31 | Führung -27 (Vorstand -30, Fans +3, Finanzen +0) Kabine -4 Stufe 0 Vorstand roh 30
+    c-tue                  S2028 L2 24 Wo | -68 → -66 → -45 | Führung -36 (Vorstand -35, Fans -0, Finanzen +0) Kabine -10 Stufe 0 Vorstand roh 25
+    c-tue                  S2029 L2  8 Wo | -46 → -29 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-bra                  S2028 L3 13 Wo | -55 → -60 → -25 | Führung -26 (Vorstand -16, Fans -10, Finanzen +0) Kabine +2 Stufe 0 Vorstand roh 39
+    c-sch                  S2027 L3 13 Wo | -58 → -59 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-sal                  S2029 L3  7 Wo | -45 → -42 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-lub                  S2029 L3  6 Wo | -44 → -73 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-lub                  S2029 L3 23 Wo | -59 → -73 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-emd                  S2029 L3 33 Wo | -61 → -73 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-fue                  S2029 L2  6 Wo | -43 → -45 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-fue                  S2029 L2 13 Wo | -45 → -45 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-lle                  S2027 L3 12 Wo | -56 → -69 → -28 | Führung -37 (Vorstand -36, Fans -1, Finanzen +0) Kabine +9 Stufe 0 Vorstand roh 30
+    c-pei                  S2027 L3 33 Wo | -68 → -70 → -42 | Führung -36 (Vorstand -32, Fans -4, Finanzen +0) Kabine -6 Stufe 0 Vorstand roh 30
+    c-pei                  S2028 L3 16 Wo | -56 → -34 → -18 | Führung -23 (Vorstand -32, Fans +9, Finanzen +0) Kabine +5 Stufe 0 Vorstand roh 30
+    c-erd                  S2028 L3 23 Wo | -47 → -51 → -31 | Führung -48 (Vorstand -26, Fans -15, Finanzen +0) Kabine +16 Stufe 0 Vorstand roh 28
+    c-mit                  S2028 L3 34 Wo | -76 → -88 → -56 | Führung -47 (Vorstand -35, Fans -6, Finanzen -6) Kabine -9 Stufe 1 Vorstand roh 27
+    c-mit                  S2029 L3 15 Wo | -46 → -44 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-wal                  S2029 L3 15 Wo | -67 → -72 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-sel                  S2028 L3 24 Wo | -61 → -66 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+
+Euphorie-Phasen (Ruhe > +40, ≥ 6 Wochen): 48, davon ≥ 20 Wochen: 20
+  lange (≥ 20 Wo) in der Phase     n  567 | Ruhe +68 = Kabine +20 + Führung +49 (Vorstand +35, Fans +13, Finanzen +0, Mäzen +4) | Vorstand roh 92, Fans roh 62, Stufe 0.00
+  kurze (6–19 Wo) in der Phase     n  288 | Ruhe +49 = Kabine +15 + Führung +35 (Vorstand +23, Fans +12, Finanzen -0, Mäzen +1) | Vorstand roh 82, Fans roh 61, Stufe 0.02
+  lange: zum Saisonende            n   20 | Ruhe +74 = Kabine +19 + Führung +57 (Vorstand +40, Fans +16, Finanzen +0, Mäzen +4) | Vorstand roh 97, Fans roh 65, Stufe 0.00
+  Länge der langen Phasen (Wochen): 36, 36, 36, 36, 36, 36, 34, 33, 29, 27, 26, 25, 24, 24, 24, 22, 22, 21, 20, 20
+
+Tempo der Teile: mittlere Änderung je Woche (Betrag): calm 3.3 · cabin 1.0 · lead 2.6 · board 0.7 · fans 2.1 · fin 0.1 · backer 0.0
+
+Saisonbilanz des Vorstands (122 Vereins-Saisons): Ø vorher 56, Ø nachher 56, Ø Betrag des Sprungs 7.1, Sprünge über 15: 10
+Sommersprung (1. Spieltag − nach der Bilanz): Ø -0.1; nach der Bilanz unter 30: 28 Vereine, Ø 9 → 31; ab 75: 45 Vereine, Ø 92 → 74
+
+Fanstimmung der Saison (Ø) nach Hauptrundenplatz gegen Stärkerang:
+  L1: ≥ 3 Plätze besser 60 (n 7) · ±2 53 (n 29) · ≥ 3 Plätze schlechter 49 (n 6)
+  L2: ≥ 3 Plätze besser 60 (n 10) · ±2 54 (n 22) · ≥ 3 Plätze schlechter 47 (n 10)
+  L3: ≥ 3 Plätze besser 52 (n 24) · ±2 48 (n 11) · ≥ 3 Plätze schlechter 47 (n 3)
+
+Vorstandsvertrauen nach Quelle, Änderung je Vereins-Saison während der Saison (ohne Bilanz und Sommer):
+  L1: n  42 | Summe -0 = serie 1.0 · platz 1.5 · ueberzogen -0.2 · minus 0.0 · kreditlinie 0.0 · trainer 0.0 · eskalation 0.0 · geldgeber 0.0 · spitze 0.0 · schwer -0.5 · ereignis -2.0 · rest -0.1
+  L2: n  42 | Summe -3 = serie -0.6 · platz 1.0 · ueberzogen -2.7 · minus 0.0 · kreditlinie 0.0 · trainer 0.0 · eskalation 0.0 · geldgeber 0.0 · spitze 0.0 · schwer 1.0 · ereignis -1.4 · rest -0.6
+  L3: n  78 | Summe -4 = serie 0.6 · platz 1.9 · ueberzogen -3.8 · minus 0.0 · kreditlinie 0.0 · trainer 0.0 · eskalation -0.6 · geldgeber 0.0 · spitze 0.0 · schwer -0.6 · ereignis -1.2 · rest -0.0
+  Vereins-Saisons mit Kipp-Phase: n  26 | Summe -26 = serie -9.5 · platz -3.8 · ueberzogen -8.5 · minus 0.0 · kreditlinie 0.0 · trainer 0.0 · eskalation -0.7 · geldgeber 0.0 · spitze 0.0 · schwer -1.4 · ereignis -2.9 · rest 1.1
+  übrige: n 136 | Summe +2 = serie 2.3 · platz 2.6 · ueberzogen -1.4 · minus 0.0 · kreditlinie 0.0 · trainer 0.0 · eskalation -0.2 · geldgeber 0.0 · spitze 0.0 · schwer 0.1 · ereignis -1.2 · rest -0.4
+
+Fanstimmung nach Quelle, Änderung je Vereins-Saison während der Saison:
+  L1: n  42 | Summe -7 = ergebnis 0.9 · daempfer -1.7 · zu50 -12.5 · mitte 0.9 · trainer 0.0 · schwer 0.7 · ereignis 4.3 · heimspiel 0.7 · rest -0.2
+  L2: n  42 | Summe -3 = ergebnis 0.5 · daempfer -0.3 · zu50 -11.4 · mitte -1.4 · trainer 0.0 · schwer -0.5 · ereignis 8.1 · heimspiel 1.4 · rest 0.3
+  L3: n  78 | Summe +2 = ergebnis 1.0 · daempfer 1.1 · zu50 -5.0 · mitte -0.5 · trainer 0.0 · schwer -0.2 · ereignis 5.6 · heimspiel 0.2 · rest 0.0
+  Vereins-Saisons mit Kipp-Phase: n  26 | Summe -2 = ergebnis -15.6 · daempfer 10.1 · zu50 10.8 · mitte -1.8 · trainer 0.0 · schwer -1.4 · ereignis -4.8 · heimspiel 0.8 · rest -0.2
+
+Kabine nach Quelle, Änderung je Vereins-Saison während der Saison (nach Ausgang des Spiels dazwischen):
+  L1: n  42 | Summe -1 = sieg 6.4 · niederlage -10.6 · niederlageOT -2.2 · daempfer -0.7 · kaderwechsel 0.9 · schwer 0.4 · ereignis 5.2
+  L2: n  42 | Summe -0 = sieg 5.7 · niederlage -10.0 · niederlageOT -2.6 · daempfer -0.1 · kaderwechsel 0.8 · schwer -0.0 · ereignis 6.1
+  L3: n  78 | Summe +1 = sieg 5.8 · niederlage -10.2 · niederlageOT -2.4 · daempfer 0.4 · kaderwechsel 1.5 · schwer 0.0 · ereignis 5.5
+  Vereins-Saisons mit Kipp-Phase: n  26 | Summe -4 = sieg 7.0 · niederlage -14.2 · niederlageOT -2.6 · daempfer 2.4 · kaderwechsel 3.4 · schwer 0.0 · ereignis 0.4
+  Sommer (letztes Spiel → erstes Spiel nächste Saison, Ø): L1 +2 · L2 -2 · L3 +1
+
+Gegenmittel der KI bei Kippern (je Vereins-Saison mit Kipp-Phase, ohne Saison 1):
+  Kipp-Saisons 26: mit Trainerwechsel in der Saison 0 · Trainerwechsel im Sommer 0 von 13 · Auflösung Unruhestifter 0 · Pressekonferenzen je Kipp-Saison 0.0
+  Eskalationsstufe zum Saisonende: 0: 16 · 1: 7 · 2: 3 · 3: 0 · 4: 0 | zum nächsten Saisonstart: 0: 9 · 1: 4 · 2: 0 · 3: 0 · 4: 0
+
+Gehalt über dem Rahmen (Spieler + Nebenleistungen + Staff gegen Gehaltsrahmen, ohne Saison 1):
+  L1                             n  42 | Ø 89 % des Rahmens · Monate darüber 6 %, dann Ø 104 % · Vereine darüber 7 %: saisonstart 1 · rahmen 0 · spieler 2 · staff 0 | bei Saisonstart gegen Vorsaison: Rahmen 0 %, Gehälter 13 %
+  L2                             n  42 | Ø 96 % des Rahmens · Monate darüber 27 %, dann Ø 110 % · Vereine darüber 33 %: saisonstart 7 · rahmen 0 · spieler 7 · staff 0 | bei Saisonstart gegen Vorsaison: Rahmen -18 %, Gehälter 1 %
+  L3                             n  78 | Ø 100 % des Rahmens · Monate darüber 45 %, dann Ø 113 % · Vereine darüber 53 %: saisonstart 24 · rahmen 0 · spieler 17 · staff 0 | bei Saisonstart gegen Vorsaison: Rahmen -9 %, Gehälter -4 %
+  Vereins-Saisons mit Kipp-Phase n  26 | Ø 107 % des Rahmens · Monate darüber 58 %, dann Ø 119 % · Vereine darüber 65 %: saisonstart 14 · rahmen 0 · spieler 3 · staff 0 | bei Saisonstart gegen Vorsaison: Rahmen -15 %, Gehälter -4 %
+
+Monate über dem Rahmen nach Deckung (ohne Saison 1):
+  L1: 19 von 321 Monaten darüber, davon ganz durch Anträge gedeckt 11, teilweise 7
+  L2: 88 von 327 Monaten darüber, davon ganz durch Anträge gedeckt 32, teilweise 35
+  L3: 264 von 584 Monaten darüber, davon ganz durch Anträge gedeckt 149, teilweise 40
+
+Schwere Zufallsereignisse (alle Saisons):
+  L1: 16 in 56 Vereins-Saisons = 0.29 je Saison; gut 8, schlecht 8
+  L2: 14 in 56 Vereins-Saisons = 0.25 je Saison; gut 7, schlecht 7
+  L3: 32 in 104 Vereins-Saisons = 0.31 je Saison; gut 15, schlecht 17
+  Kipp-Phase in Saisons mit schlechtem schweren Ereignis: 4 von 30; Kipp-Saisons insgesamt 26

@@ -1,0 +1,34 @@
+Welt 12, 4 Saisons, Varianten p7-fans-vorstand, ruhe-grundlinie, ohne-eingriffe; 8 Kipp-Phasen
+Alle Ligen
+  kipp                       n   223 | Ruhe -64 | Zustand -0.27 Punkte (Moral -0.11, Form -0.14) | Ø Moral 49.2, Form 42.3, Fitness 64.8 | Siege gegen Erwartung -13.53 Pp
+  davor                      n   118 | Ruhe -31 | Zustand -0.08 Punkte (Moral -0.10, Form -0.01) | Ø Moral 51.7, Form 46.4, Fitness 66.1 | Siege gegen Erwartung -14.77 Pp
+  mitte                      n  3858 | Ruhe 0 | Zustand +0.06 Punkte (Moral +0.02, Form +0.01) | Ø Moral 60.3, Form 47.4, Fitness 68.1 | Siege gegen Erwartung -0.53 Pp
+  euphorie                   n   999 | Ruhe 58 | Zustand +0.35 Punkte (Moral +0.18, Form +0.16) | Ø Moral 70.5, Form 53.0, Fitness 68.8 | Siege gegen Erwartung +7.83 Pp
+Liga 1
+  kipp                       n    22 | Ruhe -80 | Zustand -0.50 Punkte (Moral -0.07, Form -0.42) | Ø Moral 54.8, Form 30.9, Fitness 70.9 | Siege gegen Erwartung -27.43 Pp
+  davor                      n    16 | Ruhe -43 | Zustand -0.27 Punkte (Moral +0.00, Form -0.30) | Ø Moral 61.8, Form 35.0, Fitness 70.9 | Siege gegen Erwartung -6.85 Pp
+  mitte                      n   911 | Ruhe 2 | Zustand +0.10 Punkte (Moral +0.06, Form -0.01) | Ø Moral 63.9, Form 45.8, Fitness 72.7 | Siege gegen Erwartung -1.12 Pp
+  euphorie                   n   452 | Ruhe 58 | Zustand +0.38 Punkte (Moral +0.20, Form +0.16) | Ø Moral 71.0, Form 54.2, Fitness 72.4 | Siege gegen Erwartung +6.49 Pp
+Liga 2
+  kipp                       n    40 | Ruhe -51 | Zustand -0.27 Punkte (Moral -0.05, Form -0.16) | Ø Moral 52.7, Form 45.6, Fitness 64.9 | Siege gegen Erwartung -10.12 Pp
+  davor                      n    16 | Ruhe -35 | Zustand -0.14 Punkte (Moral -0.08, Form -0.04) | Ø Moral 51.6, Form 47.4, Fitness 65.6 | Siege gegen Erwartung -11.48 Pp
+  mitte                      n  1079 | Ruhe 1 | Zustand +0.06 Punkte (Moral +0.05, Form -0.02) | Ø Moral 62.6, Form 46.1, Fitness 68.3 | Siege gegen Erwartung +2.11 Pp
+  euphorie                   n   146 | Ruhe 62 | Zustand +0.50 Punkte (Moral +0.19, Form +0.30) | Ø Moral 72.8, Form 57.3, Fitness 67.4 | Siege gegen Erwartung +10.05 Pp
+Liga 3
+  kipp                       n   161 | Ruhe -65 | Zustand -0.24 Punkte (Moral -0.13, Form -0.10) | Ø Moral 47.5, Form 43.0, Fitness 64.0 | Siege gegen Erwartung -12.48 Pp
+  davor                      n    86 | Ruhe -29 | Zustand -0.03 Punkte (Moral -0.12, Form +0.06) | Ø Moral 49.9, Form 48.3, Fitness 65.3 | Siege gegen Erwartung -16.86 Pp
+  mitte                      n  1868 | Ruhe -1 | Zustand +0.05 Punkte (Moral -0.02, Form +0.04) | Ø Moral 57.2, Form 48.9, Fitness 65.8 | Siege gegen Erwartung -1.76 Pp
+  euphorie                   n   401 | Ruhe 56 | Zustand +0.28 Punkte (Moral +0.15, Form +0.12) | Ø Moral 69.2, Form 50.1, Fitness 65.1 | Siege gegen Erwartung +8.54 Pp
+Nach Ruhe-Stufe (alle Ligen)
+  -101 … -60                 n   107 | Ruhe -78 | Zustand -0.43 Punkte (Moral -0.16, Form -0.25) | Ø Moral 45.4, Form 37.0, Fitness 64.8 | Siege gegen Erwartung -15.45 Pp
+  -60 … -40                  n   217 | Ruhe -48 | Zustand -0.14 Punkte (Moral -0.05, Form -0.09) | Ø Moral 54.5, Form 43.6, Fitness 66.1 | Siege gegen Erwartung -3.80 Pp
+  -40 … -20                  n   750 | Ruhe -28 | Zustand -0.06 Punkte (Moral -0.02, Form -0.06) | Ø Moral 56.7, Form 44.2, Fitness 67.2 | Siege gegen Erwartung -5.14 Pp
+  -20 … 0                    n  2248 | Ruhe -9 | Zustand +0.02 Punkte (Moral +0.00, Form -0.00) | Ø Moral 58.8, Form 46.6, Fitness 67.6 | Siege gegen Erwartung +0.13 Pp
+  0 … 20                     n  2529 | Ruhe 10 | Zustand +0.11 Punkte (Moral +0.05, Form +0.03) | Ø Moral 62.0, Form 48.3, Fitness 68.7 | Siege gegen Erwartung -0.18 Pp
+  20 … 40                    n  2190 | Ruhe 29 | Zustand +0.21 Punkte (Moral +0.10, Form +0.08) | Ø Moral 65.5, Form 50.3, Fitness 68.8 | Siege gegen Erwartung +0.39 Pp
+  40 … 60                    n   884 | Ruhe 48 | Zustand +0.27 Punkte (Moral +0.13, Form +0.11) | Ø Moral 67.9, Form 51.4, Fitness 68.9 | Siege gegen Erwartung +3.93 Pp
+  60 … 101                   n   337 | Ruhe 75 | Zustand +0.51 Punkte (Moral +0.23, Form +0.27) | Ø Moral 73.6, Form 56.6, Fitness 69.2 | Siege gegen Erwartung +6.38 Pp
+Bonus-Zustand (Tagesstärke über Nennstärke)
+  Liga 1: Team-Spieltage ≥ +0,3 29.0 % · ≥ +0,6  3.5 % · ≥ +1,0  0.0 % · ≤ −0,3  2.6 % | Vereine je Saison mit ≥ +0,6: 13 von 42 (4.3 je 14) | Phasen 72, Spiele am Stück Median 1, längste 5, ab 5 Spielen 1 | Bonus dabei +0.71 = Moral +0.32, Form +0.30, Fitness und Rest +0.09
+  Liga 2: Team-Spieltage ≥ +0,3 21.4 % · ≥ +0,6  3.0 % · ≥ +1,0  0.6 % · ≤ −0,3  2.9 % | Vereine je Saison mit ≥ +0,6: 9 von 42 (3.0 je 14) | Phasen 38, Spiele am Stück Median 1, längste 29, ab 5 Spielen 3 | Bonus dabei +0.82 = Moral +0.27, Form +0.50, Fitness und Rest +0.05
+  Liga 3: Team-Spieltage ≥ +0,3 15.4 % · ≥ +0,6  0.8 % · ≥ +1,0  0.0 % · ≤ −0,3  2.7 % | Vereine je Saison mit ≥ +0,6: 9 von 78 (1.6 je 14) | Phasen 27, Spiele am Stück Median 1, längste 4, ab 5 Spielen 0 | Bonus dabei +0.71 = Moral +0.31, Form +0.30, Fitness und Rest +0.09
