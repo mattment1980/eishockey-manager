@@ -1,9 +1,9 @@
-# T-14 Schicht 4 – Abdeckungsliste „Saison und Liga“ (Entwurf, 22.12.2026)
+# T-14 Schicht 4 – Abdeckungsliste „Saison und Liga“ (Entscheidungen fertig, Gegenprüfung offen, 22.12.2026)
 
 Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen (Stand `main` b7955143), Bänder aus `saison-del.md`
-(Tabelle, Playoffs, Auf-/Abstieg) und `statistik-del.md` (Scorer). Offene Zeilen („?“) entscheidet Matthias einzeln (Abschnitt E).
+(Tabelle, Playoffs, Auf-/Abstieg) und `statistik-del.md` (Scorer). Alle Zeilen sind entschieden (Abschnitt E, E4.1–E4.9); die Gegenprüfung durch einen zweiten Chat steht aus.
 
-- **Art:** **DEL** = Band aus echter Statistik (Liga 1 = DEL, Liga 2 = DEL2) · **Design** = beschlossenes Ziel · **genau** = Regel, muss immer stimmen · **ohne Ziel** · **?** = Matthias entscheidet, Vorschlag steht dabei.
+- **Art:** **DEL** = Band aus echter Statistik (Liga 1 = DEL, Liga 2 = DEL2) · **Design** = beschlossenes Ziel · **genau** = Regel, muss immer stimmen · **ohne Ziel**.
 - **Heute** = Lauf 4 aus Schicht 3 mit KI (`S3c-ruhe-l4/mit-ki/`, 8 Welten × 8 Saisons), Liga 1 / 2 / 3; „–“ = nicht im Bericht.
 - **Messung:** **B** = steht schon im Bericht · **R** = laut Code aus den Rohdaten eines Welt-Laufs ableitbar, nur Auswertung fehlt · **F** = neuer Messfühler nötig · **S** = Standbild (Startwelt oder gesicherter Stand, ohne Saisonlauf) · **T** = Test am Code.
 
@@ -27,7 +27,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 |---|---|---|---|---|---|---|---|
 | A8 | Serien ab Viertelfinale (best of 7; L3 Achtelfinale best of 5) | `LeagueFormat` (`playoffBestOf`, `crossFirstBestOf`), Stärkekurve | Serie gewinnt der schlechter Platzierte | 20–30 / 22–34 % / wie L2 | DEL / DEL2 / Design (E4.4) | – | R |
 | A9 | Pre-Playoffs (Platz 7–10, best of 3) | `prePlayoffBestOf` | schlechter Platzierter gewinnt | 40–60 % in allen Ligen | DEL / DEL2 / Design (E4.4) | – | R |
-| A10 | Außenseiter mit besserem Zustand (Zielbild P-22) | Zustand (gesperrt) | Anteil gewonnener Serien | ohne Ziel – mit A8 abgedeckt | ? | 54 / 55 / 43 % | B |
+| A10 | Außenseiter mit besserem Zustand (Zielbild P-22) | Zustand (gesperrt) | Anteil gewonnener Serien | ohne Ziel – mit A8 abgedeckt | ohne Ziel (E4.9) | 54 / 55 / 43 % | B |
 | A11 | Meister | Etat, Preisgeld, Stärkekurve; L2/L3: Aufstieg | a) Hauptrunden-Erster wird Meister | 3–6 / 1–4 von 10 / wie L2 | DEL / DEL2 / Design (E4.4) | – | R |
 | | | | b) verschiedene Meister in 10 Saisons | 3–6 / ohne Ziel / ohne Ziel | Design (E4.1, E4.3) | 4,6 / 7,1 / 7,6 (in 8 Saisons) | B, auf 10 Saisons |
 
@@ -47,7 +47,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | A16 | Wechsel nach Ligaformat | `lastPlaceDown`, `playdowns`, `leagueMoves`, `leagueAssignment` | Ligagrößen 14/14/12/14; Wechsel je Saison L1↔L2 1, L2↔L3 1, L3↔Regionalliga 2 (ohne Zwangsabstieg) | genau; weniger nur, wenn niemand eine Lizenz hat | genau | Ligagrößen ohne Befund; Wechsel – | B (Größe), R (Wechsel) |
 | A17 | Neulinge aus der Regionalliga (Rest B-25) | `newcomerClub` (Basis 90 ± 3), `SALARY.NEWCOMER_FIT_SHARE`, `AI_MONEY.CUT_KEEP` | Punkte je Spiel im 1. Jahr; Neulinge mit < 0,3 | Ø ≥ 0,7; Anteil < 0,3 nur Information | Design (E4.5) | – (Coburg 0,40, Bamberg 0,23 unter den Beispielen) | R |
 | A18 | Aufsteiger hält die Klasse | `PROMOTION.PHASE` 35/70 %, Kader im Sommer | Anteil nach dem 1. Jahr | 60–80 / 80–95 % / – | DEL / DEL2 | 69,6 / 85,7 | B |
-| A19 | Durchgereichte Absteiger | `LEAD.RELEGATION_SHARE`, `SQUAD.RELEGATION_CUT`, Abstiegsklauseln | Absteiger steigt im Folgejahr wieder ab bzw. direkt wieder auf | ohne Ziel – Plausibilität: beides kommt vor (DEL2: 1 Durchgereichter) | ? | – | R |
+| A19 | Durchgereichte Absteiger | `LEAD.RELEGATION_SHARE`, `SQUAD.RELEGATION_CUT`, Abstiegsklauseln | Absteiger steigt im Folgejahr wieder ab bzw. direkt wieder auf | ohne Ziel – Plausibilität: beides kommt vor (DEL2: 1 Durchgereichter) | ohne Ziel (E4.9) | – | R |
 | A20 | Zwangsabstieg und Insolvenz | `DEBT`, `restructureFailures` | je Welt und 10 Saisons | ≤ 1 | Design → Schicht 6 | 0 (auch 0 Sanierungsfälle: Mechanismus kommt in 64 Saisons nie vor) | B |
 
 ### A-V Auflagen
@@ -80,8 +80,8 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 
 | # | Ort | Zahl / Aussage | Zeile / Band |
 |---|---|---|---|
-| B1 | Ligen › Tabelle | Punkte, S/SnV/NnV/N, Tore, Tordifferenz, Formstreifen, Zonen | A1–A6; Rechnung genau (A16, A28). Reihenfolge bei Gleichstand: Tordifferenz, dann Tore – ohne Ziel |
-| B2 | Ligen › Playoffs | Baum, Serienstand, Platz, Best-of; Vorschau „nach aktuellem Stand“ | A8, A9, A11; Länge der Serien nicht recherchiert → Vorschlag ohne Ziel |
+| B1 | Ligen › Tabelle | Punkte, S/SnV/NnV/N, Tore, Tordifferenz, Formstreifen, Zonen | A1–A6; Rechnung genau (A16, A28). Reihenfolge bei Gleichstand: Tordifferenz, dann Tore – ohne Ziel (E4.9) |
+| B2 | Ligen › Playoffs | Baum, Serienstand, Platz, Best-of; Vorschau „nach aktuellem Stand“ | A8, A9, A11; Länge der Serien nicht recherchiert → ohne Ziel (E4.9) |
 | B3 | Ligen › Teams, Spieler | Teamstatistik, Scorerlisten | Schicht 2 (A15 für die Spitze); Zuschauerspalten → Schicht 6 |
 | B4 | Spieltag, Kopfzeile | „Spieltag x von y“, Phase, Klassenerhalt / Abgestiegen | A16, A28; **Verdacht C2** |
 | B5 | Saisonende | Meister, Absteiger, Ergebnis des eigenen Vereins, Banner | A11, A16; **Verdacht C2** |
@@ -91,7 +91,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | B9 | Jugend | Mindeststandard mit Erfüllt/Fehlt, Frist | A23 |
 | B10 | Vorstand, Übersicht | Saisonziel, Vertrauen, Ultimatum | A25, A26 |
 | B11 | Finanzen, Markt | Datum der Wechselfrist | A29, A30 |
-| B12 | Saisonrückblick | Auszeichnungen, All-Star-Team, Jahrbuch (Bilanz, längste Siegesserie, höchster Sieg), Platzverlauf | Vorschlag ohne Ziel – folgt aus Tabelle und Statistik |
+| B12 | Saisonrückblick | Auszeichnungen, All-Star-Team, Jahrbuch (Bilanz, längste Siegesserie, höchster Sieg), Platzverlauf | ohne Ziel (E4.9) – folgt aus Tabelle und Statistik |
 | B13 | Kaderplanung | Ausländer über dem Limit der neuen Liga | A16; Regel genau (Dauerprüfung Ausländergrenze) |
 | B14 | Verträge | Titel-, Final- und Playoff-Prämie | A27 |
 
@@ -111,9 +111,9 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 - Wechsel des Kaders beim Auf-/Abstieg, Klauseln, Import-Markt → Schicht 5.
 - Drift der Ligen, Prestige über viele Jahre → Schicht 7. Aussehen von Tabelle und Baum → Schicht 9.
 
-## E Offene Entscheidungen (einzeln mit Matthias)
+## E Entscheidungen (alle getroffen, Matthias 22.12.2026)
 
-| # | Frage | Zeilen | Vorschlag |
+| # | Frage | Zeilen | Entscheidung |
 |---|---|---|---|
 | ✓ E1 | Verschiedene Meister in Liga 2 und 3 | A11b | **entschieden (E4.3, 22.12.2026):** 3–6 nur für Liga 1; Liga 2 und 3 ohne Ziel (C3) |
 | ✓ E2 | Bänder für Liga 3 (keine Recherche) | A1–A6, A8, A9, A11a | **entschieden (E4.4, 22.12.2026):** Bänder der Liga 2 als Designziel, je Staffel gemessen |
@@ -121,7 +121,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | ✓ E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | **entschieden (E4.6, 22.12.2026):** höchstens 1,5 Stärkepunkte unter dem Ligaschnitt; derselbe Verein höchstens in der Hälfte der Welten Letzter der Saison 1 |
 | ✓ E5 | Wie oft Auflagen greifen | A21–A24 | **entschieden (E4.7, 22.12.2026):** 0–2 Meister in 10 Saisons ohne Aufstieg je Liga; Halle und Akademie je Saison und Liga 0–2 Vereine mit Strafe; Prestige-Erwartung ohne Ziel |
 | ✓ E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | **entschieden (E4.8, 22.12.2026):** 40–60 % erreichen ihr Ziel; 5–15 % unter Vertrauen 35 am Saisonende; Chancen-Tabelle auf Rang 1–4 höchstens 5 Prozentpunkte neben der Messung |
-| E7 | Zeilen ohne Ziel | A10, A19, B1 (Gleichstand), B2 (Serienlänge), B12 | ohne Ziel, Plausibilität |
+| ✓ E7 | Zeilen ohne Ziel | A10, A19, B1 (Gleichstand), B2 (Serienlänge), B12 | **entschieden (E4.9, 22.12.2026):** ohne Ziel, nur Plausibilität |
 
 ## F Werkzeuge vor dem ersten Lauf (nach den Entscheidungen)
 

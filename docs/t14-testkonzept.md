@@ -781,7 +781,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 
 ### 8 Entscheidungen
 
-Abdeckungsliste (Entwurf 22.12.2026, offene Zeilen in Abschnitt E): `docs/t14-daten/abdeckung-schicht4.md`.
+Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; ersetzt die Richtwerte in Abschnitt 2): `docs/t14-daten/abdeckung-schicht4.md`.
 
 - **E4.1** (Matthias 22.12.2026): Verschiedene Meister in 10 Saisons **3–6** (statt ≥ 4). DEL hatte 3 in 9 Saisons, DEL2 6; 3 ist in Ordnung.
 - **E4.2** (Matthias 22.12.2026): Schlusslicht **≥ 0,7 Punkte je Spiel in 7 von 10 Saisons** (statt immer ≥ 0,8). Die DEL hat immer wieder ein abgeschlagenes Schlusslicht (2025/26: 0,50).
@@ -791,6 +791,7 @@ Abdeckungsliste (Entwurf 22.12.2026, offene Zeilen in Abschnitt E): `docs/t14-da
 - **E4.6** (Matthias 22.12.2026): **Startwelt (O-60):** der schwächste Verein höchstens 1,5 Stärkepunkte unter dem Ligaschnitt; derselbe Verein höchstens in der Hälfte der Welten Letzter der Saison 1.
 - **E4.7** (Matthias 22.12.2026): **Auflagen selten, aber spürbar:** je Liga steigt in 10 Saisons 0–2 Mal der Meister mangels Lizenz nicht auf; Halle und Akademie je Saison und Liga 0–2 Vereine mit Strafe; Prestige-Erwartung hier ohne Ziel (Eichung Schicht 6/7). Kommt eine Verweigerung nie vor: melden.
 - **E4.8** (Matthias 22.12.2026): **Saisonziel** erreichen 40–60 % der Vereine; **Jobgefahr** (Vertrauen unter 35 am Saisonende) 5–15 % der Vereine; **Chancen-Tabelle der Prämien** auf Stärkerang 1–4 höchstens 5 Prozentpunkte neben der Messung, sonst gemessene Werte eintragen. Eine Änderung der Zielränge wirkt auf Schicht 3 zurück und wird vorher vorgelegt.
+- **E4.9** (Matthias 22.12.2026): **Ohne Ziel, nur Plausibilität:** Außenseiter mit besserem Zustand in Serien, durchgereichte Absteiger, Reihenfolge bei Punktgleichheit, Länge der Playoff-Serien, Auszeichnungen und Jahrbuch.
 
 ---
 
