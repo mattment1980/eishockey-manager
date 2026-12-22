@@ -27,7 +27,7 @@ export const EVT = {
   /** KI-Vereine: Anteil der Zufallsereignisse, in denen sie die Standardantwort wählen (sonst eine andere) */
   AI_FALLBACK: 0.5,
   /** KI-Vereine: Wahrscheinlichkeit für einen Termin ohne besonderen Anlass */
-  AI_TERMIN_CHANCE: 0.1,
+  AI_TERMIN_CHANCE: 0,
   /**
    * KI-Vereine: Termine aus der Lage. Mannschaftsbesprechung ab TALK_STREAK Niederlagen in Folge (2–6), aufbauend unter Ø Moral TALK_SOFT_BELOW,
    * sonst fordernd (35–60); Teamabend unter Ø Moral EVENING_BELOW (30–55); Autogrammstunde unter Fanstimmung AUTOGRAPH_BELOW (25–50)
