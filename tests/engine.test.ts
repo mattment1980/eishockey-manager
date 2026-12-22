@@ -269,14 +269,12 @@ describe('Anspruch des Spiels an die Fitness (T-14 S3 E3.38)', () => {
     const { LAB } = await import('@ehm/data');
     const { fitnessDemand, readiness } = await import('@ehm/core');
     const c = { fitness: 66, form: 50, morale: 60 };
-    expect(fitnessDemand(8)).toBe(0);
-    const undo = LAB.applyParams({ 'STATE.DEMAND_ON': true });
-    try {
-      expect(fitnessDemand(12)).toBe(0);
-      expect(fitnessDemand(8)).toBeCloseTo(-6, 9);
-      expect(readiness({ ...c, demand: fitnessDemand(8) })).toBeCloseTo(readiness({ ...c, fitness: 72 }), 9);
-      expect(readiness({ ...c, demand: fitnessDemand(8) })).toBeGreaterThan(readiness(c));
-    } finally { undo(); }
+    expect(fitnessDemand(12)).toBe(0);
+    expect(fitnessDemand(8)).toBeCloseTo(-6, 9);
+    expect(readiness({ ...c, demand: fitnessDemand(8) })).toBeCloseTo(readiness({ ...c, fitness: 72 }), 9);
+    expect(readiness({ ...c, demand: fitnessDemand(8) })).toBeGreaterThan(readiness(c));
+    const undo = LAB.applyParams({ 'STATE.DEMAND_ON': false });
+    try { expect(fitnessDemand(8)).toBe(0); } finally { undo(); }
   });
 });
 
@@ -288,8 +286,8 @@ describe('Zustand in Punkten (T-14 S3 E3.39)', () => {
     const p = w.players.find((x) => x.position !== 'G' && x.contract)!;
     const top = { ...p, condition: { ...p.condition, morale: 85 } };
     const gain = (base: number) => effectiveRating(top, base) - effectiveRating({ ...p, condition: { ...p.condition, morale: 60 } }, base);
-    expect(gain(80) / gain(120)).toBeCloseTo(80 / 120, 6);
-    const undo = LAB.applyParams({ 'STATE.ABS_REF': 120 });
-    try { expect(gain(80)).toBeCloseTo(gain(120), 9); } finally { undo(); }
+    expect(gain(80)).toBeCloseTo(gain(120), 9);
+    const undo = LAB.applyParams({ 'STATE.ABS_REF': 0 });
+    try { expect(gain(80) / gain(120)).toBeCloseTo(80 / 120, 6); } finally { undo(); }
   });
 });

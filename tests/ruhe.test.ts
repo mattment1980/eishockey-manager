@@ -38,9 +38,10 @@ describe('Serien des Vorstands (E3.46)', () => {
       const start = setClub(w, id, (c) => ({ ...c, boardConfidence: 50 }));
       return boardAfterGames(start, [last]).clubs.find((c) => c.id === id)!.boardConfidence - 50;
     };
+    params({ 'BOARD_STREAK.EXPECT': false });
     expect(at(3, true)).toBe(0);
     expect(at(3, false)).toBeLessThan(0);
-    params({ 'BOARD_STREAK.EXPECT': true });
+    undo!(); undo = null;
     const up = at(3, true), down = at(3, false);
     expect(up).toBeGreaterThan(0);
     expect(down).toBeLessThan(0);
@@ -66,8 +67,9 @@ describe('Dämpfer an den Rändern (E3.47)', () => {
     const id = anyClub();
     const lose = streakWorld(id, 2, false), win = streakWorld(id, 2, true), one = streakWorld(id, 1, false);
     const f = (x: { w: World; last: Fixture }, v: number) => damperOf(mood(x.w, id, v), [x.last]).get(id) ?? 1;
+    params({ 'DAMPER.MAX': 1 });
     expect(f(lose, 100)).toBe(1);
-    params({ 'DAMPER.MAX': 3 });
+    undo!(); undo = null;
     expect(calmOf(mood(lose.w, id, 100), id)).toBeGreaterThan(CONFIG.DAMPER.FROM);
     expect(calmOf(mood(win.w, id, 0), id)).toBeLessThan(-CONFIG.DAMPER.FROM);
     expect(f(lose, 100)).toBeGreaterThan(1.5);
@@ -79,7 +81,6 @@ describe('Dämpfer an den Rändern (E3.47)', () => {
   });
 
   it('verstärkt die Wirkung des Ergebnisses auf die Fans', () => {
-    params({ 'FANS_T14.ON': true });
     const id = anyClub();
     const { w, last } = streakWorld(id, 2, false);
     const start = mood(w, id, 90);
@@ -95,8 +96,9 @@ describe('Gehaltsplanung der KI (E3.45)', () => {
     const c0 = w.clubs.find((c) => c.matchplan && c.lead)!;
     const pay = payrollOf(w, c0.id), sum = pay.players + pay.perks + pay.staff;
     const club = (frame: number, approved: number): Club => ({ ...c0, finances: { ...c0.finances, salaryBudget: frame }, lead: { ...c0.lead!, approved } });
+    params({ 'PLAN.APPROVED_FREE': false });
     expect(frameUse(w, club(sum / 1.1, sum))).toBeCloseTo(1.1, 5);
-    params({ 'PLAN.APPROVED_FREE': true });
+    undo!(); undo = null;
     expect(frameUse(w, club(sum / 1.1, sum))).toBeCloseTo(1, 5);
     expect(frameUse(w, club(sum / 1.1, sum / 22))).toBeCloseTo(1.05, 5);
     expect(frameUse(w, club(sum * 2, sum))).toBeCloseTo(0.5, 5); // unter dem Rahmen ändert die Bewilligung nichts
@@ -109,8 +111,10 @@ describe('Gehaltsplanung der KI (E3.45)', () => {
     const to = w0.clubs.find((c) => c.matchplan && c.lead && level(c.leagueId) === 2)!.leagueId;
     const w = { ...w0, clubs: w0.clubs.map((c) => (c.id === c0.id ? { ...c, leagueId: to } : c)) };
     const next = () => expectedFrameNext(w, w.clubs.find((c) => c.id === c0.id)!, c0.finances.balance);
-    const old = expectedFrameNext(w0, c0, c0.finances.balance), without = next();
-    params({ 'SQUAD.FRAME_FOR_MIN': true });
+    const old = expectedFrameNext(w0, c0, c0.finances.balance);
+    params({ 'SQUAD.FRAME_FOR_MIN': false });
+    const without = next();
+    undo!(); undo = null;
     expect(next()).toBeGreaterThan(without);
     expect(next()).toBeLessThan(old);
     expect(next()).toBeGreaterThan(old * 0.3);
@@ -118,7 +122,6 @@ describe('Gehaltsplanung der KI (E3.45)', () => {
 
   it('Gehalt bei Abstieg: nur mit spielender Liga darunter und nur in Verträgen über den Saisonwechsel', () => {
     const w = startWorld(2026);
-    params({ 'SQUAD.RELEGATION_CUT': [0.1, 0.2, 0.3] });
     const level = (c: Club) => w.leagues.find((l) => l.id === c.leagueId)!.level;
     const bottom = Math.max(...w.leagues.filter((l) => l.playable).map((l) => l.level));
     const top = w.clubs.find((c) => c.matchplan && c.lead && level(c) === 1)!, low = w.clubs.find((c) => c.matchplan && c.lead && level(c) === bottom)!;
@@ -187,8 +190,9 @@ describe('Zufallsereignisse mit Schweregrad (E3.49)', () => {
       }
       return { good, bad };
     };
+    params({ 'GRADES_T14.ON': false });
     expect(count()).toEqual({ good: 0, bad: 0 });
-    params({ 'GRADES_T14.ON': true, 'GRADES_T14.SEVERE_PER_MONTH': 1 });
+    undo!(); params({ 'GRADES_T14.SEVERE_PER_MONTH': 1 });
     const { good, bad } = count();
     expect((good + bad) / 700).toBeGreaterThan(0.18);
     expect((good + bad) / 700).toBeLessThan(0.28); // 1 je Monat ≈ 0,23 je Woche
@@ -200,9 +204,9 @@ describe('Zufallsereignisse mit Schweregrad (E3.49)', () => {
     const w = startWorld(2026), c = w.clubs.find((x) => x.matchplan)!;
     const ctx = eventCtx(w, c.id, w.date), def = RANDOM_EVENTS.find((d) => d.id === 'choreo')!;
     const fans = () => def.options[0].resolve(ctx).effects.find((e) => e.kind === 'fans') as { amount: number };
-    params({ 'LAGE.STRENGTH': 2 });
+    params({ 'LAGE.STRENGTH': 2, 'GRADES_T14.ON': false });
     expect(fans().amount).toBeCloseTo(10, 5);
-    undo!(); params({ 'LAGE.STRENGTH': 2, 'GRADES_T14.ON': true });
+    undo!(); params({ 'LAGE.STRENGTH': 2 });
     expect(fans().amount).toBeCloseTo(5, 5);
   });
 });

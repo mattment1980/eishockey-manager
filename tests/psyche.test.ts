@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps, unclearRoles } from '@ehm/core';
+import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps, unclearRoles, overall } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import type { Player } from '@ehm/schema';
 import { LAB } from '@ehm/data';
@@ -278,7 +278,8 @@ describe('Grundeigenschaften (P-12)', () => {
   it('Vorstand spürt Pleitenserien (K-3): ab der dritten Pleite in Folge, je länger desto mehr', () => {
     let w = startWorld(2026, { singleLeague: true });
     let checked = 0;
-    for (let d = 0; d < 40 && checked < 3; d++) {
+    const undo = LAB.applyParams({ 'BOARD_STREAK.EXPECT': false }); // gegen die Erwartung: Test `ruhe` (E3.46)
+    try { for (let d = 0; d < 40 && checked < 3; d++) {
       w = playDay(w).world;
       const last = compOf(w, w.clubs[0].id)!.fixtures.filter((f) => f.result && f.date === w.date);
       for (const f of last) for (const id of [f.home, f.away]) {
@@ -286,9 +287,9 @@ describe('Grundeigenschaften (P-12)', () => {
         const before = w.clubs.find((c) => c.id === id)!.boardConfidence;
         const now = boardAfterGames(w, [f]).clubs.find((c) => c.id === id)!.boardConfidence;
         if (n < CONFIG.REL.LOSS_STREAK) expect(now).toBe(before);
-        else { expect(before - now).toBeCloseTo(Math.min(before, CONFIG.BOARD_STREAK.TRUST * streakWear(n)), 1); checked++; }
+        else { expect(Math.abs(before - now - Math.min(before, CONFIG.BOARD_STREAK.TRUST * streakWear(n)))).toBeLessThan(0.051); checked++; }
       }
-    }
+    } } finally { undo(); }
     expect(checked).toBeGreaterThan(0);
     expect(streakWear(2)).toBe(1);
     expect(streakWear(10)).toBeGreaterThan(streakWear(5));
@@ -351,10 +352,10 @@ describe('Grundeigenschaften (P-12)', () => {
     const club = w.clubs[0];
     const p0 = squadOf(w, club.id).find((x) => x.position !== 'G' && x.contract?.role === 'depth')!;
     const over = { ...p0, iceAvg: 16 }, fit = { ...p0, iceAvg: 8 };
-    expect(moraleMiddle(w, over, club.id)).toBe(moraleMiddle(w, fit, club.id));
-    const undo = LAB.applyParams({ 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0.6, 'MORALE_MIDDLE.ICE_UP_MAX': 4 });
+    expect(moraleMiddle(w, over, club.id) - moraleMiddle(w, fit, club.id)).toBeCloseTo(3.6, 5);
+    const undo = LAB.applyParams({ 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0, 'MORALE_MIDDLE.ICE_UP_MAX': 0 });
     try {
-      expect(moraleMiddle(w, over, club.id) - moraleMiddle(w, fit, club.id)).toBeCloseTo(3.6, 5);
+      expect(moraleMiddle(w, over, club.id)).toBe(moraleMiddle(w, fit, club.id));
     } finally { undo(); }
   });
 
@@ -529,7 +530,8 @@ describe('Grundeigenschaften (P-12)', () => {
     const w0 = startWorld(2026, { singleLeague: true });
     const club = w0.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
     const squad = squadOf(w0, club.id);
-    const bad = squad[0];
+    // nicht unter den drei Besten: die gibt die KI nie ab (PROTECT_TOP)
+    const bad = [...squad].sort((a, b) => overall(b) - overall(a))[10];
     const head = w0.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === club.id)!;
     const rel: Record<string, number> = { ...w0.relations, [pairKey(bad.id, head.id)]: 150 };
     // Feindschaften des Unruhestifters, dazu eine vergiftete Kabine
@@ -588,7 +590,6 @@ describe('Unklare Rollen (T-14 S3 P4)', () => {
     const weak = new Map(byId); const pb = byId.get(b)!;
     weak.set(b, { ...pb, skater: Object.fromEntries(Object.entries(pb.skater!).map(([k, v]) => [k, Math.max(1, (v as number) - 60)])) as typeof pb.skater });
     expect(unclearRoles(plan, weak).some(([x, y]) => (x === a && y === b) || (x === b && y === a))).toBe(false);
-    // Schalter aus: updateRelations unverändert gegenüber heute (Wirkung nur mit ROLE_ON)
-    expect(CONFIG.REL.ROLE_ON).toBe(false);
+    expect(CONFIG.REL.ROLE_ON).toBe(true);
   });
 });

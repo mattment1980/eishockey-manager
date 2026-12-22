@@ -51,7 +51,7 @@ describe('Zustand zu Spielbeginn (P-22 Schritt 1)', () => {
 
   it('Anzeige „aktuell“ und Engine nutzen dieselbe Quelle', () => {
     const p = world.players.find((x) => x.position === 'C')!;
-    expect(effectiveRating({ ...p, condition: withFitness({ ...p.condition, morale: top.morale, form: top.form }, top.fitness) }, 100)).toBeCloseTo(100 * stateFactor(top), 10);
+    expect(effectiveRating({ ...p, condition: withFitness({ ...p.condition, morale: top.morale, form: top.form }, top.fitness) }, 100)).toBeCloseTo(100 + CONFIG.STATE.ABS_REF * (stateFactor(top) - 1), 10); // Zuschlag in Punkten (E3.39)
     const g = world.players.find((x) => x.position === 'G')!;
     // Torhüter: Grundwert + Verschiebung der Tagesform in Punkten, so wie sie in der Torchance wirkt (÷ K_G je 20 Punkte)
     expect(effectiveRating({ ...g, condition: { ...g.condition, form: 70 } }, 100)).toBeCloseTo(100 + (goalieShift({ fitness: fitnessOf(g.condition), morale: g.condition.morale, form: 70 }) * 20) / CONFIG.K08.K_G, 10);

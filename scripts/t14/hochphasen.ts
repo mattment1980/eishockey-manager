@@ -63,8 +63,7 @@ if (mode === 'spiel') {
     { name: 'A + B', trust: 1, damp: 3 },
     { name: 'C Sieg bringt weniger, je voller', trust: 1.5, fade: true },
   ];
-  const D = LAB.VARIANTEN['ruhe-grundlinie'].params as Record<string, number>, from = CF.DAMPER.FROM, full = CF.DAMPER.FULL, L = CF.REL.LOSS_STREAK, pull = CF.BOARD_T14.SUMMER_PULL;
-  if (D['DAMPER.MAX'] !== 3) console.error('Hinweis: Dämpfer der Variante ist nicht 3');
+  const from = CF.DAMPER.FROM, full = CF.DAMPER.FULL, L = CF.REL.LOSS_STREAK, pull = CF.BOARD_T14.SUMMER_PULL;
   const recs = args.map((a) => JSON.parse(readFileSync(a, 'utf8')) as Rec);
   const stepOf = (r: Rule, g: NonNullable<Ev['game']>, calm: number, b: number) => {
     const n = Math.max(g.won, g.lost);

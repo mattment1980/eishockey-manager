@@ -7,7 +7,7 @@ import { overall, toDisplay1, contractCost, clubOf, expectedFrameNext, levelOfCl
 import { LAB, advanceOffseason, generateWorld } from '@ehm/data';
 import type { World } from '@ehm/schema';
 const [seed, seasons] = process.argv.slice(2).map(Number);
-LAB.applyParams(Object.assign({}, ...['p7-fans-vorstand', 'ruhe-grundlinie', 'ohne-eingriffe'].map((v) => LAB.VARIANTEN[v].params), process.env.ALT ? { 'SQUAD.FRAME_FOR_MIN': false } : {}));
+LAB.applyParams(Object.assign({}, ...['ohne-eingriffe'].map((v) => LAB.VARIANTEN[v].params), process.env.ALT ? { 'SQUAD.FRAME_FOR_MIN': false } : {}));
 let w: World = generateWorld(seed);
 type C = NonNullable<World['players'][number]['contract']>;
 /** Verträge des Vereins für Saison S, je Spieler */

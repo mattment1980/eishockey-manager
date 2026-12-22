@@ -63,7 +63,7 @@ export const STATE = {
   /**
    * Torhüter (Befund T-1, Matthias 12.12.2026, Konzept 6): Bereitschaft und Form verschieben seine Tagesform im Exponenten der
    * Torchance, nicht seine Werte. Tagesform = Zufall (σ G_DAYFORM_SD, einmal je Spiel) + G_FORM_SHIFT × Formskala + G_READY_SHIFT × Bereitschaft.
-   * Umrechnung für Anzeige und Schätzung: 0,1 Tagesform ≈ 0,1 × 20 / K08.K_G ≈ 29 Torhüterpunkte (≈ 2,9 in der Anzeige).
+   * Umrechnung für Anzeige und Schätzung: 0,1 Tagesform = 0,1 × 20 / K08.K_G = 20 Torhüterpunkte (≈ 2 in der Anzeige).
    * Ziel: Torhüter top gegen normal ≈ 0,25 Stärkepunkte der Mannschaft. Startwerte für das Testprotokoll.
    */
   G_READY_W_MORALE: 0.5,

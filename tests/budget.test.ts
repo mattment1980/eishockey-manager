@@ -208,8 +208,8 @@ describe('T-14: Neubewertung des Vorstands im Sommer (E3.43) und Pleitenserie nu
       if (i < 0) return f;
       return { ...f, result: { ...f.result!, decidedIn: i === 2 ? 'OT' as const : 'REG' as const, score: (f.home === id ? [1, 2] : [2, 1]) as [number, number] } };
     }) })) };
-    expect(losingStreak(w, id)).toBeGreaterThanOrEqual(4);
-    const REL = CONFIG.REL as { STREAK_REG_ONLY: boolean }; const old = REL.STREAK_REG_ONLY; REL.STREAK_REG_ONLY = true;
-    try { expect(losingStreak(w, id)).toBe(1); } finally { REL.STREAK_REG_ONLY = old; }
+    expect(losingStreak(w, id)).toBe(1);
+    const REL = CONFIG.REL as { STREAK_REG_ONLY: boolean }; const old = REL.STREAK_REG_ONLY; REL.STREAK_REG_ONLY = false;
+    try { expect(losingStreak(w, id)).toBeGreaterThanOrEqual(4); } finally { REL.STREAK_REG_ONLY = old; }
   });
 });

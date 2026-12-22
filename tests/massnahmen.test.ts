@@ -1,5 +1,5 @@
 /** KI-Maßnahmen gegen die Krise (T-14 E3.53): Trainerwechsel, Unruhestifter, Kapitän, Mäzen, Aktionen für den Vorstand */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
 import {
   CONFIG, addDays, aiCaptains, aiCoachChanges, aiCoachSummer, aiAction, aiCrisisActions, aiReleaseTroublemakers, cabinMood, calmOf, compOf, fixturesOfClub, leagueCoachSkill, coachSkill, goalMid, regularTableOf, mondayOf, overall, pairKey, planAiTermine,
@@ -10,7 +10,6 @@ import { startWorld } from './fixtures.ts';
 
 let undo: (() => void)[] = [];
 const params = (p: Record<string, unknown>) => undo.push(LAB.applyParams(p as never));
-beforeEach(() => { params(LAB.VARIANTEN['fans-ziel'].params); params(LAB.VARIANTEN['ki-massnahmen'].params); });
 afterEach(() => { for (const u of undo.reverse()) u(); undo = []; });
 
 const setClub = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
@@ -102,7 +101,8 @@ describe('Trainerwechsel', () => {
 
   it('20 freie Cheftrainer über alle Klassen, der übrige Staff bleibt gleich', () => {
     const free = (w: World) => w.staff.filter((s) => s.role === 'headCoach' && !s.contract);
-    const many = generateWorld(2031, { singleLeague: true }); undo.pop()!(); // ohne ki-massnahmen
+    const many = generateWorld(2031, { singleLeague: true });
+    params({ 'STAFF_POOL.HEAD_COACHES': 4 }); // wie vor E3.55
     const few = generateWorld(2031, { singleLeague: true });
     expect(free(many).length).toBe(20); expect(free(few).length).toBe(4);
     const xs = free(many).map(coachSkill); expect(Math.min(...xs)).toBeLessThan(6); expect(Math.max(...xs)).toBeGreaterThan(12);

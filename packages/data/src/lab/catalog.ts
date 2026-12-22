@@ -17,7 +17,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Spiel', 'K08.D_SHOOT_IN', 'Verteidiger schießt außerhalb der Linie', 0, 1, 0.05, 'Gewicht des Verteidigers bei der Schützenwahl, wenn nicht über die blaue Linie gespielt wird (T-14 E2.37)'),
   P('Spiel', 'K08.ENTRY_CHAIN', 'Ballkette für Vorlagen', 1, 2, 1, 'So viele Spieler vor Einstieg/Pass bleiben für Vorlagen in der Kette (T-14 E2.37)'),
   P('Spiel', 'K08.BLOCK', 'Grundchance Block', 0.08, 0.2, 0.005, 'Grundchance, dass ein Schuss geblockt wird (T-14 E2.36)'),
-  P('Spiel', 'K08.K_G', 'Schütze gegen Torhüter', 0.04, 0.08, 0.0025, 'Gewicht von Schütze gegen Torhüter; steuert die Stärkekurve (P-26 E15)'),
+  P('Spiel', 'K08.K_G', 'Torhüterzustand in Punkten (Anzeige)', 0.04, 0.15, 0.0025, 'Umrechnung der Tagesform des Torhüters in Punkte für Anzeige und Schätzung; gleich `DUELS.K_G` halten (E3.21)'),
   P('Spiel', 'K08.PULL1', 'Torhüter raus bei 1 Tor Rückstand (s)', 30, 150, 5, 'Letzte Sekunden, in denen der Trainer bei einem Tor Rückstand den Torhüter zieht (P-26 E14)'),
   P('Spiel', 'K08.PULL2', 'Torhüter raus bei 2–3 Toren Rückstand (s)', 60, 240, 10, 'Letzte Sekunden, in denen der Trainer bei zwei bis drei Toren Rückstand den Torhüter zieht (P-26 E14)'),
   P('Spiel', 'K08.EN_BO', 'Leeres Tor ohne Schuss nach Aufbau', 0, 0.2, 0.01, 'Abkürzung ohne Schuss; 0 = jedes Tor ins leere Tor kommt aus einem Schuss (P-26 E14)'),

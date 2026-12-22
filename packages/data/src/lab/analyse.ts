@@ -165,7 +165,7 @@ export const ZUSTAND_ZIELE: { key: string; label: string; lo: number; hi: number
   { key: 'chemie_top', label: 'Chemie und Eingespieltheit top', lo: 0.17, hi: 0.31, note: 'P-22 0,24 ± 30 %' },
   { key: 'torhueter_top', label: 'Torhüter top', lo: 0.175, hi: 0.325, note: 'P-22 0,25 ± 30 %' },
   { key: 'volltank_basis', label: 'Ohne Tankverbrauch, Zustand neutral (Bezug der Vollen-Tank-Fälle)', lo: -0.15, hi: 0.15, note: 'E3.17: nur Bezug, sollte ≈ 0 sein' },
-  { key: 'torhueter_top_p3', label: 'Torhüter top mit p3-torhueter (E3.20)', lo: 0.175, hi: 0.325, note: 'P-22 0,25 ± 30 %' },
+  { key: 'torhueter_top_p3', label: 'Torhüter top (E3.20)', lo: 0.175, hi: 0.325, note: 'P-22 0,25 ± 30 %' },
   { key: 'fitness_schwach', label: 'Fitness ziemlich platt (52, 20 unter normal)', lo: -0.585, hi: -0.315, note: 'P-22 ≈ 0,45 ± 30 % (L6); Messpunkt 52 statt 62 (E3.33: 62 ist nur etwas schlapp)' },
   { key: 'fitness_schlapp', label: 'Fitness etwas schlapp (62)', lo: -0.33, hi: -0.17, note: 'E3.33: ≈ −0,25, kleine gewollte Wirkung' },
   { key: 'alles_top', label: 'Alles top gegen normal (K3.1 Summe)', lo: 1.1, hi: 1.4, note: 'P-22 E1' },
