@@ -123,6 +123,30 @@ Reihenfolge: 1 Trainerwechsel · 2 Unruhestifter abgeben · 3 Zerstrittene im So
 - KI setzt bei Ruhe unter −30 ein Benefizspiel an (Vorstand +2, Fans +2), sonst einen Kindertag (+1/+2), höchstens bei jedem vierten Heimspiel; ab Eskalationsstufe 2 nur Kindertag. Übrige Aktionen nutzt die KI weiter nicht.
 - Grundlage: Vertrauen +4 hebt 13 % der Krisenwochen über −40.
 
+### Bau E3.53 und Wirkungstabelle für Lauf 3 (22.12.2026, `t14-runde` 875d84d)
+Alle Vorgaben = Spiel unverändert (Fingerabdruck gleich). 190 Tests der betroffenen Bereiche bestanden; `check:full` steht vor dem Merge aus. Variante `ki-massnahmen`.
+
+| Geändert | Wo gelesen | Folge im Spiel | Kennzahl in Lauf 3 |
+|---|---|---|---|
+| `COACH_FIRE.GOAL`, `SUMMER`, `MAX_STAGE` 2 | `club/coachChange.ts`, `data/summerFlow.ts` | mehr Trainerwechsel, Abfindungen, Beziehungen zum Trainer neu | Wechsel je Weg, Abfindungen in der Saison, Krise nach dem Wechsel |
+| `COACH_CHANGE.TRUST_SHARE` | `flow/personnel.ts` (auch Manager) | Vertrauen steigt → Ruhe, Druck auf die Moral, Mäzen, Konzerngeld | Vorstand, erholt zum Saisonstart |
+| `TROUBLE` 2 Feinde | `team/cabin.ts` → Auflösung, keine Verlängerung, Freigabewunsch, Kabinengrafik | mehr Unruhestifter, mehr Abgänge | Unruhestifter (Ziel höchstens 2), Trennungen, Kaderstärke, Marktzeilen |
+| `TROUBLE_RELEASE` (−10, Stufe 1, 3 geschützt) | `club/troubleRelease.ts`, `club/marketAi.ts`, `flow/lageEvents.ts` | Kabine steigt, Kader dünner, Abfindung | Trennungen, Gründe des Scheiterns, Abfindungen |
+| `CABIN.CAPTAIN_W` 3 | `team/cabin.ts` | Kapitän hebt oder drückt die Kabine | Wirkung des Kapitäns, Kapitäne unter −1 Punkt, Kabine (±5) |
+| `CAPTAIN_AI` | `flow/captainAi.ts` | Kapitän wirkt in Ereignissen (Streit schlichten) und Besprechung | Kapitänswechsel |
+| `EVT.AI_P12.HONOR` | `flow/eventWeek.ts` | Mäzen +15 | Ehrungen, Mäzen unter 60 in Krisenwochen |
+| `ST.AI_CRISIS` | `arena/stadium/demand.ts` → Prognose und Abrechnung | Vorstand +1/+2, Fans +2, weniger Ticketgeld | Aktionen je Saison, Ergebnis der Vereine |
+
+- **Genauer als besprochen:** Der neue Trainer prüft den Kapitän nicht am ersten Tag, sondern nach 6 Wochen – vorher sieht er die Kabine schlechter (vorhandene Regel). Ein zweiter Wechsel binnen 300 Tagen bringt wie bisher −3 Vertrauen statt eines Vorschusses.
+- **Schutz der drei Besten** gilt auch bei Verlängerung und Freigabewunsch.
+- **Führungsqualität** in der Messung: Können des Cheftrainers und Motivation von Psychologe bzw. Co-Trainer, je halb; Drittel je Liga und Saison, um die Mannschaftsstärke bereinigt.
+
+**Vorschlag Lauf 3** (Laptop, 8 Welten × 5 Saisons): ohne KI `p7-fans-vorstand+ruhe-grundlinie+ki-massnahmen+ohne-eingriffe`, mit KI dieselbe Kette ohne `ohne-eingriffe`. Kapitän und neue Definition der Unruhestifter gelten in beiden.
+
+**Erwartungen (vor dem Lauf festgelegt):** Trainerwechsel 1–4 je Liga und Saison; erholt 45–60 % (Ziel 70 % eher verfehlt); Krisen mit KI seltener als ohne, Liga 1 unter 1; Euphorie ab 40 Wochen mit KI über 10 %; gut geführte Vereine mit weniger Krisen, Unterschied unsicher.
+
+**Nicht geprüft:** Abfindungen im Sommer; Anzeige für den Manager (Texte, mehr Markierungen in der Kabinengrafik); Verhalten der Variante über eine ganze Saison (nur Tests einzelner Regeln, kein Probelauf); Durchreichen von Absteigern; ob einzelne Maßnahmen allein wirken (der Lauf misst sie zusammen).
+
 ### Dauer von Euphorie und Krise (22.12.2026)
 - **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
 - **Messung** (Laptop, Welten 11–18 × 5 Saisons, Saison 1 nicht gezählt, `t14-runde` c567420): Spielwochen über den Sommer hinweg; vorher endete jede Phase in der Auswertung am Saisonende. Die Regeln sind auf denselben Ergebnissen nachgerechnet, ohne Rückwirkung auf Moral, Form und Mäzen.
