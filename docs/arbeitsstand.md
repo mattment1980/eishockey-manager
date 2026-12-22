@@ -8,4 +8,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Runde-Chat T-14 | Spiellogik | T-14 | Schicht 4 „Saison und Liga“: Schritt 1 Abdeckungsliste fertig, Schritt 2 Bänder in `analyse.ts` (nur `t14-runde`, noch keine Läufe) | `t14-runde` | 22.12.2026, 20:15 |
+| Runde-Chat T-14 | Spiellogik | T-14 | Schicht 4 „Saison und Liga“: Schritte 1 und 2 fertig (Liste, Bänder und Messfühler auf `t14-runde`), wartet auf Gegenprüfung; noch keine Läufe | `t14-runde` | 22.12.2026, 20:15 |
