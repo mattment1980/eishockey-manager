@@ -134,5 +134,6 @@ In allen Läufen spielt nur die KI. Diese Änderungen wirken auch oder anders be
 - **V3 entschieden (E3.62, Matthias 22.12.2026, 18:14): A** – so lassen. Überschlag aus Lauf 4 mit KI (Vertrauen der ersten Woche der Folgesaison unter 47,5 = vor dem halben Weg zu 60 unter 35, dazu alle Vereine mit Sommerwechsel des Trainers): Ultimatum in ≈ 10 / 23 / 27 % der Vereins-Saisons, danach Zielplatz verfehlt ≈ 5 / 12 / 11 % (eher zu hoch, ohne Playoffs). Wechsel an der Vereinsspitze ist überflüssig → Ausbau in Schicht 11 (A-76). Ultimaten im Endlauf zählen (A-75).
 - **V6 entschieden (E3.63, Matthias 22.12.2026, 18:30): A** – Kondition bleibt, Ziel im März neu 75–79 / 72–76 / 70–74 (um die Werte aus Lauf 4).
 - **V4 läuft:** Labormessung auf dem Laptop seit 18:24 (`t14-v4.log`, Stand 79d24f3); die Einzelziele × 1,5 wurden vor dem Lauf gesetzt.
-- V7–V9, M1: warten auf Entscheidung, einzeln nacheinander.
+- **V7 entschieden (E3.64, Matthias 22.12.2026, 18:43): A** – Frische der Vielspieler bleibt, Ziel neu 85–88 / 82–85 / 81–84 %.
+- V8, V9, M1: warten auf Entscheidung, einzeln nacheinander.
 

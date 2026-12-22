@@ -107,7 +107,7 @@ Stand p7-fans-vorstand+ruhe-grundlinie+fans-ziel+ki-massnahmen: 8 Welten × 8 Sa
 | A25 | P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein (T€) | höchstens 350 | 31,2 🟢 | 32,6 🟢 | 34,4 🟢 | |
 | A22 (K3.14) | Vielspieler: Feldspieler ab 20 Spielen mit Ø Eiszeit über 25 Minuten | höchstens 10 | 2,46 % 🟢 | 2,34 % 🟢 | 1,97 % 🟢 | |
 | A22 | Vielspieler: Zuwachs letzte minus erste gezählte Saison (Pp) | ohne Ziel – „wächst nicht“ (O-59) | -0,80 | -0,14 | -0,19 | |
-| A22 (F12) | Frische der Vielspieler vor dem Spiel, mittleres Personal (Physio und Athletiktrainer 8–14) | 80 bis 82 – P-25 F14, E3.31 | 86,5 % 🔴 | 83,2 % 🟡 | 82,6 % 🟡 | |
+| A22 (F12) | Frische der Vielspieler vor dem Spiel, mittleres Personal (Physio und Athletiktrainer 8–14) | 85 bis 88 / 82 bis 85 / 81 bis 84 – E3.64 (vorher 80–82, P-25 F14), gemessen nach E3.31 | 86,5 % 🟢 | 83,2 % 🟢 | 82,6 % 🟢 | |
 | A22 | Frische der Vielspieler vor dem Spiel, alle Vereine | ohne Ziel – Information: besseres Personal hält frischer (E3.31) | 86,5 % | 83,1 % | 82,0 % | |
 | A32 | Vereine mit Kurzlager je Saison; Lager je Art | ohne Ziel – ohne Ziel (E3.9) | 43 % · team 560 | 42 % · team 545 | 43 % · team 1054 | |
 | A32 | Verletzungen während eines Kurzlagers je Liga und Saison | ohne Ziel – selten | 0,91 | 1,27 | 1,38 | |

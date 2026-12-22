@@ -294,3 +294,7 @@ Bleibt so; Schwelle für das Ultimatum bleibt 35. Der „Wechsel an der Vereinss
 ## E3.63 Kondition im März (Matthias 22.12.2026, 18:30)
 
 Die Kondition bleibt, das Ziel wird um die gemessenen Werte neu gesetzt: 75–79 / 72–76 / 70–74 (vorher 72–76 / 68–72 / 65–69, F20/F40). Grund: Im Spiel wirkt die Fitness am Spieltag, sie liegt im Ziel und am unteren Rand. Schließt die Wiedervorlage E3.29.
+
+## E3.64 Frische der Vielspieler (Matthias 22.12.2026, 18:43)
+
+Bleibt so, Ziel neu je Liga 85–88 / 82–85 / 81–84 % (vorher 80–82 für alle, P-25 F14). Vielspieler sind überall 4,5–5,5 Punkte müder als der Schnitt. Fühlt sich das Durchspielen der Stars in Liga 1 zu leicht an: gezielt lange Eiszeiten über 25 Minuten härter bestrafen (`COND.OVERLOAD_*`).
