@@ -224,8 +224,30 @@ Alle Schalter aus = Spiel unverändert (Fingerabdruck gleich 9a3ec47, ohne das n
 | schwere Ereignisse | – | 0,33 je Verein und Saison, gut = schlecht; selten Auslöser eines Kippers | Rate bzw. Stärke anpassen |
 | übriges Spiel (Vollvergleich) | – | kaum Änderung; Markt und Finanzen leicht | Ursache je Zeile benennen |
 
-## E3.54 Fans bewerten auch Tabellenplatz gegen Saisonziel (Matthias 22.12.2026, 12:18: Weg B; 12:42: Größe bestätigt) – noch nicht gebaut
+## E3.54 Fans bewerten auch Tabellenplatz gegen Saisonziel (Matthias 22.12.2026, 12:18: Weg B; 12:42: Größe bestätigt) – gebaut c814113
 Befund (Stand KI, 648 Vereins-Saisons): Fans messen nur jedes Spiel gegen die Kaderstärke (E3.42). Unter 0,6 Punkten je Spiel Fans Ø 54, kein Verein im Saisonschnitt unter 40; Ereignisse/Termine +18 bis +24 je Saison, Ergebnisse ≈ +1.
 Entschieden: KI-Fan-Aktionen nur mit Anlass (Zufallstermine weg, Fan-Tag im Derby nur bei Fans unter 50); dazu verschiebt der Platz gegen das Saisonziel (`PLAN.GOAL_PLACE`) die Mitte, zu der die Fans zurückpendeln, in beide Richtungen.
 Größe: 4 Punkte je Platz, höchstens ±15, ab dem 10. Spiel; Klassenerhalt mit Platz 13 oder schlechter zählt wie 3 Plätze hinter dem Ziel (dieselbe Grenze wie `COACH_FIRE.GOAL.SURVIVAL_PLACE`). Überschlag mit Endplätzen, ohne Rückwirkungen: `S3c-ruhe-l3/diagnose/fans-saisonziel-rechnung.txt`.
 Die Wirkung der Ergebnisse (E3.42) bleibt unverändert; beides läuft nebeneinander.
+
+## E3.55 Vertrauensvorschuss nach Können, größerer Trainermarkt (Matthias 22.12.2026, 12:58) – gebaut c814113
+- **Vorschuss:** Anteil des Wegs zu 60 = 1/6 + 1/6 je Punkt Können über dem Schnitt der Cheftrainer derselben Ligastufe, 0 bis 1/2; zweiter Wechsel in 3 Jahren die Hälfte, danach nichts. Ersetzt den festen halben Weg (E3.53). Gilt auch für den Manager. Ein zweites Szenario (1/4 ± 1/8) entfällt: Unterschied 2–5 Vertrauenspunkte, nicht messbar.
+- **Markt:** 20 statt 4 freie Cheftrainer, jeden Sommer aufgefüllt. Vorher in 27 % der Fälle kein passender Nachfolger (Rechnung).
+- **Auswahl:** Der Sportdirektor trifft den besten der passenden mit 45–90 % nach Können (Scouting), ohne Sportdirektor Können 0 = 45 %; sonst irgendeiner davon. Spanne alt − 2 bis + 1 bleibt.
+- Echter Trainermarkt: Idee I-66.
+
+### Wirkungstabelle E3.54/E3.55
+| Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| `FANS_T14.GOAL` | `flow/eventWeek.ts goalMid` → `updateMoods` | Fans fallen hinter dem Ziel, steigen davor; damit Ruhe, Zuschauer, Dauerkarten, Sponsoren | Krisentabelle (Fans, Platz), Fans Ø/Streuung, Auslastung, Einnahmen, Ergebnis der Vereine |
+| `EVT.AI_TERMIN_CHANCE` 0 | `flow/eventWeek.ts planAiTermine` | keine Fan-Termine und kein Teamabend ohne Anlass; mehr Training (Termin ersetzt eine Einheit) | Fans Ø, Gegenmittel A17, Fitness (p25) |
+| `ST.AI_ACTIONS.DERBY_BELOW` 50 | `arena/stadium/demand.ts aiAction` → Prognose, Abrechnung | weniger Fan-Tage: Stimmung in der Halle, Heimvorteil, 5 T€ | Fans Ø, Auslastung |
+| `COACH_CHANGE.TRUST` | `flow/personnel.ts newCoachWeek` | Vertrauen nach dem Wechsel, damit Ruhe | neuer Trainer gegen Ligaschnitt, Krise nach dem Wechsel, erholt |
+| `STAFF_POOL.HEAD_COACHES` 20 | `data/generator.ts ensureStaff` (Weltaufbau, Laden, Sommer) | mehr Wechsel gelingen; Manager sieht 20 Trainer | passende Nachfolger, „ohne passenden Nachfolger“, Wechsel je Liga, freie Cheftrainer (Anstieg?) |
+| `COACH_FIRE.DIRECTOR` | `club/coachChange.ts pickCoach` | schwächere Nachfolger ohne guten Sportdirektor | neuer gegen alten Trainer |
+
+**Nicht geprüft:** Liste mit 20 Cheftrainern in der Oberfläche, Texte für den Manager zu Fans und Saisonziel, Bilder und Feeds (A-74); Ligadrift des Trainerkönnens nur über 8 Saisons.
+
+### Prüflauf (kurz) und Lauf 4
+Prüflauf 1 Welt × 8 Saisons, ohne und mit KI (Laptop, 22.12. 13:19): nur ob die Mechanismen greifen, keine Bewertung der Ziele. Greifen sie, folgt Lauf 4 (8 × 8, Ja von Matthias 12:58).
+
