@@ -119,6 +119,10 @@ Reihenfolge: 1 Trainerwechsel · 2 Unruhestifter abgeben · 3 Zerstrittene im So
 **7 „Spiel der Saison“ – entschieden (09:24): bleibt dem Manager vorbehalten, die KI nutzt es nicht**
 - Form +12 für ein Spiel ≈ +0,4 Stärkepunkte (+4 bis +5 Prozentpunkte Siegchance), danach Moral −4 und Frische −5; für Krisen zu wenig.
 
+**8 Fan-Aktionen – entschieden (09:27, Option B: nur die Aktionen, die beim Vorstand wirken)**
+- KI setzt bei Ruhe unter −30 ein Benefizspiel an (Vorstand +2, Fans +2), sonst einen Kindertag (+1/+2), höchstens bei jedem vierten Heimspiel; ab Eskalationsstufe 2 nur Kindertag. Übrige Aktionen nutzt die KI weiter nicht.
+- Grundlage: Vertrauen +4 hebt 13 % der Krisenwochen über −40.
+
 ### Dauer von Euphorie und Krise (22.12.2026)
 - **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
 - **Messung** (Laptop, Welten 11–18 × 5 Saisons, Saison 1 nicht gezählt, `t14-runde` c567420): Spielwochen über den Sommer hinweg; vorher endete jede Phase in der Auswertung am Saisonende. Die Regeln sind auf denselben Ergebnissen nachgerechnet, ohne Rückwirkung auf Moral, Form und Mäzen.
