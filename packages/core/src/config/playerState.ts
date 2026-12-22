@@ -71,12 +71,12 @@ export const STATE = {
   G_READY_MIN_MIX: 0.5,
   /** Verschiebung der Tagesform bei Form-Skala ±1 (führt); Spanne 0–0,2 */
   /** 0,10 → 0,076 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Torhüter top gegen normal ≈ 0,25 Punkte */
-  G_FORM_SHIFT_UP: 0.076,
-  G_FORM_SHIFT_DOWN: 0.076,
+  G_FORM_SHIFT_UP: 0.0795,
+  G_FORM_SHIFT_DOWN: 0.053,
   /** Verschiebung der Tagesform bei Bereitschaft ±1; Spanne 0–0,15 */
-  G_READY_SHIFT_UP: 0.05,
+  G_READY_SHIFT_UP: 0.0525,
   /** P-22 T-9 (Abschnitt 11/14): 0,05 → 0,025 – ein müder Torhüter hält schlechter, aber nur halb so stark; das Bezugsband der Fitness bleibt */
-  G_READY_SHIFT_DOWN: 0.025,
+  G_READY_SHIFT_DOWN: 0.017,
   /** Zufall der Tagesform (vor P-22 0,15 ohne Zustand): kleiner, weil die echte Form einen Teil erklärt; Spanne 0–0,2 */
   /** 0,11 → 0,13 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
   G_DAYFORM_SD: 0.13,
