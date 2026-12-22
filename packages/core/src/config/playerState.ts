@@ -33,7 +33,7 @@ export const STATE = {
    * Spieler gleich viel. ABS_REF = Spielwertniveau, bei dem die Prozentwerte (READY_*, FORM_*) gemessen sind: Liga 1 der Startwelt
    * (Ø Niveau 118, Ø Gesamtwert 122). 0 = Faktor (bisher). Spanne 0 oder 100–140
    */
-  ABS_REF: 0,
+  ABS_REF: 120,
   /** Bezugswerte Form (Mannschaftsschnitt) */
   REF_FORM: { weak: 35, normal: 50, top: 65 } as Ref,
   /** Bezugswerte Moral */
