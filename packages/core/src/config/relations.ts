@@ -45,7 +45,7 @@ export const REL = {
    * T-14 (Matthias 21.12.2026): Pleitenserie nur aus Niederlagen nach regulärer Spielzeit – eine Niederlage n. V. oder im Penaltyschießen
    * (ein Punkt) beendet die Serie. Gilt überall, wo eine Serie zählt (Vorstand, Kabine, Trainerentlassung, Ereignisse). false = jede Niederlage zählt
    */
-  STREAK_REG_ONLY: false,
+  STREAK_REG_ONLY: true,
   /** je Spiel: Mentor ↔ junger Spieler bis YOUNG_UNTIL (0–1); Seele der Mannschaft ↔ jeder im Kader (0–0,5) */
   MENTOR: 0.3, YOUNG_UNTIL: 23, SOUL: 0.15,
   /** je Spiel und Intrigant: INTRIG_PAIRS zufällige Paare anderer im Kader verlieren INTRIG (0–4); seine Mitspieler auf dem Eis verlieren INTRIG_COACH zum Cheftrainer (0–1) */
