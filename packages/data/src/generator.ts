@@ -5,7 +5,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { YOUNG, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
+import { YOUNG, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_POOL, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -594,8 +594,6 @@ function shiftPlayer(p: Player, d: number): Player {
 export const MEDICAL_ROLES: StaffRole[] = ['doctor', 'physio', 'athleticsCoach'];
 /** Rollen, die es auf dem Staff-Markt gibt */
 export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'manager', 'sponsorManager', 'equipmentManager', 'sportsDirector'];
-/** freie Staff-Leute je Rolle auf dem Markt */
-const POOL_PER_ROLE = 4;
 
 /**
  * Medizinische Abteilung und Staff-Markt sicherstellen:
@@ -625,7 +623,7 @@ export function ensureStaff(world: World): World {
   const psyClubs = world.clubs.filter(wantsPsy);
   const roles = p12On() ? [...MARKET_ROLES, 'psychologist' as StaffRole] : MARKET_ROLES;
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
-  const poolMissing = roles.some((r) => free(r) < POOL_PER_ROLE);
+  const poolMissing = roles.some((r) => free(r) < STAFF_POOL.PER_ROLE) || free('headCoach') < STAFF_POOL.HEAD_COACHES;
   if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length && !sdClubs.length && !psyClubs.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const added: Staff[] = [];
@@ -640,9 +638,12 @@ export function ensureStaff(world: World): World {
   for (const c of sdClubs) added.push(gen.staffMember('sportsDirector', c.id, staffQualityFor(c), world.season + 1));
   for (const c of psyClubs) added.push(gen.staffMember('psychologist', c.id, staffQualityFor(c), world.season + 1));
   for (const r of roles) {
-    const n = POOL_PER_ROLE - free(r);
-    for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, 60 + i * 22, world.season));
+    const n = STAFF_POOL.PER_ROLE - free(r);
+    for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, STAFF_POOL.BASE + i * STAFF_POOL.STEP, world.season));
   }
+  // E3.55: weitere freie Cheftrainer, gleichmäßig über alle Klassen; zuletzt, damit der übrige Staff gleich bleibt
+  const more = STAFF_POOL.HEAD_COACHES - Math.max(free('headCoach'), STAFF_POOL.PER_ROLE), [lo, hi] = STAFF_POOL.HEAD_RANGE;
+  for (let i = 0; i < more; i++) added.push(gen.staffMember('headCoach', null, lo + ((hi - lo) * (i + 0.5)) / more, world.season));
   return { ...world, staff: [...world.staff, ...added] };
 }
 

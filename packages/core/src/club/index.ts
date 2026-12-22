@@ -25,5 +25,5 @@ export {
 export { seasonPriceStep } from './stadiumPricing.ts';
 export { aiVenueSummer, aiVenueWishes } from './venueAi.ts';
 export { aiGroundsClub, aiGroundsSummer } from './groundsAi.ts';
-export { aiCoachChanges, aiCoachSummer, coachSkill } from './coachChange.ts';
+export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase, coachSkill, leagueCoachSkill } from './coachChange.ts';
 export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRelease.ts';

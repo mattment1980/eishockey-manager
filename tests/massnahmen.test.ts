@@ -2,15 +2,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
 import {
-  CONFIG, addDays, aiCaptains, aiCoachChanges, aiCoachSummer, aiCrisisActions, aiReleaseTroublemakers, cabinMood, calmOf, compOf, fixturesOfClub, mondayOf, overall, pairKey, planAiTermine,
+  CONFIG, addDays, aiCaptains, aiCoachChanges, aiCoachSummer, aiAction, aiCrisisActions, aiReleaseTroublemakers, cabinMood, calmOf, compOf, fixturesOfClub, leagueCoachSkill, coachSkill, goalMid, regularTableOf, mondayOf, overall, pairKey, planAiTermine,
   runWeekEvents, squadOf, troubleCheck, troublemakers,
 } from '@ehm/core';
-import { LAB } from '@ehm/data';
+import { LAB, generateWorld } from '@ehm/data';
 import { startWorld } from './fixtures.ts';
 
 let undo: (() => void)[] = [];
 const params = (p: Record<string, unknown>) => undo.push(LAB.applyParams(p as never));
-beforeEach(() => params(LAB.VARIANTEN['ki-massnahmen'].params));
+beforeEach(() => { params(LAB.VARIANTEN['fans-ziel'].params); params(LAB.VARIANTEN['ki-massnahmen'].params); });
 afterEach(() => { for (const u of undo.reverse()) u(); undo = []; });
 
 const setClub = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
@@ -65,18 +65,48 @@ describe('Trainerwechsel', () => {
     expect(headOf(aiCoachSummer(low, w.date), id).id).toBe(old.id);
   });
 
-  it('Vertrauensvorschuss: halber Weg zu 60, zweiter Wechsel in drei Jahren ein Viertel, danach nichts – auch nach einem Sommerwechsel', () => {
+  it('Vertrauensvorschuss nach Können gegen die Liga: Schnitt 1/6 des Wegs zu 60, 1 Punkt besser 1/3, höchstens 1/2; zweiter Wechsel die Hälfte, danach nichts – auch nach einem Sommerwechsel', () => {
     const { w, id } = setup();
     params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.ON': false }); // keine anderen Ereignisse in der Woche
     const monday = mondayOf(addDays(fixturesOfClub(w, id)[0].date, 7));
-    const after = (changes: number, since: number) => {
-      const dates = [-900, -600, 0].slice(3 - changes).map((d) => addDays(monday, d - since));
-      const x = setClub(w, id, (c) => ({ ...c, boardConfidence: 20, events: { ...c.events, week: null, coaching: { changes: dates, since: addDays(monday, -since), prev: null } } }));
+    const league = leagueCoachSkill(w, id, 0);
+    const after = (above: number, changes: number, since: number) => {
+      const dates = [-900, -600, 0].slice(3 - changes).map((d) => addDays(monday, d - since)), v = (league + above) * 10;
+      const head = headOf(w, id), ratings = { ...head.ratings, tactics: v, motivation: v, discipline: v, development: v };
+      const x = setClub({ ...w, staff: w.staff.map((s) => (s === head ? { ...s, ratings } : s)) }, id, (c) => ({ ...c, boardConfidence: 0, events: { ...c.events, week: null, coaching: { changes: dates, since: addDays(monday, -since), prev: null } } }));
       const out = get(runWeekEvents(x, monday), id);
       expect(out.events.done.some((d) => d.id === 'neuerBesen')).toBe(true);
-      return out.boardConfidence;
+      return [out.boardConfidence, coachSkill(headOf(x, id)) - league]; // Können ist ganzzahlig, der Ligaschnitt nicht
     };
-    for (const since of [2, 100]) expect([1, 2, 3].map((n) => after(n, since))).toEqual([40, 30, 20]);
+    for (const since of [2, 100]) {
+      for (const a of [-3, -1, 0, 1]) { const [v, d] = after(a, 1, since); expect(v).toBeCloseTo(Math.max(0, 10 + 10 * d), 0); }
+      expect(after(-3, 1, since)[0]).toBe(0);
+      expect([1, 2, 3].map((n) => after(4, n, since)[0])).toEqual([30, 15, 0]);
+    }
+  });
+
+  it('Der Sportdirektor findet den Besten nach Können; ohne ihn trifft es öfter einen anderen', () => {
+    const { w, id, old } = setup();
+    const low = { ...old, id: 'coach-low', contract: null, ratings: { ...old.ratings, tactics: old.ratings.tactics - 30 } };
+    const p = played({ ...w, staff: [...w.staff, low] }, id, 16, 2, true);
+    const other = p.w.staff.filter((s) => s.role !== 'sportsDirector' || s.contract?.clubId !== id);
+    const share = (skill: number | null) => {
+      const staff = skill === null ? other : [...other, { ...old, id: 'sd', role: 'sportsDirector' as const, ratings: { ...old.ratings, scouting: skill * 10 } }];
+      let hit = 0; for (let i = 0; i < 200; i++) hit += headOf(aiCoachChanges(setClub({ ...p.w, seed: i, staff }, id, (c) => ({ ...c, boardConfidence: 20, seasonGoal: 'survival' })), p.date), id).id === 'coach-twin' ? 1 : 0;
+      return hit / 200;
+    };
+    // 45 % Treffer, sonst Zufall unter beiden: 0,45 + 0,55 / 2; bestes Können 0,9 + 0,1 / 2
+    expect(share(null)).toBeGreaterThan(0.62); expect(share(null)).toBeLessThan(0.83); expect(share(20)).toBeGreaterThan(0.88);
+    params({ 'COACH_FIRE.DIRECTOR': false }); expect(share(null)).toBe(1);
+  });
+
+  it('20 freie Cheftrainer über alle Klassen, der übrige Staff bleibt gleich', () => {
+    const free = (w: World) => w.staff.filter((s) => s.role === 'headCoach' && !s.contract);
+    const many = generateWorld(2031, { singleLeague: true }); undo.pop()!(); // ohne ki-massnahmen
+    const few = generateWorld(2031, { singleLeague: true });
+    expect(free(many).length).toBe(20); expect(free(few).length).toBe(4);
+    const xs = free(many).map(coachSkill); expect(Math.min(...xs)).toBeLessThan(6); expect(Math.max(...xs)).toBeGreaterThan(12);
+    expect(many.staff.slice(0, few.staff.length)).toEqual(few.staff);
   });
 
   it('ein Wechsel aus früheren Jahren wirkt zum Saisonstart nicht noch einmal (Lauf 3: ungültige Moral)', () => {
@@ -169,6 +199,26 @@ describe('Mäzen und Aktionen für den Vorstand', () => {
     const g = (actionId: string | null) => ({ actionId }) as Club['stadium']['games'][number];
     expect(acts(setClub(c, id, (x) => ({ ...x, stadium: { ...x.stadium, games: [g('benefiz'), g(null), g(null)] } })))).toEqual([]);
     expect(acts(w)).toEqual([]);
+  });
+});
+
+describe('Fans gegen das Saisonziel (E3.54)', () => {
+  it('4 Punkte je Platz ab dem 10. Spiel, höchstens 15; Klassenerhalt verfehlt zählt wie drei Plätze', () => {
+    const { w, id } = setup();
+    const mid = (n: number, lost: number, goal: Club['seasonGoal']) => { const p = played(w, id, n, lost, lost === n); const x = setClub(p.w, id, (c) => ({ ...c, seasonGoal: goal })); return { v: goalMid(x, id), place: regularTableOf(x, compOf(x, id)!, get(x, id).leagueId).findIndex((r) => r.clubId === id) + 1 }; };
+    expect(mid(9, 9, 'title').v).toBe(0);
+    const bad = mid(12, 12, 'survival'); expect(bad.place).toBeGreaterThanOrEqual(13); expect(bad.v).toBe(-12);
+    expect(mid(12, 12, 'title').v).toBe(-15);
+    const good = mid(12, 0, 'quarterfinal'); expect(good.place).toBe(1); expect(good.v).toBe(15);
+    params({ 'FANS_T14.GOAL.PER': 0 }); expect(mid(12, 12, 'title').v).toBe(0);
+  });
+
+  it('Fan-Tag im Derby nur bei Fans unter 50, keine Termine ohne Anlass', () => {
+    const { w, id } = setup((c) => c.rivals.length > 0);
+    const homes = fixturesOfClub(w, id).filter((f) => f.home === id), derby = homes.slice(1).find((f) => get(w, id).rivals.includes(f.away))!;
+    const act = (fans: number) => { const x = setClub(w, id, (c) => ({ ...c, mood: { ...c.mood, fans } })); return aiAction(x, get(x, id), derby); };
+    expect(act(49)).toBe('fantag'); expect(act(51)).not.toBe('fantag');
+    expect(CONFIG.EVT.AI_TERMIN_CHANCE).toBe(0);
   });
 });
 

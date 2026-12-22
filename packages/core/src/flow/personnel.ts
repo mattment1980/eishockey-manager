@@ -7,6 +7,7 @@ import { INPUT_MSG, type Refused, isNum, refuseInput } from '../base/index.ts';
 import type { Matchplan, World } from '@ehm/schema';
 import { BOARD_T14, COACH_FIRE } from '../config/board.ts';
 import { COACH_CHANGE } from '../config/market.ts';
+import { coachSkill, leagueCoachSkill } from '../club/index.ts';
 import { EVT } from '../config/events.ts';
 
 import { clubOf, daysBetween, fixturesOfClub, p12On, squadOf, staffOfClub, updateClub } from '../base/index.ts';
@@ -68,8 +69,9 @@ export function newCoachWeek(world: World, clubId: string, date: string): World 
   let w: World = { ...world, players: world.players.map((p) => (squadOf(world, clubId).some((q) => q.id === p.id) && !close.has(p.id)
     ? { ...p, condition: { ...p.condition, morale: Math.max(0, Math.min(100, p.condition.morale + boost)) } } : p)) };
   const thisSeason = co.changes.filter((d) => daysBetween(d, date) < 300).length;
-  // E3.53: Vertrauensvorschuss statt fester Punkte – Anteil des Wegs zur Mitte nach Zahl der Entlassungen
-  const share = COACH_CHANGE.TRUST_SHARE.some((x) => x > 0) ? COACH_CHANGE.TRUST_SHARE[n - 1] ?? 0 : null;
+  // E3.55: Vertrauensvorschuss statt fester Punkte – Anteil des Wegs zur Mitte nach Können gegen die Cheftrainer der Ligastufe und Zahl der Entlassungen
+  const T = COACH_CHANGE.TRUST, skill = head ? coachSkill(head) : 0;
+  const share = T.MAX > 0 ? (head ? Math.max(0, Math.min(T.MAX, T.BASE + T.PER * (skill - leagueCoachSkill(world, clubId, skill)))) : 0) * (T.REPEAT[n - 1] ?? 0) : null;
   if (share !== null && thisSeason < 2) w = updateClub(w, clubId, (c) => ({ ...c, boardConfidence: Math.round((c.boardConfidence + Math.max(0, BOARD_T14.SUMMER_MID - c.boardConfidence) * share) * 10) / 10,
     mood: { ...c.mood, fans: c.boardConfidence < COACH_CHANGE.CRISIS ? Math.min(100, c.mood.fans + COACH_CHANGE.ACT_FANS) : c.mood.fans } }));
   else w = updateClub(w, clubId, (c) => thisSeason >= 2

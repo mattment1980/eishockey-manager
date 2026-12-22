@@ -43,6 +43,8 @@ export const BOARD_STREAK = { TRUST: 1, EXPECT: false };
  * Anzeige 1–20) zwischen alt − BELOW und alt + ABOVE; sonst bleibt der Trainer.
  * GOAL (E3.53, zweiter Weg „Saisonziel verfehlt“): ab MIN_GAMES Spielen, LOSS_STREAK Niederlagen in Folge, mindestens PLACE_BEHIND Plätze hinter dem
  * Saisonziel (Klassenerhalt: Platz SURVIVAL_PLACE oder schlechter), Vertrauen unter TRUST; TRUST 0 = aus. Spannen TRUST 0–60 · MIN_GAMES 10–25.
+ * DIRECTOR (E3.55): Der Sportdirektor sucht den Nachfolger – den besten der passenden trifft er nach Können (`hitChance`, ohne Sportdirektor Können 0),
+ * sonst wird es irgendeiner von ihnen; aus = immer der beste.
  * SUMMER (E3.53): Prüfung nach der Saisonbilanz (Vertrauen unter der Geduld, keine Serie nötig); der „Neue Besen“ wirkt dann zum ersten Spieltag.
  */
 export const COACH_FIRE = {
@@ -51,7 +53,7 @@ export const COACH_FIRE = {
   LOSS_STREAK: 3, CALM: -30, PLACE_BEHIND: 3, MAX_STAGE: 1, GAP_WEEKS: 20,
   BELOW: 2, ABOVE: 1,
   GOAL: { TRUST: 0, MIN_GAMES: 15, LOSS_STREAK: 2, SURVIVAL_PLACE: 13 },
-  SUMMER: false,
+  SUMMER: false, DIRECTOR: false,
 };
 
 /** P-12 b7 Vertragsauflösung eines Unruhestifters durch die KI mitten in der Saison: Kabine unter CABIN und Ruhe unter CALM, ohne Eskalation,

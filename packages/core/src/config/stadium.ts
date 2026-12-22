@@ -9,8 +9,9 @@ import type { ClubProfile, ClubStadium, StandValues } from '@ehm/schema';
 export const ST = {
   /** KI-Vereine: Business-Spieltag bei offenen Sponsoren-Pflichtterminen jedes n-te Heimspiel */
   AI_PROMO_EVERY: 8,
-  /** KI-Vereine: Lichtshow zum ersten Heimspiel (OPENER), Fan-Tag mit Choreo im Derby (DERBY); beide heben die Fanstimmung. an/aus */
-  AI_ACTIONS: { OPENER: true, DERBY: true },
+  /** KI-Vereine: Lichtshow zum ersten Heimspiel (OPENER), Fan-Tag mit Choreo im Derby (DERBY), dieser nur bei Fanstimmung unter DERBY_BELOW
+   *  (E3.54; 101 = immer, Spanne 40–101); beide heben die Fanstimmung. an/aus */
+  AI_ACTIONS: { OPENER: true, DERBY: true, DERBY_BELOW: 101 },
   /**
    * KI-Vereine in der Krise (E3.53): Aktionen, die beim Vorstand wirken – Benefizspiel (nur bis Eskalationsstufe BENEFIT_MAX_STAGE), sonst Kindertag –
    * bei Ruhe unter CALM, höchstens bei jedem EVERY-ten Heimspiel. CALM −101 = aus. Spannen CALM −101–0 · EVERY 2–8 · BENEFIT_MAX_STAGE 0–2

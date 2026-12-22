@@ -9,10 +9,13 @@ import type { MatchResult } from '../base/index.ts';
 import { daysBetween } from '../base/index.ts';
 import { mondayOf } from '../base/index.ts';
 import { creditSponsorTermin } from '../marketing/index.ts';
-import { clamp } from '../base/index.ts';
+import { clamp, compOf } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { openSponsorTermine } from '../marketing/index.ts';
 import { EVT, FANS_T14, fansT14On } from '../config/events.ts';
+import { COACH_FIRE } from '../config/board.ts';
+import { PLAN } from '../config/economy.ts';
+import { regularTableOf } from '../competition/index.ts';
 import { updateClub, clubOf, playClubId, squadOf, playerIndex } from '../base/index.ts';
 import { homeWinChance } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
@@ -222,6 +225,17 @@ function favoriteMid(world: World, clubId: string, byId: Map<string, Player>): n
   return Math.min(FANS_T14.MID_MAX, (favs - FANS_T14.FAV_NORMAL) * FANS_T14.FAV_MID + traitCount(world, clubId, 'medienliebling') * FANS_T14.MEDIA_MID);
 }
 
+/** E3.54: Tabellenplatz gegen das Saisonziel verschiebt die Mitte der Fanstimmung (`FANS_T14.GOAL`); 0 ohne Ziel, zu früh in der Saison oder aus */
+export function goalMid(world: World, clubId: string): number {
+  const G = FANS_T14.GOAL, club = clubOf(world, clubId), comp = compOf(world, clubId);
+  if (!G.PER || !club?.seasonGoal || !comp) return 0;
+  const table = regularTableOf(world, comp, club.leagueId), place = table.findIndex((r) => r.clubId === clubId) + 1;
+  if (!place || table[place - 1].gp < G.FROM_GAME) return 0;
+  const ahead = PLAN.GOAL_PLACE[club.seasonGoal] - place;
+  const missed = club.seasonGoal === 'survival' && place >= COACH_FIRE.GOAL.SURVIVAL_PLACE;
+  return clamp(G.PER * (missed ? Math.min(ahead, -COACH_FIRE.PLACE_BEHIND) : ahead), -G.MAX, G.MAX);
+}
+
 /** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen. `swing`: Dämpfer an den Rändern (E3.47) */
 export function updateMoods(world: World, games: { fixture: Fixture; result: MatchResult }[], swing?: Map<string, number>): World {
   if (!games.length) return world;
@@ -244,7 +258,7 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
       delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + k * (ph - res) * (swing?.get(fixture.away) ?? 1));
       homeIds.add(fixture.home);
       for (const id of [fixture.home, fixture.away]) {
-        mid.set(id, favoriteMid(world, id, byId!));
+        mid.set(id, favoriteMid(world, id, byId!) + goalMid(world, id));
         if (clubOf(world, id)?.events.gameOfSeason === fixture.id) gos.add(id);
       }
       continue;

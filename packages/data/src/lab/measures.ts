@@ -3,7 +3,7 @@
  * scheitern, Kapitäne, Mäzen, Aktionen für den Vorstand. Nur Zählen; Auswertung `measuresReport` (Teil von `schicht3.md`).
  */
 import type { World } from '@ehm/schema';
-import { cabinMood, calmOf, clubOf, coachSkill, hasPatron, playerIndex, releaseFee, severance, staffOfClub, teamStrength, toDisplay, troubleCheck } from '@ehm/core';
+import { cabinMood, calmOf, clubOf, coachCandidates, coachCase, coachSkill, compOf, fixturesOfClub, hasPatron, leagueCoachSkill, playerIndex, regularTableOf, releaseFee, severance, staffOfClub, teamStrength, toDisplay, troubleCheck } from '@ehm/core';
 import { ZUSTAND_DEF as Z, type Run } from './analyse.ts';
 
 type Way = 'krise' | 'ziel' | 'sommer';
@@ -12,6 +12,10 @@ export type MeasuresLg = {
   lead: Record<string, [number, number]>;
   /** Trainerwechsel: Verein, Spielwoche (Sommer −1), Weg; Abfindungen in der Saison */
   coach: [string, number, Way][]; coachCost: number;
+  /** je Wechsel in der Saison: passende Kandidaten, neuer − alter Trainer, neuer − Ligaschnitt (Punkte), Vertrauen davor; Vereinswochen, in denen kein Nachfolger zu haben ist */
+  coachPick: [number, number, number, number][]; coachNone: number; coachWant: number; freeCoaches: number;
+  /** je Verein und Spielwoche: Platz, Fans, Vorstand, Kabine, Siege, Verlängerungen, Niederlagen (regulär, laufend); Saisonziel */
+  log: Record<string, { goal: string | null; w: number[][] }>;
   /** Trennungen von Unruhestiftern: Verein, Spielwoche; Abfindungen; Vereinswochen, in denen eine Trennung an … scheitert */
   release: [string, number][]; releaseCost: number; blocked: Record<string, number>;
   /** Kapitäne zum Saisonende: Vereine mit Kapitän, davon drückt er die Kabine, Summe seiner Wirkung; Wechsel mit Wirkung */
@@ -20,7 +24,7 @@ export type MeasuresLg = {
   honor: number; patronCrisis: [number, number];
   actions: Record<string, number>;
 };
-const blank = (): MeasuresLg => ({ lead: {}, coach: [], coachCost: 0, release: [], releaseCost: 0, blocked: {}, captains: 0, captainHurt: 0, captainSum: 0, captainChange: 0, honor: 0, patronCrisis: [0, 0], actions: {} });
+const blank = (): MeasuresLg => ({ lead: {}, coach: [], coachCost: 0, coachPick: [], coachNone: 0, coachWant: 0, freeCoaches: 0, log: {}, release: [], releaseCost: 0, blocked: {}, captains: 0, captainHurt: 0, captainSum: 0, captainChange: 0, honor: 0, patronCrisis: [0, 0], actions: {} });
 type LevelOf = (id: string) => number | undefined;
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
@@ -55,6 +59,8 @@ export function measuresCollector(levels: number[]) {
           S.coach.push([c.id, week.get(c.id) ?? 0, goal ? 'ziel' : 'krise']);
           const old = staffOfClub(before, c.id).find((s) => s.role === 'headCoach');
           if (old) S.coachCost += severance(before, old);
+          const next = staffOfClub(after, c.id).find((s) => s.role === 'headCoach');
+          if (old && next) S.coachPick.push([coachCandidates(before, b, before.date).length, r1(coachSkill(next) - coachSkill(old)), r1(coachSkill(next) - leagueCoachSkill(after, c.id, coachSkill(next))), r1(b.boardConfidence)]);
         }
         for (const d of c.events.done) if (d.id === 'unruhestifterAufgeloest' && d.date > before.date && d.date <= after.date) {
           S.release.push([c.id, week.get(c.id) ?? 0]);
@@ -69,6 +75,12 @@ export function measuresCollector(levels: number[]) {
         const S = out[levelOf(c.id) ?? 0];
         if (!c.matchplan || !S) continue;
         week.set(c.id, (week.get(c.id) ?? 0) + 1);
+        if (coachCase(w, c, w.date)) { S.coachWant++; if (!coachCandidates(w, c, w.date).length) S.coachNone++; }
+        const res = fixturesOfClub(w, c.id).filter((f) => f.result && f.stage === 'regular');
+        const won = (f: (typeof res)[number]) => (f.home === c.id) === (f.result!.score[0] > f.result!.score[1]);
+        const reg = res.filter((f) => f.result!.decidedIn === 'REG'), wins = reg.filter(won).length, comp = compOf(w, c.id);
+        const place = comp ? regularTableOf(w, comp, c.leagueId).findIndex((x) => x.clubId === c.id) + 1 : 0;
+        (S.log[c.id] ??= { goal: c.seasonGoal ?? null, w: [] }).w.push([place, r1(c.mood.fans), r1(c.boardConfidence), r1(cabinMood(w, c.id)), wins, res.length - reg.length, reg.length - wins]);
         const r = troubleCheck(w, c, w.date);
         if (r && 'blocked' in r) S.blocked[r.blocked] = (S.blocked[r.blocked] ?? 0) + 1;
         if (hasPatron(c) && calmOf(w, c.id) < Z.KIPP_BELOW) { S.patronCrisis[0]++; if (c.backer.mood < 60) S.patronCrisis[1]++; }
@@ -83,6 +95,7 @@ export function measuresCollector(levels: number[]) {
           const d = cabinMood(w, c.id) - cabinMood(none, c.id);
           S.captains++; S.captainSum += d; if (d < -1) S.captainHurt++;
         }
+        S.freeCoaches = w.staff.filter((s) => s.role === 'headCoach' && !s.contract).length;
         S.captainChange += c.events.done.filter((d) => d.id === 'kapitaenWechsel' && d.date >= start).length;
         if (c.events.rules.some((x) => x.id === 'maezenGeehrt' && x.season === w.season)) S.honor++;
         for (const g of c.stadium.games) if (g.actionId === 'benefiz' || g.actionId === 'kindertag') S.actions[g.actionId] = (S.actions[g.actionId] ?? 0) + 1;
@@ -140,6 +153,14 @@ export function measuresReport(stands: { key: string; runs: Run[] }[]): string[]
     const row = (label: string, f: (M: MeasuresLg) => number, dig = f1) => md.push(`| ${label} | ${[1, 2, 3].map((lv) => { const xs = seasons(lv); const n = xs.reduce((t, x) => t + x.teams, 0); return dig(n ? (14 * xs.reduce((t, x) => t + f(x.M), 0)) / n : NaN); }).join(' | ')} |`);
     for (const [w, n] of [['krise', 'Krise'], ['ziel', 'Saisonziel verfehlt'], ['sommer', 'Sommer']] as [Way, string][]) row(`Trainerwechsel: ${n}`, (M) => M.coach.filter((x) => x[2] === w).length);
     row('Abfindungen Trainer in der Saison (T€)', (M) => M.coachCost / 1000, f0);
+    const picks = (lv: number) => seasons(lv).flatMap((x) => x.M.coachPick);
+    const pickRow = (label: string, f: (x: [number, number, number, number]) => number) => md.push(`| ${label} | ${[1, 2, 3].map((lv) => f1(mean(picks(lv).map(f)))).join(' | ')} |`);
+    pickRow('Wechsel in der Saison: passende Nachfolger Ø', (x) => x[0]);
+    pickRow('Wechsel in der Saison: neuer gegen alten Trainer Ø (Punkte Können)', (x) => x[1]);
+    pickRow('Wechsel in der Saison: neuer Trainer gegen Ligaschnitt Ø', (x) => x[2]);
+    row('Vereinswochen, in denen der Vorstand wechseln will', (M) => M.coachWant);
+    row('davon ohne passenden Nachfolger', (M) => M.coachNone);
+    md.push(`| Freie Cheftrainer am Saisonende (Welt) | ${[1, 2, 3].map((lv) => f0(mean(seasons(lv).map((x) => x.M.freeCoaches)))).join(' | ')} |`);
     row('Trennungen von Unruhestiftern', (M) => M.release.length);
     row('Abfindungen Unruhestifter (T€)', (M) => M.releaseCost / 1000, f0);
     for (const [k, n] of [['protected', 'nur geschützte Spieler'], ['money', 'Geld'], ['stage', 'Eskalationsstufe'], ['minimum', 'Mindestbesetzung'], ['gap', 'Pause seit der letzten']]) row(`Trennung scheitert an: ${n} (Vereinswochen)`, (M) => M.blocked[k] ?? 0);

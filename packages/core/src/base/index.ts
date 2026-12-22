@@ -12,7 +12,7 @@ export { FACES, LEGACY_FACES, dedupeFaces, faceOf, freeFace, newFace } from './f
 export { fmtK, fmtNum, r1, seasonLabel } from './format.ts';
 export { INPUT_MSG, type Refused, fitsSchema, isDay, isInt, isNum, isOneOf, isRecord, refuseInput } from './input.ts';
 export { ensureJerseyNumbers } from './jersey.ts';
-export { estimate, estimateRelSd, knowledgeSd } from './knowledge.ts';
+export { estimate, estimateRelSd, hitChance, knowledgeSd } from './knowledge.ts';
 export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
 export {
   type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,

@@ -142,9 +142,13 @@ export const EVENT_TRAITS = {
  * Ein ausgeglichenes Spiel bringt ±K, der Favorit gewinnt wenig und verliert viel – im Mittel gleicht es sich aus.
  * Lieblinge verschieben die Mitte, zu der die Stimmung zurückpendelt: je aufgestelltem Fanliebling FAV_MID, je Medienliebling im Kader MEDIA_MID,
  * zusammen höchstens MID_MAX. FAV_NORMAL (E3.48): so viele aufgestellte Lieblinge gelten als normal (0 oder 1) – mit 1 senkt ein Kader ohne
- * Liebling die Mitte um FAV_MID, der zweite hebt sie. Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
+ * Liebling die Mitte um FAV_MID, der zweite hebt sie.
+ * GOAL (E3.54): auch der Tabellenplatz verschiebt die Mitte – PER Punkte je Platz über (+) oder hinter (−) dem Zielplatz des Saisonziels
+ * (`PLAN.GOAL_PLACE`), höchstens ± MAX, ab FROM_GAME eigenen Spielen der Hauptrunde. Klassenerhalt ab `COACH_FIRE.GOAL.SURVIVAL_PLACE` zählt mindestens
+ * wie `COACH_FIRE.PLACE_BEHIND` Plätze dahinter. PER 0 = aus. Spannen PER 2–5, MAX 10–20, FROM_GAME 5–15.
+ * Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
  */
-export const FANS_T14 = { ON: false, K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3, FAV_MID: 2, FAV_NORMAL: 0, MEDIA_MID: 1.5, MID_MAX: 6 };
+export const FANS_T14 = { ON: false, K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3, FAV_MID: 2, FAV_NORMAL: 0, MEDIA_MID: 1.5, MID_MAX: 6, GOAL: { PER: 0, MAX: 15, FROM_GAME: 10 } };
 export const fansT14On = (): boolean => FANS_T14.ON;
 
 /**

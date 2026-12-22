@@ -231,22 +231,19 @@ export const VARIANTEN: Record<string, Variante> = {
   },
 
   'ki-massnahmen': {
-    text: 'T-14 S3 Punkt 5 E3.53 – hinter p7-fans-vorstand+ruhe-grundlinie: Trainerwechsel (Saisonziel, Sommer, Stufe 2, Vertrauensvorschuss), Unruhestifter ab 2 Feinden, Kapitän × 3 und Wahl nach Können, Mäzen ehren, Aktionen für den Vorstand in der Krise. Mit ohne-eingriffe dahinter bleiben Definition der Unruhestifter und Ernennung des Kapitäns an',
+    text: 'T-14 S3 Punkt 5 E3.53–E3.55 – hinter p7-fans-vorstand+ruhe-grundlinie+fans-ziel: Trainerwechsel (Saisonziel, Sommer, Stufe 2, Vorschuss nach Können gegen die Liga, 20 freie Cheftrainer, Suche durch den Sportdirektor), Fan-Aktionen nur mit Anlass, Unruhestifter ab 2 Feinden, Kapitän × 3 und Wahl nach Können, Mäzen ehren, Aktionen für den Vorstand in der Krise. Mit ohne-eingriffe dahinter bleiben Definition der Unruhestifter und Ernennung des Kapitäns an',
     params: {
-      'COACH_FIRE.MAX_STAGE': 2, 'COACH_FIRE.GOAL.TRUST': 40, 'COACH_FIRE.SUMMER': true, 'COACH_CHANGE.TRUST_SHARE': [0.5, 0.25],
+      'COACH_FIRE.MAX_STAGE': 2, 'COACH_FIRE.GOAL.TRUST': 40, 'COACH_FIRE.SUMMER': true, 'COACH_CHANGE.TRUST.BASE': 1 / 6, 'COACH_CHANGE.TRUST.PER': 1 / 6, 'COACH_CHANGE.TRUST.MAX': 0.5,
+      'COACH_FIRE.DIRECTOR': true, 'STAFF_POOL.HEAD_COACHES': 20, 'EVT.AI_TERMIN_CHANCE': 0, 'ST.AI_ACTIONS.DERBY_BELOW': 50,
       'TROUBLE.ENEMIES': 2, 'TROUBLE.BOND_BELOW': 101, 'TROUBLE_RELEASE.CABIN': -10, 'TROUBLE_RELEASE.MAX_STAGE': 1, 'TROUBLE_RELEASE.PROTECT_TOP': 3,
       'CABIN.CAPTAIN_W': 3, 'CAPTAIN_AI.ON': true, 'CAPTAIN_AI.CABIN': -10,
       'EVT.AI_P12.HONOR.CALM': -30, 'ST.AI_CRISIS.CALM': -30,
     },
   },
 
-  'diag-fans-anlass': {
-    text: 'T-14 S3 Punkt 5 Diagnose nach Lauf 3 – hinter ki-massnahmen: keine Termine ohne Anlass (10 % je Woche: drei für Fans, ein Teamabend), kein Fan-Tag im Derby',
-    params: { 'EVT.AI_TERMIN_CHANCE': 0, 'ST.AI_ACTIONS.DERBY': false },
-  },
-  'diag-ohne-vorschuss': {
-    text: 'T-14 S3 Punkt 5 Diagnose nach Lauf 3 – hinter ki-massnahmen: Trainerwechsel ohne Vertrauensvorschuss',
-    params: { 'COACH_CHANGE.TRUST_SHARE': [0, 0] },
+  'fans-ziel': {
+    text: 'T-14 S3 Punkt 5 E3.54 – hinter p7-fans-vorstand+ruhe-grundlinie: Der Tabellenplatz gegen das Saisonziel verschiebt die Mitte der Fanstimmung, 4 je Platz, höchstens ± 15, ab dem 10. Spiel',
+    params: { 'FANS_T14.GOAL.PER': 4 },
   },
 
   'ohne-eingriffe': {

@@ -3,10 +3,9 @@
  * Wechsel in der Krise. Ob der Trainer den Richtigen findet, hängt an seiner Motivation und daran, was er von der Kabine sieht.
  */
 import type { Club, Player, World } from '@ehm/schema';
-import { EVT } from '../config/events.ts';
 import { COACH_CHANGE } from '../config/market.ts';
 import { CAPTAIN_AI } from '../config/relations.ts';
-import { daysBetween, fixturesOfClub, hash01, isHuman, p12On, squadOf, staffOfClub, toDisplay, updateClub } from '../base/index.ts';
+import { daysBetween, fixturesOfClub, hash01, hitChance, isHuman, p12On, squadOf, staffOfClub, toDisplay, updateClub } from '../base/index.ts';
 import { byLeadership } from '../lineup/index.ts';
 import { cabinMood, cabinPairs, calmOf, relationOf, standingSeen } from '../team/index.ts';
 import { changeCaptain } from './personnel.ts';
@@ -17,7 +16,7 @@ function pickCaptain(world: World, club: Club, pairs = cabinPairs(world, club.id
   if (!pool.length) return null;
   const head = staffOfClub(world, club.id).find((s) => s.role === 'headCoach');
   if (!head) return { player: pool[0], hit: false };
-  const P = EVT.PSY, chance = P.ADVICE_MIN + ((P.ADVICE_MAX - P.ADVICE_MIN) * toDisplay(head.ratings.motivation)) / 20;
+  const chance = hitChance(toDisplay(head.ratings.motivation) / 20);
   const hit = hash01(`${club.id}:${world.season}:${head.id}:kapitaen`) < chance;
   const score = new Map(pool.map((p) => [p.id, hit ? standingSeen(world, club.id, p.id, pairs) ?? 0 : relationOf(world, p, head, club.id)]));
   return { player: [...pool].sort((a, b) => score.get(b.id)! - score.get(a.id)!)[0], hit };
