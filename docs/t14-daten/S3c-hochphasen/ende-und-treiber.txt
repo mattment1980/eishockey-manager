@@ -1,0 +1,22 @@
+E 373
+  ab 6: noch laufend 373, enden bis 10: 83, offen 13; Endrate je 10 Wochen 50 %; davon im Sommer 24
+  ab 10: noch laufend 277, enden bis 20: 114, offen 18; Endrate je 10 Wochen 47 %; davon im Sommer 28
+  ab 20: noch laufend 145, enden bis 30: 60, offen 16; Endrate je 10 Wochen 48 %; davon im Sommer 23
+  ab 30: noch laufend 69, enden bis 40: 30, offen 8; Endrate je 10 Wochen 49 %; davon im Sommer 11
+  ab 40: noch laufend 31, enden bis 60: 15, offen 3; Endrate je 10 Wochen 32 %; davon im Sommer 2
+  ab 60: noch laufend 13, enden bis 999: 9, offen 4; Endrate je 10 Wochen 45 %; davon im Sommer 2
+  6-20: Kabine 16 Vorstand 23 Fans/Finanz/Maezen 13 Vertrauen 82 Umfeld 1.16
+  20-40: Kabine 19 Vorstand 28 Fans/Finanz/Maezen 12 Vertrauen 88 Umfeld 1.14
+  40-999: Kabine 21 Vorstand 32 Fans/Finanz/Maezen 16 Vertrauen 89 Umfeld 1.19
+  Vereine mit Phase>=40 je Liga {1: 12, 2: 10, 3: 9} offen davon 7 >=60 offen 4
+K 153
+  ab 6: noch laufend 153, enden bis 10: 35, offen 9; Endrate je 10 Wochen 52 %; davon im Sommer 9
+  ab 10: noch laufend 109, enden bis 20: 47, offen 21; Endrate je 10 Wochen 53 %; davon im Sommer 27
+  ab 20: noch laufend 41, enden bis 30: 12, offen 11; Endrate je 10 Wochen 36 %; davon im Sommer 10
+  ab 30: noch laufend 18, enden bis 40: 6, offen 9; Endrate je 10 Wochen 53 %; davon im Sommer 4
+  ab 40: noch laufend 3, enden bis 60: 2, offen 0; Endrate je 10 Wochen 37 %; davon im Sommer 2
+  ab 60: noch laufend 1, enden bis 999: 1, offen 0; Endrate je 10 Wochen 94 %; davon im Sommer 0
+  6-20: Kabine -12 Vorstand -28 Fans/Finanz/Maezen -11 Vertrauen 28 Umfeld 1.08
+  20-40: Kabine -19 Vorstand -32 Fans/Finanz/Maezen -12 Vertrauen 22 Umfeld 1.07
+  40-999: Kabine -26 Vorstand -36 Fans/Finanz/Maezen -7 Vertrauen 18 Umfeld 1.09
+  Vereine mit Phase>=40 je Liga {1: 0, 2: 1, 3: 2} offen davon 0 >=60 offen 0

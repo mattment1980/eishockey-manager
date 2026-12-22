@@ -52,6 +52,13 @@ Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabin
 - Hinweis für Schicht 6: Der Staff kostet Absteiger in Liga 3 35 % des neuen Rahmens, Vereine, die in Liga 3 bleiben und im Rahmen liegen, 19 %. Vermuteter Hauptgrund, nicht belegt.
 - **Nicht geprüft:** Wirkung auf Ruhe, Kipper und Vorstandsvertrauen (kommt mit Lauf 3), Durchreichen von Absteigern, Grund der 11 übrigen Überzieher.
 
+### Dauer von Euphorie und Krise (22.12.2026, Entscheidung offen)
+- **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
+- **Messung** (Laptop, Welten 11–18 × 5 Saisons, Saison 1 nicht gezählt, `t14-runde` c567420): Spielwochen über den Sommer hinweg; vorher endete jede Phase in der Auswertung am Saisonende. Die Regeln sind auf denselben Ergebnissen nachgerechnet, ohne Rückwirkung auf Moral, Form und Mäzen.
+- **Ergebnis heute:** Euphorie ≥ 20/30/40/60 Wochen 43/21/10/4 %, Krise 34/16/3/1 %. Etwa die Hälfte der laufenden Phasen endet je 10 Wochen, auch bei langen; kein Festfahren.
+- **Gegenmittel, Euphorie ≥ 20 Wochen:** Dämpfer wie bei Fans und Kabine 38 %, Serie × 1 37 %, beides 36 %, Sieg bringt bei vollem Vertrauen weniger 35 %. Keines erreicht das alte Ziel (höchstens 20 %).
+- Dateien: `S3c-hochphasen/`
+
 ### Pflichtmessung in Lauf 2: Top-Zustand (Wunsch Matthias 21.12.2026, 23:41)
 Frage: Wie oft kommen Vereine nach Serien-, Gehalts- und Dämpferregel noch in einen Zustand mit deutlichem Bonus aus Fitness + Moral + Form?
 - Anteil der Team-Spieltage mit Tagesstärke ≥ Nennstärke + 0,6 (vorhandene Zeile A9/K3.3), dazu ≥ + 0,3 und ≥ + 1,0
