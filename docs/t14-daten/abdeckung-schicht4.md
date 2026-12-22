@@ -123,6 +123,36 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | ✓ E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | **entschieden (E4.8, 22.12.2026):** 40–60 % erreichen ihr Ziel; Jobgefahr ersetzt durch E4.10; Chancen-Tabelle auf Rang 1–4 höchstens 5 Prozentpunkte neben der Messung |
 | ✓ E7 | Zeilen ohne Ziel | A10, A19, B1 (Gleichstand), B2 (Serienlänge), B12 | **entschieden (E4.9, 22.12.2026):** ohne Ziel, nur Plausibilität |
 
+## E2 Gegenprüfung (`abdeckung-schicht4-pruefung.md`, eingearbeitet 22.12.2026)
+
+Alle Funde am Code nachgelesen. Abweichung: **F10** stimmt nur zum Teil – einen allgemeinen Hinweis zur Aufstiegslizenz gibt es vorab im Tutorial (`tutorial/hints.ts`), aber nicht den Stand des eigenen Vereins.
+
+| Fund | Zeile | Ziel |
+|---|---|---|
+| F1 | Playdowns Liga 2: Absteiger nach Platz 11–14 | ohne Ziel (E4.13) |
+| F2, L9, L12 | A27 dazu `OUTLOOK`, `CALC.PLAYOFF_REACH`, `PLAYOFFS`; Finalchance in Liga 3 wie C6 | ≤ 10 Punkte, Endlauf ≤ 5 (E4.12, E4.18) |
+| F3, B-a | Erreichte Runde wird in jeder Liga gleich bewertet und richtig benannt | genau, T (E4.11) |
+| F4, F5, F6 | Nachrücker; Sonderfälle der Ligazuordnung (Zwangsabstieg in jeder Liga, des Meisters, des Absteigers, zwei zugleich, niemand mit Lizenz) | genau, T (E4.16) |
+| F7 | Neue Vereine: Stadt ohne Jahreszahl, keine Dublette | genau, T (E4.17) |
+| F8 | Auftrag und Planungsnote (A26) | ohne Ziel (E4.18) |
+| F9 | Kein Sommertermin vor dem letzten Spiel aller Ligen | genau, T (E4.17) |
+| F10 | Stand der Aufstiegslizenz auf der Finanzseite | Anzeige (E4.17) |
+| B-b, B-c, B-f | Karte „Absteiger“ in Liga 3 (zwei Vereine), Archiv, Spielende durch Abstieg/Insolvenz | genau, T |
+| L1 | A26 nach der Saisonbilanz | 10–25 % (E4.10) |
+| L2–L4, O-98 | A12 je Staffel, Ø ≤ 1,5 und nie über 2,0; Gehaltsrahmen ≤ 3,5 : 1; Stärkeabstand Information | Design (E4.14, E4.15) |
+| L5, L8 | A25 je Saisonziel; A27 nach dem Rang der bestmöglichen Aufstellung | gebaut |
+| L6 | A22 nur Liga 1 und 2 (Liga 3 ohne Auflagen) | gebaut |
+| L11, L20, L26, B-d | Neulinge halten die Klasse, Datum des Wechselschlusses, erste Reihe gegen den Rest, Ruhmeshalle | ohne Ziel (E4.18) |
+| L14, L15 | Ausreißer-Serien, „Erster wird Meister“, Klassenerhalt: Zufall ± 7–11 Punkte, Grenzwerte wie Gelb lesen | – |
+| L16 | Lauf über 11 Saisons | erledigt |
+| L17–L19 | Quelle: Zählweise der DEL-Serien offen; 2020/21 (kürzere Serien, zwei Gruppen) und Saisons mit 15 Teams bewusst in den Spannen | Vermerk |
+| L21, L22 | feste Zahlen, Stellschrauben in `data/` | A-79 |
+| L23 | C2 trifft auch Archiv, Auftrag, Prestige-Bilanz | B-36 |
+| L25 | kein festes Budget | E4.19 |
+
+**Querbezüge (L24):** Startwelt (A12) → A13, A4, A5, A6, A1 · Neulinge (A17) → Schlusslicht der Liga 3 · Stärkekurve (A7) → A8, A9, A11 → A27 → A25 → A26 · Lizenz (A21) → A16, A18, A11b · Rückwirkung auf Schicht 3: A1, A5, A25 → Vertrauen, Trainerwechsel, Ruhe. **Andere Schicht:** Tabelle in Abschnitt 3 der Gegenprüfung gilt.
+**Noch offen:** L7 (Aufsteiger erfüllt die Auflagen nach der Frist), L10 (Absteiger in die Staffel seiner Region, Test), Tests zu F6.
+
 ## F Werkzeuge (Schritt 2, 22.12.2026, gebaut auf `t14-runde`, nicht auf `main`)
 
 - **Gebaut:** Bänder in `lab/analyse.ts`; Messfühler `lab/league.ts`; Bericht `schicht4.md` je Lauf mit allen Zeilen A1–A27 außer den unten genannten. C1 (Liga 3 je Staffel) und C5 (ohne Saison 1) erledigt. Reiner Umbau, Fingerabdruck gleich.
