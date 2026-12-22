@@ -158,7 +158,7 @@ export const FANS_T14 = {
   K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3,
   // Mitte: Lieblinge
   FAV_MID: 2, MEDIA_MID: 1.5, MID_MAX: 6,
-  FAV_NORMAL: 0,
+  FAV_NORMAL: 1,
   // Mitte: Tabellenplatz
   // gegen das Saisonziel
   GOAL: { PER: 0, MAX: 15, FROM_GAME: 10 },

@@ -23,7 +23,7 @@ export const CALM = {
   /** Mittelpunkt (= 0) von Vorstandsvertrauen, Fanstimmung, Mäzen-Stimmung (je 0–100) und Punkte Führungslage je Punkt Abweichung (±100 gedeckelt). Spanne SCALE 1–4 */
   MID: { board: 60, fans: 50, backer: 60 }, SCALE: 2.5,
   /** Finanzen nach Eskalationsstufe 0–4 (0 = Konto im Plan … 4 = Sanierung). Spanne je −100 … +50 */
-  FINANCE: [20, -20, -50, -80, -100],
+  FINANCE: [0, -20, -50, -80, -100],
 };
 
 
