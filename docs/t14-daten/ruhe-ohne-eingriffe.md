@@ -261,3 +261,7 @@ Prüflauf 1 Welt × 8 Saisons, ohne und mit KI (Laptop, 22.12. 13:19): nur ob di
 
 ## E3.57 Führung (Matthias 22.12.2026, 15:13: C)
 Maßstab in Schicht 3 ist das Wirtschaften: solide Vereine haben deutlich weniger Krisen (erfüllt in Liga 2 und 3). In Liga 1 soll der Zusammenhang entstehen, wenn Schicht 6 die Liga wirtschaftlich schwieriger macht – dort nachmessen. Die sportliche Wirkung des Trainers wird ein eigenes Konzept (K-21), nicht in Schicht 3.
+
+## E3.58 Restabweichungen angenommen (Matthias 22.12.2026, 15:16)
+Bewusst angenommen mit dem Stand von Lauf 4: kippende Vereine L1/L2 0,7/0,9 (Ziel 1–2), Ruhe +6/+7/+5 über dem Stand ohne KI (Ziel ≤ 5), Euphorien ab 40/60 Spielwochen 14/8 % (Ziel 10/5 %). Gesamtblick im **finalen Endlauf** zusammen mit der Wirtschaft (Schicht 6) und dem Kadermanagement der KI (O-90, Schicht 5).
+Damit ist Punkt 5 „Ruhe im Verein“ inhaltlich entschieden. Offen bis zur Freigabe von Schicht 3: A-74, Technik, Gegenprüfung.
