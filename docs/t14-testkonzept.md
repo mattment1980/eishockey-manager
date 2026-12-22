@@ -797,6 +797,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 - **E4.12** (Matthias 22.12.2026): **Chancen-Tabellen der Prämien** (Gegenprüfung L12): In Schicht 4 nach dem Kalibrieren die gemessenen, geglätteten Werte eintragen, Toleranz auf Rang 1–4 **10 Prozentpunkte**; im langen Endlauf (16 × 25) **5 Punkte**. Liga 3 mit zwei Staffeln und einem Titel (C6, L9) berücksichtigen. Ändert die Toleranz aus E4.8.
 - **E4.13** (Matthias 22.12.2026): **Playdowns der Liga 2 ohne Ziel**, nur Plausibilität (Gegenprüfung F1): Der Letzte steigt am häufigsten ab, jeder Platz 11–14 kommt vor. Lauf 4 (56 Saisons): 13 / 27 / 23 / 38 %; der schlechter Platzierte gewinnt 45 % der Serien.
 - **E4.14** (Matthias 22.12.2026): **Startwelt (Gegenprüfung L3, L4, O-98):** Der schwächste Verein liegt im Mittel der Welten höchstens 1,5 und in keiner Welt mehr als 2,0 Stärkepunkte unter dem Schnitt seiner Staffel (schärft E4.6). Der Abstand Stärkster–Schwächster wird über das **Geld** gesteuert, Etat bzw. **Gehaltsrahmen**, nicht über die Kaderstärke; der Stärkeabstand ist Information. Grenzwert: siehe E4.15.
+- **E4.15** (Matthias 22.12.2026): **Gehaltsrahmen in der Startwelt** höchstens **3,5 : 1** (reichster gegen ärmster Verein), in allen Ligen gleich. Heute etwa 4,3 / 3,5 / 5–6 (`t14-daten/etats-del.md`, O-98). Verschiebt Schicht 6, dort nachprüfen.
 
 ---
 
