@@ -89,6 +89,14 @@ Reihenfolge: 1 Trainerwechsel · 2 Unruhestifter abgeben · 3 Zerstrittene im So
 - Grundlage (Baseline, 86 Fälle): gekippte Vereine starten mit Ruhe −20, davon Vorstand −22; erholt 35 %, mit halbem Weg höchstens 58 %, ganz auf 60 höchstens 77 %.
 - **Im Lauf messen:** Entlassungen je Liga und Weg, Abfindungen, erneutes Kippen nach einem Wechsel in derselben oder nächsten Saison.
 
+**2 Unruhestifter abgeben – entschieden (09:05, Option B mit Schutzregel), noch nicht gebaut**
+- **Definition** (für alle, auch Anzeige): mindestens **2** Feindschaften, die der Trainer sieht (vorher 3); Bindung zählt nicht mehr.
+- **KI handelt** bei Kabine unter **−10** und Ruhe unter **−30** (vorher −40/−30), auch in Eskalationsstufe 1, höchstens einmal je 30 Tage, nur über der Mindestbesetzung und mit Geld im Korridor. **Schutz:** die drei besten Spieler nie.
+- Ursache, warum bisher nie: nur 0–0,5 Unruhestifter je Liga und Saison (1,3–1,7 Feindschaften je Verein); Kabine unter −40 in 0,1 % der Vereinswochen. Korrigiert Vorschlag 7c („oder“ statt „und“ hätte nichts bewirkt).
+- Grundlage (161 Krisen der Baseline): Kabine größter Treiber in 23 %; im Schnitt unter −10 in 59 %; Kabine +5 hebt 23 % der Krisenwochen über −40, +10 40 %. Zum nächsten Saisonstart liegt die Kabine schon bei +1.
+- **Mitzuziehen:** keine Verlängerung (`NO_RENEWAL`), Freigabe auf Wunsch (`ON_WISH`), Markierung in der Kabinengrafik.
+- **Im Lauf messen:** Unruhestifter und Auflösungen je Liga, Abfindungen, Kaderstärke danach.
+
 ### Dauer von Euphorie und Krise (22.12.2026)
 - **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
 - **Messung** (Laptop, Welten 11–18 × 5 Saisons, Saison 1 nicht gezählt, `t14-runde` c567420): Spielwochen über den Sommer hinweg; vorher endete jede Phase in der Auswertung am Saisonende. Die Regeln sind auf denselben Ergebnissen nachgerechnet, ohne Rückwirkung auf Moral, Form und Mäzen.
