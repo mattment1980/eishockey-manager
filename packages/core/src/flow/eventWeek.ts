@@ -2,19 +2,22 @@ import { COND } from '../config/condition.ts';
 import { traitCount } from '../people/index.ts';
 import { EVENT_TRAITS } from '../config/events.ts';
 import { fanMoodShift } from '../business/index.ts';
-import type { World, Player, Fixture } from '@ehm/schema';
+import type { World, Club, Player, Fixture } from '@ehm/schema';
 import { vipMood } from '../base/index.ts';
 import { freshOf, withFresh } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { daysBetween } from '../base/index.ts';
 import { mondayOf } from '../base/index.ts';
 import { creditSponsorTermin } from '../marketing/index.ts';
-import { clamp } from '../base/index.ts';
+import { clamp, compOf } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { openSponsorTermine } from '../marketing/index.ts';
-import { EVT } from '../config/events.ts';
+import { EVT, FANS_T14, fansT14On } from '../config/events.ts';
+import { COACH_FIRE } from '../config/board.ts';
+import { PLAN } from '../config/economy.ts';
+import { regularTableOf } from '../competition/index.ts';
 import { updateClub, clubOf, playClubId, squadOf, playerIndex } from '../base/index.ts';
-import { teamStrength } from '../lineup/index.ts';
+import { homeWinChance } from '../lineup/index.ts';
 import { type EventCtx, type RandomDef, RANDOM_EVENTS, terminDef, randomDef, eventCtx, terminBlocked, applyEffects, logEvent } from '../effects/index.ts';
 import { r1, p12On } from '../base/index.ts';
 import { applyAnlass, lageCtx, leanChoice, rollLage, weekTriggers } from './lageEvents.ts';
@@ -72,7 +75,7 @@ function rollRandom(world: World, clubId: string, date: string): World {
   if (ctx.roll('zufall') > chance) return world;
   const options = RANDOM_EVENTS.map((d) => {
     // P-12-Einträge (und ausgelöste) nur mit Schalter; ohne Schalter Topf wie vorher
-    if (d.only === 'p12' || d.only === 'p25' || d.trigger) return null;
+    if (d.only === 'p12' || d.only === 'p25' || d.trigger || d.grade === 'severe') return null;
     if (d.cooldown && ctx.recent(d.id, d.cooldown) > 0) return null;
     if (d.when && !d.when(ctx)) return null;
     const subs = d.subjects ? d.subjects(ctx) : [];
@@ -190,13 +193,16 @@ export function planAiTermine(world: World, date: string): World {
     let pick: { id: string; option?: string; subject?: string } | null = null;
     const abend = p12On() ? 'teamabendP12' : 'teamabend'; // P-12: umgebauter Teamabend
     const advice = p12On() ? aiAdvice(w, club.id, date) : null;
-    const AI = EVT.AI_P12;
-    if (advice && ok(advice.id)) pick = { id: advice.id, ...(advice.option && { option: advice.option }), ...(advice.subject && { subject: advice.subject }) };
-    else if (p12On() && (club.boardConfidence < AI.PRESS_BELOW || club.mood.fans < AI.PRESS_BELOW) && ok('pressekonferenz')) pick = { id: 'pressekonferenz' };
+    const AI = EVT.AI_P12, T = EVT.AI_TERMINE;
+    // E3.53: in der Krise den Mäzen ehren (einmal je Saison) – hebt seine Stimmung mehr als ein Dinner
+    const honor = p12On() && club.backer.mood < AI.HONOR.BELOW && calmOf(w, club.id) < AI.HONOR.CALM && !club.events.rules.some((x) => x.id === 'maezenGeehrt' && x.season === w.season);
+    if (honor && ok('maezenAbend')) pick = { id: 'maezenAbend', option: 'ehrung' };
+    else if (advice && ok(advice.id)) pick = { id: advice.id, ...(advice.option && { option: advice.option }), ...(advice.subject && { subject: advice.subject }) };
+    else if (p12On() && (club.boardConfidence < AI.PRESS_BELOW || club.mood.fans < AI.PRESS_BELOW) && ctx.recent('pressekonferenz', AI.PRESS_GAP) === 0 && ok('pressekonferenz')) pick = { id: 'pressekonferenz' };
     else if (p12On() && club.backer.mood < AI.BACKER_BELOW && ok('maezenAbend')) pick = { id: 'maezenAbend', option: 'dinner' };
-    else if (ctx.losingStreak >= 3 && ok('besprechung')) pick = { id: 'besprechung', option: morale < 45 ? 'aufbauend' : 'fordernd' };
-    else if (morale < 42 && ok(abend)) pick = { id: abend };
-    else if (club.mood.fans < 38 && ok('autogrammstunde')) pick = { id: 'autogrammstunde' };
+    else if (ctx.losingStreak >= T.TALK_STREAK && ok('besprechung')) pick = { id: 'besprechung', option: morale < T.TALK_SOFT_BELOW ? 'aufbauend' : 'fordernd' };
+    else if (morale < T.EVENING_BELOW && ok(abend)) pick = { id: abend };
+    else if (club.mood.fans < T.AUTOGRAPH_BELOW && ok('autogrammstunde')) pick = { id: 'autogrammstunde' };
     else if (openSponsorTermine(club, w.season) > 0 && r < EVT.AI_PROMO_CHANCE && ctx.recent('werbedreh', 6) === 0 && ok('werbedreh')) pick = { id: 'werbedreh' };
     else if (r > 1 - EVT.AI_TERMIN_CHANCE) {
       const pool = [abend, 'autogrammstunde', 'offenesTraining', 'fanclubbesuch'].filter((id) => ok(id));
@@ -212,22 +218,55 @@ export function planAiTermine(world: World, date: string): World {
 
 // ---------- Stimmung im Umfeld ----------
 
-/** P-12: Siegchance des Heimteams aus der Mannschaftsstärke beider Teams (Erwartung der Fans) */
-function homeWinChance(world: World, home: string, away: string, byId: Map<string, Player>): number {
-  const s = (id: string) => { const plan = clubOf(world, id)?.matchplan; return plan ? teamStrength(plan, byId) : 100; };
-  return 1 / (1 + Math.exp(-(s(home) - s(away)) / EVT.EXPECT_SCALE));
+/** E3.42/E3.48: Lieblinge verschieben die Mitte der Fanstimmung – aufgestellte Fanlieblinge gegen den Normalfall FAV_NORMAL, dazu Medienlieblinge im Kader, gedeckelt */
+function favoriteMid(world: World, clubId: string, byId: Map<string, Player>): number {
+  const plan = clubOf(world, clubId)?.matchplan;
+  const favs = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((pid) => byId.get(pid)?.fanFavorite).length : 0;
+  return Math.min(FANS_T14.MID_MAX, (favs - FANS_T14.FAV_NORMAL) * FANS_T14.FAV_MID + traitCount(world, clubId, 'medienliebling') * FANS_T14.MEDIA_MID);
 }
 
-/** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen */
-export function updateMoods(world: World, games: { fixture: Fixture; result: MatchResult }[]): World {
+/** Ziel, an dem die Fans messen: nach Kaderstärke, ohne die Verschiebung aus der Vorstandssitzung (S3-37) */
+export const fanGoal = (club: Club): Club['seasonGoal'] => club.lead?.squadGoal ?? club.seasonGoal;
+
+/** E3.54: Tabellenplatz gegen das Saisonziel verschiebt die Mitte der Fanstimmung (`FANS_T14.GOAL`); 0 ohne Ziel, zu früh in der Saison oder aus */
+export function goalMid(world: World, clubId: string): number {
+  const G = FANS_T14.GOAL, club = clubOf(world, clubId), comp = compOf(world, clubId);
+  const goal = club && fanGoal(club);
+  if (!G.PER || !goal || !comp) return 0;
+  const table = regularTableOf(world, comp, club.leagueId), place = table.findIndex((r) => r.clubId === clubId) + 1;
+  if (!place || table[place - 1].gp < G.FROM_GAME) return 0;
+  const ahead = PLAN.GOAL_PLACE[goal] - place;
+  const missed = goal === 'survival' && place >= COACH_FIRE.GOAL.SURVIVAL_PLACE;
+  return clamp(G.PER * (missed ? Math.min(ahead, -COACH_FIRE.PLACE_BEHIND) : ahead), -G.MAX, G.MAX);
+}
+
+/** Nach einem Spieltag: Fanstimmung nach Ergebnissen, Sponsoren folgen langsam; Event-Boni verbrauchen. `swing`: Dämpfer an den Rändern (E3.47) */
+export function updateMoods(world: World, games: { fixture: Fixture; result: MatchResult }[], swing?: Map<string, number>): World {
   if (!games.length) return world;
   const delta = new Map<string, number>();
   const gos = new Set<string>();
   const homeIds = new Set<string>();
   const p12 = p12On();
-  const byId = p12 ? playerIndex(world) : undefined;
+  const t14 = fansT14On();
+  const byId = p12 || t14 ? playerIndex(world) : undefined;
+  const mid = new Map<string, number>();
   for (const { fixture, result } of games) {
     const [h, a] = result.score;
+    if (t14) {
+      // E3.42: Ergebnis gegen die Erwartung – K × 2 × (Ergebnis − erwartete Siegchance), Heimvorteil in der Erwartung
+      const ph = homeWinChance(world, fixture.home, fixture.away, byId!, FANS_T14.HOME_EDGE);
+      const otr = result.decidedIn !== 'REG';
+      const res = h > a ? (otr ? FANS_T14.OT_WIN : 1) : otr ? FANS_T14.OT_LOSS : 0;
+      const k = FANS_T14.K * 2 * (Math.abs(h - a) >= 3 ? FANS_T14.BIG : 1);
+      delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + k * (res - ph) * (swing?.get(fixture.home) ?? 1));
+      delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + k * (ph - res) * (swing?.get(fixture.away) ?? 1));
+      homeIds.add(fixture.home);
+      for (const id of [fixture.home, fixture.away]) {
+        mid.set(id, favoriteMid(world, id, byId!) + goalMid(world, id));
+        if (clubOf(world, id)?.events.gameOfSeason === fixture.id) gos.add(id);
+      }
+      continue;
+    }
     const big = Math.abs(h - a) >= 3 ? 1.4 : 1;
     const ot = result.decidedIn !== 'REG';
     // P-12 (R23): Erwartung des Spiels – Pflichtsieg wenig, Überraschung viel, Niederlage als Favorit mehr
@@ -259,7 +298,7 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
       if (d === undefined && !gos.has(c.id)) return c;
       // langsames Zurückpendeln zur Mitte
       // Fanbetreuung (S-02b): die Stimmung pendelt sich je Stufe höher oder tiefer ein
-      const fans = clamp(c.mood.fans + (d ?? 0) + (50 + fanMoodShift(world, c) - c.mood.fans) * EVT.FANS_REVERT, 0, 100);
+      const fans = clamp(c.mood.fans + (d ?? 0) + (50 + fanMoodShift(world, c) + (mid.get(c.id) ?? 0) - c.mood.fans) * EVT.FANS_REVERT, 0, 100);
       // VIP-Bereich (S-02a): Treffpunkt der Sponsoren – die Stimmung pendelt sich je Stufe höher ein
       const sponsors = clamp(c.mood.sponsors + (fans - c.mood.sponsors) * 0.03 + (50 + vipMood(c) - c.mood.sponsors) * 0.01, 0, 100);
       const att = c.events.attendance && homeIds.has(c.id) ? (c.events.attendance.games > 1 ? { ...c.events.attendance, games: c.events.attendance.games - 1 } : null) : c.events.attendance;

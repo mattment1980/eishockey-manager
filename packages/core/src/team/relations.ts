@@ -7,7 +7,7 @@ import type { Fixture, Player, Psyche, PsycheKey, Staff, World } from '@ehm/sche
 import { COACH_CHANGE } from '../config/market.ts';
 import { REL, REL_MATRIX } from '../config/relations.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { ageOn, clamp, clubOf, daysBetween, hash01, homeNation, losingStreak, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
+import { ageOn, clamp, clubOf, overall, slotRating, daysBetween, hash01, homeNation, losingStreak, p12On, playClubId, squadOf, staffOfClub, type MatchResult } from '../base/index.ts';
 import { hasTrait, pairKey } from './pairs.ts';
 
 type Person = Player | Staff;
@@ -75,13 +75,42 @@ export function streakWear(streak: number): number {
   return 1 + REL.LOSS_STREAK_STEP * Math.max(0, streak - REL.LOSS_STREAK + 1);
 }
 
+/** Ehrgeiz und Ego einer Person im Rollengerangel (nur der Teil über der Mitte, Gewichte `REL.ROLE_TOUCHY`) */
+function roleTouchiness(p: Psyche): number {
+  let v = 0;
+  for (const [k, w] of Object.entries(REL.ROLE_TOUCHY) as [PsycheKey, number][]) v += w * hi(p[k]);
+  return v;
+}
+
+/**
+ * Unklare Rollen (T-14 S3 P4): benachbarte Paare auf gleicher Position in der Aufstellung, deren Stärke auf dem Platz weniger als
+ * `REL.ROLE_CLEAR` Anzeigepunkte auseinanderliegt, mit der Reibung je Spiel (≥ 0). Unklarheit von Rollen erzeugt Konflikte.
+ */
+export function unclearRoles(plan: { forwardLines: string[][]; defensePairs: string[][]; goalies: string[] }, byId: Map<string, Player>): [string, string, number][] {
+  const out: [string, string, number][] = [];
+  const pair = (a: string | undefined, b: string | undefined, rate: (p: Player) => number) => {
+    const pa = a ? byId.get(a) : undefined, pb = b ? byId.get(b) : undefined;
+    if (!pa || !pb) return;
+    const gap = Math.abs(rate(pa) - rate(pb)) / 10;
+    if (gap >= REL.ROLE_CLEAR) return;
+    out.push([pa.id, pb.id, REL.ROLE * (1 - gap / REL.ROLE_CLEAR) * (1 + roleTouchiness(pa.psyche) + roleTouchiness(pb.psyche))]);
+  };
+  // Reihenfolge der Plätze wie `F_SLOTS`/`D_SLOTS` in `lineup` (LW, C, RW; LD, RD)
+  const F = ['LW', 'C', 'RW'] as const, D = ['LD', 'RD'] as const;
+  for (let i = 0; i + 1 < plan.forwardLines.length; i++) F.forEach((s, k) => pair(plan.forwardLines[i][k], plan.forwardLines[i + 1][k], (p) => slotRating(p, s)));
+  for (let i = 0; i + 1 < plan.defensePairs.length; i++) D.forEach((s, k) => pair(plan.defensePairs[i][k], plan.defensePairs[i + 1][k], (p) => slotRating(p, s)));
+  pair(plan.goalies[0], plan.goalies[1], overall);
+  return out;
+}
+
 const group = (p: Player) => (p.position === 'G' ? 'G' : p.position === 'LD' || p.position === 'RD' ? 'D' : 'F');
 
 /**
  * Beziehungen nach einem Spieltag (R7, Vorgaben a4b): Treiber je Verein, dann Verblassen zum Basiswert und Aufräumen.
  * Nur mit P-12; ohne Schalter bleibt die Welt unverändert. `strength`: Mannschaftsstärke der Aufstellung je Verein (vom Spieltag, K-1b).
+ * `swing`: Dämpfer an den Rändern je Verein (E3.47), Faktor auf Sieg bzw. Reibung.
  */
-export function updateRelations(world: World, games: { fixture: Fixture; result: MatchResult }[], strength?: Map<string, number>): World {
+export function updateRelations(world: World, games: { fixture: Fixture; result: MatchResult }[], strength?: Map<string, number>, swing?: Map<string, number>): World {
   if (!p12On() || !games.length) return world;
   const rel: Record<string, number> = { ...world.relations };
   const add = (a: string, b: string, x: number) => { if (a !== b && x) { const k = pairKey(a, b); rel[k] = (rel[k] ?? 0) + x; } };
@@ -109,9 +138,10 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       const lost = result.score[side] < result.score[1 - side];
       const oppId = side === 0 ? fixture.away : fixture.home;
       const gap = (strength?.get(clubId) ?? 0) - (strength?.get(oppId) ?? 0);
-      const lossW = lost ? REL.LOSS * streakWear(losingStreak(world, clubId)) * 2 ** (gap / REL.LOSS_DOUBLE) : 0;
+      const sw = swing?.get(clubId) ?? 1;
+      const lossW = lost ? sw * REL.LOSS * streakWear(losingStreak(world, clubId)) * 2 ** (gap / REL.LOSS_DOUBLE) : 0;
       const touchy = new Map(lost ? roster.map((p) => [p.id, touchiness(p.psyche)] as const) : []);
-      const outcome = (a: string, b: string) => (won ? REL.WIN : lost ? -lossW * (1 + (touchy.get(a) ?? 0) + (touchy.get(b) ?? 0)) : 0);
+      const outcome = (a: string, b: string) => (won ? REL.WIN * sw : lost ? -lossW * (1 + (touchy.get(a) ?? 0) + (touchy.get(b) ?? 0)) : 0);
       const unitPairs = new Set<string>();
       for (const unit of units) for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
         const k = pairKey(unit[i], unit[j]);
@@ -153,6 +183,7 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       // Konkurrenz: aufgestellt gegen gesund draußen, gleiche Positionsgruppe
       const fit = roster.filter((p) => !p.injury);
       for (const a of fit) if (dressed.has(a.id)) for (const b of fit) if (!dressed.has(b.id) && group(a) === group(b)) add(a.id, b.id, -REL.RIVAL);
+      if (REL.ROLE_ON) for (const [a, b, x] of unclearRoles(plan, new Map(roster.map((p) => [p.id, p])))) add(a, b, -x);
     }
   }
   // Verblassen zum Basiswert (zusammen Spielende langsamer), Aufräumen nach Wechseln

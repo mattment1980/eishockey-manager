@@ -70,7 +70,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'gespraech',
   },
   {
-    id: 'grippe', category: 'team', source: 'neutral', weight: 2, cooldown: 12, image: 'zufall-grippewelle',
+    id: 'grippe', grade: 'medium', category: 'team', source: 'neutral', weight: 2, cooldown: 12, image: 'zufall-grippewelle',
     when: { months: [11, 12, 1, 2, 3] },
     title: 'Grippewelle',
     text: 'In der Kabine geht ein Infekt um. Mehrere Spieler husten und schniefen.',
@@ -100,7 +100,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'frei',
   },
   {
-    id: 'trauer', category: 'team', source: 'neutral', weight: 1, cooldown: 16, image: 'zufall-trauerfall',
+    id: 'trauer', grade: 'small', category: 'team', source: 'neutral', weight: 1, cooldown: 16, image: 'zufall-trauerfall',
     subjects: [{ by: { random: 'trauer' } }],
     title: 'Trauerfall',
     text: 'In der Familie von {subject} gab es einen Todesfall.',
@@ -116,7 +116,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
   },
   // ---------- Wirtschaft ----------
   {
-    id: 'technik', category: 'economy', weight: 2, cooldown: 12, image: 'zufall-technik-defekt',
+    id: 'technik', grade: 'small', category: 'economy', weight: 2, cooldown: 12, image: 'zufall-technik-defekt',
     title: 'Technik defekt',
     text: [
       { if: { roll: 'was', below: 0.5 }, text: 'Die Eismaschine streikt. Der Hausmeister rät zu einer schnellen Reparatur.' },
@@ -133,7 +133,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'reparieren',
   },
   {
-    id: 'doku', category: 'economy', weight: 2, cooldown: 20, image: 'zufall-doku',
+    id: 'doku', grade: 'medium', category: 'economy', weight: 2, cooldown: 20, image: 'zufall-doku',
     title: 'Lokal-TV will eine Doku drehen',
     text: 'Ein regionaler Sender will die Mannschaft einen Monat lang mit der Kamera begleiten – auch in der Kabine.',
     options: [
@@ -150,7 +150,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'kabine',
   },
   {
-    id: 'sponsorSonder', category: 'economy', weight: 2, cooldown: 10, image: 'zufall-sonderzahlung',
+    id: 'sponsorSonder', grade: 'small', category: 'economy', weight: 2, cooldown: 10, image: 'zufall-sonderzahlung',
     title: 'Angebot eines Partners',
     text: 'Ein Sponsor bietet eine Sonderzahlung – dafür sollen drei Spieler an einem Firmenevent unter der Woche teilnehmen.',
     options: [
@@ -164,7 +164,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'ja',
   },
   {
-    id: 'energie', category: 'economy', weight: 1, cooldown: 30, image: 'zufall-energiekosten',
+    id: 'energie', grade: 'small', category: 'economy', weight: 1, cooldown: 30, image: 'zufall-energiekosten',
     title: 'Energiekosten steigen',
     text: 'Der Stadtwerke-Vertrag für die Eisfläche wird teurer. Da gibt es nichts zu verhandeln.',
     options: [
@@ -179,7 +179,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
   },
   // ---------- Fans ----------
   {
-    id: 'protest', category: 'fans', direction: 'bad', public: true, weight: 4, cooldown: 6, image: 'zufall-protest',
+    id: 'protest', grade: 'medium', category: 'fans', direction: 'bad', public: true, weight: 4, cooldown: 6, image: 'zufall-protest',
     when: { any: [{ losingStreakAtLeast: 3 }, { fansBelow: 30 }] },
     title: 'Fans protestieren',
     text: [
@@ -189,6 +189,8 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     options: [
       { id: 'gipfel', label: 'Fan-Gipfel einberufen', hint: 'Fans fühlen sich gehört, der Druck auf den Kader steigt', outcomes: [
         { text: 'Ein ehrliches Gespräch mit den Fanclubs. Die Kurve gibt einen Vertrauensvorschuss.', tone: 'mixed', effects: [{ kind: 'fans', amount: 8 }, { kind: 'morale', target: 'team', amount: -1.5, traits: { kaempfer: -1, nervenbuendel: 2 } }] },
+      ], graded: [
+        { text: 'Ein ehrliches Gespräch mit den Fanclubs. Die Kurve bleibt kritisch, aber die Tür ist wieder offen.', tone: 'mixed', effects: [{ kind: 'fans', amount: -3 }, { kind: 'morale', target: 'team', amount: -1.5, traits: { kaempfer: -1, nervenbuendel: 2 } }] },
       ] },
       { id: 'ignorieren', label: 'Ignorieren', hint: 'kein Druck auf die Spieler, Fans und Vorstand sind verärgert', outcomes: [
         { text: 'Funkstille – die Kurve ist sauer, der Vorstand fragt nach.', tone: 'bad', effects: [{ kind: 'fans', amount: -5 }, { kind: 'board', amount: -2 }] },
@@ -196,12 +198,15 @@ export const ZUFALL_SPEC: RandomSpec[] = [
       { id: 'mannschaft', label: 'Mannschaft zur Kurve schicken', hint: 'starkes Zeichen – kann aber eskalieren', outcomes: [
         { if: { roll: 'kurve', below: 0.65 }, text: 'Die Mannschaft stellt sich der Kurve. Applaus statt Pfiffe.', tone: 'good', effects: [{ kind: 'fans', amount: 10 }, { kind: 'morale', target: 'team', amount: 2, traits: { kaempfer: 2, leader: 1.5 } }] },
         { text: 'Es fliegen Bierbecher – ein Bild, das keiner sehen wollte.', tone: 'bad', effects: [{ kind: 'fans', amount: -3 }, { kind: 'morale', target: 'team', amount: -4 }] },
+      ], graded: [
+        { if: { roll: 'kurve', below: 0.65 }, text: 'Die Mannschaft stellt sich der Kurve. Erst Pfiffe, dann Respekt – der Ärger ist nicht weg, aber leiser.', tone: 'mixed', effects: [{ kind: 'fans', amount: -2 }, { kind: 'morale', target: 'team', amount: 1, traits: { kaempfer: 2, leader: 1.5 } }] },
+        { text: 'Es fliegen Bierbecher – ein Bild, das keiner sehen wollte.', tone: 'bad', effects: [{ kind: 'fans', amount: -7 }, { kind: 'morale', target: 'team', amount: -4 }] },
       ] },
     ],
     fallback: 'gipfel',
   },
   {
-    id: 'pyro', category: 'fans', direction: 'open', public: true, weight: 2, cooldown: 12, image: 'zufall-pyro',
+    id: 'pyro', grade: 'medium', category: 'fans', direction: 'open', public: true, weight: 2, cooldown: 12, image: 'zufall-pyro',
     title: 'Pyrotechnik im Fanblock',
     text: 'Beim letzten Heimspiel wurde gezündet. Die Liga verhängt eine Geldstrafe.',
     options: [
@@ -215,7 +220,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'zahlen',
   },
   {
-    id: 'choreo', category: 'fans', direction: 'good', public: true, weight: 2, cooldown: 10, image: 'zufall-choreo',
+    id: 'choreo', grade: 'medium', category: 'fans', direction: 'good', public: true, weight: 2, cooldown: 10, image: 'zufall-choreo',
     when: { homeGamesAtLeast: 1 },
     title: 'Choreo-Pläne',
     text: 'Die Ultras planen eine große Choreo fürs nächste Heimspiel und bitten um einen Zuschuss für Stoff und Farbe.',
@@ -230,7 +235,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
     fallback: 'zuschuss',
   },
   {
-    id: 'jubilaeum', category: 'fans', direction: 'good', public: true, weight: 2, cooldown: 12, image: 'zufall-fanclub-jubilaeum',
+    id: 'jubilaeum', grade: 'medium', category: 'fans', direction: 'good', public: true, weight: 2, cooldown: 12, image: 'zufall-fanclub-jubilaeum',
     title: 'Fanclub-Jubiläum',
     text: 'Ein großer Fanclub feiert 25-jähriges Bestehen und lädt die Mannschaft ein – unter der Woche, abends.',
     options: [
@@ -248,7 +253,7 @@ export const ZUFALL_SPEC: RandomSpec[] = [
   },
   // ---------- Kabine (später ergänzt) ----------
   {
-    id: 'nationalteam', category: 'team', direction: 'good', public: true, weight: 1, cooldown: 20, image: 'zufall-lob-bundestrainer',
+    id: 'nationalteam', grade: 'small', category: 'team', direction: 'good', public: true, weight: 1, cooldown: 20, image: 'zufall-lob-bundestrainer',
     subjects: [{ anyOf: [{ nationality: 'DE', overallAtLeast: 125 }], by: 'best' }],
     title: 'Lob vom Bundestrainer',
     text: 'Der Bundestrainer war in der Halle und hat {subject} öffentlich gelobt. Eine Nominierung für den Deutschland Cup liegt in der Luft.',

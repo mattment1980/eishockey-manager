@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Staff, StaffRole } from '@ehm/schema';
 import {
   REGIONS, REGION_LABEL, regionOf, toDisplay, ageOn, type Region, STAFF_ROLE_LABEL as ROLE_LABEL, ROLE_LIMIT, ROLE_MAIN,
-  askingSalary, severance, medicalFactors, rehabCapacity, rehabUsed,
+  askingSalary, severance, medicalFactors, rehabCapacity, rehabUsed, coachSkill, leagueCoachSkill,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
@@ -12,6 +12,9 @@ import { PageBanner, Scene } from '../../components/Scene.tsx';
 
 const ORDER: StaffRole[] = ['headCoach', 'sportsDirector', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'psychologist', 'equipmentManager', 'manager', 'sponsorManager'];
 const MARKET: StaffRole[] = ['headCoach', 'assistantCoach', 'goalieCoach', 'youthCoach', 'scout', 'doctor', 'physio', 'athleticsCoach', 'psychologist', 'equipmentManager', 'sponsorManager'];
+
+/** so viele Leute zeigt der Staff-Markt zuerst (Cheftrainer: 20 auf dem Markt) */
+const MARKET_SHOWN = 8;
 
 const RATINGS: { key: keyof Staff['ratings']; label: string; effect: string }[] = [
   { key: 'tactics', label: 'Taktik', effect: 'Coaching-Regeln und Einüben neuer Systeme' },
@@ -146,16 +149,24 @@ function StaffMarket() {
   const { world, club, hireStaff } = useStore();
   const [role, setRole] = useState<StaffRole>('doctor');
   const [seasons, setSeasons] = useState(2);
+  const [all, setAll] = useState(false);
   if (!club) return null;
   const mine = world.staff.filter((s) => s.contract?.clubId === club.id && s.role === role).length;
   const full = mine >= ROLE_LIMIT[role];
-  const free = world.staff.filter((s) => !s.contract && s.role === role).sort((a, b) => b.ratings[ROLE_MAIN[role]] - a.ratings[ROLE_MAIN[role]]);
+  // Cheftrainer zählen im Ganzen (Schnitt ihrer vier Werte), alle anderen mit dem Hauptwert ihrer Rolle
+  const head = role === 'headCoach';
+  const worth = (s: Staff) => (head ? coachSkill(s) : s.ratings[ROLE_MAIN[role]]);
+  const free = world.staff.filter((s) => !s.contract && s.role === role).sort((a, b) => worth(b) - worth(a));
+  const shown = all ? free : free.slice(0, MARKET_SHOWN);
+  const league = head ? leagueCoachSkill(world, club.id, 0) : 0;
+  const own = head ? world.staff.find((s) => s.contract?.clubId === club.id && s.role === 'headCoach') : undefined;
+  const against = (s: Staff) => { const d = coachSkill(s) - league; return d >= 1 ? { t: 'über dem Ligaschnitt', c: 'tag pos' } : d <= -1 ? { t: 'unter dem Ligaschnitt', c: 'tag neg' } : { t: 'im Ligaschnitt', c: 'tag dim' }; };
   return (
     <section data-tour="staff-market" className="card">
       <h3>Staff-Markt</h3>
       <p className="muted small">Vereinslose Trainer, Scouts und medizinisches Personal. Das Gehalt läuft monatlich über „Gehälter Staff“.</p>
       <div className="segmented small-seg">
-        {MARKET.map((r) => <button key={r} className={role === r ? 'on' : ''} onClick={() => setRole(r)}>{ROLE_LABEL[r]}</button>)}
+        {MARKET.map((r) => <button key={r} className={role === r ? 'on' : ''} onClick={() => { setRole(r); setAll(false); }}>{ROLE_LABEL[r]}</button>)}
       </div>
       <div className="row-between small market-opts">
         <span className="muted">{mine} / {ROLE_LIMIT[role]} besetzt{full ? ' – für eine Neueinstellung erst jemanden entlassen' : ''}</span>
@@ -165,12 +176,14 @@ function StaffMarket() {
           </select>
         </label>
       </div>
+      {head && <p className="muted small">Wechselst du den Cheftrainer in der Krise, gibt dir der Vorstand neuen Kredit – umso mehr, je besser der Neue im Vergleich zur Liga ist. Beim zweiten Wechsel innerhalb weniger Jahre zählt das nur noch halb, danach gar nicht mehr.{own && <> Dein Trainer: <b>Können {coachSkill(own)}</b>, {against(own).t}.</>}</p>}
       {free.length === 0 ? <p className="muted small">Zurzeit niemand verfügbar.</p> : (
         <ul className="staff-market">
-          {free.map((s) => (
+          {shown.map((s) => (
             <li key={s.id}>
               <div>
                 <b>{s.firstName} {s.lastName}</b> <span className="muted small">{ageOn(s.birthDate, world.date)} J · {NATION_LABEL[s.nationalities[0]] ?? s.nationalities[0]}</span>
+                {head && <div className="small"><b>Können {coachSkill(s)}</b> <span className={against(s).c}>{against(s).t}</span></div>}
                 <div className="small muted">
                   {RELEVANT[role].map((k) => `${RATINGS.find((r) => r.key === k)!.label} ${toDisplay(s.ratings[k])}`).join(' · ')}
                   {s.traits.map((t) => ` · ${TRAIT_LABEL[t.id].name}`).join('')}
@@ -181,6 +194,7 @@ function StaffMarket() {
           ))}
         </ul>
       )}
+      {free.length > MARKET_SHOWN && <button className="btn ghost small" onClick={() => setAll(!all)}>{all ? 'Weniger anzeigen' : `Alle ${free.length} anzeigen`}</button>}
     </section>
   );
 }

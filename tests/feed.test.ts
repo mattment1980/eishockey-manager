@@ -35,8 +35,17 @@ describe('Feed-Katalog', () => {
 
   it('Ereignis-Kennungen in den Bedingungen gibt es', () => {
     const known = new Set<string>([...TERMINE_SPEC.map((e) => e.id), ...ZUFALL_SPEC.map((e) => e.id), ...ACTIONS.map((a) => a.id), ...YOUTH_NOTE_IDS, ...core.SUMMER_FEED_EVENTS, ...core.LEAD_FEED_EVENTS,
-      ...[core.KABINE_SPEC, core.ZUEGE_SPEC, core.LAGE_SPEC, core.PRIVAT_SPEC, core.PRAEMIE_SPEC, core.PRESSE_SPEC].flat().map((e) => e.id), ...core.PERSONNEL_FEED_EVENTS]);
+      ...[core.KABINE_SPEC, core.ZUEGE_SPEC, core.LAGE_SPEC, core.PRIVAT_SPEC, core.PRAEMIE_SPEC, core.PRESSE_SPEC, core.SCHWERE_SPEC].flat().map((e) => e.id), ...core.PERSONNEL_FEED_EVENTS]);
     const bad = FEED_POSTS.flatMap((p) => (p.if?.event ?? []).filter((id) => !known.has(id)).map((id) => `${p.id}: ${id}`));
+    expect(bad).toEqual([]);
+  });
+
+  it('jedes schwere Zufallsereignis hat eigene Beiträge: mindestens drei von zwei Absendern, passend zum Ausgang (A-74)', () => {
+    const bad = core.SCHWERE_SPEC.filter((e) => {
+      const xs = FEED_POSTS.filter((p) => p.if?.event?.includes(e.id));
+      const tones = e.direction === 'good' ? ['angry', 'critical'] : ['euphoric', 'positive'];
+      return xs.length < 3 || new Set(xs.map((p) => p.from)).size < 2 || xs.some((p) => tones.includes(p.tone));
+    }).map((e) => e.id);
     expect(bad).toEqual([]);
   });
 
@@ -71,6 +80,22 @@ describe('Feed im Spiel', () => {
     // neueste zuerst
     const dates = me.feed.posts.map((p) => p.date);
     expect([...dates].sort().reverse()).toEqual(dates);
+  });
+
+  it('schwere Zufallsereignisse: jedes Mal ein Schwall, nur mit eigenen Beiträgen (A-74)', () => {
+    const own = new Map(FEED_POSTS.map((p) => [p.id, p.if?.event ?? []]));
+    for (const e of core.SCHWERE_SPEC) {
+      let n = 0;
+      for (let k = 0; k < 10; k++) {
+        const date = core.addDays(w.date, k);
+        const log = [{ date, defId: e.id, title: 'Test', text: '', tone: (e.direction === 'good' ? 'good' : 'bad') as 'good' | 'bad' }];
+        const x = { ...w, date, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, events: { ...c.events, log }, feed: { ...c.feed, posts: [], last: core.addDays(date, -1) } } : c)) };
+        const posts = runFeed(x, me.id, date, []).clubs.find((c) => c.id === me.id)!.feed.posts.filter((p) => own.get(p.def)?.includes(e.id));
+        expect(posts.length, `${e.id} ${k}`).toBeGreaterThanOrEqual(2);
+        n += posts.length;
+      }
+      expect(n / 10, e.id).toBeGreaterThanOrEqual(2.5);
+    }
   });
 
   it('gleicher Stand → gleicher Feed (fester Startwert), und nur club.feed ändert sich', () => {

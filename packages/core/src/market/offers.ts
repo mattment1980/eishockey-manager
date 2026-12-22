@@ -12,7 +12,7 @@ import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
 import { NEWS_MAX, addNews, myNews } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
-import { coachGrid, overall, toDisplay } from '../base/index.ts';
+import { coachGrid, leagueDemand, overall, toDisplay } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from '../base/index.ts';
@@ -322,7 +322,7 @@ export function refreshLineup(world: World, clubId: string): World {
     } catch { /* unten neu aufbauen */ }
   }
   try {
-    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined, young: youngOption(world, club), slots: slotsOption(world, clubId, roster), grid: coachGrid(world, clubId) });
+    const next = autoMatchplan(roster, { countryCode: 'DE', importSlotsGame: rulesOf(world, clubId).importSlotsGame, tactics: plan?.tactics, keep: plan ? { specialTeams: plan.specialTeams, matchups: plan.matchups, rules: plan.rules, captain: plan.captain && ids.has(plan.captain) ? plan.captain : null } : undefined, young: youngOption(world, club), slots: slotsOption(world, clubId, roster), grid: coachGrid(world, clubId), demand: leagueDemand(world, clubId) });
     return updateClub(world, clubId, (c) => ({ ...c, matchplan: next }));
   } catch {
     return world;

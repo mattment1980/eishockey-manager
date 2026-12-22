@@ -24,6 +24,11 @@ export const TRAIN = {
   /** Moralabzug bei 2 bzw. 3 harten Einheiten in einer Woche */
   HARD2: -1.2,
   HARD3: -3,
+  /**
+   * Wochen ohne Pflichtspiel (Vorbereitung, Spielpause): Anteil der Strafe HARD2/HARD3 – harte Arbeit ist dort erwartet, Dauer-hart
+   * kostet trotzdem etwas; ausgleichbar über Moral-Trainingslager und Team-Events (O-84, Matthias 20.12.2026). Spanne 0–1
+   */
+  HARD_IDLE: 0.5,
   /** Erholungstempo zwischen den Spielen: neutral bei Belastung 5 */
   RECOVERY_PER_LOAD: 0.04,
   RECOVERY_PER_REGEN: 0.05,

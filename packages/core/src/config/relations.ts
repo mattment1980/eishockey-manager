@@ -41,12 +41,25 @@ export const REL = {
    */
   LOSS: 0.4, LOSS_TOUCHY: { composure: -1.5, agreeableness: -1.5, selfControl: -1, ego: 1 } as Partial<Record<PsycheKey, number>>,
   LOSS_STREAK: 3, LOSS_STREAK_STEP: 0.3, LOSS_DOUBLE: 25,
+  /**
+   * T-14 (Matthias 21.12.2026): Pleitenserie nur aus Niederlagen nach regulärer Spielzeit – eine Niederlage n. V. oder im Penaltyschießen
+   * (ein Punkt) beendet die Serie. Gilt überall, wo eine Serie zählt (Vorstand, Kabine, Trainerentlassung, Ereignisse). false = jede Niederlage zählt
+   */
+  STREAK_REG_ONLY: true,
   /** je Spiel: Mentor ↔ junger Spieler bis YOUNG_UNTIL (0–1); Seele der Mannschaft ↔ jeder im Kader (0–0,5) */
   MENTOR: 0.3, YOUNG_UNTIL: 23, SOUL: 0.15,
   /** je Spiel und Intrigant: INTRIG_PAIRS zufällige Paare anderer im Kader verlieren INTRIG (0–4); seine Mitspieler auf dem Eis verlieren INTRIG_COACH zum Cheftrainer (0–1) */
   INTRIG: 2, INTRIG_PAIRS: 2, INTRIG_COACH: 0.4,
   /** je Spiel: Konkurrenz – aufgestellter und gesund nicht aufgestellter Spieler derselben Positionsgruppe (0–1) */
   RIVAL: 0.15,
+  /**
+   * Unklare Rollen erzeugen Konflikte (T-14 S3 P4, Matthias 20.12.2026): je Spiel jedes benachbarte Paar auf gleicher Position in der Aufstellung
+   * (C1–C2, C2–C3, C3–C4, ebenso LW, RW, LD, RD; Torhüter 1–2). Liegen beide in der Stärke auf dem Platz (Anzeigepunkte) weniger als ROLE_CLEAR
+   * auseinander, ist nicht klar, wer die Nummer vor dem anderen ist: Beziehung − ROLE × (1 − Abstand / ROLE_CLEAR) × (1 + Ehrgeiz/Ego beider,
+   * Gewichte ROLE_TOUCHY, nur der Teil über der Mitte). Gilt in jeder Liga gleich. ROLE_ON: an/aus.
+   * Spannen ROLE_CLEAR 0,2–1 (0,5 → in der Startwelt 26–31 % der Nachbarpaare unklar) · ROLE 0–2 (1,0 → unklares Paar ≈ −14 gegenüber ohne, Matthias 20.12.2026) · Gewichte 0–2
+   */
+  ROLE_ON: true, ROLE_CLEAR: 0.5, ROLE: 1, ROLE_TOUCHY: { ego: 1, ambition: 1 } as Partial<Record<PsycheKey, number>>,
   /**
    * Spieler ↔ Cheftrainer je Spiel: − COACH_TOI je fehlender Minute Eiszeit gegen die Rolle (höchstens COACH_TOI_MAX),
    * − COACH_SCRATCH für Star/Top auf der Tribüne, + COACH_PLAY bei mindestens erwarteter Eiszeit; Spielerversteher halbiert Abzüge (× COACH_SOFT);
@@ -81,10 +94,12 @@ export const REL = {
 export const CABIN = {
   /** Kabinengrafik (12c, nur Anzeige): als Außenseiter gilt, wer seit mindestens OUTSIDER_DAYS im Verein ist und keinen Freund im Kader hat. Spanne 30–120 */
   OUTSIDER_DAYS: 60,
-  /** Gewicht eines Paares in Abneigung (≤ REL.DISLIKE) bzw. Feindschaft (≤ REL.ENEMY); 1 = zählt wie jedes andere Paar. Höher = eine tiefe Feindschaft drückt die ganze Kabine stärker. Spanne 1–6 */
-  DISLIKE_W: 2, ENEMY_W: 4,
+  /** Gewicht eines Paares in Abneigung (≤ REL.DISLIKE) bzw. Feindschaft (≤ REL.ENEMY); 1 = zählt wie jedes andere Paar. Höher = eine tiefe Feindschaft drückt die ganze Kabine stärker. Spanne 1–12 bzw. 1–24 (E3.24: bei 2/4 gehen Konflikte im Schnitt über ≈ 300 Paare unter) */
+  DISLIKE_W: 8, ENEMY_W: 16,
   /** Integrationsfigur: Spieler mit mindestens HUB_FRIENDS Beziehungen ab REL.FRIEND; alle seine Paare zählen HUB_W-fach. Spanne HUB_FRIENDS 3–10, HUB_W 1–3 */
   HUB_FRIENDS: 6, HUB_W: 1.5,
+  /** Kapitän: seine Paare zählen CAPTAIN_W-fach (mindestens wie eine Integrationsfigur, wenn er eine ist; E3.53). Spanne 1–5 */
+  CAPTAIN_W: 3,
   /**
    * Lager (O-54, Matthias 14.12.2026): zwei Wortführer mit Beziehung höchstens REL.DISLIKE; Anhänger ist, wer zum Wortführer mindestens
    * CAMP_FOLLOW hat und ihn um mindestens CAMP_GAP lieber mag als den anderen (keine Freundschaft nötig – Abneigung trifft meist Einzelgänger).
@@ -96,4 +111,12 @@ export const CABIN = {
 
 
 /** P-12 b7 Unruhestifter (Matthias 14.12.2026): mindestens ENEMIES Feindschaften im Kader (Beziehung ≤ REL.ENEMY, nur was der Staff sieht) und Bindung unter BOND_BELOW. Spannen 2–5 / 20–60 */
-export const TROUBLE = { ENEMIES: 3, BOND_BELOW: 40 };
+export const TROUBLE = { ENEMIES: 2, BOND_BELOW: 101 };
+
+/**
+ * Kapitän der KI (E3.53): Jeder KI-Verein bestimmt einen Kapitän aus den POOL Führungsstärksten. Mit der Trefferchance des Cheftrainers
+ * (`EVT.PSY.ADVICE_MIN` … `ADVICE_MAX` nach seiner Motivation) den in der Kabine Beliebtesten – nur Beziehungen, die er sieht –, sonst den, mit dem
+ * er selbst am besten auskommt. Zum Saisonstart und wenn ein neuer Trainer die Kabine kennt, löst er einen zerstrittenen Kapitän ab; in der Krise
+ * (Kabine unter CABIN und Ruhe unter CALM) höchstens einmal je Saison. CABIN −101 = kein Wechsel in der Krise. Spannen POOL 3–8 · CABIN −40–0 · CALM −50–−10
+ */
+export const CAPTAIN_AI = { ON: true, POOL: 5, CABIN: -10, CALM: -30, START_GAMES: 3 };

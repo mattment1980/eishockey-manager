@@ -164,7 +164,21 @@ export function startCamp(world: World, clubId: string): World {
   if (!world.offseason) return world;
   const camp = summerOf(world, clubId).camp;
   const def = campDef(camp.choice);
-  const k = campStrength(camp.days);
+  let w = campImpact(world, clubId, def.id, camp.days, true);
+  // zwei Ereignisse ziehen
+  const order = [...CAMP_EVENTS].sort((a, b) => hash01(`campev:${w.season}:${clubId}:${a.id}`) - hash01(`campev:${w.season}:${clubId}:${b.id}`)).slice(0, 2);
+  const roster = squadOf(w, clubId);
+  const events = order.map((ev) => ({ id: ev.id, subject: ev.pick(roster, w)[0]?.id ?? null, result: null }));
+  return upd(w, clubId, (c) => ({ ...c, choice: def.id, events }));
+}
+
+/**
+ * Wirkung eines Sommerlagers für einen Verein (eine Quelle für Manager und KI, T-14 S3 P4): Chemie, Eingespieltheit, Fitness, Moral nach Art
+ * und Dauer, Ausdauer im Höhentraining, Verletzungsrisiko, Kosten. `news`: Meldung bei Verletzung (nur Manager-Verein).
+ */
+export function campImpact(world: World, clubId: string, id: string, days: number, news: boolean): World {
+  const def = campDef(id);
+  const k = campStrength(days);
   let w = world;
   // Chemie der aktuellen Reihen, Taktik, Fitness, Moral
   w = campEffects(w, clubId, def, k, def.fitness, CAMP.FITNESS_MIN);
@@ -176,16 +190,13 @@ export function startCamp(world: World, clubId: string): World {
     const p = roster[Math.floor(hash01(`campwer:${w.season}:${clubId}`) * Math.min(CAMP.INJURY_AMONG, roster.length))];
     if (p) {
       const inj = makeInjury(w, p, w.date, 'training', `camp:${w.season}`);
-      w = addNews({ ...w, players: w.players.map((x) => (x.id === p.id ? withInjury(x, inj) : x)) }, { date: w.date, kind: 'info', mine: true, topic: 'injury', text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` });
+      w = { ...w, players: w.players.map((x) => (x.id === p.id ? withInjury(x, inj) : x)) };
+      if (news) w = addNews(w, { date: w.date, kind: 'info', mine: true, topic: 'injury', text: `Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.` });
     }
   }
-  const cost = campCost(def.id, camp.days, clubOf(w, clubId));
+  const cost = campCost(def.id, days, clubOf(w, clubId));
   if (cost) w = bookExpense(w, clubId, 'travel', cost, 'camp');
-  // zwei Ereignisse ziehen
-  const order = [...CAMP_EVENTS].sort((a, b) => hash01(`campev:${w.season}:${clubId}:${a.id}`) - hash01(`campev:${w.season}:${clubId}:${b.id}`)).slice(0, 2);
-  const roster = squadOf(w, clubId);
-  const events = order.map((ev) => ({ id: ev.id, subject: ev.pick(roster, w)[0]?.id ?? null, result: null }));
-  return upd(w, clubId, (c) => ({ ...c, choice: def.id, events }));
+  return w;
 }
 
 export function campEventView(world: World, clubId: string, id: string) {

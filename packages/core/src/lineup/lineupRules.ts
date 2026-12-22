@@ -8,7 +8,7 @@ import type { LineupOptions } from './lineup.ts';
 import { checkPlan, type CheckContext, type CheckRules, type RuleCheck } from '../base/index.ts';
 import { homeNation, rulesOf, type Rules } from '../base/index.ts';
 import { belowYouthLicence } from '../academy/index.ts';
-import { clubOf, coachGrid, squadOf } from '../base/index.ts';
+import { clubOf, coachGrid, leagueDemand, squadOf } from '../base/index.ts';
 import type { Club } from '@ehm/schema';
 import { SQUAD } from '../config/lead.ts';
 
@@ -42,9 +42,9 @@ export function coverCheck(world: World, clubId: string, roster?: Player[]): { r
 }
 
 /** Alle Angaben der gemeinsamen Prüfung für `autoMatchplan` (Heimatnation, Ausländergrenze, Pflichtplätze) und das Raster des Trainerteams */
-export function lineupOptions(world: World, clubId: string, roster?: Player[]): Pick<LineupOptions, 'countryCode' | 'importSlotsGame' | 'slots' | 'grid'> {
+export function lineupOptions(world: World, clubId: string, roster?: Player[]): Pick<LineupOptions, 'countryCode' | 'importSlotsGame' | 'slots' | 'grid' | 'demand'> {
   const { rules, ctx } = ruleContext(world, clubId, roster);
-  return { countryCode: ctx.nation, importSlotsGame: rules.importSlotsGame, slots: rules.young ? { young: rules.young, season: ctx.season, noCount: ctx.noCount } : undefined, grid: coachGrid(world, clubId) };
+  return { countryCode: ctx.nation, importSlotsGame: rules.importSlotsGame, slots: rules.young ? { young: rules.young, season: ctx.season, noCount: ctx.noCount } : undefined, grid: coachGrid(world, clubId), demand: leagueDemand(world, clubId) };
 }
 
 /** E28: Option für die Aufstellung des KI-Trainers nach der Leitlinie Zeithorizont (null = kein Vorsprung) */

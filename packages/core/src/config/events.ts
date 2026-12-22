@@ -27,7 +27,12 @@ export const EVT = {
   /** KI-Vereine: Anteil der Zufallsereignisse, in denen sie die Standardantwort wählen (sonst eine andere) */
   AI_FALLBACK: 0.5,
   /** KI-Vereine: Wahrscheinlichkeit für einen Termin ohne besonderen Anlass */
-  AI_TERMIN_CHANCE: 0.1,
+  AI_TERMIN_CHANCE: 0,
+  /**
+   * KI-Vereine: Termine aus der Lage. Mannschaftsbesprechung ab TALK_STREAK Niederlagen in Folge (2–6), aufbauend unter Ø Moral TALK_SOFT_BELOW,
+   * sonst fordernd (35–60); Teamabend unter Ø Moral EVENING_BELOW (30–55); Autogrammstunde unter Fanstimmung AUTOGRAPH_BELOW (25–50)
+   */
+  AI_TERMINE: { TALK_STREAK: 3, TALK_SOFT_BELOW: 45, EVENING_BELOW: 42, AUTOGRAPH_BELOW: 38 },
   /** KI-Vereine: Werbedreh für offene Sponsoren-Pflichttermine (höchstens alle 6 Wochen) */
   AI_PROMO_CHANCE: 0.15,
   /** Fanstimmung pendelt nach jedem Spiel um diesen Anteil zur Mitte zurück */
@@ -59,7 +64,13 @@ export const EVT = {
   PSY: { WARN_PSY: -15, WARN_Q: 15, WARN_COACH: -45, WARN_WEEKS: 4, ADVICE_MIN: 0.45, ADVICE_MAX: 0.9, COACH_Q: 0.35 },
   /** P-12 b7 KI (Matthias 14.12.2026): fragt ihren Psychologen, wenn die Ruhe unter ASK_CALM liegt (Co-Trainer erst unter ASK_CALM_COACH), und bucht den Rat; ohne Psychologen
    *  Pressekonferenz bei Vorstandsvertrauen oder Fanstimmung unter PRESS_BELOW, Mäzen-Abend bei Mäzen-Stimmung unter BACKER_BELOW. Spannen −20–30 / 25–45 / 25–50 */
-  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40 },
+  /** PRESS_GAP: KI hält eine Pressekonferenz frühestens PRESS_GAP Wochen nach der letzten (T-14 S3 P4, E3.26; 2 = Sperrzeit des Termins wie beim Manager). Spanne 2–12 */
+  /** HONOR (E3.53): KI ehrt ihren Mäzen (einmal je Saison) bei Ruhe unter CALM und Mäzen-Stimmung unter BELOW; CALM −101 = aus. Spannen −101–0 / 40–75 */
+  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40, PRESS_GAP: 6,
+    // Mäzen ehren
+    // (E3.53)
+    HONOR: { CALM: -30, BELOW: 60 },
+  },
   /**
    * P-12 b5b Gegenmittel am Personal: Suspendierung (Moral, Bindung, Beziehung zum Trainer; Freunde rücken ab, Gegner heran;
    * „bis auf Weiteres“ = UNTIL_FURTHER Spiele ≈ 6 Wochen, Wirkung doppelt), Kapitänswechsel (neuer/alter Kapitän, zweiter Wechsel in einer Saison kostet bei allen).
@@ -86,9 +97,14 @@ export const EVT = {
  */
 export const LAGE = {
   /** Anlässe je Monat bei Lage 0, je Richtung (gut und schlecht gleich). Spanne 0,3–3 */
-  RATE: { cabin: 1, lead: 0.8 },
+  RATE: { cabin: 0.6, lead: 0.5 },
   /** neutrale Anlässe (Wirtschaft, Grippe …) je Monat, unabhängig von der Lage. Spanne 0,2–1,5 */
-  NEUTRAL: 0.5,
+  NEUTRAL: 0.3,
+  /**
+   * Schärfe der Anlässe (T-14 S3 P4, E3.27): Faktor auf die psychologischen Wirkungen (Moral, Beziehung, Bindung, Fans, Vorstand, Mäzen) aller
+   * Anlässe, nicht auf Geld, Zuschauer oder Spielwerte. E3.27: Raten × 0,6, Schärfe 1 / 0,6 – gleicher Druck, weniger Fragen. Spanne 0,5–2,5
+   */
+  STRENGTH: 1 / 0.6,
   /** Verdopplung der Rate je so viele Punkte Lage. Spanne 25–100 */
   DOUBLE: 50,
   /** Drossel nur für die Fragen an den Manager: Tage Abstand zwischen zwei Popups (10 = höchstens 3 im Monat, Matthias 13.12.2026; später ggf. mehr). Spanne 3–21 */
@@ -121,3 +137,39 @@ export const EVENT_TRAITS = {
   /** Pressefuchs (Cheftrainer): negative Fan-Folgen von Presseterminen × DAMP (0–1). Lagebild mit 12b */
   pressefuchs: { DAMP: 0.5 },
 };
+
+/**
+ * T-14 E3.42 Fanstimmung gegen die Erwartung (Matthias 21.12.2026).
+ * ON: aus = Fanstimmung wie bisher (feste Beträge je Ergebnis × Erwartungsfaktor, Lieblinge als Plus je Spiel).
+ * An: Änderung je Spiel = K × 2 × (Ergebnis − erwartete Siegchance); Ergebnis Sieg 1, Sieg n. V. OT_WIN, Niederlage n. V. OT_LOSS, Niederlage 0;
+ * ab 3 Toren Abstand × BIG. Erwartung aus der Mannschaftsstärke, Heimteam + HOME_EDGE Stärkepunkte (≈ 55 % Heimsiege bei gleich starken Teams).
+ * Ein ausgeglichenes Spiel bringt ±K, der Favorit gewinnt wenig und verliert viel – im Mittel gleicht es sich aus.
+ * Lieblinge verschieben die Mitte, zu der die Stimmung zurückpendelt: je aufgestelltem Fanliebling FAV_MID, je Medienliebling im Kader MEDIA_MID,
+ * zusammen höchstens MID_MAX. FAV_NORMAL (E3.48): so viele aufgestellte Lieblinge gelten als normal (0 oder 1) – mit 1 senkt ein Kader ohne
+ * Liebling die Mitte um FAV_MID, der zweite hebt sie.
+ * GOAL (E3.54): auch der Tabellenplatz verschiebt die Mitte – PER Punkte je Platz über (+) oder hinter (−) dem Zielplatz des Saisonziels
+ * (`PLAN.GOAL_PLACE`), höchstens ± MAX, ab FROM_GAME eigenen Spielen der Hauptrunde. Klassenerhalt ab `COACH_FIRE.GOAL.SURVIVAL_PLACE` zählt mindestens
+ * wie `COACH_FIRE.PLACE_BEHIND` Plätze dahinter. PER 0 = aus. Spannen PER 2–5, MAX 10–20, FROM_GAME 5–15.
+ * Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
+ */
+export const FANS_T14 = {
+  ON: true,
+  // Ergebnis gegen die Erwartung
+  K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3,
+  // Mitte: Lieblinge
+  FAV_MID: 2, MEDIA_MID: 1.5, MID_MAX: 6,
+  FAV_NORMAL: 1,
+  // Mitte: Tabellenplatz
+  // gegen das Saisonziel
+  GOAL: { PER: 4, MAX: 15, FROM_GAME: 10 },
+};
+export const fansT14On = (): boolean => FANS_T14.ON;
+
+/**
+ * Zufallsereignisse mit Schweregrad (T-14 E3.49, Matthias 21.12.2026). ON aus = Ereignisse wie bisher, keine schweren.
+ * An: Einträge mit `grade` wirken mit SCALE[Grad] statt mit `LAGE.STRENGTH`; klein ± 2–3, mittel ± 5–7, schwer ± 15–20 auf einen Wert.
+ * SEVERE_PER_MONTH: schwere Ereignisse je Verein und Monat, je zur Hälfte gut und schlecht (0,037 ≈ eines in drei Saisons).
+ * In jedem Grad wiegen gute und schlechte gleich viel (Test `events`). Spannen: SCALE 0,5–1,5 · SEVERE_PER_MONTH 0–0,1. Nur über `gradesOn()` lesen.
+ */
+export const GRADES_T14 = { ON: true, SCALE: { small: 0.8, medium: 1, severe: 1 }, SEVERE_PER_MONTH: 0.037 };
+export const gradesOn = (): boolean => GRADES_T14.ON;

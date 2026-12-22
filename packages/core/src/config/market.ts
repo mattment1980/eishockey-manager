@@ -45,6 +45,13 @@ export const ROLE_LIMIT: Record<StaffRole, number> = {
 export const STAFF_QUALITY = { BASE: 50, PER_DOUBLING: 18, MIN: 40, MAX: 150, SPREAD: 10, SALARY_POWER: 2.5, FRAME_REF: 450_000 };
 /** P-12 b7 (Matthias 14.12.2026): steilere Gehaltskurve je Rolle statt SALARY_POWER – gute Psychologen sind rar und teuer. Spanne 2,5–4,5 */
 export const SALARY_POWER_ROLE: Partial<Record<StaffRole, number>> = { psychologist: 3.5 };
+/**
+ * Freie Leute auf dem Staff-Markt, zum Spielstart erzeugt und jeden Sommer aufgefüllt (`data/generator.ts ensureStaff`): PER_ROLE je Rolle mit Güte
+ * BASE + STEP je Person (intern 1–200). HEAD_COACHES (E3.55): so viele freie Cheftrainer, die über PER_ROLE hinaus gleichmäßig verteilt über HEAD_RANGE.
+ * Spannen PER_ROLE 3–8, HEAD_COACHES 4–30.
+ */
+export const STAFF_POOL = { PER_ROLE: 4, BASE: 60, STEP: 22, HEAD_COACHES: 20, HEAD_RANGE: [30, 150] as [number, number] };
+
 /** P-12 b7: Anteil der KI-Vereine mit Psychologe je Liga-Stufe (nicht bei knapper Kasse), wie Sportdirektor (`DIRECTOR.AI_SHARE`) */
 export const PSYCH_STAFF = { AI_SHARE: { 1: 0.5, 2: 0.25, 3: 0.1, 4: 0 } as Record<number, number> };
 
@@ -100,6 +107,9 @@ export const ROLE_SHARE = { STAR: 0.12, TOP: 0.38, REGULAR: 0.75, PROSPECT: 0.5,
 
 /** Tatsächliche Rolle im Verein: Anzahl besserer Mitspieler, bis zu der star/top/regular/depth gilt */
 export const ROLE_SLOTS = { F: [2, 6, 9, 12], D: [1, 3, 5, 6], G: [0, 1, 1, 2] };
+
+/** Versprechen im Vertrag: Moralverlust je neu gebrochenem Versprechen (auch verpasste Playoffs beim Saisonwechsel) und je Versprechen „in Gefahr“ (Punkte 0–100). Spannen 5–30 / 0–5 */
+export const PROMISE_MORALE = { BROKEN: 15, RISK: 2 };
 
 /** Nutzen eines Angebots aus Sicht des Spielers (market/valuation.ts, offerUtility) */
 export const UTILITY = {
@@ -350,6 +360,9 @@ export const FAN_FAV = { MIN_SEASONS: 3, BASE: 0.03, PERF: 0.12, HOMEGROWN: 0.05
  * nach Zahl der Entlassungen in diesem Zeitraum (1., 2., 3., 4., ab 5.) – Ruf als Trainerschleuder; Motivationsschub „Neuer Besen“ (Moral-Stoß, flüchtig)
  * je Wechsel, ab dem dritten umgekehrt. Spieler mit Beziehung ab CLOSE zum alten Trainer bekommen keinen Schub. Feuerwehrmann × FIRE.
  * Neuer Trainer sieht die Kabine in den ersten SEE_WEEKS Wochen schlechter (Sichtbarkeitshürde + SEE_PENALTY).
+ * TRUST (E3.55): Vertrauensvorschuss des Vorstands für den neuen Trainer – Anteil des Wegs zur Mitte (`BOARD_T14.SUMMER_MID`): BASE + PER je Punkt
+ * Können (Anzeige 1–20) über dem Schnitt der Cheftrainer seiner Ligastufe, zwischen 0 und MAX, × REPEAT nach Zahl der Entlassungen in YEARS Jahren
+ * (1., 2., danach 0); ersetzt ACT_BOARD. MAX 0 = aus. Spannen BASE 0–0,5, PER 0–0,25, MAX 0–1
  */
 export const COACH_CHANGE = {
   YEARS: 3,
@@ -360,5 +373,8 @@ export const COACH_CHANGE = {
   SEE_WEEKS: 6, SEE_PENALTY: 20,
   /** Wechsel in der Krise (Vorstandsvertrauen unter CRISIS): Vorstand/Fans werten das als Handeln; zweiter Wechsel in einer Saison: Chaos */
   CRISIS: 40, ACT_BOARD: 3, ACT_FANS: 2, CHAOS_BOARD: -3,
+  TRUST: { BASE: 1 / 6, PER: 1 / 6, MAX: 0.5, REPEAT: [1, 0.5] },
+  /** Wechsel im Sommer (`COACH_FIRE.SUMMER`): gilt zum Saisonstart als neu, wenn er höchstens so viele Tage her ist. Spanne 150–210 */
+  SUMMER_DAYS: 200,
 };
 

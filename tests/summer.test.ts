@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 
 import type { World } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
-import { OFFSEASON_PHASES, talkView, answerTalk, coachTalks, TOPICS, topicDef, developSummer, overall, coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST, summerOf, setSummer, ageOn, offseasonPhase } from '@ehm/core';
+import { OFFSEASON_PHASES, talkView, answerTalk, coachTalks, TOPICS, topicDef, developSummer, overall, coachPlanTests, scheduleTest, testSlots, testBlocked, playTest, TEST, summerOf, setSummer, ageOn, offseasonPhase, aiCampChoice, aiSummerCamps, isHuman } from '@ehm/core';
+import { LAB } from '@ehm/data';
 import { advanceOffseason, advanceSummerToNext, exportWorldJson, importWorldJson } from '@ehm/data';
 import { humanSeason } from './fixtures.ts';
 
@@ -441,5 +442,19 @@ describe('Z-6: Sommer-Termine im Kalender', () => {
     expect(dueTermine(w, me).map((x) => x.id)).toEqual(['departure']);
     w = markTerminSeen(w, me, dueTermine(w, me)[0].key);
     expect(dueTermine(w, me).length).toBe(0);
+  });
+});
+
+describe('KI-Sommerlager (T-14 S3 P4, E3.25)', () => {
+  it('niedrige Moral → Teambuilding; Schalter aus → keine Wirkung; an → Moral steigt', () => {
+    const w0 = humanSeason();
+    const club = w0.clubs.find((c) => !isHuman(c) && c.matchplan)!;
+    const low: World = { ...w0, players: w0.players.map((p) => (p.contract?.clubId === club.id ? { ...p, condition: { ...p.condition, morale: 30 } } : p)) };
+    expect(aiCampChoice(low, club).id).toBe('team');
+    const after = aiSummerCamps(low);
+    const m = (x: World) => x.players.filter((p) => p.contract?.clubId === club.id).reduce((s, p) => s + p.condition.morale, 0);
+    expect(m(after)).toBeGreaterThan(m(low));
+    const undo = LAB.applyParams({ 'CAMP.AI_ON': false });
+    try { expect(aiSummerCamps(low)).toBe(low); } finally { undo(); }
   });
 });

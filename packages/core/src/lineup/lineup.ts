@@ -22,6 +22,8 @@ export interface LineupOptions {
   slots?: { young: YoungSlots; season: number; noCount?: ReadonlySet<string> };
   /** P-22: Raster des Trainerteams (`coachGrid`); fehlt es, gilt die gröbste Stufe. Aufrufer mit Verein füllen es über `lineupOptions`. */
   grid?: number;
+  /** E3.38: Anspruch der eigenen Liga an die Fitness (`leagueDemand`); fehlt er, gilt der feste Bezug */
+  demand?: number;
 }
 
 export type SlotLines = Record<'LW' | 'C' | 'RW' | 'LD' | 'RD', Player[]>;
@@ -33,9 +35,9 @@ const SLOT_KEYS = ['LW', 'C', 'RW', 'LD', 'RD'] as const;
  * Plätze senkt. `resort`: Reihen danach neu nach Stärke ordnen (KI); ohne bleibt jeder auf seinem Platz (Aufstellung des Managers).
  * Ändert `lines` an Ort und Stelle; liefert die Zahl der Pflichtplätze, die danach noch fehlen.
  */
-export function repairYoung(lines: SlotLines, bench: Player[], shares: { f: number[]; d: number[] }, missing: (skaters: Player[]) => number, resort: boolean, grid?: number): number {
+export function repairYoung(lines: SlotLines, bench: Player[], shares: { f: number[]; d: number[] }, missing: (skaters: Player[]) => number, resort: boolean, grid?: number, demand = 0): number {
   const all = () => SLOT_KEYS.flatMap((k) => lines[k]);
-  const rate = (p: Player, slot: Position) => pickRating(p, slot, grid);
+  const rate = (p: Player, slot: Position) => pickRating(p, slot, grid, demand);
   const shareOf = (slot: Position, i: number) => ((slot === 'LD' || slot === 'RD' ? shares.d : shares.f)[i] ?? 0);
   const value = (arr: Player[], slot: Position) => arr.reduce((t, p, i) => t + rate(p, slot) * shareOf(slot, i), 0);
   const pool = bench.filter((p) => p.position !== 'G');
@@ -76,8 +78,8 @@ export const D_SLOTS = ['LD', 'RD'] as const satisfies readonly Position[];
  * Stärke auf dem Platz mit dem Zustand vor dem Spiel, wie das Trainerteam ihn schätzt (P-22, `estimatedRating` mit seinem Raster):
  * gleich für KI und Manager, ohne Vorausschau auf den Spielverlauf.
  */
-function pickRating(p: Player, slot: Position, grid?: number): number {
-  return estimatedRating(p, grid, slotRating(p, slot));
+function pickRating(p: Player, slot: Position, grid?: number, demand = 0): number {
+  return estimatedRating(p, grid, slotRating(p, slot), demand);
 }
 
 /**
@@ -85,8 +87,8 @@ function pickRating(p: Player, slot: Position, grid?: number): number {
  * Spieler mit dieser Stammposition bekommen den Vorsprung LINEUP.OFF_POSITION_MARGIN – eine fremde Position
  * lohnt sich also nur, wenn der Spieler dort deutlich besser ist.
  */
-export function slotPick(p: Player, slot: Position, grid?: number): number {
-  return pickRating(p, slot, grid) + (p.position === slot ? LINEUP.OFF_POSITION_MARGIN : 0);
+export function slotPick(p: Player, slot: Position, grid?: number, demand = 0): number {
+  return pickRating(p, slot, grid, demand) + (p.position === slot ? LINEUP.OFF_POSITION_MARGIN : 0);
 }
 
 /**
@@ -107,7 +109,7 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     const slots = Object.keys(need) as Position[];
     for (const s of slots) out[s] = [];
     const yb = (p: Player) => (opts.young && p.birthDate > opts.young.born ? opts.young.bonus : 0);
-    const pairs = pool.flatMap((p) => slots.map((slot) => ({ p, slot, v: slotPick(p, slot, opts.grid) + yb(p) })))
+    const pairs = pool.flatMap((p) => slots.map((slot) => ({ p, slot, v: slotPick(p, slot, opts.grid, opts.demand) + yb(p) })))
       .sort((a, b) => b.v - a.v || (a.p.id < b.p.id ? -1 : 1));
     for (const { p, slot } of pairs) {
       if (out[slot].length >= need[slot]! || !canUse(p)) continue;
@@ -117,10 +119,10 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     // Notfall: fehlende Plätze mit beliebigen freien Spielern auffüllen (ohne Ausländerlimit zu brechen)
     for (const slot of slots) {
       const rest = players.filter((p) => (slot === 'G') === (p.position === 'G') && canUse(p))
-        .sort((a, b) => pickRating(b, slot, opts.grid) - pickRating(a, slot, opts.grid));
+        .sort((a, b) => pickRating(b, slot, opts.grid, opts.demand) - pickRating(a, slot, opts.grid, opts.demand));
       for (const p of rest) { if (out[slot].length >= need[slot]!) break; if (canUse(p)) { use(p); out[slot].push(p); } }
       // Reihen 1–4 nach Stärke auf dem Platz (mit Zustand)
-      out[slot].sort((a, b) => pickRating(b, slot, opts.grid) - pickRating(a, slot, opts.grid));
+      out[slot].sort((a, b) => pickRating(b, slot, opts.grid, opts.demand) - pickRating(a, slot, opts.grid, opts.demand));
     }
     return out;
   };
@@ -139,7 +141,7 @@ export function autoMatchplan(players: Player[], opts: LineupOptions): Matchplan
     const rules = { importSlotsGame: opts.importSlotsGame, young: sl.young };
     const ctx = { season: sl.season, nation: opts.countryCode, noCount: sl.noCount };
     const bench = players.filter((p) => !used.has(p.id) && !isImport(p, opts.countryCode));
-    repairYoung({ LW: lw, C: centers, RW: rw, LD: ld, RD: rd }, bench, LINEUP.SHARES.standard, (sk) => checkDressed(sk, [], rules, ctx).missing, true, opts.grid);
+    repairYoung({ LW: lw, C: centers, RW: rw, LD: ld, RD: rd }, bench, LINEUP.SHARES.standard, (sk) => checkDressed(sk, [], rules, ctx).missing, true, opts.grid, opts.demand);
   }
 
   const forwards = [...centers, ...lw, ...rw];
@@ -201,8 +203,8 @@ export function teamStrength(plan: Matchplan, byId: Map<string, Player>): number
  * Anzeige (`effectiveRating`: Feldspieler über den Zustandsfaktor, Torhüter über die Tagesform). Grundlage des gewürfelten Spiels
  * und der Würfeltabelle.
  */
-export function dayStrength(plan: Matchplan, byId: Map<string, Player>): number {
-  return lineupStrength(plan, byId, (p, slot) => effectiveRating(p, slotRating(p, slot)), (p) => effectiveRating(p));
+export function dayStrength(plan: Matchplan, byId: Map<string, Player>, demand = 0): number {
+  return lineupStrength(plan, byId, (p, slot) => effectiveRating(p, slotRating(p, slot), demand), (p) => effectiveRating(p, overall(p), demand));
 }
 
 /**

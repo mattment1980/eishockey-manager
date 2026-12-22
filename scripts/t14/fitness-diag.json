@@ -1,0 +1,87 @@
+[
+ {
+  "key": "fit_basis",
+  "$team": {
+   "fitness": 62,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "key": "ref_ohne_bereitschaft",
+  "STATE.READY_UP": 0,
+  "STATE.READY_DOWN": 0
+ },
+ {
+  "key": "fit_ohne_bereitschaft",
+  "STATE.READY_UP": 0,
+  "STATE.READY_DOWN": 0,
+  "$team": {
+   "fitness": 62,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "key": "ref_abschlag_doppelt",
+  "STATE.READY_DOWN": 0.054
+ },
+ {
+  "key": "fit_abschlag_doppelt",
+  "STATE.READY_DOWN": 0.054,
+  "$team": {
+   "fitness": 62,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "key": "ref_ohne_tank",
+  "TANK.DRAIN_PER_MIN": 0
+ },
+ {
+  "key": "fit_ohne_tank",
+  "TANK.DRAIN_PER_MIN": 0,
+  "$team": {
+   "fitness": 62,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "key": "ref_schwach66",
+  "STATE.REF_FITNESS": {
+   "weak": 66,
+   "normal": 72,
+   "top": 82
+  }
+ },
+ {
+  "key": "fit_schwach66",
+  "STATE.REF_FITNESS": {
+   "weak": 66,
+   "normal": 72,
+   "top": 82
+  },
+  "$team": {
+   "fitness": 62,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ }
+]

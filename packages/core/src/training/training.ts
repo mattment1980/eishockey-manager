@@ -12,7 +12,7 @@ import { fixturesOfClub } from '../base/index.ts';
 import type { World, Club, Player, Fixture, Training, TrainingUnit, TrainingFocus, TrainingIntensity, IndividualFocus, AutoPick } from '@ehm/schema';
 import { overall, ageOn } from '../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../base/index.ts';
-import { CHEM_START } from '../lineup/index.ts';
+import { CHEM_START, idleWeekMorale } from '../lineup/index.ts';
 import { pairKey } from '../team/index.ts';
 import { TRAIN_TRAITS } from '../config/training.ts';
 import { mergeTable, clubOf, squadOf } from '../base/index.ts';
@@ -21,7 +21,7 @@ import { familiarityKeys, familiarityValue, learningRate, trainFamiliarity, team
 import { isDefenseman } from '../base/index.ts';
 import { gameDatesInWeek, unitsDropped } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
-import { isHuman } from '../base/index.ts';
+import { isHuman, p12On } from '../base/index.ts';
 import { TRAIN, INTENSITY, DEV_SHARE } from '../config/training.ts';
 
 /**
@@ -184,7 +184,10 @@ function trainClubWeek(world: World, club: Club, start: string, boost: number, c
     } : e0;
     // Verlauf für die Anzeige: Stand zu Wochenbeginn (höchstens 6 Wochen)
     const base = { ...p.condition, trail: [...(p.condition.trail ?? []), { d: start, k: r1(p.condition.conditioning), f: r1(p.condition.freshness) }].slice(-6) };
-    players.set(p.id, { ...p, condition: withFresh({ ...base, morale: r1(clamp(p.condition.morale + e.morale, 0, 100)) }, r1(clamp(freshOf(p.condition) + e.fitness, COND.FITNESS_MIN, 100))) });
+    // O-84: in einer Woche ohne Pflichtspiel rückt die Moral nach dem Training zur persönlichen Mitte (sonst nur nach Spielen)
+    const m1 = clamp(p.condition.morale + e.morale, 0, 100);
+    const morale = games === 0 && p12On() ? idleWeekMorale(world, club.id, p, m1) : m1;
+    players.set(p.id, { ...p, condition: withFresh({ ...base, morale: r1(morale) }, r1(clamp(freshOf(p.condition) + e.fitness, COND.FITNESS_MIN, 100))) });
   }
   // Entwicklungs-Log
   const log = { ...club.training.log };

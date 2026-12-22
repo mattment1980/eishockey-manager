@@ -2,13 +2,14 @@
 import { clubOf, squadOf } from '../../base/index.ts';
 import { awayEdge } from '../../base/index.ts';
 import { compOf, fixturesOfClub, levelOfClub } from '../../base/index.ts';
-import { hash01, daysBetween } from '../../base/index.ts';
+import { addDays, daysBetween, hash01, isHuman, updateClub } from '../../base/index.ts';
 import { C } from '../../config/engine.ts';
 import { overall, toDisplay } from '../../base/index.ts';
 import { clamp } from '../../base/index.ts';
 import { businessManager } from '../../people/index.ts';
 import { actionDef } from './actions.ts';
 import type { ActionDef } from './actions.ts';
+import { calmOf } from '../../team/index.ts';
 import { lastResults, regularTable } from '../../competition/index.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, Fixture, StandValues, World } from '@ehm/schema';
@@ -241,14 +242,34 @@ export function suggestAction(world: World, club: Club, fixture: Fixture): strin
   return null;
 }
 
-/** KI-Vereine: Lichtshow zum Saisonauftakt, Fan-Tag im Derby, gelegentlich ein Business-Spieltag für offene Sponsoren-Pflichttermine */
+/** KI-Vereine: Lichtshow zum Saisonauftakt, Fan-Tag im Derby (bei Fanstimmung unter `DERBY_BELOW`), gelegentlich ein Business-Spieltag für offene Sponsoren-Pflichttermine */
 export function aiAction(world: World, club: Club, fixture: Fixture): string | null {
   const ok = (id: string) => { const d = actionDef(id); return d && !actionBlocked(world, club, fixture, d) ? id : null; };
-  if (isFirstHome(world, club, fixture)) return ok('lichtshow');
-  if (club.rivals.includes(fixture.away)) return ok('fantag');
+  if (ST.AI_ACTIONS.OPENER && isFirstHome(world, club, fixture)) return ok('lichtshow');
+  if (ST.AI_ACTIONS.DERBY && club.mood.fans < ST.AI_ACTIONS.DERBY_BELOW && club.rivals.includes(fixture.away)) return ok('fantag');
   const open = club.sponsors.deals.filter((d) => d.untilSeason >= world.season).some((d) => d.termine > d.termineDone);
   if (open && club.stadium.games.length % ST.AI_PROMO_EVERY === ST.AI_PROMO_EVERY - 1) return ok('sponsorenabend');
   return null;
+}
+
+/**
+ * KI-Vereine in der Krise (E3.53, `ST.AI_CRISIS`), montags: Aktion, die beim Vorstand wirkt, für das nächste Heimspiel dieser Woche ansetzen.
+ * Fest geplant wie beim Manager, damit Vorschau und Abrechnung dieselbe Aktion sehen; feste Anlässe (Auftakt, Derby, Sponsoren) gehen vor.
+ */
+export function aiCrisisActions(world: World, date: string): World {
+  const A = ST.AI_CRISIS;
+  if (A.CALM < -100) return world;
+  let w = world;
+  for (const club of world.clubs) {
+    if (isHuman(club) || !club.matchplan || calmOf(w, club.id) >= A.CALM) continue;
+    const mine = ['benefiz', 'kindertag'];
+    if (club.stadium.games.slice(-(A.EVERY - 1)).some((g) => g.actionId && mine.includes(g.actionId))) continue;
+    const home = fixturesOfClub(w, club.id).find((f) => !f.result && f.home === club.id && f.date >= date && f.date <= addDays(date, 6));
+    if (!home || aiAction(w, club, home)) continue;
+    const id = mine.slice((club.lead?.stage ?? 0) > A.BENEFIT_MAX_STAGE ? 1 : 0).find((x) => { const d = actionDef(x); return d && !actionBlocked(w, club, home, d); });
+    if (id) w = updateClub(w, club.id, (c) => ({ ...c, stadium: { ...c.stadium, actions: { ...c.stadium.actions, [home.id]: id } } }));
+  }
+  return w;
 }
 
 /** Saisonbeginn: Spielberichte leeren, Wechsel des Catering-Modells umsetzen, Durchschnittspreis setzen */

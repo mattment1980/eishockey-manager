@@ -15,7 +15,8 @@ import { enforcePolicies } from './policy.ts';
 import { loadCollector, streakCollector } from './load.ts';
 import { groundsStats } from './grounds.ts';
 import { statCollector } from './stats.ts';
-import { prepareMatchday } from '@ehm/core';
+import { stateCollector } from './state.ts';
+import { simulateMatch } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
 
 /** Zusätze der Simulationsumgebung: gewürfelte Spielergebnisse (`play`) und Eingriff in die Startwelt (`setup`, z. B. Vereinsstrategien) */
@@ -41,7 +42,10 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
   let w: World = opts.start ?? generateWorld(seed);
   if (opts.setup && !opts.start) w = opts.setup(w);
   const t10 = opts.t10 !== false;
-  const dayOpts = opts.play ? { play: opts.play } : undefined;
+  // Stand am Morgen des Spieltags (Training, Heilung, ersetzte Ausfälle) – beim Anpfiff abgegriffen, gespielt wird unverändert
+  let matchWorld: World | undefined;
+  const play: MatchPlayer = (input, ctx) => { matchWorld = ctx.world; return opts.play ? opts.play(input, ctx) : simulateMatch(input); };
+  const dayOpts = { play };
   const levels = [1, 2, 3];
   // K-18 Stufe 2: Spieler, deren Entschädigung schon gezählt ist
   const feeSeen = new Set<string>();
@@ -81,6 +85,10 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const streaks = streakCollector();
     // T-14 D1: Statistik-Bericht (Hauptrunde)
     const stats = statCollector(levels);
+    // T-14 Schicht 3: Zustand über die Saison (nur Messung)
+    const state = stateCollector(levels);
+    const levelOfStart = (id: string) => levelAtStart.get(id);
+    state.seasonStart(w, levelOfStart);
 
     // A-31: Vereinsmonate je Eskalationsstufe (B-13), gezählt am Monatswechsel der Saison
     const stageMonths: Record<number, { months: number; ge1: number; ge2: number }> = {};
@@ -95,10 +103,10 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         }
       }
       const byId = new Map(before.players.map((p) => [p.id, p]));
+      matchWorld = undefined;
       const r = playDay(before, dayOpts);
       if (!Object.keys(r.results).length) break;
-      // Stand am Morgen des Spieltags (nach Erholung und Training der spielfreien Tage) – nur zum Messen, gespielt wird wie bisher
-      const pre = prepareMatchday(before);
+      const pre = matchWorld ?? before;
       loadStats.day(pre, (id) => levelAtStart.get(id));
       for (const [fid, res] of Object.entries(r.results)) {
         const f = before.competitions.flatMap((c) => c.fixtures).find((x) => x.id === fid)!;
@@ -107,6 +115,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         const [a, b] = res.score;
         const g = L[lv];
         loadStats.game(pre, f, lv); streaks.result(f, [a, b]); stats.game(before, byId, f, lv, res);
+        state.game(pre, f, lv); state.result(f, lv, res);
         const gks = res.playerStats.filter((x) => x.shotsAgainst > 0);
         g.games++; g.goals += a + b - (res.decidedIn === 'SO' ? 1 : 0);
         if (a + b >= 10) g.ge10++;
@@ -145,6 +154,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         const lv = levelAtStart.get(p.contract.clubId);
         if (lv) L[lv].inj++;
       }
+      state.day(before, r.world, levelOfStart);
       w = r.world;
       // P-06: Transfersperre (Konto unter der Kreditlinie) – Stichprobe am Monatsersten
       if (w.date.endsWith('-01')) for (const c of w.clubs) if (c.matchplan && c.finances.frozen) frozenIds.add(c.id);
@@ -154,6 +164,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const leagues: unknown[] = [];
     const clubsOut: unknown[] = [];
     const loadOut = loadStats.end(w, (id) => levelAtStart.get(id));
+    const stateOut = state.end(w, levelOfStart);
     for (const lv of levels) {
       const g0 = L[lv];
       const cs = clubsOf(w, lv);
@@ -230,7 +241,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const sal9 = mid.length ? mid.reduce((t, p) => t + p.contract!.salary, 0) / mid.length : null;
       const worldStr = w.players.reduce((t, p) => t + toDisplay1(overall(p)), 0) / Math.max(1, w.players.length);
       leagues.push({
-        gSa, gGa, sal9, worldStr, load: loadOut[lv], streak: streaks.end(cs.map((c) => c.id)), stats: stats.end(lv),
+        gSa, gGa, sal9, worldStr, load: loadOut[lv], state: stateOut[lv], streak: streaks.end(cs.map((c) => c.id)), stats: stats.end(lv),
         // P-23: nur mit Schalter (ohne Schalter gibt es nichts zu messen)
         ...(CONFIG.P23.ON ? { grounds: groundsStats(cs) } : {}),
         lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, big: g.big, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,

@@ -8,7 +8,7 @@
 import type { Player, Staff, World } from '@ehm/schema';
 import { EVT } from '../config/events.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { addNews, clubOf, daysBetween, freshOf, hash01, isHuman, mondayOf, myNews, squadOf, staffOfClub, toDisplay, updateClub, winStreak } from '../base/index.ts';
+import { addNews, clubOf, daysBetween, freshOf, hash01, hitChance, isHuman, mondayOf, myNews, squadOf, staffOfClub, toDisplay, updateClub, winStreak } from '../base/index.ts';
 import { cabinCamps, cabinMood, cabinPairs, expectedIce, friendCounts } from '../team/index.ts';
 import { eventCtx, terminBlocked, terminDef } from '../effects/index.ts';
 
@@ -74,7 +74,7 @@ export function psychAdvice(world: World, clubId: string, date: string): Advice 
   if (!who) return null;
   const list = assess(world, clubId, date);
   if (!list.length) return null;
-  const q = EVT.PSY.ADVICE_MIN + (EVT.PSY.ADVICE_MAX - EVT.PSY.ADVICE_MIN) * who.q;
+  const q = hitChance(who.q);
   return hash01(`${clubId}:${date}:rat`) < q ? list[0] : list[Math.min(list.length - 1, 1 + Math.floor(hash01(`${clubId}:${date}:rat2`) * 2))];
 }
 

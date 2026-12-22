@@ -18,7 +18,22 @@ export const STATE = {
    * normal → schwach ist 10 Punkte, der Tank im Spiel hängt an der Ausdauer. Im Messlauf bestätigt (16.12.2026) gegen 55 / 75 / 95.
    * Spanne weak 50–68, normal 65–80, top 76–95 (P-25 F32, F39)
    */
-  REF_FITNESS: { weak: 62, normal: 72, top: 82 } as Ref,
+  REF_FITNESS: { weak: 62, normal: 72, top: 78 } as Ref,
+  /**
+   * Anspruch des Spiels (T-14 S3 E3.38): Ein schnelles Spiel verlangt mehr Fitness. Die Bezugswerte der Fitness (schwach, normal, top)
+   * verschieben sich je Spiel um DEMAND_PER_TEMPO × (Tempo − DEMAND_REF_TEMPO); Tempo = Ø Schnelligkeit der aufgestellten Feldspieler
+   * beider Mannschaften (Anzeige 1–20). Aufstellung und Anzeige nehmen das Ø-Tempo der eigenen Liga (springt nicht je Gegner).
+   * Bezugstempo = Liga 1 der Startwelt (12,2), Steigung aus den P-25-Korridoren je Liga (F40: 74 / 70 / 67 bei Tempo 12,2 / 9,6 / 8,0
+   * ≈ 1,5 Fitnesspunkte je Punkt Tempo). DEMAND_ON false = Bezug fest (bisher). Spannen REF_TEMPO 10–14, PER_TEMPO 0–3
+   */
+  DEMAND_ON: true, DEMAND_REF_TEMPO: 12, DEMAND_PER_TEMPO: 1.5,
+  /**
+   * Zustand in Punkten (T-14 S3 E3.39): > 0 = der Zustand der Feldspieler wirkt als gleicher Zuschlag (Faktor − 1) × ABS_REF auf jeden
+   * Spielwert statt als Faktor – Duelle entscheidet die Differenz in Punkten, so wirkt derselbe Zustand in jeder Liga und bei jedem
+   * Spieler gleich viel. ABS_REF = Spielwertniveau, bei dem die Prozentwerte (READY_*, FORM_*) gemessen sind: Liga 1 der Startwelt
+   * (Ø Niveau 118, Ø Gesamtwert 122). 0 = Faktor (bisher). Spanne 0 oder 100–140
+   */
+  ABS_REF: 120,
   /** Bezugswerte Form (Mannschaftsschnitt) */
   REF_FORM: { weak: 35, normal: 50, top: 65 } as Ref,
   /** Bezugswerte Moral */
@@ -36,19 +51,19 @@ export const STATE = {
   READY_MIN_MIX: 0.44,
   /** Zuschlag auf alle Spielwerte bei Bereitschaft +1 (beide top); 0,052 ≈ 0,52 Stärkepunkte (Moral 0,36 + Fitness 0,16); Spanne 0–0,1 */
   /** 0,052 → 0,043 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Z1 alle top gegen normal */
-  READY_UP: 0.043,
+  READY_UP: 0.0645,
   /** Abschlag auf alle Spielwerte bei Bereitschaft −1 (beide schwach); Startwert wie nach oben, damit „top gegen schwach“ ≈ 2,5; Spanne 0–0,12 */
   /** 0,052 → 0,027 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Z2, die Abzüge für „schwach“ waren zu groß */
   READY_DOWN: 0.027,
   /** Form: Zu-/Abschlag auf alle Spielwerte bei Form-Skala ±1 (additiv, ohne schwächstes Glied); 0,024 ≈ 0,24 Stärkepunkte; Spanne 0–0,05 */
   /** 0,024 → 0,020 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
-  FORM_UP: 0.020,
+  FORM_UP: 0.030,
   FORM_DOWN: 0.020,
 
   /**
    * Torhüter (Befund T-1, Matthias 12.12.2026, Konzept 6): Bereitschaft und Form verschieben seine Tagesform im Exponenten der
    * Torchance, nicht seine Werte. Tagesform = Zufall (σ G_DAYFORM_SD, einmal je Spiel) + G_FORM_SHIFT × Formskala + G_READY_SHIFT × Bereitschaft.
-   * Umrechnung für Anzeige und Schätzung: 0,1 Tagesform ≈ 0,1 × 20 / K08.K_G ≈ 29 Torhüterpunkte (≈ 2,9 in der Anzeige).
+   * Umrechnung für Anzeige und Schätzung: 0,1 Tagesform = 0,1 × 20 / K08.K_G = 20 Torhüterpunkte (≈ 2 in der Anzeige).
    * Ziel: Torhüter top gegen normal ≈ 0,25 Stärkepunkte der Mannschaft. Startwerte für das Testprotokoll.
    */
   G_READY_W_MORALE: 0.5,
@@ -56,12 +71,12 @@ export const STATE = {
   G_READY_MIN_MIX: 0.5,
   /** Verschiebung der Tagesform bei Form-Skala ±1 (führt); Spanne 0–0,2 */
   /** 0,10 → 0,076 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Torhüter top gegen normal ≈ 0,25 Punkte */
-  G_FORM_SHIFT_UP: 0.076,
-  G_FORM_SHIFT_DOWN: 0.076,
+  G_FORM_SHIFT_UP: 0.0795,
+  G_FORM_SHIFT_DOWN: 0.053,
   /** Verschiebung der Tagesform bei Bereitschaft ±1; Spanne 0–0,15 */
-  G_READY_SHIFT_UP: 0.05,
+  G_READY_SHIFT_UP: 0.0525,
   /** P-22 T-9 (Abschnitt 11/14): 0,05 → 0,025 – ein müder Torhüter hält schlechter, aber nur halb so stark; das Bezugsband der Fitness bleibt */
-  G_READY_SHIFT_DOWN: 0.025,
+  G_READY_SHIFT_DOWN: 0.017,
   /** Zufall der Tagesform (vor P-22 0,15 ohne Zustand): kleiner, weil die echte Form einen Teil erklärt; Spanne 0–0,2 */
   /** 0,11 → 0,13 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
   G_DAYFORM_SD: 0.13,
@@ -161,9 +176,9 @@ export const MOOD = {
   /**
    * P-12 Psycho (a4b, Matthias 13.12.2026): Einschüchterung – Spielmoral der gegnerischen Feldspieler auf dem Eis sinkt um diesen Wert
    * × (200 − Nervenstärke) / 100 (nervenstark kaum, Nervenbündel doppelt); nicht, wenn auf beiden Seiten ein Psycho steht.
-   * Ziel 10; Startwert 0 = ohne Wirkung bis zur Kalibrierung. Spanne 0–20
+   * Ziel 10, eingeschaltet (T-14 E3.13). Spanne 0–20
    */
-  PSYCHO_INTIMIDATE: 0,
+  PSYCHO_INTIMIDATE: 10,
   /** Rechengenauigkeit, keine eigene Spielwirkung: Spielwerte neu berechnen ab dieser Änderung der Spielmoral (Moralpunkte) */
   REFRESH_STEP: 0.5,
 };

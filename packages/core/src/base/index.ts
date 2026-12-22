@@ -12,7 +12,7 @@ export { FACES, LEGACY_FACES, dedupeFaces, faceOf, freeFace, newFace } from './f
 export { fmtK, fmtNum, r1, seasonLabel } from './format.ts';
 export { INPUT_MSG, type Refused, fitsSchema, isDay, isInt, isNum, isOneOf, isRecord, refuseInput } from './input.ts';
 export { ensureJerseyNumbers } from './jersey.ts';
-export { estimate, estimateRelSd, knowledgeSd } from './knowledge.ts';
+export { estimate, estimateRelSd, hitChance, knowledgeSd } from './knowledge.ts';
 export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
 export {
   type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,
@@ -29,7 +29,7 @@ export { hasPatron, humanClub, humanClubIds, isHuman } from './managers.ts';
 export { PERK_COST, PERK_LABEL, PROMISE_LABEL, ROLE_LABEL, contractCost, group, isImportDE, perkCost, roleIdx } from './marketLabels.ts';
 export { NEWS_MAX, addNews, myNews } from './news.ts';
 export { chancePositive, expectedPositive } from './normal.ts';
-export { type Flag, type StateInput, blankState, coachGrid, coarsestGrid, conditionFlags, conditioningBase, fitnessOf, freshOf, goalieShift, readiness, refFitness, startCondition, stateFactor, stateOf, withFitness, withFresh } from './playerState.ts';
+export { type Flag, type StateInput, blankState, coachGrid, coarsestGrid, conditionFlags, conditioningBase, fitnessOf, freshOf, goalieShift, leagueDemand, fitnessDemand, readiness, refFitness, startCondition, stateFactor, stateOf, tempoOf, withFitness, withFresh } from './playerState.ts';
 export { profileGoalie, profileSkater } from './playerTypes.ts';
 export { MIN_STAFF_ROLES, policyOf } from './policy.ts';
 export { type PosGroup, groupOf, isDefensePos, isDefenseman, isForwardPos, posGroup, rolePromiseFor } from './positions.ts';

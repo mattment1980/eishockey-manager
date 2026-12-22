@@ -23,6 +23,14 @@ export const CALM = {
   /** Mittelpunkt (= 0) von Vorstandsvertrauen, Fanstimmung, Mäzen-Stimmung (je 0–100) und Punkte Führungslage je Punkt Abweichung (±100 gedeckelt). Spanne SCALE 1–4 */
   MID: { board: 60, fans: 50, backer: 60 }, SCALE: 2.5,
   /** Finanzen nach Eskalationsstufe 0–4 (0 = Konto im Plan … 4 = Sanierung). Spanne je −100 … +50 */
-  FINANCE: [20, -20, -50, -80, -100],
+  FINANCE: [0, -20, -50, -80, -100],
 };
 
+
+/**
+ * Dämpfer an den Rändern (T-14 E3.47, Matthias 21.12.2026): In der Euphorie wirkt eine Niederlage ab der FROM_GAME. in Folge auf Fans und
+ * Kabine stärker (die Fallhöhe ist größer), in der Krise ein Sieg ab dem FROM_GAME. in Folge. Faktor 1 bei Ruhe ± FROM, linear bis MAX bei
+ * ± FULL. Stoß aus dem Ergebnis, kein Zurücksetzen; wer in der Krise weiter verliert, fällt wie bisher. MAX 1 = aus.
+ * Spannen: MAX 1–4 · FROM 10–40 · FULL 50–80 · FROM_GAME 2–3
+ */
+export const DAMPER = { MAX: 3, FROM: 25, FULL: 60, FROM_GAME: 2 };

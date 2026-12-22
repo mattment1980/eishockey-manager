@@ -6,7 +6,7 @@ import type { World, Club, PhaseReport } from '@ehm/schema';
 import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
 import { fmtK } from '../base/index.ts';
-import { BOARD_WEIGHTS, BOARD } from '../config/board.ts';
+import { BOARD_WEIGHTS, BOARD, BOARD_T14, boardSummerOn } from '../config/board.ts';
 import { revenueOf } from '../base/index.ts';
 import { DEBT } from '../config/economy.ts';
 import { initialClaims, leadReview, prestigeQuote, TASK_LABEL } from '../lead/index.ts';
@@ -14,7 +14,7 @@ import { isHuman } from '../base/index.ts';
 import { leadLog } from '../lead/index.ts';
 import { addNews, fillVars, myNews } from '../base/index.ts';
 import { GROUNDS_NEWS } from '../content/grounds/texts.ts';
-import { payrollOf, baseFill, GOAL_LABEL } from '../finance/index.ts';
+import { payrollOf, frameUse, baseFill, GOAL_LABEL } from '../finance/index.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).
@@ -61,6 +61,12 @@ function achieved(world: World, clubId: string): { level: number; text: string }
 
 const euroK = (v: number) => fmtK(v, true);
 
+/** T-14 E3.43: Neubewertung zum Start der neuen Saison – das Vertrauen geht SUMMER_PULL des Wegs zur Mitte (nur mit Schalter) */
+export function boardNewSeason(world: World): World {
+  if (!boardSummerOn()) return world;
+  return { ...world, clubs: world.clubs.map((c) => ({ ...c, boardConfidence: Math.round(c.boardConfidence + (BOARD_T14.SUMMER_MID - c.boardConfidence) * BOARD_T14.SUMMER_PULL) })) };
+}
+
 export function seasonReview(world: World, clubId: string, claims?: Map<string, number>): SeasonReview {
   const club = clubOf(world, clubId)!;
   const byId = new Map(world.players.map((p) => [p.id, p]));
@@ -80,8 +86,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const income = club.finances.ledger.reduce((s, m) => s + Object.values(m.items).reduce((x, y) => x + (y > 0 ? y : 0), 0), 0);
   const r = (result - planResult) / Math.max(1, income || revenueOf(club));
   const F = BOARD.FINANCE;
-  const pay = payrollOf(world, clubId);
-  const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
+  const payRatio = frameUse(world, club);
   // P-09 E37/E45b: Maßstab ist der erwartete Fall der Vereinsführung einschließlich bewilligter Anträge; Einhalten ist das Beste
   const leadPlan = club.lead && club.lead.season === world.season;
   const rl = leadPlan ? (club.finances.balance - club.lead!.planEnd) / Math.max(1, income || revenueOf(club)) : r;

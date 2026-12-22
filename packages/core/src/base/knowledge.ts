@@ -10,6 +10,7 @@
  * Die Schätzung ist je Verein, Größe und Saison fest (wiederholbar), damit sie sich nicht von Tag zu Tag ändert.
  */
 import type { World } from '@ehm/schema';
+import { EVT } from '../config/events.ts';
 import { KNOWLEDGE } from '../config/lead.ts';
 import { hash01 } from './calendar.ts';
 import { staffOfClub } from './update.ts';
@@ -26,6 +27,9 @@ export function knowledgeSd(world: World, clubId: string, area: KnowledgeArea): 
   const best = staff.reduce((m, s) => Math.max(m, s.ratings[k.rating] ?? 0), 0);
   return k.SD * (1 - k.CUT * Math.min(1, best / 200));
 }
+
+/** Trefferquote beim Finden der besten Wahl nach Können (0–1): `EVT.PSY.ADVICE_MIN` … `ADVICE_MAX` – Rat, Kapitän, Nachfolger des Trainers */
+export const hitChance = (q: number): number => EVT.PSY.ADVICE_MIN + (EVT.PSY.ADVICE_MAX - EVT.PSY.ADVICE_MIN) * q;
 
 /** Relative Streuung (Standardabweichung) einer Schätzung aus `estimate`: Fehler u hat die Streuung 1/3, skaliert mit `sd × 1,7` */
 export const estimateRelSd = (world: World, clubId: string, area: KnowledgeArea): number => (knowledgeSd(world, clubId, area) * 1.7) / 3;

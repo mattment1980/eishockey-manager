@@ -177,7 +177,7 @@ export function backerSeason(world: World): World {
   const news: string[] = [];
   const clubs = world.clubs.map((c) => {
     if (!hasPatron(c)) return c;
-    const mood = clamp(c.backer.mood + ((c.boardConfidence - 50) / 50) * BACKER.PATRON_MOOD_GOAL + (BACKER.PATRON_START - c.backer.mood) * BACKER.PATRON_MOOD_DRIFT, 0, 100);
+    const mood = clamp(c.backer.mood + ((c.boardConfidence - BACKER.PATRON_TRUST_MID) / 50) * BACKER.PATRON_MOOD_GOAL + (BACKER.PATRON_START - c.backer.mood) * BACKER.PATRON_MOOD_DRIFT, 0, 100);
     const gone = mood < BACKER.PATRON_QUIT_BELOW;
     if (gone && isHuman(c)) news.push(`Der Mäzen von ${c.name} zieht sich zurück – der feste Zuschuss fällt ab sofort weg.`);
     return { ...c, backer: { ...c.backer, mood: Math.round(mood), gone, grant: gone ? 0 : c.backer.grant } };

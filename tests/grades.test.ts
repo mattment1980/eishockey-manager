@@ -1,6 +1,6 @@
 /** Spielernoten (L-02): Rechnung, Grenzen, Speicherung */
 import { describe, it, expect } from 'vitest';
-import { simulateMatch, gradeMatch, gradesOf, humanComp, type MatchResult } from '@ehm/core';
+import { simulateMatch, gradeMatch, gradeExpect, gradeValues, gradesOf, humanComp, type MatchResult } from '@ehm/core';
 import { world, input } from './helpers.ts';
 import { humanSeason } from './fixtures.ts';
 
@@ -12,6 +12,17 @@ const clone = (r: MatchResult): MatchResult => JSON.parse(JSON.stringify(r));
 const grade = (r: MatchResult) => gradeMatch(r, plans, (id) => pos.get(id));
 
 describe('Spielernoten', () => {
+  it('Note gegen die Erwartung (T-14 S3 P3): gleiche Leistung, höherer Offensivwert → höhere Erwartung → schlechtere Note', () => {
+    const byId = new Map(world.players.map((p) => [p.id, p]));
+    const s = base.playerStats.find((x) => x.team === 0 && pos.get(x.playerId) === 'C' && x.toi > 600)!;
+    const p = byId.get(s.playerId)!;
+    const star = { ...p, skater: { ...p.skater!, shotAccuracy: p.skater!.shotAccuracy + 40, passing: p.skater!.passing + 40, puckHandling: p.skater!.puckHandling + 40 } };
+    const g0 = gradeValues(base, plans, (id) => pos.get(id), gradeExpect(plans, byId)!)[s.playerId];
+    const g1 = gradeValues(base, plans, (id) => pos.get(id), gradeExpect(plans, new Map([...byId, [p.id, star]]))!)[s.playerId];
+    expect(g1).toBeGreaterThan(g0);
+    expect(g0).toBeGreaterThanOrEqual(1); expect(g0).toBeLessThanOrEqual(6);
+  });
+
   it('alle Noten liegen zwischen 1,0 und 6,0 in halben Schritten', () => {
     const g = Object.values(grade(base));
     expect(g.length).toBeGreaterThan(30);

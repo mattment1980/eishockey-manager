@@ -13,7 +13,7 @@ import { leagueById, leagueFor, levelOfClub } from '../base/index.ts';
 import { awayMin } from '../base/index.ts';
 import { aiUpgradeFacility } from '../arena/index.ts';
 import { fmtK } from '../base/index.ts';
-import { payrollOf } from '../finance/index.ts';
+import { frameUse } from '../finance/index.ts';
 
 export interface LicenceCheck { ok: boolean; balance: number; payRatio: number; /** Gästekabine erfüllt die Mindeststufe der höheren Liga (S-02a) */ away: boolean; awayNeed: number }
 
@@ -25,8 +25,7 @@ export function licenceCheck(world: World, clubId: string): LicenceCheck {
   const club = clubOf(world, clubId)!;
   const rest = seasonCalc(world, clubId, { ...defaultAssumptions(club), playoffs: 'none' }, 'rest');
   const balance = club.finances.balance + rest.result;
-  const pay = payrollOf(world, clubId);
-  const payRatio = (pay.players + pay.perks + pay.staff) / Math.max(1, club.finances.salaryBudget);
+  const payRatio = frameUse(world, club);
   // Erste Saison einer Welt: Kader vom Generator (liegt oft über dem Rahmen) – nur der Kontostand zählt
   const firstSeason = !club.finances.history.length;
   // Gästekabine (S-02a): Mindeststufe der höheren Liga – fertig oder bis zum Saisonstart im Bau

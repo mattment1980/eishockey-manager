@@ -12,7 +12,7 @@ import {
   K08, K08_BO, K08_BO_FC, K08_COVER, K08_FOX_COUNTER, K08_HARD_PENS, K08_PEN_KINDS,
 } from '../../config/k08.ts';
 import type { MatchInput, PlayerGameStats, Side } from '../../base/index.ts';
-import { TK, drawDayForm, type SK } from './team.ts';
+import { TK, drawDayForm, gameDemand, type SK } from './team.ts';
 import { possession, shot } from './play.ts';
 import { Recorder } from './record.ts';
 import { tankBreak, tankIce, tankTime, tankTimeout } from './tank.ts';
@@ -84,7 +84,8 @@ export class Game {
 
   constructor(readonly input: MatchInput) {
     this.rng = new Rng(input.seed);
-    this.T = [new TK(0, input.home), new TK(1, input.away)];
+    const dem = gameDemand(input);
+    this.T = dem ? [new TK(0, { ...input.home, demand: dem }), new TK(1, { ...input.away, demand: dem })] : [new TK(0, input.home), new TK(1, input.away)];
     this.playoff = input.phase === 'playoff';
     for (const tm of this.T) {
       tm.form = this.rng.normal(0, K08.FORM_SD);

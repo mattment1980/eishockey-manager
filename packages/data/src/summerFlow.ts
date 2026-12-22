@@ -1,10 +1,10 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
   OFFSEASON_PHASES, stepConditioning, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, buildTestDay, releaseRemainingYouth, resetDevRef,
-  applySeasonReviews, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
+  applySeasonReviews, aiCoachSummer, boardNewSeason, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
   applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters, buildYouthLeagues,
@@ -291,7 +291,8 @@ function runMilestone(world: World): World {
       w = { ...w, offseason: { ...(w.offseason ?? OffseasonSchema.parse({ phase: next })), rosters: snapshotRosters(w) } };
       // Saisonbilanz: Der Vorstand bewertet alle Vereine und passt das Vertrauen an
       const { world: rated, reviews } = applySeasonReviews(w);
-      w = rated;
+      // E3.53: KI-Vorstände trennen sich nach der Bilanz von ihrem Cheftrainer
+      w = aiCoachSummer(rated, target);
       // P-23: KI baut auf dem Gelände nach der Saisonbilanz (frische Erwartung) und nach den Hallenbauten – Prestige zuletzt (V19)
       w = aiGroundsSummer(w);
       // Schulden-Stufe 4 (P-06): Sanierungsauflage, wenn das Konto im Minus ist und die neue Saison mit den bestehenden Verträgen keine Erholung bringt
@@ -380,6 +381,8 @@ function runMilestone(world: World): World {
     w = healInjuries(releaseRemainingYouth(expireTempUps(w, '9999-12-31'), target), target);
     // Sponsoren: offene Flächen unterschreibt der Vorstand bzw. der Geschäftsführer
     w = sponsorKickoff(w);
+    // T-14 E3.43: Neubewertung des Vorstands zur neuen Saison (nur mit Schalter)
+    w = boardNewSeason(w);
     // K-18 Stufe 2: Förderlizenzen enden vor dem Saisonwechsel (Spieler zählen beim Auffüllen wieder für den Stammverein)
     w = clearTrainingLog(resetDevRef(seasonTransition(endLoansAtSeasonEnd(w))));
     // K-18 Stufe 2: Förderlizenzen enden, Kooperationen werden geprüft; die KI gibt für die neue Saison ab
@@ -393,7 +396,7 @@ function runMilestone(world: World): World {
     if (human) w = applyBoardMeeting(w, summerOf(world, human.id).board, human.id);
     // Z-6: Stimmung nach dem Urlaub je Spieler (Entspannen oder Trainingsplan)
     if (human) w = applyVacationMorale(w, human.id, BOARD.REST_MORALE, BOARD.PLANS_MORALE);
-    w = trainingCamp(w, 0.3, `${w.season}:auftakt`);
+    w = trainingCamp(w, SUMMER.CAMP_INTENSITY.KICKOFF, `${w.season}:auftakt`);
     // Combine zum Trainingsauftakt: Leistungsdaten des eigenen Kaders
     if (human) w = runCombine(w, human.id);
     // Trainingsauftakt: erste Trainingswoche nach dem Wochenplan
@@ -414,11 +417,11 @@ function runMilestone(world: World): World {
     w = sellSeasonTickets(w);
     // ohne Buchung: Trainingslager zu Hause (nächster freier Zeitraum)
     if (human) w = campAutoBook(w, human.id);
-    // KI-Vereine: Trainingslager-Pauschale wie bisher
-    w = trainingCamp(w, 1, `${w.season}:${ph.id}`);
+    // KI-Vereine: Trainingslager-Pauschale wie bisher, dazu (T-14 S3 P4, Schalter CAMP.AI_ON) ein eigenes Lager wie der Manager
+    w = aiSummerCamps(trainingCamp(w, SUMMER.CAMP_INTENSITY.CAMP, `${w.season}:${ph.id}`));
   }
   if (ph.id === 'preseason') {
-    w = trainingCamp(w, 0.6, `${w.season}:${ph.id}`);
+    w = trainingCamp(w, SUMMER.CAMP_INTENSITY.PRESEASON, `${w.season}:${ph.id}`);
   }
   w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
   w = recoverFitness(w, 2);

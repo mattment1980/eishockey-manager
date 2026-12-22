@@ -121,7 +121,8 @@ export function PendingEventCard() {
   const { def, ctx } = pc;
   return (
     <section className="card event-card">
-      <Scene img={eventImage(def.id)} className="card-scene tall" />
+      {/* schwere Ereignisse zeigen Menschen im oberen Bilddrittel */}
+      <Scene img={eventImage(def.id)} className="card-scene tall" pos={def.grade === 'severe' ? 'center 15%' : undefined} />
       <div className="muted small">{CAT_LABEL[def.category]} · Entscheidung gefragt – wähle eine Antwort, danach geht es mit den Spielen weiter</div>
       <h3>{def.title(ctx)}</h3>
       <p>{def.text(ctx)}</p>
@@ -206,7 +207,7 @@ export function MoodKpis() {
   const { fans, sponsors } = club.mood;
   return (
     <>
-      <div className="kpi" data-tip="Fanstimmung (0–100): wirkt auf die Zuschauerzahl (bis ±10 % der Halle). Steigt mit Siegen und Fan-Aktionen."><span>Fans</span><strong>{MOOD_LABEL(fans)} ({Math.round(fans)})</strong></div>
+      <div className="kpi" data-tip="Fanstimmung (0–100): wirkt auf die Zuschauerzahl. Fans urteilen gegen die Erwartung und messen dich später in der Saison am Saisonziel. Fan-Aktionen helfen."><span>Fans</span><strong>{MOOD_LABEL(fans)} ({Math.round(fans)})</strong></div>
       <div className="kpi" data-tip="Sponsorenzufriedenheit (0–100): wirkt auf die Sponsoreneinnahmen (bis ±8 %). Folgt der Fanstimmung, steigt mit Sponsorenterminen."><span>Sponsoren</span><strong>{SPONSOR_LABEL(sponsors)} ({Math.round(sponsors)})</strong></div>
     </>
   );

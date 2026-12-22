@@ -6,7 +6,7 @@
  */
 import { Rng, compOf, dayStrength, withFitness, homeGameForecast, levelOfClub, matchInputFor, playDays, teamStrength, toDisplay1, CONFIG, type TeamInput } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
-import type { LeagueFormat, Matchplan, Player, Tactics, World } from '@ehm/schema';
+import type { LeagueFormat, Matchplan, Player, Tactics, TraitId, World } from '@ehm/schema';
 
 export interface LabTeam {
   clubId: string; name: string; leagueId: string;
@@ -123,6 +123,11 @@ export interface TeamMods {
   goalieState?: CondMods;
   /** P-22: Eiszeitanteile der vier Sturmreihen (`f`, 4 Werte) bzw. drei Verteidigerpaare (`d`, 3 Werte), z. B. kopflastig gegen vier Reihen */
   shares?: { f?: number[]; d?: number[] };
+  /**
+   * T-14 Schicht 3 (A30): Charakterzug voll ausgeprägt (Stärke 100) für die ersten `n` Feldspieler der Aufstellung
+   * (erste Sturmreihe, dann erstes Verteidigerpaar, dann die nächsten Reihen) – Wirkung eines Zugs im Spiegel messen
+   */
+  traits?: { id: TraitId; n: number }[];
 }
 
 /**
@@ -168,6 +173,15 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
     const c = { ...p.condition, ...(m.form !== undefined ? { form: m.form } : {}), ...(m.morale !== undefined ? { morale: m.morale } : {}) };
     return m.fitness !== undefined ? withFitness(c, m.fitness) : c;
   };
+  // Reihenfolge für `traits`: erste Sturmreihe, erstes Verteidigerpaar, dann die übrigen
+  const order: string[] = [];
+  for (let i = 0; i < Math.max(t.plan.forwardLines.length, t.plan.defensePairs.length); i++) order.push(...(t.plan.forwardLines[i] ?? []), ...(t.plan.defensePairs[i] ?? []));
+  const withTraits = new Map<string, TraitId[]>();
+  for (const x of mods.traits ?? []) order.slice(0, x.n).forEach((id) => withTraits.set(id, [...(withTraits.get(id) ?? []), x.id]));
+  const traitsOf = (p: Player) => {
+    const add = withTraits.get(p.id);
+    return add ? [...p.traits.filter((x) => !add.includes(x.id)), ...add.map((id) => ({ id, strength: 100 }))] : p.traits;
+  };
   if (mods.shares?.f && mods.shares.f.length !== t.plan.forwardShares.length) throw new Error(`shares.f braucht ${t.plan.forwardShares.length} Werte`);
   if (mods.shares?.d && mods.shares.d.length !== t.plan.defenseShares.length) throw new Error(`shares.d braucht ${t.plan.defenseShares.length} Werte`);
   return {
@@ -186,6 +200,7 @@ export function modTeam(t: TeamInput, mods: TeamMods | undefined): TeamInput {
       condition: cond(p),
       skater: anySkater && skaterFactor(p) !== 1 ? scale(p.skater, skaterFactor(p)) : p.skater,
       goalie: mods.goalies && p.goalie ? scale(p.goalie, mods.goalies) : p.goalie,
+      traits: traitsOf(p),
     })),
   };
 }

@@ -13,9 +13,10 @@
  *           --name <ordner> · --frisch (Zwischenspeicher nicht nutzen) · --start 2026 (erster Startwert)
  *           --sichern 4,8 (T-10 0.3: Spielstand jeder Welt nach diesen Saisons sichern, unter sim-ergebnisse/<name>/stand/)
  *           --ab <ordner>:<n> (T-10 0.3: alle Stände ab dem gesicherten Spielstand nach Saison n des Laufs <ordner> rechnen – Verzweigen)
+ *           --basis <variante> (diese Variante statt „alles wie heute“ als Basis rechnen – direkter Vorgänger als Vergleich)
  * Zwischenspeicher (T-10 0.2): Basis und Varianten je Code-Stand, Saisonzahl, Spielart, Startstand und Stellschrauben – ein abgebrochener
  * Auftrag rechnet beim nächsten Aufruf nur, was fehlt.
- * <variante> = Name aus `data/lab/presets.ts`, Pfad zu einer JSON-Datei oder JSON direkt, z. B. '{"PROMOTION.PHASE":[0.3,0.7]}'.
+ * <variante> = Name aus `data/lab/presets.ts`, Pfad zu einer JSON-Datei oder JSON direkt (mehrere Namen zusammen: a+b), z. B. '{"PROMOTION.PHASE":[0.3,0.7]}'.
  *
  * Ablauf: Der Worker wird einmal mit esbuild gebündelt (schneller als tsx). Jeder Lauf (Variante × Welt) bekommt einen eigenen
  * Worker, der die Stellschrauben vor dem Erzeugen der Welt setzt. Das Ergebnis hängt nicht von der Zahl der Kerne ab.
@@ -55,6 +56,7 @@ const name = opt('--name') ?? new Date().toISOString().slice(0, 16).replace(/[:T
 const frisch = flag('--frisch');
 const sichern = (opt('--sichern') ?? '').split(',').map(Number).filter((x) => x >= 1);
 const ab = opt('--ab');
+const basisOpt = opt('--basis');
 const spiele = opt('--spiele') ?? 'engine';
 if (spiele !== 'engine' && spiele !== 'wuerfel') throw new Error('--spiele engine oder wuerfel');
 const cal = spiele === 'wuerfel' ? (loadCalibration() as Job['cal']) : null;
@@ -64,6 +66,8 @@ const seeds = Array.from({ length: welten }, (_, i) => start + i);
 
 const variante = (x: string): { key: string; params: Overrides } => parseVariant(x, LAB.VARIANTEN);
 const varianten = args.map(variante);
+const basis = basisOpt ? variante(basisOpt) : null;
+if (basis) checkOverrides(basis.params);
 // Tippfehler und falsche Formen melden, bevor irgendein Worker startet
 for (const v of varianten) checkOverrides(v.params);
 
@@ -108,7 +112,7 @@ const cacheDir = join(CACHE, `welt-${codeStand}-${saisons}${cal ? '-wuerfel' : '
 mkdirSync(cacheDir, { recursive: true });
 const snapshotAfter = sichern.length ? sichern : undefined;
 const tasks: Task[] = [
-  ...seeds.map((seed) => ({ label: 'Basis', job: { seed, seasons: saisons, params: {}, cal, start: startOf(seed), startKey, snapshotAfter }, file: snapshotAfter ? null : join(cacheDir, `basis-welt-${seed}.json`) })),
+  ...seeds.map((seed) => ({ label: 'Basis', job: { seed, seasons: saisons, params: basis?.params ?? {}, cal, start: startOf(seed), startKey, snapshotAfter }, file: snapshotAfter ? null : join(cacheDir, basis ? `v-${vhash(basis.params)}-welt-${seed}.json` : `basis-welt-${seed}.json`) })),
   ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { seed, seasons: saisons, params: v.params, cal, start: startOf(seed), startKey }, file: join(cacheDir, `v-${vhash(v.params)}-welt-${seed}.json`) }))),
 ];
 const t0 = Date.now();
@@ -120,7 +124,7 @@ const sekunden = Math.round((Date.now() - t0) / 1000);
 const base = results.slice(0, welten);
 const outDir = join(ROOT, 'sim-ergebnisse', name);
 mkdirSync(outDir, { recursive: true });
-const md: string[] = [`# Simulationslauf ${name}`, '', `- Welten: ${welten} (Startwerte ${seeds[0]}–${seeds.at(-1)}), Saisons: ${saisons}`, `- Code: ${commit}, Stand ${codeStand}, Config-Prüfsumme der Basis ${base[0].configHash}`, `- Rechenzeit: ${sekunden} s mit ${kerne} Workern`, `- Zielkennzahlen: ${primary.join(', ')}`, ''];
+const md: string[] = [`# Simulationslauf ${name}`, '', ...(basis ? [`- **Basis dieses Laufs: Variante ${basis.key}**`] : []), `- Welten: ${welten} (Startwerte ${seeds[0]}–${seeds.at(-1)}), Saisons: ${saisons}`, `- Code: ${commit}, Stand ${codeStand}, Config-Prüfsumme der Basis ${base[0].configHash}`, `- Rechenzeit: ${sekunden} s mit ${kerne} Workern`, `- Zielkennzahlen: ${primary.join(', ')}`, ''];
 
 // Basis gegen Zielwerte
 const baseLines = order(lines(base.map((r) => r.run)).map((line) => ({ line, primary: primary.includes(line.target) })));
@@ -179,6 +183,11 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
 {
   const p25 = LAB.loadReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
   if (p25) { writeFileSync(join(outDir, 'p25.md'), p25.md); console.log(`\nP-25: Kennzahlen je Stand in sim-ergebnisse/${name}/p25.md`); }
+}
+// T-14 Schicht 3: Ergebnistabellen je Kette (Zustand über die Saison), Varianten gegen die Basis
+{
+  const z = LAB.stateReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
+  if (z) { writeFileSync(join(outDir, 'schicht3.md'), z.md); writeFileSync(join(outDir, 'schicht3.json'), JSON.stringify(z.data)); console.log(`\nSchicht 3: Ergebnistabellen je Kette in sim-ergebnisse/${name}/schicht3.md`); }
 }
 // P-23: Vereinsgelände (nur mit Schalter P23.ON)
 {

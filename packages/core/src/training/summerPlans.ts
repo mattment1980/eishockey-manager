@@ -7,6 +7,7 @@ import { groupOf, isDefensePos, isForwardPos, type PosGroup } from '../base/inde
 import { addNews } from '../base/index.ts';
 import { humanClubIds } from '../base/index.ts';
 import { contractedTo } from '../base/index.ts';
+import { MORALE } from '../config/chemistry.ts';
 
 /**
  * Sommerpläne (Sommerpause, Exit-Gespräche): Jeder Spieler bekommt für den Sommer einen athletischen Schwerpunkt –
@@ -145,7 +146,7 @@ export function applyVacationMorale(world: World, clubId: string, rest: number, 
     players: world.players.map((p) => {
       if (!contractedTo(p, clubId) || !summerOf(world, clubId).plans[p.id]) return p; // ohne Plan (z. B. Neuzugang): neutral
       const dm = isRestPlan(planOf(world, p)) ? rest : plans;
-      return dm ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(5, Math.min(100, p.condition.morale + dm)) * 10) / 10 } } : p;
+      return dm ? { ...p, condition: { ...p.condition, morale: Math.round(Math.max(MORALE.FLOOR, Math.min(100, p.condition.morale + dm)) * 10) / 10 } } : p;
     }),
   };
 }

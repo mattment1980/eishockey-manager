@@ -9,9 +9,9 @@ import { monthKey, monthsBetween, nextMonth } from '../base/index.ts';
 import { perkCost } from '../base/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
 import { withStartPrices, expectedHomeGame, expectedShopSeason } from '../arena/index.ts';
-import { LEAD } from '../config/lead.ts';
+import { LEAD, SQUAD } from '../config/lead.ts';
 import { holderShare } from '../lead/index.ts';
-import { E, DEBT, BUDGET_PLAN, CALC } from '../config/economy.ts';
+import { E, DEBT, BUDGET_PLAN, CALC, PLAN } from '../config/economy.ts';
 import { YOUTH_FUND } from '../config/youthFund.ts';
 import { expectedYouthFund } from '../academy/index.ts';
 import { marketValue } from '../marketing/index.ts';
@@ -57,12 +57,29 @@ export function payrollOf(world: World, clubId: string): { players: number; perk
   return { players, perks, staff };
 }
 
+/** Auslastung des Gehaltsrahmens aus Sicht des Vorstands: Gehälter, Nebenleistungen und Staff ÷ Rahmen; bewilligte Anträge zählen nicht als Überziehung (E3.45 C) */
+export function frameUse(world: World, club: Club): number {
+  const pay = payrollOf(world, club.id), frame = Math.max(1, club.finances.salaryBudget);
+  const sum = pay.players + pay.perks + pay.staff;
+  const free = PLAN.APPROVED_FREE ? Math.min(club.lead?.approved ?? 0, Math.max(0, sum - club.finances.salaryBudget)) : 0;
+  return (sum - free) / frame;
+}
+
 export function baseFill(club: Club): number {
   return 0.5 + 0.4 * (club.fanBase / 100);
 }
 
 function homeGames(world: World, clubId: string): number {
-  return fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && f.home === clubId).length;
+  const own = fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && f.home === clubId).length;
+  if (own || !SQUAD.FRAME_FOR_MIN) return own;
+  // E3.50: Auf- und Absteiger haben im Saisonwechsel noch keine Spiele in der neuen Liga – so viele wie ein Verein, der dort schon spielt
+  const league = clubOf(world, clubId)?.leagueId;
+  for (const c of world.clubs) {
+    if (c.leagueId !== league || c.id === clubId) continue;
+    const n = fixturesOfClub(world, c.id).filter((f) => f.stage === 'regular' && f.home === c.id).length;
+    if (n) return n;
+  }
+  return 0;
 }
 
 /**

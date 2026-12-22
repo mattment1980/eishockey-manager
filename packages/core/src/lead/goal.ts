@@ -40,8 +40,8 @@ export function finalGoals(world: World): World {
     ...world,
     clubs: world.clubs.map((c) => {
       if (!c.matchplan || !c.lead || c.lead.goalFinal) return c;
-      const goal = shiftGoal(goalOfRank(ranks.get(c.id) ?? 99), c.lead.goalShift);
-      return { ...c, seasonGoal: goal, lead: { ...c.lead, goalFinal: true } };
+      const squadGoal = goalOfRank(ranks.get(c.id) ?? 99), shift = c.lead.goalShift;
+      return { ...c, seasonGoal: shiftGoal(squadGoal, shift), lead: { ...c.lead, goalFinal: true, ...(shift ? { squadGoal } : {}) } };
     }),
   };
   // Meldung an den Manager: das endgültige Ziel (E49)

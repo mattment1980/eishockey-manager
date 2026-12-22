@@ -1,14 +1,14 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
-  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
-import { posGroup, youthFundSettlement, chargeFee } from '@ehm/core';
+import { posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
@@ -108,7 +108,7 @@ function settleContracts(t: Transition): Player[] {
     let nextContract = p.nextContract;
     const mine = !!contract && human.has(contract.clubId);
     if (contract?.promises.some((x) => x.type === 'playoffs') && place(contract.clubId) > 10) {
-      p = { ...p, condition: { ...p.condition, morale: Math.max(5, p.condition.morale - 15) } };
+      p = { ...p, condition: { ...p.condition, morale: Math.max(MORALE.FLOOR, p.condition.morale - PROMISE_MORALE.BROKEN) } };
       contract = { ...contract, promises: contract.promises.map((x) => (x.type === 'playoffs' ? { ...x, status: 'broken' as const } : x)) };
       if (mine) say(`Versprechen gebrochen: Playoffs verpasst – ${p.firstName} ${p.lastName} ist enttäuscht.`, true);
     }
@@ -125,13 +125,14 @@ function settleContracts(t: Transition): Player[] {
       contract = null;
     }
     // Gehalt bei Auf- bzw. Abstieg (Vertragsklausel)
-    if (contract && contract.untilSeason > old) {
-      const k = up(contract.clubId) ? 1 + contract.clauses.promotionRaise : down(contract.clubId) ? 1 - contract.clauses.relegationCut : 1;
-      if (k !== 1) {
-        contract = { ...contract, salary: Math.round((contract.salary * k) / 500) * 500 };
-        if (mine) say(`Gehalt von ${p.firstName} ${p.lastName} ${k > 1 ? 'steigt' : 'sinkt'} laut Vertrag um ${Math.round(Math.abs(k - 1) * 100)} %.`, true);
-      }
-    }
+    const levelPay = <T extends NonNullable<Player['contract']>>(c: T): T => {
+      const k = up(c.clubId) ? 1 + c.clauses.promotionRaise : down(c.clubId) ? 1 - c.clauses.relegationCut : 1;
+      if (k === 1) return c;
+      if (human.has(c.clubId)) say(`Gehalt von ${p.firstName} ${p.lastName} ${k > 1 ? 'steigt' : 'sinkt'} laut Vertrag um ${Math.round(Math.abs(k - 1) * 100)} %.`, true);
+      return { ...c, salary: Math.round((c.salary * k) / 500) * 500 };
+    };
+    if (contract && contract.untilSeason > old) contract = levelPay(contract);
+    if (nextContract && CONFIG.SQUAD.LEVEL_PAY_NEXT) nextContract = levelPay(nextContract);
     // Ausstiegsklausel: Angebot aus einer stärkeren Liga
     if (contract && !nextContract && contract.clauses.exit && contract.untilSeason > old && toDisplay(overall(p)) >= 13 && rng.chance(0.35)) {
       say(`${p.firstName} ${p.lastName} zieht die Ausstiegsklausel und wechselt in eine stärkere Liga (${clubName.get(contract.clubId)}).`, mine);
@@ -349,7 +350,10 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
     if (stage === 'post' && (isHuman || club.controller.type !== 'ai')) continue;
     const target = isHuman ? ROSTER_MIN : stage === 'pre' ? AI_MONEY.CUT_KEEP : TARGET;
     // im Schritt `post` steht schon der Rahmen der neuen Saison
-    const frame = clubOf(w, club.id)!.finances.salaryBudget;
+    // E3.50: im Schritt `pre` gilt der erwartete Rahmen in der neuen Liga (mit Puffer nach der Absicherung), nicht mehr der alte
+    const now = clubOf(w, club.id)!;
+    const frame = stage === 'pre' && !isHuman && now.lead && CONFIG.SQUAD.FRAME_FOR_MIN
+      ? expectedFrameNext(w, now, now.finances.balance) * CONFIG.SQUAD.PRE_SHARE[now.lead.guide.hedge] : now.finances.salaryBudget;
     for (const g of ['G', 'D', 'F'] as const) {
       let missing = target[g] - roster().filter((p) => group(p.position) === g).length;
       while (missing > 0) {
@@ -430,7 +434,7 @@ function summerReset(t: Transition, w0: World, fans: ReturnType<typeof fanChange
   const { fanBase, fansNext } = fans;
   let w = w0;
   // Sommerpause: Moral pendelt sich ein, neue Reihen bekommen Vorbereitungs-Chemie
-  w = { ...w, players: w.players.map((p) => ({ ...p, condition: { ...p.condition, morale: Math.round((p.condition.morale + 60) / 2) } })) };
+  w = { ...w, players: w.players.map((p) => ({ ...p, condition: { ...p.condition, morale: Math.round((p.condition.morale * SUMMER.CHANGE_MORALE_WEIGHT + SUMMER.CHANGE_MORALE_TARGET) / (SUMMER.CHANGE_MORALE_WEIGHT + 1)) } })) };
   const seedRng = new Rng(w.seed + next * 7);
   w = seedChemistry(pruneChemistry(w), () => seedRng.next());
   // Staff: Verträge laufen weiter, Staff-Markt wird aufgefüllt

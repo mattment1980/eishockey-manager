@@ -2,8 +2,8 @@
  * Lagebild „Ruhe im Verein“ (P-12 b2, R18). Stellschrauben `config/calm.ts`.
  */
 import type { Club, ClubProfile, Player, World } from '@ehm/schema';
-import { CALM, CALM_LOG } from '../config/calm.ts';
-import { clamp, clubOf, hash01, hasPatron } from '../base/index.ts';
+import { CALM, CALM_LOG, DAMPER } from '../config/calm.ts';
+import { clamp, clubOf, hash01, hasPatron, losingStreak, winStreak } from '../base/index.ts';
 import { cabinMood } from './cabin.ts';
 
 /** Umfeldfaktor eines Vereins: Wert des Vereinstyps plus fester Zufall aus der Kennung (zieht keine Zufallszahl, Weltaufbau bleibt gleich) */
@@ -65,6 +65,25 @@ export function calmOf(world: World, clubId: string): number {
   return v;
 }
 
+/** Stärke des Dämpfers (E3.47) bei einer Ruhe `depth` Punkte vom Mittelpunkt: 1 bis DAMPER.FROM, linear bis DAMPER.MAX bei DAMPER.FULL */
+const damperAt = (depth: number): number => 1 + (DAMPER.MAX - 1) * clamp((depth - DAMPER.FROM) / (DAMPER.FULL - DAMPER.FROM), 0, 1);
+
+/**
+ * Dämpfer an den Rändern je beteiligtem Verein eines Spieltags (E3.47): Faktor auf die Wirkung des Ergebnisses auf Fans und Kabine.
+ * Euphorie: ab der 2. Niederlage in Folge (Serie wie überall, `losingStreak`); Krise: ab dem 2. Sieg in Folge, auch n. V./P. Sonst fehlt der Verein (= 1).
+ * Aufruf nach dem Eintragen der Ergebnisse und vor ihren Wirkungen.
+ */
+export function damperOf(world: World, fixtures: { home: string; away: string }[]): Map<string, number> {
+  const out = new Map<string, number>();
+  if (DAMPER.MAX === 1) return out;
+  for (const f of fixtures) for (const id of [f.home, f.away]) {
+    if (out.has(id)) continue;
+    const calm = calmOf(world, id);
+    const turned = calm > 0 ? losingStreak(world, id) : winStreak(world, id);
+    if (turned >= DAMPER.FROM_GAME) out.set(id, damperAt(Math.abs(calm)));
+  }
+  return out;
+}
 
 /** Wort zur Ruhe bzw. Kabinen- und Führungslage (−100 … +100), Anzeige ohne Zahlen (12c) */
 export const CALM_LABEL = (v: number) => (v >= 50 ? 'harmonisch' : v >= 15 ? 'ruhig' : v >= -15 ? 'ausgeglichen' : v >= -45 ? 'angespannt' : v >= -75 ? 'unruhig' : 'brodelt');

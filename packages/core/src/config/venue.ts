@@ -99,8 +99,8 @@ export const ROOMS = {
   /** Kraftraum: Athletiktrainer steigert den Zuwachs bei Schlittschuh, Beweglichkeit, Kraft, Ausdauer in der Saison um
    *  TRAIN_GAIN × (Wert/20) × Verstärker (Wert 20, Stufe 1 = +10 %). Spanne 0–0,2 */
   TRAIN_GAIN: 0.1,
-  /** Heimkabine: Moral pendelt sich um so viele Punkte höher/niedriger ein (Stufe 0–3; Mitte bisher 60) */
-  LOCKER_MORALE: [-3, 0, 1.5, 3],
+  /** Heimkabine: Moral pendelt sich um so viele Punkte höher/niedriger ein (Stufe 0–3; Mitte bisher 60). Ziel E3.35: −3 … +5 */
+  LOCKER_MORALE: [-3, 0, 2.5, 5],
   /** Heimkabine: Angebot wirkt für Spieler wie so viel mehr/weniger Gehalt (Anteil, Stufe 0–3) */
   LOCKER_MARKET: [-0.03, 0, 0.025, 0.05],
   /** Gästekabine: Mindeststufe je Ligaebene (Lizenzauflage); darunter Geldstrafe je Saison und keine Aufstiegslizenz */
@@ -153,7 +153,7 @@ export const AI_VENUE = {
   RESERVE: 0.12, LOAN_SHARE: 0.04,
   /** Räume nur bei „Geld übrig“: Kontostand über SPARE × Umsatz; Reihenfolge und Höchststufe je Ligaebene */
   SPARE: 0.15,
-  ROOM_ORDER: ['medical', 'gym', 'homeLocker', 'vip', 'comfort', 'press'] as string[],
+  ROOM_ORDER: ['homeLocker', 'medical', 'gym', 'vip', 'comfort', 'press'] as string[],
   ROOM_CAP: { 1: 3, 2: 2, 3: 1 } as Record<number, number>,
   /** Komfort nur bei gut gefüllter Halle (Ø Auslastung Vorsaison) */
   COMFORT_FILL: 0.8,

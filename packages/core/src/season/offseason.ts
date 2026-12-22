@@ -4,6 +4,7 @@ import { pairKey } from '../team/index.ts';
 import { trainFamiliarity, learningRate } from '../lineup/index.ts';
 import { hash01 } from '../base/index.ts';
 import { withFresh } from '../base/index.ts';
+import { SUMMER } from '../config/season.ts';
 
 /**
  * Sommerpause in Phasen: vom Saisonende bis zum ersten Spieltag.
@@ -52,16 +53,16 @@ export function trainingCamp(world: World, intensity: number, tag: string): Worl
       for (let i = 0; i < unit.length; i++) for (let j = i + 1; j < unit.length; j++) {
         const k = pairKey(unit[i], unit[j]);
         const c0 = chemistry[k] ?? CHEM_START;
-        chemistry[k] = Math.round(Math.min(100, c0 + Math.max(0, 88 - c0) * 0.18 * intensity) * 10) / 10;
+        chemistry[k] = Math.round(Math.min(100, c0 + Math.max(0, SUMMER.CAMP_CHEM_TARGET - c0) * SUMMER.CAMP_CHEM_RATE * intensity) * 10) / 10;
       }
     }
   }
   const clubs = world.clubs.map((c) => (c.matchplan
-    ? { ...c, familiarity: trainFamiliarity(world, c, c.matchplan, Math.min(0.5, learningRate(world, c.id) * 4 * intensity), 0) }
+    ? { ...c, familiarity: trainFamiliarity(world, c, c.matchplan, Math.min(SUMMER.CAMP_LEARN_MAX, learningRate(world, c.id) * SUMMER.CAMP_LEARN * intensity), 0) }
     : c));
   const players = world.players.map((p) => {
     const f0 = p.condition.form;
-    const form = 50 + (f0 - 50) * 0.5 + (hash01(`${tag}:${p.id}`) - 0.5) * 10;
+    const form = 50 + (f0 - 50) * SUMMER.CAMP_FORM_KEEP + (hash01(`${tag}:${p.id}`) - 0.5) * SUMMER.CAMP_FORM_NOISE;
     return { ...p, condition: withFresh({ ...p.condition, form: Math.round(form * 10) / 10 }, 100) };
   });
   return { ...world, chemistry, clubs, players };
@@ -73,11 +74,11 @@ export function vacation(world: World): World {
     ...world,
     clubs: world.clubs.map((c) => ({
       ...c,
-      familiarity: Object.fromEntries(Object.entries(c.familiarity).map(([k, v]) => [k, Math.round((v > 50 ? 50 + (v - 50) * 0.7 : v) * 10) / 10])),
+      familiarity: Object.fromEntries(Object.entries(c.familiarity).map(([k, v]) => [k, Math.round((v > SUMMER.VAC_FAM_FROM ? SUMMER.VAC_FAM_FROM + (v - SUMMER.VAC_FAM_FROM) * SUMMER.VAC_FAM_KEEP : v) * 10) / 10])),
     })),
     players: world.players.map((p) => ({
       ...p,
-      condition: withFresh({ ...p.condition, form: Math.round((50 + (p.condition.form - 50) * 0.4) * 10) / 10, morale: Math.round((p.condition.morale * 2 + 60) / 3 * 10) / 10 }, 100),
+      condition: withFresh({ ...p.condition, form: Math.round((50 + (p.condition.form - 50) * SUMMER.VAC_FORM_KEEP) * 10) / 10, morale: Math.round((p.condition.morale * SUMMER.VAC_MORALE_WEIGHT + SUMMER.VAC_MORALE_TARGET) / (SUMMER.VAC_MORALE_WEIGHT + 1) * 10) / 10 }, 100),
     })),
   };
 }

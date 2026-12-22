@@ -157,7 +157,7 @@ function GradesBlock({ grades, sides, byId, who }: { grades: [Record<string, num
           );
         })}
       </div>
-      <p className="muted small">Schulnoten 1–6 wie im Kicker, aus Scorerpunkten, Schüssen und dem Spiel der eigenen Reihe auf dem Eis (Torhüter: gehaltene Schüsse gemessen an ihrer Gefährlichkeit). Unter 5 Minuten Eiszeit keine Note.</p>
+      <p className="muted small">Schulnoten 1–6 wie im Kicker, aus Scorerpunkten, Schüssen und dem Spiel der eigenen Reihe auf dem Eis (Torhüter: gehaltene Schüsse gemessen an ihrer Gefährlichkeit) – gemessen daran, was man vom Spieler gegen diesen Gegner erwarten durfte. Unter 5 Minuten Eiszeit keine Note.</p>
     </section>
   );
 }

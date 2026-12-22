@@ -6,11 +6,15 @@ import type { Condition, Player, World } from '@ehm/schema';
 import { MOOD, STATE } from '../config/playerState.ts';
 import { K08 } from '../config/k08.ts';
 import { LOAD } from '../config/load.ts';
-import { staffOfClub } from './update.ts';
+import { clubOf, staffOfClub } from './update.ts';
 import { clamp } from './rng.ts';
 
 /** Werte, aus denen der Zustand entsteht (Fitness 0–100, Form 0–100, Moral 0–100) */
-export interface StateInput { fitness: number; form: number; morale: number }
+export interface StateInput {
+  fitness: number; form: number; morale: number;
+  /** Anspruch des Spiels an die Fitness (E3.38): um so viele Punkte liegen die Bezugswerte der Fitness höher (0 = fester Bezug) */
+  demand?: number;
+}
 
 /**
  * Fitness eines Spielers, wie die Engine sie liest: Kondition × Frische / 100 (P-25); nur Rechengröße, nicht gespeichert und nicht
@@ -34,13 +38,52 @@ export function withFitness(c: Condition, v: number): Condition {
 }
 
 /** Zustand eines Spielers für Engine, Aufstellung und Anzeige: Fitness (Rechengröße), Form, Moral – die eine Quelle für alle Leser */
-export const stateOf = (c: Condition): StateInput => ({ fitness: fitnessOf(c), form: c.form, morale: c.morale });
+export const stateOf = (c: Condition, demand = 0): StateInput => ({ fitness: fitnessOf(c), form: c.form, morale: c.morale, demand });
 
 /** Zustand ohne Angaben (Mannschaften aus Tests und Prüfskripten): Fitness top, Form und Moral 50 */
 export const blankState = (): StateInput => ({ fitness: STATE.REF_FITNESS.top, form: 50, morale: 50 });
 
 /** Bezugswerte der Fitness, gegen die die Engine misst */
 export const refFitness = (): { weak: number; normal: number; top: number } => STATE.REF_FITNESS;
+
+/** Tempo einer Aufstellung bzw. eines Spiels (E3.38): Ø Schnelligkeit der Feldspieler, Anzeige 1–20 */
+export function tempoOf(skaters: Pick<Player, 'position' | 'skater'>[]): number {
+  const xs = skaters.filter((p) => p.position !== 'G');
+  return xs.length ? xs.reduce((t, p) => t + p.skater.skating, 0) / xs.length / 10 : STATE.DEMAND_REF_TEMPO;
+}
+
+/** Anspruch eines Spiels mit diesem Tempo an die Fitness (Fitnesspunkte über dem festen Bezug; 0, wenn E3.38 aus) */
+export const fitnessDemand = (tempo: number): number => (STATE.DEMAND_ON ? STATE.DEMAND_PER_TEMPO * (tempo - STATE.DEMAND_REF_TEMPO) : 0);
+
+/** Zwischenspeicher je Stand der Spieler und Vereine: Ø-Tempo je Liga */
+const leagueTempoCache = new WeakMap<Player[], WeakMap<object, Map<string, number>>>();
+
+/**
+ * Anspruch der eigenen Liga an die Fitness (E3.38) für Aufstellung und Anzeige: Ø-Tempo der Aufstellungen aller Vereine der Liga
+ * (fehlen Aufstellungen: Kader). 0, wenn E3.38 aus oder der Verein fehlt.
+ */
+export function leagueDemand(world: Pick<World, 'players' | 'clubs'>, clubId: string): number {
+  if (!STATE.DEMAND_ON) return 0;
+  const club = clubOf(world as World, clubId);
+  if (!club) return 0;
+  let a = leagueTempoCache.get(world.players);
+  if (!a) leagueTempoCache.set(world.players, (a = new WeakMap()));
+  let b = a.get(world.clubs);
+  if (!b) a.set(world.clubs, (b = new Map()));
+  let tempo = b.get(club.leagueId);
+  if (tempo === undefined) {
+    const byId = new Map(world.players.map((p) => [p.id, p]));
+    const xs: number[] = [];
+    for (const c of world.clubs) {
+      if (c.leagueId !== club.leagueId || !c.matchplan) continue;
+      const ps = [...c.matchplan.forwardLines.flat(), ...c.matchplan.defensePairs.flat()].map((id) => byId.get(id)).filter((p): p is Player => !!p);
+      if (ps.length) xs.push(tempoOf(ps));
+    }
+    tempo = xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : STATE.DEMAND_REF_TEMPO;
+    b.set(club.leagueId, tempo);
+  }
+  return fitnessDemand(tempo);
+}
 
 /**
  * Grundniveau der Kondition ohne Training: aus der Ausdauer (Anlage, Anzeigeskala 1–20 ohne Rundung), Torhüter fest. Dorthin fällt die Kondition ohne Training,
@@ -67,7 +110,7 @@ export function stateScale(v: number, ref: { weak: number; normal: number; top: 
 
 /** Bereitschaft (Skala, 0 = normal): Mischung aus gewichtetem Schnitt von Moral und Fitness und dem schwächeren der beiden */
 export function readiness(c: StateInput, goalie = false): number {
-  const m = stateScale(c.morale, STATE.REF_MORALE), f = stateScale(c.fitness, refFitness());
+  const m = stateScale(c.morale, STATE.REF_MORALE), f = stateScale(c.fitness - (c.demand ?? 0), refFitness());
   const wm = goalie ? STATE.G_READY_W_MORALE : STATE.READY_W_MORALE;
   const wf = goalie ? STATE.G_READY_W_FITNESS : STATE.READY_W_FITNESS;
   const mix = goalie ? STATE.G_READY_MIN_MIX : STATE.READY_MIN_MIX;

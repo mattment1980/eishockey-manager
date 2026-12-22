@@ -10,7 +10,7 @@ import { REL } from '../config/relations.ts';
 import { hasTrait, pairKey } from '../team/index.ts';
 import { relationOf, seesRelation } from '../team/index.ts';
 import { cabinMood, cabinPairs } from '../team/index.ts';
-import { expectedIce, moraleMiddle } from '../team/index.ts';
+import { expectedIce, moraleMiddle, outsidePressure } from '../team/index.ts';
 import { CAPTAIN_PICK } from '../config/chemistry.ts';
 import { playerIndex, staffOfClub, updateClub, clubOf, playClubId, squadOf } from '../base/index.ts';
 
@@ -68,8 +68,12 @@ export function captainOf(world: World, club: Club): Player | null {
   const roster = world.players.filter((p) => playClubId(p) === club.id && p.position !== 'G');
   const chosen = club.matchplan?.captain ? roster.find((p) => p.id === club.matchplan!.captain) : null;
   if (chosen) return chosen;
-  return [...roster].sort((a, b) => b.skater.leadership + hasTrait(b, 'leader') * 40 - (a.skater.leadership + hasTrait(a, 'leader') * 40))[0] ?? null;
+  return byLeadership(roster)[0] ?? null;
 }
+
+/** Kandidaten für die Binde, Führungsstärkste zuerst (Zug „Leader“ zählt mit); Torhüter bleiben außen vor */
+export const byLeadership = (roster: Player[]): Player[] => roster.filter((p) => p.position !== 'G')
+  .sort((a, b) => b.skater.leadership + hasTrait(b, 'leader') * 40 - (a.skater.leadership + hasTrait(a, 'leader') * 40));
 
 export { CAPTAIN_PICK };
 export function chooseCaptain(world: World, clubId: string, playerId: string | null): World;
@@ -155,6 +159,24 @@ export function climateIssues(world: World, clubId: string): ClimateIssue[] {
 
 
 /** Moral und Chemie nach den Spielen eines Spieltags aktualisieren; `outside` = Druck von außen je Verein (P-12 b2, aus `flow`) */
+/** Anteil, um den die Moral je Spiel zur Mitte zurückrückt: MORALE.DRIFT + Motivation des Cheftrainers ÷ 400 (ohne Cheftrainer DRIFT_NO_COACH) */
+export function moraleDrift(world: World, clubId: string): number {
+  const head = staffOfClub(world, clubId).find((s) => s.role === 'headCoach');
+  return MORALE.DRIFT + (head ? toDisplay(head.ratings.motivation) / 400 : MORALE.DRIFT_NO_COACH);
+}
+
+/**
+ * Woche ohne Pflichtspiel (P-12, O-84): Moral `m` rückt so weit zur persönlichen Mitte wie nach `MORALE.IDLE_WEEK_GAMES` Spielen
+ * (gleiches Tempo wie nach dem Spiel, ohne Kabinenclown-Zuschlag), Untergrenze `MORALE.FLOOR`
+ */
+export function idleWeekMorale(world: World, clubId: string, p: Player, m: number): number {
+  const club = clubOf(world, clubId);
+  if (!club) return m;
+  const mid = moraleMiddle(world, p, clubId, outsidePressure(club));
+  const k = 1 - (1 - moraleDrift(world, clubId)) ** MORALE.IDLE_WEEK_GAMES;
+  return Math.max(MORALE.FLOOR, Math.min(100, m + (mid - m) * k));
+}
+
 export function updateAfterGames(world: World, games: { fixture: Fixture; result: MatchResult }[], outside?: ReadonlyMap<string, number>): World {
   const morale = new Map<string, number>();
   const p12 = p12On();
@@ -172,8 +194,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
       playing.add(clubId);
       const plan = club.matchplan;
       const staff = staffOf(world, clubId);
-      const head = staff.find((s) => s.role === 'headCoach');
-      const drift = MORALE.DRIFT + (head ? toDisplay(head.ratings.motivation) / 400 : MORALE.DRIFT_NO_COACH);
+      const drift = moraleDrift(world, clubId);
       const softener = staff.some((s) => s.traits.some((t) => t.id === 'spielerversteher')) ? 0.7 : 1;
       const fanatic = staff.some((s) => s.traits.some((t) => t.id === 'disziplinfanatiker'));
       const won = result.score[side] > result.score[1 - side];
@@ -189,7 +210,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
           if (!p.injury) { const prev = avg ?? expectedIce(p); avg = prev + iceAlpha * ((st ? st.toi / 60 : 0) - prev); ice.set(p.id, Math.round(avg * 100) / 100); }
           const mid = moraleMiddle(world, { ...p, iceAvg: avg }, clubId, outside?.get(clubId) ?? 0);
           const m0 = p.condition.morale;
-          morale.set(p.id, Math.max(5, Math.min(100, m0 + (mid - m0) * drift * (clown && m0 < mid ? MORALE_MIDDLE.CLOWN : 1))));
+          morale.set(p.id, Math.max(MORALE.FLOOR, Math.min(100, m0 + (mid - m0) * drift * (clown && m0 < mid ? MORALE_MIDDLE.CLOWN : 1))));
           continue;
         }
         let d = won ? 2 : result.decidedIn !== 'REG' ? -1 : -2;
@@ -215,7 +236,7 @@ export function updateAfterGames(world: World, games: { fixture: Fixture; result
         if (fanatic && hasTrait(p, 'freigeist')) d -= 1;
         if (d < 0) d *= softener;
         const m = p.condition.morale + d;
-        morale.set(p.id, Math.max(5, Math.min(100, m + (60 + lockerMorale(club) - m) * drift)));
+        morale.set(p.id, Math.max(MORALE.FLOOR, Math.min(100, m + (60 + lockerMorale(club) - m) * drift)));
       }
       // Chemie: gemeinsame Einheiten wachsen
       const soulHere = roster.some((p) => hasTrait(p, 'seeleDerMannschaft'));

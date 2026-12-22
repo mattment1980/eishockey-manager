@@ -1,11 +1,11 @@
 /** Saisonkalkulation und Folgen von Schulden (V1.1) */
 import { describe, it, expect } from 'vitest';
 
-import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT } from '@ehm/core';
+import { seasonCalc, setSeasonPlan, budgetOverview, closeMonth, seasonEndDebt, creditLine, checkLimits, humanClub, DEFAULT_ASSUMPTIONS, monthKey, openRestructuring, restructureStatus, terminationCandidates, offerTermination, restructureFailures, fansOf, fanLoyalty, fansChange, loyaltyAfterSeason, renewalFactor, sponsorRelegation, sponsorWork, hireStaff, marketValue, expectedIncome, askBacker, beginSeasonFinances , DEBT, BOARD_T14, boardNewSeason, fixturesOfClub, losingStreak, CONFIG } from '@ehm/core';
 
 import { leagueAssignment } from '@ehm/data';
 import type { World } from '@ehm/schema';
-import { human60, startWorld } from './fixtures.ts';
+import { aiSeason, human60, startWorld } from './fixtures.ts';
 
 const setBalance = (w: World, id: string, balance: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, finances: { ...c.finances, balance } } : c)) });
 
@@ -186,5 +186,30 @@ describe('Finanz-Historie (W-09)', () => {
     expect(h.months?.length).toBe(before.ledger.length);
     const ai = beginSeasonFinances(w).clubs.find((c) => c.id !== me.id && c.finances.history.length)!;
     expect(ai.finances.history.at(-1)!.months).toBeUndefined();
+  });
+});
+
+describe('T-14: Neubewertung des Vorstands im Sommer (E3.43) und Pleitenserie nur aus regulären Niederlagen', () => {
+  it('der Sommer zieht das Vertrauen halb zur Mitte', () => {
+    const old = BOARD_T14.ON; BOARD_T14.ON = true;
+    try {
+      const w = human60();
+      const id = humanClub(w)!.id;
+      const s = boardNewSeason({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, boardConfidence: 10 } : c)) });
+      expect(s.clubs.find((c) => c.id === id)!.boardConfidence).toBe(35);
+    } finally { BOARD_T14.ON = old; }
+  });
+  it('eine Niederlage n. V. beendet die Serie nur mit REL.STREAK_REG_ONLY', () => {
+    const base = aiSeason();
+    const id = base.clubs.find((c) => c.matchplan)!.id;
+    const games = fixturesOfClub(base, id).filter((f) => f.result).slice(-4);
+    const w: World = { ...base, competitions: base.competitions.map((comp) => ({ ...comp, fixtures: comp.fixtures.map((f) => {
+      const i = games.findIndex((g) => g.id === f.id);
+      if (i < 0) return f;
+      return { ...f, result: { ...f.result!, decidedIn: i === 2 ? 'OT' as const : 'REG' as const, score: (f.home === id ? [1, 2] : [2, 1]) as [number, number] } };
+    }) })) };
+    expect(losingStreak(w, id)).toBe(1);
+    const REL = CONFIG.REL as { STREAK_REG_ONLY: boolean }; const old = REL.STREAK_REG_ONLY; REL.STREAK_REG_ONLY = false;
+    try { expect(losingStreak(w, id)).toBeGreaterThanOrEqual(4); } finally { REL.STREAK_REG_ONLY = old; }
   });
 });

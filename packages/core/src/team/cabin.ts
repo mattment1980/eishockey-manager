@@ -31,17 +31,30 @@ export function cabinHubs(pairs: CabinPair[]): Set<string> {
   return new Set([...friends].filter(([, n]) => n >= CABIN.HUB_FRIENDS).map(([id]) => id));
 }
 
+/** Gewicht eines Paares nach seiner Beziehung: Abneigung und Feindschaft zählen mehr */
+const pairWeight = (value: number): number => (value <= REL.ENEMY ? CABIN.ENEMY_W : value <= REL.DISLIKE ? CABIN.DISLIKE_W : 1);
+
+/** Wie gut ein Spieler in der Kabine ankommt, soweit der Cheftrainer es sieht (gewichtet wie die Kabinenstimmung); null = er weiß nichts über ihn */
+export function standingSeen(world: World, clubId: string, playerId: string, pairs = cabinPairs(world, clubId)): number | null {
+  let sum = 0, tot = 0;
+  for (const { a, b, value } of pairs) {
+    if ((a.id !== playerId && b.id !== playerId) || !seesRelation(world, clubId, a, b)) continue;
+    sum += value * pairWeight(value);
+    tot += pairWeight(value);
+  }
+  return tot ? sum / tot : null;
+}
+
 /** Kabinenstimmung eines Vereins, −100 … +100 (leerer Kader: 0) */
 export function cabinMood(world: World, clubId: string, pairs = cabinPairs(world, clubId)): number {
   if (!pairs.length) return 0;
   const hubs = cabinHubs(pairs);
-  // b5b: die Paare des Kapitäns zählen wie die einer Integrationsfigur
+  // b5b, E3.53: die Paare des Kapitäns zählen CAPTAIN_W-fach
   const cap = clubOf(world, clubId)?.matchplan?.captain;
-  if (cap) hubs.add(cap);
   let sum = 0, tot = 0;
   for (const { a, b, value } of pairs) {
-    const w = (value <= REL.ENEMY ? CABIN.ENEMY_W : value <= REL.DISLIKE ? CABIN.DISLIKE_W : 1)
-      * (hubs.has(a.id) || hubs.has(b.id) ? CABIN.HUB_W : 1);
+    const w = pairWeight(value)
+      * Math.max(hubs.has(a.id) || hubs.has(b.id) ? CABIN.HUB_W : 1, cap && (a.id === cap || b.id === cap) ? CABIN.CAPTAIN_W : 1);
     sum += value * w;
     tot += w;
   }

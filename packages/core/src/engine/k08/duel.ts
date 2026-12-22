@@ -19,8 +19,8 @@ function levelOf(v: Record<string, number>, keys: readonly string[]): number {
   if (l === undefined) { l = keys.reduce((s, k) => s + v[k], 0) / keys.length; LEVEL.set(v, l); }
   return l;
 }
-// Feldspieler: `v` = Rohwerte × Zustandsfaktor `f` (wird im Spiel neu gesetzt) → Niveau aus den unveränderten Rohwerten × f
-export const levelF = (p: SK): number => levelOf(p.raw, DUELS.LEVEL_F) * (p.v === p.raw ? 1 : p.f);
+// Feldspieler: `v` = Rohwerte × Faktor `f` + Zuschlag `add` (wird im Spiel neu gesetzt) → Niveau aus den unveränderten Rohwerten × f + add
+export const levelF = (p: SK): number => (p.v === p.raw ? levelOf(p.raw, DUELS.LEVEL_F) : levelOf(p.raw, DUELS.LEVEL_F) * p.f + p.add);
 const levelG = (g: GV): number => levelOf(g as unknown as Record<string, number>, DUELS.LEVEL_G);
 
 /** Stärke m eines Modifikators in einer Situation: Abweichung aus `M_SIT`, sonst Grundwert */

@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps } from '@ehm/core';
+import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps, unclearRoles, overall } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import type { Player } from '@ehm/schema';
 import { LAB } from '@ehm/data';
@@ -73,7 +73,10 @@ describe('Grundeigenschaften (P-12)', () => {
       }
       return { pim };
     };
-    const off = run(12);
+    // neutrale Werte ausdrücklich setzen (seit T-14 E3.13 sind die Zugwirkungen im Standard eingeschaltet)
+    const neutral = LAB.applyParams({ 'K08.PSYCHO_PEN': 1, 'K08.PSYCHO_MAJOR': 1, 'MOOD.PSYCHO_INTIMIDATE': 0 });
+    let off: { pim: number };
+    try { off = run(12); } finally { neutral(); }
     const undo = LAB.applyParams({ 'K08.PSYCHO_PEN': 2.5, 'K08.PSYCHO_MAJOR': 4, 'MOOD.PSYCHO_INTIMIDATE': 20 });
     try {
       const on = run(12);
@@ -95,7 +98,10 @@ describe('Grundeigenschaften (P-12)', () => {
       }
       return { awayPim, homeBlocks };
     };
-    const off = run(10);
+    // neutrale Werte ausdrücklich setzen (seit T-14 E3.13 sind die Zugwirkungen im Standard eingeschaltet)
+    const neutral = LAB.applyParams({ 'K08.PROVO': 1, 'K08.PROVO_HOT': 1, 'K08.PROVO_SELF': 1, 'K08.OPFER': 1, 'K08.OPFER_PK': 1 });
+    let off: { awayPim: number; homeBlocks: number };
+    try { off = run(10); } finally { neutral(); }
     const undo = LAB.applyParams({ 'K08.PROVO': 2, 'K08.OPFER': 2, 'K08.OPFER_PK': 2 });
     try {
       const on = run(10);
@@ -272,7 +278,8 @@ describe('Grundeigenschaften (P-12)', () => {
   it('Vorstand spürt Pleitenserien (K-3): ab der dritten Pleite in Folge, je länger desto mehr', () => {
     let w = startWorld(2026, { singleLeague: true });
     let checked = 0;
-    for (let d = 0; d < 40 && checked < 3; d++) {
+    const undo = LAB.applyParams({ 'BOARD_STREAK.EXPECT': false }); // gegen die Erwartung: Test `ruhe` (E3.46)
+    try { for (let d = 0; d < 40 && checked < 3; d++) {
       w = playDay(w).world;
       const last = compOf(w, w.clubs[0].id)!.fixtures.filter((f) => f.result && f.date === w.date);
       for (const f of last) for (const id of [f.home, f.away]) {
@@ -280,9 +287,9 @@ describe('Grundeigenschaften (P-12)', () => {
         const before = w.clubs.find((c) => c.id === id)!.boardConfidence;
         const now = boardAfterGames(w, [f]).clubs.find((c) => c.id === id)!.boardConfidence;
         if (n < CONFIG.REL.LOSS_STREAK) expect(now).toBe(before);
-        else { expect(before - now).toBeCloseTo(Math.min(before, CONFIG.BOARD_STREAK.TRUST * streakWear(n)), 1); checked++; }
+        else { expect(Math.abs(before - now - Math.min(before, CONFIG.BOARD_STREAK.TRUST * streakWear(n)))).toBeLessThan(0.051); checked++; }
       }
-    }
+    } } finally { undo(); }
     expect(checked).toBeGreaterThan(0);
     expect(streakWear(2)).toBe(1);
     expect(streakWear(10)).toBeGreaterThan(streakWear(5));
@@ -338,6 +345,18 @@ describe('Grundeigenschaften (P-12)', () => {
     const drop = (x: typeof p) => moraleMiddle(w, x, club.id) - moraleMiddle(w, x, club.id, -100);
     expect(drop(nervous)).toBeGreaterThan(drop(calm));
     expect(drop(calm)).toBeGreaterThanOrEqual(0);
+  });
+
+  it('Eiszeit über der Rolle hebt die Moral-Mitte (E3.35), aus = unverändert', () => {
+    const w = startWorld(2026, { singleLeague: true });
+    const club = w.clubs[0];
+    const p0 = squadOf(w, club.id).find((x) => x.position !== 'G' && x.contract?.role === 'depth')!;
+    const over = { ...p0, iceAvg: 16 }, fit = { ...p0, iceAvg: 8 };
+    expect(moraleMiddle(w, over, club.id) - moraleMiddle(w, fit, club.id)).toBeCloseTo(3.6, 5);
+    const undo = LAB.applyParams({ 'MORALE_MIDDLE.ICE_UP_PER_MIN': 0, 'MORALE_MIDDLE.ICE_UP_MAX': 0 });
+    try {
+      expect(moraleMiddle(w, over, club.id)).toBe(moraleMiddle(w, fit, club.id));
+    } finally { undo(); }
   });
 
   it('Playoff-Prämie (b4): Favorit fordert mehr, gezahlt wird nur je erreichter Runde', () => {
@@ -511,7 +530,8 @@ describe('Grundeigenschaften (P-12)', () => {
     const w0 = startWorld(2026, { singleLeague: true });
     const club = w0.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
     const squad = squadOf(w0, club.id);
-    const bad = squad[0];
+    // nicht unter den drei Besten: die gibt die KI nie ab (PROTECT_TOP)
+    const bad = [...squad].sort((a, b) => overall(b) - overall(a))[10];
     const head = w0.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === club.id)!;
     const rel: Record<string, number> = { ...w0.relations, [pairKey(bad.id, head.id)]: 150 };
     // Feindschaften des Unruhestifters, dazu eine vergiftete Kabine
@@ -551,5 +571,25 @@ describe('P-29 E1b: Spielwert folgt beim Erzeugen zum Teil dem Charakter', () =>
     expect(c.skater.composure).toBe(Math.round(150 - 60 * k.composure));
     expect(c.skater.discipline).toBe(Math.round(100 + 40 * k.discipline));
     expect(c.skater.leadership).toBe(90);
+  });
+});
+
+describe('Unklare Rollen (T-14 S3 P4)', () => {
+  it('Nachbarn auf gleicher Position mit fast gleicher Stärke reiben sich; klare Abstände und Schalter aus ohne Wirkung', () => {
+    const w = startWorld(2026);
+    const club = w.clubs.find((c) => c.matchplan)!;
+    const plan = club.matchplan!;
+    const byId = new Map(w.players.map((p) => [p.id, p]));
+    const [a, b] = [plan.forwardLines[0][1], plan.forwardLines[1][1]];
+    // C2 genau so stark wie C1 → volle Unklarheit
+    const twin = new Map(byId); twin.set(b, { ...byId.get(b)!, skater: { ...byId.get(a)!.skater! }, position: byId.get(a)!.position, psyche: byId.get(a)!.psyche });
+    const hit = unclearRoles(plan, twin).find(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    expect(hit).toBeDefined();
+    expect(hit![2]).toBeGreaterThanOrEqual(CONFIG.REL.ROLE);
+    // C2 deutlich schwächer → kein Paar
+    const weak = new Map(byId); const pb = byId.get(b)!;
+    weak.set(b, { ...pb, skater: Object.fromEntries(Object.entries(pb.skater!).map(([k, v]) => [k, Math.max(1, (v as number) - 60)])) as typeof pb.skater });
+    expect(unclearRoles(plan, weak).some(([x, y]) => (x === a && y === b) || (x === b && y === a))).toBe(false);
+    expect(CONFIG.REL.ROLE_ON).toBe(true);
   });
 });

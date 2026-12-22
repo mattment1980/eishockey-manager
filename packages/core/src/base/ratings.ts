@@ -1,5 +1,6 @@
 import type { Player, Position, SkaterAttribute, GoalieAttribute } from '@ehm/schema';
 import { C, OVERALL_W } from '../config/engine.ts';
+import { STATE } from '../config/playerState.ts';
 import { isDefensePos } from './positions.ts';
 import { coarsestGrid, goalieStatePoints, stateFactor, stateOf } from './playerState.ts';
 
@@ -83,8 +84,10 @@ export const toDisplay1 = (v: number): number => Math.max(1, Math.min(20, Math.r
  * Aktuelle Stärke: Grundwert × Zustandsfaktor (`stateFactor`, P-22); Torhüter: Grundwert + Verschiebung der Tagesform in Punkten (`goalieStatePoints`, T-1) – genau so bewertet die Match-Engine den Spieler
  * zu Spielbeginn (ohne Position, Chemie, Eingespieltheit und Verlauf im Spiel).
  */
-export function effectiveRating(p: Player, base: number = overall(p)): number {
-  return p.position === 'G' ? base + goalieStatePoints(stateOf(p.condition)) : base * stateFactor(stateOf(p.condition));
+export function effectiveRating(p: Player, base: number = overall(p), demand = 0): number {
+  if (p.position === 'G') return base + goalieStatePoints(stateOf(p.condition, demand));
+  const sf = stateFactor(stateOf(p.condition, demand));
+  return STATE.ABS_REF > 0 ? base + (sf - 1) * STATE.ABS_REF : base * sf;
 }
 
 /**
@@ -92,8 +95,8 @@ export function effectiveRating(p: Player, base: number = overall(p)): number {
  * (`coachGrid`, Stärkepunkte der Anzeige 1–20). Gerundet wird nur die Abweichung, nie die Gesamtzahl – das Vorzeichen bleibt.
  * Kein Zufall. Grundlage von Aufstellung und Anzeige „aktuell“; Engine und Würfeltabelle rechnen mit dem echten Zustand.
  */
-export function estimatedRating(p: Player, grid: number = coarsestGrid(), base: number = overall(p)): number {
-  const eff = effectiveRating(p, base);
+export function estimatedRating(p: Player, grid: number = coarsestGrid(), base: number = overall(p), demand = 0): number {
+  const eff = effectiveRating(p, base, demand);
   const dev = (eff - base) / 10;
   const steps = Math.round(Math.abs(dev) / grid);
   return base + Math.sign(dev) * steps * grid * 10;

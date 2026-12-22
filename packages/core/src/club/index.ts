@@ -5,6 +5,7 @@ export {
 } from './agents.ts';
 export { aiBusinessChoice } from './businessAi.ts';
 export { aiClinic, aiLoadWeek, loadBudgetFor } from './loadAi.ts';
+export { aiCampChoice, aiSummerCamps } from './campAi.ts';
 export {
   activeSearches, addSearch, directorReports, directorWeek, markReportsSeen, matchesSearch, moveSearch, openReports,
   removeSearch, scoutingRound, uncoveredNeeds, updateSearch,
@@ -24,5 +25,5 @@ export {
 export { seasonPriceStep } from './stadiumPricing.ts';
 export { aiVenueSummer, aiVenueWishes } from './venueAi.ts';
 export { aiGroundsClub, aiGroundsSummer } from './groundsAi.ts';
-export { aiCoachChanges, coachSkill } from './coachChange.ts';
-export { aiReleaseTroublemakers } from './troubleRelease.ts';
+export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase, coachSkill, leagueCoachSkill } from './coachChange.ts';
+export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRelease.ts';

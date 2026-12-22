@@ -10,6 +10,8 @@
  * Optionen: --n 4000 (Spiele je Stand) · --genau 1,5 (Spiele nachlegen, bis die erste Zielkennzahl auf ±1,5 genau ist, höchstens --max 40000)
  *           --tag 39 (Mannschaften nach 39 Spieltagen statt am Saisonstart; `eichen` nimmt 39 als Standard)
  *           --neutral (P-27: Zustand aller Mannschaften am Neutralpunkt aus config/ – Siegchance nur aus Kader und Aufstellung; nicht für eichen)
+ *           --zustand (T-14 Schicht 3, M3a: Spiegel mit neutralem Zustand; ohne Variante die Liste `scripts/t14/zustand-m3a.json`; rechnet
+ *           die Siege von A über die Stärkekurve der neutralen Liga in Stärkepunkte um und zeigt die Designziele `LAB.ZUSTAND_ZIELE`)
  *           --welten 4 · --start 2026 · --kerne <n> · --ziel goals,big · --name <ordner> · --pick <rang> (Spiegel: welche Mannschaft, 0 = stärkste)
  * Variante = Name aus `data/lab/presets.ts`, JSON-Datei oder JSON. Im JSON steht `$team` für Änderungen an Mannschaft A im Spiegel
  * bzw. an allen Mannschaften im Liga-Szenario (tactics, fitness, form, morale, skaters, forwards, defense, depth, chemistry, familiarity, goalies, backupGoalie,
@@ -36,8 +38,12 @@ const CHUNK = 250;
 // Stand der Mannschaften: 0 = Saisonstart, sonst nach so vielen gespielten Spieltagen (Müdigkeit, Verletzte, Form wie in der Saison)
 const tag = Math.max(0, num('--tag', cmd === 'eichen' ? 39 : 0));
 // P-27 V10: neutraler Zustand (Fitness, Form, Moral, Chemie, Eingespieltheit am Neutralpunkt aus config/); `$spread` entfällt dann
-const neutral = args.includes('--neutral');
+let neutral = args.includes('--neutral');
 if (neutral) args.splice(args.indexOf('--neutral'), 1);
+// T-14 Schicht 3 (M3a): Zustand je Größe und je Zug in Stärkepunkten, immer neutral
+const zustand = args.includes('--zustand');
+if (zustand) { args.splice(args.indexOf('--zustand'), 1); neutral = true; }
+if (zustand && cmd === 'eichen') { console.error('--zustand gilt nicht für eichen.'); process.exit(1); }
 if (neutral && cmd === 'eichen') { console.error('--neutral gilt nicht für eichen: Die Würfeltabelle wird am echten Zustand geeicht.'); process.exit(1); }
 const stand = codeStand();
 const bundle = await workerBundle(stand);
@@ -95,6 +101,8 @@ if (!name0) {
   process.exit(1);
 }
 args.splice(args.indexOf(name0), 1);
+if (zustand && !name0.startsWith('spiegel')) { console.error('--zustand braucht ein Spiegel-Szenario (spiegel1, spiegel2, spiegel3).'); process.exit(1); }
+if (zustand && !args.some((a) => !a.startsWith('--') && (a.endsWith('.json') || a.startsWith('{') || a.startsWith('[') || a in LAB.VARIANTEN))) args.push(join(ROOT, 'scripts/t14/zustand-m3a.json'));
 const scenario = name0.startsWith('liga') ? 'liga' as const : 'spiegel' as const;
 const level = Number(name0.slice(-1));
 const primary = (opt('--ziel') ?? (scenario === 'liga' ? 'goals,big' : 'winA')).split(',').map((x) => x.trim()).filter(Boolean);
@@ -176,6 +184,43 @@ for (const v of varianten) {
     md.push(`| ${k.label} | ${fmt(b.value, k.digits)} | ${fmt(k.value, k.digits)} | ${sign(k.value - b.value, k.digits)} | – | – | – | ohne Intervall | ${k.ampel} |`);
   }
   md.push('');
+}
+if (zustand) {
+  // Stärkekurve der neutralen Liga derselben Ebene: Logit je Stärkepunkt; Wirkung = Logit(Siege A) − Logit(Siege A in der Basis), geteilt durch die Steigung
+  const lr = await play({ scenario: 'liga', level }, {}, 0, per());
+  const p1 = strengthCurve(lr.recs).p1;
+  const lg = (pc: number) => Math.log(pc / (100 - pc));
+  const k = lg(p1);
+  const winB = rows.find((r) => r.key === 'winA')!.value;
+  const sp = (pc: number) => (lg(pc) - lg(winB)) / k;
+  const tank = matchKpis(lr.recs, 'liga', level).filter((r) => r.key === 'tankTop' || r.key === 'tank4');
+  const z = results.map((r) => {
+    const win = r.kpis.find((x) => x.key === 'winA')!;
+    const v = sp(win.value), lo = sp(win.lo), hi = sp(win.hi);
+    const t = LAB.ZUSTAND_ZIELE.find((x) => x.key === r.key);
+    const ampel = !t ? 'Info' : v >= t.lo && v <= t.hi ? 'grün' : v >= t.lo - (t.hi - t.lo) * 0.25 && v <= t.hi + (t.hi - t.lo) * 0.25 ? 'gelb' : 'rot';
+    return { key: r.key, label: t?.label ?? r.key, win: win.value, v, lo, hi, ziel: t ? `${fmt(t.lo, 2)} bis ${fmt(t.hi, 2)}` : 'ohne Ziel', ampel, note: t?.note ?? 'Plausibilität' };
+  });
+  const val = (key: string) => z.find((x) => x.key === key)?.v ?? NaN;
+  // Moral führt (P-22): Anteil der Moral an „Moral und Fitness top“ (ohne den Fitness-Anteil) größer als Form, Chemie, Torhüter
+  const moral = val('moral_fitness_top') - val('fitness_top');
+  const others = Math.max(val('form_top'), val('chemie_top'), val('torhueter_top'));
+  // E3.17: Fitness zu Moral bei vollem Tank (Tankverbrauch 0, beide gegen denselben Bezug ohne Verbrauch)
+  const vt = LAB.VOLLTANK_ZIEL, vtM = val('volltank_moral_top') - val('volltank_basis'), vtF = val('volltank_fitness_top') - val('volltank_basis');
+  const ratio = vtM > 0 ? vtF / vtM : NaN;
+  const ratioAmpel = !Number.isFinite(ratio) ? 'rot' : ratio >= vt.lo && ratio <= vt.hi ? 'grün' : ratio >= vt.lo - 0.075 && ratio <= vt.hi + 0.075 ? 'gelb' : 'rot';
+  console.log(`\nZustand in Stärkepunkten (M3a, Liga ${level}, +1 Stärkepunkt in der neutralen Liga ${fmt(p1, 1)} %, ${lr.recs.length} Spiele):`);
+  for (const x of z) console.log(`  ${x.label.padEnd(44)} ${fmt(x.win, 1).padStart(6)} % Siege  ${sign(x.v, 2).padStart(7)} Punkte  [${sign(x.lo, 2)} … ${sign(x.hi, 2)}]  Ziel ${x.ziel}  ${x.ampel}`);
+  console.log(`  Moral führt: Moral-Anteil ${sign(moral, 2)} gegen größte andere Größe ${sign(others, 2)} → ${moral > others ? 'ja' : 'nein'}`);
+  console.log(`  Voller Tank (E3.17): Fitness ${sign(vtF, 2)} ÷ Moral ${sign(vtM, 2)} = ${fmt(ratio, 2)}  Ziel ${fmt(vt.lo, 2)} bis ${fmt(vt.hi, 2)}  ${ratioAmpel}`);
+  for (const r of tank) console.log(`  ${r.label.padEnd(44)} ${fmt(r.value, r.digits)}  (A5, Richtwert Vielspieler −5 bis −8, vierte Reihe −1 bis −2)`);
+  md.push(`## Zustand in Stärkepunkten (M3a)`, '', `Stärkekurve der neutralen Liga ${level}: +1 Stärkepunkt = ${fmt(p1, 1)} % (${lr.recs.length} Spiele). Wirkung = (Logit Siege A − Logit Siege A in der Basis) ÷ Logit(+1 Stärkepunkt). Ziele: \`LAB.ZUSTAND_ZIELE\` (T-14 Schicht 3, A1–A4, A30).`, '',
+    '| Fall | Siege A | Stärkepunkte | 95-%-Intervall | Ziel | Ampel | Hinweis |', '|---|---|---|---|---|---|---|',
+    ...z.map((x) => `| ${x.label} | ${fmt(x.win, 1)} % | ${sign(x.v, 2)} | ${sign(x.lo, 2)} bis ${sign(x.hi, 2)} | ${x.ziel} | ${x.ampel} | ${x.note} |`),
+    `| Moral führt (Moral-Anteil gegen größte andere Größe) | – | ${sign(moral, 2)} / ${sign(others, 2)} | – | Moral größer | ${moral > others ? 'grün' : 'rot'} | P-22 |`,
+    `| Fitness ÷ Moral bei vollem Tank | – | ${sign(vtF, 2)} / ${sign(vtM, 2)} = ${fmt(ratio, 2)} | – | ${fmt(vt.lo, 2)} bis ${fmt(vt.hi, 2)} | ${ratioAmpel} | ${vt.note} |`,
+    ...tank.map((r) => `| ${r.label} (A5, Liga neutral) | – | ${fmt(r.value, r.digits)} | – | ohne Ziel | Info | Richtwert Vielspieler −5 bis −8, vierte Reihe −1 bis −2 (L7) |`), '');
+  writeFileSync(join(outDir, 'zustand.json'), JSON.stringify({ level, p1, ligaSpiele: lr.recs.length, faelle: z, moral, others, volltank: { moral: vtM, fitness: vtF, ratio }, tank }));
 }
 if (withTarget.length) md.splice(md.findIndex((l) => l.startsWith('|')), 0, chart({ type: 'targets', title: 'Kennzahlen mit Zielbereich', rows: withTarget.map((r) => ({ label: r.label + (r.unit ? ` (${r.unit})` : ''), value: r.value, lo: r.lo, hi: r.hi, ziel: r.ziel, ampel: r.ampel, digits: r.digits })), note: 'Intervall: 95 % über die Spiele. Jede Zeile hat ihre eigene Skala.' }), '');
 const html = writeReport(name, 'Spiel-Labor', md, { commit, summary: `${name0}, ${base.recs.length} Spiele je Stand${varianten.length ? ` · ${varianten.map((v) => v.key).join(', ')}` : ''}` });

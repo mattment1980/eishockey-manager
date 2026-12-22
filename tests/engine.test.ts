@@ -263,3 +263,31 @@ describe('P-29 Wertelogik: kein Spielwert außerhalb der Tabelle', () => {
     expect(r2.score).toEqual(r.score); // das Protokoll ändert das Spiel nicht
   });
 });
+
+describe('Anspruch des Spiels an die Fitness (T-14 S3 E3.38)', () => {
+  it('Bezug der Fitness folgt dem Tempo: langsames Spiel → gleiche Fitness zählt mehr; aus = unverändert', async () => {
+    const { LAB } = await import('@ehm/data');
+    const { fitnessDemand, readiness } = await import('@ehm/core');
+    const c = { fitness: 66, form: 50, morale: 60 };
+    expect(fitnessDemand(12)).toBe(0);
+    expect(fitnessDemand(8)).toBeCloseTo(-6, 9);
+    expect(readiness({ ...c, demand: fitnessDemand(8) })).toBeCloseTo(readiness({ ...c, fitness: 72 }), 9);
+    expect(readiness({ ...c, demand: fitnessDemand(8) })).toBeGreaterThan(readiness(c));
+    const undo = LAB.applyParams({ 'STATE.DEMAND_ON': false });
+    try { expect(fitnessDemand(8)).toBe(0); } finally { undo(); }
+  });
+});
+
+describe('Zustand in Punkten (T-14 S3 E3.39)', () => {
+  it('gleicher Zustand bringt bei schwachem und starkem Spieler denselben Zuschlag; aus = Faktor', async () => {
+    const { LAB } = await import('@ehm/data');
+    const { effectiveRating } = await import('@ehm/core');
+    const w = generateWorld(2026);
+    const p = w.players.find((x) => x.position !== 'G' && x.contract)!;
+    const top = { ...p, condition: { ...p.condition, morale: 85 } };
+    const gain = (base: number) => effectiveRating(top, base) - effectiveRating({ ...p, condition: { ...p.condition, morale: 60 } }, base);
+    expect(gain(80)).toBeCloseTo(gain(120), 9);
+    const undo = LAB.applyParams({ 'STATE.ABS_REF': 0 });
+    try { expect(gain(80) / gain(120)).toBeCloseTo(80 / 120, 6); } finally { undo(); }
+  });
+});
