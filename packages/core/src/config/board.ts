@@ -66,7 +66,7 @@ export const COACH_FIRE = {
  * ON_WISH: bittet ein Unruhestifter um Freigabe, löst die KI den Vertrag auf (aus = Wahl nach Charakter des Trainers wie bei jedem anderen).
  * NO_RENEWAL: die KI verlängert Verträge von Unruhestiftern nicht (aus = sie zählen wie jeder andere).
  * MAX_STAGE: höchste Eskalationsstufe, in der die KI auflöst (0–2); PROTECT_TOP: die so viele besten Spieler gibt sie nie ab (0–5) (E3.53) */
-export const TROUBLE_RELEASE = { CABIN: -40, CALM: -30, GAP_DAYS: 30, ON_WISH: true, NO_RENEWAL: true, MAX_STAGE: 0, PROTECT_TOP: 0 };
+export const TROUBLE_RELEASE = { CABIN: -10, CALM: -30, GAP_DAYS: 30, ON_WISH: true, NO_RENEWAL: true, MAX_STAGE: 1, PROTECT_TOP: 3 };
 
 /**
  * T-14 E3.43 Neubewertung im Sommer (Matthias 21.12.2026): Zum Start der neuen Saison geht das Vorstandsvertrauen SUMMER_PULL des Wegs

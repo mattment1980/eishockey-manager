@@ -111,7 +111,7 @@ export const CABIN = {
 
 
 /** P-12 b7 Unruhestifter (Matthias 14.12.2026): mindestens ENEMIES Feindschaften im Kader (Beziehung ≤ REL.ENEMY, nur was der Staff sieht) und Bindung unter BOND_BELOW. Spannen 2–5 / 20–60 */
-export const TROUBLE = { ENEMIES: 3, BOND_BELOW: 40 };
+export const TROUBLE = { ENEMIES: 2, BOND_BELOW: 101 };
 
 /**
  * Kapitän der KI (E3.53): Jeder KI-Verein bestimmt einen Kapitän aus den POOL Führungsstärksten. Mit der Trefferchance des Cheftrainers
