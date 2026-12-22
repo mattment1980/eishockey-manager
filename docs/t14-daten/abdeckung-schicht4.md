@@ -54,10 +54,10 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A21 | Aufstiegslizenz | `LICENCE` (Konto ≥ 0, Gehälter ≤ 105 % des Rahmens), Gästekabine `ROOMS.AWAY_MIN` | Meister ohne Lizenz je Liga; Grund; niemand hat eine Lizenz | Meister ohne Lizenz 0–2 von 10 Saisons; „niemand“ praktisch nie | ? (Konzept: „kommt vor, selten“) | – | F (Zahl und Grund); Meister ohne Aufstieg R |
-| A22 | Hallen-Auflagen | `ROOMS.LICENCE_ROOMS`, `LICENCE_COMFORT`, `LICENCE_FINE`, Frist 1 Saison | Vereine mit Strafe je Liga und Saison; Aufsteiger, die nach der Frist erfüllen | 0–2 Vereine; Aufsteiger ≥ 70 % | ? | – | F |
-| A23 | U23-/Akademie-Mindeststandard | `YOUNG.STANDARD_TABLE`, `STANDARD_PENALTY`, `STANDARD_GRACE` | Vereine unter dem Standard; mit Strafe | 0–2 Vereine | ? | 1,0 / 1,5 (Saisonstart); Strafe 0,02 / 0,05 | B |
-| A24 | Prestige-Erwartung (Liga 1) | `GROUNDS.CLAIM_ADAPT`, `LEAGUE_FACTOR`, `TRUST_*` | Vereine über der Toleranz; Vertrauensabzug je Verein | ohne Ziel – Wirkung klein, Eichung in Schicht 6/7 (O-63) | ? | 2,2 %; 0,2 Punkte | B |
+| A21 | Aufstiegslizenz | `LICENCE` (Konto ≥ 0, Gehälter ≤ 105 % des Rahmens), Gästekabine `ROOMS.AWAY_MIN` | Meister ohne Lizenz je Liga; Grund; niemand hat eine Lizenz | Meister ohne Lizenz 0–2 von 10 Saisons; „niemand“ nur Information; kommt eine Verweigerung nie vor, Matthias melden | Design (E4.7) | – | F (Zahl und Grund); Meister ohne Aufstieg R |
+| A22 | Hallen-Auflagen | `ROOMS.LICENCE_ROOMS`, `LICENCE_COMFORT`, `LICENCE_FINE`, Frist 1 Saison | Vereine mit Strafe je Liga und Saison; Aufsteiger, die nach der Frist erfüllen | 0–2 Vereine mit Strafe; Aufsteiger nur Information | Design (E4.7) | – | F |
+| A23 | U23-/Akademie-Mindeststandard | `YOUNG.STANDARD_TABLE`, `STANDARD_PENALTY`, `STANDARD_GRACE` | Vereine mit Strafe; unter dem Standard (Information) | 0–2 Vereine mit Strafe | Design (E4.7) | 1,0 / 1,5 (Saisonstart); Strafe 0,02 / 0,05 | B |
+| A24 | Prestige-Erwartung (Liga 1) | `GROUNDS.CLAIM_ADAPT`, `LEAGUE_FACTOR`, `TRUST_*` | Vereine über der Toleranz; Vertrauensabzug je Verein | ohne Ziel – Eichung in Schicht 6/7 (O-63) | ohne Ziel (E4.7) | 2,2 %; 0,2 Punkte | B |
 
 ### A-VI Saisonziel, Vorstand, Chancen (aus Schicht 3 hierher verwiesen)
 
@@ -118,7 +118,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | ✓ E2 | Bänder für Liga 3 (keine Recherche) | A1–A6, A8, A9, A11a | **entschieden (E4.4, 22.12.2026):** Bänder der Liga 2 als Designziel, je Staffel gemessen |
 | ✓ E3 | Niederlagenserien und abgeschlagene Vereine | A5, A6, A17 | **entschieden (E4.5, 22.12.2026):** Ø 9–13 (L1) bzw. 8–13 (L2, L3); über 17 bzw. 22 höchstens in 1 von 10 Saisons; Neulinge Ø ≥ 0,7 Punkte je Spiel |
 | ✓ E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | **entschieden (E4.6, 22.12.2026):** höchstens 1,5 Stärkepunkte unter dem Ligaschnitt; derselbe Verein höchstens in der Hälfte der Welten Letzter der Saison 1 |
-| E5 | Wie oft Auflagen greifen | A21–A24 | Lizenz: 0–2 Meister in 10 Saisons ohne Aufstieg; Halle und Akademie: 0–2 Vereine; Prestige ohne Ziel |
+| ✓ E5 | Wie oft Auflagen greifen | A21–A24 | **entschieden (E4.7, 22.12.2026):** 0–2 Meister in 10 Saisons ohne Aufstieg je Liga; Halle und Akademie je Saison und Liga 0–2 Vereine mit Strafe; Prestige-Erwartung ohne Ziel |
 | E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | 40–60 % / 5–15 % / höchstens 5 Punkte Abweichung |
 | E7 | Zeilen ohne Ziel | A10, A19, B1 (Gleichstand), B2 (Serienlänge), B12 | ohne Ziel, Plausibilität |
 
