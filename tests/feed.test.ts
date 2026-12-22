@@ -35,8 +35,17 @@ describe('Feed-Katalog', () => {
 
   it('Ereignis-Kennungen in den Bedingungen gibt es', () => {
     const known = new Set<string>([...TERMINE_SPEC.map((e) => e.id), ...ZUFALL_SPEC.map((e) => e.id), ...ACTIONS.map((a) => a.id), ...YOUTH_NOTE_IDS, ...core.SUMMER_FEED_EVENTS, ...core.LEAD_FEED_EVENTS,
-      ...[core.KABINE_SPEC, core.ZUEGE_SPEC, core.LAGE_SPEC, core.PRIVAT_SPEC, core.PRAEMIE_SPEC, core.PRESSE_SPEC].flat().map((e) => e.id), ...core.PERSONNEL_FEED_EVENTS]);
+      ...[core.KABINE_SPEC, core.ZUEGE_SPEC, core.LAGE_SPEC, core.PRIVAT_SPEC, core.PRAEMIE_SPEC, core.PRESSE_SPEC, core.SCHWERE_SPEC].flat().map((e) => e.id), ...core.PERSONNEL_FEED_EVENTS]);
     const bad = FEED_POSTS.flatMap((p) => (p.if?.event ?? []).filter((id) => !known.has(id)).map((id) => `${p.id}: ${id}`));
+    expect(bad).toEqual([]);
+  });
+
+  it('jedes schwere Zufallsereignis hat eigene Beiträge: mindestens drei von zwei Absendern, passend zum Ausgang (A-74)', () => {
+    const bad = core.SCHWERE_SPEC.filter((e) => {
+      const xs = FEED_POSTS.filter((p) => p.if?.event?.includes(e.id));
+      const tones = e.direction === 'good' ? ['angry', 'critical'] : ['euphoric', 'positive'];
+      return xs.length < 3 || new Set(xs.map((p) => p.from)).size < 2 || xs.some((p) => tones.includes(p.tone));
+    }).map((e) => e.id);
     expect(bad).toEqual([]);
   });
 

@@ -712,8 +712,76 @@ const P12_POSTS: PostDef[] = [
   ]),
 ];
 
+// ---------------------------------------------------------------- Schwere Zufallsereignisse (A-74)
+const SCHWER_POSTS: PostDef[] = [
+  ...group('fan-schwer', 'fan', 'event', [
+    [C, 'Halbe Mannschaft krank. Wer spielt denn am Wochenende überhaupt?', { if: { event: ['schwereGrippe'] } }],
+    [N, 'Bleibt im Bett, Jungs, und kommt gesund zurück. Tee hilft. Hühnersuppe auch.', { if: { event: ['schwereGrippe'] } }],
+    [A, 'Jedes Jahr dasselbe mit der Grippe. Gibt es bei uns keinen Arzt, der so was kommen sieht?', { if: { event: ['schwereGrippe'] } }],
+    [E, 'Alle fit! ALLE! Ich weiß gar nicht mehr, wann es das zuletzt gab 🙌', { if: { event: ['alleMann'] } }],
+    [P, 'Lazarett leer, Gesichter entspannt. So kann es in die nächsten Spiele gehen.', { if: { event: ['alleMann'] } }],
+    [A, 'Eine zerlegte Bar und ein Polizeiauto. Von einem Profi erwarte ich mehr.', { if: { event: ['alkoholexzess'] } }],
+    [C, 'Das Video hat inzwischen jeder in {stadt} gesehen. Einfach nur peinlich.', { if: { event: ['alkoholexzess'] } }],
+    [N, 'Jeder baut mal Mist. Entscheidend ist, was er jetzt daraus macht.', { if: { event: ['alkoholexzess'] } }],
+    [P, 'War auf der Mitgliederversammlung. So einen Applaus habe ich da noch nie erlebt.', { if: { event: ['rueckhalt'] } }],
+    [P, 'Der Vorstand steht zum Weg und sagt es auch laut. Das wünsche ich mir seit Jahren.', { if: { event: ['rueckhalt'] } }],
+    [A, 'Der Vorstand prügelt sich? Und WIR sollen uns in der Halle benehmen?', { if: { event: ['vorstandHandgemenge'] } }],
+    [C, 'Fliegende Aktenordner in der Chefetage. Wer führt diesen Verein eigentlich?', { if: { event: ['vorstandHandgemenge'] } }],
+    [N, 'Erwachsene Menschen, ein Verein, ein Tisch. Kann doch nicht so schwer sein.', { if: { event: ['vorstandHandgemenge'] } }],
+    [P, 'Die beiden geben sich wirklich die Hand? Dass ich das noch erleben darf.', { if: { event: ['schulterschluss'] } }],
+    [E, 'Endlich ziehen da oben alle an einem Strang! Jetzt kann es was werden 💪', { if: { event: ['schulterschluss'] } }],
+    [A, 'Ich war mit meiner Tochter da. Tränengas vor der Halle. Ich bin fassungslos.', { if: { event: ['kurveEskaliert'] } }],
+    [C, 'Schuld haben am Ende wieder alle anderen. Setzt euch endlich zusammen!', { if: { event: ['kurveEskaliert'] } }],
+    [N, 'Gute Besserung an alle Verletzten. Egal, auf welcher Seite sie standen.', { if: { event: ['kurveEskaliert'] } }],
+    [E, 'Ich bin seit dreißig Jahren dabei. So einen Abend gab es noch nie. ❤️', { if: { event: ['gaensehaut'] } }],
+    [E, 'Als er aufs Eis kam, hat mein Vater geweint. Ich auch. Danke, {verein}.', { if: { event: ['gaensehaut'] } }],
+    [P, 'Licht aus, und trotzdem ist keiner gegangen. Das ist {stadt}.', { if: { event: ['gaensehaut'] } }],
+    [A, 'Wer auch immer die Chats rausgegeben hat: Such dir einen neuen Verein.', { if: { event: ['verrat'] } }],
+    [C, 'Interne Chats in der Zeitung. Wie soll da noch einer dem anderen vertrauen?', { if: { event: ['verrat'] } }],
+    [N, 'Ich hab es gelesen und mich danach geschämt. Das geht uns eigentlich nichts an.', { if: { event: ['verrat'] } }],
+    [P, 'Irgendwas ist da in der Kabine passiert. Die schauen sich anders an als vorher.', { if: { event: ['schwur'] } }],
+    [E, 'Zwei Stunden Kabine, Türen zu, keiner sagt was. Und dann dieser Blick. Ich hab ein gutes Gefühl!', { if: { event: ['schwur'] } }],
+  ]),
+  ...group('ultra-schwer', 'ultra', 'event', [
+    [A, 'Wer das Wappen trägt, trägt es auch nachts um drei. Wir erwarten eine Entschuldigung.', { if: { event: ['alkoholexzess'] } }],
+    [A, 'Wenn die da oben nur noch mit sich beschäftigt sind, sollen sie Platz machen.', { if: { event: ['vorstandHandgemenge'] } }],
+    [P, 'Einigkeit im Vorstand. Gut so. Jetzt bitte auch mal mit uns reden.', { if: { event: ['schulterschluss'] } }],
+    [A, 'Was am Eingang passiert ist, war nicht unsere Entscheidung. Wir fordern Aufklärung.', { if: { event: ['kurveEskaliert'] } }],
+    [C, 'Unsere Verletzten sind keine Randnotiz. Der Verein weiß, wo er uns findet.', { if: { event: ['kurveEskaliert'] } }],
+    [E, 'Als das Licht ausging und trotzdem alle weitergesungen haben. Dafür machen wir das.', { if: { event: ['gaensehaut'] } }],
+    [C, 'Kabine bleibt Kabine. Wer das nicht versteht, hat bei uns nichts verloren.', { if: { event: ['verrat'] } }],
+    [P, 'Eine Mannschaft, die zusammensteht, bekommt von uns alles. Immer.', { if: { event: ['schwur'] } }],
+  ]),
+  ...group('player-schwer', 'player', 'event', [
+    [N, 'Danke für die vielen Genesungswünsche. Wir kommen wieder. Nur gerade nicht heute 🤒', { subject: 'any', if: { event: ['schwereGrippe'] } }],
+    [P, 'Kopf frei, Beine frei. Bereit.', { subject: 'any', if: { event: ['alleMann'] } }],
+    [E, 'So einen Abend vergisst man nie. Ihr wart unglaublich.', { subject: 'any', if: { event: ['gaensehaut'] } }],
+    [N, 'Mehr als das, was intern gesagt wurde, werdet ihr von mir nicht hören.', { subject: 'any', if: { event: ['verrat'] } }],
+    [P, 'Einer für alle. Mehr gibt es dazu nicht zu sagen.', { subject: 'any', if: { event: ['schwur'] } }],
+  ]),
+  ...group('club-schwer', 'club', 'event', [
+    [N, 'Aufgrund mehrerer Krankheitsfälle bleibt das nächste Training nicht öffentlich. Wir bitten um Verständnis.', { if: { event: ['schwereGrippe'] } }],
+    [N, 'Uns sind die Bilder aus der Nacht bekannt. Wir haben mit dem Spieler gesprochen.', { if: { event: ['alkoholexzess'] } }],
+    [P, 'Danke an alle Mitglieder für einen Abend, der uns lange in Erinnerung bleibt.', { if: { event: ['rueckhalt'] } }],
+    [N, 'Zu Vorgängen in internen Sitzungen äußern wir uns nicht.', { if: { event: ['vorstandHandgemenge'] } }],
+    [P, 'Ein Verein, ein Weg. Der Vorstand hat sich ausgesprochen und geht geschlossen voran.', { if: { event: ['schulterschluss'] } }],
+    [N, 'Wir bedauern die Ereignisse vor der Halle zutiefst und arbeiten sie mit allen Beteiligten auf.', { if: { event: ['kurveEskaliert'] } }],
+    [E, 'Einmal Legende, immer Legende. Danke für diesen Abend, {stadt}! ❤️', { if: { event: ['gaensehaut'] } }],
+  ]),
+  ...group('sponsor-schwer', 'sponsor', 'event', [
+    [N, 'Wir haben die Berichte gelesen und suchen das Gespräch mit der Vereinsführung.', { if: { event: ['alkoholexzess', 'vorstandHandgemenge', 'kurveEskaliert'] } }],
+    [P, 'Ein Verein, der so zusammensteht, ist ein Partner, auf den man baut.', { if: { event: ['rueckhalt', 'schulterschluss', 'gaensehaut'] } }],
+  ]),
+];
+
 /** P-12 12c: Handyfotos je Thema (Paket 39) – zuerst das spezifischste Thema */
 const P12_IMG: [string[], string[]][] = [
+  [['verrat'], ['p12-kabine-tuerspalt', 'p12-spieler-ausgang']],
+  [['schwur'], ['p12-teamkreis-eis', 'spieler-teamkreis']],
+  [['kurveEskaliert'], ['fans-protest-banner', 'p12-fans-stumm']],
+  [['gaensehaut'], ['fans-schal-hoch', 'std-ausverkauft']],
+  [['vorstandHandgemenge', 'schulterschluss', 'rueckhalt'], ['p12-vorstand-loge']],
+  [['alleMann'], ['p12-team-ausflug']],
   [['suspendierung'], ['p12-spieler-tribuene', 'p12-spieler-ausgang']],
   [['neuerBesen'], ['p12-trainer-neu', 'p12-trainerbank-leer']],
   [['kapitaenWechsel'], ['p12-kapitaen']],
@@ -728,7 +796,7 @@ const P12_IMG: [string[], string[]][] = [
   [AUFWIND, ['p12-fans-glaube', 'p12-fans-bus-empfang', 'p12-spieler-selfie']],
   [KRISE, ['p12-fans-daumen', 'p12-fans-stumm', 'p12-fans-ruecken', 'p12-fans-bus-warten']],
 ];
-const P12_POSTS_IMG: PostDef[] = P12_POSTS.map((d) => d.image ? d : { ...d, image: P12_IMG.find(([ev]) => (d.if?.event ?? []).some((e) => ev.includes(e)))?.[1] ?? [] });
+const P12_POSTS_IMG: PostDef[] = [...P12_POSTS, ...SCHWER_POSTS].map((d) => d.image ? d : { ...d, image: P12_IMG.find(([ev]) => (d.if?.event ?? []).some((e) => ev.includes(e)))?.[1] ?? [] });
 
 export const POSTS: PostDef[] = [
   ...FAN_RESULT, ...FAN_PREVIEW, ...FAN_DAILY, ...FAN_TABLE, ...FAN_TRANSFER, ...FAN_INJURY, ...FAN_EVENT,
