@@ -161,7 +161,7 @@ export const FANS_T14 = {
   FAV_NORMAL: 1,
   // Mitte: Tabellenplatz
   // gegen das Saisonziel
-  GOAL: { PER: 0, MAX: 15, FROM_GAME: 10 },
+  GOAL: { PER: 4, MAX: 15, FROM_GAME: 10 },
 };
 export const fansT14On = (): boolean => FANS_T14.ON;
 
