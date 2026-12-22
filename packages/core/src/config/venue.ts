@@ -153,7 +153,7 @@ export const AI_VENUE = {
   RESERVE: 0.12, LOAN_SHARE: 0.04,
   /** Räume nur bei „Geld übrig“: Kontostand über SPARE × Umsatz; Reihenfolge und Höchststufe je Ligaebene */
   SPARE: 0.15,
-  ROOM_ORDER: ['medical', 'gym', 'homeLocker', 'vip', 'comfort', 'press'] as string[],
+  ROOM_ORDER: ['homeLocker', 'medical', 'gym', 'vip', 'comfort', 'press'] as string[],
   ROOM_CAP: { 1: 3, 2: 2, 3: 1 } as Record<number, number>,
   /** Komfort nur bei gut gefüllter Halle (Ø Auslastung Vorsaison) */
   COMFORT_FILL: 0.8,
