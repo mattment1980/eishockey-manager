@@ -72,7 +72,7 @@ Laptop, 8 Welten × 3 Saisons, Schalter an gegen aus (`scripts/p25/`, Ergebnis `
 | Frische am Spieltag | 93,1 % | 91,1 % | 90,4 % | 88–93 % |
 | Aufgestellte im roten Bereich | 0,5 % | 2,0 % | 2,7 % | wenig |
 | Zuspitzen über Saisonschnitt | +2,6 | +2,4 | +2,7 | 2–4 Punkte (F41) |
-| Kondition im März | 77,1 | 73,8 | 71,3 | 72–76 |
+| Kondition im März | 77,1 | 73,8 | 71,3 | 72–76 (seit E3.63: 75–79 / 72–76 / 70–74) |
 | Verletzte je Team gleichzeitig | 1,1 | 1,5 | 1,7 | 1–2 |
 | Spieltage mit vier und mehr Verletzten | 3 % | 7 % | 9 % | selten |
 | Tore pro Spiel (aus → an) | 6,23 → 6,29 | 6,13 → 5,97 | 5,96 → 5,99 | ± 0,2 |

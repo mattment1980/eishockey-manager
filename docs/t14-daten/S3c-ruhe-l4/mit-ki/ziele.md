@@ -72,9 +72,9 @@ Aus den Rohdaten von `t14-l4` (Code d8cc1adfac, 8 Welten × 8 Saisons) neu erzeu
 | Fitness und Verletzungen | P-25 Aufgestellte mit Frische im roten Bereich | Liga 1 | 1,82 | höchstens 5 | grün |
 | Fitness und Verletzungen | P-25 Aufgestellte mit Frische im roten Bereich | Liga 2 | 5,26 | höchstens 5 | gelb |
 | Fitness und Verletzungen | P-25 Aufgestellte mit Frische im roten Bereich | Liga 3 | 6,85 | höchstens 5 | rot |
-| Fitness und Verletzungen | P-25 Kondition im März | Liga 1 | 77,00 | 72 bis 76 | gelb |
-| Fitness und Verletzungen | P-25 Kondition im März | Liga 2 | 74,01 | 68 bis 72 | gelb |
-| Fitness und Verletzungen | P-25 Kondition im März | Liga 3 | 71,90 | 65 bis 69 | gelb |
+| Fitness und Verletzungen | P-25 Kondition im März | Liga 1 | 77,00 | 75 bis 79 | grün |
+| Fitness und Verletzungen | P-25 Kondition im März | Liga 2 | 74,01 | 72 bis 76 | grün |
+| Fitness und Verletzungen | P-25 Kondition im März | Liga 3 | 71,90 | 70 bis 74 | grün |
 | Fitness und Verletzungen | P-25 Verletzte je Team gleichzeitig | Liga 1 | 1,21 | 1 bis 2 | grün |
 | Fitness und Verletzungen | P-25 Verletzte je Team gleichzeitig | Liga 2 | 1,63 | 1 bis 2 | grün |
 | Fitness und Verletzungen | P-25 Verletzte je Team gleichzeitig | Liga 3 | 1,76 | 1 bis 2 | grün |

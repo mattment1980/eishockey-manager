@@ -290,3 +290,7 @@ Ziel neu: Gut gebaute Vereine geraten höchstens etwa halb so oft in die Krise w
 ## E3.62 Vorstand und Jobgefahr (Matthias 22.12.2026, 18:14)
 
 Bleibt so; Schwelle für das Ultimatum bleibt 35. Der „Wechsel an der Vereinsspitze“ (`LEAD.RESET_*`) greift seit der Neubewertung im Sommer nicht mehr und wird in Schicht 11 ausgebaut (A-76). Echte Ultimaten werden im finalen Endlauf gezählt (A-75). Fühlt sich der Vorstand beim Spielen zu zahm an: `BOARD.ULTIMATUM_BELOW` 35 → 40.
+
+## E3.63 Kondition im März (Matthias 22.12.2026, 18:30)
+
+Die Kondition bleibt, das Ziel wird um die gemessenen Werte neu gesetzt: 75–79 / 72–76 / 70–74 (vorher 72–76 / 68–72 / 65–69, F20/F40). Grund: Im Spiel wirkt die Fitness am Spieltag, sie liegt im Ziel und am unteren Rand. Schließt die Wiedervorlage E3.29.

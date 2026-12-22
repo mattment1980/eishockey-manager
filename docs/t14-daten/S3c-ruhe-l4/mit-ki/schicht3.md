@@ -100,7 +100,7 @@ Stand p7-fans-vorstand+ruhe-grundlinie+fans-ziel+ki-massnahmen: 8 Welten × 8 Sa
 | A19 | P-25 Frische am Spieltag (Ø) | 88 bis 93 | 91,0 % 🟢 | 88,8 % 🟢 | 88,0 % 🟢 | |
 | A19 | P-25 Zuspitzen: Frische über dem Saisonschnitt (Pkt) | 2 bis 4 | 2,22 🟢 | 0,18 🔴 | 0,31 🔴 | |
 | A19 | P-25 Aufgestellte mit Frische im roten Bereich | höchstens 5 | 1,82 % 🟢 | 5,26 % 🟡 | 6,85 % 🔴 | |
-| A19 | P-25 Kondition im März | 72 bis 76 / 68 bis 72 / 65 bis 69 | 77,0 🟡 | 74,0 🟡 | 71,9 🟡 | |
+| A19 | P-25 Kondition im März | 75 bis 79 / 72 bis 76 / 70 bis 74 | 77,0 🟢 | 74,0 🟢 | 71,9 🟢 | |
 | A21 | Verletzungen pro Team und Saison | 12 bis 30 | 20,1 🟢 | 23,7 🟢 | 24,1 🟢 | |
 | A21 | P-25 Verletzte je Team gleichzeitig | 1 bis 2 | 1,21 🟢 | 1,63 🟢 | 1,76 🟢 | |
 | A21 | P-25 Spieltage mit vier und mehr Verletzten | höchstens 12 | 4,20 % 🟢 | 9,15 % 🟢 | 11,4 % 🟢 | |
