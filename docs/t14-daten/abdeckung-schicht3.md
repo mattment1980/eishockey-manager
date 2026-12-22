@@ -16,7 +16,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band / Ziel | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A1 | Bereitschaft aus Fitness und Moral (schwächstes Glied), Form oben drauf | `STATE.REF_*`, `READY_*`, `FORM_UP/DOWN` | Wirkung top gegen normal je Größe in Stärkepunkten (K3.1); Fitness schwach gegen normal | Moral 0,36 · Form 0,24 · Fitness 0,16 (±30 %), Summe 1,1–1,4; Moral größte; Fitness ÷ Moral bei vollem Tank 0,35–0,65 (E3.17); Fitness nach unten ≈ 0,45 ± 30 % (P-22, L6) | Design (P-22) | – | Z |
+| A1 | Bereitschaft aus Fitness und Moral (schwächstes Glied), Form oben drauf | `STATE.REF_*`, `READY_*`, `FORM_UP/DOWN` | Wirkung top gegen normal je Größe in Stärkepunkten (K3.1); Fitness schwach gegen normal | Moral 0,36 · Form 0,24 · Fitness 0,16 (±30 %), Summe 1,1–1,4; Moral größte; seit E3.40 Summe ≈ 1,9 ± 30 % (Wirkung nach oben × 1,5; Einzelwerte entsprechend); Fitness ÷ Moral bei vollem Tank 0,35–0,65 (E3.17); Fitness nach unten ≈ 0,45 ± 30 % (P-22, L6) | Design (P-22) | – | Z |
 | A2 | Alles top gegen schwach | wie A1 | Stärkepunkte (K3.2) | 2,0–3,0 | Design (P-22) | – | Z |
 | A3 | Torhüter-Tagesform | `STATE.G_*`, `G_DAYFORM_SD`; Umrechnung `K08.K_G` in `goalieStatePoints` (B-34) | Wirkung top gegen normal; Fangquote je Torhüter über die Saison | 0,25 (Design); Streuung Fangquote ohne Ziel (E3.11, L4) | Design | – | Z, W |
 | A4 | Chemie im Zusammenspiel | `CHEM`, `CHEM_START`, `CHEM_TRAITS`, `TRAIN.CHEM`, `CHEM_CAP`; Eingang Lager `CAMP`, `CAMP_VALUES`, `SHORT_CAMP_VALUES` (F2) | Wirkung top gegen normal; Verlauf über die Saison | 0,24 (P-22); Verlauf ohne Ziel (E3.6) | Design | – | Z, W |
@@ -32,7 +32,7 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | A9 | Moral aus Eiszeit, Rolle, Ergebnissen | `MORALE.*`, `MORALE_MIDDLE.*`, Untergrenze Moral (nach A-71); weitere Quellen (F5): `CAPTAIN_PICK`, `THREE_STARS.MORALE_FIRST`, Auszeichnungen (`AWARDS` nach A-71), `COACH_CHANGE.BOOST`; Training (F7): `TRAIN.HARD2/HARD3`, `CRAMMED_MORALE`, `INDIV_MORALE`, `INTENSITY.*.morale`, `TRAIN_TRAITS.schleifer`, `COACH_INTENSITIES`; Eingang Lager (F2) `CAMP_VALUES`, `SHORT_CAMP_VALUES`; Eingang Betrieb (F6) `DEGRESSIVE.TRAVEL_MORALE`, `EQUIPMENT_MORALE` | Verteilung der Moral; Anteil Team-Spieltage mit Top-Zustand (K3.3: Tagesstärke ≥ Nennstärke + 0,6, E3.16) | Verteilung ohne Ziel (E3.6; **ersetzt** R21 „Moral-Verteilung passend zur Nacheichung von P-22“, L2); ≤ 10 % Top | Design | – | W |
 | A10 | Kabine: Beziehungen, Lager, Außenseiter (Unruhestifter A36) | `REL.*`, `REL_MATRIX`, `CABIN.*` | Freundschaften, Feindschaften, beste Freunde je Verein; Lager je Vereins-Saison (K3.5) | R21: einige Freundschaften, 1–2 Feindschaften, 0–2 beste Freunde; Lager ≈ 4 von 28 | Design (R21, O-54) | P-12-Rauchtest | W |
 | A11 | Kabinenstimmung | `CABIN`, `MORALE_MIDDLE` | Team-Wochen mit Extremen > +80 / < −80 (K3.4) | ≤ 5 % | Design (R21) | – | W |
-| A12 | Ruhe im Verein (Kabine, Umfeld, Führung, Geld) | `CALM.*`, `CALM_LOG`, `LAGE.*` | Kippende Vereine je Liga und Saison; gut gebaute kippen; Erholung (K3.8); Abwärtsspirale ohne Ausweg (O-53) | 1–2; gut gebaute < 10 % der Kipper; > 70 % zurück (Definitionen E3.10, Abschnitt E) | Design (R21) | – | W |
+| A12 | Ruhe im Verein (Kabine, Umfeld, Führung, Geld) | `CALM.*`, `CALM_LOG`, `LAGE.*` | Kippende Vereine je Liga und Saison; gut gebaute kippen; Erholung (K3.8); Abwärtsspirale ohne Ausweg (O-53) | 1–2; gut gebaute < 10 % der Kipper (V2, wartet auf Entscheidung); > 70 % kippen in der Folgesaison nicht erneut (E3.56, ersetzt „> 70 % zurück“; Definitionen E3.10, Abschnitt E) | Design (R21) | – | W |
 | A13 | Euphorie | `CALM`, `MORALE`, `FORM_EXP` (Bremsen R23) | Häufigkeit, Dauer (K3.9) | kommt vor: ≥ 1 Phase je Liga und Saison (Mittel); hält selten: ≤ 20 % der Phasen ≥ 20 Wochen (E3.10) | Design (R23; Zahlen E3.10) | – | W |
 | A14 | Anlässe und Ereignisse (Kabine, Züge, Lage, Privates) | `EVT.*`, `LAGE.*`, `EVENT_TRAITS` | Events je Verein und Monat (K3.5) | 1–3 | Design (R21) | – | W |
 | A15 | Charakter und Psyche (Grundeigenschaften, Reifen, Verschiebung) | `PSYCHE.*`, `PSYCHE_SHIFT.*`, `TRAITS` | Verteilung der Züge, Veränderung je Saison | ohne Ziel (E3.6; über die Jahre Schicht 7); Häufigkeit der Züge bei der Erzeugung: Design R10 (`TRAIT_RULES`), Messweg Eichskript `p12-eichung-zuege.ts` ohne Simulation (E3.11, L1) | ohne Ziel | – | W |
@@ -71,11 +71,31 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | A28 | Anteil des Zustands an Abweichungen (O-56, K3.7) | – | Welt mit gegen ohne Zustandswirkung | nur Information | ohne Ziel | – | V (Zustand 0) |
 | A29 | Mit gegen ohne P-12 (K3.11, A-53) | `P12.ON` | K3.8–K3.10, Heimsiege, Verlängerung | nur Information | ohne Ziel | – | V (P-12 aus) |
 
+### A-V Neue Mechanismen aus Schicht 3 (nachgetragen 22.12.2026, Gegenprüfung V5)
+
+Kennungen S3-nn: `schicht3-aenderungen.md`. „Jetzt“ = Lauf 4 mit KI-Eingriffen (`S3c-ruhe-l4/mit-ki/schicht3.md`), L1 / L2 / L3. Für die Ruhe insgesamt gelten die Ziele aus E3.51, E3.52, E3.56 und E3.58; für die einzelnen Mechanismen gibt es bisher **kein beschlossenes Ziel**. Spalte „Ziel“ = Vorschlag „ohne Ziel“, Sammelentscheidung mit V9.
+
+| # | Mechanismus | Kennungen | Kennzahl | Ziel | Jetzt | Messung |
+|---|---|---|---|---|---|---|
+| A40 | Note gegen die Erwartung | S3-01 | Ø Note und Streuung je Liga | offen (V9) | **nicht im Bericht**; Eichung 20.12. mit `scripts/t14/noten-erwartung.ts` | Messfühler fehlt (A-75) |
+| A41 | Fans: Erwartung, Saisonziel, Lieblinge | S3-15, 21, 23, 28 | Fanstimmung Ø (Streuung) | offen (V9) | 56,4 (13,3) / 56,3 (12,7) / 55,2 (11,5) | W |
+| A42 | Vorstand: Sommer, Serien | S3-16, 17, 19 | Vertrauen Ø; Wochen unter 35 / unter 45 / ab 70 (%) | offen (V3) | 65,5 / 61,2 / 57,7; 6/14/44, 10/20/38, 10/24/26 | W |
+| A43 | Jobgefahr | S3-16 bis 19 | Vereine unter 35 in der letzten Spielwoche (%), Stellvertreter für das Ultimatum | offen (V3) | 9,4 / 14,0 / 14,1 | W |
+| A44 | Auftrag des Vorstands, Wechsel an der Vereinsspitze | wie A42 | Anteil Vereine (%); Wechsel je Liga und Saison | offen (V3) | 15,8 / 28,4 / 30,8; 0 | W |
+| A45 | Trainerwechsel der KI | S3-24 | je Liga und Saison: Krise / Saisonziel / Sommer | ohne Ziel (E3.3) | 0,2/1,1/0,6 · 0,4/1,3/1,7 · 0,4/1,0/1,5 | W; Abfindung im Sommer fehlt (A-75) |
+| A46 | Trainermarkt | S3-25 | freie Cheftrainer, erste / letzte Saison | offen (V9) | 22 / 34 (wächst um 2 je Saison) | W |
+| A47 | Kapitän | S3-27 | Wirkung auf die Kabine (Punkte) / Wechsel | offen (V9) | 1,4/0,4 · 1,3/0,6 · 1,5/0,7 | W |
+| A48 | Mäzen ehren, Aktionen in der Krise | S3-29 | je Liga und Saison | offen (V9) | 0,1/4,7 · 0,2/7,8 · 0,2/8,3 | W |
+| A49 | Schwere Zufallsereignisse | S3-22 | je Verein und Saison (erwartet ≈ 0,33) | offen (V9) | in Lauf 4 nicht gemessen, Zähler ab jetzt da | W |
+| A50 | Dämpfer | S3-20 | Dauer von Krise und Euphorie | A12/A13 | dort | W; wie oft er greift, fehlt (A-75) |
+| A51 | Eigenes Sommerlager der KI | S3-06 | Art und Zahl je Verein | ohne Ziel (E3.9, A32) | nicht im Bericht | Messfühler fehlt (A-75) |
+| A52 | Gehaltsrahmen der KI | S3-18 | Rahmen ausgeschöpft (%) | Schicht 5 (90–100) | 78 / 85 / 80 🔴 | W |
+
 ## B Zahlen, die der Spieler sieht
 
 | # | Ort | Zahl | Zeile / Band |
 |---|---|---|---|
-| B1 | Kader, Spielerprofil | Form (50 = normal) | A8 (ohne Ziel) |
+| B1 | Kader, Spielerprofil | Form (50 = normal), Wortstufen „Topform“/„Formtief“ (Schwellen 68/32) | A8 (ohne Ziel); Wortstufen → Schicht 8 |
 | B2 | Kader, Spielerprofil | Moral | A9 |
 | B3 | Kader, Fitness-Seite | Kondition, Frische, Fitness | A19 |
 | B4 | Kader, Aufstellung | „Aktuelle Stärke“ (Grundstärke mit Fitness, Form, Moral, „wie das Trainerteam sie einschätzt“); Stärke je Reihe/Paar | A1–A3, A35; Torhüter mit B-34 falsch skaliert → Schicht 8 Teil 2 |
@@ -87,12 +107,18 @@ Messung: **W** Welt-Lauf (`simlab`), **L** Spiel-Labor neutral, **Z** Labor mit 
 | B10 | Postfach, Feed | Ereignisse und Anlässe | A14 |
 | B11 | Training | Ø Veränderung der Moral durch das Training der Woche | A9 (Training, F7) |
 | B12 | Tabelle, Verein | Serien (Form-Spalte der Tabelle) | A20 |
-| B13 | Vorstand | Vertrauen, Trainerwechsel | A18 (Vertrauen → Schicht 4) |
+| B13 | Vorstand | Vertrauen (springt im Sommer den halben Weg zu 60), Trainerwechsel | A18, A42, A43 |
 | B14 | Statistik | Eiszeit je Spieler (Vielspieler) | A22 |
 | B15 | Taktik; Kabine | Eingespieltheit der Systeme (x/100); Reihen-Eingespieltheit (Chemie) (B-a) | A4, A33 |
 | B16 | Training, Belastungskarte | Wochenbelastung (Summe der Intensitäten), Phase, „gebremst“, müde Spieler laut Vorausschau (B-b) | A19 |
 | B17 | Saisonfinale; Aufstellung, Staff-Gespräche | „Moral +5 für den Sieger“; Kapitänswahl (B-c) | A9 (F5) |
 | B18 | Staff-Seite | Wirkung von Arzt und Physio (Rückfall, Prognose) (B-d) | A21, A24 |
+| B19 | Spielbericht, Kader, Profil, Exit-Gespräche, Magazin | Note (Bedeutung seit S3-01: gegen die Erwartung) | A40 |
+| B20 | Übersicht, Vereinsleben | Fanstimmung, Hinweis zum Saisonziel | A41 |
+| B21 | Finanzen | Gehaltsetat mit bewilligtem Betrag | A52 |
+| B22 | Staff-Markt | Können der Cheftrainer gegen den Ligaschnitt | A46 |
+| B23 | Kabine | Unruhestifter (ab zwei Feinden) | A36 |
+| B24 | Ereignisfenster, Feed | Schwere Ereignisse mit Bild und Beiträgen | A49 |
 
 ## C Nicht in Schicht 3
 

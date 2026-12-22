@@ -125,3 +125,11 @@ In allen Läufen spielt nur die KI. Diese Änderungen wirken auch oder anders be
 8. Zwei Änderungen schaukeln sich womöglich auf: Höhere Moral und stärkere Zustandswirkung helfen Mannschaften im Rückstand, das könnte erklären, warum Favoriten etwas seltener gewinnen.
 9. Meine Empfehlung: erst die Tabelle mit KI erzeugen, dann V2 bis V9 in einer Runde entscheiden und freigeben.
 10. Alles Übrige (Gehaltsrahmen, freie Trainer, Abfindungen, Form-Symbole) kann mit Vermerk in spätere Schichten.
+
+## 10 Stand der Bearbeitung (Runde-Chat)
+
+- **V1 erledigt (22.12.2026):** volle Ampeltabelle für den Stand mit KI aus den Rohdaten von Lauf 4, kein neuer Lauf: `S3c-ruhe-l4/mit-ki/`. Kabine komplett grün (Feindschaften 1,1 / 1,3 / 1,6; Lager 14 / 13 / 12 %; Unruhestifter 1,2 / 1,1 / 0,9; Median +9 / +7 / +6; Anlässe 1,7 / 1,9 / 2,0), Moral und Form zum Saisonstart samt Drift grün, Krisen ab 40 und 60 Wochen 0 %. Rot oder gelb nur Zeilen, die in Abschnitt 1 und 2 stehen, dazu Erholung nach E3.56 in Liga 3 (64 % statt 70; L1/L2 77 %).
+- **V5 erledigt (22.12.2026):** Zielzeilen berichtigt, Zeilen A40–A52 und B19–B24 in `abdeckung-schicht3.md`. Drei Messfühler fehlen noch (A-75: Note, Sommerlager und Dämpfer, Abfindung im Sommer), nötig bis zum finalen Endlauf.
+- **V2:** Zahl mit KI 51 / 37 / 28 %. Gut gebaute Vereine kippen in 5,3 % der Saisons, andere in 10,2 % (L1 4,6/6,2 · L2 5,1/8,1 · L3 6,0/12,9). Wartet auf Entscheidung.
+- V3, V4, V6–V9, M1: warten auf Entscheidung, einzeln nacheinander.
+
