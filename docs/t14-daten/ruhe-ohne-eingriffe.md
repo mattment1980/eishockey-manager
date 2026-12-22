@@ -56,8 +56,26 @@ Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabin
 - Vorstand bleibt wie in E3.46 (kein zusätzlicher Dämpfer, Serie × 1,5).
 - **Neue Ziele**, Krise und Euphorie: höchstens 10 % der Phasen ab 40, höchstens 5 % ab 60 Spielwochen. Ersetzt „Euphorie ≥ 20 Wochen höchstens 20 %“. Heute 10/4 % (Euphorie) und 3/1 % (Krise), alle Ligen zusammen.
 - **Wirkung von E3.50** (Welten 11–14, Saisons 2–4, Zählung je Saison): Krisen 84 → 53, Euphorie 149 → 163 (ab 20 Wochen 51 → 51), Vorstand L1/L2/L3 +4/−2/−5 → +5/+1/−2.
-- Krisen je 14 Vereine und Saison (Welten 11–18): 0,7/1,3/1,7. Rückfall in Lauf 3 prüfen: Euphorie ab 40 Wochen über 10 % → Serie × 1.
-- Offen für die KI-Eingriffe: „beendet“ heißt nur Ruhe über −40; zurück über −10 zum Saisonstart war in Lauf 2 32/18/9 % (Ziel 70 %).
+- Krisen-Phasen je 14 Vereine und Saison (Welten 11–18): 0,7/1,3/1,7; kippende Vereine 0,66/1,03/1,50. Liga 2 liegt bei der Euphorie mit 12/6 % knapp über den neuen Obergrenzen. Rückfall in Lauf 3 prüfen: Euphorie ab 40 Wochen über 10 % → Serie × 1.
+- Offen für die KI-Eingriffe: „beendet“ heißt nur Ruhe über −40; zurück über −10 zum Saisonstart war in Lauf 2 32/18/9 % (Ziel 70 %). Baseline mit E3.50: 13/46/36 % (von 15/26/45 Fällen).
+- **Gespeichert:** Kennzahlen `S3c-hochphasen/baseline.txt`, Code `t14-runde` c567420, Variante `p7-fans-vorstand+ruhe-grundlinie+ohne-eingriffe`; Rohdaten nur auf dem Laptop (`t14-hoch-ergebnis.tgz`). **Fehlt:** der Vollbericht aller Zielzeilen (Moral, Form, Fitness, Geld) mit E3.50 – der letzte ist Lauf 2, davor. In Lauf 3 deshalb beide Stände auf denselben Welten rechnen.
+
+### E3.52 Ziel der KI-Eingriffe (Matthias 22.12.2026, 08:35)
+Gut geführte Vereine stehen besser da als schlecht geführte; mehr Streuung durch Würfeln zählt nicht.
+
+| Prüfpunkt | gut geführt | schlecht geführt |
+|---|---|---|
+| Krisen | seltener, kürzer | häufiger, länger |
+| Euphorie | häufiger, etwas länger | seltener, endet früher |
+| Erholung (Ruhe über −10 zum nächsten Saisonstart) | deutlich über 70 % | deutlich darunter |
+
+Leitplanken: Ruhe im Gesamtschnitt höchstens 5 Punkte neben der Baseline (16/8/3); Obergrenzen 40/60 Wochen (10/5 %) gelten weiter; Vergleich innerhalb einer Liga.
+
+**Prüfung am Code (nichts gebaut):**
+- Antworten auf Anlässe (`leanChoice`): gewürfelt, gewichtet nach dem **Charakter** des Cheftrainers (Pressekonferenz: Co-Trainer). Können zählt nicht; ohne Neigung im Eintrag sind alle Antworten gleich wahrscheinlich.
+- Rat vor Terminen (`psychAdvice`): Treffer 45–90 % nach Qualität des Psychologen, ohne ihn schwächer der Co-Trainer – hier zählt Können.
+- Übrige Termine, Trainerwechsel, Auflösung, Sommerlager, Fan-Aktionen: feste Schwellen, für alle gleich.
+- Euphorie: Rat nur bei Ruhe unter 10 → in der Euphorie greift die KI kaum gezielt ein.
 
 ### Dauer von Euphorie und Krise (22.12.2026)
 - **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
