@@ -1,0 +1,42 @@
+[
+ {
+  "key": "moral67",
+  "$team": {
+   "morale": 67,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "key": "moral67_ohne_schub",
+  "MOOD.REACT_UP": 0,
+  "$team": {
+   "morale": 67,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "key": "moral67_vor_s313",
+  "STATE.READY_UP": 0.043,
+  "STATE.FORM_UP": 0.02,
+  "$team": {
+   "morale": 67,
+   "goalieState": {
+    "form": 50,
+    "morale": 60,
+    "fitness": 72
+   }
+  }
+ },
+ {
+  "key": "moral60_ohne_schub",
+  "MOOD.REACT_UP": 0
+ }
+]

@@ -3,7 +3,7 @@
   "key": "moral_fitness_top",
   "$team": {
    "morale": 85,
-   "fitness": 82,
+   "fitness": 78,
    "goalieState": {
     "form": 50,
     "morale": 60,
@@ -36,7 +36,7 @@
  {
   "key": "fitness_top",
   "$team": {
-   "fitness": 82,
+   "fitness": 78,
    "goalieState": {
     "form": 50,
     "morale": 60,
@@ -86,7 +86,7 @@
   "key": "volltank_fitness_top",
   "TANK.DRAIN_PER_MIN": 0,
   "$team": {
-   "fitness": 82,
+   "fitness": 78,
    "goalieState": {
     "form": 50,
     "morale": 60,
@@ -136,7 +136,7 @@
    "goalieState": {
     "form": 65,
     "morale": 85,
-    "fitness": 82
+    "fitness": 78
    }
   }
  },
@@ -153,7 +153,7 @@
  {
   "key": "alles_top",
   "$team": {
-   "fitness": 82,
+   "fitness": 78,
    "form": 65,
    "morale": 85,
    "chemistry": 75,
@@ -173,7 +173,7 @@
  {
   "key": "top_gegen_schwach",
   "$team": {
-   "fitness": 82,
+   "fitness": 78,
    "form": 65,
    "morale": 85,
    "chemistry": 75,
@@ -202,7 +202,7 @@
  {
   "key": "fit_top_moral_schwach",
   "$team": {
-   "fitness": 82,
+   "fitness": 78,
    "morale": 35,
    "goalieState": {
     "form": 50,

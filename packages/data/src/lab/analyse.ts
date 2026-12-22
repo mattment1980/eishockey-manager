@@ -160,16 +160,15 @@ export const ZUSTAND_DEF = {
  * Fälle zu Moral, Fitness und Form gelten nur für die Feldspieler: der Torhüter bleibt neutral (`goalieState`), seine Wirkung misst `torhueter_*` (P-22 Z3).
  */
 export const ZUSTAND_ZIELE: { key: string; label: string; lo: number; hi: number; note: string }[] = [
-  { key: 'moral_fitness_top', label: 'Moral und Fitness top (Bereitschaft)', lo: 0.36, hi: 0.68, note: 'P-22 0,36 + 0,16 = 0,52 ± 30 % (schwächstes Glied: nur gemeinsam voll)' },
-  { key: 'form_top', label: 'Form top', lo: 0.17, hi: 0.31, note: 'P-22 0,24 ± 30 %' },
+  { key: 'moral_fitness_top', label: 'Moral und Fitness top (Bereitschaft)', lo: 0.55, hi: 1.01, note: 'P-22 0,52 × 1,5 (E3.40) = 0,78 ± 30 % (schwächstes Glied: nur gemeinsam voll)' },
+  { key: 'form_top', label: 'Form top', lo: 0.25, hi: 0.47, note: 'P-22 0,24 × 1,5 (E3.40) = 0,36 ± 30 %' },
   { key: 'chemie_top', label: 'Chemie und Eingespieltheit top', lo: 0.17, hi: 0.31, note: 'P-22 0,24 ± 30 %' },
-  { key: 'torhueter_top', label: 'Torhüter top', lo: 0.175, hi: 0.325, note: 'P-22 0,25 ± 30 %' },
+  { key: 'torhueter_top', label: 'Torhüter top', lo: 0.26, hi: 0.49, note: 'P-22 0,25 × 1,5 (E3.40) = 0,375 ± 30 %' },
   { key: 'volltank_basis', label: 'Ohne Tankverbrauch, Zustand neutral (Bezug der Vollen-Tank-Fälle)', lo: -0.15, hi: 0.15, note: 'E3.17: nur Bezug, sollte ≈ 0 sein' },
-  { key: 'torhueter_top_p3', label: 'Torhüter top (E3.20)', lo: 0.175, hi: 0.325, note: 'P-22 0,25 ± 30 %' },
   { key: 'fitness_schwach', label: 'Fitness ziemlich platt (52, 20 unter normal)', lo: -0.585, hi: -0.315, note: 'P-22 ≈ 0,45 ± 30 % (L6); Messpunkt 52 statt 62 (E3.33: 62 ist nur etwas schlapp)' },
   { key: 'fitness_schlapp', label: 'Fitness etwas schlapp (62)', lo: -0.33, hi: -0.17, note: 'E3.33: ≈ −0,25, kleine gewollte Wirkung' },
   { key: 'alles_top', label: 'Alles top gegen normal (K3.1 Summe)', lo: 1.33, hi: 2.47, note: 'E3.40: ≈ 1,9 ± 30 % (vorher P-22 E1 1,1–1,4)' },
-  { key: 'top_gegen_schwach', label: 'Alles top gegen alles schwach (K3.2)', lo: 2.0, hi: 3.0, note: 'P-22 E1' },
+  { key: 'top_gegen_schwach', label: 'Alles top gegen alles schwach (K3.2)', lo: 2.2, hi: 4.0, note: 'P-22 E1 2,5 + 0,6 aus E3.40 = 3,1 ± 30 %' },
   ...['psycho', 'provokateur', 'opferbereit', 'eiskalt', 'freigeist', 'diva', 'kaempfer', 'nervenbuendel', 'leader'].map((z) => ({ key: `zug_${z}`, label: `Zug ${z}`, lo: -0.24, hi: 0.24, note: 'E3.7: kein Zug stärker als die Form (0,24)' })),
 ];
 
