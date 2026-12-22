@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
 import {
-  CONFIG, addDays, aiCaptains, aiCoachChanges, aiCoachSummer, aiAction, aiCrisisActions, aiReleaseTroublemakers, cabinMood, calmOf, compOf, fixturesOfClub, leagueCoachSkill, coachSkill, goalMid, regularTableOf, mondayOf, overall, pairKey, planAiTermine,
+  CONFIG, addDays, aiCaptains, aiCoachChanges, aiCoachSummer, aiAction, aiCrisisActions, aiReleaseTroublemakers, cabinMood, calmOf, compOf, fixturesOfClub, leagueCoachSkill, coachSkill, applyBoardMeeting, fanGoal, finalGoals, goalMid, regularTableOf, mondayOf, overall, pairKey, planAiTermine,
   runWeekEvents, squadOf, troubleCheck, troublemakers,
 } from '@ehm/core';
 import { LAB, generateWorld } from '@ehm/data';
@@ -211,6 +211,22 @@ describe('Fans gegen das Saisonziel (E3.54)', () => {
     expect(mid(12, 12, 'title').v).toBe(-15);
     const good = mid(12, 0, 'quarterfinal'); expect(good.place).toBe(1); expect(good.v).toBe(15);
     params({ 'FANS_T14.GOAL.PER': 0 }); expect(mid(12, 12, 'title').v).toBe(0);
+  });
+
+  it('S3-37: Fans messen an der Kaderstärke, nicht am verschobenen Ziel der Vorstandssitzung – auch am Anschlag', () => {
+    const { w, id } = setup();
+    const start = setClub(w, id, (c) => ({ ...c, seasonGoal: 'quarterfinal' }));
+    const board = (goalShift: number): Parameters<typeof applyBoardMeeting>[1] => ({ pkg: 'test', salaryFactor: 1, goalShift, grant: 0, negotiated: 'no', outcome: null, vacation: null, ultimatum: false });
+    for (const [goalShift, goal] of [[-1, 'prePlayoffs'], [1, 'semifinal']] as const) {
+      const x = applyBoardMeeting(start, board(goalShift), id);
+      expect(get(x, id).seasonGoal).toBe(goal); expect(fanGoal(get(x, id))).toBe('quarterfinal');
+      const f = finalGoals(setClub(x, id, (c) => ({ ...c, lead: { ...c.lead!, goalFinal: false } })));
+      const plain = finalGoals(setClub(start, id, (c) => ({ ...c, lead: { ...c.lead!, goalFinal: false, goalShift: 0 } })));
+      expect(fanGoal(get(f, id))).toBe(get(plain, id).seasonGoal);
+    }
+    const low = applyBoardMeeting(setClub(w, id, (c) => ({ ...c, seasonGoal: 'survival' })), board(-1), id);
+    expect(fanGoal(get(low, id))).toBe('survival');
+    expect(get(applyBoardMeeting(start, board(0), id), id).lead!.squadGoal).toBeUndefined();
   });
 
   it('Fan-Tag im Derby nur bei Fans unter 50, keine Termine ohne Anlass', () => {

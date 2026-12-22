@@ -6,7 +6,7 @@ export {
 } from './commands.ts';
 export { haltCount, openDecisions } from './decisions.ts';
 export { beginSeason, beginSeasonFinances, closeMonth, closeMonthsBetween } from './economy.ts';
-export { goalMid, pendingCtx, planAiTermine, resolvePending, runWeekEvents, updateMoods } from './eventWeek.ts';
+export { fanGoal, goalMid, pendingCtx, planAiTermine, resolvePending, runWeekEvents, updateMoods } from './eventWeek.ts';
 export { psychAdvice } from './psychologist.ts';
 export { PERSONNEL_FEED_EVENTS } from './personnel.ts';
 export { aiCaptains } from './captainAi.ts';

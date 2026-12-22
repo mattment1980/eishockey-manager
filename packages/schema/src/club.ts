@@ -90,6 +90,9 @@ export const ControllerSchema = z.object({
 
 /** P-09: Leitlinie mit drei Stufen (E12): 0 = erste, 1 = mittlere, 2 = dritte Stufe */
 const Step3 = z.number().int().min(0).max(2);
+/** Saisonziele, vom höchsten zum niedrigsten */
+const SeasonGoalSchema = z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']);
+
 export const ClubLeadSchema = z.object({
   /** Saison der letzten Sommerplanung */
   season: z.number().int(),
@@ -110,6 +113,8 @@ export const ClubLeadSchema = z.object({
   goalFinal: z.boolean().default(false),
   /** Zielverschiebung aus der Vorstandssitzung des Managers (E45 c: Angriff = endgültiges Ziel + 1) */
   goalShift: z.number().int().default(0),
+  /** Saisonziel nach Kaderstärke ohne die Zielverschiebung – daran messen die Fans (S3-37); fehlt = `seasonGoal` ist nicht verschoben */
+  squadGoal: SeasonGoalSchema.optional(),
   /** Leitlinien (E12): Zeithorizont (jetzt · ausgewogen · Zukunft), Zahlungsbereitschaft, Absicherung (fest · normal · flexibel), Kaderbreite */
   guide: z.object({ horizon: Step3.default(1), pay: Step3.default(0), hedge: Step3.default(1), depth: Step3.default(1) }).default({}),
   /** Auftrag des Vorstands (E6, E34, E44) für die Saison, Ergebnis nach der Saisonbilanz */
@@ -228,7 +233,7 @@ export const ClubSchema = z.object({
     rescue: z.object({ season: z.number().int(), waiverShare: z.number() }).nullable().default(null),
     restructuring: z.object({ season: z.number().int(), target: z.number().int(), asked: z.array(z.string()).default([]) }).nullable().default(null),
   }),
-  seasonGoal: z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']).nullable(),
+  seasonGoal: SeasonGoalSchema.nullable(),
   fanBase: Percent,
   /** Fansegmente (Loyalität langfristig, getrennt von der kurzfristigen Fanstimmung `mood.fans`) */
   fans: ClubFansSchema.nullable().default(null),

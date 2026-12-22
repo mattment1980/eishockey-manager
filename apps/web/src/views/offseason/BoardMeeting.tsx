@@ -18,7 +18,7 @@ export function BoardMeeting() {
       {b.ultimatum && (
         <div className="alert small"><b>Ultimatum:</b> Der Vorstand gibt dir noch eine Saison. Wird das Saisonziel verfehlt, ist Schluss.</div>
       )}
-      <p className="muted small">Der Vorstand legt seine Pakete für die neue Saison auf den Tisch. Das endgültige Ziel richtet sich nach der Kaderstärke zum Saisonwechsel – das Paket verschiebt es um eine Stufe. {club.boardConfidence < BOARD.AMBITION_FROM && `Mehr Geld gibt es erst ab ${BOARD.AMBITION_FROM} % Vertrauen.`}</p>
+      <p className="muted small">Der Vorstand legt seine Pakete für die neue Saison auf den Tisch. Das endgültige Ziel richtet sich nach der Kaderstärke zum Saisonwechsel – das Paket kann es um eine Stufe verschieben. Die Fans messen dich weiter an der Kaderstärke. {club.boardConfidence < BOARD.AMBITION_FROM && `Mehr Geld gibt es erst ab ${BOARD.AMBITION_FROM} % Vertrauen.`}</p>
       <div className="pkg-grid">
         {pkgs.map((p) => {
           const on = b.pkg === p.id;

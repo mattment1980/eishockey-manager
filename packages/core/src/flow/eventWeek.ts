@@ -2,7 +2,7 @@ import { COND } from '../config/condition.ts';
 import { traitCount } from '../people/index.ts';
 import { EVENT_TRAITS } from '../config/events.ts';
 import { fanMoodShift } from '../business/index.ts';
-import type { World, Player, Fixture } from '@ehm/schema';
+import type { World, Club, Player, Fixture } from '@ehm/schema';
 import { vipMood } from '../base/index.ts';
 import { freshOf, withFresh } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
@@ -225,14 +225,18 @@ function favoriteMid(world: World, clubId: string, byId: Map<string, Player>): n
   return Math.min(FANS_T14.MID_MAX, (favs - FANS_T14.FAV_NORMAL) * FANS_T14.FAV_MID + traitCount(world, clubId, 'medienliebling') * FANS_T14.MEDIA_MID);
 }
 
+/** Ziel, an dem die Fans messen: nach Kaderstärke, ohne die Verschiebung aus der Vorstandssitzung (S3-37) */
+export const fanGoal = (club: Club): Club['seasonGoal'] => club.lead?.squadGoal ?? club.seasonGoal;
+
 /** E3.54: Tabellenplatz gegen das Saisonziel verschiebt die Mitte der Fanstimmung (`FANS_T14.GOAL`); 0 ohne Ziel, zu früh in der Saison oder aus */
 export function goalMid(world: World, clubId: string): number {
   const G = FANS_T14.GOAL, club = clubOf(world, clubId), comp = compOf(world, clubId);
-  if (!G.PER || !club?.seasonGoal || !comp) return 0;
+  const goal = club && fanGoal(club);
+  if (!G.PER || !goal || !comp) return 0;
   const table = regularTableOf(world, comp, club.leagueId), place = table.findIndex((r) => r.clubId === clubId) + 1;
   if (!place || table[place - 1].gp < G.FROM_GAME) return 0;
-  const ahead = PLAN.GOAL_PLACE[club.seasonGoal] - place;
-  const missed = club.seasonGoal === 'survival' && place >= COACH_FIRE.GOAL.SURVIVAL_PLACE;
+  const ahead = PLAN.GOAL_PLACE[goal] - place;
+  const missed = goal === 'survival' && place >= COACH_FIRE.GOAL.SURVIVAL_PLACE;
   return clamp(G.PER * (missed ? Math.min(ahead, -COACH_FIRE.PLACE_BEHIND) : ahead), -G.MAX, G.MAX);
 }
 
