@@ -866,6 +866,8 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 
 ## Schicht 6 – Wirtschaft (geplant)
 
+**Pflicht am Ende dieser Schicht:** Schalter der Schicht 3 abbauen (A-78, E3.68, Matthias 22.12.2026).
+
 ### 1 Fragen
 
 1. **Ergebnis je Liga:** Jahresüberschuss, Polster, Verlust, Minus, Insolvenzen.
