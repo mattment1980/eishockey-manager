@@ -136,5 +136,6 @@ In allen Läufen spielt nur die KI. Diese Änderungen wirken auch oder anders be
 - **V4 gemessen (22.12.2026, 18:59):** alles top +1,73 (Ziel 1,33–2,47), alle Größen im Ziel bis auf zwei knappe gelbe (Chemie 0,34, Fitness ÷ Moral 0,28). Kein Anstieg bei aufgeholten Rückständen. Einzelheiten `S3d-v4/auswertung.md`. A23 → Endlauf.
 - **V7 entschieden (E3.64, Matthias 22.12.2026, 18:43): A** – Frische der Vielspieler bleibt, Ziel neu 85–88 / 82–85 / 81–84 %.
 - **V9 entschieden (E3.65, Matthias 22.12.2026, 19:10):** Zu-null L1 und Eiszeit der Topstürmer L1 angenommen; Topscorer/Torjäger L3 (und L2) → Schicht 4/5 (O-83); Gehaltsrahmen → 5; Personalkosten L2/L3 → 5/6; Auslastung, Konto L2, Verlust L3 → 6; Stärke-Drift → 7. Neue Mechanismen A40, A41, A46–A49 ohne Ziel. S1–S7 mit Schicht im Backlog (O-92 bis O-96, B-35, A-77).
-- V8, M1: warten auf Entscheidung, einzeln nacheinander.
+- **M1 entschieden und gebaut (E3.66, S3-37, Matthias 22.12.2026):** Fans messen am Ziel nach Kaderstärke, der Vorstand am vereinbarten. Kein neuer Lauf: KI-Vereine verschieben das Ziel nie, Fingerabdruck gleich, 728 Tests grün.
+- V8: wartet auf Entscheidung.
 

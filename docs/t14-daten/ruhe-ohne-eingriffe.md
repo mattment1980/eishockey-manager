@@ -302,3 +302,7 @@ Bleibt so, Ziel neu je Liga 85–88 / 82–85 / 81–84 % (vorher 80–82 für a
 ## E3.65 Restliche Zeilen (Matthias 22.12.2026, 19:10)
 
 Sammelentscheidung zu V9: Zuordnung in `schicht3-freigabe-pruefung.md` Abschnitt 10. Wichtigster Verweis: Der schlechter ausgeschöpfte Gehaltsrahmen (78 / 85 / 80 %) ist vermutlich eine Folge von S3-18; Schicht 5 und 6 müssen das lösen, sonst wird Liga 1 wirtschaftlich zu leicht.
+
+## E3.66 Fans messen an der Kaderstärke (M1, Matthias 22.12.2026)
+
+Das Paket „Konsolidierung“ senkte auch den Maßstab der Fans (bis +15 Mitte bei gleichem Platz, jedes Jahr wiederholbar). Jetzt gilt für die Fans das Ziel nach Kaderstärke ohne Verschiebung, für den Vorstand das vereinbarte (S3-37). Verworfen: so lassen; einmaliger Abzug bei den Fans. **Nicht geprüft:** Wirkung auf einen Manager mit „Angriff“ (die Fans erwarten nicht mehr als die Kaderstärke), nur am Code beurteilt.

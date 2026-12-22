@@ -77,6 +77,7 @@ Stand 22.12.2026, Zweig `t14-runde`, **nicht online**. Jede Zeile ist eine eigen
 | **S3-34** | Gehaltsetat: zeigt, was der Vorstand bewilligt hat, und rechnet es nicht als Überziehung | S3-18 | `dfbafe1` |
 | **S3-35** | Erklärtexte zu Note, Form, Moral, Kapitän, Trainerwechsel | S3-01, S3-04, S3-09, S3-24, S3-27 | `3648de3` |
 | **S3-36** | Bildausschnitt bei schweren Ereignissen: Köpfe nicht mehr abgeschnitten | S3-30b | `17d5b2b` |
+| **S3-37** | Die Fans messen am Saisonziel, das zur Kaderstärke passt, auch wenn der Manager das Ziel mit dem Vorstand verschoben hat (Regel, nicht nur Anzeige; betrifft nur den Manager) | S3-23 | `231af76` |
 
 ## G  Schon früher in Schicht 3 fest eingebaut
 
