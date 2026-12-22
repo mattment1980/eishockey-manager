@@ -134,22 +134,22 @@ export const SQUAD = {
    * Vorplanung (E3.45 A): Anteil des geschätzten Rahmens der nächsten Saison, den die KI vor dem Sommer bindet, je Stufe der Absicherung
    * (fest · normal · flexibel); der Rest wird im Sommer mit dem echten Rahmen vergeben. 1 = kein Puffer. Spanne 0,75–1
    */
-  PRE_SHARE: [1, 1, 1] as number[],
+  PRE_SHARE: [0.95, 0.9, 0.85] as number[],
   /**
    * Gehalt bei Abstieg (E3.45 B): Kürzung laut Klausel, die die KI in Verträgen über die laufende Saison hinaus vereinbart, je Stufe der
    * Absicherung; der Spieler verlangt dafür einen Ausgleich (`clauseValue`). 0 = nutzt die Klausel nicht. Spanne 0–0,3
    */
-  RELEGATION_CUT: [0, 0, 0] as number[],
+  RELEGATION_CUT: [0.1, 0.2, 0.3] as number[],
   /**
    * Der Rahmen gilt auch für die Mindestbesetzung der neuen Saison (E3.50): In der Vorplanung kauft die KI ihre ersten Plätze nur, wenn für jeden
    * weiteren offenen Pflichtplatz SLOT_RESERVE × Durchschnittsanteil übrig bleibt; beim Auffüllen im Saisonwechsel gilt der erwartete Rahmen der
    * neuen Liga statt des alten. Was dann fehlt, füllen Nachwuchsspieler. false = Pflichtplätze ohne Preisgrenze, Auffüllen mit dem alten Rahmen.
    * In der laufenden Saison bleibt Ersatz unter der Mindestbesetzung immer erlaubt (P-09 E40h). Spanne SLOT_RESERVE 0,3–1
    */
-  FRAME_FOR_MIN: false,
+  FRAME_FOR_MIN: true,
   SLOT_RESERVE: 0.6,
   /** Klauseln „Gehalt bei Auf-/Abstieg“ gelten auch für Verträge, die vor dem Saisonwechsel für die neue Saison geschlossen wurden (E3.45 B); false = nur für laufende */
-  LEVEL_PAY_NEXT: false,
+  LEVEL_PAY_NEXT: true,
   /** Kaderbreite: Zuschlag auf das Soll (F, D) je Stufe; Mindestbesetzung bei Stufe 0 */
   DEPTH_EXTRA: [0, 0, 1] as number[],
   /** Antrag „sportliche Chance“: Platz höchstens so weit vom Zielplatz der nächsten Stufe; Kandidat mindestens so viel besser als der Schwächste */

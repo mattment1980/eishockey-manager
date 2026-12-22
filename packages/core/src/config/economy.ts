@@ -84,7 +84,7 @@ export const PLAN = {
   /** Gehaltsrahmen überzogen: Abzug je 100 % Überziehung (× Anteil), höchstens */
   TRUST_OVERSPEND: 40, TRUST_OVERSPEND_MAX: 4,
   /** Von der Vereinsführung in der Saison bewilligte Gehälter zählen nicht als Überziehung (E3.45 C); false = zählen mit */
-  APPROVED_FREE: false,
+  APPROVED_FREE: true,
 };
 
 /**
