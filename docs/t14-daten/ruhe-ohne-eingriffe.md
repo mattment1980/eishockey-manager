@@ -107,10 +107,14 @@ Reihenfolge: 1 Trainerwechsel · 2 Unruhestifter abgeben · 3 Zerstrittene im So
 - **Fehler:** KI-Vereine haben nie einen Kapitän (`matchplan.captain` leer: 0 von 54 zum Start, 0 von 14 nach einer Saison); auf dem Eis springt der Führungsstärkste ein, in Kabine und Ereignissen niemand („Kapitän schlichten lassen“ misslingt immer).
 - **Regel:** KI ernennt jeden Sommer einen Kapitän, Ersatz bei Abgang. Beziehungen des Kapitäns zählen **3-fach** (vorher 1,5; übrige Integrationsfiguren bleiben 1,5).
 - **Wahl** aus den fünf Führungsstärksten: mit 45–90 % nach Motivationswert des Cheftrainers der in der Kabine Beliebteste (nur was der Trainer sieht), sonst der, mit dem der Trainer selbst am besten auskommt.
-- **Wechsel in der Saison** (Matthias): Ausgestaltung vorgeschlagen, siehe nächste Zeile; bekannte Kosten (Moral neu +5, alt −6; Trainer ±6; zweiter Wechsel −1,5 für alle).
-- Vorschlag Claude: wie Maßnahme 2 bei Kabine unter −10 und Ruhe unter −30, höchstens einmal je Saison, vor der Trennung von einem Unruhestifter; dieselbe Trefferchance; dazu prüft ein neuer Trainer den Kapitän einmal bei Amtsantritt.
+- **Wechsel in der Saison** (Matthias, Regel bestätigt 09:22): Kosten wie vorhanden (Moral neu +5, alt −6; Trainer ±6; zweiter Wechsel −1,5 für alle). Wie Maßnahme 2 bei Kabine unter −10 und Ruhe unter −30, höchstens einmal je Saison, vor der Trennung von einem Unruhestifter; dieselbe Trefferchance; dazu prüft ein neuer Trainer den Kapitän einmal bei Amtsantritt.
 - Grundlage (Faktor 3, nach KI-Saison): Führungsstärkster −0,4, Beliebtester der fünf +1,7, Unbeliebtester −3,3 (bis −13).
 - **Im Lauf messen:** Kapitäne, die der Kabine schaden; Wechsel je Saison; Kabine je Liga (Grenze ±5).
+
+**6 Mäzen ehren – entschieden (09:22, Option B), noch nicht gebaut**
+- KI wählt beim Mäzen-Abend die Ehrung (+15, einmal je Saison) bei Ruhe unter −30 und Mäzen-Stimmung unter 60; Dinner (+6) wie bisher unter 40.
+- Grundlage: +15 ≈ +8 Ruhe; 19 % der Vereins-Saisons mit Mäzen, davon 5 % mit Krise (ohne Mäzen 9 %).
+- **Im Lauf messen:** Ehrungen je Saison, Mäzen-Stimmung in Krisen.
 
 ### Dauer von Euphorie und Krise (22.12.2026)
 - **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
