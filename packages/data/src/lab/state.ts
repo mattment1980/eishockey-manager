@@ -10,6 +10,7 @@ import {
   isFillTemp, isTemp, leagueDemand, moraleMiddle, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
 } from '@ehm/core';
 import { ZUSTAND_DEF } from './analyse.ts';
+import { measuresCollector, type MeasuresLg } from './measures.ts';
 
 /** Ergebnis eines Spiels, soweit der Sammler es braucht */
 type Res = { score: [number, number]; decidedIn: string; playerStats: { playerId: string; toi: number }[] };
@@ -28,6 +29,8 @@ export type StateLg = {
   team: { n: number; mor: number; form: number; fit: number; morHi: number; formHi: number; fitHi: number; bins: number[]; runs: number[]; tempo?: number };
   /** E3.35/E3.41 zum Saisonende je Verein: Ø Moral-Mitte der Feldspieler (`moraleMiddle`) und Stufe der Heimkabine */
   mitte?: number[]; locker?: number[];
+  /** KI-Maßnahmen und Führungsqualität (E3.52/E3.53) */
+  measures?: MeasuresLg;
   /** Frage 8: je Spiel Tagesstärke Heim − Gast (Anzeigepunkte) und Heimsieg (1/0) – Siegchance nach realer Stärke wie `pairs` nach Nennstärke */
   dayPairs?: [number, number][];
   /** A23/A28: Tagesstärke minus Nennstärke der Aufstellung je Team-Spiel (Stärkepunkte) – [Anzahl, Summe] */
@@ -153,6 +156,7 @@ export function wellBuilt(w: World, clubId: string): boolean {
 export function stateCollector(levels: number[]) {
   const S: Record<number, StateLg> = Object.fromEntries(levels.map((lv) => [lv, blank()]));
   const Z = ZUSTAND_DEF;
+  const measures = measuresCollector(levels);
   const weekly = new Map<string, { lv: number; calm: number[]; cabin: number[]; trouble: number; camp: boolean }>();
   const troubleIds: Record<number, Set<string>> = Object.fromEntries(levels.map((lv) => [lv, new Set<string>()]));
   const seq = new Map<string, { lv: number; pts: number[] }>();
@@ -170,6 +174,7 @@ export function stateCollector(levels: number[]) {
     /** Saisonstart: Zustand nach dem Sommer (A31), Rasterstufen (A35), Ruhe und „gut gebaut“ (A12) */
     seasonStart(w: World, levelOf: (id: string) => number | undefined): void {
       start = w.date;
+      measures.seasonStart(w, levelOf);
       for (const c of w.clubs) {
         const lv = levelOf(c.id);
         if (!c.matchplan || !lv || !S[lv]) continue;
@@ -252,6 +257,7 @@ export function stateCollector(levels: number[]) {
     /** nach einem Spieltag: Woche (Kabine, Ruhe, Unruhestifter, Lager), Eingespieltheit im Januar, Verletzungen im Kurzlager */
     day(before: World, after: World, levelOf: (id: string) => number | undefined): void {
       const wk = mondayOf(after.date);
+      measures.changes(before, after, levelOf);
       if (!janDone && after.date >= `${start.slice(0, 4)}-12-31`) {
         janDone = true;
         for (const lv of levels) S[lv].famPath[1] = avgFam(after, lv, levelOf);
@@ -271,6 +277,7 @@ export function stateCollector(levels: number[]) {
       }
       if (wk === lastWeek) return;
       lastWeek = wk;
+      measures.week(after, levelOf);
       for (const c of after.clubs) {
         const lv0 = levelOf(c.id);
         if (c.matchplan && lv0 && S[lv0]) {
@@ -295,6 +302,8 @@ export function stateCollector(levels: number[]) {
     /** Saisonende (vor der Sommerpause): Beziehungen, Mittel, Wechselwünsche, Lager, Vielspieler, Fangquoten; Auswertung der Wochen */
     end(w: World, levelOf: (id: string) => number | undefined): Record<number, StateLg> {
       for (const r of morRun.values()) S[r.lv]?.team.runs.push(r.best);
+      measures.end(w, levelOf);
+      for (const lv of levels) S[lv].measures = measures.out[lv];
       for (const c of w.clubs) {
         const lv = levelOf(c.id);
         if (!c.matchplan || !lv || !S[lv]) continue;

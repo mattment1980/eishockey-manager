@@ -11,6 +11,11 @@ export const ST = {
   AI_PROMO_EVERY: 8,
   /** KI-Vereine: Lichtshow zum ersten Heimspiel (OPENER), Fan-Tag mit Choreo im Derby (DERBY); beide heben die Fanstimmung. an/aus */
   AI_ACTIONS: { OPENER: true, DERBY: true },
+  /**
+   * KI-Vereine in der Krise (E3.53): Aktionen, die beim Vorstand wirken – Benefizspiel (nur bis Eskalationsstufe BENEFIT_MAX_STAGE), sonst Kindertag –
+   * bei Ruhe unter CALM, höchstens bei jedem EVERY-ten Heimspiel. CALM −101 = aus. Spannen CALM −101–0 · EVERY 2–8 · BENEFIT_MAX_STAGE 0–2
+   */
+  AI_CRISIS: { CALM: -101, EVERY: 4, BENEFIT_MAX_STAGE: 1 },
   /** üblicher Preis in der Liga je Bereich (€), wird mit dem Vereinsprofil skaliert */
   REF_PRICE: { standing: 16, seated: 25, business: 62 } as StandValues,
   PROFILE_PRICE: { corporate: 1.14, patron: 1.05, tradition: 1.0, development: 0.9, promoted: 0.86 } as Record<ClubProfile, number>,

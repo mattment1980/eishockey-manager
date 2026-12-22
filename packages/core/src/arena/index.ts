@@ -3,7 +3,7 @@ export { ACTIONS, ACTION_HOOKS, actionDef } from './stadium/actions.ts';
 export { baseDemand, baseDemandOf, fanBaseline, startFanBase } from './stadium/catchment.ts';
 export { cateringOf, cateringSwitchNow, setCateringMode, shopMonth } from './stadium/catering.ts';
 export { ST, STAND_LABEL, map } from './stadium/constants.ts';
-export { ATMOSPHERE_LABEL, type GameForecast, actionBlocked, actionFor, attendanceOutlook, homeGameForecast, placeOf } from './stadium/demand.ts';
+export { ATMOSPHERE_LABEL, type GameForecast, actionBlocked, actionFor, aiCrisisActions, attendanceOutlook, homeGameForecast, placeOf } from './stadium/demand.ts';
 export {
   beginSeasonStadium, ensureStadium, expectedHomeGame, expectedShopSeason, fanBaseChange, fansChange, learnPlanUplift,
   withStartPrices,

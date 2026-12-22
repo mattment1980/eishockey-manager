@@ -191,7 +191,10 @@ export function planAiTermine(world: World, date: string): World {
     const abend = p12On() ? 'teamabendP12' : 'teamabend'; // P-12: umgebauter Teamabend
     const advice = p12On() ? aiAdvice(w, club.id, date) : null;
     const AI = EVT.AI_P12, T = EVT.AI_TERMINE;
-    if (advice && ok(advice.id)) pick = { id: advice.id, ...(advice.option && { option: advice.option }), ...(advice.subject && { subject: advice.subject }) };
+    // E3.53: in der Krise den Mäzen ehren (einmal je Saison) – hebt seine Stimmung mehr als ein Dinner
+    const honor = p12On() && club.backer.mood < AI.HONOR.BELOW && calmOf(w, club.id) < AI.HONOR.CALM && !club.events.rules.some((x) => x.id === 'maezenGeehrt' && x.season === w.season);
+    if (honor && ok('maezenAbend')) pick = { id: 'maezenAbend', option: 'ehrung' };
+    else if (advice && ok(advice.id)) pick = { id: advice.id, ...(advice.option && { option: advice.option }), ...(advice.subject && { subject: advice.subject }) };
     else if (p12On() && (club.boardConfidence < AI.PRESS_BELOW || club.mood.fans < AI.PRESS_BELOW) && ctx.recent('pressekonferenz', AI.PRESS_GAP) === 0 && ok('pressekonferenz')) pick = { id: 'pressekonferenz' };
     else if (p12On() && club.backer.mood < AI.BACKER_BELOW && ok('maezenAbend')) pick = { id: 'maezenAbend', option: 'dinner' };
     else if (ctx.losingStreak >= T.TALK_STREAK && ok('besprechung')) pick = { id: 'besprechung', option: morale < T.TALK_SOFT_BELOW ? 'aufbauend' : 'fordernd' };

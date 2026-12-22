@@ -230,12 +230,23 @@ export const VARIANTEN: Record<string, Variante> = {
     },
   },
 
+  'ki-massnahmen': {
+    text: 'T-14 S3 Punkt 5 E3.53 – hinter p7-fans-vorstand+ruhe-grundlinie: Trainerwechsel (Saisonziel, Sommer, Stufe 2, Vertrauensvorschuss), Unruhestifter ab 2 Feinden, Kapitän × 3 und Wahl nach Können, Mäzen ehren, Aktionen für den Vorstand in der Krise. Mit ohne-eingriffe dahinter bleiben Definition der Unruhestifter und Ernennung des Kapitäns an',
+    params: {
+      'COACH_FIRE.MAX_STAGE': 2, 'COACH_FIRE.GOAL.TRUST': 40, 'COACH_FIRE.SUMMER': true, 'COACH_CHANGE.TRUST_SHARE': [0.5, 0.25],
+      'TROUBLE.ENEMIES': 2, 'TROUBLE.BOND_BELOW': 101, 'TROUBLE_RELEASE.CABIN': -10, 'TROUBLE_RELEASE.MAX_STAGE': 1, 'TROUBLE_RELEASE.PROTECT_TOP': 3,
+      'CABIN.CAPTAIN_W': 3, 'CAPTAIN_AI.ON': true, 'CAPTAIN_AI.CABIN': -10,
+      'EVT.AI_P12.HONOR.CALM': -30, 'ST.AI_CRISIS.CALM': -30,
+    },
+  },
+
   'ohne-eingriffe': {
     text: 'T-14 S3 Punkt 5: KI ohne Eingriffe in Kabine, Fans, Vorstand und Mäzen – als zweite Variante hinter p7-fans-vorstand; an bleiben Sponsorentermine, Krisengeld ab Stufe 2, Antworten auf Anlässe, Hallenbau',
     params: {
       'EVT.AI_P12.ASK_CALM': -101, 'EVT.AI_P12.ASK_CALM_COACH': -101, 'EVT.AI_P12.PRESS_BELOW': 0, 'EVT.AI_P12.BACKER_BELOW': 0,
       'EVT.AI_TERMIN_CHANCE': 0, 'EVT.AI_TERMINE.TALK_STREAK': 999, 'EVT.AI_TERMINE.EVENING_BELOW': 0, 'EVT.AI_TERMINE.AUTOGRAPH_BELOW': 0,
       'ST.AI_ACTIONS.OPENER': false, 'ST.AI_ACTIONS.DERBY': false,
+      'COACH_FIRE.GOAL.TRUST': 0, 'COACH_FIRE.SUMMER': false, 'CAPTAIN_AI.CABIN': -101, 'EVT.AI_P12.HONOR.CALM': -101, 'ST.AI_CRISIS.CALM': -101,
       'COACH_FIRE.TRUST': { patron: 0, tradition: 0, promoted: 0, corporate: 0, development: 0 },
       'TROUBLE_RELEASE.CABIN': -101, 'TROUBLE_RELEASE.ON_WISH': false, 'TROUBLE_RELEASE.NO_RENEWAL': false,
       'PSYCH_STAFF.AI_SHARE': { 1: 0, 2: 0, 3: 0, 4: 0 },

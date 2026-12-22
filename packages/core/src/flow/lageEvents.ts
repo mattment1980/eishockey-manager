@@ -13,7 +13,7 @@ import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, 
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
 import { cabinMood, hasTrait, seesRelation, troublemakers } from '../team/index.ts';
-import { releasePlayer, mayReleaseAuto } from '../club/index.ts';
+import { mayReleaseAuto, protectedTop, releasePlayer } from '../club/index.ts';
 import { leadershipMood } from '../team/index.ts';
 import {
   type EventCtx, type Outcome, type RandomDef, RANDOM_EVENTS, applyEffects, eventCtx, logEvent,
@@ -227,7 +227,7 @@ function keepSquad(world: World, clubId: string, def: RandomDef, ctx: EventCtx, 
 /** P-12 b7: Ist der Betroffene für den Staff ein Unruhestifter, gibt die KI ihn frei (die Option, die den Vertrag auflöst) */
 function releaseChoice(world: World, clubId: string, def: RandomDef, ctx: EventCtx, subs: Player[]) {
   const s = subs[0];
-  if (!s || !troublemakers(world, clubId).some((x) => x.p.id === s.id)) return null;
+  if (!s || protectedTop(world, clubId).has(s.id) || !troublemakers(world, clubId).some((x) => x.p.id === s.id)) return null;
   return def.options.find((o) => o.resolve({ ...ctx, subject: s }).effects.some((e) => e.kind === 'release')) ?? null;
 }
 

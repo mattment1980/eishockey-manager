@@ -109,7 +109,7 @@ export {
   aiUpgradeFacility, annuity, attendanceOutlook, attendanceStats, baseDemand, baseDemandOf, blockLabel, buildAt,
   cateringMode, cateringOf, cateringSwitchNow, changePrices, closedShare, dormantLevels, ensureStadium, ensureVenue,
   expectedHomeGame, expectedShopSeason, fanBaseChange, fanBaseline, fansChange, finishVenueBuilds, groundbreakingDate,
-  hasGroundbreaking, homeGameForecast, layoutBlocks, learnPlanUplift, licenceFine, licenceGrace, loanRates, logeIncome,
+  hasGroundbreaking, aiCrisisActions, homeGameForecast, layoutBlocks, learnPlanUplift, licenceFine, licenceGrace, loanRates, logeIncome,
   mothballKeys, mothballVenue, openSeats, openSiteNotices, orderVenueBuild, priceDemandFactor, pricesOf, refPrices,
   reopenFee, reopenVenue, roundPrice, seasonTicketOffer, seatsOf, sellSeasonTickets, setCateringMode, setSeasonTicketTerms,
   siteDay, sitePending, siteProgress, stadiumSignals, startFanBase, totalSeats, venueOptions, venueRental, venueShortfalls,
@@ -155,13 +155,13 @@ export {
   type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure, aiVenueSummer, aiGroundsClub, aiGroundsSummer, aiVenueWishes, answerAgent, askWaiver, calcSpread, checkContractPromises, directorReports, directorWeek, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay, marketTrendWords, matchesSearch, monthsLeft, moveSearch, offerTermination, openAgentCalls, openReports, openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease, removeSearch, reserveOf, restructureFailures, restructureStatus, scoutingRound, seasonPriceStep, stageOf, standardTerms, summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
   aiClinic, aiLoadWeek, loadBudgetFor, aiCampChoice, aiSummerCamps,
 } from './club/index.ts';
-export { aiCoachChanges, aiReleaseTroublemakers, coachSkill } from './club/index.ts';
+export { aiCoachChanges, aiCoachSummer, aiReleaseTroublemakers, coachSkill, troubleCheck } from './club/index.ts';
 export {
   type BusinessPatch, COMMANDS, COMMAND_NAMES, type CommandArgs, type CommandName, type MatchPlayer, NOT_YOURS,
   type StadiumPatch, advanceDay, advanceDays, advanceToNextEvent, beginSeason, beginSeasonFinances, closeMonth,
   closeMonthsBetween, coachPlanTests, haltCount, lineupQuestion, markTerminSeen, matchInputFor, nextMatchDay,
   openDecisions, ownsPlayer, ownsStaff, pendingCtx, playDay, playDays, playDueTests, playTest, prepareMatchday,
-  readAwayPost, resolvePending, runCommand, runWeekEvents, scheduleTest, setBusiness, setInjuryPlay,
+  aiCaptains, readAwayPost, resolvePending, runCommand, runWeekEvents, scheduleTest, setBusiness, setInjuryPlay,
   setScoutRegion, shortageFor, shortageYouth, testBlocked, testInput, testSlots, ticketPricesLocked, youngRuleFor,
 } from './flow/index.ts';
 export { PERSONNEL_FEED_EVENTS, planAiTermine, psychAdvice, rollLage, updateMoods } from './flow/index.ts';

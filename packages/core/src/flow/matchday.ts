@@ -5,11 +5,12 @@ import { loanDay, trackLoans } from '../youth/index.ts';
 import { equipmentMorale, travelMorale } from '../business/index.ts';
 import { tripOf } from '../business/index.ts';
 import { finishBuilds, expireTempUps, warnTempUpEnd } from '../academy/index.ts';
-import { finishGroundsBuilds, finishVenueBuilds } from '../arena/index.ts';
+import { aiCrisisActions, finishGroundsBuilds, finishVenueBuilds } from '../arena/index.ts';
 import { siteDay } from '../arena/index.ts';
 import { agentDay, aiClinic, aiCoachChanges, aiCoverMinimum, aiLoadWeek, aiReleaseTroublemakers } from '../club/index.ts';
 import { calmOf, damperOf, outsidePressures } from '../team/index.ts';
 import { boardAfterGames } from '../board/index.ts';
+import { aiCaptains } from './captainAi.ts';
 import { fireTrigger, gameTriggers } from './lageEvents.ts';
 import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
@@ -297,8 +298,8 @@ export function prepareDay(world: World): World {
   w = developMonths(w, w.date, date);
   // Woche: KI plant Termine, Training (einmal je Woche, am ersten Tag der Woche)
   w = planAiTermine(w, date);
-  // P-12 b7: KI-Vorstände prüfen montags ihren Cheftrainer
-  if (p12On() && mondayOf(date) === date) w = aiReleaseTroublemakers(aiCoachChanges(w, date), date);
+  // P-12 b7: KI-Vorstände prüfen montags ihren Cheftrainer; E3.53: Kapitän (vor einer Trennung), Unruhestifter, Aktion für den Vorstand
+  if (p12On() && mondayOf(date) === date) w = aiCrisisActions(aiReleaseTroublemakers(aiCaptains(aiCoachChanges(w, date), date), date), date);
   w = runTraining(w, date);
   // Genesene zurück
   w = healInjuries(w, date);

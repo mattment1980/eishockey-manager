@@ -4,6 +4,7 @@
  */
 import type { Acc, LoadLg, StreakLg, Tier } from './load.ts';
 import type { GroundsLg } from './grounds.ts';
+import { measuresReport } from './measures.ts';
 import { longPhases, shareLasting, type LongPhase, type StateLg } from './state.ts';
 import { STAT_INFO, type StatLg } from './stats.ts';
 export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg; grounds?: GroundsLg; stats?: StatLg; state?: StateLg };
@@ -783,6 +784,7 @@ export function stateReport(stands: { key: string; runs: Run[] }[]): { md: strin
     }
     md.push('');
   }
+  md.push(...measuresReport(stands));
   md.push('## Nicht geprüft', '', '- A24 Staff-Skala (O-61): Entscheidung am Haltepunkt 1 mit Daten.', '- A1–A4, A30 und A5 stehen im Bericht des Spiel-Labors (M3a), A26 in M3f.', '');
   return { md: md.join('\n'), data };
 }

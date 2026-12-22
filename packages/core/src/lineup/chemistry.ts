@@ -68,8 +68,12 @@ export function captainOf(world: World, club: Club): Player | null {
   const roster = world.players.filter((p) => playClubId(p) === club.id && p.position !== 'G');
   const chosen = club.matchplan?.captain ? roster.find((p) => p.id === club.matchplan!.captain) : null;
   if (chosen) return chosen;
-  return [...roster].sort((a, b) => b.skater.leadership + hasTrait(b, 'leader') * 40 - (a.skater.leadership + hasTrait(a, 'leader') * 40))[0] ?? null;
+  return byLeadership(roster)[0] ?? null;
 }
+
+/** Kandidaten für die Binde, Führungsstärkste zuerst (Zug „Leader“ zählt mit); Torhüter bleiben außen vor */
+export const byLeadership = (roster: Player[]): Player[] => roster.filter((p) => p.position !== 'G')
+  .sort((a, b) => b.skater.leadership + hasTrait(b, 'leader') * 40 - (a.skater.leadership + hasTrait(a, 'leader') * 40));
 
 export { CAPTAIN_PICK };
 export function chooseCaptain(world: World, clubId: string, playerId: string | null): World;

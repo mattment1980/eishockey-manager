@@ -353,6 +353,8 @@ export const FAN_FAV = { MIN_SEASONS: 3, BASE: 0.03, PERF: 0.12, HOMEGROWN: 0.05
  * nach Zahl der Entlassungen in diesem Zeitraum (1., 2., 3., 4., ab 5.) – Ruf als Trainerschleuder; Motivationsschub „Neuer Besen“ (Moral-Stoß, flüchtig)
  * je Wechsel, ab dem dritten umgekehrt. Spieler mit Beziehung ab CLOSE zum alten Trainer bekommen keinen Schub. Feuerwehrmann × FIRE.
  * Neuer Trainer sieht die Kabine in den ersten SEE_WEEKS Wochen schlechter (Sichtbarkeitshürde + SEE_PENALTY).
+ * TRUST_SHARE (E3.53): Vertrauensvorschuss des Vorstands für den neuen Trainer – Anteil des Wegs zur Mitte (`BOARD_T14.SUMMER_MID`) nach Zahl der
+ * Entlassungen in YEARS Jahren (1., 2., danach 0); ersetzt ACT_BOARD. Alle 0 = aus. Spanne je 0–1
  */
 export const COACH_CHANGE = {
   YEARS: 3,
@@ -363,5 +365,6 @@ export const COACH_CHANGE = {
   SEE_WEEKS: 6, SEE_PENALTY: 20,
   /** Wechsel in der Krise (Vorstandsvertrauen unter CRISIS): Vorstand/Fans werten das als Handeln; zweiter Wechsel in einer Saison: Chaos */
   CRISIS: 40, ACT_BOARD: 3, ACT_FANS: 2, CHAOS_BOARD: -3,
+  TRUST_SHARE: [0, 0],
 };
 

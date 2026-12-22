@@ -1,0 +1,175 @@
+/** KI-Maßnahmen gegen die Krise (T-14 E3.53): Trainerwechsel, Unruhestifter, Kapitän, Mäzen, Aktionen für den Vorstand */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Club, World } from '@ehm/schema';
+import {
+  CONFIG, addDays, aiCaptains, aiCoachChanges, aiCoachSummer, aiCrisisActions, aiReleaseTroublemakers, cabinMood, calmOf, compOf, fixturesOfClub, mondayOf, overall, pairKey, planAiTermine,
+  runWeekEvents, squadOf, troubleCheck, troublemakers,
+} from '@ehm/core';
+import { LAB } from '@ehm/data';
+import { startWorld } from './fixtures.ts';
+
+let undo: (() => void)[] = [];
+const params = (p: Record<string, unknown>) => undo.push(LAB.applyParams(p as never));
+beforeEach(() => params(LAB.VARIANTEN['ki-massnahmen'].params));
+afterEach(() => { for (const u of undo.reverse()) u(); undo = []; });
+
+const setClub = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
+const get = (w: World, id: string) => w.clubs.find((c) => c.id === id)!;
+const headOf = (w: World, id: string) => w.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === id)!;
+/** Welt, ein KI-Verein (nicht Mäzen, falls nicht verlangt) mit Geld und gleichwertigem freien Trainer */
+function setup(pick: (c: Club) => boolean = () => true) {
+  const w0 = startWorld(2026, { singleLeague: true });
+  const club = w0.clubs.find((c) => c.controller.type === 'ai' && c.matchplan && pick(c))!;
+  const old = headOf(w0, club.id);
+  const twin = { ...old, id: 'coach-twin', lastName: 'Nachfolger', contract: null };
+  const w = setClub({ ...w0, staff: [...w0.staff.filter((s) => s.role !== 'headCoach' || s.contract), twin] }, club.id, (c) => ({ ...c, finances: { ...c.finances, balance: 5_000_000 } }));
+  return { w, id: club.id, old };
+}
+/** Die ersten `n` Spiele des Vereins sind gespielt, die letzten `lost` davon verloren, die davor gewonnen oder (`allLost`) verloren */
+function played(w: World, id: string, n: number, lost: number, allLost = false): { w: World; date: string } {
+  const comp = compOf(w, id)!;
+  const mine = comp.fixtures.filter((f) => f.stage === 'regular' && (f.home === id || f.away === id)).sort((a, b) => a.date.localeCompare(b.date));
+  const res = new Map(mine.slice(0, n).map((f, i) => { const win = !allLost && i < n - lost; return [f.id, { score: ((f.home === id) === win ? [4, 1] : [1, 4]) as [number, number], decidedIn: i === n - lost - 1 && allLost ? 'OT' as const : 'REG' as const, shots: [20, 30] as [number, number] }]; }));
+  const date = mondayOf(addDays(mine[n - 1].date, 7));
+  return { w: { ...w, date, competitions: w.competitions.map((c) => (c === comp ? { ...c, fixtures: c.fixtures.map((f) => (res.has(f.id) ? { ...f, result: res.get(f.id)! } : f)) } : c)) }, date };
+}
+/** alle Paare des Kaders auf eine Beziehung setzen (Abweichung vom Basiswert), dazu Vorstand und Fans am Boden */
+function crisis(w: World, id: string, rel: number): World {
+  const sq = squadOf(w, id), relations = { ...w.relations };
+  for (let i = 0; i < sq.length; i++) for (let j = i + 1; j < sq.length; j++) relations[pairKey(sq[i].id, sq[j].id)] = rel;
+  return setClub({ ...w, relations }, id, (c) => ({ ...c, boardConfidence: 15, mood: { ...c.mood, fans: 15 }, lead: { ...c.lead!, stage: 0, planEnd: 50_000_000, lower: 0 } }));
+}
+
+describe('Trainerwechsel', () => {
+  it('Saisonziel verfehlt: 2 Niederlagen in Folge ab Spiel 15, nur unter Vertrauen 40', () => {
+    const { w, id, old } = setup();
+    const p = played(w, id, 16, 2, true);
+    const at = (trust: number, goal: Club['seasonGoal'] = 'survival') => aiCoachChanges(setClub(p.w, id, (c) => ({ ...c, boardConfidence: trust, seasonGoal: goal })), p.date);
+    const out = at(39);
+    expect(headOf(out, id).id).toBe('coach-twin');
+    expect(get(out, id).events.done.at(-1)).toMatchObject({ id: 'trainerWechsel', option: 'ziel' });
+    expect(headOf(at(41), id).id).toBe(old.id);
+    const early = played(w, id, 14, 2, true);
+    expect(headOf(aiCoachChanges(setClub(early.w, id, (c) => ({ ...c, boardConfidence: 39, seasonGoal: 'survival' })), early.date), id).id).toBe(old.id);
+    params({ 'COACH_FIRE.GOAL.TRUST': 0 });
+    expect(headOf(at(39, 'title'), id).id).toBe(old.id);
+  });
+
+  it('Sommer: unter der Geduld des Vorstands, auch in Eskalationsstufe 2; ohne Schalter nie', () => {
+    const { w, id, old } = setup((c) => c.profile !== 'patron' && !!c.lead);
+    const low = setClub(w, id, (c) => ({ ...c, boardConfidence: 10, lead: { ...c.lead!, stage: 2 } }));
+    expect(headOf(aiCoachSummer(low, w.date), id).id).toBe('coach-twin');
+    expect(headOf(aiCoachSummer(setClub(low, id, (c) => ({ ...c, lead: { ...c.lead!, stage: 3 } })), w.date), id).id).toBe(old.id);
+    expect(headOf(aiCoachSummer(setClub(low, id, (c) => ({ ...c, boardConfidence: 45 })), w.date), id).id).toBe(old.id);
+    params({ 'COACH_FIRE.SUMMER': false });
+    expect(headOf(aiCoachSummer(low, w.date), id).id).toBe(old.id);
+  });
+
+  it('Vertrauensvorschuss: halber Weg zu 60, zweiter Wechsel in drei Jahren ein Viertel, danach nichts – auch nach einem Sommerwechsel', () => {
+    const { w, id } = setup();
+    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.ON': false }); // keine anderen Ereignisse in der Woche
+    const monday = mondayOf(addDays(fixturesOfClub(w, id)[0].date, 7));
+    const after = (changes: number, since: number) => {
+      const dates = [-900, -600, 0].slice(3 - changes).map((d) => addDays(monday, d - since));
+      const x = setClub(w, id, (c) => ({ ...c, boardConfidence: 20, events: { ...c.events, week: null, coaching: { changes: dates, since: addDays(monday, -since), prev: null } } }));
+      const out = get(runWeekEvents(x, monday), id);
+      expect(out.events.done.some((d) => d.id === 'neuerBesen')).toBe(true);
+      return out.boardConfidence;
+    };
+    for (const since of [2, 100]) expect([1, 2, 3].map((n) => after(n, since))).toEqual([40, 30, 20]);
+  });
+});
+
+describe('Unruhestifter und Kapitän', () => {
+  it('zwei Feinde reichen; die drei Besten bleiben, Stufe 2 und Geld verhindern die Trennung', () => {
+    const { w, id } = setup((c) => !!c.lead);
+    const head = headOf(w, id);
+    const base = crisis(w, id, -150);
+    const best = [...squadOf(w, id)].sort((a, b) => overall(b) - overall(a)).slice(0, 3).map((p) => p.id);
+    const seen = (ids: string[]) => ({ ...base, relations: { ...base.relations, ...Object.fromEntries(ids.map((x) => [pairKey(x, head.id), 150])) } });
+    const all = seen(squadOf(w, id).map((p) => p.id));
+    expect(calmOf(all, id)).toBeLessThan(-30);
+    const r = troubleCheck(all, get(all, id), all.date);
+    expect(r && 'release' in r && !best.includes(r.release.id)).toBe(true);
+    const out = aiReleaseTroublemakers(all, all.date);
+    expect(best.every((x) => squadOf(out, id).some((p) => p.id === x))).toBe(true);
+    expect(squadOf(out, id).length).toBe(squadOf(all, id).length - 1);
+    const check = (f: (c: Club) => Club) => { const x = setClub(all, id, f); return troubleCheck(x, get(x, id), x.date); };
+    expect(check((c) => ({ ...c, lead: { ...c.lead!, stage: 2 } }))).toEqual({ blocked: 'stage' });
+    expect(check((c) => ({ ...c, lead: { ...c.lead!, planEnd: 0, lower: 0 } }))).toEqual({ blocked: 'money' });
+    // genau zwei Feindschaften
+    const sq = squadOf(w, id), two = { ...w, relations: { ...w.relations, [pairKey(sq[0].id, sq[1].id)]: -200, [pairKey(sq[0].id, sq[2].id)]: -200, [pairKey(sq[0].id, head.id)]: 150 } };
+    expect(troublemakers(two, id).map((x) => x.p.id)).toContain(sq[0].id);
+  });
+
+  it('jeder KI-Verein bekommt einen Kapitän; seine Beziehungen zählen dreifach', () => {
+    const w = aiCaptains(startWorld(2026, { singleLeague: true }), '2026-09-14');
+    const ai = w.clubs.filter((c) => c.matchplan && c.controller.type === 'ai');
+    expect(ai.every((c) => squadOf(w, c.id).some((p) => p.id === c.matchplan!.captain && p.position !== 'G'))).toBe(true);
+    const c = ai[0], cap = c.matchplan!.captain!;
+    const rel = { ...w.relations }; for (const p of squadOf(w, c.id)) if (p.id !== cap) rel[pairKey(p.id, cap)] = -120;
+    const bad = { ...w, relations: rel }, at = (W: number) => { params({ 'CABIN.CAPTAIN_W': W }); return cabinMood(bad, c.id); };
+    expect(at(3)).toBeLessThan(at(1.5));
+  });
+
+  it('Krise: höchstens einmal je Saison ein neuer Kapitän, ohne Krise bleibt er', () => {
+    const { w, id } = setup((c) => !!c.lead);
+    const p = played(w, id, 12, 3);
+    params({ 'EVT.PSY.ADVICE_MIN': 1, 'EVT.PSY.ADVICE_MAX': 1 });
+    const named = aiCaptains(p.w, p.date), cap = get(named, id).matchplan!.captain!;
+    expect(get(aiCaptains(named, p.date), id).matchplan!.captain).toBe(cap);
+    const head = headOf(w, id), sq = squadOf(w, id);
+    const c0 = crisis(named, id, -45), rel = { ...c0.relations };
+    for (const q of sq) { rel[pairKey(q.id, head.id)] = 150; if (q.id !== cap) rel[pairKey(q.id, cap)] = -200; }
+    const out = aiCaptains({ ...c0, relations: rel }, p.date), next = get(out, id);
+    expect(next.matchplan!.captain).not.toBe(cap);
+    expect(next.events.done.filter((d) => d.id === 'kapitaenWechsel').length).toBe(1);
+    const nc = next.matchplan!.captain!, rel2 = { ...out.relations }; for (const q of sq) if (q.id !== nc) rel2[pairKey(q.id, nc)] = -250;
+    expect(get(aiCaptains({ ...out, relations: rel2 }, addDays(p.date, 7)), id).matchplan!.captain).toBe(nc);
+  });
+});
+
+describe('Mäzen und Aktionen für den Vorstand', () => {
+  it('ehrt den Mäzen nur in der Krise und nur einmal je Saison', () => {
+    const { w, id } = setup((c) => c.profile === 'patron' && !c.backer.gone && !!c.lead);
+    const date = mondayOf(addDays(fixturesOfClub(w, id)[0].date, 14));
+    const c = setClub(crisis(w, id, -60), id, (x) => ({ ...x, backer: { ...x.backer, mood: 50 }, events: { ...x.events, week: null, plan: [] } }));
+    expect(calmOf(c, id)).toBeLessThan(-30);
+    expect(get(planAiTermine(c, date), id).events.plan).toMatchObject([{ id: 'maezenAbend', option: 'ehrung' }]);
+    const again = setClub(c, id, (x) => ({ ...x, events: { ...x.events, rules: [{ id: 'maezenGeehrt', season: w.season }] } }));
+    expect(get(planAiTermine(again, date), id).events.plan[0]?.option).not.toBe('ehrung');
+    const calm = setClub(c, id, (x) => ({ ...x, boardConfidence: 70, mood: { ...x.mood, fans: 60 } }));
+    expect(get(planAiTermine({ ...calm, relations: w.relations }, date), id).events.plan[0]?.option).not.toBe('ehrung');
+  });
+
+  it('Benefizspiel in der Krise, ab Stufe 2 Kindertag, höchstens jedes vierte Heimspiel', () => {
+    const { w, id } = setup((c) => !!c.lead);
+    const c = crisis(w, id, -60);
+    const homes = fixturesOfClub(w, id).filter((f) => f.home === id && f.stage === 'regular');
+    // ein Heimspiel ohne Derby, das erste seiner Woche und nicht der Auftakt
+    const home = homes.find((f, i) => i > 0 && !get(w, id).rivals.includes(f.away) && mondayOf(homes[i - 1].date) !== mondayOf(f.date))!;
+    const date = mondayOf(home.date);
+    const acts = (x: World) => Object.values(get(aiCrisisActions(x, date), id).stadium.actions);
+    expect(acts(c)).toEqual(['benefiz']);
+    expect(acts(setClub(c, id, (x) => ({ ...x, lead: { ...x.lead!, stage: 2 } })))).toEqual(['kindertag']);
+    const g = (actionId: string | null) => ({ actionId }) as Club['stadium']['games'][number];
+    expect(acts(setClub(c, id, (x) => ({ ...x, stadium: { ...x.stadium, games: [g('benefiz'), g(null), g(null)] } })))).toEqual([]);
+    expect(acts(w)).toEqual([]);
+  });
+});
+
+describe('Messung', () => {
+  it('Führungsdrittel und Zähler stehen im Bericht', () => {
+    const w = aiCaptains(startWorld(2026, { singleLeague: true }), '2026-09-14');
+    const season = () => {
+      const m = LAB.measuresCollector([1]); m.seasonStart(w, () => 1);
+      for (let i = 0; i < 8; i++) m.week(w, () => 1);
+      m.end(w, () => 1);
+      const ids = w.clubs.filter((c) => c.matchplan).map((c) => c.id);
+      return { leagues: [{ lv: 1, teams: ids.length, state: { calm: { start: Object.fromEntries(ids.map((id) => [id, 0])), weeks: Object.fromEntries(ids.map((id, i) => [id, Array(8).fill(i === 0 ? -50 : i === 1 ? 50 : 0)])) }, measures: m.out[1] } }] };
+    };
+    const md = LAB.measuresReport([{ key: 'x', runs: [{ data: [season(), season(), season()] }] as never }]).join('\n');
+    expect(md).toContain('| 1 | gut |'); expect(md).toContain('Trainerwechsel: Sommer'); expect(md).toMatch(/erholt/);
+    expect(CONFIG.CABIN.CAPTAIN_W).toBe(3);
+  });
+});

@@ -5,10 +5,11 @@
  */
 import { INPUT_MSG, type Refused, isNum, refuseInput } from '../base/index.ts';
 import type { Matchplan, World } from '@ehm/schema';
+import { BOARD_T14, COACH_FIRE } from '../config/board.ts';
 import { COACH_CHANGE } from '../config/market.ts';
 import { EVT } from '../config/events.ts';
 
-import { clubOf, daysBetween, p12On, squadOf, staffOfClub, updateClub } from '../base/index.ts';
+import { clubOf, daysBetween, fixturesOfClub, p12On, squadOf, staffOfClub, updateClub } from '../base/index.ts';
 import { relationOf } from '../team/index.ts';
 import { matchplanError } from '../lineup/index.ts';
 import { applyEffects, logEvent, type Effect } from '../effects/index.ts';
@@ -52,7 +53,10 @@ export function liftSuspension(world: World, clubId: string, playerId: string): 
 export function newCoachWeek(world: World, clubId: string, date: string): World {
   const club = clubOf(world, clubId);
   const co = club?.events.coaching;
-  if (!club || !co?.since || !co.changes.length || daysBetween(co.since, date) > 7) return world;
+  if (!club || !co?.since || !co.changes.length) return world;
+  // E3.53: Wechsel im Sommer – wirkt in der ersten Woche der Saison, solange unter dem neuen Trainer noch kein Spiel war
+  const summer = COACH_FIRE.SUMMER && !fixturesOfClub(world, clubId).some((f) => f.result && f.date >= co.since!);
+  if (daysBetween(co.since, date) > 7 && !summer) return world;
   if (club.events.done.some((d) => d.id === 'neuerBesen' && d.date >= co.since!)) return world;
   const head = staffOfClub(world, clubId).find((s) => s.role === 'headCoach');
   const prev = world.staff.find((s) => s.id === co.prev);
@@ -64,7 +68,11 @@ export function newCoachWeek(world: World, clubId: string, date: string): World 
   let w: World = { ...world, players: world.players.map((p) => (squadOf(world, clubId).some((q) => q.id === p.id) && !close.has(p.id)
     ? { ...p, condition: { ...p.condition, morale: Math.max(0, Math.min(100, p.condition.morale + boost)) } } : p)) };
   const thisSeason = co.changes.filter((d) => daysBetween(d, date) < 300).length;
-  w = updateClub(w, clubId, (c) => thisSeason >= 2
+  // E3.53: Vertrauensvorschuss statt fester Punkte – Anteil des Wegs zur Mitte nach Zahl der Entlassungen
+  const share = COACH_CHANGE.TRUST_SHARE.some((x) => x > 0) ? COACH_CHANGE.TRUST_SHARE[n - 1] ?? 0 : null;
+  if (share !== null && thisSeason < 2) w = updateClub(w, clubId, (c) => ({ ...c, boardConfidence: Math.round((c.boardConfidence + Math.max(0, BOARD_T14.SUMMER_MID - c.boardConfidence) * share) * 10) / 10,
+    mood: { ...c.mood, fans: c.boardConfidence < COACH_CHANGE.CRISIS ? Math.min(100, c.mood.fans + COACH_CHANGE.ACT_FANS) : c.mood.fans } }));
+  else w = updateClub(w, clubId, (c) => thisSeason >= 2
     ? { ...c, boardConfidence: Math.max(0, c.boardConfidence + COACH_CHANGE.CHAOS_BOARD) }
     : c.boardConfidence < COACH_CHANGE.CRISIS
       ? { ...c, boardConfidence: Math.min(100, c.boardConfidence + COACH_CHANGE.ACT_BOARD), mood: { ...c.mood, fans: Math.min(100, c.mood.fans + COACH_CHANGE.ACT_FANS) } }
@@ -82,6 +90,12 @@ export function setMatchplanP12(world: World, clubId: string, plan: Matchplan): 
   const error = matchplanError(world, clubId, plan);
   if (error) return { world, error };
   return { world: applyMatchplan(world, clubId, plan) };
+}
+
+/** Kapitän wechseln (KI, E3.53): dieselben Wirkungen wie beim Manager */
+export function changeCaptain(world: World, clubId: string, playerId: string): World {
+  const plan = clubOf(world, clubId)?.matchplan;
+  return plan ? applyMatchplan(world, clubId, { ...plan, captain: playerId }) : world;
 }
 
 function applyMatchplan(world: World, clubId: string, plan: Matchplan): World {

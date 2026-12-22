@@ -1,6 +1,6 @@
 /** Bereich `lineup`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
 export {
-  CHEM_START, captainOf, chooseCaptain, climateIssues, pruneChemistry, seedChemistry, teamClimate,
+  CHEM_START, byLeadership, captainOf, chooseCaptain, climateIssues, pruneChemistry, seedChemistry, teamClimate,
   unitChemistry, updateAfterGames, idleWeekMorale,
 } from './chemistry.ts';
 export {

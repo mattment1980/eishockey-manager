@@ -98,6 +98,8 @@ export const CABIN = {
   DISLIKE_W: 2, ENEMY_W: 4,
   /** Integrationsfigur: Spieler mit mindestens HUB_FRIENDS Beziehungen ab REL.FRIEND; alle seine Paare zählen HUB_W-fach. Spanne HUB_FRIENDS 3–10, HUB_W 1–3 */
   HUB_FRIENDS: 6, HUB_W: 1.5,
+  /** Kapitän: seine Paare zählen CAPTAIN_W-fach (mindestens wie eine Integrationsfigur, wenn er eine ist; E3.53). Spanne 1–5 */
+  CAPTAIN_W: 1.5,
   /**
    * Lager (O-54, Matthias 14.12.2026): zwei Wortführer mit Beziehung höchstens REL.DISLIKE; Anhänger ist, wer zum Wortführer mindestens
    * CAMP_FOLLOW hat und ihn um mindestens CAMP_GAP lieber mag als den anderen (keine Freundschaft nötig – Abneigung trifft meist Einzelgänger).
@@ -110,3 +112,11 @@ export const CABIN = {
 
 /** P-12 b7 Unruhestifter (Matthias 14.12.2026): mindestens ENEMIES Feindschaften im Kader (Beziehung ≤ REL.ENEMY, nur was der Staff sieht) und Bindung unter BOND_BELOW. Spannen 2–5 / 20–60 */
 export const TROUBLE = { ENEMIES: 3, BOND_BELOW: 40 };
+
+/**
+ * Kapitän der KI (E3.53): Jeder KI-Verein bestimmt einen Kapitän aus den POOL Führungsstärksten. Mit der Trefferchance des Cheftrainers
+ * (`EVT.PSY.ADVICE_MIN` … `ADVICE_MAX` nach seiner Motivation) den in der Kabine Beliebtesten – nur Beziehungen, die er sieht –, sonst den, mit dem
+ * er selbst am besten auskommt. Zum Saisonstart und wenn ein neuer Trainer die Kabine kennt, löst er einen zerstrittenen Kapitän ab; in der Krise
+ * (Kabine unter CABIN und Ruhe unter CALM) höchstens einmal je Saison. CABIN −101 = kein Wechsel in der Krise. Spannen POOL 3–8 · CABIN −40–0 · CALM −50–−10
+ */
+export const CAPTAIN_AI = { ON: false, POOL: 5, CABIN: -10, CALM: -30, START_GAMES: 3 };
