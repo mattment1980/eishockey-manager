@@ -123,10 +123,12 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | ✓ E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | **entschieden (E4.8, 22.12.2026):** 40–60 % erreichen ihr Ziel; 5–15 % unter Vertrauen 35 am Saisonende; Chancen-Tabelle auf Rang 1–4 höchstens 5 Prozentpunkte neben der Messung |
 | ✓ E7 | Zeilen ohne Ziel | A10, A19, B1 (Gleichstand), B2 (Serienlänge), B12 | **entschieden (E4.9, 22.12.2026):** ohne Ziel, nur Plausibilität |
 
-## F Werkzeuge vor dem ersten Lauf (nach den Entscheidungen)
+## F Werkzeuge (Schritt 2, 22.12.2026, gebaut auf `t14-runde`, nicht auf `main`)
 
-- Nur Auswertung (R): A4, A6, A8, A9, A11a, A13, A16, A17, A19, A25, A27; Korrektur C1 und C5. **Liegen die Rohdaten von Lauf 4 noch auf dem Laptop, gibt es diese Werte ohne neuen Lauf** (`scripts/t14/bericht-neu.ts`; noch nicht nachgesehen).
-- Neue Messfühler (F): A21 (Lizenz verweigert mit Grund), A22 (Strafen der Halle).
-- Standbild (S): A12, Teil von A15.
+- **Gebaut:** Bänder in `lab/analyse.ts`; Messfühler `lab/league.ts`; Bericht `schicht4.md` je Lauf mit allen Zeilen A1–A27 außer den unten genannten. C1 (Liga 3 je Staffel) und C5 (ohne Saison 1) erledigt. Reiner Umbau, Fingerabdruck gleich.
+- **Geprüft** mit Tests an der vorgerechneten Testsaison und an Kunstdaten. **Noch nicht** in einem echten Welt-Lauf gelaufen – kurzer Funktionslauf vor dem ersten Lauf nötig.
+- **Definitionen:** Niederlagenserie nur Hauptrunde, jede Niederlage zählt (auch n. V.). Playoff-Serien Liga 3 ab Achtelfinale, gleicher Platz in Nord und Süd zählt nicht. „Hauptrunden-Erster“ in Liga 3 = Erster einer Staffel (zwei Anwärter, Wert daher eher höher als in Liga 2). „Verschiedene Meister“ über Fenster von zehn gezählten Saisons, braucht also 11 Saisons. Saisonziel erreicht = Sportnote der Saisonbilanz mindestens „okay“. Hallenstrafe schließt die Gästekabine ein.
+- **Aus Lauf 4 ohne neuen Lauf:** `scripts/t14/bericht-neu.ts` bildet Liga 1 und 2 nach (Tabelle, Schlusslicht, Serien, Meister ohne Aufstieg; Niederlagenserie dort einschließlich Playoffs). Nicht nachholbar: Liga 3 je Staffel, Lizenzgründe, Hallenstrafen, Saisonziel, Prämienchancen. Rohdaten auf dem Laptop: noch nicht nachgesehen.
+- **Ohne Messfühler:** A20, A24 (stehen in `ziele.md` und `p23.md`), A10 (`schicht3.md`), A15 „erste Reihe gegen den Rest“ (Standbild), A28–A31 (Tests am Code, Schritt 5).
 
 **Nicht recherchiert:** Oberliga, Länge der Serien, Lizenzverweigerungen und Insolvenzen in DEL/DEL2, Tie-Break-Regeln.
