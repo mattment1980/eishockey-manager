@@ -116,6 +116,9 @@ Reihenfolge: 1 Trainerwechsel · 2 Unruhestifter abgeben · 3 Zerstrittene im So
 - Grundlage: +15 ≈ +8 Ruhe; 19 % der Vereins-Saisons mit Mäzen, davon 5 % mit Krise (ohne Mäzen 9 %).
 - **Im Lauf messen:** Ehrungen je Saison, Mäzen-Stimmung in Krisen.
 
+**7 „Spiel der Saison“ – entschieden (09:24): bleibt dem Manager vorbehalten, die KI nutzt es nicht**
+- Form +12 für ein Spiel ≈ +0,4 Stärkepunkte (+4 bis +5 Prozentpunkte Siegchance), danach Moral −4 und Frische −5; für Krisen zu wenig.
+
 ### Dauer von Euphorie und Krise (22.12.2026)
 - **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
 - **Messung** (Laptop, Welten 11–18 × 5 Saisons, Saison 1 nicht gezählt, `t14-runde` c567420): Spielwochen über den Sommer hinweg; vorher endete jede Phase in der Auswertung am Saisonende. Die Regeln sind auf denselben Ergebnissen nachgerechnet, ohne Rückwirkung auf Moral, Form und Mäzen.
