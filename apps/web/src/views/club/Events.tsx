@@ -206,7 +206,7 @@ export function MoodKpis() {
   const { fans, sponsors } = club.mood;
   return (
     <>
-      <div className="kpi" data-tip="Fanstimmung (0–100): wirkt auf die Zuschauerzahl (bis ±10 % der Halle). Steigt mit Siegen und Fan-Aktionen."><span>Fans</span><strong>{MOOD_LABEL(fans)} ({Math.round(fans)})</strong></div>
+      <div className="kpi" data-tip="Fanstimmung (0–100): wirkt auf die Zuschauerzahl. Fans urteilen gegen die Erwartung und messen dich später in der Saison am Saisonziel. Fan-Aktionen helfen."><span>Fans</span><strong>{MOOD_LABEL(fans)} ({Math.round(fans)})</strong></div>
       <div className="kpi" data-tip="Sponsorenzufriedenheit (0–100): wirkt auf die Sponsoreneinnahmen (bis ±8 %). Folgt der Fanstimmung, steigt mit Sponsorenterminen."><span>Sponsoren</span><strong>{SPONSOR_LABEL(sponsors)} ({Math.round(sponsors)})</strong></div>
     </>
   );

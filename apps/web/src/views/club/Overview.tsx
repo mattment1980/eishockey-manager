@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { BOARD, CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, p23On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub } from '@ehm/core';
+import { BOARD, CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, p23On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub, goalMid,
+} from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
 import { SponsorsView } from './Sponsors.tsx';
@@ -20,6 +21,9 @@ import { portraitUrl } from '../../portraits.ts';
 import { PageBanner } from '../../components/Scene.tsx';
 import { useSubPage } from '../../guide.tsx';
 import { arenaPhoto, cityImage, venueBanner } from '../../images.ts';
+
+/** ab so viel Verschiebung durch das Saisonziel (E3.54) erscheint der Hinweis unter der Fanstimmung */
+const GOAL_PULL_SHOWN = 8;
 
 export function Overview({ go }: { go: (t: Tab) => void }) {
   const [mode, setMode] = useSubPage<'club' | 'finances' | 'stadium' | 'venue' | 'grounds' | 'fame' | 'sponsors' | 'location'>('overview', 'club');
@@ -81,6 +85,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
   const next = nextFixtureOf(comp, club.id);
   const played = comp.fixtures.filter((f) => f.result && (f.home === club.id || f.away === club.id)).slice(-4).reverse();
   const { fans, sponsors } = club.mood;
+  const goalPull = goalMid(world, club.id);
   const trust = club.boardConfidence;
   // P-12: Ruhe im Verein (nur mit P-12)
   const calmNow = p12On() ? calmOf(world, club.id) : 0;
@@ -108,7 +113,8 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
           ) : trust < BOARD.ULTIMATUM_BELOW ? (
             <p className="ov-alarm small"><b>Der Vorstand verliert die Geduld.</b> Bleibt das Vertrauen so niedrig, stellt er dir zur Saisonbilanz ein Ultimatum. Am meisten zählen sportliche Ergebnisse gegen das Saisonziel, danach die Finanzen.</p>
           ) : null}
-          <Meter label="Fans" value={`${MOOD_LABEL(fans)} · ${Math.round(fans)}`} pct={fans} tip="Fanstimmung (0–100): wirkt spürbar auf die Zuschauerzahl. Steigt mit Siegen und Fan-Aktionen." />
+          <Meter label="Fans" value={`${MOOD_LABEL(fans)} · ${Math.round(fans)}`} pct={fans} tip="Fanstimmung (0–100): wirkt spürbar auf die Zuschauerzahl. Fans urteilen gegen die Erwartung: Ein Sieg als Außenseiter zählt viel, eine Pleite als Favorit auch. Später in der Saison messen sie dich am Saisonziel." />
+          {Math.abs(goalPull) >= GOAL_PULL_SHOWN && <p className="muted small">{goalPull > 0 ? 'Der Tabellenplatz liegt über dem Saisonziel – das trägt die Stimmung.' : 'Der Rückstand auf das Saisonziel drückt die Stimmung der Fans.'}</p>}
           <Meter label="Sponsoren" value={`${SPONSOR_LABEL(sponsors)} · ${Math.round(sponsors)}`} pct={sponsors} tip="Sponsorenzufriedenheit (0–100): wirkt auf die Sponsoreneinnahmen. Folgt der Fanstimmung, steigt mit Sponsorenterminen." />
           {calm && (
             <div data-tour="ov-calm" className="ov-calm">
