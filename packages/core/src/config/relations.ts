@@ -59,7 +59,7 @@ export const REL = {
    * Gewichte ROLE_TOUCHY, nur der Teil über der Mitte). Gilt in jeder Liga gleich. ROLE_ON: an/aus.
    * Spannen ROLE_CLEAR 0,2–1 (0,5 → in der Startwelt 26–31 % der Nachbarpaare unklar) · ROLE 0–2 (1,0 → unklares Paar ≈ −14 gegenüber ohne, Matthias 20.12.2026) · Gewichte 0–2
    */
-  ROLE_ON: false, ROLE_CLEAR: 0.5, ROLE: 1, ROLE_TOUCHY: { ego: 1, ambition: 1 } as Partial<Record<PsycheKey, number>>,
+  ROLE_ON: true, ROLE_CLEAR: 0.5, ROLE: 1, ROLE_TOUCHY: { ego: 1, ambition: 1 } as Partial<Record<PsycheKey, number>>,
   /**
    * Spieler ↔ Cheftrainer je Spiel: − COACH_TOI je fehlender Minute Eiszeit gegen die Rolle (höchstens COACH_TOI_MAX),
    * − COACH_SCRATCH für Star/Top auf der Tribüne, + COACH_PLAY bei mindestens erwarteter Eiszeit; Spielerversteher halbiert Abzüge (× COACH_SOFT);
