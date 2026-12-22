@@ -60,3 +60,7 @@ Fans aus Ereignissen je Vereins-Saison: +18…+24 → +8…+11 (Welten 2026/2027
 
 ### Werte in den einzelnen Krisen (Frage von Matthias, 12:02; `diagnose/krisen-einzeln.txt`)
 Rohwerte, Mittel über die Wochen der Krise (Ruhe < −40, ≥ 6 Wochen). Median Fans/Vorstand/Kabine: `ki` 45/19/−7 (11 Phasen), `anlass` 43/26/−8 (21), `ohne` 46/22/−11 (33); alle Vereinswochen im Stand `anlass` 55/61/+6. Größter Druck auf die Ruhe: Vorstand in 9 von 11, 18 von 21, 29 von 33 Krisen.
+
+### Tabellenplatz am Saisonende, Siege und Niederlagen (Frage von Matthias, 12:09)
+- Lauf 3 ohne KI, Welten 2026–2029, 61 Krisen (`diagnose/krisen-platz-ende.txt`: Liga, Endplatz, von, Saisonziel, Stärkerang, Punkte je Spiel, Woche des Beginns, Dauer, Welt, Saison, Verein). L1/L2: 27 Krisen, 12 mindestens 3 Plätze hinter dem Ziel, 9 um 1–2, 6 im Soll. Platz beim Eintritt nicht gespeichert; Liga 3 zählt beide Gruppen zusammen.
+- Siege/Verlängerung/Niederlagen aus dem Baseline-Lauf (Welten 11–18, 161 Krisen, `diagnose/krisen-siege.txt`): bis zum Beginn 8,0/5,9/16,8, letzte 10 Spiele davor 1,9/1,6/5,3 (Rest: weniger als 10 Spiele), in der Krise 4,2/3,3/10,1.

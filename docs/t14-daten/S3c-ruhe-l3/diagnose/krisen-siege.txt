@@ -1,0 +1,6 @@
+161 Krisen
+1 24 vor [7.7, 6.3, 19.0] letzte10 [1.9, 1.4, 6.1] in [3.3, 3.3, 9.0] saison [12.2, 10.5, 30] alle Vereine [22.6, 13.0, 22.6]
+2 39 vor [8.3, 5.9, 17.5] letzte10 [2.0, 1.5, 5.6] in [5.4, 4.2, 12.1] saison [16.0, 11.7, 33.2] alle Vereine [23.8, 13.1, 23.8]
+3 98 vor [7.9, 5.9, 15.9] letzte10 [1.9, 1.7, 5.0] in [4.0, 3.0, 9.6] saison [13.4, 9.5, 27.3] alle Vereine [21.3, 11.7, 21.3]
+ges vor [8.0, 5.9, 16.8] l10 [1.9, 1.6, 5.3] in [4.2, 3.3, 10.1] saison [13.9, 10.2, 29.1]
+Anteil Krisen mit <=5 reg Niederl. in letzten 10: 51 134 mit positiver Bilanz Saison 16
