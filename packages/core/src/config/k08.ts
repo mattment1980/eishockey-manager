@@ -62,7 +62,7 @@ export const K08 = {
   // SHOT_BASE 0,06 → 0,055 mit MISS 0,37 → 0,33: mehr Schüsse aufs Tor bei gleichen Toren (0,057 ergab Tore 6,3), Schussquote 10,9 → ≈ 10,2 %, Fangquote → ≈ 90,2 % (T-14 E2.44)
   SHOT_BASE: 0.055, SHOT_DANGER: 0.022,
   /** Schütze gegen Torhüter (0,04–0,12; 0,07 → 0,049 als Ausgleich der Stärkekurve nach der Bedrängnis, P-26 E15); Torhüter gegen gegnerischen Torhüter (0 = aus) */
-  K_G: 0.049, K_GG: 0.0,
+  K_G: 0.1, K_GG: 0.0,
   /** Grundchance Block (0,08–0,2) und Vorbei (0,25–0,45); Block von der blauen Linie bzw. gegen Swarm ×1,4. BLOCK 0,12 → 0,135: Blocks je Team 8,4 → Ziel 9–10,5 (DEL) (T-14 E2.36) */
   BLOCK: 0.135, MISS: 0.33, BLOCK_POINT: 1.4, BLOCK_SWARM: 1.4,
   /** Schützenwahl: Exponent auf die Schusswerte (0,5–2); Passgeber schießt selbst (0–0,5); Egoist ×EGO */
