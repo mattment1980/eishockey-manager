@@ -1,0 +1,6 @@
+L 1 Punkte/Spiel je +1 Können bei gleicher Stärke -0.020 (≈ -1.1 Punkte je Saison), je +1 Stärkepunkt 0.38; Abstand zum Ziel je +1 Können +0.19 Plätze
+L 2 Punkte/Spiel je +1 Können bei gleicher Stärke 0.002 (≈ 0.1 Punkte je Saison), je +1 Stärkepunkt 0.38; Abstand zum Ziel je +1 Können +0.06 Plätze
+L 3 Punkte/Spiel je +1 Können bei gleicher Stärke 0.011 (≈ 0.5 Punkte je Saison), je +1 Stärkepunkt 0.39; Abstand zum Ziel je +1 Können +0.07 Plätze
+Konto Vorsaison % Umsatz [('-99-0', '29.5%', 'n95', 'Platz-Ziel 0.1'), ('0-10', '14.9%', 'n705', 'Platz-Ziel -0.3'), ('10-30', '4.4%', 'n1616', 'Platz-Ziel -0.6'), ('30-999', '3.9%', 'n608', 'Platz-Ziel -0.2')]
+Stufe Vorsaison [('0-1', '5.3%', 'n2513', 'Platz-Ziel -0.4'), ('1-2', '14.8%', 'n399', 'Platz-Ziel -0.4'), ('2-9', '32.1%', 'n112', 'Platz-Ziel -0.7')]
+Gehalt/Rahmen [('0-70', '6.1%', 'n509', 'Platz-Ziel 0.1'), ('70-90', '8.7%', 'n1561', 'Platz-Ziel -0.3'), ('90-100', '4.8%', 'n840', 'Platz-Ziel -0.9'), ('100-999', '18.4%', 'n114', 'Platz-Ziel -1.6')]

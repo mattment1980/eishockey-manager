@@ -251,3 +251,11 @@ Die Wirkung der Ergebnisse (E3.42) bleibt unverändert; beides läuft nebeneinan
 ### Prüflauf (kurz) und Lauf 4
 Prüflauf 1 Welt × 8 Saisons, ohne und mit KI (Laptop, 22.12. 13:19): nur ob die Mechanismen greifen, keine Bewertung der Ziele. Greifen sie, folgt Lauf 4 (8 × 8, Ja von Matthias 12:58).
 
+## E3.56 Erholung nach der Krise (Matthias 22.12.2026, 15:03) – in Variante `fans-ziel` (a9f6f06), noch nicht gerechnet
+- `BOARD_T14.SUMMER_PULL` 0,5 → 0,7: Der Vorstand geht im Sommer 70 % des Wegs zu 60, in beide Richtungen. Überschlag aus Lauf 4: Kipper starten mit Vertrauen 46 statt 37, Ruhe −19 statt −29; Euphorie über den Sommer 34 → 20 %.
+- **Neues Erholungsziel** (ersetzt „70 % der Gekippten zum Saisonstart über −10“, E3.52): **70 % der gekippten Vereine rutschen in der folgenden Saison nicht wieder in die Krise.** Lauf 4: 71 %.
+
+### Befund zur Führung (Lauf 4, `S3c-ruhe-l4/fuehrung.txt`), Entscheidung offen
+- Können von Trainer und Ratgeber: +1 Punkt bei gleicher Kaderstärke = −1,1/+0,1/+0,5 Tabellenpunkte je Saison, praktisch keine Wirkung. Zum Vergleich +1 Stärkepunkt ≈ 20 Punkte.
+- Wirtschaften (Eskalationsstufe der **Vorsaison**): Krise 5 / 15 / 32 % bei Stufe 0 / 1 / 2+.
+
