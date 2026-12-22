@@ -204,7 +204,7 @@ function TeamState() {
   const meters: [string, number, string, string][] = [
     ['Frische Ø', avg.fitness, 'good', 'Durchschnitt des Kaders – harte Einheiten und Spiele kosten Frische, Regeneration und spielfreie Tage bringen sie zurück'],
     ['Moral Ø', avg.morale, 'ice', 'Stimmung im Kader – Siege, Eiszeit, Termine und Ereignisse wirken darauf'],
-    ['Form Ø', avg.form, 'warn', 'Aktuelle Form – steigt mit guten Spielen, sinkt bei Müdigkeit und nach Verletzungen'],
+    ['Form Ø', avg.form, 'warn', 'Aktuelle Form – steigt mit besseren Leistungen als erwartet, sinkt mit schwächeren und nach Verletzungen'],
     ['Eingespieltheit', fam, 'ice', `Taktische Eingespieltheit der gewählten Systeme (${familiarityLabel(fam)}) – Taktik- und Special-Teams-Training sowie Spiele verbessern sie`],
   ];
   return (

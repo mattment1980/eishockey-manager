@@ -382,7 +382,7 @@ export function Lineup({ nav }: { nav?: ReactNode }) {
                 </select>
               </div>
               {p12On()
-                ? <p className="muted small">Der Kapitän ist eine Integrationsfigur: Seine Beziehungen zählen in der Kabine stärker, und er verstärkt den Leader-Effekt seiner Reihe. Ein Wechsel hat Folgen: Der Neue wächst daran, der bisherige Kapitän ist gekränkt – je größer sein Ego, desto mehr. Ein zweiter Wechsel in derselben Saison verunsichert die ganze Mannschaft.</p>
+                ? <p className="muted small">Der Kapitän ist eine Integrationsfigur: Seine Beziehungen zählen in der Kabine deutlich stärker als die der anderen – ein zerstrittener Kapitän schadet, und er verstärkt den Leader-Effekt seiner Reihe. Ein Wechsel hat Folgen: Der Neue wächst daran, der bisherige Kapitän ist gekränkt – je größer sein Ego, desto mehr. Ein zweiter Wechsel in derselben Saison verunsichert die ganze Mannschaft.</p>
                 : <p className="muted small">Der Kapitän zählt doppelt fürs Teamklima und verstärkt den Leader-Effekt seiner Reihe.</p>}
             </section>
 

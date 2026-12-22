@@ -69,7 +69,7 @@ export function CaptainChoice() {
     <section className="card">
       <h3>Kapitän für die neue Saison {done && <span className="tag up">gewählt</span>}</h3>
       <p className="muted small">
-        Der Kapitän zählt doppelt fürs Teamklima und verstärkt als Leader seine Reihe. Ein neuer Kapitän freut sich (Moral +{CAPTAIN_PICK.NEW}),
+        Die Beziehungen des Kapitäns zählen in der Kabine deutlich stärker als die der anderen; als Leader verstärkt er seine Reihe. Ein neuer Kapitän freut sich (Moral +{CAPTAIN_PICK.NEW}),
         ein abgesetzter ist enttäuscht ({CAPTAIN_PICK.DEPOSED}, Teamplayer {CAPTAIN_PICK.DEPOSED_TEAMPLAYER}).
         {current ? <> Bisher: <PlayerName p={current} />{leaves ? ' – verlässt den Verein.' : chosen ? '.' : ' (automatisch).'}</> : null}
       </p>
