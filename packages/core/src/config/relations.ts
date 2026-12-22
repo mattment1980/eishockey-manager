@@ -95,7 +95,7 @@ export const CABIN = {
   /** Kabinengrafik (12c, nur Anzeige): als Außenseiter gilt, wer seit mindestens OUTSIDER_DAYS im Verein ist und keinen Freund im Kader hat. Spanne 30–120 */
   OUTSIDER_DAYS: 60,
   /** Gewicht eines Paares in Abneigung (≤ REL.DISLIKE) bzw. Feindschaft (≤ REL.ENEMY); 1 = zählt wie jedes andere Paar. Höher = eine tiefe Feindschaft drückt die ganze Kabine stärker. Spanne 1–12 bzw. 1–24 (E3.24: bei 2/4 gehen Konflikte im Schnitt über ≈ 300 Paare unter) */
-  DISLIKE_W: 2, ENEMY_W: 4,
+  DISLIKE_W: 8, ENEMY_W: 16,
   /** Integrationsfigur: Spieler mit mindestens HUB_FRIENDS Beziehungen ab REL.FRIEND; alle seine Paare zählen HUB_W-fach. Spanne HUB_FRIENDS 3–10, HUB_W 1–3 */
   HUB_FRIENDS: 6, HUB_W: 1.5,
   /** Kapitän: seine Paare zählen CAPTAIN_W-fach (mindestens wie eine Integrationsfigur, wenn er eine ist; E3.53). Spanne 1–5 */
