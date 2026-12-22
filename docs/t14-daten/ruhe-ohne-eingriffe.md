@@ -306,3 +306,7 @@ Sammelentscheidung zu V9: Zuordnung in `schicht3-freigabe-pruefung.md` Abschnitt
 ## E3.66 Fans messen an der Kaderstärke (M1, Matthias 22.12.2026)
 
 Das Paket „Konsolidierung“ senkte auch den Maßstab der Fans (bis +15 Mitte bei gleichem Platz, jedes Jahr wiederholbar). Jetzt gilt für die Fans das Ziel nach Kaderstärke ohne Verschiebung, für den Vorstand das vereinbarte (S3-37). Verworfen: so lassen; einmaliger Abzug bei den Fans. **Nicht geprüft:** Wirkung auf einen Manager mit „Angriff“ (die Fans erwarten nicht mehr als die Kaderstärke), nur am Code beurteilt.
+
+## E3.67 Favoriten (V8, Matthias 22.12.2026, 19:44)
+
+Angenommen: +1 Stärkepunkt 63,2 / 62,5 / 65,1 % (Ziel 64–66), +3 83,5 / 82,3 / 86,7 % (85–88), 3+ Tore Unterschied 33,0 / 31,9 / 33,4 % (33–39). Ursache zum großen Teil der Schub „Jetzt erst recht“ (`MOOD.REACT_UP` 19, seit P-22; Messung `S3d-v4/auswertung.md`). Ist die Tabelle in Schicht 4 zu ausgeglichen, ist er der erste Hebel; er wirkt in allen Ligen, Liga 3 liegt schon oben im Band. Verworfen: jetzt auf ≈ 14 senken (geschätzt nur +0,5, neuer Lauf nötig).
