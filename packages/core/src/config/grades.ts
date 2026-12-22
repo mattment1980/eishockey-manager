@@ -86,7 +86,7 @@ export const GRADES = {
   /**
    * Note gegen die Erwartung (T-14 S3 P3, Matthias 20.12.2026): Leistungspunkte minus erwartete Leistungspunkte aus den Nennwerten.
    * Eine Note für Anzeige und Form – wer genau das Erwartete leistet, bekommt BASE; die Form ändert sich um (BASE − Note) × `COND.FORM_GRADE_K`.
-   * ON: Schalter der Variante `p3-formnote` (aus = heutige absolute Note, Form nach `FORM_EXP`).
+   * ON: an/aus (aus = absolute Note, Form nach `FORM_EXP`).
    * Erwartung Feldspieler = Σ Gewicht × Merkmal, Merkmale [1, h, h·q, h·qd, h·gap, h·own, gap]: h = Eiszeit in Stunden; q = Offensivwert − Abwehr
    * der gegnerischen Feldspieler; qd = Abwehrwert − Offensive der gegnerischen Feldspieler; own = Gesamtwert − Stärke der eigenen Mannschaft;
    * gap = Stärke eigene − gegnerische Mannschaft (alles Anzeigepunkte, Nennwerte). Torhüter: Gegentore gegen seinen Nennwert (`xgaNominal`),

@@ -50,10 +50,15 @@ export const BOARD_STREAK = { TRUST: 1, EXPECT: false };
 export const COACH_FIRE = {
   MIN_GAMES: 10, LAST_WEEKS: 4,
   TRUST: { patron: 40, tradition: 30, promoted: 30, corporate: 25, development: 20 } as Record<ClubProfile, number>,
-  LOSS_STREAK: 3, CALM: -30, PLACE_BEHIND: 3, MAX_STAGE: 1, GAP_WEEKS: 20,
+  LOSS_STREAK: 3, CALM: -30, PLACE_BEHIND: 3, GAP_WEEKS: 20,
+  /** höchste Eskalationsstufe, in der die KI wechselt. Spanne 0–2 */
+  MAX_STAGE: 1,
   BELOW: 2, ABOVE: 1,
   GOAL: { TRUST: 0, MIN_GAMES: 15, LOSS_STREAK: 2, SURVIVAL_PLACE: 13 },
-  SUMMER: false, DIRECTOR: false,
+  SUMMER: false,
+  /** Suche durch den Sportdirektor
+   *  (sonst findet die KI immer den Besten). an/aus */
+  DIRECTOR: false,
 };
 
 /** P-12 b7 Vertragsauflösung eines Unruhestifters durch die KI mitten in der Saison: Kabine unter CABIN und Ruhe unter CALM, ohne Eskalation,

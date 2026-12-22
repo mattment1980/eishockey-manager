@@ -56,7 +56,7 @@ export const REL = {
    * Unklare Rollen erzeugen Konflikte (T-14 S3 P4, Matthias 20.12.2026): je Spiel jedes benachbarte Paar auf gleicher Position in der Aufstellung
    * (C1–C2, C2–C3, C3–C4, ebenso LW, RW, LD, RD; Torhüter 1–2). Liegen beide in der Stärke auf dem Platz (Anzeigepunkte) weniger als ROLE_CLEAR
    * auseinander, ist nicht klar, wer die Nummer vor dem anderen ist: Beziehung − ROLE × (1 − Abstand / ROLE_CLEAR) × (1 + Ehrgeiz/Ego beider,
-   * Gewichte ROLE_TOUCHY, nur der Teil über der Mitte). Gilt in jeder Liga gleich. ROLE_ON: Schalter der Variante `p4-rollen`.
+   * Gewichte ROLE_TOUCHY, nur der Teil über der Mitte). Gilt in jeder Liga gleich. ROLE_ON: an/aus.
    * Spannen ROLE_CLEAR 0,2–1 (0,5 → in der Startwelt 26–31 % der Nachbarpaare unklar) · ROLE 0–2 (1,0 → unklares Paar ≈ −14 gegenüber ohne, Matthias 20.12.2026) · Gewichte 0–2
    */
   ROLE_ON: false, ROLE_CLEAR: 0.5, ROLE: 1, ROLE_TOUCHY: { ego: 1, ambition: 1 } as Partial<Record<PsycheKey, number>>,
@@ -94,7 +94,7 @@ export const REL = {
 export const CABIN = {
   /** Kabinengrafik (12c, nur Anzeige): als Außenseiter gilt, wer seit mindestens OUTSIDER_DAYS im Verein ist und keinen Freund im Kader hat. Spanne 30–120 */
   OUTSIDER_DAYS: 60,
-  /** Gewicht eines Paares in Abneigung (≤ REL.DISLIKE) bzw. Feindschaft (≤ REL.ENEMY); 1 = zählt wie jedes andere Paar. Höher = eine tiefe Feindschaft drückt die ganze Kabine stärker. Spanne 1–12 bzw. 1–24 (Variante `p4-kabine` 8/16, E3.24: sonst gehen Konflikte im Schnitt über ≈ 300 Paare unter) */
+  /** Gewicht eines Paares in Abneigung (≤ REL.DISLIKE) bzw. Feindschaft (≤ REL.ENEMY); 1 = zählt wie jedes andere Paar. Höher = eine tiefe Feindschaft drückt die ganze Kabine stärker. Spanne 1–12 bzw. 1–24 (E3.24: bei 2/4 gehen Konflikte im Schnitt über ≈ 300 Paare unter) */
   DISLIKE_W: 2, ENEMY_W: 4,
   /** Integrationsfigur: Spieler mit mindestens HUB_FRIENDS Beziehungen ab REL.FRIEND; alle seine Paare zählen HUB_W-fach. Spanne HUB_FRIENDS 3–10, HUB_W 1–3 */
   HUB_FRIENDS: 6, HUB_W: 1.5,

@@ -64,9 +64,13 @@ export const EVT = {
   PSY: { WARN_PSY: -15, WARN_Q: 15, WARN_COACH: -45, WARN_WEEKS: 4, ADVICE_MIN: 0.45, ADVICE_MAX: 0.9, COACH_Q: 0.35 },
   /** P-12 b7 KI (Matthias 14.12.2026): fragt ihren Psychologen, wenn die Ruhe unter ASK_CALM liegt (Co-Trainer erst unter ASK_CALM_COACH), und bucht den Rat; ohne Psychologen
    *  Pressekonferenz bei Vorstandsvertrauen oder Fanstimmung unter PRESS_BELOW, Mäzen-Abend bei Mäzen-Stimmung unter BACKER_BELOW. Spannen −20–30 / 25–45 / 25–50 */
-  /** PRESS_GAP: KI hält eine Pressekonferenz frühestens PRESS_GAP Wochen nach der letzten (T-14 S3 P4, E3.26; 2 = Sperrzeit des Termins wie beim Manager; Variante `p4-anlaesse` 6). Spanne 2–12 */
+  /** PRESS_GAP: KI hält eine Pressekonferenz frühestens PRESS_GAP Wochen nach der letzten (T-14 S3 P4, E3.26; 2 = Sperrzeit des Termins wie beim Manager). Spanne 2–12 */
   /** HONOR (E3.53): KI ehrt ihren Mäzen (einmal je Saison) bei Ruhe unter CALM und Mäzen-Stimmung unter BELOW; CALM −101 = aus. Spannen −101–0 / 40–75 */
-  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40, PRESS_GAP: 2, HONOR: { CALM: -101, BELOW: 60 } },
+  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40, PRESS_GAP: 2,
+    // Mäzen ehren
+    // (E3.53)
+    HONOR: { CALM: -101, BELOW: 60 },
+  },
   /**
    * P-12 b5b Gegenmittel am Personal: Suspendierung (Moral, Bindung, Beziehung zum Trainer; Freunde rücken ab, Gegner heran;
    * „bis auf Weiteres“ = UNTIL_FURTHER Spiele ≈ 6 Wochen, Wirkung doppelt), Kapitänswechsel (neuer/alter Kapitän, zweiter Wechsel in einer Saison kostet bei allen).
@@ -98,7 +102,7 @@ export const LAGE = {
   NEUTRAL: 0.5,
   /**
    * Schärfe der Anlässe (T-14 S3 P4, E3.27): Faktor auf die psychologischen Wirkungen (Moral, Beziehung, Bindung, Fans, Vorstand, Mäzen) aller
-   * Anlässe, nicht auf Geld, Zuschauer oder Spielwerte. Variante `p4-anlaesse`: Raten × 0,6, Schärfe 1 / 0,6 – gleicher Druck, weniger Fragen. Spanne 0,5–2,5
+   * Anlässe, nicht auf Geld, Zuschauer oder Spielwerte. E3.27: Raten × 0,6, Schärfe 1 / 0,6 – gleicher Druck, weniger Fragen. Spanne 0,5–2,5
    */
   STRENGTH: 1,
   /** Verdopplung der Rate je so viele Punkte Lage. Spanne 25–100 */
@@ -148,7 +152,17 @@ export const EVENT_TRAITS = {
  * wie `COACH_FIRE.PLACE_BEHIND` Plätze dahinter. PER 0 = aus. Spannen PER 2–5, MAX 10–20, FROM_GAME 5–15.
  * Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
  */
-export const FANS_T14 = { ON: false, K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3, FAV_MID: 2, FAV_NORMAL: 0, MEDIA_MID: 1.5, MID_MAX: 6, GOAL: { PER: 0, MAX: 15, FROM_GAME: 10 } };
+export const FANS_T14 = {
+  ON: false,
+  // Ergebnis gegen die Erwartung
+  K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3,
+  // Mitte: Lieblinge
+  FAV_MID: 2, MEDIA_MID: 1.5, MID_MAX: 6,
+  FAV_NORMAL: 0,
+  // Mitte: Tabellenplatz
+  // gegen das Saisonziel
+  GOAL: { PER: 0, MAX: 15, FROM_GAME: 10 },
+};
 export const fansT14On = (): boolean => FANS_T14.ON;
 
 /**
