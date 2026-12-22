@@ -1,0 +1,17 @@
+Mittel Abstand (Ziel-Platz) L1/2/3 [0.18, 0.21, 0.4]
+Verteilung L1/2 [(-10, 1), (-9, 2), (-7, 3), (-6, 1), (-5, 8), (-4, 11), (-3, 57), (-2, 20), (-1, 26), (0, 56), (1, 51), (2, 36), (3, 21), (4, 12), (5, 6), (6, 10), (7, 6), (8, 5), (9, 4)]
+je 0 Deckel 0: Ø 55 | Punkte/Sp <.6 48 .6-.9 49 1.2-1.5 54 1.8-2.1 58 >2.1 66 | Ende: >=6 hinter 42 3-5 53 1-2 56 Soll 60 >=3 vor 63 | Anteil <40 Ø 2% Ende 8%
+    Ruhe ['20.6', '13.8', '8.6'] kipp ['0.17', '0.33', '0.72'] euph ['4.9', '3.2', '2.3']
+    Klassenerhalt verfehlt n 59 Ø 52 Ende 53
+je 3 Deckel 15: Ø 55 | Punkte/Sp <.6 44 .6-.9 46 1.2-1.5 54 1.8-2.1 60 >2.1 69 | Ende: >=6 hinter 28 3-5 44 1-2 52 Soll 62 >=3 vor 74 | Anteil <40 Ø 6% Ende 14%
+    Ruhe ['20.7', '13.9', '9.1'] kipp ['0.33', '0.33', '1.26'] euph ['5.2', '3.3', '3.1']
+    Klassenerhalt verfehlt n 59 Ø 47 Ende 45
+je 4 Deckel 15: Ø 55 | Punkte/Sp <.6 42 .6-.9 44 1.2-1.5 54 1.8-2.1 61 >2.1 70 | Ende: >=6 hinter 28 3-5 41 1-2 51 Soll 63 >=3 vor 75 | Anteil <40 Ø 8% Ende 17%
+    Ruhe ['20.6', '13.8', '9.1'] kipp ['0.42', '0.58', '1.53'] euph ['5.3', '3.3', '3.3']
+    Klassenerhalt verfehlt n 59 Ø 46 Ende 42
+je 4 Deckel 20: Ø 55 | Punkte/Sp <.6 42 .6-.9 44 1.2-1.5 54 1.8-2.1 61 >2.1 70 | Ende: >=6 hinter 24 3-5 41 1-2 51 Soll 63 >=3 vor 77 | Anteil <40 Ø 9% Ende 18%
+    Ruhe ['20.7', '13.9', '9.2'] kipp ['0.58', '0.58', '1.57'] euph ['5.3', '3.4', '3.3']
+    Klassenerhalt verfehlt n 59 Ø 46 Ende 42
+je 5 Deckel 20: Ø 55 | Punkte/Sp <.6 41 .6-.9 43 1.2-1.5 54 1.8-2.1 62 >2.1 71 | Ende: >=6 hinter 24 3-5 38 1-2 50 Soll 64 >=3 vor 79 | Anteil <40 Ø 9% Ende 20%
+    Ruhe ['20.6', '13.8', '9.3'] kipp ['0.83', '0.67', '1.62'] euph ['5.3', '3.4', '3.3']
+    Klassenerhalt verfehlt n 59 Ø 44 Ende 39
