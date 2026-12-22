@@ -573,6 +573,15 @@ function kippAgain(runs: Run[], lv: number): [number, number] {
   });
   return [n, again];
 }
+/** Anteil der Vereins-Saisons mit Krise bei gut gebauten Vereinen geteilt durch den Anteil bei den anderen, über alle Ligen (E3.61) */
+function wellRisk(runs: Run[]): number {
+  const n = [0, 0], k = [0, 0];
+  for (const lv of LV) for (const l of stLeagues(runs, lv)) {
+    const kipp = new Set(l.state.calm.kipp.map(([c]) => c)), well = new Set(l.state.calm.well);
+    for (const id of l.state.calm.clubs) { const g = well.has(id) ? 0 : 1; n[g]++; if (kipp.has(id)) k[g]++; }
+  }
+  return n[0] && n[1] && k[1] ? k[0] / n[0] / (k[1] / n[1]) : NaN;
+}
 type LeadS = NonNullable<StateLg['lead']>;
 /** Umfeld je Vereinswoche (Fans, Vorstand): Mittel über alle Vereinswochen */
 const leadSum = (r: Run[], lv: number, f: (x: LeadS) => number) => stLeagues(r, lv).reduce((t, l) => t + (l.state.lead ? f(l.state.lead) : 0), 0);
@@ -648,7 +657,8 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A9 (E3.41)', label: 'Heimkabine je Verein zum Saisonende: Stufe 0 / 1 / 2 / 3 (Anteil)', unit: '%', plaus: 'Information (KI baut die Heimkabine zuerst)', val: (r, lv) => { const xs = stLeagues(r, lv).flatMap((l) => l.state.locker ?? []); return xs.length ? [0, 1, 2, 3].map((st) => pct0(xs.filter((x) => x === st).length, xs.length).toFixed(0)).join(' / ') : NaN; } },
     { id: 'A9 (E3.34)', label: `Vereine je Liga und Saison mit Moral-Phase ≥ ${ZK.TEAM_MOR_HI} über ≥ ${ZK.MOR_PHASE_GAMES} Team-Spiele (14 Teams)`, unit: '', soll: () => [2, 3], val: (r, lv) => mean(stLeagues(r, lv).map((l) => l.state.team.runs.filter((x) => x >= ZK.MOR_PHASE_GAMES).length * perTeams(l))) },
     { id: 'A12 (K3.8)', label: 'Kippende Vereine je Liga und Saison (14 Teams)', unit: '', soll: () => [1, 2], val: (r, lv) => mean(stLeagues(r, lv).map((l) => new Set(l.state.calm.kipp.map(([c]) => c)).size * perTeams(l))) },
-    { id: 'A12 (K3.8)', label: 'Gut gebaute unter den Kippern', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); let n = 0, w = 0; for (const l of ls) for (const id of new Set(l.state.calm.kipp.map(([c]) => c))) { n++; if (l.state.calm.well.includes(id)) w++; } return pct0(w, n); } },
+    { id: 'A12 (E3.61)', label: 'Krisenrisiko gut gebauter Vereine gegen die anderen, alle Ligen zusammen (1 = kein Schutz)', unit: '', soll: () => [0, 0.55], plaus: '„höchstens etwa halb so oft“; je Liga zu wenige Fälle, deshalb in allen Spalten derselbe Wert', val: (r) => wellRisk(r) },
+    { id: 'A12 (K3.8)', label: 'Gut gebaute unter den Kippern', unit: '%', plaus: 'Information; Ziel ersetzt durch das Krisenrisiko (E3.61)', val: (r, lv) => { const ls = stLeagues(r, lv); let n = 0, w = 0; for (const l of ls) for (const id of new Set(l.state.calm.kipp.map(([c]) => c))) { n++; if (l.state.calm.well.includes(id)) w++; } return pct0(w, n); } },
     { id: 'A12', label: 'Anteil „gut gebaut“ an allen Vereinen', unit: '%', plaus: 'Information; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig (E3.10)', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.calm.well.length), sumS(ls, (s) => s.calm.clubs.length)); } },
     { id: 'A12 (K3.8)', label: 'Gekippte Vereine zum 1. Spieltag der nächsten Saison zurück (Ruhe > −10)', unit: '%', plaus: 'Information; Ziel ersetzt durch „keine neue Krise“ (E3.56)', val: (r, lv) => { const [n, b] = recovery(r, lv); return pct0(b, n); } },
     { id: 'A12 (E3.56)', label: 'Gekippte Vereine ohne neue Krise in der Folgesaison', unit: '%', soll: () => [70, 100], val: (r, lv) => { const [n, k] = kippAgain(r, lv); return pct0(n - k, n); } },
