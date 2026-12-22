@@ -153,7 +153,7 @@ export const EVENT_TRAITS = {
  * Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
  */
 export const FANS_T14 = {
-  ON: false,
+  ON: true,
   // Ergebnis gegen die Erwartung
   K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3,
   // Mitte: Lieblinge
