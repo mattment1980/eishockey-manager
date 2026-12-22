@@ -18,7 +18,7 @@ export const STATE = {
    * normal → schwach ist 10 Punkte, der Tank im Spiel hängt an der Ausdauer. Im Messlauf bestätigt (16.12.2026) gegen 55 / 75 / 95.
    * Spanne weak 50–68, normal 65–80, top 76–95 (P-25 F32, F39)
    */
-  REF_FITNESS: { weak: 62, normal: 72, top: 82 } as Ref,
+  REF_FITNESS: { weak: 62, normal: 72, top: 78 } as Ref,
   /**
    * Anspruch des Spiels (T-14 S3 E3.38): Ein schnelles Spiel verlangt mehr Fitness. Die Bezugswerte der Fitness (schwach, normal, top)
    * verschieben sich je Spiel um DEMAND_PER_TEMPO × (Tempo − DEMAND_REF_TEMPO); Tempo = Ø Schnelligkeit der aufgestellten Feldspieler
