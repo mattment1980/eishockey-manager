@@ -51,13 +51,13 @@ export const STATE = {
   READY_MIN_MIX: 0.44,
   /** Zuschlag auf alle Spielwerte bei Bereitschaft +1 (beide top); 0,052 ≈ 0,52 Stärkepunkte (Moral 0,36 + Fitness 0,16); Spanne 0–0,1 */
   /** 0,052 → 0,043 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Z1 alle top gegen normal */
-  READY_UP: 0.043,
+  READY_UP: 0.0645,
   /** Abschlag auf alle Spielwerte bei Bereitschaft −1 (beide schwach); Startwert wie nach oben, damit „top gegen schwach“ ≈ 2,5; Spanne 0–0,12 */
   /** 0,052 → 0,027 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026): Z2, die Abzüge für „schwach“ waren zu groß */
   READY_DOWN: 0.027,
   /** Form: Zu-/Abschlag auf alle Spielwerte bei Form-Skala ±1 (additiv, ohne schwächstes Glied); 0,024 ≈ 0,24 Stärkepunkte; Spanne 0–0,05 */
   /** 0,024 → 0,020 (P-22 Test Lauf 2/2c/3c, T-6 Matthias 12.12.2026) */
-  FORM_UP: 0.020,
+  FORM_UP: 0.030,
   FORM_DOWN: 0.020,
 
   /**
