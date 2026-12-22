@@ -45,20 +45,20 @@ export const MORALE_MIDDLE = {
   /** Charakter: Punkte × Abweichung d = (Wert − 100)/100; Ego zählt nur über der Mitte (abziehend) */
   CHAR: { composure: 8, sociability: 6, agreeableness: 4 } as Record<string, number>, EGO: 6,
   /** Kabine: Ø der BEST_N besten Beziehungen × BEST_W + Ø der WORST_N schlechtesten × WORST_W (Ausreißer zählen); Einzelgänger × LONER */
-  BEST_N: 2, BEST_W: 0.08, WORST_N: 2, WORST_W: 0.12, LONER: 0.33,
+  BEST_N: 2, BEST_W: 0.16, WORST_N: 2, WORST_W: 0.24, LONER: 0.33,
   /** Beziehung zum Cheftrainer × COACH_W */
-  COACH_W: 0.08,
+  COACH_W: 0.12,
   /**
    * Rolle und Eiszeit: gleitender Schnitt über ICE_WINDOW Spiele (≈ 6–8 Wochen) gegen die Erwartung der Rolle (MORALE.EXPECTED_TOI,
    * Torhüter EXPECTED_TOI_G) − MORALE.TOI_GRACE; je Minute darunter − ICE_PER_MIN, höchstens ICE_MAX; Empfindlichkeit × (1 + Ego − Verträglichkeit, je über der Mitte)
    */
-  ICE_WINDOW: 16, ICE_PER_MIN: 1.2, ICE_MAX: 8,
+  ICE_WINDOW: 16, ICE_PER_MIN: 1.2, ICE_MAX: 12,
   /**
    * Eiszeit über der Rolle (E3.35): gleitender Schnitt mehr als ICE_UP_GRACE Minuten über der Erwartung der Rolle → je Minute darüber
    * + ICE_UP_PER_MIN, höchstens ICE_UP_MAX (wer mehr spielt, als ihm versprochen wurde, ist stolz; Rollenversprechen ersetzen im
    * Gehaltsmarkt Gehalt, also kein Geschenk). 0 = aus. Spannen: Punkte 0–1,2, Obergrenze 0–6, Spielraum 0–4 Minuten
    */
-  ICE_UP_GRACE: 2, ICE_UP_PER_MIN: 0, ICE_UP_MAX: 0,
+  ICE_UP_GRACE: 2, ICE_UP_PER_MIN: 0.6, ICE_UP_MAX: 4,
   EXPECTED_TOI_G: { star: 50, top: 40, regular: 25, depth: 10, prospect: 5 } as Record<string, number>,
   /** Spielraum der Mitte */
   MIN: 20, MAX: 90,
@@ -70,7 +70,7 @@ export const MORALE_MIDDLE = {
    * Druck von außen (P-12 b2, R18): Führungslage × Umfeld (≈ −150 … +150) × OUTSIDE_W, Empfindlichkeit × (1 − Abweichung der Nervenstärke),
    * nervenstarke Spieler spüren ihn kaum, nervenschwache stärker. Spanne 0–0,15
    */
-  OUTSIDE_W: 0.06,
+  OUTSIDE_W: 0.08,
 };
 
 /** Reihenchemie (0–100) */
