@@ -55,8 +55,7 @@ offiziellen Tabelle abweichen.
 | Platz des Meisters nach der Hauptrunde | 1, 1, 1, 3, 1, 1, 2, 2, 6 | 2, 2, 2, 4, 1, 2, 2, 4, 1 |
 
 **Wichtig:** Das Konzept fordert „≥ 4 verschiedene Meister in 10 Saisons“. Die DEL hatte in 9 Saisons nur 3, die DEL2 6.
-Das Ziel ist also kein DEL-Wert, sondern ein Designziel („mehr Abwechslung als die echte DEL“) – das sollte Matthias
-ausdrücklich so entscheiden oder auf das DEL-Band (≥ 3) senken.
+Entschieden (E4.1, Matthias 22.12.2026): Zielspanne 3–6 verschiedene Meister in 10 Saisons.
 
 ## 3 Auf- und Abstieg
 
@@ -104,12 +103,12 @@ Dafür wären Pressequellen je Fall nötig.
 | Zeile | Band Liga 1 (DEL) | Band Liga 2 (DEL2) | Anmerkung |
 |---|---|---|---|
 | Abstand Erster–Letzter | 1,0–1,5 | 0,8–1,6 | Konzept-Band passt |
-| Schlusslicht P/Sp. | ≥ 0,7 in 8 von 10 Saisons | ≥ 0,7 in 8 von 10 | „≥ 0,8 immer“ ist strenger als die DEL |
+| Schlusslicht P/Sp. | ≥ 0,7 in 7 von 10 Saisons | ≥ 0,7 in 7 von 10 | **E4.2 Matthias 22.12.2026** |
 | Top 4 gegen Bottom 4 | 70–80 % | 66–80 % | Konzept-Band leicht eng |
 | davon n. V./P. | 13–23 % | 13–25 % | passt |
 | Längste Niederlagenserie | ≤ 13, Ausreißer bis 17 | ≤ 13, Ausreißer bis 22 | „≤ 15“ passt als Regel |
 | Außenseiter gewinnt Serie (ab Viertelfinale) | 20–30 % | 22–34 % | neu getrennt von Pre-Playoffs |
 | Pre-Playoffs (7–10) | 40–60 % | 40–60 % | fast Münzwurf |
 | Hauptrunden-Erster wird Meister | 3–6 von 10 | 1–4 von 10 | neu |
-| Verschiedene Meister in 10 Saisons | ≥ 3 (DEL) oder Designziel ≥ 4 | ≥ 5 | **Entscheidung Matthias** |
+| Verschiedene Meister in 10 Saisons | 3–6 | 3–6 | **E4.1 Matthias 22.12.2026** |
 | Aufsteiger hält die Klasse | 60–80 % | 80–95 % | Liga 2 höher als im Konzept |

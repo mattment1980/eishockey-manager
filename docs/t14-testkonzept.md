@@ -731,8 +731,8 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 |---|---|---|
 | Punkte/Spiel Erster minus Letzter (`ppgSpread`) | 0,9–1,6 | ✓; DEL 2024/25: 2,17 − 0,98 = 1,19 |
 | Top 4 gegen Bottom 4 (`top4`), Anteil Verlängerung (`top4Ot`) | 74–80 % · 15–25 % | ✓ |
-| Verschiedene Meister in 10 Saisons (`champs`) | ≥ 4 | ✓ |
-| **Schlusslicht: Punkte je Spiel** | ≥ 0,8 | neu; DEL 2024/25 Letzter 0,98 |
+| Verschiedene Meister in 10 Saisons (`champs`) | 3–6 | E4.1; DEL 3 in 9 Saisons, DEL2 6 (`t14-daten/saison-del.md`) |
+| **Schlusslicht: Punkte je Spiel** | ≥ 0,7 in 7 von 10 Saisons | E4.2; DEL Median 0,96, in 3 von 10 Saisons unter 0,8 |
 | Längste Niederlagenserie | ≤ 15 (wie K3.10) | neu |
 | **Playoff-Serien, die der Schlechter-Platzierte gewinnt** | 20–35 % | neu, in der DEL-Recherche bestätigen |
 | Aufsteiger hält die Klasse (`promoSurvive`) | Liga 1 60–80 %, Liga 2 70–90 % | ✓ |
@@ -777,7 +777,12 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 - O-60 (mit 2c);
 - O-34;
 - Zielbild Außenseiter aus P-22;
-- DEL-Recherche (Playoffs, Serien).
+- DEL-Recherche (Playoffs, Serien): erledigt, `t14-daten/saison-del.md` (22.12.2026), Bänder dort in Abschnitt 4.
+
+### 8 Entscheidungen
+
+- **E4.1** (Matthias 22.12.2026): Verschiedene Meister in 10 Saisons **3–6** (statt ≥ 4). DEL hatte 3 in 9 Saisons, DEL2 6; 3 ist in Ordnung.
+- **E4.2** (Matthias 22.12.2026): Schlusslicht **≥ 0,7 Punkte je Spiel in 7 von 10 Saisons** (statt immer ≥ 0,8). Die DEL hat immer wieder ein abgeschlagenes Schlusslicht (2025/26: 0,50).
 
 ---
 
@@ -948,7 +953,7 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 | Kennzahl | Richtwert | Herkunft |
 |---|---|---|
 | Stärke-Drift (`strDrift`) | −0,5 bis +0,5 je Liga, Welt ±0,2 | ✓ / O-31 |
-| Verschiedene Meister in 10 Saisons | ≥ 4 | ✓ |
+| Verschiedene Meister in 10 Saisons | 3–6 | E4.1 |
 | Durchschnittsalter | ≈ 26–27 | Basis 26,7 |
 | **Eigengewächse im Kader Liga 1** | 15–25 % | neu, T-07 Jugend |
 | **Gute junge Deutsche (U23, Stärke ≥ Ligaschnitt)** je Saison | stabil, kein Trend | neu, T-07 |
