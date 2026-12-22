@@ -788,6 +788,7 @@ Abdeckungsliste (Entwurf 22.12.2026, offene Zeilen in Abschnitt E): `docs/t14-da
 - **E4.3** (Matthias 22.12.2026): Das Ziel aus E4.1 gilt **nur für Liga 1**; Liga 2 und 3 ohne Ziel, weil der Meister dort aufsteigt und den Titel nicht verteidigen kann.
 - **E4.4** (Matthias 22.12.2026): **Liga 3 bekommt die Bänder der Liga 2** für Tabelle und Playoffs, als Designziel und je Staffel gemessen; keine Oberliga-Recherche.
 - **E4.5** (Matthias 22.12.2026): **Niederlagenserien:** längste Serie der Liga je Saison im Schnitt 9–13 (Liga 1) bzw. 8–13 (Liga 2 und 3); eine Serie über 17 bzw. 22 höchstens in 1 von 10 Saisons; Neulinge aus der Regionalliga im Schnitt ≥ 0,7 Punkte je Spiel. Ersetzt „≤ 15“ aus Abschnitt 2.
+- **E4.6** (Matthias 22.12.2026): **Startwelt (O-60):** der schwächste Verein höchstens 1,5 Stärkepunkte unter dem Ligaschnitt; derselbe Verein höchstens in der Hälfte der Welten Letzter der Saison 1.
 
 ---
 

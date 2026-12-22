@@ -35,8 +35,8 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A12 | Spreizung der Startwelt | Vereinsvorlage `base` × `LEAGUE_SPREAD` 0,6, `BUDGET_BY_PROFILE`, `SALARY.FIT_SHARE` (`fitClubsToMoney`: Kader nach Geld) | Stärke des Schwächsten gegen Ligaschnitt; Abstand Stärkster–Schwächster je Liga | Schwächster höchstens 1,5 unter dem Schnitt (überschlagen ≈ 30 % Siege ≈ 0,9 Punkte je Spiel, DEL-Median des Letzten 0,96) | ? | – (O-60, 16.12.: Tübingen 10,4–11,4 gegen 12,6) | S |
-| A13 | Schwächster immer derselbe | wie A12 | Anteil Welten, in denen derselbe Verein in Saison 1 Letzter wird | höchstens 50 % | ? | – (O-60: „fast jede Welt“) | R |
+| A12 | Spreizung der Startwelt | Vereinsvorlage `base` × `LEAGUE_SPREAD` 0,6, `BUDGET_BY_PROFILE`, `SALARY.FIT_SHARE` (`fitClubsToMoney`: Kader nach Geld) | Stärke des Schwächsten gegen Ligaschnitt; Abstand Stärkster–Schwächster je Liga | Schwächster höchstens 1,5 unter dem Schnitt (überschlagen ≈ 30 % Siege ≈ 0,9 Punkte je Spiel, DEL-Median des Letzten 0,96) | Design (E4.6) | – (O-60, 16.12.: Tübingen 10,4–11,4 gegen 12,6) | S |
+| A13 | Schwächster immer derselbe | wie A12 | Anteil Welten, in denen derselbe Verein in Saison 1 Letzter wird | höchstens 50 % | Design (E4.6) | – (O-60: „fast jede Welt“) | R |
 | A14 | Niveau der Ligen | `LEVEL_QUALITY`, `LEVEL_IMPORTS`, `STRONG_IMPORTS`, `FRESH_LEVELS` | Ø Stärke, Drift | Drift ±0,5 | Design → Schicht 7 | −0,01 / +0,68 / +0,76 | B |
 | A15 | Verteilung der Stars (O-83) | Startkader, Importregel, Gehaltsmarkt | Ø Punkte Top 10; 50+ Punkte; 20+ Tore | 47–57 / 57–64 / wie L2 · 3–10 / 8–19 / wie L2 · 12–19 / 18–22 / wie L2 | DEL (Schicht 2) | 59,5 / 60,0 / 55,9 · **12,1** / 11,6 / 8,3 · 19,4 / 19,3 / **16,0** | B; dazu Ø Stärke der ersten Reihe gegen den Rest (S) |
 
@@ -117,7 +117,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | ✓ E1 | Verschiedene Meister in Liga 2 und 3 | A11b | **entschieden (E4.3, 22.12.2026):** 3–6 nur für Liga 1; Liga 2 und 3 ohne Ziel (C3) |
 | ✓ E2 | Bänder für Liga 3 (keine Recherche) | A1–A6, A8, A9, A11a | **entschieden (E4.4, 22.12.2026):** Bänder der Liga 2 als Designziel, je Staffel gemessen |
 | ✓ E3 | Niederlagenserien und abgeschlagene Vereine | A5, A6, A17 | **entschieden (E4.5, 22.12.2026):** Ø 9–13 (L1) bzw. 8–13 (L2, L3); über 17 bzw. 22 höchstens in 1 von 10 Saisons; Neulinge Ø ≥ 0,7 Punkte je Spiel |
-| E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | höchstens 1,5 Stärkepunkte unter dem Schnitt; nicht in mehr als der Hälfte der Welten derselbe Letzte |
+| ✓ E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | **entschieden (E4.6, 22.12.2026):** höchstens 1,5 Stärkepunkte unter dem Ligaschnitt; derselbe Verein höchstens in der Hälfte der Welten Letzter der Saison 1 |
 | E5 | Wie oft Auflagen greifen | A21–A24 | Lizenz: 0–2 Meister in 10 Saisons ohne Aufstieg; Halle und Akademie: 0–2 Vereine; Prestige ohne Ziel |
 | E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | 40–60 % / 5–15 % / höchstens 5 Punkte Abweichung |
 | E7 | Zeilen ohne Ziel | A10, A19, B1 (Gleichstand), B2 (Serienlänge), B12 | ohne Ziel, Plausibilität |
