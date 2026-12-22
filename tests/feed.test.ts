@@ -82,6 +82,22 @@ describe('Feed im Spiel', () => {
     expect([...dates].sort().reverse()).toEqual(dates);
   });
 
+  it('schwere Zufallsereignisse: jedes Mal ein Schwall, nur mit eigenen Beiträgen (A-74)', () => {
+    const own = new Map(FEED_POSTS.map((p) => [p.id, p.if?.event ?? []]));
+    for (const e of core.SCHWERE_SPEC) {
+      let n = 0;
+      for (let k = 0; k < 10; k++) {
+        const date = core.addDays(w.date, k);
+        const log = [{ date, defId: e.id, title: 'Test', text: '', tone: (e.direction === 'good' ? 'good' : 'bad') as 'good' | 'bad' }];
+        const x = { ...w, date, clubs: w.clubs.map((c) => (c.id === me.id ? { ...c, events: { ...c.events, log }, feed: { ...c.feed, posts: [], last: core.addDays(date, -1) } } : c)) };
+        const posts = runFeed(x, me.id, date, []).clubs.find((c) => c.id === me.id)!.feed.posts.filter((p) => own.get(p.def)?.includes(e.id));
+        expect(posts.length, `${e.id} ${k}`).toBeGreaterThanOrEqual(2);
+        n += posts.length;
+      }
+      expect(n / 10, e.id).toBeGreaterThanOrEqual(2.5);
+    }
+  });
+
   it('gleicher Stand → gleicher Feed (fester Startwert), und nur club.feed ändert sich', () => {
     const date = w.date;
     const a = runFeed(w, me.id, date, []);

@@ -18,6 +18,7 @@ import { bizOf } from '../business/index.ts';
 import { stadiumSignals } from '../arena/index.ts';
 import { POSTS, IMAGE_POOLS } from '../content/feed/posts.ts';
 import { FIRST_NAMES, HOCKEY, FREE, FAN_PATTERNS, ULTRA_PATTERNS, ULTRA_NAMES, FAN_AVATARS } from '../content/feed/handles.ts';
+import { SCHWERE_SPEC } from '../content/events/schwere.ts';
 import type { FeedCond, FeedOccasion, FeedSubject, PostDef } from '../content/feed/format.ts';
 
 export type { PostDef, FeedOccasion, FeedCond, FeedSubject };
@@ -327,7 +328,7 @@ export function makePost(world: World, l: FeedLage, from: FeedSender, on: FeedOc
   const opts: { def: PostDef; s: Subj | undefined; text: string; w: number }[] = [];
   for (const def of POSTS) {
     if (def.from !== from || def.on !== on || recent.has(def.id)) continue;
-    // Sommer-Termine (Z-6): nur Posts, die genau diesen Termin nennen
+    // Sommer-Termine (Z-6) und schwere Ereignisse (A-74): nur Posts, die genau diesen Anlass nennen
     if (l.event?.strict && !def.if?.event?.includes(l.event.id)) continue;
     const s = subjectOf(def, l, roster, rng);
     if (s === null) continue;
@@ -474,10 +475,13 @@ export function runFeed(world: World, clubId: string, date: string, played: Fixt
   // Termine, Spieltagsaktionen, Zufallsereignisse
   for (const e of club.events.log.filter((x) => x.date > last && x.date <= date)) {
     // P-12 b3a: öffentliche bzw. durchgesickerte Anlässe immer und als Schwall
-    if (!e.loud && !rng.chance(SOCIAL.EVENT_CHANCE)) continue;
+    // schwere Zufallsereignisse immer als Schwall und nur mit eigenen Beiträgen (A-74)
+    const severe = SCHWERE_SPEC.some((x) => x.id === e.defId);
+    const loud = e.loud || severe;
+    if (!loud && !rng.chance(SOCIAL.EVENT_CHANCE)) continue;
     const good = e.tone === 'good';
-    const l: FeedLage = { ...base, event: { id: e.defId, title: e.title, good }, shift: good ? 0.5 : e.tone === 'bad' ? -0.5 : 0 };
-    add(l, 'event', 1 + (e.loud ? SOCIAL.LOUD_POSTS : 0), () => e.date);
+    const l: FeedLage = { ...base, event: { id: e.defId, title: e.title, good, ...(severe && { strict: true }) }, shift: good ? 0.5 : e.tone === 'bad' ? -0.5 : 0 };
+    add(l, 'event', 1 + (loud ? SOCIAL.LOUD_POSTS : 0), () => e.date);
   }
   out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const posts = [...out, ...club.feed.posts].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, SOCIAL.MAX_POSTS);

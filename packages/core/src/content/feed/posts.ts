@@ -741,6 +741,7 @@ const SCHWER_POSTS: PostDef[] = [
     [N, 'Ich hab es gelesen und mich danach geschämt. Das geht uns eigentlich nichts an.', { if: { event: ['verrat'] } }],
     [P, 'Irgendwas ist da in der Kabine passiert. Die schauen sich anders an als vorher.', { if: { event: ['schwur'] } }],
     [E, 'Zwei Stunden Kabine, Türen zu, keiner sagt was. Und dann dieser Blick. Ich hab ein gutes Gefühl!', { if: { event: ['schwur'] } }],
+    [P, 'Kein Verletzter, kein Kranker. Klopft bitte alle einmal auf Holz.', { if: { event: ['alleMann'] } }],
   ]),
   ...group('ultra-schwer', 'ultra', 'event', [
     [A, 'Wer das Wappen trägt, trägt es auch nachts um drei. Wir erwarten eine Entschuldigung.', { if: { event: ['alkoholexzess'] } }],
@@ -751,6 +752,7 @@ const SCHWER_POSTS: PostDef[] = [
     [E, 'Als das Licht ausging und trotzdem alle weitergesungen haben. Dafür machen wir das.', { if: { event: ['gaensehaut'] } }],
     [C, 'Kabine bleibt Kabine. Wer das nicht versteht, hat bei uns nichts verloren.', { if: { event: ['verrat'] } }],
     [P, 'Eine Mannschaft, die zusammensteht, bekommt von uns alles. Immer.', { if: { event: ['schwur'] } }],
+    [P, 'Ihr seid alle da. Wir auch. Mehr braucht es nicht.', { if: { event: ['alleMann'] } }],
   ]),
   ...group('player-schwer', 'player', 'event', [
     [N, 'Danke für die vielen Genesungswünsche. Wir kommen wieder. Nur gerade nicht heute 🤒', { subject: 'any', if: { event: ['schwereGrippe'] } }],
@@ -767,6 +769,7 @@ const SCHWER_POSTS: PostDef[] = [
     [P, 'Ein Verein, ein Weg. Der Vorstand hat sich ausgesprochen und geht geschlossen voran.', { if: { event: ['schulterschluss'] } }],
     [N, 'Wir bedauern die Ereignisse vor der Halle zutiefst und arbeiten sie mit allen Beteiligten auf.', { if: { event: ['kurveEskaliert'] } }],
     [E, 'Einmal Legende, immer Legende. Danke für diesen Abend, {stadt}! ❤️', { if: { event: ['gaensehaut'] } }],
+    [P, 'Der Arzt hat heute nichts zu tun: Alle Spieler sind fit und im Training.', { if: { event: ['alleMann'] } }],
   ]),
   ...group('sponsor-schwer', 'sponsor', 'event', [
     [N, 'Wir haben die Berichte gelesen und suchen das Gespräch mit der Vereinsführung.', { if: { event: ['alkoholexzess', 'vorstandHandgemenge', 'kurveEskaliert'] } }],
