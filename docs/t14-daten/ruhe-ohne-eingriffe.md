@@ -282,3 +282,7 @@ Angenommen mit dem Stand von Lauf 4 (L1/L2/L3), ohne Ursachensuche:
 - Aufgestellte mit Frische im roten Bereich 1,7 (ohne KI-Eingriffe) / 5,3 / 6,9 % (Ziel höchstens 5)
 
 Kein neuer Lauf nach der Übernahme des Teststands: gleiche Werte, gleicher Fingerabdruck wie Lauf 4. Im finalen Endlauf erscheinen die drei Zeilen wieder im Vollvergleich.
+
+## E3.61 Gut gebaute Vereine (Matthias 22.12.2026, 18:04)
+
+Ziel neu: Gut gebaute Vereine geraten höchstens etwa halb so oft in die Krise wie andere, über alle Ligen (ersetzt „höchstens 10 % der Krisenvereine“). Lauf 4 mit KI: 5,3 gegen 10,2 % der Vereins-Saisons.

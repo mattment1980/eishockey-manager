@@ -31,7 +31,8 @@ Stand p7-fans-vorstand+ruhe-grundlinie+fans-ziel+ki-massnahmen: 8 Welten × 8 Sa
 | A9 (E3.41) | Heimkabine je Verein zum Saisonende: Stufe 0 / 1 / 2 / 3 (Anteil) | ohne Ziel – Information (KI baut die Heimkabine zuerst) | 0 / 1 / 35 / 64 | 2 / 58 / 40 / 0 | 63 / 37 / 0 / 0 | |
 | A9 (E3.34) | Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams) | 2 bis 3 | 3,27 🟡 | 1,45 🔴 | 0,65 🔴 | |
 | A12 (K3.8) | Kippende Vereine je Liga und Saison (14 Teams) | 1 bis 2 | 0,73 🟡 | 0,93 🟡 | 1,37 🟢 | |
-| A12 (K3.8) | Gut gebaute unter den Kippern | höchstens 10 | 51,2 % 🔴 | 36,5 % 🔴 | 28,2 % 🔴 | |
+| A12 (E3.61) | Krisenrisiko gut gebauter Vereine gegen die anderen, alle Ligen zusammen (1 = kein Schutz) | höchstens 0.55 – „höchstens etwa halb so oft“; je Liga zu wenige Fälle, deshalb in allen Spalten derselbe Wert | 0,52 🟢 | 0,52 🟢 | 0,52 🟢 | |
+| A12 (K3.8) | Gut gebaute unter den Kippern | ohne Ziel – Information; Ziel ersetzt durch das Krisenrisiko (E3.61) | 51,2 % | 36,5 % | 28,2 % | |
 | A12 | Anteil „gut gebaut“ an allen Vereinen | ohne Ziel – Information; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig (E3.10) | 58,7 % | 47,8 % | 45,8 % | |
 | A12 (K3.8) | Gekippte Vereine zum 1. Spieltag der nächsten Saison zurück (Ruhe > −10) | ohne Ziel – Information; Ziel ersetzt durch „keine neue Krise“ (E3.56) | 12,5 % | 11,5 % | 14,3 % | |
 | A12 (E3.56) | Gekippte Vereine ohne neue Krise in der Folgesaison | 70 bis 100 | 77,1 % 🟢 | 77,3 % 🟢 | 63,8 % 🟡 | |
