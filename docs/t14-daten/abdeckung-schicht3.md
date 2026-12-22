@@ -79,9 +79,9 @@ Kennungen S3-nn: `schicht3-aenderungen.md`. „Jetzt“ = Lauf 4 mit KI-Eingriff
 |---|---|---|---|---|---|---|
 | A40 | Note gegen die Erwartung | S3-01 | Ø Note und Streuung je Liga | offen (V9) | **nicht im Bericht**; Eichung 20.12. mit `scripts/t14/noten-erwartung.ts` | Messfühler fehlt (A-75) |
 | A41 | Fans: Erwartung, Saisonziel, Lieblinge | S3-15, 21, 23, 28 | Fanstimmung Ø (Streuung) | offen (V9) | 56,4 (13,3) / 56,3 (12,7) / 55,2 (11,5) | W |
-| A42 | Vorstand: Sommer, Serien | S3-16, 17, 19 | Vertrauen Ø; Wochen unter 35 / unter 45 / ab 70 (%) | offen (V3) | 65,5 / 61,2 / 57,7; 6/14/44, 10/20/38, 10/24/26 | W |
-| A43 | Jobgefahr | S3-16 bis 19 | Vereine unter 35 in der letzten Spielwoche (%), Stellvertreter für das Ultimatum | offen (V3) | 9,4 / 14,0 / 14,1 | W |
-| A44 | Auftrag des Vorstands, Wechsel an der Vereinsspitze | wie A42 | Anteil Vereine (%); Wechsel je Liga und Saison | offen (V3) | 15,8 / 28,4 / 30,8; 0 | W |
+| A42 | Vorstand: Sommer, Serien | S3-16, 17, 19 | Vertrauen Ø; Wochen unter 35 / unter 45 / ab 70 (%) | ohne Ziel (E3.62) | 65,5 / 61,2 / 57,7; 6/14/44, 10/20/38, 10/24/26 | W |
+| A43 | Jobgefahr | S3-16 bis 19 | Vereine unter 35 in der letzten Spielwoche (%), Stellvertreter für das Ultimatum | ohne Ziel (E3.62) | 9,4 / 14,0 / 14,1 | W |
+| A44 | Auftrag des Vorstands, Wechsel an der Vereinsspitze | wie A42 | Anteil Vereine (%); Wechsel je Liga und Saison | ohne Ziel (E3.62) | 15,8 / 28,4 / 30,8; 0 | W |
 | A45 | Trainerwechsel der KI | S3-24 | je Liga und Saison: Krise / Saisonziel / Sommer | ohne Ziel (E3.3) | 0,2/1,1/0,6 · 0,4/1,3/1,7 · 0,4/1,0/1,5 | W; Abfindung im Sommer fehlt (A-75) |
 | A46 | Trainermarkt | S3-25 | freie Cheftrainer, erste / letzte Saison | offen (V9) | 22 / 34 (wächst um 2 je Saison) | W |
 | A47 | Kapitän | S3-27 | Wirkung auf die Kabine (Punkte) / Wechsel | offen (V9) | 1,4/0,4 · 1,3/0,6 · 1,5/0,7 | W |

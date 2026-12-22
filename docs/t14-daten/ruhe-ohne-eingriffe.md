@@ -286,3 +286,7 @@ Kein neuer Lauf nach der Übernahme des Teststands: gleiche Werte, gleicher Fing
 ## E3.61 Gut gebaute Vereine (Matthias 22.12.2026, 18:04)
 
 Ziel neu: Gut gebaute Vereine geraten höchstens etwa halb so oft in die Krise wie andere, über alle Ligen (ersetzt „höchstens 10 % der Krisenvereine“). Lauf 4 mit KI: 5,3 gegen 10,2 % der Vereins-Saisons.
+
+## E3.62 Vorstand und Jobgefahr (Matthias 22.12.2026, 18:14)
+
+Bleibt so; Schwelle für das Ultimatum bleibt 35. Der „Wechsel an der Vereinsspitze“ (`LEAD.RESET_*`) greift seit der Neubewertung im Sommer nicht mehr und wird in Schicht 11 ausgebaut (A-76). Echte Ultimaten werden im finalen Endlauf gezählt (A-75). Fühlt sich der Vorstand beim Spielen zu zahm an: `BOARD.ULTIMATUM_BELOW` 35 → 40.
