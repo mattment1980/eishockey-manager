@@ -57,3 +57,6 @@ Fans aus Ereignissen je Vereins-Saison: +18…+24 → +8…+11 (Welten 2026/2027
 - Erholt zum Saisonstart: 2 von 6 / 4 von 10 / 4 von 14, nicht bewertbar.
 
 **Nicht geprüft:** übrige Zielzeilen; Führungsqualität (gut/schwach geführt); Einzelwirkung der übrigen Maßnahmen; Fan-Termine und Fan-Tag getrennt; der zufällige Teamabend fiel mit weg.
+
+### Werte in den einzelnen Krisen (Frage von Matthias, 12:02; `diagnose/krisen-einzeln.txt`)
+Rohwerte, Mittel über die Wochen der Krise (Ruhe < −40, ≥ 6 Wochen). Median Fans/Vorstand/Kabine: `ki` 45/19/−7 (11 Phasen), `anlass` 43/26/−8 (21), `ohne` 46/22/−11 (33); alle Vereinswochen im Stand `anlass` 55/61/+6. Größter Druck auf die Ruhe: Vorstand in 9 von 11, 18 von 21, 29 von 33 Krisen.

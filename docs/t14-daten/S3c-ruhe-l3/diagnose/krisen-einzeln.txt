@@ -1,0 +1,86 @@
+
+== ki 11
+Fans min 26 q25 44 med 45 q75 47 max 50 | alle Wochen Ø 61 q25 54 q75 67
+Vorstand min 4 q25 13 med 19 q75 27 max 55 | alle Wochen Ø 61 q25 49 q75 74
+Kabine min -29 q25 -15 med -7 q75 -4 max -3 | alle Wochen Ø 6 q25 -1 q75 14
+Fans<50 10 <40 1 Vorst<20 6 <30 9 <40 10 Kab<0 11 <-10 5 <-20 3 Stufe>=1 6
+größter Druck Counter({'V': 9, 'K': 2})
+2027 c-fue L3 S2027 10Wo Ruhe -75 Fans 26 Vorst 19 Kab -4 Stufe 0.7 Umf 1.14 mäz [] TW 0
+2028 c-min L3 S2028 23Wo Ruhe -71 Fans 50 Vorst 37 Kab -29 Stufe 1.8 Umf 1.15 mäz [] TW 1
+2029 c-bna L2 S2028 7Wo Ruhe -59 Fans 46 Vorst 27 Kab -12 Stufe 0.0 Umf 1.27 mäz [] TW 1
+2029 c-her L3 S2029 9Wo Ruhe -59 Fans 50 Vorst 17 Kab -3 Stufe 1.8 Umf 1.16 mäz [] TW 0
+2029 c-tue L3 S2028 19Wo Ruhe -54 Fans 42 Vorst 4 Kab -6 Stufe 0.0 Umf 1.07 mäz [] TW 1
+2028 c-hal L2 S2029 9Wo Ruhe -49 Fans 42 Vorst 22 Kab -15 Stufe 1.6 Umf 0.74 mäz [] TW 1
+2027 c-ess L3 S2027 7Wo Ruhe -48 Fans 45 Vorst 13 Kab -7 Stufe 1.6 Umf 1.06 mäz [5] TW 1
+2029 c-pas L3 S2028 7Wo Ruhe -47 Fans 45 Vorst 55 Kab -24 Stufe 0.0 Umf 1.39 mäz [] TW 0
+2027 c-bib L3 S2028 6Wo Ruhe -44 Fans 45 Vorst 22 Kab -4 Stufe 0.0 Umf 0.98 mäz [] TW 0
+2028 c-rav L3 S2028 10Wo Ruhe -42 Fans 47 Vorst 6 Kab -3 Stufe 1.0 Umf 0.88 mäz [] TW 1
+2027 c-deg L3 S2028 6Wo Ruhe -42 Fans 44 Vorst 7 Kab -20 Stufe 0.0 Umf 0.66 mäz [] TW 1
+
+== anlass 21
+Fans min 26 q25 39 med 43 q75 49 max 53 | alle Wochen Ø 55 q25 49 q75 61
+Vorstand min 2 q25 17 med 26 q75 33 max 48 | alle Wochen Ø 61 q25 50 q75 74
+Kabine min -27 q25 -13 med -8 q75 -2 max 7 | alle Wochen Ø 6 q25 -1 q75 14
+Fans<50 16 <40 8 Vorst<20 7 <30 14 <40 18 Kab<0 17 <-10 7 <-20 2 Stufe>=1 13
+größter Druck Counter({'V': 18, 'K': 2, 'F': 1})
+2026 c-min L3 S2028 12Wo Ruhe -78 Fans 48 Vorst 22 Kab -18 Stufe 2.0 Umf 1.15 mäz [] TW 0
+2028 c-emd L3 S2027 18Wo Ruhe -70 Fans 39 Vorst 9 Kab -8 Stufe 1.4 Umf 1.11 mäz [] TW 1
+2027 c-lle L3 S2027 21Wo Ruhe -67 Fans 35 Vorst 14 Kab -2 Stufe 0.3 Umf 1.27 mäz [] TW 1
+2027 c-whv L3 S2029 20Wo Ruhe -61 Fans 47 Vorst 31 Kab -27 Stufe 2.0 Umf 0.89 mäz [] TW 0
+2029 c-min L3 S2029 15Wo Ruhe -58 Fans 46 Vorst 33 Kab -9 Stufe 2.0 Umf 1.15 mäz [] TW 0
+2026 c-reg L2 S2029 20Wo Ruhe -55 Fans 33 Vorst 17 Kab +7 Stufe 0.0 Umf 1.24 mäz [] TW 1
+2026 c-reg L1 S2028 16Wo Ruhe -53 Fans 53 Vorst 26 Kab -13 Stufe 0.0 Umf 1.24 mäz [] TW 1
+2028 c-tue L1 S2027 16Wo Ruhe -51 Fans 37 Vorst 23 Kab -2 Stufe 0.0 Umf 1.07 mäz [] TW 1
+2029 c-ulm L3 S2029 7Wo Ruhe -51 Fans 38 Vorst 38 Kab -8 Stufe 1.0 Umf 1.13 mäz [] TW 1
+2026 c-ulm L3 S2028 7Wo Ruhe -49 Fans 39 Vorst 48 Kab -17 Stufe 1.0 Umf 1.13 mäz [] TW 0
+2026 c-cob L3 S2029 13Wo Ruhe -49 Fans 53 Vorst 20 Kab -9 Stufe 1.2 Umf 0.99 mäz [] TW 1
+2029 c-amb L3 S2028 9Wo Ruhe -47 Fans 41 Vorst 26 Kab +2 Stufe 1.0 Umf 1.08 mäz [] TW 0
+2028 c-lue L3 S2028 7Wo Ruhe -45 Fans 26 Vorst 48 Kab -3 Stufe 0.0 Umf 1.26 mäz [] TW 0
+2029 c-lan L1 S2029 12Wo Ruhe -45 Fans 50 Vorst 7 Kab +0 Stufe 0.0 Umf 1.20 mäz [] TW 0
+2029 c-ulm L3 S2029 7Wo Ruhe -45 Fans 43 Vorst 36 Kab -10 Stufe 0.0 Umf 1.13 mäz [] TW 1
+2028 c-wal L3 S2027 13Wo Ruhe -44 Fans 42 Vorst 41 Kab -15 Stufe 1.0 Umf 0.98 mäz [] TW 0
+2026 c-hei L2 S2029 7Wo Ruhe -44 Fans 53 Vorst 22 Kab -21 Stufe 1.6 Umf 0.71 mäz [] TW 1
+2029 c-tue L1 S2027 9Wo Ruhe -44 Fans 43 Vorst 28 Kab -4 Stufe 0.0 Umf 1.07 mäz [] TW 0
+2026 c-bib L2 S2027 8Wo Ruhe -44 Fans 49 Vorst 28 Kab -0 Stufe 2.0 Umf 0.98 mäz [] TW 1
+2028 c-rav L3 S2027 7Wo Ruhe -43 Fans 52 Vorst 13 Kab -8 Stufe 1.0 Umf 0.88 mäz [] TW 1
+2028 c-hal L2 S2029 9Wo Ruhe -42 Fans 40 Vorst 2 Kab +3 Stufe 2.0 Umf 0.74 mäz [] TW 1
+
+== ohne 33
+Fans min 37 q25 42 med 46 q75 50 max 58 | alle Wochen Ø 55 q25 49 q75 61
+Vorstand min 1 q25 14 med 22 q75 29 max 46 | alle Wochen Ø 60 q25 47 q75 74
+Kabine min -44 q25 -17 med -11 q75 -4 max 8 | alle Wochen Ø 6 q25 -1 q75 13
+Fans<50 28 <40 5 Vorst<20 14 <30 25 <40 31 Kab<0 28 <-10 17 <-20 7 Stufe>=1 14
+größter Druck Counter({'V': 29, 'K': 4})
+2026 c-kas L2 S2029 36Wo Ruhe -82 Fans 41 Vorst 14 Kab -17 Stufe 0.0 Umf 1.39 mäz [] TW 1
+2027 c-lle L3 S2028 24Wo Ruhe -79 Fans 42 Vorst 11 Kab -17 Stufe 0.5 Umf 1.27 mäz [] TW 1
+2026 c-min L3 S2028 12Wo Ruhe -70 Fans 45 Vorst 14 Kab -6 Stufe 2.2 Umf 1.15 mäz [] TW 0
+2029 c-reg L2 S2029 17Wo Ruhe -65 Fans 46 Vorst 16 Kab -13 Stufe 0.0 Umf 1.24 mäz [] TW 1
+2029 c-her L3 S2029 9Wo Ruhe -64 Fans 43 Vorst 17 Kab -1 Stufe 1.8 Umf 1.16 mäz [] TW 1
+2029 c-sel L3 S2029 24Wo Ruhe -61 Fans 50 Vorst 6 Kab -11 Stufe 1.8 Umf 1.02 mäz [] TW 1
+2026 c-wol L3 S2027 17Wo Ruhe -61 Fans 50 Vorst 33 Kab -29 Stufe 0.0 Umf 1.13 mäz [] TW 0
+2028 c-pas L3 S2029 15Wo Ruhe -60 Fans 52 Vorst 20 Kab -6 Stufe 0.5 Umf 1.39 mäz [] TW 1
+2029 c-bna L2 S2028 11Wo Ruhe -59 Fans 47 Vorst 13 Kab -8 Stufe 0.0 Umf 1.27 mäz [] TW 1
+2028 c-lia L3 S2028 27Wo Ruhe -58 Fans 39 Vorst 4 Kab -5 Stufe 1.3 Umf 0.97 mäz [] TW 1
+2027 c-cob L3 S2029 16Wo Ruhe -57 Fans 39 Vorst 40 Kab -24 Stufe 0.6 Umf 0.99 mäz [] TW 1
+2027 c-lub L3 S2029 8Wo Ruhe -55 Fans 44 Vorst 29 Kab -18 Stufe 1.6 Umf 0.88 mäz [] TW 0
+2026 c-erf L2 S2027 17Wo Ruhe -55 Fans 57 Vorst 35 Kab -44 Stufe 0.0 Umf 0.91 mäz [] TW 0
+2027 c-lle L3 S2027 16Wo Ruhe -54 Fans 44 Vorst 15 Kab -1 Stufe 0.0 Umf 1.27 mäz [] TW 1
+2026 c-kas L2 S2027 8Wo Ruhe -54 Fans 44 Vorst 22 Kab +2 Stufe 0.0 Umf 1.39 mäz [] TW 1
+2029 c-bna L2 S2028 6Wo Ruhe -50 Fans 49 Vorst 2 Kab -1 Stufe 0.0 Umf 1.27 mäz [] TW 1
+2029 c-kre L2 S2027 12Wo Ruhe -49 Fans 48 Vorst 30 Kab -9 Stufe 0.5 Umf 1.20 mäz [] TW 1
+2026 c-hei L3 S2029 24Wo Ruhe -49 Fans 55 Vorst 11 Kab -32 Stufe 0.9 Umf 0.71 mäz [] TW 1
+2026 c-ulm L3 S2029 11Wo Ruhe -49 Fans 48 Vorst 25 Kab -8 Stufe 0.0 Umf 1.13 mäz [] TW 1
+2029 c-bur L3 S2027 10Wo Ruhe -49 Fans 49 Vorst 28 Kab -17 Stufe 0.0 Umf 1.03 mäz [] TW 1
+2026 c-min L3 S2027 15Wo Ruhe -49 Fans 49 Vorst 44 Kab -14 Stufe 2.0 Umf 1.15 mäz [] TW 0
+2026 c-din L3 S2028 12Wo Ruhe -49 Fans 50 Vorst 24 Kab -11 Stufe 1.0 Umf 0.97 mäz [] TW 1
+2027 c-kas L2 S2027 11Wo Ruhe -48 Fans 39 Vorst 46 Kab -11 Stufe 0.0 Umf 1.39 mäz [] TW 0
+2027 c-han L2 S2028 10Wo Ruhe -46 Fans 39 Vorst 1 Kab -22 Stufe 0.0 Umf 0.66 mäz [] TW 1
+2026 c-ros L1 S2028 10Wo Ruhe -46 Fans 45 Vorst 28 Kab -7 Stufe 0.0 Umf 1.10 mäz [] TW 1
+2028 c-bna L2 S2027 6Wo Ruhe -46 Fans 50 Vorst 26 Kab -4 Stufe 0.0 Umf 1.27 mäz [] TW 1
+2028 c-emd L3 S2028 7Wo Ruhe -46 Fans 52 Vorst 22 Kab +5 Stufe 2.0 Umf 1.11 mäz [] TW 1
+2028 c-deg L3 S2028 14Wo Ruhe -45 Fans 45 Vorst 21 Kab -27 Stufe 0.0 Umf 0.66 mäz [] TW 0
+2029 c-hei L2 S2027 7Wo Ruhe -44 Fans 41 Vorst 32 Kab -28 Stufe 0.0 Umf 0.71 mäz [] TW 0
+2026 c-mem L3 S2029 9Wo Ruhe -44 Fans 37 Vorst 39 Kab -12 Stufe 0.0 Umf 1.21 mäz [1] TW 0
+2027 c-lle L3 S2027 7Wo Ruhe -44 Fans 58 Vorst 11 Kab +0 Stufe 1.0 Umf 1.27 mäz [] TW 1
+2027 c-ros L2 S2029 6Wo Ruhe -43 Fans 40 Vorst 17 Kab +8 Stufe 0.0 Umf 1.10 mäz [] TW 1
+2026 c-cri L2 S2028 7Wo Ruhe -42 Fans 47 Vorst 25 Kab +3 Stufe 2.0 Umf 0.93 mäz [] TW 1
