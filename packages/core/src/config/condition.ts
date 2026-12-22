@@ -9,7 +9,7 @@ export const COND = {
   /** Untergrenze der Fitness (0–100) nach Spiel, Training, Ereignis und Verletzung; der Tank im Spiel startet bei der Fitness, daher fällt er praktisch nie auf 0. Spanne 20–60 (T-12 B9) */
   FITNESS_MIN: 40,
   /** Fitnessverlust je Eiszeitminute (Feldspieler); 0,5 → 0,7 (M-01, 01.12.2026: Belastung soll spürbar sein) */
-  DRAIN_PER_MIN: 0.7,
+  DRAIN_PER_MIN: 1,
   /**
    * Überlastung (P-22 T-3, Matthias 12.12.2026): Zuschlag auf den Fitnessverlust nach dem Spiel für jede Eiszeitminute über der
    * normalen Eiszeit, je Position (Stammposition des Spielers). Zuschlag = OVERLOAD_PER_MIN × max(0, Minuten − Schwelle), mit demselben
