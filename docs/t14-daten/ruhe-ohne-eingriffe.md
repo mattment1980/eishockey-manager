@@ -77,6 +77,18 @@ Leitplanken: Ruhe im Gesamtschnitt höchstens 5 Punkte neben der Baseline (16/8/
 - Übrige Termine, Trainerwechsel, Auflösung, Sommerlager, Fan-Aktionen: feste Schwellen, für alle gleich.
 - Euphorie: Rat nur bei Ruhe unter 10 → in der Euphorie greift die KI kaum gezielt ein.
 
+### E3.53 KI-Maßnahmen Schritt für Schritt (Matthias 22.12.2026; gebaut wird erst, wenn alle entschieden sind)
+Reihenfolge: 1 Trainerwechsel · 2 Unruhestifter abgeben · 3 Zerstrittene im Sommer abgeben · 4 Suspendieren · 5 Kapitän wechseln · 6 Mäzen ehren · 7 „Spiel der Saison“ · 8 Fan-Aktionen.
+
+**1 Trainerwechsel – entschieden (09:01), noch nicht gebaut**
+- **Weg 1 Krise** (wie heute): ab Spiel 10, 3 Niederlagen in Folge, Vertrauen unter der Geduld des Vereinstyps, Ruhe unter −30.
+- **Weg 2 Saisonziel verfehlt** (neu): ab Spiel 15, 2 Niederlagen in Folge, mindestens 3 Plätze hinter dem Ziel (Klassenerhalt: Platz 13 oder schlechter), Vertrauen unter 40.
+- **Sommer** (neu): nach der Saisonbilanz, Vertrauen unter der Geduld. **Eskalationsstufe 2** erlaubt, wenn bezahlbar.
+- **Vertrauen:** halber Weg zu 60, zweiter Wechsel in drei Jahren ein Viertel, danach nichts; ersetzt die +3. Im Sommer zusätzlich zur Neubewertung (20 → 40 → 50).
+- Moralschub eines Sommerwechsels zum ersten Spieltag. Fans, Moralwerte, Kabine, Fitness und Wahl des Nachfolgers bleiben.
+- Grundlage (Baseline, 86 Fälle): gekippte Vereine starten mit Ruhe −20, davon Vorstand −22; erholt 35 %, mit halbem Weg höchstens 58 %, ganz auf 60 höchstens 77 %.
+- **Im Lauf messen:** Entlassungen je Liga und Weg, Abfindungen, erneutes Kippen nach einem Wechsel in derselben oder nächsten Saison.
+
 ### Dauer von Euphorie und Krise (22.12.2026)
 - **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
 - **Messung** (Laptop, Welten 11–18 × 5 Saisons, Saison 1 nicht gezählt, `t14-runde` c567420): Spielwochen über den Sommer hinweg; vorher endete jede Phase in der Auswertung am Saisonende. Die Regeln sind auf denselben Ergebnissen nachgerechnet, ohne Rückwirkung auf Moral, Form und Mäzen.
