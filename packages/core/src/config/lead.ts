@@ -140,6 +140,14 @@ export const SQUAD = {
    * Absicherung; der Spieler verlangt dafür einen Ausgleich (`clauseValue`). 0 = nutzt die Klausel nicht. Spanne 0–0,3
    */
   RELEGATION_CUT: [0, 0, 0] as number[],
+  /**
+   * Der Rahmen gilt auch für die Mindestbesetzung der neuen Saison (E3.50): In der Vorplanung kauft die KI ihre ersten Plätze nur, wenn für jeden
+   * weiteren offenen Pflichtplatz SLOT_RESERVE × Durchschnittsanteil übrig bleibt; beim Auffüllen im Saisonwechsel gilt der erwartete Rahmen der
+   * neuen Liga statt des alten. Was dann fehlt, füllen Nachwuchsspieler. false = Pflichtplätze ohne Preisgrenze, Auffüllen mit dem alten Rahmen.
+   * In der laufenden Saison bleibt Ersatz unter der Mindestbesetzung immer erlaubt (P-09 E40h). Spanne SLOT_RESERVE 0,3–1
+   */
+  FRAME_FOR_MIN: false,
+  SLOT_RESERVE: 0.6,
   /** Klauseln „Gehalt bei Auf-/Abstieg“ gelten auch für Verträge, die vor dem Saisonwechsel für die neue Saison geschlossen wurden (E3.45 B); false = nur für laufende */
   LEVEL_PAY_NEXT: false,
   /** Kaderbreite: Zuschlag auf das Soll (F, D) je Stufe; Mindestbesetzung bei Stufe 0 */

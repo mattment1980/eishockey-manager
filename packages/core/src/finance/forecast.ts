@@ -9,7 +9,7 @@ import { monthKey, monthsBetween, nextMonth } from '../base/index.ts';
 import { perkCost } from '../base/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
 import { withStartPrices, expectedHomeGame, expectedShopSeason } from '../arena/index.ts';
-import { LEAD } from '../config/lead.ts';
+import { LEAD, SQUAD } from '../config/lead.ts';
 import { holderShare } from '../lead/index.ts';
 import { E, DEBT, BUDGET_PLAN, CALC, PLAN } from '../config/economy.ts';
 import { YOUTH_FUND } from '../config/youthFund.ts';
@@ -70,7 +70,16 @@ export function baseFill(club: Club): number {
 }
 
 function homeGames(world: World, clubId: string): number {
-  return fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && f.home === clubId).length;
+  const own = fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && f.home === clubId).length;
+  if (own || !SQUAD.FRAME_FOR_MIN) return own;
+  // E3.50: Auf- und Absteiger haben im Saisonwechsel noch keine Spiele in der neuen Liga – so viele wie ein Verein, der dort schon spielt
+  const league = clubOf(world, clubId)?.leagueId;
+  for (const c of world.clubs) {
+    if (c.leagueId !== league || c.id === clubId) continue;
+    const n = fixturesOfClub(world, c.id).filter((f) => f.stage === 'regular' && f.home === c.id).length;
+    if (n) return n;
+  }
+  return 0;
 }
 
 /**

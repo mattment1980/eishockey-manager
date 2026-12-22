@@ -1,7 +1,7 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
-  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -350,7 +350,10 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
     if (stage === 'post' && (isHuman || club.controller.type !== 'ai')) continue;
     const target = isHuman ? ROSTER_MIN : stage === 'pre' ? AI_MONEY.CUT_KEEP : TARGET;
     // im Schritt `post` steht schon der Rahmen der neuen Saison
-    const frame = clubOf(w, club.id)!.finances.salaryBudget;
+    // E3.50: im Schritt `pre` gilt der erwartete Rahmen in der neuen Liga (mit Puffer nach der Absicherung), nicht mehr der alte
+    const now = clubOf(w, club.id)!;
+    const frame = stage === 'pre' && !isHuman && now.lead && CONFIG.SQUAD.FRAME_FOR_MIN
+      ? expectedFrameNext(w, now, now.finances.balance) * CONFIG.SQUAD.PRE_SHARE[now.lead.guide.hedge] : now.finances.salaryBudget;
     for (const g of ['G', 'D', 'F'] as const) {
       let missing = target[g] - roster().filter((p) => group(p.position) === g).length;
       while (missing > 0) {

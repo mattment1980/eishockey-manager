@@ -213,12 +213,14 @@ function aiRound(world: World): World {
     let pool: Player[] | null = null;
     let trouble: Set<string> | null = null;
     let added = 0;
+    const signedNow = { F: 0, D: 0, G: 0 };
+    const minOpen = () => (['G', 'D', 'F'] as const).reduce((t, x) => t + Math.max(0, AI_MONEY.CUT_KEEP[x] - count(x) - signedNow[x]), 0);
     for (const g of ['G', 'D', 'F'] as const) {
       // P-08: ohne freien Rahmen nur bis zur Mindestbesetzung auffüllen
       const tgt = squadTarget(gd);
       let missing = (budget <= 0 ? AI_MONEY.CUT_KEEP[g] : tgt[g]) - count(g);
       // P-09 E40h: unter der Mindestbesetzung Ersatz ohne Antrag (Vertrag bis Saisonende); Antrag „Ersatz“ für lange Ausfälle
-      const belowMin = AI_MONEY.CUT_KEEP[g] - count(g) > 0;
+      const belowMin = AI_MONEY.CUT_KEEP[g] - count(g) > 0 && (inSeason || !SQUAD.FRAME_FOR_MIN);
       const repl = inSeason && outGroups.includes(g) && request > 0;
       if (repl) missing = Math.max(missing, 1);
       // Vereine mit freiem Gehaltsrahmen rüsten in der Kaderplanung auf: ein deutlich besserer Spieler als ihr schwächster
@@ -287,7 +289,10 @@ function aiRound(world: World): World {
         const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
         const viaRequest = inSeason && request > 0 && cost > budget && cost - Math.max(0, budget) <= request;
         if (!viaRequest && !belowMin) {
-          if (cost > budget) { probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: false, cost, reason: 'Budget' }); continue; }
+          // E3.50: weitere offene Pflichtplätze behalten einen Teil ihres Durchschnittsanteils
+          const open = SQUAD.FRAME_FOR_MIN && !inSeason ? minOpen() : 0;
+          const reserved = open > 1 ? (open - 1) * SQUAD.SLOT_RESERVE * (Math.max(0, budget) / open) : 0;
+          if (cost > budget - reserved) { probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: false, cost, reason: 'Budget' }); continue; }
         }
         if (cost > maxContract && !belowMin) { probe({ kind: 'offer', club: club.id, option: offerGroup(w, p, club.id), chosen: false, cost, reason: 'über Einzelvertrag' }); continue; } // kein Einzelvertrag, der den Gehaltsrahmen sprengt
         const res = submitOffer(w, p.id, club.id, terms);
@@ -302,6 +307,7 @@ function aiRound(world: World): World {
           }
           budget -= cost;
           added++;
+          signedNow[g]++;
           yNeed = afterSigning(p, yNeed, forSeason, nation);
           if (missing > 0) missing--; else upgrades--;
           const humanOwns = p.contract && isHuman(clubOf(w, p.contract!.clubId));

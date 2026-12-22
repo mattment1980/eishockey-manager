@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Club, Fixture, World } from '@ehm/schema';
 import {
-  CONFIG, RANDOM_EVENTS, SCHWERE_SPEC, ZUFALL_SPEC, boardAfterGames, calmOf, damperOf, eventCtx, frameUse, losingStreak, payrollOf, rollLage, standardTerms, updateMoods, winStreak,
+  CONFIG, RANDOM_EVENTS, SCHWERE_SPEC, ZUFALL_SPEC, boardAfterGames, calmOf, damperOf, eventCtx, expectedFrameNext, frameUse, losingStreak, payrollOf, rollLage, standardTerms, updateMoods, winStreak,
   type MatchResult, type OutcomeSpec,
 } from '@ehm/core';
 import { LAB } from '@ehm/data';
@@ -100,6 +100,20 @@ describe('Gehaltsplanung der KI (E3.45)', () => {
     expect(frameUse(w, club(sum / 1.1, sum))).toBeCloseTo(1, 5);
     expect(frameUse(w, club(sum / 1.1, sum / 22))).toBeCloseTo(1.05, 5);
     expect(frameUse(w, club(sum * 2, sum))).toBeCloseTo(0.5, 5); // unter dem Rahmen ändert die Bewilligung nichts
+  });
+
+  it('Rahmen in der neuen Liga (E3.50): Absteiger rechnen im Saisonwechsel mit den Heimspielen der neuen Liga', () => {
+    const w0 = startWorld(2026);
+    const level = (id: string) => w0.leagues.find((l) => l.id === id)!.level;
+    const c0 = w0.clubs.find((c) => c.matchplan && c.lead && level(c.leagueId) === 1)!;
+    const to = w0.clubs.find((c) => c.matchplan && c.lead && level(c.leagueId) === 2)!.leagueId;
+    const w = { ...w0, clubs: w0.clubs.map((c) => (c.id === c0.id ? { ...c, leagueId: to } : c)) };
+    const next = () => expectedFrameNext(w, w.clubs.find((c) => c.id === c0.id)!, c0.finances.balance);
+    const old = expectedFrameNext(w0, c0, c0.finances.balance), without = next();
+    params({ 'SQUAD.FRAME_FOR_MIN': true });
+    expect(next()).toBeGreaterThan(without);
+    expect(next()).toBeLessThan(old);
+    expect(next()).toBeGreaterThan(old * 0.3);
   });
 
   it('Gehalt bei Abstieg: nur mit spielender Liga darunter und nur in Verträgen über den Saisonwechsel', () => {
