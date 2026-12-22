@@ -1,0 +1,25 @@
+== ohne KI 2027-29
+ Ruhe 14.9 / 7.9 / 3.1 | Streuung 32 / 29 / 29 | Vertrauen 65 / 60 / 57 | Fans 54 / 54 / 51
+ kippende Vereine je 14 1.12 / 0.96 / 1.55 | Euphorie 3.9 / 2.8 / 2.2 | erholt 22% von 27 / 9% von 23 / 12% von 50 gesamt 14% von 100
+  Krise 131 >=20/40/60: 33 2 1 | je Liga >=40: ['0', '0', '5']
+  Euphorie 277 >=20/40/60: 38 8 4 | je Liga >=40: ['15', '3', '6']
+== mit KI 2027-29
+ Ruhe 24.7 / 19.3 / 13.9 | Streuung 26 / 28 / 27 | Vertrauen 66 / 61 / 60 | Fans 62 / 61 / 59
+ kippende Vereine je 14 0.00 / 0.21 / 0.47 | Euphorie 5.8 / 4.0 / 3.1 | erholt 0% von 0 / 0% von 5 / 17% von 12 gesamt 12% von 17
+  Krise 28 >=20/40/60: 18 0 0 | je Liga >=40: ['0', '0', '0']
+  Euphorie 376 >=20/40/60: 41 14 7 | je Liga >=40: ['13', '18', '13']
+== ohne KI 2027-33
+ Ruhe 14.9 / 8.7 / 2.2 | Streuung 32 / 30 / 30 | Vertrauen 65 / 60 / 57 | Fans 53 / 53 / 51
+ kippende Vereine je 14 1.02 / 1.16 / 1.82 | Euphorie 4.0 / 3.0 / 2.2 | erholt 24% von 45 / 14% von 58 / 14% von 111 gesamt 16% von 214
+  Krise 341 >=20/40/60: 33 4 1 | je Liga >=40: ['5', '3', '4']
+  Euphorie 627 >=20/40/60: 39 10 4 | je Liga >=40: ['13', '10', '7']
+== mit KI nur 2027-28
+ Ruhe 25.0 / 19.1 / 14.9 | Streuung 27 / 27 / 27 | Vertrauen 66 / 62 / 60 | Fans 62 / 61 / 60
+ kippende Vereine je 14 0.00 / 0.19 / 0.44 | Euphorie 5.6 / 3.9 / 3.3 | erholt 0% von 0 / 0% von 3 / 14% von 7 gesamt 10% von 10
+  Krise 16 >=20/40/60: 17 0 0 | je Liga >=40: ['0', '0', '0']
+  Euphorie 266 >=20/40/60: 42 15 6 | je Liga >=40: ['18', '12', '13']
+== ohne KI nur 2027-28
+ Ruhe 15.1 / 8.2 / 3.6 | Streuung 33 / 29 / 29 | Vertrauen 64 / 61 / 58 | Fans 54 / 54 / 51
+ kippende Vereine je 14 1.19 / 0.81 / 1.41 | Euphorie 4.1 / 2.8 / 2.4 | erholt 16% von 19 / 8% von 13 / 13% von 31 gesamt 13% von 63
+  Krise 80 >=20/40/60: 37 0 0 | je Liga >=40: ['0', '0', '0']
+  Euphorie 190 >=20/40/60: 43 11 5 | je Liga >=40: ['21', '5', '7']
