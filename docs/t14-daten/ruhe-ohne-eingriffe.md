@@ -100,6 +100,9 @@ Reihenfolge: 1 Trainerwechsel · 2 Unruhestifter abgeben · 3 Zerstrittene im So
 **3 Zerstrittene Spieler im Sommer abgeben – entschieden (09:09): nicht bauen**
 - Der Sommer räumt die Kabine schon auf (`SUMMER_KEEP` 0,4; gekippte Vereine −12 → +1); nur 15 % von 86 starten unter −10, von 56 nicht erholten 11. Rest über Maßnahme 2 (keine Verlängerung, Auflösung in den ersten Wochen).
 
+**4 Suspendieren – entschieden (09:10): vorerst nicht bauen**
+- Wirkt am selben Problem wie Maßnahme 2, nur vorübergehend. **Im Lauf mitzählen:** wie oft Maßnahme 2 an Schutzregel (Top 3), Geld, Eskalationsstufe oder Mindestbesetzung scheitert. Kommt das häufig vor: Notlösung mit 6 Spielen Pause, höchstens einmal je Spieler und Saison.
+
 ### Dauer von Euphorie und Krise (22.12.2026)
 - **Grundsatz (Matthias 22.12.2026, 06:53):** Ohne KI-Eingriffe dürfen Hoch- und Tiefläufe vorkommen, sofern sie irgendwann enden. Prüfstufen 10/20/30/40/60 Wochen für beide.
 - **Messung** (Laptop, Welten 11–18 × 5 Saisons, Saison 1 nicht gezählt, `t14-runde` c567420): Spielwochen über den Sommer hinweg; vorher endete jede Phase in der Auswertung am Saisonende. Die Regeln sind auf denselben Ergebnissen nachgerechnet, ohne Rückwirkung auf Moral, Form und Mäzen.
