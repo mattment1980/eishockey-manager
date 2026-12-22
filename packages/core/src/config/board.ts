@@ -33,7 +33,7 @@ export const BOARD = {
  * Sieg + TRUST × Zermürbung × 2 × (1 − Siegchance); nur reguläre Ergebnisse, Siegchance wie bei den Fans (`homeWinChance`).
  * Der Favorit verliert mit einer Pleitenserie viel, der Außenseiter wenig; im Schnitt der Liga ± 0. false = nur Niederlagen, jede gleich.
  */
-export const BOARD_STREAK = { TRUST: 1, EXPECT: false };
+export const BOARD_STREAK = { TRUST: 1.5, EXPECT: true };
 
 /**
  * P-12 b7 Trainerwechsel der KI (Matthias 14.12.2026): nur in der Hauptrunde, frühestens nach MIN_GAMES Spielen, nicht in den letzten
