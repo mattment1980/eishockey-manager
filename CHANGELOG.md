@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 22.12.2026 **Online: T-14 Schicht 3** (Freigabe und Deploy Matthias 22.12.2026, 19:46; Rücksprung `release/v1.56` = Stand davor): Kabine, Moral, Form, Fitness und Ruhe im Verein, Änderungen S3-01 bis S3-37, S3-A, S3-B. Liste mit Rückweg je Änderung `docs/t14-daten/schicht3-aenderungen.md`, Prüfung und Entscheidungen `docs/t14-daten/schicht3-freigabe-pruefung.md`. Schalter noch nicht abgebaut
 - 22.12.2026 T-14 Schicht 3 **S3-37** E3.66 (Matthias, `t14-runde`): Die **Fans messen am Saisonziel nach Kaderstärke**, nicht am Ziel, das der Manager in der Vorstandssitzung verschoben hat („Konsolidierung“/„Angriff“); der Vorstand urteilt weiter nach dem vereinbarten Ziel. Neues Feld `lead.squadGoal` (nur bei Verschiebung), Helfer `fanGoal`, Texte in Übersicht und Vorstandssitzung. KI-Vereine verschieben nie: Fingerabdruck gleich
 - 22.12.2026 T-14 Schicht 3 Messung E3.64 (Matthias, nur Zielwert): Frische der Vielspieler 80–82 % → **85–88 / 82–85 / 81–84 %** (Lauf 4: 86,5 / 83,2 / 82,6)
 - 22.12.2026 T-14 Schicht 3 Messung E3.63 (Matthias, nur Zielwert): Kondition im März 72–76 / 68–72 / 65–69 → **75–79 / 72–76 / 70–74** (Lauf 4: 77,0 / 74,0 / 71,9); die Fitness am Spieltag behält ihr Ziel
