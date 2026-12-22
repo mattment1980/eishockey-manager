@@ -13,22 +13,22 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band L1 / L2 / L3 | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A1 | Spreizung der Kaderstärke in der Tabelle | `LEAGUE_SPREAD`, `LEVEL_QUALITY` (`data`), Etat (A12); Engine gesperrt | Punkte je Spiel Erster minus Letzter | 1,0–1,5 / 0,8–1,6 / ? | DEL / DEL2 / ? | 1,43 / 1,20 / 1,62 (L3 falsch gemessen, C1) | B, L3 korrigieren |
-| A2 | wie A1 | wie A1; `MOOD.REACT_UP` nur nach O-97 und mit Matthias | Top 4 gegen Bottom 4, Siege | 70–80 / 66–80 % / ? | DEL / DEL2 / ? | 79,7 / 76,0 / 78,4 | B |
-| A3 | wie A1 | wie A1 | davon nach Verlängerung/Penalty | 13–23 / 13–25 % / ? | DEL / DEL2 / ? | 17,5 / 18,7 / 17,2 | B |
-| A4 | Schlusslicht (O-60) | Spreizung, Etat des Schwächsten (A12), Neulinge (A17) | Punkte je Spiel des Letzten: Anteil Saisons ≥ 0,7 | ≥ 70 % / ≥ 70 % / ? | Design (E4.2) / ? | – | R |
-| A5 | Niederlagenserien | wie A4 | längste Serie der Liga, Ø je Saison | 9–13 / 8–13 / ? (DEL Ø 11,0, DEL2 Ø 10,2) | ? | 12,0 / 10,8 / 14,4 | B |
-| A6 | Ausreißer | wie A4 | Saisons mit einer Serie über 17 / 22 / ? | höchstens 1 von 10 | ? | größte Serie 22 / 21 / **44** (Emden, 0 Punkte) | R |
+| A1 | Spreizung der Kaderstärke in der Tabelle | `LEAGUE_SPREAD`, `LEVEL_QUALITY` (`data`), Etat (A12); Engine gesperrt | Punkte je Spiel Erster minus Letzter | 1,0–1,5 / 0,8–1,6 / wie L2 | DEL / DEL2 / Design (E4.4) | 1,43 / 1,20 / 1,62 (L3 falsch gemessen, C1) | B, L3 korrigieren |
+| A2 | wie A1 | wie A1; `MOOD.REACT_UP` nur nach O-97 und mit Matthias | Top 4 gegen Bottom 4, Siege | 70–80 / 66–80 % / wie L2 | DEL / DEL2 / Design (E4.4) | 79,7 / 76,0 / 78,4 | B |
+| A3 | wie A1 | wie A1 | davon nach Verlängerung/Penalty | 13–23 / 13–25 % / wie L2 | DEL / DEL2 / Design (E4.4) | 17,5 / 18,7 / 17,2 | B |
+| A4 | Schlusslicht (O-60) | Spreizung, Etat des Schwächsten (A12), Neulinge (A17) | Punkte je Spiel des Letzten: Anteil Saisons ≥ 0,7 | ≥ 70 % in allen Ligen | Design (E4.2, E4.4) | – | R |
+| A5 | Niederlagenserien | wie A4 | längste Serie der Liga, Ø je Saison | 9–13 / 8–13 / wie L2 (DEL Ø 11,0, DEL2 Ø 10,2) | ? | 12,0 / 10,8 / 14,4 (L3 über beide Staffeln, C1) | B, L3 je Staffel |
+| A6 | Ausreißer | wie A4 | Saisons mit einer Serie über 17 / 22 / 22 | höchstens 1 von 10 | ? | größte Serie 22 / 21 / **44** (Emden, 0 Punkte) | R |
 | A7 | Stärkekurve (O-97) | Engine gesperrt | Siegchance +1 / +3 Stärkepunkte | 64–66 / 85–88 % | Design (Schicht 2) | 63,2 · 62,5 · 65,1 / 83,5 · 82,3 · 86,7 | B |
 
 ### A-II Playoffs und Meister
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band L1 / L2 / L3 | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A8 | Serien ab Viertelfinale (best of 7; L3 Achtelfinale best of 5) | `LeagueFormat` (`playoffBestOf`, `crossFirstBestOf`), Stärkekurve | Serie gewinnt der schlechter Platzierte | 20–30 / 22–34 % / ? | DEL / DEL2 / ? | – | R |
-| A9 | Pre-Playoffs (Platz 7–10, best of 3) | `prePlayoffBestOf` | schlechter Platzierter gewinnt | 40–60 / 40–60 % / ? | DEL / DEL2 / ? | – | R |
+| A8 | Serien ab Viertelfinale (best of 7; L3 Achtelfinale best of 5) | `LeagueFormat` (`playoffBestOf`, `crossFirstBestOf`), Stärkekurve | Serie gewinnt der schlechter Platzierte | 20–30 / 22–34 % / wie L2 | DEL / DEL2 / Design (E4.4) | – | R |
+| A9 | Pre-Playoffs (Platz 7–10, best of 3) | `prePlayoffBestOf` | schlechter Platzierter gewinnt | 40–60 % in allen Ligen | DEL / DEL2 / Design (E4.4) | – | R |
 | A10 | Außenseiter mit besserem Zustand (Zielbild P-22) | Zustand (gesperrt) | Anteil gewonnener Serien | ohne Ziel – mit A8 abgedeckt | ? | 54 / 55 / 43 % | B |
-| A11 | Meister | Etat, Preisgeld, Stärkekurve; L2/L3: Aufstieg | a) Hauptrunden-Erster wird Meister | 3–6 / 1–4 von 10 / ? | DEL / DEL2 / ? | – | R |
+| A11 | Meister | Etat, Preisgeld, Stärkekurve; L2/L3: Aufstieg | a) Hauptrunden-Erster wird Meister | 3–6 / 1–4 von 10 / wie L2 | DEL / DEL2 / Design (E4.4) | – | R |
 | | | | b) verschiedene Meister in 10 Saisons | 3–6 / ohne Ziel / ohne Ziel | Design (E4.1, E4.3) | 4,6 / 7,1 / 7,6 (in 8 Saisons) | B, auf 10 Saisons |
 
 ### A-III Startwelt
@@ -97,7 +97,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 
 ## C Funde beim Lesen des Codes
 
-- **C1 Liga 3 wird falsch gemessen.** „Erster minus Letzter“ vergleicht den Besten und Schlechtesten aus **beiden** Staffeln (26 Vereine, `lab/run.ts`), DEL und DEL2 haben 14. Der Wert 1,62 ist dadurch zu hoch. Korrektur: je Staffel rechnen, dann mitteln (nur Messung). „Top 4 gegen Bottom 4“ rechnet schon je Staffel.
+- **C1 Liga 3 wird falsch gemessen.** „Erster minus Letzter“ vergleicht den Besten und Schlechtesten aus **beiden** Staffeln (26 Vereine, `lab/run.ts`), DEL und DEL2 haben 14. Der Wert 1,62 ist dadurch zu hoch. Korrektur: je Staffel rechnen, dann mitteln (nur Messung). Dasselbe gilt für die längste Niederlagenserie (A5). „Top 4 gegen Bottom 4“ rechnet schon je Staffel.
 - **C2 Verdacht: falsche Anzeige „Abgestiegen“.** Hat in der Liga darunter niemand eine Lizenz, bleibt der sportliche Absteiger drin (`leagueMoves`). Anzeige am Saisonende und Spieltag, Saisonbilanz des Vorstands und Sponsoren lesen aber `comp.down` und behandeln ihn als Absteiger. Am Code gelesen, nicht nachgestellt; Häufigkeit zeigt A21. Backlog B-36.
 - **C3 Meister in Liga 2 und 3 können ihren Titel kaum verteidigen,** weil der Meister aufsteigt. Viele verschiedene Meister folgen also aus der Regel, nicht aus zu viel Zufall (E1).
 - **C4 Feste Zahlen in der Logik** (gegen Eckpfeiler B4): Wechselschluss `3 - 61` in `competition/competition.ts`, Ränge des Saisonziels in `flow/economy.ts`, Neulingsstärke `90 ± 3` in `data/transition.ts`. Vorschlag wie A-71: reiner Umbau nach `config/` vor dem ersten Lauf. Backlog A-79.
@@ -115,7 +115,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | # | Frage | Zeilen | Vorschlag |
 |---|---|---|---|
 | ✓ E1 | Verschiedene Meister in Liga 2 und 3 | A11b | **entschieden (E4.3, 22.12.2026):** 3–6 nur für Liga 1; Liga 2 und 3 ohne Ziel (C3) |
-| E2 | Bänder für Liga 3 (keine Recherche) | A1–A6, A8, A9, A11a | Designziel: Bänder der Liga 2, je Staffel gemessen |
+| ✓ E2 | Bänder für Liga 3 (keine Recherche) | A1–A6, A8, A9, A11a | **entschieden (E4.4, 22.12.2026):** Bänder der Liga 2 als Designziel, je Staffel gemessen |
 | E3 | Niederlagenserien und abgeschlagene Vereine | A5, A6, A17 | Ø-Bänder wie oben; über 17 (L1) bzw. 22 (L2, L3) höchstens in 1 von 10 Saisons |
 | E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | höchstens 1,5 Stärkepunkte unter dem Schnitt; nicht in mehr als der Hälfte der Welten derselbe Letzte |
 | E5 | Wie oft Auflagen greifen | A21–A24 | Lizenz: 0–2 Meister in 10 Saisons ohne Aufstieg; Halle und Akademie: 0–2 Vereine; Prestige ohne Ziel |
