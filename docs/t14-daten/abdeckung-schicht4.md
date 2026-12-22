@@ -63,9 +63,9 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A25 | Saisonziel nach Stärkerang | Ränge 2/4/6/10 (fest in `flow/economy.ts`), `PLAN.GOAL_PLACE` | Vereine, die ihr Ziel erreichen | 40–60 % | ? | – | R |
-| A26 | Vertrauen und Jobgefahr | `BOARD_WEIGHTS`, `BOARD.ULTIMATUM_BELOW` 35, `BOARD.FINANCE`, `CHARACTER` | Vereine unter 35 am Saisonende (Stellvertreter Ultimatum) | 5–15 % (≈ 1–2 Vereine je Liga) | ? | 9,4 / 14,0 / 14,1 % | B |
-| A27 | Chancen-Tabellen der Prämien | `FINE.TITLE_CHANCE`, `FINAL_CHANCE`, `PLAYOFF_CHANCE` | gemessene Quote je Stärkerang gegen Tabelle (z. B. Stärkster wird Meister: Tabelle 36 %) | Abweichung ≤ 5 Punkte auf Rang 1–4 | ? (Vorschlag: Design – Spieler und KI rechnen damit) | – | R |
+| A25 | Saisonziel nach Stärkerang | Ränge 2/4/6/10 (fest in `flow/economy.ts`), `PLAN.GOAL_PLACE` | Vereine, die ihr Ziel erreichen | 40–60 % | Design (E4.8) | – | R |
+| A26 | Vertrauen und Jobgefahr | `BOARD_WEIGHTS`, `BOARD.ULTIMATUM_BELOW` 35, `BOARD.FINANCE`, `CHARACTER` | Vereine unter 35 am Saisonende (Stellvertreter Ultimatum) | 5–15 % (≈ 1–2 Vereine je Liga) | Design (E4.8) | 9,4 / 14,0 / 14,1 % | B |
+| A27 | Chancen-Tabellen der Prämien | `FINE.TITLE_CHANCE`, `FINAL_CHANCE`, `PLAYOFF_CHANCE` | gemessene Quote je Stärkerang gegen Tabelle (z. B. Stärkster wird Meister: Tabelle 36 %) | Abweichung ≤ 5 Punkte auf Rang 1–4 | Design (E4.8); sonst gemessene Werte eintragen | – | R |
 
 ### A-VII Kalender und Fenster
 
@@ -102,6 +102,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 - **C3 Meister in Liga 2 und 3 können ihren Titel kaum verteidigen,** weil der Meister aufsteigt. Viele verschiedene Meister folgen also aus der Regel, nicht aus zu viel Zufall (E1).
 - **C4 Feste Zahlen in der Logik** (gegen Eckpfeiler B4): Wechselschluss `3 - 61` in `competition/competition.ts`, Ränge des Saisonziels in `flow/economy.ts`, Neulingsstärke `90 ± 3` in `data/transition.ts`. Vorschlag wie A-71: reiner Umbau nach `config/` vor dem ersten Lauf. Backlog A-79.
 - **C5 Saison 1** zählt in den Zielzeilen der Tabelle noch mit; nach E3.30 muss sie raus. Ausnahme A12 und A13 (Startwelt). „Verschiedene Meister“ braucht dann 11 Saisons Lauf oder eine Umrechnung.
+- **C6 Titelchance in Liga 3 vermutlich doppelt so hoch wie möglich.** `successChance` nimmt den Rang in der eigenen Staffel; Nord und Süd spielen aber um **einen** Titel. Der Stärkste jeder Staffel rechnet mit 36 %, zusammen ergeben beide Staffeln rund 200 % statt 100 %. Bei den Playoffs stimmt es (8 je Staffel). Wird mit A27 gemessen.
 
 ## D Nicht in Schicht 4
 
@@ -119,7 +120,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | ✓ E3 | Niederlagenserien und abgeschlagene Vereine | A5, A6, A17 | **entschieden (E4.5, 22.12.2026):** Ø 9–13 (L1) bzw. 8–13 (L2, L3); über 17 bzw. 22 höchstens in 1 von 10 Saisons; Neulinge Ø ≥ 0,7 Punkte je Spiel |
 | ✓ E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | **entschieden (E4.6, 22.12.2026):** höchstens 1,5 Stärkepunkte unter dem Ligaschnitt; derselbe Verein höchstens in der Hälfte der Welten Letzter der Saison 1 |
 | ✓ E5 | Wie oft Auflagen greifen | A21–A24 | **entschieden (E4.7, 22.12.2026):** 0–2 Meister in 10 Saisons ohne Aufstieg je Liga; Halle und Akademie je Saison und Liga 0–2 Vereine mit Strafe; Prestige-Erwartung ohne Ziel |
-| E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | 40–60 % / 5–15 % / höchstens 5 Punkte Abweichung |
+| ✓ E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | **entschieden (E4.8, 22.12.2026):** 40–60 % erreichen ihr Ziel; 5–15 % unter Vertrauen 35 am Saisonende; Chancen-Tabelle auf Rang 1–4 höchstens 5 Prozentpunkte neben der Messung |
 | E7 | Zeilen ohne Ziel | A10, A19, B1 (Gleichstand), B2 (Serienlänge), B12 | ohne Ziel, Plausibilität |
 
 ## F Werkzeuge vor dem ersten Lauf (nach den Entscheidungen)

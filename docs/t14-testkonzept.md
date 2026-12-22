@@ -790,6 +790,7 @@ Abdeckungsliste (Entwurf 22.12.2026, offene Zeilen in Abschnitt E): `docs/t14-da
 - **E4.5** (Matthias 22.12.2026): **Niederlagenserien:** längste Serie der Liga je Saison im Schnitt 9–13 (Liga 1) bzw. 8–13 (Liga 2 und 3); eine Serie über 17 bzw. 22 höchstens in 1 von 10 Saisons; Neulinge aus der Regionalliga im Schnitt ≥ 0,7 Punkte je Spiel. Ersetzt „≤ 15“ aus Abschnitt 2.
 - **E4.6** (Matthias 22.12.2026): **Startwelt (O-60):** der schwächste Verein höchstens 1,5 Stärkepunkte unter dem Ligaschnitt; derselbe Verein höchstens in der Hälfte der Welten Letzter der Saison 1.
 - **E4.7** (Matthias 22.12.2026): **Auflagen selten, aber spürbar:** je Liga steigt in 10 Saisons 0–2 Mal der Meister mangels Lizenz nicht auf; Halle und Akademie je Saison und Liga 0–2 Vereine mit Strafe; Prestige-Erwartung hier ohne Ziel (Eichung Schicht 6/7). Kommt eine Verweigerung nie vor: melden.
+- **E4.8** (Matthias 22.12.2026): **Saisonziel** erreichen 40–60 % der Vereine; **Jobgefahr** (Vertrauen unter 35 am Saisonende) 5–15 % der Vereine; **Chancen-Tabelle der Prämien** auf Stärkerang 1–4 höchstens 5 Prozentpunkte neben der Messung, sonst gemessene Werte eintragen. Eine Änderung der Zielränge wirkt auf Schicht 3 zurück und wird vorher vorgelegt.
 
 ---
 
