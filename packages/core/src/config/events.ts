@@ -66,7 +66,7 @@ export const EVT = {
    *  Pressekonferenz bei Vorstandsvertrauen oder Fanstimmung unter PRESS_BELOW, Mäzen-Abend bei Mäzen-Stimmung unter BACKER_BELOW. Spannen −20–30 / 25–45 / 25–50 */
   /** PRESS_GAP: KI hält eine Pressekonferenz frühestens PRESS_GAP Wochen nach der letzten (T-14 S3 P4, E3.26; 2 = Sperrzeit des Termins wie beim Manager). Spanne 2–12 */
   /** HONOR (E3.53): KI ehrt ihren Mäzen (einmal je Saison) bei Ruhe unter CALM und Mäzen-Stimmung unter BELOW; CALM −101 = aus. Spannen −101–0 / 40–75 */
-  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40, PRESS_GAP: 2,
+  AI_P12: { ASK_CALM: 10, ASK_CALM_COACH: -20, PRESS_BELOW: 35, BACKER_BELOW: 40, PRESS_GAP: 6,
     // Mäzen ehren
     // (E3.53)
     HONOR: { CALM: -101, BELOW: 60 },
@@ -97,14 +97,14 @@ export const EVT = {
  */
 export const LAGE = {
   /** Anlässe je Monat bei Lage 0, je Richtung (gut und schlecht gleich). Spanne 0,3–3 */
-  RATE: { cabin: 1, lead: 0.8 },
+  RATE: { cabin: 0.6, lead: 0.5 },
   /** neutrale Anlässe (Wirtschaft, Grippe …) je Monat, unabhängig von der Lage. Spanne 0,2–1,5 */
-  NEUTRAL: 0.5,
+  NEUTRAL: 0.3,
   /**
    * Schärfe der Anlässe (T-14 S3 P4, E3.27): Faktor auf die psychologischen Wirkungen (Moral, Beziehung, Bindung, Fans, Vorstand, Mäzen) aller
    * Anlässe, nicht auf Geld, Zuschauer oder Spielwerte. E3.27: Raten × 0,6, Schärfe 1 / 0,6 – gleicher Druck, weniger Fragen. Spanne 0,5–2,5
    */
-  STRENGTH: 1,
+  STRENGTH: 1 / 0.6,
   /** Verdopplung der Rate je so viele Punkte Lage. Spanne 25–100 */
   DOUBLE: 50,
   /** Drossel nur für die Fragen an den Manager: Tage Abstand zwischen zwei Popups (10 = höchstens 3 im Monat, Matthias 13.12.2026; später ggf. mehr). Spanne 3–21 */
