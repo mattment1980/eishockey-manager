@@ -20,6 +20,8 @@ Jeder Lauf schreibt nach `sim-ergebnisse/<name>/`:
 pnpm simlab                                   Basis gegen die Zielwerte
 pnpm simlab aufsteiger-hart miete-hoch        fertige Varianten gegen die Basis
 pnpm simlab '{"C.K":0.05,"C.K_SHOT":0.05}'    eigene Variante als JSON (oder Pfad zu einer JSON-Datei)
+pnpm simlab --detail …                        dazu Rohdaten je Spiel, Woche, Spieler und die Endwelt unter sim-ergebnisse/<name>/detail/;
+                                              als CSV: npx tsx scripts/t14/detail-lesen.ts <name> <stand> [tabelle …]
 pnpm simlab --liste                           fertige Varianten und Schlüssel der Zielwerte
 ```
 

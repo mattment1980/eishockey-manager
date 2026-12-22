@@ -11,6 +11,7 @@
  * Optionen: --welten 8 · --saisons 15 · --kerne <n> · --ziel result,goals (Zielkennzahlen)
  *           --spiele engine|wuerfel (Standard engine; wuerfel = Ergebnisse aus der Würfeltabelle, rund doppelt so schnell, nur für Wirtschaftsfragen)
  *           --name <ordner> · --frisch (Zwischenspeicher nicht nutzen) · --start 2026 (erster Startwert)
+ *           --detail (Rohdaten je Spiel, Woche, Spieler und die Endwelt gepackt unter sim-ergebnisse/<name>/detail/; vorhandene Zwischenergebnisse liefern keine)
  *           --sichern 4,8 (T-10 0.3: Spielstand jeder Welt nach diesen Saisons sichern, unter sim-ergebnisse/<name>/stand/)
  *           --ab <ordner>:<n> (T-10 0.3: alle Stände ab dem gesicherten Spielstand nach Saison n des Laufs <ordner> rechnen – Verzweigen)
  *           --basis <variante> (diese Variante statt „alles wie heute“ als Basis rechnen – direkter Vorgänger als Vergleich)
@@ -23,6 +24,7 @@
  * Die Basis wird je Code-Stand zwischengespeichert. Ausgabe: Konsole und `sim-ergebnisse/<name>/` (ergebnis.json, bericht.md).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { LAB } from '@ehm/data';
@@ -54,6 +56,7 @@ const kerne = Math.max(1, Number(opt('--kerne') ?? defaultWorkers()));
 const primary = (opt('--ziel') ?? 'result').split(',').map((x) => x.trim()).filter(Boolean);
 const name = opt('--name') ?? new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 const frisch = flag('--frisch');
+const detail = flag('--detail');
 const sichern = (opt('--sichern') ?? '').split(',').map(Number).filter((x) => x >= 1);
 const ab = opt('--ab');
 const basisOpt = opt('--basis');
@@ -92,6 +95,15 @@ function runTask(t: Task): Promise<JobResult> {
         for (const [n, att] of Object.entries(res.snapshotAttendance ?? {})) writeFileSync(join(standDir, `${name(n)}-zuschauer.json`), JSON.stringify(att));
         delete res.snapshots; delete res.snapshotAttendance;
       }
+      // Rohdaten und Endwelt gepackt neben dem Bericht, nicht im Zwischenspeicher
+      if (res.detail) {
+        const dir = join(ROOT, 'sim-ergebnisse', name, 'detail');
+        mkdirSync(dir, { recursive: true });
+        const file = `${t.label.replace(/[^a-z0-9+_-]/gi, '_')}-welt-${t.job.seed}`;
+        writeFileSync(join(dir, `${file}.json.gz`), gzipSync(res.detail));
+        if (res.endWorld) writeFileSync(join(dir, `${file}-endwelt.json.gz`), gzipSync(res.endWorld));
+        delete res.detail; delete res.endWorld;
+      }
       if (t.file) writeFileSync(t.file, JSON.stringify(res));
       return res;
     });
@@ -112,8 +124,8 @@ const cacheDir = join(CACHE, `welt-${codeStand}-${saisons}${cal ? '-wuerfel' : '
 mkdirSync(cacheDir, { recursive: true });
 const snapshotAfter = sichern.length ? sichern : undefined;
 const tasks: Task[] = [
-  ...seeds.map((seed) => ({ label: 'Basis', job: { seed, seasons: saisons, params: basis?.params ?? {}, cal, start: startOf(seed), startKey, snapshotAfter }, file: snapshotAfter ? null : join(cacheDir, basis ? `v-${vhash(basis.params)}-welt-${seed}.json` : `basis-welt-${seed}.json`) })),
-  ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { seed, seasons: saisons, params: v.params, cal, start: startOf(seed), startKey }, file: join(cacheDir, `v-${vhash(v.params)}-welt-${seed}.json`) }))),
+  ...seeds.map((seed) => ({ label: 'Basis', job: { seed, seasons: saisons, params: basis?.params ?? {}, cal, start: startOf(seed), startKey, snapshotAfter, detail }, file: snapshotAfter ? null : join(cacheDir, basis ? `v-${vhash(basis.params)}-welt-${seed}.json` : `basis-welt-${seed}.json`) })),
+  ...varianten.flatMap((v) => seeds.map((seed) => ({ label: v.key, job: { seed, seasons: saisons, params: v.params, cal, start: startOf(seed), startKey, detail }, file: join(cacheDir, `v-${vhash(v.params)}-welt-${seed}.json`) }))),
 ];
 const t0 = Date.now();
 if (cal) console.log('Spielergebnisse gewürfelt: Die Kennzahlen der Spiele (Tore, Verlängerungen …) zeigen die Würfeltabelle, nicht die Engine.');

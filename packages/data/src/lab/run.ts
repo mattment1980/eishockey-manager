@@ -9,7 +9,7 @@ import { fitnessOf, standardPenalty, academyYield, squadOf, contractedTo, contra
 import { probeStart, probeDecisions, usageOf, moneyOf, invariants, type T10Season } from './probe.ts';
 import { youngRuleFor, rulesOf, belowYouthLicence, fillStrength, ruleStrength, autoMatchplan, lineupOptions, planCheck, youngClass, seasonAge, homeNation, dressedSkaterIds,
   playDay, CONFIG, revenueOf, patronWealth, totalSeats, loanRates, venueUpkeep, OFFSEASON_PHASES, levelOfClub, teamStrength, toDisplay1, overall, ageOn, payrollOf, compOfLeague, regularTableOf, clubOf } from '@ehm/core';
-import type { World } from '@ehm/schema';
+import type { Player, World } from '@ehm/schema';
 import type { MatchPlayer } from '@ehm/core';
 import { enforcePolicies } from './policy.ts';
 import { loadCollector, streakCollector } from './load.ts';
@@ -17,6 +17,7 @@ import { groundsStats } from './grounds.ts';
 import { statCollector } from './stats.ts';
 import { stateCollector } from './state.ts';
 import { leagueCollector } from './league.ts';
+import { detailCollector, type DetailSeason } from './detail.ts';
 import { simulateMatch, strengthRanking } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
 
@@ -35,6 +36,8 @@ export interface LabOptions {
   onSeasonStart?: (w: World, season: number) => void;
   /** nach dem letzten Spiel, vor der Sommerpause – z. B. Regeln einer Strategie auswerten */
   beforeSummer?: (w: World, season: number) => World;
+  /** Rohdaten je Spiel, Woche und Spieler (`detail.ts`): am Ende jeder Saison übergeben */
+  onDetail?: (d: DetailSeason) => void;
   /** nach der Sommerpause: Abschlussbilanz der Saison steht in `finances.history` */
   onSeasonClosed?: (w: World, season: number) => void;
 }
@@ -94,6 +97,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     state.seasonStart(w, levelOfStart);
     // T-14 Schicht 4: Tabelle, Serien, Lizenzen, Auflagen (nur Messung)
     const liga = leagueCollector();
+    const detail = opts.onDetail ? detailCollector(w) : null;
 
     // A-31: Vereinsmonate je Eskalationsstufe (B-13), gezählt am Monatswechsel der Saison
     const stageMonths: Record<number, { months: number; ge1: number; ge2: number }> = {};
@@ -113,6 +117,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       if (!Object.keys(r.results).length) break;
       const pre = matchWorld ?? before;
       loadStats.day(pre, (id) => levelAtStart.get(id));
+      let preById: Map<string, Player> | undefined;
       for (const [fid, res] of Object.entries(r.results)) {
         const f = before.competitions.flatMap((c) => c.fixtures).find((x) => x.id === fid)!;
         const lv = levelOfClub(before, f.home);
@@ -121,6 +126,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         const g = L[lv];
         loadStats.game(pre, f, lv); streaks.result(f, [a, b]); stats.game(before, byId, f, lv, res);
         state.game(pre, f, lv); state.result(f, lv, res);
+        detail?.game(pre, preById ??= new Map(pre.players.map((p) => [p.id, p])), f, res);
         const gks = res.playerStats.filter((x) => x.shotsAgainst > 0);
         g.games++; g.goals += a + b - (res.decidedIn === 'SO' ? 1 : 0);
         if (a + b >= 10) g.ge10++;
@@ -161,6 +167,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       }
       state.day(before, r.world, levelOfStart);
       liga.day(before, r.world);
+      detail?.day(r.world);
       w = r.world;
       // P-06: Transfersperre (Konto unter der Kreditlinie) – Stichprobe am Monatsersten
       if (w.date.endsWith('-01')) for (const c of w.clubs) if (c.matchplan && c.finances.frozen) frozenIds.add(c.id);
@@ -169,6 +176,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     // Saisonende: Tabellen, Meister, Finanzen
     const leagues: unknown[] = [];
     const clubsOut: unknown[] = [];
+    detail?.end(w);
     const loadOut = loadStats.end(w, (id) => levelAtStart.get(id));
     const stateOut = state.end(w, levelOfStart);
     for (const lv of levels) {
@@ -286,6 +294,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       }
     }
     opts.onSeasonClosed?.(w, seasonNo);
+    if (detail) opts.onDetail!(detail.closed(w));
     // O-07: Einnahmen, Ausgaben und Ergebnis aus der Abschlussbilanz (alle zwölf Monate, mit den Sommerbuchungen Juni/Juli)
     {
       const PERS = ['salaries', 'perks', 'staff', 'bonus', 'social'];
