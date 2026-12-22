@@ -168,7 +168,7 @@ export const ZUSTAND_ZIELE: { key: string; label: string; lo: number; hi: number
   { key: 'torhueter_top_p3', label: 'Torhüter top (E3.20)', lo: 0.175, hi: 0.325, note: 'P-22 0,25 ± 30 %' },
   { key: 'fitness_schwach', label: 'Fitness ziemlich platt (52, 20 unter normal)', lo: -0.585, hi: -0.315, note: 'P-22 ≈ 0,45 ± 30 % (L6); Messpunkt 52 statt 62 (E3.33: 62 ist nur etwas schlapp)' },
   { key: 'fitness_schlapp', label: 'Fitness etwas schlapp (62)', lo: -0.33, hi: -0.17, note: 'E3.33: ≈ −0,25, kleine gewollte Wirkung' },
-  { key: 'alles_top', label: 'Alles top gegen normal (K3.1 Summe)', lo: 1.1, hi: 1.4, note: 'P-22 E1' },
+  { key: 'alles_top', label: 'Alles top gegen normal (K3.1 Summe)', lo: 1.33, hi: 2.47, note: 'E3.40: ≈ 1,9 ± 30 % (vorher P-22 E1 1,1–1,4)' },
   { key: 'top_gegen_schwach', label: 'Alles top gegen alles schwach (K3.2)', lo: 2.0, hi: 3.0, note: 'P-22 E1' },
   ...['psycho', 'provokateur', 'opferbereit', 'eiskalt', 'freigeist', 'diva', 'kaempfer', 'nervenbuendel', 'leader'].map((z) => ({ key: `zug_${z}`, label: `Zug ${z}`, lo: -0.24, hi: 0.24, note: 'E3.7: kein Zug stärker als die Form (0,24)' })),
 ];
@@ -562,6 +562,26 @@ function recovery(runs: Run[], lv: number): [number, number] {
   });
   return [n, back];
 }
+/** Kipper der gezählten Saisons, die in der nächsten Saison erneut kippen (E3.56): [gekippt, davon wieder]; ohne Saison danach nicht gezählt */
+function kippAgain(runs: Run[], lv: number): [number, number] {
+  let n = 0, again = 0;
+  for (const r of runs) r.data.forEach((s, i) => {
+    const next = r.data[i + 1], st = s.leagues.find((l) => l.lv === lv)?.state;
+    if (i < ZK.SKIP_SEASONS || !st || !next) return;
+    const played = new Set(next.leagues.flatMap((l) => l.state?.calm.clubs ?? [])), kipp = new Set(next.leagues.flatMap((l) => l.state?.calm.kipp.map(([c]) => c) ?? []));
+    for (const id of new Set(st.calm.kipp.map(([c]) => c))) if (played.has(id)) { n++; if (kipp.has(id)) again++; }
+  });
+  return [n, again];
+}
+type LeadS = NonNullable<StateLg['lead']>;
+/** Umfeld je Vereinswoche (Fans, Vorstand): Mittel über alle Vereinswochen */
+const leadSum = (r: Run[], lv: number, f: (x: LeadS) => number) => stLeagues(r, lv).reduce((t, l) => t + (l.state.lead ? f(l.state.lead) : 0), 0);
+const leadPer = (r: Run[], lv: number, f: (x: LeadS) => number) => { const n = leadSum(r, lv, (x) => x.n); return n ? leadSum(r, lv, f) / n : NaN; };
+type MeasS = NonNullable<StateLg['measures']>;
+/** Zähler der KI-Maßnahmen je Liga und Saison, auf 14 Vereine gerechnet */
+const measPer = (r: Run[], lv: number, f: (m: MeasS) => number) => mean(stLeagues(r, lv).filter((l) => l.state.measures).map((l) => f(l.state.measures!) * perTeams(l)));
+/** Vertrauen des Vorstands in der letzten Spielwoche je Vereins-Saison (Stellvertreter für das Ultimatum nach der Saisonbilanz) */
+const trustAtEnd = (r: Run[], lv: number) => stLeagues(r, lv).flatMap((l) => Object.values(l.state.measures?.log ?? {}).map((x) => x.w.at(-1)?.[2]).filter((x): x is number => typeof x === 'number'));
 /** Krisen- bzw. Euphorie-Phasen über Saisongrenzen, ohne die ersten SKIP_SEASONS Saisons; Ebene zu Beginn der Phase */
 function calmPhases(runs: Run[], lv: number, kind: 'kipp' | 'euph'): LongPhase[] {
   const inside = kind === 'kipp' ? (v: number) => v < ZK.KIPP_BELOW : (v: number) => v > ZK.EUPH_ABOVE;
@@ -604,7 +624,7 @@ const driftOf = (runs: Run[], lv: number, f: (s: StateLg) => number) => mean(run
 export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
   { kette: 'Größe', rows: [
     { id: 'A1–A4, A30', label: 'Wirkung je Größe und je Zug in Stärkepunkten', unit: '', plaus: 'Spiel-Labor M3a (`simlab spiel spiegel1 --zustand`), Bericht zustand.json', val: () => 'M3a' },
-    { id: 'A7', label: 'Siegchance bei +1 Stärkepunkt in der Welt (minus Labor neutral = Abstand, Ziel 2–4)', unit: '%', plaus: 'Abstand mit dem Labor-Wert aus M3a ausrechnen', val: (r, lv) => tVal(r, 'p1', lv) },
+    { id: 'A7', label: 'Siegchance bei +1 Stärkepunkt in der Welt (minus Labor neutral = Abstand, Ziel −1 bis +2, E3.14)', unit: '%', plaus: 'Abstand mit dem Labor-Wert aus M3a ausrechnen', val: (r, lv) => tVal(r, 'p1', lv) },
     { id: 'A7/A28', label: 'Tagesstärke minus Nennstärke je Team-Spiel (Ø)', unit: 'Pkt', plaus: 'Information', val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.gap[0]); return n ? sumS(ls, (s) => s.gap[1]) / n : NaN; } },
     { id: 'A26', label: 'Würfeltabelle gegen Engine', unit: '', plaus: 'M3f (`simlab eichen`, gepaart)', val: () => 'M3f' },
     { id: 'A35', label: 'Vereine je Rasterstufe der Trainerschätzung (0,5 / 0,3 / 0,2 / 0,1)', unit: '%', plaus: 'Raster wie P-22 E7; Verteilung ohne Ziel', val: (r, lv) => {
@@ -630,7 +650,8 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A12 (K3.8)', label: 'Kippende Vereine je Liga und Saison (14 Teams)', unit: '', soll: () => [1, 2], val: (r, lv) => mean(stLeagues(r, lv).map((l) => new Set(l.state.calm.kipp.map(([c]) => c)).size * perTeams(l))) },
     { id: 'A12 (K3.8)', label: 'Gut gebaute unter den Kippern', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); let n = 0, w = 0; for (const l of ls) for (const id of new Set(l.state.calm.kipp.map(([c]) => c))) { n++; if (l.state.calm.well.includes(id)) w++; } return pct0(w, n); } },
     { id: 'A12', label: 'Anteil „gut gebaut“ an allen Vereinen', unit: '%', plaus: 'Information; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig (E3.10)', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.calm.well.length), sumS(ls, (s) => s.calm.clubs.length)); } },
-    { id: 'A12 (K3.8)', label: 'Gekippte Vereine zum 1. Spieltag der nächsten Saison zurück (Ruhe > −10)', unit: '%', soll: () => [70, 100], val: (r, lv) => { const [n, b] = recovery(r, lv); return pct0(b, n); } },
+    { id: 'A12 (K3.8)', label: 'Gekippte Vereine zum 1. Spieltag der nächsten Saison zurück (Ruhe > −10)', unit: '%', plaus: 'Information; Ziel ersetzt durch „keine neue Krise“ (E3.56)', val: (r, lv) => { const [n, b] = recovery(r, lv); return pct0(b, n); } },
+    { id: 'A12 (E3.56)', label: 'Gekippte Vereine ohne neue Krise in der Folgesaison', unit: '%', soll: () => [70, 100], val: (r, lv) => { const [n, k] = kippAgain(r, lv); return pct0(n - k, n); } },
     { id: 'A12', label: 'Einbrüche unter −40, binnen 8 Wochen über −10 (Rauchtest-Maß)', unit: '%', plaus: 'Information', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.calm.recover8), sumS(ls, (s) => s.calm.kippPhases)); } },
     { id: 'A13 (K3.9)', label: 'Euphorie-Phasen je Liga und Saison (14 Teams)', unit: '', soll: () => [1, 999], val: (r, lv) => mean(stLeagues(r, lv).map((l) => l.state.calm.euph.length * perTeams(l))) },
     { id: 'A13 (K3.9)', label: `Euphorie-Phasen mit mindestens ${ZK.EUPH_LONG} Wochen (je Saison gezählt)`, unit: '%', plaus: 'Information; Ziel ersetzt durch 40/60 Spielwochen (Matthias 22.12.2026)', val: (r, lv) => { const xs = stLeagues(r, lv).flatMap((l) => l.state.calm.euph.map(([, n]) => n)); return pct0(xs.filter((n) => n >= ZK.EUPH_LONG).length, xs.length); } },
@@ -671,6 +692,19 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A37', label: 'Wechselwünsche je Verein (Saisonende)', unit: '', plaus: 'Information, Grundlinie für Schicht 5', val: (r, lv) => { const ls = stLeagues(r, lv); return sumS(ls, (s) => s.wish.players) / Math.max(1, sumS(ls, (s) => s.rel.clubs)); } },
     { id: 'A37 (O-65)', label: 'Wechselwünsche, höchster Verein', unit: '', plaus: 'Ausreißer über 20 melden (O-65)', val: (r, lv) => Math.max(0, ...stLeagues(r, lv).map((l) => l.state.wish.maxClub)) },
   ] },
+  { kette: 'Fans, Vorstand und KI-Maßnahmen', rows: [
+    { id: 'A41', label: 'Fanstimmung je Vereinswoche: Ø (Streuung)', unit: '', plaus: 'S3-15, S3-21, S3-23', val: (r, lv) => { const m = leadPer(r, lv, (x) => x.fans); return Number.isNaN(m) ? NaN : `${m.toFixed(1)} (${Math.sqrt(Math.max(0, leadPer(r, lv, (x) => x.fansSq) - m * m)).toFixed(1)})`; } },
+    { id: 'A42', label: 'Vertrauen des Vorstands je Vereinswoche (Ø)', unit: '', plaus: 'S3-16, S3-17, S3-19', val: (r, lv) => leadPer(r, lv, (x) => x.board) },
+    { id: 'A42', label: 'Vereinswochen mit Vertrauen unter 35 / unter 45 / ab 70', unit: '%', plaus: 'wie oben', val: (r, lv) => (leadSum(r, lv, (x) => x.n) ? ([(x) => x.b35, (x) => x.b45, (x) => x.b70] as ((x: LeadS) => number)[]).map((f) => (100 * leadPer(r, lv, f)).toFixed(0)).join(' / ') : NaN) },
+    { id: 'A43', label: 'Vereine mit Vertrauen unter 35 in der letzten Spielwoche (Stellvertreter Ultimatum)', unit: '%', plaus: 'V3 der Gegenprüfung; vor der Saisonbilanz gemessen', val: (r, lv) => { const xs = trustAtEnd(r, lv); return pct0(xs.filter((x) => x < 35).length, xs.length); } },
+    { id: 'A44', label: 'Vereine mit Auftrag des Vorstands in der Saison', unit: '%', plaus: 'Information', val: (r, lv) => pct0(leadSum(r, lv, (x) => x.tasks), leadSum(r, lv, (x) => x.clubs)) },
+    { id: 'A44', label: 'Wechsel an der Vereinsspitze je Liga und Saison (14 Teams)', unit: '', plaus: 'Information', val: (r, lv) => mean(stLeagues(r, lv).map((l) => (l.state.lead?.resets ?? 0) * perTeams(l))) },
+    { id: 'A45', label: 'Trainerwechsel je Liga und Saison: Krise / Saisonziel / Sommer', unit: '', plaus: 'S3-24', val: (r, lv) => (stLeagues(r, lv).some((l) => l.state.measures) ? (['krise', 'ziel', 'sommer'] as const).map((w) => measPer(r, lv, (m) => m.coach.filter((x) => x[2] === w).length).toFixed(1)).join(' / ') : NaN) },
+    { id: 'A46', label: 'Freie Cheftrainer am Saisonende (Welt): erste / letzte gezählte Saison', unit: '', plaus: 'S3-25; stabil um 20 wäre erwartet', val: (r, lv) => { const at = (i: number) => mean(r.map((x) => x.data.slice(x.data.length > ZK.SKIP_SEASONS ? ZK.SKIP_SEASONS : 0).at(i)?.leagues.find((l) => l.lv === lv)?.state?.measures?.freeCoaches).filter((x): x is number => typeof x === 'number')); return Number.isNaN(at(0)) ? NaN : `${at(0).toFixed(0)} / ${at(-1).toFixed(0)}`; } },
+    { id: 'A47', label: 'Kapitän: Wirkung auf die Kabine Ø (Punkte) / Wechsel je Liga und Saison', unit: '', plaus: 'S3-27', val: (r, lv) => { const ms = stLeagues(r, lv).map((l) => l.state.measures).filter((x): x is MeasS => !!x); const n = ms.reduce((t, m) => t + m.captains, 0); return n ? `${(ms.reduce((t, m) => t + m.captainSum, 0) / n).toFixed(1)} / ${measPer(r, lv, (m) => m.captainChange).toFixed(1)}` : NaN; } },
+    { id: 'A48', label: 'Ehrungen des Mäzens / Benefizspiele und Kindertage in der Krise je Liga und Saison', unit: '', plaus: 'S3-29', val: (r, lv) => (stLeagues(r, lv).some((l) => l.state.measures) ? `${measPer(r, lv, (m) => m.honor).toFixed(1)} / ${measPer(r, lv, (m) => (m.actions.benefiz ?? 0) + (m.actions.kindertag ?? 0)).toFixed(1)}` : NaN) },
+    { id: 'A49', label: 'Schwere Zufallsereignisse je Verein und Saison', unit: '', plaus: 'S3-22; erwartet ≈ 0,33 (E3.49)', val: (r, lv) => { const ls = stLeagues(r, lv).filter((l) => l.state.events.severe !== undefined); return ls.length ? sumS(ls, (s) => s.events.severe ?? 0) / Math.max(1, sumS(ls, (s) => s.rel.clubs)) : 'nicht gemessen'; } },
+  ] },
   { kette: 'Belastung', rows: [
     ...(['loadFit', 'loadFresh', 'loadPeak', 'loadLow', 'loadCondMar', 'inj', 'loadInjNow', 'loadFour', 'loadMoney'] as const).map((k): ZRow => ({ id: k === 'inj' || k === 'loadInjNow' || k === 'loadFour' ? 'A21' : k === 'loadMoney' ? 'A25' : 'A19', label: T.find((t) => t.key === k)!.label, unit: T.find((t) => t.key === k)!.unit, soll: tSoll(k), val: (r, lv) => tVal(r, k, lv) })),
     { id: 'A22 (K3.14)', label: 'Vielspieler: Feldspieler ab 20 Spielen mit Ø Eiszeit über 25 Minuten', unit: '%', soll: () => [0, 10], val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.heavy.heavy), sumS(ls, (s) => s.heavy.players)); } },
@@ -709,14 +743,16 @@ export function stateReport(stands: { key: string; runs: Run[] }[]): { md: strin
   if (!base || !base.runs.some((r) => r.data.some((s) => s.leagues.some((l) => l.state)))) return null;
   const md: string[] = ['# T-14 Schicht 3 – Ergebnistabellen je Kette', '', `Stand ${base.key}: ${base.runs.length} Welten × ${base.runs[0]?.data.length ?? 0} Saisons, davon die ersten ${ZK.SKIP_SEASONS} nicht gezählt (E3.30). Zählgrößen je Liga auf 14 Teams, je Team auf 52 Spiele hochgerechnet (E3.11). Ampel 🟢 im Soll, 🟡 knapp, 🔴 deutlich daneben; ohne Soll = ohne Ziel (Plausibilität). Spalte „Vorschlag“ füllt die Auswertung.`, ''];
   const data: Record<string, Record<string, ZVal[]>> = {};
-  for (const k of ZUSTAND_KETTEN) {
-    md.push(`## ${k.kette}`, '', '| Zeile | Prüfkriterium | Soll (L1 / L2 / L3) | Liga 1 | Liga 2 | Liga 3 | Vorschlag |', '|---|---|---|---|---|---|---|');
+  // Volle Ampeltabelle für jeden Stand (Gegenprüfung V1): Eine Freigabe gilt für den Stand, der ins Spiel kommt, nicht nur für die Basis
+  for (const stand of stands) for (const k of ZUSTAND_KETTEN) {
+    const first = stand === base;
+    md.push(`## ${k.kette}${stands.length > 1 ? ` – Stand ${stand.key}` : ''}`, '', '| Zeile | Prüfkriterium | Soll (L1 / L2 / L3) | Liga 1 | Liga 2 | Liga 3 | Vorschlag |', '|---|---|---|---|---|---|---|');
     for (const row of k.rows) {
-      const vals = LV.map((lv) => row.val(base.runs, lv));
+      const vals = LV.map((lv) => row.val(stand.runs, lv));
       const solls = LV.map((lv) => row.soll?.(lv) ?? null);
       const st = solls.every((s) => sollText(s) === sollText(solls[0])) ? sollText(solls[0]) : solls.map(sollText).join(' / ');
       md.push(`| ${row.id} | ${row.label}${row.unit && row.unit !== '%' ? ` (${row.unit})` : ''} | ${st || 'ohne Ziel'}${row.plaus ? ` – ${row.plaus}` : ''} | ${vals.map((v, i) => `${zFmt(v, row.unit)} ${zAmpel(v, solls[i])}`.trim()).join(' | ')} | |`);
-      (data[k.kette] ??= {})[`${row.id} ${row.label}`] = vals;
+      (data[first ? k.kette : `${k.kette} – ${stand.key}`] ??= {})[`${row.id} ${row.label}`] = vals;
     }
     md.push('');
   }

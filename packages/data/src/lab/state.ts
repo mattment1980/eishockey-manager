@@ -6,7 +6,7 @@
  */
 import type { Fixture, Player, World } from '@ehm/schema';
 import {
-  CONFIG, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, staffLevel, clubOf, coachGrid, compOf, dayStrength, fitnessOf, freshOf, hasTrait,
+  CONFIG, SCHWERE_SPEC, TERMINE, RANDOM_EVENTS, cabinCamps, contractedTo, staffOfClub, cabinMood, cabinPairs, calmOf, staffLevel, clubOf, coachGrid, compOf, dayStrength, fitnessOf, freshOf, hasTrait,
   isFillTemp, isTemp, leagueDemand, moraleMiddle, mondayOf, pairKey, squadOf, teamStrength, toDisplay1, troublemakers,
 } from '@ehm/core';
 import { ZUSTAND_DEF } from './analyse.ts';
@@ -46,7 +46,7 @@ export type StateLg = {
   /** A10/A16: Beziehungen zum Saisonende je Verein (Summen), Vereins-Saisons mit zwei Lagern, Fanlieblinge (Summe, höchster Verein) */
   rel: { clubs: number; friends: number; enemies: number; best: number; campClubs: number; fanFav: number; fanFavMax: number };
   /** A14: Anlässe mit Handlung (`n`) und alle Anlässe einschließlich der stillen (`all`, Katalog RANDOM_EVENTS); Vereinsmonate */
-  events: { n: number; all: number; clubMonths: number };
+  events: { n: number; all: number; /** schwere Zufallsereignisse (E3.49); fehlt in Läufen vor 22.12.2026 abends */ severe?: number; clubMonths: number };
   /** A17/A18/A36: Mittel der Vereine in der Saison – Termine aus P-12, Suspendierungen, Trainerwechsel, Auflösungen, Vereine mit Psychologe */
   means: Record<string, number>;
   /** A36: Unruhestifter – Vereinswochen mit Unruhestifter, Wochen gesamt, verschiedene Spieler, Vereins-Saisons mit Unruhestifter */
@@ -328,7 +328,7 @@ export function stateCollector(levels: number[]) {
         const wish = squad.filter((p) => contractedTo(p, c.id) && p.bond && p.bond.value < CONFIG.BOND.WISH).length;
         s.wish.players += wish; s.wish.maxClub = Math.max(s.wish.maxClub, wish);
         const done = c.events.done.filter((d) => d.date >= start);
-        s.events.n += done.filter((d) => ACTION_IDS.has(d.id)).length; s.events.all += done.filter((d) => RANDOM_IDS.has(d.id)).length; s.events.clubMonths += months;
+        s.events.n += done.filter((d) => ACTION_IDS.has(d.id)).length; s.events.all += done.filter((d) => RANDOM_IDS.has(d.id)).length; s.events.severe = (s.events.severe ?? 0) + done.filter((d) => SCHWERE_SPEC.some((x) => x.id === d.id)).length; s.events.clubMonths += months;
         s.lead!.clubs++; if (c.lead?.task && c.lead.task.season === w.season) s.lead!.tasks++;
         const add = (k: string, n = 1) => { s.means[k] = (s.means[k] ?? 0) + n; };
         for (const d of done) {
