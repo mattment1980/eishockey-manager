@@ -27,3 +27,15 @@ Trennungen von Unruhestiftern 0,1 je Liga und Saison, Kapitänswechsel 0,4–0,7
 
 ## Nicht geprüft
 Vollvergleich aller Zielzeilen für den Stand mit KI (erst nach einem neuen Lauf); Wirkung einzelner Maßnahmen; Abfindungen im Sommer.
+
+## Nachprüfung: Was treibt den Anstieg? (22.12.2026)
+- **Schnitt:** Fans rund +6/+6/+7 von +10/+11/+11 (gerechnet aus Δ Fanstimmung × Gewicht), Vorstand +1/+1/+2, Kabine +1/+2/<1, Rest nicht zuzuordnen.
+- **Krisen:** Wochenwerte ohne KI um +7 verschoben ergeben 0,9/0,7/1,0 kippende Vereine statt 1,1/1,0/1,6; mit KI gemessen 0,0/0,2/0,5. Die Fans erklären also nur etwa 18 %/33 %/55 % des Rückgangs. In Kipp-Phasen ohne KI drücken Vorstand (−32) und Kabine (−17), Fans −7 (Lauf 1, Welt 11).
+- **Verdacht:** Vertrauensvorschuss beim Trainerwechsel (nicht belegt).
+
+## Diagnoselauf (Ja von Matthias, 22.12. 11:30)
+Ziel: Wie viel Schnitt kommt von Fan-Aktionen ohne Anlass, wie viele Krisen verhindert der Vertrauensvorschuss?
+Code e0c3f07, Laptop, Ordner `hm-t14l3-875d84d` mit überschriebenen Dateien (Fehlerbehebung, zwei Prüfvarianten, Rohdaten), Welten 2026–2029 × 4 Saisons (3 gezählt), `ruhe-zerlegung.ts`:
+1. `ki`: KI wie in Lauf 3, Fehler behoben · 2. `anlass`: dazu `EVT.AI_TERMIN_CHANCE` 0 (auch der zufällige Teamabend), kein Fan-Tag im Derby · 3. `ohne`: dazu `COACH_CHANGE.TRUST_SHARE` [0, 0].
+Vergleich ohne KI: dieselben Welten aus Lauf 3. Kein Vollvergleich aller Zielzeilen (nur Diagnose, keine Freigabe).
+Erwartung vor dem Lauf: Stand 2 Ruhe −4 bis −6 gegen Stand 1, Krisen kaum mehr; Stand 3 deutlich mehr Krisen, falls der Vorschuss der Grund ist.
