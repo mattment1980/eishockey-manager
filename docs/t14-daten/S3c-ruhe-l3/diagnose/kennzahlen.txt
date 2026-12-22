@@ -1,0 +1,22 @@
+Seeds L3 [2026, 2027, 2028, 2029] dict_keys(['mode', 'seed', 'seasons', 'strategies', 'names', 'data'])
+L3 ohne    L1 n168 Ruhe  13.4 P5  -41 Kipp 16 = 1.33 Euph 3.6 Fans 53.7 Vertr 64.4
+L3 ohne    L2 n168 Ruhe   8.4 P5  -39 Kipp 11 = 0.92 Euph 3.2 Fans 53.7 Vertr 59.9
+L3 ohne    L3 n312 Ruhe   3.6 P5  -42 Kipp 34 = 1.53 Euph 2.3 Fans 51.2 Vertr 57.0
+L3 mit     L1 n168 Ruhe  25.1 P5  -19 Kipp 0 = 0.00 Euph 5.8 Fans 61.3 Vertr 65.4
+L3 mit     L2 n168 Ruhe  18.7 P5  -24 Kipp 2 = 0.17 Euph 4.2 Fans 61.2 Vertr 61.7
+L3 mit     L3 n312 Ruhe  14.0 P5  -28 Kipp 8 = 0.36 Euph 3.0 Fans 59.7 Vertr 59.3
+ki         L1 n168 Ruhe  25.5 P5  -19 Kipp 0 = 0.00 Euph 5.8 Fans 61.5 Vertr 65.4 | Kab +9.2 Vorst +5.3 Fans +10.8 Fin -0.0 Mäz +1.7
+ki         L2 n168 Ruhe  19.0 P5  -23 Kipp 2 = 0.17 Euph 4.4 Fans 61.5 Vertr 61.7 | Kab +5.8 Vorst +2.1 Fans +11.1 Fin -0.2 Mäz +1.5
+ki         L3 n312 Ruhe  14.3 P5  -28 Kipp 9 = 0.40 Euph 3.1 Fans 59.9 Vertr 59.3 | Kab +5.7 Vorst -0.2 Fans +9.4 Fin -0.7 Mäz +0.5
+  erholt [2, 6] Trainerwechsel gesamt 108
+anlass     L1 n168 Ruhe  22.1 P5  -20 Kipp 4 = 0.33 Euph 4.9 Fans 56.3 Vertr 67.0 | Kab +9.1 Vorst +6.6 Fans +6.1 Fin -0.0 Mäz +1.8
+anlass     L2 n168 Ruhe  12.5 P5  -27 Kipp 4 = 0.33 Euph 2.7 Fans 56.1 Vertr 61.3 | Kab +4.7 Vorst +1.8 Fans +5.9 Fin -0.2 Mäz +1.4
+anlass     L3 n312 Ruhe   8.2 P5  -30 Kipp 12 = 0.54 Euph 2.2 Fans 53.9 Vertr 58.6 | Kab +6.2 Vorst -1.1 Fans +3.8 Fin -0.8 Mäz +1.5
+  erholt [4, 10] Trainerwechsel gesamt 99
+ohne       L1 n168 Ruhe  20.9 P5  -20 Kipp 1 = 0.08 Euph 4.5 Fans 56.5 Vertr 65.2 | Kab +9.1 Vorst +5.2 Fans +6.4 Fin -0.0 Mäz +1.4
+ohne       L2 n168 Ruhe  12.4 P5  -35 Kipp 12 = 1.00 Euph 3.6 Fans 56.4 Vertr 60.1 | Kab +5.6 Vorst +0.6 Fans +6.1 Fin -0.2 Mäz +1.2
+ohne       L3 n312 Ruhe   8.0 P5  -32 Kipp 18 = 0.81 Euph 2.7 Fans 54.2 Vertr 58.1 | Kab +5.8 Vorst -1.3 Fans +4.2 Fin -0.8 Mäz +0.4
+  erholt [4, 14] Trainerwechsel gesamt 118
+ki je Welt [0, 4, 3, 4] Phasen 11 Ø Wochen 10.3 | Wechsel in Saison 65 Vertrauen 36->40 Ruhe -16->-14 -> nach 6 Wo -15
+anlass je Welt [7, 2, 6, 5] Phasen 21 Ø Wochen 12.0 | Wechsel in Saison 63 Vertrauen 37->39 Ruhe -19->-18 -> nach 6 Wo -20
+ohne je Welt [12, 7, 5, 7] Phasen 33 Ø Wochen 13.4 | Wechsel in Saison 66 Vertrauen 35->32 Ruhe -20->-26 -> nach 6 Wo -30

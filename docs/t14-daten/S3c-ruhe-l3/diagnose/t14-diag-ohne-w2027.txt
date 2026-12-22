@@ -1,0 +1,76 @@
+Welt 2027, 4 Saisons, Varianten p7-fans-vorstand, ruhe-grundlinie, ki-massnahmen, diag-fans-anlass, diag-ohne-vorschuss; Teile × Umfeld (Ruhe = (Kabine + Führung) × Umfeld)
+Alle Vereinswochen L1              n 1498 | Ruhe +22 = Kabine +9 + Führung +13 (Vorstand +6, Fans +7, Finanzen +0, Mäzen +2) | Vorstand roh 65, Fans roh 57, Stufe 0.00
+Alle Vereinswochen L2              n 1498 | Ruhe +19 = Kabine +8 + Führung +11 (Vorstand +4, Fans +6, Finanzen -0, Mäzen +1) | Vorstand roh 62, Fans roh 56, Stufe 0.01
+Alle Vereinswochen L3              n 2782 | Ruhe +9 = Kabine +5 + Führung +4 (Vorstand -0, Fans +4, Finanzen -1, Mäzen +1) | Vorstand roh 59, Fans roh 55, Stufe 0.13
+
+Kipp-Phasen (Ruhe < −40, ≥ 6 Wochen): 8
+  in der Phase                     n   98 | Ruhe -58 = Kabine -13 + Führung -45 (Vorstand -34, Fans -8, Finanzen -2, Mäzen –) | Vorstand roh 21, Fans roh 42, Stufe 0.43
+  zum Saisonende                   n    8 | Ruhe -50 = Kabine -8 + Führung -41 (Vorstand -34, Fans -3, Finanzen -4, Mäzen –) | Vorstand roh 21, Fans roh 47, Stufe 0.75
+  1. Spieltag nächste Saison       n    5 | Ruhe -17 = Kabine -2 + Führung -15 (Vorstand -30, Fans +16, Finanzen -1, Mäzen –) | Vorstand roh 31, Fans roh 62, Stufe 0.20
+  davon zurück (Ruhe > −10): 1 von 5
+  Einzelfälle (Verein, Saison, Liga, Wochen, Ruhe in der Phase → Ende → nächster Start; Führung / Kabine / Stufe am Start):
+    c-kas                  S2027 L2 11 Wo | -48 → -46 → +17 | Führung +10 (Vorstand -20, Fans +29, Finanzen +0) Kabine +7 Stufe 0 Vorstand roh 45
+    c-ros                  S2029 L2  6 Wo | -43 → -18 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-han                  S2028 L2 10 Wo | -46 → -45 → -45 | Führung -30 (Vorstand -25, Fans -5, Finanzen +0) Kabine -15 Stufe 0 Vorstand roh 18
+    c-lub                  S2029 L3  8 Wo | -55 → -34 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+    c-lle                  S2027 L3 16 Wo | -54 → -45 → -12 | Führung -5 (Vorstand -36, Fans +31, Finanzen +0) Kabine -7 Stufe 0 Vorstand roh 30
+    c-lle                  S2027 L3  7 Wo | -44 → -45 → -12 | Führung -5 (Vorstand -36, Fans +31, Finanzen +0) Kabine -7 Stufe 0 Vorstand roh 30
+    c-lle                  S2028 L3 24 Wo | -79 → -100 → -33 | Führung -47 (Vorstand -36, Fans -5, Finanzen -6) Kabine +14 Stufe 1 Vorstand roh 30
+    c-cob                  S2029 L3 16 Wo | -57 → -63 → – | Führung – (Vorstand –, Fans –, Finanzen –) Kabine – Stufe – Vorstand roh –
+
+Euphorie-Phasen (Ruhe > +40, ≥ 6 Wochen): 48, davon ≥ 20 Wochen: 17
+  lange (≥ 20 Wo) in der Phase     n  511 | Ruhe +66 = Kabine +21 + Führung +46 (Vorstand +31, Fans +14, Finanzen +0, Mäzen +0) | Vorstand roh 88, Fans roh 63, Stufe 0.00
+  kurze (6–19 Wo) in der Phase     n  309 | Ruhe +50 = Kabine +11 + Führung +39 (Vorstand +23, Fans +15, Finanzen -0, Mäzen +3) | Vorstand roh 84, Fans roh 65, Stufe 0.03
+  lange: zum Saisonende            n   17 | Ruhe +73 = Kabine +21 + Führung +54 (Vorstand +38, Fans +16, Finanzen +0, Mäzen +0) | Vorstand roh 95, Fans roh 65, Stufe 0.00
+  Länge der langen Phasen (Wochen): 36, 36, 36, 36, 35, 35, 35, 35, 30, 29, 29, 26, 25, 24, 23, 21, 20
+
+Tempo der Teile: mittlere Änderung je Woche (Betrag): calm 3.2 · cabin 0.9 · lead 2.6 · board 0.7 · fans 2.1 · fin 0.0 · backer 0.0
+
+Saisonbilanz des Vorstands (126 Vereins-Saisons): Ø vorher 61, Ø nachher 61, Ø Betrag des Sprungs 8.2, Sprünge über 15: 16
+Sommersprung (1. Spieltag − nach der Bilanz): Ø -1.6; nach der Bilanz unter 30: 25 Vereine, Ø 13 → 34; ab 75: 50 Vereine, Ø 92 → 76
+
+Fanstimmung der Saison (Ø) nach Hauptrundenplatz gegen Stärkerang:
+  L1: ≥ 3 Plätze besser 63 (n 8) · ±2 56 (n 27) · ≥ 3 Plätze schlechter 52 (n 7)
+  L2: ≥ 3 Plätze besser 61 (n 13) · ±2 56 (n 15) · ≥ 3 Plätze schlechter 52 (n 14)
+  L3: ≥ 3 Plätze besser 57 (n 28) · ±2 54 (n 10) · ≥ 3 Plätze schlechter 49 (n 4)
+
+Vorstandsvertrauen nach Quelle, Änderung je Vereins-Saison während der Saison (ohne Bilanz und Sommer):
+  L1: n  42 | Summe -0 = serie 0.2 · platz 1.4 · ueberzogen -0.0 · minus 0.0 · kreditlinie 0.0 · trainer 0.3 · eskalation 0.0 · geldgeber 0.0 · spitze 0.0 · schwer 0.1 · ereignis -1.2 · rest -1.0
+  L2: n  42 | Summe +1 = serie -0.7 · platz 2.1 · ueberzogen 0.0 · minus 0.0 · kreditlinie 0.0 · trainer -0.3 · eskalation 0.0 · geldgeber 0.0 · spitze 0.0 · schwer 0.7 · ereignis -1.0 · rest 0.5
+  L3: n  78 | Summe +1 = serie 0.5 · platz 1.9 · ueberzogen -0.9 · minus 0.0 · kreditlinie 0.0 · trainer 0.1 · eskalation -0.2 · geldgeber 0.0 · spitze 0.0 · schwer -0.1 · ereignis -0.8 · rest 0.4
+  Vereins-Saisons mit Kipp-Phase: n   7 | Summe -26 = serie -14.0 · platz -8.9 · ueberzogen -4.1 · minus 0.0 · kreditlinie 0.0 · trainer -0.4 · eskalation -1.0 · geldgeber 0.0 · spitze 0.0 · schwer -1.5 · ereignis -1.1 · rest 4.8
+  übrige: n 155 | Summe +2 = serie 0.8 · platz 2.3 · ueberzogen -0.3 · minus 0.0 · kreditlinie 0.0 · trainer 0.0 · eskalation -0.1 · geldgeber 0.0 · spitze 0.0 · schwer 0.2 · ereignis -0.9 · rest -0.1
+
+Fanstimmung nach Quelle, Änderung je Vereins-Saison während der Saison:
+  L1: n  42 | Summe -4 = ergebnis 0.9 · daempfer -2.3 · zu50 -21.5 · mitte 5.3 · trainer 0.1 · schwer -1.9 · ereignis 12.7 · heimspiel 1.6 · rest 0.6
+  L2: n  42 | Summe -3 = ergebnis 0.5 · daempfer -3.3 · zu50 -19.1 · mitte 4.2 · trainer 0.1 · schwer 0.3 · ereignis 11.7 · heimspiel 1.9 · rest 0.4
+  L3: n  78 | Summe +0 = ergebnis 1.0 · daempfer -1.0 · zu50 -14.0 · mitte 3.6 · trainer 0.2 · schwer 0.3 · ereignis 9.2 · heimspiel 0.9 · rest 0.2
+  Vereins-Saisons mit Kipp-Phase: n   7 | Summe -9 = ergebnis -24.7 · daempfer 2.0 · zu50 3.7 · mitte 2.8 · trainer 0.8 · schwer 0.0 · ereignis 3.7 · heimspiel 2.0 · rest 1.1
+
+Kabine nach Quelle, Änderung je Vereins-Saison während der Saison (nach Ausgang des Spiels dazwischen):
+  L1: n  42 | Summe +1 = sieg 6.3 · niederlage -9.2 · niederlageOT -2.3 · daempfer -0.6 · kaderwechsel 0.1 · schwer 0.4 · ereignis 6.4
+  L2: n  42 | Summe +0 = sieg 7.4 · niederlage -10.9 · niederlageOT -2.5 · daempfer -0.7 · kaderwechsel 0.7 · schwer -0.1 · ereignis 6.5
+  L3: n  78 | Summe +0 = sieg 5.7 · niederlage -8.5 · niederlageOT -2.0 · daempfer -0.3 · kaderwechsel 0.9 · schwer -0.5 · ereignis 5.1
+  Vereins-Saisons mit Kipp-Phase: n   7 | Summe -10 = sieg 6.1 · niederlage -15.2 · niederlageOT -2.1 · daempfer 0.6 · kaderwechsel 1.1 · schwer -0.0 · ereignis -0.0
+  Sommer (letztes Spiel → erstes Spiel nächste Saison, Ø): L1 -1 · L2 -1 · L3 +0
+
+Gegenmittel der KI bei Kippern (je Vereins-Saison mit Kipp-Phase, ohne Saison 1):
+  Kipp-Saisons 7: mit Trainerwechsel in der Saison 6 · Trainerwechsel im Sommer 2 von 4 · Auflösung Unruhestifter 1 · Pressekonferenzen je Kipp-Saison 2.9
+  Eskalationsstufe zum Saisonende: 0: 4 · 1: 2 · 2: 1 · 3: 0 · 4: 0 | zum nächsten Saisonstart: 0: 3 · 1: 1 · 2: 0 · 3: 0 · 4: 0
+
+Gehalt über dem Rahmen (Spieler + Nebenleistungen + Staff gegen Gehaltsrahmen, ohne Saison 1):
+  L1                             n  42 | Ø 85 % des Rahmens · Monate darüber 4 %, dann Ø 104 % · Vereine darüber 5 %: saisonstart 1 · rahmen 0 · spieler 1 · staff 0 | bei Saisonstart gegen Vorsaison: Rahmen 7 %, Gehälter 6 %
+  L2                             n  42 | Ø 93 % des Rahmens · Monate darüber 11 %, dann Ø 104 % · Vereine darüber 14 %: saisonstart 0 · rahmen 0 · spieler 6 · staff 0 | bei Saisonstart gegen Vorsaison: Rahmen NaN %, Gehälter NaN %
+  L3                             n  78 | Ø 96 % des Rahmens · Monate darüber 33 %, dann Ø 106 % · Vereine darüber 44 %: saisonstart 7 · rahmen 0 · spieler 25 · staff 2 | bei Saisonstart gegen Vorsaison: Rahmen -8 %, Gehälter -5 %
+  Vereins-Saisons mit Kipp-Phase n   7 | Ø 95 % des Rahmens · Monate darüber 34 %, dann Ø 108 % · Vereine darüber 43 %: saisonstart 1 · rahmen 0 · spieler 1 · staff 1 | bei Saisonstart gegen Vorsaison: Rahmen -13 %, Gehälter -15 %
+
+Monate über dem Rahmen nach Deckung (ohne Saison 1):
+  L1: 13 von 322 Monaten darüber, davon ganz durch Anträge gedeckt 5, teilweise 6
+  L2: 36 von 328 Monaten darüber, davon ganz durch Anträge gedeckt 36, teilweise 0
+  L3: 196 von 588 Monaten darüber, davon ganz durch Anträge gedeckt 161, teilweise 12
+
+Schwere Zufallsereignisse (alle Saisons):
+  L1: 17 in 56 Vereins-Saisons = 0.30 je Saison; gut 8, schlecht 9
+  L2: 15 in 56 Vereins-Saisons = 0.27 je Saison; gut 12, schlecht 3
+  L3: 27 in 104 Vereins-Saisons = 0.26 je Saison; gut 13, schlecht 14
+  Kipp-Phase in Saisons mit schlechtem schweren Ereignis: 2 von 25; Kipp-Saisons insgesamt 7

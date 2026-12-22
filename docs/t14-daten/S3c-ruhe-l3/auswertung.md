@@ -39,3 +39,21 @@ Code e0c3f07, Laptop, Ordner `hm-t14l3-875d84d` mit überschriebenen Dateien (Fe
 1. `ki`: KI wie in Lauf 3, Fehler behoben · 2. `anlass`: dazu `EVT.AI_TERMIN_CHANCE` 0 (auch der zufällige Teamabend), kein Fan-Tag im Derby · 3. `ohne`: dazu `COACH_CHANGE.TRUST_SHARE` [0, 0].
 Vergleich ohne KI: dieselben Welten aus Lauf 3. Kein Vollvergleich aller Zielzeilen (nur Diagnose, keine Freigabe).
 Erwartung vor dem Lauf: Stand 2 Ruhe −4 bis −6 gegen Stand 1, Krisen kaum mehr; Stand 3 deutlich mehr Krisen, falls der Vorschuss der Grund ist.
+
+### Ergebnis (11:33–11:57, `diagnose/`; Saisons 2027–2029, Liga 1/2/3)
+| | ohne KI (Lauf 3) | 1 `ki` | 2 `anlass` | 3 `ohne` |
+|---|---|---|---|---|
+| Ruhe Ø | 13/8/4 | 26/19/14 | 22/13/8 | 21/12/8 |
+| Fans Ø | 54/54/51 | 62/62/60 | 56/56/54 | 57/56/54 |
+| kippende Vereine je 14 | 1,3/0,9/1,5 | 0/0,2/0,4 | 0,3/0,3/0,5 | 0,1/1,0/0,8 |
+| kippende Vereins-Saisons, Summe (je Welt) | 61 (19/11/13/18) | 11 (0/4/3/4) | 20 (7/2/6/5) | 31 (12/7/5/7) |
+| Vereine mit Euphorie je 14 | 3,6/3,2/2,3 | 5,8/4,4/3,1 | 4,9/2,7/2,2 | 4,5/3,6/2,7 |
+| Ruhe vor Trainerwechsel → nach 6 Wochen | – | −16 → −15 | −19 → −20 | −20 → −30 |
+
+Fans aus Ereignissen je Vereins-Saison: +18…+24 → +8…+11 (Welten 2026/2027). Stand 1 trifft Lauf 3 mit KI (Ruhe 25/19/14, Kipper 10): die Fehlerbehebung ändert 2027–2029 kaum etwas.
+- Aktionen ohne Anlass: 3/7/6 Punkte Ruhe, dazu 9 der 50 verschwundenen Kipper. Erwartung beim Schnitt getroffen (−4 bis −6), Krisen nahmen stärker zu als erwartet.
+- Vertrauensvorschuss: 11 weitere Kipper, fast keine Wirkung auf den Schnitt. Rest (30 von 50): übrige KI-Maßnahmen, nicht zerlegt.
+- Unsicher: Summen über 4 Welten; Abstand 20 → 31 knapp über dem Zufall, je Liga nicht belastbar (L1 4 → 1, L2 4 → 12). Stützend: Verlauf nach dem Trainerwechsel.
+- Erholt zum Saisonstart: 2 von 6 / 4 von 10 / 4 von 14, nicht bewertbar.
+
+**Nicht geprüft:** übrige Zielzeilen; Führungsqualität (gut/schwach geführt); Einzelwirkung der übrigen Maßnahmen; Fan-Termine und Fan-Tag getrennt; der zufällige Teamabend fiel mit weg.
