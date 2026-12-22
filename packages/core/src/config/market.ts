@@ -373,7 +373,7 @@ export const COACH_CHANGE = {
   SEE_WEEKS: 6, SEE_PENALTY: 20,
   /** Wechsel in der Krise (Vorstandsvertrauen unter CRISIS): Vorstand/Fans werten das als Handeln; zweiter Wechsel in einer Saison: Chaos */
   CRISIS: 40, ACT_BOARD: 3, ACT_FANS: 2, CHAOS_BOARD: -3,
-  TRUST: { BASE: 0, PER: 0, MAX: 0, REPEAT: [1, 0.5] },
+  TRUST: { BASE: 1 / 6, PER: 1 / 6, MAX: 0.5, REPEAT: [1, 0.5] },
   /** Wechsel im Sommer (`COACH_FIRE.SUMMER`): gilt zum Saisonstart als neu, wenn er höchstens so viele Tage her ist. Spanne 150–210 */
   SUMMER_DAYS: 200,
 };
