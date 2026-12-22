@@ -224,7 +224,8 @@ Alle Schalter aus = Spiel unverändert (Fingerabdruck gleich 9a3ec47, ohne das n
 | schwere Ereignisse | – | 0,33 je Verein und Saison, gut = schlecht; selten Auslöser eines Kippers | Rate bzw. Stärke anpassen |
 | übriges Spiel (Vollvergleich) | – | kaum Änderung; Markt und Finanzen leicht | Ursache je Zeile benennen |
 
-## E3.54 Fans bewerten auch Tabellenplatz gegen Saisonziel (Matthias 22.12.2026, 12:18: Weg B) – Größe offen, nicht gebaut
+## E3.54 Fans bewerten auch Tabellenplatz gegen Saisonziel (Matthias 22.12.2026, 12:18: Weg B; 12:42: Größe bestätigt) – noch nicht gebaut
 Befund (Stand KI, 648 Vereins-Saisons): Fans messen nur jedes Spiel gegen die Kaderstärke (E3.42). Unter 0,6 Punkten je Spiel Fans Ø 54, kein Verein im Saisonschnitt unter 40; Ereignisse/Termine +18 bis +24 je Saison, Ergebnisse ≈ +1.
 Entschieden: KI-Fan-Aktionen nur mit Anlass (Zufallstermine weg, Fan-Tag im Derby nur bei Fans unter 50); dazu verschiebt der Platz gegen das Saisonziel (`PLAN.GOAL_PLACE`) die Mitte, zu der die Fans zurückpendeln, in beide Richtungen.
-Vorschlag Größe: 4 Punkte je Platz, höchstens ±15, ab dem 10. Spiel; Klassenerhalt mit Platz 13 oder schlechter zählt wie 3 Plätze hinter dem Ziel (dieselbe Grenze wie `COACH_FIRE.GOAL.SURVIVAL_PLACE`). Überschlag mit Endplätzen, ohne Rückwirkungen: `S3c-ruhe-l3/diagnose/fans-saisonziel-rechnung.txt`.
+Größe: 4 Punkte je Platz, höchstens ±15, ab dem 10. Spiel; Klassenerhalt mit Platz 13 oder schlechter zählt wie 3 Plätze hinter dem Ziel (dieselbe Grenze wie `COACH_FIRE.GOAL.SURVIVAL_PLACE`). Überschlag mit Endplätzen, ohne Rückwirkungen: `S3c-ruhe-l3/diagnose/fans-saisonziel-rechnung.txt`.
+Die Wirkung der Ergebnisse (E3.42) bleibt unverändert; beides läuft nebeneinander.
