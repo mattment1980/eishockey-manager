@@ -298,3 +298,7 @@ Die Kondition bleibt, das Ziel wird um die gemessenen Werte neu gesetzt: 75–79
 ## E3.64 Frische der Vielspieler (Matthias 22.12.2026, 18:43)
 
 Bleibt so, Ziel neu je Liga 85–88 / 82–85 / 81–84 % (vorher 80–82 für alle, P-25 F14). Vielspieler sind überall 4,5–5,5 Punkte müder als der Schnitt. Fühlt sich das Durchspielen der Stars in Liga 1 zu leicht an: gezielt lange Eiszeiten über 25 Minuten härter bestrafen (`COND.OVERLOAD_*`).
+
+## E3.65 Restliche Zeilen (Matthias 22.12.2026, 19:10)
+
+Sammelentscheidung zu V9: Zuordnung in `schicht3-freigabe-pruefung.md` Abschnitt 10. Wichtigster Verweis: Der schlechter ausgeschöpfte Gehaltsrahmen (78 / 85 / 80 %) ist vermutlich eine Folge von S3-18; Schicht 5 und 6 müssen das lösen, sonst wird Liga 1 wirtschaftlich zu leicht.

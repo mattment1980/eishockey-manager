@@ -133,7 +133,8 @@ In allen Läufen spielt nur die KI. Diese Änderungen wirken auch oder anders be
 - **V2:** Zahl mit KI 51 / 37 / 28 %. Gut gebaute Vereine kippen in 5,3 % der Saisons, andere in 10,2 % (L1 4,6/6,2 · L2 5,1/8,1 · L3 6,0/12,9). **Entschieden (E3.61, Matthias 22.12.2026, 18:04): B** – neues Ziel „höchstens etwa halb so oft“, alle Ligen zusammen; Lauf 4 0,52. Das Ziel wurde nach Kenntnis der Zahl gesetzt; Nachweis im finalen Endlauf.
 - **V3 entschieden (E3.62, Matthias 22.12.2026, 18:14): A** – so lassen. Überschlag aus Lauf 4 mit KI (Vertrauen der ersten Woche der Folgesaison unter 47,5 = vor dem halben Weg zu 60 unter 35, dazu alle Vereine mit Sommerwechsel des Trainers): Ultimatum in ≈ 10 / 23 / 27 % der Vereins-Saisons, danach Zielplatz verfehlt ≈ 5 / 12 / 11 % (eher zu hoch, ohne Playoffs). Wechsel an der Vereinsspitze ist überflüssig → Ausbau in Schicht 11 (A-76). Ultimaten im Endlauf zählen (A-75).
 - **V6 entschieden (E3.63, Matthias 22.12.2026, 18:30): A** – Kondition bleibt, Ziel im März neu 75–79 / 72–76 / 70–74 (um die Werte aus Lauf 4).
-- **V4 läuft:** Labormessung auf dem Laptop seit 18:24 (`t14-v4.log`, Stand 79d24f3); die Einzelziele × 1,5 wurden vor dem Lauf gesetzt.
+- **V4 gemessen (22.12.2026, 18:59):** alles top +1,73 (Ziel 1,33–2,47), alle Größen im Ziel bis auf zwei knappe gelbe (Chemie 0,34, Fitness ÷ Moral 0,28). Kein Anstieg bei aufgeholten Rückständen. Einzelheiten `S3d-v4/auswertung.md`. A23 → Endlauf.
 - **V7 entschieden (E3.64, Matthias 22.12.2026, 18:43): A** – Frische der Vielspieler bleibt, Ziel neu 85–88 / 82–85 / 81–84 %.
-- V8, V9, M1: warten auf Entscheidung, einzeln nacheinander.
+- **V9 entschieden (E3.65, Matthias 22.12.2026, 19:10):** Zu-null L1 und Eiszeit der Topstürmer L1 angenommen; Topscorer/Torjäger L3 (und L2) → Schicht 4/5 (O-83); Gehaltsrahmen → 5; Personalkosten L2/L3 → 5/6; Auslastung, Konto L2, Verlust L3 → 6; Stärke-Drift → 7. Neue Mechanismen A40, A41, A46–A49 ohne Ziel. S1–S7 mit Schicht im Backlog (O-92 bis O-96, B-35, A-77).
+- V8, M1: warten auf Entscheidung, einzeln nacheinander.
 
