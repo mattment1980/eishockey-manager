@@ -17,8 +17,8 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | A2 | wie A1 | wie A1; `MOOD.REACT_UP` nur nach O-97 und mit Matthias | Top 4 gegen Bottom 4, Siege | 70–80 / 66–80 % / wie L2 | DEL / DEL2 / Design (E4.4) | 79,7 / 76,0 / 78,4 | B |
 | A3 | wie A1 | wie A1 | davon nach Verlängerung/Penalty | 13–23 / 13–25 % / wie L2 | DEL / DEL2 / Design (E4.4) | 17,5 / 18,7 / 17,2 | B |
 | A4 | Schlusslicht (O-60) | Spreizung, Etat des Schwächsten (A12), Neulinge (A17) | Punkte je Spiel des Letzten: Anteil Saisons ≥ 0,7 | ≥ 70 % in allen Ligen | Design (E4.2, E4.4) | – | R |
-| A5 | Niederlagenserien | wie A4 | längste Serie der Liga, Ø je Saison | 9–13 / 8–13 / wie L2 (DEL Ø 11,0, DEL2 Ø 10,2) | ? | 12,0 / 10,8 / 14,4 (L3 über beide Staffeln, C1) | B, L3 je Staffel |
-| A6 | Ausreißer | wie A4 | Saisons mit einer Serie über 17 / 22 / 22 | höchstens 1 von 10 | ? | größte Serie 22 / 21 / **44** (Emden, 0 Punkte) | R |
+| A5 | Niederlagenserien | wie A4 | längste Serie der Liga, Ø je Saison | 9–13 / 8–13 / wie L2 (DEL Ø 11,0, DEL2 Ø 10,2) | DEL / DEL2 / Design (E4.5) | 12,0 / 10,8 / 14,4 (L3 über beide Staffeln, C1) | B, L3 je Staffel |
+| A6 | Ausreißer | wie A4 | Saisons mit einer Serie über 17 / 22 / 22 | höchstens 1 von 10 | Design (E4.5) | größte Serie 22 / 21 / **44** (Emden, 0 Punkte) | R |
 | A7 | Stärkekurve (O-97) | Engine gesperrt | Siegchance +1 / +3 Stärkepunkte | 64–66 / 85–88 % | Design (Schicht 2) | 63,2 · 62,5 · 65,1 / 83,5 · 82,3 · 86,7 | B |
 
 ### A-II Playoffs und Meister
@@ -45,7 +45,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
 | A16 | Wechsel nach Ligaformat | `lastPlaceDown`, `playdowns`, `leagueMoves`, `leagueAssignment` | Ligagrößen 14/14/12/14; Wechsel je Saison L1↔L2 1, L2↔L3 1, L3↔Regionalliga 2 (ohne Zwangsabstieg) | genau; weniger nur, wenn niemand eine Lizenz hat | genau | Ligagrößen ohne Befund; Wechsel – | B (Größe), R (Wechsel) |
-| A17 | Neulinge aus der Regionalliga (Rest B-25) | `newcomerClub` (Basis 90 ± 3), `SALARY.NEWCOMER_FIT_SHARE`, `AI_MONEY.CUT_KEEP` | Punkte je Spiel im 1. Jahr; Neulinge mit < 0,3 | Ø ≥ 0,7; < 0,3 höchstens 1 von 10 | ? | – (Coburg 0,40, Bamberg 0,23 unter den Beispielen) | R |
+| A17 | Neulinge aus der Regionalliga (Rest B-25) | `newcomerClub` (Basis 90 ± 3), `SALARY.NEWCOMER_FIT_SHARE`, `AI_MONEY.CUT_KEEP` | Punkte je Spiel im 1. Jahr; Neulinge mit < 0,3 | Ø ≥ 0,7; Anteil < 0,3 nur Information | Design (E4.5) | – (Coburg 0,40, Bamberg 0,23 unter den Beispielen) | R |
 | A18 | Aufsteiger hält die Klasse | `PROMOTION.PHASE` 35/70 %, Kader im Sommer | Anteil nach dem 1. Jahr | 60–80 / 80–95 % / – | DEL / DEL2 | 69,6 / 85,7 | B |
 | A19 | Durchgereichte Absteiger | `LEAD.RELEGATION_SHARE`, `SQUAD.RELEGATION_CUT`, Abstiegsklauseln | Absteiger steigt im Folgejahr wieder ab bzw. direkt wieder auf | ohne Ziel – Plausibilität: beides kommt vor (DEL2: 1 Durchgereichter) | ? | – | R |
 | A20 | Zwangsabstieg und Insolvenz | `DEBT`, `restructureFailures` | je Welt und 10 Saisons | ≤ 1 | Design → Schicht 6 | 0 (auch 0 Sanierungsfälle: Mechanismus kommt in 64 Saisons nie vor) | B |
@@ -116,7 +116,7 @@ Runde-Chat. **Noch nichts gerechnet, kein Code geändert.** Aus dem Code gelesen
 |---|---|---|---|
 | ✓ E1 | Verschiedene Meister in Liga 2 und 3 | A11b | **entschieden (E4.3, 22.12.2026):** 3–6 nur für Liga 1; Liga 2 und 3 ohne Ziel (C3) |
 | ✓ E2 | Bänder für Liga 3 (keine Recherche) | A1–A6, A8, A9, A11a | **entschieden (E4.4, 22.12.2026):** Bänder der Liga 2 als Designziel, je Staffel gemessen |
-| E3 | Niederlagenserien und abgeschlagene Vereine | A5, A6, A17 | Ø-Bänder wie oben; über 17 (L1) bzw. 22 (L2, L3) höchstens in 1 von 10 Saisons |
+| ✓ E3 | Niederlagenserien und abgeschlagene Vereine | A5, A6, A17 | **entschieden (E4.5, 22.12.2026):** Ø 9–13 (L1) bzw. 8–13 (L2, L3); über 17 bzw. 22 höchstens in 1 von 10 Saisons; Neulinge Ø ≥ 0,7 Punkte je Spiel |
 | E4 | Schwächster Verein der Startwelt (O-60) | A12, A13 | höchstens 1,5 Stärkepunkte unter dem Schnitt; nicht in mehr als der Hälfte der Welten derselbe Letzte |
 | E5 | Wie oft Auflagen greifen | A21–A24 | Lizenz: 0–2 Meister in 10 Saisons ohne Aufstieg; Halle und Akademie: 0–2 Vereine; Prestige ohne Ziel |
 | E6 | Saisonziel, Jobgefahr, Prämienchancen | A25–A27 | 40–60 % / 5–15 % / höchstens 5 Punkte Abweichung |

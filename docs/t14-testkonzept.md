@@ -787,6 +787,7 @@ Abdeckungsliste (Entwurf 22.12.2026, offene Zeilen in Abschnitt E): `docs/t14-da
 - **E4.2** (Matthias 22.12.2026): Schlusslicht **≥ 0,7 Punkte je Spiel in 7 von 10 Saisons** (statt immer ≥ 0,8). Die DEL hat immer wieder ein abgeschlagenes Schlusslicht (2025/26: 0,50).
 - **E4.3** (Matthias 22.12.2026): Das Ziel aus E4.1 gilt **nur für Liga 1**; Liga 2 und 3 ohne Ziel, weil der Meister dort aufsteigt und den Titel nicht verteidigen kann.
 - **E4.4** (Matthias 22.12.2026): **Liga 3 bekommt die Bänder der Liga 2** für Tabelle und Playoffs, als Designziel und je Staffel gemessen; keine Oberliga-Recherche.
+- **E4.5** (Matthias 22.12.2026): **Niederlagenserien:** längste Serie der Liga je Saison im Schnitt 9–13 (Liga 1) bzw. 8–13 (Liga 2 und 3); eine Serie über 17 bzw. 22 höchstens in 1 von 10 Saisons; Neulinge aus der Regionalliga im Schnitt ≥ 0,7 Punkte je Spiel. Ersetzt „≤ 15“ aus Abschnitt 2.
 
 ---
 
