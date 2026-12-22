@@ -781,6 +781,8 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 
 ### 8 Entscheidungen
 
+Abdeckungsliste (Entwurf 22.12.2026, offene Zeilen in Abschnitt E): `docs/t14-daten/abdeckung-schicht4.md`.
+
 - **E4.1** (Matthias 22.12.2026): Verschiedene Meister in 10 Saisons **3–6** (statt ≥ 4). DEL hatte 3 in 9 Saisons, DEL2 6; 3 ist in Ordnung.
 - **E4.2** (Matthias 22.12.2026): Schlusslicht **≥ 0,7 Punkte je Spiel in 7 von 10 Saisons** (statt immer ≥ 0,8). Die DEL hat immer wieder ein abgeschlagenes Schlusslicht (2025/26: 0,50).
 
