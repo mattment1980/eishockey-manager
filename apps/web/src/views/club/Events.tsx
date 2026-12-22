@@ -121,7 +121,8 @@ export function PendingEventCard() {
   const { def, ctx } = pc;
   return (
     <section className="card event-card">
-      <Scene img={eventImage(def.id)} className="card-scene tall" />
+      {/* schwere Ereignisse zeigen Menschen im oberen Bilddrittel */}
+      <Scene img={eventImage(def.id)} className="card-scene tall" pos={def.grade === 'severe' ? 'center 15%' : undefined} />
       <div className="muted small">{CAT_LABEL[def.category]} · Entscheidung gefragt – wähle eine Antwort, danach geht es mit den Spielen weiter</div>
       <h3>{def.title(ctx)}</h3>
       <p>{def.text(ctx)}</p>
