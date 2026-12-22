@@ -50,5 +50,5 @@ export const CAMP = {
    * Saisonplan über der Untergrenze des Kontokorridors, wie Kurz-Trainingslager), sonst AI_DAYS_SHORT; reicht es nicht, zu Hause.
    * Spannen AI_TEAM_BELOW 40–60 · AI_CALM_BELOW −20–20 · Tage 3–14
    */
-  AI_ON: false, AI_TEAM_BELOW: 52, AI_CALM_BELOW: 0, AI_NORDIC_GOALS: ['title', 'semifinal'] as string[], AI_DAYS_LONG: 14, AI_DAYS_SHORT: 7,
+  AI_ON: true, AI_TEAM_BELOW: 52, AI_CALM_BELOW: 0, AI_NORDIC_GOALS: ['title', 'semifinal'] as string[], AI_DAYS_LONG: 14, AI_DAYS_SHORT: 7,
 };
