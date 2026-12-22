@@ -1,6 +1,6 @@
 /**
  * Stellschrauben für einen Lauf überschreiben (Parameter-Labor, X-12): Pfad = Objekt.Schlüssel… aus `core/config`
- * oder `data/leagueSystem`, z. B. `PROMOTION.PHASE.0` oder `STRONG_IMPORTS.1.extra`. Nur für Testläufe – im Spiel nie aufrufen.
+ * oder `data/leagueSystem` (dazu die Vereinsvorlagen der Liga 2), z. B. `PROMOTION.PHASE.0` oder `STRONG_IMPORTS.1.extra`. Nur für Testläufe – im Spiel nie aufrufen.
  *
  * Geprüft wird streng (Simulationsumgebung, Lieferung 1): Der ganze Pfad muss existieren (auch der letzte Teil – ein Tippfehler
  * legt keinen neuen Schlüssel an), und der neue Wert muss dieselbe Form haben wie der alte (Zahl ↔ Zahl, Liste gleicher Länge,
@@ -8,7 +8,10 @@
  * Änderung auch dort, wo Code das Objekt schon in der Hand hält.
  */
 import { CONFIG } from '@ehm/core';
-import * as LEAGUES from '../leagueSystem.ts';
+import * as LEAGUE_SYSTEM from '../leagueSystem.ts';
+import { CLUBS_DEL2_MODEL } from '../del2.ts';
+
+const LEAGUES = { ...LEAGUE_SYSTEM, CLUBS_DEL2_MODEL };
 
 export type Params = Record<string, unknown>;
 

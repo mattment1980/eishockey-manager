@@ -5,7 +5,9 @@
  */
 import { clubOf } from '../base/index.ts';
 import type { Competition, News, World } from '@ehm/schema';
-import { LICENCE } from '../config/season.ts';
+import { LEAGUE_T14, LICENCE } from '../config/season.ts';
+import { regularTableOf } from '../competition/index.ts';
+import { groupsOf } from '../base/index.ts';
 import { seasonCalc, defaultAssumptions } from '../finance/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
@@ -46,6 +48,14 @@ export function promotionOrder(comp: Competition): string[] {
   return comp.champion ? [comp.champion, ...order.filter((x) => x !== comp.champion)] : order;
 }
 
+/** Reihenfolge nach E4.16: Meister, zweiter Finalist, dann Punkte je Spiel der Hauptrunde (Staffeln sind verschieden lang); ohne sportliche Absteiger */
+export function promotionOrderByPoints(world: World, comp: Competition): string[] {
+  const final = comp.series.filter((s) => s.stage === 'playoffs').sort((a, b) => b.roundNo - a.roundNo)[0];
+  const second = final && (final.winner === final.high ? final.low : final.high);
+  const rows = groupsOf(comp).flatMap((g) => regularTableOf(world, comp, g)).sort((a, b) => b.pts / Math.max(1, b.gp) - a.pts / Math.max(1, a.gp));
+  return [...new Set([comp.champion, second, ...rows.map((r) => r.clubId)])].filter((id): id is string => !!id && !comp.down.includes(id));
+}
+
 /** Nach dem letzten Spiel eines Wettbewerbs: Lizenz der Aufstiegskandidaten prüfen, Aufsteiger festhalten ('' = niemand erhält eine Lizenz) */
 export function reviewLicences(world: World, leagueIds: string[] = world.competitions.filter((c) => c.finished && c.promoted === null).map((c) => c.leagueId)): World {
   if (!leagueIds.length) return world;
@@ -59,7 +69,7 @@ export function reviewLicences(world: World, leagueIds: string[] = world.competi
     if (level <= 1 || !champ || !leagueFor(w, level - 1, champ.region)?.playable) continue;
     const denied: string[] = [];
     let promoted: string | null = null;
-    for (const cid of promotionOrder(comp)) {
+    for (const cid of LEAGUE_T14.PROMO_BY_POINTS ? promotionOrderByPoints(w, comp) : promotionOrder(comp)) {
       let chk = licenceCheck(w, cid);
       let club = clubOf(w, cid)!;
       // KI-Vereine rüsten die Gästekabine nach, wenn nur sie fehlt (S-02a)

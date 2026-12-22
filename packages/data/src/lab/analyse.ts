@@ -10,7 +10,7 @@ import { measuresReport } from './measures.ts';
 import { longPhases, shareLasting, type LongPhase, type StateLg } from './state.ts';
 import { STAT_INFO, type StatLg } from './stats.ts';
 export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg; grounds?: GroundsLg; stats?: StatLg; state?: StateLg; liga?: LeagueLg };
-export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean } & Partial<ClubLeague>;
+export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean; bestRank?: number; trustAfter?: number; lead?: { goal?: string } | null } & Partial<ClubLeague>;
 export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number> };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
 
@@ -70,7 +70,9 @@ export const T: Target[] = [
   { key: 'lgLast', label: 'Saisons mit Schlusslicht ab 0,7 Punkten je Spiel', unit: '%', lo: 70, hi: 100, group: 'Ausgeglichenheit', note: 'E4.2' },
   { key: 'lgStreak', label: 'Längste Niederlagenserie der Liga je Saison (Ø)', unit: '', lo: 8, hi: 13, group: 'Ausgeglichenheit', byLv: { 1: [9, 13] }, note: 'E4.5; Hauptrunde, je Staffel' },
   { key: 'lgStreakOut', label: 'Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)', unit: '%', lo: 0, hi: 10, group: 'Ausgeglichenheit', note: 'E4.5' },
-  { key: 'lgStartGap', label: 'Startwelt: schwächster Verein unter dem Ligaschnitt', unit: 'Pkt', lo: 0, hi: 1.5, group: 'Ausgeglichenheit', note: 'E4.6; nur Saison 1' },
+  { key: 'lgStartGap', label: 'Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)', unit: 'Pkt', lo: 0, hi: 1.5, group: 'Ausgeglichenheit', note: 'E4.6, E4.14; nur Saison 1' },
+  { key: 'lgStartMax', label: 'Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)', unit: 'Pkt', lo: 0, hi: 2, group: 'Ausgeglichenheit', note: 'E4.14; nur Saison 1' },
+  { key: 'lgFrame', label: 'Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein', unit: 'zu 1', lo: 1, hi: 3.5, group: 'Ausgeglichenheit', note: 'E4.15; je Staffel, nur Saison 1' },
   { key: 'lgStartLast', label: 'Startwelt: Welten, in denen derselbe Verein Letzter wird', unit: '%', lo: 0, hi: 50, group: 'Ausgeglichenheit', note: 'E4.6; nur Saison 1, ab 4 Welten' },
   { key: 'lgSeries', label: 'Playoff-Serien, die der schlechter Platzierte gewinnt', unit: '%', lo: 22, hi: 34, group: 'Playoffs', byLv: { 1: [20, 30] }, note: 'ab Viertelfinale, Liga 3 ab Achtelfinale; DEL 25 %, DEL2 29 %' },
   { key: 'lgPre', label: 'Pre-Playoffs, die der schlechter Platzierte gewinnt', unit: '%', lo: 40, hi: 60, group: 'Playoffs', note: 'DEL 50 %, DEL2 44 %' },
@@ -78,10 +80,10 @@ export const T: Target[] = [
   { key: 'promoSurvive', label: 'Aufsteiger hält die Klasse', unit: '%', lo: 60, hi: 95, group: 'Auf- und Abstieg', only: [1, 2], byLv: { 1: [60, 80], 2: [80, 95] }, note: 'DEL 2 von 3, DEL2 8 von 9' },
   { key: 'lgNew', label: 'Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr', unit: '', lo: 0.7, hi: 3, group: 'Auf- und Abstieg', only: [3], note: 'E4.5' },
   { key: 'lgNoUp', label: 'Saisons, in denen der Meister ohne Lizenz nicht aufsteigt', unit: '%', lo: 0, hi: 20, group: 'Auf- und Abstieg', only: [2, 3], note: 'E4.7; 0 % melden (tote Regel)' },
-  { key: 'lgVenueFine', label: 'Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison', unit: '', lo: 0, hi: 2, group: 'Auf- und Abstieg', note: 'E4.7' },
+  { key: 'lgVenueFine', label: 'Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison', unit: '', lo: 0, hi: 2, group: 'Auf- und Abstieg', only: [1, 2], note: 'E4.7; Liga 3 hat keine Auflagen der Halle' },
   { key: 'lgYouthFine', label: 'Vereine mit Strafe für den Akademie-Standard je Liga und Saison', unit: '', lo: 0, hi: 2, group: 'Auf- und Abstieg', only: [1, 2], note: 'E4.7' },
   { key: 'lgGoal', label: 'Vereine, die ihr Saisonziel erreichen', unit: '%', lo: 40, hi: 60, group: 'Vorstand', note: 'E4.8' },
-  { key: 'lgTrust', label: 'Vereine in Jobgefahr (Vertrauen unter 35 in der letzten Spielwoche)', unit: '%', lo: 5, hi: 15, group: 'Vorstand', note: 'E4.8; vor der Saisonbilanz gemessen' },
+  { key: 'lgTrust', label: 'Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)', unit: '%', lo: 10, hi: 25, group: 'Vorstand', note: 'E4.10; darunter stellt der Vorstand ein Ultimatum' },
   { key: 'strDrift', label: 'Stärke-Drift über die Saisons (letzte minus erste)', unit: 'Pkt', lo: -0.5, hi: 0.5, group: 'Liga-Gefüge' },
   { key: 'strAvg', label: 'Durchschnittsstärke der Liga', unit: 'Pkt', lo: -99, hi: 99, group: 'Liga-Gefüge' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
@@ -208,6 +210,15 @@ const arrivals = (r: Run, lv: number) => r.data.slice(1).flatMap((s, k) => {
 });
 const seriesOf = (runs: Run[], lv: number, stage: SeriesLg[0]) => runs.flatMap((r) => counted(r).flatMap((s) => leagueOf(s, lv)?.liga?.series ?? [])).filter((x) => x[0] === stage);
 
+/** Vereine der Startwelt je Staffel */
+const startGroups = (runs: Run[], lv: number): Cl[][] => runs.flatMap((r) => {
+  const by = new Map<string, Cl[]>();
+  for (const c of r.data[0].clubs) if (c.lv === lv && c.lid) by.set(c.lid, [...(by.get(c.lid) ?? []), c]);
+  return [...by.values()];
+});
+const startGaps = (runs: Run[], lv: number) => startGroups(runs, lv).map((cs) => cs.map((c) => c.strength).filter((x): x is number => typeof x === 'number')).filter((x) => x.length).map((x) => mean(x) - Math.min(...x));
+const startFrames = (runs: Run[], lv: number) => startGroups(runs, lv).map((cs) => cs.map((c) => (c as { frame?: number }).frame).filter((x): x is number => !!x)).filter((x) => x.length).map((x) => Math.max(...x) / Math.min(...x));
+
 /** T-14 Schicht 4: Werte der Zielzeilen „Saison und Liga“ einer Ebene (`T`); ohne Messfühler (`liga`) oder zu kurzem Lauf NaN */
 function leagueValues(runs: Run[], lv: number): Record<string, number> {
   const ls = runs.flatMap((r) => counted(r).map((s) => leagueOf(s, lv))).filter((l): l is Lg => !!l);
@@ -220,20 +231,20 @@ function leagueValues(runs: Run[], lv: number): Record<string, number> {
   const under = (stage: SeriesLg[0]) => { const xs = seriesOf(runs, lv, stage); return pct(xs.filter((x) => x[3]).length, xs.length); };
   const promoted = runs.flatMap((r) => arrivals(r, lv)).filter((x) => x.from !== null && x.from > lv);
   const fresh = lv === 3 ? runs.flatMap((r) => arrivals(r, lv)).filter((x) => x.from === null) : [];
-  const start = runs.map((r) => ({ xs: r.data[0].clubs.filter((c) => c.lv === lv && c.strength !== null).map((c) => c.strength!), last: leagueOf(r.data[0], lv)?.liga?.groups.map((g) => g.last) ?? [] }));
+  const start = runs.map((r) => ({ last: leagueOf(r.data[0], lv)?.liga?.groups.map((g) => g.last) ?? [] }));
   const lastN = new Map<string, number>();
   for (const x of start) for (const id of x.last) lastN.set(id, (lastN.get(id) ?? 0) + 1);
   const ups = lg.filter((x) => x.champUp !== null);
   const goals = runs.flatMap((r) => counted(r).flatMap((s) => s.clubs.filter((c) => c.lv === lv && c.goalOk !== undefined)));
   const fines = runs.flatMap((r) => counted(r).map((s) => (s as { k18?: { s2?: Record<number, { penalty?: number }> } }).k18?.s2?.[lv]?.penalty)).filter((x): x is number => typeof x === 'number');
-  const trust = trustAtEnd(runs, lv);
+  const trust = runs.flatMap((r) => counted(r).flatMap((s) => s.clubs.filter((c) => c.lv === lv && c.trustAfter !== undefined).map((c) => c.trustAfter!)));
   const fav = sum((l) => l.favN ?? 0);
   return {
     top4: pct(sum((l) => l.favW ?? 0), fav), top4Ot: pct(sum((l) => l.favOt ?? 0), fav),
     champs: mean(windows), ppgSpread: mean(gs.map((g) => g.top - g.bottom)),
     lgLast: pct(gs.filter((g) => g.bottom >= 0.7).length, gs.length),
     lgStreak: mean(gs.map((g) => g.streak)), lgStreakOut: pct(gs.filter((g) => g.streak > STREAK_OUT[lv]).length, gs.length),
-    lgStartGap: mean(start.filter((x) => x.xs.length).map((x) => mean(x.xs) - Math.min(...x.xs))),
+    lgStartGap: mean(startGaps(runs, lv)), lgStartMax: startGaps(runs, lv).length ? Math.max(...startGaps(runs, lv)) : NaN, lgFrame: mean(startFrames(runs, lv)),
     lgStartLast: runs.length >= 4 && lastN.size ? pct(Math.max(...lastN.values()), runs.length) : NaN,
     lgSeries: under('playoffs'), lgPre: under('prePlayoffs'), lgFirst: pct(lg.filter((x) => x.champFirst).length, lg.length),
     promoSurvive: pct(promoted.filter((x) => x.s.levelAfter[x.c.id] === lv).length, promoted.length),
@@ -906,7 +917,7 @@ function chanceRows(runs: Run[], levels: number[]): { n: number; got: number[][]
     for (const c of s.clubs) if (c.lv === lv && c.lid && c.post !== undefined && c.strength !== null) by.set(c.lid, [...(by.get(c.lid) ?? []), c]);
     for (const cs of by.values()) {
       n++;
-      cs.sort((a, b) => b.strength! - a.strength!).forEach((c, i) => [3, 2, 1].forEach((need, k) => { if (c.post! >= need) got[i][k]++; }));
+      cs.sort((a, b) => (a.bestRank !== undefined && b.bestRank !== undefined ? a.bestRank - b.bestRank : b.strength! - a.strength!)).forEach((c, i) => [3, 2, 1].forEach((need, k) => { if (c.post! >= need) got[i][k]++; }));
     }
   }
   return { n, got };
@@ -915,7 +926,7 @@ function chanceRows(runs: Run[], levels: number[]): { n: number; got: number[][]
 const LIGA_KETTEN: { kette: string; rows: [string, string][] }[] = [
   { kette: 'Tabelle', rows: [['A1', 'ppgSpread'], ['A2', 'top4'], ['A3', 'top4Ot'], ['A4', 'lgLast'], ['A5', 'lgStreak'], ['A6', 'lgStreakOut'], ['A7', 'p1'], ['A7', 'p3']] },
   { kette: 'Playoffs und Meister', rows: [['A8', 'lgSeries'], ['A9', 'lgPre'], ['A11', 'lgFirst'], ['A11', 'champs']] },
-  { kette: 'Startwelt und Stars', rows: [['A12', 'lgStartGap'], ['A13', 'lgStartLast'], ['A14', 'strDrift'], ['A15', 'stTop10'], ['A15', 'stP50'], ['A15', 'stG20']] },
+  { kette: 'Startwelt und Stars', rows: [['A12', 'lgStartGap'], ['A12', 'lgStartMax'], ['A12', 'lgFrame'], ['A13', 'lgStartLast'], ['A14', 'strDrift'], ['A15', 'stTop10'], ['A15', 'stP50'], ['A15', 'stG20']] },
   { kette: 'Auf- und Abstieg, Auflagen', rows: [['A17', 'lgNew'], ['A18', 'promoSurvive'], ['A21', 'lgNoUp'], ['A22', 'lgVenueFine'], ['A23', 'lgYouthFine']] },
   { kette: 'Vorstand', rows: [['A25', 'lgGoal'], ['A26', 'lgTrust']] },
 ];
@@ -944,13 +955,16 @@ export function leagueReport(stands: { key: string; runs: Run[] }[]): { md: stri
     md.push('### A27 Erfolgschance nach Stärkerang (gemessen gegen Tabelle, %)', '', '| Rang | Meister Tabelle | L1+L2 | L3 | Finale Tabelle | L1+L2 | L3 | Playoffs Tabelle | L1+L2 | L3 |', '|---|---|---|---|---|---|---|---|---|---|');
     const a = chanceRows(st.runs, [1, 2]), b = chanceRows(st.runs, [3]);
     const tables = [CONFIG.FINE.TITLE_CHANCE, CONFIG.FINE.FINAL_CHANCE, CONFIG.FINE.PLAYOFF_CHANCE];
-    const cell = (x: typeof a, i: number, k: number, want: number) => { const v = pct0(x.got[i][k], x.n); return Number.isNaN(v) ? '–' : `${v.toFixed(0)}${i < 4 ? ` ${Math.abs(v - want) <= 5 ? '🟢' : Math.abs(v - want) <= 10 ? '🟡' : '🔴'}` : ''}`; };
+    const cell = (x: typeof a, i: number, k: number, want: number) => { const v = pct0(x.got[i][k], x.n); return Number.isNaN(v) ? '–' : `${v.toFixed(0)}${i < 4 ? ` ${Math.abs(v - want) <= 10 ? '🟢' : Math.abs(v - want) <= 15 ? '🟡' : '🔴'}` : ''}`; };
     for (let i = 0; i < 14; i++) md.push(`| ${i + 1} | ${tables.map((t, k) => { const want = 100 * (t[i] ?? 0); return `${want.toFixed(0)} | ${cell(a, i, k, want)} | ${cell(b, i, k, want)}`; }).join(' | ')} |`);
-    md.push('', `Ziel (E4.8): Rang 1–4 höchstens 5 Punkte daneben. Tabellen ausgewertet: ${a.n} (L1+L2), ${b.n} (L3); Zufall bei 36 % etwa ± ${a.n ? (196 * Math.sqrt((0.36 * 0.64) / a.n)).toFixed(0) : '–'} / ${b.n ? (196 * Math.sqrt((0.36 * 0.64) / b.n)).toFixed(0) : '–'} Punkte.`, '');
+    md.push('', `Ziel (E4.12): Rang 1–4 höchstens 10 Punkte daneben, im Endlauf 5. Tabellen ausgewertet: ${a.n} (L1+L2), ${b.n} (L3); Zufall bei 36 % etwa ± ${a.n ? (196 * Math.sqrt((0.36 * 0.64) / a.n)).toFixed(0) : '–'} / ${b.n ? (196 * Math.sqrt((0.36 * 0.64) / b.n)).toFixed(0) : '–'} Punkte.`, '');
     // Information, ohne Ziel (E4.9) und Einzelheiten
     const info: [string, (lv: number) => string][] = [
       ['A6 längste Serie überhaupt (Verein)', (lv) => { const g = st.runs.flatMap((r) => counted(r).flatMap((s) => (leagueOf(s, lv)?.liga?.groups ?? []).map((x) => ({ n: x.streak, who: r.names[x.streakClub] ?? x.streakClub })))).sort((x, y) => y.n - x.n)[0]; return g ? `${g.n} (${g.who})` : '–'; }],
-      ['A12 größter Abstand des Schwächsten in einer Startwelt', (lv) => { const xs = st.runs.map((r) => r.data[0].clubs.filter((c) => c.lv === lv && c.strength !== null).map((c) => c.strength!)).filter((x) => x.length).map((x) => mean(x) - Math.min(...x)); return xs.length ? Math.max(...xs).toFixed(1).replace('.', ',') : '–'; }],
+      ['A25 Saisonziel erreicht nach Ziel: Titel / Halbfinale / Viertelfinale / Pre-Playoffs / Klassenerhalt (%)', (lv) => ['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival'].map((g) => { const xs = st.runs.flatMap((r) => counted(r).flatMap((s) => s.clubs.filter((c) => c.lv === lv && c.goalOk !== undefined && c.lead?.goal === g))); return xs.length ? pct0(xs.filter((c) => c.goalOk).length, xs.length).toFixed(0) : '–'; }).join(' / ')],
+      ['A26 Vertrauen unter 35 in der letzten Spielwoche, vor der Bilanz (%)', (lv) => { const xs = trustAtEnd(st.runs, lv); return xs.length ? pct0(xs.filter((x) => x < 35).length, xs.length).toFixed(1).replace('.', ',') : '–'; }],
+      ['Playdowns Liga 2: Absteiger nach Platz 11 / 12 / 13 / 14 (%)', (lv) => { if (lv !== 2) return '–'; const xs = st.runs.flatMap((r) => counted(r).flatMap((s) => s.clubs.filter((c) => c.lv === 2 && (s.levelAfter[c.id] ?? 4) > 2 && c.place))); return xs.length ? [11, 12, 13, 14].map((p) => pct0(xs.filter((c) => c.place === p).length, xs.length).toFixed(0)).join(' / ') : '–'; }],
+      ['A18 Neulinge halten die Klasse', (lv) => { const xs = lv === 3 ? st.runs.flatMap((r) => arrivals(r, 3)).filter((x) => x.from === null) : []; return xs.length ? `${xs.filter((x) => (x.s.levelAfter[x.c.id] ?? 4) <= 3).length} von ${xs.length}` : '–'; }],
       ['A17 Neulinge unter 0,3 Punkten je Spiel', (lv) => { const xs = lv === 3 ? st.runs.flatMap((r) => arrivals(r, 3)).filter((x) => x.from === null) : []; return xs.length ? `${xs.filter((x) => x.c.ppg < 0.3).length} von ${xs.length}` : '–'; }],
       ['A19 Absteiger steigt im Folgejahr wieder ab / direkt wieder auf', (lv) => { const xs = st.runs.flatMap((r) => arrivals(r, lv)).filter((x) => x.from !== null && x.from < lv); const to = (x: (typeof xs)[number]) => x.s.levelAfter[x.c.id] ?? 4; return xs.length ? `${xs.filter((x) => to(x) > lv).length} / ${xs.filter((x) => to(x) < lv).length} von ${xs.length}` : '–'; }],
       ['A21 verweigerte Lizenzen je Saison (Gründe)', (lv) => { const lg = st.runs.flatMap((r) => counted(r).map((s) => leagueOf(s, lv)?.liga)).filter((x): x is LeagueLg => !!x && x.champUp !== null); const d = lg.flatMap((x) => x.denied); return lg.length ? `${(d.length / lg.length).toFixed(1).replace('.', ',')}${d.length ? ` (${(Object.keys(REASON_TEXT) as LicenceReason[]).map((k) => [REASON_TEXT[k], d.filter((x) => x === k).length] as const).filter(([, c]) => c).map(([t, c]) => `${t} ${c}`).join(', ')})` : ''}` : '–'; }],

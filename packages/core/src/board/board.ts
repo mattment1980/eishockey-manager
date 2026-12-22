@@ -9,6 +9,7 @@ import { fmtK } from '../base/index.ts';
 import { BOARD_WEIGHTS, BOARD, BOARD_T14, boardSummerOn } from '../config/board.ts';
 import { revenueOf } from '../base/index.ts';
 import { DEBT } from '../config/economy.ts';
+import { LEAGUE_T14 } from '../config/season.ts';
 import { initialClaims, leadReview, prestigeQuote, TASK_LABEL } from '../lead/index.ts';
 import { isHuman } from '../base/index.ts';
 import { leadLog } from '../lead/index.ts';
@@ -49,6 +50,10 @@ function achieved(world: World, clubId: string): { level: number; text: string }
   const inRound = (r: string) => comp.series.some((s) => s.roundName === r && (s.high === clubId || s.low === clubId));
   const place = finalPlaceOf(world, clubId) ?? 99;
   if (comp.champion === clubId) return { level: 5, text: 'Meister' };
+  if (LEAGUE_T14.ROUND_LEVEL) {
+    const last = comp.series.filter((s) => s.stage === 'playoffs' && (s.high === clubId || s.low === clubId)).sort((a, b) => b.roundNo - a.roundNo)[0];
+    if (last) return { level: Math.min(4, last.roundNo), text: `${last.roundName} erreicht` };
+  }
   if (inRound('Finale')) return { level: 4, text: 'Finale erreicht' };
   if (inRound('Halbfinale')) return { level: 3, text: 'Halbfinale erreicht' };
   if (inRound('Viertelfinale')) return { level: 2, text: 'Viertelfinale erreicht' };

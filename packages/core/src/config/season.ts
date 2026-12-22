@@ -75,6 +75,14 @@ export const LICENCE = {
   MAX_OVERRUN: 0.05,
 };
 
+/** Regeln der Schicht „Saison und Liga“ (T-14 S4), aus = bisherige Regel */
+export const LEAGUE_T14 = {
+  /** Saisonbilanz: Playoff-Erfolg zählt nach gespielter Runde (erste Playoff-Runde = Stufe 2) statt nach dem Namen der Runde – das Achtelfinale der Liga 3 zählt (E4.11) */
+  ROUND_LEVEL: false,
+  /** Nachrücker beim Aufstieg: Meister, zweiter Finalist, dann Punkte je Spiel der Hauptrunde; der sportliche Absteiger nie (E4.16) */
+  PROMO_BY_POINTS: false,
+};
+
 /** Sommerpause (Z-2b) */
 export const SUMMER = {
   /** Urlaubspost: ab so vielen Tagen am Stück gibt es statt einzelner Fenster eine Zusammenfassung aller Meldungen (Spanne 7–21) */

@@ -17,7 +17,7 @@ import { groundsStats } from './grounds.ts';
 import { statCollector } from './stats.ts';
 import { stateCollector } from './state.ts';
 import { leagueCollector } from './league.ts';
-import { simulateMatch } from '@ehm/core';
+import { simulateMatch, strengthRanking } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
 
 /** Zusätze der Simulationsumgebung: gewürfelte Spielergebnisse (`play`) und Eingriff in die Startwelt (`setup`, z. B. Vereinsstrategien) */
@@ -71,6 +71,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const byId0 = new Map(w.players.map((p) => [p.id, p]));
     const strength0: Record<number, number[]> = {};
     const clubStrength: Record<string, number> = {};
+    // Rang der bestmöglichen Aufstellung, wie ihn Prämien und Klauseln lesen (`strengthRanking`)
+    const bestRank = new Map(strengthRanking(w).map((id, i) => [id, i]));
     for (const lv of levels) strength0[lv] = clubsOf(w, lv).map((c) => { const v = toDisplay1(teamStrength(c.matchplan!, byId0)); clubStrength[c.id] = v; return v; });
     const faStart = { ge11: 0, ge9: 0 };
     for (const p of w.players) if (!p.contract && !p.youth) { const st = toDisplay1(overall(p)); if (st >= 11) faStart.ge11++; if (st >= 9) faStart.ge9++; }
@@ -209,7 +211,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           opRent: vv?.operatorRent ?? 0,
           items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
         } : null;
-        clubsOut.push({ biz, venue, ...ligaOut.clubs.get(c.id), id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring,
+        clubsOut.push({ biz, venue, ...ligaOut.clubs.get(c.id), bestRank: bestRank.get(c.id), id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring,
           // P-09: Planung der Vereinsführung (Kontostand geplant, Korridor, Stufe, Saisonziel)
           lead: c.lead ? { planEnd: c.lead.planEnd, lower: c.lead.lower, upper: c.lead.upper, path: c.lead.path, stage: c.lead.stage, oneOff: c.lead.oneOff, goal: c.seasonGoal } : null,
           // P-06: Transfersperre in der Saison, Jugend unter dem Mindestbetrag (keine neuen Talente), Mäzen
@@ -274,6 +276,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     {
       while (offseasonPhase(w) !== null) {
         w = enforcePolicies(advanceOffseason(w));
+        // T-14 S4 (E4.10): Vertrauen nach der Saisonbilanz – darunter liegt das Ultimatum
+        if (w.offseason && OFFSEASON_PHASES[w.offseason.phase]?.id === 'review') for (const c of clubsOut as { id: string; trustAfter?: number }[]) c.trustAfter ??= clubOf(w, c.id)?.boardConfidence;
         restr = Math.max(restr, w.clubs.filter((c) => c.finances.restructuring).length);
         // Halle (S-02a): Bauaufträge der KI direkt nach der Saisonbilanz festhalten (kleine Bauten sind bis zum Saisonstart schon fertig)
         if (w.offseason && OFFSEASON_PHASES[w.offseason.phase]?.id === 'review') {
