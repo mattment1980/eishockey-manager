@@ -50,7 +50,7 @@ export const SALARY_POWER_ROLE: Partial<Record<StaffRole, number>> = { psycholog
  * BASE + STEP je Person (intern 1–200). HEAD_COACHES (E3.55): so viele freie Cheftrainer, die über PER_ROLE hinaus gleichmäßig verteilt über HEAD_RANGE.
  * Spannen PER_ROLE 3–8, HEAD_COACHES 4–30.
  */
-export const STAFF_POOL = { PER_ROLE: 4, BASE: 60, STEP: 22, HEAD_COACHES: 4, HEAD_RANGE: [30, 150] as [number, number] };
+export const STAFF_POOL = { PER_ROLE: 4, BASE: 60, STEP: 22, HEAD_COACHES: 20, HEAD_RANGE: [30, 150] as [number, number] };
 
 /** P-12 b7: Anteil der KI-Vereine mit Psychologe je Liga-Stufe (nicht bei knapper Kasse), wie Sportdirektor (`DIRECTOR.AI_SHARE`) */
 export const PSYCH_STAFF = { AI_SHARE: { 1: 0.5, 2: 0.25, 3: 0.1, 4: 0 } as Record<number, number> };

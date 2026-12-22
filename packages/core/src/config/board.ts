@@ -58,7 +58,7 @@ export const COACH_FIRE = {
   SUMMER: true,
   /** Suche durch den Sportdirektor
    *  (sonst findet die KI immer den Besten). an/aus */
-  DIRECTOR: false,
+  DIRECTOR: true,
 };
 
 /** P-12 b7 Vertragsauflösung eines Unruhestifters durch die KI mitten in der Saison: Kabine unter CABIN und Ruhe unter CALM, ohne Eskalation,
