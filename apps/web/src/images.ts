@@ -27,6 +27,8 @@ events/termin-einzelgespraech events/termin-sponsorenabend events/termin-werbedr
 events/termin-oeffentliches-training events/termin-sondertrikot events/termin-ticketaktion
 events/zufall-nachts-erwischt events/zufall-streit events/zufall-technik-defekt events/zufall-protest* events/zufall-pyro events/zufall-choreo*
 events/zufall-eiszeit-wunsch events/zufall-grippewelle events/zufall-nachwuchs events/zufall-lob-bundestrainer events/zufall-doku
+events/schwer-grippewelle events/schwer-alle-mann events/schwer-alkoholexzess events/schwer-rueckhalt events/schwer-handgemenge
+events/schwer-schulterschluss events/schwer-kurve events/schwer-gaensehaut events/schwer-verrat events/schwer-schwur
 events/zufall-sonderzahlung events/zufall-energiekosten events/zufall-fanclub-jubilaeum* events/zufall-trauerfall
 match/vorbericht* match/bully* match/torjubel* match/sieg* match/niederlage* match/playoffs* match/three-stars match/penalty*
 match/verlaengerung* match/derby* match/meister match/abstieg* match/testspiel*

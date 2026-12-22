@@ -2,7 +2,7 @@
  * Schwere Zufallsereignisse (T-14 E3.49): selten, dafür spürbar – fünf schlechte und fünf gute, in jedem Bereich gleich viel (Fitness, Vorstand × 2,
  * Fans, Kabine und Moral). Keine direkten Geldwirkungen (Matthias 21.12.2026). Beträge gelten wie geschrieben (`GRADES_T14.SCALE.severe`).
  * Eine gute Antwort halbiert den Schaden, macht daraus aber keinen Gewinn. Die Balance prüft `tests/events.test.ts`.
- * Format: core/src/effects/eventFormat.ts. Neue Einträge ans Ende. Eigene Bilder folgen (A-74), bis dahin vorhandene.
+ * Format: core/src/effects/eventFormat.ts. Neue Einträge ans Ende.
  */
 import type { RandomSpec } from '../../effects/eventFormat.ts';
 
@@ -12,7 +12,7 @@ const S = { grade: 'severe', only: 'p12', source: 'neutral', public: true, prior
 export const SCHWERE_SPEC: RandomSpec[] = [
   // ---------- Fitness ----------
   {
-    ...S, id: 'schwereGrippe', category: 'team', direction: 'bad', weight: 2, image: 'zufall-grippewelle',
+    ...S, id: 'schwereGrippe', category: 'team', direction: 'bad', weight: 2, image: 'schwer-grippewelle',
     when: { months: [11, 12, 1, 2] },
     title: 'Schwere Grippewelle',
     text: 'Die halbe Mannschaft liegt mit Fieber im Bett, der Rest schleppt sich in die Kabine. Der Mannschaftsarzt schlägt Alarm.',
@@ -31,7 +31,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
     fallback: 'pause',
   },
   {
-    ...S, id: 'alleMann', category: 'team', direction: 'good', weight: 2, image: 'zufall-nachwuchs',
+    ...S, id: 'alleMann', category: 'team', direction: 'good', weight: 2, image: 'schwer-alle-mann',
     title: 'Alle Mann an Bord',
     text: 'Ein paar Tage ohne Termine, und zum ersten Mal seit Wochen meldet sich niemand verletzt oder krank. Wie nutzt ihr das?',
     options: [
@@ -49,7 +49,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
   },
   // ---------- Vorstand ----------
   {
-    ...S, id: 'alkoholexzess', category: 'team', direction: 'bad', weight: 2, image: 'zufall-nachts-erwischt',
+    ...S, id: 'alkoholexzess', category: 'team', direction: 'bad', weight: 2, image: 'schwer-alkoholexzess',
     subjects: [{ anyOf: [{ trait: 'freigeist' }, { trait: 'hitzkopf' }, { professionalismBelow: 80 }], by: { random: 'exzess' } }],
     title: 'Alkoholexzess in den Schlagzeilen',
     text: '{subject} ist nach einer durchzechten Nacht auf allen Titelseiten: Handyvideos, eine zerlegte Bar, ein Polizeiauto im Hintergrund. Der Vorstand will wissen, was da los ist.',
@@ -68,7 +68,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
     fallback: 'offen',
   },
   {
-    ...S, id: 'rueckhalt', category: 'fans', direction: 'good', weight: 2, image: 'zufall-lob-bundestrainer',
+    ...S, id: 'rueckhalt', category: 'fans', direction: 'good', weight: 2, image: 'schwer-rueckhalt',
     title: 'Rückhalt von ganz oben',
     text: 'Auf der Mitgliederversammlung stellt sich der Vorstand demonstrativ hinter den eingeschlagenen Weg. Minutenlanger Applaus.',
     options: [
@@ -85,7 +85,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
     fallback: 'arbeit',
   },
   {
-    ...S, id: 'vorstandHandgemenge', category: 'fans', direction: 'bad', weight: 2, image: 'zufall-streit',
+    ...S, id: 'vorstandHandgemenge', category: 'fans', direction: 'bad', weight: 2, image: 'schwer-handgemenge',
     title: 'Handgreiflichkeiten in der Vorstandssitzung',
     text: 'In der Sitzung fliegen erst Worte, dann ein Aktenordner. Am nächsten Morgen steht es in der Zeitung – und beide Lager erwarten, dass du Stellung beziehst.',
     options: [
@@ -103,7 +103,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
     fallback: 'vermitteln',
   },
   {
-    ...S, id: 'schulterschluss', category: 'fans', direction: 'good', weight: 2, image: 'zufall-sonderzahlung',
+    ...S, id: 'schulterschluss', category: 'fans', direction: 'good', weight: 2, image: 'schwer-schulterschluss',
     title: 'Schulterschluss im Vorstand',
     text: 'Zwei Vorstandslager, die sich seit Jahren bekämpfen, legen ihren Streit bei. Sie wollen das gemeinsam mit dir verkünden.',
     options: [
@@ -121,7 +121,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
   },
   // ---------- Fans ----------
   {
-    ...S, id: 'kurveEskaliert', category: 'fans', direction: 'bad', weight: 2, image: 'zufall-protest',
+    ...S, id: 'kurveEskaliert', category: 'fans', direction: 'bad', weight: 2, image: 'schwer-kurve',
     title: 'Eskalation mit der Kurve',
     text: 'Ein Streit zwischen Ordnern und Ultras gerät außer Kontrolle. Verletzte, Tränengas, Sondersendung. Die Fanszene macht den Verein verantwortlich.',
     options: [
@@ -139,7 +139,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
     fallback: 'stellen',
   },
   {
-    ...S, id: 'gaensehaut', category: 'fans', direction: 'good', weight: 2, image: 'zufall-choreo',
+    ...S, id: 'gaensehaut', category: 'fans', direction: 'good', weight: 2, image: 'schwer-gaensehaut',
     title: 'Gänsehaut-Abend',
     text: 'Eine Vereinslegende kehrt zurück, die ganze Stadt ist auf den Beinen. Die Halle singt noch, als das Licht schon ausgeht.',
     options: [
@@ -157,7 +157,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
   },
   // ---------- Kabine und Moral ----------
   {
-    ...S, id: 'verrat', category: 'team', direction: 'bad', weight: 2, image: 'zufall-streit',
+    ...S, id: 'verrat', category: 'team', direction: 'bad', weight: 2, image: 'schwer-verrat',
     title: 'Verrat in der Kabine',
     text: 'Interne Chats der Mannschaft stehen Wort für Wort in der Zeitung. Jeder verdächtigt jeden, beim Essen sitzt keiner mehr neben dem anderen.',
     options: [
@@ -175,7 +175,7 @@ export const SCHWERE_SPEC: RandomSpec[] = [
     fallback: 'aussprache',
   },
   {
-    ...S, id: 'schwur', category: 'team', direction: 'good', weight: 2, image: 'zufall-fanclub-jubilaeum',
+    ...S, id: 'schwur', category: 'team', direction: 'good', weight: 2, image: 'schwer-schwur',
     subjects: [{ traitList: ['leader', 'seeleDerMannschaft'], orRoster: true, by: { random: 'schwur' } }],
     title: 'Der Schwur',
     text: '{subject} bittet alle nach dem Training zu bleiben. Ohne Trainer, ohne Handys. Zwei Stunden später kommen sie als andere Mannschaft heraus.',
