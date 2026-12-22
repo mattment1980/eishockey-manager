@@ -4,7 +4,7 @@
  */
 import type { Acc, LoadLg, StreakLg, Tier } from './load.ts';
 import type { GroundsLg } from './grounds.ts';
-import type { StateLg } from './state.ts';
+import { longPhases, shareLasting, type LongPhase, type StateLg } from './state.ts';
 import { STAT_INFO, type StatLg } from './stats.ts';
 export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg; grounds?: GroundsLg; stats?: StatLg; state?: StateLg };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean };
@@ -129,6 +129,8 @@ export const ZUSTAND_DEF = {
   BACK_ABOVE: -10, RECOVER_WEEKS: 8,
   /** Euphorie: Ruhe über EUPH_ABOVE an mindestens EUPH_WEEKS Wochen in Folge (R23); „hält lange“ ab EUPH_LONG Wochen */
   EUPH_ABOVE: 40, EUPH_WEEKS: 6, EUPH_LONG: 20,
+  /** Prüfstufen der Dauer in Spielwochen für Krise und Euphorie, über den Sommer hinweg gezählt (Matthias 22.12.2026) */
+  PHASE_STEPS: [10, 20, 30, 40, 60],
   /** Gut gebaut (Messgruppe): Finanzstufe höchstens WELL_STAGE_MAX, mindestens WELL_LEADERS_MIN Leader, höchstens WELL_EGOS_MAX Egoisten/Diven/Intriganten */
   WELL_STAGE_MAX: 1, WELL_LEADERS_MIN: 1, WELL_EGOS_MAX: 2,
   /** Kabinenstimmung: Extrem über ±CABIN_EXTREME (R21) */
@@ -559,6 +561,14 @@ function recovery(runs: Run[], lv: number): [number, number] {
   });
   return [n, back];
 }
+/** Krisen- bzw. Euphorie-Phasen über Saisongrenzen, ohne die ersten SKIP_SEASONS Saisons; Ebene zu Beginn der Phase */
+function calmPhases(runs: Run[], lv: number, kind: 'kipp' | 'euph'): LongPhase[] {
+  const inside = kind === 'kipp' ? (v: number) => v < ZK.KIPP_BELOW : (v: number) => v > ZK.EUPH_ABOVE;
+  return runs.flatMap((r) => {
+    const seasons = r.data.slice(r.data.length > ZK.SKIP_SEASONS ? ZK.SKIP_SEASONS : 0).map((s) => new Map(s.leagues.flatMap((l) => Object.entries(l.state?.calm.weeks ?? {}).map(([id, calm]) => [id, { lv: l.lv, calm }] as const))));
+    return longPhases(seasons, inside, kind === 'kipp' ? ZK.KIPP_WEEKS : ZK.EUPH_WEEKS).filter((p) => p.lv === lv);
+  });
+}
 /** Playoff-Serien aus den Spielen (A39): Anteil der Serien, die das nominell schwächere Team mit besserem Zustand gewinnt */
 function underdogSeries(ls: (Lg & { state: StateLg })[]): [number, number] {
   let n = 0, won = 0;
@@ -623,6 +633,10 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A12', label: 'Einbrüche unter −40, binnen 8 Wochen über −10 (Rauchtest-Maß)', unit: '%', plaus: 'Information', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.calm.recover8), sumS(ls, (s) => s.calm.kippPhases)); } },
     { id: 'A13 (K3.9)', label: 'Euphorie-Phasen je Liga und Saison (14 Teams)', unit: '', soll: () => [1, 999], val: (r, lv) => mean(stLeagues(r, lv).map((l) => l.state.calm.euph.length * perTeams(l))) },
     { id: 'A13 (K3.9)', label: `Euphorie-Phasen mit mindestens ${ZK.EUPH_LONG} Wochen`, unit: '%', soll: () => [0, 20], val: (r, lv) => { const xs = stLeagues(r, lv).flatMap((l) => l.state.calm.euph.map(([, n]) => n)); return pct0(xs.filter((n) => n >= ZK.EUPH_LONG).length, xs.length); } },
+    { id: 'A12', label: `Krisen-Phasen ≥ ${ZK.PHASE_STEPS.join(' / ')} Spielwochen (über den Sommer gezählt)`, unit: '%', plaus: 'Prüfstufen: lange Phasen erlaubt, müssen aber enden (Matthias 22.12.2026)', val: (r, lv) => { const ps = calmPhases(r, lv, 'kipp'); return ps.length ? ZK.PHASE_STEPS.map((n) => shareLasting(ps, n).toFixed(0)).join(' / ') : NaN; } },
+    { id: 'A12', label: 'Krisen-Phasen: Zahl / davon beendet / längste (Spielwochen)', unit: '', plaus: 'Information; nicht beendet = am Ende der Messung noch offen', val: (r, lv) => { const ps = calmPhases(r, lv, 'kipp'); return ps.length ? `${ps.length} / ${ps.filter((p) => p.ended).length} / ${Math.max(...ps.map((p) => p.weeks))}` : NaN; } },
+    { id: 'A13', label: `Euphorie-Phasen ≥ ${ZK.PHASE_STEPS.join(' / ')} Spielwochen (über den Sommer gezählt)`, unit: '%', plaus: 'Prüfstufen: lange Phasen erlaubt, müssen aber enden (Matthias 22.12.2026)', val: (r, lv) => { const ps = calmPhases(r, lv, 'euph'); return ps.length ? ZK.PHASE_STEPS.map((n) => shareLasting(ps, n).toFixed(0)).join(' / ') : NaN; } },
+    { id: 'A13', label: 'Euphorie-Phasen: Zahl / davon beendet / längste (Spielwochen)', unit: '', plaus: 'Information; nicht beendet = am Ende der Messung noch offen', val: (r, lv) => { const ps = calmPhases(r, lv, 'euph'); return ps.length ? `${ps.length} / ${ps.filter((p) => p.ended).length} / ${Math.max(...ps.map((p) => p.weeks))}` : NaN; } },
     { id: 'A20', label: 'Längste Sieges- / Niederlagenserie je Liga und Saison (Ø)', unit: '', plaus: 'ohne Ziel (E3.3)', val: (r, lv) => { const ls = stLeagues(r, lv); return ls.length ? `${mean(ls.map((l) => l.state.series.maxWin)).toFixed(1)} / ${mean(ls.map((l) => l.state.series.maxLoss)).toFixed(1)}` : NaN; } },
     { id: 'A20', label: 'Schwankung der Punkte je 10 Spiele gegen unabhängige Spiele (1 = Zufall)', unit: '', plaus: 'ohne Ziel (E3.3)', val: (r, lv) => mean(stLeagues(r, lv).map((l) => l.state.series.varRatio).filter((x) => !Number.isNaN(x))) },
     { id: 'A31', label: 'Ø Moral zum Saisonstart', unit: '', soll: () => [45, 55], val: (r, lv) => { const ls = stLeagues(r, lv); const n = sumS(ls, (s) => s.start.n); return n ? sumS(ls, (s) => s.start.morale) / n : NaN; } },

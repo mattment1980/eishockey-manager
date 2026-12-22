@@ -206,3 +206,20 @@ describe('Zufallsereignisse mit Schweregrad (E3.49)', () => {
     expect(fans().amount).toBeCloseTo(5, 5);
   });
 });
+
+describe('Dauer von Krise und Euphorie über Saisongrenzen (Matthias 22.12.2026)', () => {
+  const season = (o: Record<string, number[]>) => new Map(Object.entries(o).map(([id, calm]) => [id, { lv: 1, calm }] as const));
+  const hi = (n: number) => Array<number>(n).fill(50), lo = (n: number) => Array<number>(n).fill(0);
+
+  it('läuft über den Sommer weiter, endet beim ersten Wert darunter; offene Phasen gelten nicht als beendet', () => {
+    const ps = LAB.longPhases([season({ a: [...lo(10), ...hi(20)], b: hi(30), c: hi(5) }), season({ a: [...hi(15), ...lo(10)], b: hi(35), c: lo(20) })], (v) => v > 40, 6);
+    expect(ps).toEqual([{ id: 'a', lv: 1, weeks: 35, ended: true }, { id: 'b', lv: 1, weeks: 65, ended: false }]);
+  });
+
+  it('Anteil je Prüfstufe: kürzere, noch offene Phasen zählen nicht mit', () => {
+    const ps = [{ id: 'a', lv: 1, weeks: 12, ended: true }, { id: 'b', lv: 1, weeks: 25, ended: true }, { id: 'c', lv: 1, weeks: 15, ended: false }];
+    expect(LAB.shareLasting(ps, 10)).toBe(100);
+    expect(LAB.shareLasting(ps, 20)).toBe(50);
+    expect(LAB.shareLasting(ps, 40)).toBe(0);
+  });
+});

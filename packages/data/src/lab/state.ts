@@ -39,7 +39,7 @@ export type StateLg = {
   /** A11/A38: Kabinenstimmung je Verein und Woche – Anzahl, Extreme (> +80 / < −80), Median der Saison */
   cabin: { n: number; ext: number; med: number };
   /** A12/A13: Ruhe im Verein je Woche; Ruhe zum Saisonstart je Verein; Vereine „gut gebaut“ zum Saisonstart; Kipp- und Euphorie-Phasen (Wochen) */
-  calm: { clubs: string[]; start: Record<string, number>; well: string[]; kipp: [string, number][]; euph: [string, number][]; recover8: number; kippPhases: number };
+  calm: { clubs: string[]; start: Record<string, number>; well: string[]; kipp: [string, number][]; euph: [string, number][]; recover8: number; kippPhases: number; /** Ruhe je Spielwoche und Verein (gerundet) – Phasen über den Sommer hinweg (`longPhases`) */ weeks?: Record<string, number[]> };
   /** A10/A16: Beziehungen zum Saisonende je Verein (Summen), Vereins-Saisons mit zwei Lagern, Fanlieblinge (Summe, höchster Verein) */
   rel: { clubs: number; friends: number; enemies: number; best: number; campClubs: number; fanFav: number; fanFavMax: number };
   /** A14: Anlässe mit Handlung (`n`) und alle Anlässe einschließlich der stillen (`all`, Katalog RANDOM_EVENTS); Vereinsmonate */
@@ -114,6 +114,29 @@ function phases(xs: number[], inside: (v: number) => boolean, weeks: number): nu
     run = 0;
   }
   return out;
+}
+
+/** Eine Phase über Saisongrenzen: Länge in Spielwochen (der Sommer zählt nicht), Ebene zu Beginn; `ended` = vor dem Ende der Messung vorbei */
+export type LongPhase = { id: string; lv: number; weeks: number; ended: boolean };
+/** Phasen über mehrere Saisons. `seasons`: je Saison die Wochenwerte je Verein. Eine Phase läuft weiter, wenn der erste Wert der neuen Saison noch darin liegt */
+export function longPhases(seasons: Map<string, { lv: number; calm: number[] }>[], inside: (v: number) => boolean, weeks: number): LongPhase[] {
+  const out: LongPhase[] = [], run = new Map<string, { lv: number; n: number }>();
+  const close = (id: string, ended: boolean) => { const r = run.get(id); if (r && r.n >= weeks) out.push({ id, lv: r.lv, weeks: r.n, ended }); run.delete(id); };
+  for (const s of seasons) {
+    for (const id of [...run.keys()]) if (!s.has(id)) close(id, false);
+    for (const [id, x] of s) for (const v of x.calm) {
+      if (!inside(v)) { close(id, true); continue; }
+      const r = run.get(id);
+      if (r) r.n++; else run.set(id, { lv: x.lv, n: 1 });
+    }
+  }
+  for (const id of [...run.keys()]) close(id, false);
+  return out;
+}
+/** Anteil (%) der Phasen, die mindestens `n` Wochen dauern; am Ende der Messung noch offene, kürzere Phasen zählen nicht mit (ihr Ende ist unbekannt) */
+export function shareLasting(ps: LongPhase[], n: number): number {
+  const known = ps.filter((p) => p.ended || p.weeks >= n);
+  return known.length ? (100 * known.filter((p) => p.weeks >= n).length) / known.length : NaN;
 }
 
 /** „Gut gebaut“ (E3.10, nur Messgruppe): Finanzen Stufe ≤ 1, mindestens ein Leader, höchstens zwei Egoisten, Diven oder Intriganten */
@@ -317,6 +340,7 @@ export function stateCollector(levels: number[]) {
         s.cabin.n += x.cabin.length; s.cabin.ext += x.cabin.filter((v) => Math.abs(v) > Z.CABIN_EXTREME).length;
         s.trouble.clubWeeks += x.trouble; s.trouble.weeks += x.calm.length; if (x.trouble) s.trouble.clubSeasons++;
         if (x.camp) s.rel.campClubs++;
+        (s.calm.weeks ??= {})[id] = x.calm.map(Math.round);
         for (const n of phases(x.calm, (v) => v < Z.KIPP_BELOW, Z.KIPP_WEEKS)) s.calm.kipp.push([id, n]);
         for (const n of phases(x.calm, (v) => v > Z.EUPH_ABOVE, Z.EUPH_WEEKS)) s.calm.euph.push([id, n]);
         // Rauchtest-Maß (nur Information): Einbruch unter die Kipp-Schwelle, binnen RECOVER_WEEKS Wochen wieder über die Zurück-Schwelle
