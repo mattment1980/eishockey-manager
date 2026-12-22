@@ -242,8 +242,8 @@ export const VARIANTEN: Record<string, Variante> = {
   },
 
   'fans-ziel': {
-    text: 'T-14 S3 Punkt 5 E3.54 – hinter p7-fans-vorstand+ruhe-grundlinie: Der Tabellenplatz gegen das Saisonziel verschiebt die Mitte der Fanstimmung, 4 je Platz, höchstens ± 15, ab dem 10. Spiel',
-    params: { 'FANS_T14.GOAL.PER': 4 },
+    text: 'T-14 S3 Punkt 5 E3.54 – hinter p7-fans-vorstand+ruhe-grundlinie: Der Tabellenplatz gegen das Saisonziel verschiebt die Mitte der Fanstimmung, 4 je Platz, höchstens ± 15, ab dem 10. Spiel; E3.56: Vorstand geht im Sommer 70 % statt 50 % des Wegs zu 60',
+    params: { 'FANS_T14.GOAL.PER': 4, 'BOARD_T14.SUMMER_PULL': 0.7 },
   },
 
   'ohne-eingriffe': {
