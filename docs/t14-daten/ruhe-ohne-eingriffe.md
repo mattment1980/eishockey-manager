@@ -255,7 +255,9 @@ Prüflauf 1 Welt × 8 Saisons, ohne und mit KI (Laptop, 22.12. 13:19): nur ob di
 - **Der Vorstand geht im Sommer weiter 50 % des Wegs zu 60** (`BOARD_T14.SUMMER_PULL` 0,5). Der Vorschlag 0,7 ist abgelehnt; er stand kurz in der Variante und ist zurückgenommen (d0f07c7), gerechnet wurde damit nichts.
 - **Neues Erholungsziel** (ersetzt „70 % der Gekippten zum Saisonstart über −10“, E3.52): **70 % der gekippten Vereine rutschen in der folgenden Saison nicht wieder in die Krise.** Lauf 4: 71 %.
 
-### Befund zur Führung (Lauf 4, `S3c-ruhe-l4/fuehrung.txt`), Entscheidung offen
+### Befund zur Führung (Lauf 4, `S3c-ruhe-l4/fuehrung.txt`)
 - Können von Trainer und Ratgeber: +1 Punkt bei gleicher Kaderstärke = −1,1/+0,1/+0,5 Tabellenpunkte je Saison, praktisch keine Wirkung. Zum Vergleich +1 Stärkepunkt ≈ 20 Punkte.
 - Wirtschaften (Eskalationsstufe der **Vorsaison**): Krise 5 / 15 / 32 % bei Stufe 0 / 1 / 2+.
 
+## E3.57 Führung (Matthias 22.12.2026, 15:13: C)
+Maßstab in Schicht 3 ist das Wirtschaften: solide Vereine haben deutlich weniger Krisen (erfüllt in Liga 2 und 3). In Liga 1 soll der Zusammenhang entstehen, wenn Schicht 6 die Liga wirtschaftlich schwieriger macht – dort nachmessen. Die sportliche Wirkung des Trainers wird ein eigenes Konzept (K-21), nicht in Schicht 3.

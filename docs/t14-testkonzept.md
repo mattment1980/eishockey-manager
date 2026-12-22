@@ -874,6 +874,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 6. **Geldfluss:** Wo entsteht oder verschwindet Geld in der Welt? Das ist der Hilfsgrößen-Verdacht.
 7. **Neugründungen in Liga 3:** Laufen sie mindestens 3 Jahre ohne große Probleme (O-32)?
 8. **Nachwuchsspieler im Kader (O-89, Matthias 22.12.2026):** Wie viele hat jeder Verein, vor allem Absteiger? Ursachen: Staffkosten nach dem Abstieg, Abgänge, `SQUAD.SLOT_RESERVE`.
+9. **Wirtschaft und Krisen (E3.57, Matthias 22.12.2026):** Liga 1 soll wirtschaftlich etwas schwieriger werden (Überschuss in Lauf 4 5,4 %, Ziel 1–3 %). Danach nachmessen: Hängen Krisen auch in Liga 1 am Wirtschaften (Lauf 4: vorher in einer Eskalationsstufe 3 gegen 1 %, Liga 2 38 gegen 7 %, Liga 3 62 gegen 29 %)? Kippende Vereine je Liga 1–2? Warum sind Krisenvereine schon vorher klamm?
 
 ### 2 Kennzahlen (Richtwerte)
 

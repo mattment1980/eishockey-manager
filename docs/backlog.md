@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-22). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-31, K-21, I-69, B-35, A-75, O-91, T-16.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-31, K-22, I-69, B-35, A-75, O-91, T-16.
 
 ## Releases
 
@@ -175,6 +175,10 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 - **T-15** Vergleich der Wirtschaft mit und ohne P-23 (Schalter P23.ON): Kontostände, Gehaltsrahmen, Nutzung des Rahmens und Ergebnis je Liga über viele Saisons · S? · A? — T-14 Schicht 6 (docs/t14-testkonzept.md) · bisher: Teil von T-14 Schicht 6/7 (Wunsch Matthias 16.12.2026): gleiche Welten einmal mit P23.ON und einmal ohne rechnen (Variante über die Stellschraube P23.ON), Unterschied in der Wirtschaft ausweisen; danach Schalter abbauen (A-56) *(Claude)*
 
 ## Konzepte
+
+### Prio A
+
+- **K-21** Sportliche Wirkung des Trainers: Wie viel soll ein guter Trainer ausmachen und wodurch (Taktik, Moral, Entwicklung, Aufstellung)? Lauf 4 von T-14: +1 Punkt Können bringt bei gleich starkem Kader höchstens 0,5 Tabellenpunkte je Saison (+1 Punkt Kaderstärke ≈ 20). Matthias 22.12.2026, 15:13 · L? · A? — Konzept mit Matthias; zusammen mit der Staff-Skala (O-61) und vor dem Trainermarkt (I-66); danach Führungsdrittel aus Schicht 3 nachmessen *(Claude)*
 
 ### Prio B
 
