@@ -44,6 +44,14 @@ Ab der 2. regulären Niederlage in Folge wirkt die Niederlage auf Fans und Kabin
 - Je Grad gut = schlecht (Test); die Antwort kann den Schaden etwa halbieren oder verschlimmern, nicht in Gewinn drehen (auch Fanprotest). Charakter zählt mit.
 - **Vor der Freigabe von Schicht 3:** Bilder und Social-Media-Beiträge dazu (A-74, Matthias 23:54).
 
+### E3.50 Gehaltsrahmen auch für die Mindestbesetzung (Matthias 22.12.2026, 06:47: Variante A ohne Änderungen)
+- **Ursache, warum E3.45 kaum griff:** Beim Auffüllen im Saisonwechsel galt noch der alte Rahmen (Absteiger: der der alten Liga). Und bis zur Mindestbesetzung prüfte die Vorplanung den Rahmen gar nicht.
+- **Regel:** Auffüllen mit dem erwarteten Rahmen der neuen Liga samt Puffer; in der Vorplanung bleibt je weiterem offenen Pflichtplatz 60 % des Durchschnittsanteils frei (`SLOT_RESERVE`, gesetzt, nicht kalibriert). Schalter `SQUAD.FRAME_FOR_MIN`, `t14-runde` c558c85.
+- **Probe** (`scripts/t14/gehalt-ursache.ts`, Welten 21 und 22, je 3 Saisonwechsel): Überzieher über 102 % bei gleicher Liga 46 → 11 (alle Liga 3), Absteiger über dem Rahmen 7 → 1 von 12.
+- **Preis:** Nachwuchsverträge (12.000 €) je Verein nach dem Sommer L1/L2/L3 2,1/4,7/9,7 → 2,2/4,7/11,5; Absteiger in Liga 3 14,6 → 17,4 von rund 26 Spielern, ihre besten 18 Spieler 8,3 → 7,9. Bewusst so gelassen; **Testkriterium in Schicht 6 (T-16)**.
+- Hinweis für Schicht 6: Der Staff kostet Absteiger in Liga 3 35 % des neuen Rahmens, Vereine, die in Liga 3 bleiben und im Rahmen liegen, 19 %. Vermuteter Hauptgrund, nicht belegt.
+- **Nicht geprüft:** Wirkung auf Ruhe, Kipper und Vorstandsvertrauen (kommt mit Lauf 3), Durchreichen von Absteigern, Grund der 11 übrigen Überzieher.
+
 ### Pflichtmessung in Lauf 2: Top-Zustand (Wunsch Matthias 21.12.2026, 23:41)
 Frage: Wie oft kommen Vereine nach Serien-, Gehalts- und Dämpferregel noch in einen Zustand mit deutlichem Bonus aus Fitness + Moral + Form?
 - Anteil der Team-Spieltage mit Tagesstärke ≥ Nennstärke + 0,6 (vorhandene Zeile A9/K3.3), dazu ≥ + 0,3 und ≥ + 1,0

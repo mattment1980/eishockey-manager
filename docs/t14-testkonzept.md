@@ -871,6 +871,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 5. **Zuschauer:** Auslastung je Liga.
 6. **Geldfluss:** Wo entsteht oder verschwindet Geld in der Welt? Das ist der Hilfsgrößen-Verdacht.
 7. **Neugründungen in Liga 3:** Laufen sie mindestens 3 Jahre ohne große Probleme (O-32)?
+8. **Nachwuchsspieler im Kader (T-16, Matthias 22.12.2026):** Wie viele hat jeder Verein, vor allem Absteiger? Ursachen: Staffkosten nach dem Abstieg, Abgänge, `SQUAD.SLOT_RESERVE`.
 
 ### 2 Kennzahlen (Richtwerte)
 
@@ -884,6 +885,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 | **Flattern:** Vereinssaisons mit ≥ 5 Wechseln Stufe 1/2 | ≤ 3 % | neu, O-48 (heute 11 %) |
 | **P-23:** Bausumme Viertelfinalist ≈ 3 Mio. €, Dauermeister ≈ 15 Mio. €, Unterhalt ≈ 1,8 Mio. €/Saison; Unterhalt ≤ 10 % des Gehaltsrahmens der Spitze; in Liga 2/3 kein Abzug | Konzept K-19 | neu, O-63 |
 | **T-15:** Kontostand Liga 1 mit/ohne P-23 | Polster der Spitze sinkt merklich, Insolvenzen gleich | neu |
+| **Nachwuchsspieler je Verein** nach dem Sommer (Verträge zu 12.000 €), je Liga; Absteiger getrennt | offen: vor dem ersten Lauf recherchieren und mit Matthias festlegen (Probe 22.12.: L1/L2/L3 2,2/4,7/11,5; Absteiger in Liga 3 17,4) | neu, T-16 |
 | Geldfluss: Geld, das ohne Buchung entsteht oder verschwindet | 0 | T-10 Stufe 0.6 |
 
 ### 3 Messung
@@ -922,6 +924,7 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 - O-63, T-15, A-56;
 - O-35 (Rest Investitionen);
 - O-32 (Nachkontrolle);
+- T-16 (Nachwuchsspieler je Verein);
 - A-06 (Teil Ticketpreise);
 - T-07 (Teil Stadion).
 
