@@ -272,3 +272,13 @@ Damit ist Punkt 5 „Ruhe im Verein“ inhaltlich entschieden. Offen bis zur Fre
 - Alle Werte aus Lauf 4 sind die Vorgabe auf `t14-runde` (nicht online), je Änderung eine Kennung und ein Commit, einzeln zurücknehmbar: `schicht3-aenderungen.md`.
 - Fingerabdruck gleich dem Teststand von Lauf 4. Würfeltabelle neu: +1 Stärkepunkt 64,4 / 64,4 / 65,1 %. Spiel-Labor (1.500 Spiele je Liga) gegen den Vorgänger: Liga 1 und 3 ohne nachweisbaren Unterschied; Liga 2 Tore 6,18 → 6,01 (nachweisbar, im Ziel), Siegchance +1 Stärkepunkt 65,8 → 63,4 % (ohne Intervall, Ziel 64–66; Eichung mit 12.000 Spielen 64,4).
 - Offen: Gegenprüfung durch einen zweiten Chat, Freigabe der Schicht, Deploy.
+
+## E3.60 Drei Restabweichungen des Zustands angenommen (Matthias 22.12.2026, 17:23)
+
+Angenommen mit dem Stand von Lauf 4 (L1/L2/L3), ohne Ursachensuche:
+
+- Vereine mit Moral-Phase ≥ 75 über ≥ 8 Spiele je Liga und Saison 3,3 / 1,5 / 0,7 (Ziel 2–3, mit KI)
+- P-25 Zuspitzen, Frische vor den Playoffs über dem Saisonschnitt 2,1 / 0,2 / 0,2 Punkte (Ziel 2–4, ohne KI-Eingriffe)
+- Aufgestellte mit Frische im roten Bereich 1,7 (ohne KI-Eingriffe) / 5,3 / 6,9 % (Ziel höchstens 5)
+
+Kein neuer Lauf nach der Übernahme des Teststands: gleiche Werte, gleicher Fingerabdruck wie Lauf 4. Im finalen Endlauf erscheinen die drei Zeilen wieder im Vollvergleich.
