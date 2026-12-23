@@ -833,7 +833,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
    - Förderspieler zählen bei beiden Vereinen (A-46, Entscheidung zu Beginn);
    - vereinslose junge Deutsche (O-47).
 5. **Staff-Markt:** Preise, falls die Staff-Skala in Schicht 3 geändert wurde (O-61).
-6. **Nachmessen aus Schicht 4 (erster Welt-Lauf):** Jobgefahr nach E4.25 (Ziel 10–25 %, Lauf 2 vorher 15 / 26 / 30 %), gekippte Vereine ohne neue Krise in Liga 3 (51 %, Ziel ab 70). Nach der Änderung an den Gehaltsrahmen: Playoff-Überraschungen (A8), Titelchance und Prämientabelle (A27), Scorer-Spitze (A15).
+6. **Nachmessen aus Schicht 4 (erster Welt-Lauf):** Jobgefahr nach E4.25 (Ziel 10–25 %, Lauf 2 vorher 15 / 26 / 30 %), gekippte Vereine ohne neue Krise in Liga 3 (51 %, Ziel ab 70). Nach der Änderung an den Gehaltsrahmen: Playoff-Überraschungen (A8), Titelchance und Prämientabelle (A27), Scorer-Spitze (A15). Dazu Würfeltabelle neu eichen: Die Eichung vom 23.12.2026 auf der neuen Startwelt lag bei klaren Siegen (3+ Tore) einer Liga mit 29,6 % unter der Testgrenze von 30 %; klären, ob Zufall oder Folge der ausgeglicheneren Startwelt.
 
 ### 2 Kennzahlen (Richtwerte)
 
