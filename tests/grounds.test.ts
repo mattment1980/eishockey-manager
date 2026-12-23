@@ -45,7 +45,7 @@ describe('P-23 Katalog', () => {
 
   it('Schalter aus, Schema 43', () => {
     expect(typeof CONFIG.P23.ON).toBe('boolean');
-    expect(SCHEMA_VERSION).toBe(43);
+    expect(SCHEMA_VERSION).toBe(44);
   });
 });
 

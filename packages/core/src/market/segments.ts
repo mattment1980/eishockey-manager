@@ -6,7 +6,7 @@ import { marketAge } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
-import { overall, toDisplay } from '../base/index.ts';
+import { k22Prices, overall, toDisplay, toDisplay1 } from '../base/index.ts';
 import { group, isImportDE } from '../base/index.ts';
 
 export type AgeGroup = 'j' | 'b' | 'a';
@@ -28,8 +28,11 @@ export const FAMILIES: string[] = POS_GROUPS.flatMap((g) => [false, true].flatMa
 export function familyOf(world: Pick<World, 'date'>, p: Player): string {
   return familyKey(group(p.position) as SegGroup, isImportDE(p), ageGroupOf(marketAge(p.birthDate, world.date)));
 }
+/** Stärke für den Preis (Anzeige): mit einer Nachkommastelle, damit der Preis nicht an ganzen Punkten springt (B-39) */
+export const priceQ = (internal: number): number => (k22Prices() ? toDisplay1(internal) : toDisplay(internal));
+
 /** Segment eines Spielers (für Angebote, Abschlüsse und Angebot am Markt) */
-export const segmentOf = (world: Pick<World, 'date'>, p: Player) => segKey(bandOf(toDisplay(overall(p))), familyOf(world, p));
+export const segmentOf = (world: Pick<World, 'date'>, p: Player) => segKey(bandOf(priceQ(overall(p))), familyOf(world, p));
 
 /**
  * Marktpreis bei Stärke `q` (Anzeige) in einer Familie: lineare Interpolation zwischen den Bandmitten. null, wenn noch keine Preise.
@@ -54,5 +57,5 @@ export function abroadPrice(world: Pick<World, 'market'>, q: number): number {
   return a ? a.salary * Math.exp(SM.ABROAD_SLOPE * (q - a.q)) : 0;
 }
 
-/** Forderungsfaktor eines Vereinslosen (1 = voller Marktpreis) */
-export const askingOf = (world: Pick<World, 'market'>, p: Player) => (p.contract || p.nextContract ? 1 : world.market.asking?.[p.id] ?? 1);
+/** Forderungsfaktor ohne Angebot (1 = voller Marktpreis): Vereinslose, seit K-22 auch Spieler mit auslaufendem Vertrag */
+export const askingOf = (world: Pick<World, 'market'>, p: Player) => (p.nextContract || (p.contract && !k22Prices()) ? 1 : world.market.asking?.[p.id] ?? 1);

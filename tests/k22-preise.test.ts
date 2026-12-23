@@ -1,0 +1,126 @@
+/** K-22 Schritt 1: Preise aus Verhandlungen – Basispreis, Forderung ohne Angebot, Abgang, Rückkehr (docs/ki-ueberarbeitung-leitfaden.md) */
+import { describe, expect, it } from 'vitest';
+import type { Player, World } from '@ehm/schema';
+import { BANDS, CONFIG, FAMILIES, abroadYear, ageOn, dealSignal, dealValue, marketPrice, marketSalary, nextPrices, overall, priceAt, recordDeal, salaryMarketMonth, segKey, standardTerms, familyOf } from '@ehm/core';
+import { seasonTransition } from '@ehm/data';
+import { human60, startWorld } from './fixtures.ts';
+
+const fam = 'F:i:b';
+const ladder = () => Object.fromEntries(FAMILIES.flatMap((f) => BANDS.map((b, i) => [segKey(b, f), Math.round(20_000 * 1.1 ** i)])));
+/** Welt mit gleichmäßiger Preisleiter und `n` Abschlüssen bei Stärke `q` zum `k`-fachen Basispreis */
+function withDeals(w0: World, n: number, q: number, k: number, x = false): World {
+  const salaryPrices = ladder();
+  const v = priceAt(salaryPrices, q, fam)! * k;
+  return { ...w0, market: { ...w0.market, salaryPrices, recentDeals: Array.from({ length: n }, () => ({ m: w0.date.slice(0, 7), g: 'F', q, f: fam, v, ...(x ? { x } : {}) })) } };
+}
+const isFree = (w: World) => (p: Player) => !p.contract && !p.nextContract && !p.youth && !p.tryout && p.nationalities[0] === 'DE' && ageOn(p.birthDate, w.date) >= 22;
+
+describe('K-22 Basispreis', () => {
+  it('B-39: der Preis steigt in Zehntelschritten, ohne Sprung an ganzen Punkten', () => {
+    const w = withDeals(human60(), 0, 11, 1);
+    const p0 = w.players.find((p) => p.contract && p.position !== 'G' && p.nationalities[0] === 'DE' && ageOn(p.birthDate, w.date) >= 26 && ageOn(p.birthDate, w.date) <= 28)!;
+    const at = (o: number) => priceAt(w.market.salaryPrices, o, fam)!;
+    expect(at(11.6) / at(11.4)).toBeLessThan(1.06);
+    const q = Math.round(overall(p0)) / 10;
+    expect(Math.abs(marketPrice(w, p0) - priceAt(w.market.salaryPrices, q, familyOf(w, p0))!)).toBeLessThanOrEqual(250);
+  });
+  it('L5: dauerhaft 40 % über dem Basispreis hebt ihn in 12 Monaten um 20 %; fern davon bleibt er', () => {
+    let w = withDeals(human60(), 14, 11.2, 1.4);
+    const before = priceAt(w.market.salaryPrices, 11.2, fam)!, far = priceAt(w.market.salaryPrices, 15, fam)!;
+    for (let i = 0; i < 12; i++) w = { ...w, market: { ...w.market, salaryPrices: nextPrices(w) } };
+    expect(priceAt(w.market.salaryPrices, 11.2, fam)! / before).toBeGreaterThan(1.17);
+    expect(priceAt(w.market.salaryPrices, 11.2, fam)! / before).toBeLessThan(1.22);
+    expect(priceAt(w.market.salaryPrices, 15, fam)!).toBeCloseTo(far, 0);
+  });
+  it('L5: Abgänge ohne Angebot senken den Basispreis; Stärkere bleiben nie billiger; nie unter dem kleinsten Basispreis (L6)', () => {
+    let w = withDeals(human60(), 30, 11.2, 0.75, true);
+    const before = priceAt(w.market.salaryPrices, 11.2, fam)!;
+    for (let i = 0; i < 12; i++) w = { ...w, market: { ...w.market, salaryPrices: nextPrices(w) } };
+    const P = w.market.salaryPrices;
+    expect(priceAt(P, 11.2, fam)! / before).toBeLessThan(0.9);
+    for (const f of FAMILIES) for (let i = 1; i < BANDS.length; i++) expect(P[segKey(BANDS[i], f)]).toBeGreaterThanOrEqual(P[segKey(BANDS[i - 1], f)]);
+    expect(Math.min(...Object.values(P))).toBeGreaterThanOrEqual(CONFIG.SALARY.MIN / CONFIG.BASE_PRICE.FLOOR);
+    expect(CONFIG.SALARY.MIN / CONFIG.BASE_PRICE.FLOOR).toBe(16_000);
+  });
+  it('B-40: Treuerabatt und Erfolgsprämie zählen nicht als Unterbieten', () => {
+    const w = human60();
+    const club = w.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
+    const own = w.players.filter((p) => p.contract?.clubId === club.id);
+    for (const p of own) {
+      const t = standardTerms(w, p, club, 1);
+      expect(Math.abs(dealValue(w, p, club.id, t) / marketSalary(w, p) - 1), p.id).toBeLessThan(0.05);
+    }
+  });
+  it('Abschluss: hält das Ergebnis als Basispreis fest', () => {
+    const w = withDeals(human60(), 0, 11, 1);
+    const p = w.players.find(isFree(w)) ?? w.players.find((x) => x.contract && x.nationalities[0] === 'DE' && ageOn(x.birthDate, w.date) > 25)!;
+    const d = recordDeal(w, w.market, p, marketPrice(w, p) * 1.2).recentDeals.at(-1)!;
+    expect(d.v! / priceAt(w.market.salaryPrices, d.q, d.f!)!).toBeCloseTo(1.2, 1);
+  });
+});
+
+describe('K-22 Markt reguliert sich über Abgänge', () => {
+  const run = (w: World, months: string[]) => months.reduce((x, m) => salaryMarketMonth({ ...x, date: `${m}-01` }), w);
+  it('L3/L4: ohne Angebot sinkt die Forderung bis −25 %, danach Karriereende oder Ausland; vor November geht niemand', () => {
+    const w0 = startWorld(2031);
+    const free = w0.players.filter(isFree(w0));
+    expect(free.length).toBeGreaterThan(5);
+    const y = w0.season;
+    const autumn = run(w0, [`${y}-08`, `${y}-09`, `${y}-10`]);
+    expect(free.every((p) => autumn.players.some((x) => x.id === p.id))).toBe(true);
+    const w = run(autumn, [`${y}-11`, `${y}-12`, `${y + 1}-01`, `${y + 1}-02`, `${y + 1}-03`]);
+    const here = new Set(w.players.map((p) => p.id)), abroad = new Set(w.abroad.map((x) => x.player.id));
+    for (const p of free) {
+      expect(here.has(p.id), p.id).toBe(false);
+      const age = ageOn(p.birthDate, `${y}-09-15`);
+      if (age <= 29) expect(abroad.has(p.id), p.id).toBe(true);
+      if (age >= 32) expect(abroad.has(p.id), p.id).toBe(false);
+    }
+    const left = w.market.recentDeals.filter((d) => d.x);
+    expect(left.length).toBeGreaterThanOrEqual(free.length);
+    expect(w0.players.filter((p) => p.contract).every((p) => here.has(p.id))).toBe(true);
+  });
+  it('Auslaufende Verträge senken die Forderung erst ab März', () => {
+    const w0 = startWorld(2031);
+    const y = w0.season;
+    const p = w0.players.find((x) => x.contract?.untilSeason === y && !x.nextContract && x.nationalities[0] === 'DE' && marketSalary(w0, x) > 40_000)!;
+    const feb = run(w0, [`${y}-12`, `${y + 1}-01`, `${y + 1}-02`]);
+    expect(feb.market.asking[p.id] ?? 1).toBe(1);
+    const may = run(feb, [`${y + 1}-03`, `${y + 1}-04`, `${y + 1}-05`]);
+    expect(may.market.asking[p.id]).toBeLessThanOrEqual(0.851);
+    expect(may.players.some((x) => x.id === p.id)).toBe(true);
+  });
+  it('S1.6: zurück kommt nur, für wen hier der Basispreis gezahlt wird; nach drei Jahren nicht mehr', () => {
+    const w0 = human60();
+    const p = { ...w0.players.find((x) => x.position !== 'G' && x.nationalities[0] === 'DE' && ageOn(x.birthDate, w0.date) >= 24 && ageOn(x.birthDate, w0.date) <= 26)!, contract: null, nextContract: null };
+    const y = w0.season + 1;
+    const set = (k: number): World => {
+      const w = { ...withDeals(w0, 0, 11, 1), abroad: [{ player: p, since: `${w0.season}-11-01`, years: 1 }] };
+      const recentDeals = FAMILIES.flatMap((f) => BANDS.flatMap((b) => [0.05, 0.45].map((d) => ({ m: w0.date.slice(0, 7), g: f[0], q: b + d, f, v: priceAt(w.market.salaryPrices, b + d, f)! * k }))));
+      return { ...w, market: { ...w.market, recentDeals } };
+    };
+    expect(dealSignal(set(0.8), 11)).toBeLessThan(0);
+    expect(abroadYear(set(1.1), y).back.map((x) => x.id)).toEqual([p.id]);
+    const no = abroadYear(set(0.8), y);
+    expect(no.back).toHaveLength(0);
+    expect(no.abroad).toHaveLength(1);
+    expect(abroadYear({ ...set(0.8), abroad: no.abroad }, y + 2).abroad).toHaveLength(0);
+  });
+  it('L4: Nachschub füllt nur Lücken (drei Ligen): weniger als früher, noch weniger bei schlechten Abschlüssen, spielfähige Kader', () => {
+    const start = startWorld(2026);
+    const known = new Set(start.players.map((p) => p.id));
+    const summer = (on: boolean, k?: number) => {
+      CONFIG.K22.PRICES = on;
+      try {
+        const deals = k === undefined ? [] : Object.entries(start.market.salaryPrices).map(([key, v]) => { const [q, ...f] = key.split(':'); return { m: `${start.season + 1}-06`, g: f[0], q: Number(q) + 0.25, f: f.join(':'), v: v * k }; });
+        return seasonTransition({ ...structuredClone(start), market: { ...structuredClone(start.market), recentDeals: deals } });
+      } finally { CONFIG.K22.PRICES = true; }
+    };
+    const fresh = (w: World) => w.players.filter((p) => !known.has(p.id)).length;
+    const old = summer(false), now = summer(true, 1), low = summer(true, 0.85);
+    console.log('Nachschub alt/neu/schlecht bezahlt', fresh(old), fresh(now), fresh(low), 'frei', [old, now, low].map((w) => w.players.filter((p) => !p.contract && !p.nextContract && !p.youth).length).join('/'));
+    expect(fresh(now)).toBeLessThan(fresh(old));
+    expect(fresh(low)).toBeLessThan(fresh(now));
+    for (const c of low.clubs.filter((x) => x.matchplan)) expect(low.players.filter((p) => p.contract?.clubId === c.id).length, c.name).toBeGreaterThanOrEqual(23);
+  });
+});

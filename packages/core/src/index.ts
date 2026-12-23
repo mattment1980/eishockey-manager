@@ -18,7 +18,7 @@ export {
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
-  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass, hasPatron, p12On, p23On,
+  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlayer, weekDays, youngClass, hasPatron, p12On, p23On, k22Prices,
   conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness, lockerMorale, leagueDemand, fitnessDemand,
 } from './base/index.ts';
 export {
@@ -93,7 +93,7 @@ export {
   fourthLineLevel, homegrownDiscount, initSalaryPrices, leagueOutlook, longInjured, marketInfo, marketPlayers, marketPrice,
   BOND_LABEL, bondTarget, initBonds, marketSalary, nextPrices, offerUtility, priceAt, recordDeal, recordOffer, refreshLineup, relegationAgeFactor,
   salaryMarketMonth, salaryOn, segKey, segmentOf, sign, slotAlternative, slotValue, strengthPayFactor, strengthRanking,
-  submitOffer, successBonusValue, successChance, youngNeed,
+  submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue,
 } from './market/index.ts';
 export { offerReasons, planningStart, playerPriorities } from './market/index.ts';
 export {

@@ -36,7 +36,7 @@ import { horizonValue } from '../lead/index.ts';
 import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, squadTarget, wantsRelegationClause, type Guide } from '../lead/index.ts';
 import { FINE, SQUAD } from '../config/lead.ts';
 import { loanSalaryShare } from '../base/index.ts';
-import { probe } from '../base/index.ts';
+import { k22Prices, probe } from '../base/index.ts';
 import { expectedFrameNext, payrollOf } from '../finance/index.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
@@ -181,7 +181,8 @@ function aiRound(world: World): World {
     const room = Math.min(frameRoom, frame > 0 ? Math.max(0, (outlook - reserve) / frame) : 0);
     // P-08 Hebel 1: Zahlungsbereitschaft nach freiem Geld (reale Daten) – mit Spielraum bis BID_MAX über Marktpreis, sonst Marktpreis;
     // dazu Wettbewerb über das Nachbessern, wenn ein anderer Verein vorne liegt
-    const factor = cautious ? 1 : payFactor(gd);
+    // K-22 (L2): Das erste Angebot ist die Forderung des Spielers; über den Basispreis geht es nur im Wettbewerb (Nachbessern)
+    const factor = cautious || k22Prices() ? 1 : payFactor(gd);
     const maxRaises = SQUAD.RAISES[gd.pay];
 
     // Nachbessern, wenn ein anderer Verein vorne liegt
@@ -272,7 +273,7 @@ function aiRound(world: World): World {
         const ownKey = contractedTo(p, club.id) && overall(p) >= weakest + (Math.max(...roster.filter((x) => group(x.position) === g).map(overall), 0) - weakest) / 2;
         // P-09 F4 (O-30): mit Einmalgeld verlängert die KI eigene Spieler zur höchsten Zahlungsbereitschaft
         const oneOffOwn = club.lead!.oneOff > 0 && contractedTo(p, club.id);
-        const f0 = oneOffOwn ? payFactor({ ...gd, pay: 2 }) : ownKey ? payFactor(gd, true) : factor;
+        const f0 = k22Prices() ? 1 : oneOffOwn ? payFactor({ ...gd, pay: 2 }) : ownKey ? payFactor(gd, true) : factor;
         let terms = standardTerms(w, p, club, f0 * (0.97 + hash01(`bieten:${club.id}:${p.id}`) * 0.06), gd, forSeason > season);
         // P-09 F5 (O-30): mit Einmalgeld und Ziel ab Halbfinale einen Teil des Gehalts gegen eine Erfolgsprämie gleichen Werts für den Spieler
         // tauschen – erwartete Kosten für den Verein sind höher (÷ BONUS_RISK), das nimmt Einmalgeld aus dem Spiel

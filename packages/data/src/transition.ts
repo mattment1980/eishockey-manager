@@ -1,6 +1,7 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
+  k22Prices, abroadYear, dealSignal, dealValue,
   YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
@@ -95,7 +96,7 @@ function openTransition(input: World) {
   const toRegional = new Set(lg.moves.filter((m) => !world.leagues.find((l) => l.id === m.to)?.playable).map((m) => m.clubId));
   // P-23: Spieler, die ihre Karriere beenden (für die Ruhmeshalle, vor dem Entfernen festgehalten)
   const retired: Player[] = [];
-  return { world, old, next, rng, gen, human, clubName, news, date, say, place, failed, lg, bankrupt, stepFactor, levelOf, oldLevel, newLevel, toRegional, retired };
+  return { world, old, next, rng, gen, human, clubName, news, date, say, place, failed, lg, bankrupt, stepFactor, levelOf, oldLevel, newLevel, toRegional, retired, abroad: world.abroad ?? [] };
 }
 
 /** Schritt 2: Verträge der Spieler – Versprechen, Klauseln, auslaufende und neue Verträge, Karriereenden */
@@ -169,10 +170,50 @@ function settleContracts(t: Transition): Player[] {
   return players;
 }
 
+/**
+ * Nachschub nur für echte Lücken (K-22, L4): je Ligaebene und Positionsgruppe die offenen Plätze bis zum Soll minus passende Vereinslose. Liegen die
+ * Abschlüsse auf diesem Niveau unter dem Basispreis, kommen entsprechend weniger; am Boden der Forderung kommt niemand mehr.
+ */
+function gapFillers(t: Transition, players: Player[]): Player[] {
+  const { world, rng, gen, lg } = t;
+  const levelNext = (id: string) => world.leagues.find((l) => l.id === (lg.league.get(id) ?? clubOf(world, id)?.leagueId))?.level ?? 9;
+  const count = new Map<string, number>();
+  for (const p of players) { const c = p.nextContract?.clubId ?? p.contract?.clubId; if (c) { const k = `${c}:${group(p.position)}`; count.set(k, (count.get(k) ?? 0) + 1); } }
+  const free = players.filter((p) => !p.contract && !p.nextContract && !p.youth);
+  const out: Player[] = [];
+  // Jeder Vereinslose zählt genau einmal: bei der Ebene, deren Niveau seiner Stärke am nächsten liegt (zu Schwache für die unterste Ebene gar nicht)
+  const anchors = FRESH_LEVELS.map(([lvl]) => 88 + lvl);
+  const nearest = (v: number) => (v < Math.min(...anchors) - CONFIG.SALARY_MARKET.FRESH_BAND ? -1 : anchors.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(anchors[best] - v) ? i : best), 0));
+  /** Übrige Vereinslose der Ebene darüber – sie füllen Lücken eine Ebene tiefer */
+  const spare: Record<'F' | 'D' | 'G', number> = { F: 0, D: 0, G: 0 };
+  FRESH_LEVELS.forEach(([lvl], i) => {
+    const willing = Math.max(0, Math.min(1, 1 + dealSignal(world, anchors[i] / 10) / (1 - CONFIG.BASE_PRICE.FLOOR)));
+    for (const g of ['F', 'D', 'G'] as const) {
+      const open = world.clubs.filter((c) => c.matchplan && levelNext(c.id) === i + 1).reduce((s, c) => s + Math.max(0, TARGET[g] - (count.get(`${c.id}:${g}`) ?? 0)), 0);
+      const avail = spare[g] + free.filter((p) => group(p.position) === g && nearest(overall(p)) === i).length;
+      spare[g] = Math.max(0, avail - open);
+      const n = Math.round(Math.max(0, open - avail) * willing);
+      for (let k = 0; k < n; k++) {
+        const pos = g === 'G' ? 'G' : g === 'D' ? rng.pick(['LD', 'RD'] as Position[]) : rng.pick(['C', 'LW', 'RW'] as Position[]);
+        const imp = rng.chance(0.45);
+        const nat = imp ? rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
+        out.push(gen.generatePlayer({ position: pos, quality: rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
+      }
+    }
+  });
+  return out;
+}
+
 /** Schritt 3: neue Vereinslose (Rückkehrer, Ausländer); der Markt läuft nicht über */
 function addFreeAgents(t: Transition, settled: Player[]): Player[] {
-  const { world, rng, gen, lg } = t;
+  const { world, rng, gen, lg, next } = t;
   let players = settled;
+  if (k22Prices()) {
+    // K-22 (L4): zuerst kommen Spieler aus dem Ausland zurück, für die hier wieder gut bezahlt wird
+    const r = abroadYear(world, next);
+    t.abroad = r.abroad;
+    players = [...players, ...r.back];
+  }
   // Neue Vereinslose (Rückkehrer, Ausland, Nachwuchs anderer Ligen) – Menge und Niveau nach Anzahl der Ligen
   const positions: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
   const fresh: Player[] = [];
@@ -204,6 +245,7 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
     }
   }
   fresh.push(...strong);
+  if (multi && k22Prices()) return [...players, ...fresh, ...gapFillers(t, [...players, ...fresh])];
   // die starken Ausländer zählen zur Gesamtmenge (sonst wird der Markt insgesamt stärker und die unteren Ligen mit)
   // P-08 Hebel 2b: Nachschub nach Nachfrage – Anteile je Niveau nach offenen Kaderplätzen der Liga minus passende Vereinslose
   let levelWeights = FRESH_LEVELS.map((x) => x[1]);
@@ -254,7 +296,7 @@ function fanChanges(t: Transition) {
 /** Schritt 5: Welt der neuen Saison – Datum, Spieler, leerer Markt mit den Meldungen des Wechsels */
 function newSeasonWorld(t: Transition, players: Player[]): World {
   const { world, next, news } = t;
-  const w: World = { ...world, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor, recentDeals: world.market.recentDeals } };
+  const w: World = { ...world, abroad: t.abroad, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor, recentDeals: world.market.recentDeals } };
   return w;
 }
 
@@ -391,7 +433,7 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
           const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
           w = chargeFee(w, pick.id, club.id, next);
           w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
-          w = { ...w, market: recordDeal(w, w.market, pick, terms.salary) };
+          w = { ...w, market: recordDeal(w, w.market, pick, terms.salary, dealValue(w, pick, club.id, terms)) };
         }
         missing--;
       }
@@ -662,6 +704,8 @@ function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rules
     }
     const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
     w = chargeFee(w, pick.id, club.id, next);
+    // K-22: jede Verpflichtung zählt als Abschluss (vorher nur das Auffüllen)
+    if (k22Prices()) w = { ...w, market: recordDeal(w, w.market, pick, terms.salary, dealValue(w, pick, club.id, terms)) };
     w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
   }
   return w;

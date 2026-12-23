@@ -1,6 +1,6 @@
 import { comp } from './helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 
 import { generateWorld, seasonTransition } from '@ehm/data';
 import { submitOffer, addDays, advanceDay, successChance, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
@@ -107,8 +107,11 @@ describe('Sponsoring', () => {
   });
 });
 
-describe('Gehaltsmarkt (P-08)', () => {
+describe('Gehaltsmarkt (P-08), ohne K-22', () => {
   const fam = 'F:i:b';
+  const on = CONFIG.K22.PRICES;
+  beforeEach(() => { CONFIG.K22.PRICES = false; });
+  afterEach(() => { CONFIG.K22.PRICES = on; });
   it('Startpreise: stärkere nie billiger; Ausländer unten billiger, oben teurer als Deutsche (Auslandspreis)', () => {
     const w = human60();
     const P = w.market.salaryPrices;

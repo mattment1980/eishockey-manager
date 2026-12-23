@@ -115,6 +115,7 @@ export class WorldGenerator {
     players.push(...this.freeAgents(this.opts.freeAgents ?? (this.opts.singleLeague ? 60 : 150)));
 
     const base: World = {
+      abroad: [],
       schemaVersion: SCHEMA_VERSION,
       id: `world-${this.opts.seed}`,
       name: 'Testwelt',

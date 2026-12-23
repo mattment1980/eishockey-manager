@@ -5,6 +5,7 @@
  *  - Stärkere Spieler sind in einer Familie nie billiger als schwächere.
  *  - Vereinslose ohne Angebot senken ihre Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland bzw. in tiefere Ligen.
  *  - Startpreise aus der Tabelle (SALARY), Auslandspreis der Ausländer mit Schnittpunkt bei den obersten 15 % der 1. Liga.
+ * Mit K-22 (`k22Prices`) ersetzt der Basispreis aus `basePrice.ts` die Formel aus Druck und Zug.
  * Stellschrauben: config/market.ts SALARY_MARKET.
  */
 import { marketAge } from '../base/index.ts';
@@ -13,11 +14,14 @@ import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
 
 export { SM as SALARY_MARKET };
-import { overall, toDisplay } from '../base/index.ts';
+import { k22Prices, overall } from '../base/index.ts';
+import { adaptBasePrices, leaveMarket, leavesNow, lowersAsking, minBasePrice } from './basePrice.ts';
+import { BASE_PRICE } from '../config/k22.ts';
+import { SALARY } from '../config/market.ts';
 import { levelOfClub } from '../base/index.ts';
 import { humanClubIds } from '../base/index.ts';
 import { addDays, monthKey } from '../base/index.ts';
-import { abroadPrice, BANDS, FAMILIES, priceAt, segKey, segmentOf } from './segments.ts';
+import { abroadPrice, BANDS, FAMILIES, priceAt, priceQ, segKey, segmentOf } from './segments.ts';
 import { marketPrice, tablePrice, youngPrice } from './valuation.ts';
 import { group, isImportDE } from '../base/index.ts';
 import { marketNews } from './offers.ts';
@@ -35,11 +39,11 @@ export function initSalaryPrices(world: World): World {
   // B-14: Zuschlag junger Spieler wie im Marktpreis (Vorschuss auf das Potenzial), hier mit der Tabelle als Segmentpreis
   const young = (p: Player) => {
     if (marketAge(p.birthDate, world.date) > YOUNG.AGE_U23) return 1;
-    const age = marketAge(p.birthDate, world.date), q = toDisplay(overall(p));
+    const age = marketAge(p.birthDate, world.date), q = priceQ(overall(p));
     const seg = tablePrice(world, q, false, age);
-    return youngPrice(seg, tablePrice(world, Math.max(q, toDisplay(p.hidden.potential)), false, age)) / seg;
+    return youngPrice(seg, tablePrice(world, Math.max(q, priceQ(p.hidden.potential)), false, age)) / seg;
   };
-  const ratios = contracted.filter((p) => !isImportDE(p)).map((p) => p.contract!.salary / young(p) / Math.max(1, tablePrice(world, toDisplay(overall(p)), false, marketAge(p.birthDate, world.date)))).sort((a, b) => a - b);
+  const ratios = contracted.filter((p) => !isImportDE(p)).map((p) => p.contract!.salary / young(p) / Math.max(1, tablePrice(world, priceQ(overall(p)), false, marketAge(p.birthDate, world.date)))).sort((a, b) => a - b);
   const k = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
   const seen: Record<string, number[]> = {};
   for (const p of contracted) if (!isImportDE(p)) (seen[segmentOf(world, p)] ??= []).push(p.contract!.salary / young(p));
@@ -52,9 +56,9 @@ export function initSalaryPrices(world: World): World {
       prices[keys[i]] = obs.length >= SM.START_MIN ? obs[Math.floor(obs.length / 2)] : tablePrice(world, b + half, false, SM.START_AGE[ag]) * k;
     });
     for (let i = keys.length - 2; i >= 0; i--) prices[keys[i]] = Math.min(prices[keys[i]], prices[keys[i + 1]]);
-    for (const key of keys) prices[key] = Math.round(prices[key]);
+    for (const key of keys) prices[key] = Math.round(k22Prices() ? Math.max(minBasePrice(), prices[key]) : prices[key]);
   }
-  const l1 = contracted.filter((p) => levelOfClub(world, p.contract!.clubId) === 1).map((p) => toDisplay(overall(p))).sort((a, b) => a - b);
+  const l1 = contracted.filter((p) => levelOfClub(world, p.contract!.clubId) === 1).map((p) => priceQ(overall(p))).sort((a, b) => a - b);
   const q = l1.length ? l1[Math.min(l1.length - 1, Math.floor(l1.length * (1 - SM.ABROAD_TOP_SHARE)))] : 12;
   const salary = priceAt(prices, q, 'F:i:b') ?? tablePrice(world, q, false, SM.START_AGE.b) * k;
   const w0: World = { ...world, market: { ...world.market, abroadAnchor: { q: Math.round(q * 100) / 100, salary: Math.round(salary) } } };
@@ -67,6 +71,7 @@ const onMarket = (p: Player, forSeason: number) => !p.youth && !p.nextContract &
 
 /** Neue Preise aus Angebot, Nachfrage und Abschlüssen des abgelaufenen Monats (rein) */
 export function nextPrices(world: World): Record<string, number> {
+  if (k22Prices()) return adaptBasePrices(world);
   const prices = { ...world.market.salaryPrices };
   const stats = world.market.salaryStats ?? {};
   const { forSeason } = transferWindowOf(world);
@@ -113,10 +118,10 @@ export function salaryMarketMonth(world: World): World {
   const withOffer = new Set(w.market.offers.filter((o) => o.status === 'open').map((o) => o.playerId));
   // Hebel 2a: Abschlüsse der letzten 12 Monate; wer unter den untersten EARLY_EXIT_SHARE liegt, hat keinen Markt
   const since = monthKey(addDays(w.date, -365));
-  const recentDeals = (w.market.recentDeals ?? []).filter((d) => d.m >= since);
+  let recentDeals = (w.market.recentDeals ?? []).filter((d) => d.m >= since);
   const lowEnd: Record<string, number> = {};
   for (const g of ['F', 'D', 'G']) {
-    const qs = recentDeals.filter((d) => d.g === g).map((d) => d.q).sort((a, b) => a - b);
+    const qs = recentDeals.filter((d) => d.g === g && !d.x).map((d) => d.q).sort((a, b) => a - b);
     if (qs.length >= SM.EARLY_EXIT_MIN) lowEnd[g] = qs[Math.floor(qs.length * SM.EARLY_EXIT_SHARE)];
   }
   const asking: Record<string, number> = {};
@@ -126,22 +131,27 @@ export function salaryMarketMonth(world: World): World {
   const walk = (x: unknown) => { if (typeof x === 'string') lined.add(x); else if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
   for (const c of w.clubs) if (c.matchplan) walk(c.matchplan);
   for (const p of w.players) {
-    if (p.contract || p.nextContract || p.youth || p.tryout) continue;
+    if (k22Prices() ? !lowersAsking(w, p) : p.contract || p.nextContract || p.youth || p.tryout) continue;
     const cur = w.market.asking?.[p.id] ?? 1;
     if (withOffer.has(p.id)) { if (cur < 1) asking[p.id] = cur; continue; }
     const ref = marketPrice(w, p);
-    const floor = Math.min(1, Math.max(SM.FLOOR, isImportDE(p) ? abroadPrice(w, toDisplay(overall(p))) / Math.max(1, ref) : 0));
-    if (cur <= floor + 1e-9 && marketAge(p.birthDate, w.date) >= YOUNG.LEAVE_AGE && !lined.has(p.id)) { gone.add(p.id); continue; }
+    const floor = Math.min(1, Math.max(k22Prices() ? BASE_PRICE.FLOOR : SM.FLOOR, k22Prices() ? SALARY.MIN / Math.max(1, ref) : 0, isImportDE(p) ? abroadPrice(w, priceQ(overall(p))) / Math.max(1, ref) : 0));
+    if (cur <= floor + 1e-9 && !p.contract && marketAge(p.birthDate, w.date) >= YOUNG.LEAVE_AGE && !lined.has(p.id) && (!k22Prices() || leavesNow(w, p))) { gone.add(p.id); continue; }
     const low = lowEnd[group(p.position)];
-    const drop = low !== undefined && toDisplay(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
+    const drop = low !== undefined && priceQ(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
     asking[p.id] = Math.round(Math.max(floor, cur - drop) * 1000) / 1000;
+  }
+  if (gone.size && k22Prices()) {
+    const left = leaveMarket(w, w.players.filter((p) => gone.has(p.id)), (p) => w.market.asking?.[p.id] ?? 1);
+    recentDeals = [...recentDeals, ...left.deals];
+    w = { ...w, abroad: left.abroad };
   }
   let market = { ...w.market, asking, recentDeals, salaryStats: {}, priceMonth: month };
   if (gone.size) {
     for (const clubId of humanClubIds(w)) for (const id of w.scouting[clubId]?.watch ?? []) {
       if (!gone.has(id)) continue;
       const p = w.players.find((x) => x.id === id)!;
-      market = marketNews(market, { date: w.date, kind: 'info', mine: true, topic: 'market.league', text: `${p.firstName} ${p.lastName} (Beobachtungsliste) hat keinen Verein gefunden und wechselt ins Ausland.` });
+      market = marketNews(market, { date: w.date, kind: 'info', mine: true, topic: 'market.league', text: `${p.firstName} ${p.lastName} (Beobachtungsliste) hat keinen Verein gefunden und ${k22Prices() && marketAge(p.birthDate, w.date) >= BASE_PRICE.RETIRE_AGE ? 'beendet seine Karriere' : 'wechselt ins Ausland'}.` });
     }
     const scouting = Object.fromEntries(Object.entries(w.scouting).map(([id, st]) => [id, st.watch.some((x) => gone.has(x)) ? { ...st, watch: st.watch.filter((x) => !gone.has(x)) } : st]));
     return { ...w, players: w.players.filter((p) => !gone.has(p.id)), market, scouting };

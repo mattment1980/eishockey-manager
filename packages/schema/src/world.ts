@@ -21,6 +21,8 @@ export const WorldSchema = z.object({
   clubs: z.array(ClubSchema),
   players: z.array(PlayerSchema),
   staff: z.array(StaffSchema),
+  /** Spieler im Ausland (K-22): ohne Angebot gegangen am `since`, frühestens nach `years` Jahren zurück; nicht auf dem Markt */
+  abroad: z.array(z.object({ player: PlayerSchema, since: z.string(), years: z.number().int() })).default([]),
   managers: z.array(ManagerSchema),
   /** Wettbewerbe der laufenden Saison, einer je Ligastufe (Staffeln innerhalb eines Wettbewerbs) */
   competitions: z.array(CompetitionSchema).default([]),

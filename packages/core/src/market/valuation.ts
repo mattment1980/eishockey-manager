@@ -12,7 +12,7 @@ import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from '../base/index.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET, PREFS, PERK_VALUE, OUTLOOK } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
-import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
+import { abroadPrice, askingOf, familyOf, priceAt, priceQ } from './segments.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { calmOf, hasTrait } from '../team/index.ts';
 import { MARKET_TRAITS, BOND, CALM_OFFER, BEST_FRIEND_OFFER } from '../config/market.ts';
@@ -80,11 +80,11 @@ export function youngPrice(seg: number, segPot: number | null): number {
  * Potenzial, Ausländer mindestens zum Auslandspreis. Solange noch keine Marktpreise gebildet sind: Tabelle (Startwerte).
  */
 export function marketPrice(world: World, p: Player): number {
-  const q = toDisplay(overall(p));
+  const q = priceQ(overall(p));
   const seg = priceAt(world.market.salaryPrices ?? {}, q, familyOf(world, p));
   if (seg === null) return salaryAt(world, p, fitPayFactor(world, p));
   const age = marketAge(p.birthDate, world.date);
-  let s = age <= YOUNG.AGE_U23 ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, toDisplay(p.hidden.potential)), familyOf(world, p))) : seg;
+  let s = age <= YOUNG.AGE_U23 ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, priceQ(p.hidden.potential)), familyOf(world, p))) : seg;
   if (isImportDE(p)) s = Math.max(s, abroadPrice(world, q));
   return Math.round(Math.max(SALARY.MIN, s) / SALARY.ROUND) * SALARY.ROUND;
 }
