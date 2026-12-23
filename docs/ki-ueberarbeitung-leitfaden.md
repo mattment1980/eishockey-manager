@@ -97,7 +97,7 @@ Schalter `K22.PLAN`. Der Plan steht je Verein am `Club` (Ziel, Lage, Budgets, Pl
 | **2d Markt führt aus** | Gerüst zuerst, dann Breite, dann Ergänzung; bieten bis „bis“; übrige Plätze nach jedem Abschluss neu; Aufrüsten auch im August | `club/marketAi.ts`, `data/transition.ts` |
 | **2e Überschuss** | Lage bestimmen, Töpfe in Reihenfolge; Halle, Geschäftsstelle, Nachwuchs, zusätzliches Personal und Prestige aus einem Plan | `club/venueAi.ts`, `leadInvest.ts`, `academyAi.ts`, `groundsAi.ts`, `people/staff.ts` |
 | **2f Oberfläche** | getrennte Budgets für Spieler und Personal | Finanzseite, Kaderplaner, Vorstandssitzung |
-| **2g Prüfung** | alle Leser von `salaryBudget` (20 Dateien im Spiel und im Labor) durchgehen, Wirkungstabelle, alle Tests | – |
+| **2g Prüfung** | alle Leser von `salaryBudget` (23 Dateien in Spiel, Oberfläche und Labor) durchgehen, Wirkungstabelle, alle Tests | – |
 
 **Bleibt, wie es ist:** monatliche Eskalation bei Geldnot, Anträge in der Saison, offizielles Saisonziel am 31.08., Sanierung.
 **Entfällt:** Zahlungsbereitschaft als Leitlinie (ersetzt durch „bis“), Vorgriff 85–95 % des kleineren Rahmens, Kontogeld im Gehaltsrahmen.
