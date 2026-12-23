@@ -5,7 +5,10 @@
 import type { World } from '@ehm/schema';
 import { TRANSFER_WINDOW } from '../config/market.ts';
 
+/** Beginn der Kaderplanung für die nächste Saison: ab hier darf mit Spielern anderer Vereine verhandelt werden */
+export const planningStart = (season: number): string => `${season}-${String(TRANSFER_WINDOW.PLANNING_MONTH).padStart(2, '0')}-01`;
+
 export function transferWindowOf(world: World): { id: string; forSeason: number } {
-  const planning = world.date >= `${world.season}-${String(TRANSFER_WINDOW.PLANNING_MONTH).padStart(2, '0')}-01`;
+  const planning = world.date >= planningStart(world.season);
   return planning ? { id: `${world.season}-planung`, forSeason: world.season + 1 } : { id: `${world.season}-saison`, forSeason: world.season };
 }

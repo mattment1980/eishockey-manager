@@ -107,7 +107,7 @@ function settleContracts(t: Transition): Player[] {
     let contract = p.contract;
     let nextContract = p.nextContract;
     const mine = !!contract && human.has(contract.clubId);
-    if (contract?.promises.some((x) => x.type === 'playoffs') && place(contract.clubId) > 10) {
+    if (contract?.promises.some((x) => x.type === 'playoffs') && place(contract.clubId) > CONFIG.PROMISE_PLAYOFF_PLACE) {
       p = { ...p, condition: { ...p.condition, morale: Math.max(MORALE.FLOOR, p.condition.morale - PROMISE_MORALE.BROKEN) } };
       contract = { ...contract, promises: contract.promises.map((x) => (x.type === 'playoffs' ? { ...x, status: 'broken' as const } : x)) };
       if (mine) say(`Versprechen gebrochen: Playoffs verpasst – ${p.firstName} ${p.lastName} ist enttäuscht.`, true);
@@ -589,7 +589,7 @@ function newcomerClub(world: World, gen: WorldGenerator, rng: Rng, league: Leagu
   for (let k = 0; shorts.has(short) && k < 50; k++) short = `${short.slice(0, 2)}${String.fromCharCode(65 + k % 26)}`;
   const colors = rng.pick(NEWCOMER_COLORS);
   const players: Player[] = [], staff: World['staff'] = [], managers: World['managers'] = [];
-  const club = gen.makeClub({ prefix: '', city, cityClass, nickname: rng.pick(nicks.length ? nicks : NEWCOMER_NICKS), shortName: short, profile: 'promoted', base: 90 + rng.int(-3, 3), capacity: CONFIG.NEWCOMER_HALL.MIN + rng.int(0, CONFIG.NEWCOMER_HALL.STEPS) * 100, colors }, league, region, players, staff, managers);
+  const club = gen.makeClub({ prefix: '', city, cityClass, nickname: rng.pick(nicks.length ? nicks : NEWCOMER_NICKS), shortName: short, profile: 'promoted', base: CONFIG.NEWCOMER_BASE.BASE + rng.int(-CONFIG.NEWCOMER_BASE.SPREAD, CONFIG.NEWCOMER_BASE.SPREAD), capacity: CONFIG.NEWCOMER_HALL.MIN + rng.int(0, CONFIG.NEWCOMER_HALL.STEPS) * 100, colors }, league, region, players, staff, managers);
   const id = world.clubs.some((c) => c.id === club.id) ? `${club.id}-${world.season}` : club.id;
   const fixed = newcomerAcademy({ ...world, clubs: [...world.clubs, { ...club, id }] }, { ...club, id });
   const fix = <T extends { contract: { clubId: string } | null }>(x: T): T => (contractedTo(x, club.id) ? { ...x, contract: { ...x.contract, clubId: id } } : x);

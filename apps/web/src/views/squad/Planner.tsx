@@ -6,7 +6,7 @@ import { Negotiation } from '../../components/Negotiation.tsx';
 import { PlayerName, ClubName, useUi } from '../../ui.tsx';
 import { RatingBadge } from '../../components/Badges.tsx';
 import { euro } from '../../labels.ts';
-import { groupOf } from '@ehm/core';
+import { groupOf, planningStart } from '@ehm/core';
 import { Searches } from './Searches.tsx';
 
 const group = groupOf;
@@ -30,7 +30,7 @@ export function Planner() {
   const cost = staying.reduce((s, p) => s + contractCost(p.contract!), 0) + arriving.reduce((s, p) => s + contractCost(p.nextContract!), 0);
   const staff = payrollOf(world, club.id).staff;
   const open = world.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
-  const negotiationsOpen = world.date >= `${season}-11-01` || !!humanComp(world)?.finished;
+  const negotiationsOpen = world.date >= planningStart(season) || !!humanComp(world)?.finished;
 
   const row = (p: Player, extra: React.ReactNode, onClick?: () => void) => (
     <li key={p.id} onClick={onClick ?? (() => openPlayer(p.id))}>

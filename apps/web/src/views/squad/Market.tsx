@@ -9,7 +9,7 @@ import { PlayerName, useUi } from '../../ui.tsx';
 import { NATION_LABEL } from '../../labels.ts';
 import { useStoredFilter, activeCount, matchesBasic, matchesView, talentEstimate, nationCounts, QuickFilters, FilterPanel, SortSelect } from '../../components/PlayerFilters.tsx';
 import { Scene } from '../../components/Scene.tsx';
-import { directorOf, DIRECTOR } from '@ehm/core';
+import { directorOf, DIRECTOR, planningStart } from '@ehm/core';
 import type { Search } from '@ehm/schema';
 import type { PlayerFilter } from '../../components/PlayerFilters.tsx';
 
@@ -103,7 +103,7 @@ export function Market() {
   if (!club) return null;
 
   const comp = compOf(world, club.id)!;
-  const phase = world.date >= `${world.season}-11-01` || comp.finished
+  const phase = world.date >= planningStart(world.season) || comp.finished
     ? 'Verhandlungsphase für die nächste Saison: Spieler mit auslaufendem Vertrag sind verfügbar.'
     : `Bis 1. November nur vereinslose Spieler. Sofortverpflichtungen bis ${formatDate(comp.transferDeadline)}.`;
 

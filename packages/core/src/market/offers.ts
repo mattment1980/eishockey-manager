@@ -5,6 +5,7 @@ import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, rulesOf, rulesOfFor } from '../base/index.ts';
+import { planningStart } from './window.ts';
 import { addDays, daysBetween, formatDate, hash01 } from '../base/index.ts';
 import { autoMatchplan } from '../lineup/index.ts';
 import { coverPlan } from '../training/index.ts';
@@ -53,7 +54,7 @@ export function availability(world: World, p: Player, clubId: string, fromNext =
   // K-18 3f: Erstverhandlungsrecht – im letzten Vertragsjahr verhandelt bis zum Stichtag nur der Ausbildungsverein mit seinem Eigengewächs
   const first = firstTalkUntil(world, p);
   if (first && !contractedTo(p, clubId)) return { ok: false, reason: `Erstverhandlungsrecht des Ausbildungsvereins bis ${formatDate(first)}` };
-  if (world.date < `${season}-11-01` && !contractedTo(p, clubId)) return { ok: false, reason: 'Verhandlungen für die nächste Saison ab 1. November' };
+  if (world.date < planningStart(season) && !contractedTo(p, clubId)) return { ok: false, reason: 'Verhandlungen für die nächste Saison ab 1. November' };
   return { ok: true, forSeason: season + 1, immediate: false };
 }
 
@@ -236,7 +237,7 @@ export function decisionDateFor(world: World, p: Player): string {
   const strength = toDisplay(overall(p));
   // Topspieler entscheiden früher
   const base = strength >= 13 ? 20 : strength >= 11 ? 45 : 75;
-  const start = world.date > `${world.season}-11-01` ? world.date : `${world.season}-11-01`;
+  const start = world.date > planningStart(world.season) ? world.date : planningStart(world.season);
   return addDays(start, base + Math.round(h * 40));
 }
 

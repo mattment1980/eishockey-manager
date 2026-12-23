@@ -1,5 +1,6 @@
 import type { World, Competition, Fixture, Series, Stage } from '@ehm/schema';
 import { Rng } from '../base/index.ts';
+import { TRANSFER_WINDOW } from '../config/market.ts';
 import { roundRobinSchedule } from './season.ts';
 import { addDays, onOrAfter } from '../base/index.ts';
 import { regularTableOf } from './standings.ts';
@@ -45,7 +46,7 @@ export function createCompetition(world: World, level: number, seed: number): Co
     groups: groups.length > 1 ? groups.map((l) => l.id) : [],
     year: world.season,
     day: 0,
-    transferDeadline: addDays(lastRegular, 3 - 61),
+    transferDeadline: addDays(lastRegular, -TRANSFER_WINDOW.DEADLINE_BEFORE_END),
     fixtures,
     series: [],
     finalStandings: null,

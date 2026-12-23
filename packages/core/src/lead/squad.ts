@@ -12,6 +12,7 @@
  */
 import { marketAge } from '../base/index.ts';
 import type { Club, Player, World } from '@ehm/schema';
+import { planningStart } from '../market/index.ts';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { hash01, addDays, daysBetween } from '../base/index.ts';
@@ -44,7 +45,7 @@ export const LEAD_DATES = { AUTUMN_DAYS: 45, WINTER_DAYS: 40, PRE_DAYS: 50 };
 /** Hat die Vorplanung der nächsten Saison begonnen? (E14; alt: fest ab 1. November) */
 export function prePlanning(world: World, club: Club): boolean {
   const d = club.lead?.dates?.pre;
-  return world.date >= (d ?? `${world.season}-11-01`);
+  return world.date >= (d ?? planningStart(world.season));
 }
 
 const step = (cur: number, want: number) => (want > cur ? cur + 1 : want); // hoch höchstens eine Stufe, runter sofort

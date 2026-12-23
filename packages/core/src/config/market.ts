@@ -111,6 +111,9 @@ export const ROLE_SLOTS = { F: [2, 6, 9, 12], D: [1, 3, 5, 6], G: [0, 1, 1, 2] }
 /** Versprechen im Vertrag: Moralverlust je neu gebrochenem Versprechen (auch verpasste Playoffs beim Saisonwechsel) und je Versprechen „in Gefahr“ (Punkte 0–100). Spannen 5–30 / 0–5 */
 export const PROMISE_MORALE = { BROKEN: 15, RISK: 2 };
 
+/** Playoff-Versprechen im Vertrag: gehalten bis zu diesem Platz (letzter Pre-Playoff-Platz) */
+export const PROMISE_PLAYOFF_PLACE = 10;
+
 /** Nutzen eines Angebots aus Sicht des Spielers (market/valuation.ts, offerUtility) */
 export const UTILITY = {
   /** Gewicht der tatsächlich zu erwartenden Rolle (Konkurrenz im Kader) gegenüber der erwarteten */
@@ -198,7 +201,11 @@ export const OUTLOOK = {
 };
 
 /** Transferfenster des Gehaltsmarkts (market/window.ts): ab diesem Monat der laufenden Saison gilt der Markt für die nächste Saison */
-export const TRANSFER_WINDOW = { PLANNING_MONTH: 11 };
+export const TRANSFER_WINDOW = {
+  PLANNING_MONTH: 11,
+  /** Wechselschluss: so viele Tage vor dem letzten Hauptrundentag. Spanne 40–75 */
+  DEADLINE_BEFORE_END: 58,
+};
 
 /**
  * Gehaltsmarkt (P-08, Konzept und Festlegungen Matthias 07.12.2026, docs/entscheidungen.md): Gehälter entstehen auf einem Markt

@@ -127,3 +127,6 @@ export const THREE_STARS = { MORALE_FIRST: 1 };
  * Gehaltsrahmen und Kader des Neulings; unter 1.700 Plätzen blieb er im Schnitt unter 0,7 Punkten je Spiel. Spannen MIN 1.500–2.400, STEPS 4–10
  */
 export const NEWCOMER_HALL = { MIN: 2000, STEPS: 8 };
+
+/** Kaderstärke eines Neulings auf der Skala der Vereinsvorlagen: BASE ± SPREAD (die schwächsten Vereine der Startwelt haben 88–91) */
+export const NEWCOMER_BASE = { BASE: 90, SPREAD: 3 };
