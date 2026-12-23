@@ -820,6 +820,7 @@ Abdeckungsliste (Entwurf, Entscheidungen E1–E12 offen; ersetzt nach der Gegenp
 Entscheidungen:
 
 - **E5.1** (Matthias 23.12.2026): **Gehaltsrahmen anders ziehen.** Ein Verein, der seinen Rahmen ausschöpft, darf dadurch nicht ins Minus laufen („Das soll ja nicht so sein“). Wie genau, ist offen; Zahlen und Ursachen: Abdeckungsliste C1. Ändert das Spielverhalten und wirkt auf Schicht 6.
+- **E5.2** (Matthias 23.12.2026): **Kein getrennter Topf für Einmalgeld.** Das gab es schon: Bis O-30 B (11.12.2026) durfte Einmalgeld keine Mehrjahresverträge tragen, und die reichen Vereine horteten Millionen (Mittel Liga 1 2,7 → 14,5 Mio. €, `p09-bauvermerke.md` Nr. 23). Einmalgeld bleibt im Rahmen. Offen: wie die KI es tatsächlich ausgibt (O-58).
 
 ### 1 Fragen
 

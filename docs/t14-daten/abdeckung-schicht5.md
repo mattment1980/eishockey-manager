@@ -173,7 +173,7 @@ Schritt 2 (`kader-markt-del.md`), offene Ziele entscheidet Matthias (Abschnitt E
 
 | # | Frage | Zeilen |
 |---|---|---|
-| E1 | Rahmen, Personalkosten, Überschuss (C1). **Richtung entschieden (E5.1, 23.12.2026):** Der Rahmen wird anders gezogen; ihn auszuschöpfen darf nicht zu Verlust führen. **Offen:** wie, und was mit dem Einmalgeld geschieht | A1, A2, A4 |
+| E1 | Rahmen, Personalkosten, Überschuss (C1). **Richtung entschieden (E5.1, 23.12.2026):** Der Rahmen wird anders gezogen; ihn auszuschöpfen darf nicht zu Verlust führen. Kein getrennter Topf für Einmalgeld (E5.2). **Offen:** Prämien abziehen; wie die KI den Rahmen ausgibt (A8–A10) | A1, A2, A4 |
 | E2 | Rahmen +15 % kauft Stärke: Ziel für Liga 2 und 3 | A6 |
 | E3 | Finanzielle Spreizung über die Jahre: Grenze | A7 |
 | E4 | Designziele Liga 3 (Kadergröße, Wechsel, Laufzeiten, Ausländer, Gehälter) – nach der Recherche | A12, A14–A16, A19, A23 |
