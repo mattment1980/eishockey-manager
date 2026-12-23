@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { World } from '@ehm/schema';
 import { advanceOffseason, generateWorld } from '@ehm/data';
-import { contractSquadOf, levelOfClub, lineTargets, offseasonPhase, planClub, slotCost } from '@ehm/core';
+import { academyCost, contractSquadOf, levelOfClub, lineTargets, offseasonPhase, planClub, slotCost } from '@ehm/core';
 import { aiSeason } from './fixtures.ts';
 
 const world: World = generateWorld(2026);
@@ -58,7 +58,9 @@ describe('K-22 Markt führt den Plan aus', () => {
   // gespielte Saison (Testwelt), dann durch die Sommerpause bis zum ersten Spieltag
   let w = aiSeason();
   const spring = w;
-  while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+  const may = advanceOffseason(w);
+  let august = may;
+  while (offseasonPhase(w) !== null) { w = advanceOffseason(w); if (w.season > spring.season && august.season === spring.season) august = w; }
   const ai = (x: World) => x.clubs.filter((c) => c.matchplan && c.controller.type === 'ai' && c.plan);
   const core = ['F1', 'F2', 'D1', 'D2', 'G1'];
 
@@ -75,6 +77,29 @@ describe('K-22 Markt führt den Plan aus', () => {
       const squad = contractSquadOf(w, c.id);
       expect(squad.length, c.name).toBeGreaterThanOrEqual(22);
       expect(c.plan!.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeLessThanOrEqual(c.plan!.players * 1.02);
+    }
+  });
+
+  it('Überschuss: jeder Euro genau einmal verteilt, Reihenfolge nach der Lage', () => {
+    const order = { winNow: ['squad', 'invest', 'youth'], winTomorrow: ['youth', 'invest', 'squad'], build: ['invest', 'youth', 'squad'], survive: ['squad', 'invest', 'youth'] };
+    for (const c of ai(may)) {
+      const inv = c.plan!.invest!;
+      expect(c.plan!.phase).toBe(2);
+      const pots = inv.items.map((x) => x.pot);
+      const rank = pots.map((p) => [...order[inv.situation], 'prestige'].indexOf(p));
+      expect(rank, `${c.name} ${pots}`).toEqual([...rank].sort((a, b) => a - b));
+      expect(inv.items.reduce((t, x) => t + x.cost, 0) + inv.rest, c.name).toBeLessThanOrEqual(inv.money + 5);
+      expect(['title', 'semifinal'].includes(c.plan!.goal) && !c.lead!.stage ? 'winNow' : inv.situation).toBe(inv.situation);
+      if (c.lead!.stage >= 1) expect(inv.items).toEqual([]);
+    }
+    expect(ai(may).some((c) => c.plan!.invest!.items.length > 0)).toBe(true);
+  });
+
+  it('bezahlter Ausbau des Nachwuchses und der Geschäftsstelle kommt zum Saisonstart an – außer bei Eskalation', () => {
+    for (const c of ai(may)) {
+      const inv = c.plan!.invest!, now = august.clubs.find((x) => x.id === c.id)!;
+      if (inv.youth > 0 && !now.lead!.stage) expect(academyCost(now, august.season).total, c.name).toBeGreaterThan(academyCost(c, w.season).total);
+      if (inv.sport && !now.lead!.stage) expect(now.business.travel === 'high' || now.business.equipment === 'top', c.name).toBe(true);
     }
   });
 

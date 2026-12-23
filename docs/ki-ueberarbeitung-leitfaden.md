@@ -101,12 +101,18 @@ Schalter `K22.PLAN`. Der Plan steht je Verein am `Club` (Ziel, Lage, Budgets, Pl
 | **2f Oberfläche** | getrennte Budgets für Spieler und Personal | Finanzseite, Kaderplaner, Vorstandssitzung |
 | **2g Prüfung** | alle Leser von `salaryBudget` (23 Dateien in Spiel, Oberfläche und Labor) durchgehen, Wirkungstabelle, alle Tests | – |
 
-**Stand:** 2a bis 2d gebaut (Zweig `k22-ki`). Umsetzung in 2d:
+**Stand:** 2a bis 2e gebaut (Zweig `k22-ki`). Umsetzung in 2d:
 - Phase II (nach der Bilanz) füllt auch die Breite, Phase III (ab 15. August) die Ergänzung. Steht eine Stufe, beginnt die nächste früher.
 - Das Angebot ist die Forderung. Nur im Wettbewerb wird nachgebessert: Breite und Ergänzung bis „bis“, Gerüst auch darüber, solange alle anderen Plätze ihr „von“ behalten.
 - Steigt die Eskalationsstufe, plant der Verein neu. Ab Stufe 1 füllt er nur bis zur Mindestbesetzung.
 - Beim Manager-Verein bleibt der Gehaltsrahmen vom 1. August (Vorstandssitzung); Phase III ändert ihn nicht.
-- Solange 2e fehlt, bleibt Restgeld liegen.
+
+Umsetzung in 2e (`club/surplus.ts`), einmal je Sommer direkt nach dem Plan der Phase II:
+- **Lage:** Win now = Planziel Halbfinale oder Titel · Survive = Planziel Klassenerhalt oder Eskalationsstufe ab 1 · dazwischen Win tomorrow, wenn der Kader jünger als der Ligaschnitt ist und in Halle und Geschäftsstelle nichts Lohnendes offen ist, sonst Build.
+- **Kader-Topf:** offene Plätze bis „bis“, dann Sporträume, Reisen und Ausrüstung. Halle und Geschäftsstelle: schnellste Rückzahlung zuerst, Grenze ist die Geduld. Nachwuchs: bis zum Doppelten des Kostenziels (`AI_SURPLUS_MAX`, wie bisher). Prestige zuletzt.
+- Bau bar, wenn Überschuss und Konto reichen, sonst Kredit mit der Rate aus dem Überschuss. Höchstens zwei Bauten je Sommer (`MAX_ORDERS`, wie bisher).
+- Ab Eskalationsstufe 1 nichts Neues. Zusätzliches Personal läuft aus, wenn der Plan kein Geld dafür hat (L17).
+- Betriebsstufen und Nachwuchs steigen zum 1. August; Phase II rechnet schon mit den neuen Ticketpreisen.
 
 **Bleibt, wie es ist:** monatliche Eskalation bei Geldnot, Anträge in der Saison, offizielles Saisonziel am 31.08., Sanierung.
 **Entfällt:** Zahlungsbereitschaft als Leitlinie (ersetzt durch „bis“), Vorgriff 85–95 % des kleineren Rahmens, Kontogeld im Gehaltsrahmen.

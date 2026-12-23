@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, k22Plan, planClubs } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, k22Plan, planClubs, spendSurplus } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -327,7 +327,7 @@ function runMilestone(world: World): World {
         if (r) reports.review = { ...r.report, notes: [...r.report.notes.map((n) => n.startsWith('Vertrauen des Vorstands') ? n.replace(/→ \d+ %/, `→ ${conf} %`) : n), ...notes] };
       }
       // K-22 Phase II: Plan für die kommende Saison mit der neuen Liga und dem echten Kontostand
-      if (k22Plan()) w = planClubs(w, 2, oldSeason + 1);
+      if (k22Plan()) w = spendSurplus(planClubs(w, 2, oldSeason + 1));
       // K-18 Stufe 2: Kooperationen für die kommende Saison (Auf-/Abstieg steht fest) – vor der Übernahme aus dem Jahrgang
       w = aiCoopRound(w);
       return done(w, undefined, () => reports.review ?? null);

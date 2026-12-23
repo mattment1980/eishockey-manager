@@ -11,7 +11,7 @@ import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
 import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY, SALARY_POWER_ROLE } from '../config/market.ts';
-import { loanSalaryShare } from '../base/index.ts';
+import { k22Plan, loanSalaryShare } from '../base/index.ts';
 
 /**
  * Staff-Markt: vereinslose Trainer, Scouts und die medizinische Abteilung einstellen und entlassen.
@@ -161,6 +161,8 @@ export const CORE_STAFF_ROLES: StaffRole[] = ['headCoach', 'goalieCoach', 'docto
  */
 export function aiMoneyTight(world: World, club: Club): boolean {
   if (club.controller.type !== 'ai') return false;
+  // K-22 L17: Der Plan der kommenden Saison sagt, ob Geld für zusätzliches Personal da ist
+  if (k22Plan() && club.plan) return club.plan.money.staffExtra === 0 || club.finances.balance < 0;
   // Gehalt mit Anteil (K-18 Stufe 2): abgegebene halb, aufgenommene Förderspieler halb
   const players = world.players.reduce((t, p) => t + (p.loan && p.contract ? Math.round(p.contract.salary * loanSalaryShare(p, club.id)) + (contractedTo(p, club.id) ? contractCost(p.contract) - p.contract.salary : 0) : contractedTo(p, club.id) ? contractCost(p.contract!) : 0), 0);
   const staff = world.staff.reduce((t, s) => t + (contractedTo(s, club.id) ? s.contract.salary : 0), 0);

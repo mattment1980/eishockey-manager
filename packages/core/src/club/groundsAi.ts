@@ -10,7 +10,7 @@ import type { Club, World } from '@ehm/schema';
 import { PLOT_IDS } from '@ehm/schema';
 import { GROUNDS as G } from '../config/grounds.ts';
 import { AI_VENUE as A } from '../config/venue.ts';
-import { book, clubOf, monthKey, p23On, probe, revenueOf, updateClub } from '../base/index.ts';
+import { book, clubOf, k22Plan, monthKey, p23On, probe, revenueOf, updateClub } from '../base/index.ts';
 import { applyGroundsBuild, groundsOptions } from '../arena/index.ts';
 import { clubPrestige, prestigeClaimOf } from '../lead/index.ts';
 
@@ -58,7 +58,8 @@ export function aiGroundsClub(world: World, clubId: string, cap = Infinity): Wor
 
 /** Sommer: alle KI-Vereine nach dem Hallenbau (aiVenueSummer) */
 export function aiGroundsSummer(world: World): World {
-  if (!p23On()) return world;
+  // K-22: Prestige kommt zuletzt, aus dem Rest des Überschusses (`surplus.ts`)
+  if (!p23On() || k22Plan()) return world;
   let w = world;
   for (const c of world.clubs) w = aiGroundsClub(w, c.id);
   return w;

@@ -99,6 +99,24 @@ export const PlanSlotSchema = z.object({
   playerId: z.string().nullable(), salary: z.number(),
 });
 export type PlanSlot = z.infer<typeof PlanSlotSchema>;
+/** Lage des Vereins (K-22 L16): bestimmt, in welcher Reihenfolge übriges Geld verwendet wird */
+export const SituationSchema = z.enum(['winNow', 'winTomorrow', 'build', 'survive']);
+export type Situation = z.infer<typeof SituationSchema>;
+/** Verwendung des Überschusses für die kommende Saison (K-22 L16); Beträge in € */
+export const PlanInvestSchema = z.object({
+  situation: SituationSchema,
+  /** übriges Geld vor den Töpfen und nach den Töpfen */
+  money: z.number(), rest: z.number(),
+  /** für den Kader zurückgelegt (offene Plätze bis „bis“) */
+  squad: z.number(),
+  /** Betriebsstufen, die zum Saisonstart steigen; Reisen und Ausrüstung auf der höchsten Stufe */
+  office: z.array(z.string()), sport: z.boolean(),
+  /** zusätzliche Jahreskosten für den Nachwuchs */
+  youth: z.number(),
+  /** Was gekauft wurde: Topf, Schlüssel, Kosten, Jahre bis zur Rückzahlung (null = kein Geldertrag) */
+  items: z.array(z.object({ pot: z.string(), key: z.string(), cost: z.number(), years: z.number().nullable() })),
+});
+export type PlanInvest = z.infer<typeof PlanInvestSchema>;
 /** Finanz- und Kaderplan des Vereins für die Saison `season` (K-22 Schritt 2); Beträge in € je Saison */
 export const ClubPlanSchema = z.object({
   season: z.number().int(),
@@ -121,6 +139,8 @@ export const ClubPlanSchema = z.object({
   slots: z.array(PlanSlotSchema),
   /** nach dem Platzplan übrig (Mitte der Spannen), negativ = nur mit Plätzen unter der Mitte bezahlbar */
   spare: z.number(),
+  /** Verwendung des Überschusses; fehlt = noch nicht entschieden */
+  invest: PlanInvestSchema.optional(),
 });
 export type ClubPlan = z.infer<typeof ClubPlanSchema>;
 

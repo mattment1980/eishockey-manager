@@ -29,3 +29,4 @@ export { aiGroundsClub, aiGroundsSummer } from './groundsAi.ts';
 export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase, coachSkill, leagueCoachSkill } from './coachChange.ts';
 export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRelease.ts';
 export { planClub, planClubs } from './clubPlan.ts';
+export { spendSurplus } from './surplus.ts';

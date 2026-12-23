@@ -2,10 +2,38 @@
 import { HOUSING, UPGRADES, aiStrength, keepStandard, raiseToStandard, trimToTarget, withAc } from '../academy/index.ts';
 import { ACADEMY as A } from '../config/youth.ts';
 import type { Club, World } from '@ehm/schema';
-import { PROBE, Rng, boardCharacter, clubOf, nextLeagueOf, policyOf, probe, revenueOf } from '../base/index.ts';
+import { PROBE, Rng, boardCharacter, clubOf, k22Plan, nextLeagueOf, policyOf, probe, revenueOf } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { academyAtStandard, academyCost, helpersNeeded, nextBuild, orderBuild, trimAcademyToMin, youthTarget } from '../academy/index.ts';
 import { academyYield } from '../youth/index.ts';
+
+/** Jährliche Kosten, bis zu denen sich der Ausbau des Nachwuchses für den Verein lohnt: Kostenziel, mit Überschuss bis AI_SURPLUS_MAX davon */
+export const youthCeiling = (club: Club, surplus: boolean) => youthTarget(club) * (surplus ? A.AI_SURPLUS_MAX : 1);
+
+/** Nächster sinnvoller Ausbauschritt, dessen Jahreskosten `limit` nicht übersteigen (Betrieb sofort, Bauten über einen Auftrag mit Rate) */
+export function academyStep(world: World, club: Club, season: number, limit: number): Club | null {
+  for (const up of UPGRADES) {
+    const next = up(club);
+    if (!next || academyCost(next, season).total > limit) continue;
+    const build = next.academy.rinks > club.academy.rinks ? 'rink' : next.academy.center > club.academy.center ? 'center' : HOUSING.indexOf(next.academy.housing) >= 2 && next.academy.housing !== club.academy.housing ? 'housing' : null;
+    if (!build) return next;
+    if (!nextBuild(club, build)) continue;
+    const r = orderBuild({ ...world, clubs: world.clubs.map((x) => (x.id === club.id ? club : x)) }, club.id, build);
+    if (r.error) continue;
+    const c0 = clubOf(r.world, club.id)!;
+    const c = build === 'rink' ? withAc(c0, { helpers: c0.academy.helpers + A.BASIS_AGE_GROUPS }) : c0;
+    // mit der Kreditrate des Baus muss der Schritt noch ins Geld passen
+    if (academyCost(c, season).total <= limit) return c;
+  }
+  return null;
+}
+
+/** Alle Ausbauschritte eines Sommers bis `limit` (K-22: der Topf Nachwuchs zahlt, bis das Niveau passt oder sein Geld aus ist) */
+export function academySteps(world: World, club: Club, season: number, limit: number): Club {
+  let c = club;
+  for (let next = academyStep(world, c, season, limit); next && academyCost(next, season).total > academyCost(c, season).total; next = academyStep(world, c, season, limit)) c = next;
+  return c;
+}
 
 // ── KI ─────────────────────────────────────────────────────────────────────
 
@@ -14,7 +42,9 @@ export function aiAcademy(world: World, club: Club, season: number, rng: Rng): W
   let c = club;
   // Überschuss in die Akademie (S-02b): Kostenziel steigt mit dem Kontostand über der Reserve
   const over = c.finances.balance / revenueOf(c) - A.AI_SURPLUS_FROM;
-  const target = youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
+  // K-22: Den Ausbau bezahlt der Überschuss nach Plan (L16); zurückgefahren wird erst, wenn der Plan nicht aufgeht
+  const inv = k22Plan() && c.plan?.season === season ? c.plan.invest : undefined;
+  const target = inv ? youthCeiling(c, c.plan!.spare >= 0) : youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
   const before = c;
   if (policyOf(c).youth === 'standard') {
@@ -30,19 +60,8 @@ export function aiAcademy(world: World, club: Club, season: number, rng: Rng): W
     else if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
     else if (c.academy.helpers > helpersNeeded(c) - 2) c = withAc(c, { helpers: Math.max(0, c.academy.helpers - 2) });
     else if (c.academy.equipment === 'good') c = withAc(c, { equipment: 'basic' });
-  } else if (c.lead ? c.lead.stage === 0 && aiAcademyWants(c) && cost < target * A.AI_UP : c.finances.balance > 0 && cost < target * A.AI_UP) {
-    // erster sinnvoller Ausbauschritt (Betrieb sofort, Bauten über einen Auftrag mit Rate)
-    for (const up of UPGRADES) {
-      const next = up(c);
-      if (!next || academyCost(next, season).total > target * 1.05) continue;
-      const build = next.academy.rinks > c.academy.rinks ? 'rink' : next.academy.center > c.academy.center ? 'center' : HOUSING.indexOf(next.academy.housing) >= 2 && next.academy.housing !== c.academy.housing ? 'housing' : null;
-      if (build && nextBuild(c, build)) {
-        const r = orderBuild({ ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) }, c.id, build);
-        if (!r.error) c = clubOf(r.world, c.id)!;
-        if (build === 'rink') c = withAc(c, { helpers: c.academy.helpers + A.BASIS_AGE_GROUPS });
-      } else if (!build) c = next;
-      break;
-    }
+  } else if (inv ? inv.youth > 0 && c.lead?.stage === 0 : c.lead ? c.lead.stage === 0 && aiAcademyWants(c) && cost < target * A.AI_UP : c.finances.balance > 0 && cost < target * A.AI_UP) {
+    c = inv ? academySteps(world, c, season, cost + inv.youth) : academyStep(world, c, season, target * 1.05) ?? c;
   }
   // K-18 1k: Mindeststandard der Liga als Lizenzauflage – die KI fällt beim Abbau nicht darunter (erst ab Eskalationsstufe
   // STANDARD_AI_BELOW_STAGE) und rüstet fehlende Teile nach (Aufsteiger: schon im Fristjahr, das Leistungszentrum braucht einen Bau)

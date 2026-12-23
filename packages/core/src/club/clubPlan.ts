@@ -8,7 +8,9 @@
  */
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, k22Plan, nextLeagueOf, overall } from '../base/index.ts';
+import { clubOf, contractedTo, k22Plan, nextLeagueOf, overall, updateClub } from '../base/index.ts';
+import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
+import { seasonPriceStep } from './stadiumPricing.ts';
 import { moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
 import { type Goal, assignSlots, balanceSlots, bestRanks, emptySlots, initialClaims, leagueBest, leagueStrengths, prePlanning, shiftGoal, slotCost, strengthForGoal, wishGoal } from '../lead/index.ts';
 
@@ -58,7 +60,9 @@ type Draft = { goal: Goal; strength: number; m: MoneyPlan; slots: PlanSlot[]; ex
  */
 export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season: number, strengths?: number[]): ClubPlan {
   const next = season > world0.season;
-  const world = next && phase > 1 ? nextLeagueWorld(world0) : world0;
+  let world = next && phase > 1 ? nextLeagueWorld(world0) : world0;
+  // Phase II kennt die gespielte Saison: Ticketpreise und Lernfaktor der neuen Saison stehen damit schon fest (gleiche Rechnung wie am 1. August)
+  if (next && phase > 1) world = updateClub(world, clubId, (c) => beginSeasonStadium(learnPlanUplift(seasonPriceStep(world0, c))));
   const club = clubOf(world, clubId)!;
   const mates = world.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).map((c) => c.id);
   const S = strengths ?? leagueStrengths(world, mates);
@@ -118,7 +122,7 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
     if (!S.has(leagueId)) S.set(leagueId, leagueStrengths(view, view.clubs.filter((c) => c.matchplan && c.leagueId === leagueId).map((c) => c.id)));
     return S.get(leagueId)!;
   };
-  return { ...world, clubs: world.clubs.map((c, i) => (c.matchplan && (!ids || ids.has(c.id)) ? { ...c, plan: planClub(world, c.id, phase, season, strengths(view.clubs[i].leagueId)) } : c)) };
+  return { ...world, clubs: world.clubs.map((c, i) => (c.matchplan && (!ids || ids.has(c.id)) ? { ...c, plan: { ...planClub(world, c.id, phase, season, strengths(view.clubs[i].leagueId)), ...(c.plan?.season === season && c.plan.invest ? { invest: c.plan.invest } : {}) } } : c)) };
 }
 
 /**

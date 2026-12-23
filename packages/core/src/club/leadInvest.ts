@@ -17,7 +17,7 @@ import { salesSeasonT, salesSingleT, salesBusinessT, marketingImageT, marketingS
 import { stance } from '../base/index.ts';
 import { estimate, knowledgeSd } from '../base/index.ts';
 import { holderShare } from '../lead/index.ts';
-import { clubOf } from '../base/index.ts';
+import { clubOf, k22Plan } from '../base/index.ts';
 import { expectedIncome } from '../finance/index.ts';
 import { withStartPrices, expectedShopSeason } from '../arena/index.ts';
 
@@ -62,6 +62,9 @@ export function aiInvest(world: World, club: Club, b: InvestBase): ClubBusiness 
   const st = stance(club);
   const next: ClubBusiness = { ...cur, office: { ...cur.office }, shops: { ...cur.shops } };
   const freeMoney = L.oneOff > 0;
+  // K-22: neue Stufen nur, wenn der Plan sie aus dem Überschuss bezahlt (L16); vor dem ersten Plan gilt die bisherige Regel
+  const inv = k22Plan() ? club.plan?.invest : undefined;
+  const rich = !club.plan || club.plan.spare >= 0;
   // Ertragsstufen: höchstens eine Stufe nach oben, wenn sich der Schritt innerhalb der Geduld trägt; unrentable Stufen sofort zurück
   const revenueAreas: ('sales' | 'marketing' | 'fans' | 'media' | 'city' | 'online')[] = ['sales', 'marketing', 'fans', 'media', 'city', 'online'];
   for (const area of revenueAreas) {
@@ -71,7 +74,7 @@ export function aiInvest(world: World, club: Club, b: InvestBase): ClubBusiness 
     const net = (from: number, to: number) => estimate(world, club.id, 'income', `invest:${area}:${ladder[to]}`, stepGain(world, club, area, ladder[from], ladder[to], b, st.patience)) - stepCost(world, club, area, ladder[from], ladder[to]);
     let pick = i;
     if (i > 0 && net(i - 1, i) < 0) pick = i - 1; // trägt sich nicht: sofort eine Stufe zurück
-    else if (L.stage === 0 && i < ladder.length - 1 && net(i, i + 1) > 0) pick = i + 1; // Trägheit: höchstens eine Stufe nach oben
+    else if (L.stage === 0 && i < ladder.length - 1 && (inv ? inv.office.includes(area) : net(i, i + 1) > 0)) pick = i + 1; // Trägheit: höchstens eine Stufe nach oben
     const lv = ladder[pick];
     if (area === 'media') next.media = lv as ClubBusiness['media'];
     else if (area === 'city') next.shops.city = (club.fanBase >= 55 || lv === 'none' ? lv : 'none') as ClubBusiness['shops']['city'];
@@ -84,9 +87,10 @@ export function aiInvest(world: World, club: Club, b: InvestBase): ClubBusiness 
   next.office.admin = capUp(cur.office.admin, ins);
   next.security = capUp(cur.security, ins);
   // Sportstufen (E47 c, E18): mit Einmalgeld eine Stufe höher, sonst normal; nie unter normal (Langzeit-Test 03.12.2026)
-  next.travel = capUp(cur.travel, freeMoney ? 'high' : 'normal');
+  // K-22: Was einmal bezahlt ist, bleibt, solange der Plan aufgeht
+  next.travel = inv && !inv.sport && rich ? cur.travel : capUp(cur.travel, (inv ? inv.sport : freeMoney) ? 'high' : 'normal');
   const eq = ['standard', 'good', 'top'] as const;
-  const eqWant = freeMoney ? 'top' : 'good';
+  const eqWant = inv ? (inv.sport ? 'top' : rich && cur.equipment === 'top' ? 'top' : 'good') : freeMoney ? 'top' : 'good';
   const ei = eq.indexOf(cur.equipment), ew = eq.indexOf(eqWant);
   next.equipment = ew > ei ? (L.stage === 0 ? eq[ei + 1] : cur.equipment) : eq[Math.max(1, ew)];
   return next;
@@ -119,7 +123,26 @@ export function investAdvice(world: World, club: Club, b: InvestBase, area: Reve
 export function investAdviceAll(world: World, clubId: string): { area: RevenueArea; to: string; low: number; high: number }[] {
   const club = clubOf(world, clubId);
   if (!club) return [];
-  const inc = expectedIncome(world, withStartPrices(world, club));
-  const base = { tickets: inc.matchday * 0.7, sponsors: inc.sponsors, shop: expectedShopSeason(world, club), fanBase: club.fanBase, holderShare: holderShare(club) };
+  const base = investBase(world, club);
   return REVENUE_AREAS.flatMap((area) => { const a = investAdvice(world, club, base, area); return a ? [{ area, ...a }] : []; });
+}
+
+/** K-22 L16: Betriebsstufen, deren nächster Schritt sich trägt – Mehrkosten je Saison und Jahre, bis der Mehrertrag sie deckt */
+export function officeSteps(world: World, club: Club, b: InvestBase): { area: RevenueArea; cost: number; years: number }[] {
+  const patience = stance(club).patience, cur = bizOf(club);
+  return REVENUE_AREAS.flatMap((area) => {
+    const ladder = area === 'media' ? UP3.media : area === 'city' ? UP3.city : area === 'online' ? UP3.online : UP3.office;
+    const now = area === 'media' ? cur.media : area === 'city' ? cur.shops.city : area === 'online' ? cur.shops.online : cur.office[area];
+    const i = Math.max(0, ladder.indexOf(now));
+    if (i >= ladder.length - 1 || (area === 'city' && club.fanBase < 55)) return [];
+    const gain = estimate(world, club.id, 'income', `invest:${area}:${ladder[i + 1]}`, stepGain(world, club, area, ladder[i], ladder[i + 1], b, patience));
+    const cost = Math.max(0, stepCost(world, club, area, ladder[i], ladder[i + 1]));
+    return gain > cost ? [{ area, cost, years: cost / gain }] : [];
+  });
+}
+
+/** Grundlagen der Ertragsschätzung für die kommende Saison */
+export function investBase(world: World, club: Club): InvestBase {
+  const inc = expectedIncome(world, withStartPrices(world, club));
+  return { tickets: inc.matchday * 0.7, sponsors: inc.sponsors, shop: expectedShopSeason(world, club), fanBase: club.fanBase, holderShare: holderShare(club) };
 }
