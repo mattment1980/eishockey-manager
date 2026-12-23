@@ -19,7 +19,7 @@ import { holderShare } from '../lead/index.ts';
 import { replanGuide } from '../club/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { leadLog } from '../lead/index.ts';
-import { E, PLAN, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY } from '../config/economy.ts';
+import { E, PLAN, DEBT, MARKET_VALUE, BACKER, BOOKS, INVEST, AI_MONEY } from '../config/economy.ts';
 import { sampleYouthWork } from '../academy/index.ts';
 import { book, sumDetails } from '../base/index.ts';
 import { creditLine, payrollOf, frameUse, expectedIncome, expectedOtherCosts } from '../finance/index.ts';
@@ -143,7 +143,7 @@ export function beginSeasonFinances(world: World): World {
       news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.licence', text: `Lizenzauflagen der Liga für die Halle: ${list}. ${grace ? `Frist bis Saisonende ${seasonLabel(c.venue.licenceUntil ?? world.season)} – danach ${fmtK(ROOMS.LICENCE_FINE[lv] ?? 0)} Strafe je fehlender Auflage und Saison.` : `Die Frist ist abgelaufen: ${fmtK((ROOMS.LICENCE_FINE[lv] ?? 0) * short.length)} Strafe je Saison, bis alles erfüllt ist.`} Ausbau unter Verein › Ausbau.` });
     }
     // Abschlussbilanz der abgelaufenen Saison sichern, bevor das Monatsbuch geleert wird (W-09)
-    const history = closingBalance(c, isHuman(c));
+    const history = closingBalance(c);
     return {
       ...c,
       seasonGoal: goal,
@@ -186,8 +186,8 @@ function seasonOfLedger(month: string): number {
   return m >= 8 ? y : y - 1;
 }
 
-/** Abschlussbilanzen inkl. der gerade abgelaufenen Saison (Summen je Posten; Monate nur auf Wunsch) */
-function closingBalance(c: Club, withMonths: boolean): Club['finances']['history'] {
+/** Abschlussbilanzen inkl. der gerade abgelaufenen Saison (Summen je Posten und das Monatsbuch; Monate der KI nach `BOOKS`) */
+function closingBalance(c: Club): Club['finances']['history'] {
   const f = c.finances;
   const old = f.history ?? [];
   if (!f.ledger.length) return old;
@@ -195,8 +195,10 @@ function closingBalance(c: Club, withMonths: boolean): Club['finances']['history
   const items: Record<string, number> = {};
   for (const m of f.ledger) for (const [k, v] of Object.entries(m.items)) items[k] = (items[k] ?? 0) + v;
   const details = sumDetails(f.ledger);
-  const entry = { season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, items, ...(Object.keys(details).length ? { details } : {}), ...(withMonths ? { months: f.ledger } : {}) };
-  return [...old.filter((h) => h.season !== season), entry].sort((a, b) => a.season - b.season);
+  const entry = { season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, items, ...(Object.keys(details).length ? { details } : {}), months: f.ledger };
+  const all = [...old.filter((h) => h.season !== season), entry].sort((a, b) => a.season - b.season);
+  if (isHuman(c)) return all;
+  return all.map((h) => { if (!h.months || h.season > season - BOOKS.AI_MONTHS_SEASONS) return h; const { months: _, ...rest } = h; return rest; });
 }
 
 /** Einnahmen/Ausgaben eines gespielten Spiels buchen (Heimspiel: Zuschauer aus der Prognose vor dem Spiel). */
@@ -217,8 +219,8 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
       ...w,
       clubs: w.clubs.map((c) => {
         if (c.id !== fixture.home) return c;
-        let x = book(c, month, post ? 'playoffs' : 'tickets', s.report.tickets, 'games');
-        x = book(x, month, 'catering', s.report.catering);
+        let x = book(c, month, post ? 'playoffs' : 'tickets', s.report.tickets, fc.ticketsBy);
+        x = book(x, month, 'catering', s.report.catering, s.catering.by);
         if (s.report.costs) x = book(x, month, 'matchday', -s.report.costs, 'catering');
         x = book(x, month, 'arena', -arenaPerGame(w, c), 'games');
         x = book(x, month, 'gameday', -gamedayCost(fc.total, fc.derby || fc.playoffs, c));
@@ -247,8 +249,8 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     // T-11 (O-36): Ausbaugrad und Ausländer für das Saisonmittel der Nachwuchsförderung
     c = sampleYouthWork(world, c);
     const pay = payrollOf(world, c.id);
-    // Kostenarten (A-25) nur beim Manager-Verein
-    const sp = isHuman(c) ? costSplits(world, c) : {};
+    // Kostenarten (A-25) bei allen Vereinen
+    const sp = costSplits(world, c);
     let x = book(c, month, 'salaries', -pay.players / 12, sp.salaries);
     if (pay.perks) x = book(x, month, 'perks', -pay.perks / 12, sp.perks);
     x = book(x, month, 'staff', -pay.staff / 12, sp.staff);

@@ -207,7 +207,7 @@ export const ClubSchema = z.object({
     salaryBudget: z.number().int(),
     /** Monatsbuch der laufenden Saison */
     ledger: z.array(z.object({ month: z.string(), items: z.record(z.number()), details: LedgerDetailsSchema })),
-    /** Abschlussbilanzen früherer Saisons (W-09, ab Saison 2026/27): Summen je Posten; Monate nur beim Manager-Verein */
+    /** Abschlussbilanzen früherer Saisons (W-09, ab Saison 2026/27): Summen je Posten und Monatsbuch */
     history: z.array(z.object({
       season: z.number().int(),
       budget: z.number().int(),

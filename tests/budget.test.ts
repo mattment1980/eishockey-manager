@@ -173,7 +173,7 @@ describe('Wirtschaft D3: Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager
 });
 
 describe('Finanz-Historie (W-09)', () => {
-  it('Saisonstart sichert die Abschlussbilanz der Vorsaison (Summen; Monate nur beim Manager)', () => {
+  it('Saisonstart sichert die Abschlussbilanz der Vorsaison (Summen und Monatsbuch; ältere Monate behält nur der Manager)', () => {
     const w = human60();
     const me = humanClub(w)!;
     const before = w.clubs.find((c) => c.id === me.id)!.finances;
@@ -185,7 +185,13 @@ describe('Finanz-Historie (W-09)', () => {
     expect(h.balance).toBe(before.balance);
     expect(h.months?.length).toBe(before.ledger.length);
     const ai = beginSeasonFinances(w).clubs.find((c) => c.id !== me.id && c.finances.history.length)!;
-    expect(ai.finances.history.at(-1)!.months).toBeUndefined();
+    expect(ai.finances.history.at(-1)!.months?.length).toBeGreaterThan(0);
+    // ältere Saisons (BOOKS.AI_MONTHS_SEASONS): KI nur Jahressummen, Manager weiter alle Monate
+    const aged = beginSeasonFinances({ ...w, clubs: w.clubs.map((c) => { const f = [me, ai].some((x) => x.id === c.id) ? w.clubs.find((x) => x.id === c.id)!.finances : null; return f ? { ...c, finances: { ...f, history: [{ season: w.season - 3, budget: 1, salaryBudget: 1, balance: 0, items: { tickets: 5 }, months: [{ month: '2020-08', items: { tickets: 5 } }] }] } } : c; }) });
+    const first = (id: string) => aged.clubs.find((c) => c.id === id)!.finances.history[0];
+    expect(first(ai.id).months).toBeUndefined();
+    expect(first(ai.id).items.tickets).toBe(5);
+    expect(first(me.id).months?.length).toBe(1);
   });
 });
 

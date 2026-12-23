@@ -92,9 +92,15 @@ describe('A-25: GuV nach Kostenarten (Ist, Plan, Vorjahr)', () => {
     }
     expect(row('staff').parts.some((p) => p.key.startsWith('physio:') || p.key.startsWith('headCoach:'))).toBe(true);
   });
-  it('KI-Vereine buchen keine Kostenarten (Spielstand bleibt klein)', () => {
-    const ai = w.clubs.find((c) => !isHuman(c) && c.matchplan)!;
-    expect(ai.finances.ledger.some((m) => m.details)).toBe(false);
+  it('KI-Vereine buchen dieselben Kostenarten; Tickets und Catering nach Platzkategorie, Teile ergeben die Summe', () => {
+    for (const c of [me, w.clubs.find((x) => !isHuman(x) && x.matchplan)!]) {
+      const keys = new Set(c.finances.ledger.flatMap((m) => Object.keys(m.details?.tickets ?? {})));
+      for (const k of ['standing', 'seated', 'business']) expect(keys.has(k), k).toBe(true);
+      for (const m of c.finances.ledger) for (const cat of ['tickets', 'playoffs', 'catering', 'salaries', 'sponsors', 'staff']) {
+        const d = m.details?.[cat];
+        if (d) expect(Math.abs(Object.values(d).reduce((t, v) => t + v, 0) - m.items[cat]), `${m.month} ${cat}`).toBeLessThan(5);
+      }
+    }
   });
 });
 
@@ -106,6 +112,12 @@ describe('A-25: Vorjahr je Kostenart', () => {
     const me = w.clubs.find((c) => c.id === id)!;
     const h = me.finances.history.at(-1)!;
     expect(Object.keys(h.details ?? {})).toContain('staff');
+    // Monatsbuch auch bei KI-Vereinen; Dauerkarten je Platzkategorie im Monatsbuch der neuen Saison
+    const ai = w.clubs.find((c) => !isHuman(c) && c.matchplan && c.finances.history.length)!;
+    expect(ai.finances.history.at(-1)!.months!.length).toBeGreaterThan(8);
+    const sold = ai.finances.ledger.map((m) => m.details?.tickets ?? {}).reduce((t, d) => ({ ...t, ...d }), {});
+    expect(sold.seasonStanding).toBeGreaterThan(0);
+    expect(sold.seasonSeated).toBeGreaterThan(0);
     const staff = budgetOverview(w, id).rows.find((r) => r.cat === 'staff')!;
     expect(staff.prev).toBe(h.items.staff);
     expect(staff.parts.some((p) => p.prev)).toBe(true);

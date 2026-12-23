@@ -419,7 +419,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
   if (gone.size) w = { ...w, players: w.players.filter((p) => !gone.has(p.id)) };
   // P-08: Beträge nach Größe des Vereins (Umsatz der Vorsaison)
   const scale = moneyScale(club);
-  for (const e of effects) if (e.kind === 'money' && e.amount) w = bookExpense(w, clubId, e.cat, -Math.round((e.amount * scale) / 500) * 500);
+  for (const e of effects) if (e.kind === 'money' && e.amount) w = bookExpense(w, clubId, e.cat, -Math.round((e.amount * scale) / 500) * 500, 'event');
   return w;
 }
 

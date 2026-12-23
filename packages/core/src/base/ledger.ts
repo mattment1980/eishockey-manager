@@ -84,7 +84,7 @@ export const CATEGORY_HINT: Partial<Record<LedgerCategory, string>> = {
 
 /**
  * Kostenart innerhalb einer Kategorie (A-25, rein darstellend): ein Schlüssel (z. B. 'away') oder Gewichte je Schlüssel,
- * nach denen der Betrag aufgeteilt wird (z. B. Gehälter je Staff-Rolle). Nur beim Manager-Verein gespeichert.
+ * nach denen der Betrag aufgeteilt wird (z. B. Gehälter je Staff-Rolle, Tickets je Platzkategorie). Bei allen Vereinen gespeichert (T-14 S5).
  */
 export type LedgerSub = string | Record<string, number>;
 
@@ -110,7 +110,7 @@ export function book(club: Club, month: string, cat: LedgerCategory, amount: num
   let entry = ledger.find((m) => m.month === month);
   if (!entry) { entry = { month, items: {} }; ledger.push(entry); ledger.sort((a, b) => a.month.localeCompare(b.month)); }
   entry.items[cat] = (entry.items[cat] ?? 0) + amount;
-  if (sub !== undefined && club.controller?.type === 'human' && amount) {
+  if (sub !== undefined && amount) {
     const parts = typeof sub === 'string' ? { [sub]: amount } : splitAmount(amount, sub);
     const d = { ...(entry.details ?? {}) };
     const c = { ...(d[cat] ?? {}) };
@@ -135,7 +135,9 @@ export function sumDetails(months: { details?: Record<string, Record<string, num
 export const SUB_LABEL: Record<string, string> = {
   G: 'Torhüter', D: 'Verteidiger', F: 'Stürmer', players: 'Spieler', staff: 'Staff', other: 'übrige',
   release: 'Abfindungen / Vertragsauflösungen', agent: 'Beraterhonorare', severance: 'Abfindungen Staff', talks: 'Zusagen aus Gesprächen',
-  games: 'Heimspiele', season: 'Dauerkarten', test: 'Testspiele', away: 'Auswärtsspiele', camp: 'Trainingslager',
+  games: 'Heimspiele', season: 'Dauerkarten',
+  standing: 'Stehplätze', seated: 'Sitzplätze', business: 'VIP-Plätze', seasonStanding: 'Dauerkarten Stehplatz', seasonSeated: 'Dauerkarten Sitzplatz', seasonBusiness: 'Dauerkarten VIP',
+  event: 'Ereignisse und Aktionen', kiosk: 'Kioske', vip: 'VIP-Bereich', lease: 'Grundpacht', test: 'Testspiele', away: 'Auswärtsspiele', camp: 'Trainingslager',
   rent: 'Mietaufschlag Betreiber', referee: 'Schiedsrichter', fee: 'Lizenzgebühr', awayRoom: 'Strafe Gästekabine', licence: 'Strafe Lizenzauflagen',
   grant: 'fester Mäzen-Zuschuss', patron: 'Bitten an den Mäzen', corporate: 'Konzernzuschuss', donation: 'Spendenaufruf', board: 'Zuschuss des Vorstands',
   bonus: 'Boni', catering: 'Catering-Wareneinsatz', shop: 'Fanshop-Wareneinsatz und Läden',
