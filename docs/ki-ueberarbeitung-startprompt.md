@@ -1,8 +1,8 @@
 # Startprompt Chat „Überarbeitung KI: Kader- und Budgetmanagement“ – Stand 23.12.2026
 
 Du überarbeitest im Projekt Pro Hockey Manager, wie die KI-Vereine ihr **Budget planen und ihren Kader managen**.
-Matthias ist mit dem heutigen Verhalten nicht zufrieden. Ein anderer Chat macht gerade eine detaillierte Analyse; die
-bekommst du von Matthias. **Erst lesen und verstehen, dann mit Matthias das Zielbild klären – kein Code ohne sein Ja.**
+Matthias ist mit dem heutigen Verhalten nicht zufrieden. Er gibt dir zu Beginn **seine eigenen Überlegungen** mit;
+ein anderer Chat macht gerade eine detaillierte Analyse, die bekommst du später. **Erst lesen und verstehen, dann mit Matthias das Zielbild klären – kein Code ohne sein Ja.**
 
 ## 1 Einstieg und Regeln
 
@@ -50,11 +50,21 @@ O-89, O-90 (Abgänge in der Saison), O-91, O-92 (Rahmen-Ausschöpfung 78–85 %)
    Worten – Einnahmen planen → Etat → Gehaltsrahmen → Kaderbedarf → Markt (Kauf, Verlängerung, Abgabe) → laufende
    Saison → Sommer. Je Glied: Regel, Stellschrauben, Datei, bekannte Probleme (Backlog-Kennung). Am Ende: wo die
    Kette heute bricht. Vorlegen.
-2. **Analyse von Matthias einarbeiten** (kommt aus dem Analyse-Chat). Abgleich mit der Bestandsaufnahme:
+2. **Überlegungen von Matthias gegen das Ist legen** (`docs/ki-ueberarbeitung-ueberlegungen.md`: seine Punkte
+   wörtlich, darunter deine Prüfung). Je Überlegung:
+   - Welches Glied der Kette betrifft sie, und was macht der Code dort heute (Datei, Regel, Stellschraube)?
+   - Behebt sie einen Bruch aus der Bestandsaufnahme? Welche Backlog-Punkte würde sie lösen?
+   - Was ändert sich sonst noch (Folgen für andere Glieder, für die anderen Ligen, für den Manager-Verein,
+     für T-14-Kennzahlen)? Gibt es Zielkonflikte zwischen den Überlegungen?
+   - Passt sie zu den Regeln (keine Hilfsgrößen, Ursache-Wirkung, gleiche Regeln für alle Ligen, Architektur B/C)
+     und zum DEL-Vorbild?
+   - Einschätzung in einem Satz: sinnvoll / sinnvoll mit Änderung / eher nicht – mit Begründung und Beispiel.
+   Was im Code nicht eindeutig ist, als offene Frage markieren statt raten. Vorlegen und mit Matthias durchgehen.
+3. **Analyse aus dem Analyse-Chat einarbeiten** (kommt aus dem Analyse-Chat). Abgleich mit der Bestandsaufnahme:
    Was bestätigt sich, was fehlt, was widerspricht sich.
-3. **Zielbild mit Matthias** – Entscheidung für Entscheidung nach Schema, mit DEL-Bezug, wo es ihn gibt. Keine
+4. **Zielbild mit Matthias** – Entscheidung für Entscheidung nach Schema, mit DEL-Bezug, wo es ihn gibt. Keine
    Hilfsgrößen, keine Parameter nur für eine Liga.
-4. Erst danach Zuschnitt (Paket, Größe, Reihenfolge zu T-14) und Bau.
+5. Erst danach Zuschnitt (Paket, Größe, Reihenfolge zu T-14) und Bau.
 
 ## 4 Abstimmung mit T-14
 
