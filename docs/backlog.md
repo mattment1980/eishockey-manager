@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-23). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-72, B-41, A-88, O-100, T-16.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-73, B-41, A-88, O-100, T-16.
 
 ## Releases
 
@@ -210,6 +210,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **B-39** Marktpreis nur in ganzen Stärkepunkten: marketPrice und segmentOf nutzen toDisplay (rundet auf ganze Punkte) statt 0,5er Bänder mit Übergang – Stärke 11,4 kostet 56 T€, 11,6 kostet 117 T€; halbe Bänder bekommen nie eigene Angebote · S? · A? — behoben auf k22-ki (Schritt 1); wartet auf Deploy *(Claude)*
   - **B-40** Rabatte senken den Marktpreis: Treuerabatt (bis 17 %), Tausch Gehalt gegen Erfolgsprämie (10 %) und gesenkte Forderung Vereinsloser zählen in recordDeal als Abschluss unter Marktpreis und ziehen den Preis aller nach unten · S · A? — entfällt mit der Preisformel (Schritt 1 des Leitfadens, L2) *(Matthias)*
   - **O-99** Zu viel Mittelmaß und Preisverfall unten: Spieler der Stärke 9 und 10 je Welt 509 → 777 in zehn Jahren, Gehalt bei Stärke 10 von 60 auf 12,5 T€ (Mindestgehalt 12 T€). Ursachen: Bestand rutscht nach oben, Preisformel vergleicht Angebote eines Monats mit allen offenen Spielern, innerer Preis fällt unter das Mindestgehalt weiter · S? · A? — Preisformel entfällt mit Schritt 1 des Leitfadens (L2); Überschuss an Mittelmaß über Abgänge und Nachschub (L3, S1.4) *(Claude)*
+  - **I-72** Platzplan des Vorstands im Kaderplaner zeigen: Zielstärke und Budget von/bis je Platz als Vorschlag für den Manager · B? — nach der KI-Überarbeitung einordnen *(Matthias)*
   - **I-71** Geschäftsführer verbessert die Genauigkeit der ganzen Finanzplanung (Einnahmen, Kosten, Bedarf) und das ist für den Manager sichtbar; heute schätzt er schon Zuschauer und Sponsoren (KNOWLEDGE.income) · C? — nur als Idee vermerkt (Matthias 23.12.2026); nach der KI-Überarbeitung einordnen, zusammen mit I-36 *(Matthias)*
 
 ### Prio B
@@ -270,6 +271,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 | I-55 | Spielplan mit Pausen: Länderspielpause(n) und Weihnachtspause in den Ligen 1 und 2 (heute durchgehend Freitag/Sonntag, keine Lücke über 4 spielfreie Tage); danach die Schwelle für Kurz-Trainingslager (LOAD.SHORT_CAMP.FREE_DAYS) von 4 auf 6 heben | B? | M? | neu | nach P-25 konzipieren: Termine und Länge der Pausen festlegen, Wirkung auf Spielplan, Kalender und Fingerabdruck prüfen; dann FREE_DAYS auf 6 (Matthias 15.12.2026: bis dahin bleibt es bei 4 Tagen) | Matthias | P-25 |  |
 | I-61 | Gleichzeitige Strafen (beide Teams, 4 gegen 4 ohne Überzahl): in der DEL ≈ 0,6–0,8 kleine Strafen je Team mehr als Überzahl-Gelegenheiten; die Engine macht aus jeder Strafe eine Überzahl | B? |  | neu | Matthias: will ich? Dann Konzept (Strafbank, 4 gegen 4, Spielbericht, Ticker) | Matthias |  |  |
 | I-65 | Versprechen im Saisonabschluss- und Saisonstart-Gespräch mit dem Vorstand: Der Manager kann Zusagen machen (z. B. Platzierung, Jugend, Finanzen), die ein gesunkenes Vorstandsvertrauen ganz oder teilweise zurücksetzen; wird die Zusage in der folgenden Saison nicht eingehalten, gibt es Abzüge (Matthias 21.12.2026, T-14 Schicht 3 Punkt 5) – erst als Idee | B? | M? | neu | Idee Matthias; Triage nach T-14 | Matthias |  |  |
+| I-72 | Platzplan des Vorstands im Kaderplaner zeigen: Zielstärke und Budget von/bis je Platz als Vorschlag für den Manager | B? |  | neu | nach der KI-Überarbeitung einordnen | Matthias |  |  |
 | A-03 | Stadtbilder für die 26 Oberliga-Städte (bis dahin Typ-Bilder) | C | S | neu | zurückgestellt (Matthias 06.12.2026), aus P-05 genommen; Einbau, sobald Bilder da | Claude | Matthias | G-07 |
 | A-05 | Sound-Paket 2 | C | S | neu | Sounds erzeugen (zurückgestellt; Liste und Prompts erst auf Zuruf); Einbau über sound.ts | Matthias | Matthias | G-03 |
 | A-16 | Oberfläche für Taktik je Sturmreihe (Matchplan.lineTactics: Angriffs- und Abwehrform je Reihe) und Anzeige des Spielertyps im Kader/Profil | C | M | neu | Entwurf mit Matthias (Aufstellung: Auswahl je Reihe, nur beherrschte Taktiken); Engine liest das Feld schon | Claude | Matthias |  |
