@@ -34,3 +34,55 @@ Einnahmen reich zu arm: Liga 2 1,7, Liga 3 2,0. DEL-Schätzung (Etats 2013/14) h
 
 - Wirkung von Schritt 1 und 2 (Preise, Töpfe, Kontogeld nur noch als eigene Zeile) auf diese Zahlen.
 - DEL-Verteilung je Einnahmeart; die Vereinsetats sind eine Schätzung von 2013/14.
+
+## Woher die Beträge kommen (Liga 1, Startwelten 2026/7/11, je vier Vereine, Mio. € je Saison)
+
+**Matthias 23.12.2026:** Ziel A (Spitze nimmt etwa so viel ein, wie ein Titelkader kostet, rund 20 Mio.; nur Messwert, keine Grenze im Spiel). Der Mäzen zahlt nur, wenn es nötig ist.
+
+### Sponsoren
+
+Marktwert = Ligabasis 4,4 Mio. × Standort (0,76–1,35) × Vereinstyp (0,88–1,12) × Fanbasis × Erfolg der letzten drei Saisons (0,83–1,18) × Image × Sponsorenarbeit. Verteilt auf neun Flächen (Brust 27 %, Business-Club 17,5 %, Bande 15 %, Hallenname 12 %, Eisfläche 9 %, vier weitere je 4,5–5 %). Darauf: Partnertyp (0,95–1,25), Stimmung (0,85–1,15), Zufall ±10 %, bestes von zwei bis vier Angeboten, Treueaufschlag bei Verlängerung (bis +20 %), Verhandlung. Dazu Erfolgsboni. Zuschauerzahl und Hallengröße gehen nicht in den Marktwert ein.
+
+| | reich | arm | Verhältnis |
+|---|---|---|---|
+| Standort | 1,3 | 1,1 | 1,20 |
+| Vereinstyp | 1,1 | 0,9 | 1,14 |
+| Fanbasis, Image, Arbeit | | | 1,11 |
+| Marktwert | 6,9 | 4,5 | 1,55 |
+| Einnahme mit Boni | 8,5 | 4,7 | 1,80 |
+
+**Erfolg zählt doppelt:** dauerhaft im Marktwert und noch einmal als Bonus. In der Startwelt steht der Faktor bei allen auf 1, danach wächst er oben – daher der Anstieg der Sponsoren an der Spitze.
+
+### Zuschauer
+
+Nachfrage = Potenzial der Stadt (5.800–15.000) × Liga × Fanbasis × Preis, Tabelle, Gegner, Termin, Stimmung. Die Halle begrenzt. Preis = üblicher Preis (16 / 25 / 62 €) × Vereinstyp (0,86–1,14) × Komfort.
+
+| | reich | arm | Verhältnis |
+|---|---|---|---|
+| Zuschauer je Spiel | 8.700 | 4.700 | 1,86 |
+| Einnahme je Zuschauer (Ticket und Catering) | 30,6 € | 23,3 € | 1,32 |
+| Stehplatz | 1,9 | 1,0 | 1,9 |
+| Sitzplatz | 2,8 | 1,0 | 2,7 |
+| Business | 1,0 | 0,3 | 3,6 |
+| Catering netto | 1,15 | 0,5 | 2,4 |
+| Fanshop netto | 0,14 | 0,11 | 1,3 |
+| **Hauptrunde gesamt** | **7,0** | **2,9** | **2,4** |
+| **Playoffs netto (Plan)** | **1,2** (4,1 Heimspiele) | **0,06** (0,4) | 22 |
+
+Auslastung oben und unten fast gleich (78 / 75 %).
+
+### Übrige Kosten in absoluten Zahlen
+
+| | reich | arm | Verhältnis |
+|---|---|---|---|
+| Halle, Spieltag, Sicherheit | 1,22 | 0,62 | 2,0 |
+| Nachwuchs | 0,89 | 0,57 | 1,6 |
+| Geschäftsstelle, Marketing, Vertrieb, Fans, Medien | 0,80 | 0,64 | 1,2 |
+| Lizenz, Schiedsrichter | 0,71 | 0,71 | 1,0 |
+| Reisen, Medizin, Ereignisse | 0,40 | 0,33 | 1,2 |
+| Unterhalt der Anlagen | 0,28 | 0,15 | 1,9 |
+| Ausrüstung, Ticketgebühren | 0,28 | 0,13 | 2,1 |
+| **Summe Startwelt** | **4,6** | **3,1** | **1,5** |
+| Mittel über zehn Jahre (mit Wareneinsatz) | 7,4 | 4,0 | 1,8 |
+
+Reiche geben absolut deutlich mehr aus. Der sinkende Anteil kommt aus den Einnahmen; die Fixkosten sind kein eigener Hebel.
