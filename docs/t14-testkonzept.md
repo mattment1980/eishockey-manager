@@ -813,7 +813,9 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 
 ---
 
-## Schicht 5 – Kader und Markt (geplant)
+## Schicht 5 – Kader und Markt (läuft seit 23.12.2026)
+
+Abdeckungsliste (Entwurf, Entscheidungen E1–E12 offen; ersetzt nach der Gegenprüfung die Richtwerte in Abschnitt 2): `docs/t14-daten/abdeckung-schicht5.md`.
 
 ### 1 Fragen
 
