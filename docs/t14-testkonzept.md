@@ -809,6 +809,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 - **E4.24** (Matthias 22.12.2026): **Prämientabelle:** gemessene, geglättete Werte aus Lauf 1 eingetragen (Titel 30 / 19 / 12 / 9 %, Finale 46 / 36 / 24 / 21 %, Playoffs 95 / 90 / 85 / 85 %). Spielen mehrere Staffeln um einen Titel, wird die Titel- und Finalchance **durch die Zahl der Staffeln geteilt** (eine Regel für alle Ligen, keine eigene Tabelle für Liga 3); die Playoff-Chance bleibt. Aufstiegschance der Klauseln 18 / 7 / 3 % (E4.18). `CALC.PLAYOFF_REACH` folgt nach dem Bestätigungslauf (Lauf 1: mehr Playoff-Heimspiele als geplant). Nach Schicht 5 nachziehen.
 - **E4.25** (Matthias 22.12.2026): **Saisonbilanz:** Wer das Saisonziel um genau eine Stufe verfehlt, verliert **3 statt 7** Punkte Vertrauen (`BOARD.NEAR_MISS`); ab zwei Stufen und bei einem Abstieg bleibt es beim vollen Abzug. Anlass: Jobgefahr 15 / 26 / 30 % nach den strengeren Saisonzielen (Lauf 2), gerechnet danach 14 / 25 / 28–29 %. Im nächsten Welt-Lauf nachmessen.
 - **E4.26** (Matthias 22.12.2026): **Band A11 Liga 3:** „Hauptrunden-Erster wird Meister“ **30–60 %** (vorher 10–40 % aus der DEL2). Liga 3 hat zwei Staffeln und damit zwei Erste; gemessen im Schnitt der fünf Stände 47 %.
+- **E4.27** (Matthias 22.12.2026): **Playoff-Einnahmen im Etat der KI** (`CALC.PLAYOFF_REACH`) werden erst in **Schicht 6** nachgezogen, nicht in Schicht 4 (Abweichung von E4.18). Gemessen in Lauf 2: 0,75 / 0,84 / 0,65 / 0,61 (heute 0,63 / 0,68 / 0,53 / 0,45); Plan je Verein 541 / 225 / 136 T€ gegen Ist 639 / 284 / 159 T€. Grund: ändert die Wirtschaft, Liga 3 liegt beim Verlust an der Grenze (51 %, Ziel höchstens 50). → A-84
 
 ---
 
@@ -832,6 +833,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
    - Förderspieler zählen bei beiden Vereinen (A-46, Entscheidung zu Beginn);
    - vereinslose junge Deutsche (O-47).
 5. **Staff-Markt:** Preise, falls die Staff-Skala in Schicht 3 geändert wurde (O-61).
+6. **Nachmessen aus Schicht 4 (erster Welt-Lauf):** Jobgefahr nach E4.25 (Ziel 10–25 %, Lauf 2 vorher 15 / 26 / 30 %), gekippte Vereine ohne neue Krise in Liga 3 (51 %, Ziel ab 70). Nach der Änderung an den Gehaltsrahmen: Playoff-Überraschungen (A8), Titelchance und Prämientabelle (A27), Scorer-Spitze (A15).
 
 ### 2 Kennzahlen (Richtwerte)
 
@@ -908,6 +910,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 7. **Neugründungen in Liga 3:** Laufen sie mindestens 3 Jahre ohne große Probleme (O-32)?
 8. **Nachwuchsspieler im Kader (O-89, Matthias 22.12.2026):** Wie viele hat jeder Verein, vor allem Absteiger? Ursachen: Staffkosten nach dem Abstieg, Abgänge, `SQUAD.SLOT_RESERVE`.
 9. **Wirtschaft und Krisen (E3.57, Matthias 22.12.2026):** Liga 1 soll wirtschaftlich etwas schwieriger werden (Überschuss in Lauf 4 5,4 %, Ziel 1–3 %). Danach nachmessen: Hängen Krisen auch in Liga 1 am Wirtschaften (Lauf 4: vorher in einer Eskalationsstufe 3 gegen 1 %, Liga 2 38 gegen 7 %, Liga 3 62 gegen 29 %)? Kippende Vereine je Liga 1–2? Warum sind Krisenvereine schon vorher klamm?
+10. **Playoff-Einnahmen im Etat (A-84, E4.27):** `CALC.PLAYOFF_REACH` auf die gemessenen Werte setzen und die Wirkung auf Überschuss und Verluste messen.
 
 ### 2 Kennzahlen (Richtwerte)
 
