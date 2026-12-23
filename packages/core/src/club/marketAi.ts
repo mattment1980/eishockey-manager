@@ -9,34 +9,31 @@ import { placeOf } from '../arena/index.ts';
 import { leadPoints } from './leadPoints.ts';
 import { addDays, daysBetween, hash01, monthKey, formatDate } from '../base/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
-import { overall, toDisplay } from '../base/index.ts';
-import { NO_PERKS } from '@ehm/schema';
-import { troublemakers } from '../team/index.ts';
-import { p12On } from '../base/index.ts';
-import type { Club, News, Offer, Player, Terms, World } from '@ehm/schema';
+import { overall } from '../base/index.ts';
+import type { News, Offer, Player, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from '../market/index.ts';
-import { credibilityOf, expectedRole, marketSalary, offerUtility, homegrownDiscount, reservation, strengthPayFactor, successChance } from '../market/index.ts';
+import { credibilityOf, marketSalary, offerUtility, reservation, successChance } from '../market/index.ts';
 import { aiPerceived } from '../people/index.ts';
-import { TARGET, SALARY, PROMISE_MORALE } from '../config/market.ts';
+import { TARGET, PROMISE_MORALE } from '../config/market.ts';
 import { MORALE } from '../config/chemistry.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../finance/index.ts';
 import { salaryMarketMonth } from '../market/index.ts';
 import { aiRescueMonth, reserveOf } from './rescue.ts';
 import { payrollFor } from './restructuring.ts';
-import { AGENTS } from '../config/agents.ts';
-import { TROUBLE_RELEASE } from '../config/board.ts';
-import { protectedTop } from './troubleRelease.ts';
 import { aiCostCuts } from './marketRelease.ts';
 import { aiSurplusSpend } from './businessSurplus.ts';
 import { mondayOf } from '../base/index.ts';
 import { leadMonth } from './leadEscalation.ts';
 import { horizonValue } from '../lead/index.ts';
-import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, squadTarget, wantsRelegationClause, type Guide } from '../lead/index.ts';
+import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, squadTarget } from '../lead/index.ts';
 import { FINE, SQUAD } from '../config/lead.ts';
 import { loanSalaryShare } from '../base/index.ts';
-import { k22Prices, probe } from '../base/index.ts';
+import { k22Plan, k22Prices, probe } from '../base/index.ts';
+import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
+import { planPoints } from './clubPlan.ts';
+import { planRound } from './planMarket.ts';
 import { expectedFrameNext, payrollOf } from '../finance/index.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
@@ -70,62 +67,9 @@ function decide(world: World): World {
 
 export { TARGET };
 
-/** Abstiegsgefahr: ab Februar auf einem der letzten Plätze einer Liga mit Abstieg */
 /** T-10 Mess-Code: Grund einer Antwort für das Entscheidungsprotokoll – bei „invalid“/„blocked“ mit Ursache (ohne Spielername) und Zeitpunkt */
 const offerReason = (r: { kind: string; text?: string }, p: Player, inSeason: boolean): string =>
   r.kind === 'invalid' || r.kind === 'blocked' ? `${r.kind}: ${(r.text ?? '').replace(`${p.lastName} `, '').replace(/^Nicht möglich: /, '').replace(/\.$/, '')} (${inSeason ? 'Saison' : 'Planung'})` : r.kind;
-
-export function relegationDanger(world: World, clubId: string): boolean {
-  const comp = compOf(world, clubId);
-  if (!comp || !world.leagues.some((l) => l.level > levelOfClub(world, clubId))) return false;
-  if (world.date < `${world.season + 1}-${String(SALARY.DANGER_FROM_MONTH).padStart(2, '0')}-01`) return false;
-  const place = placeOf(world, clubId);
-  const n = world.clubs.filter((c) => c.leagueId === clubOf(world, clubId)!.leagueId).length;
-  return place !== null && place > n - SALARY.DANGER_PLACES;
-}
-
-/** Braucht ein neuer Vertrag einen Ligavertrag? Liga 1: Spieler über Zweitliga-Niveau; in Abstiegsgefahr: alle */
-export function needsLeagueClause(world: World, p: Player, clubId: string): boolean {
-  if (relegationDanger(world, clubId)) return true;
-  if (levelOfClub(world, clubId) !== 1) return false;
-  return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p) >= SALARY.LEAGUE_CLAUSE_FROM;
-}
-
-/**
- * Klausel „weniger Gehalt bei Abstieg“ der KI (E3.45 B) nach der Leitlinie Absicherung. Nur mit einer spielenden Liga darunter (sonst enden bei
- * Abstieg alle Verträge) und solange die Liga der nächsten Saison offen ist.
- */
-function relegationCutOf(world: World, club: Club, g: Guide): number {
-  const level = levelOfClub(world, club.id);
-  if (!world.leagues.some((l) => l.playable && l.level > level) || nextLeagueOf(world, club.id).level !== level) return 0;
-  return SQUAD.RELEGATION_CUT[g.hedge];
-}
-
-export function standardTerms(world: World, p: Player, club: Club, factor: number, g?: Guide, forNext = false): Terms {
-  const age = marketAge(p.birthDate, world.date);
-  const imp = isImportDE(p);
-  // P-09 E12/E13: Laufzeit und Klauseln nach den Leitlinien Zeithorizont und Absicherung (statt Altersregel und Reserve)
-  const survival = club.seasonGoal === 'survival' || relegationDanger(world, club.id);
-  const years = g ? contractYears(world, p, club.id, g) : age >= 31 || club.finances.balance < reserveOf(club) ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2;
-  const survives = years > 1 || forNext; // reicht der Vertrag über den nächsten Saisonwechsel?
-  return {
-    // Angebot nach Marktpreis (Stärke × Preis-Index), nicht nach Liga (Entscheidung Matthias 30.11.2026)
-    // Eigengewächse bleiben beim Ausbildungsverein günstiger (HOMEGROWN_DISCOUNT)
-    salary: Math.round((marketSalary(world, p) * factor * (1 - homegrownDiscount(world, p, club.id))) / 500) * 500,
-    // P-08: Vereine ohne Polster (Kontostand unter der Reserve) schließen nur Einjahresverträge – so passt sich das Personal schneller an
-    years,
-    role: expectedRole(world, p),
-    perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { ...NO_PERKS, car: hash01(`auto:${p.id}`) < 0.4 ? 1 : 0 },
-    bonus: { perPoint: 0, playoffs: 0 },
-    // Üblich in Ligen mit Abstieg: Gehalt sinkt bei Abstieg, steigt bei Aufstieg (Gehaltsniveau der Ligen ist sehr verschieden)
-    // Ligavertrag (Entscheidung Matthias 30.11.2026): in Liga 1 für Spieler über Zweitliga-Niveau, in Abstiegsgefahr für alle neuen Verträge
-    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: g ? wantsRelegationClause(club, g, survival) : club.profile === 'promoted', league: needsLeagueClause(world, p, club.id) ? levelOfClub(world, club.id) : null, promotionRaise: 0, relegationCut: g && survives ? relegationCutOf(world, club, g) : 0 },
-    promises: [],
-  };
-}
-
-/** Unruhestifter, deren Vertrag die KI nicht verlängert (die geschützten Besten ausgenommen) */
-const unwanted = (w: World, clubId: string): string[] => { const top = protectedTop(w, clubId); return troublemakers(w, clubId).map((x) => x.p.id).filter((id) => !top.has(id)); };
 
 /** Wöchentliche KI-Marktrunde: eigene Spieler verlängern, Lücken für die nächste Saison füllen, nachbessern. */
 function aiRound(world: World): World {
@@ -138,13 +82,15 @@ function aiRound(world: World): World {
     // P-09 E14: Vorplanung der nächsten Saison ab dem gezogenen Planungspunkt des Vereins (alt: fest ab 1. November)
     const nextSeasonPhase = prePlanning(w, club);
     const forSeason = nextSeasonPhase ? season + 1 : season;
+    // K-22: Der Kaderplan füllt den Kader; in der laufenden Saison bleiben danach nur Mindestbesetzung und Anträge
+    const planned = k22Plan() && club.plan?.season === forSeason;
+    if (planned) {
+      w = planRound(w, club.id, forSeason);
+      if (forSeason > season) continue;
+    }
     const roster = w.players.filter((p) =>
       forSeason === season ? contractedTo(p, club.id) && !p.loan : (contractedTo(p, club.id) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === club.id);
     const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
-    // B-12 Vorvertrag: in der Vorplanung bietet die KI Vereinslosen „ab nächster Saison“ – sofort nur bei einer Lücke unter der
-    // Mindestbesetzung der laufenden Saison (Entscheidung des Vereins, Matthias 11.12.2026)
-    const nowCount = (g: 'F' | 'D' | 'G') => w.players.filter((x) => contractedTo(x, club.id) && !x.loan && group(x.position) === g).length;
-    const startOf = (p: Player, t: Terms): Terms => (forSeason > season && !p.contract ? { ...t, fromNext: nowCount(group(p.position) as 'F' | 'D' | 'G') >= AI_MONEY.CUT_KEEP[group(p.position) as 'F' | 'D' | 'G'] } : t);
     const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length + myOpen.filter((o) => group(byId.get(o.playerId)!.position) === g).length;
     const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)
       + myOpen.reduce((s, o) => s + contractCost(o.terms), 0)
@@ -186,23 +132,13 @@ function aiRound(world: World): World {
     const maxRaises = SQUAD.RAISES[gd.pay];
 
     // Nachbessern, wenn ein anderer Verein vorne liegt
-    for (const o of myOpen) {
+    if (!planned) for (const o of myOpen) {
       const p = playerIndex(w).get(o.playerId)!;
       if (o.raises >= maxRaises || tendency(w, p, club.id).code !== 'behind') continue;
       const raise = Math.round((o.terms.salary * 0.07) / 500) * 500;
       if (raise > budget) continue;
       budget -= raise;
-      const terms = { ...o.terms, salary: o.terms.salary + raise };
-      const market = { ...w.market, offers: w.market.offers.map((x) => (x.id === o.id ? { ...x, terms, raises: x.raises + 1, date: w.date } : x)) };
-      w = { ...w, market };
-      const humanOffer = w.market.offers.find((x) => x.playerId === p.id && x.status === 'open' && isHuman(clubOf(w, x.clubId)));
-      if (humanOffer) {
-        // Fenster nur, wenn das Angebot des Managers danach nicht mehr klar vorne liegt (Matthias 01.12.2026)
-        const code = tendency(w, p, humanOffer.clubId).code;
-        const threat = code === 'behind' || code === 'close';
-        const text = `${club.name} bessert das Angebot für ${p.firstName} ${p.lastName} nach.${code === 'behind' ? ' Euer Angebot liegt nicht mehr vorne.' : code === 'close' ? ' Es wird eng.' : ''}`;
-        w = { ...w, market: marketNews(w.market, { date: w.date, text, kind: 'offer', mine: true, topic: threat ? 'market.raise.threat' : 'market.raise' }) };
-      }
+      w = raiseOffer(w, club, o.id, raise);
     }
 
     // K-18 4a/4h: Zielbestand junger Deutscher für die geplante Saison (Aufsteiger nach den Regeln der neuen Liga) und Pflichtwert
@@ -216,7 +152,6 @@ function aiRound(world: World): World {
 
     // Lücken füllen (Marktliste einmal je Verein; submitOffer prüft Verfügbarkeit ohnehin erneut)
     let pool: Player[] | null = null;
-    let trouble: Set<string> | null = null;
     let added = 0;
     const signedNow = { F: 0, D: 0, G: 0 };
     const minOpen = () => (['G', 'D', 'F'] as const).reduce((t, x) => t + Math.max(0, AI_MONEY.CUT_KEEP[x] - count(x) - signedNow[x]), 0);
@@ -226,6 +161,7 @@ function aiRound(world: World): World {
       let missing = (budget <= 0 ? AI_MONEY.CUT_KEEP[g] : tgt[g]) - count(g);
       // P-09 E40h: unter der Mindestbesetzung Ersatz ohne Antrag (Vertrag bis Saisonende); Antrag „Ersatz“ für lange Ausfälle
       const belowMin = AI_MONEY.CUT_KEEP[g] - count(g) > 0 && (inSeason || !SQUAD.FRAME_FOR_MIN);
+      if (planned) missing = Math.min(missing, Math.max(0, AI_MONEY.CUT_KEEP[g] - count(g)));
       const repl = inSeason && outGroups.includes(g) && request > 0;
       if (repl) missing = Math.max(missing, 1);
       // Vereine mit freiem Gehaltsrahmen rüsten in der Kaderplanung auf: ein deutlich besserer Spieler als ihr schwächster
@@ -243,20 +179,11 @@ function aiRound(world: World): World {
       upgrades = Math.min(upgrades, fits);
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
-      trouble ??= new Set(p12On() && TROUBLE_RELEASE.NO_RENEWAL ? unwanted(w, club.id) : []);
-      // eigene offene Angebote und Gehaltsfaktor einmal je Gruppe statt je Kandidat nachschlagen
-      const mine = new Set(w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open').map((o) => o.playerId));
+      const can = offerable(w, club, forSeason);
       const pay = payFactorOf(w, club.id);
       const imports = roster.filter(isImportDE).length + myOpen.filter((o) => isImportDE(byId.get(o.playerId)!)).length;
       const candidates = pool
-        .filter((p) => group(p.position) === g && !mine.has(p.id))
-        .filter((p) => (forSeason === season ? !p.contract : true))
-        // B-12: Transfersperre (Konto unter der Kreditlinie) – nur eigene Spieler verlängern (wie checkLimits), keine Fehlversuche
-        .filter((p) => !club.finances.frozen || contractedTo(p, club.id))
-        // P-12 b7: Unruhestifter (was der Staff sieht) werden nicht verlängert
-        .filter((p) => !trouble?.has(p.id))
-        // Z-5: Spieler im Tryout bei einem Manager-Verein fallen der Liga nur gelegentlich auf (je Woche)
-        .filter((p) => !p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE)
+        .filter((p) => group(p.position) === g && can(p))
         .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)
         // Z-4: fremde Spieler sieht die KI unscharf (Sportdirektor verkleinert den Fehler) – Fehlkäufe sind möglich
         .map((p) => ({ p, seen: aiPerceived(w, club.id, p) }))
@@ -289,7 +216,7 @@ function aiRound(world: World): World {
         }
         // Antrag und Ersatz in der Saison: nur Verträge bis Saisonende
         if (inSeason) terms = { ...terms, years: 1 };
-        terms = startOf(p, terms);
+        terms = startOf(w, club.id, forSeason, p, terms);
         // K-18 Stufe 2 (5a): Ausbildungsentschädigung zählt je Vertragsjahr zu den Kosten des Angebots
         const cost = contractCost(terms) + Math.round(feeFor(w, p, club.id, forSeason) / Math.max(1, terms.years));
         const viaRequest = inSeason && request > 0 && cost > budget && cost - Math.max(0, budget) <= request;
@@ -371,7 +298,7 @@ export function checkContractPromises(world: World): World {
 /** Markt-Fortschritt bis zum neuen Datum (aufgerufen nach jedem Spieltag). */
 export function marketTick(world: World, prevDate: string): World {
   world = leadPoints(world, (id) => { const p = payrollOf(world, id); return p.players + p.perks + p.staff; });
-  let w = world;
+  let w = planPoints(world);
   // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
   if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
@@ -385,7 +312,7 @@ export function marketTick(world: World, prevDate: string): World {
  */
 export function marketDay(world: World, prevDate: string): World {
   world = leadPoints(world, (id) => { const p = payrollOf(world, id); return p.players + p.perks + p.staff; });
-  let w = world;
+  let w = planPoints(world);
   if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
   if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
   return decide(w);

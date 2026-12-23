@@ -13,8 +13,8 @@ import { LEAD } from '../config/lead.ts';
 import { stressTest } from '../lead/index.ts';
 import { bestRanks, finalGoals, goalOfRank } from '../lead/index.ts';
 import { planDates } from '../lead/index.ts';
-import { estimate } from '../base/index.ts';
-import { aiInvest } from '../club/index.ts';
+import { estimate, k22Plan } from '../base/index.ts';
+import { aiInvest, planClubs } from '../club/index.ts';
 import { holderShare } from '../lead/index.ts';
 import { replanGuide } from '../club/index.ts';
 import { successBonusValue } from '../market/index.ts';
@@ -162,8 +162,14 @@ export function beginSeasonFinances(world: World): World {
       },
     };
   });
+  // K-22: Finanz- und Kaderplan der neuen Saison; sein Rahmen ersetzt die bisherige Rahmenrechnung
+  const withPlan = !k22Plan() ? clubs : planClubs({ ...world, clubs }, 2, world.season).clubs.map((c) => {
+    if (!playing(c) || !c.plan) return c;
+    const frame = Math.round(c.plan.frame / 10_000) * 10_000;
+    return { ...c, finances: { ...c.finances, budget: Math.round(c.finances.budget + (frame - c.finances.salaryBudget) * (1 + COSTS.SOCIAL)), salaryBudget: frame } };
+  });
   // P-09 E14/E12: Planungstermine der Saison ziehen und Leitlinien zur Sommerplanung setzen (KI)
-  const planned0 = clubs.map((c) => (c.lead && c.lead.season === world.season && !c.lead.dates
+  const planned0 = withPlan.map((c) => (c.lead && c.lead.season === world.season && !c.lead.dates
     ? replanGuideAi(world, { ...c, lead: { ...c.lead, dates: planDates(c, world.season, c.seasonGoal === 'survival') } }) : c));
   // O-36: Nachwuchsförderung der Liga für die Vorsaison buchen (Auszahlung als Einnahme, Abgabe je Ausländer bei Lizenz/Verband)
   const month = world.date.slice(0, 7);

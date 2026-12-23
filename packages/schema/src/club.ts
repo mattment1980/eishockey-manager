@@ -116,6 +116,8 @@ export const ClubPlanSchema = z.object({
   }),
   /** Spielerbudget (Gehälter ohne Nebenleistungen), davon nur für Verträge bis Saisonende (L13, L14) */
   players: z.number(), oneYear: z.number(),
+  /** Gehaltsrahmen: Spielerbudget mit Nebenleistungen plus Personal */
+  frame: z.number(),
   slots: z.array(PlanSlotSchema),
   /** nach dem Platzplan übrig (Mitte der Spannen), negativ = nur mit Plätzen unter der Mitte bezahlbar */
   spare: z.number(),

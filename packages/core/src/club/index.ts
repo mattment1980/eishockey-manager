@@ -14,7 +14,8 @@ export { emergencyRelease, forcedReleaseFee, relegationRelease, stageOf, summerS
 export { aiInvest, investAdviceAll } from './leadInvest.ts';
 export { replanGuide } from './leadPoints.ts';
 export { calcSpread, marketTrendWords, perceivedDemand } from './leadView.ts';
-export { checkContractPromises, marketAdvance, marketDay, relegationDanger, standardTerms } from './marketAi.ts';
+export { checkContractPromises, marketAdvance, marketDay } from './marketAi.ts';
+export { relegationDanger, standardTerms } from './terms.ts';
 export { monthsLeft, releaseFee, releasePlayer } from './marketRelease.ts';
 export { aiCoverMinimum, mayReleaseAuto } from './squadMinimum.ts';
 export { askWaiver, crisisWaiver, reserveOf, savingsProgram } from './rescue.ts';
@@ -27,4 +28,4 @@ export { aiVenueSummer, aiVenueWishes } from './venueAi.ts';
 export { aiGroundsClub, aiGroundsSummer } from './groundsAi.ts';
 export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase, coachSkill, leagueCoachSkill } from './coachChange.ts';
 export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRelease.ts';
-export { nextLeagueWorld, planClub, signedFor } from './clubPlan.ts';
+export { planClub, planClubs } from './clubPlan.ts';

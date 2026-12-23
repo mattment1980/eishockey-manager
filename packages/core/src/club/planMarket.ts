@@ -1,0 +1,124 @@
+/**
+ * Der Markt führt den Kaderplan aus (K-22 Schritt 2, L7, L8, L11): Gerüst zuerst, dann Breite, dann Ergänzung.
+ *  - Angebot ist die Forderung des Spielers, wenn sie in die Spanne des Platzes und ins Budget passt
+ *  - alle anderen offenen Plätze behalten immer mindestens ihr „von“
+ *  - im Wettbewerb bessert der Verein bis „bis“ nach, für Gerüstplätze auch darüber – die übrigen Plätze schrumpfen dann
+ *  - nach jedem Angebot werden Rest und offene Plätze neu gerechnet
+ *  - Mehrjahresverträge nur aus dauerhaft tragbarem Geld (ohne `oneYear`)
+ */
+import type { Club, PlanSlot, Player, World } from '@ehm/schema';
+import { AI_MONEY } from '../config/economy.ts';
+import { SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
+import { SQUAD } from '../config/lead.ts';
+import { YOUNG } from '../config/young.ts';
+import {
+  clubOf, contractedTo, group, hash01, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, overall, payFactorOf, playerIndex, probe, rulesOfFor, updateClub,
+} from '../base/index.ts';
+import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, slotValue, submitOffer, tendency, youngNeed } from '../market/index.ts';
+import { assignSlots, balanceSlots, contractYears, emptySlots, horizonValue, leagueBest, slotCost, slotGroup } from '../lead/index.ts';
+import { aiPerceived } from '../people/index.ts';
+import { payrollFor } from './restructuring.ts';
+import { signedFor } from './clubPlan.ts';
+import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
+
+type Committed = { p: Player; salary: number; long: boolean };
+const tierOf = (s: PlanSlot) => SP.TIER[s.line as PlanLine];
+
+/** Stand des Plans: Verträge und offene Angebote auf die Plätze gesetzt, offene Plätze neu bemessen, Restgeld */
+function standing(w: World, club: Club, forSeason: number) {
+  const plan = club.plan!;
+  const byId = playerIndex(w);
+  const offers = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
+  const have: Committed[] = [
+    ...signedFor(w, club.id, forSeason).map((x) => ({ ...x, long: (x.p.nextContract && forSeason > w.season ? x.p.nextContract : x.p.contract!).untilSeason > forSeason })),
+    ...offers.map((o) => ({ p: byId.get(o.playerId)!, salary: o.terms.salary, long: o.terms.years > 1 })),
+  ];
+  const spent = have.reduce((t, x) => t + x.salary, 0);
+  let left = plan.players - spent;
+  // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
+  const rs = club.finances.restructuring;
+  if (rs && rs.season === forSeason) left = Math.min(left, rs.target - payrollFor(w, club.id, forSeason) - offers.reduce((t, o) => t + o.terms.salary, 0));
+  const rating = new Map(have.map((x) => [x.p.id, overall(x.p) / 10]));
+  const best = leagueBest(w, w.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).map((c) => c.id));
+  const placed = assignSlots(emptySlots(w, club, plan.strength), have).slots;
+  const at = (save: boolean) => balanceSlots(w, placed, plan.strength, (id) => rating.get(id) ?? 0, best, save).slots;
+  let slots = at(false);
+  const openFrom = (xs: PlanSlot[]) => slotCost(xs.filter((s) => !s.playerId), 'from');
+  if (openFrom(slots) > left) slots = at(true);
+  return { have, offers, left, slots, openFrom: openFrom(slots), longLeft: plan.players - plan.oneYear - have.reduce((t, x) => t + (x.long ? x.salary : 0), 0) };
+}
+
+export function planRound(world: World, clubId: string, forSeason: number): World {
+  let w = world;
+  const club = clubOf(w, clubId)!;
+  const plan = club.plan!, gd = club.lead!.guide, inSeason = forSeason === w.season;
+  const rules = rulesOfFor(w, clubId, forSeason);
+  const maxContract = plan.players * SQUAD.MAX_CONTRACT[gd.hedge];
+  // Eskalation (P-09): ab Stufe 1 nur bis zur Mindestbesetzung
+  const capped = club.lead!.stage >= 1 || club.finances.frozen;
+
+  // 1. Nachbessern, wenn ein anderer Verein vorne liegt
+  for (const o of w.market.offers.filter((x) => x.clubId === clubId && x.status === 'open')) {
+    const p = playerIndex(w).get(o.playerId)!;
+    if (tendency(w, p, clubId).code !== 'behind') continue;
+    const s = standing(w, club, forSeason);
+    const slot = s.slots.find((x) => x.playerId === p.id);
+    const raise = Math.max(500, Math.round((o.terms.salary * SP.RAISE) / 500) * 500);
+    if (!slot || o.terms.salary + raise > maxContract || raise > s.left - s.openFrom) continue;
+    if (tierOf(slot) > 1 && o.terms.salary + raise > slot.to) continue;
+    w = raiseOffer(w, club, o.id, raise);
+  }
+
+  // 2. Offene Plätze füllen
+  const can = offerable(w, club, forSeason);
+  const level = forSeason > w.season ? nextLeagueOf(w, clubId).level : levelOfClub(w, clubId);
+  const nation = homeNation(w, clubId), pay = payFactorOf(w, clubId);
+  let pool: { p: Player; seen: number }[] | null = null;
+  const tries = new Map<string, number>(), failed = new Set<string>();
+  for (let n = 0; n < SP.OFFERS_WEEK; n++) {
+    const s = standing(w, club, forSeason);
+    const count = (g: string) => s.have.filter((x) => group(x.p.position) === g).length;
+    const open = s.slots.filter((x) => !x.playerId && !(capped && count(slotGroup(x.line)) >= AI_MONEY.CUT_KEEP[slotGroup(x.line)]));
+    // Phase I Gerüst, II Breite, III Ergänzung; steht eine Stufe, darf die nächste beginnen
+    const reach = Math.max(plan.phase, ...open.length ? [Math.min(...open.map(tierOf))] : [3]);
+    const slot = open.filter((x) => tierOf(x) <= reach && (tries.get(x.id) ?? 0) < SP.TRIES).sort((a, b) => tierOf(a) - tierOf(b) || b.q - a.q)[0];
+    if (!slot || s.have.length >= Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster)) break;
+    pool ??= marketPlayers(w, clubId).filter(can).map((p) => ({ p, seen: aiPerceived(w, clubId, p) }));
+    const g = slotGroup(slot.line);
+    const limit = Math.min(slot.to, maxContract, s.left - (s.openFrom - slot.from));
+    const imports = s.have.filter((x) => isImportDE(x.p)).length;
+    const need = youngNeed(s.have.map((x) => x.p), rules.young, level, forSeason, nation);
+    const yValue = rules.young && need.open > 0 ? slotValue(w, club, level, playerIndex(w)) : 0;
+    const years = (p: Player) => contractYears(w, p, clubId, gd);
+    const taken = new Set(s.have.map((x) => x.p.id));
+    const cands = pool.filter(({ p }) => group(p.position) === g && !taken.has(p.id) && !failed.has(p.id) && (!isImportDE(p) || imports < rules.importSlotsRoster))
+      .map(({ p, seen }) => {
+        let terms = standardTerms(w, p, club, 1, gd, !inSeason);
+        if (terms.years > 1 && terms.salary > s.longLeft) terms = { ...terms, years: 1 };
+        const cost = terms.salary + Math.round(feeFor(w, p, clubId, forSeason) / Math.max(1, terms.years));
+        return { p, seen, terms, cost };
+      }).filter((x) => x.cost <= limit);
+    // Solange noch Zeit ist, wartet der Verein auf einen Spieler, der zum Platz passt; in Phase III nimmt er den besten bezahlbaren
+    const fitting = cands.filter((x) => x.seen / 10 >= slot.q - SP.RANGE);
+    const list = fitting.length || plan.phase < 3 ? fitting : cands;
+    const pick = list.map((x) => ({ ...x, value: horizonValue(w, clubId, x.p, x.seen, gd.horizon)
+      + (rules.young && yValue > 0 && fillsNeed(x.p, need, forSeason, nation) ? yValue * countingShare(x.p, inSeason ? 1 : years(x.p), forSeason, nation, rules.young) : 0)
+      - (x.terms.salary + (x.cost - x.terms.salary) * Math.max(1, x.terms.years) / YOUNG.FEE_SPREAD_YEARS) / (4000 * pay) + (hash01(`ki:${clubId}:${x.p.id}`) - 0.5) * 6 }))
+      .sort((a, b) => b.value - a.value)[0];
+    if (!pick) { tries.set(slot.id, SP.TRIES); continue; }
+    const res = submitOffer(w, pick.p.id, clubId, startOf(w, clubId, forSeason, pick.p, pick.terms));
+    const ok = res.response.kind === 'interested' || res.response.kind === 'accepted';
+    probe({ kind: 'offer', club: clubId, option: contractedTo(pick.p, clubId) ? 'Verlängerung' : 'Neuzugang', chosen: ok, cost: pick.cost, reason: `Plan ${slot.line}: ${res.response.kind}`, ref: pick.p.id });
+    if (!ok) {
+      w = { ...w, market: res.world.market };
+      tries.set(slot.id, (tries.get(slot.id) ?? 0) + 1); failed.add(pick.p.id);
+      continue;
+    }
+    w = res.world;
+    if (pick.p.contract && res.response.kind === 'interested' && isHuman(clubOf(w, pick.p.contract.clubId))) {
+      w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${pick.p.firstName} ${pick.p.lastName}.`, kind: 'offer', mine: true, topic: 'market.bid' }) };
+    }
+  }
+  const end = standing(w, club, forSeason);
+  return updateClub(w, clubId, (c) => ({ ...c, plan: { ...plan, slots: end.slots, spare: Math.round(end.left - slotCost(end.slots.filter((x) => !x.playerId), 'mid')) } }));
+}

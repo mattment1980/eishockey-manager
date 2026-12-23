@@ -15,7 +15,7 @@ import type { Club, Player, World } from '@ehm/schema';
 import { planningStart } from '../market/index.ts';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
-import { hash01, addDays, daysBetween } from '../base/index.ts';
+import { hash01, addDays, daysBetween, k22Plan } from '../base/index.ts';
 import { stance } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import { SQUAD } from '../config/lead.ts';
@@ -35,7 +35,8 @@ export function planDates(club: Club, season: number, survival: boolean): NonNul
   const r = (k: string) => hash01(`plan:${k}:${club.id}:${season}`);
   const autumn = addDays(`${season}-10-01`, Math.floor(r('herbst') * LEAD_DATES.AUTUMN_DAYS));
   const winter = addDays(`${season + 1}-01-05`, Math.floor((survival ? 0.6 + r('winter') * 0.4 : r('winter') * 0.7) * LEAD_DATES.WINTER_DAYS));
-  const pre = addDays(`${season}-10-15`, Math.floor(r('vor') * LEAD_DATES.PRE_DAYS));
+  // K-22: Phase I im Oktober, je Verein gezogen
+  const pre = k22Plan() ? addDays(`${season}-10-01`, Math.floor(r('vor') * 31)) : addDays(`${season}-10-15`, Math.floor(r('vor') * LEAD_DATES.PRE_DAYS));
   return { autumn, winter, pre };
 }
 

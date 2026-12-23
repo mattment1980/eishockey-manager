@@ -19,7 +19,7 @@ import { compOf, homeNation } from '../base/index.ts';
 import { mondayOf } from '../base/index.ts';
 import { scoutsOf } from '../people/index.ts';
 import { availability, checkLimits, sign } from '../market/index.ts';
-import { standardTerms } from './marketAi.ts';
+import { standardTerms } from './terms.ts';
 import { marketSalary } from '../market/index.ts';
 
 export type GemTier = 'gem' | 'solid' | 'flop';

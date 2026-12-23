@@ -9,14 +9,14 @@
 import type { Club, ClubPlan, World } from '@ehm/schema';
 import { CALC, COSTS, DEBT } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
-import { contractedTo, estimate, fixturesOfClub, perkCost, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
+import { contractedTo, estimate, fixturesOfClub, perkCost, policyOf, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, holderShare, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary } from '../people/index.ts';
 import { expectedIncome, expectedOtherCosts, payrollOf } from './forecast.ts';
 import { withStartPrices } from '../arena/index.ts';
 
-export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number }
+export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number }
 
 /**
  * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
@@ -60,13 +60,14 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   // Übersteigen die Erfolgsprämien die riskanten Einnahmen, mindert der Rest das feste Budget
   const fixed = safe + expected - points - other - carry - build + Math.min(0, risky);
   const oneYear = wages(Math.max(0, risky) + withdrawal) / (1 + perks);
-  const players = Math.max(0, wages(fixed) - staffCore - staffExtra) / (1 + perks) + oneYear;
+  // Strategie (Simulationsumgebung): Faktor auf das Spielerbudget
+  const players = (Math.max(0, wages(fixed) - staffCore - staffExtra) / (1 + perks) + oneYear) * (policyOf(club).salary ?? 1);
   const r = Math.round;
   return {
     money: {
       safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
       withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra),
     },
-    players: r(players), oneYear: r(Math.min(players, oneYear)),
+    players: r(players), oneYear: r(Math.min(players, oneYear)), perks,
   };
 }

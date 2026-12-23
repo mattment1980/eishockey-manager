@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { World } from '@ehm/schema';
-import { generateWorld } from '@ehm/data';
-import { contractSquadOf, levelOfClub, lineTargets, planClub, slotCost } from '@ehm/core';
+import { advanceOffseason, generateWorld } from '@ehm/data';
+import { contractSquadOf, levelOfClub, lineTargets, offseasonPhase, planClub, slotCost } from '@ehm/core';
+import { aiSeason } from './fixtures.ts';
 
 const world: World = generateWorld(2026);
 const clubs = world.clubs.filter((c) => c.matchplan);
@@ -50,5 +51,36 @@ describe('K-22 Finanz- und Platzplan', () => {
     const star = lineTargets(12, 1.3), broad = lineTargets(12, 0.7);
     expect(star.F1).toBeGreaterThan(broad.F1);
     expect(star.F4).toBeLessThan(broad.F4);
+  });
+});
+
+describe('K-22 Markt führt den Plan aus', () => {
+  // gespielte Saison (Testwelt), dann durch die Sommerpause bis zum ersten Spieltag
+  let w = aiSeason();
+  const spring = w;
+  while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+  const ai = (x: World) => x.clubs.filter((c) => c.matchplan && c.controller.type === 'ai' && c.plan);
+  const core = ['F1', 'F2', 'D1', 'D2', 'G1'];
+
+  it('Phase I steht zum Saisonende für die kommende Saison, das Gerüst fast überall', () => {
+    expect(ai(spring).every((c) => c.plan!.season === spring.season + 1 && c.plan!.phase === 1)).toBe(true);
+    const open = ai(spring).reduce((t, c) => t + c.plan!.slots.filter((s) => core.includes(s.line) && !s.playerId).length, 0);
+    expect(open / (ai(spring).length * 11)).toBeLessThan(0.15);
+  });
+
+  it('Phase III: Kader stehen im September und bleiben im Spielerbudget', () => {
+    for (const c of ai(w)) {
+      expect(c.plan!.season).toBe(w.season);
+      expect(c.plan!.phase).toBe(3);
+      const squad = contractSquadOf(w, c.id);
+      expect(squad.length, c.name).toBeGreaterThanOrEqual(22);
+      expect(c.plan!.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeLessThanOrEqual(c.plan!.players * 1.02);
+    }
+  });
+
+  it('verkaufte Dauerkarten erhöhen das Budget nicht (kein doppeltes Zählen)', () => {
+    const c = ai(w)[0], month = `${w.season}-08`;
+    const sold = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, finances: { ...x.finances, balance: x.finances.balance + 500_000, ledger: [...x.finances.ledger, { month, items: { tickets: 500_000 }, details: {} }] } } : x)) } as World;
+    expect(planClub(sold, c.id, 3, w.season).money.withdrawal).toBe(planClub(w, c.id, 3, w.season).money.withdrawal);
   });
 });

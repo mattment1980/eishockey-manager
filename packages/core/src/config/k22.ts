@@ -7,8 +7,8 @@ import type { ClubProfile } from '@ehm/schema';
 export const K22 = {
   /** Schritt 1: Preise aus einzelnen Verhandlungen (L2 bis L6) statt monatlicher Preisformel */
   PRICES: true,
-  /** Schritt 2: Finanz- und Platzplan je Verein in drei Phasen (L8, L10 bis L17); aus, bis der Markt den Plan ausführt (Block 2d) */
-  PLAN: false,
+  /** Schritt 2: Finanz- und Platzplan je Verein in drei Phasen (L8, L10 bis L19), den der Markt ausführt */
+  PLAN: true,
 };
 
 /**
@@ -47,6 +47,12 @@ export const SLOT_PLAN = {
   SPREAD: { patron: 1.3, corporate: 1, tradition: 1, development: 0.7, promoted: 0.7 } as Record<ClubProfile, number>,
   /** „von“ und „bis“ eines Platzes: Basispreis eines so viele Punkte schwächeren bzw. stärkeren Spielers. Spanne 0,3–0,8 */
   RANGE: 0.5,
+  /** Phase III: endgültiger Plan ab diesem Tag (Monat-Tag), wenn Dauerkarten und Sponsoren feststehen */
+  FINAL_FROM: '08-15',
+  /** Angebote je Verein und Woche höchstens; Fehlversuche je Platz. Spanne 5–30, 2–6 */
+  OFFERS_WEEK: 25, TRIES: 4,
+  /** Nachbessern je Woche als Anteil am Angebot. Spanne 0,03–0,1 */
+  RAISE: 0.07,
   /** Reihenfolge am Markt (L7): 1 = Gerüst, 2 = Breite, 3 = Ergänzung */
   TIER: { F1: 1, D1: 1, G1: 1, F2: 1, D2: 1, F3: 2, D3: 2, F4: 2, FX: 3, DX: 3, G2: 3 } as Record<PlanLine, 1 | 2 | 3>,
   /** Reicht das Geld auch für den Klassenerhalt nicht, plant der Verein schrittweise schwächer (Schritt, tiefster Abschlag) */
