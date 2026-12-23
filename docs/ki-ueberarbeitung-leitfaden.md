@@ -10,7 +10,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | Schritt | Inhalt | Offene Fragen | Stand |
 |---|---|---|---|
 | **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
-| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü2, Ü3, Ü5, Ü7 | in Klärung (L10 bis L12 entschieden) |
+| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü5, Ü7 | in Klärung (L10 bis L14 entschieden) |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
 | danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
@@ -41,6 +41,9 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L10 | **Planziel (Ü4, Variante C):** Der Verein startet mit Anspruch und letzter Platzierung und prüft mit dem Platzplan, ob er es bezahlen kann. Reicht das Geld nicht für alle „von“-Werte, senkt er das Ziel um eine Stufe und rechnet neu. Das offizielle Saisonziel Ende August bleibt | 23.12.2026 |
 | L11 | **Grenze beim Kürzen:** Geht ein Verein für einen Spieler über das Budget des Platzes, sinken die anderen Plätze höchstens auf ihr „von“ | 23.12.2026 |
 | L12 | **Profil nach Vereinscharakter:** Mäzen Stars, Konzern und Tradition ausgewogen (Verteilung der Startwelt), Ausbildungsverein und Aufsteiger Breite. Zielstärke je Platz aus Planziel und Profil; „von“ = Basispreis eines halben Punkts schwächer, „bis“ = eines halben Punkts stärker. Überschlag Liga 1 bei gleicher Mannschaftsstärke: Stars +5 %, Breite −3 % Kosten. Später messen: kein Profil klar überlegen, Stars finden Abnehmer | 23.12.2026 |
+| L13 | **Riskante Einnahmen (Ü2, Variante C):** weitere Playoffs und Erfolgsboni der Sponsoren mit ihrer Eintrittschance einplanen, abzüglich der Prämien, die im selben Fall fällig werden; nur für Ausgaben, die nach einem Jahr enden. Ändert E25 | 23.12.2026 |
+| L14 | **Reserve (Ü3, Variante C):** Untergrenze aus dem Stresstest je Verein, der einzige Puffer; keine zusätzlichen Abschläge. Er schrumpft, sobald Liga, Playoffs und Sponsoren feststehen. Was über der Obergrenze liegt, fließt über drei Jahre verteilt in den Plan, als eigene Zeile | 23.12.2026 |
+| L15 | **Vorgabe für Schritt 3** (Matthias): Bei den Vereinen oben vor allem an der Einnahmenseite arbeiten, nicht nur an der Verwendung | 23.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
