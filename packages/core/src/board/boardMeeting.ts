@@ -20,7 +20,6 @@ import { updateClub, clubOf } from '../base/index.ts';
  */
 
 export const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'] as const;
-export const GOAL_TEXT: Record<(typeof GOALS)[number], string> = { survival: 'Klassenerhalt', prePlayoffs: 'Pre-Playoffs', quarterfinal: 'Direkt ins Viertelfinale', semifinal: 'Halbfinale', title: 'Meisterschaft' };
 
 export { BOARD };
 

@@ -205,6 +205,8 @@ export const TRANSFER_WINDOW = {
   PLANNING_MONTH: 11,
   /** Wechselschluss: so viele Tage vor dem letzten Hauptrundentag. Spanne 40–75 */
   DEADLINE_BEFORE_END: 58,
+  /** Vorwarnung an den Manager so viele Tage vor dem Wechselschluss */
+  WARN_DAYS: 14,
 };
 
 /**

@@ -158,6 +158,14 @@ describe('Ligensystem', () => {
     expect(all.filter((c) => used.has(c))).toEqual([]);
   });
 
+  it('Saisonziele heißen nach der gespielten Runde: Liga 3 beginnt mit dem Achtelfinale (B-37)', () => {
+    const one = (lv: number) => base.clubs.find((c) => levelOf(base, c.id) === lv)!.id;
+    const names = (lv: number) => (['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival'] as const).map((g) => core.goalName(base, one(lv), g));
+    expect(names(1)).toEqual(['Finale', 'Halbfinale', 'Viertelfinale', 'Pre-Playoffs', 'Klassenerhalt']);
+    expect(names(2)).toEqual(names(1));
+    expect(names(3)).toEqual(['Halbfinale', 'Viertelfinale', 'Achtelfinale', 'Pre-Playoffs', 'Klassenerhalt']);
+  });
+
   it('Tabelle zählt kein Spiel mit einem Verein außerhalb der Liga (O-64)', () => {
     const comp = core.compOfLeague(played, 'de-1')!, before = core.regularTableOf(played, comp, 'de-1');
     const f = comp.fixtures.find((x) => x.stage === 'regular')!;

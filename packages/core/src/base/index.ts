@@ -17,7 +17,7 @@ export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
 export {
   type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,
   importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
-  levelOfClub, levels, nextLeagueOf, payFactorOf, isRelegated, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
+  levelOfClub, levels, nextLeagueOf, payFactorOf, ROUND_NAMES, goalName, isRelegated, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
   setComp, toggleImportRelease,
 } from './leagues.ts';
 export {

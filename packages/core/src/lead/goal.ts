@@ -7,11 +7,9 @@
 import type { Club, World } from '@ehm/schema';
 import { PLAN } from '../config/economy.ts';
 import { bestStrength } from '../lineup/index.ts';
-import { isHuman } from '../base/index.ts';
+import { goalName, isHuman } from '../base/index.ts';
 import { estimate } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
-
-const GOAL_TEXT: Record<Goal, string> = { survival: 'Klassenerhalt', prePlayoffs: 'Pre-Playoffs', quarterfinal: 'Viertelfinale', semifinal: 'Halbfinale', title: 'Meisterschaft' };
 
 const ORDER = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'] as const;
 export type Goal = (typeof ORDER)[number];
@@ -50,6 +48,6 @@ export function finalGoals(world: World): World {
   };
   // Meldung an den Manager: das endgültige Ziel (E49)
   const news = out.clubs.filter((c) => isHuman(c) && c.lead?.goalFinal && playing.some((p) => p.id === c.id))
-    .map((c) => myNews(out.date, `Der Kader steht: Der Vorstand legt das Saisonziel endgültig fest – ${GOAL_TEXT[c.seasonGoal ?? 'survival']}.`, 'summer'));
+    .map((c) => myNews(out.date, `Der Kader steht: Der Vorstand legt das Saisonziel endgültig fest – ${goalName(out, c.id)}.`, 'summer'));
   return addNews(out, news);
 }

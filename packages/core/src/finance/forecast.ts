@@ -39,11 +39,6 @@ import { clubOf, contractedTo } from '../base/index.ts';
 /** Kreditlinie eines Vereins in Euro (positiv); darunter gilt eine Transfersperre */
 export const creditLine = (club: Club): number => Math.round(revenueOf(club) * DEBT.CREDIT_LINE[club.profile]);
 
-export const GOAL_LABEL = {
-  title: 'Finale erreichen', semifinal: 'Halbfinale erreichen', quarterfinal: 'Direkt ins Viertelfinale',
-  prePlayoffs: 'Pre-Playoffs erreichen', survival: 'Klassenerhalt',
-} as const;
-
 export function payrollOf(world: World, clubId: string): { players: number; perks: number; staff: number } {
   let players = 0, staff = 0, perks = 0;
   for (const p of world.players) {

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BOARD, CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, p23On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, GOAL_LABEL, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub, fanGoal, goalMid,
+import { BOARD, CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, p23On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, goalName, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub, fanGoal, goalMid,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
@@ -86,7 +86,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
   const played = comp.fixtures.filter((f) => f.result && (f.home === club.id || f.away === club.id)).slice(-4).reverse();
   const { fans, sponsors } = club.mood;
   const goalPull = goalMid(world, club.id), ownGoal = fanGoal(club);
-  const measure = ownGoal && ownGoal !== club.seasonGoal ? `der Erwartung der Fans (${GOAL_LABEL[ownGoal]}, nach Kaderstärke)` : 'dem Saisonziel';
+  const measure = ownGoal && ownGoal !== club.seasonGoal ? `der Erwartung der Fans (${goalName(world, club.id, ownGoal)}, nach Kaderstärke)` : 'dem Saisonziel';
   const trust = club.boardConfidence;
   // P-12: Ruhe im Verein (nur mit P-12)
   const calmNow = p12On() ? calmOf(world, club.id) : 0;
@@ -110,7 +110,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
           <Meter label="Vorstand" value={`${trust} %`} pct={trust} tone={trust < BOARD.ULTIMATUM_BELOW ? 'alarm' : 'ice'} tip="Vertrauen des Vorstands in dich als Manager" />
           {/* Alarmstufe (UI-024): unter der Ultimatumsgrenze sagt die Übersicht, was droht und was hilft */}
           {club.ultimatum ? (
-            <p className="ov-alarm small"><b>Ultimatum:</b> Der Vorstand erwartet das Saisonziel „{GOAL_LABEL[club.seasonGoal ?? 'survival']}“ – sonst trennt er sich zur Saisonbilanz von dir.</p>
+            <p className="ov-alarm small"><b>Ultimatum:</b> Der Vorstand erwartet das Saisonziel „{goalName(world, club.id, club.seasonGoal ?? 'survival')}“ – sonst trennt er sich zur Saisonbilanz von dir.</p>
           ) : trust < BOARD.ULTIMATUM_BELOW ? (
             <p className="ov-alarm small"><b>Der Vorstand verliert die Geduld.</b> Bleibt das Vertrauen so niedrig, stellt er dir zur Saisonbilanz ein Ultimatum. Am meisten zählen sportliche Ergebnisse gegen das Saisonziel, danach die Finanzen.</p>
           ) : null}
@@ -136,7 +136,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
           <dl>
             <div><dt>Tabelle</dt><dd>{row && row.gp ? `${place}. · ${row.pts} Pkt.` : '–'}</dd></div>
             <div data-tip="Rang nach Stärke der Aufstellung"><dt>Kaderstärke</dt><dd>{rank}. von {ranking.length}</dd></div>
-            <div><dt>Saisonziel</dt><dd>{club.seasonGoal ? GOAL_LABEL[club.seasonGoal] : '–'}</dd></div>
+            <div><dt>Saisonziel</dt><dd>{goalName(world, club.id)}</dd></div>
           </dl>
           <div className="ov-foot"><span>Form</span><FormStrip comp={comp} clubId={club.id} /></div>
         </div>

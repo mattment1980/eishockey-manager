@@ -3,7 +3,7 @@ import { comp } from './helpers.ts';
 import { describe, it, expect } from 'vitest';
 
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { submitOffer, successChance, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
+import { submitOffer, addDays, advanceDay, successChance, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60, startWorld } from './fixtures.ts';
 
@@ -298,5 +298,19 @@ describe('Erfolgschancen bei mehreren Staffeln (E4.24)', () => {
     expect(two.title).toBeCloseTo(one.title / 2, 5);
     expect(two.final).toBeCloseTo(one.final / 2, 5);
     expect(two.playoffs).toBe(one.playoffs);
+  });
+});
+
+describe('Transferfenster (A-72)', () => {
+  it('meldet dem Manager Öffnung, zwei Wochen Vorwarnung und Wechselschluss je einmal', () => {
+    const w0 = startWorld(2026, { singleLeague: true });
+    const me = w0.clubs.find((c) => c.matchplan)!.id;
+    let w = { ...w0, clubs: w0.clubs.map((c) => (c.id === me ? { ...c, controller: { type: 'human' as const } } : c)) };
+    const last = compOf(w, me)!.transferDeadline, end = addDays(last, 2), seen = new Set<string>();
+    for (let i = 0; i < 250 && w.date < end; i++) {
+      w = advanceDay(w).world;
+      for (const n of w.market.news) if (n.topic === 'market.window') seen.add(`${n.date} ${n.mine}`);
+    }
+    expect([...seen].sort()).toEqual([`${w0.season}-11-01 true`, `${addDays(last, -14)} true`, `${addDays(last, 1)} true`]);
   });
 });

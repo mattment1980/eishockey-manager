@@ -1,4 +1,4 @@
-import { isRelegated, regularTable, formatDate, compOf } from '@ehm/core';
+import { isRelegated, relegatedClubs, regularTable, formatDate, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
@@ -28,7 +28,8 @@ export function SeasonSummary() {
   const table = regularTable(world);
   const place = table.findIndex((r) => r.clubId === club.id) + 1;
   const champ = clubById.get(comp.champion!)!;
-  const releg = comp.relegated ? clubById.get(comp.relegated)! : null;
+  // alle Absteiger des Wettbewerbs (Liga 3: je Staffel einer), ohne Vereine, die mangels Aufsteiger drinbleiben
+  const releg = relegatedClubs(world).map((id) => clubById.get(id)).filter((c) => c && (comp.groups.length ? comp.groups : [comp.leagueId]).includes(c.leagueId));
   const mySeries = comp.series.filter((s) => s.high === club.id || s.low === club.id);
   const lastSeries = mySeries[mySeries.length - 1];
   const outcome = comp.champion === club.id ? 'Meister! 🏆'
@@ -45,7 +46,7 @@ export function SeasonSummary() {
       <section className="kpis">
         <div className="kpi"><span>Hauptrunde</span><strong>Platz {place}</strong></div>
         <div className="kpi"><span>Playoffs</span><strong>{outcome}</strong></div>
-        {releg && <div className="kpi"><span>Absteiger</span><strong>{releg.name}</strong></div>}
+        {releg.length > 0 && <div className="kpi"><span>Absteiger</span><strong>{releg.map((c) => c!.name).join(', ')}</strong></div>}
         <div className="kpi"><span>Vorstand</span><strong>{club.boardConfidence} % Vertrauen</strong></div>
       </section>
     </>

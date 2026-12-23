@@ -2,6 +2,6 @@
 export { applySeasonReviews, boardNewSeason, seasonReview } from './board.ts';
 export { boardAfterGames } from './streak.ts';
 export {
-  GOALS, GOAL_TEXT, applyBoardMeeting, boardDefaults, boardPackages, checkDropOut, checkUltimatum, choosePackage,
+  GOALS, applyBoardMeeting, boardDefaults, boardPackages, checkDropOut, checkUltimatum, choosePackage,
   lastChance, negotiateBoard, openBoardMeeting,
 } from './boardMeeting.ts';

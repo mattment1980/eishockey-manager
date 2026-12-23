@@ -1,4 +1,4 @@
-import { boardPackages, GOALS, GOAL_TEXT, BOARD, summerOf } from '@ehm/core';
+import { boardPackages, GOALS, goalName, BOARD, summerOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { Scene } from '../../components/Scene.tsx';
@@ -27,7 +27,7 @@ export function BoardMeeting() {
               <b>{p.label}</b>
               <span className="small">{p.text}</span>
               <span className="small">Gehaltsrahmen {p.salaryFactor === 1 ? 'wie geplant' : `${p.salaryFactor > 1 ? '+' : '−'}${Math.round(Math.abs(p.salaryFactor - 1) * 100)} %`}{p.grantShare ? ` · Zuschuss ca. ${euro(Math.round((club.finances.salaryBudget * p.grantShare) / 10_000) * 10_000)}` : ''}</span>
-              <span className="small">Ziel {p.goalShift > 0 ? 'eine Stufe höher' : p.goalShift < 0 ? 'eine Stufe tiefer' : 'nach Kaderstärke'} <span className="muted">(heute: {GOAL_TEXT[goalAfter(p.goalShift)]})</span></span>
+              <span className="small">Ziel {p.goalShift > 0 ? 'eine Stufe höher' : p.goalShift < 0 ? 'eine Stufe tiefer' : 'nach Kaderstärke'} <span className="muted">(heute: {goalName(world, club.id, goalAfter(p.goalShift))})</span></span>
             </button>
           );
         })}

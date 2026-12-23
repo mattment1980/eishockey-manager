@@ -10,7 +10,8 @@ import { teamFamiliarity } from '../lineup/index.ts';
 import { fmtK } from '../base/index.ts';
 import { activeDeals, sponsorAnnual, SLOT_ORDER } from '../marketing/index.ts';
 import { expiringStaff } from '../people/index.ts';
-import { payrollOf, GOAL_LABEL } from '../finance/index.ts';
+import { payrollOf } from '../finance/index.ts';
+import { goalName } from '../base/index.ts';
 
 /**
  * Kurzberichte zu den Phasen der Sommerpause für den Verein des Managers.
@@ -146,7 +147,7 @@ export function kickoffReport(prev: World, w: World, clubId: string): PhaseRepor
     { label: 'Ausländerlizenzen', value: `${imports} / ${rules.importSlotsRoster}`, tone: imports > rules.importSlotsRoster ? 'bad' : 'neutral' },
     { label: 'Gehälter', value: `${Math.round(ratio * 100)} %`, tone: ratio > 1.02 ? 'bad' : ratio > 0.95 ? 'mixed' : 'good', note: `${euroK(pay.players + pay.perks + pay.staff)} von ${euroK(c.finances.salaryBudget)} Rahmen` },
     { label: 'Kaderstärke', value: `Rang ${rank} von ${league.length}`, tone: rank <= 4 ? 'good' : rank <= 10 ? 'mixed' : 'bad' },
-    { label: 'Saisonziel', value: c.seasonGoal ? GOAL_LABEL[c.seasonGoal] : '–', tone: 'neutral', note: 'vom Vorstand nach der Kaderstärke festgelegt' },
+    { label: 'Saisonziel', value: goalName(w, c.id), tone: 'neutral', note: 'vom Vorstand nach der Kaderstärke festgelegt' },
     sponsorLine(w, clubId, w.season, sponsorAnnual(club(prev, clubId), prev.season)),
   ];
   const notes: string[] = [];
@@ -154,7 +155,7 @@ export function kickoffReport(prev: World, w: World, clubId: string): PhaseRepor
   if (unsigned.length) lines.push({ label: 'Ohne neuen Vertrag', value: String(unsigned.length), tone: 'neutral', players: ids(unsigned) });
   if (ratio > 1.02) notes.push('Der Gehaltsrahmen ist überschritten – das kostet jeden Monat Vertrauen beim Vorstand.');
   return {
-    headline: `Neue Saison, neues Ziel: ${c.seasonGoal ? GOAL_LABEL[c.seasonGoal] : '–'}.`,
+    headline: `Neue Saison, neues Ziel: ${goalName(w, c.id)}.`,
     tone: sizeTone === 'bad' || ratio > 1.02 ? 'mixed' : 'good',
     lines,
     notes,
@@ -188,7 +189,7 @@ export function trainingReport(prev: World, w: World, clubId: string, preseason:
     const ranked = [...league].sort((x, y) => teamStrength(y.matchplan!, byId) - teamStrength(x.matchplan!, byId));
     const rank = ranked.findIndex((x) => x.id === clubId) + 1;
     lines.push({ label: 'Experten-Tipp', value: `Platz ${rank}`, tone: rank <= 4 ? 'good' : rank <= 10 ? 'mixed' : 'bad', note: `Favoriten: ${ranked.slice(0, 3).map((x) => x.shortName).join(', ')} · Kaderstärke ${d1(teamStrength(c.matchplan!, byId))}` });
-    notes.push(c.seasonGoal ? `Ziel des Vorstands: ${GOAL_LABEL[c.seasonGoal]}.` : '');
+    notes.push(c.seasonGoal ? `Ziel des Vorstands: ${goalName(w, c.id)}.` : '');
   } else notes.push('Reihen, die jetzt zusammen trainieren, sind zum Saisonstart besser eingespielt.');
   return {
     headline: preseason ? 'Die Vorbereitung ist abgeschlossen – die Saison kann kommen.' : 'Intensive Tage im Trainingslager.',

@@ -1,6 +1,6 @@
 import { marketAge } from '../base/index.ts';
 import { clubOf, contractedTo } from '../base/index.ts';
-import { compOf, finalPlaceOf, isRelegated, leagueOfClub, p23On } from '../base/index.ts';
+import { compOf, finalPlaceOf, goalName, isRelegated, leagueOfClub, p23On } from '../base/index.ts';
 import { regularTableOf } from '../competition/index.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { teamStrength } from '../lineup/index.ts';
@@ -15,7 +15,7 @@ import { isHuman } from '../base/index.ts';
 import { leadLog } from '../lead/index.ts';
 import { addNews, fillVars, myNews } from '../base/index.ts';
 import { GROUNDS_NEWS } from '../content/grounds/texts.ts';
-import { payrollOf, frameUse, baseFill, GOAL_LABEL } from '../finance/index.ts';
+import { payrollOf, frameUse, baseFill } from '../finance/index.ts';
 
 /**
  * Saisonbilanz des Vorstands (Sommerpause, Phase „Saisonbilanz“).
@@ -82,7 +82,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const goal = club.seasonGoal ?? 'survival';
   const diff = a.level - GOAL_LEVEL[goal] + (a.level === 5 ? 1 : 0);
   const sport = clampG(diff >= 2 ? 2 : diff === 1 ? 1 : diff === 0 ? 0 : diff >= -2 ? -1 : -2);
-  lines.push({ label: 'Sportlich', value: GRADE_TEXT[sport], tone: toneOf(sport), note: `Ziel: ${GOAL_LABEL[goal]} – ${a.text}` });
+  lines.push({ label: 'Sportlich', value: GRADE_TEXT[sport], tone: toneOf(sport), note: `Ziel: ${goalName(world, clubId, goal)} – ${a.text}` });
 
   // Finanzen (P-06, Matthias 07.12.2026): Saisonergebnis gegen den Plan – Etat eingehalten = gut, übertroffen = sehr gut;
   // die Abweichung wird am Umsatz gemessen (reale Daten), nicht am Etat

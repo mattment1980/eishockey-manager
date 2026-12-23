@@ -4,7 +4,7 @@ import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumption
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
-import { boardCharacter, patienceLabel, riskLabel, TASK_LABEL, GOAL_LABEL, calcSpread } from '@ehm/core';
+import { boardCharacter, patienceLabel, riskLabel, TASK_LABEL, goalName, licenceCheck, levelOfClub, LICENCE, calcSpread } from '@ehm/core';
 
 /** P-09 E10 (E49): Notausgang in der Notlage – Verträge auflösen, verhandelt oder erzwungen */
 function EmergencyExit() {
@@ -48,7 +48,7 @@ function CrisisSteps() {
 
 /** P-09 (E49): Maßstab des Vorstands – Polster-Ziel und Tilgungspfad, Saisonziel (vorläufig/endgültig), Auftrag, Charakter */
 function BoardView() {
-  const { club } = useStore();
+  const { world, club } = useStore();
   const L = club?.lead;
   if (!club || !L) return null;
   const ch = boardCharacter(club);
@@ -59,10 +59,33 @@ function BoardView() {
         <b>Vorstand</b> ({patienceLabel(ch.patience)}, {riskLabel(ch.risk)}): Polster zum Saisonende {euro(L.lower)} bis {euro(L.upper)}
         {L.path != null ? <> · Tilgungspfad: Konto Saisonende mindestens {euro(L.path)}</> : null}
         {' · '}Lage: <b>{stage}</b>
-        {' · '}Saisonziel {GOAL_LABEL[club.seasonGoal ?? 'survival']} ({L.goalFinal ? 'endgültig' : 'vorläufig bis Ende August'})
+        {' · '}Saisonziel {goalName(world, club.id, club.seasonGoal ?? 'survival')} ({L.goalFinal ? 'endgültig' : 'vorläufig bis Ende August'})
         {L.task && L.task.season === club.lead!.season ? <> · Auftrag: {TASK_LABEL[L.task.id]}</> : null}
       </p>
     </div>
+  );
+}
+
+/** Aufstiegslizenz (E4.17): Stand heute je Bedingung – nur, wenn es eine höhere Spielklasse gibt */
+function LicenceView() {
+  const { world, club } = useStore();
+  if (!club) return null;
+  const level = levelOfClub(world, club.id);
+  if (!world.leagues.some((l) => l.playable && l.level === level - 1)) return null;
+  const c = licenceCheck(world, club.id);
+  const first = !club.finances.history?.length;
+  const max = 1 + LICENCE.MAX_OVERRUN;
+  const rows: [string, boolean, string][] = [
+    ['Konto zum Saisonende im Plus', c.balance >= LICENCE.MIN_BALANCE, `Hochrechnung ohne Playoffs ${euro(c.balance)}`],
+    ['Gehaltsrahmen eingehalten', first || c.payRatio <= max, first ? 'zählt in der ersten Saison noch nicht' : `${Math.round(c.payRatio * 100)} %, erlaubt bis ${Math.round(max * 100)} %`],
+    ['Gästekabine der höheren Liga', c.away, c.away ? 'Stufe reicht' : `Stufe ${c.awayNeed} nötig – Ausbau unter Stadion & Gelände`],
+  ];
+  return (
+    <section className="card" data-tour="fin-licence">
+      <h3>Aufstiegslizenz: <span className={c.ok ? 'win' : 'loss'}>{c.ok ? 'erfüllt' : 'gefährdet'}</span></h3>
+      {rows.map(([label, ok, note]) => <div key={label} className="row-between small"><span>{ok ? '✓' : '✗'} {label}</span><b className={ok ? '' : 'loss'}>{note}</b></div>)}
+      <p className="muted small">Stand heute. Geprüft wird, sobald der Meister feststeht. Ohne Lizenz steigt der nächste Verein mit Lizenz auf.</p>
+    </section>
   );
 }
 
@@ -127,6 +150,8 @@ export function Finances() {
         {usage > 1 && <p className="small loss">Etat {usage < 1.01 ? 'knapp' : `um ${Math.round((usage - 1) * 100)} %`} überzogen – kostet monatlich Vorstandsvertrauen.</p>}
         <p className="muted small">Wechselfrist für Sofortverpflichtungen: {formatDate(comp.transferDeadline)}</p>
       </section>
+
+      <LicenceView />
 
       <section className="card flush" data-tour="fin-ledger">
         <h3 className="card-title">Einnahmen & Ausgaben (Saison)</h3>

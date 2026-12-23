@@ -4,7 +4,7 @@ import { TRANSFER_WINDOW } from '../config/market.ts';
 import { roundRobinSchedule } from './season.ts';
 import { addDays, onOrAfter } from '../base/index.ts';
 import { regularTableOf } from './standings.ts';
-import { groupsOf, leaguesOfLevel, setComp } from '../base/index.ts';
+import { ROUND_NAMES, groupsOf, leaguesOfLevel, setComp } from '../base/index.ts';
 
 /**
  * Wettbewerb nach Ligaformat: Spielplan, Hauptrunde → Pre-Playoffs → Playoffs (mit Neusetzen)
@@ -93,7 +93,6 @@ function pairUp(ids: string[], order: string[]): [string, string][] {
   return out;
 }
 
-const ROUND_NAMES: Record<number, string> = { 16: 'Achtelfinale', 8: 'Viertelfinale', 4: 'Halbfinale', 2: 'Finale' };
 
 /** Für alle Wettbewerbe: neue Serien anlegen und die Spiele des nächsten Spieltags erzeugen */
 export function prepareNextDay(world: World): World {

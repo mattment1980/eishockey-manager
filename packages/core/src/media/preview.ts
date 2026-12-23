@@ -7,7 +7,7 @@ import { autoMatchplan, teamStrength } from '../lineup/index.ts';
 import { slotsOption } from '../lineup/index.ts';
 import { ruleStrength } from '../lineup/index.ts';
 import { coachGrid, hash01, leagueDemand } from '../base/index.ts';
-import { GOAL_TEXT } from '../board/index.ts';
+import { goalName } from '../base/index.ts';
 import { groupOf } from '../base/index.ts';
 
 /**
@@ -153,7 +153,7 @@ function commentFor(t: PreviewTeam, n: number, season: number): string {
 }
 
 function ownCheck(world: World, t: PreviewTeam, n: number): OwnCheck {
-  const goal = t.club.seasonGoal ? GOAL_TEXT[t.club.seasonGoal] : '–';
+  const goal = goalName(world, t.club.id, t.club.seasonGoal);
   const keys = ['F', 'D', 'G'] as const;
   const strengths = keys.filter((k) => t.unitRanks[k] <= Math.ceil(n / 3)).map((k) => `${UNIT_NAME[k]} (Rang ${t.unitRanks[k]} der Liga)`);
   const weaknesses = keys.filter((k) => t.unitRanks[k] > n - Math.ceil(n / 3)).map((k) => `${UNIT_NAME[k]} (Rang ${t.unitRanks[k]} der Liga)`);

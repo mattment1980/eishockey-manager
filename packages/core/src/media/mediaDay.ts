@@ -7,7 +7,7 @@ import { applyEffects, eventCtx, type Effect } from '../effects/index.ts';
 import { overall } from '../base/index.ts';
 import { creditSponsorTermin } from '../marketing/index.ts';
 import { hash01 } from '../base/index.ts';
-import { GOAL_TEXT } from '../board/index.ts';
+import { goalName } from '../base/index.ts';
 import { updateClub, clubOf, squadOf } from '../base/index.ts';
 
 /**
@@ -26,7 +26,7 @@ export interface PressQuestion { id: string; who: string; ask: (c: PressCtx) => 
 export const PRESS: PressQuestion[] = [
   {
     id: 'goal', who: 'Lokalzeitung',
-    ask: (c) => `„Was ist Ihr Ziel für die neue Saison? Der Vorstand spricht von ${GOAL_TEXT[(c.club.seasonGoal ?? 'survival') as keyof typeof GOAL_TEXT]}.“`,
+    ask: (c) => `„Was ist Ihr Ziel für die neue Saison? Der Vorstand gibt aus: ${goalName(c.world, c.club.id, c.club.seasonGoal ?? 'survival')}.“`,
     fallback: 'board',
     answers: [
       { id: 'low', label: 'Tiefstapeln: „Erst einmal ankommen“', hint: 'wenig Druck, aber weniger Euphorie und Dauerkarten',

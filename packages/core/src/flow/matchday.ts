@@ -32,7 +32,7 @@ import { reviewLicences } from '../season/index.ts';
 import { coachingCapacity, defaultRules, teamStrength } from '../lineup/index.ts';
 import { updateAfterGames, unitChemistry, captainOf } from '../lineup/index.ts';
 import { updateRelations } from '../team/index.ts';
-import { refreshLineup, updateBonds } from '../market/index.ts';
+import { refreshLineup, updateBonds, windowNews } from '../market/index.ts';
 import { overall } from '../base/index.ts';
 import { gradeExpect, gradeMatch, gradeRelative, partyNights, recoverFitness, stepConditioning, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
@@ -294,6 +294,7 @@ export function prepareDay(world: World): World {
   if (w.prepared === date) return w;
   // Monatsabschlüsse, Magazin, Entwicklung beim Monatswechsel
   w = closeMonthsBetween(w, w.date, date, placeLookup(w));
+  w = windowNews(w, w.date, date);
   w = runMagazines(w, date);
   w = developMonths(w, w.date, date);
   // Woche: KI plant Termine, Training (einmal je Woche, am ersten Tag der Woche)

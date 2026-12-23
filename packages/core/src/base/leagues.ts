@@ -40,6 +40,23 @@ export const levels = (world: World): number[] => [...new Set(world.leagues.map(
 /** Staffeln eines Wettbewerbs */
 export const groupsOf = (comp: Competition): string[] => (comp.groups.length ? comp.groups : [comp.leagueId]);
 
+/** Name einer Playoff-Runde nach der Zahl der Teilnehmer */
+export const ROUND_NAMES: Record<number, string> = { 16: 'Achtelfinale', 8: 'Viertelfinale', 4: 'Halbfinale', 2: 'Finale' };
+
+/**
+ * Name eines Saisonziels, einzige Quelle für alle Texte (B-37). Die Ziele zählen gespielte Playoff-Runden (E4.11): erste, zweite und dritte
+ * Runde. In Liga 3 mit zwei Staffeln beginnt der Playoff-Baum mit dem Achtelfinale, die Ziele heißen dort deshalb eine Runde früher.
+ */
+export function goalName(world: World, clubId: string, goal: Club['seasonGoal'] | undefined = clubOf(world, clubId)?.seasonGoal): string {
+  if (!goal) return '–';
+  if (goal === 'survival') return 'Klassenerhalt';
+  if (goal === 'prePlayoffs') return 'Pre-Playoffs';
+  const f = leagueOfClub(world, clubId).format, comp = compOf(world, clubId);
+  const size = (r: [number, number] | null | undefined) => (r ? r[1] - r[0] + 1 : 0);
+  const teams = (size(f.directPlayoffs) + size(f.prePlayoffs) / 2) * (comp ? groupsOf(comp).length : 1);
+  return ROUND_NAMES[teams / { quarterfinal: 1, semifinal: 2, title: 4 }[goal]] ?? 'Playoffs';
+}
+
 /** Wettbewerb, in dem ein Verein spielt */
 export function compOf(world: World, clubId: string): Competition | null {
   const c = clubOf(world, clubId);
