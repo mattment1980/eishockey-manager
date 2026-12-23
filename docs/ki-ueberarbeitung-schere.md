@@ -35,6 +35,18 @@ Einnahmen reich zu arm: Liga 2 1,7, Liga 3 2,0. DEL-Schätzung (Etats 2013/14) h
 - Wirkung von Schritt 1 und 2 (Preise, Töpfe, Kontogeld nur noch als eigene Zeile) auf diese Zahlen.
 - DEL-Verteilung je Einnahmeart; die Vereinsetats sind eine Schätzung von 2013/14.
 
+## Ergebnis nach dem Umbau (24.12.2026, Startwelten 2026/7/11, vier reichste gegen vier ärmste, Mio. €)
+
+| | Liga 1 vorher | Liga 1 nachher | Liga 2 | Liga 3 |
+|---|---|---|---|---|
+| Einnahmen reich / arm | 17,9 / 8,3 | 16,9 / 8,2 | 5,6 / 2,8 → 5,5 / 2,9 | 2,9 / 1,4 → 2,9 / 1,4 |
+| Verhältnis | 2,14 | 2,06 | 1,96 → 1,90 | 2,07 → 2,00 |
+| Gehaltsrahmen, Verhältnis | 2,50 | 2,24 | 2,20 → 2,17 | 2,81 → 2,61 |
+| reichster zu ärmstem Verein | 3,2 | 2,8 | 2,7 → 2,4 | 3,2 → 3,2 |
+| Zuschuss je Mäzenverein | 1,9 | 1,35 | 0,42 → 0,09 | 0,18 → 0,05 |
+
+Umgesetzt sind L20 bis L23. Der relative Erfolg wirkt erst nach der ersten Saison und steckt hier nicht drin.
+
 ## Woher die Beträge kommen (Liga 1, Startwelten 2026/7/11, je vier Vereine, Mio. € je Saison)
 
 **Matthias 23.12.2026:** Ziel A (Spitze nimmt etwa so viel ein, wie ein Titelkader kostet, rund 20 Mio.; nur Messwert, keine Grenze im Spiel). Der Mäzen zahlt nur, wenn es nötig ist.

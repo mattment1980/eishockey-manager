@@ -11,7 +11,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 |---|---|---|---|
 | **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
 | **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | gebaut auf `k22-ki` (L8, L10 bis L14, L16 bis L19), noch nicht simuliert |
-| **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
+| **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich (`ki-ueberarbeitung-schere.md`) | Ü6 | gebaut auf `k22-ki` (L15, L20 bis L23), noch nicht simuliert; Zuschauer und Fixkosten bleiben |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
 | danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
 
@@ -48,6 +48,10 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L17 | **Personal neben der Mannschaft bekommt ein eigenes Budget (Ü7):** Pflichtrollen sind Fixkosten, zusätzliches Personal konkurriert in den Töpfen | 23.12.2026 |
 | L18 | **Bauplan Schritt 2 freigegeben.** Für den Manager-Verein zunächst nur getrennte Budgets anzeigen; Platzplan im Kaderplaner später (I-72) | 23.12.2026 |
 | L19 | **Ziel erhöhen über mehrere Stufen (B):** Ein Verein plant so viele Stufen über seinem Wunschziel, wie Geld (Mitte der Spannen) und Markt hergeben. Bekannter Nachteil: reiche Vereine ziehen sportlich eher davon | 23.12.2026 |
+| L20 | **Standort zählt bei den Sponsoren halb** (0,88–1,18 statt 0,76–1,35, `MARKET_VALUE.SPREAD` 0,5), bei den Zuschauern weiter voll. Messwert für die Spitze der Liga 1: Einnahmen etwa so hoch, wie ein Titelkader kostet (rund 20 Mio.), keine Grenze im Spiel | 24.12.2026 |
+| L21 | **Mäzen zahlt nur nach Bedarf** („kein Festgeldkonto“): was laut Finanzplan bis zum Wunschziel fehlt, höchstens der bisherige Betrag. Auf Bitten nichts, solange das Konto über dem Polster liegt | 24.12.2026 |
+| L22 | **Erfolg bei Sponsoren relativ zum Saisonziel** (Idee Matthias): Ziel erreicht = gleich, je Stufe darüber oder darunter ±4,5 %, höchstens ±18 %, letzte drei Jahre 50/30/20 %. Meister mindestens +1 Stufe. Maßstab ist das Ziel nach Kaderstärke | 24.12.2026 |
+| L23 | **Sponsorenboni nach den Verträgen planen:** jeder Bonus mal seiner Chance beim Planziel statt fester Aufschlag je Ziel; dazu 10 % aus Terminen und Aktionen | 24.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
