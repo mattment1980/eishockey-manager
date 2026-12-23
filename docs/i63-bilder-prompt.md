@@ -2,7 +2,7 @@
 
 Stand 23.12.2026 · von Matthias mit ChatGPT zu erzeugen, ZIPs in den Chat Meisterfeier.
 
-**Umfang:** 50 Feierbilder + 3 Pokalbilder = 53. **Zuerst nur Paket 56 (3 Probebilder)**; die übrigen erst, wenn das Umfärben sauber klappt.
+**Umfang:** 50 Feierbilder + 3 Pokalbilder = 53. Paket 56 (3 Probebilder) geliefert, Umfärbe-Test am 23.12.2026 bestanden (8 Vereinsfarben).
 
 | Paket | Inhalt | Anzahl | ZIP |
 |---|---|---|---|
@@ -69,6 +69,9 @@ PAKET 56 (Datei: Motiv)
 Weiter mit Paket 57, 11 Bilder. ZIP-Name: paket-57-feier-kabine.zip. Ist das Paket zu groß, teile es und warte auf mein „weiter“.
 Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
+- Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
+- Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
 GRUPPEN UND FANMENGEN (kein Bild darf monoton oder kopiert wirken):
 - jede Person anders: Alter, Statur, Frisur, Kleidung (Trikot, Jacke, Mütze, nur Schal), Blickrichtung und Gefühl (schreien, lachen, weinen, umarmen, ungläubig staunen, singen, filmen)
@@ -104,6 +107,9 @@ MOTIVE (Datei: Motiv)
 Weiter mit Paket 58, 14 Bilder. ZIP-Name: paket-58-feier-eis.zip. Ist das Paket zu groß, teile es in zwei Hälften und warte auf mein „weiter“.
 Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
+- Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
+- Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
 GRUPPEN UND FANMENGEN (kein Bild darf monoton oder kopiert wirken):
 - jede Person anders: Alter, Statur, Frisur, Kleidung (Trikot, Jacke, Mütze, nur Schal), Blickrichtung und Gefühl (schreien, lachen, weinen, umarmen, ungläubig staunen, singen, filmen)
@@ -142,6 +148,9 @@ MOTIVE (Datei: Motiv)
 Weiter mit Paket 59, 11 Bilder. ZIP-Name: paket-59-feier-fans.zip.
 Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
+- Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
+- Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
 GRUPPEN UND FANMENGEN (kein Bild darf monoton oder kopiert wirken):
 - jede Person anders: Alter, Statur, Frisur, Kleidung (Trikot, Jacke, Mütze, nur Schal), Blickrichtung und Gefühl (schreien, lachen, weinen, umarmen, ungläubig staunen, singen, filmen)
@@ -177,6 +186,9 @@ MOTIVE (Datei: Motiv)
 Weiter mit Paket 60, 14 Bilder. Städte frei erfunden, keine erkennbaren Gebäude, keine Bäume oder Wiesen im Bild. ZIP-Name: paket-60-feier-stadt.zip. Ist das Paket zu groß, teile es in zwei Hälften und warte auf mein „weiter“.
 Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
+- Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
+- Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
 GRUPPEN UND FANMENGEN (kein Bild darf monoton oder kopiert wirken):
 - jede Person anders: Alter, Statur, Frisur, Kleidung (Trikot, Jacke, Mütze, nur Schal), Blickrichtung und Gefühl (schreien, lachen, weinen, umarmen, ungläubig staunen, singen, filmen)
