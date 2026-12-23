@@ -2,7 +2,7 @@
 
 Stand 23.12.2026 · von Matthias mit ChatGPT zu erzeugen, ZIPs in den Chat Meisterfeier.
 
-**Umfang:** 50 Feierbilder + 3 Pokalbilder = 53. **Zuerst nur Paket 56 (3 Probebilder)**; die übrigen erst, wenn das Umfärben sauber klappt.
+**Umfang:** 50 Feierbilder + 3 Pokalbilder = 53. Paket 56 (3 Probebilder) geliefert, zweite Fassung gilt; `fans-01` der ersten Fassung kommt als `fans-13` dazu, Umfärbe-Test am 23.12.2026 bestanden (8 Vereinsfarben).
 
 | Paket | Inhalt | Anzahl | ZIP |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Stand 23.12.2026 · von Matthias mit ChatGPT zu erzeugen, ZIPs in den Chat Meist
 
 **Einbau (Claude):** Maske aus der Signalfarbe rechnen, Bild und Maske nach `apps/web/public/images/feier/`, Eintrag in `FILES` (`apps/web/src/images.ts`), Darstellung über `components/Scene.tsx`, Zeilen aus `manifest.csv` an `docs/bilder-manifest.csv`.
 
-**Anwendung:** Neuen ChatGPT-Chat öffnen, `apps/web/public/images/match/meister.webp` als Vorlage für den Pokal anhängen, den ersten Block kopieren. Die Blöcke 57–60 später in denselben Chat.
+**Anwendung:** Neuen ChatGPT-Chat öffnen, `apps/web/public/images/match/meister.webp` als Vorlage für den Pokal anhängen, den ersten Block kopieren. Prompt 2 (Pakete 57–60) danach in denselben Chat.
 
 ## Prompt 1: Regeln und Paket 56 (komplett kopieren)
 
@@ -63,12 +63,16 @@ PAKET 56 (Datei: Motiv)
 - fans-01: packed standing terrace right after the final whistle, hundreds of fans in wild disorder, some jumping, some hugging, some with scarves swinging at all angles, two large plain waving flags, a wide plain banner along the railing, confetti rain, faces blurred in motion
 ```
 
-## Prompt 2: Paket 57 Kabine (erst nach dem Ja zur Probe)
+## Prompt 2: Pakete 57 bis 60 (komplett kopieren, in denselben ChatGPT-Chat)
 
 ```
-Weiter mit Paket 57, 11 Bilder. ZIP-Name: paket-57-feier-kabine.zip. Ist das Paket zu groß, teile es und warte auf mein „weiter“.
-Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
+Die Probebilder sind sehr gut. Jetzt der ganze Vorrat: 50 Bilder in vier Paketen. Arbeite die Pakete der Reihe nach ab. Nach jedem Paket: ZIP mit manifest.csv bereitstellen, dann auf mein „weiter“ warten. Ist ein Paket zu groß, teile es in zwei Hälften (ZIP-Name mit a und b).
+Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
+- Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- FAHNEN: einfarbig grün oder mit weißem Keil, Kreuz oder Diagonale; keine waagrechten oder senkrechten Dreierstreifen (sehen nach dem Umfärben wie Landesflaggen aus).
+- SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
+- Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
 GRUPPEN UND FANMENGEN (kein Bild darf monoton oder kopiert wirken):
 - jede Person anders: Alter, Statur, Frisur, Kleidung (Trikot, Jacke, Mütze, nur Schal), Blickrichtung und Gefühl (schreien, lachen, weinen, umarmen, ungläubig staunen, singen, filmen)
@@ -84,7 +88,7 @@ VERBOTE:
 - keine Kinder in Szenen mit Alkohol, keine Nacktheit (männliche Oberkörper erlaubt), keine Verletzungen
 Prüfe jedes Bild vor dem Speichern. Ist eines der Verbote nicht erfüllt oder Grün an falscher Stelle zu sehen, korrigiere es.
 
-MOTIVE (Datei: Motiv)
+PAKET 57: Kabine (11 Bilder, paket-57-feier-kabine.zip)
 - kabine-02: goaltender still in full pads sitting on the floor against his stall, exhausted and laughing, the trophy between his leg pads
 - kabine-03: two players pouring a bucket of ice water over their coach in a soaked suit, seen from the side, everyone around roaring
 - kabine-04: players in a tight circle, arms around shoulders, singing loudly with heads thrown back, low angle from the floor
@@ -96,30 +100,8 @@ MOTIVE (Datei: Motiv)
 - kabine-10: the morning after, empty locker room, jerseys hanging crooked, confetti and towels all over the floor, the trophy on the bench in warm sunlight
 - kabine-11: players wearing ski goggles against the spray, sparkling wine shooting from clear unlabelled bottles, backlit drops
 - kabine-12: team squeezed together for a wild group photo in front of the stalls, the trophy in the middle, some lying on the floor, motion blur at the edges
-```
 
-## Prompt 3: Paket 58 Eis und Pokal
-
-```
-Weiter mit Paket 58, 14 Bilder. ZIP-Name: paket-58-feier-eis.zip. Ist das Paket zu groß, teile es in zwei Hälften und warte auf mein „weiter“.
-Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
-- Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
-
-GRUPPEN UND FANMENGEN (kein Bild darf monoton oder kopiert wirken):
-- jede Person anders: Alter, Statur, Frisur, Kleidung (Trikot, Jacke, Mütze, nur Schal), Blickrichtung und Gefühl (schreien, lachen, weinen, umarmen, ungläubig staunen, singen, filmen)
-- unterschiedliche Haltungen und Höhen: springen, auf Schultern sitzen, sich am Geländer festhalten, sich umdrehen, einander in die Arme fallen
-- Schals NICHT alle parallel in die Höhe gestreckt: einige geschwungen, einige um Hals oder Handgelenk, einige schräg, zerknüllt oder in der Luft, viele Fans ganz ohne Schal
-- Fahnen in verschiedenen Größen und Winkeln, Lücken und dichte Stellen in der Menge, keine geraden Reihen, keine wiederholten Gesichter
-In den englischen Bild-Prompt übernehmen: "natural irregular crowd, every person in a different pose with a different emotion, scarves held at different angles and heights or worn around necks, many people without scarves, uneven gaps, no repeated faces, no uniform rows"
-
-VERBOTE:
-- keine lesbare Schrift, keine Logos von Vereinen, Wappen, Marken oder Etiketten von real existierenden Unternehmen / Vereinen
-- keine echten Personen und keine Ähnlichkeit mit bekannten Menschen; Gesichter dürfen zu sehen sein, aber erfunden und in Bewegung
-- keine Trikots echter Vereine, kein echter Pokal (kein Stanley Cup, keine Ligatrophäe), keine erkennbaren echten Gebäude
-- keine Kinder in Szenen mit Alkohol, keine Nacktheit (männliche Oberkörper erlaubt), keine Verletzungen
-Prüfe jedes Bild vor dem Speichern. Ist eines der Verbote nicht erfüllt oder Grün an falscher Stelle zu sehen, korrigiere es.
-
-MOTIVE (Datei: Motiv)
+PAKET 58: Eis und Pokal (14 Bilder, paket-58-feier-eis.zip)
 - pokal-2: only the trophy on a small plain black pedestal, dark background, soft golden light from both sides, large calm dark area in the lower third, no people
 - pokal-3: only the trophy seen slightly from below, white spotlight beams behind it, fine falling confetti, large calm dark area in the lower third, no people
 - eis-01: captain lifting the trophy high above his head with a scream of joy, team behind him, confetti burst
@@ -134,30 +116,8 @@ MOTIVE (Datei: Motiv)
 - eis-10: goaltender throwing his mask high into the air, seen from behind, bright light beams
 - eis-11: a player kissing the trophy, extreme close-up in profile, soft golden light
 - eis-12: late evening, empty stands, three players sitting on the ice with the trophy, talking, only one light left on
-```
 
-## Prompt 4: Paket 59 Fans und Halle
-
-```
-Weiter mit Paket 59, 11 Bilder. ZIP-Name: paket-59-feier-fans.zip.
-Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
-- Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
-
-GRUPPEN UND FANMENGEN (kein Bild darf monoton oder kopiert wirken):
-- jede Person anders: Alter, Statur, Frisur, Kleidung (Trikot, Jacke, Mütze, nur Schal), Blickrichtung und Gefühl (schreien, lachen, weinen, umarmen, ungläubig staunen, singen, filmen)
-- unterschiedliche Haltungen und Höhen: springen, auf Schultern sitzen, sich am Geländer festhalten, sich umdrehen, einander in die Arme fallen
-- Schals NICHT alle parallel in die Höhe gestreckt: einige geschwungen, einige um Hals oder Handgelenk, einige schräg, zerknüllt oder in der Luft, viele Fans ganz ohne Schal
-- Fahnen in verschiedenen Größen und Winkeln, Lücken und dichte Stellen in der Menge, keine geraden Reihen, keine wiederholten Gesichter
-In den englischen Bild-Prompt übernehmen: "natural irregular crowd, every person in a different pose with a different emotion, scarves held at different angles and heights or worn around necks, many people without scarves, uneven gaps, no repeated faces, no uniform rows"
-
-VERBOTE:
-- keine lesbare Schrift, keine Logos von Vereinen, Wappen, Marken oder Etiketten von real existierenden Unternehmen / Vereinen
-- keine echten Personen und keine Ähnlichkeit mit bekannten Menschen; Gesichter dürfen zu sehen sein, aber erfunden und in Bewegung
-- keine Trikots echter Vereine, kein echter Pokal (kein Stanley Cup, keine Ligatrophäe), keine erkennbaren echten Gebäude
-- keine Kinder in Szenen mit Alkohol, keine Nacktheit (männliche Oberkörper erlaubt), keine Verletzungen
-Prüfe jedes Bild vor dem Speichern. Ist eines der Verbote nicht erfüllt oder Grün an falscher Stelle zu sehen, korrigiere es.
-
-MOTIVE (Datei: Motiv)
+PAKET 59: Fans und Halle (11 Bilder, paket-59-feier-fans.zip)
 - fans-02: an elderly fan with a worn scarf wiping tears of joy from his eyes, blurred celebrating crowd around him
 - fans-03: a father with his small daughter on his shoulders, both with scarves, looking at the bright ice, seen from behind, calm warm moment without alcohol
 - fans-04: a giant plain cloth banner being pulled over the whole standing terrace, hands holding it up from below
@@ -169,30 +129,8 @@ MOTIVE (Datei: Motiv)
 - fans-10: hundreds of small phone lights in the dark arena, one large plain flag waving in the foreground
 - fans-11: volunteers and arena staff in plain vests hugging at the edge of the ice next to the ice resurfacing machine
 - fans-12: crowd outside the arena at night, cheering at the players' exit, some on shoulders or railings, a few scarves thrown into the air, warm street light
-```
 
-## Prompt 5: Paket 60 Stadt und unterwegs
-
-```
-Weiter mit Paket 60, 14 Bilder. Städte frei erfunden, keine erkennbaren Gebäude, keine Bäume oder Wiesen im Bild. ZIP-Name: paket-60-feier-stadt.zip. Ist das Paket zu groß, teile es in zwei Hälften und warte auf mein „weiter“.
-Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
-- Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
-
-GRUPPEN UND FANMENGEN (kein Bild darf monoton oder kopiert wirken):
-- jede Person anders: Alter, Statur, Frisur, Kleidung (Trikot, Jacke, Mütze, nur Schal), Blickrichtung und Gefühl (schreien, lachen, weinen, umarmen, ungläubig staunen, singen, filmen)
-- unterschiedliche Haltungen und Höhen: springen, auf Schultern sitzen, sich am Geländer festhalten, sich umdrehen, einander in die Arme fallen
-- Schals NICHT alle parallel in die Höhe gestreckt: einige geschwungen, einige um Hals oder Handgelenk, einige schräg, zerknüllt oder in der Luft, viele Fans ganz ohne Schal
-- Fahnen in verschiedenen Größen und Winkeln, Lücken und dichte Stellen in der Menge, keine geraden Reihen, keine wiederholten Gesichter
-In den englischen Bild-Prompt übernehmen: "natural irregular crowd, every person in a different pose with a different emotion, scarves held at different angles and heights or worn around necks, many people without scarves, uneven gaps, no repeated faces, no uniform rows"
-
-VERBOTE:
-- keine lesbare Schrift, keine Logos von Vereinen, Wappen, Marken oder Etiketten von real existierenden Unternehmen / Vereinen
-- keine echten Personen und keine Ähnlichkeit mit bekannten Menschen; Gesichter dürfen zu sehen sein, aber erfunden und in Bewegung
-- keine Trikots echter Vereine, kein echter Pokal (kein Stanley Cup, keine Ligatrophäe), keine erkennbaren echten Gebäude
-- keine Kinder in Szenen mit Alkohol, keine Nacktheit (männliche Oberkörper erlaubt), keine Verletzungen
-Prüfe jedes Bild vor dem Speichern. Ist eines der Verbote nicht erfüllt oder Grün an falscher Stelle zu sehen, korrigiere es.
-
-MOTIVE (Datei: Motiv)
+PAKET 60: Stadt und unterwegs; Städte frei erfunden, keine Bäume oder Wiesen im Bild (14 Bilder, paket-60-feier-stadt.zip)
 - stadt-01: team on an open-top bus driving through a narrow old town street full of fans, trophy held up at the front
 - stadt-02: town hall balcony seen from below, players leaning over the railing with the trophy, plain flags hanging down
 - stadt-03: view from behind the players on the balcony onto a huge colourful crowd in the market square, flags, scarves and raised phones mixed irregularly
@@ -207,4 +145,6 @@ MOTIVE (Datei: Motiv)
 - stadt-12: plain flags and scarves hanging from the windows of an old town street, confetti on the cobblestones, one lone fan walking home at sunrise seen from behind
 - stadt-13: airport arrival hall, team walking out with the trophy, crowd with scarves and flags behind the barrier
 - stadt-14: three players on the roof of an old building at sunrise with the trophy, looking over a misty fictional town, seen from behind
+
+Beginne mit Paket 57.
 ```
