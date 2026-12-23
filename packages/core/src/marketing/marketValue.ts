@@ -7,7 +7,7 @@ import { businessImage } from '../business/index.ts';
 import { pressImage, comfortImage } from '../base/index.ts';
 import type { CityClass, Club, World } from '@ehm/schema';
 import { MARKET_VALUE as MV } from '../config/economy.ts';
-import { compOf } from '../base/index.ts';
+import { compOf, k22Income } from '../base/index.ts';
 import { fanLoyalty, loyaltyLabel } from './fans.ts';
 import { phasedByLevel } from '../competition/index.ts';
 import { cityClassOf } from '../business/index.ts';
@@ -37,6 +37,10 @@ export function successScore(world: World, clubId: string): number {
   return sum / w;
 }
 
+/** Erfolg gemessen am Saisonziel der letzten Saisons (K-22 L22): Ziel erreicht = 1; fehlende Saisons zählen wie ein erreichtes Ziel */
+export const goalSuccess = (club: Club): number =>
+  1 + Math.max(-MV.GOAL_MAX, Math.min(MV.GOAL_MAX, club.goalRecord.slice(0, MV.SUCCESS_WEIGHTS.length).reduce((t, r, i) => t + r.diff * MV.SUCCESS_WEIGHTS[i], 0) * MV.GOAL_STEP));
+
 export interface MarketValue {
   total: number;
   league: number;
@@ -56,7 +60,7 @@ export function marketValue(world: World, club: Club): MarketValue {
   const location = locationFactor(club);
   const type = MV.TYPE[club.profile];
   const fans = 1 + (club.fanBase - 50) * MV.FANS + (fanLoyalty(club) - 50) * MV.FANS_LOYALTY;
-  const success = 1 + (successScore(world, club.id) - 0.5) * MV.SUCCESS;
+  const success = k22Income() ? goalSuccess(club) : 1 + (successScore(world, club.id) - 0.5) * MV.SUCCESS;
   // Image: „Stadionerlebnis“ aus dem Komfort der Halle (S-02a); später Vereinsereignisse
   // Halle (S-02a) und Betrieb (S-02b: Marketing, Medienteam)
   const image = comfortImage(club) * pressImage(club) * businessImage(world, club);
@@ -92,13 +96,14 @@ export function marketRating(world: World, club: Club): MarketRating {
   const i = MV.RATING.findIndex((t) => ratio >= t);
   const level = i < 0 ? LEVELS.length - 1 : i;
   const eff = (v: number): MarketFactorView['effect'] => (v >= 1 + MV.FACTOR_NEUTRAL ? 'plus' : v <= 1 - MV.FACTOR_NEUTRAL ? 'minus' : 'neutral');
-  const hasHistory = world.archive.some((a) => a.finalStandings?.includes(club.id)) || !!compOf(world, club.id)?.finished;
+  const rel = k22Income();
+  const hasHistory = rel ? club.goalRecord.length > 0 : world.archive.some((a) => a.finalStandings?.includes(club.id)) || !!compOf(world, club.id)?.finished;
   const factors: MarketFactorView[] = [
     { key: 'location', label: 'Standort', effect: eff(mv.location), note: `${club.city}: ${CITY_CLASS_TEXT[cityClassOf(club)]}` },
     { key: 'type', label: 'Vereinstyp', effect: eff(mv.type), note: TYPE_TEXT[club.profile] },
     { key: 'fans', label: 'Fanbasis', effect: eff(mv.fans), note: `${club.fanBase >= 60 ? 'große' : club.fanBase >= 40 ? 'mittelgroße' : 'kleine'} Anhängerschaft, ${loyaltyLabel(fanLoyalty(club))}` },
     { key: 'work', label: 'Sponsorenarbeit', effect: eff(mv.work), note: workNote(world, club) },
-    { key: 'success', label: 'Erfolg', effect: eff(mv.success), note: !hasHistory ? 'noch keine Bilanz' : mv.success >= 1 + MV.FACTOR_NEUTRAL ? 'starke letzte Jahre' : mv.success <= 1 - MV.FACTOR_NEUTRAL ? 'schwache letzte Jahre' : 'durchwachsene letzte Jahre' },
+    { key: 'success', label: 'Erfolg', effect: eff(mv.success), note: !hasHistory ? 'noch keine Bilanz' : mv.success >= 1 + MV.FACTOR_NEUTRAL ? (rel ? 'Saisonziele übertroffen' : 'starke letzte Jahre') : mv.success <= 1 - MV.FACTOR_NEUTRAL ? (rel ? 'Saisonziele verfehlt' : 'schwache letzte Jahre') : rel ? 'Saisonziele im Rahmen erreicht' : 'durchwachsene letzte Jahre' },
   ];
   return { level: level + 1, label: LEVELS[level].label, text: LEVELS[level].text, factors };
 }

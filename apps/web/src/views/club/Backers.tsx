@@ -17,7 +17,7 @@ export function BackerCard() {
       {club.profile === 'patron' && (
         <p className="small">
           {hasPatron(club)
-            ? <>Der Mäzen – ein <b>{patronWealthLabel(club)}</b> – ist <b>{patronMoodLabel(b.mood)}</b> und gibt in dieser Saison <b>{euro(b.grant)}</b> dazu (steckt schon im Etat). Seine Laune folgt dem Vertrauen des Vorstands; fällt sie unter {BACKER.PATRON_QUIT_BELOW}, steigt er aus.</>
+            ? <>Der Mäzen – ein <b>{patronWealthLabel(club)}</b> – ist <b>{patronMoodLabel(b.mood)}</b> {b.grant > 0 ? <>und gibt in dieser Saison <b>{euro(b.grant)}</b> dazu (steckt schon im Etat).</> : <>und gibt in dieser Saison nichts dazu, weil euer Geld reicht.</>} Er zahlt nur, was für das Ziel des Vereins fehlt. Seine Laune folgt dem Vertrauen des Vorstands; fällt sie unter {BACKER.PATRON_QUIT_BELOW}, steigt er aus.</>
             : <>Der Mäzen hat sich zurückgezogen – es gibt keinen festen Zuschuss mehr.</>}
         </p>
       )}

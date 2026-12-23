@@ -103,6 +103,8 @@ export const FINE = {
    */
   TITLE_CHANCE: [0.3, 0.19, 0.12, 0.09, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.02, 0.01] as number[],
   FINAL_CHANCE: [0.46, 0.36, 0.24, 0.21, 0.18, 0.14, 0.11, 0.09, 0.08, 0.05, 0.05, 0.02, 0.01] as number[],
+  /** Hauptrunde unter den ersten sechs nach Stärkerang, gemessen in Liga 1 und 2 (S5-geld, 176 Saisons) und geglättet; Summe 6 */
+  TOP6_CHANCE: [0.9, 0.8, 0.75, 0.65, 0.6, 0.55, 0.5, 0.4, 0.3, 0.25, 0.15, 0.1, 0.05, 0.05] as number[],
   /**
    * Chance, die Playoffs zu erreichen (erste Runde nach den Pre-Playoffs; Playdowns zählen nicht), nach Stärkerang in der Liga. Bewertet die
    * Playoff-Prämie für den Spieler (× BONUS_RISK). Gemessen in Lauf S4-L1 (alle Ligen nah beieinander, weil überall 8 Vereine je Liga bzw.

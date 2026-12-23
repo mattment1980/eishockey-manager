@@ -8,7 +8,7 @@ import { ovrChange } from '../training/index.ts';
 import { fmtK } from '../base/index.ts';
 import { BOARD_WEIGHTS, BOARD, BOARD_T14, boardSummerOn } from '../config/board.ts';
 import { revenueOf } from '../base/index.ts';
-import { DEBT } from '../config/economy.ts';
+import { DEBT, MARKET_VALUE } from '../config/economy.ts';
 import { LEAGUE_T14 } from '../config/season.ts';
 import { initialClaims, leadReview, prestigeQuote, TASK_LABEL } from '../lead/index.ts';
 import { isHuman } from '../base/index.ts';
@@ -40,6 +40,8 @@ export interface SeasonReview {
   confidenceBefore: number;
   confidenceAfter: number;
   report: PhaseReport;
+  /** Stufen über (+) oder unter (−) dem Saisonziel nach Kaderstärke, Meister mindestens +1 (K-22 L22) */
+  goalDiff: number;
   /** P-09 Baustein 4: neuer Zustand der Vereinsführung (Anspruch, Auftrag) */
   lead?: NonNullable<Club['lead']>;
 }
@@ -81,6 +83,8 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const a = achieved(world, clubId);
   const goal = club.seasonGoal ?? 'survival';
   const diff = a.level - GOAL_LEVEL[goal] + (a.level === 5 ? 1 : 0);
+  // Sponsoren messen wie die Fans am Ziel nach Kaderstärke, nicht am verschobenen Ziel aus der Vorstandssitzung
+  const goalDiff = Math.max(a.level === 5 ? 1 : -9, Math.min(4, a.level) - GOAL_LEVEL[club.lead?.squadGoal ?? goal]);
   const sport = clampG(diff >= 2 ? 2 : diff === 1 ? 1 : diff === 0 ? 0 : diff >= -2 ? -1 : -2);
   lines.push({ label: 'Sportlich', value: GRADE_TEXT[sport], tone: toneOf(sport), note: `Ziel: ${goalName(world, clubId, goal)} – ${a.text}` });
 
@@ -167,6 +171,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const tone: Tone = delta >= 6 ? 'good' : delta <= -6 ? 'bad' : 'mixed';
   return {
     clubId,
+    goalDiff,
     grades: { sport, finance, squad, youth, fans },
     confidenceBefore: before,
     confidenceAfter: after,
@@ -180,7 +185,7 @@ export function applySeasonReviews(world: World): { world: World; reviews: Map<s
   const inComp = new Set(world.competitions.flatMap((c) => c.finalStandings ?? []));
   const claims = initialClaims(world);
   const reviews = new Map(world.clubs.filter((c) => inComp.has(c.id)).map((c) => [c.id, seasonReview(world, c.id, claims)]));
-  const out = { ...world, clubs: world.clubs.map((c) => { const r = reviews.get(c.id); return r ? { ...c, boardConfidence: r.confidenceAfter, ...(r.lead ? { lead: r.lead } : {}) } : c; }) };
+  const out = { ...world, clubs: world.clubs.map((c) => { const r = reviews.get(c.id); return r ? { ...c, boardConfidence: r.confidenceAfter, goalRecord: [{ season: world.season, diff: r.goalDiff }, ...c.goalRecord].slice(0, MARKET_VALUE.SUCCESS_WEIGHTS.length), ...(r.lead ? { lead: r.lead } : {}) } : c; }) };
   // P-09 E29d: Die Zeitung meldet die Aufträge der Vorstände anderer Vereine
   const news = out.clubs.filter((c) => c.controller.type === 'ai' && c.lead?.task && c.lead.task.season === world.season + 1 && reviews.get(c.id)?.lead)
     .map((c) => ({ date: world.date, kind: 'info' as const, mine: false, topic: 'other' as const, text: `${c.name}: Der ${c.profile === 'patron' ? 'Mäzen' : 'Vorstand'} erwartet in der nächsten Saison, ${TASK_LABEL[c.lead!.task!.id]}.` }));

@@ -213,6 +213,8 @@ export const CALC = {
    * Pre-Playoffs 1,00, Viertelfinale 1,04, Halbfinale 1,09, Titel 1,12). Spanne je Wert ±0,05
    */
   SPONSOR_EXTRA_BY_GOAL: { survival: 0.1, prePlayoffs: 0.15, quarterfinal: 0.19, semifinal: 0.25, title: 0.29 } as Record<string, number>,
+  /** K-22 L23: Einnahmen aus Sponsorenterminen und Aktionen als Anteil am Grundbetrag – entspricht dem alten Wert für den Klassenerhalt, wo keine Erfolgsboni fließen. Spanne 0,05–0,15 */
+  SPONSOR_ACTIONS: 0.1,
   /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
   PLAYOFFS_BY_GOAL: { title: 'semifinal', semifinal: 'quarterfinal', quarterfinal: 'quarterfinal', prePlayoffs: 'prePlayoffs', survival: 'none' } as const,
   /** Erwartete Scorerpunkte je Spiel (Prämien-Schätzung) nach Positionsgruppe */
@@ -229,8 +231,8 @@ export const MARKET_VALUE = {
   LEAGUE_BASE: { 1: 4_400_000, 2: 1_600_000, 3: 520_000, 4: 120_000 } as Record<number, number>,
   /** Standort je Einwohnerklasse (A > 500.000 … E < 40.000) */
   CITY: { A: 1.35, B: 1.15, C: 1.0, D: 0.87, E: 0.76 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
-  /** Spreizung der Standorte: 1 = wie CITY, 0 = alle gleich, 1,5 = stärker. Spanne 0–2 (Wunsch Matthias: leicht änderbar) */
-  SPREAD: 1,
+  /** Spreizung der Standorte bei den Sponsoren: 1 = wie CITY, 0 = alle gleich. 0,5 (K-22 L20): Bei den Zuschauern zählt der Standort weiter voll. Spanne 0–2 */
+  SPREAD: 0.5,
   /** Vereinstyp (Tradition höher, Entscheidung Matthias) */
   TYPE: { tradition: 1.12, corporate: 1.08, patron: 1.0, development: 0.92, promoted: 0.88 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /** Fanbasis: Faktor = 1 + (Fanbasis − 50) × FANS (Fanbasis 0–100) */
@@ -238,6 +240,8 @@ export const MARKET_VALUE = {
   /** Erfolg der letzten Saisons (neueste zuerst), Gewicht je Saison; Faktor = 1 + (Ø-Platzierung relativ − 0,5) × SUCCESS */
   SUCCESS_WEIGHTS: [0.5, 0.3, 0.2],
   SUCCESS: 0.35,
+  /** Erfolg am Saisonziel gemessen (K-22 L22): Wirkung je Stufe über oder unter dem Ziel (gewichtet mit SUCCESS_WEIGHTS), höchstens. Spanne 0,02–0,07 / 0,1–0,25 */
+  GOAL_STEP: 0.045, GOAL_MAX: 0.18,
   /**
    * Anzeige nur qualitativ (Entscheidung Matthias 30.11.2026: Marktwert nicht offen zeigen):
    * Stufe nach Marktwert ÷ Ligabasis, Untergrenzen von „sehr hoch“ bis „niedrig“ (darunter „sehr niedrig“).

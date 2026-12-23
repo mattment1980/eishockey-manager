@@ -20,7 +20,9 @@ describe('P-06: Umsatz statt Etat', () => {
 });
 
 describe('P-06: Mäzen mit Vermögen, Schwelle und Jahresbudget', () => {
-  const w0 = human60();
+  // K-22 L21: Auf Bitten zahlt er nur, wenn das Konto nicht über dem Polster liegt
+  const h = human60(), hid = h.clubs.find(isHuman)!.id;
+  const w0 = set(h, hid, (c) => ({ ...c, finances: { ...c.finances, balance: 0 } }));
   const me = w0.clubs.find(isHuman)!;
   const w = set(w0, me.id, (c) => ({ ...c, profile: 'patron', backer: { ...c.backer, gone: false, mood: 60, asks: [] } }));
   it('alle drei Vermögensstufen kommen vor', () => {

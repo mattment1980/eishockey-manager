@@ -151,7 +151,8 @@ describe('Wirtschaft D3: Fans, Sponsoren-Loyalität, Geldgeber, Sponsorenmanager
   it('Geldgeber: Mäzen-Zuschuss im Etat, Bitte einmal je Saison, Konzern kostet Vertrauen, Spenden nur im Minus', () => {
     const w = human60();
     const me = humanClub(w)!;
-    const patron = setClub(w, me.id, (c) => ({ ...c, profile: 'patron' }));
+    // K-22 L21: Er zahlt nach Bedarf – hier ohne Plan und mit Konto unter dem Polster
+    const patron = setClub(w, me.id, (c) => ({ ...c, profile: 'patron', plan: undefined, finances: { ...c.finances, balance: 0 } }));
     expect(expectedIncome(patron, patron.clubs.find((c) => c.id === me.id)!).backer).toBeGreaterThan(0);
     const r = askBacker(patron, me.id, 'patron');
     expect(r.text).not.toBeNull();

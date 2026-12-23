@@ -17,7 +17,7 @@ import { BACKER } from '../config/economy.ts';
 import { fansOf } from '../marketing/index.ts';
 import { fmtK } from '../base/index.ts';
 import { leagueOfClub } from '../base/index.ts';
-import { hasPatron, isHuman } from '../base/index.ts';
+import { hasPatron, isHuman, k22Income } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { updateClub, clubOf } from '../base/index.ts';
@@ -49,7 +49,7 @@ export const patronWealthLabel = (club: Club) => BACKER.WEALTH[patronWealth(club
 /** Etatfaktor der Liga als Größenordnung des Engagements (ein Milliardär gibt in Liga 1 mehr als in der Oberliga) */
 const scale = (world: World, club: Club) => leagueOfClub(world, club.id).budgetFactor;
 
-/** Fester Mäzen-Zuschuss je Saison: aus seinem Vermögen und der Liga, je nach Stimmung 0,75–1,25-fach */
+/** Höchster Mäzen-Zuschuss je Saison (K-22 L21: gezahlt wird nur, was laut Finanzplan bis zum Wunschziel fehlt): aus seinem Vermögen und der Liga, je nach Stimmung 0,75–1,25-fach */
 export function patronGrant(world: World, club: Club): number {
   if (!hasPatron(club)) return 0;
   return k10(BACKER.WEALTH[patronWealth(club)].GRANT * scale(world, club) * (0.75 + club.backer.mood / 200));
@@ -80,10 +80,12 @@ export function backerOptions(world: World, club: Club): BackerOption[] {
     const month = world.date.slice(0, 7);
     const used = (b.asks ?? []).some((a) => a.date.slice(0, 7) === month);
     const lim = patronLimits(world, club);
+    // K-22 L21: kein Geld auf Vorrat
+    const rich = k22Income() && !!club.lead && club.finances.balance > club.lead.upper;
     out.push({
       action: 'patron', label: 'Mäzen um Geld bitten', amount: lim.free,
       text: `Betrag frei wählbar, höchstens einmal im Monat. Bis etwa ${fmtK(lim.free)} gibt er ohne großen Ärger – je mehr, desto mehr kostet es Stimmung. Wer mehr will oder über sein Jahresbudget geht (${fmtK(lim.received)} von ${fmtK(lim.cap)} in zwölf Monaten erhalten), macht ihn sauer: Dann gibt er nichts. Fällt seine Stimmung unter ${BACKER.PATRON_QUIT_BELOW}, steigt er aus.`,
-      available: !b.gone && !used && lim.left > 0, reason: b.gone ? 'Der Mäzen ist ausgestiegen.' : used ? 'In diesem Monat schon gefragt.' : lim.left <= 0 ? 'Sein Jahresbudget ist ausgeschöpft.' : null,
+      available: !b.gone && !used && lim.left > 0 && !rich, reason: b.gone ? 'Der Mäzen ist ausgestiegen.' : used ? 'In diesem Monat schon gefragt.' : lim.left <= 0 ? 'Sein Jahresbudget ist ausgeschöpft.' : rich ? 'Er sieht keinen Bedarf: Euer Konto liegt über dem Polster des Vorstands.' : null,
     });
   }
   if (club.profile === 'corporate') {

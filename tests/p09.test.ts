@@ -407,11 +407,10 @@ describe('Feinschliff F1–F5 (Bauvermerke 25–27)', () => {
     expect(a.title).toBeLessThan(0.5);
   });
 
-  it('F3: Sponsorenboni nach Saisonziel – Klassenerhalt plant weniger als Titel, Überschuss über Pre-Playoffs nicht im Rahmen', () => {
+  it('F3: Sponsorenboni nach Saisonziel – Klassenerhalt plant weniger als Titel; Boni nach Chance, nie im sicheren Rahmen (K-22 L23)', () => {
     const s = core.expectedIncome(world, ai, 'survival'), t = core.expectedIncome(world, ai, 'title');
     expect(t.sponsors).toBeGreaterThan(s.sponsors);
-    expect(s.sponsorUpside).toBe(0);
-    expect(t.sponsorUpside).toBeGreaterThan(0);
+    expect(t.sponsorUpside).toBeGreaterThan(s.sponsorUpside);
   });
 
   it('F1: erzwungene Auflösung beim Abstieg kostet volle Abfindung und Glaubwürdigkeit', () => {

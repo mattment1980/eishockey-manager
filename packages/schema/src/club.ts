@@ -131,6 +131,8 @@ export const ClubPlanSchema = z.object({
     safe: z.number(), expected: z.number(), risky: z.number(), bonuses: z.number(), otherCosts: z.number(),
     reserve: z.number(), build: z.number(), withdrawal: z.number(), carry: z.number(),
     staffCore: z.number(), staffExtra: z.number(),
+    /** Zuschuss des Mäzens: nur, was bis zum Wunschziel fehlt (K-22 L21) */
+    backer: z.number(),
   }),
   /** Spielerbudget (Gehälter ohne Nebenleistungen), davon nur für Verträge bis Saisonende (L13, L14) */
   players: z.number(), oneYear: z.number(),
@@ -343,6 +345,8 @@ export const ClubSchema = z.object({
   feed: ClubFeedSchema.default({}),
   /** Magazin „Eiszeit“ (L-02, nur Manager-Vereine; rein darstellend) */
   magazine: ClubMagazineSchema.default({}),
+  /** Ergebnis gegen das Saisonziel nach Kaderstärke, neueste Saison zuerst: Stufen darüber (+) oder darunter (−), Meister mindestens +1 (K-22 L22) */
+  goalRecord: z.array(z.object({ season: z.number().int(), diff: z.number().int() })).default([]),
   /** Rivalen (Derbys) */
   rivals: z.array(z.string()).default([]),
   /** Ultimatum des Vorstands: Saisonziel der genannten Saison muss erreicht werden */

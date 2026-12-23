@@ -9,11 +9,11 @@
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { COSTS } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, k22Plan, nextLeagueOf, overall, updateClub } from '../base/index.ts';
+import { clubOf, contractedTo, hasPatron, k22Income, k22Plan, nextLeagueOf, overall, updateClub } from '../base/index.ts';
 import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
 import { seasonPriceStep } from './stadiumPricing.ts';
 import { moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
-import { type Goal, assignSlots, balanceSlots, bestRanks, emptySlots, initialClaims, leagueBest, leagueStrengths, prePlanning, shiftGoal, slotCost, strengthForGoal, wishGoal } from '../lead/index.ts';
+import { type Goal, assignSlots, balanceSlots, bestRanks, emptySlots, initialClaims, leagueBest, leagueStrengths, patronGrant, prePlanning, shiftGoal, slotCost, strengthForGoal, wishGoal } from '../lead/index.ts';
 
 /** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt); sonst unverändert */
 export function nextLeagueWorld(world: World): World {
@@ -74,15 +74,25 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   const booked = next ? 0 : club.finances.ledger.reduce((t, l) => t + Object.values(l.items).reduce((a, b) => a + b, 0), 0);
   const balance = phase === 1 ? seasonOutlook(world, club) : club.finances.balance - booked;
   const open = phase === 1 ? club.lead?.seasonRisk ?? 0 : 0;
+  const wish = wishGoal(claimPlace(world, club), lastPlace(world, club, next && phase > 1), mates.length);
   const draft = (goal: Goal, strength: number, save = false, dropStaff = false): Draft => {
-    const m0 = moneyPlan(world, club, goal, { balance, open, next });
-    const m = dropStaff ? { ...m0, players: m0.players + m0.money.staffExtra, money: { ...m0.money, staffExtra: 0 } } : m0;
+    const plan = (backer?: number): MoneyPlan => {
+      const m0 = moneyPlan(world, club, goal, { balance, open, next, ...(backer === undefined ? {} : { backer }) });
+      return dropStaff ? { ...m0, players: m0.players + m0.money.staffExtra, money: { ...m0.money, staffExtra: 0 } } : m0;
+    };
     const a = assignSlots(emptySlots(world, club, strength), signed);
-    return { goal, strength, m, dropStaff, extra: a.extra, ...balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save) };
+    const b = balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save);
+    return { goal, strength, m: plan(max > 0 ? grantFor(goal, slotCost(b.slots, 'mid') + a.extra, plan) : undefined), dropStaff, extra: a.extra, ...b };
+  };
+  // Mäzen (L21): Er zahlt nur, was bis zum Wunschziel fehlt (Mitte der Spannen, Aufbau der Reserve ist Teil der Rechnung) – höhere Ziele trägt der Verein selbst
+  const max = k22Income() ? patronGrant(world, club) : 0;
+  const grantFor = (goal: Goal, cost: number, plan: (backer: number) => MoneyPlan): number => {
+    if (ORDER.indexOf(goal) > ORDER.indexOf(wish)) return at(wish).m.money.backer;
+    const full = plan(max), over = Math.max(0, full.players - cost) * (1 + full.perks) * (1 + COSTS.SOCIAL);
+    return Math.max(0, Math.ceil((max - over) / 10_000) * 10_000);
   };
   const at = (g: Goal, save = false, drop = false) => draft(g, strengthForGoal(S, g), save, drop);
   const fits = (d: Draft, w: 'from' | 'mid') => slotCost(d.slots, w) + d.extra <= d.m.players;
-  const wish = wishGoal(claimPlace(world, club), lastPlace(world, club, next && phase > 1), mates.length);
   let d = at(wish);
   // Personal streichen geht nur für die kommende Saison, laufende Verträge binden
   const mayDrop = season > world0.season;
@@ -131,10 +141,13 @@ export function applyFrame(c: Club): Club {
   if (!c.plan) return c;
   const { frame: raw, money } = c.plan;
   const frame = Math.round(raw / 10_000) * 10_000, more = Math.round((frame - c.finances.salaryBudget) * (1 + COSTS.SOCIAL));
+  // Zuschuss des Mäzens laut Plan statt des vorläufigen Betrags
+  const grant = hasPatron(c) && k22Income() ? Math.round(money.backer) : c.backer.grant, less = c.backer.grant - grant;
   return {
     ...c,
-    finances: { ...c.finances, budget: c.finances.budget + more, salaryBudget: frame, staffBudget: Math.min(frame, Math.round(money.staffCore + money.staffExtra)) },
-    ...(c.lead ? { lead: { ...c.lead, planEnd: c.lead.planEnd - more } } : {}),
+    backer: { ...c.backer, grant },
+    finances: { ...c.finances, incomePlan: c.finances.incomePlan - less, budget: c.finances.budget + more, salaryBudget: frame, staffBudget: Math.min(frame, Math.round(money.staffCore + money.staffExtra)) },
+    ...(c.lead ? { lead: { ...c.lead, planEnd: c.lead.planEnd - more - less } } : {}),
   };
 }
 

@@ -22,9 +22,11 @@ export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear:
  * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
  * vorbei ist), `next` = Plan für die kommende Saison (Personal verlängert zur Forderung). `world` enthält die Ligen der geplanten Saison.
  */
-export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean }): MoneyPlan {
+export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean; backer?: number }): MoneyPlan {
   const club = withStartPrices(world, club0);
-  const raw = expectedIncome(world, club, goal);
+  const raw0 = expectedIncome(world, club, goal);
+  // K-22 L21: Zuschuss des Mäzens nach Bedarf – die Abstimmung (`club/clubPlan.ts`) gibt ihn vor
+  const backer = o.backer ?? raw0.backer, raw = { ...raw0, backer, total: raw0.total - raw0.backer + backer };
   const matchday = estimate(world, club.id, 'income', 'matchday', raw.matchday), free = estimate(world, club.id, 'income', 'freeSlots', raw.freeSlots);
   const inc = { ...raw, matchday, freeSlots: free, sponsors: raw.sponsors - raw.freeSlots + free, total: raw.total - raw.matchday + matchday - raw.freeSlots + free };
   const pay = payrollOf(world, club.id);
@@ -66,7 +68,7 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   return {
     money: {
       safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
-      withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra),
+      withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra), backer: r(backer),
     },
     players: r(players), oneYear: r(Math.min(players, oneYear)), perks,
   };

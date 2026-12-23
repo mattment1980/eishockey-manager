@@ -9,7 +9,7 @@ import { monthKey, monthsBetween, nextMonth } from '../base/index.ts';
 import { perkCost } from '../base/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
 import { withStartPrices, expectedHomeGame, expectedShopSeason } from '../arena/index.ts';
-import { LEAD, SQUAD } from '../config/lead.ts';
+import { FINE, LEAD, SQUAD } from '../config/lead.ts';
 import { holderShare } from '../lead/index.ts';
 import { E, DEBT, BUDGET_PLAN, CALC, PLAN } from '../config/economy.ts';
 import { YOUTH_FUND } from '../config/youthFund.ts';
@@ -18,7 +18,7 @@ import { marketValue } from '../marketing/index.ts';
 import { EXPENSE, INCOME, revenueOf, type LedgerCategory } from '../base/index.ts';
 import { phasedByLevel } from '../competition/index.ts';
 import { SLOT } from '../marketing/index.ts';
-import { activeDeals } from '../marketing/index.ts';
+import { dealPerSlot } from '../marketing/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
 import { fmtK } from '../base/index.ts';
@@ -28,7 +28,7 @@ import { venueRental } from '../arena/index.ts';
 import { expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, refereePerGame, socialOf, travelPerGame } from './costs.ts';
 import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from '../business/index.ts';
 import { COSTS } from '../config/economy.ts';
-import { clubOf, contractedTo } from '../base/index.ts';
+import { clubOf, compOf, contractedTo, groupsOf, k22Income } from '../base/index.ts';
 
 /**
  * Finanzprognose (Planrechnung): erwartete Einnahmen und Kosten einer Saison, Gehaltsrahmen der nächsten Saison, Ausblick und
@@ -77,6 +77,38 @@ function homeGames(world: World, clubId: string): number {
   return 0;
 }
 
+/** Chance, einen Rang-Wert aus einer Tabelle zu erreichen, als Mittel über die Ränge des Saisonziels */
+function goalChance(table: number[], goal: NonNullable<Club['seasonGoal']>): number {
+  const R = PLAN.GOAL_RANKS, to = { title: R.title, semifinal: R.semifinal, quarterfinal: R.quarterfinal, prePlayoffs: R.prePlayoffs, survival: table.length }[goal];
+  const from = { title: 0, semifinal: R.title, quarterfinal: R.semifinal, prePlayoffs: R.quarterfinal, survival: R.prePlayoffs }[goal];
+  const xs = table.slice(from, to);
+  return xs.reduce((t, v) => t + v, 0) / Math.max(1, xs.length);
+}
+
+/**
+ * Sponsoreneinnahmen über die Grundbeträge hinaus: `extra` gesamt, `upside` = davon vom sportlichen Ergebnis abhängig.
+ * K-22 L23: jeder Bonus der laufenden Verträge mal seiner Chance beim Saisonziel, dazu Termine und Aktionen; vorher ein fester Aufschlag je Ziel.
+ */
+export function sponsorExtras(world: World, club: Club, base: number, goal: Club['seasonGoal']): { extra: number; upside: number } {
+  if (!k22Income() || !goal) {
+    // P-09 F3 (O-29): Sponsorenboni nach Saisonziel; der Anteil über „Pre-Playoffs“ hängt am Playoff-Erfolg
+    const share = goal ? CALC.SPONSOR_EXTRA_BY_GOAL[goal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA;
+    return { extra: base * share, upside: base * Math.max(0, share - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA)) };
+  }
+  const comp = compOf(world, club.id), groups = comp ? groupsOf(comp).length : 1;
+  const po = goalChance(FINE.PLAYOFF_CHANCE, goal), fin = goalChance(FINE.FINAL_CHANCE, goal);
+  // Halbfinale liegt eine Runde zwischen beiden: gleiche Siegchance je Runde
+  const chance = { playoffs: po, semifinal: Math.sqrt(po * fin), title: goalChance(FINE.TITLE_CHANCE, goal) / groups, top6: goalChance(FINE.TOP6_CHANCE, goal) };
+  const bonuses = dealPerSlot(club, world.season).flatMap((d) => d.bonuses);
+  let fill = -1;
+  const upside = bonuses.reduce((t, b) => {
+    if (b.kind !== 'attendance') return t + b.amount * chance[b.kind];
+    if (fill < 0) fill = expectedHomeGame(world, club).fans / Math.max(1, club.arena.capacity);
+    return t + (fill >= (b.threshold ?? 1) ? b.amount : 0);
+  }, 0);
+  return { extra: base * CALC.SPONSOR_ACTIONS + upside, upside };
+}
+
 /**
  * Erwartete Einnahmen einer Saison (Grundlage des Etats): Sponsoren aus laufenden Verträgen plus erwarteter Anteil freier Flächen
  * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
@@ -84,15 +116,15 @@ function homeGames(world: World, clubId: string): number {
 export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; youthFund: number; total: number; freeSlots: number; playoffHomes: number; sponsorUpside: number } {
   const lf = phasedByLevel(world, club.id, (lv) => world.leagues.find((l) => l.level === lv)?.budgetFactor ?? leagueOfClub(world, club.id).budgetFactor);
   const mv = marketValue(world, club).total;
-  const deals = activeDeals(club, world.season);
+  const deals = dealPerSlot(club, world.season);
   const taken = new Set(deals.map((d) => d.slot));
   const free = Object.entries(SLOT).filter(([slot]) => !taken.has(slot as never)).reduce((t, [, x]) => t + x.share, 0);
   // neue Welt ohne Verträge: Flächen werden gleich zu Saisonbeginn vergeben (ensureSponsors) – voller Marktwert
-  // P-09 F3 (O-29): Sponsorenboni nach Saisonziel; der Anteil über „Pre-Playoffs“ hängt am Playoff-Erfolg und zählt nicht zum sicheren Rahmen (E25)
-  const extra = goal ? CALC.SPONSOR_EXTRA_BY_GOAL[goal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA;
   const base = deals.length ? sponsorAnnual(club, world.season) : 0;
-  const sponsorUpside = base * Math.max(0, extra - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA));
-  const sponsors = base * (1 + extra) + mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
+  // Erfolgsboni hängen am Ergebnis und zählen nicht zum sicheren Rahmen (E25, L13)
+  const { extra, upside } = sponsorExtras(world, club, base, goal);
+  const sponsorUpside = upside;
+  const sponsors = base + extra + mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
   // Presseraum (S-02a): eigener Anteil zum festen Ligavertrag
   // O-36: ein Teil des Ligageldes geht in die Nachwuchsförderung der Liga (zurück über `youthFund`)
   const media = Math.round(E.MEDIA_PER_CLUB * lf * pressMedia(club) * (1 - YOUTH_FUND.MEDIA_SHARE));
@@ -110,7 +142,9 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const poTickets = exp.rawTickets * CALC.PLAYOFF_GAME;
   const playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
   // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
-  const backer = patronGrant(world, club);
+  // K-22 L21: nur, was laut Finanzplan bis zum Wunschziel fehlt; in den roten Zahlen gibt er, was er kann
+  const planned = k22Income() && club.plan && club.finances.balance >= 0 ? club.plan.money.backer : Infinity;
+  const backer = Math.min(patronGrant(world, club), planned);
   // eigene Halle (S-02a): Fremdveranstaltungen
   const rental = venueRental(club) + logeIncome(world, club).total;
   // Medienteam (S-02b): eigene Kanäle

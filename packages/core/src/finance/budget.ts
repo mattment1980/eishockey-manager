@@ -24,7 +24,7 @@ import { updateClub, clubOf, contractedTo } from '../base/index.ts';
 import { revenueOf, splitAmount, sumDetails, INCOME, EXPENSE, type LedgerCategory } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
-import { payrollOf, creditLine } from './forecast.ts';
+import { payrollOf, creditLine, sponsorExtras } from './forecast.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
@@ -99,13 +99,14 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   }
   bonus *= CALC.BONUS[a.bonus];
   const fm = fixedMonth(world, club);
+  const sponsorBase = sponsorAnnual(club, world.season);
   const lines: CalcResult['lines'] = {
     tickets: homes * g.tickets * att,
     // Playoff-Heimspiele: Umsatz × Playoff-Faktor (W-07)
     playoffs: poHome * g.tickets * att * CALC.PLAYOFF_GAME,
     catering: (homes + poHome * CALC.PLAYOFF_GAME) * g.cateringIncome * att,
     merch: shopRev,
-    sponsors: sponsorAnnual(club, world.season) * share * (1 + (club.seasonGoal ? CALC.SPONSOR_EXTRA_BY_GOAL[club.seasonGoal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA)),
+    sponsors: (sponsorBase + sponsorExtras(world, club, sponsorBase, club.seasonGoal).extra) * share,
     media: club.finances.mediaIncome * share,
     // O-36: Nachwuchsförderung der Liga – einmal zum Saisonstart gebucht (Restsaison nur, solange noch nicht gebucht)
     youthFund: fundDue ? club.youthFund!.payout : 0,

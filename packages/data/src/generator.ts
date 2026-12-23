@@ -176,6 +176,7 @@ export class WorldGenerator {
       nickname: tpl.nickname,
       colors: { primary: tpl.colors[0], secondary: tpl.colors[1] },
       profile: tpl.profile,
+      goalRecord: [],
       environment: rollEnvironment(tpl.profile, clubId),
       arena: { name: `Eisarena ${tpl.city}`, capacity: tpl.capacity },
       location: { cityClass: tpl.cityClass ?? null, factor: null },

@@ -9,6 +9,8 @@ export const K22 = {
   PRICES: true,
   /** Schritt 2: Finanz- und Platzplan je Verein in drei Phasen (L8, L10 bis L19), den der Markt ausführt */
   PLAN: true,
+  /** Schritt 3: Mäzen zahlt nach Bedarf, Erfolg bei Sponsoren gemessen am Saisonziel, Sponsorenboni nach den Verträgen geplant (L21 bis L23) */
+  INCOME: true,
 };
 
 /**
