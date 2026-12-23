@@ -3,3 +3,5 @@ import { K22 } from '../config/k22.ts';
 
 /** Schritt 1: Preise aus einzelnen Verhandlungen */
 export const k22Prices = (): boolean => K22.PRICES;
+/** Schritt 2: Finanz- und Platzplan je Verein */
+export const k22Plan = (): boolean => K22.PLAN;

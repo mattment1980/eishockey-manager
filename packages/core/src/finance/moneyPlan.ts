@@ -1,0 +1,72 @@
+/**
+ * Geldplan des Vereins für eine Saison (K-22 Schritt 2, L13, L14, L17): Einnahmen in Klassen, Kosten, eine Reserve, getrennte Budgets.
+ *  - sicher: Verträge, Medien, Mäzen, Vermietung · erwartet: Hauptrunde, Fanshop, freie Werbeflächen, eine kurze Playoff-Runde ab Viertelfinale
+ *  - riskant: weitere Playoffs und Erfolgsboni der Sponsoren mit ihrer Chance, abzüglich der Prämien, die im selben Fall fällig werden
+ *  - Reserve: allein aus dem Stresstest. Solange die laufende Saison offen ist, zählt der Kontostand im schlechten Fall – der Puffer
+ *    schrumpft also von selbst, sobald das Ergebnis feststeht.
+ * Vorsicht steckt nur in der Reserve, die Einnahmen sind treffsicher geschätzt.
+ */
+import type { Club, ClubPlan, World } from '@ehm/schema';
+import { CALC, COSTS, DEBT } from '../config/economy.ts';
+import { LEAD } from '../config/lead.ts';
+import { contractedTo, estimate, fixturesOfClub, perkCost, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
+import { successBonusValue } from '../market/index.ts';
+import { type Goal, holderShare, stressTest } from '../lead/index.ts';
+import { CORE_STAFF_ROLES, askingSalary } from '../people/index.ts';
+import { expectedIncome, expectedOtherCosts, payrollOf } from './forecast.ts';
+import { withStartPrices } from '../arena/index.ts';
+
+export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number }
+
+/**
+ * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
+ * vorbei ist), `next` = Plan für die kommende Saison (Personal verlängert zur Forderung). `world` enthält die Ligen der geplanten Saison.
+ */
+export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean }): MoneyPlan {
+  const club = withStartPrices(world, club0);
+  const raw = expectedIncome(world, club, goal);
+  const matchday = estimate(world, club.id, 'income', 'matchday', raw.matchday), free = estimate(world, club.id, 'income', 'freeSlots', raw.freeSlots);
+  const inc = { ...raw, matchday, freeSlots: free, sponsors: raw.sponsors - raw.freeSlots + free, total: raw.total - raw.matchday + matchday - raw.freeSlots + free };
+  const pay = payrollOf(world, club.id);
+  const st = stressTest(world, club, { inc, freeSlots: free, players: pay.players, goal });
+  const homes = goal === 'survival' || goal === 'prePlayoffs' ? 0 : LEAD.SAFE_PLAYOFF_HOMES;
+  const sure = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, homes / inc.playoffHomes) * (1 - holderShare(club)) : 0;
+  const safe = inc.sponsors - inc.sponsorUpside - free + inc.media + inc.backer + inc.rental + inc.mediaOwn + inc.youthFund;
+  const expected = matchday + free + sure;
+  // Prämien der heutigen Verträge als Maßstab: Punkte sicher, Erfolg nach Chance
+  const games = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular').length;
+  let points = 0, success = 0;
+  for (const p of world.players) {
+    if (!contractedTo(p, club.id)) continue;
+    const b = p.contract.bonus;
+    points += b.perPoint * CALC.PPG[posGroup(p.position)] * games;
+    success += successBonusValue(world, club.id, b, 1);
+  }
+  const riskyIn = inc.playoffs - sure + inc.sponsorUpside;
+  const other = expectedOtherCosts(world, club);
+  const staff = staffOfClub(world, club.id);
+  const wage = (s: (typeof staff)[number]) => (o.next && s.contract!.untilSeason <= world.season ? askingSalary(s) : s.contract!.salary);
+  const staffCore = staff.filter((s) => CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + wage(s), 0);
+  const staffExtra = staff.reduce((t, s) => t + wage(s), 0) - staffCore;
+  const bal = o.balance - o.open;
+  const carry = bal < 0 ? Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX) : 0;
+  const build = bal >= 0 && bal < st.lower ? (st.lower - bal) * LEAD.BUILD_RATE : 0;
+  const withdrawal = bal > st.upper ? (bal - st.upper) / LEAD.ONE_OFF_YEARS : 0;
+  // Nebenleistungen (Wohnung, Auto) im heutigen Verhältnis zum Gehalt
+  const own = world.players.filter((p) => contractedTo(p, club.id));
+  const perks = own.reduce((t, p) => t + perkCost(p.contract!.perks), 0) / Math.max(1, own.reduce((t, p) => t + p.contract!.salary, 0));
+  const wages = (x: number) => x / (1 + COSTS.SOCIAL);
+  const risky = riskyIn - success;
+  // Übersteigen die Erfolgsprämien die riskanten Einnahmen, mindert der Rest das feste Budget
+  const fixed = safe + expected - points - other - carry - build + Math.min(0, risky);
+  const oneYear = wages(Math.max(0, risky) + withdrawal) / (1 + perks);
+  const players = Math.max(0, wages(fixed) - staffCore - staffExtra) / (1 + perks) + oneYear;
+  const r = Math.round;
+  return {
+    money: {
+      safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
+      withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra),
+    },
+    players: r(players), oneYear: r(Math.min(players, oneYear)),
+  };
+}

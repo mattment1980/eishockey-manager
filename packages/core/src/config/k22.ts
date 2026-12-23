@@ -1,3 +1,5 @@
+import type { ClubProfile } from '@ehm/schema';
+
 /**
  * Schalter und Stellschrauben für Paket K-22 KI-Überarbeitung (Leitfaden `docs/ki-ueberarbeitung-leitfaden.md`).
  * Aus = Spiel wie vor K-22. Im Code nur über `k22Prices()` lesen; nach dem Deploy werden die Schalter abgebaut.
@@ -5,6 +7,8 @@
 export const K22 = {
   /** Schritt 1: Preise aus einzelnen Verhandlungen (L2 bis L6) statt monatlicher Preisformel */
   PRICES: true,
+  /** Schritt 2: Finanz- und Platzplan je Verein in drei Phasen (L8, L10 bis L17); aus, bis der Markt den Plan ausführt (Block 2d) */
+  PLAN: false,
 };
 
 /**
@@ -28,4 +32,23 @@ export const BASE_PRICE = {
   ABROAD_MAX_YEARS: 3,
   /** Rückkehr und Nachschub: Abschlüsse bis zu so vielen Stärkepunkten entfernt zählen als vergleichbar. Spanne 0,5–1,5 */
   SIGNAL_WIDTH: 0.75,
+};
+
+/** Reihen und Paare des Platzplans; FX, DX, G2 = Ergänzung */
+export type PlanLine = 'F1' | 'F2' | 'F3' | 'F4' | 'FX' | 'D1' | 'D2' | 'D3' | 'DX' | 'G1' | 'G2';
+
+/**
+ * Platzplan (K-22 Schritt 2, `lead/slotPlan.ts`): Stärke je Platz aus Planziel und Profil. Angaben in Anzeige-Punkten (1–20).
+ */
+export const SLOT_PLAN = {
+  /** Abstand der Reihe zur Mannschaftsstärke im ausgewogenen Profil – abgelesen an der Startwelt (drei Welten, Ligen fast gleich) */
+  OFFSET: { F1: 1, F2: 0.1, F3: -1, F4: -2, FX: -2.5, D1: 1.1, D2: 0.3, D3: -1, DX: -1.8, G1: 0.6, G2: -2 } as Record<PlanLine, number>,
+  /** Spreizung je Vereinstyp (L12): über 1 = Stars, unter 1 = Breite. Spanne 0,5–1,4 */
+  SPREAD: { patron: 1.3, corporate: 1, tradition: 1, development: 0.7, promoted: 0.7 } as Record<ClubProfile, number>,
+  /** „von“ und „bis“ eines Platzes: Basispreis eines so viele Punkte schwächeren bzw. stärkeren Spielers. Spanne 0,3–0,8 */
+  RANGE: 0.5,
+  /** Reihenfolge am Markt (L7): 1 = Gerüst, 2 = Breite, 3 = Ergänzung */
+  TIER: { F1: 1, D1: 1, G1: 1, F2: 1, D2: 1, F3: 2, D3: 2, F4: 2, FX: 3, DX: 3, G2: 3 } as Record<PlanLine, 1 | 2 | 3>,
+  /** Reicht das Geld auch für den Klassenerhalt nicht, plant der Verein schrittweise schwächer (Schritt, tiefster Abschlag) */
+  WEAKER_STEP: 0.25, WEAKER_MAX: 4,
 };

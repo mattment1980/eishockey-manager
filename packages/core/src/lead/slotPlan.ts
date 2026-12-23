@@ -1,0 +1,131 @@
+/**
+ * Platzplan (K-22 L8, L10 bis L12): vom Ziel über die nötige Stärke zu Stärke und Budget je Platz. Reine Rechnung ohne Geldquellen –
+ * was der Verein ausgeben darf, bestimmt `finance/moneyPlan.ts`, die Abstimmung beider `club/clubPlan.ts`.
+ */
+import type { Club, PlanSlot, Player, World } from '@ehm/schema';
+import { LINEUP, TEAM_DEF_SHARE, TEAM_GOALIE_SHARE } from '../config/engine.ts';
+import { PLAN } from '../config/economy.ts';
+import { SALARY } from '../config/market.ts';
+import { YOUTH } from '../config/development.ts';
+import { SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
+import { group, overall } from '../base/index.ts';
+import { bestStrength } from '../lineup/index.ts';
+import { familyKey, minBasePrice, priceAt } from '../market/index.ts';
+import { goalOfRank, type Goal } from './goal.ts';
+
+/** Alle Plätze: vier Reihen, drei Paare, zwei Torhüter, dazu die Ergänzung bis zum Sollkader (14/9/2) */
+export const PLAN_SLOTS: { id: string; line: PlanLine; pos: string }[] = [
+  ...(['F1', 'F2', 'F3', 'F4'] as const).flatMap((line) => ['LW', 'C', 'RW'].map((pos) => ({ id: `${line}-${pos}`, line, pos }))),
+  ...[1, 2].map((n) => ({ id: `FX-${n}`, line: 'FX' as const, pos: 'F' })),
+  ...(['D1', 'D2', 'D3'] as const).flatMap((line) => ['LD', 'RD'].map((pos) => ({ id: `${line}-${pos}`, line, pos }))),
+  ...[1, 2, 3].map((n) => ({ id: `DX-${n}`, line: 'DX' as const, pos: 'D' })),
+  { id: 'G1', line: 'G1', pos: 'G' }, { id: 'G2', line: 'G2', pos: 'G' },
+];
+export const slotGroup = (line: string): 'F' | 'D' | 'G' => line[0] as 'F' | 'D' | 'G';
+
+/** Anteil jeder Reihe an der Mannschaftsstärke (gleiche Gewichte wie `teamStrength`) */
+function lineWeights(): Partial<Record<PlanLine, number>> {
+  const { f, d } = LINEUP.SHARES.standard;
+  const sum = (a: readonly number[]) => a.reduce((x, y) => x + y, 0);
+  const sk = 1 - TEAM_GOALIE_SHARE;
+  const out: Partial<Record<PlanLine, number>> = { G1: TEAM_GOALIE_SHARE };
+  (['F1', 'F2', 'F3', 'F4'] as const).forEach((l, i) => { out[l] = (sk * (1 - TEAM_DEF_SHARE) * f[i]) / sum(f); });
+  (['D1', 'D2', 'D3'] as const).forEach((l, i) => { out[l] = (sk * TEAM_DEF_SHARE * d[i]) / sum(d); });
+  return out;
+}
+
+/** Zielstärke je Reihe (Anzeige), so dass die Aufstellung im Mittel genau `strength` ergibt */
+export function lineTargets(strength: number, spread: number): Record<PlanLine, number> {
+  const w = lineWeights();
+  const mean = (Object.keys(w) as PlanLine[]).reduce((t, l) => t + w[l]! * SP.OFFSET[l], 0);
+  return Object.fromEntries((Object.keys(SP.OFFSET) as PlanLine[]).map((l) => [l, strength + (SP.OFFSET[l] - mean) * spread])) as Record<PlanLine, number>;
+}
+
+/** Basispreis eines einheimischen Spielers im besten Alter – Maßstab für „von“ und „bis“ */
+const basePrice = (world: World, q: number, g: 'F' | 'D' | 'G') =>
+  Math.max(minBasePrice(), priceAt(world.market.salaryPrices, q, familyKey(g, false, 'b')) ?? minBasePrice());
+
+const round500 = (v: number) => Math.round(v / 500) * 500;
+/** Spanne eines offenen Platzes: Basispreis RANGE schwächer bis RANGE stärker; ganz unten das Mindestgehalt, Ergänzungsplätze auch mit eigenen Talenten */
+function priced(world: World, s: PlanSlot, q: number): PlanSlot {
+  const g = slotGroup(s.line), low = basePrice(world, q - SP.RANGE, g);
+  const from = SP.TIER[s.line as PlanLine] === 3 ? Math.min(low, YOUTH.SALARY) : low <= minBasePrice() + 1 ? SALARY.MIN : low;
+  return { ...s, q: Math.round(q * 10) / 10, from: round500(from), to: round500(basePrice(world, q + SP.RANGE, g)) };
+}
+
+/** Leere Plätze zur Mannschaftsstärke `strength` */
+export function emptySlots(world: World, club: Club, strength: number): PlanSlot[] {
+  const q = lineTargets(strength, SP.SPREAD[club.profile]);
+  return PLAN_SLOTS.map((s) => priced(world, { ...s, q: 0, from: 0, to: 0, playerId: null, salary: 0 }, q[s.line]));
+}
+
+/** Stärkster Spieler je Gruppe in den Kadern der Liga (Anzeige) – stärker kann kein Platz geplant werden */
+export function leagueBest(world: World, clubIds: string[]): Record<'F' | 'D' | 'G', number> {
+  const ids = new Set(clubIds), out = { F: 0, D: 0, G: 0 };
+  for (const p of world.players) {
+    if (p.youth || !p.contract || !ids.has(p.contract.clubId)) continue;
+    const g = group(p.position);
+    out[g] = Math.max(out[g], overall(p) / 10);
+  }
+  return out;
+}
+
+/**
+ * Offene Plätze gemeinsam so anheben (mit `save` auch senken, wenn der Bestand stärker ist als nötig), dass die Aufstellung mit den Spielern unter Vertrag (ihre echte Stärke `rating`) die nötige
+ * Stärke erreicht. Grenze nach oben ist der stärkste Spieler der Liga (`best`). `reach` = false: Auch damit reicht es nicht.
+ */
+export function balanceSlots(world: World, slots: PlanSlot[], strength: number, rating: (id: string) => number, best: Record<'F' | 'D' | 'G', number>, save: boolean): { slots: PlanSlot[]; reach: boolean } {
+  const w = lineWeights();
+  const share = (s: PlanSlot) => (w[s.line as PlanLine] ?? 0) / slots.filter((x) => x.line === s.line).length;
+  const at = (s: PlanSlot, lift: number) => Math.min(best[slotGroup(s.line)], s.q + lift);
+  const total = (lift: number) => slots.reduce((t, s) => t + share(s) * (s.playerId ? rating(s.playerId) : at(s, lift)), 0);
+  // 1–20 deckt jeden möglichen Abstand ab
+  let lo = save ? -20 : 0, hi = 20;
+  const reach = total(hi) >= strength - 0.05;
+  if (total(lo) >= strength) hi = lo;
+  for (let i = 0; i < 20 && hi > lo; i++) { const mid = (lo + hi) / 2; if (total(mid) < strength) lo = mid; else hi = mid; }
+  return { slots: slots.map((s) => (s.playerId || !share(s) ? s : priced(world, s, Math.max(1, at(s, hi))))), reach };
+}
+
+/**
+ * Spieler mit Vertrag für die geplante Saison auf die Plätze setzen: Stärkste zuerst, jeweils der höchste freie Platz der eigenen Position,
+ * sonst der Gruppe. Wer keinen Platz findet (Kader größer als der Plan), steht in `extra` und kostet trotzdem.
+ */
+export function assignSlots(slots: PlanSlot[], signed: { p: Player; salary: number }[]): { slots: PlanSlot[]; extra: number } {
+  const out = slots.map((s) => ({ ...s }));
+  let extra = 0;
+  for (const { p, salary } of [...signed].sort((a, b) => overall(b.p) - overall(a.p) || (a.p.id < b.p.id ? -1 : 1))) {
+    const open = out.filter((s) => !s.playerId && slotGroup(s.line) === group(p.position)).sort((a, b) => b.q - a.q);
+    const s = open.find((x) => x.pos === p.position) ?? open[0];
+    if (!s) { extra += salary; continue; }
+    s.playerId = p.id; s.salary = salary;
+  }
+  return { slots: out, extra };
+}
+
+export const slotCost = (slots: PlanSlot[], at: 'from' | 'mid' | 'to') =>
+  slots.reduce((t, s) => t + (s.playerId ? s.salary : at === 'from' ? s.from : at === 'to' ? s.to : (s.from + s.to) / 2), 0);
+
+const goalRanks = (): Record<Goal, [number, number]> => {
+  const R = PLAN.GOAL_RANKS;
+  return { title: [1, R.title], semifinal: [R.title + 1, R.semifinal], quarterfinal: [R.semifinal + 1, R.quarterfinal], prePlayoffs: [R.quarterfinal + 1, R.prePlayoffs], survival: [R.prePlayoffs + 1, 99] };
+};
+
+/** Stärken der Vereine einer Liga (Anzeige), stärkster zuerst; `leagueId` = Liga der geplanten Saison (Auf- und Absteiger zählen dort) */
+export function leagueStrengths(world: World, clubIds: string[]): number[] {
+  return clubIds.map((id) => bestStrength(world, id) / 10).filter((v) => v > 0).sort((a, b) => b - a);
+}
+
+/** Nötige Mannschaftsstärke für ein Ziel: Mittel der Vereine auf den Rängen dieser Zielstufe */
+export function strengthForGoal(strengths: number[], goal: Goal): number {
+  const [a, b] = goalRanks()[goal];
+  const xs = strengths.slice(a - 1, b);
+  const use = xs.length ? xs : strengths.slice(-1);
+  return use.length ? use.reduce((t, v) => t + v, 0) / use.length : 0;
+}
+
+/** Wunschziel (L10): Mitte aus Anspruch und letzter Platzierung in der Liga der geplanten Saison; `n` = Vereine der Liga */
+export function wishGoal(claimPlace: number | null, lastPlace: number, n: number): Goal {
+  const c = claimPlace === null ? lastPlace : Math.max(1, Math.min(n, claimPlace));
+  return goalOfRank(Math.round((c + Math.max(1, Math.min(n, lastPlace))) / 2));
+}

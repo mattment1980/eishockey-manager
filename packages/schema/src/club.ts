@@ -93,6 +93,35 @@ const Step3 = z.number().int().min(0).max(2);
 /** Saisonziele, vom höchsten zum niedrigsten */
 const SeasonGoalSchema = z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']);
 
+/** Platz im Kader laut Plan (K-22 L8): Stärke in Anzeige-Punkten, Gehalt von/bis in €, besetzt mit `playerId` (Gehalt `salary`) */
+export const PlanSlotSchema = z.object({
+  id: z.string(), line: z.string(), pos: z.string(), q: z.number(), from: z.number(), to: z.number(),
+  playerId: z.string().nullable(), salary: z.number(),
+});
+export type PlanSlot = z.infer<typeof PlanSlotSchema>;
+/** Finanz- und Kaderplan des Vereins für die Saison `season` (K-22 Schritt 2); Beträge in € je Saison */
+export const ClubPlanSchema = z.object({
+  season: z.number().int(),
+  /** Planungsphase: 1 Oktober, 2 nach der Saison, 3 Mitte August */
+  phase: z.number().int().min(1).max(3),
+  date: z.string(),
+  /** Wunschziel aus Anspruch und letzter Platzierung, Planziel nach Prüfung am Geld (L10) */
+  wish: SeasonGoalSchema, goal: SeasonGoalSchema,
+  /** nötige Mannschaftsstärke für das Planziel (Anzeige) */
+  strength: z.number(),
+  money: z.object({
+    safe: z.number(), expected: z.number(), risky: z.number(), bonuses: z.number(), otherCosts: z.number(),
+    reserve: z.number(), build: z.number(), withdrawal: z.number(), carry: z.number(),
+    staffCore: z.number(), staffExtra: z.number(),
+  }),
+  /** Spielerbudget (Gehälter ohne Nebenleistungen), davon nur für Verträge bis Saisonende (L13, L14) */
+  players: z.number(), oneYear: z.number(),
+  slots: z.array(PlanSlotSchema),
+  /** nach dem Platzplan übrig (Mitte der Spannen), negativ = nur mit Plätzen unter der Mitte bezahlbar */
+  spare: z.number(),
+});
+export type ClubPlan = z.infer<typeof ClubPlanSchema>;
+
 export const ClubLeadSchema = z.object({
   /** Saison der letzten Sommerplanung */
   season: z.number().int(),
@@ -305,6 +334,8 @@ export const ClubSchema = z.object({
    * Optional (fehlt = alte Logik bzw. noch nicht geplant), damit alte Spielstände gültig bleiben.
    */
   lead: ClubLeadSchema.optional(),
+  /** K-22: Finanz- und Kaderplan; fehlt = noch keiner */
+  plan: ClubPlanSchema.optional(),
   /** P-23: Vereinsgelände (Prestigebauten, Bauaufträge); fehlt = nichts gebaut */
   grounds: ClubGroundsSchema.optional(),
   /** P-23: Ruhmeshalle (Legenden, Bestenlisten); fehlt = noch keine Geschichte */
