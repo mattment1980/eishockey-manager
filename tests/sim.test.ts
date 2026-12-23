@@ -293,7 +293,7 @@ describe('T-14 Schicht 4: Messfühler Saison und Liga', () => {
   });
 });
 
-describe('T-14 Schicht 4: Regel-Varianten (E4.11, E4.16)', () => {
+describe('T-14 Schicht 4: Regeln (E4.11, E4.16)', () => {
   it('Achtelfinale zählt wie die erste Playoff-Runde der anderen Ligen', () => {
     const w = aiSeason();
     const comp = w.competitions[0];
@@ -304,10 +304,11 @@ describe('T-14 Schicht 4: Regel-Varianten (E4.11, E4.16)', () => {
     const id = loser.winner === loser.high ? loser.low : loser.high;
     const l3 = { ...w, competitions: [{ ...comp, series: comp.series.map((s) => ({ ...s, roundName: NAMES[s.roundName] ?? s.roundName })) }] };
     const grade = () => seasonReview({ ...l3, clubs: l3.clubs.map((c) => (c.id === id ? { ...c, seasonGoal: 'quarterfinal' as const } : c)) }, id).grades.sport;
-    expect(grade()).toBeLessThan(0);
-    const undo = LAB.applyParams(LAB.VARIANTEN['s4-regeln'].params);
+    expect(grade()).toBe(0);
+    // in den anderen Ligen ändert die Regel nichts, ohne sie zählt das Achtelfinale nicht
+    const undo = LAB.applyParams({ 'LEAGUE_T14.ROUND_LEVEL': false });
     try {
-      expect(grade()).toBe(0);
+      expect(grade()).toBeLessThan(0);
       expect(seasonReview(w, comp.champion!).grades).toEqual(old.grades);
     } finally { undo(); }
   });
@@ -323,15 +324,12 @@ describe('T-14 Schicht 4: Regel-Varianten (E4.11, E4.16)', () => {
     const rich = (ok: string[]) => ({ ...w0, leagues: [upper, lower], competitions: [{ ...comp, promoted: null, licenceDenied: [] }],
       clubs: w0.clubs.map((c) => ({ ...c, venue: { ...c.venue, blocks: [] }, finances: { ...c.finances, history: [], balance: ok.includes(c.id) ? 1e9 : -1e9 } })) });
     const up = (ok: string[]) => { const c = reviewLicences(rich(ok)).competitions[0]; return [c.promoted, c.licenceDenied] as const; };
-    const undo = LAB.applyParams(LAB.VARIANTEN['s4-regeln'].params);
-    try {
-      expect(up(table)[0]).toBe(comp.champion);
-      expect(up([second, table[0]])[0]).toBe(second);
-      const third = table.find((id) => id !== comp.champion && id !== second)!;
-      const [promoted, denied] = up([third, table[6]]);
-      expect(promoted).toBe(third);
-      expect(denied).toEqual([comp.champion, second]);
-      expect(up(comp.down.length ? comp.down : [])[0]).toBe('');
-    } finally { undo(); }
+    expect(up(table)[0]).toBe(comp.champion);
+    expect(up([second, table.find((id) => id !== comp.champion && id !== second)!])[0]).toBe(second);
+    const third = table.find((id) => id !== comp.champion && id !== second)!;
+    const [promoted, denied] = up([third, table[6]]);
+    expect(promoted).toBe(third);
+    expect(denied).toEqual([comp.champion, second]);
+    expect(up(comp.down.length ? comp.down : [])[0]).toBe('');
   });
 });

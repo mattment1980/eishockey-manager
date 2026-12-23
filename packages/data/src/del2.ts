@@ -51,7 +51,7 @@ export const CLUBS_DEL2_MODEL: ClubTemplate[] = [
   { prefix: '', city: 'Weißwasser', nickname: 'Tiger', shortName: 'WEW', cityClass: 'E', profile: 'tradition', base: 100, capacity: 4700, colors: ['#e86a10', '#1a1a1a'] },
   { prefix: '', city: 'Halle', nickname: 'Wildcats', shortName: 'HAL', cityClass: 'B', profile: 'development', base: 93, capacity: 3000, colors: ['#7a0f2e', '#d9d9d9'] },
   { prefix: '', city: 'Bad Nauheim', nickname: 'Mammuts', shortName: 'BNA', cityClass: 'E', profile: 'tradition', base: 97, capacity: 3900, colors: ['#3d5a3a', '#c8b88a'] },
-  { prefix: '', city: 'Crimmitschau', nickname: 'Panther', shortName: 'CRI', cityClass: 'E', profile: 'promoted', base: 91, capacity: 2700, colors: ['#c4161c', '#222222'] },
+  { prefix: '', city: 'Crimmitschau', nickname: 'Panther', shortName: 'CRI', cityClass: 'E', profile: 'promoted', base: 91, capacity: 3100, colors: ['#c4161c', '#222222'] },
 ];
 
 export const BUDGET_BY_PROFILE: Record<ClubProfile, number> = {

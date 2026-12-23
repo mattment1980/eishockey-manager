@@ -165,23 +165,6 @@ export const VARIANTEN: Record<string, Variante> = {
     },
   },
 
-  's4-regeln': {
-    text: 'T-14 S4 (E4.11, E4.16): Playoff-Erfolg nach gespielter Runde (Achtelfinale der Liga 3 zählt), Nachrücker Meister → Finalist → Punkte der Hauptrunde',
-    params: { 'LEAGUE_T14.ROUND_LEVEL': true, 'LEAGUE_T14.PROMO_BY_POINTS': true },
-  },
-  's4-favoriten': {
-    text: 'T-14 S4 (O-97): Schub „Jetzt erst recht“ für Zurückliegende kleiner, Favoriten setzen sich öfter durch',
-    params: { 'MOOD.REACT_UP': 12 },
-  },
-  's4-startwelt': {
-    text: 'T-14 S4 (E4.14, E4.15): Startwelt flacher – kleinste Hallen größer, größte kleiner; daraus folgen Einnahmen, Gehaltsrahmen und Kader',
-    params: {
-      'CLUBS_L1.0.capacity': 11500, 'CLUBS_L1.1.capacity': 12400, 'CLUBS_L1.13.capacity': 5900, 'CLUBS_L1.10.capacity': 6200,
-      'CLUBS_DEL2_MODEL.13.capacity': 3100,
-      'CLUBS_L3N.1.capacity': 3200, 'CLUBS_L3N.8.capacity': 2700, 'CLUBS_L3N.9.capacity': 2600, 'CLUBS_L3N.10.capacity': 2700, 'CLUBS_L3N.11.capacity': 2500,
-      'CLUBS_L3S.1.capacity': 3700, 'CLUBS_L3S.10.capacity': 2500, 'CLUBS_L3S.12.capacity': 2500, 'CLUBS_L3S.13.capacity': 2400,
-    },
-  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },
