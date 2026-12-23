@@ -14,7 +14,7 @@ export function Scene({ img, className = '', color, pos, tour, children }: { img
   if (color) style['--club'] = color;
   if (pos) style.backgroundPosition = pos;
   const cls = ['scene', im ? (im.tint ? 'tint' : '') : 'arena ph', className].filter(Boolean).join(' ');
-  return <div className={cls} style={style} data-tour={tour}>{children}</div>;
+  return <div className={cls} style={style} data-tour={tour}>{im?.mask && <i className="scene-mask" style={{ '--mask': `url('${im.mask}')` } as CSSProperties} aria-hidden="true" />}{children}</div>;
 }
 
 /** Kopfbild eines Reiters oder Bereichs mit Titel im TV-Look */

@@ -1,7 +1,8 @@
 /**
  * Stimmungsbilder (public/images, erzeugt nach docs/bilder-manifest.csv).
  * Schlüssel = Pfad ohne Endung, z. B. 'events/zufall-pyro'.
- * Bilder vom Typ E sind Graustufen und werden mit der Vereinsfarbe eingefärbt (wie das Kurvenbild).
+ * Bilder vom Typ E (`*`) sind Graustufen und werden mit der Vereinsfarbe eingefärbt (wie das Kurvenbild).
+ * Bilder vom Typ S (`^`) sind farbig; nur Trikots, Schals, Fahnen bekommen über eine Maske die Vereinsfarbe (`scripts/feier-bilder.py`).
  * Fehlt ein Bild, zeigt `Scene` einen Platzhalter – neue Bilder hier eintragen.
  */
 import { terminDef, randomDef, actionDef, hash01 } from '@ehm/core';
@@ -84,21 +85,28 @@ events/berater-anruf events/berater-video events/berater-tryout*
 feed/std-schlange* feed/std-keine-schlange* feed/std-ausverkauft* feed/std-leer* feed/std-holzbank feed/std-videowuerfel feed/std-baustelle
 feed/std-neu* feed/std-kabine-alt* feed/std-kabine-neu* feed/std-vip-abend
 office/geschaeftsstelle* office/medienteam* office/reisen-bus* office/reisen-hotel* office/reisen-flug* office/sicherheit office/geisterspiel
+feier/pokal-1^ feier/kabine-01^ feier/fans-01^ feier/fans-13^
 feed/verein-einlaufen* feed/verein-sieg* feed/verein-training* feed/verein-autogramm* feed/verein-kinderklinik* feed/verein-trikot* feed/verein-kulissen* feed/verein-kabine*
 `.trim().split(/\s+/).concat(
   // A-13 Trikotvorstellung (Pakete 38–40): je Design 15 Trikots, Graustufen → Vereinsfarbe
   ['classic', 'modern', 'retro'].flatMap((d) => Array.from({ length: JERSEY_VARIANTS }, (_, i) => `jerseys/${d}-${String(i + 1).padStart(2, '0')}*`)),
 );
 
-export interface SceneImage { src: string; tint: boolean }
+/** `mask`: Typ S (Feierbilder) – Maske der Flächen in Vereinsfarbe, liegt über dem farbigen Bild */
+export interface SceneImage { src: string; tint: boolean; mask?: string }
 
 const IMAGES = new Map<string, SceneImage>(
   FILES.map((f) => {
     const tint = f.endsWith('*');
-    const key = tint ? f.slice(0, -1) : f;
-    return [key, { src: `${import.meta.env.BASE_URL}images/${key}.webp`, tint }];
+    const masked = f.endsWith('^');
+    const key = tint || masked ? f.slice(0, -1) : f;
+    const base = `${import.meta.env.BASE_URL}images/${key}`;
+    return [key, { src: `${base}.webp`, tint, ...(masked ? { mask: `${base}-maske.webp` } : {}) }];
   }),
 );
+
+/** Feierbilder (P-31) einer Gruppe, z. B. 'kabine' → alle Schlüssel `feier/kabine-…` */
+export const partyImages = (group: string): string[] => [...IMAGES.keys()].filter((k) => k.startsWith(`feier/${group}-`));
 
 /**
  * P-23 Vereinsgelände (Kacheln, `docs/p23-bilder-prompt-kacheln.md`): Bildschlüssel einer Baufläche in einer Stufe bzw. im Verfall.

@@ -13,6 +13,7 @@ const emit = () => subs.forEach((f) => f());
 export const digestHold = {
   add() { holds++; emit(); return () => { holds--; emit(); }; },
   get: () => holds > 0,
+  count: () => holds,
   subscribe(f: () => void) { subs.add(f); return () => { subs.delete(f); }; },
 };
 

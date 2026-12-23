@@ -21,6 +21,7 @@ import { HelpSheet } from './components/HelpSheet.tsx';
 import { GuideProvider, useGuide } from './guide.tsx';
 import { onNavigate, navigate } from './nav.ts';
 import { TerminHost } from './components/summer/TerminHost.tsx';
+import { PartyHost } from './components/feier/PartyHost.tsx';
 import { FirstHints } from './components/FirstHints.tsx';
 import { pageGuide } from './tutorial/pages.ts';
 import { NewsDigest } from './components/NewsDigest.tsx';
@@ -232,10 +233,10 @@ function NavHost({ go }: { go: (t: Tab) => void }) {
   return null;
 }
 
-/** Sommer-Termine (Z-6) als Fenster – nicht während einer Seiten-Tour */
+/** Meisterfeier (P-31) und danach Sommer-Termine (Z-6) als Fenster – nicht während einer Seiten-Tour */
 function TerminUnlessGuide() {
   const g = useGuide();
-  return g?.page ? null : <TerminHost />;
+  return g?.page ? null : <PartyHost><TerminHost /></PartyHost>;
 }
 
 /** Fenster „Neues aus dem Verein“ wartet, solange eine Seiten-Tour läuft */

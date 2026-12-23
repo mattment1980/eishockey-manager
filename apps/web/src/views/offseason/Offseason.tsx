@@ -2,6 +2,7 @@ import { regularTable, formatDate, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
+import { openParty } from '../../components/feier/PartyHost.tsx';
 import { Planning as YouthPlanning } from '../youth/YouthView.tsx';
 
 /**
@@ -36,7 +37,7 @@ export function SeasonSummary() {
     : lastSeries ? `${lastSeries.winner === club.id ? 'Gewonnen' : 'Aus'} in: ${lastSeries.roundName}` : '–';
   return (
     <>
-      {comp.champion === club.id && <PageBanner img="match/meister" title="Meister!" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
+      {comp.champion === club.id && <PageBanner img="match/meister" title="Meister!" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} right={<button className="btn" onClick={openParty}>Meisterfeier ansehen</button>} />}
       {comp.down.includes(club.id) && <PageBanner img="match/abstieg" title="Abgestiegen" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
       <section className="card champion">
         <Crest club={champ} size={84} />

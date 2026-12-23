@@ -27,10 +27,15 @@ const AMBIENCE = 'match/crowd-ambience.mp3';
 /** Hintergrundmusik (Playlist, läuft reihum) */
 const MUSIC = ['music/song1.mp3'];
 
+/** Eigenes Stück zur Meisterfeier (P-31); null = die normale Musik läuft weiter */
+const PARTY_MUSIC: string | null = null;
+
 /** Grundpegel je Kanal bei Regler 100 % – Musik bewusst leise */
 const LEVEL = { music: 0.22, game: 0.9, click: 0.5 };
 /** Musik im Live-Spiel: Anteil des normalen Pegels */
 const MUSIC_LIVE = 0.3;
+/** Musik der Meisterfeier: Verstärkung gegenüber der leisen Hintergrundmusik */
+const PARTY_GAIN = 2.5;
 /** Hallenrauschen: ruhig bzw. bei vollem Druck (Anteil des Spielkanals) */
 const AMBIENCE_MIN = 0.35;
 const AMBIENCE_MAX = 0.75;
@@ -55,6 +60,8 @@ class SoundEngine {
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   private musicEl: HTMLAudioElement | null = null;
   private musicIdx = 0;
+  private partyEl: HTMLAudioElement | null = null;
+  private party = false;
   private live = false;
   private ambience: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private ambienceWanted = false;
@@ -142,6 +149,13 @@ class SoundEngine {
     if (on) this.startAmbience(); else this.stopAmbience();
   }
 
+  /** Meisterfeier an/aus: eigenes Stück von vorn statt der Hintergrundmusik, danach zurück */
+  setParty(on: boolean) {
+    this.party = on && !!PARTY_MUSIC;
+    if (this.partyEl) this.partyEl.currentTime = 0;
+    this.syncMusic();
+  }
+
   /** Lautstärke des Hallenrauschens nach Spiellage (0 = ruhig, 1 = höchster Druck); 0 bei Pause */
   setAmbience(level: number, paused = false) {
     this.ambienceLevel = level;
@@ -183,6 +197,20 @@ class SoundEngine {
   private syncMusic() {
     const ctx = this.ctx, g = this.gains;
     if (!ctx || !g || !MUSIC.length) return;
+    if (this.settings.music && this.party) {
+      this.musicEl?.pause();
+      if (!this.partyEl) {
+        const el = new Audio(BASE + PARTY_MUSIC!);
+        el.loop = true;
+        const gain = ctx.createGain();
+        gain.gain.value = PARTY_GAIN;
+        ctx.createMediaElementSource(el).connect(gain).connect(g.music);
+        this.partyEl = el;
+      }
+      if (this.partyEl.paused) void this.partyEl.play().catch(() => undefined);
+      return;
+    }
+    this.partyEl?.pause();
     if (!this.settings.music) { this.musicEl?.pause(); return; }
     if (!this.musicEl) {
       const el = new Audio();
