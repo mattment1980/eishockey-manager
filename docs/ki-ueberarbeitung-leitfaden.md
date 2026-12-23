@@ -10,7 +10,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | Schritt | Inhalt | Offene Fragen | Stand |
 |---|---|---|---|
 | **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
-| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | entschieden (L8, L10 bis L14, L16, L17); im Bau |
+| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | gebaut auf `k22-ki` (L8, L10 bis L14, L16 bis L19), noch nicht simuliert |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
 | danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
@@ -101,7 +101,7 @@ Schalter `K22.PLAN`. Der Plan steht je Verein am `Club` (Ziel, Lage, Budgets, Pl
 | **2f Oberfläche** | getrennte Budgets für Spieler und Personal | Finanzseite, Kaderplaner, Vorstandssitzung |
 | **2g Prüfung** | alle Leser von `salaryBudget` (23 Dateien in Spiel, Oberfläche und Labor) durchgehen, Wirkungstabelle, alle Tests | – |
 
-**Stand:** 2a bis 2e gebaut (Zweig `k22-ki`). Umsetzung in 2d:
+**Stand:** 2a bis 2g gebaut (Zweig `k22-ki`). Umsetzung in 2d:
 - Phase II (nach der Bilanz) füllt auch die Breite, Phase III (ab 15. August) die Ergänzung. Steht eine Stufe, beginnt die nächste früher.
 - Das Angebot ist die Forderung. Nur im Wettbewerb wird nachgebessert: Breite und Ergänzung bis „bis“, Gerüst auch darüber, solange alle anderen Plätze ihr „von“ behalten.
 - Steigt die Eskalationsstufe, plant der Verein neu. Ab Stufe 1 füllt er nur bis zur Mindestbesetzung.
@@ -113,6 +113,26 @@ Umsetzung in 2e (`club/surplus.ts`), einmal je Sommer direkt nach dem Plan der P
 - Bau bar, wenn Überschuss und Konto reichen, sonst Kredit mit der Rate aus dem Überschuss. Höchstens zwei Bauten je Sommer (`MAX_ORDERS`, wie bisher).
 - Ab Eskalationsstufe 1 nichts Neues. Zusätzliches Personal läuft aus, wenn der Plan kein Geld dafür hat (L17).
 - Betriebsstufen und Nachwuchs steigen zum 1. August; Phase II rechnet schon mit den neuen Ticketpreisen.
+
+Umsetzung in 2f: Finanzseite, Kaderplaner und Vorstandssitzung zeigen Spieler- und Staff-Budget getrennt (`finances.staffBudget`). Der Vorstand urteilt weiter nach der Summe. Der Kaderplaner zeigt ab Oktober die voraussichtlichen Budgets der nächsten Saison; das Paket in der Vorstandssitzung verändert nur das Spielerbudget.
+
+### Wirkungstabelle 2g: Wer liest oder setzt den Gehaltsrahmen?
+
+| Stelle | Liest / setzt | Folge im Spiel | Kennzahl oder „nicht geprüft“ |
+|---|---|---|---|
+| `clubPlan.ts applyFrame` (1. August, KI auch ab 15. August) | setzt Rahmen, Staff-Budget, Etat, erwarteten Kontostand | alles Weitere rechnet mit demselben Plan | Test „Gehaltsrahmen = Spieler- plus Personalbudget“ |
+| `planMarket.ts` | liest den Plan, nicht den Rahmen | KI-Angebote | Test „Kader stehen und bleiben im Budget“ |
+| `board.ts`, `economy.ts`, `licence.ts` (`frameUse`) | Personal ÷ Rahmen | Vertrauen, Finanznote, Aufstiegslizenz; nur Überziehung zählt | Personal je Rahmen, Jobgefahr, Lizenzen: Schicht 5 |
+| `board.ts` Finanznote | Kontostand gegen erwarteten Kontostand | **behoben:** Erwartung war noch die der alten Rahmenrechnung | Finanznote je Verein: Schicht 5 |
+| `effects/events.ts` | Ereignis erhöht den Rahmen | **behoben:** kommt jetzt auch im Kaderplan an | Test |
+| `lab/policy.ts` | Vereinsstrategien im Labor | **behoben:** Plan wird mit der Strategie neu gerechnet | nicht geprüft: kein Labor-Lauf |
+| `boardMeeting.ts` | Paket × Rahmen | Manager-Verein; Staff-Budget bleibt | Bildschirmfoto |
+| `people/staff.ts` | Güte neuer Staff-Leute nach Rahmen; Zusatzpersonal nach Plan | Staff der KI | Staff-Güte je Liga: Schicht 5 |
+| `restructuring.ts`, `transition.ts` (Notlage) | Sanierungsziel, Auflösen bei Notlage | unverändert, Rahmen aus dem Plan | Sanierungen je Saison: Schicht 5 |
+| `generator.ts` | Startwelt: Kader passend zum Rahmen | Rahmen kleiner als vorher, Startkader damit etwas schwächer | Stärke je Liga in der Startwelt: Schicht 5 |
+| `leadPoints.ts` (Leitlinien) | freier Anteil | nur noch Zeithorizont, Absicherung; Zahlungsbereitschaft ohne Wirkung | – |
+| `businessSurplus.ts` | Winter-Aufstockung | abgeschaltet (`MONTHS` leer) | – |
+| `lead.oneOff` | alte Einmalgeld-Regeln | mit Plan ohne Wirkung; Abbau mit dem Schalter | – |
 
 **Bleibt, wie es ist:** monatliche Eskalation bei Geldnot, Anträge in der Saison, offizielles Saisonziel am 31.08., Sanierung.
 **Entfällt:** Zahlungsbereitschaft als Leitlinie (ersetzt durch „bis“), Vorgriff 85–95 % des kleineren Rahmens, Kontogeld im Gehaltsrahmen.

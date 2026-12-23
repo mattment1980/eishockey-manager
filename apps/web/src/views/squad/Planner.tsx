@@ -8,6 +8,7 @@ import { RatingBadge } from '../../components/Badges.tsx';
 import { euro } from '../../labels.ts';
 import { groupOf, planningStart } from '@ehm/core';
 import { Searches } from './Searches.tsx';
+import { BudgetRow } from '../../components/BudgetRow.tsx';
 
 const group = groupOf;
 const GROUP_LABEL = { F: 'Sturm', D: 'Verteidigung', G: 'Tor' } as const;
@@ -29,6 +30,10 @@ export function Planner() {
   const imports = nextRoster.filter((p) => !p.nationalities.includes('DE')).length;
   const cost = staying.reduce((s, p) => s + contractCost(p.contract!), 0) + arriving.reduce((s, p) => s + contractCost(p.nextContract!), 0);
   const staff = payrollOf(world, club.id).staff;
+  // K-22: Plan der kommenden Saison (ab Oktober), vorher die laufenden Budgets
+  const plan = club.plan?.season === next ? club.plan : null;
+  const f = club.finances, staffPlan = plan ? plan.money.staffCore + plan.money.staffExtra : f.staffBudget;
+  const budget = { players: Math.round(((plan ? plan.frame : f.salaryBudget) - staffPlan) / 1000) * 1000, staff: staffPlan };
   const open = world.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
   const negotiationsOpen = world.date >= planningStart(season) || !!humanComp(world)?.finished;
 
@@ -54,10 +59,9 @@ export function Planner() {
           })}
           <div className="kpi"><span>Ausländerlizenzen</span><strong className={imports > rules.importSlotsRoster ? 'loss' : ''}>{imports} / {rules.importSlotsRoster}</strong></div>
         </div>
-        <div className="row-between small"><span>Gebundene Kosten (Spieler)</span><b>{euro(cost)}</b></div>
-        <div className="row-between small"><span>Staff</span><b>{euro(staff)}</b></div>
-        <div className="row-between small"><span>Gehaltsetat (aktuell)</span><b>{euro(club.finances.salaryBudget)}</b></div>
-        <div className="meter big"><div className={cost + staff > club.finances.salaryBudget ? 'over' : ''} style={{ width: `${Math.min(100, ((cost + staff) / club.finances.salaryBudget) * 100)}%` }} /></div>
+        <BudgetRow label="Spieler (gebunden)" used={cost} budget={budget.players} />
+        <BudgetRow label="Staff (heute)" used={staff} budget={budget.staff} />
+        <p className="muted small">{plan ? `Voraussichtliche Budgets ${next}/${String(next + 1).slice(2)}, Stand ${formatDate(plan.date)}. Endgültig stehen sie zum Saisonstart.` : 'Budgets der laufenden Saison. Die Planung für die nächste Saison steht im Oktober.'}</p>
         <p className="muted small">{negotiationsOpen ? 'Verhandlungsphase läuft – andere Vereine bieten auch für deine Spieler mit auslaufendem Vertrag.' : `Verhandlungen über Vorverträge starten am 1. November. Offene Angebote: ${open.length}.`}</p>
       </section>
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { World } from '@ehm/schema';
 import { advanceOffseason, generateWorld } from '@ehm/data';
-import { academyCost, contractSquadOf, levelOfClub, lineTargets, offseasonPhase, planClub, slotCost } from '@ehm/core';
-import { aiSeason } from './fixtures.ts';
+import { academyCost, applyEffects, contractSquadOf, eventCtx, levelOfClub, lineTargets, offseasonPhase, planClub, slotCost } from '@ehm/core';
+import { aiSeason, startWorld } from './fixtures.ts';
 
 const world: World = generateWorld(2026);
 const clubs = world.clubs.filter((c) => c.matchplan);
@@ -101,6 +101,20 @@ describe('K-22 Markt führt den Plan aus', () => {
       if (inv.youth > 0 && !now.lead!.stage) expect(academyCost(now, august.season).total, c.name).toBeGreaterThan(academyCost(c, w.season).total);
       if (inv.sport && !now.lead!.stage) expect(now.business.travel === 'high' || now.business.equipment === 'top', c.name).toBe(true);
     }
+  });
+
+  it('Gehaltsrahmen = Spieler- plus Personalbudget; Etat und erwarteter Kontostand rechnen mit demselben Rahmen', () => {
+    const start = startWorld(2026);
+    for (const c of ai(start)) {
+      const f = c.finances;
+      expect(Math.abs(f.salaryBudget - c.plan!.frame), c.name).toBeLessThanOrEqual(5_000);
+      expect(f.staffBudget).toBe(c.plan!.money.staffCore + c.plan!.money.staffExtra);
+      expect(f.staffBudget).toBeLessThan(f.salaryBudget);
+    }
+    const c = ai(start)[0], more = applyEffects(start, c.id, [{ kind: 'budget', pct: 0.04 }], eventCtx(start, c.id, start.date));
+    const now = more.clubs.find((x) => x.id === c.id)!;
+    expect(now.plan!.players - c.plan!.players).toBe(now.finances.salaryBudget - c.finances.salaryBudget);
+    expect(now.finances.staffBudget).toBe(c.finances.staffBudget);
   });
 
   it('verkaufte Dauerkarten erhöhen das Budget nicht (kein doppeltes Zählen)', () => {

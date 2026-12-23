@@ -256,6 +256,8 @@ export const ClubSchema = z.object({
     mediaIncome: z.number().int(),
     /** Gehaltsetat (Spieler + Staff) der laufenden Saison */
     salaryBudget: z.number().int(),
+    /** davon Personalbudget (Staff) nach dem Finanzplan; der Rest ist das Spielerbudget mit Nebenleistungen (K-22 L17) */
+    staffBudget: z.number().int().default(0),
     /** Monatsbuch der laufenden Saison */
     ledger: z.array(z.object({ month: z.string(), items: z.record(z.number()), details: LedgerDetailsSchema })),
     /** Abschlussbilanzen früherer Saisons (W-09, ab Saison 2026/27): Summen je Posten; Monate nur beim Manager-Verein */

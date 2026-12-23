@@ -11,6 +11,10 @@ export function BoardMeeting() {
   const pkgs = boardPackages(world, club.id);
   const base = club.seasonGoal ?? 'survival';
   const goalAfter = (shift: number) => GOALS[Math.max(0, Math.min(GOALS.length - 1, GOALS.indexOf(base) + shift))];
+  // K-22: voraussichtliche Budgets der neuen Saison; das Paket verändert das Spielerbudget, der Staff bleibt
+  const plan = club.plan?.season === world.season + 1 ? club.plan : null;
+  const staff = plan ? plan.money.staffCore + plan.money.staffExtra : 0;
+  const round = (v: number) => Math.round(v / 10_000) * 10_000;
   return (
     <section data-tour="so-board" className="card board-meeting">
       {b.ultimatum && <Scene img="summer/ultimatum" className="card-scene" />}
@@ -27,6 +31,7 @@ export function BoardMeeting() {
               <b>{p.label}</b>
               <span className="small">{p.text}</span>
               <span className="small">Gehaltsrahmen {p.salaryFactor === 1 ? 'wie geplant' : `${p.salaryFactor > 1 ? '+' : '−'}${Math.round(Math.abs(p.salaryFactor - 1) * 100)} %`}{p.grantShare ? ` · Zuschuss ca. ${euro(Math.round((club.finances.salaryBudget * p.grantShare) / 10_000) * 10_000)}` : ''}</span>
+              {plan && <span className="small">Spieler {euro(round(plan.frame * p.salaryFactor - staff))} · Staff {euro(round(staff))} <span className="muted">(voraussichtlich)</span></span>}
               <span className="small">Ziel {p.goalShift > 0 ? 'eine Stufe höher' : p.goalShift < 0 ? 'eine Stufe tiefer' : 'nach Kaderstärke'} <span className="muted">(heute: {goalName(world, club.id, goalAfter(p.goalShift))})</span></span>
             </button>
           );

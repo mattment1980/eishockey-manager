@@ -7,6 +7,7 @@
  * Reine Rechnung; ausgeführt wird der Plan am Markt und bei den Investitionen.
  */
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
+import { COSTS } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
 import { clubOf, contractedTo, k22Plan, nextLeagueOf, overall, updateClub } from '../base/index.ts';
 import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
@@ -125,6 +126,25 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
   return { ...world, clubs: world.clubs.map((c, i) => (c.matchplan && (!ids || ids.has(c.id)) ? { ...c, plan: { ...planClub(world, c.id, phase, season, strengths(view.clubs[i].leagueId)), ...(c.plan?.season === season && c.plan.invest ? { invest: c.plan.invest } : {}) } } : c)) };
 }
 
+/** Gehaltsrahmen nach dem Plan der laufenden Saison; Etat und erwarteter Kontostand zum Saisonende ziehen mit */
+export function applyFrame(c: Club): Club {
+  if (!c.plan) return c;
+  const { frame: raw, money } = c.plan;
+  const frame = Math.round(raw / 10_000) * 10_000, more = Math.round((frame - c.finances.salaryBudget) * (1 + COSTS.SOCIAL));
+  return {
+    ...c,
+    finances: { ...c.finances, budget: c.finances.budget + more, salaryBudget: frame, staffBudget: Math.min(frame, Math.round(money.staffCore + money.staffExtra)) },
+    ...(c.lead ? { lead: { ...c.lead, planEnd: c.lead.planEnd - more } } : {}),
+  };
+}
+
+/** Plan und Gehaltsrahmen der laufenden Saison neu rechnen (Labor: Strategie eines Vereins gesetzt) */
+export function replanSeason(world: World, ids: Set<string>): World {
+  if (!k22Plan()) return world;
+  const w = planClubs(world, 2, world.season, ids);
+  return { ...w, clubs: w.clubs.map((c) => (ids.has(c.id) ? applyFrame(c) : c)) };
+}
+
 /**
  * Täglich: fällige Planungen (L7). Phase I am gezogenen Tag im Oktober für die kommende Saison, Phase III ab Mitte August für die laufende;
  * Phase II stößt die Saisonbilanz an. Steigt die Eskalationsstufe, plant der Verein mit den neuen Zahlen neu.
@@ -148,7 +168,7 @@ export function planPoints(world: World): World {
   if (final.size) {
     w = planClubs(w, 3, world.season, final);
     // KI: Gehaltsrahmen nach dem endgültigen Plan; beim Manager-Verein gilt die Vereinbarung aus der Vorstandssitzung
-    w = { ...w, clubs: w.clubs.map((c) => (final.has(c.id) && c.controller.type === 'ai' ? { ...c, finances: { ...c.finances, salaryBudget: Math.round(c.plan!.frame / 10_000) * 10_000 } } : c)) };
+    w = { ...w, clubs: w.clubs.map((c) => (final.has(c.id) && c.controller.type === 'ai' ? applyFrame(c) : c)) };
   }
   return w;
 }
