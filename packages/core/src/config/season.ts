@@ -121,3 +121,9 @@ export const AWARDS = {
 
 /** L-03 Three Stars: Moral-Plus für den 1. Stern eines Spiels (Punkte 0–100). Spanne 0–3 */
 export const THREE_STARS = { MORALE_FIRST: 1 };
+
+/**
+ * Halle eines Aufsteigers aus der Regionalliga (E4.23; vorher 1.500–2.300 Plätze): MIN bis MIN + STEPS × 100 Plätze. Die Halle trägt Einnahmen,
+ * Gehaltsrahmen und Kader des Neulings; unter 1.700 Plätzen blieb er im Schnitt unter 0,7 Punkten je Spiel. Spannen MIN 1.500–2.400, STEPS 4–10
+ */
+export const NEWCOMER_HALL = { MIN: 2000, STEPS: 8 };

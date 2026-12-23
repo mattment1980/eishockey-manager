@@ -589,7 +589,7 @@ function newcomerClub(world: World, gen: WorldGenerator, rng: Rng, league: Leagu
   for (let k = 0; shorts.has(short) && k < 50; k++) short = `${short.slice(0, 2)}${String.fromCharCode(65 + k % 26)}`;
   const colors = rng.pick(NEWCOMER_COLORS);
   const players: Player[] = [], staff: World['staff'] = [], managers: World['managers'] = [];
-  const club = gen.makeClub({ prefix: '', city, cityClass, nickname: rng.pick(nicks.length ? nicks : NEWCOMER_NICKS), shortName: short, profile: 'promoted', base: 90 + rng.int(-3, 3), capacity: 1500 + rng.int(0, 8) * 100, colors }, league, region, players, staff, managers);
+  const club = gen.makeClub({ prefix: '', city, cityClass, nickname: rng.pick(nicks.length ? nicks : NEWCOMER_NICKS), shortName: short, profile: 'promoted', base: 90 + rng.int(-3, 3), capacity: CONFIG.NEWCOMER_HALL.MIN + rng.int(0, CONFIG.NEWCOMER_HALL.STEPS) * 100, colors }, league, region, players, staff, managers);
   const id = world.clubs.some((c) => c.id === club.id) ? `${club.id}-${world.season}` : club.id;
   const fixed = newcomerAcademy({ ...world, clubs: [...world.clubs, { ...club, id }] }, { ...club, id });
   const fix = <T extends { contract: { clubId: string } | null }>(x: T): T => (contractedTo(x, club.id) ? { ...x, contract: { ...x.contract, clubId: id } } : x);
