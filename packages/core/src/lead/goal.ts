@@ -5,6 +5,7 @@
  * nicht aus der eingestellten (Manager kann das Ziel nicht über die Aufstellung steuern). Gleich für KI und Manager.
  */
 import type { Club, World } from '@ehm/schema';
+import { PLAN } from '../config/economy.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { isHuman } from '../base/index.ts';
 import { estimate } from '../base/index.ts';
@@ -16,7 +17,10 @@ const ORDER = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'] 
 export type Goal = (typeof ORDER)[number];
 
 /** Saisonziel aus dem Rang in der eigenen Liga */
-export const goalOfRank = (rank: number): Goal => (rank <= 2 ? 'title' : rank <= 4 ? 'semifinal' : rank <= 6 ? 'quarterfinal' : rank <= 10 ? 'prePlayoffs' : 'survival');
+export const goalOfRank = (rank: number): Goal => {
+  const R = PLAN.GOAL_RANKS;
+  return rank <= R.title ? 'title' : rank <= R.semifinal ? 'semifinal' : rank <= R.quarterfinal ? 'quarterfinal' : rank <= R.prePlayoffs ? 'prePlayoffs' : 'survival';
+};
 
 /** Ziel um `shift` Stufen verschoben (Vorstandssitzung des Managers) */
 export const shiftGoal = (g: Goal, shift: number): Goal => ORDER[Math.max(0, Math.min(ORDER.length - 1, ORDER.indexOf(g) + shift))];

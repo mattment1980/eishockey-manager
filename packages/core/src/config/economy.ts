@@ -77,6 +77,8 @@ export const INVEST = {
 
 /** Saisonplanung der Finanzen und monatliches Vorstandsvertrauen (economy.ts) */
 export const PLAN = {
+  /** Saisonziel nach dem Kaderrang in der Liga: schwächster Rang je Ziel, dahinter Klassenerhalt (E4.21; vorher 2 / 4 / 6 / 10). Strengere Ziele senken Vertrauen und erhöhen die Jobgefahr */
+  GOAL_RANKS: { title: 2, semifinal: 5, quarterfinal: 8, prePlayoffs: 11 } as const,
   /** Zielplatz je Saisonziel – Abweichung wirkt monatlich auf das Vorstandsvertrauen */
   GOAL_PLACE: { title: 2, semifinal: 3, quarterfinal: 6, prePlayoffs: 10, survival: 12 } as const,
   /** Vertrauen je Platz über/unter dem Ziel und Monat, höchstens ± */

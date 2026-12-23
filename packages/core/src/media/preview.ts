@@ -1,5 +1,6 @@
 import { clubOf, playClubId, squadOf } from '../base/index.ts';
 import type { World, Player, Club } from '@ehm/schema';
+import { PLAN } from '../config/economy.ts';
 import { humanComp, rulesOfLeague } from '../base/index.ts';
 import { overall, ageOn, toDisplay } from '../base/index.ts';
 import { autoMatchplan, teamStrength } from '../lineup/index.ts';
@@ -159,7 +160,7 @@ function ownCheck(world: World, t: PreviewTeam, n: number): OwnCheck {
   const roster = squadOf(world, t.club.id);
   const youngster = roster.filter((p) => ageOn(p.birthDate, world.date) <= 21 && p.id !== t.arrivals[0]?.id && p.id !== t.star?.id).sort((a, b) => overall(b) - overall(a))[0] ?? null;
   // Platzerwartung des Vorstands grob in Ränge übersetzen
-  const expect: Record<string, number> = { title: 1, semifinal: 4, quarterfinal: 6, prePlayoffs: 10, survival: n - 2 };
+  const expect: Record<string, number> = { ...PLAN.GOAL_RANKS, title: 1, survival: n - 2 };
   const exp = t.club.seasonGoal ? expect[t.club.seasonGoal] : Math.ceil(n / 2);
   const diff = exp - t.rank;
   const verdict = diff >= 3 ? `Das Ziel „${goal}“ wirkt tiefgestapelt – mit diesem Kader ist mehr drin.`

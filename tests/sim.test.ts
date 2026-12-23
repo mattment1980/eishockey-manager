@@ -313,6 +313,11 @@ describe('T-14 Schicht 4: Regeln (E4.11, E4.16)', () => {
     } finally { undo(); }
   });
 
+  it('Saisonziele nach Kaderrang: 2 Titel, 3 Halbfinale, 3 Viertelfinale, 3 Pre-Playoffs, Rest Klassenerhalt (E4.21)', () => {
+    const goals = aiSeason().clubs.map((c) => c.seasonGoal);
+    expect(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival'].map((g) => goals.filter((x) => x === g).length)).toEqual([2, 3, 3, 3, goals.length - 11]);
+  });
+
   it('Nachrücker: Meister, zweiter Finalist, dann Punkte; der erste mit Lizenz steigt auf, der Absteiger nie', () => {
     const w0 = aiSeason();
     const comp = w0.competitions[0];

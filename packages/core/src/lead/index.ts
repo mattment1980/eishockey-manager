@@ -3,7 +3,7 @@ export {
   type BackerAction, aiBackerMonth, askBacker, backerOptions, backerSeason, corpTrustCost, patronGrant,
   patronLimits, patronMoodLabel, patronWealth, patronWealthLabel,
 } from './backers.ts';
-export { bestRanks, finalGoals } from './goal.ts';
+export { bestRanks, finalGoals, goalOfRank } from './goal.ts';
 export { LEAD_FEED_EVENTS, leadLog } from './log.ts';
 export {
   GUIDE_LABEL, type Guide, contractYears, deriveGuide, groupRoom, inReach, longOut, payFactor, planDates, prePlanning,

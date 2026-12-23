@@ -25,7 +25,7 @@ Monatlich aus der Hochrechnung, Abstand 2 % des Umsatzes; nach Ausscheiden oder 
 
 ## Saisonziel (E35, E42) – `lead/goal.ts`
 
-Vorläufig zur Sommerplanung (nur Rahmen), endgültig mit dem Ende des Monats des Deadline Day (31.08.). Rang aus der bestmöglichen Aufstellung, geschätzt vom Cheftrainer. Beim Manager: endgültiges Ziel plus Verschiebung aus der Vorstandssitzung.
+Vorläufig zur Sommerplanung (nur Rahmen), endgültig mit dem Ende des Monats des Deadline Day (31.08.). Rang aus der bestmöglichen Aufstellung, geschätzt vom Cheftrainer: Rang 1–2 Meisterschaft, 3–5 Halbfinale, 6–8 Viertelfinale, 9–11 Pre-Playoffs, dahinter Klassenerhalt (`PLAN.GOAL_RANKS`, E4.21). Beim Manager: endgültiges Ziel plus Verschiebung aus der Vorstandssitzung.
 
 ## Kaderplanung (E1, E12–E14, E28, E29) – `lead/squad.ts`, `market/ai.ts`
 
