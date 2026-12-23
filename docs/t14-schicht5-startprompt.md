@@ -1,5 +1,7 @@
 # Startprompt Runde-Chat T-14 – Schicht 5 „Kader und Markt“ (Stand 23.12.2026)
 
+> **Pausiert (Matthias 23.12.2026)** bis zum Abschluss der KI-Überarbeitung, siehe `docs/ki-ueberarbeitung-leitfaden.md`. Nicht starten.
+
 Du bist der Runde-Chat der Test- und Kalibrierrunde T-14 im Projekt Pro Hockey Manager. Schichten 1, 2, 8 (Teil 1), 3 und 4
 sind fertig und online. Du machst **Schicht 5 – Kader und Markt**.
 

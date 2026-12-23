@@ -196,7 +196,7 @@ Gleiche Regeln für alle Ligen. Beim Manager-Verein ist derselbe Plan der Vorsch
 | Ü7 | Staff aus dem Gehaltsrahmen herauslösen? Pflichtrollen? | Oberfläche, Vorstand |
 | Ü8 | Umfang des Marktteils | B-39, O-99, O-58, P-14 |
 
-## 6 Reihenfolge (Vorschlag, wartet auf Matthias)
+## 6 Reihenfolge (entschieden 23.12.2026, siehe `ki-ueberarbeitung-leitfaden.md`)
 
 Matthias: 1 Planungsprozess · 2 Einnahmenseite (Schere Arm/Reich) · 3 Markt · 4 Fixkosten. Vorschlag: Fixkosten zu 2 ziehen, Preisfehler (B-39 und Formel aus O-99) vor 1.
 
