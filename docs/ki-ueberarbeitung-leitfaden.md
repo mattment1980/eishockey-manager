@@ -10,7 +10,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | Schritt | Inhalt | Offene Fragen | Stand |
 |---|---|---|---|
 | **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
-| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü2, Ü3, Ü4, Ü5, Ü7 | – |
+| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü2, Ü3, Ü5, Ü7, Aufteilung im Platzplan | in Klärung (Ü4 entschieden: L10) |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
 | danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
@@ -38,6 +38,8 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L7 | **Kaderbau in Reihenfolge** (Matthias): früh das Gerüst aus Topspielern, später die Ergänzungsspieler. Wer erst im Juli plant, findet noch Spieler, aber keine besonders guten. Warten auf Rabatt ist erlaubt und hat diesen Preis | 23.12.2026 |
 | L8 | **Platzplan** (Idee Matthias): Aus dem Saisonziel folgt die nötige Stärke, daraus Stärke und Budget je Platz (z. B. 1. Reihe LW, C, RW) als Spanne „von/bis“. Der Verein bietet bis zur Obergrenze des Platzes. Nach jedem Abschluss sinkt das verfügbare Budget. Für einen besonders wichtigen Spieler darf er darüber gehen und muss dann andere Plätze kürzen. Ersetzt S1.5; Bau in Schritt 2 | 23.12.2026 |
 | L9 | Aus dem Ausland kommt nur zurück, wer hier wieder mindestens seinen Basispreis bekäme (S1.6) | 23.12.2026 |
+| L10 | **Planziel (Ü4, Variante C):** Der Verein startet mit Anspruch und letzter Platzierung und prüft mit dem Platzplan, ob er es bezahlen kann. Reicht das Geld nicht für alle „von“-Werte, senkt er das Ziel um eine Stufe und rechnet neu. Das offizielle Saisonziel Ende August bleibt | 23.12.2026 |
+| L11 | **Grenze beim Kürzen:** Geht ein Verein für einen Spieler über das Budget des Platzes, sinken die anderen Plätze höchstens auf ihr „von“ | 23.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
