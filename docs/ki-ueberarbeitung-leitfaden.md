@@ -9,8 +9,8 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 
 | Schritt | Inhalt | Offene Fragen | Stand |
 |---|---|---|---|
-| **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | S1.5, S1.6 | in Klärung |
-| **2 Planungsprozess** | drei Phasen mit je fünf Schritten; Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü2, Ü3, Ü4, Ü5, Ü7 | – |
+| **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
+| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü5, Ü7 | in Klärung (L10 bis L14 entschieden) |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
 | danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
@@ -36,13 +36,21 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L5 | **Der Basispreis passt sich langsam an die echten Abschlüsse an** (Matthias; ändert „fest“ aus L2): über 12 Monate stetig nach oben, wenn dauerhaft über Basispreis abgeschlossen wird, und ebenso wieder nach unten | 23.12.2026 |
 | L6 | Kleinster Basispreis so, dass er bei −25 % das Mindestgehalt ergibt: 16 T€ (16 × 0,75 = 12) | 23.12.2026 |
 | L7 | **Kaderbau in Reihenfolge** (Matthias): früh das Gerüst aus Topspielern, später die Ergänzungsspieler. Wer erst im Juli plant, findet noch Spieler, aber keine besonders guten. Warten auf Rabatt ist erlaubt und hat diesen Preis | 23.12.2026 |
+| L8 | **Platzplan** (Idee Matthias): Aus dem Saisonziel folgt die nötige Stärke, daraus Stärke und Budget je Platz (z. B. 1. Reihe LW, C, RW) als Spanne „von/bis“. Der Verein bietet bis zur Obergrenze des Platzes. Nach jedem Abschluss sinkt das verfügbare Budget. Für einen besonders wichtigen Spieler darf er darüber gehen und muss dann andere Plätze kürzen. Ersetzt S1.5; Bau in Schritt 2 | 23.12.2026 |
+| L9 | Aus dem Ausland kommt nur zurück, wer hier wieder mindestens seinen Basispreis bekäme (S1.6) | 23.12.2026 |
+| L10 | **Planziel (Ü4, Variante C):** Der Verein startet mit Anspruch und letzter Platzierung und prüft mit dem Platzplan, ob er es bezahlen kann. Reicht das Geld nicht für alle „von“-Werte, senkt er das Ziel um eine Stufe und rechnet neu. Das offizielle Saisonziel Ende August bleibt | 23.12.2026 |
+| L11 | **Grenze beim Kürzen:** Geht ein Verein für einen Spieler über das Budget des Platzes, sinken die anderen Plätze höchstens auf ihr „von“ | 23.12.2026 |
+| L12 | **Profil nach Vereinscharakter:** Mäzen Stars, Konzern und Tradition ausgewogen (Verteilung der Startwelt), Ausbildungsverein und Aufsteiger Breite. Zielstärke je Platz aus Planziel und Profil; „von“ = Basispreis eines halben Punkts schwächer, „bis“ = eines halben Punkts stärker. Überschlag Liga 1 bei gleicher Mannschaftsstärke: Stars +5 %, Breite −3 % Kosten. Später messen: kein Profil klar überlegen, Stars finden Abnehmer | 23.12.2026 |
+| L13 | **Riskante Einnahmen (Ü2, Variante C):** weitere Playoffs und Erfolgsboni der Sponsoren mit ihrer Eintrittschance einplanen, abzüglich der Prämien, die im selben Fall fällig werden; nur für Ausgaben, die nach einem Jahr enden. Ändert E25 | 23.12.2026 |
+| L14 | **Reserve (Ü3, Variante C):** Untergrenze aus dem Stresstest je Verein, der einzige Puffer; keine zusätzlichen Abschläge. Er schrumpft, sobald Liga, Playoffs und Sponsoren feststehen. Was über der Obergrenze liegt, fließt über drei Jahre verteilt in den Plan, als eigene Zeile | 23.12.2026 |
+| L15 | **Vorgabe für Schritt 3** (Matthias): Bei den Vereinen oben vor allem an der Einnahmenseite arbeiten, nicht nur an der Verwendung | 23.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
-**Heute im Code:** Vereinslose ab Saisonalter 18 (`YOUNG.LEAVE_AGE`) verlassen am Bodenwert (−20 %) die Welt für immer, die Meldung sagt „ins Ausland“. Eine Rückkehr gibt es nicht. Spieler mit auslaufendem Vertrag senken ihre Forderung nie.
+**Vorher im Code:** Vereinslose ab Saisonalter 18 (`YOUNG.LEAVE_AGE`) verlassen am Bodenwert (−20 %) die Welt für immer, die Meldung sagt „ins Ausland“. Eine Rückkehr gibt es nicht. Spieler mit auslaufendem Vertrag senken ihre Forderung nie.
 Karriereende: Vereinslose ab 33 mit steigender Chance, ab 31 bei Stärke bis 8.
 
-**Regeln für die Anpassung des Basispreises (L5, Vorschlag zur Umsetzung):**
+**Regeln für die Anpassung des Basispreises (L5):**
 - Je Gruppe (Stärke, Position, Alter, Herkunft) die mittlere Abweichung der Abschlüsse der letzten 12 Monate vom Basispreis. Der Basispreis bewegt sich in 12 Monaten um die Hälfte davon.
   Beispiel dauerhaft 40 % über dem alten Preis von 100: 120 → 130 → 135 → bleibt unter 140.
 - **Wer ohne Angebot geht, zählt als Abschluss bei −25 %.** Sonst zählen nur die Erfolgreichen und der Preis steigt immer.
@@ -53,16 +61,24 @@ Karriereende: Vereinslose ab 33 mit steigender Chance, ab 31 bei Stärke bis 8.
 **Woher das Überangebot kommt (S4-L2, Überschlag):** Die KI-Vereine der Liga 1 und 2 übernehmen aus ihrem Nachwuchsjahrgang nur 2.253 von 10.111 Kandidaten. Die übrigen, rund 90 je Welt und Sommer, werden vereinslos.
 Der Nachwuchs der KI ist also eine größere Quelle als der Nachwuchs des Managers. Dazu kommen mindestens 60 erzeugte Spieler je Sommer.
 
-**Offene Fragen:**
+**Gebaut (23.12.2026, `k22-ki`):** Basispreis mit Anpassung, Preise in Zehntelschritten, sinkende Forderung, Abgang, Ausland, Rückkehr, Nachschub nach Lücken. Schalter `K22.PRICES`, Stellschrauben `config/k22.ts`, Tests `tests/k22-preise.test.ts`.
 
-| # | Frage | Vorschlag |
+**Übergang bis Schritt 2:** Die KI bietet zuerst die Forderung (vorher bis 20 % mehr, das hätte den Basispreis jedes Jahr hochgetrieben) und bessert im Wettbewerb wie bisher höchstens dreimal um 7 % nach. Die Obergrenze je Platz kommt mit dem Platzplan (L8).
+
+**Wirkung, Kennzahl für den späteren Lauf:**
+
+| Geändert | Folge im Spiel | Kennzahl |
 |---|---|---|
-| S1.5 | Wie weit bietet ein Verein mit? | bis der nächstbeste verfügbare Spieler das bessere Geschäft ist: Preis der Alternative + Unterschied der Basispreise. Ohne Alternative bis zum Budget der Rolle, höchstens 10 bis 15 % des Rahmens (vorhandene Grenze) |
-| S1.6 | Wer kommt aus dem Ausland zurück? | nur, wenn für seine Stärke hier wieder mindestens der Basispreis gezahlt wird; sonst bleibt er weg |
+| Basispreis folgt Abschlüssen | Gehaltsniveau je Stärke | Preis je Stärkeband über die Jahre (A20) |
+| Forderung sinkt bei auslaufendem Vertrag | späte Verlängerungen billiger, Warten lohnt | Verlängerungen (A14); Zeitpunkt der Abschlüsse: fehlt noch |
+| Abgang, Ausland, Rückkehr | Zahl der Vereinslosen, Mittelmaß | Vereinslose (A24), Bestand je Stärke; Zähler Ausland und Karriereende: fehlt noch |
+| Nachschub nach Lücken | Kadergröße, Nachwuchs im Kader | Kadergröße (A12), Nachwuchsspieler (O-89) |
+| KI bietet die Forderung | Gehälter reicher Vereine eher niedriger bis Schritt 2 | Rahmen-Nutzung (A1) |
+
+**Beim Bauen gefunden:** In einer Testwelt mit drei Ligen sinkt die Zahl neuer Spieler im ersten Sommer nur von 188 auf 162. Bleibt der Überschuss, sind die Nachwuchsjahrgänge der KI der Hebel für Schritt 4.
 
 **Weitere Regeln:**
-- Zeitpunkt des Abgangs: einige Wochen nach Saisonstart, damit Ersatz für Verletzte da ist.
-- Rückkehrer brauchen einen Platz im Datenformat (`SCHEMA_VERSION` steigt).
+- Abgang gestaffelt von November bis Januar, damit Ersatz für Verletzte da ist.
 - L7 wird in Schritt 2 gebaut: Phase I Gerüst, Phase II Breite, Phase III Ergänzung. Topspieler (ab 13) entscheiden sich schon heute früher (20 bis 60 Tage nach Fensteröffnung), die KI füllt aber nach Position statt nach Wichtigkeit.
 
 **Größenordnung:** Stärke 9 und 10 wuchsen je Welt von 509 auf 777 Spieler in zehn Jahren, also rund 27 je Saison zu viel.
