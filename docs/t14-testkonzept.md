@@ -710,7 +710,7 @@ Beim Rücksprung nur M3b und die Einstellrunden neu, M3a nur bei geänderter Gr�
 
 ---
 
-## Schicht 4 – Saison und Liga (geplant)
+## Schicht 4 – Saison und Liga (freigegeben und online 23.12.2026)
 
 ### 1 Fragen
 

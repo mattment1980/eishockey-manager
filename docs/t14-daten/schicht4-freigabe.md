@@ -1,5 +1,7 @@
 # T-14 Schicht 4 „Saison und Liga“ – Freigabevorlage
 
+**Freigegeben und online** (Matthias, 23.12.2026, 11:19).
+
 Stand 23.12.2026, Zweig `t14-runde`. Grundlage: Abdeckungsliste (`abdeckung-schicht4.md`, Gegenprüfung `abdeckung-schicht4-pruefung.md`), Lauf 1 (`S4-l1/`), Bestätigungslauf (`S4-l2/`), Entscheidungen E4.1–E4.27.
 
 ## 1 Was sich im Spiel ändert
