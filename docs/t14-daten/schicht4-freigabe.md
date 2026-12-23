@@ -28,7 +28,7 @@ Stand 23.12.2026, Zweig `t14-runde`. Grundlage: Abdeckungsliste (`abdeckung-schi
 | A15 Scorer-Spitze | Top 10 58 / 61 / 56; 20+ Tore Liga 3 15 | 47–57 / 57–64; 18–22 | Schicht 5 (O-83) |
 | A26 Jobgefahr Liga 2, 3 | 26 / 30 %, danach E4.25 | 10–25 | nachmessen im ersten Lauf der Schicht 5 |
 
-Übrige Zeilen des Vollberichts außerhalb des Ziels sind gegenüber dem Vorgängerstand unverändert und gehören zu anderen Schichten: Wirtschaft und Auslastung (6), Gehaltsrahmen und Personalkosten (5), Spielstatistik (2), Frische und Zuspitzen in Liga 2 und 3 (3).
+Übrige Zeilen des Vollberichts außerhalb des Ziels haben sich gegenüber dem Vorgängerstand höchstens geringfügig verändert (z. B. Vereine mit Verlust Liga 3 50 → 51 %) und gehören zu anderen Schichten: Wirtschaft und Auslastung (6), Gehaltsrahmen und Personalkosten (5), Spielstatistik (2), Frische und Zuspitzen in Liga 2 und 3 (3).
 
 ## 3 Nicht geprüft
 
