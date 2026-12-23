@@ -44,4 +44,4 @@ Stand 23.12.2026, Zweig `t14-runde`. Grundlage: Abdeckungsliste (`abdeckung-schi
 
 ## 4 Einfrieren und Deploy
 
-`check:full --save` (neue Fingerabdruck- und Kennzahlen-Basis), Tag `t14/schicht-4`, Rücksprungzweig auf den Stand davor. Gesperrt für die nächsten Schichten: `PLAN.GOAL_RANKS`, `PLAN.GOAL_PLACE`, `BOARD.NEAR_MISS`, `NEWCOMER_HALL`, Hallen der Startwelt. Ausnahme: `FINE.*_CHANCE` und `OUTLOOK` werden nach Schicht 5 nachgezogen.
+`check:full --save` (neue Fingerabdruck- und Kennzahlen-Basis), Git-Tag nicht gesetzt (Zugang gesperrt), Kennung steht im CHANGELOG, Rücksprungzweig auf den Stand davor. Gesperrt für die nächsten Schichten: `PLAN.GOAL_RANKS`, `PLAN.GOAL_PLACE`, `BOARD.NEAR_MISS`, `NEWCOMER_HALL`, Hallen der Startwelt. Ausnahme: `FINE.*_CHANCE` und `OUTLOOK` werden nach Schicht 5 nachgezogen.
