@@ -2,7 +2,7 @@
 
 Schritt 2 und 3 aus `ki-ueberarbeitung-startprompt.md`. Quelle: „Finanzplanung Vereine“ (Word-Datei von Matthias, 23.12.2026), Wortlaut unverändert in den Zitaten.
 Matthias dazu: **nicht fix, eine Idee, um die Planung näher an die Realität zu bringen.** Grundlage der Prüfung: `ki-ueberarbeitung-bestand.md`, `ki-ueberarbeitung-analyse.md`.
-Kein Lauf; Zahlen sind Überschläge aus S4-L2 (8 Welten × 11 Saisons), Liga 1 / 2 / 3. **Noch nichts entschieden.**
+Kein Lauf; Zahlen sind Überschläge aus S4-L2 (8 Welten × 11 Saisons), Liga 1 / 2 / 3. **Entschieden: Ü1 (23.12.2026). Ü2–Ü8 offen.**
 
 ## 1 Ergebnis
 
@@ -187,7 +187,7 @@ Gleiche Regeln für alle Ligen. Beim Manager-Verein ist derselbe Plan der Vorsch
 
 | # | Frage | Berührt |
 |---|---|---|
-| Ü1 | Gerüst mit den Änderungen aus Abschnitt 4 als Zielbild? Kalibrierung in T-14 Schicht 5 so lange anhalten? | alles, T-14 |
+| Ü1 | **Entschieden (Matthias 23.12.2026): ja.** Gerüst mit den Änderungen aus Abschnitt 4 ist das Zielbild, die Kalibrierung in T-14 Schicht 5 ruht so lange | alles, T-14 |
 | Ü2 | Riskante Einnahmen einplanen, nur für einjährige Ausgaben | E25 |
 | Ü3 | Reserve aus dem Stresstest statt 6 Monate oder Prozentregel | E7, E32 |
 | Ü4 | Woraus entsteht das Planziel, und wann wird es gesenkt? | E35, E42 |
@@ -196,7 +196,19 @@ Gleiche Regeln für alle Ligen. Beim Manager-Verein ist derselbe Plan der Vorsch
 | Ü7 | Staff aus dem Gehaltsrahmen herauslösen? Pflichtrollen? | Oberfläche, Vorstand |
 | Ü8 | Umfang des Marktteils | B-39, O-99, O-58, P-14 |
 
-## 6 Nicht geprüft
+## 6 Reihenfolge (Vorschlag, wartet auf Matthias)
+
+Matthias: 1 Planungsprozess · 2 Einnahmenseite (Schere Arm/Reich) · 3 Markt · 4 Fixkosten. Vorschlag: Fixkosten zu 2 ziehen, Preisfehler (B-39 und Formel aus O-99) vor 1.
+
+Grund, ärmstes gegen reichstes Viertel der Vereine (Mittel je Verein in Mio. €, S4-L2, Vereine mit mindestens 20 Vereinssaisons in der Liga):
+
+| | Einnahmen | Übrige Kosten (Anteil) | Bleibt fürs Personal | Schere vorher → nachher |
+|---|---|---|---|---|
+| Liga 1 | 9,5 / 21,6 | 4,2 (45 %) / 7,9 (37 %) | 5,2 / 13,7 | 2,3 → 2,6 |
+| Liga 2 | 4,0 / 6,8 | 1,9 (47 %) / 3,1 (46 %) | 2,2 / 3,7 | 1,7 → 1,7 |
+| Liga 3 | 1,8 / 3,6 | 1,0 (55 %) / 1,8 (50 %) | 0,8 / 1,8 | 2,0 → 2,2 |
+
+## 7 Nicht geprüft
 
 - Angebot an Spielern von Mai bis Juli (davon hängt der Nutzen von Phase II ab); Reaktion der Preise, wenn alle Vereine mehr ausgeben.
 - Bedarf je Zielstufe ist aus heutigen Gehältern abgelesen. Mit repariertem Markt ändern sich die Beträge.
