@@ -137,8 +137,12 @@ export const CLUBS_L3S: Tpl[] = [
 /** Namensbausteine für Aufsteiger aus der Regionalliga (neue Fantasievereine) */
 /** Echte Städte für Aufsteiger aus der Regionalliga (Entscheidung Matthias 30.11.2026) mit Einwohnerklasse A–E */
 export const NEWCOMER_CITIES: Record<ClubRegion, [string, CityClass][]> = {
-  north: [['Neuss', 'C'], ['Ratingen', 'D'], ['Soest', 'D'], ['Celle', 'D'], ['Wolfenbüttel', 'D'], ['Neumünster', 'D'], ['Stralsund', 'D'], ['Greifswald', 'D'], ['Cottbus', 'C'], ['Gotha', 'D'], ['Göttingen', 'C'], ['Oldenburg', 'C'], ['Bocholt', 'D'], ['Flensburg', 'D'], ['Paderborn', 'C'], ['Gütersloh', 'D']],
-  south: [['Kempten', 'D'], ['Bayreuth', 'D'], ['Selb', 'E'], ['Schweinfurt', 'D'], ['Bamberg', 'D'], ['Amberg', 'D'], ['Straubing', 'D'], ['Burghausen', 'E'], ['Traunstein', 'E'], ['Sonthofen', 'E'], ['Lindenberg', 'E'], ['Waldkraiburg', 'E'], ['Weiden', 'D'], ['Coburg', 'D'], ['Neu-Ulm', 'D'], ['Dingolfing', 'E']],
+  north: [['Neuss', 'C'], ['Ratingen', 'D'], ['Soest', 'D'], ['Celle', 'D'], ['Wolfenbüttel', 'D'], ['Neumünster', 'D'], ['Stralsund', 'D'], ['Greifswald', 'D'], ['Cottbus', 'C'], ['Gotha', 'D'], ['Göttingen', 'C'], ['Oldenburg', 'C'], ['Bocholt', 'D'], ['Flensburg', 'D'], ['Paderborn', 'C'], ['Gütersloh', 'D'],
+    ['Koblenz', 'C'], ['Siegen', 'C'], ['Hildesheim', 'C'], ['Jena', 'C'], ['Marburg', 'D'], ['Gießen', 'D'], ['Fulda', 'D'], ['Hameln', 'D'], ['Lüdenscheid', 'D'], ['Weimar', 'D'],
+    ['Zwickau', 'D'], ['Plauen', 'D'], ['Görlitz', 'D'], ['Dessau', 'D'], ['Wismar', 'D'], ['Cuxhaven', 'D'], ['Lingen', 'D'], ['Rheine', 'D'], ['Stade', 'D'], ['Bautzen', 'D']],
+  south: [['Kempten', 'D'], ['Bayreuth', 'D'], ['Selb', 'E'], ['Schweinfurt', 'D'], ['Bamberg', 'D'], ['Amberg', 'D'], ['Straubing', 'D'], ['Burghausen', 'E'], ['Traunstein', 'E'], ['Sonthofen', 'E'], ['Lindenberg', 'E'], ['Waldkraiburg', 'E'], ['Weiden', 'D'], ['Coburg', 'D'], ['Neu-Ulm', 'D'], ['Dingolfing', 'E'],
+    ['Würzburg', 'C'], ['Heidelberg', 'C'], ['Erlangen', 'C'], ['Reutlingen', 'C'], ['Aschaffenburg', 'D'], ['Ansbach', 'D'], ['Hof', 'D'], ['Schwabach', 'D'], ['Dachau', 'D'], ['Fürstenfeldbruck', 'D'],
+    ['Friedrichshafen', 'D'], ['Konstanz', 'D'], ['Offenburg', 'D'], ['Göppingen', 'D'], ['Aalen', 'D'], ['Rottweil', 'E'], ['Günzburg', 'E'], ['Aichach', 'E'], ['Altötting', 'E'], ['Mindelheim', 'E']],
 };
 /**
  * Spitznamen, die es in dieser Stadt real gibt (Stadt → Spitznamen): Neulinge bekommen diese Kombination nie.

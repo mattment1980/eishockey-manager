@@ -92,6 +92,11 @@ describe('Tagesschritt', () => {
     const review = milestoneDate(start, 1)!;
     expect(new Date(`${review}T12:00:00Z`).getUTCDay()).toBe(2);
     expect(review > start.date).toBe(true);
+    // nie vor dem letzten Spiel einer Liga, auch wenn die Nachsaison bis Ende Mai läuft (E4.17)
+    const late = { ...start, competitions: start.competitions.map((c) => { const last = c.fixtures.filter((f) => f.result).at(-1)!; return { ...c, fixtures: c.fixtures.map((f) => (f === last ? { ...f, date: `${start.season + 1}-05-28` } : f)) }; }) };
+    expect(milestoneDate(late, 1)! > `${start.season + 1}-05-28`).toBe(true);
+    expect(milestoneDate(late, 2)! > milestoneDate(late, 1)!).toBe(true);
+    expect(milestoneDate(late, 3)! < milestoneDate(late, 4)!).toBe(true);
     // Kaderplanung frühestens am Tag nach der Saisonbilanz
     expect(milestoneDate(start, 2)! > review).toBe(true);
     const phase = advanceOffseason(start);

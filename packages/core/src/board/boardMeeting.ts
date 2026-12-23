@@ -5,7 +5,7 @@ import { hash01 } from '../base/index.ts';
 import { businessManager } from '../people/index.ts';
 import { bookExpense } from '../base/index.ts';
 import { humanClub } from '../base/index.ts';
-import { compOf, nextLeagueOf } from '../base/index.ts';
+import { compOf, isRelegated, nextLeagueOf } from '../base/index.ts';
 import { BOARD } from '../config/board.ts';
 import { updateClub, clubOf } from '../base/index.ts';
 
@@ -129,8 +129,7 @@ export function checkUltimatum(world: World, clubId: string, sportGrade: number)
  * (Entscheidung Matthias: Game Over, keine letzte Chance).
  */
 export function checkDropOut(world: World, clubId: string): World {
-  const comp = compOf(world, clubId);
-  if (!comp?.down.includes(clubId)) return world;
+  if (!isRelegated(world, clubId)) return world;
   if (nextLeagueOf(world, clubId).playable) return world;
   const club = clubOf(world, clubId)!;
   return { ...world, fired: { clubId, season: world.season, final: true, text: `${club.name} steigt in die Regionalliga ab. Der Profi-Spielbetrieb endet – und damit auch deine Zeit als Manager.` } };

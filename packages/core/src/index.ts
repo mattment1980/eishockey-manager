@@ -13,7 +13,7 @@ export {
   fixturesOfClub, fmtK, fmtNum, formatDate, formatMonth, freeFace, gamesInWeek, groupOf, hash01, homeNation, humanClub,
   humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isImport, isDefenseman, isHuman, losingStreak, winStreak, kioskAllows,
   knowledgeSd, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
-  loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, offenseRating,
+  isRelegated, loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, offenseRating,
   onOrAfter, overall, partnerShare, patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, policyOf, posGroup,
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
@@ -140,7 +140,7 @@ export {
 export {
   OFFSEASON_PHASES, TOPICS, allStarTeam, answerReview, answerTalk, applyAwardsMorale, applyTalkMorale, archiveSeason, characterYear, clubTitles, inductLegends, updateRecords,
   auctionCandidates, clubHonors, coachTalks, countFanVote, departures, fanVoteNominees, honorFarewell, kickoffReport,
-  licenceCheck, offseasonPhase, openExitTalks, phaseDate, promotionOrder, reviewLicences, reviewView,
+  licenceCheck, offseasonPhase, openExitTalks, phaseDate, promotionOrder, promotionOrderByPoints, reviewLicences, reviewView,
   runAuction, seasonAwards, summerReport, talkDone, talkDrive, talkView, talksReport, topicDef, trainingCamp,
   trainingReport, transferReport, vacation, yearbook,
 } from './season/index.ts';

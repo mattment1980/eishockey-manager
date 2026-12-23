@@ -1,4 +1,4 @@
-import { regularTable, formatDate, compOf } from '@ehm/core';
+import { isRelegated, regularTable, formatDate, compOf } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PageBanner, Scene } from '../../components/Scene.tsx';
@@ -32,12 +32,12 @@ export function SeasonSummary() {
   const mySeries = comp.series.filter((s) => s.high === club.id || s.low === club.id);
   const lastSeries = mySeries[mySeries.length - 1];
   const outcome = comp.champion === club.id ? 'Meister! 🏆'
-    : comp.down.includes(club.id) ? 'Abgestiegen'
+    : isRelegated(world, club.id) ? 'Abgestiegen'
     : lastSeries ? `${lastSeries.winner === club.id ? 'Gewonnen' : 'Aus'} in: ${lastSeries.roundName}` : '–';
   return (
     <>
       {comp.champion === club.id && <PageBanner img="match/meister" title="Meister!" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
-      {comp.down.includes(club.id) && <PageBanner img="match/abstieg" title="Abgestiegen" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
+      {isRelegated(world, club.id) && <PageBanner img="match/abstieg" title="Abgestiegen" sub={`Saison ${comp.year}/${String(comp.year + 1).slice(2)}`} />}
       <section className="card champion">
         <Crest club={champ} size={84} />
         <div><div className="muted small">Meister {comp.year}/{String(comp.year + 1).slice(2)}</div><h2>{champ.name}</h2></div>

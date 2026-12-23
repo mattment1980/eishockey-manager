@@ -128,8 +128,33 @@ export function finalPlaceOf(world: World, clubId: string): number | null {
 /** Kurzname einer Liga für Listen */
 export const leagueShort = (l: League) => l.shortName || l.name;
 
-/** Sportliche Absteiger aller Wettbewerbe der laufenden Saison */
-export const relegatedClubs = (world: World): string[] => [...new Set(world.competitions.flatMap((c) => (c.down.length ? c.down : c.relegated ? [c.relegated] : [])))];
+const sportDown = (comp: Competition): string[] => (comp.down.length ? comp.down : comp.relegated ? [comp.relegated] : []);
+
+/**
+ * Sportliche Absteiger, die drinbleiben, weil aus der Liga darunter niemand eine Aufstiegslizenz bekam (E4.16): je Wettbewerb ohne
+ * Aufsteiger einer aus der Liga darüber. Steht erst fest, wenn der Wettbewerb darunter entschieden ist.
+ */
+function sparedClubs(world: World): Set<string> {
+  const out = new Set<string>();
+  for (const comp of world.competitions) {
+    if (!comp.finished || comp.promoted !== '') continue;
+    const champ = clubOf(world, comp.champion);
+    const above = champ && leagueFor(world, (leagueById(world, comp.leagueId)?.level ?? 0) - 1, champ.region);
+    const upper = above && compOfLeague(world, above.id);
+    const id = upper && sportDown(upper).find((x) => clubOf(world, x)?.leagueId === above.id && !out.has(x));
+    if (id) out.add(id);
+  }
+  return out;
+}
+
+/** Absteiger aller Wettbewerbe der laufenden Saison (ohne Vereine, die mangels Aufsteiger drinbleiben) */
+export function relegatedClubs(world: World): string[] {
+  const spared = sparedClubs(world);
+  return [...new Set(world.competitions.flatMap(sportDown))].filter((id) => !spared.has(id));
+}
+
+/** Steigt der Verein nach dieser Saison ab? Einzige Quelle für Anzeige, Vorstand und Sponsoren (B-36) */
+export const isRelegated = (world: World, clubId: string): boolean => relegatedClubs(world).includes(clubId);
 
 /** Regeln, die für einen Verein in einer Saison gelten (nächste Saison: Liga nach Auf-/Abstieg, sobald feststehend) */
 export function rulesOfFor(world: World, clubId: string, season: number): Rules {
@@ -153,6 +178,8 @@ export function leagueFor(world: World, level: number, region: Club['region']): 
  */
 export function leagueMoves(world: World): LeagueMove[] {
   const moves: LeagueMove[] = [];
+  // Kein Verein mit Lizenz: der sportliche Absteiger der Liga darüber bleibt (Klassenerhalt)
+  const spared = sparedClubs(world);
   for (const comp of world.competitions) {
     if (!comp.finished) continue;
     const level = leagueById(world, comp.leagueId)?.level ?? 0;
@@ -163,20 +190,12 @@ export function leagueMoves(world: World): LeagueMove[] {
       const to = c && leagueFor(world, level - 1, c.region);
       if (c && to && to.playable) moves.push({ clubId: up, from: c.leagueId, to: to.id, kind: 'up' });
     }
-    for (const id of comp.down.length ? comp.down : comp.relegated ? [comp.relegated] : []) {
+    for (const id of sportDown(comp)) {
+      if (spared.has(id)) continue;
       const c = clubOf(world, id);
       const to = c && leagueFor(world, level + 1, c.region);
       if (c && to) moves.push({ clubId: id, from: c.leagueId, to: to.id, kind: 'down' });
     }
-  }
-  // Kein Verein mit Lizenz: der sportliche Absteiger der Liga darüber bleibt (Klassenerhalt)
-  for (const comp of world.competitions) {
-    if (!comp.finished || comp.promoted !== '') continue;
-    const level = leagueById(world, comp.leagueId)?.level ?? 0;
-    const champ = clubOf(world, comp.champion);
-    const above = champ && leagueFor(world, level - 1, champ.region);
-    const i = above ? moves.findIndex((m) => m.kind === 'down' && m.from === above.id) : -1;
-    if (i >= 0) moves.splice(i, 1);
   }
   return moves;
 }

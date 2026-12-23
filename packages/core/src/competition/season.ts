@@ -63,7 +63,9 @@ export interface GameOutcome {
 export function standings(clubIds: string[], games: GameOutcome[], pts: LeagueFormat['points']): StandingRow[] {
   const rows = new Map<string, StandingRow>(clubIds.map((id) => [id, { clubId: id, gp: 0, w: 0, otw: 0, otl: 0, l: 0, gf: 0, ga: 0, pts: 0 }]));
   for (const g of games) {
-    const h = rows.get(g.home)!, a = rows.get(g.away)!;
+    // Spiele mit einem Verein außerhalb der Liga zählen nicht (O-64); die Dauerprüfung meldet sie
+    const h = rows.get(g.home), a = rows.get(g.away);
+    if (!h || !a) continue;
     h.gp++; a.gp++;
     h.gf += g.score[0]; h.ga += g.score[1];
     a.gf += g.score[1]; a.ga += g.score[0];

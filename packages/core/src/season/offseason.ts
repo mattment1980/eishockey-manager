@@ -16,7 +16,7 @@ import { SUMMER } from '../config/season.ts';
 export interface OffseasonPhase {
   id: string;
   name: string;
-  /** Datum (MM-TT) und Jahr relativ zum Saisonstartjahr der alten Saison (+1 = Folgejahr) */
+  /** Datum (MM-TT); null = hängt am letzten Spiel aller Ligen (`milestoneDate` in data/summerFlow.ts, E4.17). Jahr relativ zum Saisonstartjahr der alten Saison (+1 = Folgejahr) */
   date: string | null;
   text: string;
   /** gehört schon zur neuen Saison (nach dem Saisonwechsel) */
@@ -25,8 +25,8 @@ export interface OffseasonPhase {
 
 export const OFFSEASON_PHASES: OffseasonPhase[] = [
   { id: 'end', name: 'Saisonende', date: null, newSeason: false, text: 'Die Saison ist entschieden. Bilanz ziehen, Meister feiern – und den Blick nach vorn richten.' },
-  { id: 'review', name: 'Saisonbilanz', date: '05-01', newSeason: false, text: 'Der Vorstand bewertet die Saison. Die Spieler gehen in den Urlaub und erholen sich.' },
-  { id: 'talks', name: 'Exit-Gespräche', date: '05-25', newSeason: false, text: 'Das Trainerteam hat die Saison bewertet. In den Exit-Gesprächen erfährt jeder Spieler, wie er sich entwickelt hat – und bekommt seinen Sommerplan. Letzte Verlängerungen und Vorverträge; der Markt läuft weiter bis zum Saisonstart.' },
+  { id: 'review', name: 'Saisonbilanz', date: null, newSeason: false, text: 'Der Vorstand bewertet die Saison. Die Spieler gehen in den Urlaub und erholen sich.' },
+  { id: 'talks', name: 'Exit-Gespräche', date: null, newSeason: false, text: 'Das Trainerteam hat die Saison bewertet. In den Exit-Gesprächen erfährt jeder Spieler, wie er sich entwickelt hat – und bekommt seinen Sommerplan. Letzte Verlängerungen und Vorverträge; der Markt läuft weiter bis zum Saisonstart.' },
   { id: 'summer', name: 'Sommerpause', date: null, newSeason: false, text: 'Die Mannschaft ist im Urlaub und trainiert nach ihren Sommerplänen – wie fleißig, hängt auch von den Exit-Gesprächen ab. Letzte Chance, den Kader vor dem Saisonwechsel zu ergänzen.' },
   { id: 'kickoff', name: 'Saisonwechsel & Leistungstest', date: '08-01', newSeason: true, text: 'Neue Verträge treten in Kraft, Neuzugänge stoßen dazu. Tag der Leistungstests mit Combine: Wer hat im Sommer gearbeitet? Dazu der neue Nachwuchsjahrgang (Kadereinteilung bis 10.08.).' },
   { id: 'camp', name: 'Trainingslager', date: '08-12', newSeason: true, text: 'Intensive Einheiten nach deinem Wochenplan (Reiter Training) – im Trainingslager wirkt jede Woche anderthalbfach. Reihen spielen sich ein, das Team lernt das System.' },

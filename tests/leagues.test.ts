@@ -4,7 +4,7 @@ import type { World, Terms } from '@ehm/schema';
 import { WorldSchema } from '@ehm/schema';
 import * as core from '@ehm/core';
 import { phasedByLevel, PROMOTION, offseasonPhase } from '@ehm/core';
-import { advanceOffseason } from '@ehm/data';
+import { NEWCOMER_CITIES, advanceOffseason, leagueAssignment } from '@ehm/data';
 import { REGION_L2 } from '../packages/data/src/leagueSystem.ts';
 import { startWorld } from './fixtures.ts';
 
@@ -111,6 +111,58 @@ describe('Ligensystem', () => {
     const downs = (x: World) => core.leagueMoves(x).filter((m) => m.kind === 'down' && m.from === 'de-1').length;
     expect(core.leagueMoves(none).some((m) => m.kind === 'up' && m.from === 'de-2')).toBe(false);
     expect(downs(none)).toBe(downs(w) - 1);
+  });
+
+  it('Klassenerhalt ohne Lizenz-Aufsteiger (B-36): Anzeige, Bilanz und Sponsoren sehen keinen Abstieg', () => {
+    const last = core.compOfLeague(played, 'de-1')!.down[0];
+    const normal: World = { ...played, competitions: played.competitions.map((c) => (c.leagueId === 'de-2' ? { ...c, promoted: c.champion } : c)) };
+    const none: World = { ...played, competitions: played.competitions.map((c) => (c.leagueId === 'de-2' ? { ...c, promoted: '' } : c)) };
+    expect(core.isRelegated(normal, last)).toBe(true);
+    expect(core.isRelegated(none, last)).toBe(false);
+    expect(core.nextLeagueOf(none, last).level).toBe(1);
+    const goal = (w: World) => core.seasonReview({ ...w, clubs: w.clubs.map((c) => (c.id === last ? { ...c, seasonGoal: 'survival' as const } : c)) }, last).grades.sport;
+    expect(goal(normal)).toBeLessThan(0);
+    expect(goal(none)).toBe(0);
+    // Solange Liga 2 noch läuft, gilt der sportliche Abstieg
+    const open: World = { ...none, competitions: none.competitions.map((c) => (c.leagueId === 'de-2' ? { ...c, finished: false, promoted: null } : c)) };
+    expect(core.isRelegated(open, last)).toBe(true);
+  });
+
+  it('Nachrücker nach Zwangsabstieg (E4.16): der erste mit Lizenz; ohne Lizenz bleibt der Absteiger; Sollgröße hält', () => {
+    const l1 = core.compOfLeague(played, 'de-1')!, down = l1.down[0];
+    const reviewed = core.reviewLicences({ ...played, competitions: played.competitions.map((c) => ({ ...c, promoted: null, licenceDenied: [] })) }, ['de-2']);
+    const forced = reviewed.clubs.find((c) => c.leagueId === 'de-1' && c.id !== down)!.id;
+    const l2 = core.compOfLeague(reviewed, 'de-2')!;
+    const order = core.promotionOrderByPoints(reviewed, l2).filter((id) => id !== l2.promoted);
+    const money = (w: World, ids: string[], v: number): World => ({ ...w, clubs: w.clubs.map((c) => (ids.includes(c.id) ? { ...c, venue: { ...c.venue, blocks: [] }, finances: { ...c.finances, balance: v, history: [] } } : c)) });
+    const size = (lg: ReturnType<typeof leagueAssignment>) => [...lg.league.values()].filter((x) => x === 'de-1').length;
+    // der Erste der Reihenfolge ist pleite, der Zweite hat eine Lizenz
+    const a = leagueAssignment(money(money(reviewed, order, -9e9), [order[1]], 9e9), [forced]);
+    expect(a.league.get(order[0])).toBe('de-2');
+    expect(a.league.get(order[1])).toBe('de-1');
+    expect(a.league.get(forced)).toBe('de-2');
+    expect(a.league.get(down)).toBe('de-2');
+    expect(size(a)).toBe(14);
+    // niemand hat eine Lizenz: der sportliche Absteiger bleibt
+    const b = leagueAssignment(money(reviewed, order, -9e9), [forced]);
+    expect(b.league.get(down)).toBe('de-1');
+    expect(b.moves.some((m) => m.clubId === down)).toBe(false);
+    expect(size(b)).toBe(14);
+  });
+
+  it('Neulinge: genug echte Städte, keine doppelt, keine aus den Vorlagen (E4.17)', () => {
+    const all = [...NEWCOMER_CITIES.north, ...NEWCOMER_CITIES.south].map(([c]) => c);
+    expect(all.length).toBeGreaterThanOrEqual(72);
+    expect(new Set(all).size).toBe(all.length);
+    const used = new Set(base.clubs.map((c) => c.city));
+    expect(all.filter((c) => used.has(c))).toEqual([]);
+  });
+
+  it('Tabelle zählt kein Spiel mit einem Verein außerhalb der Liga (O-64)', () => {
+    const comp = core.compOfLeague(played, 'de-1')!, before = core.regularTableOf(played, comp, 'de-1');
+    const f = comp.fixtures.find((x) => x.stage === 'regular')!;
+    const odd = { ...comp, fixtures: [...comp.fixtures, { ...f, id: 'fremd', away: 'gibt-es-nicht' }] };
+    expect(core.regularTableOf(played, odd, 'de-1')).toEqual(before);
   });
 
   it('Vertragsklauseln: Gehalt bei Aufstieg, Ligavertrag wird bei Abstieg ungültig', () => {

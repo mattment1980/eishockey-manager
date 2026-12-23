@@ -1,7 +1,7 @@
 import { SearchChip } from '../../components/SearchChip.tsx';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Club, Fixture } from '@ehm/schema';
-import { withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast, seasonRunning, summerOf, offseasonPhase } from '@ehm/core';
+import { isRelegated, withTempPlayers, nextFixtureOf, matchInputFor, commentaryContext, openSponsorTermine, stageLabel, stageName, isImport, formatDate, addDays, pendingCtx, type MatchResult, type Side, type CommentaryContext, compOf, rulesOf, leagueOfClub, finalPlaceOf, matchPreview, type MatchPreview, prepareMatchday, lineupQuestion, lineupStuck, mondayOf, fixturesOfClub, homeGameForecast, seasonRunning, summerOf, offseasonPhase } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { LiveMatch } from '../../components/LiveMatch.tsx';
 import { simMatch, simDay, simDays, simNext, simOneDay } from '../../worker.ts';
@@ -154,9 +154,9 @@ export function Matchday({ onLeague, onLineup }: { onLeague: () => void; onLineu
   const place = finalPlaceOf(world, club.id) ?? 0;
   const waitingForQuarter = !!comp.finalStandings && mySeries.length === 0 && place <= format.directPlayoffs[1];
   const eliminated = !!comp.finalStandings && !next && !inActiveSeries && !waitingForQuarter;
-  const survived = eliminated && mySeries.some((s) => s.stage === 'playdowns') && !comp.down.includes(club.id);
+  const survived = eliminated && mySeries.some((s) => s.stage === 'playdowns') && !isRelegated(world, club.id);
   const locked = !!busy || simulating;
-  const status = !next ? (comp.down.includes(club.id) ? 'Abgestiegen' : survived ? 'Klassenerhalt geschafft' : eliminated ? 'Saison beendet – die übrigen Serien laufen noch' : waitingForQuarter ? `Platz ${place}: direkt im ${comp.groups.length > 1 ? 'Achtelfinale' : 'Viertelfinale'} – ihr wartet auf die Pre-Playoffs` : 'An diesem Spieltag spielfrei') : null;
+  const status = !next ? (isRelegated(world, club.id) ? 'Abgestiegen' : survived ? 'Klassenerhalt geschafft' : eliminated ? 'Saison beendet – die übrigen Serien laufen noch' : waitingForQuarter ? `Platz ${place}: direkt im ${comp.groups.length > 1 ? 'Achtelfinale' : 'Viertelfinale'} – ihr wartet auf die Pre-Playoffs` : 'An diesem Spieltag spielfrei') : null;
   const week0 = dm(shown.start);
   const week1 = `${dm(addDays(shown.start, 6))}${addDays(shown.start, 6).slice(0, 4)}`;
   const opp = next ? (next.home === club.id ? next.away : next.home) : null;

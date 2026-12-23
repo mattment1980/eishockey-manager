@@ -1,7 +1,7 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
-  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -519,6 +519,13 @@ function shedToFrame(t: Transition, w0: World): World {
   return w;
 }
 
+/** Platz in der Aufstiegsreihenfolge des eigenen Wettbewerbs (E4.16); ohne gespielte Saison nach Platz */
+function promoRank(world: World, club: Club): number {
+  const comp = compOf(world, club.id);
+  const i = comp?.finished ? promotionOrderByPoints(world, comp).indexOf(club.id) : -1;
+  return i >= 0 ? i : 100 + (finalPlaceOf(world, club.id) ?? 50);
+}
+
 /**
  * Neue Liga je Verein nach der Saison: Auf- und Abstieg (leagueMoves), danach Sollgröße je Staffel
  * (Entscheidung Matthias: Sollgröße halten). Zu wenige Vereine → Aufsteiger aus der Regionalliga (neue Fantasievereine),
@@ -547,17 +554,23 @@ export function leagueAssignment(world: World, forced: string[] = []): { league:
     let members = world.clubs.filter((c) => league.get(c.id) === l.id);
     const target = l.format.teams;
     if (!target) continue;
-    // Nachrücker für frei gewordene Plätze: bestplatzierte Vereine der Stufe darunter (nicht selbst im Zwangsabstieg)
+    // Nachrücker für frei gewordene Plätze (E4.16): Vereine der Stufe darunter in der Aufstiegsreihenfolge, der erste mit Lizenz
+    // (kein Aufsteiger von noch weiter unten); bekommt niemand eine, bleibt der sportliche Absteiger. Reicht auch das nicht, füllt der Beste ohne Lizenz auf (Sollgröße geht vor)
     if (forced.length && members.length < target) {
       const lower = world.clubs
-        .filter((c) => !forcedSet.has(c.id) && !!world.leagues.find((x) => x.id === league.get(c.id))?.playable && levelOfId(league.get(c.id)) === l.level + 1 && (!l.region || c.region === l.region) && !moves.some((m) => m.clubId === c.id && m.kind === 'down'))
-        .sort((a, b) => (finalPlaceOf(world, a.id) ?? 50) - (finalPlaceOf(world, b.id) ?? 50));
-      for (const c of lower.slice(0, target - members.length)) {
-        league.set(c.id, l.id);
-        const i = moves.findIndex((m) => m.clubId === c.id);
-        if (i >= 0) moves.splice(i, 1);
-        moves.push({ clubId: c.id, to: l.id, kind: 'up' });
+        .filter((c) => !forcedSet.has(c.id) && !!world.leagues.find((x) => x.id === league.get(c.id))?.playable && levelOfId(league.get(c.id)) === l.level + 1 && levelOfId(c.leagueId) === l.level + 1 && (!l.region || c.region === l.region) && !moves.some((m) => m.clubId === c.id && m.kind === 'down'))
+        .sort((a, b) => promoRank(world, a) - promoRank(world, b));
+      const drop = (id: string) => { const i = moves.findIndex((m) => m.clubId === id); if (i >= 0) moves.splice(i, 1); };
+      const up = (c: Club) => { league.set(c.id, l.id); drop(c.id); moves.push({ clubId: c.id, to: l.id, kind: 'up' }); };
+      const ok = lower.filter((c) => licenceCheck(world, c.id).ok).slice(0, target - members.length);
+      ok.forEach(up);
+      let free = target - members.length - ok.length;
+      for (const c of world.clubs) {
+        if (free <= 0) break;
+        if (c.leagueId !== l.id || forcedSet.has(c.id) || !moves.some((m) => m.clubId === c.id && m.kind === 'down')) continue;
+        league.set(c.id, l.id); drop(c.id); free--;
       }
+      lower.filter((c) => !ok.includes(c)).slice(0, Math.max(0, free)).forEach(up);
       members = world.clubs.filter((c) => league.get(c.id) === l.id);
     }
     if (members.length > target) {

@@ -1,6 +1,6 @@
 import { seasonAwards, allStarTeam } from './awards.ts';
 import type { World, SeasonArchive, StatLine, Competition } from '@ehm/schema';
-import { groupsOf, p23On } from '../base/index.ts';
+import { relegatedClubs, groupsOf, p23On } from '../base/index.ts';
 import { updateRecords } from './hall.ts';
 import { regularTableOf, teamSeasonStats } from '../competition/index.ts';
 import { attendanceStats } from '../arena/index.ts';
@@ -28,7 +28,7 @@ function archiveComp(world: World, comp: Competition): World {
       season: comp.year,
       leagueId: lid,
       champion: comp.champion,
-      relegated: comp.down.find((id) => clubs[id]) ?? (comp.relegated && clubs[comp.relegated] ? comp.relegated : null),
+      relegated: relegatedClubs(world).find((id) => clubs[id]) ?? null,
       table: regularTableOf(world, comp, lid),
       finalStandings: comp.groupStandings?.[lid] ?? comp.finalStandings ?? null,
       teams: { regular: teamSeasonStats(world, 'regular', lid), post: teamSeasonStats(world, 'post', lid) },

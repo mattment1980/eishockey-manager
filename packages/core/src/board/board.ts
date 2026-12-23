@@ -1,6 +1,6 @@
 import { marketAge } from '../base/index.ts';
 import { clubOf, contractedTo } from '../base/index.ts';
-import { compOf, finalPlaceOf, leagueOfClub, p23On } from '../base/index.ts';
+import { compOf, finalPlaceOf, isRelegated, leagueOfClub, p23On } from '../base/index.ts';
 import { regularTableOf } from '../competition/index.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { teamStrength } from '../lineup/index.ts';
@@ -57,7 +57,7 @@ function achieved(world: World, clubId: string): { level: number; text: string }
   if (inRound('Finale')) return { level: 4, text: 'Finale erreicht' };
   if (inRound('Halbfinale')) return { level: 3, text: 'Halbfinale erreicht' };
   if (inRound('Viertelfinale')) return { level: 2, text: 'Viertelfinale erreicht' };
-  if (comp.down.includes(clubId) || comp.relegated === clubId) return { level: -1, text: 'abgestiegen' };
+  if (isRelegated(world, clubId)) return { level: -1, text: 'abgestiegen' };
   const fmt = leagueOfClub(world, clubId).format;
   const playoffLine = fmt.prePlayoffs?.[1] ?? fmt.directPlayoffs?.[1] ?? 10;
   if (place <= playoffLine) return { level: 1, text: `Platz ${place}, Pre-Playoffs` };
