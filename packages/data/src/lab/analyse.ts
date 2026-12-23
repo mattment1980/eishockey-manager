@@ -76,7 +76,7 @@ export const T: Target[] = [
   { key: 'lgStartLast', label: 'Startwelt: Welten, in denen derselbe Verein Letzter wird', unit: '%', lo: 0, hi: 50, group: 'Ausgeglichenheit', note: 'E4.6; nur Saison 1, ab 4 Welten' },
   { key: 'lgSeries', label: 'Playoff-Serien, die der schlechter Platzierte gewinnt', unit: '%', lo: 22, hi: 34, group: 'Playoffs', byLv: { 1: [20, 30] }, note: 'ab Viertelfinale, Liga 3 ab Achtelfinale; DEL 25 %, DEL2 29 %' },
   { key: 'lgPre', label: 'Pre-Playoffs, die der schlechter Platzierte gewinnt', unit: '%', lo: 40, hi: 60, group: 'Playoffs', note: 'DEL 50 %, DEL2 44 %' },
-  { key: 'lgFirst', label: 'Hauptrunden-Erster wird Meister', unit: '%', lo: 10, hi: 40, group: 'Playoffs', byLv: { 1: [30, 60] }, note: 'DEL 5 von 9, DEL2 2 von 9; Liga 3: Erster einer der beiden Staffeln' },
+  { key: 'lgFirst', label: 'Hauptrunden-Erster wird Meister', unit: '%', lo: 10, hi: 40, group: 'Playoffs', byLv: { 1: [30, 60], 3: [30, 60] }, note: 'DEL 5 von 9, DEL2 2 von 9; Liga 3: Erster einer der beiden Staffeln, deshalb höher als Liga 2 (E4.26)' },
   { key: 'promoSurvive', label: 'Aufsteiger hält die Klasse', unit: '%', lo: 60, hi: 95, group: 'Auf- und Abstieg', only: [1, 2], byLv: { 1: [60, 80], 2: [80, 95] }, note: 'DEL 2 von 3, DEL2 8 von 9' },
   { key: 'lgNew', label: 'Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr', unit: '', lo: 0.7, hi: 3, group: 'Auf- und Abstieg', only: [3], note: 'E4.5' },
   { key: 'lgNoUp', label: 'Saisons, in denen der Meister ohne Lizenz nicht aufsteigt', unit: '%', lo: 0, hi: 20, group: 'Auf- und Abstieg', only: [2, 3], note: 'E4.7; 0 % melden (tote Regel)' },
