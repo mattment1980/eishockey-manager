@@ -23,6 +23,7 @@ ein anderer Chat macht gerade eine detaillierte Analyse, die bekommst du später
 - `docs/parameter.md` – Abschnitte Wirtschaft, Markt, Führung (Lead), Agenten, U23.
 
 **Stand der Tests (T-14)**
+- **`docs/ki-ueberarbeitung-analyse.md` zuerst**: Befunde aus Code und Lauf S4-L2, Antworten auf drei Fragen von Matthias (Rahmen früher, größerer Kader, zu viel Mittelmaß).
 - `docs/t14-testkonzept.md`: Schicht 5 (Kader und Markt) und Schicht 6 (Wirtschaft), dazu Ergebnis Schicht 3 (O-92).
 - `docs/t14-daten/abdeckung-schicht5.md` (entsteht gerade im Runde-Chat), `etats-del.md` (Etats DEL/DEL2, finanzielle
   Spreizung, O-98), `statistik-del.md` (Scorer-Verteilung).
@@ -60,7 +61,7 @@ O-89, O-90 (Abgänge in der Saison), O-91, O-92 (Rahmen-Ausschöpfung 78–85 %)
      und zum DEL-Vorbild?
    - Einschätzung in einem Satz: sinnvoll / sinnvoll mit Änderung / eher nicht – mit Begründung und Beispiel.
    Was im Code nicht eindeutig ist, als offene Frage markieren statt raten. Vorlegen und mit Matthias durchgehen.
-3. **Analyse aus dem Analyse-Chat einarbeiten** (kommt aus dem Analyse-Chat). Abgleich mit der Bestandsaufnahme:
+3. **Analyse aus dem Analyse-Chat einarbeiten** (liegt vor: `docs/ki-ueberarbeitung-analyse.md`, Zahlen in `docs/t14-daten/schicht5-geldfluss.md`). Abgleich mit der Bestandsaufnahme:
    Was bestätigt sich, was fehlt, was widerspricht sich.
 4. **Zielbild mit Matthias** – Entscheidung für Entscheidung nach Schema, mit DEL-Bezug, wo es ihn gibt. Keine
    Hilfsgrößen, keine Parameter nur für eine Liga.
