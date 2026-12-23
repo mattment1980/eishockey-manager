@@ -3,7 +3,7 @@ import { comp } from './helpers.ts';
 import { describe, it, expect } from 'vitest';
 
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { submitOffer, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
+import { submitOffer, successChance, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60, startWorld } from './fixtures.ts';
 
@@ -287,5 +287,16 @@ describe('Playoff-Prämie nach Chance (A-59)', () => {
       if (cp && postseasonReached(s, c.id).playoffs) byComp.set(cp.leagueId, (byComp.get(cp.leagueId) ?? 0) + 1);
     }
     for (const cp of s.competitions) expect(byComp.get(cp.leagueId)).toBe(8 * Math.max(1, cp.groups.length));
+  });
+});
+
+describe('Erfolgschancen bei mehreren Staffeln (E4.24)', () => {
+  it('zwei Staffeln teilen sich einen Titel: Titel- und Finalchance halb, Playoffs unverändert', () => {
+    const w = startWorld(2026);
+    const top = (level: number) => { const l = w.leagues.find((x) => x.playable && x.level === level)!; return strengthRanking(w).find((id) => w.clubs.find((c) => c.id === id)!.leagueId === l.id)!; };
+    const one = successChance(w, top(1)), two = successChance(w, top(3));
+    expect(two.title).toBeCloseTo(one.title / 2, 5);
+    expect(two.final).toBeCloseTo(one.final / 2, 5);
+    expect(two.playoffs).toBe(one.playoffs);
   });
 });

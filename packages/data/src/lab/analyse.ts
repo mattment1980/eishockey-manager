@@ -951,13 +951,26 @@ export function leagueReport(stands: { key: string; runs: Run[] }[]): { md: stri
     }
     const [n, bad] = moveFaults(st.runs);
     md.push(`A16 Wechsel nach Ligaformat: ${n ? `${bad} Abweichungen in ${n} Sommern ${bad ? '🔴' : '🟢'}` : 'keine Daten'}.`, '');
-    // Prämien: Liga 1 und 2 zusammen, Liga 3 für sich (zwei Staffeln, ein Titel)
-    md.push('### A27 Erfolgschance nach Stärkerang (gemessen gegen Tabelle, %)', '', '| Rang | Meister Tabelle | L1+L2 | L3 | Finale Tabelle | L1+L2 | L3 | Playoffs Tabelle | L1+L2 | L3 |', '|---|---|---|---|---|---|---|---|---|---|');
+    // Prämien: Liga 1 und 2 zusammen, Liga 3 für sich (zwei Staffeln teilen sich einen Titel, E4.24)
+    md.push('### A27 Erfolgschance nach Stärkerang (gemessen gegen Tabelle, %)', '', '| Rang | Meister Tabelle (L1+L2 / L3) | L1+L2 | L3 | Finale Tabelle (L1+L2 / L3) | L1+L2 | L3 | Playoffs Tabelle | L1+L2 | L3 |', '|---|---|---|---|---|---|---|---|---|---|');
     const a = chanceRows(st.runs, [1, 2]), b = chanceRows(st.runs, [3]);
     const tables = [CONFIG.FINE.TITLE_CHANCE, CONFIG.FINE.FINAL_CHANCE, CONFIG.FINE.PLAYOFF_CHANCE];
     const cell = (x: typeof a, i: number, k: number, want: number) => { const v = pct0(x.got[i][k], x.n); return Number.isNaN(v) ? '–' : `${v.toFixed(0)}${i < 4 ? ` ${Math.abs(v - want) <= 10 ? '🟢' : Math.abs(v - want) <= 15 ? '🟡' : '🔴'}` : ''}`; };
-    for (let i = 0; i < 14; i++) md.push(`| ${i + 1} | ${tables.map((t, k) => { const want = 100 * (t[i] ?? 0); return `${want.toFixed(0)} | ${cell(a, i, k, want)} | ${cell(b, i, k, want)}`; }).join(' | ')} |`);
+    for (let i = 0; i < 14; i++) md.push(`| ${i + 1} | ${tables.map((t, k) => { const want = 100 * (t[i] ?? 0), half = k < 2 ? want / 2 : want; return `${want.toFixed(0)}${k < 2 ? ` / ${half.toFixed(0)}` : ''} | ${cell(a, i, k, want)} | ${cell(b, i, k, half)}`; }).join(' | ')} |`);
     md.push('', `Ziel (E4.12): Rang 1–4 höchstens 10 Punkte daneben, im Endlauf 5. Tabellen ausgewertet: ${a.n} (L1+L2), ${b.n} (L3); Zufall bei 36 % etwa ± ${a.n ? (196 * Math.sqrt((0.36 * 0.64) / a.n)).toFixed(0) : '–'} / ${b.n ? (196 * Math.sqrt((0.36 * 0.64) / b.n)).toFixed(0) : '–'} Punkte.`, '');
+    // Auf- und Abstiegsaussicht der Klauseln (E4.18), Klassen wie in `leagueOutlook`
+    const O = CONFIG.OUTLOOK, seen = { up: [[0, 0], [0, 0], [0, 0]], down: [[0, 0], [0, 0], [0, 0]] };
+    for (const r of st.runs) for (const s of counted(r)) for (const lid of new Set(s.clubs.map((c) => c.lid))) {
+      const cs = s.clubs.filter((c) => c.lid === lid && c.lid && c.bestRank !== undefined).sort((x, y) => x.bestRank! - y.bestRank!);
+      cs.forEach((c, i) => {
+        const pos = i / Math.max(1, cs.length - 1), to = s.levelAfter[c.id] ?? 4;
+        const u = seen.up[pos < O.UP_TOP ? 0 : pos < O.UP_NEAR ? 1 : 2], d = seen.down[pos > O.DOWN_BOTTOM ? 0 : pos > O.DOWN_NEAR ? 1 : 2];
+        if (c.lv > 1) { u[1]++; if (to < c.lv) u[0]++; }
+        d[1]++; if (to > c.lv) d[0]++;
+      });
+    }
+    const chance = (x: number[], want: number) => { const v = pct0(x[0], x[1]); return Number.isNaN(v) ? '–' : `${v.toFixed(0)} gegen ${(100 * want).toFixed(0)} ${Math.abs(v - 100 * want) <= 10 ? '🟢' : '🔴'}`; };
+    md.push(`Aussicht der Klauseln, gemessen gegen Tabelle (%, höchstens 10 Punkte daneben, E4.18): Aufstieg Stärkste / Verfolger / Rest ${seen.up.map((x, i) => chance(x, O.UP[i])).join(' · ')}; Abstieg Schwächste / Gefährdete / Rest ${seen.down.map((x, i) => chance(x, O.DOWN[i])).join(' · ')}.`, '');
     // Information, ohne Ziel (E4.9) und Einzelheiten
     const info: [string, (lv: number) => string][] = [
       ['A6 längste Serie überhaupt (Verein)', (lv) => { const g = st.runs.flatMap((r) => counted(r).flatMap((s) => (leagueOf(s, lv)?.liga?.groups ?? []).map((x) => ({ n: x.streak, who: r.names[x.streakClub] ?? x.streakClub })))).sort((x, y) => y.n - x.n)[0]; return g ? `${g.n} (${g.who})` : '–'; }],

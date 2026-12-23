@@ -191,7 +191,10 @@ export const PERK_VALUE = {
 /** Auf-/Abstiegsaussicht aus Sicht des Spielers (market/valuation.ts, leagueOutlook): Platz der Kaderstärke (0 = stärkster) → Wahrscheinlichkeit */
 export const OUTLOOK = {
   UP_TOP: 0.15, UP_NEAR: 0.35, DOWN_BOTTOM: 0.85, DOWN_NEAR: 0.65,
-  HIGH: 0.35, MID: 0.15, LOW: 0.04,
+  /** Aufstieg: für die Stärksten (vor UP_TOP), die Verfolger (vor UP_NEAR), den Rest – gemessen in Lauf S4-L1 (E4.18; vorher 0,35 / 0,15 / 0,04) */
+  UP: [0.18, 0.07, 0.03],
+  /** Abstieg: für die Schwächsten (nach DOWN_BOTTOM), die Gefährdeten (nach DOWN_NEAR), den Rest */
+  DOWN: [0.35, 0.15, 0.04],
 };
 
 /** Transferfenster des Gehaltsmarkts (market/window.ts): ab diesem Monat der laufenden Saison gilt der Markt für die nächste Saison */

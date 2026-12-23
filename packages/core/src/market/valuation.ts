@@ -5,7 +5,7 @@ import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
-import { homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
+import { compOfLeague, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
@@ -247,18 +247,19 @@ export function leagueOutlook(world: World, clubId: string): { level: number; up
   const pos = ranked.length > 1 ? ranked.indexOf(clubId) / (ranked.length - 1) : 0.5; // 0 = stärkster
   return {
     level: league.level,
-    up: canUp ? (pos < OUTLOOK.UP_TOP ? OUTLOOK.HIGH : pos < OUTLOOK.UP_NEAR ? OUTLOOK.MID : OUTLOOK.LOW) : 0,
-    down: canDown ? (pos > OUTLOOK.DOWN_BOTTOM ? OUTLOOK.HIGH : pos > OUTLOOK.DOWN_NEAR ? OUTLOOK.MID : OUTLOOK.LOW) : 0,
+    up: canUp ? OUTLOOK.UP[pos < OUTLOOK.UP_TOP ? 0 : pos < OUTLOOK.UP_NEAR ? 1 : 2] : 0,
+    down: canDown ? OUTLOOK.DOWN[pos > OUTLOOK.DOWN_BOTTOM ? 0 : pos > OUTLOOK.DOWN_NEAR ? 1 : 2] : 0,
   };
 }
 
-/** Chance auf Playoffs, Finale und Meisterschaft nach Stärkerang in der eigenen Liga (gemessen, `FINE.PLAYOFF_CHANCE`/`FINAL_CHANCE`/`TITLE_CHANCE`) (P-09 F5, A-59) */
+/** Chance auf Playoffs, Finale und Meisterschaft nach Stärkerang in der eigenen Liga; mehrere Staffeln teilen sich einen Titel (E4.24) (gemessen, `FINE.PLAYOFF_CHANCE`/`FINAL_CHANCE`/`TITLE_CHANCE`) (P-09 F5, A-59) */
 export function successChance(world: World, clubId: string): { title: number; final: number; playoffs: number } {
   const league = leagueOfClub(world, clubId);
   const same = new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id));
   const rank = strengthRanking(world).filter((id) => same.has(id)).indexOf(clubId);
   if (rank < 0) return { title: 0, final: 0, playoffs: 0 };
-  return { title: FINE.TITLE_CHANCE[rank] ?? 0, final: FINE.FINAL_CHANCE[rank] ?? 0, playoffs: FINE.PLAYOFF_CHANCE[rank] ?? 0 };
+  const comp = compOfLeague(world, league.id), groups = comp ? groupsOf(comp).length : 1;
+  return { title: (FINE.TITLE_CHANCE[rank] ?? 0) / groups, final: (FINE.FINAL_CHANCE[rank] ?? 0) / groups, playoffs: FINE.PLAYOFF_CHANCE[rank] ?? 0 };
 }
 
 /** Wert der Playoff-, Final- und Meisterprämie für den Spieler (unsicher: Chance × Abschlag) bzw. erwartete Kosten für den Verein (`risk` = 1) (P-09 F5, A-59) */
