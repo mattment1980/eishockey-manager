@@ -10,7 +10,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | Schritt | Inhalt | Offene Fragen | Stand |
 |---|---|---|---|
 | **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
-| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü5, Ü7 | in Klärung (L10 bis L14 entschieden) |
+| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | entschieden (L8, L10 bis L14, L16, L17); Bauplan liegt vor |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
 | danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
@@ -44,6 +44,8 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L13 | **Riskante Einnahmen (Ü2, Variante C):** weitere Playoffs und Erfolgsboni der Sponsoren mit ihrer Eintrittschance einplanen, abzüglich der Prämien, die im selben Fall fällig werden; nur für Ausgaben, die nach einem Jahr enden. Ändert E25 | 23.12.2026 |
 | L14 | **Reserve (Ü3, Variante C):** Untergrenze aus dem Stresstest je Verein, der einzige Puffer; keine zusätzlichen Abschläge. Er schrumpft, sobald Liga, Playoffs und Sponsoren feststehen. Was über der Obergrenze liegt, fließt über drei Jahre verteilt in den Plan, als eigene Zeile | 23.12.2026 |
 | L15 | **Vorgabe für Schritt 3** (Matthias): Bei den Vereinen oben vor allem an der Einnahmenseite arbeiten, nicht nur an der Verwendung | 23.12.2026 |
+| L16 | **Verwendung des Überschusses (Ü5, B und C kombiniert):** Erst prüft der Verein, ob das nächsthöhere Ziel bezahlbar ist. Danach bestimmt die Lage die Reihenfolge der Töpfe, im Topf entscheidet der Nutzen je Euro. Weiter zum nächsten Topf, sobald sich nichts mehr lohnt (Kader: über dem „bis“; Halle und Geschäftsstelle: Rückzahlung länger als die Geduld; Nachwuchs: Niveau passt). Kein Nutzenvergleich über Töpfe hinweg. Win now: Kader → Halle/Geschäftsstelle → Nachwuchs · Win tomorrow: Nachwuchs/Talente → Halle → Kader · Build: Halle/Geschäftsstelle → Nachwuchs → Kader · Survive: Reserve → Kader → Rest. Zuletzt Prestige-Bauten | 23.12.2026 |
+| L17 | **Personal neben der Mannschaft bekommt ein eigenes Budget (Ü7):** Pflichtrollen sind Fixkosten, zusätzliches Personal konkurriert in den Töpfen | 23.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
@@ -82,6 +84,23 @@ Der Nachwuchs der KI ist also eine größere Quelle als der Nachwuchs des Manage
 - L7 wird in Schritt 2 gebaut: Phase I Gerüst, Phase II Breite, Phase III Ergänzung. Topspieler (ab 13) entscheiden sich schon heute früher (20 bis 60 Tage nach Fensteröffnung), die KI füllt aber nach Position statt nach Wichtigkeit.
 
 **Größenordnung:** Stärke 9 und 10 wuchsen je Welt von 509 auf 777 Spieler in zehn Jahren, also rund 27 je Saison zu viel.
+
+## Schritt 2 – Bauplan (Vorlage 23.12.2026, wartet auf Freigabe)
+
+Schalter `K22.PLAN`. Der Plan steht je Verein am `Club` (Ziel, Lage, Budgets, Plätze), damit KI und Manager-Verein denselben Plan haben und Multiplayer offen bleibt.
+
+| Block | Inhalt | Wo |
+|---|---|---|
+| **2a Fundament** | Datenformat des Plans; drei Termine: Phase I 1. bis 31. Oktober (je Verein gezogen), Phase II nach der Saisonbilanz mit der neuen Liga, Phase III Mitte August | `schema/club.ts`, `lead/squad.ts planDates`, `data/summerFlow.ts` |
+| **2b Geldplan** | Einnahmen in Klassen, erwartete Prämien, Fixkosten in Klassen, Personalbudget, Reserve, Entnahme als eigene Zeile, einjähriges Geld getrennt | neu `club/seasonPlan.ts`; ersetzt die Rahmenrechnung in `beginSeasonFinances` und `expectedFrameNext` |
+| **2c Platzplan** | nötige Stärke aus den Vereinen auf den Zielplätzen der Liga, Profil, „von/bis“, laufende Verträge anrechnen, Ziel senken oder erhöhen | neu `lead/slotPlan.ts` (reine Rechnung) |
+| **2d Markt führt aus** | Gerüst zuerst, dann Breite, dann Ergänzung; bieten bis „bis“; übrige Plätze nach jedem Abschluss neu; Aufrüsten auch im August | `club/marketAi.ts`, `data/transition.ts` |
+| **2e Überschuss** | Lage bestimmen, Töpfe in Reihenfolge; Halle, Geschäftsstelle, Nachwuchs, zusätzliches Personal und Prestige aus einem Plan | `club/venueAi.ts`, `leadInvest.ts`, `academyAi.ts`, `groundsAi.ts`, `people/staff.ts` |
+| **2f Oberfläche** | getrennte Budgets für Spieler und Personal | Finanzseite, Kaderplaner, Vorstandssitzung |
+| **2g Prüfung** | alle Leser von `salaryBudget` (20 Dateien im Spiel und im Labor) durchgehen, Wirkungstabelle, alle Tests | – |
+
+**Bleibt, wie es ist:** monatliche Eskalation bei Geldnot, Anträge in der Saison, offizielles Saisonziel am 31.08., Sanierung.
+**Entfällt:** Zahlungsbereitschaft als Leitlinie (ersetzt durch „bis“), Vorgriff 85–95 % des kleineren Rahmens, Kontogeld im Gehaltsrahmen.
 
 ## Anhang – Fehler der alten Preisformel (23.12.2026)
 
