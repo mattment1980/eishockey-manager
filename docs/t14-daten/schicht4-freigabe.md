@@ -35,7 +35,7 @@ Stand 23.12.2026, Zweig `t14-runde`. Grundlage: Abdeckungsliste (`abdeckung-schi
 - **Jobgefahr nach E4.25:** nur gerechnet (14 / 25 / 28–29 %), kein Welt-Lauf danach.
 - **Gekippte Vereine ohne neue Krise, Liga 3:** 68 → 51 % (Ziel ab 70). Wenige Fälle; möglicherweise Folge der strengeren Ziele. Nachmessen in Schicht 5.
 - **Zwangsabstieg mit Nachrücker:** kein Fall in den Läufen, nur Tests.
-- **Spiele mit Manager über mehrere Saisons:** Läufe nur mit KI-Vereinen. Meldungen zum Transferfenster per Test, Lizenzkarte und Zielnamen im Browser gesehen; die Anzeige der Absteiger und das Fenster selbst nicht.
+- **Spiele mit Manager über mehrere Saisons:** Läufe nur mit KI-Vereinen. Lizenzkarte, Zielnamen, Öffnung des Transferfensters und beide Absteiger der Liga 3 im Browser gesehen; Vorwarnung und Wechselschluss nur per Test.
 - **Neulinge und Städte** über mehr als 11 Saisons.
 - **Playoff-Einnahmen im Etat** bleiben zu vorsichtig (A-84, Schicht 6).
 - **Endlauf-Toleranz 5 Punkte** der Prämientabelle (E4.12): erst im langen Endlauf.
