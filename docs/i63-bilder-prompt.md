@@ -2,7 +2,7 @@
 
 Stand 23.12.2026 · von Matthias mit ChatGPT zu erzeugen, ZIPs in den Chat Meisterfeier.
 
-**Umfang:** 50 Feierbilder + 3 Pokalbilder = 53. Paket 56 (3 Probebilder) geliefert, Umfärbe-Test am 23.12.2026 bestanden (8 Vereinsfarben).
+**Umfang:** 50 Feierbilder + 3 Pokalbilder = 53. Paket 56 (3 Probebilder) geliefert, zweite Fassung gilt; `fans-01` der ersten Fassung kommt als `fans-13` dazu, Umfärbe-Test am 23.12.2026 bestanden (8 Vereinsfarben).
 
 | Paket | Inhalt | Anzahl | ZIP |
 |---|---|---|---|
@@ -70,6 +70,7 @@ Weiter mit Paket 57, 11 Bilder. ZIP-Name: paket-57-feier-kabine.zip. Ist das Pak
 Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
 - Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- FAHNEN: einfarbig grün oder mit weißem Keil, Kreuz oder Diagonale; keine waagrechten oder senkrechten Dreierstreifen (sehen nach dem Umfärben wie Landesflaggen aus).
 - SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
 - Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
@@ -108,6 +109,7 @@ Weiter mit Paket 58, 14 Bilder. ZIP-Name: paket-58-feier-eis.zip. Ist das Paket 
 Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
 - Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- FAHNEN: einfarbig grün oder mit weißem Keil, Kreuz oder Diagonale; keine waagrechten oder senkrechten Dreierstreifen (sehen nach dem Umfärben wie Landesflaggen aus).
 - SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
 - Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
@@ -149,6 +151,7 @@ Weiter mit Paket 59, 11 Bilder. ZIP-Name: paket-59-feier-fans.zip.
 Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
 - Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- FAHNEN: einfarbig grün oder mit weißem Keil, Kreuz oder Diagonale; keine waagrechten oder senkrechten Dreierstreifen (sehen nach dem Umfärben wie Landesflaggen aus).
 - SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
 - Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
@@ -187,6 +190,7 @@ Weiter mit Paket 60, 14 Bilder. Städte frei erfunden, keine erkennbaren Gebäud
 Es gelten Stil, Signalfarbe, Pokal und Format aus dem ersten Prompt. Neu bzw. geändert gegenüber dem ersten Prompt (diese Fassung gilt):
 - Im Stil-Text entfällt "no numbers"; Rückennummern sind erlaubt.
 - Das Grün der Probebilder war genau richtig: bitte exakt so beibehalten.
+- FAHNEN: einfarbig grün oder mit weißem Keil, Kreuz oder Diagonale; keine waagrechten oder senkrechten Dreierstreifen (sehen nach dem Umfärben wie Landesflaggen aus).
 - SPIELER deutlich verschieden: Alter 18 bis 38, glatt rasiert, Stoppeln oder Playoff-Bart, blond, dunkel, rothaarig, kurz, lang oder Glatze, verschiedene Hautfarben und Staturen; nicht alle dunkel gelockt mit Vollbart.
 - Direkt nach dem Spiel (Eis, Kabine) echte Eishockey-Ausrüstung: schwarze Eishockeyhosen, Stutzen, Schlittschuhe oder Badelatschen, teils Schulterschutz oder Unterhemd; keine Straßenhosen und Straßenschuhe. In der Stadt Alltagskleidung mit Trikot darüber.
 
