@@ -10,6 +10,8 @@ import type { ClubProfile } from '@ehm/schema';
 export const BOARD_WEIGHTS = { sport: 7, finance: 4, squad: 2, youth: 1, fans: 1 } as const;
 
 export const BOARD = {
+  /** Saisonziel um genau eine Stufe verfehlt: so viel Vertrauen kostet das statt `BOARD_WEIGHTS.sport` (E4.25). Ein Abstieg kostet immer voll. Spanne 0–7 */
+  NEAR_MISS: 3,
   /** Vertrauen, ab dem ein Ultimatum gestellt wird */
   ULTIMATUM_BELOW: 35,
   /** Vertrauen, ab dem der Vorstand mehr Geld freigibt */

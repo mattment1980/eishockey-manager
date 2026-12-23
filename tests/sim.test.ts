@@ -313,6 +313,22 @@ describe('T-14 Schicht 4: Regeln (E4.11, E4.16)', () => {
     } finally { undo(); }
   });
 
+  it('Saisonbilanz: knapp verfehlt kostet weniger als deutlich verfehlt, ein Abstieg immer voll (E4.25)', () => {
+    const w = aiSeason(), comp = w.competitions[0];
+    const lost = (round: string) => { const s = comp.series.find((x) => x.roundName === round)!; return s.winner === s.high ? s.low : s.high; };
+    const cost = (id: string, goal: 'title' | 'semifinal' | 'quarterfinal' | 'survival', from: typeof goal) => {
+      const at = (g: typeof goal) => { const r = seasonReview({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, seasonGoal: g, boardConfidence: 60 } : c)) }, id); return r.confidenceAfter; };
+      return at(from) - at(goal);
+    };
+    // Aus im Viertelfinale: Ziel Viertelfinale erreicht (0), Halbfinale knapp (−3), Finale deutlich verfehlt (−7)
+    expect(cost(lost('Viertelfinale'), 'semifinal', 'quarterfinal')).toBe(3);
+    expect(cost(lost('Viertelfinale'), 'title', 'quarterfinal')).toBe(7);
+    // Abstieg: der kleine Abzug greift nicht
+    const after = () => seasonReview({ ...w, clubs: w.clubs.map((c) => (c.id === comp.down[0] ? { ...c, seasonGoal: 'survival' as const, boardConfidence: 60 } : c)) }, comp.down[0]).confidenceAfter;
+    const full = after(), undo = LAB.applyParams({ 'BOARD.NEAR_MISS': 0 });
+    try { expect(after()).toBe(full); } finally { undo(); }
+  });
+
   it('Saisonziele nach Kaderrang: 2 Titel, 3 Halbfinale, 3 Viertelfinale, 3 Pre-Playoffs, Rest Klassenerhalt (E4.21)', () => {
     const goals = aiSeason().clubs.map((c) => c.seasonGoal);
     expect(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival'].map((g) => goals.filter((x) => x === g).length)).toEqual([2, 3, 3, 3, goals.length - 11]);
