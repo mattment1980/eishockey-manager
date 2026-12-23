@@ -817,6 +817,10 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 
 Abdeckungsliste (Entwurf, Entscheidungen E1–E12 offen; ersetzt nach der Gegenprüfung die Richtwerte in Abschnitt 2): `docs/t14-daten/abdeckung-schicht5.md`.
 
+Entscheidungen:
+
+- **E5.1** (Matthias 23.12.2026): **Gehaltsrahmen anders ziehen.** Ein Verein, der seinen Rahmen ausschöpft, darf dadurch nicht ins Minus laufen („Das soll ja nicht so sein“). Wie genau, ist offen; Zahlen und Ursachen: Abdeckungsliste C1. Ändert das Spielverhalten und wirkt auf Schicht 6.
+
 ### 1 Fragen
 
 1. **Preise:**

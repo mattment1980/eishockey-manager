@@ -15,7 +15,7 @@ Schritt 2 (`kader-markt-del.md`), offene Ziele entscheidet Matthias (Abschnitt E
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A1 | Nutzung des Gehaltsrahmens | Rahmen aus `planLead`, `LEAD.ONE_OFF_YEARS`, `BUILD_RATE`; `SQUAD.PRE_SHARE`, `SLOT_RESERVE` (gesperrt, S3-18) | Gehälter, Nebenleistungen, Staff ÷ Rahmen | 90–100 % | Design, **E1** (C1) | 76 / 84 / 80 % | B |
+| A1 | Nutzung des Gehaltsrahmens (Ziel für den neu gezogenen Rahmen, E5.1) | Rahmen aus `planLead`, `LEAD.ONE_OFF_YEARS`, `BUILD_RATE`; `SQUAD.PRE_SHARE`, `SLOT_RESERVE` (gesperrt, S3-18) | Gehälter, Nebenleistungen, Staff ÷ Rahmen | 90–100 % | Design, **E1** (C1) | 76 / 84 / 80 %, richtig gerechnet rund 78 / 88 / 89 % (C11) | B, korrigieren |
 | A2 | wie A1 | wie A1 | Personalkosten-Anteil am Umsatz | 55–65 %, je Liga prüfen | DEL, **E1** | 59 / 53 / 47 % | B |
 | A3 | Geld bleibt liegen | wie A1, `AI_MONEY.RESERVE` | Kontostand Saisonende, Median vom Umsatz | 5–20 % | Design | 27 / 20 / 10 % | B |
 | A4 | Reiche gegen arme Vereine | wie A1 | Nutzung nach Rang des Rahmens (1–3 / Mitte / letzte 3) | Abstand Rang 1–3 zum Rest klein, Grenze **E1** | Design | Liga 1 Rang 1 / 2 / 3 / 14: 55 / 62 / 69 / 91 % (S4-L1) | R |
@@ -122,22 +122,24 @@ Schritt 2 (`kader-markt-del.md`), offene Ziele entscheidet Matthias (Abschnitt E
 
 ## C Funde beim Lesen
 
-- **C1 Rahmen und Ergebnis passen nicht zusammen – in allen Ligen.** Aus dem Geldfluss von S4-L2 gerechnet (T€ je Verein und Saison, Mittelwerte; Rahmen =
-  Gehälter ÷ Nutzung, bei höherer Nutzung steigen Gehälter und Sozialabgaben, alles andere bleibt):
+- **C1 Der volle Gehaltsrahmen ist nicht bezahlbar.** Aus dem Geldfluss von S4-L2 gerechnet (T€ je Verein und Saison, Mittelwerte; bei höherer Nutzung steigen Gehälter und
+  Sozialabgaben, alles andere bleibt; Überschlag, kein Lauf):
 
   | | Liga 1 | Liga 2 | Liga 3 |
   |---|---|---|---|
+  | Gehaltsrahmen | 8.570 | 2.630 | 1.060 |
   | Gehälter, Nebenleistungen, Staff heute | 6.660 | 2.322 | 939 |
-  | Rahmen (daraus) | 8.820 | 2.775 | 1.171 |
+  | **Nutzung wie im Spiel gerechnet (C11)** | **78 %** | **88 %** | **89 %** |
   | Ergebnis heute | +692 | +102 | +38 |
-  | **Ergebnis bei 90 % Nutzung** | **rund −890** | **rund −115** | **rund −105** |
-  | Personalkosten-Anteil bei 90 % | rund 70 % | rund 57 % | rund 53 % |
-  | Nutzung, die zu 2 % Überschuss passt | rund 79 % | rund 83 % | rund 79 % |
+  | Ergebnis bei 90 % | rund −600 | rund +45 | rund +20 |
+  | **Ergebnis bei 100 %** | **rund −1.650** | **rund −280** | **rund −110** |
+  | Personalkosten-Anteil bei 90 / 100 % | 68 / 75 % | 54 / 59 % | 48 / 53 % |
+  | Nutzung, die zu 2 % Überschuss passt | rund 81 % | rund 88 % | rund 88 % |
 
-  Der Durchschnittsverein kann den Rahmen also nicht zu 90 % nutzen, ohne Verlust zu machen. Am Code gelesen, warum der Rahmen größer ist als das tragfähige Geld:
-  Er enthält **Einmalgeld** (ein Drittel des Kontos über der Obergrenze) und **zieht Punkt- und Playoff-Prämien nicht ab** (443 / 98 / 17 T€). Wie viel
-  jeder Teil ausmacht, zeigt Schritt 4. Folge: Ungenutztes Geld füllt das Konto, das Konto vergrößert den Rahmen, die Nutzung sinkt weiter.
-  **Der Mittelwert sagt nichts über die Verteilung:** Reiche Vereine mit 55 % (A4) bleiben ein eigenes Problem.
+  Am Code gelesen, warum der Rahmen größer ist als das tragfähige Geld: (1) Er enthält **Einmalgeld**, ein Drittel des Kontos über der Obergrenze (`planLead`). (2) Punkt- und
+  Playoff-Prämien sind **nicht abgezogen** (443 / 98 / 17 T€ je Verein). Dagegen wirken die vorsichtig geplanten Playoff-Einnahmen. Wie viel jeder Teil ausmacht, zeigt Schritt 4.
+  Ältere Messung aus T-08 (3 × 8, 09.12.): Liga 1 nutzte ohne Einmalgeld 91 %, mit Einmalgeld 80 %; „die ganze Lücke ist Einmalgeld bei vollem Kader“.
+  Kreislauf: Ungenutztes Geld füllt das Konto, das Konto vergrößert den Rahmen, die Nutzung sinkt weiter. Reiche Vereine mit 55 % (A4) bleiben ein eigenes Problem.
 - **C2 Gehälter im unteren Band halbieren sich.** Ø Gehalt bei Stärke 8,5–9,5 fällt im Lauf von rund 31 auf 14 T€, nahe an das Mindestgehalt (12 T€). Die Zeile steht als „Info“
   im Bericht, Startwelt inbegriffen. Ob mittlere und starke Spieler ebenso fallen, misst heute nichts. Verdacht: Überangebot (rund 180 vereinslose deutsche U23 je Welt).
 - **C3 Ursache von O-93 gefunden (am Code).** Jede Saison steigen zwei Vereine in die Regionalliga ab, ihr Staff wird frei (`applyLeagueMoves`); die zwei Neulinge bekommen neu erzeugten Staff.
@@ -145,7 +147,7 @@ Schritt 2 (`kader-markt-del.md`), offene Ziele entscheidet Matthias (Abschnitt E
 - **C4 Ursache von O-91 (am Code).** `hireStaff` prüft nur, ob die Stelle frei ist. Liga, Ruf und Gehaltsrahmen zählen nicht, eine Absage gibt es nicht.
 - **C5 Zwei Grenzen für den Einzelvertrag:** in der Vorplanung nach Leitlinie 15 / 12 / 10 % (`SQUAD.MAX_CONTRACT`), im Sommer fest 12 % (`AI_MONEY.MAX_CONTRACT_SHARE`).
   Auch das Soll weicht ab: Vorplanung `squadTarget` (Kaderbreite), Sommer immer `TARGET`.
-- **C6 Wer sucht, hat kein Geld; wer Geld hat, sucht nicht (Verdacht).** „Budget“ ist mit Abstand der häufigste Ablehnungsgrund, obwohl im Schnitt 16–24 % des Rahmens frei sind.
+- **C6 Wer sucht, hat kein Geld; wer Geld hat, sucht nicht (Verdacht).** „Budget“ ist mit Abstand der häufigste Ablehnungsgrund, obwohl im Schnitt 11–22 % des Rahmens frei sind.
   Belegen lässt sich das erst je Verein (Schritt 4).
 - **C7 Richtwert „≈ 290 Verlängerungen“ ist nicht vergleichbar:** Der Bericht zählt Gespräche mit Interesse, nicht Unterschriften.
 - **C8 Feste Zahlen in der Logik** (Eckpfeiler B4): Schwellen der Verhandlung (−0,35 / −0,1 / 0,15; Geduld 3), Entscheidungsfristen (20 / 45 / 75 Tage), Nachbessern +7 %, 4.000 € je Punkt
@@ -154,6 +156,10 @@ Schritt 2 (`kader-markt-del.md`), offene Ziele entscheidet Matthias (Abschnitt E
   Umgekehrt fehlen dort die Hebel dieser Schicht (`AI_MONEY`, `SQUAD`, `SALARY_MARKET` bis auf einen).
 - **C10 O-90 am Code:** Bittet ein Spieler um Freigabe, entscheidet der Charakter des Trainers. Stärke, Ersatz und Geld zählen nicht; der Schutz der drei Besten gilt nur, wenn die KI ihn als
   Unruhestifter abgeben will. Grenze ist allein die Mindestbesetzung 13 / 8 / 2.
+
+- **C11 Der Bericht misst die Nutzung zu niedrig.** `lab/run.ts` zählt nur Spielergehälter und Staff, das Spiel (`frameUse`, KI, Anzeige) auch die Nebenleistungen. Aus 76 / 84 / 80 %
+  werden rund 78 / 88 / 89 %. Gleicher Fehler in den Werten je Verein (`payroll`), also auch in den 55 % des reichsten Vereins. Alte Läufe bleiben untereinander vergleichbar.
+  Korrektur nur im Labor, vor dem ersten Lauf.
 
 ## D Nicht in Schicht 5
 
@@ -167,7 +173,7 @@ Schritt 2 (`kader-markt-del.md`), offene Ziele entscheidet Matthias (Abschnitt E
 
 | # | Frage | Zeilen |
 |---|---|---|
-| E1 | Rahmen, Personalkosten, Überschuss: welches Ziel führt? (C1) | A1, A2, A4 |
+| E1 | Rahmen, Personalkosten, Überschuss (C1). **Richtung entschieden (E5.1, 23.12.2026):** Der Rahmen wird anders gezogen; ihn auszuschöpfen darf nicht zu Verlust führen. **Offen:** wie, und was mit dem Einmalgeld geschieht | A1, A2, A4 |
 | E2 | Rahmen +15 % kauft Stärke: Ziel für Liga 2 und 3 | A6 |
 | E3 | Finanzielle Spreizung über die Jahre: Grenze | A7 |
 | E4 | Designziele Liga 3 (Kadergröße, Wechsel, Laufzeiten, Ausländer, Gehälter) – nach der Recherche | A12, A14–A16, A19, A23 |
