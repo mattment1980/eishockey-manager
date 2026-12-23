@@ -9,7 +9,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 
 | Schritt | Inhalt | Offene Fragen | Stand |
 |---|---|---|---|
-| **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | S1.3–S1.5 | in Klärung |
+| **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | S1.5, S1.6 | in Klärung |
 | **2 Planungsprozess** | drei Phasen mit je fünf Schritten; Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü2, Ü3, Ü4, Ü5, Ü7 | – |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
@@ -30,28 +30,42 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 |---|---|---|
 | Ü1 | Zielbild: Planung in drei Phasen mit fünf Schritten, mit den Änderungen aus `ki-ueberarbeitung-ueberlegungen.md` Abschnitt 4 | 23.12.2026 |
 | L1 | Reihenfolge und Arbeitsweise wie oben; T-14 Schicht 5 pausiert | 23.12.2026 |
-| L2 | **Preise entstehen aus einzelnen Verhandlungen** (Idee Matthias): fester Basispreis aus Stärke, Alter, Position und Potenzial = Forderung des Spielers; mehrere Bieter treiben hoch, ohne Angebot sinkt die Forderung; Marktpreis = Durchschnitt echter Abschlüsse, nur zur Planung. Ersetzt die monatliche Preisformel aus P-08 | 23.12.2026 |
+| L2 | **Preise entstehen aus einzelnen Verhandlungen** (Idee Matthias): Basispreis aus Stärke, Alter, Position und Potenzial = Forderung des Spielers; mehrere Bieter treiben hoch, ohne Angebot sinkt die Forderung; Marktpreis = Durchschnitt echter Abschlüsse, nur zur Planung. Ersetzt die monatliche Preisformel aus P-08 | 23.12.2026 |
 | L3 | **Der Markt reguliert sich über Abgänge** (Idee Matthias): Wer nicht mindestens Basispreis −25 % erzielt, beendet die Karriere (kommt nie wieder) oder geht ins Ausland (kommt nach 1 bis 3 Jahren zurück) | 23.12.2026 |
+| L4 | Ab 31 Karriereende, bis 30 Ausland. Abgänge werden nicht automatisch ersetzt: neue Spieler nur bei echten Lücken, Rückkehrer zuerst. Liegen die Abschlüsse dauerhaft unter dem Basispreis, kommen weniger nach | 23.12.2026 |
+| L5 | **Der Basispreis passt sich langsam an die echten Abschlüsse an** (Matthias; ändert „fest“ aus L2): über 12 Monate stetig nach oben, wenn dauerhaft über Basispreis abgeschlossen wird, und ebenso wieder nach unten | 23.12.2026 |
+| L6 | Kleinster Basispreis so, dass er bei −25 % das Mindestgehalt ergibt: 16 T€ (16 × 0,75 = 12) | 23.12.2026 |
+| L7 | **Kaderbau in Reihenfolge** (Matthias): früh das Gerüst aus Topspielern, später die Ergänzungsspieler. Wer erst im Juli plant, findet noch Spieler, aber keine besonders guten. Warten auf Rabatt ist erlaubt und hat diesen Preis | 23.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
 **Heute im Code:** Vereinslose ab Saisonalter 18 (`YOUNG.LEAVE_AGE`) verlassen am Bodenwert (−20 %) die Welt für immer, die Meldung sagt „ins Ausland“. Eine Rückkehr gibt es nicht. Spieler mit auslaufendem Vertrag senken ihre Forderung nie.
 Karriereende: Vereinslose ab 33 mit steigender Chance, ab 31 bei Stärke bis 8.
 
+**Regeln für die Anpassung des Basispreises (L5, Vorschlag zur Umsetzung):**
+- Je Gruppe (Stärke, Position, Alter, Herkunft) die mittlere Abweichung der Abschlüsse der letzten 12 Monate vom Basispreis. Der Basispreis bewegt sich in 12 Monaten um die Hälfte davon.
+  Beispiel dauerhaft 40 % über dem alten Preis von 100: 120 → 130 → 135 → bleibt unter 140.
+- **Wer ohne Angebot geht, zählt als Abschluss bei −25 %.** Sonst zählen nur die Erfolgreichen und der Preis steigt immer.
+- Rabatte (Treue, Prämie statt Gehalt) werden herausgerechnet (sonst wieder Fehler B-40).
+- Wenige Abschlüsse in einer Gruppe: mit den Nachbarstärken zusammenfassen.
+- **Nur zusammen mit dem Nachschub (L4) stabil:** Bei dauerhaftem Überangebot fiele der Preis sonst in zehn Jahren auf rund ein Viertel, wie heute.
+
+**Woher das Überangebot kommt (S4-L2, Überschlag):** Die KI-Vereine der Liga 1 und 2 übernehmen aus ihrem Nachwuchsjahrgang nur 2.253 von 10.111 Kandidaten. Die übrigen, rund 90 je Welt und Sommer, werden vereinslos.
+Der Nachwuchs der KI ist also eine größere Quelle als der Nachwuchs des Managers. Dazu kommen mindestens 60 erzeugte Spieler je Sommer.
+
 **Offene Fragen:**
 
 | # | Frage | Vorschlag |
 |---|---|---|
-| S1.3 | Wer hört auf, wer geht ins Ausland? | ab 31 Karriereende, bis 30 Ausland; Rückkehr nach 1 bis 3 Jahren (gezogen), im Ausland normale Entwicklung nach Alter |
-| S1.4 | Nachschub | Abgänge nicht automatisch ersetzen. Heute füllt `addFreeAgents` immer auf 120 Vereinslose über den freien Plätzen auf, mindestens 60 neue Spieler; damit würde jeder Abgang ersetzt und die Regulierung aufgehoben. Neu: nur echte Lücken füllen, Rückkehrer zuerst |
-| S1.5 | Wie weit bietet ein Verein mit? | offen (Bedarf und Budget) |
+| S1.5 | Wie weit bietet ein Verein mit? | bis der nächstbeste verfügbare Spieler das bessere Geschäft ist: Preis der Alternative + Unterschied der Basispreise. Ohne Alternative bis zum Budget der Rolle, höchstens 10 bis 15 % des Rahmens (vorhandene Grenze) |
+| S1.6 | Wer kommt aus dem Ausland zurück? | nur, wenn für seine Stärke hier wieder mindestens der Basispreis gezahlt wird; sonst bleibt er weg |
 
-**Weitere Regeln, die daraus folgen:**
-- Untergrenze ist das Höhere aus Basispreis −25 % und Mindestgehalt (12 T€).
-- Zeitpunkt: frühestens, wenn der Vertrag ausgelaufen ist. Die Ersatzleute für Verletzte in der Saison müssen reichen.
+**Weitere Regeln:**
+- Zeitpunkt des Abgangs: einige Wochen nach Saisonstart, damit Ersatz für Verletzte da ist.
 - Rückkehrer brauchen einen Platz im Datenformat (`SCHEMA_VERSION` steigt).
+- L7 wird in Schritt 2 gebaut: Phase I Gerüst, Phase II Breite, Phase III Ergänzung. Topspieler (ab 13) entscheiden sich schon heute früher (20 bis 60 Tage nach Fensteröffnung), die KI füllt aber nach Position statt nach Wichtigkeit.
 
-**Größenordnung:** Stärke 9 und 10 wuchsen je Welt von 509 auf 777 Spieler in zehn Jahren, also rund 27 je Saison zu viel. So viele müssten zusätzlich dauerhaft gehen oder dürften nicht nachkommen. Auslandswechsel verschieben den Überschuss nur um 1 bis 3 Jahre.
+**Größenordnung:** Stärke 9 und 10 wuchsen je Welt von 509 auf 777 Spieler in zehn Jahren, also rund 27 je Saison zu viel.
 
 ## Anhang – Fehler der alten Preisformel (23.12.2026)
 
