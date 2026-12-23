@@ -47,6 +47,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L16 | **Verwendung des Überschusses (Ü5, B und C kombiniert):** Erst prüft der Verein, ob das nächsthöhere Ziel bezahlbar ist. Danach bestimmt die Lage die Reihenfolge der Töpfe, im Topf entscheidet der Nutzen je Euro. Weiter zum nächsten Topf, sobald sich nichts mehr lohnt (Kader: über dem „bis“; Halle und Geschäftsstelle: Rückzahlung länger als die Geduld; Nachwuchs: Niveau passt). Kein Nutzenvergleich über Töpfe hinweg. Win now: Kader → Halle/Geschäftsstelle → Nachwuchs · Win tomorrow: Nachwuchs/Talente → Halle → Kader · Build: Halle/Geschäftsstelle → Nachwuchs → Kader · Survive: Reserve → Kader → Rest. Zuletzt Prestige-Bauten | 23.12.2026 |
 | L17 | **Personal neben der Mannschaft bekommt ein eigenes Budget (Ü7):** Pflichtrollen sind Fixkosten, zusätzliches Personal konkurriert in den Töpfen | 23.12.2026 |
 | L18 | **Bauplan Schritt 2 freigegeben.** Für den Manager-Verein zunächst nur getrennte Budgets anzeigen; Platzplan im Kaderplaner später (I-72) | 23.12.2026 |
+| L19 | **Ziel erhöhen über mehrere Stufen (B):** Ein Verein plant so viele Stufen über seinem Wunschziel, wie Geld (Mitte der Spannen) und Markt hergeben. Bekannter Nachteil: reiche Vereine ziehen sportlich eher davon | 23.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
@@ -99,6 +100,13 @@ Schalter `K22.PLAN`. Der Plan steht je Verein am `Club` (Ziel, Lage, Budgets, Pl
 | **2e Überschuss** | Lage bestimmen, Töpfe in Reihenfolge; Halle, Geschäftsstelle, Nachwuchs, zusätzliches Personal und Prestige aus einem Plan | `club/venueAi.ts`, `leadInvest.ts`, `academyAi.ts`, `groundsAi.ts`, `people/staff.ts` |
 | **2f Oberfläche** | getrennte Budgets für Spieler und Personal | Finanzseite, Kaderplaner, Vorstandssitzung |
 | **2g Prüfung** | alle Leser von `salaryBudget` (23 Dateien in Spiel, Oberfläche und Labor) durchgehen, Wirkungstabelle, alle Tests | – |
+
+**Stand:** 2a bis 2d gebaut (Zweig `k22-ki`). Umsetzung in 2d:
+- Phase II (nach der Bilanz) füllt auch die Breite, Phase III (ab 15. August) die Ergänzung. Steht eine Stufe, beginnt die nächste früher.
+- Das Angebot ist die Forderung. Nur im Wettbewerb wird nachgebessert: Breite und Ergänzung bis „bis“, Gerüst auch darüber, solange alle anderen Plätze ihr „von“ behalten.
+- Steigt die Eskalationsstufe, plant der Verein neu. Ab Stufe 1 füllt er nur bis zur Mindestbesetzung.
+- Beim Manager-Verein bleibt der Gehaltsrahmen vom 1. August (Vorstandssitzung); Phase III ändert ihn nicht.
+- Solange 2e fehlt, bleibt Restgeld liegen.
 
 **Bleibt, wie es ist:** monatliche Eskalation bei Geldnot, Anträge in der Saison, offizielles Saisonziel am 31.08., Sanierung.
 **Entfällt:** Zahlungsbereitschaft als Leitlinie (ersetzt durch „bis“), Vorgriff 85–95 % des kleineren Rahmens, Kontogeld im Gehaltsrahmen.
