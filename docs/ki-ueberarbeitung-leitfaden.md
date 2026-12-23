@@ -10,7 +10,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | Schritt | Inhalt | Offene Fragen | Stand |
 |---|---|---|---|
 | **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
-| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | entschieden (L8, L10 bis L14, L16, L17); Bauplan liegt vor |
+| **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | entschieden (L8, L10 bis L14, L16, L17); im Bau |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
 | danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
@@ -46,6 +46,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L15 | **Vorgabe für Schritt 3** (Matthias): Bei den Vereinen oben vor allem an der Einnahmenseite arbeiten, nicht nur an der Verwendung | 23.12.2026 |
 | L16 | **Verwendung des Überschusses (Ü5, B und C kombiniert):** Erst prüft der Verein, ob das nächsthöhere Ziel bezahlbar ist. Danach bestimmt die Lage die Reihenfolge der Töpfe, im Topf entscheidet der Nutzen je Euro. Weiter zum nächsten Topf, sobald sich nichts mehr lohnt (Kader: über dem „bis“; Halle und Geschäftsstelle: Rückzahlung länger als die Geduld; Nachwuchs: Niveau passt). Kein Nutzenvergleich über Töpfe hinweg. Win now: Kader → Halle/Geschäftsstelle → Nachwuchs · Win tomorrow: Nachwuchs/Talente → Halle → Kader · Build: Halle/Geschäftsstelle → Nachwuchs → Kader · Survive: Reserve → Kader → Rest. Zuletzt Prestige-Bauten | 23.12.2026 |
 | L17 | **Personal neben der Mannschaft bekommt ein eigenes Budget (Ü7):** Pflichtrollen sind Fixkosten, zusätzliches Personal konkurriert in den Töpfen | 23.12.2026 |
+| L18 | **Bauplan Schritt 2 freigegeben.** Für den Manager-Verein zunächst nur getrennte Budgets anzeigen; Platzplan im Kaderplaner später (I-72) | 23.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
@@ -85,7 +86,7 @@ Der Nachwuchs der KI ist also eine größere Quelle als der Nachwuchs des Manage
 
 **Größenordnung:** Stärke 9 und 10 wuchsen je Welt von 509 auf 777 Spieler in zehn Jahren, also rund 27 je Saison zu viel.
 
-## Schritt 2 – Bauplan (Vorlage 23.12.2026, wartet auf Freigabe)
+## Schritt 2 – Bauplan (freigegeben 23.12.2026)
 
 Schalter `K22.PLAN`. Der Plan steht je Verein am `Club` (Ziel, Lage, Budgets, Plätze), damit KI und Manager-Verein denselben Plan haben und Multiplayer offen bleibt.
 
