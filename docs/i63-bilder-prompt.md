@@ -36,11 +36,11 @@ POKAL (in allen Bildern derselbe, Vorlage im angehängten Bild, aber ohne türki
 "the same fictional trophy: a wide smooth brushed-silver ring base carrying a cluster of tall clear ice-crystal shards, clear and white, unmarked"
 
 VERBOTE:
-- keine lesbare Schrift, keine Zahlen (auch nicht auf Trikots oder Anzeigetafeln), keine Logos, Wappen, Marken oder Etiketten
-- keine echten Personen und keine Ähnlichkeit mit bekannten Menschen; Gesichter dürfen zu sehen sein, aber erfunden und in Bewegung, von der Seite oder teils verdeckt
+- keine lesbare Schrift, keine Logos von Vereinen, Wappen, Marken oder Etiketten von real existierenden Unternehmen / Vereinen
+- keine echten Personen und keine Ähnlichkeit mit bekannten Menschen; Gesichter dürfen zu sehen sein, aber erfunden und in Bewegung
 - keine Trikots echter Vereine, kein echter Pokal (kein Stanley Cup, keine Ligatrophäe), keine erkennbaren echten Gebäude
-- keine Kinder in Szenen mit Alkohol, keine Nacktheit (Oberkörper höchstens im Unterhemd oder Handtuch über der Schulter), keine Verletzungen, keine gefährliche Pyrotechnik in der Menge
-Prüfe jedes Bild vor dem Speichern. Ist Schrift, eine Zahl, etwas Logo-Ähnliches oder Grün an falscher Stelle zu sehen, erzeuge es neu.
+- keine Kinder in Szenen mit Alkohol, keine Nacktheit (männliche Oberkörper erlaubt), keine Verletzungen
+Prüfe jedes Bild vor dem Speichern. Ist eines der Verbote nicht erfüllt oder Grün an falscher Stelle zu sehen, korrigiere es.
 
 FORMAT UND TECHNIK (Python/Pillow, nach jedem Bild):
 1. Im Querformat erzeugen (1536x1024), Hauptmotiv in die Bildmitte (am Handy werden die Seiten abgeschnitten, oben und unten etwas Rand).
