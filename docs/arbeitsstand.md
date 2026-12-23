@@ -10,4 +10,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 |---|---|---|---|---|---|
 | Chat Meisterfeier | Oberfläche | P-31 (I-63) | Fragen geklärt, Bilderliste fertig; Umfärbe-Test mit 3 Probebildern bestanden; Fenster und Folien bauen; Pakete 57–60 erzeugt Matthias (kein Code in `core`/`data`/`schema`) | `i63-meisterfeier` | 23.12.2026, 09:35 |
 | Runde-Chat T-14 | Spiellogik | T-14 (Schicht 5) | Kader und Markt: Schritt 1 Abdeckungsliste, dazu Geldfluss-Analyse und Monatsbuch der KI-Vereine (A-87, Code nur auf dem Zweig, noch kein Lauf) | `t14-runde` | 23.12.2026, 12:35 |
-| Chat KI-Überarbeitung | Konzept (nur Doku) | K-22 | Leitfaden `docs/ki-ueberarbeitung-leitfaden.md` steht; **T-14 Schicht 5 pausiert (Matthias 23.12.2026)**; Schritt 1 Preisfehler liegt zur Entscheidung vor, noch kein Code | `main` (nur `docs/`) | 23.12.2026, 17:00 |
+| Chat KI-Überarbeitung | Konzept (nur Doku) | K-22 | Leitfaden `docs/ki-ueberarbeitung-leitfaden.md` steht; **T-14 Schicht 5 pausiert (Matthias 23.12.2026)**; Schritt 1 Preise aus Verhandlungen in Klärung, noch kein Code | `main` (nur `docs/`) | 23.12.2026, 17:00 |

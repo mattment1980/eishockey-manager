@@ -9,7 +9,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 
 | Schritt | Inhalt | Offene Fragen | Stand |
 |---|---|---|---|
-| **1 Preisfehler** | Rechenfehler der Preisbildung: B-39, Formel aus O-99, B-40 | S1.1, S1.2 | Vorlage liegt vor |
+| **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | S1.3–S1.5 | in Klärung |
 | **2 Planungsprozess** | drei Phasen mit je fünf Schritten; Fixkosten nur in Klassen einteilen, Höhe bleibt | Ü2, Ü3, Ü4, Ü5, Ü7 | – |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich | Ü6 | – |
 | **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
@@ -30,8 +30,32 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 |---|---|---|
 | Ü1 | Zielbild: Planung in drei Phasen mit fünf Schritten, mit den Änderungen aus `ki-ueberarbeitung-ueberlegungen.md` Abschnitt 4 | 23.12.2026 |
 | L1 | Reihenfolge und Arbeitsweise wie oben; T-14 Schicht 5 pausiert | 23.12.2026 |
+| L2 | **Preise entstehen aus einzelnen Verhandlungen** (Idee Matthias): fester Basispreis aus Stärke, Alter, Position und Potenzial = Forderung des Spielers; mehrere Bieter treiben hoch, ohne Angebot sinkt die Forderung; Marktpreis = Durchschnitt echter Abschlüsse, nur zur Planung. Ersetzt die monatliche Preisformel aus P-08 | 23.12.2026 |
+| L3 | **Der Markt reguliert sich über Abgänge** (Idee Matthias): Wer nicht mindestens Basispreis −25 % erzielt, beendet die Karriere (kommt nie wieder) oder geht ins Ausland (kommt nach 1 bis 3 Jahren zurück) | 23.12.2026 |
 
-## Schritt 1 – Preisfehler (Vorlage, noch nicht entschieden)
+## Schritt 1 – Preise aus Verhandlungen
+
+**Heute im Code:** Vereinslose ab Saisonalter 18 (`YOUNG.LEAVE_AGE`) verlassen am Bodenwert (−20 %) die Welt für immer, die Meldung sagt „ins Ausland“. Eine Rückkehr gibt es nicht. Spieler mit auslaufendem Vertrag senken ihre Forderung nie.
+Karriereende: Vereinslose ab 33 mit steigender Chance, ab 31 bei Stärke bis 8.
+
+**Offene Fragen:**
+
+| # | Frage | Vorschlag |
+|---|---|---|
+| S1.3 | Wer hört auf, wer geht ins Ausland? | ab 31 Karriereende, bis 30 Ausland; Rückkehr nach 1 bis 3 Jahren (gezogen), im Ausland normale Entwicklung nach Alter |
+| S1.4 | Nachschub | Abgänge nicht automatisch ersetzen. Heute füllt `addFreeAgents` immer auf 120 Vereinslose über den freien Plätzen auf, mindestens 60 neue Spieler; damit würde jeder Abgang ersetzt und die Regulierung aufgehoben. Neu: nur echte Lücken füllen, Rückkehrer zuerst |
+| S1.5 | Wie weit bietet ein Verein mit? | offen (Bedarf und Budget) |
+
+**Weitere Regeln, die daraus folgen:**
+- Untergrenze ist das Höhere aus Basispreis −25 % und Mindestgehalt (12 T€).
+- Zeitpunkt: frühestens, wenn der Vertrag ausgelaufen ist. Die Ersatzleute für Verletzte in der Saison müssen reichen.
+- Rückkehrer brauchen einen Platz im Datenformat (`SCHEMA_VERSION` steigt).
+
+**Größenordnung:** Stärke 9 und 10 wuchsen je Welt von 509 auf 777 Spieler in zehn Jahren, also rund 27 je Saison zu viel. So viele müssten zusätzlich dauerhaft gehen oder dürften nicht nachkommen. Auslandswechsel verschieben den Überschuss nur um 1 bis 3 Jahre.
+
+## Anhang – Fehler der alten Preisformel (23.12.2026)
+
+Fehler b bis e entfallen mit L2, a wird behoben. Die Optionen zu e sind damit erledigt.
 
 Gelesen in `market/pricing.ts`, `segments.ts`, `valuation.ts`, `stats.ts`. Kein Lauf; der Anteil der einzelnen Fehler am Preisverfall ist nicht gemessen.
 
@@ -50,10 +74,3 @@ Zu e: Der Preis vergleicht die Angebote **eines Monats** mit **allen** offenen S
 | A | offene Spieler ÷ verbleibende Monate des Fensters gegen die Angebote des Monats | neutral bei einem Angebot je Spieler über das ganze Fenster; Ladenhüter drücken den Preis zum Schluss von selbst | mehrere Bieter je Spieler treiben den Preis, Gefahr von Inflation; Stärke des Ausschlags (`SENS`) neu eichen |
 | B | Spieler mit zwei oder mehr Bietern gegen Spieler ohne Angebot | zeigt echten Wettbewerb | im November hat fast niemand ein Angebot, der Preis fiele wieder |
 | C | nur Abschlüsse bewegen den Preis | einfach, stabil | Überangebot wirkt erst, wenn Vereinslose billiger abschließen |
-
-**Empfehlung:** a bis d als Fehler beheben, bei e Option A.
-
-**Folgen:** Alle Gehälter verschieben sich, auch beim Manager-Verein. Gehälter unten steigen, das belastet kleine Vereine; ausgeglichen wird das erst in Schritt 3. Der Marktpreis kann verraten, ob ein Spieler mit Anzeige 11 eher 10,6 oder 11,4 ist.
-Der Überschuss an Mittelmaß (Ursache 1 aus O-99) bleibt und gehört in Schritt 4.
-
-**Offene Fragen:** S1.1 Korrekturen a bis d so beheben? · S1.2 Option für e?
