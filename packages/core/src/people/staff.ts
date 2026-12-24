@@ -162,7 +162,13 @@ export const CORE_STAFF_ROLES: StaffRole[] = ['headCoach', 'goalieCoach', 'docto
 export function aiMoneyTight(world: World, club: Club): boolean {
   if (club.controller.type !== 'ai') return false;
   // K-22 L17: Der Plan der kommenden Saison sagt, ob Geld für zusätzliches Personal da ist
-  if (k22Plan() && club.plan) return club.plan.money.staffExtra === 0 || club.finances.balance < 0;
+  if (k22Plan() && club.plan) {
+    // Verzichten kann er nur auf auslaufende Verträge: Deckt der Plan nicht mehr als die weiterlaufenden, werden sie nicht verlängert
+    const extra = staffOfClub(world, club.id).filter((s) => !CORE_STAFF_ROLES.includes(s.role));
+    const stays = extra.filter((s) => s.contract!.untilSeason > world.season), planned = club.plan.money.staffExtra;
+    const dropped = club.plan.season > world.season && stays.length < extra.length && planned <= stays.reduce((t, s) => t + s.contract!.salary, 0) + 1;
+    return planned === 0 || dropped || club.finances.balance < 0;
+  }
   // Gehalt mit Anteil (K-18 Stufe 2): abgegebene halb, aufgenommene Förderspieler halb
   const players = world.players.reduce((t, p) => t + (p.loan && p.contract ? Math.round(p.contract.salary * loanSalaryShare(p, club.id)) + (contractedTo(p, club.id) ? contractCost(p.contract) - p.contract.salary : 0) : contractedTo(p, club.id) ? contractCost(p.contract!) : 0), 0);
   const staff = world.staff.reduce((t, s) => t + (contractedTo(s, club.id) ? s.contract.salary : 0), 0);

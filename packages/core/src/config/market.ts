@@ -390,3 +390,16 @@ export const COACH_CHANGE = {
   SUMMER_DAYS: 200,
 };
 
+/**
+ * Bedenkzeit der Spieler. Offene Angebote verfallen mit dem Saisonwechsel am 1. August – deshalb entscheidet jeder vorher (K-22 L33).
+ */
+export const DECISION = {
+  /** Tage bei auslaufendem Vertrag nach Stärke (ab 13, ab 11, darunter – Topspieler entscheiden früher), dazu bis zu SPREAD Tage je Spieler. Spanne 10–90 / 20–50 */
+  DAYS: [20, 45, 75] as number[], SPREAD: 40,
+  /** Vereinslose: Mindesttage und Streuung. Spanne 3–14 / 7–21 */
+  FREE: 7, FREE_SPREAD: 14,
+  /** Spätester Tag (Monat-Tag) vor dem Saisonwechsel; reicht die Zeit nicht für die volle Bedenkzeit, wird sie im gleichen Verhältnis kürzer. Danach bleibt eine Woche für Ersatz */
+  LATEST: '07-24',
+  /** Überzeugt am Stichtag kein Angebot, lässt er sich so viele Tage mehr Zeit. Spanne 14–28 */
+  AGAIN: 21,
+};

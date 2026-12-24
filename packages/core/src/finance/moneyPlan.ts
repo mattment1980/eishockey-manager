@@ -16,7 +16,8 @@ import { CORE_STAFF_ROLES, askingSalary } from '../people/index.ts';
 import { expectedIncome, expectedOtherCosts, payrollOf } from './forecast.ts';
 import { withStartPrices } from '../arena/index.ts';
 
-export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number }
+/** `staffOpen` = Kosten des zusätzlichen Personals, dessen Vertrag vor der geplanten Saison ausläuft – nur darauf kann der Plan verzichten */
+export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffOpen: number }
 
 /**
  * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
@@ -50,6 +51,7 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const wage = (s: (typeof staff)[number]) => (o.next && s.contract!.untilSeason <= world.season ? askingSalary(s) : s.contract!.salary);
   const staffCore = staff.filter((s) => CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + wage(s), 0);
   const staffExtra = staff.reduce((t, s) => t + wage(s), 0) - staffCore;
+  const staffOpen = o.next ? Math.round(staff.filter((s) => !CORE_STAFF_ROLES.includes(s.role) && s.contract!.untilSeason <= world.season).reduce((t, s) => t + wage(s), 0)) : 0;
   const bal = o.balance - o.open;
   const carry = bal < 0 ? Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX) : 0;
   const build = bal >= 0 && bal < st.lower ? (st.lower - bal) * LEAD.BUILD_RATE : 0;
@@ -70,6 +72,6 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
       safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
       withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra), backer: r(backer),
     },
-    players: r(players), oneYear: r(Math.min(players, oneYear)), perks,
+    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffOpen,
   };
 }

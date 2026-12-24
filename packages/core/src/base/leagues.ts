@@ -173,6 +173,9 @@ export function relegatedClubs(world: World): string[] {
 /** Steigt der Verein nach dieser Saison ab? Einzige Quelle für Anzeige, Vorstand und Sponsoren (B-36) */
 export const isRelegated = (world: World, clubId: string): boolean => relegatedClubs(world).includes(clubId);
 
+/** Saison abgerechnet (Sommerpause bis zum 31.07.): Prämien und alle Monate bis Ende Juli sind schon gebucht, für die laufende Saison kommt nichts mehr */
+export const seasonClosed = (world: World): boolean => !!world.offseason && world.competitions.every((c) => c.finished);
+
 /** Regeln, die für einen Verein in einer Saison gelten (nächste Saison: Liga nach Auf-/Abstieg, sobald feststehend) */
 export function rulesOfFor(world: World, clubId: string, season: number): Rules {
   return season > world.season ? rulesOfLeague(world, nextLeagueOf(world, clubId).id) : rulesOf(world, clubId);

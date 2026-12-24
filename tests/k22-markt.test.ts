@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Player, World } from '@ehm/schema';
 import { advanceOffseason } from '@ehm/data';
-import { availability, contractCost, endContract, endContractFee, offseasonPhase, planClub, salaryMarketMonth, talentStars } from '@ehm/core';
+import { availability, contractCost, decisionDateFor, endContract, endContractFee, offseasonPhase, planClub, salaryMarketMonth, talentStars } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 const money = (w: World, id: string, balance: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, finances: { ...c.finances, balance } } : c)) });
@@ -75,5 +75,16 @@ describe('K-22 Talente ohne Vertrag (L27)', () => {
     // auch später verlässt das große Talent den Markt nicht am Boden seiner Forderung
     const w1 = at(`${season + 1}-02-01`, `${season + 1}-01`);
     expect(ids(salaryMarketMonth({ ...w1, market: { ...w1.market, asking: { [b.id]: 0.1 } } })).has(b.id)).toBe(true);
+  });
+});
+
+describe('K-22 Bedenkzeit (L33)', () => {
+  it('jeder Spieler entscheidet vor dem Saisonwechsel, an dem offene Angebote verfallen; Topspieler eher früher', () => {
+    const w0 = startWorld(2026), club = w0.clubs.find((c) => c.matchplan)!;
+    const ps = w0.players.filter((p) => p.contract && !p.youth && p.contract.clubId !== club.id).slice(0, 60);
+    for (const date of [`${w0.season}-11-10`, `${w0.season + 1}-05-17`, `${w0.season + 1}-07-10`]) {
+      const w: World = { ...w0, date, players: w0.players.map((p) => (p.contract ? { ...p, contract: { ...p.contract, untilSeason: w0.season } } : p)) };
+      for (const p of ps) { const d = decisionDateFor(w, w.players.find((x) => x.id === p.id)!); expect(d > date).toBe(true); expect(d <= `${w0.season + 1}-07-25`).toBe(true); }
+    }
   });
 });

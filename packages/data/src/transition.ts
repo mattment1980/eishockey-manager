@@ -390,7 +390,11 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
     // im Schritt `post` steht schon der Rahmen der neuen Saison
     // E3.50: im Schritt `pre` gilt der erwartete Rahmen in der neuen Liga (mit Puffer nach der Absicherung), nicht mehr der alte
     const now = clubOf(w, club.id)!;
-    const frame = stage === 'pre' && !isHuman && k22Plan() && now.plan?.season === next ? now.plan.frame : stage === 'pre' && !isHuman && now.lead && CONFIG.SQUAD.FRAME_FOR_MIN
+    // K-22: Spieler nur aus dem Spielerbudget des Plans, Personal zählt dort nicht mit
+    const byPlan = stage === 'pre' && !isHuman && k22Plan() && now.plan?.season === next;
+    const bound = () => roster().reduce((t, p) => t + (p.contract ? (byPlan ? p.contract.salary : contractCost(p.contract)) : 0), 0)
+      + (byPlan ? 0 : w.staff.filter((s) => contractedTo(s, club.id)).reduce((t, s) => t + (s.contract?.salary ?? 0), 0));
+    const frame = byPlan ? now.plan!.players : stage === 'pre' && !isHuman && now.lead && CONFIG.SQUAD.FRAME_FOR_MIN
       ? expectedFrameNext(w, now, now.finances.balance) * CONFIG.SQUAD.PRE_SHARE[now.lead.guide.hedge] : now.finances.salaryBudget;
     for (const g of ['G', 'D', 'F'] as const) {
       let missing = target[g] - roster().filter((p) => group(p.position) === g).length;
@@ -398,20 +402,19 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
         const imports = roster().filter(isImport).length;
         // P-08: Ist der Rahmen ausgeschöpft, füllt die KI nur noch bis zur Mindestbesetzung auf (Rest über Nachwuchs im Spielbetrieb)
         if (!isHuman && roster().filter((p) => group(p.position) === g).length >= AI_MONEY.CUT_KEEP[g]) {
-          const spent = roster().reduce((t, p) => t + (p.contract ? contractCost(p.contract) : 0), 0) + w.staff.filter((s) => contractedTo(s, club.id)).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
-          if (spent >= frame) break;
+          if (bound() >= frame) break;
         }
         // Was sich der Verein noch leisten kann (Gehaltsrahmen − Gehälter, verteilt auf die offenen Plätze) – Marktpreise gelten für alle
         const open = (['G', 'D', 'F'] as const).reduce((t, x) => t + Math.max(0, target[x] - roster().filter((p) => group(p.position) === x).length), 0);
         // P-08: Nebenleistungen (Wohnung, Auto, Flüge) zählen mit – sie stehen im Gehaltsrahmen und kosten bei Ausländern in Liga 3 mehr als das Gehalt
-        const paid = roster().reduce((t, p) => t + (p.contract ? contractCost(p.contract) : 0), 0) + w.staff.filter((s) => contractedTo(s, club.id)).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
+        const paid = bound();
         // P-08 (Matthias 07.12.2026, Ausgabenmanagement): genau im Rahmen, kein Aufschlag mehr (vorher × 1,1)
         const perSlot = Math.max(0, (frame - paid) / Math.max(1, open));
         const pool = isHuman ? [] : w.players
           .filter((p) => !p.contract && !p.nextContract && !p.youth && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster) && !w.market.blocked.includes(`${p.id}:${club.id}`));
         const affordable = pool.filter((p) => marketSalary(w, p) <= perSlot).sort((a, b) => overall(b) - overall(a))
           // mit Nebenleistungen nach den Standardbedingungen
-          .filter((p) => contractCost(standardTerms(w, p, club, 1)) <= perSlot);
+          .filter((p) => { const t = standardTerms(w, p, club, 1); return (byPlan ? t.salary : contractCost(t)) <= perSlot; });
         // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen
         const free = affordable;
         if (stage === 'post' && !free.length) break; // Mindestbesetzung steht schon – ohne Bezahlbares bleibt der Platz frei

@@ -15,7 +15,7 @@ import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from '../market/index.ts';
 import { credibilityOf, marketSalary, offerUtility, reservation, successChance } from '../market/index.ts';
 import { aiPerceived } from '../people/index.ts';
-import { TARGET, PROMISE_MORALE } from '../config/market.ts';
+import { DECISION, TARGET, PROMISE_MORALE } from '../config/market.ts';
 import { MORALE } from '../config/chemistry.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { seasonOutlook } from '../finance/index.ts';
@@ -55,7 +55,7 @@ function decide(world: World): World {
     if (best.u >= reservation(w, p)) {
       w = sign(w, best.o);
     } else if (due) {
-      const by2 = addDays(w.date, 21);
+      const by2 = addDays(w.date, DECISION.AGAIN);
       w = { ...w, market: { ...w.market, decideBy: { ...w.market.decideBy, [pid]: by2 } } };
       // Manager mit offenem Angebot: Bescheid geben, dass sich der Spieler noch Zeit lässt (S-14)
       const human = humanClubIds(w);

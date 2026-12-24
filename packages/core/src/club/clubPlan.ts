@@ -93,34 +93,38 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   };
   const draft = (goal: Goal, strength: number, save = false, dropStaff = false): Draft => {
     const m0 = moneyPlan(world, club, goal, { balance, open, next, ...(max > 0 ? { backer: grantFor(goal) } : {}) });
-    const m = dropStaff ? { ...m0, players: m0.players + m0.money.staffExtra, money: { ...m0.money, staffExtra: 0 } } : m0;
+    const m = dropStaff ? { ...m0, players: m0.players + m0.staffOpen, money: { ...m0.money, staffExtra: m0.money.staffExtra - m0.staffOpen } } : m0;
     const a = assignSlots(emptySlots(world, club, strength), signed);
     const b = balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save);
     return { goal, strength, m, dropStaff, extra: a.extra, ...b };
   };
   const at = (g: Goal, save = false, drop = false) => draft(g, strengthForGoal(S, g), save, drop);
   const fits = (d: Draft, w: 'from' | 'mid') => slotCost(d.slots, w) + d.extra <= d.m.players;
-  let d = at(wish);
   // Personal streichen geht nur für die kommende Saison, laufende Verträge binden
   const mayDrop = season > world0.season;
-  while (!d.reach || !fits(d, 'from')) {
-    const thrifty = at(d.goal, true);
-    if (d.reach && fits(thrifty, 'from')) { d = thrifty; break; }
-    const lean = at(d.goal, true, mayDrop);
-    if (d.reach && fits(lean, 'from')) { d = lean; break; }
-    if (d.goal === 'survival') {
-      // unter dem Klassenerhalt gibt es kein Ziel mehr: Reicht nur die Stärke nicht, bleibt der bezahlbare Plan
-      if (fits(d, 'from')) break;
-      if (fits(lean, 'from')) { d = lean; break; }
-      let weaker = lean;
-      for (let k = SP.WEAKER_STEP; k <= SP.WEAKER_MAX && !fits(weaker, 'from'); k += SP.WEAKER_STEP) weaker = draft('survival', lean.strength - k, true, mayDrop);
-      d = weaker;
-      break;
+  const gap = (x: Draft) => slotCost(x.slots, 'from') + x.extra - x.m.players;
+  // Ziel suchen (L10): vom Wunschziel abwärts bis zum ersten, das Markt und Geld hergeben. Passt keins, gilt das mit der kleinsten Lücke: Laufende
+  // Verträge werden durch ein niedrigeres Ziel nicht billiger, nur die erwarteten Einnahmen sinken – die Lücke bleibt dann offen im Plan stehen (L32)
+  let d: Draft | null = null, short: Draft | null = null;
+  for (let k = ORDER.indexOf(wish); k >= 0 && !d; k--) {
+    const plain = at(ORDER[k]);
+    if (!plain.reach && k > 0) continue; // so stark ist am Markt niemand zu haben
+    const tries = [() => plain, () => at(ORDER[k], true), () => at(ORDER[k], true, mayDrop)];
+    for (const x of tries) {
+      const y = x();
+      if (fits(y, 'from')) { d = y; break; }
+      if (!short || gap(y) < gap(short)) short = y;
     }
-    d = at(shiftGoal(d.goal, -1));
+  }
+  const fitting = !!d;
+  if (!d) {
+    d = short!;
+    // Offene Plätze so weit schwächer planen, dass sie neben den laufenden Verträgen bezahlbar sind; ein voller Kader ändert sich dadurch nicht
+    const { goal, strength, dropStaff } = d;
+    if (d.slots.some((s) => !s.playerId)) for (let k = SP.WEAKER_STEP; k <= SP.WEAKER_MAX && !fits(d, 'from'); k += SP.WEAKER_STEP) d = draft(goal, strength - k, true, dropStaff);
   }
   // nach oben nur, wer sein Wunschziel ohne Abstriche trägt
-  while (ORDER.indexOf(d.goal) >= ORDER.indexOf(wish) && !d.dropStaff && d.goal !== 'title') {
+  while (fitting && ORDER.indexOf(d.goal) >= ORDER.indexOf(wish) && !d.dropStaff && d.goal !== 'title') {
     const up = at(shiftGoal(d.goal, 1));
     if (!up.reach || !fits(up, 'mid')) break;
     d = up;

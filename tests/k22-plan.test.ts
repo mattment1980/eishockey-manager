@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { World } from '@ehm/schema';
 import { advanceOffseason, generateWorld } from '@ehm/data';
-import { academyCost, applyEffects, contractSquadOf, eventCtx, levelOfClub, lineTargets, offseasonPhase, planClub, slotCost } from '@ehm/core';
+import { academyCost, applyEffects, contractSquadOf, defaultAssumptions, eventCtx, frameUse, levelOfClub, lineTargets, offseasonPhase, planClub, seasonCalc, slotCost } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 const world: World = generateWorld(2026);
@@ -11,7 +11,9 @@ const plans = new Map(clubs.map((c) => [c.id, planClub(world, c.id, 1, world.sea
 describe('K-22 Finanz- und Platzplan', () => {
   it('gibt nie mehr aus als das Spielerbudget, solange ein Ziel bezahlbar ist', () => {
     const over = clubs.filter((c) => { const p = plans.get(c.id)!; return p.goal !== 'survival' && slotCost(p.slots, 'from') > p.players + 1; });
-    expect(over.map((c) => c.id)).toEqual([]);
+    // Einzige Ausnahme (L32): Laufende Verträge füllen das Budget schon fast allein, dann bleibt der Fehlbetrag offen stehen
+    for (const c of over) { const p = plans.get(c.id)!; expect(p.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeGreaterThan(0.85 * p.players); }
+    expect(over.length).toBeLessThanOrEqual(clubs.length / 20);
   });
 
   it('hat für jeden Verein 25 Plätze; jeder Spieler sitzt höchstens auf einem', () => {
@@ -76,8 +78,8 @@ describe('K-22 Markt führt den Plan aus', () => {
       expect(c.plan!.phase).toBe(3);
       const squad = contractSquadOf(w, c.id);
       expect(squad.length, c.name).toBeGreaterThanOrEqual(22);
-      // Verpflichtet wird bis Mitte August mit dem Budget aus Phase II. Senkt der endgültige Plan danach das Ziel und damit die erwarteten Einnahmen, stehen die Verträge schon
-      const signing = august.clubs.find((x) => x.id === c.id)!.plan!.players;
+      // Verpflichtet wird bis Mitte August mit dem Budget aus Phase II (Mai, neu gerechnet am 1. August). Senkt der endgültige Plan danach das Ziel und damit die erwarteten Einnahmen, stehen die Verträge schon
+      const signing = Math.max(...[may, august].map((x) => x.clubs.find((y) => y.id === c.id)!.plan!.players));
       expect(c.plan!.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeLessThanOrEqual(Math.max(signing, c.plan!.players) * 1.02);
     }
   });
@@ -123,5 +125,30 @@ describe('K-22 Markt führt den Plan aus', () => {
     const c = ai(w)[0], month = `${w.season}-08`;
     const sold = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, finances: { ...x.finances, balance: x.finances.balance + 500_000, ledger: [...x.finances.ledger, { month, items: { tickets: 500_000 }, details: {} }] } } : x)) } as World;
     expect(planClub(sold, c.id, 3, w.season).money.withdrawal).toBe(planClub(w, c.id, 3, w.season).money.withdrawal);
+  });
+});
+
+describe('K-22 Zielsuche und Hochrechnung (L32, Prüfbericht Fund 1 und 3)', () => {
+  it('zu teure laufende Verträge senken das Ziel nicht, wenn das kein Geld spart: der Fehlbetrag bleibt offen', () => {
+    const order = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
+    // volle Kader, die ihr Wunschziel heute tragen; dann 25 % teurere Verträge
+    const full = clubs.filter((c) => { const p = planClub(world, c.id, 3, world.season); return p.slots.every((s) => s.playerId) && order.indexOf(p.wish) >= 2 && order.indexOf(p.goal) >= order.indexOf(p.wish) && p.spare >= 0; }).slice(0, 6);
+    expect(full.length).toBeGreaterThan(2);
+    for (const c of full) {
+      const dear = { ...world, players: world.players.map((p) => (p.contract?.clubId === c.id ? { ...p, contract: { ...p.contract, salary: Math.round(p.contract.salary * 1.25) } } : p)) };
+      const p = planClub(dear, c.id, 3, world.season);
+      expect(p.goal, c.name).toBe(p.wish);
+      expect(p.spare, c.name).toBeLessThan(0);
+    }
+  });
+
+  it('Startwelt: höchstens jeder zwanzigste Verein liegt über 105 % seines Rahmens (vorher jeder sechste)', () => {
+    const over = clubs.filter((c) => frameUse(world, c) > 1.05);
+    expect(over.length).toBeLessThanOrEqual(clubs.length / 20);
+  });
+
+  it('nach dem letzten Spiel ist alles gebucht: Hochrechnung = Kontostand', () => {
+    const w = aiSeason();
+    for (const c of w.clubs.filter((x) => x.matchplan)) expect(Math.abs(seasonCalc(w, c.id, defaultAssumptions(c), 'rest').result)).toBe(0);
   });
 });

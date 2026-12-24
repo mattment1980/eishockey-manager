@@ -97,7 +97,7 @@ export {
 } from './market/index.ts';
 export { lineTargets, slotCost } from './lead/index.ts';
 export { planClub, planClubs, replanSeason, spendSurplus } from './club/index.ts';
-export { offerReasons, planningStart, playerPriorities } from './market/index.ts';
+export { decisionDateFor, offerReasons, planningStart, playerPriorities } from './market/index.ts';
 export {
   BONUS_LABEL, CITY_CLASS_TEXT, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, SLOT, SLOT_ORDER, TYPE, activeDeals,
   creditSponsorTermin, dealOf, ensureSponsors, fanLoyalty, fansOf, locationFactor, loyaltyAfterSeason, loyaltyLabel,

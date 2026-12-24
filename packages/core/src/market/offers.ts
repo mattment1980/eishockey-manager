@@ -6,6 +6,7 @@ import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, endsWithSeason, rulesOf, rulesOfFor } from '../base/index.ts';
 import { planningStart } from './window.ts';
+import { DECISION } from '../config/market.ts';
 import { addDays, daysBetween, formatDate, hash01 } from '../base/index.ts';
 import { autoMatchplan } from '../lineup/index.ts';
 import { coverPlan } from '../training/index.ts';
@@ -231,14 +232,16 @@ export function marketInfo(world: World, p: Player, clubId: string): MarketInfo 
   };
 }
 
+/** Bis wann sich der Spieler entscheidet – immer vor dem Saisonwechsel, an dem offene Angebote verfallen (L33) */
 export function decisionDateFor(world: World, p: Player): string {
-  const h = hash01(`frist:${p.id}:${world.season}`);
-  if (!p.contract) return addDays(world.date, 7 + Math.round(h * 14));
+  const D = DECISION, h = hash01(`frist:${p.id}:${world.season}`);
+  const latest = `${world.season + 1}-${D.LATEST}`;
   const strength = toDisplay(overall(p));
-  // Topspieler entscheiden früher
-  const base = strength >= 13 ? 20 : strength >= 11 ? 45 : 75;
-  const start = world.date > planningStart(world.season) ? world.date : planningStart(world.season);
-  return addDays(start, base + Math.round(h * 40));
+  const start = !p.contract || world.date > planningStart(world.season) ? world.date : planningStart(world.season);
+  const base = p.contract ? D.DAYS[strength >= 13 ? 0 : strength >= 11 ? 1 : 2] : D.FREE, spread = p.contract ? D.SPREAD : D.FREE_SPREAD;
+  const days = base + Math.round(h * spread);
+  const room = Math.max(1, daysBetween(start, latest)), longest = p.contract ? Math.max(...D.DAYS) + D.SPREAD : D.FREE + D.FREE_SPREAD;
+  return addDays(start, room >= longest ? days : Math.max(1, Math.round((days * room) / longest)));
 }
 
 const withoutLoan = (p: Player): Player => { if (!p.loan) return p; const { loan: _l, ...rest } = p; return rest as Player; };

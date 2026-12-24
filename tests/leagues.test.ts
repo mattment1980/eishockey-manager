@@ -188,7 +188,8 @@ describe('Ligensystem', () => {
     let w = w0;
     while (offseasonPhase(w) !== null) w = advanceOffseason(w);
     const a2 = w.players.find((p) => p.id === a.id);
-    if (a2?.contract) expect(a2.contract.salary).toBe(Math.round((a.contract!.salary * 1.2) / 500) * 500);
+    // nur der alte Vertrag; nach einem Aufhebungsvertrag im Sommer kann er neu unterschrieben haben (K-22 L25)
+    if (a2?.contract && a2.contract.clubId === up && a2.contract.fromSeason === a.contract!.fromSeason) expect(a2.contract.salary).toBe(Math.round((a.contract!.salary * 1.2) / 500) * 500);
     const b2 = w.players.find((p) => p.id === b.id);
     // Der alte Ligavertrag (nur Liga 1) läuft nach dem Abstieg nicht weiter; ein im Sommer neu ausgehandelter Vertrag ist erlaubt
     expect(b2?.contract?.clubId === down && b2.contract.clauses.league === 1).toBe(false);

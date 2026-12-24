@@ -9,7 +9,7 @@ import { logeIncome } from '../arena/index.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
 import { fixturesOfClub, leagueOfClub } from '../base/index.ts';
 import { postseasonOver, postseasonReached } from '../competition/index.ts';
-import { monthKey, monthsBetween } from '../base/index.ts';
+import { monthKey, monthsBetween, seasonClosed } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
 import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from '../business/index.ts';
@@ -69,7 +69,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   // B-13 (B1): Hochrechnung ohne weitere Heimspiele nach der Hauptrunde, sobald für den Verein dort nichts mehr kommt (verpasst, ausgeschieden)
   const over = mode === 'rest' && postseasonOver(world, clubId);
   const poHome = over ? 0 : Math.max(0, CALC.PLAYOFFS[a.playoffs] * reach + playdowns - (mode === 'rest' ? playedPostHome : 0));
-  const months = monthsBetween(mode === 'season' ? `${world.season}-08` : monthKey(world.date), seasonEnd(world));
+  const closed = mode === 'rest' && seasonClosed(world);
+  const months = closed ? [] : monthsBetween(mode === 'season' ? `${world.season}-08` : monthKey(world.date), seasonEnd(world));
   const fundDue = !!club.youthFund && club.youthFund.season === world.season - 1 && (mode === 'season' || !club.youthFund.booked);
   const share = months.length / 12;
   const att = CALC.ATTENDANCE[a.attendance];
@@ -90,7 +91,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const done = over ? postseasonReached(world, clubId) : null;
   const inPlayoffs = done ? done.playoffs : a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
   let bonus = 0;
-  for (const p of world.players) {
+  if (!closed) for (const p of world.players) {
     if (!contractedTo(p, clubId)) continue;
     const b = p.contract.bonus;
     // Playoff-Prämie folgt hier dem Plan (Annahme `playoffs`), Final- und Meisterprämie der erwarteten Chance

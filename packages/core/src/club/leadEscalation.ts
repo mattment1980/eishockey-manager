@@ -32,7 +32,7 @@ import { mothballVenue, activeLevel } from '../arena/index.ts';
 import { mothballAcademy } from '../academy/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { ROOMS } from '../config/venue.ts';
-import { levelOfClub } from '../base/index.ts';
+import { levelOfClub, seasonClosed } from '../base/index.ts';
 import { trustResetMonth } from '../lead/index.ts';
 import { leadLog } from '../lead/index.ts';
 import { probe } from '../base/index.ts';
@@ -51,7 +51,7 @@ export function stageOf(world: World, club: Club, expectedEnd = seasonOutlook(wo
   if (club.finances.restructuring) return 4;
   const hyst = LEAD.HYSTERESIS * revenueOf(club), cur = L.stage;
   const cl = creditLineOf(club);
-  const badEnd = expectedEnd - L.seasonRisk * seasonLeft(world.date);
+  const badEnd = expectedEnd - (seasonClosed(world) ? 0 : L.seasonRisk * seasonLeft(world.date));
   const m = (k: number) => (cur >= k ? hyst : 0);
   if (expectedEnd < -cl + m(3) && club.finances.balance < 0) return 3;
   if (badEnd < L.floor + m(2)) return 2;
