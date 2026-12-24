@@ -135,11 +135,13 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
       if (!short || gap(y) < gap(short)) short = y;
     }
   }
+  let weaker = false;
   if (!d) {
     d = short!;
     // Offene Plätze so weit schwächer planen, dass sie neben den laufenden Verträgen bezahlbar sind; ein voller Kader ändert sich dadurch nicht
     const { goal, strength, dropStaff } = d;
     if (d.slots.some((s) => !s.playerId)) for (let k = SP.WEAKER_STEP; k <= SP.WEAKER_MAX && !fits(d, 'from'); k += SP.WEAKER_STEP) d = draft(goal, strength - k, true, dropStaff);
+    weaker = d.strength < strength;
   }
   // Ab der Saisonbilanz (L52): Das Ziel steht, die Plätze richten sich danach, wer zu haben ist. Gibt der Markt die nötige Stärke nicht her, plant der
   // Verein die höchste, die geht – das Geld ist dann frei für Halle und Nachwuchs, statt auf Spieler zu warten, die es nicht gibt
@@ -150,8 +152,11 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
       if (y.reach && (fits(y, 'from') || gap(y) <= gap(top))) { d = y; break search; }
     }
   }
+  // Trägt das Geld kein Ziel, gilt das höchste, das zur geplanten Stärke passt, mindestens Klassenerhalt (L55); die Geldrechnung bleibt
+  const planned = d.strength + SP.REACH_TOLERANCE;
+  const goal = weaker ? ORDER.slice(0, ORDER.indexOf(d.goal) + 1).reverse().find((g) => strengthForGoal(S, g) <= planned) ?? 'survival' : d.goal;
   return {
-    season, phase, date: world.date, wish, goal: d.goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,
+    season, phase, date: world.date, wish, goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,
     frame: Math.round(d.m.players * (1 + d.m.perks) + d.m.money.staffCore + d.m.money.staffExtra),
     slots: d.slots, swaps: phase === 2 ? d.out.map((p) => ({ out: p.id, in: null })) : [], severance: 0, spare: Math.round(d.m.players - d.extra - slotCost(d.slots, 'mid')),
   };

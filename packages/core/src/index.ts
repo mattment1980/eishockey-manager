@@ -95,7 +95,7 @@ export {
   salaryMarketMonth, salaryOn, segKey, segmentOf, sign, slotAlternative, slotValue, strengthPayFactor, strengthRanking,
   submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue,
 } from './market/index.ts';
-export { emptySlots, lineTargets, marketSupply, slotCost } from './lead/index.ts';
+export { emptySlots, leagueStrengths, lineTargets, marketSupply, slotCost, strengthForGoal } from './lead/index.ts';
 export { academySpend, academySteps, youthCeiling } from './club/index.ts';
 export { academyCostBuilt, saveOnAcademy } from './academy/index.ts';
 export { planClub, planClubs, replanSeason, spendSurplus, costElsewhere, maxBid, dynastyCost, dynastyReview, titlesOf } from './club/index.ts';
