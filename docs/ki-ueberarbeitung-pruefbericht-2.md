@@ -56,7 +56,7 @@
 - *Nicht die Hauptursache:* der halbe Ansatz für freie Werbeflächen (`FREE_SLOT_EXPECT` 0,5). Voll gerechnet steigt das Budget der sechs Absteiger um 12 bis 38 %. Bei Crimmitschau bleibt die Stärke in zwei von drei Welten trotzdem bei 4,0 bis 4,4.
 - Absteiger aus Liga 1 (Tübingen) und alle Aufsteiger planen dagegen stimmig.
 
-*Vorschlag:* Entscheidung 2.
+*Entschieden:* Das verkündete Ziel richtet sich nach der geplanten Stärke, siehe Entscheidung 2.
 
 ### 3. Letzte Runde Mitte Juli: Bieterkampf entfällt, Frist reicht über den 1. August (mittel; L33, L49)
 
@@ -181,11 +181,13 @@ K38, K40 und K41 außerdem **je Liga** ausweisen (Fund 4).
 *Bleibt so:* Einjahresgeld darf weiter in den Nachwuchs fließen (Fund 1a). Das ist eine Ausnahme von L13 und gehört so in den Leitfaden; im Lauf mit K42 bis K44 messen.
 *Beim Bau beachten:* `mothballAcademy` kennt Eisfläche und Zentrum, der Wohnraum läuft über `setHousing`. `nextBuild` baut nicht neu, solange etwas stillliegt; das Wiedereröffnen durch die KI fehlt in `UPGRADES`. Andere Aufrufer von `trimToTarget` (Startwelt, Neulinge) sollen unverändert bleiben.
 
-**Entscheidung 2 – Welches Ziel verkündet ein Verein, dessen Geld für keines reicht? (Fund 2)**
-- *Situation:* Heute gilt das Ziel mit der kleinsten Geldlücke.
-- *Complication:* Crimmitschau verspricht das Viertelfinale mit einem Plan unter Klassenerhalt.
-- *Solution:* **A** Verkündet wird das höchste Ziel, das zur geplanten Stärke passt; gerechnet wird weiter wie heute. **B** Zusätzlich lassen Absteiger Plätze der Breite bis August offen, damit das neue Geld in den Kader geht. **C** So lassen.
-- *Recommendation:* **A jetzt, B erst nach der Messung (K46).** A kostet keine Stärke und macht L35 fair. Nachteil von B: Im August sind die guten Spieler weg.
+**Entscheidung 2 – Planziel ohne Deckung (Fund 2): entschieden von Matthias am 24.12.2026.** Variante A. Bitte als eigene L-Nummer in den Leitfaden übernehmen (ergänzt L32, L35).
+
+*Regel:* Trägt das Geld kein Ziel und plant der Verein deshalb schwächer, verkündet er das höchste Ziel, das zur geplanten Stärke passt, mindestens Klassenerhalt. Die Geldrechnung bleibt wie heute. Gilt für KI und Manager.
+*Beispiel:* Crimmitschau (Welt 2026) plant Stärke 4,4 und verkündet Klassenerhalt statt Viertelfinale. Bleibt es im August dabei, kostet das kein Vertrauen (bisher −6).
+*Bekannter Nachteil:* Der Kader des Absteigers bleibt vorerst so schwach wie heute.
+*Zurückgestellt bis nach der Messung (K46):* Absteiger lassen Plätze für Breite und Ergänzung bis August offen.
+*Beim Bau beachten:* Nur das verkündete Ziel (`announced`) und seine Anzeige ändern oder auch `plan.goal`? `plan.goal` bestimmt die Lage des Vereins (`situationOf`): Mit Klassenerhalt würde aus „Build“ ein „Survive“, also erst Reserve, dann Kader. Folgen als Tabelle vorlegen.
 
 **Entscheidung 3 – Darf der bisherige Verein in der letzten Runde noch einsteigen? (Fund 5)**
 - *Situation:* Neue Angebote sind ausgeschlossen.
@@ -205,7 +207,7 @@ Fund 3 und die Punkte in Fund 6 sind Fehlerbehebungen ohne Grundsatzfrage.
 
 ## Reihenfolge
 
-1. Entscheidungen 2 und 3 (Entscheidung 1 ist getroffen).
+1. Entscheidung 3 (1 und 2 sind getroffen).
 2. Fund 1, 2 und 3 beheben, je ein Test (Ausbau über zwei Sommer, Absteiger in Liga 3, Frist im Juli); Fund 5 und 6 mit erledigen.
 3. K42 bis K51 in die Abdeckungsliste, Bänder freigeben, Messfühler bauen.
 4. Lauf S5-L1 auf dem Laptop, nach Rückfrage.
