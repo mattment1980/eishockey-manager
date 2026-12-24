@@ -17,4 +17,5 @@ export * from './k22.ts';
 export * from './money.ts';
 export * from './squads.ts';
 export * from './squadValues.ts';
+export * from './verdict.ts';
 export * from './detail.ts';

@@ -1,8 +1,10 @@
 /** T-14 Schicht 5: Messfühler Budget und Geld (`data/lab/money.ts`) – Zerlegung geht auf, Zeitpunkte stimmen, Zielzeilen rechnen richtig */
 import { describe, expect, it } from 'vitest';
-import { PROBE, marketDay, sign, standardTerms } from '@ehm/core';
+import { PROBE, aiPerceived, contractedTo, levelOfClub, marketDay, nextLeagueWorld, overall, sign, standardTerms, toDisplay1 } from '@ehm/core';
 import { LAB, seasonTransition } from '@ehm/data';
 import type { Club, World } from '@ehm/schema';
+import { moneyReport } from '../scripts/simlab-k22.ts';
+import { squadReport } from '../scripts/simlab-k22-markt.ts';
 import { aiSeason, human60, startWorld } from './fixtures.ts';
 
 const sum = (o: Record<string, number>) => Object.values(o).reduce((t, v) => t + v, 0);
@@ -54,7 +56,7 @@ describe('Messfühler Budget und Geld (K52)', () => {
 
   it('Zielzeilen: Nutzung als Summe über die Liga, vier Reichste nach Einnahmen, Zerlegung geht auf', () => {
     const split = (v: number): ReturnType<typeof LAB.split> => ({ matchday: v, sponsors: 0, media: 0, mediaOwn: 0, youthFund: 0, venue: 0, subsidy: 0, players: -v / 2, fees: 0, staff: 0, bonus: 0, other: 0 });
-    const row = (i: number, season: number): LAB.MoneyRow => ({ id: `c${i}`, lv: 1, useJul: [80, 100], useSep: i < 4 ? [50, 100] : [110, 100], strGap: 0, lowered: i === 0, planEnd: 100, lower: 0, upper: 900, frameEnd: 1, plan: split(90), ist: split(100), src: {}, start: 0, end: 150, revenue: 1000 - i + season * 0, budget: 500 + 100 * i, salaries: 100, off: 0 });
+    const row = (i: number, season: number): LAB.MoneyRow => ({ id: `c${i}`, lv: 1, useJul: [80, 100], useSep: i < 4 ? [50, 100] : [110, 100], strGap: 0, lowered: i === 0, planEnd: 100, lower: 0, upper: 900, frameEnd: 1, plan: split(90), ist: split(100), src: {}, start: 0, end: 150, revenue: 1000 - i + season * 0, budget: 500 + 100 * i, salaries: 100, off: 0, open: 0 });
     const runs = [{ data: [2026, 2027, 2028].map((season) => ({ season, clubs: [], leagues: [], money: Array.from({ length: 14 }, (_, i) => row(i, season)) })) }] as unknown as Parameters<typeof LAB.moneyValues>[0];
     const v = LAB.moneyValues(runs, 1);
     expect(v.kmUseSep).toBeCloseTo((4 * 50 + 10 * 110) / 14, 5);
@@ -75,11 +77,11 @@ describe('Messfühler Markt, Kader, Verein', () => {
   it('misst am 1. September jeden Verein; Startwelt hält die festen Regeln', () => {
     const w = startWorld(2026), c = LAB.squadCollector(w), sep = { ...w, date: `${w.season}-09-01` };
     c.step(w, sep); c.end(sep);
-    const s = c.take(sep, w.season), n = w.clubs.filter((x) => x.matchplan).length;
+    const s = c.take(w.season), n = w.clubs.filter((x) => x.matchplan).length;
     expect(s.clubs.length).toBe(n);
     for (const r of s.clubs) {
       expect(r.squad!.F + r.squad!.D + r.squad!.G).toBe(r.squad!.n);
-      expect(r.squad!.years.reduce((a, b) => a + b, 0)).toBe(r.squad!.n);
+      expect(r.squad!.years.reduce((a, b) => a + b, 0)).toBe(r.squad!.n + r.squad!.loaned);
       expect(r.squad!.newcomers).toBe(0);
       expect(r.squad!.top).toBeGreaterThanOrEqual(r.squad!.low);
       expect(r.sep!.slots).toBeGreaterThan(15);
@@ -101,7 +103,7 @@ describe('Messfühler Markt, Kader, Verein', () => {
       const gone = next.players.find((x) => !x.contract && x.id !== p.id && !x.youth)!;
       const after = { ...next, players: [...next.players.filter((x) => x.id !== gone.id), { ...gone, id: 'neu-1', contract: null }], abroad: [...(next.abroad ?? []), { player: gone, since: next.date, years: 1 }] };
       c.step(open, after);
-      const s = c.take(after, w0.season);
+      const s = c.take(w0.season);
       expect(s.deals).toHaveLength(1);
       expect(s.deals[0]).toMatchObject({ club: A[0].id, p: p.id, n: 2, years: 1, ext: 0, now: 1, sal: mine.terms.salary, auto: 0 });
       expect(s.deals[0].why).toBeTruthy();
@@ -114,7 +116,7 @@ describe('Messfühler Markt, Kader, Verein', () => {
   it('Saisonwechsel: auslaufende Verträge, Zu- und Abgänge der Welt ohne unbekannte Art, automatische Zuteilungen', () => {
     const w = aiSeason(), c = LAB.squadCollector(w);
     const [next, assigned] = logged(() => { const x = seasonTransition(w); c.step(w, x); return [x, PROBE.log.filter((e) => e.kind === 'assign').length] as const; });
-    const old = c.take(next, w.season), now = c.take(next, next.season);
+    const old = c.take(w.season), now = c.take(next.season);
     expect(old.clubs).toEqual([]); // ohne 1. September keine Zeile
     expect(now.deals.filter((d) => d.auto)).toHaveLength(assigned);
     expect(Object.values(now.world.in).reduce((a, b) => a + b, 0)).toBe(next.players.filter((p) => !w.players.some((q) => q.id === p.id)).length);
@@ -128,7 +130,7 @@ describe('Messfühler Markt, Kader, Verein', () => {
     expect(JSON.stringify(on)).toBe(JSON.stringify(off));
     const c = LAB.squadCollector(from);
     logged(() => { PROBE.log = [...log]; c.step(from, on); });
-    const s = c.take(on, on.season);
+    const s = c.take(on.season);
     const kinds = new Set(log.map((e) => e.kind));
     expect(kinds.has('offer') || kinds.has('slot')).toBe(true);
     expect(Object.values(s.world.reasons).reduce((a, b) => a + b, 0) + Object.values(s.world.offers).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
@@ -137,8 +139,8 @@ describe('Messfühler Markt, Kader, Verein', () => {
   it('Zielzeilen und Weltzeilen: Werte aus gestellten Saisons', () => {
     const w = startWorld(2026), c = LAB.squadCollector(w), sep = { ...w, date: `${w.season}-09-01` };
     c.step(w, sep); c.end(sep);
-    const squads = c.take(sep, w.season);
-    const deal = (n: number, ratio: number, q = 12.5): LAB.Deal => ({ date: '2027-01-10', club: squads.clubs[0].id, lv: 1, p: 'x', g: 'F', q, age: 27, imp: 0, ext: 0, season: 2028, now: 0, sal: 100_000, ratio, years: 2, n, final: 0, type: 1, why: n > 1 ? 'money' : null, over: 1, long: 0, ask: 1, auto: 0 });
+    const squads = c.take(w.season);
+    const deal = (n: number, ratio: number, q = 12.5): LAB.Deal => ({ date: '2027-01-10', club: squads.clubs[0].id, lv: 1, p: 'x', g: 'F', q, age: 27, imp: 0, ext: 0, season: 2028, now: 0, sal: 100_000, ratio, years: 2, n, final: 0, type: 1, why: n > 1 ? 'money' : null, over: 1, long: 0, ask: 1, auto: 0, noSlot: 0, all: n, seen: null });
     const data = [0, 1, 2, 3].map((i) => ({ season: 2026 + i, clubs: squads.clubs.map((r, k) => ({ id: r.id, place: (k % 14) + 1 })), leagues: [], moves: [], squads: { ...squads, deals: [deal(1, 0.75), deal(2, 1), deal(3, 1.25), deal(2, 1)], world: { ...squads.world, reasons: { Budget: 3, 'kein Passender': 1 }, undecided: 1 } } }));
     const runs = [{ data }] as unknown as Parameters<typeof LAB.squadValues>[0];
     const v = LAB.squadValues(runs, 1);
@@ -157,5 +159,245 @@ describe('Messfühler Markt, Kader, Verein', () => {
     // jede Zielzeile der Schicht 5 hat einen Wert in der Auswertung
     const keys = new Set([...Object.keys(v), ...Object.keys(LAB.moneyValues([{ data: [{ season: 1, clubs: [], leagues: [], money: [] }] }] as never, 1))]);
     for (const t of LAB.T.filter((x) => x.key.startsWith('ks'))) expect(keys.has(t.key), t.key).toBe(true);
+  });
+});
+
+describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', () => {
+  type Runs = Parameters<typeof LAB.squadValues>[0];
+  const logged = <R>(f: () => R): R => { PROBE.on = true; PROBE.log = []; try { return f(); } finally { PROBE.on = false; PROBE.log = []; } };
+  const base = startWorld(2026), S = base.season, sept = { ...base, date: `${S}-09-01` };
+  const measured = () => { const c = LAB.squadCollector(base); c.step(base, sept); c.end(sept); return c.take(S); };
+  const first = measured(), ids = first.clubs.filter((r) => r.lv === 1).map((r) => r.id), A = ids[0];
+  type Row = LAB.SquadRow;
+  const deal = (d: Partial<LAB.Deal>): LAB.Deal => ({ date: `${S}-01-10`, club: A, lv: 1, p: 'x', g: 'F', q: 12.5, age: 27, imp: 0, ext: 0, season: S, now: 0, sal: 100_000, ratio: 1, years: 2, n: 1, final: 0, type: 1, why: null, over: 1, long: 0, ask: 1, auto: 0, noSlot: 0, all: 1, seen: null, ...d });
+  /** gestellte Saisons: `edit` ändert je Saison und Verein die Zeile, `more` die Saison */
+  const runsOf = (n: number, o: { edit?: (r: Row, i: number, k: number) => Row; deals?: (i: number) => LAB.Deal[]; world?: (i: number) => Partial<LAB.WorldRow>; money?: (i: number) => LAB.MoneyRow[]; extra?: (i: number) => object } = {}) => ({
+    data: Array.from({ length: n }, (_, i) => ({ season: S + i, clubs: first.clubs.map((r, k) => ({ id: r.id, place: (k % 14) + 1 })), leagues: [], moves: [], money: o.money?.(i) ?? [],
+      squads: { clubs: first.clubs.map((r, k) => (o.edit ? o.edit(structuredClone(r), i, k) : r)), deals: o.deals?.(i) ?? [], world: { ...first.world, ...o.world?.(i) } }, ...o.extra?.(i) })),
+  }) as unknown as Runs[number];
+  const empty = LAB.split({ items: {} }), money = (id: string, o: Partial<LAB.MoneyRow> = {}): LAB.MoneyRow => ({ id, lv: 1, useJul: null, useSep: [90, 100], strGap: 0, lowered: false, planEnd: 0, lower: 0, upper: 1, frameEnd: 1, plan: null, ist: empty, src: {}, start: 0, end: 10, revenue: 100, budget: 100, salaries: 50, off: 0, open: 0, ...o });
+  const world = (runs: Runs, t: string) => LAB.squadWorldRows(runs).find((r) => String(r[1]).startsWith(t))!;
+  /** ein Protokolleintrag an einem Tag */
+  const day = (w: World, date: string) => ({ ...w, date });
+
+  it('Fund 1: ein Vertrag aus dem Januar zählt am Spielerbudget der Saison, für die er gilt', () => {
+    const edit = (r: Row, i: number): Row => (r.id === A ? { ...r, sep: { ...r.sep!, players: i === 2 ? 1_000_000 : 100_000_000 } } : { ...r, sep: { ...r.sep!, players: 1e9 } });
+    const deals = (i: number) => (i === 1 ? Array.from({ length: 20 }, () => deal({ season: S + 2, sal: 600_000 })) : []);
+    expect(LAB.squadValues([runsOf(4, { edit, deals })], 1).ksTopDeal).toBeCloseTo(60, 5);
+    // ein Vertrag für eine Saison nach dem Lauf hat kein Budget
+    expect(LAB.squadValues([runsOf(3, { edit, deals: () => [deal({ season: S + 9, sal: 9e9 })] })], 1).ksTopDeal).toBeNaN();
+  });
+
+  it('Fund 2: im Mai gelten die Stärken der Liga, in der der Verein dann spielt', () => {
+    // Ein Verein der Liga 1 tauscht mit einem der Liga 2: Sein Bedarf kommt danach aus Liga 2
+    const club = base.clubs.find((x) => x.id === A)!, swap = base.clubs.find((x) => x.matchplan && levelOfClub(base, x.id) === 2)!;
+    const next = { ...base, clubs: base.clubs.map((x) => (x.id === A ? { ...x, leagueId: swap.leagueId } : x.id === swap.id ? { ...x, leagueId: club.leagueId } : x)) };
+    expect(LAB.needsIn(next)(A, 'prePlayoffs')).toBeLessThan(LAB.needsIn(base)(A, 'prePlayoffs') - 1);
+    // Der Fühler im Mai: Welt mit bekannten Absteigern gegen die Welt der nächsten Saison
+    const may = { ...base, date: `${S + 1}-05-20` }, plan = club.plan!, phase = (n: 1 | 2) => ({ ...may, clubs: may.clubs.map((x) => (x.id === A ? { ...x, plan: { ...plan, phase: n, season: S + 1, announced: 'prePlayoffs' as const } } : x)) }) as World;
+    const c = LAB.squadCollector(base);
+    c.step(phase(1), phase(2));
+    const after = { ...phase(2), season: S + 1, date: `${S + 1}-09-01` };
+    c.step({ ...after, date: `${S + 1}-08-31` }, after);
+    expect(c.take(S + 1).clubs.find((x) => x.id === A)!.may!.announcedNeed).toBe(LAB.needsIn(nextLeagueWorld(phase(2)))(A, 'prePlayoffs'));
+  });
+
+  it('Fund 3: wer nach der Saison die Ligen verlässt, behält eine Geldzeile vom letzten Spieltag', () => {
+    const w = aiSeason(), c = LAB.moneyCollector(), playing = w.clubs.filter((x) => x.matchplan), out = playing[0].id;
+    c.end(w);
+    const after = closed({ ...w, clubs: w.clubs.map((x) => (x.id === out ? { ...x, matchplan: null } : x)) });
+    const rows = c.closed(after, w.season), r = rows.find((x) => x.id === out)!, full = closed(w).clubs.find((x) => x.id === out)!.finances.history[0];
+    expect(rows).toHaveLength(playing.length);
+    expect(rows.filter((x) => x.open).map((x) => x.id)).toEqual([out]);
+    expect(r.end).toBe(full.balance);
+    expect(sum(r.ist)).toBeCloseTo(sum(full.items), 0);
+    expect(r.revenue).toBeGreaterThan(0);
+  });
+
+  it('Fund 4, Entscheidung 1: Kadergeld, das woanders landet, zählt ohne die nach Lage gewollten Anteile und nicht doppelt', () => {
+    const c = LAB.squadCollector(base);
+    logged(() => {
+      const say = (option: string, value: number, want: number, rest: number) => PROBE.log.push({ kind: 'surplus', club: A, option, chosen: true, value, data: { season: S, want, rest, gross: 2 } });
+      say('Mai', 200, 1000, 300); say('August', 0, 400, 100); // Mai: 800 fehlen, 300 bleiben für den Sommer; August: 300 umgebucht, 100 aufs Konto
+      c.step(base, sept);
+    });
+    const r = c.take(S).clubs.find((x) => x.id === A)!;
+    expect(r.moved).toEqual({ out: (500 + 300) / 2, kept: 50 });
+    const rich = [{ ...r, sep: { ...r.sep!, players: 9600 } }];
+    expect(LAB.movedShare(rich)).toBeCloseTo((100 * 450) / 10_000, 5);
+    const v = LAB.squadMeasures([runsOf(3, { edit: (x) => ({ ...x, moved: x.id === A ? { out: x.sep!.players, kept: 0 } : { out: 0, kept: 0 } }), money: () => ids.map((id, k) => money(id, { revenue: 1000 - k })) })], 1);
+    expect(v.v.ksMoved).toBeGreaterThan(5);
+    expect(v.n.ksMoved).toBe(4);
+  });
+
+  it('Fund 5, Entscheidung 2: gemeinsames Wachstum steht als eigene Zeile da, ohne Ziel', () => {
+    const run = runsOf(12, { money: (i) => ids.map((id) => money(id, { revenue: 100 * (1 + Math.max(0, i - 2) / 15), useSep: [90, 100 * (1 + Math.max(0, i - 2) / 15)] })) });
+    const v = LAB.moneyValues([run], 1);
+    expect(v.kmIncomeGrow).toBeCloseTo(60, 5);
+    expect(v.kmPlayersGrow).toBeCloseTo(60, 5);
+    expect(v.kmUseSep).toBeLessThan(90);
+    expect(LAB.T.find((t) => t.key === 'kmIncomeGrow')!.free).toBe(true);
+  });
+
+  it('Fund 6: ein Fehlbetrag im Plan bleibt negativ und hat eine eigene Zeile', () => {
+    const w = { ...base, clubs: base.clubs.map((x) => (x.id === A ? { ...x, plan: { ...x.plan!, spare: -92_000 } } : x)) }, c = LAB.squadCollector(w);
+    c.step(w, day(w, `${S}-09-01`));
+    expect(c.take(S).clubs.find((x) => x.id === A)!.sep!.rest).toBe(-92_000);
+    const v = LAB.squadValues([runsOf(3, { edit: (r, _i, k) => ({ ...r, sep: { ...r.sep!, players: 1000, rest: k % 2 ? -500 : 100 } }) })], 1);
+    expect(v.ksShort).toBeCloseTo(50, 0);
+    expect(v.ksRest).toBeCloseTo(5, 0); // der Fehlbetrag kürzt das übrige Geld der anderen nicht
+  });
+
+  it('Fund 7: das endgültige Ziel wird mit dem im Mai verkündeten verglichen', () => {
+    const v = LAB.squadValues([runsOf(3, { edit: (r) => ({ ...r, announced: 4, goal: 3, final: 3 }) })], 1);
+    expect(v.ksGoalDown).toBe(100);
+  });
+
+  it('Fund 8: ein Platz zählt einmal, mit dem letzten Grund; die Wochen stehen daneben', () => {
+    const c = LAB.squadCollector(base);
+    logged(() => {
+      let w = day(base, `${S}-08-31`);
+      ['kein Passender', 'kein Passender', 'kein Passender', 'Budget'].forEach((reason, i) => { PROBE.log.push({ kind: 'slot', club: A, option: 'F1', chosen: false, reason, slot: 'F1-0', data: { season: S } }); const next = day(base, `${S}-09-0${i + 1}`); c.step(w, next); w = next; });
+      PROBE.log.push({ kind: 'slot', club: A, option: 'F2', chosen: false, reason: 'kein Passender', slot: 'F2-0', data: { season: S + 1 } }); c.step(w, day(base, `${S}-09-05`));
+    });
+    const x = c.take(S).world;
+    expect(x.reasons).toEqual({ Budget: 1 });
+    expect([x.slots, x.waits]).toEqual([1, 4]);
+  });
+
+  it('Fund 9, Entscheidung 4: Gründe gelten je Abgang; nach Wechselschluss und in der Sparstufe zählt er nicht in die Quote', () => {
+    const clubs = base.clubs.filter((x) => ids.includes(x.id)), [B, C] = [ids[1], ids[2]], deadline = base.competitions.find((x) => x.leagueId === clubs[0].leagueId)?.transferDeadline ?? `${S + 1}-01-15`;
+    const lost = (date: string, group: 'F' | 'D' | 'G') => ({ date, group, q: 120, cost: 1 }), x1 = lost(`${S}-10-05`, 'F'), x2 = lost(`${S}-10-06`, 'D'), x3 = lost(`${S + 1}-02-10`, 'F');
+    const w = { ...base, clubs: base.clubs.map((x) => (x.id === A ? { ...x, lead: { ...x.lead!, stage: 0, left: [x1, x2] } } : x.id === B ? { ...x, lead: { ...x.lead!, stage: 1, left: [x1] } } : x.id === C ? { ...x, lead: { ...x.lead!, stage: 0, left: [x3] } } : x)) } as World;
+    expect(deadline < x3.date).toBe(true);
+    const c = LAB.squadCollector(w);
+    c.step(w, day(w, `${S}-09-01`));
+    logged(() => { PROBE.log.push({ kind: 'offer', club: A, option: 'Ersatz Abgang', chosen: false, reason: 'kein Passender', slot: `${x1.date}|F|120` }); c.step(day(w, `${S}-10-11`), day(w, `${S}-10-12`)); });
+    c.end(day(w, `${S + 1}-04-01`));
+    const rows = c.take(S).clubs, left = (id: string) => rows.find((r) => r.id === id)!.left;
+    expect(left(A)).toEqual({ 'kein Passender': 1, 'kein Versuch': 1 });
+    expect(left(B)).toEqual({ Sparstufe: 1 });
+    expect(left(C)).toEqual({ 'nach Wechselschluss': 1 });
+    const m = LAB.squadMeasures([runsOf(3, { edit: (r) => ({ ...r, left: { ersetzt: 4, 'kein Versuch': 1, Sparstufe: 5, 'nach Wechselschluss': 5, 'kein Passender': 5 } }) })], 1);
+    expect(m.v.ksReplace).toBeCloseTo(80, 5);
+    expect(m.n.ksReplace).toBe(2 * 14 * 5);
+  });
+
+  it('Fund 10: nur Gebote für die neue Saison zählen, der Platz gilt am Tag des Gebots', () => {
+    const v = LAB.squadMeasures([runsOf(3, { edit: (r) => ({ ...r, nov: { low: [2, 1], rest: [4, 4] } }) })], 1);
+    expect(v.v.ksThreat).toBeCloseTo(0.5, 5);
+    expect(v.n.ksThreat).toBe(2 * 14 * 2);
+    const w0 = human60(), w = { ...w0, competitions: w0.competitions.map((x) => ({ ...x, finalStandings: null })) } as World, club = w.clubs.find((x) => x.matchplan && x.controller.type === 'ai')!, p = w.players.find((x) => !x.contract && !x.youth)!, c = LAB.squadCollector(w), d = `${w.season}-12-06`;
+    c.step(day(w, `${w.season}-08-31`), day(w, `${w.season}-09-01`));
+    const bid = (season: number) => PROBE.log.push({ kind: 'offer', club: club.id, option: 'Neuzugang', chosen: true, ref: p.id, data: { season } });
+    logged(() => { bid(w.season); c.step(day(w, d), day(w, d)); bid(w.season + 1); PROBE.log.push({ kind: 'deal', club: club.id, option: 'Neuzugang', chosen: true, ref: p.id, value: 1, cost: 1000, data: { season: w.season + 1, years: 1, bidders: 1, all: 2 } }); c.step(day(w, d), day(w, d)); });
+    const nov = c.take(w.season).clubs.find((r) => r.id === club.id)!.nov;
+    expect([nov.low[0] + nov.rest[0], nov.low[1] + nov.rest[1]]).toEqual([1, 1]);
+  });
+
+  it('Fund 11 und 12: Preis und Budget vom selben September, auch für Verteidiger, Torhüter und Ausländer', () => {
+    const at = (k: number) => Object.fromEntries(Object.keys(LAB.PRICE_GROUPS).map((f) => [f, LAB.PRICE_POINTS.map(() => (f === 'D:i:b' ? 100 : 100 * k))]));
+    // Budget und Stürmerpreis verdoppeln sich von Saison 3 bis zuletzt; der September jeder Saison steht in den Daten der Saison davor
+    const grow = (i: number) => (i <= 2 ? 1 : i === 3 ? 1.5 : i === 4 ? 2 : 9);
+    const run = runsOf(5, { edit: (r, i) => ({ ...r, sep: { ...r.sep!, players: 1000 * grow(i) } }), deals: () => ['F', 'D', 'G'].flatMap((g) => [deal({ g: g as 'F', q: 11 }), ...(g === 'F' ? [deal({ q: 11, imp: 1 })] : [])]), extra: (i) => ({ market: { months: [{ m: `${S + i + 1}-09`, base: at(grow(i + 1)) }], deals: [], budget: {}, gone: {} } }) });
+    const v = LAB.squadValues([run], 1);
+    expect(v.ksPrice11).toBeCloseTo(1, 5);
+    expect(v.ksPrice11D).toBeCloseTo(0.5, 5);
+    expect(v.ksPrice11G).toBeCloseTo(1, 5);
+    expect(v.ksPrice11A).toBeCloseTo(1, 5);
+    expect(v.ksPrice13).toBeNaN(); // in der Liga nicht gehandelt
+  });
+
+  it('Fund 13: ohne geprüfte Fälle gibt es kein Urteil über eine feste Regel', () => {
+    const none = [runsOf(3, { edit: (r) => ({ ...r, may: null, tooMany: 0, release: { n: 0, gain: 0, fee: 0 } }), deals: () => [deal({ long: null })] })];
+    for (const t of ['Zuteilung am Saisonwechsel über', 'Mehrjahresverträge über', 'Planziel mehr als', 'Vereine mit mehr Spielern']) expect(world(none, t)[6], t).toBe('keine Daten');
+    const some = [runsOf(3, { edit: (r) => ({ ...r, tooMany: 0, release: { n: 1, gain: 1, fee: 0 } }), deals: () => [deal({ long: 0 }), deal({ long: 1 })] })];
+    expect(world(some, 'Vereine mit mehr Spielern').slice(6, 9)).toEqual(['grün', 'K48; nur nach einem Austausch', 2 * first.clubs.length]);
+    expect(world(some, 'Mehrjahresverträge über').slice(4, 9)).toMatchObject([2, '0 Verstöße', 'rot', 'K32 f', 4]);
+  });
+
+  it('Fund 14: Zuteilung ohne offenen Platz und Notfall-Nachwuchs zählen eigens', () => {
+    const runs = [runsOf(3, { deals: () => [deal({ auto: 1, over: null, noSlot: 1 }), deal({ auto: 1, over: 0.9 })], world: () => ({ in: { 'Notfall-Nachwuchs': 3 } }) })], n = first.clubs.length;
+    expect(world(runs, 'Zuteilung am Saisonwechsel über')[8]).toBe(2);
+    expect(world(runs, 'Zugeteilt ohne offenen Platz')[4]).toBeCloseTo(1 / n, 5);
+    expect(world(runs, 'Notfall-Nachwuchs')[4]).toBeCloseTo(3 / n, 5);
+  });
+
+  it('Fund 15, N1: Abschluss kennt auch ausgestiegene Bieter und den Blick des Käufers', () => {
+    const w0 = human60(), cs = w0.clubs.filter((x) => x.matchplan && x.controller.type === 'ai');
+    const p = w0.players.find((x) => !x.contract && !x.nextContract && !x.youth && !x.tryout && x.position !== 'G' && x.nationalities[0] === 'DE')!, c = LAB.squadCollector(w0);
+    const offer = (club: Club, status: 'open' | 'withdrawn') => ({ id: `o-${club.id}`, playerId: p.id, clubId: club.id, terms: { ...standardTerms(w0, p, club, 1), years: 1 }, forSeason: w0.season, date: w0.date, status, raises: 0 });
+    const mine = offer(cs[0], 'open'), open = { ...w0, market: { ...w0.market, offers: [...w0.market.offers, mine, offer(cs[1], 'withdrawn')] } };
+    const d = logged(() => { c.step(open, sign(open, mine)); return c.take(w0.season).deals[0]; });
+    expect([d.n, d.all]).toEqual([1, 2]);
+    expect(d.seen).toBeCloseTo((aiPerceived(open, cs[0].id, p) - overall(p)) / 10, 1);
+  });
+
+  it('Fund 16, Entscheidung 5: K51 hat kein Ziel, Abgänge ohne Angebot stehen daneben', () => {
+    expect(LAB.T.find((t) => t.key === 'ksDeal')!.free).toBe(true);
+    const runs = [runsOf(3, { extra: () => ({ market: { months: [], deals: [], budget: {}, gone: { 9: 4, 11: 2 } } }) })];
+    expect(world(runs, 'Abgänge ohne Angebot').slice(4, 7)).toEqual([6, 'ohne Ziel', 'Info']);
+  });
+
+  it('Fund 17: Ausbau nach Kürzung zählt wie Kürzung nach Ausbau', () => {
+    const run = (academy: number[], cut: number[]) => runsOf(academy.length, { edit: (r, i) => ({ ...r, academy: r.id === A ? academy[i] : 0.5, youthCut: r.id === A ? cut[i] : 0 }) });
+    expect(LAB.youthFlips(run([0.5, 0.6, 0.4], [0, 0, 1]), 1)).toBe(1);
+    expect(LAB.youthFlips(run([0.5, 0.3, 0.5], [0, 1, 0]), 1)).toBe(1);
+    expect(LAB.youthFlips(run([0.5, 0.3, 0.3, 0.3, 0.5], [0, 1, 0, 0, 0]), 1)).toBe(0);
+  });
+
+  it('kleinere Punkte: belegte Plätze ohne offene Gebote, Steigung je Saison, Mäzene ohne Zuschuss, gemessenes Vertrauen, Förderspieler, dauerhaftes Geld vom Gebot', () => {
+    const slots = base.clubs.find((x) => x.id === A)!.plan!.slots, free = slots.findIndex((s) => !s.playerId), stranger = base.players.find((p) => !p.contract)!;
+    const at = free >= 0 ? free : 0;
+    const w = { ...base, clubs: base.clubs.map((x) => (x.id === A ? { ...x, plan: { ...x.plan!, slots: slots.map((s, i) => (i === at ? { ...s, playerId: stranger.id } : s)) } } : x)) }, c = LAB.squadCollector(w);
+    const own = w.players.find((p) => contractedTo(p, A) && !p.youth)!, lent = { ...w, players: w.players.map((p) => (p.id === own.id ? { ...p, loan: { clubId: ids[1], since: w.date } } : p)) } as World;
+    logged(() => { PROBE.log.push({ kind: 'trust', club: A, option: 'title', chosen: true, value: -2 }); c.step(lent, day(lent, `${S}-09-01`)); });
+    const r = c.take(S).clubs.find((x) => x.id === A)!, before = first.clubs.find((x) => x.id === A)!;
+    expect(r.sep!.slots).toBe(before.sep!.slots - (free >= 0 ? 0 : 1));
+    expect([r.squad!.n, r.squad!.loaned]).toEqual([before.squad!.n - 1, 1]);
+    expect(r.trust).toBe(2);
+    // A6: Budgets wachsen 10 % je Jahr, die Stärke hängt nur am Rang – die Steigung bleibt
+    const slope = (g: number) => LAB.squadValues([runsOf(6, { edit: (x, i, k) => ({ ...x, strength: 10 + Math.log(1 + k), sep: { ...x.sep!, players: 1000 * (1 + k) * g ** i } }) })], 1).ksBuys;
+    expect(slope(1.1)).toBeCloseTo(Math.log(1.15), 5);
+    expect(slope(1.1)).toBeCloseTo(slope(1), 5);
+    // K18: ein Mäzenverein mit Zuschuss zählt nicht
+    const patrons = (subsidy: number) => LAB.squadMeasures([runsOf(3, { edit: (x) => ({ ...x, patron: 1 as const, months: { n: 10, ge1: 0, ge2: 5 } }), money: () => ids.map((id) => money(id, { src: { subsidy } })) })], 1).n.ksPatron;
+    expect([patrons(0), patrons(1000)]).toEqual([28, 0]);
+    // K32 f: Der Plan sank zwischen Gebot und Unterschrift
+    const signed = { ...own, contract: { ...own.contract!, untilSeason: S + 2 } }, with1 = (oneYear: number) => ({ ...base, players: base.players.map((p) => (p.id === own.id ? signed : p)), clubs: base.clubs.map((x) => (x.id === A ? { ...x, plan: { ...x.plan!, players: 100_000_000, oneYear } } : x)) }) as World;
+    const long = (bidAt: number) => logged(() => { const k = LAB.squadCollector(base), a = with1(bidAt), b = with1(99_999_999); PROBE.log.push({ kind: 'offer', club: A, option: 'Neuzugang', chosen: true, ref: own.id, data: { season: S } }); k.step(a, a); PROBE.log.push({ kind: 'deal', club: A, option: 'Neuzugang', chosen: true, ref: own.id, value: 1, cost: 1, data: { season: S, years: 3, bidders: 1, all: 1 } }); k.step(b, b); return k.take(S).deals[0].long; });
+    expect([long(0), long(99_999_999)]).toEqual([0, 1]);
+  });
+
+  it('Entscheidung 3 und Fallzahl: Mittel im Band reicht nicht, wenn die Welten auseinanderliegen; unter 20 Fällen keine Ampel', () => {
+    const run = (last: number) => runsOf(3, { world: (i) => ({ bands: { '9–10': i === 2 ? last : 100 } }) });
+    expect(world([run(160), run(60), run(80)], 'Spieler der Stärke 9–10').slice(4, 10)).toMatchObject([1, '0.9 bis 1.1', 'gelb', 'K4', null, 1.6]);
+    expect(world([run(105), run(100), run(95), run(80)], 'Spieler der Stärke 9–10')[6]).toBe('grün');
+    expect(LAB.judge(50, 0, 100, 1, { n: 19 })).toBe('zu wenige Fälle');
+    expect(LAB.judge(50, 0, 100, 1, { n: 20 })).toBe('grün');
+    expect(LAB.judge(NaN, 0, 100, 1)).toBe('keine Daten');
+    for (const k of LAB.PER_WORLD) expect(LAB.T.some((t) => t.key === k), k).toBe(true);
+    const rows = LAB.stufe1([runsOf(3, { extra: (i) => ({ leagues: [1, 2, 3].map((lv) => ({ lv, games: 1, teams: 14, pairs: [], champions: [`c${i % 3}`] })), events: [], priceIndex: {}, faStart: {} }) })]).ziele, head = rows[0];
+    expect(head.slice(8)).toEqual(['faelle', 'schlechteste_welt']);
+    expect(rows.find((r) => r[1] === 'Neuzugänge je Verein und Sommer')![8]).toBe(28);
+  });
+
+  it('N2, N4, N5: Höchstbetrag des Mäzens, Ausländer über dem Limit, Bestand nach Position, Herkunft und Alter', () => {
+    const c = LAB.squadCollector(base), p = base.players.find((x) => contractedTo(x, A))!;
+    logged(() => { PROBE.log.push({ kind: 'importCut', club: A, option: 'F', chosen: true, value: 120, ref: p.id }); c.step(base, sept); });
+    const s = c.take(S), r = s.clubs.find((x) => x.id === A)!;
+    expect(r.importCut).toEqual([1, toDisplay1(120)]);
+    const n = Object.values(s.world.bands).reduce((a, b) => a + b, 0), k = s.world.stock;
+    for (const keys of [LAB.STOCK.slice(0, 3), LAB.STOCK.slice(3, 5), LAB.STOCK.slice(5)]) expect(keys.reduce((t, x) => t + k[x], 0)).toBe(n);
+    for (const x of s.clubs) expect(x.sep!.backerMax > 0).toBe(x.patron === 1);
+  });
+
+  it('beide Berichte lassen sich aus gestellten Saisons bauen und nennen Fallzahl und Vereine ohne Bilanz', () => {
+    const run = runsOf(4, { money: () => ids.map((id, k) => money(id, { open: k ? 0 : 1, plan: empty })), extra: (i) => ({ leagues: [1, 2, 3].map((lv) => ({ lv, games: 1, teams: 14, pairs: [], champions: [`c${i % 3}`] })), events: [], priceIndex: {}, faStart: { ge11: i, ge9: i }, market: { months: [], deals: [], budget: {}, gone: { 9: 1 } } }) });
+    const stands = [{ key: 'Test', runs: [run] }], a = moneyReport(stands)!.join('\n'), b = squadReport(stands)!.join('\n');
+    expect(a).toContain('gemessen am letzten Spieltag: 4 Vereinssaisons');
+    expect(b).toContain('Kadergeld der vier Reichsten');
+    expect(b).toMatch(/\d+ Fälle\)/);
+    expect(a + b).not.toMatch(/NaN|undefined|Infinity/);
   });
 });

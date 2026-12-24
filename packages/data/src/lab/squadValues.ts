@@ -5,7 +5,8 @@
 import { CONFIG } from '@ehm/core';
 import type { Run, Season } from './analyse.ts';
 import { PRICE_POINTS, priceCurves } from './k22.ts';
-import { quantile, rowsOf, type MoneyRow } from './money.ts';
+import { quantile, richAndMiddle, rowsOf, type MoneyRow } from './money.ts';
+import { FEW_CASES, judge, worstWorld, type Measures } from './verdict.ts';
 import type { Deal, SquadRow, Tally } from './squads.ts';
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : NaN);
@@ -35,103 +36,139 @@ export function rankGaps(s: Season, lv: number): { row: SquadRow; gap: number }[
   return out;
 }
 
-/** Ausbau und Kürzung des Nachwuchses beim selben Verein binnen zwei Jahren: Zahl der Fälle */
-function youthFlips(r: Run, lv: number): number {
+/** Ausbau und Kürzung des Nachwuchses beim selben Verein binnen zwei Jahren, in beiden Richtungen: Zahl der Fälle (K42 a) */
+export function youthFlips(r: Run, lv: number): number {
   let n = 0;
-  r.data.forEach((s, i) => { if (!i) return; for (const c of squadRows(s, lv)) {
-    if (!(c.youthCut > 0)) continue;
-    for (const k of [1, 2]) { const a = r.data[i - k]?.squads?.clubs.find((x) => x.id === c.id), b = r.data[i - k + 1]?.squads?.clubs.find((x) => x.id === c.id); if (a?.academy != null && b?.academy != null && b.academy > a.academy + 0.02) { n++; break; } }
+  r.data.forEach((s, i) => { if (i) for (const c of squadRows(s, lv)) {
+    const at = (k: number) => r.data[k]?.squads?.clubs.find((x) => x.id === c.id), up = (k: number) => { const a = at(k - 1)?.academy, b = at(k)?.academy; return a != null && b != null && b > a + 0.02; }, cut = (k: number) => (at(k)?.youthCut ?? 0) > 0;
+    if ((cut(i) && (up(i - 1) || up(i))) || (up(i) && (cut(i - 1) || cut(i - 2)))) n++;
   } });
   return n;
 }
 
+/** Spielergruppen der Preiszeilen A20 (Schlüsselzusatz): deutsche Stürmer, Verteidiger, Torhüter, ausländische Stürmer */
+const PRICE_ROWS: Record<string, { f: string; is: (d: Deal) => boolean }> = {
+  '': { f: 'F:i:b', is: (d) => d.g === 'F' && !d.imp }, D: { f: 'D:i:b', is: (d) => d.g === 'D' && !d.imp }, G: { f: 'G:i:b', is: (d) => d.g === 'G' && !d.imp }, A: { f: 'F:a:b', is: (d) => d.g === 'F' && !!d.imp },
+};
+/** Abgänge in der Saison: in der Quote (A13) und außerhalb (Entscheidung 4: Verein durfte nicht mehr bzw. nicht suchen, oder niemand Passendes war da) */
+export const LEFT_COUNT = ['ersetzt', 'zu teuer', 'abgelehnt', 'kein Versuch'], LEFT_OUT = ['kein Passender', 'nach Wechselschluss', 'Sparstufe'];
+/** Kadergeld, das mangels Spielern nicht im Kader landet, in % des Kadergelds vor der Umbuchung (Entscheidung 1) */
+export const movedShare = (rows: SquadRow[]): number => { const x = rows.filter((r) => r.sep); return pct(sum(x, (r) => r.moved.out + r.moved.kept), sum(x, (r) => r.sep!.players + r.moved.out)); };
+/** Vereinszeilen der vier Reichsten einer Saison */
+export const richSquads = (s: Season, lv: number): SquadRow[] => { const ids = new Set(richAndMiddle(rowsOf(s, lv)).rich.map((m) => m.id)); return squadRows(s, lv).filter((r) => ids.has(r.id)); };
+
 /** Zielwerte `ks…` einer Ligaebene; ohne Messfühler leer */
-export function squadValues(runs: Run[], lv: number): Record<string, number> {
+export const squadValues = (runs: Run[], lv: number): Record<string, number> => squadMeasures(runs, lv).v;
+/** dazu die Fallzahl jeder Quote */
+export function squadMeasures(runs: Run[], lv: number): Measures {
   const seasons = runs.flatMap(counted).filter((s) => squadRows(s, lv).length), rows = seasons.flatMap((s) => squadRows(s, lv));
-  if (!rows.length) return {};
+  if (!rows.length) return { v: {}, n: {} };
   const late = runs.flatMap(later), deals = seasons.flatMap((s) => dealsOf(s, lv)), lateDeals = late.flatMap((s) => dealsOf(s, lv));
   const has = <K extends keyof SquadRow>(k: K) => rows.filter((r) => r[k] !== null) as (SquadRow & { [P in K]: NonNullable<SquadRow[P]> })[];
   const money = new Map<string, MoneyRow>(runs.flatMap((r, i) => counted(r).flatMap((s) => rowsOf(s, lv).map((m) => [`${i}|${s.season}|${m.id}`, m] as const))));
   const joined = runs.flatMap((r, i) => counted(r).flatMap((s) => squadRows(s, lv).flatMap((c) => { const m = money.get(`${i}|${s.season}|${c.id}`); return m ? [{ c, m }] : []; })));
-  const left = mergeTally(rows.map((r) => r.left)), gone = ['ersetzt', 'zu teuer', 'abgelehnt', 'kein Versuch'].reduce((t, k) => t + (left[k] ?? 0), 0);
+  const left = mergeTally(rows.map((r) => r.left)), gone = sum(LEFT_COUNT, (k) => left[k] ?? 0);
   const down = rows.filter((r) => r.prev && r.prev < lv && r.sep), up = rows.filter((r) => r.prev > lv && r.sep);
-  const move = (xs: SquadRow[]) => mean(xs.filter((r) => r.may && r.sep!.players > 0).map((r) => r.may!.players / r.sep!.players));
-  const gaps = seasons.flatMap((s) => rankGaps(s, lv)), styles = [...new Set(rows.map((r) => r.style))];
-  // Absicherung: Abschlüsse je Gebot der letzten drei gegen den Rest (Platz am Saisonende)
-  const conv = (xs: SquadRow[]) => sum(xs, (r) => r.nov[1]) / Math.max(1, sum(xs, (r) => r.nov[0]));
-  const last = seasons.flatMap((s) => { const n = (lid: string) => squadRows(s, lv).filter((r) => r.lid === lid).length; return squadRows(s, lv).map((r) => ({ r, bottom: (placeOf(s, r.id) ?? 0) > n(r.lid) - 3 })); });
+  const moving = (xs: SquadRow[]) => xs.filter((r) => r.may && r.sep!.players > 0), move = (xs: SquadRow[]) => mean(moving(xs).map((r) => r.may!.players / r.sep!.players));
+  // Vereinstypen mit genug Fällen; der Typ „Aufsteiger“ kommt anfangs kaum vor
+  const gaps = seasons.flatMap((s) => rankGaps(s, lv)), styles = [...new Set(gaps.map((g) => g.row.style))].map((k) => gaps.filter((g) => g.row.style === k).map((g) => g.gap)).filter((x) => x.length >= FEW_CASES);
+  const bids = (k: 'low' | 'rest', i: 0 | 1) => sum(rows, (r) => r.nov[k][i]), conv = (k: 'low' | 'rest') => (bids(k, 0) ? bids(k, 1) / bids(k, 0) : NaN);
   const months = (xs: SquadRow[]) => pct(sum(xs, (r) => r.months.ge2), sum(xs, (r) => r.months.n));
-  const patrons = rows.filter((r) => r.patron), others = rows.filter((r) => !r.patron);
-  // Preisänderung gegen Budgetänderung von Saison 3 bis zur letzten (E7); nur Stärken, die in der Liga gehandelt werden
-  const price = (q: number): number => {
-    if (share(deals, (d) => Math.abs(d.q - q) <= 0.75) < 5) return NaN;
+  // K18: Mäzenvereine in Saisons ohne Zuschuss gegen Vereine ohne Mäzen
+  const patrons = joined.filter((x) => x.c.patron && !(x.m.src.subsidy > 0)).map((x) => x.c), others = rows.filter((r) => !r.patron);
+  // A20: Preis gegen Spielerbudget, beide vom selben September, Saison 3 bis zur letzten (E7); nur Stärken und Gruppen, die in der Liga gehandelt werden
+  const price = (q: number, g: string): number => {
+    const { f, is } = PRICE_ROWS[g];
+    if (share(deals, (d) => is(d) && Math.abs(d.q - q) <= 0.75) < 2) return NaN;
     return mean(runs.flatMap((r) => {
-      const a = r.data[2], b = r.data.at(-1)!, at = (s: Season | undefined) => s?.market?.months.find((m) => m.m.endsWith('-09'))?.base['F:i:b'][PRICE_POINTS.indexOf(q)];
-      const p0 = at(a), p1 = at(b), b0 = a?.market?.budget[lv], b1 = b.market?.budget[lv];
-      return r.data.length > 3 && p0 && p1 && b0 && b1 ? [p1 / p0 / (b1 / b0)] : [];
+      const at = (s: Season | undefined) => { const p = s && r.data.flatMap((x) => x.market?.months ?? []).find((m) => m.m === `${s.season}-09`)?.base[f][PRICE_POINTS.indexOf(q)], b = s ? squadRows(s, lv).filter((x) => x.sep).map((x) => x.sep!.players) : []; return p && b.length ? p / mean(b) : NaN; };
+      const ch = r.data.length > 3 ? at(r.data.at(-1)) / at(r.data[2]) : NaN;
+      return Number.isFinite(ch) ? [ch] : [];
     }));
   };
-  const topDeal = seasons.flatMap((s) => dealsOf(s, lv).flatMap((d) => { const c = squadRows(s, lv).find((x) => x.id === d.club); return d.season === s.season && c?.sep ? [(100 * d.sal) / Math.max(1, c.sep.players)] : []; }));
+  // K32 e: jeder Vertrag am Spielerbudget der Saison, für die er gilt – die meisten entstehen von November bis Juli für die nächste
+  const topDeal = runs.flatMap((r) => counted(r).flatMap((s) => { const own = new Map(squadRows(s, lv).map((c) => [c.id, c])); return r.data.flatMap((x) => dealsOf(x)).filter((d) => d.season === s.season).flatMap((d) => { const c = own.get(d.club); return c?.sep ? [(100 * d.sal) / Math.max(1, c.sep.players)] : []; }); }));
   const windows = runs.flatMap((r) => { const cs = counted(r); return Array.from({ length: Math.max(0, cs.length - 9) }, (_, i) => new Set(cs.slice(i, i + 10).flatMap((s) => s.leagues.find((l) => l.lv === lv)?.champions ?? [])).size); });
-  const strong = lateDeals.filter((d) => d.q >= 12);
-  const squads = has('squad'), sep = has('sep');
-  return {
+  // A6: Steigung je Welt und Saison, sonst mischt das Wachstum der Budgets mit
+  const slopes = seasons.map((s) => slope(squadRows(s, lv).filter((r) => r.strength !== null && r.sep && r.sep.players > 0).map((r) => [Math.log(r.sep!.players), r.strength!]))).filter(Number.isFinite);
+  const strong = lateDeals.filter((d) => d.q >= 12), squads = has('squad'), sep = has('sep'), promised = rows.filter((r) => r.final !== null && r.announced !== null), trust = has('trust'), planned = deals.filter((d) => d.over !== null);
+  const seen = deals.filter((d) => d.seen !== null), swaps = sum(rows, (r) => r.release.n), wanted = sum(rows, (r) => Math.max(r.release.n, r.may?.swaps ?? 0)), core = has('core'), rich = late.flatMap((s) => richSquads(s, lv)).filter((r) => r.sep);
+  const v: Record<string, number> = {
     ksRoster: mean(squads.map((r) => r.squad.n)), ksReplace: pct(left.ersetzt ?? 0, gone), ksNew: mean(squads.map((r) => r.squad.newcomers)),
-    ksBuys: slope(has('strength').filter((r) => r.sep && r.sep.players > 0).map((r) => [Math.log(r.sep!.players), r.strength])) * Math.log(1.15),
-    ksPrice9: price(9), ksPrice11: price(11), ksPrice13: price(13),
+    ksBuys: mean(slopes) * Math.log(1.15),
+    ...Object.fromEntries(Object.keys(PRICE_ROWS).flatMap((g) => [9, 11, 13].map((q) => [`ksPrice${q}${g}`, price(q, g)]))),
     ksRatio: quantile(deals.map((d) => d.ratio), 0.5), ksFloor: share(deals, (d) => d.ratio <= 0.8), ksDeal: mean(lateDeals.map((d) => d.ratio)),
-    ksSlots: pct(sum(sep, (r) => Math.min(25, r.sep.slots)), 25 * sep.length), ksCore: pct(sum(has('core'), (r) => r.core[0]), sum(has('core'), (r) => r.core[1])),
-    ksStyle: styles.length && gaps.length ? Math.max(...styles.map((k) => Math.abs(mean(gaps.filter((g) => g.row.style === k).map((g) => g.gap))))) : NaN,
+    ksSlots: pct(sum(sep, (r) => Math.min(25, r.sep.slots)), 25 * sep.length), ksCore: pct(sum(core, (r) => r.core[0]), sum(core, (r) => r.core[1])),
+    ksStyle: styles.length ? Math.max(...styles.map((x) => Math.abs(mean(x)))) : NaN,
     ksWeak: sum(rows, (r) => (r.sep && r.sep.strength < r.sep.survivalNeed - 0.05 ? 1 : 0)) / (rows.length / 14),
     ksSponsor: mean(has('sponsor').map((r) => r.sponsor)),
     ksBonus: sum(joined, (x) => x.c.upside ?? 0) / (sum(joined, (x) => x.m.src.sponsorBonus ?? 0) || NaN),
     ksPatron: patrons.length ? months(patrons) - months(others) : NaN,
-    ksSwapGain: sum(rows, (r) => r.release.gain) / (sum(rows, (r) => r.release.n) || NaN), ksSwapFee: pct(sum(joined, (x) => x.c.release.fee), -sum(joined, (x) => x.m.ist.players + x.m.ist.staff)),
-    ksSwapDone: pct(sum(rows, (r) => r.release.n), sum(rows, (r) => Math.max(r.release.n, r.may?.swaps ?? 0))),
+    ksSwapGain: sum(rows, (r) => r.release.gain) / (swaps || NaN), ksSwapFee: pct(sum(joined, (x) => x.c.release.fee), -sum(joined, (x) => x.m.ist.players + x.m.ist.staff)), ksSwapDone: pct(swaps, wanted),
     ksDownPay: share(down.filter((r) => r.may), (r) => r.may!.signed <= r.may!.players), ksDownSlots: mean(down.map((r) => r.sep!.slots)), ksDownStage: share(down, (r) => r.months.ge2 > 0),
-    ksThreat: conv(last.filter((x) => x.bottom).map((x) => x.r)) / (conv(last.filter((x) => !x.bottom).map((x) => x.r)) || NaN),
-    ksGoalDown: share(rows.filter((r) => r.final !== null && r.goal !== null), (r) => r.final! < r.goal!), ksTrust: mean(rows.map((r) => r.trust)), ksTrustBig: share(rows, (r) => r.trust >= 6),
-    ksOver: share(deals.filter((d) => d.over !== null), (d) => d.over! > 1.001), ksTopDeal: topDeal.length ? Math.max(...topDeal) : NaN,
+    ksThreat: conv('low') / (conv('rest') || NaN),
+    ksGoalDown: share(promised, (r) => r.final! < r.announced!), ksTrust: mean(trust.map((r) => r.trust)), ksTrustBig: share(trust, (r) => r.trust >= 6),
+    ksOver: share(planned, (d) => d.over! > 1.001), ksTopDeal: topDeal.length ? Math.max(...topDeal) : NaN,
     ksRequests: pct(sum(joined, (x) => x.c.requests), sum(joined, (x) => x.m.revenue)),
     ksMoveDown: move(down), ksMoveUp: move(up),
     ksDynasty: sum(rows, (r) => r.dynasty) / seasons.length, ksChamps: mean(windows),
-    ksBidders: share(strong, (d) => d.n >= 2), ksRest: pct(sum(sep, (r) => r.sep.rest), sum(sep, (r) => r.sep.players)),
+    ksBidders: share(strong, (d) => d.n >= 2), ksRest: pct(sum(sep, (r) => Math.max(0, r.sep.rest)), sum(sep, (r) => r.sep.players)), ksShort: share(sep, (r) => r.sep.rest < 0),
     ksFlip: sum(runs, (r) => youthFlips(r, lv)) / Math.max(1, sum(runs, (r) => r.data.length - 1)),
+    ksMoved: movedShare(rich), ksSeen: mean(seen.map((d) => d.seen!)),
   };
+  const n: Record<string, number> = {
+    ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksWeak: rows.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
+    ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
+    ksOver: planned.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: strong.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
+  };
+  return { v, n };
 }
 
+/** Bestand nach Position, Herkunft, Alter (N5) */
+export const STOCK = ['Stürmer', 'Verteidiger', 'Torhüter', 'Deutsche', 'Ausländer', 'bis 23', '24–30', 'ab 31'];
 type Out = (string | number | null)[];
 /** Zeilen für die ganze Welt; `exact` = feste Regel, jeder Verstoß ist rot */
 export function squadWorldRows(runs: Run[]): Out[] {
   const all = runs.flatMap((r) => r.data), seasons = runs.flatMap(counted).filter((s) => s.squads);
   if (!seasons.length) return [];
   const G = 'Kader und Markt (Welt)', out: Out[] = [], W = seasons.map((s) => s.squads!.world), rows = seasons.flatMap((s) => s.squads!.clubs), deals = seasons.flatMap((s) => s.squads!.deals);
-  const band = (label: string, unit: string, v: number, lo: number, hi: number, note = '') => {
-    const span = Math.max(0.05 * Math.abs(hi), (hi - lo) * 0.25), ok = v >= lo && v <= hi;
-    out.push([G, label, unit, 'alle Ligen', Number.isFinite(v) ? v : null, lo <= 0 ? `höchstens ${hi}` : hi >= 999 ? `mind. ${lo}` : `${lo} bis ${hi}`, !Number.isFinite(v) ? 'keine Daten' : ok ? 'grün' : v >= lo - span && v <= hi + span ? 'gelb' : 'rot', note]);
+  /** `n` = Fallzahl einer Quote, `worlds` = Wert je Welt bei Verlaufszeilen; `free` = ohne Ziel */
+  const band = (label: string, unit: string, v: number, lo: number, hi: number, note = '', o: { n?: number; worlds?: number[]; free?: boolean } = {}) => {
+    const span = Math.max(0.05 * Math.abs(hi), (hi - lo) * 0.25), worst = o.worlds && !o.free ? worstWorld(o.worlds, lo, hi) : null;
+    out.push([G, label, unit, 'alle Ligen', Number.isFinite(v) ? v : null, o.free ? 'ohne Ziel' : lo <= 0 ? `höchstens ${hi}` : hi >= 999 ? `mind. ${lo}` : `${lo} bis ${hi}`, o.free ? 'Info' : judge(v, lo, hi, span, o), note, o.n ?? null, worst]);
   };
-  const exact = (label: string, n: number, note = '') => out.push([G, label, 'Fälle', 'alle Ligen', n, '0 Verstöße', n ? 'rot' : 'grün', note]);
-  const broken = mergeTally(all.flatMap((s) => (s.squads ? [s.squads.world.ruleBreaks] : [])));
-  // K4: Bestand je Stärkeband, letzte gegen erste Saison
-  for (const k of ['7–8', '9–10', '11–12', 'ab 13']) band(`Spieler der Stärke ${k}: letzte ÷ erste Saison`, '', mean(runs.flatMap((r) => { const a = r.data[0]?.squads?.world.bands[k], b = r.data.at(-1)?.squads?.world.bands[k]; return a && b && r.data.length > 1 ? [b / a] : []; })), 0.9, 1.1, 'K4');
+  const free = (label: string, unit: string, v: number, note: string, n?: number) => band(label, unit, v, 0, 0, note, { n, free: true });
+  /** feste Regel: `n` Verstöße unter `checked` geprüften Fällen; ohne geprüfte Fälle kein Urteil */
+  const exact = (label: string, n: number, checked: number, note = '') => out.push([G, label, 'Fälle', 'alle Ligen', checked ? n : null, '0 Verstöße', !checked ? 'keine Daten' : n ? 'rot' : 'grün', note, checked, null]);
+  const worldsAll = all.flatMap((s) => (s.squads ? [s.squads.world] : [])), broken = mergeTally(worldsAll.map((w) => w.ruleBreaks)), rowsAll = all.flatMap((s) => s.squads?.clubs ?? []);
+  /** Bestand: letzte ÷ erste Saison, je Welt */
+  const stock = (f: 'bands' | 'stock', k: string) => runs.flatMap((r) => { const a = r.data[0]?.squads?.world[f][k], b = r.data.at(-1)?.squads?.world[f][k]; return a && b && r.data.length > 1 ? [b / a] : []; });
+  for (const k of ['7–8', '9–10', '11–12', 'ab 13']) { const x = stock('bands', k); band(`Spieler der Stärke ${k}: letzte ÷ erste Saison`, '', mean(x), 0.9, 1.1, 'K4', { worlds: x }); }
+  for (const k of STOCK) free(`Spieler, ${k}: letzte ÷ erste Saison`, '', mean(stock('stock', k)), 'K4, N5');
   band('Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer', '', mean(seasons.map((s) => s.moves.filter(([f, t, q, age]) => t > f && q >= 12.5 && age < 30).length)), 0, 1, 'A27, E9');
-  const exp = seasons.map((s) => s.squads!.world.expired).filter((x) => x[1]);
-  band('Gebote, die am 1. August verfallen', '%', pct(sum(exp, (x) => x[0]), sum(exp, (x) => x[1])), 0, 5, 'K31 b');
-  const signed = deals.filter((d) => !d.auto).length, open = sum(W, (w) => w.undecided);
-  band('Stichtage ohne Zusage', '%', pct(open, open + signed), 0, 10, 'K47 b; Grenze unsicher (E13)');
-  band('Vom Saisonwechsel zugeteilte Spieler je Verein', '', deals.filter((d) => d.auto).length / Math.max(1, rows.length), 0, 1, 'K31 d');
-  band('Torhüter: Wirkung je € gegen Stürmer, ab Saison 3', '×', goalieEdge(runs), 0, 1.5, 'A21, E8');
-  band('Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung', '×', groupDrift(runs), 1, 1.5, 'A18 c');
+  const exp = W.map((w) => w.expired).filter((x) => x[1]);
+  band('Gebote, die am 1. August verfallen', '%', pct(sum(exp, (x) => x[0]), sum(exp, (x) => x[1])), 0, 5, 'K31 b', { n: sum(exp, (x) => x[1]) });
+  const signed = deals.filter((d) => !d.auto).length, open = sum(W, (w) => w.undecided), auto = deals.filter((d) => d.auto);
+  band('Stichtage ohne Zusage', '%', pct(open, open + signed), 0, 10, 'K47 b; Grenze unsicher (E13)', { n: open + signed });
+  band('Vom Saisonwechsel zugeteilte Spieler je Verein', '', auto.length / Math.max(1, rows.length), 0, 1, 'K31 d', { n: rows.length });
+  free('Zugeteilt ohne offenen Platz im Plan, je Verein', '', auto.filter((d) => d.noSlot).length / Math.max(1, rows.length), 'K31 d', auto.length);
+  free('Notfall-Nachwuchs am Saisonwechsel, je Verein', '', sum(W, (w) => w.in['Notfall-Nachwuchs'] ?? 0) / Math.max(1, rows.length), 'K31 d; niemand Bezahlbares da', rows.length);
+  // K51: Wer ohne Angebot geht, senkt den Basispreis (L5), steht aber in keinem Abschluss
+  const none = sum(seasons, (s) => sum(Object.values(s.market?.gone ?? {}), (x) => x));
+  free('Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison', '', none / seasons.length, 'K51', none);
+  band('Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3', '×', goalieEdge(runs), 0, 1.5, 'A21, E8; nicht das bezahlte Gehalt');
+  band('Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung', '×', groupDrift(runs), 1, 1.5, 'A18 c', { worlds: runs.map((r) => groupDrift([r])) });
   // feste Regeln
-  exact('Vereine über der Ausländergrenze am 1. September', broken['Ausländer über dem Limit'] ?? 0, 'A23; Aufgebot je Spiel: Dauerprüfungen in t10.md');
-  exact('Zuteilung am Saisonwechsel über dem „bis“ des Platzes', deals.filter((d) => d.auto && d.over! > 1.001).length, 'K31 d');
-  exact('Mehrjahresverträge über dem dauerhaften Geld', deals.filter((d) => d.long).length, 'K32 f');
-  exact('Rückkehr zum Verein nach einer Aufhebung', broken['Rückkehr nach Aufhebung'] ?? 0, 'K19 d');
-  exact('5-Sterne-Talente ohne Verein verschwunden', broken['5-Sterne-Talent weg'] ?? 0, 'K5');
-  exact('Ungültige Ligaverträge nach dem 1. August', sum(rows, (r) => r.squad?.badLeague ?? 0), 'K25 e');
-  exact('Planziel mehr als 0,5 über der geplanten Stärke (ohne Klassenerhalt)', rows.filter((r) => r.may && r.announced && r.may.announcedNeed !== null && r.may.strength < r.may.announcedNeed - 0.5).length, 'K45');
-  exact('Vereine mit mehr Spielern als Plätzen am 31. Juli', rows.filter((r) => (r.tooMany ?? 0) > 0 && r.release.n > 0).length, 'K48; nur nach einem Austausch');
-  exact('Vereinswochen unter der Mindestbesetzung', sum(W, (w) => w.underMin), 'A12');
+  const promised = rows.filter((r) => r.may && r.announced && r.may.announcedNeed !== null), placed = auto.filter((d) => d.over !== null), long = deals.filter((d) => d.long !== null), swapped = rows.filter((r) => r.release.n > 0);
+  exact('Vereine über der Ausländergrenze am 1. September', broken['Ausländer über dem Limit'] ?? 0, rowsAll.length, 'A23; Aufgebot je Spiel: Dauerprüfungen in t10.md');
+  exact('Zuteilung am Saisonwechsel über dem „bis“ des Platzes', placed.filter((d) => d.over! > 1.001).length, placed.length, 'K31 d');
+  exact('Mehrjahresverträge über dem dauerhaften Geld', long.filter((d) => d.long).length, long.length, 'K32 f');
+  exact('Rückkehr zum Verein nach einer Aufhebung', broken['Rückkehr nach Aufhebung'] ?? 0, sum(worldsAll, (w) => w.releases), 'K19 d');
+  exact('5-Sterne-Talente ohne Verein verschwunden', broken['5-Sterne-Talent weg'] ?? 0, sum(worldsAll, (w) => sum(Object.values(w.talents), (x) => x)), 'K5; geprüft: alle Talente eines Sommers');
+  exact('Ungültige Ligaverträge nach dem 1. August', sum(rows, (r) => r.squad?.badLeague ?? 0), sum(rows, (r) => r.squad?.leagueClause ?? 0), 'K25 e');
+  exact('Planziel mehr als 0,5 über der geplanten Stärke (ohne Klassenerhalt)', promised.filter((r) => r.may!.strength < r.may!.announcedNeed! - 0.5).length, promised.length, 'K45');
+  exact('Vereine mit mehr Spielern als Plätzen am 31. Juli', swapped.filter((r) => (r.tooMany ?? 0) > 0).length, swapped.length, 'K48; nur nach einem Austausch');
+  exact('Vereinswochen unter der Mindestbesetzung', sum(W, (w) => w.underMin), sum(W, (w) => w.clubWeeks), 'A12');
   return out;
 }
 
@@ -142,7 +179,7 @@ export function goalieEdge(runs: Run[]): number {
   return mean(runs.flatMap((r) => later(r).flatMap((s) => (s.market?.months ?? []).flatMap((m) => [9, 10, 11, 12, 13].map((q) => { const i = PRICE_POINTS.indexOf(q); return (g / m.base['G:i:b'][i]) / (f / m.base['F:i:b'][i]); })))));
 }
 /** A18 c: Änderung des Preises bei Stärke 11 von Saison 3 bis zuletzt, stärkste gegen schwächste Gruppe */
-function groupDrift(runs: Run[]): number {
+export function groupDrift(runs: Run[]): number {
   const c = priceCurves(runs.map((r) => ({ ...r, data: later(r) })));
   if (!c || c.x.length < 13) return NaN;
   const i = PRICE_POINTS.indexOf(11), ch = Object.values(c.base).map((x) => { const v = x[i].filter((y): y is number => y !== null); return v.at(-1)! / v[0]; });
@@ -161,7 +198,7 @@ export function e10Rows(runs: Run[]): { label: string; value: string; goal: stri
   const budget = reasons.filter(([k]) => k === 'Budget').reduce((t, x) => t + x[1], 0), t = topShare();
   function topShare() { return top ? pct(top[1], contested.length) : NaN; }
   return [
-    { label: 'A11 Häufigster Grund, warum ein Platz offen bleibt oder ein Gebot scheitert', value: reasons.length ? `${reasons[0][0]} ${f(pct(reasons[0][1], total))} %; Budget ${f(pct(budget, total))} %` : '–', goal: 'nicht „Budget“', ok: reasons.length ? reasons[0][0] !== 'Budget' : null },
+    { label: 'A11 Häufigster letzter Grund, warum ein Platz offen blieb (je Platz einmal)', value: reasons.length ? `${reasons[0][0]} ${f(pct(reasons[0][1], total))} %; Budget ${f(pct(budget, total))} % von ${total}` : '–', goal: 'nicht „Budget“', ok: reasons.length ? reasons[0][0] !== 'Budget' : null },
     { label: 'A26 Häufigster Grund für die Wahl zwischen zwei Angeboten', value: top ? `${WHY[top[0]] ?? top[0]} ${f(t)} % von ${contested.length}` : '–', goal: 'höchstens 60 %', ok: top ? t <= 60 : null },
     { label: 'A30 U23-Pflichtplätze mit Platzhaltern (Liga 1 / Liga 2)', value: `${f(temp[0])} / ${f(temp[1])} %`, goal: 'höchstens 5 %', ok: temp.every(Number.isFinite) ? temp.every((x) => x <= 5) : null },
   ];

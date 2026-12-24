@@ -3,9 +3,10 @@
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
 import type { MarketSeason } from './k22.ts';
-import { moneyValues, type MoneyRow } from './money.ts';
+import { moneyMeasures, type MoneyRow } from './money.ts';
 import type { SquadSeason } from './squads.ts';
-import { squadValues, squadWorldRows } from './squadValues.ts';
+import { squadMeasures, squadWorldRows } from './squadValues.ts';
+import { PER_WORLD, judge, worstWorld } from './verdict.ts';
 import type { Acc, LoadLg, StreakLg, Tier } from './load.ts';
 import type { GroundsLg } from './grounds.ts';
 import { CONFIG } from '@ehm/core';
@@ -40,7 +41,7 @@ export function curve(pairs: [number, number][]) {
  * Quellen der Spielwerte: echte DEL und DEL2, Hauptrunden 2022/23–2024/25 (2.247 Spiele, Abgleich 04.12.2026,
  * Projekt `simulationsumgebung-v2-nachtrag.md`). Liga 3: bis zum Abgleich mit der Oberliga die bisherigen Werte.
  */
-export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number; info?: boolean; /** nur für diese Ligaebenen eine Zeile */ only?: number[] };
+export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number; info?: boolean; /** ohne Ziel (Entscheidung Matthias): Wert nur zeigen */ free?: boolean; /** nur für diese Ligaebenen eine Zeile */ only?: number[] };
 export const T: Target[] = [
   // DEL echt 5,78 (5,67–5,93), DEL2 echt 5,88 (5,82–5,99)
   // T-14 (Matthias 18.12.2026): 5,7–6,4 Tore in allen Ligen
@@ -93,7 +94,7 @@ export const T: Target[] = [
   { key: 'kmUseSep', label: 'Spielerbudget genutzt am 1. September', unit: '%', lo: 90, hi: 100, group: 'Budget und Geld', note: 'A1, E1' },
   { key: 'kmRichUse', label: 'Spielerbudget genutzt, vier Reichste ab Saison 3', unit: '%', lo: 85, hi: 100, group: 'Budget und Geld', note: 'A4, K38, E1; über 100 nur mit Ablösung alter Verträge' },
   { key: 'kmOverSep', label: 'Vereine über 105 % des Spielerbudgets am 1. September', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'K9, E1' },
-  { key: 'kmOverEnd', label: 'Vereine über 105 % des Gehaltsrahmens am Saisonende', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'K49, E1' },
+  { key: 'kmOverEnd', label: 'Vereine über 105 % des Gehaltsrahmens am Saisonende', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'K49, E1; mit Nebenleistungen (PERK_COST)' },
   { key: 'kmLowered', label: 'Vereine, die im August ihr Ziel senken', unit: '%', lo: 0, hi: 20, group: 'Budget und Geld', note: 'K9' },
   { key: 'kmStrGap', label: 'Kaderstärke im September minus Plan (Ø)', unit: 'Pkt', lo: -0.3, hi: 0.3, group: 'Budget und Geld', note: 'K6' },
   { key: 'kmStrLow', label: 'Kaderstärke im September minus Plan (schwächstes Zehntel)', unit: 'Pkt', lo: -1, hi: 999, group: 'Budget und Geld', note: 'K6' },
@@ -112,24 +113,36 @@ export const T: Target[] = [
   { key: 'kmSalaryTrend', label: 'Spreizung der Spielergehälter, letzte Saison gegen Saison 3', unit: '%', lo: -100, hi: 10, group: 'Budget und Geld', note: 'A7, E3; kleiner werden ist erlaubt' },
   { key: 'kmScissors', label: 'Einnahmen, vier reichste zu vier ärmsten Vereinen', unit: 'zu 1', lo: 1, hi: 2.3, group: 'Budget und Geld', only: [1], note: 'K14' },
   { key: 'kmTop', label: 'Einnahmen des reichsten Vereins', unit: 'Mio. €', lo: 17, hi: 23, group: 'Budget und Geld', only: [1], note: 'K14' },
+  { key: 'kmRichTrend', label: 'Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons', unit: 'Pkt', lo: -100, hi: 0, group: 'Budget und Geld', note: 'K35 d; braucht 8 Saisons' },
+  { key: 'kmIncomeGrow', label: 'Einnahmen der Liga, letzte Saison gegen Saison 3', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'Entscheidung 2: gemeinsames Wachstum' },
+  { key: 'kmPlayersGrow', label: 'Spielerbudget der Liga, letzte Saison gegen Saison 3', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'Entscheidung 2: gemeinsames Wachstum' },
   // T-14 Schicht 5, Blöcke Markt, Kader, Verein (Abdeckungsliste; Bänder E1–E13, Matthias 24.12.2026)
   { key: 'ksRoster', label: 'Spieler je Verein am 1. September', unit: '', lo: 24, hi: 28, group: 'Kader und Markt', only: [1], note: 'A12; DEL, nur Liga 1 (E4)' },
   { key: 'ksNew', label: 'Neuzugänge je Verein und Sommer', unit: '', lo: 6, hi: 10, group: 'Kader und Markt', only: [1], note: 'A15; DEL, nur Liga 1 (E4)' },
-  { key: 'ksReplace', label: 'Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt', unit: '%', lo: 80, hi: 100, group: 'Kader und Markt', note: 'A13, E5; ohne Fälle, für die kein passender Vereinsloser da war' },
+  { key: 'ksReplace', label: 'Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt', unit: '%', lo: 80, hi: 100, group: 'Kader und Markt', note: 'A13, E5; ohne Fälle, in denen niemand passte oder der Verein nicht suchen durfte' },
   { key: 'ksBuys', label: '15 % mehr Spielerbudget bringen so viel Stärke', unit: 'Pkt', lo: 0.3, hi: 999, group: 'Kader und Markt', note: 'A6, E2; aus allen Vereinen der Liga abgelesen' },
   { key: 'ksPrice9', label: 'Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
   { key: 'ksPrice11', label: 'Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
   { key: 'ksPrice13', label: 'Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice9D', label: 'Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice11D', label: 'Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice13D', label: 'Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice9G', label: 'Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice11G', label: 'Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice13G', label: 'Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice9A', label: 'Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice11A', label: 'Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
+  { key: 'ksPrice13A', label: 'Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer', unit: '×', lo: 0.8, hi: 1.25, group: 'Kader und Markt', note: 'A20, E7' },
   { key: 'ksRatio', label: 'Abschluss ÷ Basispreis (Median)', unit: '×', lo: 0.9, hi: 1.1, group: 'Kader und Markt', note: 'K1' },
-  { key: 'ksDeal', label: 'Abschluss ÷ Basispreis (Mittel), ab Saison 3', unit: '×', lo: 0.95, hi: 1.05, group: 'Kader und Markt', note: 'K51' },
-  { key: 'ksFloor', label: 'Abschlüsse bei höchstens 80 % des Basispreises', unit: '%', lo: 0, hi: 25, group: 'Kader und Markt', note: 'K2' },
+  { key: 'ksDeal', label: 'Abschluss ÷ Basispreis (Mittel), ab Saison 3', unit: '×', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'K51; Ursache zu A20 (Entscheidung 5)' },
+  { key: 'ksFloor', label: 'Abschlüsse bei höchstens 80 % des Basispreises', unit: '%', lo: 0, hi: 25, group: 'Kader und Markt', note: 'K2; dazu EARLY_EXIT_*' },
   { key: 'ksSlots', label: 'Belegte Plätze am 1. September (von 25)', unit: '%', lo: 97, hi: 100, group: 'Kader und Markt', note: 'K7' },
   { key: 'ksCore', label: 'Gerüst der nächsten Saison belegt am letzten Spieltag', unit: '%', lo: 85, hi: 100, group: 'Kader und Markt', note: 'K7' },
   { key: 'ksStyle', label: 'Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps', unit: 'Plätze', lo: 0, hi: 1.5, group: 'Kader und Markt', note: 'K10, K32 d' },
   { key: 'ksWeak', label: 'Vereine mit Notplan unter Klassenerhalt je 14 Vereine', unit: '', lo: 0, hi: 1, group: 'Kader und Markt', note: 'K11' },
   { key: 'ksSponsor', label: 'Sponsorenfaktor aus dem Saisonziel (Ø)', unit: '×', lo: 0.97, hi: 1.03, group: 'Kader und Markt', note: 'K15' },
   { key: 'ksBonus', label: 'Sponsorenboni geplant ÷ gebucht', unit: '×', lo: 0.9, hi: 1.1, group: 'Kader und Markt', note: 'K16' },
-  { key: 'ksPatron', label: 'Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere', unit: 'Pkt', lo: -999, hi: 5, group: 'Kader und Markt', note: 'K18; kleiner ist erlaubt' },
+  { key: 'ksPatron', label: 'Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere', unit: 'Pkt', lo: -999, hi: 5, group: 'Kader und Markt', note: 'K18; kleiner ist erlaubt' },
   { key: 'ksSwapDone', label: 'Geplante Austausche, die vollzogen werden', unit: '%', lo: 50, hi: 100, group: 'Kader und Markt', note: 'K29 a' },
   { key: 'ksSwapGain', label: 'Austausch: Stärkegewinn auf dem Platz (Ø)', unit: 'Pkt', lo: 1, hi: 999, group: 'Kader und Markt', note: 'K29 b (K19 b: ab 0,5)' },
   { key: 'ksSwapFee', label: 'Abfindungen für Austausche an den Personalkosten', unit: '%', lo: 0, hi: 2, group: 'Kader und Markt', note: 'K19 c' },
@@ -139,7 +152,7 @@ export const T: Target[] = [
   { key: 'ksMoveDown', label: 'Absteiger: Spielerbudget im Mai ÷ am 1. September', unit: '×', lo: 0.7, hi: 1.1, group: 'Kader und Markt', only: [2, 3], note: 'K34' },
   { key: 'ksMoveUp', label: 'Aufsteiger: Spielerbudget im Mai ÷ am 1. September', unit: '×', lo: 0.7, hi: 1.1, group: 'Kader und Markt', only: [1, 2], note: 'K34' },
   { key: 'ksThreat', label: 'Abschlüsse je Gebot ab November: letzte drei gegen den Rest', unit: '×', lo: 0.5, hi: 999, group: 'Kader und Markt', note: 'K26' },
-  { key: 'ksGoalDown', label: 'Endgültiges Saisonziel unter dem Planziel', unit: '%', lo: 0, hi: 30, group: 'Kader und Markt', note: 'K27 b' },
+  { key: 'ksGoalDown', label: 'Endgültiges Saisonziel unter dem Planziel', unit: '%', lo: 0, hi: 30, group: 'Kader und Markt', note: 'K27 b; gegen das im Mai verkündete Ziel' },
   { key: 'ksTrust', label: 'Vertrauensabzug für verfehltes Planziel (Ø je Verein)', unit: 'Pkt', lo: 0, hi: 1.5, group: 'Kader und Markt', note: 'K28' },
   { key: 'ksTrustBig', label: 'Vereine mit 6 oder mehr Punkten Abzug für das Planziel', unit: '%', lo: 0, hi: 10, group: 'Kader und Markt', note: 'K28' },
   { key: 'ksOver', label: 'Zusagen über dem „bis“ des Platzes', unit: '%', lo: 0, hi: 10, group: 'Kader und Markt', note: 'K31 c' },
@@ -150,6 +163,9 @@ export const T: Target[] = [
   { key: 'ksBidders', label: 'Abschlüsse ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3', unit: '%', lo: 50, hi: 100, group: 'Kader und Markt', note: 'K39 a; Grenze unsicher (E13)' },
   { key: 'ksRest', label: 'Geld ohne Verwendung am 1. September vom Spielerbudget', unit: '%', lo: 0, hi: 5, group: 'Kader und Markt', note: 'K41 b, K20, E1' },
   { key: 'ksFlip', label: 'Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison', unit: '', lo: 0, hi: 1, group: 'Kader und Markt', note: 'K42 a' },
+  { key: 'ksMoved', label: 'Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'Entscheidung 1; Anteile nach Lage (L44) zählen nicht mit' },
+  { key: 'ksShort', label: 'Vereine mit offenem Fehlbetrag am 1. September', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'N3, L32' },
+  { key: 'ksSeen', label: 'Neuzugänge: gesehene minus echte Stärke (Ø)', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'N1' },
   { key: 'strDrift', label: 'Stärke-Drift über die Saisons (letzte minus erste)', unit: 'Pkt', lo: -0.5, hi: 0.5, group: 'Liga-Gefüge' },
   { key: 'strAvg', label: 'Durchschnittsstärke der Liga', unit: 'Pkt', lo: -99, hi: 99, group: 'Liga-Gefüge' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
@@ -325,6 +341,8 @@ export type Row = (string | number | null)[];
 /** Stufe 1 (nur KI): Zielzeilen (bereich, kennzahl, einheit, liga, wert, ziel, ampel, hinweis), Verlauf, Sommer */
 export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Row[] } {
   const val: Record<string, Record<number, number>> = {};
+  /** Schicht 5: Fallzahl je Quote, Wert je Welt bei Verlaufszeilen */
+  const more = new Map<string, { n?: number; worlds?: number[] }>();
   const set = (k: string, lv: number, v: number) => { (val[k] ??= {})[lv] = v; };
   const verlauf: (string | number | null)[][] = [['welt', 'saison', 'liga', 'tore_pro_spiel', 'zehn_plus_pct', 'verlaengerung_pct', 'heimsiege_pct', 'th6_pct', 'thwechsel_pct', 'fitness', 'staerke', 'staerke_top', 'staerke_unten', 'ppg_erster', 'ppg_letzter', 'ergebnis_pct', 'personal_pct', 'kontostand_tsd', 'im_minus', 'rahmen_pct', 'verletzungen_pro_team']];
   for (const lv of LV) {
@@ -345,8 +363,10 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     const c = curve(ls.flatMap((l) => l.pairs));
     set('p1', lv, c.p1); set('p3', lv, c.p3);
     for (const [k, v] of Object.entries(leagueValues(basis, lv))) set(k, lv, v);
-    for (const [k, v] of Object.entries(moneyValues(basis, lv))) set(k, lv, v);
-    for (const [k, v] of Object.entries(squadValues(basis, lv))) set(k, lv, v);
+    for (const f of [moneyMeasures, squadMeasures]) {
+      const m = f(basis, lv), per = basis.map((r) => f([r], lv).v);
+      for (const [k, v] of Object.entries(m.v)) { set(k, lv, v); more.set(`${k}|${lv}`, { n: m.n[k], ...(PER_WORLD.includes(k) ? { worlds: per.map((x) => x[k] ?? NaN) } : {}) }); }
+    }
     set('strDrift', lv, mean(basis.map((r) => r.data.at(-1)!.leagues.find((l) => l.lv === lv)!.strengthAvg - r.data[0].leagues.find((l) => l.lv === lv)!.strengthAvg)));
     set('strAvg', lv, mean(ls.map((l) => l.strengthAvg)));
     const ld = ls.map((l) => l.load).filter((x): x is LoadLg => !!x);
@@ -380,19 +400,18 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
   }
   const ampel = (t: Target, lv: number, v: number) => {
     if (Number.isNaN(v)) return 'keine Daten';
-    if (t.key === 'strAvg' || t.info) return 'Info';
+    if (t.key === 'strAvg' || t.info || t.free) return 'Info';
     const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi];
-    if (v >= lo && v <= hi) return 'grün';
     // Schicht 5: Verhältnisse und offene Grenzen brauchen ein engeres Gelb als einen halben Punkt
     const span = !/^k[ms][A-Z]/.test(t.key) ? Math.max(0.5, (hi - lo) * 0.25, Math.abs(hi) * 0.05) : hi >= 999 ? Math.max(0.05, Math.abs(lo) * 0.1) : lo <= -100 ? Math.max(0.5, Math.abs(hi) * 0.25) : Math.max((hi - lo) * 0.25, Math.abs(hi) * 0.05);
-    return v >= lo - span && v <= hi + span ? 'gelb' : 'rot';
+    return judge(v, lo, hi, span, more.get(`${t.key}|${lv}`));
   };
-  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; if (t.info) return `ohne Ziel (DEL ${t.lo}–${t.hi})`; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : (lo === 0 || lo <= -100) && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
-  const ziele: (string | number | null)[][] = [['bereich', 'kennzahl', 'einheit', 'liga', 'wert', 'ziel', 'ampel', 'hinweis']];
+  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; if (t.free) return 'ohne Ziel'; if (t.info) return `ohne Ziel (DEL ${t.lo}–${t.hi})`; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : (lo === 0 || lo <= -100) && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
+  const ziele: (string | number | null)[][] = [['bereich', 'kennzahl', 'einheit', 'liga', 'wert', 'ziel', 'ampel', 'hinweis', 'faelle', 'schlechteste_welt']];
   for (const t of T) for (const lv of LV) {
     if (t.only && !t.only.includes(lv)) continue;
-    const v = val[t.key]?.[lv] ?? NaN;
-    ziele.push([t.group, t.label, t.unit, `Liga ${lv}`, Number.isNaN(v) ? null : v, zielText(t, lv), ampel(t, lv, v), t.note ?? '']);
+    const v = val[t.key]?.[lv] ?? NaN, x = more.get(`${t.key}|${lv}`);
+    ziele.push([t.group, t.label, t.unit, `Liga ${lv}`, Number.isNaN(v) ? null : v, zielText(t, lv), ampel(t, lv, v), t.note ?? '', x?.n ?? null, x?.worlds && !t.free ? worstWorld(x.worlds, ...(t.byLv?.[lv] ?? [t.lo, t.hi])) : null]);
   }
   // Sommer und Markt (je Welt, nach jeder Saison)
   const sommer: (string | number | null)[][] = [['welt', 'saison', 'sanierungsfaelle', 'insolvenzen', 'zwangsabstiege', 'marktpreis_l1', 'marktpreis_l2', 'marktpreis_l3', 'vereinslose_ab_11', 'vereinslose_ab_9', 'wechsel_nach_unten_stark_jung', 'wechsel_gesamt']];

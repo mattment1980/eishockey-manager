@@ -226,7 +226,7 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     if (!pick) {
       // Warum bleibt der Platz offen? Budget = es gäbe einen passenden Spieler, aber keinen bezahlbaren
       const suits = (x: { seen: number }) => x.seen / 10 >= least - SP.RANGE && x.seen >= old;
-      probe({ kind: 'slot', club: clubId, option: slot.line, chosen: false, cost: Math.round(slot.to), reason: !all.length ? 'kein Kandidat' : all.some(suits) ? 'Budget' : 'kein Passender', ref: slot.id });
+      probe({ kind: 'slot', club: clubId, option: slot.line, chosen: false, cost: Math.round(slot.to), reason: !all.length ? 'kein Kandidat' : all.some(suits) ? 'Budget' : 'kein Passender', slot: slot.id, data: { season: forSeason } });
       tries.set(slot.id, SP.TRIES);
       continue;
     }
@@ -236,7 +236,7 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const ask = res.response.demand;
     if (ask !== undefined && ask > terms.salary && pick.cost + ask - terms.salary <= limitFor(pick.p, pick.seen)) res = submitOffer(res.world, pick.p.id, clubId, { ...terms, salary: ask, years: terms.years > 1 && ask > s.longLeft ? 1 : terms.years });
     const ok = res.response.kind === 'interested' || res.response.kind === 'accepted';
-    probe({ kind: 'offer', club: clubId, option: contractedTo(pick.p, clubId) ? 'Verlängerung' : 'Neuzugang', chosen: ok, cost: pick.cost, reason: `Plan ${slot.line}: ${res.response.kind}`, ref: pick.p.id });
+    probe({ kind: 'offer', club: clubId, option: contractedTo(pick.p, clubId) ? 'Verlängerung' : 'Neuzugang', chosen: ok, cost: pick.cost, reason: `Plan ${slot.line}: ${res.response.kind}`, ref: pick.p.id, slot: slot.id, data: { season: forSeason } });
     if (!ok) {
       w = { ...w, market: res.world.market };
       tries.set(slot.id, (tries.get(slot.id) ?? 0) + 1); failed.add(pick.p.id);

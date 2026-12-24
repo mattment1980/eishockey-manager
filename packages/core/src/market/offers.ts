@@ -297,7 +297,7 @@ function probeDeal(world: World, p: Player, offer: Offer): void {
     reason = (Object.keys(mine) as (keyof typeof mine)[]).sort((a, b) => mine[b] - other[b] - (mine[a] - other[a]))[0];
   }
   probe({ kind: 'deal', club: offer.clubId, option: contractedTo(p, offer.clubId) ? 'Verlängerung' : 'Neuzugang', chosen: true, value: dealValue(world, p, offer.clubId, t) / base, cost: t.salary, reason, ref: p.id,
-    data: { bidders: 1 + new Set(rivals.map((o) => o.clubId)).size, years: t.years, season: offer.forSeason, final: world.market.finals[p.id] ? 1 : 0, ask: world.market.asking[p.id] ?? 1 } });
+    data: { bidders: 1 + new Set(rivals.map((o) => o.clubId)).size, all: new Set([offer.clubId, ...world.market.offers.filter((o) => o.playerId === p.id && o.forSeason === offer.forSeason).map((o) => o.clubId)]).size, years: t.years, season: offer.forSeason, final: world.market.finals[p.id] ? 1 : 0, ask: world.market.asking[p.id] ?? 1 } });
 }
 
 /** Vertrag schließen */

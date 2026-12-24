@@ -366,7 +366,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const outside = Object.entries(t10Out.money).filter(([, m]) => Math.abs(m._ausserhalb ?? 0) > 100 * (m._vereine ?? 1)).map(([lv, m]) => `Liga ${lv}: ${Math.round(m._ausserhalb)} €`);
       if (outside.length) t10Out.checks.push(`Saison ${seasonNo}: Kontostand ohne Buchung verändert (${outside.join(', ')})`);
     }
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), money: money.closed(w, seasonNo), ...(squads ? { squads: squads.take(w, seasonNo) } : {}), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
+    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), money: money.closed(w, seasonNo), ...(squads ? { squads: squads.take(seasonNo) } : {}), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
     if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1, attendance);
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }

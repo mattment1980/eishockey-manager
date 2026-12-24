@@ -16,6 +16,7 @@ export function replaceLeavers(world: World, clubId: string): World {
   const club = clubOf(w, clubId)!, comp = compOf(w, clubId);
   if (!club.lead || club.lead.stage >= 1 || club.finances.frozen || club.finances.restructuring || !comp || comp.finished || w.date > comp.transferDeadline) return w;
   for (const x of openLeavers(w, club)) {
+    const slot = `${x.date}|${x.group}|${x.q}`;
     // Wer jetzt auf dem Platz steht: Ein Neuer muss stärker sein als der Letzte unter den Stammspielern
     const now = starters(w, clubId, x.group), last = now.length < SQUAD.REQUEST_STARTERS[x.group] ? 0 : overall(now[now.length - 1]);
     const fits = marketPlayers(w, clubId).filter((p) => !p.contract && group(p.position) === x.group).filter(offerable(w, club, w.season))
@@ -28,10 +29,10 @@ export function replaceLeavers(world: World, clubId: string): World {
       w = { ...w, market: r.world.market };
       if (kind !== 'interested' && kind !== 'accepted') continue;
       w = r.world; done = true;
-      probe({ kind: 'offer', club: clubId, option: 'Ersatz Abgang', chosen: true, value: c.seen - x.q, cost: contractCost(c.terms), reason: kind, ref: c.p.id });
+      probe({ kind: 'offer', club: clubId, option: 'Ersatz Abgang', chosen: true, value: c.seen - x.q, cost: contractCost(c.terms), reason: kind, ref: c.p.id, slot });
       break;
     }
-    if (!done) probe({ kind: 'offer', club: clubId, option: 'Ersatz Abgang', chosen: false, cost: x.cost, reason: !fits.length ? 'kein Passender' : !paid.length ? 'zu teuer' : 'abgelehnt' });
+    if (!done) probe({ kind: 'offer', club: clubId, option: 'Ersatz Abgang', chosen: false, cost: x.cost, reason: !fits.length ? 'kein Passender' : !paid.length ? 'zu teuer' : 'abgelehnt', slot });
   }
   return w;
 }

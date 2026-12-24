@@ -6,6 +6,7 @@
 import type { Club, World } from '@ehm/schema';
 import { CONFIG, clubOf, estimate, expectedIncome, frameUse, levelOfClub, playerIndex, signedFor, teamStrength, toDisplay1 } from '@ehm/core';
 import type { Run, Season } from './analyse.ts';
+import type { Measures } from './verdict.ts';
 
 /** Posten der Zerlegung: erst Einnahmen, dann Kosten; `matchday` = Zuschauer mit Playoffs, Catering und Fanshop abzüglich Wareneinsatz */
 export const MONEY_PARTS = {
@@ -38,12 +39,24 @@ export type MoneyRow = {
   start: number; end: number; revenue: number; budget: number; salaries: number;
   /** Geld ohne Buchung (Rundung, sonst Fehler) */
   off: number;
+  /** 1 = keine Abschlussbilanz (Abstieg in die Regionalliga, Insolvenz): Stand vom letzten Spieltag */
+  open: 0 | 1;
 };
 
 const sum = (o: Record<string, number>) => Object.values(o).reduce((t, v) => t + v, 0);
 const PLAYER_GROUPS = ['G', 'D', 'F'];
 const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
 type Closed = Club['finances']['history'][number];
+
+/** Summen eines Monatsbuchs wie in der Abschlussbilanz */
+export function ledgerSums(ledger: Club['finances']['ledger']): Pick<Closed, 'items'> & { details: NonNullable<Closed['details']> } {
+  const items: Record<string, number> = {}, details: NonNullable<Closed['details']> = {};
+  for (const m of ledger) {
+    for (const [k, v] of Object.entries(m.items)) items[k] = (items[k] ?? 0) + v;
+    for (const [cat, parts] of Object.entries(m.details ?? {})) for (const [k, v] of Object.entries(parts)) (details[cat] ??= {})[k] = (details[cat][k] ?? 0) + v;
+  }
+  return { items, details };
+}
 
 /** Gebuchte Posten einer Saison; jede Buchung landet genau einmal */
 export function split(h: Pick<Closed, 'items' | 'details'>): MoneySplit {
@@ -85,7 +98,7 @@ const use = (w: World, c: Club): Used | null => (c.plan && c.plan.players > 0 ? 
 export function moneyCollector() {
   const jul = new Map<string, Used | null>();
   type Sep = Pick<MoneyRow, 'useSep' | 'strGap' | 'lowered' | 'planEnd' | 'lower' | 'upper' | 'plan'>;
-  const sep = new Map<string, Sep>(), end = new Map<string, Pick<MoneyRow, 'lv' | 'frameEnd'>>();
+  const sep = new Map<string, Sep>(), end = new Map<string, Pick<MoneyRow, 'lv' | 'frameEnd'>>(), stand = new Map<string, { h: Closed; prev: Closed | undefined }>();
   const done = new Set<string>();
   const key = (season: number, id: string) => `${season}|${id}`;
   const clubs = (w: World) => w.clubs.filter((c) => c.matchplan);
@@ -109,7 +122,12 @@ export function moneyCollector() {
     },
     /** nach dem letzten Spiel, vor der Sommerpause */
     end(w: World): void {
-      for (const c of clubs(w)) end.set(key(w.season, c.id), { lv: levelOfClub(w, c.id), frameEnd: frameUse(w, c) });
+      for (const c of clubs(w)) {
+        end.set(key(w.season, c.id), { lv: levelOfClub(w, c.id), frameEnd: frameUse(w, c) });
+        // Wer danach die drei Ligen verlässt, bekommt keine Abschlussbilanz: Stand des Monatsbuchs festhalten
+        const f = c.finances;
+        stand.set(key(w.season, c.id), { h: { season: w.season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, ...ledgerSums(f.ledger) }, prev: f.history.find((x) => x.season === w.season - 1) });
+      }
     },
     /** nach der Sommerpause: Abschlussbilanz der Saison steht */
     closed(w: World, season: number): MoneyRow[] {
@@ -118,14 +136,15 @@ export function moneyCollector() {
         const [s, id] = k.split('|');
         if (Number(s) !== season) continue;
         end.delete(k);
-        const hist = clubOf(w, id)?.finances.history ?? [], i = hist.findIndex((h) => h.season === season), h = hist[i];
-        if (!h) continue;
-        const total = sum(h.items), prev = hist[i - 1], x = sep.get(k);
+        const hist = clubOf(w, id)?.finances.history ?? [], i = hist.findIndex((h) => h.season === season), last = stand.get(k)!;
+        const open = i < 0, h = open ? last.h : hist[i];
+        stand.delete(k);
+        const total = sum(h.items), prev = open ? last.prev : hist[i - 1], x = sep.get(k);
         out.push({
           id, ...e, useJul: jul.get(k) ?? null, ...(x ?? { useSep: null, strGap: null, lowered: null, planEnd: null, lower: null, upper: null, plan: null }),
           ist: split(h), src: sources(h), start: prev?.season === season - 1 ? prev.balance : h.balance - total, end: h.balance,
           revenue: Object.entries(h.items).reduce((t, [c, v]) => t + (v > 0 && c !== 'subsidy' ? v : 0), 0), budget: h.budget, salaries: -(h.items.salaries ?? 0),
-          off: prev?.season === season - 1 ? h.balance - prev.balance - total : 0,
+          off: prev?.season === season - 1 ? h.balance - prev.balance - total : 0, open: open ? 1 : 0,
         });
         jul.delete(k); sep.delete(k);
       }
@@ -160,10 +179,12 @@ export function richAndMiddle(rows: MoneyRow[]): { rich: MoneyRow[]; middle: Mon
 const counted = (r: Run) => r.data.slice(r.data.length > 1 ? 1 : 0);
 
 /** Zielwerte der Zeilen `km…` einer Ligaebene; ohne Messfühler NaN */
-export function moneyValues(runs: Run[], lv: number): Record<string, number> {
+export const moneyValues = (runs: Run[], lv: number): Record<string, number> => moneyMeasures(runs, lv).v;
+/** dazu die Fallzahl jeder Quote */
+export function moneyMeasures(runs: Run[], lv: number): Measures {
   const seasons = runs.flatMap((r) => counted(r).map((s) => rowsOf(s, lv))).filter((x) => x.length);
   const rows = seasons.flat();
-  if (!rows.length) return {};
+  if (!rows.length) return { v: {}, n: {} };
   // ab Saison 3 (E1, E3)
   const later = runs.flatMap((r) => r.data.slice(2).map((s) => rowsOf(s, lv))).filter((x) => x.length);
   const rich = later.flatMap((x) => richAndMiddle(x).rich);
@@ -171,10 +192,15 @@ export function moneyValues(runs: Run[], lv: number): Record<string, number> {
   const ratio = (x: MoneyRow[], f: (r: MoneyRow) => number) => Math.max(...x.map(f)) / Math.max(1, Math.min(...x.map(f)));
   // Trend der Spreizung: letzte Saison gegen Saison 3, je Welt
   const trend = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => { const a = r.data[2] && rowsOf(r.data[2], lv), b = r.data.length > 3 ? rowsOf(r.data.at(-1)!, lv) : []; return a?.length && b.length ? [100 * (ratio(b, f) / ratio(a, f) - 1)] : []; }));
+  // gemeinsames Wachstum (Entscheidung 2): Summe der Liga, letzte Saison gegen Saison 3, je Welt
+  const grown = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => { const a = growth(r, lv, f), x = a[2], y = a.at(-1); return a.length > 3 && x && y ? [100 * (y / x - 1)] : []; }));
+  // Konto der vier Reichsten (K35 d): letzte Saison gegen fünf Saisons davor, frühestens Saison 3
+  const richTrend = mean(runs.flatMap((r) => { const at = (i: number) => { const x = r.data[i] ? richAndMiddle(rowsOf(r.data[i], lv)).rich : []; return x.length ? (100 * x.reduce((t, m) => t + m.end, 0)) / Math.max(1, x.reduce((t, m) => t + m.revenue, 0)) : NaN; }, d = at(r.data.length - 1) - at(r.data.length - 6); return r.data.length >= 8 && Number.isFinite(d) ? [d] : []; }));
   // reich und erfolglos: Konto über 30 % vom Umsatz, zwei Saisons in Folge ohne Playoffs
   const idle: boolean[] = [];
   for (const r of runs) counted(r).forEach((s, i, all) => { if (!i) return; for (const m of rowsOf(s, lv)) { const at = (x: Season) => x.clubs.find((c) => c.id === m.id) as { post?: number } | undefined, a = at(all[i - 1]), b = at(s); if (a?.post !== undefined && b?.post !== undefined) idle.push(m.end > 0.3 * m.revenue && !a.post && !b.post); } });
-  return {
+  const have = (f: (r: MoneyRow) => unknown, xs = rows) => xs.filter((r) => f(r) !== null).length;
+  const v = {
     kmUseJul: usedShare(rows, 'useJul'), kmUseSep: usedShare(rows, 'useSep'), kmRichUse: usedShare(rich, 'useSep'),
     kmOverSep: share(rows.map((r) => r.useSep).filter((x): x is Used => !!x), ([a, b]) => a > 1.05 * b), kmOverEnd: share(nums(rows.map((r) => r.frameEnd)), (x) => x > 1.05),
     kmLowered: share(rows.filter((r) => r.lowered !== null), (r) => r.lowered!),
@@ -191,8 +217,18 @@ export function moneyValues(runs: Run[], lv: number): Record<string, number> {
     kmBudgetTrend: trend((r) => r.budget), kmSalaryTrend: trend((r) => r.salaries),
     kmScissors: mean(seasons.map((x) => { const { rich: a, poor: b } = richAndMiddle(x); return a.reduce((t, r) => t + r.revenue, 0) / Math.max(1, b.reduce((t, r) => t + r.revenue, 0)); })),
     kmTop: mean(seasons.map((x) => Math.max(...x.map((r) => r.revenue)) / 1e6)),
+    kmIncomeGrow: grown((r) => r.revenue), kmPlayersGrow: grown((r) => r.useSep?.[1] ?? 0), kmRichTrend: richTrend,
   };
+  const n = {
+    kmUseJul: have((r) => r.useJul), kmUseSep: have((r) => r.useSep), kmRichUse: have((r) => r.useSep, rich), kmOverSep: have((r) => r.useSep), kmOverEnd: have((r) => r.frameEnd), kmLowered: have((r) => r.lowered),
+    kmStrGap: have((r) => r.strGap), kmStrLow: have((r) => r.strGap), kmPlanMed: planGap.length, kmPlanLow: planGap.length, kmSurplus: rows.length, kmBalance: rows.length, kmRichSurplus: rich.length, kmRichBalance: rich.length,
+    kmLower: have((r) => r.lower), kmIdle: idle.length,
+  };
+  return { v, n };
 }
+
+/** Summe der Liga je Verein und Saison (Mittel, damit fehlende Vereine nicht zählen); fehlt die Messung, `null` */
+export const growth = (r: Run, lv: number, f: (m: MoneyRow) => number): (number | null)[] => r.data.map((s) => { const x = rowsOf(s, lv).map(f).filter((y) => y > 0); return x.length ? mean(x) : null; });
 
 /** Zerlegung für eine Gruppe von Vereinen, Mittel je Verein und Saison in € (K52): geplant, erreicht, Abweichung je Posten */
 export function decompose(rows: MoneyRow[]): { n: number; plan: MoneySplit; ist: MoneySplit; dev: MoneySplit; planned: number; reached: number; revenue: number; end: number; src: Record<string, number> } | null {

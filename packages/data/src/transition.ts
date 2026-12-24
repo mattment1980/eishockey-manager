@@ -351,6 +351,7 @@ function enforceImportLimits(t: Transition, w0: World): World {
       .sort((a, b) => Number(chosen.has(a.id)) - Number(chosen.has(b.id)) || overall(b) - overall(a));
     if (imps.length <= lim) continue;
     const out = new Set(imps.slice(lim).map((p) => p.id));
+    for (const p of imps.slice(lim)) probe({ kind: 'importCut', club: club.id, option: group(p.position), chosen: true, value: overall(p), ref: p.id });
     if (human.has(club.id)) for (const p of imps.slice(lim)) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} verliert seine Ausländerlizenz (neue Liga: ${lim} Lizenzen) und ist vereinslos.`, kind: 'info', mine: true, topic: 'summer' });
     w = { ...w, players: w.players.map((p) => (out.has(p.id) ? { ...p, contract: null } : p)) };
   }
@@ -423,7 +424,7 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
           const pick = free[Math.min(free.length - 1, rng.int(0, 2))];
           const terms = standardTerms(w, pick, club, 1);
           const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
-          probe({ kind: 'assign', club: club.id, option: g, chosen: true, cost: terms.salary, value: tops.length ? terms.salary / Math.max(...tops) : 0, ref: pick.id, data: { years: terms.years, season: next } });
+          probe({ kind: 'assign', club: club.id, option: g, chosen: true, cost: terms.salary, value: tops.length ? terms.salary / Math.max(...tops) : 0, ref: pick.id, data: { years: terms.years, season: next, slot: tops.length ? 1 : 0 } });
           w = chargeFee(w, pick.id, club.id, next);
           w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
           w = { ...w, market: recordDeal(w, w.market, pick, terms.salary, dealValue(w, pick, club.id, terms)) };

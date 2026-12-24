@@ -6,7 +6,7 @@
 import type { Club, World } from '@ehm/schema';
 import { GOAL_WEIGHTS, type GoalWeights } from '../config/k22.ts';
 import { LEAD } from '../config/lead.ts';
-import { addNews, goalName, isHuman, k22Plan, myNews } from '../base/index.ts';
+import { addNews, goalName, isHuman, k22Plan, myNews, probe } from '../base/index.ts';
 import { type Goal, bestRanks, boardGoal, shiftGoal } from './goal.ts';
 import { initialClaims } from './trust.ts';
 
@@ -47,6 +47,7 @@ export function finalGoals(world: World): World {
       const planned = c.plan?.season === world.season ? c.plan.announced : undefined;
       const steps = planned ? Math.max(0, LEVEL.indexOf(planned) - LEVEL.indexOf(own)) : 0;
       if (steps) missed.set(c.id, { steps, planned: planned! });
+      if (planned) probe({ kind: 'trust', club: c.id, option: planned, chosen: steps > 0, value: Math.max(0, c.boardConfidence - steps * LEAD.PLAN_MISS) - c.boardConfidence });
       return {
         ...c, seasonGoal: shiftGoal(own, shift), boardConfidence: Math.max(0, c.boardConfidence - steps * LEAD.PLAN_MISS),
         lead: { ...c.lead, goalFinal: true, ...(shift ? { squadGoal: own } : {}) },

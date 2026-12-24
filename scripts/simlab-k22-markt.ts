@@ -1,6 +1,7 @@
 /** T-14 Schicht 5: Bericht `k22-markt.md`/`.html` – Markt, Kader, Verein, Welt (Messfühler `packages/data/src/lab/squads.ts`, Zielzeilen `squadValues.ts`) */
 import { LAB } from '@ehm/data';
 import { chart } from './simlab-html.ts';
+import { goalCell } from './simlab-k22.ts';
 
 type Runs = Parameters<typeof LAB.priceCurves>[0];
 type Row = LAB.SquadRow;
@@ -17,13 +18,13 @@ const STAGE: Record<string, string> = { clear: 'klar vorne', leading: 'vorne', c
 
 export function squadReport(stands: { key: string; runs: Runs }[]): string[] | null {
   if (!stands.some((s) => s.runs.some((r) => r.data.some((x) => x.squads)))) return null;
-  const md = ['# T-14 Schicht 5 – Markt, Kader und Verein', '', 'Zeilen nach `docs/t14-daten/abdeckung-schicht5.md`, ohne die erste Saison, wenn nichts anderes dasteht. „Ohne Ziel“ heißt: nur beobachten.', ''];
+  const md = ['# T-14 Schicht 5 – Markt, Kader und Verein', '', 'Zeilen nach `docs/t14-daten/abdeckung-schicht5.md`, ohne die erste Saison, wenn nichts anderes dasteht. „Ohne Ziel“ heißt: nur beobachten. Unter 20 Fällen steht statt der Ampel „zu wenige Fälle“; Verlaufszeilen sind nur grün, wenn auch mindestens drei von vier Welten passen.', ''];
   for (const st of stands) {
     const seasons = st.runs.flatMap((r) => r.data.slice(r.data.length > 1 ? 1 : 0)).filter((s) => s.squads), all = seasons.flatMap((s) => LAB.dealsOf(s));
     if (!seasons.length) continue;
     const per = Math.max(1, seasons.length), rows = LAB.LV.map((lv) => seasons.flatMap((s) => LAB.squadRows(s, lv))), deals = LAB.LV.map((lv) => all.filter((d) => d.lv === lv));
     const each = (f: (r: Row[], lv: number) => string) => rows.map((r, i) => f(r, i + 1));
-    const world = (k: 'out' | 'in' | 'bands' | 'talents' | 'finals' | 'bids' | 'offers' | 'reasons' | 'freeStaff') => LAB.mergeTally(seasons.map((s) => s.squads!.world[k]));
+    const world = (k: 'out' | 'in' | 'bands' | 'talents' | 'finals' | 'bids' | 'offers' | 'reasons' | 'refused' | 'freeStaff' | 'stock') => LAB.mergeTally(seasons.map((s) => s.squads!.world[k]));
     const perWorld = (t: LAB.Tally) => Object.entries(t).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, n1(v / per)]);
     md.push(`## ${st.key}`, '');
     md.push('### Immer vorlegen (E10, E4)', ...table(['Punkt', 'Ergebnis', 'Grenze', 'Urteil'], LAB.e10Rows(st.runs).map((r) => [r.label, r.value, r.goal, r.ok === null ? 'keine Daten' : r.ok ? 'grün' : 'rot'])),
@@ -36,9 +37,14 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
       ['neue Verträge über 1 / 2 / 3 Jahre (%)', ...deals.map(years)], ['Restlaufzeit im September 1 / 2 / 3+ Jahre (%)', ...each((r) => { const y = [0, 1, 2].map((i) => sum(r, (x) => x.squad?.years[i] ?? 0)), t = y[0] + y[1] + y[2]; return y.map((v) => pc(v, t)).join(' / '); })],
     ]));
     const ziele = LAB.stufe1(st.runs).ziele, own = ziele.filter((r) => r[0] === 'Kader und Markt'), labels = [...new Set(own.map((r) => r[1]))];
-    const cell = (l: (typeof labels)[number], lv: number) => { const r = own.find((x) => x[1] === l && x[3] === `Liga ${lv}`); return r && typeof r[4] === 'number' ? `${n1(r[4], Math.abs(r[4]) < 10 ? 2 : 1)} (${r[6]})` : '–'; };
+    const cell = (l: (typeof labels)[number], lv: number) => goalCell(own.find((x) => x[1] === l && x[3] === `Liga ${lv}`));
     md.push('### Zielzeilen je Liga', ...table(['Kennzahl', 'Ziel', ...LIGEN, 'Zeile'], labels.map((l) => { const r = own.find((x) => x[1] === l)!, z = [...new Set(own.filter((x) => x[1] === l).map((x) => x[5]))].join(' / '); return [`${l}${r[2] ? ` (${r[2]})` : ''}`, String(z), ...LAB.LV.map((lv) => cell(l, lv)), String(r[7])]; })));
-    md.push('### Zielzeilen der ganzen Welt', ...table(['Kennzahl', 'Ziel', 'Wert', 'Zeile'], ziele.filter((r) => r[0] === 'Kader und Markt (Welt)').map((r) => [`${r[1]}${r[2] ? ` (${r[2]})` : ''}`, String(r[5]), typeof r[4] === 'number' ? `${n1(r[4], Number.isInteger(r[4]) ? 0 : 2)} (${r[6]})` : '–', String(r[7])])));
+    md.push('### Zielzeilen der ganzen Welt', ...table(['Kennzahl', 'Ziel', 'Wert', 'Zeile'], ziele.filter((r) => r[0] === 'Kader und Markt (Welt)').map((r) => [`${r[1]}${r[2] ? ` (${r[2]})` : ''}`, String(r[5]), goalCell(r), String(r[7])])));
+
+    const perWorldRows = LAB.T.filter((t) => LAB.PER_WORLD.includes(t.key)), one = st.runs.map((r) => LAB.LV.map((lv) => ({ ...LAB.moneyValues([r], lv), ...LAB.squadValues([r], lv) }) as Record<string, number>));
+    const worldLines = perWorldRows.flatMap((t) => LAB.LV.filter((lv) => !t.only || t.only.includes(lv)).map((lv) => [t.label, `Liga ${lv}`, ...one.map((w) => n1(w[lv - 1][t.key] ?? NaN, 2))]));
+    md.push('### Verlaufszeilen je Welt', ...table(['Kennzahl', 'Liga', ...st.runs.map((_, i) => `Welt ${i + 1}`)], [...worldLines, ['Preisabstand der Spielergruppen (A18 c)', 'alle', ...st.runs.map((r) => n1(LAB.groupDrift([r]), 2))],
+      ...['7–8', '9–10', '11–12', 'ab 13'].map((k) => [`Spieler der Stärke ${k}: letzte ÷ erste Saison (K4)`, 'alle', ...st.runs.map((r) => n1((r.data.at(-1)?.squads?.world.bands[k] ?? NaN) / (r.data[0]?.squads?.world.bands[k] ?? NaN), 2))])]));
 
     md.push('### Kader (ohne Ziel)', ...table(['', ...LIGEN], [
       ['A12 Stürmer / Verteidiger / Torhüter', ...each((r) => (['F', 'D', 'G'] as const).map((g) => n1(mean(r.filter((x) => x.squad).map((x) => x.squad![g])))).join(' / '))],
@@ -60,7 +66,7 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
     })));
     const left = rows.map((r) => LAB.mergeTally(r.map((x) => x.left)));
     md.push('### Abgänge und Ausfälle in der Saison', ...table(['je Liga und Saison', ...LIGEN], [
-      ...['ersetzt', 'kein Passender', 'zu teuer', 'abgelehnt', 'kein Versuch'].map((k) => [`A13 Stammspieler geht: ${k}`, ...left.map((l) => n1((l[k] ?? 0) / per))]),
+      ...LAB.LEFT_COUNT.map((k) => [`A13 Stammspieler geht: ${k} (Fälle im ganzen Lauf)`, ...left.map((l) => String(l[k] ?? 0))]), ...LAB.LEFT_OUT.map((k) => [`A13 nicht in der Quote: ${k} (Fälle)`, ...left.map((l) => String(l[k] ?? 0))]),
       ['K33 lange Ausfälle von Stammspielern · davon Ersatz in 4 Wochen (%)', ...each((r) => `${n1(sum(r, (x) => x.outs[0]) / per)} · ${pc(sum(r, (x) => x.outs[1]), sum(r, (x) => x.outs[0]))}`)],
       ['K33 Vereinsmonate in Eskalationsstufe 1 oder höher (%)', ...each((r) => pc(sum(r, (x) => x.months.ge1), sum(r, (x) => x.months.n)))],
     ]));
@@ -70,8 +76,11 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
       ...TYPES.map((t, i) => [`K32 ${t}: Vereine (%) · Abschluss ÷ Basispreis`, ...LAB.LV.map((_, k) => `${pc(rows[k].filter((x) => x.bidder === i).length, rows[k].length)} · ${n1(mean(deals[k].filter((d) => d.type === i).map((d) => d.ratio)), 2)}`)]),
       ...[1, 2, 3].map((n) => [`K39 ${n === 3 ? '3 oder mehr' : n} Bieter: Anteil (%) · Abschluss ÷ Basispreis`, ...deals.map((d) => { const x = d.filter((y) => (n === 3 ? y.n >= 3 : y.n === n)); return `${pc(x.length, d.length)} · ${n1(mean(x.map((y) => y.ratio)), 2)}`; })]),
     ]));
+    md.push('K39 a Abschlüsse mit mindestens zwei Bietern (%): wer am Ende noch dabei war · alle, auch Ausgestiegene:', ...table(['', ...LIGEN], [['alle Abschlüsse', ...deals.map((d) => `${pc(d.filter((y) => y.n >= 2).length, d.length)} · ${pc(d.filter((y) => y.all >= 2).length, d.length)}`)], ['ab Stärke 12', ...deals.map((d) => { const y = d.filter((z) => z.q >= 12); return `${pc(y.filter((z) => z.n >= 2).length, y.length)} · ${pc(y.filter((z) => z.all >= 2).length, y.length)} (${y.length} Fälle)`; })]]));
+    md.push('N1 Blick der KI: gesehene minus echte Stärke der Neuzugänge (Fälle). Über 0 = überschätzt:', ...table(['Bieter', ...LIGEN], [1, 2, 3].map((n) => [n === 3 ? '3 und mehr' : String(n), ...deals.map((d) => { const y = d.filter((z) => z.seen !== null && (n === 3 ? z.all >= 3 : z.all === n)); return `${n1(mean(y.map((z) => z.seen!)), 2)} (${y.length})`; })])));
+    md.push('K32 b Gehalt ÷ Basispreis nach Stärke und Bietertyp (Fälle, alle Ligen):', ...table(['Stärke', ...TYPES], [[7, 9], [9, 11], [11, 13], [13, 99]].map(([a, b]) => [b > 20 ? `ab ${a}` : `${a} bis unter ${b}`, ...TYPES.map((_, i) => { const y = all.filter((d) => d.q >= a && d.q < b && d.type === i); return `${n1(mean(y.map((d) => d.ratio)), 2)} (${y.length})`; })])));
     const qs = [7, 8, 9, 10, 11, 12, 13, 14];
-    md.push('K51 Abschluss ÷ Basispreis nach Stärke und Zahl der Bieter (alle Ligen):', ...table(['Stärke', '1 Bieter', '2 Bieter', '3 und mehr', 'alle', 'Abschlüsse je Saison'], qs.map((q) => { const x = all.filter((d) => Math.round(d.q) === q), f = (y: LAB.Deal[]) => n1(mean(y.map((d) => d.ratio)), 2); return [String(q), f(x.filter((d) => d.n === 1)), f(x.filter((d) => d.n === 2)), f(x.filter((d) => d.n >= 3)), f(x), n1(x.length / per)]; })));
+    md.push('K51 Abschluss ÷ Basispreis nach Stärke und Zahl der Bieter (alle Ligen):', ...table(['Stärke', '1 Bieter', '2 Bieter', '3 und mehr', 'alle', 'Abschlüsse je Saison', 'Abgänge ohne Angebot je Saison'], qs.map((q) => { const x = all.filter((d) => Math.round(d.q) === q), f = (y: LAB.Deal[]) => n1(mean(y.map((d) => d.ratio)), 2); return [String(q), f(x.filter((d) => d.n === 1)), f(x.filter((d) => d.n === 2)), f(x.filter((d) => d.n >= 3)), f(x), n1(x.length / per), n1(sum(seasons, (s) => s.market?.gone?.[q] ?? 0) / per)]; })));
     const yrs = Math.max(...st.runs.map((r) => r.data.length)), x = Array.from({ length: yrs }, (_, i) => String(st.runs[0].data[i]?.season ?? i + 1));
     md.push(chart({ type: 'lines', title: 'Abschluss ÷ Basispreis je Saison', x, series: [9, 11, 13].map((q) => ({ name: `Stärke ${q}`, values: x.map((_, i) => { const v = st.runs.flatMap((r) => (r.data[i] ? LAB.dealsOf(r.data[i]) : [])).filter((d) => Math.abs(d.q - q) <= 0.5).map((d) => d.ratio); return v.length ? mean(v) : null; }) })) }), '');
     const offers = world('offers'), months = ['08', '09', '10', '11', '12', '01', '02', '03', '04', '05', '06', '07'], finals = world('finals');
@@ -81,12 +90,15 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
     const whys: LAB.Tally = {}; for (const d of all) if (d.why) whys[d.why] = (whys[d.why] ?? 0) + 1;
     const wt = sum(Object.values(whys), (v) => v);
     md.push('A26 Was den Ausschlag gegen das zweitbeste Angebot gab (%):', ...table(['Grund', 'Anteil'], Object.entries(whys).sort((a, b) => b[1] - a[1]).map(([k, v]) => [LAB.WHY[k] ?? k, pc(v, wt)])));
-    md.push('A8, A11 Warum Plätze offen bleiben und Gebote scheitern (je Welt und Saison):', ...table(['Grund', 'Anzahl'], perWorld(world('reasons')).slice(0, 14)));
+    const slots = sum(seasons, (s) => s.squads!.world.slots), waits = sum(seasons, (s) => s.squads!.world.waits);
+    md.push(`A8, A11 Warum Plätze offen blieben (je Welt und Saison). Jeder Platz zählt je geplanter Saison einmal, mit dem letzten Grund; vergeblich gesucht wurde je Platz ${n1(waits / Math.max(1, slots))}-mal:`, ...table(['letzter Grund', 'Plätze'], perWorld(world('reasons')).slice(0, 14)));
+    md.push('A11 Gescheiterte Gebote nach Antwort des Spielers (je Welt und Saison):', ...table(['Antwort', 'Anzahl'], perWorld(world('refused')).slice(0, 10)));
 
     md.push('### Welt (je Welt und Saison)', ...table(['K3 Abgänge', 'Zahl'], perWorld(world('out'))), ...table(['A25 Zugänge', 'Zahl'], perWorld(world('in'))), ...table(['K5 Talente', 'Zahl'], perWorld(world('talents'))));
     const line = (f: (s: (typeof seasons)[number]) => number | undefined) => x.map((_, i) => { const v = st.runs.map((r) => (r.data[i] ? f(r.data[i]) : undefined)).filter((y): y is number => y !== undefined); return v.length ? mean(v) : null; });
     md.push(chart({ type: 'lines', title: 'K4 Spieler je Stärkeband am 1. September', x, series: ['7–8', '9–10', '11–12', 'ab 13'].map((k) => ({ name: k, values: line((s) => s.squads?.world.bands[k]) })) }), '',
-      chart({ type: 'lines', title: 'A24 Vereinslose (wechselwillig im Ausland) zum Saisonstart, A39 freie Cheftrainer', x, series: [{ name: 'ab Stärke 11', values: line((s) => s.faStart.ge11) }, { name: 'ab Stärke 9', values: line((s) => s.faStart.ge9) }, { name: 'freie Cheftrainer', values: line((s) => s.squads?.world.freeStaff.Cheftrainer) }] }), '');
+      ...[['Position', LAB.STOCK.slice(0, 3)], ['Herkunft', LAB.STOCK.slice(3, 5)], ['Alter', LAB.STOCK.slice(5)]].flatMap(([t, ks]) => [chart({ type: 'lines', title: `K4 Spieler nach ${t} am 1. September`, x, series: (ks as string[]).map((k) => ({ name: k, values: line((s) => s.squads?.world.stock[k]) })) }), '']),
+      chart({ type: 'lines', title: 'A24 Vereinslose (wechselwillig im Ausland) zum Saisonstart, A39 freie Leute im Staff', x, series: [{ name: 'ab Stärke 11', values: line((s) => s.faStart.ge11) }, { name: 'ab Stärke 9', values: line((s) => s.faStart.ge9) }, { name: 'freie Cheftrainer', values: line((s) => s.squads?.world.freeStaff.Cheftrainer) }, { name: 'übrige freie Rollen', values: line((s) => s.squads?.world.freeStaff['übrige']) }] }), '');
 
     const goal = (k: 'wish' | 'goal' | 'final', lv: number) => { const r = rows[lv - 1].filter((y) => y[k] !== null); return GOALS.map((_, g) => pc(r.filter((y) => y[k] === g).length, r.length)).join(' / '); };
     md.push('### Vereinsführung', `Ziele in % (${GOALS.join(' / ')}):`, ...table(['K8, K27, K40', ...LIGEN], [['Wunschziel', ...LAB.LV.map((lv) => goal('wish', lv))], ['Planziel', ...LAB.LV.map((lv) => goal('goal', lv))], ['endgültiges Ziel', ...LAB.LV.map((lv) => goal('final', lv))],
@@ -104,11 +116,32 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
       ['K34 Absteiger: Budget Mai ÷ September', ...LAB.LV.map((lv, i) => n1(mean(rows[i].filter((y) => y.prev && y.prev < lv && y.may && y.sep?.players).map((y) => y.may!.players / y.sep!.players)), 2))],
       ['K46 Absteiger: Änderung Spielerbudget Mai bis September · Nachwuchs im August', ...LAB.LV.map((lv, i) => { const y = rows[i].filter((z) => z.prev && z.prev < lv && z.may && z.sep); return y.length ? `${T(mean(y.map((z) => z.sep!.players - z.may!.players)))} · ${T(mean(y.map((z) => (z.sep!.items.youth ?? 0) - (z.may!.items.youth ?? 0))))}` : '–'; })],
     ]));
+    // Entscheidung 1, Fehlbeträge (N3), Mäzene (N2), Absteiger (N4, K25 c), Aufhebungen (K19 a), Sponsorenfaktor (K15), Dynastie (K37 c)
+    const richOf = (s: (typeof seasons)[number], lv: number) => LAB.richSquads(s, lv);
+    md.push('Kadergeld der vier Reichsten, das mangels Spielern in Halle, Nachwuchs, Reisen, Prestige oder auf dem Konto landet (% des Kadergelds, ohne Ziel):', chart({ type: 'lines', title: 'Kadergeld der vier Reichsten, das woanders landet', unit: '%', x, series: LAB.LV.map((lv) => ({ name: `Liga ${lv}`, values: line((s) => { const v = LAB.movedShare(richOf(s, lv)); return Number.isFinite(v) ? v : undefined; }) })) }), '');
+    const down = rows.map((r, i) => r.filter((y) => y.prev && y.prev < i + 1)), place = (s: (typeof seasons)[number], id: string) => (s.clubs.find((c) => c.id === id) as { place?: number } | undefined)?.place;
+    const downPlace = LAB.LV.map((lv) => seasons.flatMap((s) => LAB.squadRows(s, lv).filter((y) => y.prev && y.prev < lv).map((y) => place(s, y.id)).filter((v): v is number => !!v)));
+    const patron = (r: Row[]) => r.filter((y) => y.may && y.may.backerMax > 0 && y.may.wish > 0), sponsored = LAB.LV.map((lv) => seasons.flatMap((s) => { const m = new Map(LAB.rowsOf(s, lv).map((y) => [y.id, y.revenue])); return LAB.squadRows(s, lv).filter((y) => y.sponsor !== null && m.has(y.id)).map((y) => [y.sponsor!, m.get(y.id)!]); }));
+    md.push(...table(['ohne Ziel', ...LIGEN], [
+      ['N3 offener Fehlbetrag am 1. September: Vereine · Ø Betrag (T€)', ...each((r) => { const y = r.filter((z) => z.sep && z.sep.rest < 0); return `${y.length} von ${r.filter((z) => z.sep).length} · ${T(mean(y.map((z) => -z.sep!.rest)))}`; })],
+      ['N2 Mäzenvereine: Wunschziel minus Planziel im Mai (Stufen) · Fälle', ...each((r) => { const y = patron(r); return `${n1(mean(y.map((z) => z.may!.wish - z.may!.goal)), 2)} · ${y.length}`; })],
+      ['N2 davon mehr als eine Stufe darunter · Ø Zuschuss vom Höchstbetrag (%)', ...each((r) => { const y = patron(r).filter((z) => z.may!.wish - z.may!.goal > 1); return `${y.length} · ${n1(100 * mean(y.map((z) => z.may!.backer / z.may!.backerMax)), 0)}`; })],
+      ['N4 Absteiger: Ausländer, die am 1. August gehen müssen, je Absteiger · Ø Stärke · Fälle', ...down.map((r) => { const a = sum(r, (y) => y.importCut[0]); return `${n1(a / Math.max(1, r.length))} · ${n1(sum(r, (y) => y.importCut[1]) / (a || NaN))} · ${r.length}`; })],
+      ['K25 c Absteiger: Tabellenplatz im ersten Jahr (Ø · bester · schlechtester)', ...downPlace.map((p) => (p.length ? `${n1(mean(p))} · ${Math.min(...p)} · ${Math.max(...p)}` : '–'))],
+      ['K19 a Aufhebungen je Verein und Sommer', ...each((r) => n1(mean(r.map((y) => y.release.n)), 2))],
+      ['K15 Sponsorenfaktor: Ø · nach Einnahmen gewichtet', ...sponsored.map((y) => `${n1(mean(y.map((z) => z[0])), 3)} · ${n1(sum(y, (z) => z[0] * z[1]) / (sum(y, (z) => z[1]) || NaN), 3)}`)],
+      ['K37 c Dynastien: Vertrauensabzug für das Planziel (Ø) · Vereinssaisons', ...each((r) => { const y = r.filter((z) => z.dynasty && z.trust !== null); return `${n1(mean(y.map((z) => z.trust!)))} · ${y.length}`; })],
+    ]));
+    const byLv = (title: string, f: (s: (typeof seasons)[number], lv: number) => number[], unit = '') => md.push(chart({ type: 'lines', title, unit, x, series: LAB.LV.map((lv) => ({ name: `Liga ${lv}`, values: line((s) => { const v = f(s, lv); return v.length ? mean(v) : undefined; }) })) }), '');
+    byLv('K15 Sponsorenfaktor aus dem Saisonziel je Saison', (s, lv) => LAB.squadRows(s, lv).filter((y) => y.sponsor !== null).map((y) => y.sponsor!));
+    byLv('K41 e Sprung des Spielerbudgets von Mai bis 1. September', (s, lv) => LAB.squadRows(s, lv).filter((y) => y.may && y.sep && y.may.players > 0).map((y) => 100 * (y.sep!.players / y.may!.players - 1)), '%');
+    byLv('K41 d Nachwuchs der vier Reichsten gegen den Ligaschnitt', (s, lv) => { const m = (r: Row[]) => mean(r.map((y) => y.academy ?? 0)), v = m(richOf(s, lv)) / m(LAB.squadRows(s, lv)); return Number.isFinite(v) ? [v] : []; }, '×');
+    byLv('K41 d Einnahmen der vier Reichsten gegen den Ligaschnitt', (s, lv) => { const m = LAB.rowsOf(s, lv), v = mean(LAB.richAndMiddle(m).rich.map((y) => y.revenue)) / mean(m.map((y) => y.revenue)); return Number.isFinite(v) ? [v] : []; }, '×');
     // K44: das Jahr nach einem Ausbau
     const after = st.runs.flatMap((r) => r.data.flatMap((s, i) => (i ? (s.squads?.clubs ?? []).flatMap((c) => { const o = r.data[i - 1].squads?.clubs.find((y) => y.id === c.id); return o?.sep && c.sep && o.sep.players > 0 && o.lv === c.lv ? [{ built: (o.sep.items.youth ?? 0) > 0, ch: c.sep.players / o.sep.players, goal: (c.goal ?? 0) - (o.goal ?? 0) }] : []; }) : [])));
     md.push('K44 Das Jahr nach einem Ausbau des Nachwuchses:', ...table(['', 'Spielerbudget gegen Vorjahr', 'Planziel (Stufen)', 'Fälle'], [true, false].map((b) => { const y = after.filter((z) => z.built === b); return [b ? 'mit Ausbau' : 'ohne Ausbau', n1(mean(y.map((z) => z.ch)), 2), n1(mean(y.map((z) => z.goal)), 2), String(y.length)]; })));
     const gaps = LAB.LV.map((lv) => seasons.flatMap((s) => LAB.rankGaps(s, lv)));
-    md.push('K10, K32 Tabellenplatz minus Budgetrang (negativ = besser als das Geld):', ...table(['', ...LIGEN], [...[...new Set(rows.flat().map((r) => r.style))].map((k) => [STYLE[k] ?? k, ...gaps.map((g) => n1(mean(g.filter((y) => y.row.style === k).map((y) => y.gap))))]), ...TYPES.map((t, i) => [`Bieter ${t}`, ...gaps.map((g) => n1(mean(g.filter((y) => y.row.bidder === i).map((y) => y.gap))))])]));
+    md.push('K10, K32 Tabellenplatz minus Budgetrang (negativ = besser als das Geld):', ...table(['', ...LIGEN], [...[...new Set(rows.flat().map((r) => r.style))].map((k) => [STYLE[k] ?? k, ...gaps.map((g) => { const y = g.filter((z) => z.row.style === k); return `${n1(mean(y.map((z) => z.gap)))} (${y.length} Fälle)`; })]), ...TYPES.map((t, i) => [`Bieter ${t}`, ...gaps.map((g) => n1(mean(g.filter((y) => y.row.bidder === i).map((y) => y.gap))))])]));
     // Mäzene und Dynastien
     const money = (lv: number) => seasons.flatMap((s) => { const m = LAB.rowsOf(s, lv); return LAB.squadRows(s, lv).filter((r) => r.patron).flatMap((r) => m.filter((y) => y.id === r.id)); });
     const reign = (lv: number) => st.runs.flatMap((r) => { const run = new Map<string, number>(), ends: number[] = []; for (const s of r.data) { const now = new Set(LAB.squadRows(s, lv).filter((y) => y.dynasty).map((y) => y.id)); for (const [id, k] of [...run]) if (!now.has(id)) { ends.push(k); run.delete(id); } for (const id of now) run.set(id, (run.get(id) ?? 0) + 1); } return [...ends, ...run.values()]; });

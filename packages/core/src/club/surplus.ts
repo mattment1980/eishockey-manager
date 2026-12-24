@@ -133,6 +133,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   const prestige = before - clubOf(w, clubId)!.finances.balance;
   if (prestige > 0) add('prestige', 'grounds', prestige, null);
   inv.rest = Math.round(Math.max(0, money - prestige));
+  probe({ kind: 'surplus', club: clubId, option: late ? 'August' : 'Mai', chosen: true, value: inv.squad, cost: Math.round(total), reason: situation, data: { season: plan.season, want: Math.round(free * share.SQUAD), rest: inv.rest, gross } });
   // Mai und August zusammen: Der Plan zeigt, was der Sommer gebracht hat
   const old = late ? plan.invest : undefined;
   const all: PlanInvest = old ? { ...inv, situation: old.situation, money: old.money + inv.money, squad: old.squad + inv.squad, office: [...new Set([...old.office, ...inv.office])], sport: old.sport || inv.sport, youth: old.youth + inv.youth, items: [...old.items, ...inv.items] } : inv;

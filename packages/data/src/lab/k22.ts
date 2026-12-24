@@ -22,10 +22,12 @@ export type MarketSeason = {
   months: PriceMonth[]; deals: DealCell[];
   /** Ø Spielerbudget (€) je Ligaebene zum Saisonstart */
   budget: Record<number, number>;
+  /** Abgänge ohne Angebot je Stärkepunkt: Sie senken den Basispreis (L5), stehen aber in keinem Abschluss */
+  gone: Record<number, number>;
 };
 
 export function marketCollector() {
-  let months: PriceMonth[] = [], deals: DealCell[] = [], budget: Record<number, number> = {};
+  let months: PriceMonth[] = [], deals: DealCell[] = [], budget: Record<number, number> = {}, gone: Record<number, number> = {};
   let last = '', counted = '';
   return {
     /** nach jedem Schritt der Welt: hält den Stand fest, sobald der Markt einen neuen Monat begonnen hat */
@@ -41,6 +43,7 @@ export function marketCollector() {
         if (d.m <= counted || d.m >= m) continue;
         if (d.m > upTo) upTo = d.m;
         const q = Math.round(d.q);
+        if (d.x) gone[q] = (gone[q] ?? 0) + 1;
         if (d.x || d.v === undefined || !d.f || !(d.f in PRICE_GROUPS) || !PRICE_POINTS.includes(q)) continue;
         const k = `${d.m}|${d.f}|${q}`, c = cells.get(k) ?? { m: d.m, f: d.f, q, n: 0, sum: 0 };
         cells.set(k, { ...c, n: c.n + 1, sum: c.sum + d.v });
@@ -60,8 +63,8 @@ export function marketCollector() {
     },
     /** Werte seit dem letzten Aufruf übergeben (nach der Sommerpause) */
     take(): MarketSeason {
-      const out = { months, deals, budget };
-      months = []; deals = []; budget = {};
+      const out = { months, deals, budget, gone };
+      months = []; deals = []; budget = {}; gone = {};
       return out;
     },
   };

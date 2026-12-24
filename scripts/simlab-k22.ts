@@ -34,17 +34,29 @@ export function priceReport(stands: { key: string; runs: Runs }[]): { md: string
 
 const eur = (v: number) => (Number.isFinite(v) ? Math.round(v / 1000).toLocaleString('de-DE') : '–');
 const dev = (v: number) => (Number.isFinite(v) ? (v > 0 ? '+' : '') + eur(v) : '–');
-const pc = (v: number) => (Number.isFinite(v) ? v.toFixed(1).replace('.', ',') : '–');
+
+/** Zelle einer Zielzeile: Wert, Ampel, Fallzahl und bei Verlaufszeilen die schlechteste Welt */
+export function goalCell(r: (string | number | null)[] | undefined): string {
+  if (!r) return '–';
+  const n = typeof r[8] === 'number' ? `, ${r[8].toLocaleString('de-DE')} Fälle` : '', f = (v: number) => v.toFixed(Math.abs(v) < 10 && !Number.isInteger(v) ? 2 : Number.isInteger(v) ? 0 : 1).replace('.', ',');
+  return typeof r[4] === 'number' ? `${f(r[4])} (${r[6]}${n}${typeof r[9] === 'number' ? `, schlechteste Welt ${f(r[9])}` : ''})` : `– (${r[6]}${n})`;
+}
 
 /** Block Geld: Zielzeilen, Verlauf je Saison, Überschuss und Konto der vier Reichsten nach Mittelherkunft (K52) */
 export function moneyReport(stands: { key: string; runs: Runs }[]): string[] | null {
   if (!stands.some((s) => s.runs.some((r) => r.data.some((x) => x.money?.length)))) return null;
-  const md = ['# T-14 Schicht 5 – Budget und Geld', '', 'Zeilen nach `docs/t14-daten/abdeckung-schicht5.md`. Zielzeilen ohne die erste Saison; „vier Reichste“ = höchste Einnahmen der Liga ohne Zuschüsse. Beträge in T€ je Verein.', ''];
+  const md = ['# T-14 Schicht 5 – Budget und Geld', '', 'Zeilen nach `docs/t14-daten/abdeckung-schicht5.md`. Zielzeilen ohne die erste Saison; „vier Reichste“ = höchste Einnahmen der Liga ohne Zuschüsse. Beträge in T€ je Verein. Unter 20 Fällen steht statt der Ampel „zu wenige Fälle“; Verlaufszeilen sind nur grün, wenn auch mindestens drei von vier Welten passen.', ''];
   for (const st of stands) {
     const ziele = LAB.stufe1(st.runs).ziele.filter((r) => r[0] === 'Budget und Geld'), labels = [...new Set(ziele.map((r) => r[1]))];
-    const cell = (l: (typeof labels)[number], lv: number) => { const r = ziele.find((x) => x[1] === l && x[3] === `Liga ${lv}`); return r ? (typeof r[4] === 'number' ? `${pc(r[4])} (${r[6]})` : '–') : '–'; };
+    const cell = (l: (typeof labels)[number], lv: number) => goalCell(ziele.find((x) => x[1] === l && x[3] === `Liga ${lv}`));
     md.push(`## ${st.key}`, '', '| Kennzahl | Ziel | Liga 1 | Liga 2 | Liga 3 |', '|---|---|---|---|---|', ...labels.map((l) => { const r = ziele.find((x) => x[1] === l)!; return `| ${l}${r[2] ? ` (${r[2]})` : ''} | ${r[5]} | ${LAB.LV.map((lv) => cell(l, lv)).join(' | ')} |`; }), '');
     const years = Math.max(...st.runs.map((r) => r.data.length)), x = Array.from({ length: years }, (_, i) => `${st.runs[0].data[i]?.season ?? i + 1}`);
+    const gone = st.runs.flatMap((r) => r.data.flatMap((s) => (s.money ?? []).filter((m) => m.open)));
+    md.push(`Vereine ohne Abschlussbilanz (Abstieg in die Regionalliga oder Insolvenz), gemessen am letzten Spieltag: ${gone.length} Vereinssaisons, davon ${gone.filter((m) => m.lv === 3).length} in Liga 3.`, '');
+    // Entscheidung 2: Wächst alles gemeinsam, bleibt jede Quote stabil
+    const grow = (title: string, f: (m: LAB.MoneyRow) => number) => md.push(chart({ type: 'lines', title, unit: 'T€', x, series: LAB.LV.map((lv) => ({ name: `Liga ${lv}`, values: x.map((_, i) => { const v = st.runs.map((r) => LAB.growth(r, lv, f)[i]).filter((y): y is number => y != null); return v.length ? v.reduce((t, y) => t + y, 0) / v.length / 1000 : null; }) })) }), '');
+    grow('Einnahmen je Verein ohne Zuschüsse', (m) => m.revenue);
+    grow('Spielerbudget je Verein am 1. September', (m) => m.useSep?.[1] ?? 0);
     for (const lv of LAB.LV) {
       const at = (i: number) => st.runs.map((r) => (r.data[i] ? LAB.richAndMiddle(LAB.rowsOf(r.data[i], lv)) : null)).filter((g) => g !== null);
       const by = x.map((_, i) => ({ rich: LAB.decompose(at(i).flatMap((g) => g.rich)), middle: LAB.decompose(at(i).flatMap((g) => g.middle)), all: st.runs.flatMap((r) => (r.data[i] ? LAB.rowsOf(r.data[i], lv) : [])) }));
