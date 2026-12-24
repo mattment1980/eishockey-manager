@@ -31,7 +31,7 @@
 
 *(Startwelt 2026, Ausbau bis zur Obergrenze)*
 
-**c) Ist im nächsten Sommer kein Geld frei, wird sofort gekürzt.** Dann gilt am 1. August statt des doppelten das einfache Kostenziel. Internat und Leistungszentrum schließen, die Raten laufen weiter.
+**c) Ist im nächsten Sommer kein Geld frei, wird sofort gekürzt.** Dann gilt am 1. August statt des doppelten das einfache Kostenziel. Internat und Leistungszentrum werden ganz gestrichen (`trimToTarget`), nicht stillgelegt: Sie müssten später zum vollen Preis neu gebaut werden. Die Raten laufen weiter.
 - *Beispiel Weißwasser:* heute 388. Voll ausgebaut 1.000, davon 410 Kreditraten. Nach der Kürzung 780, mit einfacher Ausrüstung, ohne Internat, ohne Leistungszentrum. **Doppelte Kosten für einen schlechteren Nachwuchs als vorher.**
 - *Umfang, wenn es eintritt (Startwelt 2026):* 48 von 54 Vereinen kürzen; bei 34 ist der Betrieb danach kleiner als vor dem Ausbau.
 - *Der Ausbau löst die Kürzung selbst mit aus:* Mit fertigem Ausbau plant Weißwasser im selben Sommer statt „Titel“ nur „Viertelfinale“, Stärke 10,5 statt 11,5, Spielerbudget 1.917 statt 2.674, freies Geld 5 statt 373.
@@ -39,7 +39,7 @@
 
 **d) Im August kommt das Geld zu spät.** Der neue Jahrgang entsteht am 1. August, L53 zahlt ab 15. August. Die Mehrkosten dieser Saison wirken also frühestens auf den nächsten Jahrgang. Wird vorher gekürzt (c), waren sie umsonst.
 
-*Vorschlag:* Entscheidung 1.
+*Entschieden:* schrittweise Stilllegung und echte Baukosten im Plan, siehe Entscheidung 1.
 
 ### 2. Absteiger in die Liga 3 versprechen ein Ziel, das ihr eigener Plan ausschließt (mittel bis schwer; L32, L35, L42)
 
@@ -150,8 +150,8 @@ Vorschläge für `t14-daten/abdeckung-schicht5.md`; Bänder entscheidet Matthias
 
 | Neu | Kennzahl | Vorschlag Band | Anlass |
 |---|---|---|---|
-| K42 | Nachwuchs: Ausbau und Kürzung innerhalb von zwei Jahren beim selben Verein; Kreditraten für geschlossene Stufen | 0; 0 | Fund 1 |
-| K43 | Dauerkosten, die aus Einjahresgeld bezahlt sind (Nachwuchs, Betriebsstufen, Raten) | 0 (genau) | Fund 1a; K32 f misst nur Spielerverträge |
+| K42 | Nachwuchs: Ausbau und Kürzung innerhalb von zwei Jahren beim selben Verein; Kreditraten für gestrichene Stufen; stillgelegte Stufen je Liga | selten; 0; ohne Ziel | Fund 1 |
+| K43 | Dauerkosten, die aus Einjahresgeld bezahlt sind (Nachwuchs, Betriebsstufen, Raten) | ohne Ziel, beobachten (Entscheidung 1) | Fund 1a; K32 f misst nur Spielerverträge |
 | K44 | Spielerbudget und Planziel im Jahr nach einem Ausbau gegen das Jahr davor | ohne Ziel | Fund 1c; K41 d misst nur Einnahmen |
 | K45 | Planziel gegen geplante Stärke: Vereine, deren Plan mehr als 0,5 unter dem Bedarf ihres Ziels liegt | 0 | Fund 2 |
 | K46 | Absteiger: Budget von Mai bis August, und wohin das Augustgeld geht | mehr in Kader als in Nachwuchs | Fund 2; K34 misst nur das Budget |
@@ -165,11 +165,21 @@ K38, K40 und K41 außerdem **je Liga** ausweisen (Fund 4).
 
 ## Entscheidungen für Matthias
 
-**Entscheidung 1 – Womit darf der Nachwuchs wachsen? (Fund 1)**
-- *Situation:* Übriges Geld geht nach L52 und L53 vor allem in den Nachwuchs.
-- *Complication:* Es ist oft Geld für ein Jahr, die Kosten laufen aber bis zu zehn Jahre. Weißwasser zahlt am Ende 780 statt 388 für einen schlechteren Nachwuchs.
-- *Solution:* **A** Dauerkosten nur aus dauerhaftem Geld, mit den echten Kosten nach Fertigstellung; Einmalgeld darf Bauten bar bezahlen. **B** Wie heute, aber beim Kürzen bleiben Bauten offen, solange ihre Rate läuft. **C** Nichts ändern und messen.
-- *Recommendation:* **A.** Es setzt L13 durch und beseitigt die Ursache. Nachteil: Es bleibt mehr Geld auf dem Konto, die Nutzung des Budgets fällt etwas. B behandelt nur die Folge. C misst einen bekannten Fehler.
+**Entscheidung 1 – Nachwuchs (Fund 1): entschieden von Matthias am 24.12.2026.** Variante B, erweitert um seine Idee der schrittweisen Stilllegung. Bitte als eigene L-Nummer in den Leitfaden übernehmen.
+
+*Regel, wenn am 1. August kein Geld frei ist (KI-Vereine):*
+1. Nur so viel sparen, bis die Lücke im Plan geschlossen ist.
+2. Reihenfolge: Ausrüstung eine Stufe runter, dann Leistungszentrum, Internat, zuletzt Eisfläche.
+3. Höchstens eine Baustufe je Sommer, nie unter den Mindeststandard der Liga.
+4. Stilllegen statt streichen, mit den vorhandenen Werten (`VENUE.MOTHBALL`: 25 % des Betriebs, Wiedereröffnen 10 % der Bausumme, 3 Monate). Kreditraten laufen weiter.
+5. Ist wieder Geld da: erst wieder öffnen, dann neu bauen.
+
+*Dazu (Fund 1b):* Beim Bauen plant die KI mit den echten Jahreskosten nach Fertigstellung (Rate, Unterhalt, Teams, Übungsleiter), auch gegen die Obergrenze.
+
+*Beispiel Weißwasser, voll ausgebaut 1.000:* nach dem ersten Sommer rund 930 statt 780, dafür bleiben Internat, Zentrum Stufe 1 und gute Ausrüstung.
+*Bekannter Nachteil:* Im ersten Jahr spart der Verein nur rund 70 statt 220; den Rest trägt der Kader oder das Konto.
+*Bleibt so:* Einjahresgeld darf weiter in den Nachwuchs fließen (Fund 1a). Das ist eine Ausnahme von L13 und gehört so in den Leitfaden; im Lauf mit K42 bis K44 messen.
+*Beim Bau beachten:* `mothballAcademy` kennt Eisfläche und Zentrum, der Wohnraum läuft über `setHousing`. `nextBuild` baut nicht neu, solange etwas stillliegt; das Wiedereröffnen durch die KI fehlt in `UPGRADES`. Andere Aufrufer von `trimToTarget` (Startwelt, Neulinge) sollen unverändert bleiben.
 
 **Entscheidung 2 – Welches Ziel verkündet ein Verein, dessen Geld für keines reicht? (Fund 2)**
 - *Situation:* Heute gilt das Ziel mit der kleinsten Geldlücke.
@@ -195,7 +205,7 @@ Fund 3 und die Punkte in Fund 6 sind Fehlerbehebungen ohne Grundsatzfrage.
 
 ## Reihenfolge
 
-1. Entscheidungen 1 bis 3.
+1. Entscheidungen 2 und 3 (Entscheidung 1 ist getroffen).
 2. Fund 1, 2 und 3 beheben, je ein Test (Ausbau über zwei Sommer, Absteiger in Liga 3, Frist im Juli); Fund 5 und 6 mit erledigen.
 3. K42 bis K51 in die Abdeckungsliste, Bänder freigeben, Messfühler bauen.
 4. Lauf S5-L1 auf dem Laptop, nach Rückfrage.
