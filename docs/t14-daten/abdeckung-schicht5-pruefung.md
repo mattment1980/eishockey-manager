@@ -150,6 +150,7 @@ A21 aus Basispreisen ist vertretbar, misst aber die Forderung, nicht das bezahlt
 - **Complication:** Der Basispreis folgt der Abweichung zur Hälfte je Jahr. Dauerhaft 1,05 heißt +2,5 % im Jahr, von Saison 3 bis 12 also rund +25 %. K51 ist grün, A20 steht an der Grenze. Zudem fehlen in K51 alle, die ohne Angebot gehen und den Preis senken.
 - **Solution:** A) so lassen. B) K51 enger, 0,97–1,03. C) K51 ohne Ziel, nur Ursache; Abgänge ohne Angebot getrennt daneben. A20 urteilt allein.
 - **Recommendation: C.** Ein Urteil je Thema, K51 erklärt es. *Nachteil:* Ein Trend fällt erst über mehrere Saisons auf, nicht schon in der ersten.
+- **Entschieden (Matthias 24.12.2026): C.** K51 läuft ohne Ziel mit (ersetzt das Band 0,95–1,05 aus E13), Abgänge ohne Angebot stehen getrennt daneben. Über Preise im Verlauf urteilt allein A20 (0,8–1,25, E7). K1 bleibt unverändert.
 
 ### Entscheidung 6 – Geheimtipps der Berater (A40, O-101), nicht eilig
 - **Situation:** Grenze aus E10: im Mittel nicht besser als der Markt. Gemessen: 1,11-facher Gegenwert je €.
