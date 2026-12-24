@@ -156,6 +156,9 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | K32 | **Bietertypen** (L41) | `BID_OVER`, `BID_COUNT`, `LEAD.TASK_BELOW` | a) Vereine je Typ; b) Abschlüsse über „bis“ je Typ und Sommer; c) Preise der Topspieler (A20); d) Platz gegen Budgetrang je Typ (K10) | b) nüchtern 0, normal ≤ 1, hitzig ≤ 2 (genau), häufiger bei hitzig; c), d) dort | – | F |
 | K33 | **Ersatz bei langem Ausfall** (L39) | `REQUEST_OUT_DAYS`, `REQUEST_STARTERS`, `REQUEST_MARGIN` | a) lange Ausfälle von Stammspielern mit Ersatz in 4 Wochen; b) Kosten der Anträge in % vom Umsatz; c) Vereine in Stufe 1 oder höher gegen Vergleichsstand | a) ohne Ziel; b) höchstens 3 %; c) höchstens +5 Punkte | Testwelt: Anträge 0,90 → 0,98 Mio. €, Stufe ≥ 1 5 → 6 von 14 | F |
 | K34 | **Sponsoren nach Ligawechsel** (L42) | `SPON.CLAUSE_BY_TYPE`, `PROMOTION.PHASE`, `MARKET_VALUE.LEAGUE_BASE` | Budget im Mai ÷ Budget am 1. August: Auf- und Absteiger getrennt; Absteiger in Stufe 2 oder Sanierung im ersten Jahr (K25 d) | 0,7–1,1; K25 | gestellter Sommer: Absteiger 0,64 / 0,48, Aufsteiger 1,05 / 0,78 | F |
+| K35 | **Maximum aus dem Budget und seine Folge** (L43, L45) | `GOAL_BUFFER`, `RANGE`, `UPGRADE_MARGIN` | a) Budget genutzt (K30); b) Gehälter reichster ÷ ärmster Verein je Liga und Saison; c) Preise der Topspieler (A20); d) Konto der vier Reichsten | b) höchstens 4 : 1 (Vorschlag); d) kein Anstieg über 5 Saisons | gestellter Sommer 4,6 / 2,7 / 3,8 : 1; vorher (eine Liga, 10 Saisons) 1,9 : 1 | F |
+| K36 | **Anteile nach Lage** (L44) | `SURPLUS_SHARE` | a) Verteilung der Lagen; b) Geld je Topf; c) Ausgaben der Titelkandidaten für Halle, Geschäftsstelle, Nachwuchs | a), b) ohne Ziel; c) über 0 außerhalb der Dynastie | – | F |
+| K37 | **Dynastie** (L46) | `DYNASTY.*` | a) Zahl und Länge je Liga; b) verschiedene Meister in 10 Saisons; c) Vertrauensabzug und Entlassungen | a) höchstens 1 zugleich je Liga im Schnitt; b) mindestens 4 (Vorschlag); c) Jobgefahr im Band | Prüf-Chat vor Fund 9: 3 Meister in 10 Saisons | F |
 | K20 | Überschuss: Lage und Töpfe | L16, Geduld, `AI_SURPLUS_MAX`, `MAX_ORDERS` | Überschuss je Topf (Kader, Halle/Geschäftsstelle, Nachwuchs, Prestige); nicht verwendeter Rest | Aufteilung ohne Ziel; Rest höchstens 20 % | – | F |
 | K21 | Eigenes Personalbudget | L17, `STAFF_QUALITY` | Staff-Anteil am Personal; Können je Rolle und Liga gegen Vergleichsstand | Können −0,5 bis +0,5 | 13 / 21 / 24 % (alt) | F |
 | K22 | Abstand der Ligen und Startwelt | Startpreise vor der Planung, Rahmen kleiner | Durchschnittsstärke je Liga in Saison 1 gegen Vergleichsstand | −0,5 bis +0,5 | – | B |
@@ -253,7 +256,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E10 | Sammelentscheidung „ohne Ziel (V)“ und kleine Vorschläge | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
 | E11 | Förderspieler zählen bei beiden Vereinen (A-46)? | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
-| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K34 |
+| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K37 |
 
 ## F Querbezüge
 
