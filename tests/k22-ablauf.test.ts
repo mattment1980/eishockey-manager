@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer, World } from '@ehm/schema';
 import { offseasonDay } from '@ehm/data';
-import { CONFIG, addDays, availability, firstJointRound, marketDay, marketSupply, mondayOf, offerUtility, openDecisions, openFinals, submitOffer, tendency } from '@ehm/core';
+import { CONFIG, academyCost, addDays, availability, firstJointRound, marketDay, marketSupply, mondayOf, offerUtility, openDecisions, openFinals, submitOffer, tendency } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 const monday = (d: string) => { const m = mondayOf(d); return m === d ? d : addDays(m, 7); };
@@ -110,5 +110,30 @@ describe('K-22 letztes Gebot und Plan mit verfügbaren Spielern (L51, L52)', () 
     }
     expect(checked).toBeGreaterThan(20);
     expect(bids).toBeGreaterThan(0);
+  });
+});
+
+describe('K-22 zweite Verteilung Mitte August (L53)', () => {
+  it('Geld, das nach Mai dazukommt, geht an Halle, Nachwuchs und Betrieb; Mindestkader und Konto bleiben heil, Eskalation bekommt nichts', () => {
+    let w: World = aiSeason(), before = w;
+    const s = w.season;
+    while (w.date < `${s + 1}-08-15`) { before = w; w = offseasonDay(w); }
+    let spent = 0;
+    for (const c of w.clubs.filter((x) => x.matchplan && x.controller.type === 'ai')) {
+      const old = before.clubs.find((x) => x.id === c.id)!, was = old.plan!.invest, inv = c.plan!.invest!;
+      expect(c.plan!.phase).toBe(3);
+      const add = inv.items.reduce((t, x) => t + x.cost, 0) - (was?.items.reduce((t, x) => t + x.cost, 0) ?? 0);
+      expect(add, c.name).toBeGreaterThanOrEqual(0);
+      if (c.lead!.stage) expect(add, c.name).toBe(0);
+      if (add > 0) expect(c.plan!.spare, c.name).toBeGreaterThanOrEqual(-5);
+      expect(inv.items.filter((x) => x.venue).length, c.name).toBeLessThanOrEqual(CONFIG.AI_VENUE.MAX_ORDERS);
+      expect(c.finances.salaryBudget, c.name).toBeLessThanOrEqual(c.plan!.frame + 5_000);
+      if (inv.youth > (was?.youth ?? 0)) expect(academyCost(c, s + 1).total, c.name).toBeGreaterThan(academyCost(old, s + 1).total);
+      spent += add;
+    }
+    expect(spent).toBeGreaterThan(0);
+    // nur einmal
+    const later = offseasonDay(w);
+    expect(later.clubs.map((c) => c.plan?.invest?.items.length)).toEqual(w.clubs.map((c) => c.plan?.invest?.items.length));
   });
 });

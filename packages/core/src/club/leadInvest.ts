@@ -55,6 +55,20 @@ function stepCost(world: World, club: Club, area: string, from: string, to: stri
   return cost(at(to)) - cost(at(from));
 }
 
+/** Bezahlte Stufen sofort umsetzen (K-22 L53, Verteilung Mitte August): je Bereich eine Stufe nach oben, mit `sport` Reisen und Ausrüstung auf die höchste */
+export function raiseOffice(club: Club, areas: string[], sport: boolean): Club {
+  const cur = bizOf(club), next: ClubBusiness = { ...cur, office: { ...cur.office }, shops: { ...cur.shops } };
+  const up = (ladder: string[], now: string) => ladder[Math.min(ladder.length - 1, Math.max(0, ladder.indexOf(now)) + 1)];
+  for (const area of areas as RevenueArea[]) {
+    if (area === 'media') next.media = up(UP3.media, cur.media) as ClubBusiness['media'];
+    else if (area === 'city') next.shops.city = up(UP3.city, cur.shops.city) as ClubBusiness['shops']['city'];
+    else if (area === 'online') next.shops.online = up(UP3.online, cur.shops.online) as ClubBusiness['shops']['online'];
+    else next.office[area] = up(UP3.office, cur.office[area]) as BizLevel;
+  }
+  if (sport) { next.travel = 'high'; next.equipment = 'top'; }
+  return { ...club, business: next };
+}
+
 /** Betriebsstufen für die neue Saison (KI, Baustein 6) */
 export function aiInvest(world: World, club: Club, b: InvestBase): ClubBusiness {
   const L = club.lead!;

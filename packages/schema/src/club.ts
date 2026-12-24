@@ -115,8 +115,8 @@ export const PlanInvestSchema = z.object({
   office: z.array(z.string()), sport: z.boolean(),
   /** zusätzliche Jahreskosten für den Nachwuchs */
   youth: z.number(),
-  /** Was gekauft wurde: Topf, Schlüssel, Kosten, Jahre bis zur Rückzahlung (null = kein Geldertrag) */
-  items: z.array(z.object({ pot: z.string(), key: z.string(), cost: z.number(), years: z.number().nullable() })),
+  /** Was gekauft wurde: Topf, Schlüssel, Kosten, Jahre bis zur Rückzahlung (null = kein Geldertrag); `venue` = Bauauftrag an der Halle */
+  items: z.array(z.object({ venue: z.boolean().optional(), pot: z.string(), key: z.string(), cost: z.number(), years: z.number().nullable() })),
 });
 export type PlanInvest = z.infer<typeof PlanInvestSchema>;
 /** Finanz- und Kaderplan des Vereins für die Saison `season` (K-22 Schritt 2); Beträge in € je Saison */

@@ -1,5 +1,5 @@
 /**
- * Verwendung des Überschusses (K-22 L16, L17, L44): einmal je Sommer nach dem Plan der Phase II. Der Mindestkader für das Planziel ist dann bezahlt; was
+ * Verwendung des Überschusses (K-22 L16, L17, L44): im Sommer nach dem Plan der Phase II, und was danach noch dazukommt Mitte August (L53, `spendLate`). Der Mindestkader für das Planziel ist dann bezahlt; was
  * darüber hinaus da ist, teilt die Vereinsführung nach der Lage in feste Anteile auf (`SURPLUS_SHARE`).
  *  - Halle und Geschäftsstelle: was sich innerhalb der Geduld zurückzahlt, schnellste Rückzahlung zuerst, danach Sporträume
  *  - Nachwuchs: Ausbauschritte, bis das Niveau zum Verein passt
@@ -10,7 +10,7 @@
 import type { Club, PlanInvest, Situation, World } from '@ehm/schema';
 import { AI_VENUE } from '../config/venue.ts';
 import { COSTS } from '../config/economy.ts';
-import { Rng, ageOn, clubOf, contractSquadOf, policyOf, probe, stance, updateClub } from '../base/index.ts';
+import { Rng, ageOn, clubOf, contractSquadOf, k22Market, policyOf, probe, round10k, stance, updateClub } from '../base/index.ts';
 import { academyCost } from '../academy/index.ts';
 import { bizOf } from '../business/index.ts';
 import { annuity, orderVenueBuild, type Funding, type VenueOption } from '../arena/index.ts';
@@ -19,7 +19,7 @@ import { SURPLUS_SHARE } from '../config/k22.ts';
 import { liftPlan } from './clubPlan.ts';
 import { academySteps, youthCeiling } from './academyAi.ts';
 import { aiGroundsClub } from './groundsAi.ts';
-import { investBase, officeSteps } from './leadInvest.ts';
+import { investBase, officeSteps, raiseOffice } from './leadInvest.ts';
 import { aiVenueWishes, fundingFor, isSportRoom, venuePayback } from './venueAi.ts';
 
 const meanAge = (w: World, clubId: string) => {
@@ -41,7 +41,11 @@ export function situationOf(world: World, club: Club, leagueAge: number, needs: 
 
 type Offer = { key: string; venue?: VenueOption; area?: string; years: number | null; cost: number };
 
-function spendClub(w0: World, clubId: string, leagueAge: number): World {
+/**
+ * Überschuss eines Vereins verteilen. `late` = Mitte August (L53): Offene Plätze sind im endgültigen Plan schon bezahlt, der Rest geht deshalb ganz an
+ * Halle und Nachwuchs, dann Reisen und Ausrüstung, dann Prestige. Bezahlte Stufen gelten sofort, weil die Saison schon läuft.
+ */
+function spendClub(w0: World, clubId: string, leagueAge: number, late = false): World {
   let w = w0;
   const start = clubOf(w, clubId)!, plan = start.plan!, L = start.lead!, patience = stance(start).patience;
   // Gehalt → Kosten des Vereins (Nebenleistungen, Sozialabgaben)
@@ -49,17 +53,18 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
   const total = L.stage >= 1 ? 0 : Math.max(0, plan.spare) * gross;
   let money = total;
   // Halle und Geschäftsstelle: Angebote mit Rückzahlung, dazu Sporträume für den Kader-Topf
-  const wishes = policyOf(start).venue === 'none' || L.stage >= 1 ? [] : aiVenueWishes(w, start, new Rng(`${w.seed}:halle:${w.season}:${clubId}`));
+  const wishes = policyOf(start).venue === 'none' || L.stage >= 1 ? [] : aiVenueWishes(w, start, new Rng(`${w.seed}:halle:${w.season}:${clubId}${late ? ':august' : ''}`));
   const paying: Offer[] = [
     ...wishes.filter((o) => !isSportRoom(o)).map((o) => ({ key: o.key, venue: o, years: o.operatorOnly ? 0 : venuePayback(w, start, o), cost: o.cost })),
     ...(L.stage >= 1 ? [] : officeSteps(w, start, investBase(w, start)).map((s) => ({ key: s.area, area: s.area, years: s.years, cost: s.cost }))),
   ].filter((o) => o.years <= patience).sort((a, b) => a.years - b.years);
   const situation = situationOf(w, start, leagueAge, paying.length > 0);
   const inv: PlanInvest = { situation, money: Math.round(total), rest: 0, squad: 0, office: [], sport: false, youth: 0, items: [] };
-  let orders = 0;
-  const add = (pot: string, key: string, cost: number, years: number | null) => {
+  // Höchstzahl Bauten je Sommer: die vom Mai zählen mit
+  let orders = late ? (plan.invest?.items ?? []).filter((x) => x.venue).length : 0;
+  const add = (pot: string, key: string, cost: number, years: number | null, venue = false) => {
     const old = inv.items.find((x) => x.pot === pot && x.key === key);
-    if (old) old.cost += Math.round(cost); else inv.items.push({ pot, key, cost: Math.round(cost), years: years === null || !Number.isFinite(years) ? null : Math.round(years * 10) / 10 });
+    if (old) old.cost += Math.round(cost); else inv.items.push({ ...(venue ? { venue } : {}), pot, key, cost: Math.round(cost), years: years === null || !Number.isFinite(years) ? null : Math.round(years * 10) / 10 });
   };
 
   /** Bau bezahlen: bar, wenn Überschuss und Konto reichen, sonst Kredit mit der Rate aus dem Überschuss */
@@ -74,12 +79,12 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
     probe({ kind: 'venue', club: clubId, option: o.key, chosen: !r.error, cost: o.cost, reason: r.error ?? `${situation}: ${f}` });
     if (r.error) return;
     w = r.world; orders++; money -= cost;
-    add(pot, o.key, cost, years);
+    add(pot, o.key, cost, years, true);
   };
   // Abstiegskampf: erst die Reserve bis zur Untergrenze
   const free = situation === 'survive' ? Math.max(0, total - Math.max(0, L.lower - start.finances.balance)) : total;
   const share = SURPLUS_SHARE[situation];
-  let kader = free * share.SQUAD;
+  let kader = late ? free : free * share.SQUAD;
   /** Halle, Geschäftsstelle und Sporträume aus `money`; was schon bestellt ist, kommt nicht noch einmal dran */
   const invest = () => {
     const done = new Set(inv.items.map((x) => x.key));
@@ -96,14 +101,14 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
     const cost = money > 0 ? academyCost(academySteps(w, club, season, Math.min(youthCeiling(club, true), now + inv.youth + money)), season).total - now - inv.youth : 0;
     if (cost > 0) { inv.youth += Math.round(cost); money = Math.max(0, money - cost); add('youth', 'academy', cost, null); }
   };
-  if (free > 0) {
+  if (free > 0 && !late) {
     money = free * share.INVEST; invest(); kader += money;
     money = free * share.YOUTH; youth(); kader += money;
   }
   // Was andere Töpfe bekommen, geht aus dem Spielerbudget – zuerst aus dem Geld für ein Jahr
   const takenFor = () => inv.items.filter((x) => x.key !== 'players').reduce((t, x) => t + x.cost, 0);
   const base = plan.players - plan.spare, cut = takenFor() / gross;
-  const lifted = kader > 0 ? liftPlan(w, clubId, { ...plan, players: Math.round(plan.players - cut), spare: Math.round(plan.spare - cut) }, base + kader / gross) : plan;
+  const lifted = kader > 0 && !late ? liftPlan(w, clubId, { ...plan, players: Math.round(plan.players - cut), spare: Math.round(plan.spare - cut) }, base + kader / gross) : plan;
   inv.squad = Math.round(Math.max(0, lifted.players - lifted.spare - base) * gross);
   if (inv.squad > 0) add('squad', 'players', inv.squad, null);
   money = Math.max(0, kader - inv.squad);
@@ -127,16 +132,28 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
   const prestige = before - clubOf(w, clubId)!.finances.balance;
   if (prestige > 0) add('prestige', 'grounds', prestige, null);
   inv.rest = Math.round(Math.max(0, money - prestige));
+  // Mai und August zusammen: Der Plan zeigt, was der Sommer gebracht hat
+  const old = late ? plan.invest : undefined;
+  const all: PlanInvest = old ? { ...inv, situation: old.situation, money: old.money + inv.money, squad: old.squad + inv.squad, office: [...new Set([...old.office, ...inv.office])], sport: old.sport || inv.sport, youth: old.youth + inv.youth, items: [...old.items, ...inv.items] } : inv;
+  if (late) w = updateClub(w, clubId, (c) => academySteps(w, raiseOffice(c, inv.office, inv.sport), plan.season, academyCost(c, plan.season).total + inv.youth));
   return updateClub(w, clubId, (c) => ({
     ...c, plan: {
       ...plan, strength: lifted.strength, ...(lifted.need !== undefined ? { need: lifted.need } : {}), slots: lifted.slots, swaps: lifted.swaps, severance: lifted.severance, players: Math.round(plan.players - less), oneYear: Math.round(Math.max(0, plan.oneYear - less)), frame: Math.round(plan.frame - taken / (1 + COSTS.SOCIAL)),
-      spare: Math.round(plan.spare - less - inv.squad / gross), invest: inv,
+      spare: Math.round(plan.spare - less - inv.squad / gross), invest: all,
     },
+    // In der Saison gilt der kleinere Gehaltsrahmen sofort; Etat und erwarteter Kontostand bleiben, das Geld ist nur anders verplant
+    ...(late ? { finances: { ...c.finances, salaryBudget: Math.min(c.finances.salaryBudget, round10k(plan.frame - taken / (1 + COSTS.SOCIAL))) } } : {}),
   }));
 }
 
-/** Sommer, nach dem Plan der Phase II: alle KI-Vereine verwenden ihren Überschuss */
-export function spendSurplus(world: World): World {
+/** Mitte August (L53): Vereine, deren endgültiger Plan heute entstanden ist, verteilen, was seit Mai dazugekommen ist und kein Platz mehr braucht */
+export function spendLate(before: World, world: World): World {
+  const fresh = new Set(world.clubs.filter((c) => c.plan?.phase === 3 && c.plan.date === world.date && clubOf(before, c.id)?.plan?.phase === 2).map((c) => c.id));
+  return fresh.size && k22Market() ? spendSurplus(world, fresh) : world;
+}
+
+/** Sommer, nach dem Plan der Phase II: alle KI-Vereine verwenden ihren Überschuss; mit `late` nur diese Vereine, Mitte August */
+export function spendSurplus(world: World, late?: ReadonlySet<string>): World {
   let w = world;
   const ages = new Map<string, number>();
   for (const l of world.leagues) {
@@ -144,8 +161,8 @@ export function spendSurplus(world: World): World {
     ages.set(l.id, xs.reduce((t, x) => t + x, 0) / Math.max(1, xs.length));
   }
   for (const c of world.clubs) {
-    if (c.controller.type !== 'ai' || !c.matchplan || !c.plan || !c.lead || c.finances.frozen || c.finances.restructuring) continue;
-    w = spendClub(w, c.id, ages.get(c.leagueId) ?? 0);
+    if ((late && !late.has(c.id)) || c.controller.type !== 'ai' || !c.matchplan || !c.plan || !c.lead || c.finances.frozen || c.finances.restructuring) continue;
+    w = spendClub(w, c.id, ages.get(c.leagueId) ?? 0, !!late);
   }
   return w;
 }
