@@ -7,10 +7,10 @@ import { LINEUP, TEAM_DEF_SHARE, TEAM_GOALIE_SHARE } from '../config/engine.ts';
 import { PLAN } from '../config/economy.ts';
 import { SALARY } from '../config/market.ts';
 import { YOUTH } from '../config/development.ts';
-import { SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
+import { DYNASTY, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
 import { group, overall } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
-import { familyKey, minBasePrice, priceAt } from '../market/index.ts';
+import { abroadPrice, familyKey, minBasePrice, priceAt } from '../market/index.ts';
 import { type Goal } from './goal.ts';
 
 /** Alle Plätze: vier Reihen, drei Paare, zwei Torhüter, dazu die Ergänzung bis zum Sollkader (14/9/2) */
@@ -53,12 +53,18 @@ function priced(world: World, s: PlanSlot, q: number): PlanSlot {
   return { ...s, q: Math.round(q * 10) / 10, from: round500(from), to: round500(basePrice(world, q + SP.RANGE, g)) };
 }
 
-/** „bis“ für einen Spieler der Stärke `q` (Anzeige): Basispreis RANGE stärker */
-export const topPrice = (world: World, q: number, g: 'F' | 'D' | 'G'): number => round500(basePrice(world, q + SP.RANGE, g));
+/**
+ * „bis“ für einen Spieler der Stärke `q` (Anzeige): Basispreis RANGE stärker. Ausländer haben ihren eigenen Basispreis, mindestens den im Ausland –
+ * sonst wären starke Ausländer für keinen Platz bezahlbar (L45).
+ */
+export function topPrice(world: World, q: number, g: 'F' | 'D' | 'G', imp = false): number {
+  const local = basePrice(world, q + SP.RANGE, g);
+  return round500(imp ? Math.max(local, priceAt(world.market.salaryPrices, q + SP.RANGE, familyKey(g, true, 'b')) ?? 0, abroadPrice(world, q + SP.RANGE)) : local);
+}
 
 /** Leere Plätze zur Mannschaftsstärke `strength` */
 export function emptySlots(world: World, club: Club, strength: number): PlanSlot[] {
-  const q = lineTargets(strength, SP.SPREAD[club.profile]);
+  const q = lineTargets(strength, (club.dynasty ? DYNASTY.SPREAD[club.profile] : undefined) ?? SP.SPREAD[club.profile]);
   return PLAN_SLOTS.map((s) => priced(world, { ...s, q: 0, from: 0, to: 0, playerId: null, salary: 0 }, q[s.line]));
 }
 

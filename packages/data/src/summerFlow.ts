@@ -4,7 +4,7 @@ import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
   OFFSEASON_PHASES, stepConditioning, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, buildTestDay, releaseRemainingYouth, resetDevRef,
-  applySeasonReviews, aiCoachSummer, boardNewSeason, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
+  applySeasonReviews, dynastyReview, aiCoachSummer, boardNewSeason, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
   applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters, buildYouthLeagues,
@@ -292,7 +292,8 @@ function runMilestone(world: World): World {
       // Saisonbilanz: Der Vorstand bewertet alle Vereine und passt das Vertrauen an
       const { world: rated, reviews } = applySeasonReviews(w);
       // E3.53: KI-Vorstände trennen sich nach der Bilanz von ihrem Cheftrainer
-      w = aiCoachSummer(rated, target);
+      // Dynastie (K-22 L46): ausrufen, fortführen oder beenden – vor Ultimatum und Plan
+      w = aiCoachSummer(dynastyReview(rated), target);
       // P-23: KI baut auf dem Gelände nach der Saisonbilanz (frische Erwartung) und nach den Hallenbauten – Prestige zuletzt (V19)
       w = aiGroundsSummer(w);
       // Schulden-Stufe 4 (P-06): Sanierungsauflage, wenn das Konto im Minus ist und die neue Saison mit den bestehenden Verträgen keine Erholung bringt

@@ -102,7 +102,7 @@ export const PlanSlotSchema = z.object({
 });
 export type PlanSlot = z.infer<typeof PlanSlotSchema>;
 /** Lage des Vereins (K-22 L16): bestimmt, in welcher Reihenfolge übriges Geld verwendet wird */
-export const SituationSchema = z.enum(['winNow', 'winTomorrow', 'build', 'survive']);
+export const SituationSchema = z.enum(['winNow', 'winTomorrow', 'build', 'survive', 'dynasty']);
 export type Situation = z.infer<typeof SituationSchema>;
 /** Verwendung des Überschusses für die kommende Saison (K-22 L16); Beträge in € */
 export const PlanInvestSchema = z.object({
@@ -129,6 +129,8 @@ export const ClubPlanSchema = z.object({
   wish: SeasonGoalSchema, goal: SeasonGoalSchema,
   /** nötige Mannschaftsstärke für das Planziel (Anzeige) */
   strength: z.number(),
+  /** davon nötig für das Planziel (Mindestkader); fehlt = `strength`. Alles darüber ist Maximum aus dem Geld (K-22 L45) */
+  need: z.number().optional(),
   money: z.object({
     safe: z.number(), expected: z.number(), risky: z.number(), bonuses: z.number(), otherCosts: z.number(),
     reserve: z.number(), build: z.number(), withdrawal: z.number(), carry: z.number(),
@@ -357,6 +359,10 @@ export const ClubSchema = z.object({
   magazine: ClubMagazineSchema.default({}),
   /** Ergebnis gegen das Saisonziel nach Kaderstärke, neueste Saison zuerst: Stufen darüber (+) oder darunter (−), Meister mindestens +1 (K-22 L22) */
   goalRecord: z.array(z.object({ season: z.number().int(), diff: z.number().int() })).default([]),
+  /** Dynastie (K-22 L46): seit dieser Saison, so viele Titel; null = keine */
+  dynasty: z.object({ since: z.number().int(), titles: z.number().int() }).nullable().optional(),
+  /** Für eine neue Dynastie zählen nur Titel ab dieser Saison */
+  titlesFrom: z.number().int().optional(),
   /** Rivalen (Derbys) */
   rivals: z.array(z.string()).default([]),
   /** Ultimatum des Vorstands: Saisonziel der genannten Saison muss erreicht werden */

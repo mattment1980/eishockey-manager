@@ -12,7 +12,7 @@ import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeas
 import { LEAD } from '../config/lead.ts';
 import { GOAL_WEIGHTS } from '../config/k22.ts';
 import { stressTest } from '../lead/index.ts';
-import { finalGoals, goalOfRank, goalRanks } from '../lead/index.ts';
+import { boardGoal, finalGoals, goalRanks } from '../lead/index.ts';
 import { planDates } from '../lead/index.ts';
 import { estimate, k22Plan } from '../base/index.ts';
 import { aiInvest, applyFrame, planClubs } from '../club/index.ts';
@@ -116,7 +116,7 @@ export function beginSeasonFinances(world: World): World {
     // P-09 E26: Ticketpreise einmal je Saison anpassen (KI, delegierender Manager), solange die Spielberichte der Vorsaison da sind
     let c = beginSeasonStadium(learnPlanUplift(seasonPriceStep(world, c0)));
     const rank = best!.get(c.id) ?? 99;
-    const goal: Club['seasonGoal'] = goalOfRank(rank);
+    const goal: Club['seasonGoal'] = boardGoal(c0, rank);
     // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)
     c = { ...c, stadium: { ...c.stadium, planDemand: 0, planCateringDemand: 0 } };
     // K-13 1f: geplant wird zu den Startpreisen (gleiche Grundlage wie der Lernfaktor)

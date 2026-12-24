@@ -19,6 +19,8 @@ export const goalOfRank = (rank: number): Goal => {
 };
 
 /** Ziel um `shift` Stufen verschoben (Vorstandssitzung des Managers) */
+/** Ziel des Vorstands: Rang nach L34, in einer Dynastie immer der Titel */
+export const boardGoal = (club: Club, rank: number): Goal => (club.dynasty ? 'title' : goalOfRank(rank));
 export const shiftGoal = (g: Goal, shift: number): Goal => ORDER[Math.max(0, Math.min(ORDER.length - 1, ORDER.indexOf(g) + shift))];
 
 /** Ränge je Liga aus der bestmöglichen Aufstellung */

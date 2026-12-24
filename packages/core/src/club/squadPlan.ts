@@ -7,7 +7,7 @@ import type { Club, PlanSlot, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
 import { contractedTo, homeNation, k22Market, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
-import { assignSlots, balanceSlots, emptySlots, leagueBest, markSwaps } from '../lead/index.ts';
+import { assignSlots, balanceSlots, emptySlots, leagueBest, markSwaps, slotCost } from '../lead/index.ts';
 import { youngNeed } from '../market/index.ts';
 import { endContractFee } from './endContract.ts';
 
@@ -24,8 +24,8 @@ export function signedFor(world: World, clubId: string, season: number): { p: Pl
 
 /** Vorgabe der Vereinsführung: nötige Stärke, sparsam planen (offene Plätze nicht stärker als nötig), Höchstbetrag für Abfindungen */
 export interface SquadOrder { strength: number; save: boolean; severance: number }
-/** Antwort: Platzplan, Gehälter über den Plan hinaus, Stärke erreichbar?, Spieler zum Ersetzen */
-export interface SquadReport { slots: PlanSlot[]; extra: number; reach: boolean; out: Player[] }
+/** Antwort: Platzplan, Gehälter über den Plan hinaus, Stärke erreichbar?, muss ein offener Platz weit über seine Reihe hinaus?, Spieler zum Ersetzen */
+export interface SquadReport { slots: PlanSlot[]; extra: number; reach: boolean; strained: boolean; out: Player[] }
 
 /** Platzplaner eines Vereins für eine Saison; `world0` = heutige Welt (Verträge), `world` = Welt mit den Ligen der geplanten Saison */
 export function squadPlanner(world0: World, world: World, club: Club, season: number, leagueIds: string[]): (o: SquadOrder) => SquadReport {
@@ -60,6 +60,24 @@ export function squadPlanner(world0: World, world: World, club: Club, season: nu
       left -= pick.fee; out.push(pick.p); squad = squad.filter((x) => x.p.id !== pick.p.id);
       r = run();
     }
-    return { extra: r.extra, reach: r.reach, slots: markSwaps(r.slots, out), out };
+    return { extra: r.extra, reach: r.reach, strained: strained(), slots: markSwaps(r.slots, out), out };
   };
+}
+
+/**
+ * Maximum aus dem Geld (K-22 L45): die höchste Stärke ab `from`, die mit `players` (Gehälter, Mitte der Spannen) bezahlbar und am Markt zu haben ist.
+ * Ein voller Kader begrenzt nur, wenn kein Austausch bezahlbar ist. null = schon `from` passt nicht.
+ */
+export function maxSquad(plan: (o: SquadOrder) => SquadReport, from: number, players: number, severance: number): { strength: number; report: SquadReport } | null {
+  const at = (strength: number) => {
+    const report = plan({ strength, save: true, severance });
+    return report.reach && !report.strained && slotCost(report.slots, 'mid') + report.extra <= players ? { strength, report } : null;
+  };
+  let best = at(from);
+  if (!best) return null;
+  for (let lo = from, hi = from + SP.LIFT_MAX; hi - lo > SP.LIFT_STEP;) {
+    const mid = (lo + hi) / 2, x = at(mid);
+    if (x) { best = x; lo = mid; } else hi = mid;
+  }
+  return best;
 }

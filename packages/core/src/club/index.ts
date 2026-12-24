@@ -31,3 +31,4 @@ export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase, coachSkill, 
 export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRelease.ts';
 export { applyFrame, planClub, planClubs, replanSeason } from './clubPlan.ts';
 export { spendSurplus } from './surplus.ts';
+export { dynastyCost, dynastyReview, titlesOf } from './dynasty.ts';

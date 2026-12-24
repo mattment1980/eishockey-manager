@@ -136,7 +136,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
           <dl>
             <div><dt>Tabelle</dt><dd>{row && row.gp ? `${place}. · ${row.pts} Pkt.` : '–'}</dd></div>
             <div data-tip="Rang nach Stärke der Aufstellung"><dt>Kaderstärke</dt><dd>{rank}. von {ranking.length}</dd></div>
-            <div><dt>Saisonziel</dt><dd>{goalName(world, club.id)}</dd></div>
+            <div><dt>Saisonziel</dt><dd>{goalName(world, club.id)}{club.dynasty ? ' (Dynastie)' : ''}</dd></div>
           </dl>
           <div className="ov-foot"><span>Form</span><FormStrip comp={comp} clubId={club.id} /></div>
         </div>

@@ -24,6 +24,7 @@ export function BoardMeeting() {
       )}
       <p className="muted small">Der Vorstand legt seine Pakete für die neue Saison auf den Tisch. Das endgültige Ziel steht Ende August fest: vor allem nach der Kaderstärke, dazu nach Anspruch und Geld des Vereins – das Paket kann es um eine Stufe verschieben. Die Fans messen dich weiter am Ziel ohne dieses Paket. {club.boardConfidence < BOARD.AMBITION_FROM && `Mehr Geld gibt es erst ab ${BOARD.AMBITION_FROM} % Vertrauen.`}</p>
       {plan?.announced && <p className="small"><b>Planziel des Vorstands: {goalName(world, club.id, plan.announced)}</b> – nach Anspruch, Geld und heutigem Kader. Reicht dein Kader Ende August nur für ein niedrigeres Ziel, kostet das Vertrauen.</p>}
+      {club.dynasty && <p className="small"><b>Dynastie:</b> Nach {club.dynasty.titles} {club.dynasty.titles === 1 ? 'Titel' : 'Titeln'} verlangt der Vorstand jedes Jahr den Titel. Bleibt er aus, kostet das Vertrauen; verpasst ihr das Finale, ist die Dynastie vorbei.</p>}
       <div className="pkg-grid">
         {pkgs.map((p) => {
           const on = b.pkg === p.id;

@@ -47,7 +47,7 @@ export interface SeasonReview {
 }
 
 /** Erreichte Stufe: 5 Meister, 4 Finale, 3 Halbfinale, 2 Viertelfinale, 1 Pre-Playoffs/Platz ≤ 10, 0 gesichert, −1 Abstieg */
-function achieved(world: World, clubId: string): { level: number; text: string } {
+export function achieved(world: World, clubId: string): { level: number; text: string } {
   const comp = compOf(world, clubId)!;
   const inRound = (r: string) => comp.series.some((s) => s.roundName === r && (s.high === clubId || s.low === clubId));
   const place = finalPlaceOf(world, clubId) ?? 99;

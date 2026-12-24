@@ -7,7 +7,7 @@ import type { Club, World } from '@ehm/schema';
 import { GOAL_WEIGHTS, type GoalWeights } from '../config/k22.ts';
 import { LEAD } from '../config/lead.ts';
 import { addNews, goalName, isHuman, k22Plan, myNews } from '../base/index.ts';
-import { type Goal, bestRanks, goalOfRank, shiftGoal } from './goal.ts';
+import { type Goal, bestRanks, boardGoal, shiftGoal } from './goal.ts';
 import { initialClaims } from './trust.ts';
 
 const LEVEL: Goal[] = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
@@ -43,7 +43,7 @@ export function finalGoals(world: World): World {
     ...world,
     clubs: world.clubs.map((c) => {
       if (!c.matchplan || !c.lead || c.lead.goalFinal) return c;
-      const own = goalOfRank(ranks.get(c.id) ?? 99), shift = c.lead.goalShift;
+      const own = boardGoal(c, ranks.get(c.id) ?? 99), shift = c.dynasty ? 0 : c.lead.goalShift;
       const planned = c.plan?.season === world.season ? c.plan.announced : undefined;
       const steps = planned ? Math.max(0, LEVEL.indexOf(planned) - LEVEL.indexOf(own)) : 0;
       if (steps) missed.set(c.id, { steps, planned: planned! });

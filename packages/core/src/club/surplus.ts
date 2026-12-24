@@ -1,10 +1,10 @@
 /**
- * Verwendung des Überschusses (K-22 L16, L17): einmal je Sommer nach dem Plan der Phase II. Das Planziel ist dann schon so hoch, wie Geld und
- * Markt es hergeben. Die Lage bestimmt die Reihenfolge der Töpfe, im Topf entscheidet der Nutzen je Euro; lohnt sich dort nichts mehr, kommt
- * der nächste. Was am Ende übrig ist, geht in Prestige und sonst aufs Konto (dort greift die Obergrenze der Reserve).
- *  - Kader: offene Plätze bis „bis“ zurücklegen, dann Sporträume, Reisen und Ausrüstung
- *  - Halle und Geschäftsstelle: was sich innerhalb der Geduld zurückzahlt, schnellste Rückzahlung zuerst
+ * Verwendung des Überschusses (K-22 L16, L17, L44): einmal je Sommer nach dem Plan der Phase II. Der Mindestkader für das Planziel ist dann bezahlt; was
+ * darüber hinaus da ist, teilt die Vereinsführung nach der Lage in feste Anteile auf (`SURPLUS_SHARE`).
+ *  - Halle und Geschäftsstelle: was sich innerhalb der Geduld zurückzahlt, schnellste Rückzahlung zuerst, danach Sporträume
  *  - Nachwuchs: Ausbauschritte, bis das Niveau zum Verein passt
+ *  - Kader: sein Anteil und alles, was die anderen Töpfe nicht lohnend ausgeben – daraus holt die Kaderplanung das Maximum (`liftPlan`, L45)
+ * Gibt der Markt nicht mehr her, folgen Reisen und Ausrüstung, dann Prestige; der Rest bleibt auf dem Konto (dort greift die Obergrenze der Reserve).
  */
 import type { Club, PlanInvest, Situation, World } from '@ehm/schema';
 import { AI_VENUE } from '../config/venue.ts';
@@ -14,20 +14,12 @@ import { academyCost } from '../academy/index.ts';
 import { bizOf } from '../business/index.ts';
 import { annuity, orderVenueBuild, type Funding, type VenueOption } from '../arena/index.ts';
 import { expectedOtherCosts } from '../finance/index.ts';
-import { slotCost } from '../lead/index.ts';
+import { SURPLUS_SHARE } from '../config/k22.ts';
+import { liftPlan } from './clubPlan.ts';
 import { academySteps, youthCeiling } from './academyAi.ts';
 import { aiGroundsClub } from './groundsAi.ts';
 import { investBase, officeSteps } from './leadInvest.ts';
 import { aiVenueWishes, fundingFor, isSportRoom, venuePayback } from './venueAi.ts';
-
-type Pot = 'squad' | 'invest' | 'youth';
-/** Reihenfolge der Töpfe je Lage (L16); „survive“ füllt vorher die Reserve */
-const ORDER: Record<Situation, Pot[]> = {
-  winNow: ['squad', 'invest', 'youth'],
-  winTomorrow: ['youth', 'invest', 'squad'],
-  build: ['invest', 'youth', 'squad'],
-  survive: ['squad', 'invest', 'youth'],
-};
 
 const meanAge = (w: World, clubId: string) => {
   const xs = contractSquadOf(w, clubId).map((p) => ageOn(p.birthDate, w.date));
@@ -35,11 +27,12 @@ const meanAge = (w: World, clubId: string) => {
 };
 
 /**
- * Lage des Vereins: Planziel Halbfinale oder Titel = Win now, Klassenerhalt oder Eskalation = Survive. Dazwischen Win tomorrow, wenn der Kader
+ * Lage des Vereins: Dynastie (L46), sonst Planziel Halbfinale oder Titel = Win now, Klassenerhalt oder Eskalation = Survive. Dazwischen Win tomorrow, wenn der Kader
  * jünger als der Ligaschnitt ist und in Halle und Geschäftsstelle nichts Lohnendes offen ist (`needs` = false), sonst Build.
  */
 export function situationOf(world: World, club: Club, leagueAge: number, needs: boolean): Situation {
   const goal = club.plan!.goal;
+  if (club.dynasty && !(club.lead?.stage ?? 0)) return 'dynasty';
   if (goal === 'survival' || (club.lead?.stage ?? 0) >= 1) return 'survive';
   if (goal === 'title' || goal === 'semifinal') return 'winNow';
   return !needs && meanAge(world, club.id) < leagueAge ? 'winTomorrow' : 'build';
@@ -79,39 +72,38 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
     w = r.world; orders++; money -= cost;
     add(pot, o.key, cost, years);
   };
-  const POTS: Record<Pot, () => void> = {
-    squad: () => {
-      const open = plan.slots.filter((s) => !s.playerId);
-      const want = (slotCost(open, 'to') - slotCost(open, 'mid')) * gross;
-      inv.squad = Math.round(Math.min(money, Math.max(0, want)));
-      money -= inv.squad;
-      if (inv.squad > 0) add('squad', 'players', inv.squad, null);
-      for (const o of wishes.filter(isSportRoom)) build('squad', o, null);
-      const club = clubOf(w, clubId)!, biz = bizOf(club);
-      const cost = expectedOtherCosts(w, { ...club, business: { ...biz, travel: 'high', equipment: 'top' } }) - expectedOtherCosts(w, club);
-      if (cost > 0 && cost <= money) { inv.sport = true; money -= cost; add('squad', 'sport', cost, null); }
-    },
-    invest: () => {
-      for (const o of paying) {
-        if (o.venue) build('invest', o.venue, o.years);
-        else if (o.cost <= money) { inv.office.push(o.area!); money -= o.cost; add('invest', o.key, o.cost, o.years); }
-      }
-    },
-    youth: () => {
-      const club = clubOf(w, clubId)!, season = plan.season;
-      const now = academyCost(club, season).total;
-      const cost = academyCost(academySteps(w, club, season, Math.min(youthCeiling(club, true), now + money)), season).total - now;
-      if (cost > 0) { inv.youth = Math.round(cost); money = Math.max(0, money - cost); add('youth', 'academy', cost, null); }
-    },
-  };
-  if (total > 0) {
-    // Abstiegskampf: erst die Reserve bis zur Untergrenze
-    if (situation === 'survive') money = Math.max(0, money - Math.max(0, L.lower - start.finances.balance));
-    for (const pot of ORDER[situation]) POTS[pot]();
+  // Abstiegskampf: erst die Reserve bis zur Untergrenze
+  const free = situation === 'survive' ? Math.max(0, total - Math.max(0, L.lower - start.finances.balance)) : total;
+  const share = SURPLUS_SHARE[situation];
+  let kader = free * share.SQUAD;
+  if (free > 0) {
+    money = free * share.INVEST;
+    for (const o of paying) {
+      if (o.venue) build('invest', o.venue, o.years);
+      else if (o.cost <= money) { inv.office.push(o.area!); money -= o.cost; add('invest', o.key, o.cost, o.years); }
+    }
+    for (const o of wishes.filter(isSportRoom)) build('invest', o, null);
+    kader += money;
+    money = free * share.YOUTH;
+    const club = clubOf(w, clubId)!, season = plan.season;
+    const now = academyCost(club, season).total;
+    const cost = money > 0 ? academyCost(academySteps(w, club, season, Math.min(youthCeiling(club, true), now + money)), season).total - now : 0;
+    if (cost > 0) { inv.youth = Math.round(cost); money = Math.max(0, money - cost); add('youth', 'academy', cost, null); }
+    kader += money;
   }
-  // Was der Kader nicht mehr bekommt, geht aus dem Spielerbudget – zuerst aus dem Geld für ein Jahr
-  const taken = inv.items.filter((x) => x.key !== 'players').reduce((t, x) => t + x.cost, 0);
-  const less = taken / gross;
+  // Was andere Töpfe bekommen, geht aus dem Spielerbudget – zuerst aus dem Geld für ein Jahr
+  const takenFor = () => inv.items.filter((x) => x.key !== 'players').reduce((t, x) => t + x.cost, 0);
+  const base = plan.players - plan.spare, cut = takenFor() / gross;
+  const lifted = kader > 0 ? liftPlan(w, clubId, { ...plan, players: Math.round(plan.players - cut), spare: Math.round(plan.spare - cut) }, base + kader / gross) : plan;
+  inv.squad = Math.round(Math.max(0, lifted.players - lifted.spare - base) * gross);
+  if (inv.squad > 0) add('squad', 'players', inv.squad, null);
+  money = Math.max(0, kader - inv.squad);
+  if (money > 0) {
+    const club = clubOf(w, clubId)!, biz = bizOf(club);
+    const cost = expectedOtherCosts(w, { ...club, business: { ...biz, travel: 'high', equipment: 'top' } }) - expectedOtherCosts(w, club);
+    if (cost > 0 && cost <= money) { inv.sport = true; money -= cost; add('squad', 'sport', cost, null); }
+  }
+  const taken = takenFor(), less = taken / gross;
   // Prestige zuletzt; die Regel des Geländes (Erwartung, Reserve) bleibt
   const before = clubOf(w, clubId)!.finances.balance;
   w = aiGroundsClub(w, clubId, money);
@@ -120,8 +112,8 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
   inv.rest = Math.round(Math.max(0, money - prestige));
   return updateClub(w, clubId, (c) => ({
     ...c, plan: {
-      ...plan, players: Math.round(plan.players - less), oneYear: Math.round(Math.max(0, plan.oneYear - less)), frame: Math.round(plan.frame - taken / (1 + COSTS.SOCIAL)),
-      spare: Math.round(plan.spare - less), invest: inv,
+      ...plan, strength: lifted.strength, ...(lifted.need !== undefined ? { need: lifted.need } : {}), slots: lifted.slots, swaps: lifted.swaps, severance: lifted.severance, players: Math.round(plan.players - less), oneYear: Math.round(Math.max(0, plan.oneYear - less)), frame: Math.round(plan.frame - taken / (1 + COSTS.SOCIAL)),
+      spare: Math.round(plan.spare - less - inv.squad / gross), invest: inv,
     },
   }));
 }

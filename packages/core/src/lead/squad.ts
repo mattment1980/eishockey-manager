@@ -18,6 +18,7 @@ import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { hash01, addDays, daysBetween, k22Market, k22Plan } from '../base/index.ts';
 import { stance } from '../base/index.ts';
 import { overall } from '../base/index.ts';
+import { DYNASTY } from '../config/k22.ts';
 import { LEAD, LEAD_DATES, SQUAD } from '../config/lead.ts';
 
 export type GuideKey = 'horizon' | 'pay' | 'hedge';
@@ -78,6 +79,9 @@ export function deriveGuide(club: Club, x: { free: number; sportTask: boolean; s
  */
 export function bidderOf(club: Club): number {
   if ((club.lead?.stage ?? 0) >= 1 || club.finances.frozen) return 0;
+  // In einer Dynastie steht der Stil fest (L46)
+  const fixed = club.dynasty ? DYNASTY.BID[club.profile] : undefined;
+  if (fixed !== undefined) return fixed;
   const risk = stance(club).risk;
   return Math.min(2, (risk === 'bold' ? 2 : risk === 'mid' ? 1 : 0) + (club.boardConfidence < LEAD.TASK_BELOW ? 1 : 0));
 }

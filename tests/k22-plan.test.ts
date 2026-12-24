@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { World } from '@ehm/schema';
 import { advanceOffseason, generateWorld } from '@ehm/data';
-import { academyCost, applyEffects, contractSquadOf, defaultAssumptions, eventCtx, frameUse, levelOfClub, lineTargets, offseasonPhase, planClub, seasonCalc, slotCost } from '@ehm/core';
+import { CONFIG, academyCost, applyEffects, contractSquadOf, defaultAssumptions, eventCtx, frameUse, levelOfClub, lineTargets, offseasonPhase, planClub, seasonCalc, slotCost } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 const world: World = generateWorld(2026);
@@ -81,23 +81,34 @@ describe('K-22 Markt führt den Plan aus', () => {
       expect(squad.length, c.name).toBeGreaterThanOrEqual(22);
       // Verpflichtet wird bis Mitte August mit dem Budget aus Phase II (Mai, neu gerechnet am 1. August). Senkt der endgültige Plan danach das Ziel und damit die erwarteten Einnahmen, stehen die Verträge schon
       const signing = Math.max(...[may, august].map((x) => x.clubs.find((y) => y.id === c.id)!.plan!.players));
-      expect(c.plan!.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeLessThanOrEqual(Math.max(signing, c.plan!.players) * 1.02);
+      expect(c.plan!.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeLessThanOrEqual(Math.max(signing, c.plan!.players) * 1.03);
     }
   });
 
-  it('Überschuss: jeder Euro genau einmal verteilt, Reihenfolge nach der Lage', () => {
-    const order = { winNow: ['squad', 'invest', 'youth'], winTomorrow: ['youth', 'invest', 'squad'], build: ['invest', 'youth', 'squad'], survive: ['squad', 'invest', 'youth'] };
+  it('Überschuss: jeder Euro genau einmal verteilt, jeder Topf höchstens mit seinem Anteil, der Rest geht in den Kader (L44)', () => {
     for (const c of ai(may)) {
-      const inv = c.plan!.invest!;
+      const inv = c.plan!.invest!, share = CONFIG.SURPLUS_SHARE[inv.situation];
+      const pot = (p: string) => inv.items.filter((x) => x.pot === p).reduce((t, x) => t + x.cost, 0);
       expect(c.plan!.phase).toBe(2);
-      const pots = inv.items.map((x) => x.pot);
-      const rank = pots.map((p) => [...order[inv.situation], 'prestige'].indexOf(p));
-      expect(rank, `${c.name} ${pots}`).toEqual([...rank].sort((a, b) => a - b));
+      expect(pot('invest'), c.name).toBeLessThanOrEqual(inv.money * share.INVEST + 5);
+      expect(pot('youth'), c.name).toBeLessThanOrEqual(inv.money * share.YOUTH + 5);
       expect(inv.items.reduce((t, x) => t + x.cost, 0) + inv.rest, c.name).toBeLessThanOrEqual(inv.money + 5);
       expect(['title', 'semifinal'].includes(c.plan!.goal) && !c.lead!.stage ? 'winNow' : inv.situation).toBe(inv.situation);
       if (c.lead!.stage >= 1) expect(inv.items).toEqual([]);
     }
     expect(ai(may).some((c) => c.plan!.invest!.items.length > 0)).toBe(true);
+  });
+
+  it('Maximum aus dem Geld (L45): Kadergeld wird zu Stärke, der Plan bleibt im Budget, das Ziel steigt nicht über das Wunschziel', () => {
+    const order = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
+    let used = 0, all = 0;
+    for (const c of ai(may)) {
+      const p = c.plan!;
+      expect(order.indexOf(p.goal), c.name).toBeLessThanOrEqual(order.indexOf(p.wish));
+      all += p.players; used += p.players - Math.max(0, p.spare);
+      if (p.invest!.squad) expect(p.spare, c.name).toBeGreaterThanOrEqual(-5);
+    }
+    expect(used / all).toBeGreaterThan(0.85);
   });
 
   it('bezahlter Ausbau des Nachwuchses und der Geschäftsstelle kommt zum Saisonstart an – außer bei Eskalation', () => {

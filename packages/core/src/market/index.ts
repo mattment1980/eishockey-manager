@@ -4,7 +4,7 @@ export {
   marketPlayers, refreshLineup, sign, submitOffer, tendency, withdrawOffer,
 } from './offers.ts';
 export { initSalaryPrices, nextPrices, salaryMarketMonth } from './pricing.ts';
-export { BANDS, FAMILIES, familyKey, familyOf, priceAt, segKey, segmentOf } from './segments.ts';
+export { BANDS, FAMILIES, abroadPrice, familyKey, familyOf, priceAt, segKey, segmentOf } from './segments.ts';
 export { dealValue, recordDeal, recordOffer } from './stats.ts';
 export { abroadYear, dealSignal, minBasePrice } from './basePrice.ts';
 export { chargeFee, feeAmount, feeDue, feeFor } from './trainingFee.ts';

@@ -1,4 +1,4 @@
-import type { ClubProfile } from '@ehm/schema';
+import type { ClubProfile, Situation } from '@ehm/schema';
 
 /**
  * Schalter und Stellschrauben für Paket K-22 KI-Überarbeitung (Leitfaden `docs/ki-ueberarbeitung-leitfaden.md`).
@@ -47,6 +47,31 @@ export const GOAL_WEIGHTS = {
   FINAL: { CLAIM: 0.2, MONEY: 0.2, SQUAD: 0.6 } as GoalWeights,
 };
 
+/**
+ * Geld über dem Mindestkader nach Lage des Vereins (K-22 L44): Anteile für Kader, Halle und Geschäftsstelle, Nachwuchs; je Zeile Summe 1. Findet ein Topf
+ * nichts Lohnendes, geht sein Geld in den Kader. „survive“ füllt vorher die Reserve. Spanne je Wert 0–1
+ */
+export const SURPLUS_SHARE: Record<Situation, { SQUAD: number; INVEST: number; YOUTH: number }> = {
+  winNow: { SQUAD: 0.7, INVEST: 0.2, YOUTH: 0.1 },
+  winTomorrow: { SQUAD: 0.3, INVEST: 0.2, YOUTH: 0.5 },
+  build: { SQUAD: 0.3, INVEST: 0.5, YOUTH: 0.2 },
+  survive: { SQUAD: 1, INVEST: 0, YOUTH: 0 },
+  dynasty: { SQUAD: 1, INVEST: 0, YOUTH: 0 },
+};
+
+/** Dynastie (K-22 L46) */
+export const DYNASTY = {
+  /** So viele Titel in so vielen Jahren, bis der Vorstand sie ausruft; fehlt = nie. Spanne 1–3 / 1–5 */
+  START: { patron: { TITLES: 1, YEARS: 1 }, tradition: { TITLES: 2, YEARS: 3 }, corporate: { TITLES: 2, YEARS: 3 } } as Partial<Record<ClubProfile, { TITLES: number; YEARS: number }>>,
+  /** Stil: Spreizung des Platzplans (über 1 = Stars, darunter = Breite bis in die vierte Reihe) und fester Bietertyp (0 nüchtern, 1 normal, 2 hitzig) */
+  SPREAD: { patron: 1.3, tradition: 1, corporate: 0.7 } as Partial<Record<ClubProfile, number>>,
+  BID: { patron: 2, tradition: 1, corporate: 0 } as Partial<Record<ClubProfile, number>>,
+  /** Vertrauen, wenn der Titel ausbleibt: Grundwert, Zuschlag je weiterem Titel, Obergrenze. Spanne 2–6 / 1–3 / 8–15 */
+  TRUST: 4, TRUST_PER_TITLE: 2, TRUST_MAX: 12,
+  /** Erreichte Stufe, unter der sie endet (4 = Finale) */
+  FINAL_LEVEL: 4,
+};
+
 /** Talente ohne Vertrag (K-22 L27): Wer bis Ende August keinen Verein findet, hört mit dem Profisport auf */
 export const TALENT_EXIT = {
   /** gilt bis zu diesem Saisonalter (Ende der U20); Ältere verlassen den Markt nach BASE_PRICE. Spanne 18–21 */
@@ -70,6 +95,10 @@ export const SLOT_PLAN = {
   SPREAD: { patron: 1.3, corporate: 1, tradition: 1, development: 0.7, promoted: 0.7 } as Record<ClubProfile, number>,
   /** „von“ und „bis“ eines Platzes: Basispreis eines so viele Punkte schwächeren bzw. stärkeren Spielers. Spanne 0,3–0,8 */
   RANGE: 0.5,
+  /** Mindestkader (L43): so viel stärker als der heutige Schnitt der Zielplätze, weil im Sommer alle aufrüsten. Spanne 0–0,5 */
+  GOAL_BUFFER: 0.2,
+  /** Maximum aus dem Geld (L45): höchster Aufschlag auf die nötige Stärke, der geprüft wird, und Genauigkeit */
+  LIFT_MAX: 8, LIFT_STEP: 0.1,
   /** Phase III: endgültiger Plan ab diesem Tag (Monat-Tag), wenn Dauerkarten und Sponsoren feststehen */
   FINAL_FROM: '08-15',
   /** Angebote je Verein und Woche höchstens; Fehlversuche je Platz. Spanne 5–30, 2–6 */
