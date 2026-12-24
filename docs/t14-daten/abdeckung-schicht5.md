@@ -162,6 +162,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | K38 | **Kommt das Geld der Reichen an?** (Fund 10, L47) | `BID_SHARE`, `ONE_OFF_YEARS` | je Liga und Saison: Budget genutzt der vier Reichsten, der mittleren und der kleinen Vereine; Konto ÷ Obergrenze; Anteil der Spieler ab 12 bei den vier Reichsten; geplante gegen erreichte Stärke | Reiche ab 85 % ab Saison 3 (Vorschlag); sonst Einnahmen oben senken | eine Liga, 10 Saisons vor L47: Reichste 52 %, kleine 84–92 % | F |
 | K39 | **Letzte Runde** (L48–L51) | `CLEAR_OFFERS`, `FINAL_CLUBS`, `AHEAD`, `FINAL_RAISE` | a) Abschlüsse ab Stärke 12 mit mindestens 2 Angeboten; b) Gehalt ÷ Forderung bei 1, 2, 3 Angeboten; c) letzte Gebote je Bietertyp und Stufe, Aussteiger; d) Preise Stärke 11 und 13 über die Jahre | a) über die Hälfte (Vorschlag); b), c) ohne Ziel; d) wie A20 | Wegwerf-Test Prüf-Chat: a) 131 von 240; b) 0,98 / 1,25 / 1,43; d) Stärke 11 rund +60 % in 10 Jahren, ungeklärt | F |
 | K40 | **Plan mit verfügbaren Spielern** (L52) | – (Regel) | a) geplante gegen erreichte Stärke; b) Rest im September; c) Ausgaben je Topf; d) Einnahmen der vier Reichsten über die Jahre; e) Planziele je Stufe im Mai (Titelanwärter) | a) höchstens 0,5 Abstand (Vorschlag); d) Anstieg nicht stärker als im Ligamittel (Vorschlag); übrige ohne Ziel | Ludwigshafen im Mai 13,0 → 11,9 geplant; Titelziele im Mai 2 → 1 (ein Sommer) | F |
+| K41 | **Zweite Verteilung im August** (L53) | `SURPLUS_SHARE`, `FINAL_FROM` | a) Spielerbudget genutzt am 31. Juli und im September; b) übriges Geld im September je Verein; c) im August verteilt je Topf; d) Nachwuchsniveau und Einnahmen der vier Reichsten gegen den Ligaschnitt über die Jahre; e) Sprung des Budgets von Mai bis August (lernt der Plan?) | a) ab 90 % im Juli (Vorschlag); e) sinkt über die Jahre (Vorschlag); übrige ohne Ziel | ein Sommer: 93 % / 94 %; übrig 1,17 Mio. €; verteilt 1,86 Mio. € | F |
 | K20 | Überschuss: Lage und Töpfe | L16, Geduld, `AI_SURPLUS_MAX`, `MAX_ORDERS` | Überschuss je Topf (Kader, Halle/Geschäftsstelle, Nachwuchs, Prestige); nicht verwendeter Rest | Aufteilung ohne Ziel; Rest höchstens 20 % | – | F |
 | K21 | Eigenes Personalbudget | L17, `STAFF_QUALITY` | Staff-Anteil am Personal; Können je Rolle und Liga gegen Vergleichsstand | Können −0,5 bis +0,5 | 13 / 21 / 24 % (alt) | F |
 | K22 | Abstand der Ligen und Startwelt | Startpreise vor der Planung, Rahmen kleiner | Durchschnittsstärke je Liga in Saison 1 gegen Vergleichsstand | −0,5 bis +0,5 | – | B |
@@ -259,7 +260,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E10 | Sammelentscheidung „ohne Ziel (V)“ und kleine Vorschläge | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
 | E11 | Förderspieler zählen bei beiden Vereinen (A-46)? | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
-| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K40 |
+| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K41 |
 
 ## F Querbezüge
 
