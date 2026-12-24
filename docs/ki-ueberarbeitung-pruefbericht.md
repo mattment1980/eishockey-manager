@@ -89,7 +89,9 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
 - **Sie sind zu billig für das viele Geld:** Die 25 besten Spieler der ganzen Liga kosten zusammen 3,4 bis 4,2. Das reichste Budget wächst von 2,6 auf 5,3. Selbst mit allen Topspielern der Liga bliebe Geld übrig. Trotz Überfluss steigt der Preis für Stärke 13 nur von 141 auf 148 T€, weil Gebote am „bis“ (plus höchstens 1,0 Punkte) enden, egal wie viel Geld frei ist.
 - **Das Budget wächst durch Erspartes, kaum durch Umsatz:** Ohne die Entnahme aus dem Konto (L14) hätte Krefeld meist 2,6 bis 3,7 statt 3,0 bis 5,2.
 - **Einschränkung:** In der Startwelt mit drei Ligen kosten die 25 Besten das 1,5- bis 2-Fache des reichsten Budgets. Am Anfang passt es also. Ob es dort ebenso kippt, zeigt erst ein Lauf mit drei Ligen. In der Ein-Liga-Welt sinkt die Zahl der Spieler ab 12 von 34 auf 23, vermutlich auch, weil starke Neue nur mit mehreren Ligen kommen.
-- *Offen, entscheidet Matthias:* ob freies Geld die Gebote für Topspieler höher treiben darf, siehe Chat.
+- **Entscheidung Matthias (24.12.):** Freies Geld darf die Gebote höher treiben. Maßstab ist der zusätzliche Nutzen des Spielers für die Mannschaft, keine feste Grenze und keine feste Zahl von Plätzen.
+- *Vorschlag zur Umsetzung (noch nicht freigegeben):* Höchstgebot = Preis der besten verfügbaren Alternative + was derselbe Zugewinn an Mannschaftsstärke auf anderen Plätzen kosten würde. Zugewinn = Anteil des Platzes an der Mannschaftsstärke (`lineWeights` in `lead/slotPlan.ts`) × Abstand zur Alternative. Gibt es anderswo nichts mehr zu verbessern, begrenzt nur das freie Geld. Ersetzt das „bis“ als Bietgrenze und die Trennung nach `TIER` beim Überbieten.
+- *Offen:* Bietertypen (L41, heute feste Punkte und Spielerzahl) als Anteil am Mehrwert; Obergrenze je Vertrag (`SQUAD.MAX_CONTRACT`, 10 bis 15 %) behalten oder nicht.
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
