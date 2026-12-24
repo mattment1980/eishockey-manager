@@ -55,6 +55,24 @@ Nach K-14 (E1) entscheidet die Vereinsführung über Geld und nie über einzelne
 - *Umsetzen, vor dem ersten Lauf:* Die Vereinsführung gibt Ziel, Spielerbudget und einen Betrag für Abfindungen vor. Die Kaderplanung macht daraus den Platzplan, wählt die Spieler (auch die Austausche) und meldet zurück, ob das Ziel erreichbar ist. Die Leitlinie Kaderbreite fällt weg (entschieden 24.12., Platzplan und Sparstufe haben ihre Aufgabe übernommen). Die Zahlungsbereitschaft wirkt wieder, als Bietertyp (Regel siehe Entscheidungen).
 - *Prüfen:* Das Verhalten soll weitgehend gleich bleiben; Abweichungen auf denselben Startwelten vorher/nachher zeigen.
 
+**9. Reiche Vereine haben mehr Geld, als ihr Ziel kostet** (schwer, Nachtrag 24.12., Stand `b5cb46f2`)
+Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, Freigabe Matthias. Ohne Auf- und Abstieg, daher nur Richtung und Größenordnung.
+
+| Saison | Spielerbudget | Gehälter | Nutzung | Konto, Anteil am Umsatz |
+|---|---|---|---|---|
+| Start | 24,0 | 22,7 | 95 % | 14 % |
+| 2027 | 26,7 | 21,6 | 81 % | 24 % |
+| 2031 | 27,2 | 20,4 | 75 % | 25 % |
+| 2036 | 33,0 | 21,1 | 64 % | 43 % |
+
+- **Ursache** (`club/clubPlan.ts`, Schleife „nach oben“; `lead/slotPlan.ts`, `strengthForGoal`): Der Verein plant nur die Stärke, die sein Ziel braucht. Über „Titel“ gibt es kein Ziel, und „Titel“ heißt so stark wie die zwei besten Teams heute. Was das Budget darüber hinaus hat, bekommt keine Aufgabe. Das erklärt fast den ganzen Rest (73 von 75 über zehn Saisons). Offene Plätze sind es nicht mehr (0,0 bis 0,9 je Verein), schwächere Spieler auch nicht.
+- **Wer:** 65 % des Rests liegen bei Vereinen mit Titelziel, 69 % bei den vier reichsten. Kleine Vereine nutzen 81 bis 95 %. *Beispiel:* Ludwigshafen plant jedes Jahr den Titel, Budget 5,3, Gehälter 2,1 (40 %).
+- **Es verstärkt sich selbst:** Der Rest geht aufs Konto, ein Drittel des Überschusses kommt im nächsten Jahr als Budget zurück. Ludwigshafen: Konto 3,5 → 9,1. Die anderen Töpfe sind gesättigt: 2036 bleiben von 11,4 Überschuss 10,2 ohne Verwendung.
+- **Mehr Ehrgeiz allein reicht dort nicht:** 25 Spieler der Stärke 13 kosten zum Basispreis 3,8, weniger als das Budget von Ludwigshafen.
+- **Zweite, kleinere Ursache:** In 44 von 140 Fällen sinkt das Ziel zwischen Saisonbilanz und September (15,5 vom Rest).
+- **Nebenbefund Preise** (bestätigt den Verdacht unten für diese Welt): Stärke 8 31 → 17 T€, Stärke 9 48 → 31, Stärke 10 78 → 63, Stärke 12 121 → 130.
+- *Offen, entscheidet Matthias:* was reiche Vereine mit dem Geld tun sollen, siehe Chat.
+
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
 Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht geschehen (L30 und L31 stehen dort schon).
