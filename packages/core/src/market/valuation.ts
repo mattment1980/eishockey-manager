@@ -5,7 +5,7 @@ import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
-import { compOfLeague, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
+import { compOfLeague, endsWithSeason, nextLeagueOf, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
@@ -212,7 +212,7 @@ function rosterOverall(world: World, clubId: string, forSeason: number, g: strin
     m = new Map();
     const add = (id: string, pg: string, x: Player, ov: number) => { const k = `${id}:${pg}`; const l = m!.get(k); if (l) l.push({ id: x.id, ov }); else m!.set(k, [{ id: x.id, ov }]); };
     for (const x of world.players) {
-      const cur = x.contract && (forSeason === world.season || x.contract.untilSeason >= forSeason) ? x.contract.clubId : null;
+      const cur = x.contract && (forSeason === world.season || !endsWithSeason(world, x)) ? x.contract.clubId : null;
       const next = x.nextContract && x.nextContract.clubId !== cur ? x.nextContract.clubId : null;
       if (!cur && !next) continue;
       const pg = group(x.position), ov = overall(x);
@@ -238,11 +238,12 @@ function actualRoleIn(world: World, p: Player, clubId: string, forSeason: number
  * Grundlage für Klauseln (Abstiegsklausel, Gehalt bei Auf-/Abstieg, Ligavertrag).
  */
 export function leagueOutlook(world: World, clubId: string): { level: number; up: number; down: number } {
-  const league = leagueOfClub(world, clubId);
+  // steht der Auf- oder Abstieg fest, zählt die neue Liga
+  const league = nextLeagueOf(world, clubId);
   const playable = world.leagues.filter((l) => l.playable).map((l) => l.level);
   const canUp = playable.some((l) => l < league.level);
   const canDown = world.leagues.some((l) => l.level > league.level);
-  const same = new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id));
+  const same = new Set(world.clubs.filter((c) => nextLeagueOf(world, c.id).id === league.id).map((c) => c.id));
   const ranked = strengthRanking(world).filter((id) => same.has(id));
   const pos = ranked.length > 1 ? ranked.indexOf(clubId) / (ranked.length - 1) : 0.5; // 0 = stärkster
   return {

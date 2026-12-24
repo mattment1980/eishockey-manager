@@ -5,7 +5,7 @@
  */
 import { INPUT_MSG, type Refused, refuseInput } from './input.ts';
 import { clubOf, contractedTo } from './update.ts';
-import type { Club, Competition, Fixture, League, Player, World } from '@ehm/schema';
+import type { Club, Competition, Contract, Fixture, League, Player, World } from '@ehm/schema';
 import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
 import { YOUNG } from '../config/young.ts';
@@ -219,8 +219,58 @@ export function leagueMoves(world: World): LeagueMove[] {
 
 /** Liga eines Vereins in der nächsten Saison (nach Auf-/Abstieg, sobald die Saison entschieden ist) */
 export function nextLeagueOf(world: World, clubId: string): League {
-  const m = leagueMoves(world).find((x) => x.clubId === clubId);
+  const m = movesOf(world).get(clubId);
   return (m && leagueById(world, m.to)) || leagueOfClub(world, clubId);
+}
+
+// ---------------------------------------------------------------- Verträge nach Auf- und Abstieg
+
+/**
+ * Was wird aus einem Vertrag, wenn der Verein die Ligastufe wechselt? Einzige Stelle für diese Regel (Saisonwechsel, Planung, Markt, Oberfläche):
+ * Regionalliga = alle Verträge enden · Abstiegsklausel = endet bei Abstieg · Ligavertrag = endet außerhalb seiner Ligastufe · sonst Gehalt laut Klausel
+ */
+export function contractAfterMove<T extends Contract>(c: T, from: number, to: number, playable: boolean): { ends: 'regional' | 'relegation' | 'league' } | { ends: null; contract: T } {
+  if (!playable) return { ends: 'regional' };
+  if (to > from && c.clauses.relegation) return { ends: 'relegation' };
+  if (c.clauses.league !== null && c.clauses.league !== to) return { ends: 'league' };
+  const k = to < from ? 1 + c.clauses.promotionRaise : to > from ? 1 - c.clauses.relegationCut : 1;
+  return { ends: null, contract: k === 1 ? c : { ...c, salary: Math.round((c.salary * k) / 500) * 500 } };
+}
+
+const movesCache = new WeakMap<Competition[], WeakMap<Club[], Map<string, LeagueMove>>>();
+/** Feststehende Auf- und Absteiger nach Verein (leer, solange keine Liga entschieden ist) */
+function movesOf(world: World): Map<string, LeagueMove> {
+  let a = movesCache.get(world.competitions);
+  if (!a) movesCache.set(world.competitions, (a = new WeakMap()));
+  let m = a.get(world.clubs);
+  if (!m) a.set(world.clubs, (m = new Map(leagueMoves(world).map((x) => [x.clubId, x]))));
+  return m;
+}
+
+/** Vertrag, wie er in der kommenden Saison gilt: Klauseln wirken, sobald Auf- oder Abstieg feststeht; null = er gilt dann nicht mehr */
+function inNextLeague<T extends Contract>(world: World, c: T): T | null {
+  const m = movesOf(world).get(c.clubId);
+  if (!m) return c;
+  const to = leagueById(world, m.to);
+  const r = contractAfterMove(c, leagueById(world, m.from)?.level ?? 9, to?.level ?? 9, !!to?.playable);
+  return r.ends ? null : r.contract;
+}
+
+/** Läuft der heutige Vertrag mit dieser Saison aus – nach Laufzeit oder weil eine Klausel nach dem Abstieg greift? */
+export const endsWithSeason = (world: World, p: Player): boolean => !!p.contract && (p.contract.untilSeason <= world.season || !inNextLeague(world, p.contract));
+
+/** Vertrag des Spielers für die kommende Saison: unterschriebener neuer, sonst der weiterlaufende */
+export function nextSeasonContract(world: World, p: Player): Contract | null {
+  if (p.nextContract) return inNextLeague(world, p.nextContract);
+  return p.contract && p.contract.untilSeason > world.season ? inNextLeague(world, p.contract) : null;
+}
+
+export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
+  return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
+    forSeason === world.season
+      ? contractedTo(p, clubId) && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
+      : (contractedTo(p, clubId) && !endsWithSeason(world, p)) || p.nextContract?.clubId === clubId
+  )).length;
 }
 
 // ---------------------------------------------------------------- Ausländerlizenzen beim Ligawechsel
@@ -230,12 +280,11 @@ export function nextLeagueOf(world: World, clubId: string): League {
  * Über dem Limit wählt der Manager in der Kaderplanung, wer geht; sonst gehen beim Saisonwechsel die schwächsten.
  */
 export function importSurplus(world: World, clubId: string): { limit: number; imports: string[]; surplus: number; league: League } {
-  const next = world.season + 1;
   const league = nextLeagueOf(world, clubId);
   const limit = rulesOfLeague(world, league.id).importSlotsRoster;
   const imports = world.players
     .filter((p) => !p.nationalities.includes('DE'))
-    .filter((p) => p.nextContract?.clubId === clubId || (contractedTo(p, clubId) && p.contract.untilSeason >= next && !p.nextContract))
+    .filter((p) => nextSeasonContract(world, p)?.clubId === clubId)
     .map((p) => p.id);
   return { limit, imports, surplus: Math.max(0, imports.length - limit), league };
 }

@@ -9,7 +9,7 @@
 import type { Player, World } from '@ehm/schema';
 import { BASE_PRICE as BP } from '../config/k22.ts';
 import { SALARY, SALARY_MARKET as SM } from '../config/market.ts';
-import { hash01, marketAge, overall } from '../base/index.ts';
+import { endsWithSeason, hash01, marketAge, overall } from '../base/index.ts';
 import { developMonths, developSummer } from '../training/index.ts';
 import { BANDS, FAMILIES, familyOf, priceAt, priceQ, segKey } from './segments.ts';
 import { dealRecord } from './stats.ts';
@@ -71,7 +71,7 @@ export function lowersAsking(world: World, p: Player): boolean {
   if (p.nextContract || p.youth || p.tryout) return false;
   if (!p.contract) return true;
   const m = Number(world.date.slice(5, 7));
-  return p.contract.untilSeason <= world.season && m >= BP.EXPIRING_FROM_MONTH && m < 8;
+  return endsWithSeason(world, p) && m >= BP.EXPIRING_FROM_MONTH && m < 8;
 }
 
 /** Verlässt ein Vereinsloser am Boden seiner Forderung jetzt den Markt? Von August bis zu seinem gezogenen Monat wartet er noch */

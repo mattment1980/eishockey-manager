@@ -9,7 +9,7 @@
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { COSTS } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, hasPatron, k22Income, k22Plan, nextLeagueOf, overall, updateClub } from '../base/index.ts';
+import { clubOf, hasPatron, k22Income, k22Plan, nextLeagueOf, nextSeasonContract, overall, updateClub } from '../base/index.ts';
 import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
 import { seasonPriceStep } from './stadiumPricing.ts';
 import { moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
@@ -20,15 +20,13 @@ export function nextLeagueWorld(world: World): World {
   return { ...world, clubs: world.clubs.map((c) => { const id = c.matchplan ? nextLeagueOf(world, c.id).id : c.leagueId; return id === c.leagueId ? c : { ...c, leagueId: id }; }) };
 }
 
-/** Verträge, die in der geplanten Saison laufen */
+/** Verträge, die in der geplanten Saison laufen – nach feststehendem Auf- oder Abstieg nur, wer laut Klausel bleibt, mit dem dann gültigen Gehalt */
 export function signedFor(world: World, clubId: string, season: number): { p: Player; salary: number }[] {
   const out: { p: Player; salary: number }[] = [];
   for (const p of world.players) {
     if (p.youth) continue;
-    const stays = contractedTo(p, clubId) && p.contract.untilSeason >= season;
-    if (season === world.season || !p.nextContract) { if (stays) out.push({ p, salary: p.contract!.salary }); continue; }
-    const { clubId: to, salary } = p.nextContract;
-    if (to === clubId) out.push({ p, salary });
+    const c = season === world.season ? p.contract : nextSeasonContract(world, p);
+    if (c?.clubId === clubId && c.untilSeason >= season) out.push({ p, salary: c.salary });
   }
   return out;
 }
@@ -68,7 +66,8 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   const mates = world.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).map((c) => c.id);
   const S = strengths ?? leagueStrengths(world, mates);
   const best = leagueBest(world, mates);
-  const signed = signedFor(world, clubId, season);
+  // mit `world0`: Dort steht noch die alte Liga, sonst griffe keine Klausel
+  const signed = signedFor(world0, clubId, season);
   const rating = new Map(signed.map((x) => [x.p.id, overall(x.p) / 10]));
   // Kontostand zu Beginn der geplanten Saison: Was die laufende Saison schon gebucht hat (z. B. Dauerkarten), steckt in den erwarteten Einnahmen
   const booked = next ? 0 : club.finances.ledger.reduce((t, l) => t + Object.values(l.items).reduce((a, b) => a + b, 0), 0);

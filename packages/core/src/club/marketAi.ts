@@ -1,7 +1,7 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
 import { marketAge } from '../base/index.ts';
 import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
-import { compOf, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../base/index.ts';
+import { compOf, endsWithSeason, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { feeFor } from '../market/index.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from '../market/index.ts';
@@ -89,7 +89,7 @@ function aiRound(world: World): World {
       if (forSeason > season) continue;
     }
     const roster = w.players.filter((p) =>
-      forSeason === season ? contractedTo(p, club.id) && !p.loan : (contractedTo(p, club.id) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === club.id);
+      forSeason === season ? contractedTo(p, club.id) && !p.loan : (contractedTo(p, club.id) && !endsWithSeason(w, p)) || p.nextContract?.clubId === club.id);
     const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
     const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length + myOpen.filter((o) => group(byId.get(o.playerId)!.position) === g).length;
     const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)

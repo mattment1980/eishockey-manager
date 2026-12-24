@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Player } from '@ehm/schema';
-import { marketPlayers, marketInfo, playerView, ageOn, formatDate, availability, regionOf, perceivedDemand, marketTrendWords, REGIONS, REGION_LABEL, type Region, compOf, leaguesByLevel, leagueShort, psycheView } from '@ehm/core';
+import { endsWithSeason, marketPlayers, marketInfo, playerView, ageOn, formatDate, availability, regionOf, perceivedDemand, marketTrendWords, REGIONS, REGION_LABEL, type Region, compOf, leaguesByLevel, leagueShort, psycheView } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
 import { OverallBadge, viewSortValue as sortValue, YoungTag } from '../../components/Badges.tsx';
@@ -189,7 +189,7 @@ export function Market() {
           {list.slice(0, 120).map(({ p, v, m }) => {
             const ok = available.has(p.id);
             const c = p.contract ? clubById.get(p.contract.clubId) : undefined;
-            const status = !p.contract ? (p.tryout ? `vereinslos · Tryout bei ${clubById.get(p.tryout.clubId)?.shortName ?? '?'}` : 'vereinslos') : p.contract.untilSeason <= world.season ? `${c?.shortName} · läuft aus` : `${c?.shortName} · bis ${p.contract.untilSeason + 1}`;
+            const status = !p.contract ? (p.tryout ? `vereinslos · Tryout bei ${clubById.get(p.tryout.clubId)?.shortName ?? '?'}` : 'vereinslos') : endsWithSeason(world, p) ? `${c?.shortName} · läuft aus` : `${c?.shortName} · bis ${p.contract.untilSeason + 1}`;
             const why = ok ? '' : availability(world, p, clubId);
             return (
             <li key={p.id} onClick={() => openPlayer(p.id)} className={ok ? '' : 'locked'}>

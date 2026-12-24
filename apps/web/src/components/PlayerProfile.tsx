@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { p12On, playerView, ageOn, availability, endContract as tryEndContract, endContractFee, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
+import { p12On, playerView, ageOn, availability, endContract as tryEndContract, endContractFee, endsWithSeason, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { Negotiation } from './Negotiation.tsx';
@@ -61,7 +61,7 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
         )}
         <CombineCard p={p} />
         {offerNote}
-        {p.contract!.untilSeason > world.season && !p.nextContract && (() => {
+        {!endsWithSeason(world, p) && !p.nextContract && (() => {
           const { error } = tryEndContract(world, club.id, p.id);
           return ending ? (
             <div className="sheet-suspend">

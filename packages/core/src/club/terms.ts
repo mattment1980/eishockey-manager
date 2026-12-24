@@ -16,11 +16,12 @@ import { troublemakers } from '../team/index.ts';
 import { reserveOf } from './rescue.ts';
 import { protectedTop } from './troubleRelease.ts';
 
-/** Abstiegsgefahr: ab Februar auf einem der letzten Plätze einer Liga mit Abstieg */
+/** Abstiegsgefahr: ab `DANGER_FROM_MONTH` auf einem der letzten Plätze einer Liga mit Abstieg, bis die Saison entschieden ist */
 export function relegationDanger(world: World, clubId: string): boolean {
   const comp = compOf(world, clubId);
-  if (!comp || !world.leagues.some((l) => l.level > levelOfClub(world, clubId))) return false;
-  if (world.date < `${world.season + 1}-${String(SALARY.DANGER_FROM_MONTH).padStart(2, '0')}-01`) return false;
+  if (!comp || comp.finished || !world.leagues.some((l) => l.level > levelOfClub(world, clubId))) return false;
+  const m = SALARY.DANGER_FROM_MONTH;
+  if (world.date < `${world.season + (m >= 8 ? 0 : 1)}-${String(m).padStart(2, '0')}-01`) return false;
   const place = placeOf(world, clubId);
   const n = world.clubs.filter((c) => c.leagueId === clubOf(world, clubId)!.leagueId).length;
   return place !== null && place > n - SALARY.DANGER_PLACES;
@@ -29,7 +30,7 @@ export function relegationDanger(world: World, clubId: string): boolean {
 /** Braucht ein neuer Vertrag einen Ligavertrag? Liga 1: Spieler über Zweitliga-Niveau; in Abstiegsgefahr: alle */
 export function needsLeagueClause(world: World, p: Player, clubId: string): boolean {
   if (relegationDanger(world, clubId)) return true;
-  if (levelOfClub(world, clubId) !== 1) return false;
+  if (nextLeagueOf(world, clubId).level !== 1) return false;
   return strengthPayFactor(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), p) >= SALARY.LEAGUE_CLAUSE_FROM;
 }
 
@@ -61,7 +62,7 @@ export function standardTerms(world: World, p: Player, club: Club, factor: numbe
     bonus: { perPoint: 0, playoffs: 0 },
     // Üblich in Ligen mit Abstieg: Gehalt sinkt bei Abstieg, steigt bei Aufstieg (Gehaltsniveau der Ligen ist sehr verschieden)
     // Ligavertrag (Entscheidung Matthias 30.11.2026): in Liga 1 für Spieler über Zweitliga-Niveau, in Abstiegsgefahr für alle neuen Verträge
-    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: g ? wantsRelegationClause(club, g, survival) : club.profile === 'promoted', league: needsLeagueClause(world, p, club.id) ? levelOfClub(world, club.id) : null, promotionRaise: 0, relegationCut: g && survives ? relegationCutOf(world, club, g) : 0 },
+    clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: g ? wantsRelegationClause(club, g, survival) : club.profile === 'promoted', league: needsLeagueClause(world, p, club.id) ? nextLeagueOf(world, club.id).level : null, promotionRaise: 0, relegationCut: g && survives ? relegationCutOf(world, club, g) : 0 },
     promises: [],
   };
 }

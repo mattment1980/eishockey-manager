@@ -9,7 +9,7 @@ import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_I
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
-import { posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
+import { contractAfterMove, endsWithSeason, posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
@@ -115,25 +115,22 @@ function settleContracts(t: Transition): Player[] {
     }
     // P-08: Gehaltsverzicht endet mit der Saison – das volle Gehalt gilt wieder
     if (contract?.waiver && contract.waiver.season <= old) { const { waiver, ...rest } = contract; contract = { ...rest, salary: rest.salary + waiver.amount }; }
-    // Abstieg in die Regionalliga: der Spielbetrieb endet, alle Verträge enden
-    if (contract && toRegional.has(contract.clubId)) contract = null;
-    if (nextContract && toRegional.has(nextContract.clubId)) nextContract = null;
-    // Abstiegsklausel: Spieler darf bei Abstieg gehen
-    const down = (cid: string) => newLevel(cid) > (oldLevel.get(cid) ?? 0);
-    const up = (cid: string) => newLevel(cid) < (oldLevel.get(cid) ?? 9);
-    if (contract && down(contract.clubId) && contract.clauses.relegation && contract.untilSeason > old) {
-      if (mine) say(`${p.firstName} ${p.lastName} nutzt die Abstiegsklausel und ist vereinslos.`, true);
-      contract = null;
-    }
-    // Gehalt bei Auf- bzw. Abstieg (Vertragsklausel)
-    const levelPay = <T extends NonNullable<Player['contract']>>(c: T): T => {
-      const k = up(c.clubId) ? 1 + c.clauses.promotionRaise : down(c.clubId) ? 1 - c.clauses.relegationCut : 1;
-      if (k === 1) return c;
-      if (human.has(c.clubId)) say(`Gehalt von ${p.firstName} ${p.lastName} ${k > 1 ? 'steigt' : 'sinkt'} laut Vertrag um ${Math.round(Math.abs(k - 1) * 100)} %.`, true);
-      return { ...c, salary: Math.round((c.salary * k) / 500) * 500 };
+    // Auf- und Abstieg: Klauseln und Gehalt laut Vertrag (eine Regel für laufende und schon unterschriebene Verträge)
+    const settle = (c: NonNullable<Player['contract']>, other: boolean) => {
+      const r = contractAfterMove(c, oldLevel.get(c.clubId) ?? 9, newLevel(c.clubId), !toRegional.has(c.clubId));
+      const name = `${p.firstName} ${p.lastName}`, own = human.has(c.clubId);
+      if (r.ends === null) {
+        const k = r.contract.salary / Math.max(1, c.salary);
+        if (own && k !== 1) say(`Gehalt von ${name} ${k > 1 ? 'steigt' : 'sinkt'} laut Vertrag um ${Math.round(Math.abs(k - 1) * 100)} %.`, true);
+        return r.contract;
+      }
+      const free = other ? '' : ' Der Spieler ist vereinslos.';
+      if (own && r.ends === 'relegation') say(`${name} nutzt die Abstiegsklausel und verlässt den Verein.${free}`, true);
+      if (r.ends === 'league') say(`Vertrag von ${name} ist ungültig – er galt nur für die ${world.leagues.find((l) => l.level === c.clauses.league)?.name ?? `Liga ${c.clauses.league}`}.${free}`, own);
+      return null;
     };
-    if (contract && contract.untilSeason > old) contract = levelPay(contract);
-    if (nextContract && CONFIG.SQUAD.LEVEL_PAY_NEXT) nextContract = levelPay(nextContract);
+    if (nextContract) { const kept = settle(nextContract, false); nextContract = kept && !CONFIG.SQUAD.LEVEL_PAY_NEXT ? nextContract : kept; }
+    if (contract && (contract.untilSeason > old || toRegional.has(contract.clubId))) contract = settle(contract, !!nextContract);
     // Ausstiegsklausel: Angebot aus einer stärkeren Liga
     if (contract && !nextContract && contract.clauses.exit && contract.untilSeason > old && toDisplay(overall(p)) >= 13 && rng.chance(0.35)) {
       say(`${p.firstName} ${p.lastName} zieht die Ausstiegsklausel und wechselt in eine stärkere Liga (${clubName.get(contract.clubId)}).`, mine);
@@ -147,12 +144,6 @@ function settleContracts(t: Transition): Player[] {
       if (p.contract && !contractedTo(p, nextContract.clubId) && human.has(nextContract.clubId)) say(`Neuzugang: ${p.firstName} ${p.lastName} ist jetzt bei euch.`, true);
       contract = nextContract;
       nextContract = null;
-    }
-    // Ligavertrag: gilt nur in der vereinbarten Ligastufe
-    if (contract && contract.clauses.league !== null && contract.clauses.league !== newLevel(contract.clubId)) {
-      const lvName = world.leagues.find((l) => l.level === contract!.clauses.league)?.name ?? `Liga ${contract.clauses.league}`;
-      say(`Vertrag von ${p.firstName} ${p.lastName} ist ungültig – er galt nur für die ${lvName}. Der Spieler ist vereinslos.`, human.has(contract.clubId));
-      contract = null;
     }
     // Karriereende: ältere Vereinslose, mit zunehmendem Alter auch Spieler mit Vertrag
     const age = ageOn(p.birthDate, `${next}-08-01`);
@@ -297,7 +288,7 @@ function fanChanges(t: Transition) {
 function newSeasonWorld(t: Transition, players: Player[]): World {
   const { world, next, news } = t;
   // K-22 L26: Abgebrochene Gespräche mit dem eigenen Verein (auch nach einem Aufhebungsvertrag) gelten für den ausgelaufenen Spieler weiter – sonst käme er nach der Abfindung zurück
-  const ended = new Set(world.players.flatMap((p) => (p.contract && p.contract.untilSeason <= world.season ? [`${p.id}:${p.contract.clubId}`] : [])));
+  const ended = new Set(world.players.flatMap((p) => (p.contract && endsWithSeason(world, p) ? [`${p.id}:${p.contract.clubId}`] : [])));
   const blocked = world.market.blocked.filter((k) => ended.has(k));
   const w: World = { ...world, abroad: t.abroad, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), blocked, news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor, recentDeals: world.market.recentDeals } };
   return w;

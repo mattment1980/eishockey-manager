@@ -11,7 +11,7 @@ import { UTILITY } from '../config/market.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
 import { LEAD, SQUAD } from '../config/lead.ts';
 import {
-  bookExpense, clubOf, contractCost, contractedTo, fmtK, group, homeNation, isHuman, isImportDE, k22Market, myNews, addNews, nextLeagueOf, playerIndex, probe, rulesOfFor, updatePlayer,
+  bookExpense, clubOf, contractCost, contractedTo, endsWithSeason, fmtK, group, homeNation, isHuman, isImportDE, k22Market, myNews, addNews, nextLeagueOf, playerIndex, probe, rulesOfFor, updatePlayer,
 } from '../base/index.ts';
 import { feeFor, marketNews, marketPlayers, youngNeed } from '../market/index.ts';
 import { slotGroup } from '../lead/index.ts';
@@ -30,7 +30,7 @@ export function endContract(world: World, clubId: string, playerId: string): { w
   const club = clubOf(world, clubId), p = world.players.find((x) => x.id === playerId);
   if (!club || !p || p.youth || !contractedTo(p, clubId)) return { world, error: 'Nicht möglich.' };
   if (p.nextContract) return { world, error: 'Er hat schon für die nächste Saison unterschrieben.' };
-  if (p.contract.untilSeason <= world.season) return { world, error: 'Sein Vertrag endet ohnehin mit dieser Saison.' };
+  if (endsWithSeason(world, p)) return { world, error: 'Sein Vertrag endet ohnehin mit dieser Saison.' };
   const fee = endContractFee(world, p);
   if (club.finances.balance < fee) return { world, error: `Die Abfindung von ${fmtK(fee)} ist sofort fällig – so viel ist nicht auf dem Konto.` };
   let w = bookExpense(world, clubId, 'salaries', fee, 'release');

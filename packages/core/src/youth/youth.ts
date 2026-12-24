@@ -1,6 +1,6 @@
 import { fitFace } from '../base/index.ts';
 import type { World, Player, News, Club } from '@ehm/schema';
-import { rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf } from '../base/index.ts';
+import { endsWithSeason, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { COSTS } from '../config/economy.ts';
 import { youngClass, type YoungSlots } from '../base/index.ts';
@@ -98,7 +98,7 @@ export function aiYouthDecisions(world: World, clubId: string): World {
 function aiKeepByValue(world: World, club: Club, rule: YoungSlots, pot: (p: Player) => number): World {
   let w = world;
   const level = nextLeagueOf(world, club.id).level, nation = homeNation(world, club.id), season = world.season;
-  const roster = contractSquadOf(world, club.id).filter((p) => p.contract!.untilSeason > season || p.nextContract?.clubId === club.id);
+  const roster = contractSquadOf(world, club.id).filter((p) => !endsWithSeason(world, p) || p.nextContract?.clubId === club.id);
   const byId = new Map(world.players.map((p) => [p.id, p]));
   const ref = fourthLineLevel(club, byId) || 0;
   const alt = slotAlternative(world, club, level, ref, byId);

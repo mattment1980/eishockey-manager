@@ -6,7 +6,7 @@ import { Negotiation } from '../../components/Negotiation.tsx';
 import { PlayerName, ClubName, useUi } from '../../ui.tsx';
 import { RatingBadge } from '../../components/Badges.tsx';
 import { euro } from '../../labels.ts';
-import { groupOf, planningStart } from '@ehm/core';
+import { endsWithSeason, groupOf, nextSeasonContract, planningStart } from '@ehm/core';
 import { Searches } from './Searches.tsx';
 import { BudgetRow } from '../../components/BudgetRow.tsx';
 
@@ -22,13 +22,13 @@ export function Planner() {
   const next = season + 1;
   const rules = humanClub(world) ? rulesOfFor(world, humanClub(world)!.id, season) : world.countries[0].rules;
   const all = world.players;
-  const staying = all.filter((p) => p.contract?.clubId === club.id && p.contract.untilSeason > season && !(p.nextContract && p.nextContract.clubId !== club.id));
-  const arriving = all.filter((p) => p.nextContract?.clubId === club.id);
-  const expiring = all.filter((p) => p.contract?.clubId === club.id && p.contract.untilSeason <= season && !p.nextContract);
+  const staying = all.filter((p) => p.contract?.clubId === club.id && !endsWithSeason(world, p) && !(p.nextContract && p.nextContract.clubId !== club.id));
+  const arriving = all.filter((p) => p.nextContract?.clubId === club.id && nextSeasonContract(world, p));
+  const expiring = all.filter((p) => p.contract?.clubId === club.id && endsWithSeason(world, p) && !p.nextContract);
   const leaving = all.filter((p) => p.contract?.clubId === club.id && p.nextContract && p.nextContract.clubId !== club.id);
   const nextRoster = [...staying, ...arriving];
   const imports = nextRoster.filter((p) => !p.nationalities.includes('DE')).length;
-  const cost = staying.reduce((s, p) => s + contractCost(p.contract!), 0) + arriving.reduce((s, p) => s + contractCost(p.nextContract!), 0);
+  const cost = staying.reduce((s, p) => s + contractCost(nextSeasonContract(world, p)!), 0) + arriving.reduce((s, p) => s + contractCost(nextSeasonContract(world, p)!), 0);
   const staff = payrollOf(world, club.id).staff;
   // K-22: Plan der kommenden Saison (ab Oktober), vorher die laufenden Budgets
   const plan = club.plan?.season === next ? club.plan : null;

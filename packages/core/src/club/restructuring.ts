@@ -18,10 +18,11 @@ import { addNews } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { fmtK } from '../base/index.ts';
-import { updateClub, clubOf, contractedTo } from '../base/index.ts';
+import { updateClub, clubOf, contractedTo, nextSeasonContract } from '../base/index.ts';
 
 /** Vertrag, der in der Saison `season` für diesen Verein gilt (laufend oder bereits unterschrieben) */
-function contractFor(p: Player, clubId: string, season: number) {
+function contractFor(world: World, p: Player, clubId: string, season: number) {
+  if (season === world.season + 1) { const c = nextSeasonContract(world, p); return c?.clubId === clubId ? c : null; }
   if (p.nextContract?.clubId === clubId && (p.nextContract.fromSeason ?? season) <= season) return p.nextContract;
   if (contractedTo(p, clubId) && p.contract.untilSeason >= season) return p.contract;
   return null;
@@ -30,7 +31,7 @@ function contractFor(p: Player, clubId: string, season: number) {
 /** Gehälter (inkl. Nebenleistungen und Staff) für die Saison `season` nach heutigem Stand */
 export function payrollFor(world: World, clubId: string, season: number): number {
   let sum = 0;
-  for (const p of world.players) { const c = contractFor(p, clubId, season); if (c) sum += contractCost(c); }
+  for (const p of world.players) { const c = contractFor(world, p, clubId, season); if (c) sum += contractCost(c); }
   for (const s of world.staff) if (contractedTo(s, clubId) && s.contract.untilSeason >= season) sum += s.contract.salary;
   return sum;
 }
@@ -74,7 +75,7 @@ export function restructureStatus(world: World, clubId: string): RestructureStat
 export function terminationCandidates(world: World, clubId: string): Player[] {
   const r = clubOf(world, clubId)?.finances.restructuring;
   if (!r) return [];
-  return world.players.filter((p) => contractedTo(p, clubId) && p.contract.untilSeason >= r.season && !r.asked.includes(p.id));
+  return world.players.filter((p) => contractedTo(p, clubId) && !!contractFor(world, p, clubId, r.season) && !r.asked.includes(p.id));
 }
 
 /** Bereitschaft zur kostenlosen Auflösung: wer woanders ähnlich verdienen kann, geht eher; Ältere bleiben lieber */
@@ -130,7 +131,7 @@ export function aiRestructure(world: World): World {
         if (st.ok) break;
         const roster = w.players.filter((p) => contractedTo(p, club.id));
         const cand = roster
-          .filter((p) => p.contract!.untilSeason >= st.season && mayReleaseAuto(w, club.id, p))
+          .filter((p) => !!contractFor(w, p, club.id, st.season) && mayReleaseAuto(w, club.id, p))
           .map((p) => ({ p, over: p.contract!.salary - marketSalary(w, p) * 0.7 }))
           .sort((a, b) => b.over - a.over)[0];
         if (!cand) break;

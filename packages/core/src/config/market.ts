@@ -98,8 +98,8 @@ export const SALARY = {
   NEWCOMER_FIT_SHARE: 0.9,
   /** Ligavertrag als Standard in Liga 1 (Entscheidung Matthias 30.11.2026): Spieler ab diesem Gehaltsniveau nach Stärke (1 = Liga-2-Niveau) bekommen einen Vertrag, der nur in Liga 1 gilt */
   LEAGUE_CLAUSE_FROM: 1.3,
-  /** Abstiegsgefahr: ab diesem Monat der Saison (2 = Februar) auf den letzten DANGER_PLACES Plätzen → neue Verträge nur als Ligavertrag */
-  DANGER_FROM_MONTH: 2, DANGER_PLACES: 3,
+  /** Abstiegsgefahr: ab diesem Monat der Saison (11 = November, Beginn der Verhandlungen für die nächste Saison, L29) auf den letzten DANGER_PLACES Plätzen → neue Verträge nur als Ligavertrag. Spanne 10–12, 1–3 */
+  DANGER_FROM_MONTH: 11, DANGER_PLACES: 3,
 };
 
 /** Erwartete Rolle nach Rang in der Positionsgruppe der Liga (Anteil besserer Spieler) */

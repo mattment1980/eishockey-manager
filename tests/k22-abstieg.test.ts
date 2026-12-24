@@ -1,0 +1,90 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { Contract, World } from '@ehm/schema';
+import { advanceOffseason } from '@ehm/data';
+import { availability, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, planClub, relegationDanger, standardTerms } from '@ehm/core';
+import { aiSeason, startWorld } from './fixtures.ts';
+
+describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
+  // Startwelt mit drei Ligen; Saison der ersten Liga für entschieden erklärt: der letzte Verein steigt ab
+  let open: World, w: World, down: string;
+  const own = (x: World) => x.players.filter((p) => p.contract?.clubId === down && !p.youth);
+  beforeAll(() => {
+    open = startWorld(2026);
+    const top = open.clubs.filter((c) => c.matchplan && levelOfClub(open, c.id) === 1);
+    down = top[top.length - 1].id;
+    const up = open.clubs.find((c) => c.matchplan && levelOfClub(open, c.id) === 2)!.id;
+    // alle Verträge laufen weiter; je ein Drittel mit Ligavertrag, Abstiegsklausel, Gehaltskürzung
+    let i = 0;
+    open = { ...open, players: open.players.map((p) => {
+      if (p.contract?.clubId !== down || p.youth) return p;
+      const k = i++ % 3;
+      return { ...p, nextContract: null, contract: { ...p.contract, untilSeason: open.season + 2, clauses: { ...p.contract.clauses, exit: false, league: k === 0 ? 1 : null, relegation: k === 1, relegationCut: k === 2 ? 0.3 : 0 } } };
+    }) };
+    w = { ...open, date: `${open.season + 1}-05-10`, competitions: open.competitions.map((c) => {
+      const lv = open.leagues.find((l) => l.id === c.leagueId)!.level;
+      return lv === 1 ? { ...c, finished: true, champion: top[0].id, down: [down] } : lv === 2 ? { ...c, finished: true, champion: up, promoted: up } : c;
+    }) };
+  });
+
+  it('Regel an einer Stelle: Klauseln greifen nur beim passenden Ligawechsel', () => {
+    const c = { ...own(open)[2].contract!, salary: 100_000 } as Contract;
+    expect(contractAfterMove(c, 1, 2, true)).toMatchObject({ ends: null, contract: { salary: 70_000 } });
+    expect(contractAfterMove(c, 1, 1, true)).toMatchObject({ ends: null, contract: { salary: 100_000 } });
+    expect(contractAfterMove({ ...c, clauses: { ...c.clauses, league: 1 } }, 1, 2, true)).toEqual({ ends: 'league' });
+    expect(contractAfterMove({ ...c, clauses: { ...c.clauses, relegation: true } }, 1, 2, true)).toEqual({ ends: 'relegation' });
+    expect(contractAfterMove(c, 3, 4, false)).toEqual({ ends: 'regional' });
+  });
+
+  it('Plan zählt nach dem Abstieg nur, wer bleibt, mit gekürztem Gehalt', () => {
+    expect(isRelegated(w, down)).toBe(true);
+    expect(leagueMoves(w).some((m) => m.clubId === down && m.kind === 'down')).toBe(true);
+    const stay = own(w).filter((p) => p.contract!.clauses.relegationCut > 0);
+    const plan = planClub(w, down, 2, w.season + 1), before = planClub(open, down, 1, open.season + 1);
+    const placed = plan.slots.filter((s) => s.playerId);
+    expect(before.slots.filter((s) => s.playerId).length).toBeGreaterThan(placed.length);
+    expect(placed.every((s) => stay.some((p) => p.id === s.playerId))).toBe(true);
+    for (const s of placed) expect(s.salary).toBe(nextSeasonContract(w, w.players.find((p) => p.id === s.playerId)!)!.salary);
+  });
+
+  it('wer per Klausel geht, ist auf dem Markt und kostet keine Abfindung; wer bleibt, nicht', () => {
+    const other = w.clubs.find((c) => c.matchplan && levelOfClub(w, c.id) === 1 && c.id !== down)!.id;
+    for (const p of own(w)) {
+      const goes = p.contract!.clauses.league === 1 || p.contract!.clauses.relegation;
+      expect(endsWithSeason(w, p)).toBe(goes);
+      expect(availability(w, p, other).ok).toBe(goes);
+      if (goes) expect(endContract(w, down, p.id).error).toBeTruthy();
+    }
+    // vor der Entscheidung gilt jeder Vertrag
+    expect(own(open).some((p) => endsWithSeason(open, p))).toBe(false);
+  });
+
+  it('auch ein Vorvertrag mit Klausel verfällt beim Abstieg', () => {
+    const p = w.players.find((x) => x.contract?.clubId !== down && x.contract && !x.youth)!;
+    const next = { ...own(w)[1].contract!, fromSeason: w.season + 1 };
+    expect(next.clauses.relegation).toBe(true);
+    expect(nextSeasonContract(w, { ...p, nextContract: next })).toBeNull();
+    expect(nextSeasonContract(open, { ...p, nextContract: next })).not.toBeNull();
+  });
+
+  it('Abstiegsgefahr: ab November nur noch Ligaverträge, vorher und in sicherer Lage nicht, nach der Entscheidung für die neue Liga', () => {
+    // letzter Platz der laufenden Tabelle
+    const at = (date: string): World => ({ ...open, date, competitions: open.competitions.map((c) => ({ ...c, day: 20 })) });
+    const nov = at(`${open.season}-11-02`), last = open.clubs.filter((c) => c.matchplan && relegationDanger(nov, c.id));
+    expect(last.length).toBeGreaterThan(0);
+    for (const c of last) expect(relegationDanger(at(`${open.season}-10-20`), c.id)).toBe(false);
+    const c = last.find((x) => levelOfClub(open, x.id) === 1)!, p = [...open.players].filter((x) => !x.contract && !x.youth)[0];
+    expect(standardTerms(nov, p, c, 1, undefined, true).clauses.league).toBe(1);
+    expect(relegationDanger(w, down)).toBe(false);
+    const club = w.clubs.find((x) => x.id === down)!;
+    expect(standardTerms(w, p, club, 1, undefined, true).clauses.league).toBeNull();
+  });
+});
+
+describe('K-22 Saisonwechsel nach dem Abstieg', () => {
+  it('niemand steht nach dem 1. August mit ungültigem Vertrag da', () => {
+    let w = aiSeason();
+    const s = w.season;
+    while (w.season === s) w = advanceOffseason(w);
+    for (const p of w.players) if (p.contract && p.contract.clauses.league !== null) expect(p.contract.clauses.league).toBe(levelOfClub(w, p.contract.clubId));
+  });
+});

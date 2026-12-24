@@ -16,7 +16,7 @@ export { estimate, estimateRelSd, hitChance, knowledgeSd } from './knowledge.ts'
 export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
 export {
   type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,
-  importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
+  contractAfterMove, endsWithSeason, nextSeasonContract, rosterCount, importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
   levelOfClub, levels, nextLeagueOf, payFactorOf, ROUND_NAMES, goalName, isRelegated, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
   setComp, toggleImportRelease,
 } from './leagues.ts';
@@ -44,7 +44,7 @@ export {
   dropsOutNext, marketAge, seasonAge, seasonOfDate, threeLinesCost, youngClass,
 } from './u23.ts';
 export {
-  clubOf, contractSquadOf, contractedTo, mergeTable, playClubId, playerIndex, playsFor, rosterCount, rosterOf, squadOf,
+  clubOf, contractSquadOf, contractedTo, mergeTable, playClubId, playerIndex, playsFor, rosterOf, squadOf,
   staffOfClub, updateClub, updatePlayer,
 } from './update.ts';
 export {

@@ -4,7 +4,7 @@ import { TermsSchema } from '@ehm/schema';
 import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
-import { compOf, rulesOf, rulesOfFor } from '../base/index.ts';
+import { compOf, endsWithSeason, rulesOf, rulesOfFor } from '../base/index.ts';
 import { planningStart } from './window.ts';
 import { addDays, daysBetween, formatDate, hash01 } from '../base/index.ts';
 import { autoMatchplan } from '../lineup/index.ts';
@@ -50,7 +50,7 @@ export function availability(world: World, p: Player, clubId: string, fromNext =
     const immediate = !fromNext && !!comp && !comp.finished && world.date <= comp.transferDeadline;
     return { ok: true, forSeason: immediate ? season : season + 1, immediate };
   }
-  if (p.contract.untilSeason > season) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
+  if (!endsWithSeason(world, p)) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
   // K-18 3f: Erstverhandlungsrecht – im letzten Vertragsjahr verhandelt bis zum Stichtag nur der Ausbildungsverein mit seinem Eigengewächs
   const first = firstTalkUntil(world, p);
   if (first && !contractedTo(p, clubId)) return { ok: false, reason: `Erstverhandlungsrecht des Ausbildungsvereins bis ${formatDate(first)}` };
@@ -60,7 +60,7 @@ export function availability(world: World, p: Player, clubId: string, fromNext =
 
 /** Spieler, um die gerade geboten werden kann (aus Sicht eines Vereins) */
 export function marketPlayers(world: World, clubId: string): Player[] {
-  return world.players.filter((p) => !contractedTo(p, clubId) || p.contract.untilSeason <= world.season)
+  return world.players.filter((p) => !contractedTo(p, clubId) || endsWithSeason(world, p))
     .filter((p) => availability(world, p, clubId).ok);
 }
 
@@ -93,7 +93,7 @@ function rosterCounts(world: World, clubId: string, forSeason: number): [number,
       if (p.youth?.upUntil) continue;
       const imp = isImportDE(p);
       if (forSeason === world.season) { if (p.contract && !p.loan) add(p.contract.clubId, imp); continue; }
-      const cur = p.contract && p.contract.untilSeason >= forSeason ? p.contract.clubId : null;
+      const cur = p.contract && (forSeason === world.season || !endsWithSeason(world, p)) ? p.contract.clubId : null;
       if (cur) add(cur, imp);
       if (p.nextContract && p.nextContract.clubId !== cur) add(p.nextContract.clubId, imp);
     }
