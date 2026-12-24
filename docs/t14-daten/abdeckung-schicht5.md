@@ -1,10 +1,10 @@
 # T-14 Schicht 5 – Abdeckungsliste „Kader und Markt“ (Fassung 2, 24.12.2026, nach K-22)
 
-Fassung 1 (23.12.2026) beschrieb das Spiel vor der KI-Überarbeitung. Diese Fassung ist an K-22 angepasst (Zweig `k22-ki`, Entscheidungen L1–L27 in
+Fassung 1 (23.12.2026) beschrieb das Spiel vor der KI-Überarbeitung. Diese Fassung ist an K-22 angepasst (Zweig `k22-ki`, Entscheidungen L1–L29 in
 `docs/ki-ueberarbeitung-leitfaden.md`), aus dem Code gelesen, **noch nichts gerechnet**. Alle Bänder mit „Vorschlag“ entscheidet Matthias (Abschnitt E),
 DEL-Bänder folgen aus der Recherche (`kader-markt-del.md`), danach Gegenprüfung durch einen zweiten Chat („Was fehlt?“).
 
-**Was sich gegenüber Fassung 1 ändert:** neuer Abschnitt K (24 Zeilen für die neuen Regeln) · A1, A4, A8–A11, A13, A20, A24, A25 umgeschrieben · A9 entfällt ·
+**Was sich gegenüber Fassung 1 ändert:** neuer Abschnitt K (26 Zeilen für die neuen Regeln) · A1, A4, A8–A11, A13, A20, A24, A25 umgeschrieben · A9 entfällt ·
 C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 
 - **Art:** **DEL** = Band aus echten Zahlen (Liga 1 = DEL, Liga 2 = DEL2), Recherche offen · **Design** = beschlossenes Ziel bzw. Entscheidung offen (E…) ·
@@ -105,7 +105,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 
 ## K Neue Regeln aus K-22
 
-Jede Gruppe in `config/k22.ts` und jede Entscheidung L2–L27 hat hier eine Zeile. „Heute“ gibt es nur, wo Startwelt oder Testsommer schon Zahlen liefern.
+Jede Gruppe in `config/k22.ts` und jede Entscheidung L2–L29 hat hier eine Zeile. „Heute“ gibt es nur, wo Startwelt oder Testsommer schon Zahlen liefern.
 Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 
 ### K-I Preise und Abgang (L2–L6, L9, L27)
@@ -146,6 +146,8 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Heute | Messung |
 |---|---|---|---|---|---|---|
 | K19 | Aufhebungsvertrag der KI | `UPGRADE_MARGIN`, `RELEASE_FEE_FORCED`, `CRED_NEGOTIATED` | a) Aufhebungen je Verein und Sommer; b) Stärke des neuen minus Stärke des alten Spielers auf dem Platz; c) Abfindungen in % der Personalkosten; d) Rückkehr zum selben Verein | a) ohne Ziel; b) Ø ab +0,5; c) höchstens 2 %; d) 0 (genau) | Testwelt: 14 bei 7 von 14 Vereinen; Krefeld fünf Abfindungen für +0,12 | F |
+| K25 | **Absteiger im ersten Jahr** (L28, L29) | `DANGER_FROM_MONTH`, `DANGER_PLACES`, `LEAGUE_CLAUSE_FROM`, `SQUAD.RELEGATION_CUT` | a) Gehälter der Bleibenden ÷ neues Spielerbudget im Mai; b) belegte Plätze am 1. September; c) Tabellenplatz im ersten Jahr; d) Absteiger in Eskalationsstufe 2 oder höher; e) gebrochene Regel: ungültige Verträge nach dem 1. August | a) höchstens 100 % bei 80 % der Absteiger; b) ab 24; c) ohne Ziel; d) höchstens 20 %; e) 0 (genau) | – | F |
+| K26 | Preis der Absicherung: bekommen Bedrohte noch Spieler? | wie K25 | Abschlüsse je Angebot ab November: letzte drei Plätze gegen den Rest der Liga | mindestens halb so hoch | – | F |
 | K20 | Überschuss: Lage und Töpfe | L16, Geduld, `AI_SURPLUS_MAX`, `MAX_ORDERS` | Überschuss je Topf (Kader, Halle/Geschäftsstelle, Nachwuchs, Prestige); nicht verwendeter Rest | Aufteilung ohne Ziel; Rest höchstens 20 % | – | F |
 | K21 | Eigenes Personalbudget | L17, `STAFF_QUALITY` | Staff-Anteil am Personal; Können je Rolle und Liga gegen Vergleichsstand | Können −0,5 bis +0,5 | 13 / 21 / 24 % (alt) | F |
 | K22 | Abstand der Ligen und Startwelt | Startpreise vor der Planung, Rahmen kleiner | Durchschnittsstärke je Liga in Saison 1 gegen Vergleichsstand | −0,5 bis +0,5 | – | B |
@@ -243,7 +245,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E10 | Sammelentscheidung „ohne Ziel (V)“ und kleine Vorschläge | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
 | E11 | Förderspieler zählen bei beiden Vereinen (A-46)? | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
-| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K24 |
+| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K26 |
 
 ## F Querbezüge
 

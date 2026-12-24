@@ -12,7 +12,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
 | **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | gebaut auf `k22-ki` (L8, L10 bis L14, L16 bis L19), noch nicht simuliert |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich (`ki-ueberarbeitung-schere.md`) | Ü6 | gebaut auf `k22-ki` (L15, L20 bis L23), noch nicht simuliert; Zuschauer und Fixkosten bleiben |
-| **4 Markt** | Aufhebungsvertrag zum Saisonende (L25, L26), Talente ohne Vertrag (L27) | Ü8 | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
+| **4 Markt** | Aufhebungsvertrag zum Saisonende (L25, L26), Talente ohne Vertrag (L27), Verträge und Planung bei Abstieg (L28, L29) | Ü8 | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
 | danach | T-14 Schicht 5: Abdeckungsliste, prüfen, kalibrieren (`t14-daten/abdeckung-schicht5.md`) | E1–E13 der Abdeckungsliste | Liste angepasst (Fassung 2, 24.12.2026), wartet auf Freigabe |
 
 **Warum so:** Der Bedarf in Schritt 2 rechnet mit Marktpreisen, die müssen vorher stimmen. Fixkosten vergrößern die Schere und gehören zu den Einnahmen. Den Markt zu öffnen, bevor die Schere begrenzt ist, würde sie vergrößern.
@@ -56,6 +56,8 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L25 | **KI ersetzt laufende Verträge** nur zum Saisonende (nach der Saisonbilanz): Ersatz am Markt mindestens 1,0 Punkte stärker und im Budget, Abfindung (80 % der übrigen Saisons) nur aus Geld über der Reserve | 24.12.2026 |
 | L26 | **Aufhebungsvertrag zum Saisonende** ist für Manager und KI jederzeit möglich. Abfindung sofort fällig und vom Konto gedeckt; der Spieler zählt danach wie auslaufend und kann nicht zum selben Verein zurück | 24.12.2026 |
 | L27 | **Talente ohne Vertrag hören Ende August auf** (Deutsche bis Saisonalter 20, auch aus der Akademie des Managers); nur 5-Sterne-Talente bleiben auf dem Markt | 24.12.2026 |
+| L28 | **Nach feststehendem Auf- oder Abstieg zählt nur, wer bleibt:** Wer durch Ligavertrag oder Abstiegsklausel geht, gilt ab dann wie auslaufend (Plan, Markt, Kaderplaner, Kadergrenze, Sanierung), Gehälter mit der vereinbarten Kürzung. Vorverträge mit Abstiegsklausel verfallen ebenfalls. Regel an einer Stelle: `contractAfterMove` | 24.12.2026 |
+| L29 | **Abstiegsbedrohte Vereine verpflichten nur noch mit Ligavertrag** (Idee Matthias): ab November (Beginn der Verhandlungen für die nächste Saison, vorher ab Februar) auf den letzten drei Plätzen, bis die Saison entschieden ist. Der Etat bleibt der der heutigen Liga | 24.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
