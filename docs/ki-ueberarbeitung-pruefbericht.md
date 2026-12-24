@@ -13,12 +13,14 @@ Grundlage: Code gelesen, Tests, Planrechnung für drei Startwelten (2026/7/11, 1
 Reicht das Geld nicht, senkt der Verein sein Ziel. Laufende Verträge werden dadurch aber nicht billiger, nur die erwarteten Einnahmen sinken. Also fehlt danach oft noch mehr, bis zum Notplan 4 Punkte unter Klassenerhalt.
 - *Beispiel:* Hamburg (Welt 2026) hat den zweitstärksten Kader der Liga 1. Für das Viertelfinale fehlen 0,38 (7,39 gegen 7,77 Verträge). Ergebnis: Planziel Klassenerhalt, Budget nur noch 6,36, Personal bei 119 % des Rahmens. Das offizielle Saisonziel desselben Vereins heißt „Titel“.
 - *Umfang:* 39 von 162 Vereinen starten im Notplan, 26 über 105 % des Rahmens. Vor K-22: keiner über 105 %. Über 105 % drückt die Finanznote (`board.ts`).
+- *Selbst verursacht:* Kaufbeuren (Testwelt) plant im Mai 0,29 für den Nachwuchs ein. Im August fehlen 0,04 für die laufenden Verträge, der Verein fällt in den Notplan.
 - *Vorschlag:* Ziel und Einnahmen mindestens nach der Stärke des gebundenen Kaders ansetzen. Ziel nur senken, wenn das wirklich Geld spart, sonst Fehlbetrag ausweisen.
 
 **2. Ist der Kader voll, bleibt das Geld liegen** (schwer) – `clubPlan.ts` (`reach`), `planMarket.ts` (nur offene Plätze), `marketAi.ts` (`planned`)
 Der Verein füllt früh alle 25 Plätze und darf Spieler nehmen, die einen halben Punkt schwächer sind als geplant. Danach kann er sich bis zum nächsten Frühjahr nicht mehr verbessern. „Aufrüsten auch im August“ (Bauplan 2d) gibt es nur für offene Plätze.
 - *Beispiel:* Rosenheim (Testwelt) hat 2,55 Budget und 1,35 Verträge. Wunsch ist das Halbfinale. Weil kein Platz frei ist, senkt der Verein das Ziel auf Pre-Playoffs und lässt 1,05 liegen.
 - *Umfang:* Personal ÷ Rahmen im September 80 %, bei Ludwigshafen, Rosenheim und Krefeld 63 %. Vor K-22 in derselben Startwelt 91 % (andere gespielte Saison, daher nur Größenordnung).
+- *Zu früh voll:* Zum Saisonende sind im Schnitt schon rund 21 von 25 Plätzen vergeben (`planMarket.ts`: Steht eine Stufe, beginnt die nächste). „Gerüst zuerst, Rest später“ (L7) greift kaum.
 - *Vorschlag:* Im Sommer schwache Plätze ersetzen dürfen und in Phase I nur das Gerüst binden.
 
 **3. Falscher Geldalarm im Sommer blockiert den Plan** (mittel, alter Fehler mit neuer Wirkung) – `finance/budget.ts`, `seasonOutlook`
@@ -37,11 +39,12 @@ In allen drei Startwelten zahlen je zehn Mäzene zusammen 0 von möglichen 7,5. 
 - *Entschieden:* Der Mäzen springt ein, wenn das Ziel deutlich sinkt (siehe unten).
 
 **6. Favoriten verlieren im Schnitt Sponsorengeld, auch wenn sie normal spielen** (klein, L22) – `board/board.ts`, `goalDiff`
-Titelziel heißt Rang 1 bis 2, erreicht ist es erst im Finale. Mit den Chancen aus `FINE` liegt ein Titelkandidat im Mittel 0,8 Stufen unter Ziel (−3,6 % Sponsoren), ein Halbfinal-Kandidat 0,6 (−2,5 %). Das bremst reiche Vereine verdeckt. Bitte bewusst entscheiden.
+Titelziel heißt Rang 1 bis 2, erreicht ist es erst im Finale. Mit den Chancen aus `FINE` liegt ein Titelkandidat im Mittel 0,8 Stufen unter Ziel (−3,6 % Sponsoren), ein Halbfinal-Kandidat 0,6 (−2,5 %). Das bremst reiche Vereine verdeckt. **Offen: Matthias entscheidet, ob das so gewollt ist.**
 
 **7. Kleinere Punkte**
 - Fehlende Stärke landet auf den letzten freien Plätzen: Crimmitschau (Liga 2, Klassenerhalt) sucht für die 4. Reihe Stärke 12,7 ab 186 T€, darf je Spieler aber höchstens 80 T€ zahlen (`balanceSlots`; selten, 24 von 1.358 offenen Plätzen).
-- Regelverstoß: feste Zahlen in der Logik, z. B. `4000` und `6` (`planMarket.ts`, Kopie aus `marketAi.ts`), `31` Tage (`lead/squad.ts`), Fanbasis `55` (`leadInvest.ts`).
+- Regelverstoß: feste Zahlen in der Logik, z. B. `4000` und `6` (`planMarket.ts`, Kopie aus `marketAi.ts`), `31` Tage (`lead/squad.ts`), `10_000` (`clubPlan.ts`), Fanbasis `55` (`leadInvest.ts`).
+- Doppelter Code: Die Bewertung der Kandidaten (Wert minus Kosten plus Zufall) steht fast gleich in `planMarket.ts` und `marketAi.ts`. Besser ein gemeinsamer Helfer.
 - Die Tests zum Planen und Ausführen am Markt laufen nur in einer Welt mit einer Liga. Auf- und Abstieg sind damit nicht abgedeckt. Kein Test prüft Notplan oder liegendes Geld.
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
@@ -61,7 +64,9 @@ Bitte als L28 und L29 in den Leitfaden übernehmen.
 - **Gehälter im Mittelfeld fallen weiter:** Basispreis bei Stärke 9 in gut einem Jahr 48 → 44 T€, bei 10 75 → 69 T€, bei 12 stabil. Ursache wohl: Viele Abgänge zählen mit −25 %. Eine Welt, ein Jahr.
 - **Auf- und Absteiger** treffen Fund 1 und 2 besonders: Ihr Kader ist im Mai schon weitgehend für die alte Liga gefüllt.
 - **Halle und Geschäftsstelle** kommen zu kurz, weil das nächsthöhere Ziel immer zuerst Geld bekommt (L16, L19).
-- **Mäzen beim Manager:** Wer vor dem 1. August sein Konto leert, bekommt eher Zuschuss. Sparen wird bestraft.
+- **Mäzen beim Manager:** Wer vor dem 1. August sein Konto leert, bekommt nach L21 eher Zuschuss. Sparen wird bestraft. Mit der neuen Mäzen-Regel noch einmal prüfen.
+- **Überbieten zu großzügig:** Über „bis“ gehen soll ein Verein nur für einen unbedingt gewollten Spieler (L8). Im Code dürfen es alle 11 Gerüstplätze, bis zur Grenze je Vertrag und solange die anderen Plätze ihr „von“ behalten (`planMarket.ts`, Nachbessern). Wirkung auf die Preise nicht gemessen.
+- **Kaum Ersatz bei Verletzungen ab Oktober:** Mit Phase I plant die KI nur noch die nächste Saison (`marketAi.ts`, `aiRound`: `continue`). Sofort verpflichtet sie dann nur Vereinslose, wenn sie unter die Mindestbesetzung fällt (`startOf`). Vorher ähnlich, beginnt jetzt aber eher früher (1. bis 31. Oktober statt ab 15. Oktober).
 
 ## Was gut ist
 
@@ -73,4 +78,4 @@ Ganze Saisons und Langzeitwirkung, Auf- und Abstieg im Ablauf, Oberfläche im Br
 
 ## Empfohlene Reihenfolge
 
-1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
+1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 6 mit Matthias klären. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
