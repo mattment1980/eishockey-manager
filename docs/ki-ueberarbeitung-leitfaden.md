@@ -58,6 +58,10 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L27 | **Talente ohne Vertrag hören Ende August auf** (Deutsche bis Saisonalter 20, auch aus der Akademie des Managers); nur 5-Sterne-Talente bleiben auf dem Markt | 24.12.2026 |
 | L28 | **Nach feststehendem Auf- oder Abstieg zählt nur, wer bleibt:** Wer durch Ligavertrag oder Abstiegsklausel geht, gilt ab dann wie auslaufend (Plan, Markt, Kaderplaner, Kadergrenze, Sanierung), Gehälter mit der vereinbarten Kürzung. Vorverträge mit Abstiegsklausel verfallen ebenfalls. Regel an einer Stelle: `contractAfterMove` | 24.12.2026 |
 | L29 | **Abstiegsbedrohte Vereine verpflichten nur noch mit Ligavertrag** (Idee Matthias): ab November (Beginn der Verhandlungen für die nächste Saison, vorher ab Februar) auf den letzten drei Plätzen, bis die Saison entschieden ist. Der Etat bleibt der der heutigen Liga | 24.12.2026 |
+| L30 | **Erst Zusage, dann Aufhebung** (ergänzt L25, entschieden im Prüf-Chat): Die KI hebt einen Vertrag erst auf, wenn der Ersatz fest zugesagt hat; die Abfindung ist schon beim Gebot zurückgelegt. Noch zu bauen | 24.12.2026 |
+| L31 | **Mäzen springt ein, wenn das Ziel deutlich sinkt** (ändert L21, entschieden im Prüf-Chat): Fiele das Planziel um zwei oder mehr Stufen oder auf Klassenerhalt, zahlt er bis eine Stufe unter dem Wunschziel (Wunsch Pre-Playoffs: bis Pre-Playoffs). Reicht der Höchstbetrag nicht, zahlt er für so viele Stufen, wie es reicht, sonst nichts. L24 und Höchstbetrag bleiben. Noch zu bauen | 24.12.2026 |
+| L32 | **Ziel sinkt nur, wenn das Geld spart** (ergänzt L10, Prüfbericht Fund 1, Variante A): Trägt das Geld kein Ziel, gilt das mit der kleinsten Lücke. Der Fehlbetrag bleibt offen im Plan; ihn decken Reserve, Mäzen oder Aufhebungsverträge | 24.12.2026 |
+| L33 | **Bedenkzeit endet vor dem Saisonwechsel** (Fehlerbehebung): Offene Angebote verfallen am 1. August, Spieler ließen sich aber teils bis September Zeit. Jetzt entscheidet jeder bis Ende Juli; die volle Bedenkzeit kürzt sich im gleichen Verhältnis. Gilt auch für Angebote des Managers | 24.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
