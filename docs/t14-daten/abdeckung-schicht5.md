@@ -174,7 +174,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | K50 | **Manager gegen KI** (L50, L53, L56) | – | a) Gehaltsrahmen gegen gleich große KI-Vereine nach dem 15. August; b) Fenster „Letzte Runde“ und „Noch kein Angebot“ je Saison | ohne Ziel | – | F |
 | K51 | **Abschluss ÷ Basispreis** (L5) | `BID_SHARE`, `FINAL_RAISE` | je Stärke, Zahl der Bieter und Saison | Mittel 0,95–1,05 ab Saison 3 | Verdacht Preisanstieg Stärke 11 | F |
 | K52 | **Überschuss und Konto der vier Reichsten nach Mittelherkunft** (Matthias 24.12.2026) | alles in K-III, `ONE_OFF_YEARS`, `SURPLUS_SHARE` | je Liga und Saison, vier Vereine mit den höchsten Einnahmen gegen die Ligamitte: a) Überschuss und Konto am Saisonende in T€ und % vom Umsatz; b) Einnahmen je Quelle (Tickets und Dauerkarten je Platzkategorie, Playoffs, Catering, Fanshop, Sponsoren mit Boni, Medien, Nachwuchsförderung, Zuschüsse, Logen, Vermietung) und Vorsprung auf die Ligamitte je Quelle; c) Herkunft des Überschusses: Mehreinnahme gegen den Plan je Quelle, nicht genutztes Spielerbudget, Minderausgabe in den übrigen Kosten – Summe = Überschuss minus geplanter Überschuss (genau); d) Konto über die Jahre: Anfangsstand plus Summe aus c je Saison | a) wie alle: 1–3 % und 5–20 % (E1); b), c), d) ohne Ziel | S4-L2, Liga 1 Top 4 der Tabelle: Einnahmen 20,2 Mio. €, davon Sponsoren 9,1; Mitte 15,8 und 7,3 | F; braucht A-87 (Zweig `t14-runde`) |
-| K53 | **Preisverlauf je Stärkepunkt auf Monatsscheiben** (Matthias 24.12.2026) | `BASE_PRICE.YEAR_SHARE`, `FULL_DEALS`, `WIDEN_MAX`, `SALARY.*` (Startpreise) | Kurven über 12 Saisons: Basispreis je Stärke 7–14 in T€ und mit Start = 100; gegen das Spielerbudget je Liga; gezahlte Gehälter; sechs Spielergruppen bei Stärke 11 | ohne Ziel, immer vorlegen (Grenze für Stärke 9 / 11 / 13: A20) | Messfühler auf `k22-ki` gebaut, noch kein Lauf | F |
+| K53 | **Preisverlauf je Stärkepunkt auf Monatsscheiben** (Matthias 24.12.2026) | `BASE_PRICE.YEAR_SHARE`, `FULL_DEALS`, `WIDEN_MAX`, `SALARY.*` (Startpreise) | Kurven über 12 Saisons: Basispreis je Stärke 7–14 in T€ und mit Start = 100; gegen das Spielerbudget je Liga; gezahlte Gehälter; sechs Spielergruppen bei Stärke 11 | ohne Ziel, immer vorlegen (Grenze für Stärke 9 / 11 / 13: A20) | – | F |
 | K20 | Überschuss: Lage und Töpfe | L16, Geduld, `AI_SURPLUS_MAX`, `MAX_ORDERS` | Überschuss je Topf (Kader, Halle/Geschäftsstelle, Nachwuchs, Prestige); nicht verwendeter Rest | Aufteilung ohne Ziel; Rest wie E1 (höchstens 5 % des Spielerbudgets) | – | F |
 | K21 | Eigenes Personalbudget | L17, `STAFF_QUALITY` | Staff-Anteil am Personal; Können je Rolle und Liga gegen Vergleichsstand | Können −0,5 bis +0,5 | 13 / 21 / 24 % (alt) | F |
 | K22 | Abstand der Ligen und Startwelt | Startpreise vor der Planung, Rahmen kleiner | Durchschnittsstärke je Liga in Saison 1 gegen Vergleichsstand | −0,5 bis +0,5 | – | B |
@@ -305,3 +305,47 @@ Dauer hergeleitet aus S4-L2 (88 Welt-Saisons auf 8 Kernen in 57 Minuten, gut 5 M
 **Vor S5-L2 fehlen noch:** Recherche der DEL-Bänder (E4), Gegenprüfung durch einen zweiten Chat, Bänder in `lab/analyse.ts`.
 
 **Nicht geprüft in S5-L1:** Strategie-Lauf (A32), Budget +15 % (A6), Torhüter je € (A21), Staff-Markt (A38, A39), Manager-Verein (K24), alles mit Band über zehn Saisons.
+
+## H Messfühler (gebaut 24.12.2026 auf `k22-ki`, noch kein Lauf)
+
+**Wo steht welche Zeile?** Alle Zielzeilen stehen auch in `bericht.md` und gehen in den Vergleich zweier Stände ein.
+
+| Bericht | Zeilen | Code |
+|---|---|---|
+| `k22-geld.html` | A1, A3, A4, A5, A7, K6, K9, K12, K13, K14, K23, K30, K49, K52 | `lab/money.ts`, Ziele `km…` |
+| `k22.html` | A20 (Kurven), K53 | `lab/k22.ts` |
+| `k22-markt.html` | A6, A8, A10, A11, A12–A16, A18 b und c, A19, A20 (Grenze), A21, A23–A28, A31, A37, A39 (Zahl freier Trainer), K1–K5, K7, K8, K10, K11, K15–K20, K25–K29, K31–K48, K51 | `lab/squads.ts`, `lab/squadValues.ts`, Ziele `ks…` |
+| `bericht.md`, `t10.md`, `schicht3.md`, `schicht4.md` | A2, A17, A18 a, A22, A23 (Aufgebot je Spiel), A29, A30, A32–A36, A42–A48, K13 (Monate in Stufe 2), K22 | vorhanden |
+
+**So wird gemessen (Auslegungen, bitte mitprüfen):**
+
+- Saison = August bis Juli. Ein Sommer zählt bis zum 31. Juli zur alten, ab dem 1. August zur neuen Saison.
+- „Vier Reichste“ = höchste Einnahmen der Saison ohne Zuschüsse, je Ligaebene; Liga 3 beide Staffeln zusammen. Budgetrang (K10) je Staffel.
+- Die erste Saison zählt nicht. „Ab Saison 3“ gilt für A4, A18 c, A20, A21, K38, K39 a, K51 und K52 a.
+- A6: Steigung der Kaderstärke über dem Spielerbudget aller Vereine einer Liga, umgerechnet auf +15 %. Das ist ein Zusammenhang, kein Beweis; darunter folgt der gepaarte Lauf (E2).
+- A11: gezählt wird, warum ein offener Platz in einer Marktrunde leer bleibt oder ein Gebot scheitert. „Budget“ = es gab einen passenden, aber keinen bezahlbaren Spieler.
+- A13: Nenner ohne Fälle, in denen nie ein passender Vereinsloser da war. „Kein Versuch“ zählt als nicht ersetzt.
+- A21: Wirkung je € aus den Basispreisen deutscher Spieler von 24 bis 30, Stärke 9 bis 13, gegen Stürmer (Rechnung wie `scripts/t14-preis.ts`).
+- A26: nur Entscheidungen mit mindestens zwei Angeboten; Grund = der Teil des Nutzens mit dem größten Vorsprung vor dem zweitbesten Angebot.
+- K1, K51: Gehalt ohne Rabatte, geteilt durch den Basispreis dieses Spielers.
+- K12, K52: Finanzplan vom 1. September; Playoffs stehen im Plan abzüglich ihrer Spieltagskosten, im Ist brutto.
+- K19, K29: Es zählt nur die strengere Grenze für den Stärkegewinn (ab 1,0).
+- K32 e: höchstes **neues** Einzelgehalt; alte Verträge können nach einem Abstieg darüber liegen.
+- K43: Obergrenze (alle dauerhaften Ausgaben aus dem Überschuss), nicht der genaue Anteil aus Einjahresgeld.
+
+**Nicht im Lauf gemessen:**
+
+| Zeile | Grund | Weg |
+|---|---|---|
+| A38, E12 | Entscheidung erst nach Lauf 1 | Standbild |
+| A40 | Geheimtipps gibt es nur beim Manager | `scripts/t14/geheimtipps.ts`, ohne Lauf. Startwelten: 1,11-facher Marktwert je € (Schnäppchen 1,33, solide 0,87, Flops 0,59) → **über der Grenze aus E10** |
+| A41, K24, K29 c, K42 b | feste Regeln | Tests |
+| K50, B1–B16 | nur beim Manager, im Welt-Lauf gibt es keinen | Tests, Browser |
+| A32 (Strategie „nur Gehälter“) | eigener Strategie-Lauf | offen, nicht Teil von S5-L1 |
+| K21, K22, K13 (gegen Vergleichsstand) | braucht zwei Stände | Lauf mit Variante `k22-aus` |
+
+Im Vergleichsstand `k22-aus` fehlen alle Zeilen, die den Kaderplan brauchen (Budgetnutzung, Plan gegen Ergebnis, Plätze, Austausche).
+
+**Schon an der Startwelt 2026 auffällig (Standbild, kein Lauf):** A21 Torhüter 2,07 (Grenze 1,5, gilt ab Saison 3); A6 in Liga 2 und 3 nur +0,22 / +0,19 (Ziel +0,3), Liga 1 +0,31.
+
+**Umfang der Läufe:** Matthias will die Gehälter nach 10–12 Jahren sehen (K53), das Meister-Band braucht 10 gezählte Saisons. S5-L2 braucht deshalb 12 statt 10 Saisons.
