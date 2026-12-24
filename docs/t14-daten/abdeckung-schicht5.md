@@ -52,7 +52,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | A21 | Torhüter (O-80) | `SALARY_MARKET` je Positionsgruppe, Auswahlwert der KI | Wirkung je € Torhüter ÷ Feldspieler | ≤ 1,5× ab Saison 3 | Design, E8 entschieden | 1,5–2,3× (19.12.) | S (`t14-preis.ts`) |
 | A22 | Junge Deutsche | `POTENTIAL_EXP`, U23-Regel | Gehalt junger Deutscher (Stärke 10–12) ÷ beste Jahre | ohne Ziel (V), melden über 130 % | ohne Ziel (V) | 117 % | B |
 | A23 | Ausländer | `ABROAD_TOP_SHARE`, `ABROAD_SLOPE`, `STRONG_IMPORTS`, `importSlots` 11/6/4 | Ausländer je Kader und je Aufgebot; Gehalt gegen Deutsche gleicher Stärke | DEL / DEL2 / **E4**; nie über dem Limit | DEL + genau | Liga 3: 11 % Ausländer im Kader | R, T |
-| A24 | Vereinslose | `BASE_PRICE.FLOOR`, `LEAVE_MONTHS`, `YOUNG.LEAVE_AGE` (K3) | Vereinslose ab Stärke 11 zum Saisonstart | höchstens 10 je Welt (Vorschlag); Aufhebungsverträge erhöhen die Zahl | Design, **E9** | 14,3 je Welt | B |
+| A24 | Vereinslose | `BASE_PRICE.FLOOR`, `LEAVE_MONTHS`, `YOUNG.LEAVE_AGE` (K3) | Vereinslose ab Stärke 11 zum Saisonstart | ohne Ziel, Verlauf über die Jahre zeigen; Aufhebungsverträge erhöhen die Zahl | ohne Ziel (E9) | 14,3 je Welt | B |
 | A25 | Nachschub im Sommer | Nachwuchs der KI, Rückkehrer, `gapFillers` (nur echte Lücken × Bereitschaft), `STRONG_IMPORTS`; mit K-22 **ohne Wirkung:** `POOL_BUFFER`, `FRESH_BY_NEED` | Zugänge und Abgänge der Welt je Saison, nach Quelle | siehe K4 | Design | Testwelt 1. Sommer: 188 → 162 neue Spieler | F |
 
 ### A-IV Entscheidung der Spieler
@@ -60,7 +60,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
 | A26 | Nutzen eines Angebots | `UTILITY.*`, `PREFS`, `PERK_VALUE`, `MARKET_TRAITS`, `CALM_OFFER`, `BEST_FRIEND_OFFER`, `HORIZON_WEIGHT`, `GROWTH` | Gründe der Wahl (Geld, Rolle, Sport, Treue …): Anteil am Ausschlag | kein Grund über 60 % – Vorschlag, **E10** | Design | – | F |
-| A27 | Wechsel in tiefere Ligen | `STEP_DOWN`, `STEP_DOWN_MAX_AGE`, `PRESTIGE_DOWN` | Spieler ab 12,5 unter 30, die tiefer gehen, je Sommer | ≤ 1 (M-03) bestätigen, **E9** | Design | 3,8 (im Bericht nur „Info“) | B |
+| A27 | Wechsel in tiefere Ligen | `STEP_DOWN`, `STEP_DOWN_MAX_AGE`, `PRESTIGE_DOWN` | Spieler ab 12,5 unter 30, die tiefer gehen, je Sommer | ≤ 1 (M-03) | Design, E9 entschieden | 3,8 (im Bericht nur „Info“) | B |
 | A28 | Aufstieg der Besten | `CAP_WISH`, `CAP_WISH_SPORT`, Ausstiegsklausel | Spieler über der Ligagrenze, die bleiben | ohne Ziel (V) | ohne Ziel (V) | – | R |
 | A29 | Wechselwünsche (Grundlinie Schicht 3) | `BOND.WISH` | Wechselwünsche je Verein | ohne Ziel; Ausreißer über 20 melden (O-65) | ohne Ziel (E3.9) | 1,3 / 2,1 / 1,7 (S3-L4) | B |
 
@@ -267,7 +267,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E6 | **Bündelung der Stars – entschieden (Matthias 24.12.2026, Variante A).** Im ersten Lauf nur messen, keine Grenze: Stars je Verein, höchster Verein, Anteil der drei Vereine mit den meisten Stars, je Liga und Saison. Danach neu entscheiden. Vergleich Startwelten 2026 / 7 / 11, Liga 1 ab Stärke 13: 85 / 81 / 75 Stars, höchster Verein je 14, Anteil der drei 44 / 52 / 48 % | A18 |
 | E7 | **Gehälter über die Jahre – entschieden (Matthias 24.12.2026, Variante B).** Preisänderung ÷ Änderung des Spielerbudgets der Liga zwischen 0,8 und 1,25, von Saison 3 bis zur letzten Saison, je Liga und getrennt für Stärke 9, 11 und 13 (nur Bänder, die in der Liga vorkommen). Gemeinsamen Anstieg von Geld und Preisen fängt K23 auf, die Ursache zeigt K51 | A20, K23, K51 |
 | E8 | **Torhüter – entschieden (Matthias 24.12.2026, Variante A).** Höchstens 1,5-mal so viel Wirkung je € wie Feldspieler, geprüft ab Saison 3. Startpreise bleiben; der Markt soll es über die Gebote nach Mehrwert (L47) selbst richten. Bleibt die Zeile rot: Startpreise der Torhüter anheben | A21 |
-| E9 | Vorschlag: höchstens 10 starke Vereinslose je Welt zum Saisonstart; höchstens 1 starker Spieler unter 30 je Sommer geht in eine tiefere Liga | A24, A27 |
+| E9 | **Spieler ohne Verein und Wechsel nach unten – entschieden (Matthias 24.12.2026).** Wer ohne Verein in der Liste steht, spielt erzählerisch im Ausland und ist wechselwillig. Deshalb keine Grenze für Vereinslose ab Stärke 11, nur messen (läuft die Liste über die Jahre voll oder leer?). Wechsel in tiefere Ligen: höchstens 1 Spieler ab Stärke 12,5 unter 30 je Welt und Sommer. Texte: A-88, Entwicklung im Ausland: I-73 | A24, A27 |
 | E10 | Sammelentscheidung „ohne Ziel (V)“ und kleine Vorschläge | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
 | E11 | Förderspieler zählen bei beiden Vereinen (A-46)? | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
