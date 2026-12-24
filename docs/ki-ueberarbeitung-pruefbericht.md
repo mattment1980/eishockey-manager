@@ -52,12 +52,12 @@ Nach K-14 (E1) entscheidet die Vereinsführung über Geld und nie über einzelne
 - **Der Vereinsplan wählt Spieler aus** (`club/clubPlan.ts`, `withSwaps`, L36): Ziel, Budget und die Liste der zu ersetzenden Spieler entstehen in einer Rechnung. *Beispiel:* Der Plan sagt nicht „150 T€ für Abfindungen“, sondern „dieser Verteidiger wird ersetzt“.
 - **Die Kaderplanung rechnet selbst mit dem Konto** (`club/planMarket.ts`, `cash` = Kontostand minus Reserve minus laufende Abfindungen). Den Betrag sollte die Vereinsführung vorgeben.
 - **Zwei von vier Leitlinien wirken mit Kaderplan kaum noch:** Zahlungsbereitschaft (`pay`) und Kaderbreite (`depth`). Das Vereinsfenster (`ClubSheet.tsx`) beschreibt die Zahlungsbereitschaft aber weiter.
-- *Umsetzen, vor dem ersten Lauf:* Die Vereinsführung gibt Ziel, Spielerbudget und einen Betrag für Abfindungen vor. Die Kaderplanung macht daraus den Platzplan, wählt die Spieler (auch die Austausche) und meldet zurück, ob das Ziel erreichbar ist. Die Leitlinie Kaderbreite fällt weg (entschieden 24.12., Platzplan und Sparstufe haben ihre Aufgabe übernommen). Die Zahlungsbereitschaft soll wieder wirken: Manche Vereine sollen mehr bieten und später aussteigen als andere (Wunsch Matthias 24.12.). Die genaue Regel ist noch offen, bis dahin nicht bauen.
+- *Umsetzen, vor dem ersten Lauf:* Die Vereinsführung gibt Ziel, Spielerbudget und einen Betrag für Abfindungen vor. Die Kaderplanung macht daraus den Platzplan, wählt die Spieler (auch die Austausche) und meldet zurück, ob das Ziel erreichbar ist. Die Leitlinie Kaderbreite fällt weg (entschieden 24.12., Platzplan und Sparstufe haben ihre Aufgabe übernommen). Die Zahlungsbereitschaft wirkt wieder, als Bietertyp (Regel siehe Entscheidungen).
 - *Prüfen:* Das Verhalten soll weitgehend gleich bleiben; Abweichungen auf denselben Startwelten vorher/nachher zeigen.
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
-Bitte als L28 bis L30 in den Leitfaden übernehmen.
+Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht geschehen (L30 und L31 stehen dort schon).
 
 - **Zu Fund 4 (ergänzt L25):** Die KI hebt einen Vertrag erst auf, wenn der Ersatz fest zugesagt hat.
   *Beim Bau beachten:* Die Abfindung muss schon beim Gebot zurückgelegt sein, sonst hat der Verein am Ende beide Spieler.
@@ -68,6 +68,20 @@ Bitte als L28 bis L30 in den Leitfaden übernehmen.
 
 - **Zu Fund 6 (bestätigt L22):** Die Regel bleibt, wie sie ist. Dass Favoriten im Schnitt etwas Sponsorengeld verlieren (Titelziel rund −3,6 %, Halbfinale rund −2,5 %), ist gewollt und bremst die Schere oben (L15). Kein Umbau, nur im Leitfaden als bewusste Folge festhalten; im Lauf mit K15 messen.
 
+- **Zu Fund 8 (ergänzt L8, ersetzt die alte Leitlinie Zahlungsbereitschaft): drei Bietertypen.** Sie bestimmen, wann ein KI-Verein aussteigt:
+
+  | Typ | Steigt aus | Charakter (Risikofreude) | Spieler über „bis“ je Sommer |
+  |---|---|---|---|
+  | nüchtern | bei „bis“ | vorsichtig: Konzern, Ausbildung, Aufsteiger | 0 |
+  | normal | etwas über „bis“ | mittel: Tradition | höchstens 1 |
+  | hitzig | deutlich über „bis“ | risikofreudig: Mäzen | höchstens 2 |
+
+  *Regeln:* Über „bis“ geht es nur auf den 11 Gerüstplätzen und nur im Wettbewerb. Unter Druck (wenig Vertrauen des Vorstands) rückt ein Verein eine Stufe hoch, das ergibt Panikkäufe. Ab Sparstufe 1 ist jeder nüchtern. Wie bisher gelten die Grenze je Vertrag und das „von“ der anderen Plätze; das Geld fehlt also in der Breite.
+  *Ebenen:* Den Typ setzt die Vereinsführung als Leitlinie, die Kaderplanung wählt den Spieler.
+  *Startwerte, Vorschlag Prüf-Chat (nach `config/`):* „etwas“ = Basispreis eines 0,5 Punkte stärkeren Spielers als bei „bis“, „deutlich“ = 1,0 Punkte. Druck = Vertrauen unter 45 (`LEAD.TASK_BELOW`).
+  *Anzeige:* Das Vereinsfenster nennt den Bietertyp in Worten, ohne Zahlen.
+  *Im Lauf messen:* Preise der Topspieler (A20), Zahl der Abschlüsse über „bis“ je Typ, Tabellenplatz gegen Budgetrang je Vereinstyp (K10).
+
 ## Verdacht (nicht belegt)
 
 - **Nach fünf bis zehn Saisons:** Reiche Vereine horten wieder Geld. Jedes Jahr bleibt Budget übrig, und der nächste Plan kann es wieder nicht ausgeben (Fund 2). Ludwigshafen: Hochrechnung 4,5 bei Obergrenze 1,2.
@@ -75,7 +89,7 @@ Bitte als L28 bis L30 in den Leitfaden übernehmen.
 - **Auf- und Absteiger** treffen Fund 1 und 2 besonders: Ihr Kader ist im Mai schon weitgehend für die alte Liga gefüllt.
 - **Halle und Geschäftsstelle** kommen zu kurz, weil das nächsthöhere Ziel immer zuerst Geld bekommt (L16, L19).
 - **Mäzen beim Manager:** Wer vor dem 1. August sein Konto leert, bekommt nach L21 eher Zuschuss. Sparen wird bestraft. Mit der neuen Mäzen-Regel noch einmal prüfen.
-- **Überbieten zu großzügig:** Über „bis“ gehen soll ein Verein nur für einen unbedingt gewollten Spieler (L8). Im Code dürfen es alle 11 Gerüstplätze, bis zur Grenze je Vertrag und solange die anderen Plätze ihr „von“ behalten (`planMarket.ts`, Nachbessern). Wirkung auf die Preise nicht gemessen.
+- **Überbieten zu großzügig:** Über „bis“ gehen soll ein Verein nur für einen unbedingt gewollten Spieler (L8). Im Code dürfen es alle 11 Gerüstplätze, bis zur Grenze je Vertrag und solange die anderen Plätze ihr „von“ behalten (`planMarket.ts`, Nachbessern). Wirkung auf die Preise nicht gemessen. Wird mit den Bietertypen behoben (Entscheidung zu Fund 8).
 - **Kaum Ersatz bei Verletzungen ab Oktober:** Mit Phase I plant die KI nur noch die nächste Saison (`marketAi.ts`, `aiRound`: `continue`). Sofort verpflichtet sie dann nur Vereinslose, wenn sie unter die Mindestbesetzung fällt (`startOf`). Vorher ähnlich, beginnt jetzt aber eher früher (1. bis 31. Oktober statt ab 15. Oktober).
 
 ## Was gut ist
