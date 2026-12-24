@@ -82,6 +82,15 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
 - **Nutzung des Budgets ohne Fund 9 noch niedriger:** nach zehn Saisons 58 % statt 64 %, Konto 53 % statt 43 % vom Umsatz. Der Rest entsteht weiter fast ganz über dem Ziel. Eine Welt, daher kein Beleg für eine Verschlechterung durch Fund 8.
 - **Ausgangswerte für den Vergleich nach Fund 9:** Nutzung 80 → 58 %, reichster zu ärmstem Verein bei Gehältern 1,9 : 1 und bei Budgets 3,9 : 1 (Mittel über zehn Saisons), 3 verschiedene Meister in 10 Saisons, Ziel sinkt zwischen Bilanz und September in 49 von 140 Fällen.
 
+**10. Nach dem Bau von Fund 9: Die Reichen planen groß, der Markt gibt es nicht her** (24.12., Stand `bd3eaa62`, gleiche Welt wie Fund 9: eine Liga, 10 Saisons)
+- **Ergebnis:** Nutzung 85 % im ersten, 64 % im zehnten Sommer (vorher 80 / 58 %). Krefeld und Ludwigshafen im Mittel 52 %, kleine Vereine 84 bis 92 %. Meister: 4 verschiedene in 10 Saisons.
+- **Der Plan greift, der Einkauf nicht:** Zur Saisonbilanz planen die drei Reichsten im Mittel Stärke 12,7, im September sind es 11,1 bis 11,4. Der Plan kennt den stärksten Spieler der Liga (`leagueBest`), nicht, wer zu haben ist. Am Saisonende sind alle Spieler ab 12 vergeben, die besten freien Feldspieler haben rund 10,3 bis 10,7.
+- **Die Topspieler sind schon da, wo das Geld ist:** Von 21 bis 34 Spielern ab Stärke 12 spielen 71 bis 83 % bei den vier Reichsten.
+- **Sie sind zu billig für das viele Geld:** Die 25 besten Spieler der ganzen Liga kosten zusammen 3,4 bis 4,2. Das reichste Budget wächst von 2,6 auf 5,3. Selbst mit allen Topspielern der Liga bliebe Geld übrig. Trotz Überfluss steigt der Preis für Stärke 13 nur von 141 auf 148 T€, weil Gebote am „bis“ (plus höchstens 1,0 Punkte) enden, egal wie viel Geld frei ist.
+- **Das Budget wächst durch Erspartes, kaum durch Umsatz:** Ohne die Entnahme aus dem Konto (L14) hätte Krefeld meist 2,6 bis 3,7 statt 3,0 bis 5,2.
+- **Einschränkung:** In der Startwelt mit drei Ligen kosten die 25 Besten das 1,5- bis 2-Fache des reichsten Budgets. Am Anfang passt es also. Ob es dort ebenso kippt, zeigt erst ein Lauf mit drei Ligen. In der Ein-Liga-Welt sinkt die Zahl der Spieler ab 12 von 34 auf 23, vermutlich auch, weil starke Neue nur mit mehreren Ligen kommen.
+- *Offen, entscheidet Matthias:* ob freies Geld die Gebote für Topspieler höher treiben darf, siehe Chat.
+
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
 Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht geschehen (L30 und L31 stehen dort schon).
