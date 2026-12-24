@@ -18,7 +18,7 @@ import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { hash01, addDays, daysBetween, k22Plan } from '../base/index.ts';
 import { stance } from '../base/index.ts';
 import { overall } from '../base/index.ts';
-import { SQUAD } from '../config/lead.ts';
+import { LEAD_DATES, SQUAD } from '../config/lead.ts';
 
 export type GuideKey = 'horizon' | 'pay' | 'hedge' | 'depth';
 export type Guide = Record<GuideKey, number>;
@@ -36,12 +36,9 @@ export function planDates(club: Club, season: number, survival: boolean): NonNul
   const autumn = addDays(`${season}-10-01`, Math.floor(r('herbst') * LEAD_DATES.AUTUMN_DAYS));
   const winter = addDays(`${season + 1}-01-05`, Math.floor((survival ? 0.6 + r('winter') * 0.4 : r('winter') * 0.7) * LEAD_DATES.WINTER_DAYS));
   // K-22: Phase I im Oktober, je Verein gezogen
-  const pre = k22Plan() ? addDays(`${season}-10-01`, Math.floor(r('vor') * 31)) : addDays(`${season}-10-15`, Math.floor(r('vor') * LEAD_DATES.PRE_DAYS));
+  const pre = k22Plan() ? addDays(`${season}-${LEAD_DATES.PLAN_FROM}`, Math.floor(r('vor') * LEAD_DATES.PLAN_DAYS)) : addDays(`${season}-10-15`, Math.floor(r('vor') * LEAD_DATES.PRE_DAYS));
   return { autumn, winter, pre };
 }
-
-/** Fenster der Planungspunkte in Tagen (Herbst ab 01.10., Winter ab 05.01., Vorplanung ab 15.10.) */
-export const LEAD_DATES = { AUTUMN_DAYS: 45, WINTER_DAYS: 40, PRE_DAYS: 50 };
 
 /** Hat die Vorplanung der nächsten Saison begonnen? (E14; alt: fest ab 1. November) */
 export function prePlanning(world: World, club: Club): boolean {

@@ -101,3 +101,33 @@ describe('K-22 Bedenkzeit (L33)', () => {
     }
   });
 });
+
+describe('K-22 KI bessert nach, bis der Spieler überzeugt ist (L8, L37)', () => {
+  // Montag im Sommer: Ein Verein hat einem Spieler etwas zu wenig geboten, niemand bietet mit
+  const base = aiSeason();
+  const setup = (cut: number) => {
+    let w: World = { ...base, market: { ...base.market, offers: [] } };
+    const s = w.season;
+    while (!w.clubs.some((c) => c.plan?.season === s + 1 && c.plan.phase === 2)) w = offseasonDay(w);
+    const open = w.market.offers.filter((o) => o.status === 'open').map((o) => ({ o, p: w.players.find((x) => x.id === o.playerId)! }))
+      .find(({ o }) => w.market.offers.filter((x) => x.playerId === o.playerId && x.status === 'open').length === 1);
+    if (!open) return null;
+    return { id: open.o.id, player: open.o.playerId, club: open.o.clubId, w: { ...w, market: { ...w.market, offers: w.market.offers.map((x) => (x.id === open.o.id ? { ...x, terms: { ...x.terms, salary: Math.round(x.terms.salary * cut) } } : x)) } } as World };
+  };
+  it('kein Gebot bleibt bis zum Saisonwechsel offen, ohne den Spieler zu überzeugen', () => {
+    const x = setup(0.8);
+    expect(x).not.toBeNull();
+    let w = x!.w;
+    for (let i = 0; i < 40 && w.season === base.season; i++) w = offseasonDay(w);
+    const after = w.market.offers.find((o) => o.id === x!.id);
+    // unterschrieben, nachgebessert und noch im Rennen, oder zurückgezogen – aber nie unverändert liegen geblieben
+    expect(!after || after.status !== 'open' || after.raises > 0).toBe(true);
+  });
+  it('höchstens ein kleiner Rest der offenen Gebote überzeugt im Juli noch nicht', () => {
+    let w = base;
+    while (w.date < `${base.season + 1}-07-10`) w = offseasonDay(w);
+    const open = w.market.offers.filter((o) => o.status === 'open');
+    const stuck = open.filter((o) => { const from = new Date(o.date).getTime(); return new Date(w.date).getTime() - from > 14 * 864e5 && w.players.find((p) => p.id === o.playerId)?.nextContract == null && o.raises === 0 && w.market.decideBy[o.playerId] < w.date; });
+    expect(stuck).toHaveLength(0);
+  });
+});

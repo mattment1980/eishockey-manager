@@ -138,6 +138,12 @@ export const AI_MONEY = {
    * Jetzt auch während der Saison (nur Vereinslose) und beim Saisonwechsel. Spanne 0,02–0,1
    */
   UPGRADE_FROM_ROOM: 0.04, UPGRADE_MARGIN: 10,
+  /** Auswahl unter Kandidaten: So viel Jahresgehalt (€ mal Gehaltsniveau der Liga) wiegt einen internen Stärkepunkt auf. Niedriger = sparsamer. Spanne 2.500–6.000 */
+  VALUE_EURO: 4000,
+  /** Zufall in der Auswahl (interne Punkte, volle Breite): Vereine bewerten denselben Spieler verschieden. Spanne 0–10 */
+  VALUE_NOISE: 6,
+  /** Laden in der Stadt baut die KI erst ab dieser Fanbasis (0–100). Spanne 45–65 */
+  CITY_SHOP_FANS: 55,
   /** Aufrüsten nur bis zu dieser Kadergröße (Liga-Höchstgrenze maxRoster gilt zusätzlich). Spanne 25–28 */
   ROSTER_CAP: 27,
   /**
@@ -260,6 +266,8 @@ export const MARKET_VALUE = {
  * Mäzen „spürbar“ (Entscheidung Matthias): fester Zuschuss 10–15 %, Bitte einmal je Saison, Ausstieg unter Stimmung 20.
  */
 export const BACKER = {
+  /** Kleinster Schritt eines Zuschusses des Mäzens in € */
+  STEP: 10_000,
   /**
    * Mäzen mit eigenem Vermögen (P-06, Matthias 07.12.2026): Stufe je Verein fest (Anteil der Vereine je Stufe), daraus in € je Einheit
    * Etatfaktor der Liga (Liga 1 = 2,6, Liga 2 = 1, Liga 3 = 0,45): fester Zuschuss je Saison (GRANT × (0,75 + Stimmung/200)) und

@@ -17,7 +17,7 @@ import { isHuman } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
-import { fmtK } from '../base/index.ts';
+import { fmtK, round10k } from '../base/index.ts';
 import { updateClub, clubOf, contractedTo, nextSeasonContract } from '../base/index.ts';
 
 /** Vertrag, der in der Saison `season` für diesen Verein gilt (laufend oder bereits unterschrieben) */
@@ -43,7 +43,7 @@ export function payrollFor(world: World, clubId: string, season: number): number
 export function restructureTarget(club: Club): number {
   const depth = -club.finances.balance / revenueOf(club);
   const cut = clamp(depth * DEBT.CUT_PER_DEBT, DEBT.CUT_MIN, DEBT.CUT_MAX);
-  return Math.round((club.finances.salaryBudget * (1 - cut)) / 10_000) * 10_000;
+  return round10k(club.finances.salaryBudget * (1 - cut));
 }
 
 /**
@@ -55,7 +55,7 @@ export function openRestructuring(world: World, newSeason: number, isCase: (c: C
   const news: News[] = [];
   const clubs = world.clubs.map((c) => {
     if (!c.matchplan || c.finances.balance >= 0 || !isCase(c)) return c;
-    const target = Math.max(0, Math.round(targetOf(c) / 10_000) * 10_000);
+    const target = Math.max(0, round10k(targetOf(c)));
     if (isHuman(c)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.restructuring', text: `Sanierungsfall: ${c.name} steht mit ${fmtK(c.finances.balance, true)} im Minus, und mit den bestehenden Verträgen kommt der Verein auch in der neuen Saison nicht heraus. Bis zum Saisonwechsel müssen die Gehälter der neuen Saison unter ${fmtK(target)} sinken – sonst droht der Zwangsabstieg. Spielern kannst du in der Kaderplanung eine kostenlose Vertragsauflösung anbieten.` });
     return { ...c, finances: { ...c.finances, restructuring: { season: newSeason, target, asked: [] } } };
   });

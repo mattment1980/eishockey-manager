@@ -7,9 +7,9 @@
  * Reine Rechnung; ausgeführt wird der Plan am Markt und bei den Investitionen.
  */
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
-import { AI_MONEY, COSTS } from '../config/economy.ts';
+import { AI_MONEY, BACKER, COSTS } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, homeNation, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, nextSeasonContract, overall, playerIndex, rulesOfFor, updateClub } from '../base/index.ts';
+import { clubOf, contractedTo, homeNation, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, nextSeasonContract, overall, playerIndex, round10k, rulesOfFor, updateClub } from '../base/index.ts';
 import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
 import { youngNeed } from '../market/index.ts';
 import { endContractFee } from './endContract.ts';
@@ -110,7 +110,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
       const y = x();
       if (!y.reach) return Infinity;
       const fair = slotCost(y.slots.map((s) => (s.playerId ? { ...s, salary: Math.min(s.salary, s.to) } : s)), 'from');
-      return Math.ceil((Math.max(0, fair - y.m.players) * (1 + y.m.perks) * (1 + COSTS.SOCIAL)) / 10_000) * 10_000;
+      return Math.ceil((Math.max(0, fair - y.m.players) * (1 + y.m.perks) * (1 + COSTS.SOCIAL)) / BACKER.STEP) * BACKER.STEP;
     }));
     const target = Math.max(1, ORDER.indexOf(wish) - 1);
     let above = Infinity; // Kostet das Wunschziel selbst nicht mehr als die Stufe darunter (mehr Einnahmen), zahlt er nur das
@@ -180,7 +180,7 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
 export function applyFrame(c: Club): Club {
   if (!c.plan) return c;
   const { frame: raw, money } = c.plan;
-  const frame = Math.round(raw / 10_000) * 10_000, more = Math.round((frame - c.finances.salaryBudget) * (1 + COSTS.SOCIAL));
+  const frame = round10k(raw), more = Math.round((frame - c.finances.salaryBudget) * (1 + COSTS.SOCIAL));
   // Zuschuss des Mäzens laut Plan statt des vorläufigen Betrags
   const grant = hasPatron(c) && k22Income() ? Math.round(money.backer) : c.backer.grant, less = c.backer.grant - grant;
   return {

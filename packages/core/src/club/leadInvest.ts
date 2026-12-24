@@ -10,6 +10,7 @@
  * Schätzungen der Erträge macht der Geschäftsführer (E16, unscharf).
  */
 import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
+import { AI_MONEY } from '../config/economy.ts';
 import { bizOf } from '../business/index.ts';
 import { aiBusinessChoice } from './businessAi.ts';
 import { salesPerSeason, marketingCost, fanCarePerSeason, mediaTeamCost, mediaOwnIncome, outletsMonth } from '../business/index.ts';
@@ -77,7 +78,7 @@ export function aiInvest(world: World, club: Club, b: InvestBase): ClubBusiness 
     else if (L.stage === 0 && i < ladder.length - 1 && (inv ? inv.office.includes(area) : net(i, i + 1) > 0)) pick = i + 1; // Trägheit: höchstens eine Stufe nach oben
     const lv = ladder[pick];
     if (area === 'media') next.media = lv as ClubBusiness['media'];
-    else if (area === 'city') next.shops.city = (club.fanBase >= 55 || lv === 'none' ? lv : 'none') as ClubBusiness['shops']['city'];
+    else if (area === 'city') next.shops.city = (club.fanBase >= AI_MONEY.CITY_SHOP_FANS || lv === 'none' ? lv : 'none') as ClubBusiness['shops']['city'];
     else if (area === 'online') next.shops.online = lv as ClubBusiness['shops']['online'];
     else next.office[area] = lv as BizLevel;
   }
@@ -134,7 +135,7 @@ export function officeSteps(world: World, club: Club, b: InvestBase): { area: Re
     const ladder = area === 'media' ? UP3.media : area === 'city' ? UP3.city : area === 'online' ? UP3.online : UP3.office;
     const now = area === 'media' ? cur.media : area === 'city' ? cur.shops.city : area === 'online' ? cur.shops.online : cur.office[area];
     const i = Math.max(0, ladder.indexOf(now));
-    if (i >= ladder.length - 1 || (area === 'city' && club.fanBase < 55)) return [];
+    if (i >= ladder.length - 1 || (area === 'city' && club.fanBase < AI_MONEY.CITY_SHOP_FANS)) return [];
     const gain = estimate(world, club.id, 'income', `invest:${area}:${ladder[i + 1]}`, stepGain(world, club, area, ladder[i], ladder[i + 1], b, patience));
     const cost = Math.max(0, stepCost(world, club, area, ladder[i], ladder[i + 1]));
     return gain > cost ? [{ area, cost, years: cost / gain }] : [];

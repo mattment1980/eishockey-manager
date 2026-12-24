@@ -402,4 +402,6 @@ export const DECISION = {
   LATEST: '07-24',
   /** Überzeugt am Stichtag kein Angebot, lässt er sich so viele Tage mehr Zeit. Spanne 14–28 */
   AGAIN: 21,
+  /** Vor dem Stichtag sagt er zu, wenn das beste Angebot mindestens so attraktiv ist und so weit vor dem zweiten liegt (Nutzen, 0 = fair). Spanne 0,1–0,4 / 0,2–0,5 */
+  CLEAR_FROM: 0.2, CLEAR_LEAD: 0.3,
 };

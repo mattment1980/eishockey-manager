@@ -1,7 +1,7 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
 import { marketAge } from '../base/index.ts';
 import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
-import { compOf, endsWithSeason, rulesOf, rulesOfFor, nextLeagueOf, homeNation, payFactorOf, levelOfClub } from '../base/index.ts';
+import { compOf, endsWithSeason, rulesOf, rulesOfFor, nextLeagueOf, homeNation, levelOfClub } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { feeFor } from '../market/index.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from '../market/index.ts';
@@ -26,7 +26,7 @@ import { aiCostCuts } from './marketRelease.ts';
 import { aiSurplusSpend } from './businessSurplus.ts';
 import { mondayOf } from '../base/index.ts';
 import { leadMonth } from './leadEscalation.ts';
-import { horizonValue } from '../lead/index.ts';
+import { candidateValue } from './candidate.ts';
 import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, squadTarget } from '../lead/index.ts';
 import { FINE, SQUAD } from '../config/lead.ts';
 import { loanSalaryShare } from '../base/index.ts';
@@ -51,7 +51,7 @@ function decide(world: World): World {
     const best = scored[0], second = scored[1]?.u ?? -Infinity;
     const by = w.market.decideBy[pid] ?? decisionDateFor(w, p);
     const due = w.date >= by;
-    const clear = best.u >= 0.2 && best.u >= second + 0.3;
+    const clear = best.u >= DECISION.CLEAR_FROM && best.u >= second + DECISION.CLEAR_LEAD;
     if (!(due || clear)) continue;
     if (best.u >= reservation(w, p)) {
       w = sign(w, best.o);
@@ -181,7 +181,6 @@ function aiRound(world: World): World {
       if (missing <= 0 && !upgrades) continue;
       pool ??= marketPlayers(w, club.id);
       const can = offerable(w, club, forSeason);
-      const pay = payFactorOf(w, club.id);
       const imports = roster.filter(isImportDE).length + myOpen.filter((o) => isImportDE(byId.get(o.playerId)!)).length;
       const candidates = pool
         .filter((p) => group(p.position) === g && can(p))
@@ -191,7 +190,7 @@ function aiRound(world: World): World {
         .filter(({ p, seen }) => missing > 0 || seen >= weakest + (inSeason ? SQUAD.REQUEST_MARGIN : AI_MONEY.UPGRADE_MARGIN))
         // P-09 E13 Lieferung 2 (Baustein 5): sportlicher Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler
         // (ihr Vorteil: exakte Kenntnis und Eigengewächs-Rabatt im Preis)
-        .map(({ p, seen }) => ({ p, own: contractedTo(p, club.id), value: horizonValue(w, club.id, p, seen, gd.horizon) + yBonus(p) - (marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / YOUNG.FEE_SPREAD_YEARS) / (4000 * pay * (1 + AI_MONEY.ROOM_VALUE * room)) + (hash01(`ki:${club.id}:${p.id}`) - 0.5) * 6 }))
+        .map(({ p, seen }) => ({ p, own: contractedTo(p, club.id), value: yBonus(p) + candidateValue(w, club.id, p, seen, gd.horizon, marketSalary(w, p) + feeFor(w, p, club.id, forSeason) / YOUNG.FEE_SPREAD_YEARS, room) }))
         .sort((a, b) => b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;

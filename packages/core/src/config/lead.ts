@@ -126,6 +126,9 @@ export const KNOWLEDGE: Record<KnowledgeArea, { SD: number; CUT: number; roles: 
   strength: { SD: 0.03, CUT: 0.7, roles: ['headCoach'], rating: 'tactics' },
 };
 
+/** Fenster der Planungspunkte in Tagen (Herbst ab 01.10., Winter ab 05.01., Vorplanung ab 15.10.); mit K-22 beginnt Phase I des Plans ab PLAN_FROM, gezogen über PLAN_DAYS */
+export const LEAD_DATES = { AUTUMN_DAYS: 45, WINTER_DAYS: 40, PRE_DAYS: 50, PLAN_FROM: '10-01', PLAN_DAYS: 31 };
+
 /**
  * Instrumente der Leitlinien (E12, E28, E40f): Werte je Stufe der Leitlinie (Listen: Stufe 0 · 1 · 2), vorläufig, Eichung nach der
  * Gesamtmessung (E50). Genutzt in `lead/squad.ts`, `club/marketAi.ts` (Bieten, Verträge, Anträge), `market/offers.ts` (Ersatzlizenz B-12).

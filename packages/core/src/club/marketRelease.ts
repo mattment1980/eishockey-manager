@@ -67,7 +67,7 @@ export function aiCostCuts(world: World): World {
       // schlechtestes Preis-Leistungs-Verhältnis zuerst; nur wer über der Mindestbesetzung liegt und Ersparnis bringt
       const pick = roster
         .filter((p) => count(group(p.position)) > AI_MONEY.CUT_KEEP[group(p.position)] && !p.nextContract)
-        .map((p) => ({ p, saving: (contractCost(p.contract!) / 12) * monthsLeft(w, p) - releaseFee(w, p), value: overall(p) - p.contract!.salary / (4000 * pf) }))
+        .map((p) => ({ p, saving: (contractCost(p.contract!) / 12) * monthsLeft(w, p) - releaseFee(w, p), value: overall(p) - p.contract!.salary / (AI_MONEY.VALUE_EURO * pf) }))
         .filter((x) => x.saving > 0)
         .sort((a, b) => a.value - b.value)[0];
       if (!pick) break;

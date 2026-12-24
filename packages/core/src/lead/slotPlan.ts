@@ -53,6 +53,9 @@ function priced(world: World, s: PlanSlot, q: number): PlanSlot {
   return { ...s, q: Math.round(q * 10) / 10, from: round500(from), to: round500(basePrice(world, q + SP.RANGE, g)) };
 }
 
+/** „bis“ für einen Spieler der Stärke `q` (Anzeige): Basispreis RANGE stärker */
+export const topPrice = (world: World, q: number, g: 'F' | 'D' | 'G'): number => round500(basePrice(world, q + SP.RANGE, g));
+
 /** Leere Plätze zur Mannschaftsstärke `strength` */
 export function emptySlots(world: World, club: Club, strength: number): PlanSlot[] {
   const q = lineTargets(strength, SP.SPREAD[club.profile]);

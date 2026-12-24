@@ -12,6 +12,7 @@
  * Ein- und Ausstieg haben Abstand (`LEAD.HYSTERESIS`), damit Vereine an der Grenze nicht monatlich umschalten.
  */
 import type { Club, News, Player, World } from '@ehm/schema';
+import { AI_MONEY } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
 import { UTILITY } from '../config/market.ts';
 import { revenueOf, bookExpense } from '../base/index.ts';
@@ -122,7 +123,7 @@ function aiEmergency(world: World, clubId: string): World {
     if (seasonOutlook(w, club) >= -creditLineOf(club)) break;
     const pick = contractSquadOf(w, clubId)
       .filter((p) => mayReleaseAuto(w, clubId, p) && !p.nextContract && p.contract!.salary > 0)
-      .map((p) => ({ p, saving: pctLeft(w, p) * (1 - LEAD.RELEASE_FEE_NEGOTIATED), value: overall(p) - p.contract!.salary / 4000 }))
+      .map((p) => ({ p, saving: pctLeft(w, p) * (1 - LEAD.RELEASE_FEE_NEGOTIATED), value: overall(p) - p.contract!.salary / AI_MONEY.VALUE_EURO }))
       .filter((x) => x.saving > 0)
       .sort((a, b) => a.value - b.value)[0];
     if (!pick) break;
