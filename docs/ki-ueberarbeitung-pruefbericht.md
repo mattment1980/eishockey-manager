@@ -128,6 +128,11 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
   - Auffällig: Krefeld wird 6-mal Meister (vorher 4-mal), davon 5-mal in Folge. Ein Lauf, kann Zufall sein.
 - **Nicht geprüft:** drei Ligen, weitere Startwelten, Manager und Fenster, Multiplayer, Tests des Pakets mit dem neuen Ablauf. Der Preisanstieg für Stärke 11 (rund 60 % in zehn Jahren) besteht mit und ohne diesen Ablauf und bleibt zu klären.
 
+- **Woher der Rest der vier Reichsten kommt** (Testlauf mit neuem Ablauf, Saisons 3 bis 10, Mittel je Verein: Budget 3,53, übrig 0,55 Mio.):
+  - Im Herbst ist fast alles für Gebote und offene Plätze gebunden. Jeder Star geht nur an einen Verein; wer verliert, bekommt das Geld erst zurück, wenn der Markt leer ist. Am Saisonende sind noch 0,86 Mio. frei und rund 6 Plätze offen, die besten freien Feldspieler haben etwa 11. Bis September kommen nur 0,38 Mio. Gehalt dazu.
+  - Im Mai plant `liftPlan` weiter mit dem stärksten Spieler der Liga (`leagueBest`, schon Fund 10): Stärke 11,9 geplant, 11,1 erreicht. Das Geld gilt dadurch als für den Kader verplant und fehlt bei der Verteilung nach L44 an Halle, Nachwuchs, Reisen und Ausrüstung.
+  - *Vorschlag, entscheidet Matthias:* Ab der Saisonbilanz nur noch mit Spielern planen, die wirklich zu haben sind. Was der Markt nicht hergibt, geht nach L44 sofort in die anderen Töpfe. Wirkung nicht gerechnet; Risiko: Investitionen der Reichen erhöhen später ihre Einnahmen.
+
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
 Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht geschehen (L30 und L31 stehen dort schon).
