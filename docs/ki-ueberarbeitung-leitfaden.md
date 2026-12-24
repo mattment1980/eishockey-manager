@@ -52,6 +52,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L21 | **Mäzen zahlt nur nach Bedarf** („kein Festgeldkonto“): was laut Finanzplan bis zum Wunschziel fehlt, höchstens der bisherige Betrag. Auf Bitten nichts, solange das Konto über dem Polster liegt | 24.12.2026 |
 | L22 | **Erfolg bei Sponsoren relativ zum Saisonziel** (Idee Matthias): Ziel erreicht = gleich, je Stufe darüber oder darunter ±4,5 %, höchstens ±18 %, letzte drei Jahre 50/30/20 %. Meister mindestens +1 Stufe. Maßstab ist das Ziel nach Kaderstärke | 24.12.2026 |
 | L23 | **Sponsorenboni nach den Verträgen planen:** jeder Bonus mal seiner Chance beim Planziel statt fester Aufschlag je Ziel; dazu 10 % aus Terminen und Aktionen | 24.12.2026 |
+| L24 | **Mäzen zahlt überteuerte Verträge nicht mit:** Bei seinem Bedarf zählt jeder Spieler höchstens mit dem „bis“ seines Platzes, Spieler über die 25 Plätze hinaus gar nicht | 24.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
