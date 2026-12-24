@@ -121,6 +121,7 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
   4. Stufen aus dem Abstand im Nutzen zum besten Rivalen: ab 0,3 klar vorne, ab 0,08 vorne, bis −0,08 knapp, bis −0,3 hinten, darunter klar hinten.
   5. Die KI legt einen Anteil der Luft bis zu ihrem Höchstgebot drauf (Reihenfolge der Stufen wie oben; vorläufige Werte aus dem Test): nüchtern 0 / 0 / 25 / 50 % / steigt aus, normal 0 / 0 / 50 / 100 / 100 %, hitzig 0 / 25 / 75 / 100 / 100 %.
   6. Manager: Fenster nur bei eigenen Spielern und nur, wenn ein anderer Verein mitbietet. Bei fremden Spielern Stand auf der Marktseite. Multiplayer: Frist statt Warten.
+  7. Ab Phase II (Saisonbilanz) begrenzt nicht mehr `leagueBest` die offenen Plätze, sondern das tatsächliche Angebot je Gruppe: Jeder verfügbare Spieler zählt nur für einen Platz (stärkster offener Platz = stärkster Verfügbarer, der nächste = der zweitstärkste usw.). Betrifft `squadPlan.ts` (`maxSquad`, `liftPlan`) und `standing` in `planMarket.ts`. Was der Kader so nicht braucht, verteilt `spendSurplus` sofort nach L44 auf Halle, Nachwuchs, Reisen und Ausrüstung, dann Prestige. Phase I im Herbst bleibt wie bisher. Kennzahlen: geplante gegen erreichte Stärke, Rest im September, Ausgaben je Topf, Einnahmen der vier Reichsten über die Jahre.
 - **Test in einer Wegwerf-Kopie** (Punkte 1 bis 5, Stand `7500407c`, gleiche Welt, eine Liga, 10 Saisons, nur KI-Vereine):
   - Nutzung der vier Reichsten ab Saison 3 im Mittel 84 % (vorher 75 %), Ludwigshafen über alle Saisons 81 % (vorher 65 %), alle Vereine im zehnten Sommer 92 % (vorher 86 %). Konto der vier Reichsten am Ende 11,7 statt 16,4 Mio.
   - Abschlüsse ab Stärke 12: 131 von 240 mit mindestens zwei Angeboten am Ende. Gehalt gegen Forderung ohne Eigengewächse: ein Angebot 0,98, zwei 1,25, drei 1,43.
@@ -131,7 +132,7 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
 - **Woher der Rest der vier Reichsten kommt** (Testlauf mit neuem Ablauf, Saisons 3 bis 10, Mittel je Verein: Budget 3,53, übrig 0,55 Mio.):
   - Im Herbst ist fast alles für Gebote und offene Plätze gebunden. Jeder Star geht nur an einen Verein; wer verliert, bekommt das Geld erst zurück, wenn der Markt leer ist. Am Saisonende sind noch 0,86 Mio. frei und rund 6 Plätze offen, die besten freien Feldspieler haben etwa 11. Bis September kommen nur 0,38 Mio. Gehalt dazu.
   - Im Mai plant `liftPlan` weiter mit dem stärksten Spieler der Liga (`leagueBest`, schon Fund 10): Stärke 11,9 geplant, 11,1 erreicht. Das Geld gilt dadurch als für den Kader verplant und fehlt bei der Verteilung nach L44 an Halle, Nachwuchs, Reisen und Ausrüstung.
-  - *Vorschlag, entscheidet Matthias:* Ab der Saisonbilanz nur noch mit Spielern planen, die wirklich zu haben sind. Was der Markt nicht hergibt, geht nach L44 sofort in die anderen Töpfe. Wirkung nicht gerechnet; Risiko: Investitionen der Reichen erhöhen später ihre Einnahmen.
+  - **Entscheidung Matthias (24.12.):** Ab der Saisonbilanz plant die KI nur noch mit Spielern, die wirklich zu haben sind (Punkt 7 im Bauauftrag). Wirkung nicht gerechnet; Risiko: Investitionen der Reichen erhöhen später ihre Einnahmen.
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
