@@ -817,7 +817,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 
 **Pausiert** (Matthias 23.12.2026): Die Logiken von Budget, Kader und Markt werden erst neu gebaut (K-22, `docs/ki-ueberarbeitung-leitfaden.md`). Danach wird die Abdeckungsliste angepasst und hier geprüft.
 
-Abdeckungsliste (Entwurf, Entscheidungen E1–E12 offen; ersetzt nach der Gegenprüfung die Richtwerte in Abschnitt 2): `docs/t14-daten/abdeckung-schicht5.md`.
+Abdeckungsliste (Fassung 2 nach K-22, 24.12.2026, Entscheidungen E1–E13 offen; ersetzt nach der Gegenprüfung die Richtwerte in Abschnitt 2): `docs/t14-daten/abdeckung-schicht5.md`.
 
 Entscheidungen:
 
