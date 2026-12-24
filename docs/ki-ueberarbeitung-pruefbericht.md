@@ -29,12 +29,12 @@ Nach Saisonende sind Mai bis Juli schon gebucht, die Hochrechnung zieht sie noch
 **4. Abfindung ohne Ersatz** (mittel, L25) – `club/endContract.ts`, `endForUpgrade`
 Die KI bezahlt den alten Spieler, bevor der neue zugesagt hat. Zwei Vereine können auf denselben Ersatz setzen.
 - *Beispiel:* 14 Aufhebungen für 1,09, nur 2-mal kam der gewünschte Ersatz. Lindau zahlt 56 T€ für einen Verteidiger mit 9,6 und bekommt als besten neuen einen mit 8,3. Trotzdem wurden etwa 9 von 14 Plätzen besser.
-- *Vorschlag:* erst Zusage des Neuen, dann Aufhebung.
+- *Entschieden:* erst Zusage des Neuen, dann Aufhebung (siehe unten).
 
 **5. Der Mäzen zahlt fast nie** (mittel, L21 und L24) – `clubPlan.ts`, `grantFor`
 In allen drei Startwelten zahlen je zehn Mäzene zusammen 0 von möglichen 7,5. Sinkt das Ziel (Fund 1), sinkt auch sein Zuschuss.
 - *Beispiel:* Nürnberg, gerechnet mit 4 Mio. Schulden, plant Klassenerhalt und bekommt 0 von möglichen 2,46. Lindau fehlen im August 10 T€, der Mäzen gibt nichts, der Verein fällt in den Notplan.
-- *Zu entscheiden:* „Kein Festgeldkonto“ ist richtig, aber so hat der Mäzenverein keinen Geldgeber mehr.
+- *Entschieden:* Der Mäzen springt ein, wenn das Ziel deutlich sinkt (siehe unten).
 
 **6. Favoriten verlieren im Schnitt Sponsorengeld, auch wenn sie normal spielen** (klein, L22) – `board/board.ts`, `goalDiff`
 Titelziel heißt Rang 1 bis 2, erreicht ist es erst im Finale. Mit den Chancen aus `FINE` liegt ein Titelkandidat im Mittel 0,8 Stufen unter Ziel (−3,6 % Sponsoren), ein Halbfinal-Kandidat 0,6 (−2,5 %). Das bremst reiche Vereine verdeckt. Bitte bewusst entscheiden.
@@ -43,6 +43,17 @@ Titelziel heißt Rang 1 bis 2, erreicht ist es erst im Finale. Mit den Chancen a
 - Fehlende Stärke landet auf den letzten freien Plätzen: Crimmitschau (Liga 2, Klassenerhalt) sucht für die 4. Reihe Stärke 12,7 ab 186 T€, darf je Spieler aber höchstens 80 T€ zahlen (`balanceSlots`; selten, 24 von 1.358 offenen Plätzen).
 - Regelverstoß: feste Zahlen in der Logik, z. B. `4000` und `6` (`planMarket.ts`, Kopie aus `marketAi.ts`), `31` Tage (`lead/squad.ts`), Fanbasis `55` (`leadInvest.ts`).
 - Die Tests zum Planen und Ausführen am Markt laufen nur in einer Welt mit einer Liga. Auf- und Abstieg sind damit nicht abgedeckt. Kein Test prüft Notplan oder liegendes Geld.
+
+## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
+
+Bitte als L28 und L29 in den Leitfaden übernehmen.
+
+- **Zu Fund 4 (ergänzt L25):** Die KI hebt einen Vertrag erst auf, wenn der Ersatz fest zugesagt hat.
+  *Beim Bau beachten:* Die Abfindung muss schon beim Gebot zurückgelegt sein, sonst hat der Verein am Ende beide Spieler.
+- **Zu Fund 5 (ändert L21):** Der Mäzen springt ein, wenn das Saisonziel um zwei Stufen sinken oder auf Klassenerhalt fallen würde. Er zahlt dann so viel, dass es eine Stufe höher liegt.
+  *Beispiele:* Wunsch Halbfinale, Geld nur für Pre-Playoffs → er zahlt bis zum Viertelfinale. Wunsch Pre-Playoffs, Geld nur für Klassenerhalt → er zahlt bis zu den Pre-Playoffs. Sinkt das Ziel nur von Halbfinale auf Viertelfinale, zahlt er nichts.
+  *Beim Bau beachten:* erst nach Fund 1 bauen, sonst löst der Zielabsturz die Zahlung aus. L24 und der Höchstbetrag bleiben.
+  *Noch offen:* Was gilt, wenn sein Höchstbetrag nicht für eine ganze Stufe reicht? Vorschlag Prüf-Chat: Dann zahlt er nichts.
 
 ## Verdacht (nicht belegt)
 
@@ -62,4 +73,4 @@ Ganze Saisons und Langzeitwirkung, Auf- und Abstieg im Ablauf, Oberfläche im Br
 
 ## Empfohlene Reihenfolge
 
-1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 mit Matthias entscheiden. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
+1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.

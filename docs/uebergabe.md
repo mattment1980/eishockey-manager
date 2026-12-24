@@ -15,7 +15,7 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
 - **P-12 Ruhe im Verein online** (14.12., `release/v1.42`); Schalter `P12.ON` bleibt bis nach T-12 Phase 7 (A-53).
 - **P-23 online** (16.12., `release/v1.48`); Schalter `P23.ON` bis zum Vergleich in T-14 (A-56). **P-27 Vorarbeit T-14 online** (16.12., `release/v1.49`); als Nächstes Kachelbilder P-23 (Zweig `p23-kacheln`), dann **T-14** (`docs/t14-testkonzept.md`; Werkzeuge in `docs/simlab.md`). **T-14 Schicht 2 online** (v1.55). **T-14 Schicht 3 online** (22.12., v1.56). **T-14 Schicht 4 online** (23.12., Rücksprung v1.57); als Nächstes Schicht 5 „Kader und Markt“ (`docs/t14-testkonzept.md`).
-- **KI-Überarbeitung (K-22) läuft:** Leitfaden `docs/ki-ueberarbeitung-leitfaden.md`. **T-14 Schicht 5 ist bis dahin pausiert** (Matthias 23.12.).
+- **KI-Überarbeitung (K-22) läuft:** Leitfaden `docs/ki-ueberarbeitung-leitfaden.md`; vor dem ersten Lauf Funde und Entscheidungen aus `docs/ki-ueberarbeitung-pruefbericht.md` umsetzen. **T-14 Schicht 5 ist bis dahin pausiert** (Matthias 23.12.).
 - Keine Migrationen während der Entwicklung (`CLAUDE.md`).
 
 ## Wegweiser
