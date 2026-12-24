@@ -28,7 +28,7 @@ Suche selbst; die Schwerpunkte unten sind Hinweise, keine Grenze. Prüfe die Aus
 
 ## Bekannt und offen
 
-- **Fund 9** (reiche Vereine nutzen ihr Budget nicht): Konzept in Arbeit. Erst den Stand im Prüfbericht und im Leitfaden lesen; nur prüfen, wenn gebaut.
+- **Fund 9** (reiche Vereine nutzen ihr Budget nicht): Wettrüsten und Dynastie sind entschieden. Prüfung erst starten, wenn beides gebaut ist (Leitfaden lesen).
 - **Startwelten 2026/7/11:** 5 von 162 Vereinen über 105 % des Rahmens (Ziel: keiner), 25 planen schwächer, als ihr Ziel verlangt (Ziel: höchstens 1 von 14).
 - **Mäzen:** In keiner der drei Startwelten zahlt einer von 30. Regelgerecht, weil das Ziel nirgends weit genug fällt?
 - **Absteiger planen jetzt eher zu vorsichtig:** Im gestellten Drei-Ligen-Sommer liegt ihr Budget im Mai bei 48 bis 64 % des Budgets vom 1. August, weil freie Werbeflächen im Plan nur mit Abschlag zählen. Bleibt ihr Kader dadurch zu schwach?
