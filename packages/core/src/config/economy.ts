@@ -292,6 +292,13 @@ export const BACKER = {
   TOLERANT: 0.5,
 };
 
+/**
+ * Aufbewahrung der Monatsbücher (T-14 S5): KI-Vereine behalten die Monate der letzten AI_MONTHS_SEASONS abgeschlossenen Saisons, der
+ * Manager-Verein alle; die Jahressummen je Posten und Kostenart bleiben bei allen. Nur Speichergröße (rund 1 MB je Saison), keine Wirkung
+ * im Spiel. Spanne 1–10
+ */
+export const BOOKS = { AI_MONTHS_SEASONS: 3 };
+
 /** Etat aus erwarteten Einnahmen (economy.ts beginSeasonFinances) */
 export const BUDGET_PLAN = {
   /** Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)). Spanne 0–0,05; W-10 (01.12.2026) 0,01 → 0 (Puffer und Notbremse heben den Schnitt) */

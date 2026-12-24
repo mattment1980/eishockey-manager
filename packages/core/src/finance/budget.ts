@@ -166,7 +166,10 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const referee = -Math.round(((homes + poHome) * refereePerGame(world, clubId)) / 1000) * 1000;
   if (human && lines.license) out.license = { ...splitAmount(lines.license - referee, sp.license ?? {}), ...(referee ? { referee } : {}) };
   const one = (cat: LedgerCategory, k: string) => { if (human && lines[cat]) out[cat] = { [k]: lines[cat]! }; };
-  one('tickets', 'games'); one('playoffs', 'games'); one('travel', 'away'); one('subsidy', 'grant'); one('build', 'loans'); one('bonus', 'players');
+  // Tickets und Catering nach Platzkategorie wie die Buchung; Dauerkarten stehen im Plan bei ihrer Kategorie
+  const by = (cat: LedgerCategory, w: Record<string, number>) => { if (human && lines[cat]) out[cat] = splitAmount(lines[cat]!, w); };
+  by('tickets', g.ticketsBy); by('playoffs', g.ticketsBy); by('catering', g.cateringBy);
+  one('travel', 'away'); one('subsidy', 'grant'); one('build', 'loans'); one('bonus', 'players');
   const rent = -Math.round((fm.rent * months.length) / 1000) * 1000;
   if (human && lines.arena) out.arena = { games: lines.arena - rent, ...(rent ? { rent } : {}) };
   const shopPlan = -Math.round(shopCost / 1000) * 1000;

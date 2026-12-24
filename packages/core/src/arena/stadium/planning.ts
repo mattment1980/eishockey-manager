@@ -5,8 +5,7 @@ import { finalPlaceOf, levelOfClub } from '../../base/index.ts';
 import { hash01 } from '../../base/index.ts';
 import { clamp } from '../../base/index.ts';
 import { ACTIONS } from './actions.ts';
-import { STANDS } from '@ehm/schema';
-import type { Club, World } from '@ehm/schema';
+import type { Club, StandValues, World } from '@ehm/schema';
 import { cateringOf } from './catering.ts';
 import { baseDemand, fanBaseline } from './catchment.ts';
 import { FAN_POTENTIAL } from '../../config/stadium.ts';
@@ -50,7 +49,7 @@ export function learnPlanUplift(club: Club): Club {
 }
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
-export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; rawCatering: number; demand: number } {
+export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; rawCatering: number; demand: number; ticketsBy: StandValues; cateringBy: Record<string, number> } {
   // K-13 1f: Planung immer zu den Startpreisen der Saison; was die Preise in der Saison bewegen, steckt im Lernfaktor
   const club = withStartPrices(world, club0);
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id));
@@ -60,7 +59,8 @@ export function expectedHomeGame(world: World, club0: Club): { fans: number; tic
   const want = map((s) => base * share[s] * priceDemandFactor(ref[s], p[s], ST.ELASTICITY[s]));
   const att = map((s) => Math.min(seats[s], want[s]));
   const total = sumOf(att);
-  const tickets = STANDS.reduce((t, s) => t + att[s] * p[s], 0);
+  const ticketsBy = map((s) => att[s] * p[s]);
+  const tickets = sumOf(ticketsBy);
   const fc = { fixtureId: 'plan', derby: false, playoffs: false, attendance: att, fill: total / club.arena.capacity } as GameForecast;
   const cat = cateringOf(world, club, fc, null, null);
   // Störfälle mit ihrem Erwartungswert statt des Zufallswurfs
@@ -70,7 +70,7 @@ export function expectedHomeGame(world: World, club0: Club): { fans: number; tic
   const cateringIncome = cat.income * fc0;
   const cateringCosts = (cat.costs - cat.incident - cat.fixed) * fc0 + cat.fixed + incident;
   // K-13 1e: Lernfaktor der Vorsaison auf den Ticketerlös; `rawTickets` = rechnerischer Erlös ohne Faktor (Vergleichswert)
-  return { fans: total, tickets: tickets * planUplift(club), rawTickets: tickets, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: cat.income, demand: sumOf(want) };
+  return { fans: total, tickets: tickets * planUplift(club), rawTickets: tickets, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: cat.income, demand: sumOf(want), ticketsBy, cateringBy: cat.by };
 }
 
 /** Erwarteter Fanshop-Gewinn einer Saison: Shop in der Halle plus Läden in der Stadt und online (S-02b), Marketing wirkt auf den Umsatz */

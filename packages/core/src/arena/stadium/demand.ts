@@ -46,6 +46,8 @@ export interface GameForecast {
   atmosphere: number;
   homeEdge: number;
   tickets: number;
+  /** Ticketerlös je Platzkategorie (nur Einzelkarten, Dauerkarten sind im Sommer gebucht) */
+  ticketsBy: StandValues;
   actionId: string | null;
 }
 
@@ -189,10 +191,11 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   );
   // Gästekabine (S-02a): über der Mindeststufe der Liga etwas weniger Heimvorteil
   const homeEdge = homeEdgeOf(Math.min(1, fill), atmosphere) + awayEdge(home, levelOfClub(world, home.id));
-  const tickets = STANDS.reduce((t, s) => t + Math.max(0, attendance[s] - freeBy[s] - held[s]) * prices[s], 0);
+  const ticketsBy = map((s) => Math.max(0, attendance[s] - freeBy[s] - held[s]) * prices[s]);
+  const tickets = sumOf(ticketsBy);
   return {
     fixtureId: fixture.id, derby, playoffs, top, base, factors, seats, prices, demand, attendance, away: awayN, free, turnedAway, total, fill,
-    atmosphere: r1(atmosphere), homeEdge, tickets: Math.round(tickets), actionId: action?.id ?? null,
+    atmosphere: r1(atmosphere), homeEdge, tickets: Math.round(tickets), ticketsBy, actionId: action?.id ?? null,
   };
 }
 
