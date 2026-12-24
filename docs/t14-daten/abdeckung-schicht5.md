@@ -24,7 +24,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | A3 | Geld bleibt liegen | wie A1, `AI_MONEY.RESERVE` | Kontostand Saisonende, Median vom Umsatz | 5–20 % | Design | 27 / 20 / 10 % | B |
 | A4 | Reiche gegen arme Vereine | wie A1 | Nutzung des Spielerbudgets: drei reichste gegen Rest der Liga | ab 85 % ab Saison 3 (vier Reichste, K38) | Design, E1 entschieden | alter Rahmen Liga 1 Rang 1 / 2 / 3 / 14: 55 / 62 / 69 / 91 % (S4-L1) | F |
 | A5 | Reich und erfolglos | wie A1 | Vereine mit Konto über 30 % vom Umsatz ohne Playoffs in 2 Saisons | ≤ 5 % | Design | – | R |
-| A6 | Rahmen kauft Stärke (O-27) | `SALARY.*` (Startpreise), `SALARY_MARKET`, A8–A10 | Rahmen +15 % → Stärke, gepaart | Liga 1 ≥ +0,3; Liga 2, 3 **E2** | Design | +0,02 bis +0,29 (alt) | `simlab verein` |
+| A6 | Rahmen kauft Stärke (O-27) | `SALARY.*` (Startpreise), `SALARY_MARKET`, A8–A10 | Rahmen +15 % → Stärke, aus dem Hauptlauf (Budget gegen Stärke je Liga); gepaart nur, wenn darunter | ≥ +0,3 in allen drei Ligen | Design, E2 entschieden | +0,02 bis +0,29 (alt) | F; bei Bedarf `simlab verein` |
 | A7 | Finanzielle Spreizung über die Jahre (O-98) | A1, Preisgelder (Schicht 6) | Rahmen und Kadersumme reichster ÷ ärmster je Saison | Rahmen Start ≤ 3,5 (E4.15); Verlauf **E3** | Design | Start 3,2 / 3,2 / 3,5; Verlauf – | R |
 
 ### A-II Kaderplanung der KI
@@ -260,7 +260,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | # | Frage | Zeilen |
 |---|---|---|
 | E1 | **Budget und Geld – entschieden (Matthias 24.12.2026, Variante B).** Spielerbudget je Liga zu 90–100 % genutzt, am 31. Juli und im September; vier Reichste ab 85 % ab Saison 3; Geld ohne Verwendung im September höchstens 5 % des Spielerbudgets je Liga; Vereine über 105 % höchstens 5 %, im September und am Saisonende; Finanzplan im Median auf ±3 % genau; Überschuss 1–3 %, Konto 5–20 %, Personalkosten 55–65 % vom Umsatz (Liga 3 nach Lauf 1 neu). Dazu Überschuss und Konto der vier Reichsten nach Mittelherkunft (K52) | A1–A5, K9, K12, K13, K23, K30, K38, K41, K49, K52 |
-| E2 | Mehr Budget kauft Stärke. Vorschlag: +15 % bringen in allen drei Ligen mindestens +0,3 | A6 |
+| E2 | **Mehr Budget kauft Stärke – entschieden (Matthias 24.12.2026, Variante B).** Ziel: +15 % Spielerbudget bringen in allen drei Ligen mindestens +0,3 Stärke. Zuerst aus dem Hauptlauf ablesen (Budget gegen Stärke aller Vereine je Liga); der gepaarte Vergleichslauf folgt nur, wenn der Wert darunter liegt | A6 |
 | E3 | Finanzielle Spreizung über die Jahre. Vorschlag: Grenze der Startwelt (3,5) gilt in jeder Saison | A7, K14 |
 | E4 | Designziele Liga 3 (Kadergröße, Wechsel, Laufzeiten, Ausländer, Gehälter) – nach der Recherche | A12, A14–A16, A19, A23 |
 | E5 | Stammspieler, die in der Saison gehen. Vorschlag: mindestens 80 % binnen 6 Wochen ersetzt, wenn Budget da ist | A13 |
