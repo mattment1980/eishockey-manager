@@ -128,20 +128,23 @@ export function finalBids(world: World, playerIds: string[]): World {
     const { bidder, ceiling } = marketView(w, clubId, o.forSeason, () => w);
     const p = playerIndex(w).get(pid)!, { code } = tendency(w, p, clubId), pay = o.terms.salary;
     if (code === 'none') continue;
+    const note = (more: number | null) => probe({ kind: 'final', club: clubId, option: ['nüchtern', 'normal', 'hitzig'][bidder], chosen: more !== null, value: more ?? 0, cost: pay, reason: code, ref: pid });
     // Überzeugt das Angebot den Spieler noch nicht, steigt es mindestens so weit, soweit das Höchstgebot reicht (L37 gilt auch in der letzten Runde)
     const sure = (salary: number) => offerUtility(w, p, clubId, { ...o.terms, salary }, o.forSeason) >= reservation(w, p);
     const share = SP.FINAL_RAISE[bidder][STAGES.indexOf(code)];
     let bid: { salary: number; years: number } | null = null;
     if (share !== null) {
-      if (!share && sure(pay)) continue;
+      if (!share && sure(pay)) { note(0); continue; }
       const s = standing(w, club, o.forSeason), slot = s.slots.find((x) => x.playerId === pid), air = slot ? Math.max(0, ceiling(o, s, slot) - pay) : 0;
       let more = Math.floor((share * air) / 500) * 500;
       const step = Math.max(500, Math.round((pay * SP.RAISE) / 500) * 500);
       for (let x = more; !sure(pay + more) && x <= air; x += step) if (sure(pay + x)) more = x;
-      if (more <= 0) continue;
+      if (more <= 0) { note(0); continue; }
+      note(more / pay);
       // Einmalgeld trägt nur Einjahresverträge (L13)
       bid = { salary: pay + more, years: o.terms.years > 1 && more > s.longLeft ? 1 : o.terms.years };
     }
+    if (!bid) note(null);
     const f = w.market.finals[pid];
     w = { ...w, market: { ...w.market, finals: { ...w.market.finals, [pid]: { ...f, bids: { ...f.bids, [clubId]: bid } } } } };
     // Wer beim Ersatzmann aussteigt, sucht für den Austausch sofort neu; sonst hielte er den Platz für frei und hätte am Ende beide (Prüfbericht 2 Fund 6)
@@ -220,7 +223,13 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const pick = list.map((x) => ({ ...x, value: candidateValue(w, clubId, x.p, x.seen, gd.horizon, value.idle ? 0 : x.terms.salary + (x.cost - x.terms.salary) * Math.max(1, x.terms.years) / YOUNG.FEE_SPREAD_YEARS, Math.max(0, s.left - s.openFrom) / Math.max(1, plan.players))
       + (rules.young && yValue > 0 && fillsNeed(x.p, need, forSeason, nation) ? yValue * countingShare(x.p, inSeason ? 1 : years(x.p), forSeason, nation, rules.young) : 0) }))
       .sort((a, b) => b.value - a.value)[0];
-    if (!pick) { tries.set(slot.id, SP.TRIES); continue; }
+    if (!pick) {
+      // Warum bleibt der Platz offen? Budget = es gäbe einen passenden Spieler, aber keinen bezahlbaren
+      const suits = (x: { seen: number }) => x.seen / 10 >= least - SP.RANGE && x.seen >= old;
+      probe({ kind: 'slot', club: clubId, option: slot.line, chosen: false, cost: Math.round(slot.to), reason: !all.length ? 'kein Kandidat' : all.some(suits) ? 'Budget' : 'kein Passender', ref: slot.id });
+      tries.set(slot.id, SP.TRIES);
+      continue;
+    }
     const terms = startOf(w, clubId, forSeason, pick.p, pick.terms);
     let res = submitOffer(w, pick.p.id, clubId, terms);
     // Der Berater nennt, was fehlt: Passt das in den Platz, geht der Verein darauf ein

@@ -18,6 +18,7 @@ import { statCollector } from './stats.ts';
 import { stateCollector } from './state.ts';
 import { leagueCollector } from './league.ts';
 import { moneyCollector } from './money.ts';
+import { squadCollector } from './squads.ts';
 import { marketCollector } from './k22.ts';
 import { detailCollector, type DetailSeason } from './detail.ts';
 import { simulateMatch, strengthRanking } from '@ehm/core';
@@ -65,6 +66,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
   market.step(w);
   // T-14 Schicht 5: Budget, Finanzplan und Herkunft des Überschusses (nur Messung)
   const money = moneyCollector();
+  // Kader, Markt, Verein und Welt (nur Messung; braucht das Entscheidungsprotokoll)
+  const squads = t10 ? squadCollector(w) : null;
 
   for (let s = 0; s < seasons; s++) {
     const seasonNo = w.season;
@@ -179,6 +182,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       w = r.world;
       market.step(w);
       money.step(before, w);
+      squads?.step(before, w);
       // P-06: Transfersperre (Konto unter der Kreditlinie) – Stichprobe am Monatsersten
       if (w.date.endsWith('-01')) for (const c of w.clubs) if (c.matchplan && c.finances.frozen) frozenIds.add(c.id);
     }
@@ -188,6 +192,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const clubsOut: unknown[] = [];
     detail?.end(w);
     money.end(w);
+    squads?.end(w);
     const loadOut = loadStats.end(w, (id) => levelAtStart.get(id));
     const stateOut = state.end(w, levelOfStart);
     for (const lv of levels) {
@@ -207,7 +212,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
         inc += ci; exp += ce;
         bal += c.finances.balance;
         if (c.finances.balance < 0) neg++;
-        const pr = payrollOf(w, c.id); pay += pr.players + pr.staff; sal += c.finances.salaryBudget;
+        const pr = payrollOf(w, c.id); pay += pr.players + pr.perks + pr.staff; sal += c.finances.salaryBudget;
         const row = rows.findIndex((x) => x.clubId === c.id);
         const rr = rows[row];
         // Halle (S-02a): Stand zum Saisonende und Zuschauerlage der Saison
@@ -230,7 +235,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           opRent: vv?.operatorRent ?? 0,
           items: Object.fromEntries(['sales', 'marketing', 'fancare', 'office', 'mediaTeam', 'mediaOwn', 'security', 'gameday', 'travel', 'equipment', 'fines', 'merch', 'youth', 'fees', 'arena'].map((k) => [k, Math.round(items[k] ?? 0)])),
         } : null;
-        clubsOut.push({ biz, venue, ...ligaOut.clubs.get(c.id), bestRank: bestRank.get(c.id), id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring,
+        clubsOut.push({ biz, venue, ...ligaOut.clubs.get(c.id), bestRank: bestRank.get(c.id), id: c.id, lv, rank: row + 1, of: rows.length, ppg: rr ? rr.pts / Math.max(1, rr.gp) : 0, balance: c.finances.balance, result: ci - ce, income: ci, strength: clubStrength[c.id] ?? null, budget: c.finances.budget, fill: venue?.fill ?? null, fans: c.fanBase, frame: c.finances.salaryBudget, payroll: pr.players + pr.perks + pr.staff, strat: null, champion: champs.includes(c.id), restructuring: !!c.finances.restructuring,
           // P-09: Planung der Vereinsführung (Kontostand geplant, Korridor, Stufe, Saisonziel)
           lead: c.lead ? { planEnd: c.lead.planEnd, lower: c.lead.lower, upper: c.lead.upper, path: c.lead.path, stage: c.lead.stage, oneOff: c.lead.oneOff, goal: c.seasonGoal } : null,
           // P-06: Transfersperre in der Saison, Jugend unter dem Mindestbetrag (keine neuen Talente), Mäzen
@@ -294,7 +299,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const venueOrders: { id: string; lv: number; key: string; cost: number; funding: string; ready: string }[] = [];
     {
       while (offseasonPhase(w) !== null) {
-        w = enforcePolicies(advanceOffseason(w, (before, after) => { market.step(after); money.step(before, after); }));
+        w = enforcePolicies(advanceOffseason(w, (before, after) => { market.step(after); money.step(before, after); squads?.step(before, after); }));
         // T-14 S4 (E4.10): Vertrauen nach der Saisonbilanz – darunter liegt das Ultimatum
         if (w.offseason && OFFSEASON_PHASES[w.offseason.phase]?.id === 'review') for (const c of clubsOut as { id: string; trustAfter?: number }[]) c.trustAfter ??= clubOf(w, c.id)?.boardConfidence;
         restr = Math.max(restr, w.clubs.filter((c) => c.finances.restructuring).length);
@@ -361,7 +366,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const outside = Object.entries(t10Out.money).filter(([, m]) => Math.abs(m._ausserhalb ?? 0) > 100 * (m._vereine ?? 1)).map(([lv, m]) => `Liga ${lv}: ${Math.round(m._ausserhalb)} €`);
       if (outside.length) t10Out.checks.push(`Saison ${seasonNo}: Kontostand ohne Buchung verändert (${outside.join(', ')})`);
     }
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), money: money.closed(w, seasonNo), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
+    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), money: money.closed(w, seasonNo), ...(squads ? { squads: squads.take(w, seasonNo) } : {}), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
     if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1, attendance);
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }

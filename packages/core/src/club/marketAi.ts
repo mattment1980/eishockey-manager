@@ -70,6 +70,7 @@ function decide(world: World): World {
       w = sign(w, best.o);
     } else if (due) {
       const by2 = nextDecision(w);
+      if (offers0.length || final) probe({ kind: 'undecided', club: offers[0]?.clubId ?? '', option: valid.length ? 'überzeugt nicht' : 'kein gültiges Angebot', chosen: false, ref: pid });
       w = { ...w, market: { ...w.market, decideBy: { ...w.market.decideBy, [pid]: by2 } } };
       // Manager mit offenem Angebot: Bescheid geben, dass sich der Spieler noch Zeit lässt (S-14)
       const human = humanClubIds(w);

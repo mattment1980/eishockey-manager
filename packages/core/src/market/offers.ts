@@ -1,5 +1,5 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { INPUT_MSG, fitsSchema } from '../base/index.ts';
+import { INPUT_MSG, PROBE, fitsSchema, probe } from '../base/index.ts';
 import { TermsSchema } from '@ehm/schema';
 import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
@@ -19,7 +19,7 @@ import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from '../base/index.ts';
 import { dealValue, recordDeal, recordOffer } from './stats.ts';
-import { offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
+import { offerUtility, preferences, strengthRanking, marketPrice, marketSalary, utilityParts } from './valuation.ts';
 import { updateClub } from '../base/index.ts';
 import { fitFace } from '../base/index.ts';
 import { SQUAD } from '../config/lead.ts';
@@ -286,6 +286,20 @@ export function decisionDateFor(world: World, p: Player): string {
 
 const withoutLoan = (p: Player): Player => { if (!p.loan) return p; const { loan: _l, ...rest } = p; return rest as Player; };
 
+/** Mess-Code (T-14 S5): Abschluss mit Zahl der Bieter, Preis gegen Basispreis und dem Grund, der gegen das zweitbeste Angebot den Ausschlag gab */
+function probeDeal(world: World, p: Player, offer: Offer): void {
+  const t = offer.terms, base = Math.max(1, marketPrice(world, p));
+  const rivals = world.market.offers.filter((o) => o.playerId === p.id && o.status === 'open' && o.clubId !== offer.clubId);
+  const second = rivals.map((o) => ({ o, u: offerUtility(world, p, o.clubId, o.terms, o.forSeason) })).sort((a, b) => b.u - a.u)[0]?.o;
+  let reason: string | undefined;
+  if (second) {
+    const mine = utilityParts(world, p, offer.clubId, t, offer.forSeason), other = utilityParts(world, p, second.clubId, second.terms, second.forSeason);
+    reason = (Object.keys(mine) as (keyof typeof mine)[]).sort((a, b) => mine[b] - other[b] - (mine[a] - other[a]))[0];
+  }
+  probe({ kind: 'deal', club: offer.clubId, option: contractedTo(p, offer.clubId) ? 'Verlängerung' : 'Neuzugang', chosen: true, value: dealValue(world, p, offer.clubId, t) / base, cost: t.salary, reason, ref: p.id,
+    data: { bidders: 1 + new Set(rivals.map((o) => o.clubId)).size, years: t.years, season: offer.forSeason, final: world.market.finals[p.id] ? 1 : 0, ask: world.market.asking[p.id] ?? 1 } });
+}
+
 /** Vertrag schließen */
 export function sign(world: World, offer: Offer): World {
   const p = playerIndex(world).get(offer.playerId)!;
@@ -298,6 +312,7 @@ export function sign(world: World, offer: Offer): World {
   });
   const immediate = offer.forSeason === world.season;
   const fromClub = p.contract?.clubId;
+  if (PROBE.on) probeDeal(world, p, offer);
   // K-18 Stufe 2 (5a): Ausbildungsentschädigung beim ersten Wechsel weg vom Ausbildungsverein
   const due = feeDue(world, p, offer.clubId, offer.forSeason);
   // G-08: kein doppeltes Gesicht im neuen Kader

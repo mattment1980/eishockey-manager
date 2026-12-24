@@ -5,7 +5,8 @@
  * (Fingerabdruck unverändert). Die Simulationsumgebung schaltet es je Lauf an und leert das Protokoll je Saison (`data/lab/run.ts`).
  */
 export interface ProbeEntry {
-  /** Art der Entscheidung: offer, keep, academy, venue, coop, coopOffer, recall, release, stage, invest, grounds */
+  /** Art der Entscheidung: offer, keep, academy, venue, coop, coopOffer, recall, release, stage, invest, grounds;
+   *  Markt (T-14 S5): deal, final, finalOpen, undecided, slot, assign */
   kind: string;
   club: string;
   /** gewählte bzw. geprüfte Option (z. B. Bau-Schlüssel, Akademie-Schritt, Spieler-Gruppe) */
@@ -18,6 +19,8 @@ export interface ProbeEntry {
   reason?: string;
   /** Bezug für den späteren Abgleich erwartet gegen eingetreten (Spieler-, Bau-Kennung) */
   ref?: string;
+  /** weitere Zahlen für die Auswertung (T-14 S5) */
+  data?: Record<string, number>;
 }
 
 export const PROBE: { on: boolean; log: ProbeEntry[] } = { on: false, log: [] };

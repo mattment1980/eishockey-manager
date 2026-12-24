@@ -5,7 +5,7 @@
  */
 import type { Offer, Player, World } from '@ehm/schema';
 import { DECISION } from '../config/market.ts';
-import { addDays, clubOf, contractedTo, formatDate, humanClubIds, k22Market, mondayOf, playerIndex } from '../base/index.ts';
+import { addDays, clubOf, contractedTo, formatDate, humanClubIds, k22Market, mondayOf, playerIndex, probe } from '../base/index.ts';
 import { availability, checkLimits, marketNews, stageText, tendency } from './offers.ts';
 import { offerUtility } from './valuation.ts';
 import { planningStart } from './window.ts';
@@ -41,6 +41,7 @@ export function openFinals(world: World): { world: World; opened: string[] } {
     if (!best.length) continue;
     const stay = new Set(best.map((o) => o.id)), out = offers.filter((o) => !stay.has(o.id)), gone = new Set(out.map((o) => o.id));
     opened.push(pid);
+    probe({ kind: 'finalOpen', club: best[0].clubId, option: w.date.slice(5, 7), chosen: true, reason: offers.every((o) => o.date === w.date && !o.raises) ? 'gleiche Runde' : 'später', value: best.length, ref: pid });
     w = { ...w, market: {
       ...w.market,
       offers: gone.size ? w.market.offers.map((o) => (gone.has(o.id) ? { ...o, status: 'rejected' as const } : o)) : w.market.offers,

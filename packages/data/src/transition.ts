@@ -12,7 +12,7 @@ import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
 import { contractAfterMove, endsWithSeason, posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
 const P09B3 = () => true;
-import { updateClub, updatePlayer, addNews } from '@ehm/core';
+import { updateClub, updatePlayer, addNews, probe } from '@ehm/core';
 
 const group = posGroup;
 const isImport = (p: Player) => !p.nationalities.includes('DE');
@@ -423,6 +423,7 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
           const pick = free[Math.min(free.length - 1, rng.int(0, 2))];
           const terms = standardTerms(w, pick, club, 1);
           const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
+          probe({ kind: 'assign', club: club.id, option: g, chosen: true, cost: terms.salary, value: tops.length ? terms.salary / Math.max(...tops) : 0, ref: pick.id, data: { years: terms.years, season: next } });
           w = chargeFee(w, pick.id, club.id, next);
           w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
           w = { ...w, market: recordDeal(w, w.market, pick, terms.salary, dealValue(w, pick, club.id, terms)) };

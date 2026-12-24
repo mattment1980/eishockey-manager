@@ -31,6 +31,7 @@ import { LAB } from '@ehm/data';
 import { checkOverrides, compare, lines, order, TARGETS, type Compared, type Job, type JobResult, type Line, type Overrides } from '@ehm/sim';
 import { chart, writeExtra, writeReport } from './simlab-html.ts';
 import { moneyReport, priceReport } from './simlab-k22.ts';
+import { squadReport } from './simlab-k22-markt.ts';
 import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
 // Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
@@ -210,7 +211,8 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
 // T-14 Schicht 5: Preisverlauf je Stärkepunkt, Budget und Geld
 {
   const stands = [{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))];
-  const k = priceReport(stands), m = moneyReport(stands);
+  const k = priceReport(stands), m = moneyReport(stands), q = squadReport(stands);
+  if (q) { writeExtra(name, 'k22-markt', q); console.log(`\nSchicht 5: Markt, Kader und Verein in sim-ergebnisse/${name}/k22-markt.html`); }
   if (m) { writeExtra(name, 'k22-geld', m); console.log(`\nSchicht 5: Budget und Geld in sim-ergebnisse/${name}/k22-geld.html`); }
   if (k) { writeExtra(name, 'k22', k.md); writeFileSync(join(outDir, 'k22-preise.csv'), k.csv); console.log(`\nSchicht 5: Preiskurven in sim-ergebnisse/${name}/k22.html`); }
 }

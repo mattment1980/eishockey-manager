@@ -27,6 +27,11 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'Großstädte mit niedrigerem Grundniveau der Fanbasis (stärkere Konkurrenz, K-13)',
     params: { 'FAN_POTENTIAL.BASE': { A: 24, B: 32, C: 45, D: 47, E: 58 } },
   },
+  // T-14 Schicht 5: Vergleichsstand für K-22 (Abdeckungsliste Abschnitt G). Die Startpreise vor der ersten Planung haben keinen Schalter
+  'k22-aus': {
+    text: 'Vergleichsstand vor K-22: Preise, Kaderplan, Einnahmen und Markt nach den alten Regeln, Standort bei Sponsoren wieder voll',
+    params: { 'K22.PRICES': false, 'K22.PLAN': false, 'K22.INCOME': false, 'K22.MARKET': false, 'MARKET_VALUE.SPREAD': 1 },
+  },
   // T-14 Schicht 3 (Abdeckungsliste Abschnitt E, M3c–M3e)
   'zustand-0': {
     text: 'A28: Wirkung des Zustands im Spiel 0 – Bereitschaft (Moral, Fitness), Form, Torhüter-Tagesform aus dem Zustand und Chemie der Reihen ohne Wirkung; Tank, Spielmoral und Eingespieltheit bleiben',
