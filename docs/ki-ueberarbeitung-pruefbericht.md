@@ -73,7 +73,7 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
 - **Nebenbefund Preise** (nur Verdacht, in dieser Welt überzeichnet): Stärke 8 31 → 17 T€, Stärke 9 48 → 31, Stärke 10 78 → 63, Stärke 12 121 → 130.
   *Ursache:* Wer ohne Angebot geht, zählt als Abschluss bei −25 % (L5). Im Testsommer (Stand `ce3aa5e6`) waren das bei Stärke 8 bis 10 18 von 50 Abschlüssen, ab 12 keiner; die echten Abschlüsse lagen nur rund 2 % unter dem Basispreis.
   *Warum überzeichnet:* Mit nur einer Liga greift der Nachschub nach Lücken (L4, `gapFillers` nur bei `multi`) nicht. Es kommen jedes Jahr fest 36 Neue mit Stärke um 9 dazu, und Schwächere können in keine tiefere Liga. Preise deshalb erst im Lauf mit drei Ligen beurteilen (A20, K3, K4).
-- *Entschieden (Matthias 24.12.):* zuerst mehr Ehrgeiz bei Titelkandidaten (Wettrüsten), dann messen, erst danach bei Bedarf die Einnahmen oben senken. Dazu das Ziel „Dynastie“; Regeln siehe Entscheidungen.
+- *Entschieden (Matthias 24.12.):* zuerst holen alle Vereine das Maximum aus ihrem Budget, dann messen, erst danach bei Bedarf die Einnahmen oben senken. Dazu das Ziel „Dynastie“; Regeln siehe Entscheidungen.
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
@@ -102,8 +102,24 @@ Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht gesch
   *Anzeige:* Das Vereinsfenster nennt den Bietertyp in Worten, ohne Zahlen.
   *Im Lauf messen:* Preise der Topspieler (A20), Zahl der Abschlüsse über „bis“ je Typ, Tabellenplatz gegen Budgetrang je Vereinstyp (K10).
 
-- **Zu Fund 9, Wettrüsten (ergänzt L19):** Jeder Verein mit dem Ziel Titel will immer **deutlich besser als alle anderen** sein, nicht mehr nur so stark wie die zwei Besten heute. Legt einer nach, ziehen die anderen mit. Grenze sind nur Geld (über der Reserve) und Markt, keine feste Obergrenze.
-  *Ehrgeiz, keine Bedingung:* Reicht das Geld nicht für den ganzen Abstand, geht der Verein so weit, wie es reicht. Das Ziel bleibt „Titel“, ein verfehlter Abstand kostet kein Vertrauen.
+- **Zu Fund 9, Kader aus dem Budget statt nur aus dem Ziel** (Idee Matthias 24.12.; ersetzt das stufenweise Hochplanen aus L19, ändert L16). Gilt für alle Vereine, in drei Schritten:
+  1. **Mindestkader für das Ziel, mit kleiner Absicherung:** nötige Stärke wie heute (Schnitt der Vereine auf den Zielplätzen) plus ein kleiner Puffer, weil im Sommer alle aufrüsten.
+  2. **Rest nach Lage aufteilen (Vereinsführung).** Anteile statt Reihenfolge:
+
+     | Lage | Kader | Halle/Geschäftsstelle | Nachwuchs |
+     |---|---|---|---|
+     | Win now | 70 % | 20 % | 10 % |
+     | Win tomorrow | 30 % | 20 % | 50 % |
+     | Build | 30 % | 50 % | 20 % |
+     | Survive | erst Reserve, dann alles | – | – |
+     | Dynastie | 100 % | – | – |
+
+     Findet ein Topf nichts Lohnendes (Grenzen wie in L16), geht sein Geld in den Kader.
+  3. **Maximum herausholen (Kaderplanung):** Die Zielstärke steigt so weit, wie Kadergeld und Markt es hergeben, auch über den Titel hinaus. Einen festen Vorsprung auf Rivalen gibt es nicht; das Wettrüsten entsteht von selbst.
+
+  *Startwerte (nach `config/`):* Puffer 0,2 Punkte (Vorschlag Prüf-Chat), Anteile wie oben.
+  *Beim Bau beachten:* Das offizielle Ziel kommt weiter aus L34; mehr Stärke als nötig hebt es nicht automatisch. Einmalgeld nur in einjährige Verträge (L13). Reicht das Geld nicht für Schritt 1, gelten L31 und L32. Ein voller Kader darf das Maximum nicht verhindern: Austausch (L36) auch für Schritt 3 zulassen, sonst kehrt Fund 2 zurück. Schritt 2 gehört zur Vereinsführung, Schritt 1 und 3 zur Kaderplanung (Fund 8).
+  *Bekannter Nachteil:* Die Schere geht auf. Im Testlauf Gehälter reichster zu ärmster Verein rund 2 : 1, bei voller Nutzung der Budgets rund 4 : 1. Die Einnahmen oben zu senken wird danach wahrscheinlich nötig.
 - **Zu Fund 9, Ziel „Dynastie“ über dem Titel (Idee Matthias):**
 
   | Verein | Vorstand ruft Dynastie aus | Stil |
@@ -113,9 +129,9 @@ Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht gesch
   | Konzern | nach 2 Titeln in 3 Jahren | stark bis in die 4. Reihe, überbietet nicht (nüchtern) |
   | Ausbildung, Aufsteiger | nie | bleiben beim Titel |
 
-  *Start:* nur, wenn der Plan die höhere Stärke bezahlen kann. *Steigerung:* Mit jedem weiteren Titel fordert der Vorstand mehr Abstand zum stärksten Rivalen. *Ende:* Verpasst der Verein das Finale, ist die Dynastie vorbei. Das kostet Vertrauen, das Ziel ist wieder „Titel“, und für eine neue zählen nur neue Titel.
+  *Start:* nur, wenn der Verein sich den Mindestkader für den Titel leisten kann. *Forderung:* Der Vorstand verlangt jedes Jahr den Titel und stellt den Kader über alles andere (100 % des freien Geldes). Mit jedem weiteren Titel steigt der Vertrauensverlust beim Scheitern. *Ende:* Verpasst der Verein das Finale, ist die Dynastie vorbei. Das kostet Vertrauen, das Ziel ist wieder „Titel“, und für eine neue zählen nur neue Titel.
   *Gilt für KI und Manager gleich:* Auch beim Manager fordert der Vorstand nach Titeln mehr.
-  *Vorschläge Prüf-Chat für den Bau:* Startwerte in `config/`: Titel 1,0 Punkte über dem stärksten Rivalen, Dynastie 1,5, je weiterem Titel 0,25 mehr. Bei der Dynastie ist der Abstand eine Forderung des Vorstands, beim Titel nur Ehrgeiz. Titel zählen nur in der heutigen Liga. Bei den Sponsoren (L22) zählt „Dynastie“ wie „Titel“, sonst wird Erfolg bestraft.
+  *Vorschläge Prüf-Chat für den Bau:* Titel zählen nur in der heutigen Liga. Bei den Sponsoren (L22) zählt „Dynastie“ wie „Titel“, sonst wird Erfolg bestraft.
   *Beim Bau beachten:* `Goal` und die Zielstufen werden an vielen Stellen gelesen (`GOAL_RANKS`, `GOAL_PLACE`, `GOAL_LEVEL`, Prämien, Lage „Win now“, Texte). Erst die Tabelle „Wert → Stelle → Folge“ vorlegen. Alternative: „Titel“ bleibt das Ziel, die Dynastie ist ein eigener Zustand am Verein. Neue Meldung: Matthias fragen, ob ein Fenster kommt.
   *Im Lauf messen:* Nutzung des Spielerbudgets (A1, A4), verschiedene Meister in 10 Saisons je Liga, Länge der Dynastien, Preise der Topspieler (A20), Konto der Reichen (A3), Ausgaben der Titelkandidaten für Halle, Geschäftsstelle und Nachwuchs (bleibt dafür noch Geld?).
   *Danach, nur bei Bedarf:* Einnahmen oben senken (Schritt 2 der Entscheidung).
@@ -140,4 +156,4 @@ Ganze Saisons und Langzeitwirkung, Auf- und Abstieg im Ablauf, Oberfläche im Br
 
 ## Empfohlene Reihenfolge
 
-1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 8 vor dem ersten Lauf umbauen (von Matthias zugestimmt), danach Fund 9 (Wettrüsten, Dynastie), auch vor dem ersten Lauf, Fund 6 nur im Leitfaden festhalten. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
+1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 8 vor dem ersten Lauf umbauen (von Matthias zugestimmt), danach Fund 9 (Kader aus dem Budget, Anteile nach Lage, Dynastie), auch vor dem ersten Lauf, Fund 6 nur im Leitfaden festhalten. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
