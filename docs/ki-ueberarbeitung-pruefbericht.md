@@ -47,6 +47,14 @@ Titelziel heißt Rang 1 bis 2, erreicht ist es erst im Finale. Mit den Chancen a
 - Doppelter Code: Die Bewertung der Kandidaten (Wert minus Kosten plus Zufall) steht fast gleich in `planMarket.ts` und `marketAi.ts`. Besser ein gemeinsamer Helfer.
 - Die Tests zum Planen und Ausführen am Markt laufen nur in einer Welt mit einer Liga. Auf- und Abstieg sind damit nicht abgedeckt. Kein Test prüft Notplan oder liegendes Geld.
 
+**8. Die drei Ebenen verwischen** (mittel, Nachtrag 24.12., Stand `9301f867`, nur am Code gelesen)
+Nach K-14 (E1) entscheidet die Vereinsführung über Geld und nie über einzelne Spieler, die Kaderplanung über Personen und nie über die Höhe des Geldes, der Trainer über Aufstellung, Taktik und Training. Der Trainer ist sauber getrennt. Zwischen den beiden anderen nicht:
+- **Der Vereinsplan wählt Spieler aus** (`club/clubPlan.ts`, `withSwaps`, L36): Ziel, Budget und die Liste der zu ersetzenden Spieler entstehen in einer Rechnung. *Beispiel:* Der Plan sagt nicht „150 T€ für Abfindungen“, sondern „dieser Verteidiger wird ersetzt“.
+- **Die Kaderplanung rechnet selbst mit dem Konto** (`club/planMarket.ts`, `cash` = Kontostand minus Reserve minus laufende Abfindungen). Den Betrag sollte die Vereinsführung vorgeben.
+- **Zwei von vier Leitlinien wirken mit Kaderplan kaum noch:** Zahlungsbereitschaft (`pay`) und Kaderbreite (`depth`). Das Vereinsfenster (`ClubSheet.tsx`) beschreibt die Zahlungsbereitschaft aber weiter.
+- *Umsetzen, vor dem ersten Lauf:* Die Vereinsführung gibt Ziel, Spielerbudget und einen Betrag für Abfindungen vor. Die Kaderplanung macht daraus den Platzplan, wählt die Spieler (auch die Austausche) und meldet zurück, ob das Ziel erreichbar ist. Die zwei Leitlinien bekommen wieder eine Wirkung oder fallen weg, auch in der Anzeige; das vorher mit Matthias klären.
+- *Prüfen:* Das Verhalten soll weitgehend gleich bleiben; Abweichungen auf denselben Startwelten vorher/nachher zeigen.
+
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
 Bitte als L28 bis L30 in den Leitfaden übernehmen.
@@ -80,4 +88,4 @@ Ganze Saisons und Langzeitwirkung, Auf- und Abstieg im Ablauf, Oberfläche im Br
 
 ## Empfohlene Reihenfolge
 
-1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 6 nur im Leitfaden festhalten. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
+1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 8 vor dem ersten Lauf umbauen (von Matthias zugestimmt), Fund 6 nur im Leitfaden festhalten. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
