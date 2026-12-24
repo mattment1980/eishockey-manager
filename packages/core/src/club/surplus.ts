@@ -11,13 +11,12 @@ import type { Club, PlanInvest, Situation, World } from '@ehm/schema';
 import { AI_VENUE } from '../config/venue.ts';
 import { COSTS } from '../config/economy.ts';
 import { Rng, ageOn, clubOf, contractSquadOf, k22Market, policyOf, probe, round10k, stance, updateClub } from '../base/index.ts';
-import { academyCost } from '../academy/index.ts';
 import { bizOf } from '../business/index.ts';
 import { annuity, orderVenueBuild, type Funding, type VenueOption } from '../arena/index.ts';
 import { expectedOtherCosts } from '../finance/index.ts';
 import { SURPLUS_SHARE } from '../config/k22.ts';
-import { liftPlan } from './clubPlan.ts';
-import { academySteps, youthCeiling } from './academyAi.ts';
+import { liftPlan, planGross } from './clubPlan.ts';
+import { academySpend, academySteps, youthCeiling } from './academyAi.ts';
 import { aiGroundsClub } from './groundsAi.ts';
 import { investBase, officeSteps, raiseOffice } from './leadInvest.ts';
 import { aiVenueWishes, fundingFor, isSportRoom, venuePayback } from './venueAi.ts';
@@ -49,7 +48,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   let w = w0;
   const start = clubOf(w, clubId)!, plan = start.plan!, L = start.lead!, patience = stance(start).patience;
   // Gehalt → Kosten des Vereins (Nebenleistungen, Sozialabgaben)
-  const gross = ((plan.frame - plan.money.staffCore - plan.money.staffExtra) / Math.max(1, plan.players)) * (1 + COSTS.SOCIAL);
+  const gross = planGross(plan);
   const total = L.stage >= 1 ? 0 : Math.max(0, plan.spare) * gross;
   let money = total;
   // Halle und Geschäftsstelle: Angebote mit Rückzahlung, dazu Sporträume für den Kader-Topf
@@ -97,8 +96,10 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   };
   /** Nachwuchs aus `money`, zusätzlich zu dem, was er schon bekommt */
   const youth = () => {
-    const club = clubOf(w, clubId)!, season = plan.season, now = academyCost(club, season).total;
-    const cost = money > 0 ? academyCost(academySteps(w, club, season, Math.min(youthCeiling(club, true), now + inv.youth + money)), season).total - now - inv.youth : 0;
+    // Wer am 1. August im Nachwuchs sparen musste, macht nicht zwei Wochen später wieder auf (L54)
+    if (late && plan.youthCut) return;
+    const club = clubOf(w, clubId)!, season = plan.season;
+    const cost = money > 0 ? academySpend(club, academySteps(w, club, season, inv.youth + money, youthCeiling(club, true)), season) - inv.youth : 0;
     if (cost > 0) { inv.youth += Math.round(cost); money = Math.max(0, money - cost); add('youth', 'academy', cost, null); }
   };
   if (free > 0 && !late) {
@@ -135,7 +136,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   // Mai und August zusammen: Der Plan zeigt, was der Sommer gebracht hat
   const old = late ? plan.invest : undefined;
   const all: PlanInvest = old ? { ...inv, situation: old.situation, money: old.money + inv.money, squad: old.squad + inv.squad, office: [...new Set([...old.office, ...inv.office])], sport: old.sport || inv.sport, youth: old.youth + inv.youth, items: [...old.items, ...inv.items] } : inv;
-  if (late) w = updateClub(w, clubId, (c) => academySteps(w, raiseOffice(c, inv.office, inv.sport), plan.season, academyCost(c, plan.season).total + inv.youth));
+  if (late) w = updateClub(w, clubId, (c) => academySteps(w, raiseOffice(c, inv.office, inv.sport), plan.season, inv.youth + 1, youthCeiling(c, true)));
   return updateClub(w, clubId, (c) => ({
     ...c, plan: {
       ...plan, strength: lifted.strength, ...(lifted.need !== undefined ? { need: lifted.need } : {}), slots: lifted.slots, swaps: lifted.swaps, severance: lifted.severance, players: Math.round(plan.players - less), oneYear: Math.round(Math.max(0, plan.oneYear - less)), frame: Math.round(plan.frame - taken / (1 + COSTS.SOCIAL)),

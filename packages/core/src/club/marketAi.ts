@@ -12,8 +12,8 @@ import { isHuman, humanClubIds } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import type { News, Offer, Player, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts';
-import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency, trails } from '../market/index.ts';
-import { closeFinal, firstJointRound, firstTalkUntil, openFinals } from '../market/index.ts';
+import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, nextDecision, sign, submitOffer, tendency, trails } from '../market/index.ts';
+import { closeFinal, firstJointRound, firstTalkUntil, openFinals, warnFinals } from '../market/index.ts';
 import { credibilityOf, marketSalary, offerUtility, reservation, successChance } from '../market/index.ts';
 import { aiPerceived } from '../people/index.ts';
 import { DECISION, TARGET, PROMISE_MORALE } from '../config/market.ts';
@@ -68,7 +68,7 @@ function decide(world: World): World {
     if (best && best.u >= reservation(w, p)) {
       w = sign(w, best.o);
     } else if (due) {
-      const by2 = addDays(w.date, DECISION.AGAIN);
+      const by2 = nextDecision(w);
       w = { ...w, market: { ...w.market, decideBy: { ...w.market.decideBy, [pid]: by2 } } };
       // Manager mit offenem Angebot: Bescheid geben, dass sich der Spieler noch Zeit lässt (S-14)
       const human = humanClubIds(w);
@@ -275,7 +275,7 @@ function aiRound(world: World): World {
   }
   // Zum Schluss die letzte Runde für alle, die vor der nächsten Marktrunde entscheiden (K-22 L49, L51)
   const last = openFinals(w);
-  w = finalBids(last.world, last.opened);
+  w = warnFinals(finalBids(last.world, last.opened));
   return { ...w, market: { ...w.market, lastAiRun: w.date } };
 }
 

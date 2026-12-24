@@ -124,7 +124,7 @@ export function balanceSlots(world: World, slots: PlanSlot[], strength: number, 
   const total = (lift: number) => slots.reduce((t, s) => t + share(s) * (s.playerId ? rating(s.playerId) : at(s, lift)), 0);
   // 1–20 deckt jeden möglichen Abstand ab
   let lo = save ? -20 : 0, hi = 20;
-  const reach = total(hi) >= strength - 0.05;
+  const reach = total(hi) >= strength - SP.REACH_TOLERANCE;
   if (total(lo) >= strength) hi = lo;
   for (let i = 0; i < 20 && hi > lo; i++) { const mid = (lo + hi) / 2; if (total(mid) < strength) lo = mid; else hi = mid; }
   return { slots: slots.map((s) => (s.playerId || !share(s) ? s : priced(world, s, Math.max(1, at(s, hi))))), reach };

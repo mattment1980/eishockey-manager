@@ -153,6 +153,8 @@ export const ClubPlanSchema = z.object({
   spare: z.number(),
   /** Verwendung des Überschusses; fehlt = noch nicht entschieden */
   invest: PlanInvestSchema.optional(),
+  /** am 1. August im Nachwuchs gespart (€ je Saison), weil im Plan Geld fehlte (K-22 L54) */
+  youthCut: z.number().optional(),
 });
 export type ClubPlan = z.infer<typeof ClubPlanSchema>;
 

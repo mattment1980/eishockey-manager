@@ -67,6 +67,9 @@ export function liftPlan(world0: World, clubId: string, plan: ClubPlan, players:
 /** Ab der Saisonbilanz plant der Verein nur noch mit Spielern, die zu haben sind (L52) */
 const realMarket = (phase: number): boolean => phase > 1 && k22Market();
 
+/** Gehalt → Kosten des Vereins (Nebenleistungen, Sozialabgaben), aus dem Verhältnis im Plan */
+export const planGross = (plan: ClubPlan): number => ((plan.frame - plan.money.staffCore - plan.money.staffExtra) / Math.max(1, plan.players)) * (1 + COSTS.SOCIAL);
+
 /** Kaderanteil, solange die Lage noch nicht bestimmt ist (Oktober): Lage des letzten Sommers, sonst nach dem Planziel */
 const squadShare = (c: Club, plan: ClubPlan): number => SURPLUS_SHARE[c.dynasty ? 'dynasty' : c.plan?.invest?.situation
   ?? (plan.goal === 'survival' ? 'survive' : plan.goal === 'title' || plan.goal === 'semifinal' ? 'winNow' : 'build')].SQUAD;
@@ -172,7 +175,7 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
     const announced = old?.announced ?? (announce ? plan.goal : undefined);
     const swaps = [...running, ...plan.swaps.filter((s) => !running.some((r) => r.out === s.out))];
     const invest = old?.invest;
-    let full: ClubPlan = { ...plan, swaps, severance: feesOf(world, swaps), ...(invest ? { invest } : {}), ...(announced ? { announced } : {}) };
+    let full: ClubPlan = { ...plan, swaps, severance: feesOf(world, swaps), ...(invest ? { invest } : {}), ...(old?.youthCut ? { youthCut: old.youthCut } : {}), ...(announced ? { announced } : {}) };
     // Maximum aus dem Geld (L45): im Oktober mit dem Kaderanteil, ab August mit allem, was da ist; nach der Saison teilt erst `spendSurplus` auf
     if (c.controller.type === 'ai' && !(c.lead?.stage ?? 0) && full.spare > 0 && (phase !== 2 || invest)) {
       full = liftPlan(world, c.id, full, full.players - full.spare * (1 - (phase === 1 ? squadShare(c, full) : 1)));

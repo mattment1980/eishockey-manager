@@ -75,7 +75,7 @@ export type Offer = z.infer<typeof OfferSchema>;
  */
 export const NEWS_TOPICS = [
   'injury', 'injury.back', 'lineup.cover', 'event',
-  'market.bid', 'market.decision', 'market.promise', 'market.raise.threat', 'market.raise', 'market.pending', 'market.scarcity', 'market.league', 'market.window', 'market.final',
+  'market.bid', 'market.decision', 'market.promise', 'market.raise.threat', 'market.raise', 'market.pending', 'market.scarcity', 'market.league', 'market.window', 'market.final', 'market.final.warn',
   'finance.crisis', 'finance.restructuring', 'finance.licence', 'backer.exit', 'backer.reply', 'stadium.incident', 'stadium.build', 'office.mishap', 'security.incident', 'security.sanction',
   'sponsor.exit', 'sponsor.deal', 'staff', 'director', 'summer', 'youth', 'youth.big', 'other', 'calm.warning',
   'load.week', 'load.low', 'load.physio',

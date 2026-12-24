@@ -118,9 +118,9 @@ describe('K-22 KI bessert nach, bis der Spieler überzeugt ist (L8, L37)', () =>
     const x = setup(0.8);
     expect(x).not.toBeNull();
     let w = x!.w;
-    for (let i = 0; i < 40 && w.season === base.season; i++) w = offseasonDay(w);
+    for (let i = 0; i < 90 && w.season === base.season && w.market.offers.find((o) => o.id === x!.id)?.status === 'open'; i++) w = offseasonDay(w);
     const after = w.market.offers.find((o) => o.id === x!.id);
-    // unterschrieben, nachgebessert und noch im Rennen, oder zurückgezogen – aber nie unverändert liegen geblieben
+    // unterschrieben (auch ohne Nachbessern, wenn es ihn trotz Abzug überzeugt), nachgebessert und noch im Rennen, oder zurückgezogen – aber nie unverändert liegen geblieben
     expect(!after || after.status !== 'open' || after.raises > 0).toBe(true);
   });
   it('höchstens ein kleiner Rest der offenen Gebote überzeugt im Juli noch nicht', () => {

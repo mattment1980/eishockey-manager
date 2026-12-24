@@ -14,11 +14,11 @@ import { fixturesOfClub } from '../base/index.ts';
 import { openReports } from '../club/index.ts';
 import { sitePending, openSiteNotices } from '../arena/index.ts';
 import { openAgentCalls, tryoutsEnding } from '../club/index.ts';
-import { ownFinals } from '../market/index.ts';
+import { finalWarnings, ownFinals } from '../market/index.ts';
 import { pendingCtx } from './eventWeek.ts';
 
 export interface OpenDecision {
-  kind: 'event' | 'director' | 'site' | 'agent' | 'tryout' | 'final';
+  kind: 'event' | 'director' | 'site' | 'agent' | 'tryout' | 'final' | 'finalWarn';
   title: string;
   /** geöffnet am */
   opened: string;
@@ -59,6 +59,8 @@ export function openDecisions(world: World, clubId: string): OpenDecision[] {
   // Z-5: Berater-Anrufe (Angebot gilt wenige Tage) und Ende eines Tryouts
   for (const a of openAgentCalls(world, clubId)) out.push({ kind: 'agent', title: a.kind === 'gem' ? 'Anruf eines Spielerberaters (Geheimtipp)' : 'Anruf eines Spielerberaters', opened: a.date, due: a.due, fallback: 'absagen' });
   for (const a of tryoutsEnding(world, clubId)) out.push({ kind: 'tryout', title: 'Tryout endet', opened: a.tryoutUntil!, due: null, fallback: 'Spieler gehen lassen' });
+  // K-22 L56: Die letzte Runde beginnt bald, und vom eigenen Verein liegt kein Angebot vor
+  for (const f of finalWarnings(world, clubId)) out.push({ kind: 'finalWarn', title: `Noch kein Angebot für ${f.player.firstName} ${f.player.lastName}`, opened: world.date, due: f.start, fallback: 'kein Angebot' });
   // K-22 L50: letzte Runde um einen eigenen Spieler, um den ein anderer Verein mitbietet
   for (const f of ownFinals(world, clubId)) out.push({ kind: 'final', title: `Letzte Runde um ${f.player.firstName} ${f.player.lastName}`, opened: f.opened, due: f.due, fallback: 'bisheriges Angebot gilt' });
   return out;

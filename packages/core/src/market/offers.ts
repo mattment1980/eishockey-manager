@@ -7,7 +7,7 @@ import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, endsWithSeason, rulesOf, rulesOfFor } from '../base/index.ts';
 import { planningStart } from './window.ts';
 import { DECISION } from '../config/market.ts';
-import { addDays, daysBetween, formatDate, hash01 } from '../base/index.ts';
+import { addDays, daysBetween, formatDate, hash01, k22Market, mondayOf } from '../base/index.ts';
 import { autoMatchplan } from '../lineup/index.ts';
 import { coverPlan } from '../training/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
@@ -141,8 +141,12 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   let market: Market = { ...wm, offers: [...wm.offers], decideBy: { ...wm.decideBy }, patience: { ...wm.patience }, blocked: [...wm.blocked] };
   const u = offerUtility(world, p, clubId, terms, av.forSeason);
   const patience = market.patience[key] ?? 3;
-  // Neue Frist auch, wenn die alte ohne ein offenes Angebot verstrichen ist
-  if (!market.decideBy[p.id] || (market.decideBy[p.id] <= world.date && !wm.offers.some((o) => o.playerId === p.id && o.status === 'open'))) market.decideBy[p.id] = decisionDateFor(world, p);
+  // Neue Frist auch, wenn die alte ohne ein offenes Angebot verstrichen ist oder vor der nächsten Marktrunde endet
+  if (!wm.offers.some((o) => o.playerId === p.id && o.status === 'open')) {
+    const old = market.decideBy[p.id];
+    if (!old || old <= world.date) market.decideBy[p.id] = decisionDateFor(world, p);
+    else if (k22Market()) market.decideBy[p.id] = withRound(world, old);
+  }
 
   const pr = preferences(world, p);
   const exp = marketSalary(world, p);
@@ -249,6 +253,24 @@ export function marketInfo(world: World, p: Player, clubId: string): MarketInfo 
   };
 }
 
+/** Letzter Tag vor dem Saisonwechsel, an dem offene Angebote verfallen */
+const lastDay = (world: World): string => addDays(`${world.season + 1}-08-01`, -1);
+
+/**
+ * Frist so, dass nach dem ersten Angebot noch mindestens eine Marktrunde kommt (K-22 L49, Prüfbericht 2 Fund 3): Sonst begänne die letzte Runde im selben
+ * Augenblick, und kein anderer Verein käme zum Zug. Nur in der letzten Woche vor dem Saisonwechsel reicht die Zeit dafür nicht.
+ */
+function withRound(world: World, by: string): string {
+  const first = addDays(mondayOf(world.date), 8), end = lastDay(world);
+  return by >= first ? by : first <= end ? first : end > world.date ? end : by;
+}
+
+/** Neue Frist, wenn am Stichtag kein Angebot überzeugt: `DECISION.AGAIN` Tage später, aber immer noch vor dem Saisonwechsel (L33) */
+export function nextDecision(world: World): string {
+  const by = addDays(world.date, DECISION.AGAIN), latest = `${world.season + 1}-${DECISION.LATEST}`, end = lastDay(world);
+  return by <= latest || world.date >= end ? by : world.date < latest ? latest : end;
+}
+
 /** Bis wann sich der Spieler entscheidet – immer vor dem Saisonwechsel, an dem offene Angebote verfallen (L33) */
 export function decisionDateFor(world: World, p: Player): string {
   const D = DECISION, h = hash01(`frist:${p.id}:${world.season}`);
@@ -258,7 +280,8 @@ export function decisionDateFor(world: World, p: Player): string {
   const base = p.contract ? D.DAYS[strength >= 13 ? 0 : strength >= 11 ? 1 : 2] : D.FREE, spread = p.contract ? D.SPREAD : D.FREE_SPREAD;
   const days = base + Math.round(h * spread);
   const room = Math.max(1, daysBetween(start, latest)), longest = p.contract ? Math.max(...D.DAYS) + D.SPREAD : D.FREE + D.FREE_SPREAD;
-  return addDays(start, room >= longest ? days : Math.max(1, Math.round((days * room) / longest)));
+  const by = addDays(start, room >= longest ? days : Math.max(1, Math.round((days * room) / longest)));
+  return k22Market() ? withRound(world, by) : by;
 }
 
 const withoutLoan = (p: Player): Player => { if (!p.loan) return p; const { loan: _l, ...rest } = p; return rest as Player; };

@@ -1,9 +1,9 @@
 /** Bereich `market`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
 export {
-  type OfferResponse, availability, checkLimits, decisionDateFor, firstTalkUntil, longInjured, marketInfo, marketNews,
+  type OfferResponse, availability, checkLimits, decisionDateFor, firstTalkUntil, longInjured, marketInfo, marketNews, nextDecision,
   STAGES, type Tendency, marketPlayers, refreshLineup, sign, submitOffer, tendency, trails, withdrawOffer,
 } from './offers.ts';
-export { closeFinal, finalOffer, firstJointRound, openFinals, ownFinals } from './finalRound.ts';
+export { closeFinal, finalOffer, finalWarnings, firstJointRound, openFinals, ownFinals, warnFinals } from './finalRound.ts';
 export { initSalaryPrices, nextPrices, salaryMarketMonth } from './pricing.ts';
 export { BANDS, FAMILIES, abroadPrice, familyKey, familyOf, priceAt, segKey, segmentOf } from './segments.ts';
 export { dealValue, recordDeal, recordOffer } from './stats.ts';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer, World } from '@ehm/schema';
 import { offseasonDay } from '@ehm/data';
-import { CONFIG, academyCost, addDays, availability, firstJointRound, marketDay, marketSupply, mondayOf, offerUtility, openDecisions, openFinals, submitOffer, tendency } from '@ehm/core';
+import { CONFIG, academyCost, addDays, decisionDateFor, nextDecision, warnFinals, availability, firstJointRound, marketDay, marketSupply, mondayOf, offerUtility, openDecisions, openFinals, submitOffer, tendency } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 const monday = (d: string) => { const m = mondayOf(d); return m === d ? d : addDays(m, 7); };
@@ -110,6 +110,52 @@ describe('K-22 letztes Gebot und Plan mit verfügbaren Spielern (L51, L52)', () 
     }
     expect(checked).toBeGreaterThan(20);
     expect(bids).toBeGreaterThan(0);
+  });
+});
+
+describe('K-22 Prüfbericht 2: Fristen, Warnung, Ausstieg (L33, L49, L56)', () => {
+  const july = (d: string, raises: number[], human = false) => {
+    const t = table(raises, human), date = `${t.w.season + 1}-${d}`;
+    return { ...t, date, w: { ...t.w, date, market: { ...t.w.market, offers: t.w.market.offers.map((o) => ({ ...o, date })), decideBy: { [t.p.id]: addDays(date, 1) } } } as World };
+  };
+  it('im Juli liegt zwischen erstem Angebot und letzter Runde eine Marktrunde; keine Frist reicht über den Saisonwechsel', () => {
+    const { w, p } = table([1.5]), s = w.season;
+    for (const d of ['07-05', '07-12', '07-19', '07-21']) {
+      const x: World = { ...w, date: `${s + 1}-${d}`, market: { ...w.market, offers: [], decideBy: {} } };
+      const by = decisionDateFor(x, p), next = addDays(mondayOf(x.date), 7);
+      expect(by > next, d).toBe(true);
+      expect(by <= `${s + 1}-07-31`, d).toBe(true);
+    }
+    for (const d of ['07-01', '07-10', '07-23', '07-24', '07-29']) { const n = nextDecision({ ...w, date: `${s + 1}-${d}` }); expect(n > `${s + 1}-${d}` && n <= `${s + 1}-07-31`, d).toBe(true); }
+    expect(nextDecision({ ...w, date: `${s}-12-01` })).toBe(addDays(`${s}-12-01`, CONFIG.DECISION.AGAIN));
+  });
+  it('überzeugt am Stichtag im Juli keines, bleibt die neue Frist vor dem 1. August', () => {
+    const { w, p, date } = july('07-20', [0.2]);
+    const x = marketDay({ ...w, date: addDays(date, 1), market: { ...w.market, lastAiRun: addDays(date, 1) } }, date);
+    if (!x.players.find((q) => q.id === p.id)!.nextContract) expect(x.market.decideBy[p.id] <= `${w.season + 1}-07-31`).toBe(true);
+  });
+  it('Manager ohne Angebot: Warnung eine Woche vor der letzten Runde, weg mit dem eigenen Angebot', () => {
+    const { w, p, home, date } = table([2, 2], true);
+    const rival = w.market.offers.filter((o) => o.clubId !== home), at = (days: number, offers = rival): World => ({ ...w, market: { ...w.market, offers, decideBy: { [p.id]: addDays(date, days) } } });
+    const warns = (x: World) => openDecisions(x, home).filter((d) => d.kind === 'finalWarn');
+    expect(warns(at(10))).toHaveLength(1);
+    expect(warns(at(10))[0].due).toBe(addDays(date, 7));
+    expect(warns(at(20))).toHaveLength(0);
+    expect(warns(at(10, w.market.offers))).toHaveLength(0);
+    expect(warns(at(10, []))).toHaveLength(0);
+    const told = warnFinals(at(10));
+    expect(told.market.news[0]).toMatchObject({ topic: 'market.final.warn', mine: true });
+    expect(warnFinals(told).market.news).toHaveLength(told.market.news.length);
+    // Kein anderer Verein ist gemeint: fremde Spieler lösen nichts aus
+    expect(openDecisions(at(10), rival[0].clubId).filter((d) => d.kind === 'finalWarn')).toHaveLength(0);
+  });
+  it('Sommer: Kein Verein steigt beim Ersatzmann aus und behält den Austausch auf ihn', () => {
+    let w: World = aiSeason(); const s = w.season;
+    while (w.date < `${s + 1}-07-30`) {
+      w = offseasonDay(w);
+      for (const [pid, f] of Object.entries(w.market.finals)) for (const [clubId, bid] of Object.entries(f.bids)) if (!bid) expect(w.clubs.find((c) => c.id === clubId)!.plan!.swaps.some((x) => x.in === pid)).toBe(false);
+      for (const [pid, by] of Object.entries(w.market.decideBy)) if (w.market.offers.some((o) => o.playerId === pid && o.status === 'open')) expect(by <= `${s + 1}-07-31`).toBe(true);
+    }
   });
 });
 

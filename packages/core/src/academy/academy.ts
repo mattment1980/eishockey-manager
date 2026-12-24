@@ -258,20 +258,26 @@ export function finishBuilds(world: World, date: string): World {
   if (!world.clubs.some((c) => c.academy.builds.some((b) => b.ready <= date))) return world;
   return {
     ...world,
-    clubs: world.clubs.map((c) => {
-      const done = c.academy.builds.filter((b) => b.ready <= date);
-      if (!done.length) return c;
-      let ac = { ...c.academy, builds: c.academy.builds.filter((b) => b.ready > date) };
-      for (const b of done) {
-        if (b.reopen) { ac = reopenNow(ac, b.kind, b.to); continue; }
-        if (b.kind === 'rink') ac = { ...ac, rinks: Math.max(ac.rinks, b.to) };
-        else if (b.kind === 'center') ac = { ...ac, center: Math.max(ac.center, b.to) };
-        else ac = { ...ac, housing: HOUSING[Math.max(HOUSING.indexOf(ac.housing), b.to)] };
-      }
-      return { ...c, academy: ac };
-    }),
+    clubs: world.clubs.map((c) => afterBuilds(c, date)),
   };
 }
+
+/** Akademie eines Vereins, sobald alle Bauten bis `date` fertig sind; ohne Datum alle laufenden */
+export function afterBuilds(c: Club, date = '9999-12-31'): Club {
+  const done = c.academy.builds.filter((b) => b.ready <= date);
+  if (!done.length) return c;
+  let ac = { ...c.academy, builds: c.academy.builds.filter((b) => b.ready > date) };
+  for (const b of done) {
+    if (b.reopen) { ac = reopenNow(ac, b.kind, b.to); continue; }
+    if (b.kind === 'rink') ac = { ...ac, rinks: Math.max(ac.rinks, b.to) };
+    else if (b.kind === 'center') ac = { ...ac, center: Math.max(ac.center, b.to) };
+    else ac = { ...ac, housing: HOUSING[Math.max(HOUSING.indexOf(ac.housing), b.to)] };
+  }
+  return { ...c, academy: ac };
+}
+
+/** Jugendkosten je Saison, sobald die bis `date` fertigen Bauten in Betrieb sind (Unterhalt, Teams; ohne Datum alle laufenden) (K-22 L54) */
+export const academyCostBuilt = (club: Club, season: number, date?: string): number => academyCost(afterBuilds(club, date), season).total;
 
 /** Wohnraum ohne Bau ändern (Gastfamilien an/aus; ein Internat kann man schließen, die Rate läuft weiter) */
 export function setHousing(world: World, clubId: string, housing: Housing): World;

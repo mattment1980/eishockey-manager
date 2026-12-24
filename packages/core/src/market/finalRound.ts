@@ -73,3 +73,29 @@ export function ownFinals(world: World, clubId: string): { player: Player; offer
     return player && offer && clubOf(world, clubId) && contractedTo(player, clubId) && f.clubs.some((c) => c !== clubId) ? [{ player, offer, opened: f.from, due: world.market.decideBy[pid] }] : [];
   });
 }
+
+/**
+ * Warnung vor der letzten Runde (L56): eigene Spieler, für die ein anderer Verein bietet und der eigene noch nicht, wenn die letzte Runde in höchstens
+ * einer Woche beginnt. Verschwindet mit dem eigenen Angebot oder dem Beginn der Runde.
+ */
+export function finalWarnings(world: World, clubId: string): { player: Player; start: string; due: string; rivals: number }[] {
+  if (!k22Market()) return [];
+  const offers = new Map<string, Offer[]>(), idx = playerIndex(world);
+  for (const o of world.market.offers) if (o.status === 'open') offers.set(o.playerId, [...(offers.get(o.playerId) ?? []), o]);
+  return [...offers].flatMap(([pid, list]) => {
+    const player = idx.get(pid), due = world.market.decideBy[pid];
+    if (!player || !due || !contractedTo(player, clubId) || world.market.finals[pid] || list.some((o) => o.clubId === clubId) || !availability(world, player, clubId).ok) return [];
+    const start = mondayOf(addDays(due, -1));
+    return start > world.date && start <= addDays(world.date, 7) ? [{ player, start, due, rivals: list.length }] : [];
+  });
+}
+
+/** Meldung zur Warnung, einmal je Spieler und Stichtag; das Fenster kommt über die offenen Entscheidungen */
+export function warnFinals(world: World): World {
+  let w = world;
+  for (const clubId of humanClubIds(world)) for (const x of finalWarnings(world, clubId)) {
+    const text = `${x.player.firstName} ${x.player.lastName}: Ab dem ${formatDate(x.start)} verhandelt er nur noch mit den besten Angeboten. Von euch liegt keins vor.`;
+    if (!w.market.news.some((n) => n.text === text)) w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'offer', mine: true, topic: 'market.final.warn', text }) };
+  }
+  return w;
+}

@@ -113,11 +113,14 @@ describe('K-22 Markt führt den Plan aus', () => {
   });
 
   it('bezahlter Ausbau des Nachwuchses und der Geschäftsstelle kommt zum Saisonstart an – außer bei Eskalation', () => {
+    let grown = 0;
     for (const c of ai(may)) {
       const inv = c.plan!.invest!, now = august.clubs.find((x) => x.id === c.id)!;
-      if (inv.youth > 0 && !now.lead!.stage) expect(academyCost(now, august.season).total, c.name).toBeGreaterThan(academyCost(c, w.season).total);
+      // Fehlt am 1. August Geld im Plan, verzichtet der Verein zuerst auf den Ausbau (L54)
+      if (inv.youth > 0 && !now.lead!.stage) { expect(academyCost(now, august.season).total, c.name).toBeGreaterThanOrEqual(academyCost(c, w.season).total); if (academyCost(now, august.season).total > academyCost(c, w.season).total) grown++; }
       if (inv.sport && !now.lead!.stage) expect(now.business.travel === 'high' || now.business.equipment === 'top', c.name).toBe(true);
     }
+    expect(grown).toBeGreaterThan(0);
   });
 
   it('Gehaltsrahmen = Spieler- plus Personalbudget; Etat und erwarteter Kontostand rechnen mit demselben Rahmen', () => {

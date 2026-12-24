@@ -95,6 +95,8 @@ export const SLOT_PLAN = {
   SPREAD: { patron: 1.3, corporate: 1, tradition: 1, development: 0.7, promoted: 0.7 } as Record<ClubProfile, number>,
   /** „von“ und „bis“ eines Platzes: Basispreis eines so viele Punkte schwächeren bzw. stärkeren Spielers. Spanne 0,3–0,8 */
   RANGE: 0.5,
+  /** So viel darf der Platzplan unter der nötigen Stärke liegen und gilt noch als erreicht (Rundung). Spanne 0–0,1 */
+  REACH_TOLERANCE: 0.05,
   /** Mindestkader (L43): so viel stärker als der heutige Schnitt der Zielplätze, weil im Sommer alle aufrüsten. Spanne 0–0,5 */
   GOAL_BUFFER: 0.2,
   /** Maximum aus dem Geld (L45): höchster Aufschlag auf die nötige Stärke, der geprüft wird, und Genauigkeit */

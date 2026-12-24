@@ -124,22 +124,28 @@ export function finalBids(world: World, playerIds: string[]): World {
   for (const pid of playerIds) for (const clubId of w.market.finals[pid].clubs) {
     const club = clubOf(w, clubId)!, o = w.market.offers.find((x) => x.playerId === pid && x.clubId === clubId && x.status === 'open')!;
     // Angebote außerhalb des Kaderplans (Anträge der laufenden Saison) bleiben, wie sie sind
-    if (isHuman(club) || !club.lead || club.plan?.season !== o.forSeason || w.market.finals[pid].clubs.length < 2) continue;
+    if (isHuman(club) || !club.lead || club.plan?.season !== o.forSeason) continue;
     const { bidder, ceiling } = marketView(w, clubId, o.forSeason, () => w);
-    const { code } = tendency(w, playerIndex(w).get(pid)!, clubId);
+    const p = playerIndex(w).get(pid)!, { code } = tendency(w, p, clubId), pay = o.terms.salary;
     if (code === 'none') continue;
+    // Überzeugt das Angebot den Spieler noch nicht, steigt es mindestens so weit, soweit das Höchstgebot reicht (L37 gilt auch in der letzten Runde)
+    const sure = (salary: number) => offerUtility(w, p, clubId, { ...o.terms, salary }, o.forSeason) >= reservation(w, p);
     const share = SP.FINAL_RAISE[bidder][STAGES.indexOf(code)];
     let bid: { salary: number; years: number } | null = null;
     if (share !== null) {
-      if (!share) continue;
-      const s = standing(w, club, o.forSeason), slot = s.slots.find((x) => x.playerId === pid), pay = o.terms.salary;
-      const more = slot ? Math.floor((share * (ceiling(o, s, slot) - pay)) / 500) * 500 : 0;
+      if (!share && sure(pay)) continue;
+      const s = standing(w, club, o.forSeason), slot = s.slots.find((x) => x.playerId === pid), air = slot ? Math.max(0, ceiling(o, s, slot) - pay) : 0;
+      let more = Math.floor((share * air) / 500) * 500;
+      const step = Math.max(500, Math.round((pay * SP.RAISE) / 500) * 500);
+      for (let x = more; !sure(pay + more) && x <= air; x += step) if (sure(pay + x)) more = x;
       if (more <= 0) continue;
       // Einmalgeld trägt nur Einjahresverträge (L13)
       bid = { salary: pay + more, years: o.terms.years > 1 && more > s.longLeft ? 1 : o.terms.years };
     }
     const f = w.market.finals[pid];
     w = { ...w, market: { ...w.market, finals: { ...w.market.finals, [pid]: { ...f, bids: { ...f.bids, [clubId]: bid } } } } };
+    // Wer beim Ersatzmann aussteigt, sucht für den Austausch sofort neu; sonst hielte er den Platz für frei und hätte am Ende beide (Prüfbericht 2 Fund 6)
+    if (!bid && club.plan.swaps.some((x) => x.in === pid)) w = updateClub(w, clubId, (c) => ({ ...c, plan: { ...c.plan!, swaps: c.plan!.swaps.map((x) => (x.in === pid ? { ...x, in: null } : x)) } }));
   }
   return w;
 }

@@ -15,6 +15,7 @@ import { type Goal, holderShare, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary } from '../people/index.ts';
 import { expectedIncome, expectedOtherCosts, payrollOf } from './forecast.ts';
 import { withStartPrices } from '../arena/index.ts';
+import { academyCost, academyCostBuilt } from '../academy/index.ts';
 
 /** `staffOpen` = Kosten des zusätzlichen Personals, dessen Vertrag vor der geplanten Saison ausläuft – nur darauf kann der Plan verzichten */
 export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffOpen: number }
@@ -46,7 +47,9 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
     success += successBonusValue(world, club.id, b, 1);
   }
   const riskyIn = inc.playoffs - sure + inc.sponsorUpside;
-  const other = expectedOtherCosts(world, club);
+  // Nachwuchsbauten, die in der geplanten Saison fertig werden, kosten ab dann Betrieb (L54)
+  const ends = `${world.season + (o.next ? 2 : 1)}-07-31`;
+  const other = expectedOtherCosts(world, club) + academyCostBuilt(club, world.season, ends) - academyCost(club, world.season).total;
   const staff = staffOfClub(world, club.id);
   const wage = (s: (typeof staff)[number]) => (o.next && s.contract!.untilSeason <= world.season ? askingSalary(s) : s.contract!.salary);
   const staffCore = staff.filter((s) => CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + wage(s), 0);
