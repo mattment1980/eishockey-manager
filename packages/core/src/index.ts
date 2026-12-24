@@ -96,7 +96,7 @@ export {
   submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue,
 } from './market/index.ts';
 export { emptySlots, leagueStrengths, lineTargets, marketSupply, slotCost, strengthForGoal } from './lead/index.ts';
-export { replaceLeavers } from './club/index.ts';
+export { replaceLeavers, signedFor } from './club/index.ts';
 export { openLeavers } from './lead/index.ts';
 export { academySpend, academySteps, youthCeiling } from './club/index.ts';
 export { academyCostBuilt, saveOnAcademy } from './academy/index.ts';

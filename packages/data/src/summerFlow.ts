@@ -194,13 +194,15 @@ function offseasonDayCore(world: World): World {
 /** Frist der Kadereinteilung U17/U20 in der laufenden (neuen) Saison */
 export const youthDeadline = (world: World) => `${world.season}-${SUMMER.YOUTH_DEADLINE}`;
 
-/** Zur nächsten Phase der Sommerpause (Tag für Tag bis zum Meilenstein); nach der letzten beginnt die Saison. */
-export function advanceOffseason(world: World): World {
+/** Zur nächsten Phase der Sommerpause (Tag für Tag bis zum Meilenstein); nach der letzten beginnt die Saison. `onDay` = nur mitlesen (Messung) */
+export function advanceOffseason(world: World, onDay?: (before: World, after: World) => void): World {
   const cur = offseasonPhase(world);
   if (cur === null) return world;
   let w = world;
   for (let i = 0; i < 200; i++) {
+    const before = w;
     w = offseasonDay(w);
+    onDay?.(before, w);
     if (offseasonPhase(w) !== cur) break;
   }
   return w;

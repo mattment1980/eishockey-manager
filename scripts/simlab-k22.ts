@@ -31,3 +31,40 @@ export function priceReport(stands: { key: string; runs: Runs }[]): { md: string
   }
   return any ? { md, csv: csv.join('\n') + '\n' } : null;
 }
+
+const eur = (v: number) => (Number.isFinite(v) ? Math.round(v / 1000).toLocaleString('de-DE') : '–');
+const dev = (v: number) => (Number.isFinite(v) ? (v > 0 ? '+' : '') + eur(v) : '–');
+const pc = (v: number) => (Number.isFinite(v) ? v.toFixed(1).replace('.', ',') : '–');
+
+/** Block Geld: Zielzeilen, Verlauf je Saison, Überschuss und Konto der vier Reichsten nach Mittelherkunft (K52) */
+export function moneyReport(stands: { key: string; runs: Runs }[]): string[] | null {
+  if (!stands.some((s) => s.runs.some((r) => r.data.some((x) => x.money?.length)))) return null;
+  const md = ['# T-14 Schicht 5 – Budget und Geld', '', 'Zeilen nach `docs/t14-daten/abdeckung-schicht5.md`. Zielzeilen ohne die erste Saison; „vier Reichste“ = höchste Einnahmen der Liga ohne Zuschüsse. Beträge in T€ je Verein.', ''];
+  for (const st of stands) {
+    const ziele = LAB.stufe1(st.runs).ziele.filter((r) => r[0] === 'Budget und Geld'), labels = [...new Set(ziele.map((r) => r[1]))];
+    const cell = (l: (typeof labels)[number], lv: number) => { const r = ziele.find((x) => x[1] === l && x[3] === `Liga ${lv}`); return r ? (typeof r[4] === 'number' ? `${pc(r[4])} (${r[6]})` : '–') : '–'; };
+    md.push(`## ${st.key}`, '', '| Kennzahl | Ziel | Liga 1 | Liga 2 | Liga 3 |', '|---|---|---|---|---|', ...labels.map((l) => { const r = ziele.find((x) => x[1] === l)!; return `| ${l}${r[2] ? ` (${r[2]})` : ''} | ${r[5]} | ${LAB.LV.map((lv) => cell(l, lv)).join(' | ')} |`; }), '');
+    const years = Math.max(...st.runs.map((r) => r.data.length)), x = Array.from({ length: years }, (_, i) => `${st.runs[0].data[i]?.season ?? i + 1}`);
+    for (const lv of LAB.LV) {
+      const at = (i: number) => st.runs.map((r) => (r.data[i] ? LAB.richAndMiddle(LAB.rowsOf(r.data[i], lv)) : null)).filter((g) => g !== null);
+      const by = x.map((_, i) => ({ rich: LAB.decompose(at(i).flatMap((g) => g.rich)), middle: LAB.decompose(at(i).flatMap((g) => g.middle)), all: st.runs.flatMap((r) => (r.data[i] ? LAB.rowsOf(r.data[i], lv) : [])) }));
+      if (!by.some((b) => b.rich)) continue;
+      const M = (v: number | undefined) => (v === undefined ? null : v / 1000);
+      md.push(`### Liga ${lv}`, '',
+        chart({ type: 'lines', title: `Liga ${lv}: Spielerbudget genutzt`, unit: '%', x, series: [{ name: '31. Juli', values: by.map((b) => LAB.usedShare(b.all, 'useJul')) }, { name: '1. September', values: by.map((b) => LAB.usedShare(b.all, 'useSep')) }] }), '',
+        chart({ type: 'lines', title: `Liga ${lv}: Konto am Saisonende je Verein`, unit: 'T€', x, series: [{ name: 'vier Reichste', values: by.map((b) => M(b.rich?.end)) }, { name: 'Ligamitte', values: by.map((b) => M(b.middle?.end)) }] }), '',
+        chart({ type: 'lines', title: `Liga ${lv}: Überschuss je Verein`, unit: 'T€', x, series: [{ name: 'vier Reichste', values: by.map((b) => M(b.rich?.reached)) }, { name: 'vier Reichste, geplant', values: by.map((b) => M(b.rich?.planned)) }, { name: 'Ligamitte', values: by.map((b) => M(b.middle?.reached)) }] }), '');
+      const later = (k: 'rich' | 'middle') => LAB.decompose(x.flatMap((_, i) => (i < 1 && years > 1 ? [] : at(i).flatMap((g) => g[k]))));
+      const a = later('rich'), b = later('middle');
+      if (!a || !b) continue;
+      md.push('Einnahmen nach Quelle (ohne die erste Saison):', '', '| Quelle | vier Reichste | Ligamitte | Vorsprung |', '|---|---|---|---|', ...Object.keys(LAB.MONEY_SOURCES).filter((k) => Math.abs(a.src[k]) + Math.abs(b.src[k]) >= 500).map((k) => `| ${LAB.MONEY_SOURCES[k]} | ${eur(a.src[k])} | ${eur(b.src[k])} | ${dev(a.src[k] - b.src[k])} |`), '',
+        'Woher der Überschuss kommt (positiv = mehr Geld als geplant):', '', '| Posten | Reichste Plan | Reichste Ist | Abweichung | Mitte Plan | Mitte Ist | Abweichung |', '|---|---|---|---|---|---|---|',
+        ...(Object.keys(LAB.MONEY_PARTS) as (keyof typeof LAB.MONEY_PARTS)[]).map((k) => `| ${LAB.MONEY_PARTS[k]} | ${eur(a.plan[k])} | ${eur(a.ist[k])} | ${dev(a.dev[k])} | ${eur(b.plan[k])} | ${eur(b.ist[k])} | ${dev(b.dev[k])} |`),
+        `| **Überschuss** | ${eur(a.planned)} | ${eur(a.reached)} | ${dev(a.reached - a.planned)} | ${eur(b.planned)} | ${eur(b.reached)} | ${dev(b.reached - b.planned)} |`, '',
+        'Playoffs stehen im Plan abzüglich ihrer Spieltagskosten, im Ist mit vollem Erlös; der Unterschied steckt gegenläufig in „übrige Kosten“.', '');
+    }
+    const off = st.runs.flatMap((r) => r.data.flatMap((s) => (s.money ?? []).filter((m) => Math.abs(m.off) > 100)));
+    md.push(`Geld ohne Buchung: ${off.length ? `${off.length} Vereinssaisons, größter Betrag ${eur(Math.max(...off.map((m) => Math.abs(m.off))))} T€` : 'keines'}.`, '');
+  }
+  return md;
+}

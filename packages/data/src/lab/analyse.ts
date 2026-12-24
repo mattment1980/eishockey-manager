@@ -3,6 +3,7 @@
  * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
  */
 import type { MarketSeason } from './k22.ts';
+import { moneyValues, type MoneyRow } from './money.ts';
 import type { Acc, LoadLg, StreakLg, Tier } from './load.ts';
 import type { GroundsLg } from './grounds.ts';
 import { CONFIG } from '@ehm/core';
@@ -12,7 +13,7 @@ import { longPhases, shareLasting, type LongPhase, type StateLg } from './state.
 import { STAT_INFO, type StatLg } from './stats.ts';
 export type Lg = { lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg; grounds?: GroundsLg; stats?: StatLg; state?: StateLg; liga?: LeagueLg };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean; bestRank?: number; trustAfter?: number; lead?: { goal?: string } | null } & Partial<ClubLeague>;
-export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number>; market?: MarketSeason };
+export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number>; market?: MarketSeason; money?: MoneyRow[] };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
 
 export const csv = (rows: (string | number | null)[][]) => rows.map((r) => r.map((v) => (v === null ? '' : typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(3)) : `"${String(v).replace(/"/g, '""')}"`)).join(',')).join('\n') + '\n';
@@ -85,6 +86,30 @@ export const T: Target[] = [
   { key: 'lgYouthFine', label: 'Vereine mit Strafe für den Akademie-Standard je Liga und Saison', unit: '', lo: 0, hi: 2, group: 'Auf- und Abstieg', only: [1, 2], note: 'E4.7' },
   { key: 'lgGoal', label: 'Vereine, die ihr Saisonziel erreichen', unit: '%', lo: 40, hi: 60, group: 'Vorstand', note: 'E4.8' },
   { key: 'lgTrust', label: 'Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)', unit: '%', lo: 10, hi: 25, group: 'Vorstand', note: 'E4.10; darunter stellt der Vorstand ein Ultimatum' },
+  // T-14 Schicht 5 „Kader und Markt“, Block Geld (Abdeckungsliste, E1, E3; Matthias 24.12.2026)
+  { key: 'kmUseJul', label: 'Spielerbudget genutzt am 31. Juli', unit: '%', lo: 90, hi: 100, group: 'Budget und Geld', note: 'A1, E1' },
+  { key: 'kmUseSep', label: 'Spielerbudget genutzt am 1. September', unit: '%', lo: 90, hi: 100, group: 'Budget und Geld', note: 'A1, E1' },
+  { key: 'kmRichUse', label: 'Spielerbudget genutzt, vier Reichste ab Saison 3', unit: '%', lo: 85, hi: 100, group: 'Budget und Geld', note: 'A4, K38, E1; über 100 nur mit Ablösung alter Verträge' },
+  { key: 'kmOverSep', label: 'Vereine über 105 % des Spielerbudgets am 1. September', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'K9, E1' },
+  { key: 'kmOverEnd', label: 'Vereine über 105 % des Gehaltsrahmens am Saisonende', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'K49, E1' },
+  { key: 'kmLowered', label: 'Vereine, die im August ihr Ziel senken', unit: '%', lo: 0, hi: 20, group: 'Budget und Geld', note: 'K9' },
+  { key: 'kmStrGap', label: 'Kaderstärke im September minus Plan (Ø)', unit: 'Pkt', lo: -0.3, hi: 0.3, group: 'Budget und Geld', note: 'K6' },
+  { key: 'kmStrLow', label: 'Kaderstärke im September minus Plan (schwächstes Zehntel)', unit: 'Pkt', lo: -1, hi: 999, group: 'Budget und Geld', note: 'K6' },
+  { key: 'kmPlanMed', label: 'Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)', unit: '%', lo: -3, hi: 3, group: 'Budget und Geld', note: 'K12, E1' },
+  { key: 'kmPlanLow', label: 'Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)', unit: '%', lo: -12, hi: 999, group: 'Budget und Geld', note: 'K12' },
+  { key: 'kmSurplus', label: 'Überschuss vom Umsatz', unit: '%', lo: 1, hi: 3, group: 'Budget und Geld', note: 'E1; ohne Zuschüsse im Umsatz' },
+  { key: 'kmBalance', label: 'Konto am Saisonende vom Umsatz (Median)', unit: '%', lo: 5, hi: 20, group: 'Budget und Geld', note: 'A3, E1' },
+  { key: 'kmRichSurplus', label: 'Überschuss der vier Reichsten vom Umsatz, ab Saison 3', unit: '%', lo: 1, hi: 3, group: 'Budget und Geld', note: 'K52 a' },
+  { key: 'kmRichBalance', label: 'Konto der vier Reichsten vom Umsatz (Median), ab Saison 3', unit: '%', lo: 5, hi: 20, group: 'Budget und Geld', note: 'K52 a' },
+  { key: 'kmLiga', label: 'Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz', unit: '%', lo: 0, hi: 3, group: 'Budget und Geld', note: 'K23' },
+  { key: 'kmLower', label: 'Vereine unter ihrer Kontountergrenze am Saisonende', unit: '%', lo: 0, hi: 20, group: 'Budget und Geld', note: 'K13' },
+  { key: 'kmIdle', label: 'Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs)', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'A5' },
+  { key: 'kmBudgetGap', label: 'Etat, reichster zu ärmstem Verein', unit: 'zu 1', lo: 1, hi: 3.5, group: 'Budget und Geld', note: 'A7, E3' },
+  { key: 'kmSalaryGap', label: 'Spielergehälter, reichster zu ärmstem Verein', unit: 'zu 1', lo: 1, hi: 4, group: 'Budget und Geld', note: 'A7, E3' },
+  { key: 'kmBudgetTrend', label: 'Spreizung der Etats, letzte Saison gegen Saison 3', unit: '%', lo: -100, hi: 10, group: 'Budget und Geld', note: 'A7, E3; kleiner werden ist erlaubt' },
+  { key: 'kmSalaryTrend', label: 'Spreizung der Spielergehälter, letzte Saison gegen Saison 3', unit: '%', lo: -100, hi: 10, group: 'Budget und Geld', note: 'A7, E3; kleiner werden ist erlaubt' },
+  { key: 'kmScissors', label: 'Einnahmen, vier reichste zu vier ärmsten Vereinen', unit: 'zu 1', lo: 1, hi: 2.3, group: 'Budget und Geld', only: [1], note: 'K14' },
+  { key: 'kmTop', label: 'Einnahmen des reichsten Vereins', unit: 'Mio. €', lo: 17, hi: 23, group: 'Budget und Geld', only: [1], note: 'K14' },
   { key: 'strDrift', label: 'Stärke-Drift über die Saisons (letzte minus erste)', unit: 'Pkt', lo: -0.5, hi: 0.5, group: 'Liga-Gefüge' },
   { key: 'strAvg', label: 'Durchschnittsstärke der Liga', unit: 'Pkt', lo: -99, hi: 99, group: 'Liga-Gefüge' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
@@ -280,6 +305,7 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     const c = curve(ls.flatMap((l) => l.pairs));
     set('p1', lv, c.p1); set('p3', lv, c.p3);
     for (const [k, v] of Object.entries(leagueValues(basis, lv))) set(k, lv, v);
+    for (const [k, v] of Object.entries(moneyValues(basis, lv))) set(k, lv, v);
     set('strDrift', lv, mean(basis.map((r) => r.data.at(-1)!.leagues.find((l) => l.lv === lv)!.strengthAvg - r.data[0].leagues.find((l) => l.lv === lv)!.strengthAvg)));
     set('strAvg', lv, mean(ls.map((l) => l.strengthAvg)));
     const ld = ls.map((l) => l.load).filter((x): x is LoadLg => !!x);
@@ -319,7 +345,7 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     const span = Math.max(0.5, (hi - lo) * 0.25, Math.abs(hi) * 0.05);
     return v >= lo - span && v <= hi + span ? 'gelb' : 'rot';
   };
-  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; if (t.info) return `ohne Ziel (DEL ${t.lo}–${t.hi})`; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : lo <= 0 && t.key !== 'strDrift' && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
+  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; if (t.info) return `ohne Ziel (DEL ${t.lo}–${t.hi})`; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : (lo === 0 || lo <= -100) && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
   const ziele: (string | number | null)[][] = [['bereich', 'kennzahl', 'einheit', 'liga', 'wert', 'ziel', 'ampel', 'hinweis']];
   for (const t of T) for (const lv of LV) {
     if (t.only && !t.only.includes(lv)) continue;

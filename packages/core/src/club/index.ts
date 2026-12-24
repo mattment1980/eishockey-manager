@@ -17,6 +17,7 @@ export { replanGuide } from './leadPoints.ts';
 export { calcSpread, marketTrendWords, perceivedDemand } from './leadView.ts';
 export { checkContractPromises, marketAdvance, marketDay } from './marketAi.ts';
 export { relegationDanger, standardTerms } from './terms.ts';
+export { signedFor } from './squadPlan.ts';
 export { replaceLeavers } from './leavers.ts';
 export { monthsLeft, releaseFee, releasePlayer } from './marketRelease.ts';
 export { aiCoverMinimum, mayReleaseAuto } from './squadMinimum.ts';
