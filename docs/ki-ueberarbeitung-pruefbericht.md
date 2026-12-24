@@ -102,7 +102,8 @@ Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht gesch
   *Anzeige:* Das Vereinsfenster nennt den Bietertyp in Worten, ohne Zahlen.
   *Im Lauf messen:* Preise der Topspieler (A20), Zahl der Abschlüsse über „bis“ je Typ, Tabellenplatz gegen Budgetrang je Vereinstyp (K10).
 
-- **Zu Fund 9, Wettrüsten (ergänzt L19):** Ein Verein mit Titelziel plant nicht mehr so stark wie die zwei Besten heute, sondern **stärker als sein stärkster Rivale**. Legt einer nach, ziehen die anderen mit. Grenze sind nur Geld und Markt, keine feste Obergrenze.
+- **Zu Fund 9, Wettrüsten (ergänzt L19):** Jeder Verein mit dem Ziel Titel will immer **deutlich besser als alle anderen** sein, nicht mehr nur so stark wie die zwei Besten heute. Legt einer nach, ziehen die anderen mit. Grenze sind nur Geld (über der Reserve) und Markt, keine feste Obergrenze.
+  *Ehrgeiz, keine Bedingung:* Reicht das Geld nicht für den ganzen Abstand, geht der Verein so weit, wie es reicht. Das Ziel bleibt „Titel“, ein verfehlter Abstand kostet kein Vertrauen.
 - **Zu Fund 9, Ziel „Dynastie“ über dem Titel (Idee Matthias):**
 
   | Verein | Vorstand ruft Dynastie aus | Stil |
@@ -114,9 +115,9 @@ Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht gesch
 
   *Start:* nur, wenn der Plan die höhere Stärke bezahlen kann. *Steigerung:* Mit jedem weiteren Titel fordert der Vorstand mehr Abstand zum stärksten Rivalen. *Ende:* Verpasst der Verein das Finale, ist die Dynastie vorbei. Das kostet Vertrauen, das Ziel ist wieder „Titel“, und für eine neue zählen nur neue Titel.
   *Gilt für KI und Manager gleich:* Auch beim Manager fordert der Vorstand nach Titeln mehr.
-  *Vorschläge Prüf-Chat für den Bau:* Startwerte in `config/`: Titel 0,2 Punkte über dem stärksten Rivalen, Dynastie 0,5, je weiterem Titel 0,2 mehr. Titel zählen nur in der heutigen Liga. Bei den Sponsoren (L22) zählt „Dynastie“ wie „Titel“, sonst wird Erfolg bestraft.
+  *Vorschläge Prüf-Chat für den Bau:* Startwerte in `config/`: Titel 1,0 Punkte über dem stärksten Rivalen, Dynastie 1,5, je weiterem Titel 0,25 mehr. Bei der Dynastie ist der Abstand eine Forderung des Vorstands, beim Titel nur Ehrgeiz. Titel zählen nur in der heutigen Liga. Bei den Sponsoren (L22) zählt „Dynastie“ wie „Titel“, sonst wird Erfolg bestraft.
   *Beim Bau beachten:* `Goal` und die Zielstufen werden an vielen Stellen gelesen (`GOAL_RANKS`, `GOAL_PLACE`, `GOAL_LEVEL`, Prämien, Lage „Win now“, Texte). Erst die Tabelle „Wert → Stelle → Folge“ vorlegen. Alternative: „Titel“ bleibt das Ziel, die Dynastie ist ein eigener Zustand am Verein. Neue Meldung: Matthias fragen, ob ein Fenster kommt.
-  *Im Lauf messen:* Nutzung des Spielerbudgets (A1, A4), verschiedene Meister in 10 Saisons je Liga, Länge der Dynastien, Preise der Topspieler (A20), Konto der Reichen (A3).
+  *Im Lauf messen:* Nutzung des Spielerbudgets (A1, A4), verschiedene Meister in 10 Saisons je Liga, Länge der Dynastien, Preise der Topspieler (A20), Konto der Reichen (A3), Ausgaben der Titelkandidaten für Halle, Geschäftsstelle und Nachwuchs (bleibt dafür noch Geld?).
   *Danach, nur bei Bedarf:* Einnahmen oben senken (Schritt 2 der Entscheidung).
 
 ## Verdacht (nicht belegt)
