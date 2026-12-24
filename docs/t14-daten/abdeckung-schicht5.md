@@ -268,11 +268,11 @@ Dazu C11 korrigieren. Fingerabdruck des Spiels muss gleich bleiben.
 
 | Lauf | Ziel in einem Satz | Umfang | Wo | Dauer (Schätzung) |
 |---|---|---|---|---|
-| **S5-L1 Funktion** | Läuft das neue System fünf Jahre ohne groben Fehler (Kader voll, Geld stabil, Bestand und Preise ohne Absturz)? | 1 Welt × 5 Saisons, neu und Vergleichsstand | Cloud, 2 Kerne | rund 30 min |
+| **S5-L1 Funktion** | Läuft das neue System fünf Jahre ohne groben Fehler (Kader voll, Geld stabil, Bestand und Preise ohne Absturz)? | 1 Welt × 5 Saisons, neu und Vergleichsstand | Laptop, 2 von 8 Kernen | rund 30 min |
 | S5-L2 Messung | Liegen alle Zeilen im Band? | 4 Welten × 10 Saisons, neu und Vergleichsstand | Laptop, 8 Kerne | rund 1 h |
 | S5-L3 Bestätigung | Halten die Bänder nach dem Einstellen? | 8 Welten × 11 Saisons, nur neu | Laptop | rund 1 h |
 
-Dauer hergeleitet aus S4-L2 (88 Welt-Saisons auf 8 Kernen in 57 Minuten, gut 5 Minuten je Welt-Saison und Kern). Laufbudget: diese drei, jeder weitere Lauf nur nach Rückfrage.
+Dauer hergeleitet aus S4-L2 (88 Welt-Saisons auf 8 Kernen in 57 Minuten, gut 5 Minuten je Welt-Saison und Kern). **Simuliert wird immer auf dem Laptop** (Matthias 24.12.2026, Vorgehen `laptop-rechnen.md` im Claude-Projekt). Laufbudget: diese drei, jeder weitere Lauf nur nach Rückfrage.
 **S5-L1 urteilt nicht über Bänder:** Fünf Saisons einer Welt sind dafür zu wenig. Er sucht nur Fehler und Abstürze.
 
 **Vor S5-L2 fehlen noch:** Recherche der DEL-Bänder (E4), Gegenprüfung durch einen zweiten Chat, Bänder in `lab/analyse.ts`.
