@@ -113,8 +113,20 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
 - **Präzisierung zu Ursache 1 (24.12., nachmittags):** Der gemeinsame Starttermin besteht schon: Fremde Vereine dürfen für Spieler unter Vertrag erst ab 1. November bieten (`availability` in `market/offers.ts`, `TRANSFER_WINDOW.PLANNING_MONTH`), der eigene Verein ab seinem Planungspunkt im Oktober. 136 von 247 Fällen waren im Oktober erledigt, 134 davon nur mit Angeboten des eigenen Vereins. Der Stichtag rechnet zwar erst ab 1. November (`decisionDateFor`), die vorzeitige Zusage hebelt das aus.
 - *Idee Matthias (offen):* Vereine planen versetzt im Oktober, danach bieten alle gleichzeitig. Dafür dürften Spieler unter Vertrag vor der ersten gemeinsamen Marktrunde im November nicht zusagen, und ein einziges Angebot dürfte auch danach nicht als „klar vorne“ gelten. Das Erstverhandlungsrecht für Eigengewächse (K-18 3f) ist davon getrennt zu entscheiden.
 - **Letzte Runde vor dem Stichtag (Vorgabe Matthias 24.12.):** Kein Recht, am Stichtag nachträglich zu überbieten; das würde „niedrig bieten, dann überbieten“ belohnen und passt schlecht zum Multiplayer. Stattdessen Ankündigung „Spieler entscheidet am …“ mit Abstufung, wie der Verein im Rennen liegt, und eine letzte Gelegenheit für alle Bieter. Das Fenster erscheint nur bei eigenen Spielern, die gehen könnten.
-- *Vorschlag zur Umsetzung (offen):* letzte Gebote verdeckt und gleichzeitig, alle gegen denselben Stand gerechnet; keine Antwort = bisheriges Angebot gilt. Die KI sieht dieselbe Abstufung wie der Manager und keine Beträge: vorne = lassen, knapp = ein Schritt mehr, hinten = bis zum Höchstgebot. Fenster nur, wenn ein anderer Verein mitbietet. Grundlage ist `tendency` in `market/offers.ts`.
-- *Noch offen:* Ein einziges Angebot gilt nicht mehr als „klar vorne“, der Spieler wartet dann bis zu seinem Stichtag. Wirkung noch nicht gerechnet.
+- **Weitere Vorgaben Matthias (24.12.):** Der Spieler vergleicht am Ende nur die drei besten Angebote, das belohnt frühes, hohes Bieten. Fünf Stufen: klar vorne, vorne, knapp, hinten, klar hinten. Wie weit die KI nachlegt, hängt von ihrem Bietertyp ab. Vorkaufsrecht für Eigengewächse bis 31. Dezember bleibt.
+- **Bauauftrag Ablauf (gilt, sobald Matthias ihn an den Bau-Chat gibt):**
+  1. Spieler unter Vertrag sagen frühestens nach der ersten gemeinsamen Marktrunde zu (erster Montag ab 1. November). Ausnahme: Eigengewächse beim Ausbildungsverein.
+  2. Vorzeitige Zusage („klar vorne“) nur mit mindestens zwei Angeboten, Eigengewächse im Erstverhandlungsrecht ausgenommen.
+  3. Letzte Runde in der Marktrunde vor dem Stichtag: Nur die drei besten Angebote bleiben, neue kommen nicht mehr dazu. Letzte Gebote verdeckt, alle gegen denselben Stand. Keine Antwort = bisheriges Angebot gilt. Überzeugt am Stichtag keines, öffnet der Markt für ihn wieder.
+  4. Stufen aus dem Abstand im Nutzen zum besten Rivalen: ab 0,3 klar vorne, ab 0,08 vorne, bis −0,08 knapp, bis −0,3 hinten, darunter klar hinten.
+  5. Die KI legt einen Anteil der Luft bis zu ihrem Höchstgebot drauf (Reihenfolge der Stufen wie oben; vorläufige Werte aus dem Test): nüchtern 0 / 0 / 25 / 50 % / steigt aus, normal 0 / 0 / 50 / 100 / 100 %, hitzig 0 / 25 / 75 / 100 / 100 %.
+  6. Manager: Fenster nur bei eigenen Spielern und nur, wenn ein anderer Verein mitbietet. Bei fremden Spielern Stand auf der Marktseite. Multiplayer: Frist statt Warten.
+- **Test in einer Wegwerf-Kopie** (Punkte 1 bis 5, Stand `7500407c`, gleiche Welt, eine Liga, 10 Saisons, nur KI-Vereine):
+  - Nutzung der vier Reichsten ab Saison 3 im Mittel 84 % (vorher 75 %), Ludwigshafen über alle Saisons 81 % (vorher 65 %), alle Vereine im zehnten Sommer 92 % (vorher 86 %). Konto der vier Reichsten am Ende 11,7 statt 16,4 Mio.
+  - Abschlüsse ab Stärke 12: 131 von 240 mit mindestens zwei Angeboten am Ende. Gehalt gegen Forderung ohne Eigengewächse: ein Angebot 0,98, zwei 1,25, drei 1,43.
+  - Kleine und mittlere Vereine: Konto, Stärke und Zahl der Eskalationsstufen über alle Saisons etwa gleich (47 gegen 49 Vereinsjahre). Preis Stärke 13 am Ende 203 statt 188 T€, Stärke 11 160 statt 157 T€.
+  - Auffällig: Krefeld wird 6-mal Meister (vorher 4-mal), davon 5-mal in Folge. Ein Lauf, kann Zufall sein.
+- **Nicht geprüft:** drei Ligen, weitere Startwelten, Manager und Fenster, Multiplayer, Tests des Pakets mit dem neuen Ablauf. Der Preisanstieg für Stärke 11 (rund 60 % in zehn Jahren) besteht mit und ohne diesen Ablauf und bleibt zu klären.
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
