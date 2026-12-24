@@ -34,7 +34,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | A8 | Offene Plätze nach Plan füllen (ersetzt Lücken und Aufrüsten) | `SLOT_PLAN.*`; mit Plan **ohne Wirkung:** `UPGRADE_FROM_ROOM`, `UPGRADE_STEP`, `UPGRADES_MAX`, `ROOM_VALUE`, `SQUAD.SLOT_RESERVE` | siehe K7; Grund, warum ein Platz offen bleibt | ohne Ziel (V), Diagnose zu K7 | ohne Ziel (V) | – | F |
 | A9 | ~~Tausch im Sommer bei vollem Kader~~ | **entfällt**, ersetzt durch den Aufhebungsvertrag (K19) | – | – | – | – | – |
 | A10 | Laufende Verträge ersetzen (O-58) | jetzt vorhanden (L25, L26) | siehe K19 | siehe K19 | Design | – | F |
-| A11 | Gebote und Nachbessern | `SLOT_PLAN.OFFERS_WEEK`, `TRIES`, `RAISE`, `SQUAD.MAX_CONTRACT`; mit K-22 **ohne Wirkung:** `BID_MAX`, `PAY_FACTOR` | Abschlüsse je Angebot; Ablehnungsgründe | ohne Ziel (V); „Budget“ darf nicht der häufigste Grund bleiben (Vorschlag) | ohne Ziel (V), **E10** | „Budget“ rund 12.900 je Welt und Saison (C6) | B, F |
+| A11 | Gebote und Nachbessern | `SLOT_PLAN.OFFERS_WEEK`, `TRIES`, `RAISE`, `SQUAD.MAX_CONTRACT`; mit K-22 **ohne Wirkung:** `BID_MAX`, `PAY_FACTOR` | Abschlüsse je Angebot; Ablehnungsgründe | ohne Ziel (V); „Budget“ darf nicht der häufigste Grund bleiben | Design, E10 entschieden, Ergebnis melden | „Budget“ rund 12.900 je Welt und Saison (C6) | B, F |
 | A12 | Kadergröße und Positionen (Rest O-57) | `TARGET` 14/9/2, `CUT_KEEP` 13/8/2, `GROUP_MAX` 18/10/4, `DEPTH_EXTRA`, `maxRoster` 28 | Kadergröße Ø; F / D / G je Verein; Vereinswochen unter der Mindestbesetzung | DEL / DEL2 / **E4**; unter Mindestbesetzung 0 | DEL + genau | Liga 3 26,0; Liga 1, 2 – | B (L3), R |
 | A13 | Ersatz für Abgänge in der Saison (O-90) | Ereignis `lageFreigabe`, `TROUBLE_RELEASE`, `PROTECT_TOP`, `REPLACE_WITHIN`, `REPLACE_TRIES`; neu: der endgültige Plan füllt frei gewordene Plätze auch in der Saison, solange Budget da ist und die Eskalationsstufe 0 ist | Stammspieler, die in der Saison gehen; davon binnen 6 Wochen ersetzt; ohne Ersatz: kein Passender, zu teuer, abgelehnt | ab 80 % derer, für die ein passender Vereinsloser da war | Design, E5 entschieden | Einzelfall Hamburg 2031 (Kader 29 → 23) | R, F |
 | A14 | Eigene Spieler verlängern (A-32) | `HOMEGROWN_DISCOUNT`, `BOND.UTIL_*`, `YOUNG.FIRST_TALK_UNTIL`, Vorplanung `LEAD_DATES` | Verlängerungen je Welt und Saison; Anteil der Auslaufenden, die bleiben | DEL / DEL2 / **E4** | DEL, nur beobachten (P-14) | 218 Zusagen zu Gesprächen je Welt und Saison (C7) | F |
@@ -59,7 +59,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A26 | Nutzen eines Angebots | `UTILITY.*`, `PREFS`, `PERK_VALUE`, `MARKET_TRAITS`, `CALM_OFFER`, `BEST_FRIEND_OFFER`, `HORIZON_WEIGHT`, `GROWTH` | Gründe der Wahl (Geld, Rolle, Sport, Treue …): Anteil am Ausschlag | kein Grund über 60 % – Vorschlag, **E10** | Design | – | F |
+| A26 | Nutzen eines Angebots | `UTILITY.*`, `PREFS`, `PERK_VALUE`, `MARKET_TRAITS`, `CALM_OFFER`, `BEST_FRIEND_OFFER`, `HORIZON_WEIGHT`, `GROWTH` | Gründe der Wahl (Geld, Rolle, Sport, Treue …): Anteil am Ausschlag | kein Grund über 60 %, E10 entschieden, Ergebnis melden | Design | – | F |
 | A27 | Wechsel in tiefere Ligen | `STEP_DOWN`, `STEP_DOWN_MAX_AGE`, `PRESTIGE_DOWN` | Spieler ab 12,5 unter 30, die tiefer gehen, je Sommer | ≤ 1 (M-03) | Design, E9 entschieden | 3,8 (im Bericht nur „Info“) | B |
 | A28 | Aufstieg der Besten | `CAP_WISH`, `CAP_WISH_SPORT`, Ausstiegsklausel | Spieler über der Ligagrenze, die bleiben | ohne Ziel (V) | ohne Ziel (V) | – | R |
 | A29 | Wechselwünsche (Grundlinie Schicht 3) | `BOND.WISH` | Wechselwünsche je Verein | ohne Ziel; Ausreißer über 20 melden (O-65) | ohne Ziel (E3.9) | 1,3 / 2,1 / 1,7 (S3-L4) | B |
@@ -68,7 +68,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A30 | U23-Regel | `YOUNG.SLOTS`, `TARGET_*`, `FILL_*` | Pflichtplätze mit Vertragsspielern; Platzhalter | Regel genau; Platzhalter ≤ 5 % (Vorschlag) | genau + Design, **E10** | 99,4 / 98,3 % | B |
+| A30 | U23-Regel | `YOUNG.SLOTS`, `TARGET_*`, `FILL_*` | Pflichtplätze mit Vertragsspielern; Platzhalter | Regel genau; Platzhalter ≤ 5 % | genau + Design, E10 entschieden, Ergebnis melden | 99,4 / 98,3 % | B |
 | A31 | Anteil Junger | wie A30, `YOUNG_BONUS` | U23 im Kader je Verein; Eiszeit der U23 | DEL / DEL2 | DEL | 5,2 / 6,7; Eiszeit nur eigene 2,7 / 3,9 / 2,4 % | B |
 | A32 | Drei Reihen gegen Platzhalter (O-33) | `LINE_COST`, `FILL_GAP`, `STANDARD_PENALTY` | Spiele mit drei Reihen wegen leerer Plätze; Strategie „nur Gehälter“ gegen Standard (A-06) | nie besser als Standard | Design | 0 / 0,1 %; Strategie-Lauf alt | B, Strategie-Lauf |
 | A33 | Vereinslose junge Deutsche (O-47) | `KEEP_*`, `LEAVE_AGE`, A24 | Stärke 9 bis unter 11 je Welt | ≤ 2 | Design | 3,1 | B |
@@ -88,7 +88,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A40 | Berater-Anrufe und Tryout | `AGENTS.*` | Wirkung je € der Geheimtipps im Mittel gegen den Markt | im Mittel nicht besser als der Markt – Vorschlag **E10** | Design | – | S |
+| A40 | Berater-Anrufe und Tryout | `AGENTS.*` | Wirkung je € der Geheimtipps im Mittel gegen den Markt | im Mittel nicht besser als der Markt, E10 entschieden, Ergebnis melden | Design | – | S |
 | A41 | Transferfenster | `TRANSFER_WINDOW` | Termine stimmen überall | genau | genau | Tests aus Schicht 4 | T |
 
 ### A-VIII Nachmessen aus Schicht 3 und 4 (im ersten Welt-Lauf)
@@ -268,7 +268,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E7 | **Gehälter über die Jahre – entschieden (Matthias 24.12.2026, Variante B).** Preisänderung ÷ Änderung des Spielerbudgets der Liga zwischen 0,8 und 1,25, von Saison 3 bis zur letzten Saison, je Liga und getrennt für Stärke 9, 11 und 13 (nur Bänder, die in der Liga vorkommen). Gemeinsamen Anstieg von Geld und Preisen fängt K23 auf, die Ursache zeigt K51 | A20, K23, K51 |
 | E8 | **Torhüter – entschieden (Matthias 24.12.2026, Variante A).** Höchstens 1,5-mal so viel Wirkung je € wie Feldspieler, geprüft ab Saison 3. Startpreise bleiben; der Markt soll es über die Gebote nach Mehrwert (L47) selbst richten. Bleibt die Zeile rot: Startpreise der Torhüter anheben | A21 |
 | E9 | **Spieler ohne Verein und Wechsel nach unten – entschieden (Matthias 24.12.2026).** Wer ohne Verein in der Liste steht, spielt erzählerisch im Ausland und ist wechselwillig. Deshalb keine Grenze für Vereinslose ab Stärke 11, nur messen (läuft die Liste über die Jahre voll oder leer?). Wechsel in tiefere Ligen: höchstens 1 Spieler ab Stärke 12,5 unter 30 je Welt und Sommer. Texte: A-88, Entwicklung im Ausland: I-73 | A24, A27 |
-| E10 | Sammelentscheidung „ohne Ziel (V)“ und kleine Vorschläge | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
+| E10 | **Kleinere Punkte aus Abschnitt A – entschieden (Matthias 24.12.2026, Variante A).** Vier Grenzen: „Budget“ ist nicht der häufigste Ablehnungsgrund (A11); kein Grund entscheidet über 60 % der Zusagen (A26); höchstens 5 % der U23-Pflichtplätze mit Platzhaltern (A30); Geheimtipps der Berater im Mittel nicht besser als der Markt (A40). **Das Ergebnis dieser vier wird Matthias nach dem Lauf immer gemeldet, auch wenn es grün ist.** Der Rest ohne Ziel, nur beobachten; Hinweis, wenn junge Deutsche über 130 % verdienen (A22) | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
 | E11 | Förderspieler zählen bei beiden Vereinen (A-46)? | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
 | E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K52 |
