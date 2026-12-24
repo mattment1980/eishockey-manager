@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Player, World } from '@ehm/schema';
-import { advanceOffseason } from '@ehm/data';
+import { advanceOffseason, offseasonDay } from '@ehm/data';
 import { availability, contractCost, decisionDateFor, endContract, endContractFee, offseasonPhase, planClub, salaryMarketMonth, talentStars } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
@@ -35,25 +35,38 @@ describe('K-22 Aufhebungsvertrag zum Saisonende (L25, L26)', () => {
   });
 });
 
-describe('K-22 KI hebt Verträge zur Saisonbilanz auf (L25)', () => {
+describe('K-22 KI tauscht Spieler aus: erst Zusage, dann Aufhebung (L30)', () => {
   const base = aiSeason();
-  // Reiche Liga: genug Geld über der Reserve und im Budget
+  // Tag für Tag durch die Sommerpause; `extra` = zusätzliches Geld für alle Vereine
   const run = (extra: number) => {
     let w: World = { ...base, clubs: base.clubs.map((c) => (c.matchplan ? { ...c, finances: { ...c.finances, balance: c.finances.balance + extra } } : c)) };
-    const before = new Map(w.players.map((p) => [p.id, p.contract?.untilSeason ?? 0]));
-    for (let i = 0; i < 3 && offseasonPhase(w) !== null; i++) { w = advanceOffseason(w); if (w.clubs.some((c) => c.plan?.season === w.season + 1 && c.plan.phase === 2)) break; }
-    return { w, ended: w.players.filter((p) => p.contract && p.contract.untilSeason === w.season && before.get(p.id)! > w.season) };
+    const ended: { id: string; club: string; replaced: boolean; balance: number }[] = [];
+    let planned = 0;
+    while (w.season === base.season) {
+      const before = w, until = new Map(w.players.map((p) => [p.id, p.contract?.untilSeason ?? 0])), had = new Map(w.players.map((p) => [p.id, p.nextContract?.clubId]));
+      w = offseasonDay(w);
+      if (w.season !== base.season) break;
+      planned = Math.max(planned, w.clubs.reduce((t, c) => t + (c.plan?.swaps.length ?? 0), 0));
+      for (const p of w.players) {
+        if (!p.contract || p.contract.untilSeason !== w.season || until.get(p.id)! <= before.season) continue;
+        const club = p.contract.clubId;
+        ended.push({ id: p.id, club, replaced: w.players.some((x) => x.nextContract?.clubId === club && had.get(x.id) !== club), balance: w.clubs.find((c) => c.id === club)!.finances.balance });
+      }
+    }
+    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+    return { w, ended, planned };
   };
   const rich = run(6_000_000), poor = run(-6_000_000);
-  it('niemand kehrt nach der Aufhebung zum selben Verein zurück, auch nicht nach dem Saisonwechsel', () => {
-    let w = rich.w;
-    while (offseasonPhase(w) !== null) w = advanceOffseason(w);
-    for (const p of rich.ended) expect(w.players.find((x) => x.id === p.id)?.contract?.clubId).not.toBe(p.contract!.clubId);
-  });
-  it('nur mit Geld: arme Vereine nie, reiche behalten die Reserve', () => {
+  it('nur mit Geld über der Reserve: arme Vereine planen keinen Austausch', () => {
+    expect(poor.planned).toBe(0);
     expect(poor.ended).toHaveLength(0);
     expect(rich.ended.length).toBeGreaterThan(0);
-    for (const p of rich.ended) { const c = rich.w.clubs.find((x) => x.id === p.contract!.clubId)!; expect(c.finances.balance).toBeGreaterThanOrEqual(0); }
+  });
+  it('aufgehoben wird erst an dem Tag, an dem ein Neuer zusagt; das Konto deckt die Abfindung', () => {
+    for (const e of rich.ended) { expect(e.replaced).toBe(true); expect(e.balance).toBeGreaterThanOrEqual(0); }
+  });
+  it('niemand kehrt nach der Aufhebung zum selben Verein zurück, auch nicht nach dem Saisonwechsel', () => {
+    for (const e of rich.ended) expect(rich.w.players.find((x) => x.id === e.id)?.contract?.clubId).not.toBe(e.club);
   });
 });
 

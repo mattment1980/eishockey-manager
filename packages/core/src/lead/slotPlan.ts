@@ -11,7 +11,7 @@ import { SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
 import { group, overall } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { familyKey, minBasePrice, priceAt } from '../market/index.ts';
-import { goalOfRank, type Goal } from './goal.ts';
+import { type Goal } from './goal.ts';
 
 /** Alle Plätze: vier Reihen, drei Paare, zwei Torhüter, dazu die Ergänzung bis zum Sollkader (14/9/2) */
 export const PLAN_SLOTS: { id: string; line: PlanLine; pos: string }[] = [
@@ -89,18 +89,40 @@ export function balanceSlots(world: World, slots: PlanSlot[], strength: number, 
 
 /**
  * Spieler mit Vertrag für die geplante Saison auf die Plätze setzen: Stärkste zuerst, jeweils der höchste freie Platz der eigenen Position,
- * sonst der Gruppe. Wer keinen Platz findet (Kader größer als der Plan), steht in `extra` und kostet trotzdem.
+ * sonst der Gruppe. Ein Platz, für den der Stärkste der Übrigen mehr als RANGE zu schwach ist, bleibt frei, solange die Gruppe genug Lücken hat:
+ * Dort fehlt die Stärke, nicht in der vierten Reihe. Wer keinen Platz findet (Kader größer als der Plan), steht in `extra` und kostet trotzdem.
  */
 export function assignSlots(slots: PlanSlot[], signed: { p: Player; salary: number }[]): { slots: PlanSlot[]; extra: number } {
   const out = slots.map((s) => ({ ...s }));
   let extra = 0;
-  for (const { p, salary } of [...signed].sort((a, b) => overall(b.p) - overall(a.p) || (a.p.id < b.p.id ? -1 : 1))) {
-    const open = out.filter((s) => !s.playerId && slotGroup(s.line) === group(p.position)).sort((a, b) => b.q - a.q);
-    const s = open.find((x) => x.pos === p.position) ?? open[0];
-    if (!s) { extra += salary; continue; }
-    s.playerId = p.id; s.salary = salary;
+  for (const g of ['F', 'D', 'G'] as const) {
+    const mates = signed.filter((x) => group(x.p.position) === g).sort((a, b) => overall(b.p) - overall(a.p) || (a.p.id < b.p.id ? -1 : 1));
+    let open = out.filter((s) => slotGroup(s.line) === g).sort((a, b) => b.q - a.q);
+    let gaps = open.length - mates.length;
+    for (const { p, salary } of mates) {
+      while (gaps > 0 && overall(p) / 10 < open[0].q - SP.RANGE) { open = open.slice(1); gaps--; }
+      const s = open.find((x) => x.pos === p.position) ?? open[0];
+      if (!s) { extra += salary; continue; }
+      s.playerId = p.id; s.salary = salary;
+      open = open.filter((x) => x !== s);
+    }
   }
   return { slots: out, extra };
+}
+
+/**
+ * Geplante Austausche (K-22 L30) den höchsten offenen Plätzen ihrer Gruppe zuordnen. Findet sich kein Ersatz, bleibt der alte Spieler:
+ * Sein Gehalt ist das Mindeste, was der Platz kostet.
+ */
+export function markSwaps(slots: PlanSlot[], leaving: Player[]): PlanSlot[] {
+  const out = slots.map((s) => ({ ...s })), rest = [...leaving];
+  for (const s of out.filter((x) => !x.playerId).sort((a, b) => b.q - a.q)) {
+    const i = rest.findIndex((p) => group(p.position) === slotGroup(s.line));
+    if (i < 0) continue;
+    const p = rest.splice(i, 1)[0];
+    s.out = p.id; s.from = Math.max(s.from, p.contract!.salary); s.to = Math.max(s.to, s.from);
+  }
+  return out;
 }
 
 export const slotCost = (slots: PlanSlot[], at: 'from' | 'mid' | 'to') =>
@@ -122,10 +144,4 @@ export function strengthForGoal(strengths: number[], goal: Goal): number {
   const xs = strengths.slice(a - 1, b);
   const use = xs.length ? xs : strengths.slice(-1);
   return use.length ? use.reduce((t, v) => t + v, 0) / use.length : 0;
-}
-
-/** Wunschziel (L10): Mitte aus Anspruch und letzter Platzierung in der Liga der geplanten Saison; `n` = Vereine der Liga */
-export function wishGoal(claimPlace: number | null, lastPlace: number, n: number): Goal {
-  const c = claimPlace === null ? lastPlace : Math.max(1, Math.min(n, claimPlace));
-  return goalOfRank(Math.round((c + Math.max(1, Math.min(n, lastPlace))) / 2));
 }

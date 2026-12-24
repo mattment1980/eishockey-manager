@@ -11,7 +11,7 @@ export {
   removeSearch, scoutingRound, uncoveredNeeds, updateSearch,
 } from './director.ts';
 export { emergencyRelease, forcedReleaseFee, relegationRelease, stageOf, summerSwapRelease } from './leadEscalation.ts';
-export { aiEndContracts, endContract, endContractFee } from './endContract.ts';
+export { endContract, endContractFee } from './endContract.ts';
 export { aiInvest, investAdviceAll } from './leadInvest.ts';
 export { replanGuide } from './leadPoints.ts';
 export { calcSpread, marketTrendWords, perceivedDemand } from './leadView.ts';

@@ -86,7 +86,7 @@ function ClubOverview({ go }: { go: (t: Tab) => void }) {
   const played = comp.fixtures.filter((f) => f.result && (f.home === club.id || f.away === club.id)).slice(-4).reverse();
   const { fans, sponsors } = club.mood;
   const goalPull = goalMid(world, club.id), ownGoal = fanGoal(club);
-  const measure = ownGoal && ownGoal !== club.seasonGoal ? `der Erwartung der Fans (${goalName(world, club.id, ownGoal)}, nach Kaderstärke)` : 'dem Saisonziel';
+  const measure = ownGoal && ownGoal !== club.seasonGoal ? `der Erwartung der Fans (${goalName(world, club.id, ownGoal)}, ohne dein Paket)` : 'dem Saisonziel';
   const trust = club.boardConfidence;
   // P-12: Ruhe im Verein (nur mit P-12)
   const calmNow = p12On() ? calmOf(world, club.id) : 0;

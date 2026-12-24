@@ -71,6 +71,8 @@ export const LEAD = {
   // ── Saisonziel (E35, E42) ──────────────────────────────────────────────────
   /** Monat, mit dessen Abschluss das endgültige Ziel feststeht (Deadline Day 31.08.) */
   GOAL_MONTH: '08',
+  /** K-22 L35: Vertrauen je Stufe, die das endgültige Ziel unter dem Planziel vom Saisonende liegt (so viel wie ein knapp verfehltes Saisonziel). Spanne 2–6 */
+  PLAN_MISS: 3,
 
   // ── Vertrauen, Anspruch, Aufträge (Baustein 4: E4, E6, E31, E33, E34, E37, E44) ─────────────────────────────
   /** Auftrag des Vorstands, wenn das Vertrauen nach der Saisonbilanz unter dieser Schwelle liegt (über dem Ultimatum 35); erfüllt +, verfehlt − */

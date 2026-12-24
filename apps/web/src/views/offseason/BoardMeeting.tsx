@@ -22,7 +22,8 @@ export function BoardMeeting() {
       {b.ultimatum && (
         <div className="alert small"><b>Ultimatum:</b> Der Vorstand gibt dir noch eine Saison. Wird das Saisonziel verfehlt, ist Schluss.</div>
       )}
-      <p className="muted small">Der Vorstand legt seine Pakete für die neue Saison auf den Tisch. Das endgültige Ziel richtet sich nach der Kaderstärke zum Saisonwechsel – das Paket kann es um eine Stufe verschieben. Die Fans messen dich weiter an der Kaderstärke. {club.boardConfidence < BOARD.AMBITION_FROM && `Mehr Geld gibt es erst ab ${BOARD.AMBITION_FROM} % Vertrauen.`}</p>
+      <p className="muted small">Der Vorstand legt seine Pakete für die neue Saison auf den Tisch. Das endgültige Ziel steht Ende August fest: vor allem nach der Kaderstärke, dazu nach Anspruch und Geld des Vereins – das Paket kann es um eine Stufe verschieben. Die Fans messen dich weiter am Ziel ohne dieses Paket. {club.boardConfidence < BOARD.AMBITION_FROM && `Mehr Geld gibt es erst ab ${BOARD.AMBITION_FROM} % Vertrauen.`}</p>
+      {plan?.announced && <p className="small"><b>Planziel des Vorstands: {goalName(world, club.id, plan.announced)}</b> – nach Anspruch, Geld und heutigem Kader. Reicht dein Kader Ende August nur für ein niedrigeres Ziel, kostet das Vertrauen.</p>}
       <div className="pkg-grid">
         {pkgs.map((p) => {
           const on = b.pkg === p.id;
@@ -32,7 +33,7 @@ export function BoardMeeting() {
               <span className="small">{p.text}</span>
               <span className="small">Gehaltsrahmen {p.salaryFactor === 1 ? 'wie geplant' : `${p.salaryFactor > 1 ? '+' : '−'}${Math.round(Math.abs(p.salaryFactor - 1) * 100)} %`}{p.grantShare ? ` · Zuschuss ca. ${euro(Math.round((club.finances.salaryBudget * p.grantShare) / 10_000) * 10_000)}` : ''}</span>
               {plan && <span className="small">Spieler {euro(round(plan.frame * p.salaryFactor - staff))} · Staff {euro(round(staff))} <span className="muted">(voraussichtlich)</span></span>}
-              <span className="small">Ziel {p.goalShift > 0 ? 'eine Stufe höher' : p.goalShift < 0 ? 'eine Stufe tiefer' : 'nach Kaderstärke'} <span className="muted">(heute: {goalName(world, club.id, goalAfter(p.goalShift))})</span></span>
+              <span className="small">Ziel {p.goalShift > 0 ? 'eine Stufe höher' : p.goalShift < 0 ? 'eine Stufe tiefer' : 'nach Plan'} <span className="muted">(heute: {goalName(world, club.id, goalAfter(p.goalShift))})</span></span>
             </button>
           );
         })}

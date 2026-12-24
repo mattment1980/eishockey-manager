@@ -97,6 +97,8 @@ const SeasonGoalSchema = z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayo
 export const PlanSlotSchema = z.object({
   id: z.string(), line: z.string(), pos: z.string(), q: z.number(), from: z.number(), to: z.number(),
   playerId: z.string().nullable(), salary: z.number(),
+  /** Hier soll dieser Spieler ersetzt werden (K-22 L30); bis zur Zusage des Neuen bleibt er unter Vertrag */
+  out: z.string().optional(),
 });
 export type PlanSlot = z.infer<typeof PlanSlotSchema>;
 /** Lage des Vereins (K-22 L16): bestimmt, in welcher Reihenfolge übriges Geld verwendet wird */
@@ -139,6 +141,10 @@ export const ClubPlanSchema = z.object({
   /** Gehaltsrahmen: Spielerbudget mit Nebenleistungen plus Personal */
   frame: z.number(),
   slots: z.array(PlanSlotSchema),
+  /** Austausch zum Saisonende (K-22 L30): `out` geht gegen Abfindung, sobald `in` fest zugesagt hat; null = Ersatz wird noch gesucht */
+  swaps: z.array(z.object({ out: z.string(), in: z.string().nullable() })).default([]),
+  /** Planziel vom Saisonende – daran misst der Vorstand Ende August die Kaderplanung (K-22 L35) */
+  announced: SeasonGoalSchema.optional(),
   /** nach dem Platzplan übrig (Mitte der Spannen), negativ = nur mit Plätzen unter der Mitte bezahlbar */
   spare: z.number(),
   /** Verwendung des Überschusses; fehlt = noch nicht entschieden */
@@ -166,7 +172,7 @@ export const ClubLeadSchema = z.object({
   goalFinal: z.boolean().default(false),
   /** Zielverschiebung aus der Vorstandssitzung des Managers (E45 c: Angriff = endgültiges Ziel + 1) */
   goalShift: z.number().int().default(0),
-  /** Saisonziel nach Kaderstärke ohne die Zielverschiebung – daran messen die Fans (S3-37); fehlt = `seasonGoal` ist nicht verschoben */
+  /** Saisonziel ohne die Zielverschiebung – daran messen die Fans (S3-37); fehlt = `seasonGoal` ist nicht verschoben */
   squadGoal: SeasonGoalSchema.optional(),
   /** Leitlinien (E12): Zeithorizont (jetzt · ausgewogen · Zukunft), Zahlungsbereitschaft, Absicherung (fest · normal · flexibel), Kaderbreite */
   guide: z.object({ horizon: Step3.default(1), pay: Step3.default(0), hedge: Step3.default(1), depth: Step3.default(1) }).default({}),

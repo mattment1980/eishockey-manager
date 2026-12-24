@@ -148,6 +148,10 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | K19 | Aufhebungsvertrag der KI | `UPGRADE_MARGIN`, `RELEASE_FEE_FORCED`, `CRED_NEGOTIATED` | a) Aufhebungen je Verein und Sommer; b) Stärke des neuen minus Stärke des alten Spielers auf dem Platz; c) Abfindungen in % der Personalkosten; d) Rückkehr zum selben Verein | a) ohne Ziel; b) Ø ab +0,5; c) höchstens 2 %; d) 0 (genau) | Testwelt: 14 bei 7 von 14 Vereinen; Krefeld fünf Abfindungen für +0,12 | F |
 | K25 | **Absteiger im ersten Jahr** (L28, L29) | `DANGER_FROM_MONTH`, `DANGER_PLACES`, `LEAGUE_CLAUSE_FROM`, `SQUAD.RELEGATION_CUT` | a) Gehälter der Bleibenden ÷ neues Spielerbudget im Mai; b) belegte Plätze am 1. September; c) Tabellenplatz im ersten Jahr; d) Absteiger in Eskalationsstufe 2 oder höher; e) gebrochene Regel: ungültige Verträge nach dem 1. August | a) höchstens 100 % bei 80 % der Absteiger; b) ab 24; c) ohne Ziel; d) höchstens 20 %; e) 0 (genau) | – | F |
 | K26 | Preis der Absicherung: bekommen Bedrohte noch Spieler? | wie K25 | Abschlüsse je Angebot ab November: letzte drei Plätze gegen den Rest der Liga | mindestens halb so hoch | – | F |
+| K27 | **Saisonziel aus Anspruch, Geld und Kader** (L34) | `GOAL_WEIGHTS`, `PLAN.GOAL_RANKS` | a) Ziel erreicht je Liga (E4.8 neu messen); b) endgültiges Ziel gegen Planziel: höher / gleich / tiefer; c) Jobgefahr und Trainerwechsel (hängen am Ziel) | a) 40–60 %; b) tiefer höchstens 30 %; c) Bänder aus Schicht 3 und 4 | – | F |
+| K28 | Verfehltes Planziel kostet Vertrauen (L35) | `LEAD.PLAN_MISS` | Ø Abzug je Verein und Saison; Vereine mit −6 oder mehr | Ø höchstens 1,5; höchstens 10 % | – | F |
+| K29 | **Austausch: erst Zusage, dann Aufhebung** (L30, L36) | `UPGRADE_MARGIN`, `RANGE`, `RELEASE_FEE_FORCED`, `OFFERS_WEEK` | a) geplante und vollzogene Austausche je Liga und Sommer; b) Stärkegewinn; c) Aufhebung ohne Zusage | a) mindestens die Hälfte vollzogen; b) Ø ab 1,0; c) 0 (genau) | – | F |
+| K30 | **Budget genutzt** | alle Preis- und Planwerte | Gehälter ÷ Spielerbudget am 1. September je Liga und Saison (steigt der Anteil, wenn die Basispreise folgen?) | 90–100 % ab Saison 3 | Testsommer 78 % (eine Liga, erste Saison) | F |
 | K20 | Überschuss: Lage und Töpfe | L16, Geduld, `AI_SURPLUS_MAX`, `MAX_ORDERS` | Überschuss je Topf (Kader, Halle/Geschäftsstelle, Nachwuchs, Prestige); nicht verwendeter Rest | Aufteilung ohne Ziel; Rest höchstens 20 % | – | F |
 | K21 | Eigenes Personalbudget | L17, `STAFF_QUALITY` | Staff-Anteil am Personal; Können je Rolle und Liga gegen Vergleichsstand | Können −0,5 bis +0,5 | 13 / 21 / 24 % (alt) | F |
 | K22 | Abstand der Ligen und Startwelt | Startpreise vor der Planung, Rahmen kleiner | Durchschnittsstärke je Liga in Saison 1 gegen Vergleichsstand | −0,5 bis +0,5 | – | B |
@@ -245,7 +249,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E10 | Sammelentscheidung „ohne Ziel (V)“ und kleine Vorschläge | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
 | E11 | Förderspieler zählen bei beiden Vereinen (A-46)? | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
-| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K26 |
+| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K30 |
 
 ## F Querbezüge
 

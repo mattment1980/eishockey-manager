@@ -38,6 +38,15 @@ export const BASE_PRICE = {
   SIGNAL_WIDTH: 0.75,
 };
 
+/** Gewichte für das Saisonziel (K-22 L34): Rang nach Anspruch, Spielerbudget und Kaderstärke; je Zeile Summe 1. Spanne je Wert 0,1–0,7 */
+export type GoalWeights = { CLAIM: number; MONEY: number; SQUAD: number };
+export const GOAL_WEIGHTS = {
+  /** Planziel (Oktober, Saisonende, Mitte August): Der Kader lässt sich noch ändern – Anspruch und Geld zählen am meisten */
+  PLAN: { CLAIM: 0.4, MONEY: 0.4, SQUAD: 0.2 } as GoalWeights,
+  /** vorläufiges Ziel am 1. August und endgültiges Ende August: vor allem der Kader, der steht */
+  FINAL: { CLAIM: 0.2, MONEY: 0.2, SQUAD: 0.6 } as GoalWeights,
+};
+
 /** Talente ohne Vertrag (K-22 L27): Wer bis Ende August keinen Verein findet, hört mit dem Profisport auf */
 export const TALENT_EXIT = {
   /** gilt bis zu diesem Saisonalter (Ende der U20); Ältere verlassen den Markt nach BASE_PRICE. Spanne 18–21 */

@@ -10,8 +10,9 @@ import { teamStrength } from '../lineup/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from '../marketing/index.ts';
 import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, settleHomeGame, shopMonth, type GameForecast } from '../arena/index.ts';
 import { LEAD } from '../config/lead.ts';
+import { GOAL_WEIGHTS } from '../config/k22.ts';
 import { stressTest } from '../lead/index.ts';
-import { bestRanks, finalGoals, goalOfRank } from '../lead/index.ts';
+import { finalGoals, goalOfRank, goalRanks } from '../lead/index.ts';
 import { planDates } from '../lead/index.ts';
 import { estimate, k22Plan } from '../base/index.ts';
 import { aiInvest, applyFrame, planClubs } from '../club/index.ts';
@@ -107,8 +108,8 @@ export function beginSeasonFinances(world: World): World {
   for (const c of world.clubs.filter(playing)) ranked.set(c.leagueId, [...(ranked.get(c.leagueId) ?? []), c.id]);
   const strength = new Map(world.clubs.filter(playing).map((c) => [c.id, teamStrength(c.matchplan!, byId)]));
   for (const [k, ids] of ranked) ranked.set(k, ids.sort((a, b) => strength.get(b)! - strength.get(a)!));
-  // P-09 E35/E42: vorläufiges Saisonziel aus der bestmöglichen Aufstellung (nicht aus der eingestellten)
-  const best = bestRanks(world, world.clubs.filter(playing));
+  // Vorläufiges Saisonziel mit derselben Formel wie Ende August (L34)
+  const best = goalRanks(world, world.clubs.filter(playing), GOAL_WEIGHTS.FINAL);
   const clubs = world.clubs.map((c0) => {
     if (!playing(c0)) return c0;
     // K-13 1e: aus der Vorsaison lernen, bevor die Spielberichte gelöscht werden

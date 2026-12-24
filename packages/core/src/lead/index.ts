@@ -3,7 +3,8 @@ export {
   type BackerAction, aiBackerMonth, askBacker, backerOptions, backerSeason, corpTrustCost, patronGrant,
   patronLimits, patronMoodLabel, patronWealth, patronWealthLabel,
 } from './backers.ts';
-export { type Goal, bestRanks, finalGoals, goalOfRank, shiftGoal } from './goal.ts';
+export { type Goal, bestRanks, goalOfRank, shiftGoal } from './goal.ts';
+export { finalGoals, goalRanks } from './goalRank.ts';
 export { LEAD_FEED_EVENTS, leadLog } from './log.ts';
 export {
   GUIDE_LABEL, type Guide, contractYears, deriveGuide, groupRoom, inReach, longOut, payFactor, planDates, prePlanning,
@@ -12,6 +13,6 @@ export {
 export { creditLineOf, holderShare, newcomerLead, stressTest, structuralRisk } from './stress.ts';
 export { TASK_LABEL, initialClaims, leadReview, taskMet, trustResetMonth } from './trust.ts';
 export { horizonValue } from './value.ts';
-export { PLAN_SLOTS, assignSlots, balanceSlots, emptySlots, leagueBest, leagueStrengths, lineTargets, slotCost, slotGroup, strengthForGoal, wishGoal } from './slotPlan.ts';
+export { PLAN_SLOTS, assignSlots, balanceSlots, emptySlots, leagueBest, leagueStrengths, markSwaps, lineTargets, slotCost, slotGroup, strengthForGoal } from './slotPlan.ts';
 export { basePrestige, clubPrestige, prestigeClaimOf, prestigeQuote, prestigeReview, prestigeStand, seasonValue } from './prestige.ts';
 export { fundCost, teamFundLeft } from './teamFund.ts';

@@ -34,6 +34,7 @@ import { k22Plan, k22Prices, probe } from '../base/index.ts';
 import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
 import { planPoints } from './clubPlan.ts';
 import { planRound } from './planMarket.ts';
+import { settleSwaps } from './endContract.ts';
 import { expectedFrameNext, payrollOf } from '../finance/index.ts';
 
 /** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
@@ -302,8 +303,7 @@ export function marketTick(world: World, prevDate: string): World {
   // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
   if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
-  w = decide(w);
-  return w;
+  return settleSwaps(decide(w));
 }
 
 /**
@@ -315,7 +315,7 @@ export function marketDay(world: World, prevDate: string): World {
   let w = planPoints(world);
   if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
   if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
-  return decide(w);
+  return settleSwaps(decide(w));
 }
 
 /** Vereinslose mit offenem Angebot: sofort entscheiden lassen (z. B. im Sommer ohne Spieltage). */

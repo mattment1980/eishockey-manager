@@ -83,7 +83,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
   const a = achieved(world, clubId);
   const goal = club.seasonGoal ?? 'survival';
   const diff = a.level - GOAL_LEVEL[goal] + (a.level === 5 ? 1 : 0);
-  // Sponsoren messen wie die Fans am Ziel nach Kaderstärke, nicht am verschobenen Ziel aus der Vorstandssitzung
+  // Sponsoren messen wie die Fans am Ziel des Vereins, nicht am verschobenen Ziel aus der Vorstandssitzung
   const goalDiff = Math.max(a.level === 5 ? 1 : -9, Math.min(4, a.level) - GOAL_LEVEL[club.lead?.squadGoal ?? goal]);
   const sport = clampG(diff >= 2 ? 2 : diff === 1 ? 1 : diff === 0 ? 0 : diff >= -2 ? -1 : -2);
   lines.push({ label: 'Sportlich', value: GRADE_TEXT[sport], tone: toneOf(sport), note: `Ziel: ${goalName(world, clubId, goal)} – ${a.text}` });

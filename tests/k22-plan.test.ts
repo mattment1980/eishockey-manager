@@ -11,9 +11,10 @@ const plans = new Map(clubs.map((c) => [c.id, planClub(world, c.id, 1, world.sea
 describe('K-22 Finanz- und Platzplan', () => {
   it('gibt nie mehr aus als das Spielerbudget, solange ein Ziel bezahlbar ist', () => {
     const over = clubs.filter((c) => { const p = plans.get(c.id)!; return p.goal !== 'survival' && slotCost(p.slots, 'from') > p.players + 1; });
-    // Einzige Ausnahme (L32): Laufende Verträge füllen das Budget schon fast allein, dann bleibt der Fehlbetrag offen stehen
-    for (const c of over) { const p = plans.get(c.id)!; expect(p.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeGreaterThan(0.85 * p.players); }
-    expect(over.length).toBeLessThanOrEqual(clubs.length / 20);
+    // Einzige Ausnahme (L32): Jeder offene Platz steht schon auf dem Mindestgehalt, weiter sparen geht nicht
+    for (const c of over) { const p = plans.get(c.id)!; expect(Math.max(0, ...p.slots.filter((s) => !s.playerId).map((s) => s.from)), c.name).toBeLessThanOrEqual(12_000); }
+    for (const c of over) expect(slotCost(plans.get(c.id)!.slots, 'from'), c.name).toBeLessThan(1.1 * plans.get(c.id)!.players);
+    expect(over.length).toBeLessThanOrEqual(clubs.length / 10);
   });
 
   it('hat für jeden Verein 25 Plätze; jeder Spieler sitzt höchstens auf einem', () => {
