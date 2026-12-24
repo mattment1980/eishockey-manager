@@ -129,6 +129,7 @@ A21 aus Basispreisen ist vertretbar, misst aber die Forderung, nicht das bezahlt
 - **Complication:** Wächst alles gemeinsam, bleibt jede Zeile grün (Fund 5). Feste Beträge im Spiel, etwa Mindestgehalt und Baukosten, werden dann nebenbei immer billiger.
 - **Solution:** A) nur zeigen, ohne Grenze. B) Grenze: Einnahmen und Spielerbudget je Liga, letzte Saison höchstens ±15 % gegen Saison 3. C) strenger, ±5 %.
 - **Recommendation: B.** Fängt Inflation, lässt Platz für Hallenausbau und Fanwachstum. *Nachteil:* Die 15 % sind ein Startwert ohne Vergleichszahl; bei Rot zuerst die Grenze prüfen (wie E13).
+- **Entschieden (Matthias 24.12.2026): A, erstmal nur zeigen.** Neue Zeile je Liga: Einnahmen und Spielerbudget, letzte Saison gegen Saison 3, dazu der Verlauf je Saison. Ohne Grenze.
 
 ### Entscheidung 3 – Wann ist ein Mittelwert über mehrere Welten grün?
 - **Situation:** Die Ampel nimmt den Mittelwert aller Welten.
