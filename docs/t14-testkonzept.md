@@ -1086,7 +1086,20 @@ Keine. CSS-Änderungen mit Bildschirmfotos vorher/nachher (`CLAUDE.md`).
   - Gibt es zu viele Meldungen?
   - Macht es Spaß?
 - **Eindrücke** als O-Einträge. Claude ordnet jeden Eintrag einer Schicht zu. Ein Rücksprung nur, wenn die Ursache eindeutig in einer freigegebenen Schicht liegt.
-- Rechenzeit: keine.
+- Rechenzeit: keine (nur der Teil, den Matthias spielt).
+
+### Claude spielt als Manager (T-16, Matthias 24.12.2026)
+
+Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein von Liga 3 in Liga 1 führen. Die Einzelheiten unten sind ein **Vorschlag** und werden zu Beginn der Schicht mit Matthias geklärt.
+
+- **Ablauf:** Claude bekommt an festen Punkten einen Lagebericht (Kader, Geld, Tabelle, Markt, Ruhe) und entscheidet über die Befehlsliste (`runCommand`). Danach rechnet das Spiel bis zum nächsten Entscheidungspunkt.
+- **Zwei Rollen:** „normaler Manager“ (sieht nur, was die Oberfläche zeigt, nutzt kein Wissen aus Code und Formeln) und „Experte“ (sucht gezielt Lücken).
+- **Fragen:** Ist der Weg von Liga 3 in Liga 1 machbar, und wie lange dauert er? Lässt sich die KI aushebeln? Welche Entscheidungen sind egal oder immer gleich?
+- **Vergleich:** derselbe Verein in derselben Welt, geführt von der KI.
+- **Ergebnis je Karriere:** Manager-Tagebuch (Absicht, Folge, Auffälligkeiten) sowie Startwert, Code-Stand und Befehle zum Nachspielen. Befunde als O- oder B-Einträge.
+- **Reihenfolge:** erst eine Probesaison in Liga 3 (reichen Lagebericht und Befehle?), dann ganze Karrieren. Vor dem langen Endlauf, weil Befunde noch Werte ändern können.
+- **Grenzen:** Spielspaß beurteilt nur Matthias. Wenige Karrieren sind Einzelfälle, keine Statistik. Die Bedienung wird nur stichprobenartig im Browser geprüft.
+- **Rechenzeit:** offen, nach der Probesaison schätzen. Vor jedem Lauf fragen.
 
 ---
 

@@ -1,8 +1,8 @@
 # Backlog – Übersicht
 
-> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-23). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
+> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-24). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-73, B-41, A-88, O-100, T-16.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-73, B-41, A-88, O-100, T-17.
 
 ## Releases
 
@@ -200,6 +200,8 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-76** Wechsel an der Vereinsspitze (LEAD.RESET_BELOW/MONTHS/TO, trustResetMonth) ausbauen: greift seit der Neubewertung im Sommer (S3-16) nicht mehr (0 je Liga und Saison) · S · C? — Schicht 11, vorher prüfen, ob S3-16 bleibt (E3.62) *(Claude)*
 
 - **T-15** Vergleich der Wirtschaft mit und ohne P-23 (Schalter P23.ON): Kontostände, Gehaltsrahmen, Nutzung des Rahmens und Ergebnis je Liga über viele Saisons · S? · A? — T-14 Schicht 6 (docs/t14-testkonzept.md) · bisher: Teil von T-14 Schicht 6/7 (Wunsch Matthias 16.12.2026): gleiche Welten einmal mit P23.ON und einmal ohne rechnen (Variante über die Stellschraube P23.ON), Unterschied in der Wirtschaft ausweisen; danach Schalter abbauen (A-56) *(Claude)*
+
+- **T-16** Claude spielt als Manager: Karrieren über die Befehlsliste, z. B. von Liga 3 in Liga 1, in zwei Rollen (normaler Manager, Experte), mit Tagebuch und Vergleich gegen die KI im selben Verein · M? · A? — T-14 Schicht 10 (docs/t14-testkonzept.md): Einzelheiten zu Beginn der Schicht mit Matthias klären, dann Probesaison in Liga 3; vor dem langen Endlauf *(Claude)*
 
 ## Konzepte
 
