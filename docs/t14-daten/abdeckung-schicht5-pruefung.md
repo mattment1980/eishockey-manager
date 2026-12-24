@@ -136,6 +136,7 @@ A21 aus Basispreisen ist vertretbar, misst aber die Forderung, nicht das bezahlt
 - **Complication:** Gegensätzliche Fehler heben sich auf. *Beispiel, nachgerechnet:* Spieler der Stärke 9–10 in einer Welt ×1,4, in der anderen ×0,6. Mittel 1,0, grün.
 - **Solution:** A) so lassen. B) Mittel im Band **und** mindestens 3 von 4 Welten im Band, sonst höchstens gelb; schlechteste Welt steht daneben. C) jede Welt muss passen.
 - **Recommendation: B**, für alle Verlaufs- und Trendzeilen (A7, A18 c, A20, K4, K35, K37 b). C würde bei vier Welten oft durch Zufall rot. *Nachteil:* etwas mehr Gelb.
+- **Entschieden (Matthias 24.12.2026): B.** Gilt für A7, A18 c, A20, K4, K35 und K37 b: grün nur, wenn der Mittelwert und mindestens 3 von 4 Welten im Band liegen, sonst höchstens gelb; die schlechteste Welt steht daneben.
 
 ### Entscheidung 4 – Welche Abgänge zählen beim Ersatz (A13)?
 - **Situation:** Ziel aus E5: 80 % binnen 6 Wochen ersetzt, sofern ein passender Vereinsloser da war.
