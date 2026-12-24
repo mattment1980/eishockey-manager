@@ -70,7 +70,9 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
 - **Es verstärkt sich selbst:** Der Rest geht aufs Konto, ein Drittel des Überschusses kommt im nächsten Jahr als Budget zurück. Ludwigshafen: Konto 3,5 → 9,1. Die anderen Töpfe sind gesättigt: 2036 bleiben von 11,4 Überschuss 10,2 ohne Verwendung.
 - **Mehr Ehrgeiz allein reicht dort nicht:** 25 Spieler der Stärke 13 kosten zum Basispreis 3,8, weniger als das Budget von Ludwigshafen.
 - **Zweite, kleinere Ursache:** In 44 von 140 Fällen sinkt das Ziel zwischen Saisonbilanz und September (15,5 vom Rest).
-- **Nebenbefund Preise** (bestätigt den Verdacht unten für diese Welt): Stärke 8 31 → 17 T€, Stärke 9 48 → 31, Stärke 10 78 → 63, Stärke 12 121 → 130.
+- **Nebenbefund Preise** (nur Verdacht, in dieser Welt überzeichnet): Stärke 8 31 → 17 T€, Stärke 9 48 → 31, Stärke 10 78 → 63, Stärke 12 121 → 130.
+  *Ursache:* Wer ohne Angebot geht, zählt als Abschluss bei −25 % (L5). Im Testsommer (Stand `ce3aa5e6`) waren das bei Stärke 8 bis 10 18 von 50 Abschlüssen, ab 12 keiner; die echten Abschlüsse lagen nur rund 2 % unter dem Basispreis.
+  *Warum überzeichnet:* Mit nur einer Liga greift der Nachschub nach Lücken (L4, `gapFillers` nur bei `multi`) nicht. Es kommen jedes Jahr fest 36 Neue mit Stärke um 9 dazu, und Schwächere können in keine tiefere Liga. Preise deshalb erst im Lauf mit drei Ligen beurteilen (A20, K3, K4).
 - *Offen, entscheidet Matthias:* was reiche Vereine mit dem Geld tun sollen, siehe Chat.
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
