@@ -75,7 +75,7 @@ export function deriveGuide(club: Club, x: { free: number; sportTask: boolean; s
 
 /**
  * Bietertyp (K-22 L41, Matthias): 0 nüchtern, 1 normal, 2 hitzig – aus der Risikofreude des Vorstands. Unter Druck (wenig Vertrauen) eine Stufe höher
- * (Panikkäufe), ab Eskalationsstufe 1 ist jeder nüchtern. Wie weit und wie oft er über „bis“ geht: `SLOT_PLAN.BID_OVER`, `BID_COUNT`.
+ * (Panikkäufe), ab Eskalationsstufe 1 ist jeder nüchtern. Welchen Anteil des Mehrwerts er bietet: `SLOT_PLAN.BID_SHARE` (L47).
  */
 export function bidderOf(club: Club): number {
   if ((club.lead?.stage ?? 0) >= 1 || club.finances.frozen) return 0;

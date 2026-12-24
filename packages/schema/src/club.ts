@@ -147,8 +147,6 @@ export const ClubPlanSchema = z.object({
   swaps: z.array(z.object({ out: z.string(), in: z.string().nullable() })).default([]),
   /** Freigabe der Vereinsführung für Abfindungen (K-22 L40): so viel darf die Kaderplanung für Austausche noch ausgeben */
   severance: z.number().default(0),
-  /** Spieler, für die der Verein über das „bis“ ihres Platzes gegangen ist (K-22 L41) */
-  over: z.array(z.string()).default([]),
   /** Planziel vom Saisonende – daran misst der Vorstand Ende August die Kaderplanung (K-22 L35) */
   announced: SeasonGoalSchema.optional(),
   /** nach dem Platzplan übrig (Mitte der Spannen), negativ = nur mit Plätzen unter der Mitte bezahlbar */

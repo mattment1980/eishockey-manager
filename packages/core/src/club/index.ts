@@ -30,5 +30,6 @@ export { aiGroundsClub, aiGroundsSummer } from './groundsAi.ts';
 export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase, coachSkill, leagueCoachSkill } from './coachChange.ts';
 export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRelease.ts';
 export { applyFrame, planClub, planClubs, replanSeason } from './clubPlan.ts';
+export { costElsewhere, maxBid } from './bid.ts';
 export { spendSurplus } from './surplus.ts';
 export { dynastyCost, dynastyReview, titlesOf } from './dynasty.ts';

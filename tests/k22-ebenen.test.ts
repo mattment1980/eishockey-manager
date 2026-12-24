@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
 import { offseasonDay } from '@ehm/data';
-import { AI_MONEY, CONFIG, bidderOf, contractCost, marketAdvance, addDays, posGroup } from '@ehm/core';
+import { AI_MONEY, bidderOf, contractCost, marketAdvance, addDays, posGroup } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('K-22 Bietertypen (L41)', () => {
@@ -14,9 +14,6 @@ describe('K-22 Bietertypen (L41)', () => {
       expect(bidderOf(set(c, 30, 1))).toBe(0);
     }
     expect(new Set(clubs.map((c) => bidderOf(set(c, 60)))).size).toBe(3);
-  });
-  it('höchstens so viele Spieler über „bis“, wie der Typ erlaubt', () => {
-    for (const c of aiSeason().clubs.filter((x) => x.plan)) expect(c.plan!.over.length).toBeLessThanOrEqual(Math.max(...CONFIG.SLOT_PLAN.BID_COUNT));
   });
 });
 

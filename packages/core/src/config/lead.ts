@@ -139,7 +139,7 @@ export const SQUAD = {
   PAY_FACTOR: [0, 0.5, 1] as number[], // × SALARY_MARKET.BID_MAX
   RAISES: [1, 2, 3] as number[],
   /** Absicherung: höchster Anteil eines Einzelvertrags am Rahmen je Stufe (fest · normal · flexibel) */
-  MAX_CONTRACT: [0.15, 0.12, 0.1] as number[],
+  MAX_CONTRACT: [0.2, 0.175, 0.15] as number[],
   /**
    * Vorplanung (E3.45 A): Anteil des geschätzten Rahmens der nächsten Saison, den die KI vor dem Sommer bindet, je Stufe der Absicherung
    * (fest · normal · flexibel); der Rest wird im Sommer mit dem echten Rahmen vergeben. 1 = kein Puffer. Spanne 0,75–1

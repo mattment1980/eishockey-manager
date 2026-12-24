@@ -92,9 +92,9 @@ export function startOf(w: World, clubId: string, forSeason: number, p: Player, 
   return forSeason > w.season && !p.contract ? { ...t, fromNext: now >= AI_MONEY.CUT_KEEP[g] } : t;
 }
 
-/** Eigenes offenes Angebot um `raise` € nachbessern, mit Meldung an einen mitbietenden Manager */
-export function raiseOffer(w0: World, club: Club, offerId: string, raise: number): World {
-  let w: World = { ...w0, market: { ...w0.market, offers: w0.market.offers.map((x) => (x.id === offerId ? { ...x, terms: { ...x.terms, salary: x.terms.salary + raise }, raises: x.raises + 1, date: w0.date } : x)) } };
+/** Eigenes offenes Angebot um `raise` € nachbessern (auf Wunsch mit neuer Laufzeit), mit Meldung an einen mitbietenden Manager */
+export function raiseOffer(w0: World, club: Club, offerId: string, raise: number, years?: number): World {
+  let w: World = { ...w0, market: { ...w0.market, offers: w0.market.offers.map((x) => (x.id === offerId ? { ...x, terms: { ...x.terms, salary: x.terms.salary + raise, ...(years ? { years } : {}) }, raises: x.raises + 1, date: w0.date } : x)) } };
   const p = playerIndex(w).get(w.market.offers.find((x) => x.id === offerId)!.playerId)!;
   const humanOffer = w.market.offers.find((x) => x.playerId === p.id && x.status === 'open' && isHuman(clubOf(w, x.clubId)));
   if (humanOffer) {

@@ -62,6 +62,12 @@ export function topPrice(world: World, q: number, g: 'F' | 'D' | 'G', imp = fals
   return round500(imp ? Math.max(local, priceAt(world.market.salaryPrices, q + SP.RANGE, familyKey(g, true, 'b')) ?? 0, abroadPrice(world, q + SP.RANGE)) : local);
 }
 
+/** Basispreis eines einheimischen Spielers im besten Alter bei Stärke `q` */
+export const localPrice = basePrice;
+
+/** Anteil eines einzelnen Platzes an der Mannschaftsstärke (Ergänzungsplätze und Ersatztorhüter 0) */
+export const slotShare = (line: string): number => (lineWeights()[line as PlanLine] ?? 0) / PLAN_SLOTS.filter((x) => x.line === line).length;
+
 /** Leere Plätze zur Mannschaftsstärke `strength` */
 export function emptySlots(world: World, club: Club, strength: number): PlanSlot[] {
   const q = lineTargets(strength, (club.dynasty ? DYNASTY.SPREAD[club.profile] : undefined) ?? SP.SPREAD[club.profile]);

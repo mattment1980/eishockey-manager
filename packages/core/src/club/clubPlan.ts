@@ -137,7 +137,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   return {
     season, phase, date: world.date, wish, goal: d.goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,
     frame: Math.round(d.m.players * (1 + d.m.perks) + d.m.money.staffCore + d.m.money.staffExtra),
-    slots: d.slots, swaps: phase === 2 ? d.out.map((p) => ({ out: p.id, in: null })) : [], severance: 0, over: [], spare: Math.round(d.m.players - d.extra - slotCost(d.slots, 'mid')),
+    slots: d.slots, swaps: phase === 2 ? d.out.map((p) => ({ out: p.id, in: null })) : [], severance: 0, spare: Math.round(d.m.players - d.extra - slotCost(d.slots, 'mid')),
   };
 }
 
@@ -159,7 +159,7 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
     const announced = old?.announced ?? (announce ? plan.goal : undefined);
     const swaps = [...running, ...plan.swaps.filter((s) => !running.some((r) => r.out === s.out))];
     const invest = old?.invest;
-    let full: ClubPlan = { ...plan, swaps, severance: feesOf(world, swaps), over: old?.over ?? [], ...(invest ? { invest } : {}), ...(announced ? { announced } : {}) };
+    let full: ClubPlan = { ...plan, swaps, severance: feesOf(world, swaps), ...(invest ? { invest } : {}), ...(announced ? { announced } : {}) };
     // Maximum aus dem Geld (L45): im Oktober mit dem Kaderanteil, ab August mit allem, was da ist; nach der Saison teilt erst `spendSurplus` auf
     if (c.controller.type === 'ai' && !(c.lead?.stage ?? 0) && full.spare > 0 && (phase !== 2 || invest)) {
       full = liftPlan(world, c.id, full, full.players - full.spare * (1 - (phase === 1 ? squadShare(c, full) : 1)));
