@@ -53,7 +53,7 @@ Bitte als L28 und L29 in den Leitfaden übernehmen.
 - **Zu Fund 5 (ändert L21):** Der Mäzen springt ein, wenn das Saisonziel um zwei oder mehr Stufen sinken oder auf Klassenerhalt fallen würde. Er zahlt dann so viel, dass es nur **eine Stufe unter dem ursprünglichen Ziel** (Wunschziel) liegt.
   *Beispiele:* Wunsch Titel, Geld nur für Pre-Playoffs → er zahlt bis zum Halbfinale. Wunsch Halbfinale, Geld nur für Klassenerhalt → bis zum Viertelfinale. Sinkt das Ziel nur um eine Stufe, etwa von Halbfinale auf Viertelfinale, zahlt er nichts.
   *Beim Bau beachten:* erst nach Fund 1 bauen, sonst löst der Zielabsturz die Zahlung aus. L24 und der Höchstbetrag bleiben.
-  *Noch offen (Matthias):* a) Wunsch Pre-Playoffs, Geld nur für Klassenerhalt: Eine Stufe unter dem Wunsch ist schon der Klassenerhalt. Vorschlag Prüf-Chat: Hier zahlt er bis zu den Pre-Playoffs. b) Reicht sein Höchstbetrag nicht ganz: Vorschlag, er zahlt für so viele Stufen, wie es reicht, sonst nichts.
+  *Sonderfälle (entschieden):* a) Wunsch Pre-Playoffs, Geld nur für Klassenerhalt: Er zahlt bis zu den Pre-Playoffs. b) Er zahlt nur, was er kann: Reicht sein Höchstbetrag nicht ganz, zahlt er für so viele Stufen, wie es reicht; reicht es für keine, zahlt er nichts.
 
 ## Verdacht (nicht belegt)
 
