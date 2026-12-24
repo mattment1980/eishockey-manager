@@ -17,6 +17,7 @@ import { contractCost, group } from '../base/index.ts';
 import { marketNews, refreshLineup } from '../market/index.ts';
 import { probe } from '../base/index.ts';
 import { payrollOf } from '../finance/index.ts';
+import { noteLeaver } from '../lead/index.ts';
 
 /** Restliche Monate des laufenden Vertrags (Gehalt wird monatlich gezahlt, Vertragsjahr August–Juli) */
 export function monthsLeft(world: World, p: Player): number {
@@ -38,7 +39,7 @@ export function releasePlayer(world: World, clubId: string, playerId: string, sh
   const p = world.players.find((x) => x.id === playerId);
   if (!p || !contractedTo(p, clubId)) return world;
   const fee = Math.round(releaseFee(world, p) * share);
-  let w = bookExpense(world, clubId, 'salaries', fee, 'release');
+  let w = bookExpense(noteLeaver(world, clubId, p), clubId, 'salaries', fee, 'release');
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
   return refreshLineup(w, clubId);
 }

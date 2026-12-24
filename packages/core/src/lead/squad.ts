@@ -15,7 +15,7 @@ import type { Club, Player, World } from '@ehm/schema';
 import { planningStart } from '../market/index.ts';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
-import { hash01, addDays, daysBetween, k22Market, k22Plan } from '../base/index.ts';
+import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, k22Market, k22Plan, playerIndex, updateClub } from '../base/index.ts';
 import { stance } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import { DYNASTY } from '../config/k22.ts';
@@ -143,3 +143,30 @@ export function longOut(world: World, roster: Player[], group: (p: Player) => 'F
 /** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) */
 export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - club.lead.lower) : 0);
 
+// ── Abgänge in der Saison (K-22 L57) ───────────────────────────────────────
+
+/** Stammspieler einer Gruppe: die Stärksten nach `SQUAD.REQUEST_STARTERS` */
+export const starters = (world: World, clubId: string, g: 'F' | 'D' | 'G'): Player[] =>
+  world.players.filter((p) => contractedTo(p, clubId) && !p.loan && group(p.position) === g).sort((a, b) => overall(b) - overall(a)).slice(0, SQUAD.REQUEST_STARTERS[g]);
+
+/** Abgang eines Stammspielers festhalten; vor dem Ende seines Vertrags aufrufen */
+export function noteLeaver(world: World, clubId: string, p: Player): World {
+  const g = group(p.position), comp = compOf(world, clubId);
+  if (!comp || comp.finished || !p.contract || !starters(world, clubId, g).some((x) => x.id === p.id)) return world;
+  const x = { date: world.date, group: g, q: overall(p), cost: contractCost(p.contract) };
+  return updateClub(world, clubId, (c) => (c.lead ? { ...c, lead: { ...c.lead, left: [...(c.lead.left ?? []), x] } } : c));
+}
+
+/** Abgänge, die noch keinen Ersatz haben: Jede Verpflichtung der Gruppe seit dem Abgang zählt für einen */
+export function openLeavers(world: World, club: Club): NonNullable<NonNullable<Club['lead']>['left']> {
+  const left = club.lead?.left ?? [];
+  if (!left.length) return [];
+  const idx = playerIndex(world);
+  const signed = world.market.offers.filter((o) => o.clubId === club.id && o.forSeason === world.season && (o.status === 'accepted' || o.status === 'open'))
+    .map((o) => ({ date: o.date, g: group(idx.get(o.playerId)?.position ?? 'C') }));
+  return left.filter((x) => {
+    const k = signed.findIndex((s) => s.g === x.group && s.date >= x.date);
+    if (k >= 0) signed.splice(k, 1);
+    return k < 0;
+  });
+}

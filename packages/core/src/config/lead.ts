@@ -166,6 +166,8 @@ export const SQUAD = {
   REQUEST_REACH: 2, REQUEST_MARGIN: 1.5,
   /** Antrag „Ersatz“: Stammspieler (Top-N der Gruppe nach Stärke) fällt mindestens so viele Tage aus */
   REQUEST_STARTERS: { F: 9, D: 4, G: 1 } as Record<'F' | 'D' | 'G', number>, REQUEST_OUT_DAYS: 30,
+  /** Ersatz für einen Abgang in der Saison (K-22 L57): höchstens so viele Anzeige-Punkte schwächer, so viele Anfragen je Woche. Spanne 1–2,5 / 1–5 */
+  REPLACE_WITHIN: 1.5, REPLACE_TRIES: 3,
   /** Eiszeit für Junge (E28): Vorsprung bei der Aufstellung für Spieler bis YOUNG_AGE je Stufe des Zeithorizonts (Auswahlwert-Punkte) */
   YOUNG_AGE: 22, YOUNG_BONUS: [0, 4, 10] as number[],
 };

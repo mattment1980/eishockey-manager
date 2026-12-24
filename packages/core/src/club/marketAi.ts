@@ -34,6 +34,7 @@ import { loanSalaryShare } from '../base/index.ts';
 import { k22Market, k22Plan, k22Prices, probe } from '../base/index.ts';
 import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
 import { planPoints } from './clubPlan.ts';
+import { replaceLeavers } from './leavers.ts';
 import { spendLate } from './surplus.ts';
 import { finalBids, planRound } from './planMarket.ts';
 import { settleSwaps } from './endContract.ts';
@@ -103,6 +104,7 @@ function aiRound(world: World): World {
         // Anträge der laufenden Saison (E1) laufen neben der Planung weiter: Ersatz bei langem Ausfall, sportliche Chance (L39)
         const comp = compOf(w, club.id)!;
         if (!k22Market() || comp.finished || w.date > comp.transferDeadline) continue;
+        w = replaceLeavers(w, club.id);
         forSeason = season;
       }
     }

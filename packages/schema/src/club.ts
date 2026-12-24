@@ -204,6 +204,8 @@ export const ClubLeadSchema = z.object({
   approved: z.number().default(0),
   /** neu gegründeter Verein: Startpolster in Höhe des eigenen Korridors bei der ersten Planung (E30) */
   newcomer: z.boolean().default(false),
+  /** Stammspieler, die in dieser Saison mitten in der Spielzeit gegangen sind (K-22 L57): Tag, Gruppe, Stärke, Jahreskosten; neu mit jeder Saison */
+  left: z.array(z.object({ date: z.string(), group: z.enum(['F', 'D', 'G']), q: z.number(), cost: z.number() })).optional(),
 });
 export type ClubLead = z.infer<typeof ClubLeadSchema>;
 
