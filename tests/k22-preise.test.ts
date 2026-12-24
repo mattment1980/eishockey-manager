@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Player, World } from '@ehm/schema';
 import { BANDS, CONFIG, FAMILIES, abroadYear, ageOn, dealSignal, dealValue, marketPrice, marketSalary, nextPrices, overall, priceAt, recordDeal, salaryMarketMonth, segKey, standardTerms, familyOf } from '@ehm/core';
-import { seasonTransition } from '@ehm/data';
+import { LAB, seasonTransition } from '@ehm/data';
 import { human60, startWorld } from './fixtures.ts';
 
 const fam = 'F:i:b';
@@ -122,5 +122,34 @@ describe('K-22 Markt reguliert sich über Abgänge', () => {
     expect(fresh(now)).toBeLessThan(fresh(old));
     expect(fresh(low)).toBeLessThan(fresh(now));
     for (const c of low.clubs.filter((x) => x.matchplan)) expect(low.players.filter((p) => p.contract?.clubId === c.id).length, c.name).toBeGreaterThanOrEqual(23);
+  });
+});
+
+describe('Messfühler Preisverlauf (K53)', () => {
+  it('hält jeden Monat genau einmal fest, zählt Abschlüsse einmal und lässt Marktabgänge weg', () => {
+    let w = startWorld(2026, { singleLeague: true });
+    const c = LAB.marketCollector();
+    c.step(w); c.start(w);
+    const m0 = w.market.priceMonth!;
+    const next = (m: string, k: number) => { const t = Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1 + k; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`; };
+    const deal = { m: m0, g: 'F', q: 11.2, f: 'F:i:b', v: 100_000 } as World['market']['recentDeals'][number];
+    w = { ...w, market: { ...w.market, recentDeals: [deal, { ...deal, v: 140_000 }, { ...deal, v: 50_000, x: true }] } };
+    c.step(w); // gleicher Monat: nichts Neues
+    for (const k of [1, 2]) w = { ...w, market: { ...w.market, priceMonth: next(m0, k), salaryPrices: Object.fromEntries(Object.entries(w.market.salaryPrices).map(([s, v]) => [s, v * 1.1])) } }, c.step(w);
+    const got = c.take();
+    expect(got.months.map((x) => x.m)).toEqual([m0, next(m0, 1), next(m0, 2)]);
+    expect(got.deals).toEqual([{ m: m0, f: 'F:i:b', q: 11, n: 2, sum: 240_000 }]);
+    expect(Object.values(got.budget)[0]).toBeGreaterThan(0);
+    expect(c.take().months).toEqual([]);
+
+    const run = { data: [{ season: w.season, market: got }] } as unknown as Parameters<typeof LAB.priceCurves>[0][number];
+    const curves = LAB.priceCurves([run, run])!;
+    const i11 = LAB.PRICE_POINTS.indexOf(11);
+    expect(LAB.indexed(curves.base['F:i:b'][i11])[2]).toBeCloseTo(121, 0);
+    expect(curves.paid[i11]).toEqual([120_000, null, null]);
+    expect(curves.paidN[i11][0]).toBe(4);
+    // Startpreise steigen mit der Stärke
+    const first = curves.base['F:i:b'].map((s) => s[0]!);
+    expect([...first].sort((a, b) => a - b)).toEqual(first);
   });
 });

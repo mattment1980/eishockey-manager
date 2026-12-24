@@ -17,6 +17,7 @@ import { groundsStats } from './grounds.ts';
 import { statCollector } from './stats.ts';
 import { stateCollector } from './state.ts';
 import { leagueCollector } from './league.ts';
+import { marketCollector } from './k22.ts';
 import { detailCollector, type DetailSeason } from './detail.ts';
 import { simulateMatch, strengthRanking } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
@@ -58,12 +59,16 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
   const out = { mode: 'basis', seed, seasons, strategies: {}, names: {} as Record<string, string>, data: [] as unknown[] };
   for (const c of w.clubs) out.names[c.id] = c.name;
   const t0 = Date.now();
+  // T-14 Schicht 5: Preisverlauf auf Monatsscheiben (nur Messung)
+  const market = marketCollector();
+  market.step(w);
 
   for (let s = 0; s < seasons; s++) {
     const seasonNo = w.season;
     // Neulinge aus der Regionalliga kommen erst mit dem Saisonwechsel dazu – Namen je Saison nachtragen (B-25)
     for (const c of w.clubs) out.names[c.id] ??= c.name;
     opts.onSeasonStart?.(w, seasonNo);
+    market.start(w);
     // T-10 0.7: Dauerprüfungen zum Saisonstart (Kader, Aufstellung, Verträge stehen), Protokoll der Saison beginnt
     const t10Checks = t10 ? invariants(w, `Saisonstart ${seasonNo}`) : [];
     if (t10) probeStart();
@@ -169,6 +174,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       liga.day(before, r.world);
       detail?.day(r.world);
       w = r.world;
+      market.step(w);
       // P-06: Transfersperre (Konto unter der Kreditlinie) – Stichprobe am Monatsersten
       if (w.date.endsWith('-01')) for (const c of w.clubs) if (c.matchplan && c.finances.frozen) frozenIds.add(c.id);
     }
@@ -284,6 +290,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     {
       while (offseasonPhase(w) !== null) {
         w = enforcePolicies(advanceOffseason(w));
+        market.step(w);
         // T-14 S4 (E4.10): Vertrauen nach der Saisonbilanz – darunter liegt das Ultimatum
         if (w.offseason && OFFSEASON_PHASES[w.offseason.phase]?.id === 'review') for (const c of clubsOut as { id: string; trustAfter?: number }[]) c.trustAfter ??= clubOf(w, c.id)?.boardConfidence;
         restr = Math.max(restr, w.clubs.filter((c) => c.finances.restructuring).length);
@@ -350,7 +357,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const outside = Object.entries(t10Out.money).filter(([, m]) => Math.abs(m._ausserhalb ?? 0) > 100 * (m._vereine ?? 1)).map(([lv, m]) => `Liga ${lv}: ${Math.round(m._ausserhalb)} €`);
       if (outside.length) t10Out.checks.push(`Saison ${seasonNo}: Kontostand ohne Buchung verändert (${outside.join(', ')})`);
     }
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
+    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
     if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1, attendance);
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }

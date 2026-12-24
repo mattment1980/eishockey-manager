@@ -13,4 +13,5 @@ export * from './stats.ts';
 export * from './state.ts';
 export * from './measures.ts';
 export * from './league.ts';
+export * from './k22.ts';
 export * from './detail.ts';

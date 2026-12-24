@@ -29,7 +29,8 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { LAB } from '@ehm/data';
 import { checkOverrides, compare, lines, order, TARGETS, type Compared, type Job, type JobResult, type Line, type Overrides } from '@ehm/sim';
-import { chart, writeReport } from './simlab-html.ts';
+import { chart, writeExtra, writeReport } from './simlab-html.ts';
+import { priceReport } from './simlab-k22.ts';
 import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
 // Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
@@ -205,6 +206,11 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
 {
   const l = LAB.leagueReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
   if (l) { writeFileSync(join(outDir, 'schicht4.md'), l.md); console.log(`\nSchicht 4: Saison und Liga in sim-ergebnisse/${name}/schicht4.md`); }
+}
+// T-14 Schicht 5: Preisverlauf je Stärkepunkt auf Monatsscheiben
+{
+  const k = priceReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
+  if (k) { writeExtra(name, 'k22', k.md); writeFileSync(join(outDir, 'k22-preise.csv'), k.csv); console.log(`\nSchicht 5: Preiskurven in sim-ergebnisse/${name}/k22.html`); }
 }
 // P-23: Vereinsgelände (nur mit Schalter P23.ON)
 {

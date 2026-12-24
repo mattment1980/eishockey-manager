@@ -70,7 +70,9 @@ function lines(c: Extract<Chart, { type: 'lines' }>): string {
   const n = c.x.length;
   const X = (i: number) => L + (n <= 1 ? 0.5 : i / (n - 1)) * (W - L - R), Y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const grid = niceTicks(lo, hi).map((v) => `<line class="${v === 0 ? 'zero' : 'grid'}" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${num(v, d)}</text>`).join('');
-  const every = Math.max(1, Math.ceil(n / 15));
+  // Monate über mehrere Jahre: eine Marke je Jahr; sonst so viele, wie nebeneinander passen
+  const wide = Math.max(...c.x.map((x) => x.length)) * 7 + 8;
+  const every = n > 24 && /^\d{4}-\d\d$/.test(c.x[0]) ? 12 : Math.max(1, Math.ceil(n / Math.min(15, Math.floor((W - L - R) / wide))));
   const xt = c.x.map((x, i) => (i % every ? '' : `<text class="tick" x="${X(i)}" y="${H - 10}" text-anchor="middle">${esc(x)}</text>`)).join('');
   const paths = c.series.map((s, k) => {
     let p = '', pen = false;
@@ -222,6 +224,13 @@ export function writeReport(name: string, kind: string, md: string[], info: { co
   writeFileSync(join(dir, 'meta.json'), JSON.stringify(meta));
   writeIndex();
   return join('sim-ergebnisse', name, 'dashboard.html');
+}
+
+/** Zusätzlicher Bericht neben dem Hauptbericht: `<file>.md` und `<file>.html` mit Diagrammen */
+export function writeExtra(name: string, file: string, md: string[]): void {
+  const dir = join(ROOT, 'sim-ergebnisse', name);
+  writeFileSync(join(dir, `${file}.md`), md.join('\n') + '\n');
+  writeFileSync(join(dir, `${file}.html`), page((md.find((l) => l.startsWith('# ')) ?? `# ${file}`).slice(2), mdToHtml(md), '<nav><a href="dashboard.html">← Hauptbericht</a></nav>'));
 }
 
 /** Übersicht aller Läufe mit `meta.json`, neueste zuerst */
