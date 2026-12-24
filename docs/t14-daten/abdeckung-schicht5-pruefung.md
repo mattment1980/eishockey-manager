@@ -122,6 +122,7 @@ A21 aus Basispreisen ist vertretbar, misst aber die Forderung, nicht das bezahlt
 - **Complication:** Umgebuchtes Geld verschwindet aus dem Budget, die Quote wird von selbst grün (Fund 4). Die Umbuchung ist aber teils gewollt (L44: „Build“ gibt nur 30 % in den Kader).
 - **Solution:** A) so lassen. B) am Budget vor der Umbuchung messen; dann wird auch gewollter Ausbau rot. C) A1 so lassen und eine Zeile ergänzen: Welcher Anteil des Kadergelds der vier Reichsten landet mangels Spielern anderswo oder auf dem Konto? Im ersten Lauf ohne Grenze, immer melden.
 - **Recommendation: C.** Zeigt den Geldstau, ohne gewollten Ausbau zu bestrafen. *Nachteil:* eine Zeile mehr, Grenze erst nach S5-L1.
+- **Entschieden (Matthias 24.12.2026): C.** A1 bleibt. Neue Zeile: Kadergeld der vier Reichsten je Liga und Saison, das mangels Spielern in Halle, Nachwuchs, Reisen, Prestige oder auf dem Konto landet, in % des Kadergelds. Gewollte Anteile nach L44 zählen nicht mit. Im ersten Lauf ohne Grenze, immer melden.
 
 ### Entscheidung 2 – Dürfen Geld und Gehälter der ganzen Liga wachsen?
 - **Situation:** E7 prüft Preise nur im Verhältnis zum Budget, E1 alles in % vom Umsatz.
