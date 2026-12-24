@@ -319,7 +319,7 @@ Dazu C11 korrigieren. Fingerabdruck des Spiels muss gleich bleiben.
 Dauer hergeleitet aus S4-L2 (88 Welt-Saisons auf 8 Kernen in 57 Minuten, gut 5 Minuten je Welt-Saison und Kern). **Simuliert wird immer auf dem Laptop** (Matthias 24.12.2026, Vorgehen `laptop-rechnen.md` im Claude-Projekt). Laufbudget: diese drei, jeder weitere Lauf nur nach Rückfrage.
 **S5-L1 urteilt nicht über Bänder:** Fünf Saisons einer Welt sind dafür zu wenig. Er sucht nur Fehler und Abstürze.
 
-**Vor S5-L1:** Fingerabdruck vorher/nachher und Matthias' Ja. DEL-Bänder, Gegenprüfung und Bänder in `lab/analyse.ts` liegen vor.
+**Vor S5-L1:** Matthias' Ja (Fingerabdruck nach dem Labor-Umbau gleich, 25.12.2026). DEL-Bänder, Gegenprüfung und Bänder in `lab/analyse.ts` liegen vor.
 
 **Nicht geprüft in S5-L1:** Strategie-Lauf (A32), Budget +15 % (A6), Torhüter je € (A21), Staff-Markt (A38, A39), Manager-Verein (K24), alles mit Band über zehn Saisons.
 
