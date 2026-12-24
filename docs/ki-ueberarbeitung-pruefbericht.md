@@ -50,10 +50,10 @@ Bitte als L28 und L29 in den Leitfaden übernehmen.
 
 - **Zu Fund 4 (ergänzt L25):** Die KI hebt einen Vertrag erst auf, wenn der Ersatz fest zugesagt hat.
   *Beim Bau beachten:* Die Abfindung muss schon beim Gebot zurückgelegt sein, sonst hat der Verein am Ende beide Spieler.
-- **Zu Fund 5 (ändert L21):** Der Mäzen springt ein, wenn das Saisonziel um zwei Stufen sinken oder auf Klassenerhalt fallen würde. Er zahlt dann so viel, dass es eine Stufe höher liegt.
-  *Beispiele:* Wunsch Halbfinale, Geld nur für Pre-Playoffs → er zahlt bis zum Viertelfinale. Wunsch Pre-Playoffs, Geld nur für Klassenerhalt → er zahlt bis zu den Pre-Playoffs. Sinkt das Ziel nur von Halbfinale auf Viertelfinale, zahlt er nichts.
+- **Zu Fund 5 (ändert L21):** Der Mäzen springt ein, wenn das Saisonziel um zwei oder mehr Stufen sinken oder auf Klassenerhalt fallen würde. Er zahlt dann so viel, dass es nur **eine Stufe unter dem ursprünglichen Ziel** (Wunschziel) liegt.
+  *Beispiele:* Wunsch Titel, Geld nur für Pre-Playoffs → er zahlt bis zum Halbfinale. Wunsch Halbfinale, Geld nur für Klassenerhalt → bis zum Viertelfinale. Sinkt das Ziel nur um eine Stufe, etwa von Halbfinale auf Viertelfinale, zahlt er nichts.
   *Beim Bau beachten:* erst nach Fund 1 bauen, sonst löst der Zielabsturz die Zahlung aus. L24 und der Höchstbetrag bleiben.
-  *Noch offen:* Was gilt, wenn sein Höchstbetrag nicht für eine ganze Stufe reicht? Vorschlag Prüf-Chat: Dann zahlt er nichts.
+  *Noch offen (Matthias):* a) Wunsch Pre-Playoffs, Geld nur für Klassenerhalt: Eine Stufe unter dem Wunsch ist schon der Klassenerhalt. Vorschlag Prüf-Chat: Hier zahlt er bis zu den Pre-Playoffs. b) Reicht sein Höchstbetrag nicht ganz: Vorschlag, er zahlt für so viele Stufen, wie es reicht, sonst nichts.
 
 ## Verdacht (nicht belegt)
 
