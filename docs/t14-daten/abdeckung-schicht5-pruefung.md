@@ -143,6 +143,7 @@ A21 aus Basispreisen ist vertretbar, misst aber die Forderung, nicht das bezahlt
 - **Complication:** „Kein Versuch“ zählt als nicht ersetzt. Darin stecken Fälle, in denen der Verein gar nicht darf: nach dem Wechselschluss (15. Januar) oder in einer Sparstufe (L57).
 - **Solution:** A) alle zählen. B) beide Gruppen aus der Quote nehmen und getrennt zeigen. C) nur die nach dem Wechselschluss herausnehmen, Sparstufe getrennt zeigen, aber mitzählen.
 - **Recommendation: B.** Die Quote misst dann, ob die Regel funktioniert. *Nachteil:* Viele Fälle in Sparstufe sieht man nur an der zweiten Zahl.
+- **Entschieden (Matthias 24.12.2026): B.** Aus der Quote fallen Abgänge nach dem Wechselschluss und Abgänge bei Vereinen, die nach L57 keinen Ersatz holen dürfen (Sparstufe, Sanierung). Beide Gruppen stehen getrennt mit Fallzahl daneben. Ziel für den Rest bleibt 80 % (E5).
 
 ### Entscheidung 5 – Welche Zeile urteilt über Preise, A20 oder K51?
 - **Situation:** K51 erlaubt Abschlüsse im Mittel von 0,95 bis 1,05 des Basispreises. A20 erlaubt höchstens 1,25 gegen das Budget.
