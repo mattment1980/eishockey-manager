@@ -39,7 +39,7 @@ In allen drei Startwelten zahlen je zehn Mäzene zusammen 0 von möglichen 7,5. 
 - *Entschieden:* Der Mäzen springt ein, wenn das Ziel deutlich sinkt (siehe unten).
 
 **6. Favoriten verlieren im Schnitt Sponsorengeld, auch wenn sie normal spielen** (klein, L22) – `board/board.ts`, `goalDiff`
-Titelziel heißt Rang 1 bis 2, erreicht ist es erst im Finale. Mit den Chancen aus `FINE` liegt ein Titelkandidat im Mittel 0,8 Stufen unter Ziel (−3,6 % Sponsoren), ein Halbfinal-Kandidat 0,6 (−2,5 %). Das bremst reiche Vereine verdeckt. **Offen: Matthias entscheidet, ob das so gewollt ist.**
+Titelziel heißt Rang 1 bis 2, erreicht ist es erst im Finale. Mit den Chancen aus `FINE` liegt ein Titelkandidat im Mittel 0,8 Stufen unter Ziel (−3,6 % Sponsoren), ein Halbfinal-Kandidat 0,6 (−2,5 %). Das bremst reiche Vereine verdeckt. *Entschieden:* bleibt so (siehe unten).
 
 **7. Kleinere Punkte**
 - Fehlende Stärke landet auf den letzten freien Plätzen: Crimmitschau (Liga 2, Klassenerhalt) sucht für die 4. Reihe Stärke 12,7 ab 186 T€, darf je Spieler aber höchstens 80 T€ zahlen (`balanceSlots`; selten, 24 von 1.358 offenen Plätzen).
@@ -49,7 +49,7 @@ Titelziel heißt Rang 1 bis 2, erreicht ist es erst im Finale. Mit den Chancen a
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
-Bitte als L28 und L29 in den Leitfaden übernehmen.
+Bitte als L28 bis L30 in den Leitfaden übernehmen.
 
 - **Zu Fund 4 (ergänzt L25):** Die KI hebt einen Vertrag erst auf, wenn der Ersatz fest zugesagt hat.
   *Beim Bau beachten:* Die Abfindung muss schon beim Gebot zurückgelegt sein, sonst hat der Verein am Ende beide Spieler.
@@ -57,6 +57,8 @@ Bitte als L28 und L29 in den Leitfaden übernehmen.
   *Beispiele:* Wunsch Titel, Geld nur für Pre-Playoffs → er zahlt bis zum Halbfinale. Wunsch Halbfinale, Geld nur für Klassenerhalt → bis zum Viertelfinale. Sinkt das Ziel nur um eine Stufe, etwa von Halbfinale auf Viertelfinale, zahlt er nichts.
   *Beim Bau beachten:* erst nach Fund 1 bauen, sonst löst der Zielabsturz die Zahlung aus. L24 und der Höchstbetrag bleiben.
   *Sonderfälle (entschieden):* a) Wunsch Pre-Playoffs, Geld nur für Klassenerhalt: Er zahlt bis zu den Pre-Playoffs. b) Er zahlt nur, was er kann: Reicht sein Höchstbetrag nicht ganz, zahlt er für so viele Stufen, wie es reicht; reicht es für keine, zahlt er nichts.
+
+- **Zu Fund 6 (bestätigt L22):** Die Regel bleibt, wie sie ist. Dass Favoriten im Schnitt etwas Sponsorengeld verlieren (Titelziel rund −3,6 %, Halbfinale rund −2,5 %), ist gewollt und bremst die Schere oben (L15). Kein Umbau, nur im Leitfaden als bewusste Folge festhalten; im Lauf mit K15 messen.
 
 ## Verdacht (nicht belegt)
 
@@ -78,4 +80,4 @@ Ganze Saisons und Langzeitwirkung, Auf- und Abstieg im Ablauf, Oberfläche im Br
 
 ## Empfohlene Reihenfolge
 
-1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 6 mit Matthias klären. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
+1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 6 nur im Leitfaden festhalten. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
