@@ -74,7 +74,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | A33 | Vereinslose junge Deutsche (O-47) | `KEEP_*`, `LEAVE_AGE`, A24 | Stärke 9 bis unter 11 je Welt | ≤ 2 | Design | 3,1 | B |
 | A34 | Übernahme und Erstverhandlungsrecht | `KEEP_YEAR_GAIN`, `KEEP_POINT_EURO`, `KEEP_MAX`, `FIRST_TALK_UNTIL` | Eigengewächse im letzten Jahr, die bleiben | ohne Ziel (V) | ohne Ziel (V) | 32 / 21 / 16 % | B |
 | A35 | Ausbildungsentschädigung | `FEE_*` | Zahlungen je Liga; Ertrag gegen Kosten der Akademie | ohne Ziel (V); Ertrag → Schicht 6 | ohne Ziel (V) | 142 / 52 / 47 T€; Ertrag 0,69 / 0,53 / 0,12 | B |
-| A36 | Kooperation und Förderlizenz | `COOP_*` | Förderspieler, Rückrufe, gebrochene Zusagen | ohne Ziel (V); **A-46: E11** | ohne Ziel (V) | 5,0 / 0,7 geschickt je Saison; Rückrufe 52 % | B |
+| A36 | Kooperation und Förderlizenz | `COOP_*` | Förderspieler, Rückrufe, gebrochene Zusagen | ohne Ziel (V); A-46 nach dem Lauf (E11) | ohne Ziel (V) | 5,0 / 0,7 geschickt je Saison; Rückrufe 52 % | B |
 
 ### A-VI Staff-Markt
 
@@ -269,7 +269,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E8 | **Torhüter – entschieden (Matthias 24.12.2026, Variante A).** Höchstens 1,5-mal so viel Wirkung je € wie Feldspieler, geprüft ab Saison 3. Startpreise bleiben; der Markt soll es über die Gebote nach Mehrwert (L47) selbst richten. Bleibt die Zeile rot: Startpreise der Torhüter anheben | A21 |
 | E9 | **Spieler ohne Verein und Wechsel nach unten – entschieden (Matthias 24.12.2026).** Wer ohne Verein in der Liste steht, spielt erzählerisch im Ausland und ist wechselwillig. Deshalb keine Grenze für Vereinslose ab Stärke 11, nur messen (läuft die Liste über die Jahre voll oder leer?). Wechsel in tiefere Ligen: höchstens 1 Spieler ab Stärke 12,5 unter 30 je Welt und Sommer. Texte: A-88, Entwicklung im Ausland: I-73 | A24, A27 |
 | E10 | **Kleinere Punkte aus Abschnitt A – entschieden (Matthias 24.12.2026, Variante A).** Vier Grenzen: „Budget“ ist nicht der häufigste Ablehnungsgrund (A11); kein Grund entscheidet über 60 % der Zusagen (A26); höchstens 5 % der U23-Pflichtplätze mit Platzhaltern (A30); Geheimtipps der Berater im Mittel nicht besser als der Markt (A40). **Das Ergebnis dieser vier wird Matthias nach dem Lauf immer gemeldet, auch wenn es grün ist.** Der Rest ohne Ziel, nur beobachten; Hinweis, wenn junge Deutsche über 130 % verdienen (A22) | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
-| E11 | Förderspieler zählen bei beiden Vereinen (A-46)? | A36, B12 |
+| E11 | **Förderspieler – entschieden (Matthias 24.12.2026, Variante A).** Statistik bei beiden Vereinen, im Profil und in der Kaderliste getrennt gezeigt; das Saisongespräch rechnet mit allen Spielen. Eiszeit und Saisonnote zählen den Partner schon heute, Auszeichnungen bleiben je Liga. Umbau nach dem ersten Lauf (A-46), kein Einfluss auf die Bänder | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
 | E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K52 |
 
