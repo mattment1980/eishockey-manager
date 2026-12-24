@@ -2,7 +2,7 @@
 
 Fassung 1 (23.12.2026) beschrieb das Spiel vor der KI-Überarbeitung. Diese Fassung ist an K-22 angepasst (Zweig `k22-ki`, Entscheidungen L1–L29 in
 `docs/ki-ueberarbeitung-leitfaden.md`), aus dem Code gelesen, **noch nichts gerechnet**. Alle Bänder mit „Vorschlag“ entscheidet Matthias (Abschnitt E),
-DEL-Bänder folgen aus der Recherche (`kader-markt-del.md`), danach Gegenprüfung durch einen zweiten Chat („Was fehlt?“).
+DEL-Zahlen für Liga 1: `kader-markt-del.md` (24.12.2026), danach Gegenprüfung durch einen zweiten Chat („Was fehlt?“).
 
 **Was sich gegenüber Fassung 1 ändert:** neuer Abschnitt K (26 Zeilen für die neuen Regeln) · A1, A4, A8–A11, A13, A20, A24, A25 umgeschrieben · A9 entfällt ·
 C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
