@@ -8,7 +8,7 @@ const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, club
 
 describe('K-22 Mäzen nach Bedarf (L21)', () => {
   const w = startWorld(2026);
-  const c = w.clubs.find((x) => x.profile === 'patron' && x.matchplan && levelOfClub(w, x.id) === 1 && x.backer.grant > 1_000_000)!;
+  const c = w.clubs.find((x) => x.profile === 'patron' && x.matchplan && levelOfClub(w, x.id) === 1 && planClub(set(w, x.id, (y) => ({ ...y, finances: { ...y.finances, balance: -8_000_000, ledger: [] } })), x.id, 3, w.season).money.backer > 0)!;
   const withMoney = (balance: number) => set(w, c.id, (x) => ({ ...x, finances: { ...x.finances, balance, ledger: [] } }));
 
   it('volles Konto: kein Zuschuss, und auf Bitten auch nichts', () => {
@@ -17,9 +17,17 @@ describe('K-22 Mäzen nach Bedarf (L21)', () => {
     expect(backerOptions(rich, rich.clubs.find((x) => x.id === c.id)!).find((o) => o.action === 'patron')!.available).toBe(false);
   });
   it('je voller das Konto, desto weniger – nie mehr als sein Höchstbetrag', () => {
-    const g = [0, 2_000_000, 4_000_000, 8_000_000].map((b) => planClub(withMoney(b), c.id, 3, w.season).money.backer);
+    const g = [-8_000_000, -4_000_000, 0, 8_000_000].map((b) => planClub(withMoney(b), c.id, 3, w.season).money.backer);
     expect(g).toEqual([...g].sort((a, b) => b - a));
     expect(g[0]).toBeGreaterThan(0);
+  });
+  it('überteuerte Verträge erhöhen den Zuschuss nicht (L24)', () => {
+    // Gehälter weit über jedem „bis“: Zusätzlich fällt nur noch die Berufsgenossenschaft an (Betriebskosten, unter 3 % des Gehalts), nicht das Gehalt selbst
+    const base = withMoney(-8_000_000);
+    const raise = (k: number): World => ({ ...base, players: base.players.map((p) => (p.contract?.clubId === c.id ? { ...p, contract: { ...p.contract, salary: Math.round(p.contract.salary * k) } } : p)) });
+    const pay = base.players.reduce((s, p) => s + (p.contract?.clubId === c.id ? p.contract.salary : 0), 0);
+    const [x, y] = [raise(3), raise(6)].map((v) => planClub(v, c.id, 3, w.season).money.backer);
+    expect(y - x).toBeLessThanOrEqual(0.03 * 3 * pay);
   });
   it('andere Vereinstypen bekommen keinen Zuschuss', () => {
     for (const x of w.clubs.filter((y) => y.matchplan && y.profile !== 'patron')) expect(x.plan!.money.backer).toBe(0);

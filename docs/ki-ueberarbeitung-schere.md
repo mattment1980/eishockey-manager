@@ -43,7 +43,8 @@ Einnahmen reich zu arm: Liga 2 1,7, Liga 3 2,0. DEL-Schätzung (Etats 2013/14) h
 | Verhältnis | 2,14 | 2,06 | 1,96 → 1,90 | 2,07 → 2,00 |
 | Gehaltsrahmen, Verhältnis | 2,50 | 2,24 | 2,20 → 2,17 | 2,81 → 2,61 |
 | reichster zu ärmstem Verein | 3,2 | 2,8 | 2,7 → 2,4 | 3,2 → 3,2 |
-| Zuschuss je Mäzenverein | 1,9 | 1,35 | 0,42 → 0,09 | 0,18 → 0,05 |
+| Zuschuss je Mäzenverein (nach L21) | 1,9 | 1,35 | 0,42 → 0,09 | 0,18 → 0,05 |
+| Zuschuss je Mäzenverein (nach L24) | 1,9 | 0 | 0,42 → 0 | 0,18 → 0 |
 
 Umgesetzt sind L20 bis L23. Der relative Erfolg wirkt erst nach der ersten Saison und steckt hier nicht drin.
 

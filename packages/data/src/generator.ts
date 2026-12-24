@@ -470,10 +470,11 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
   // Etat der ersten Saison neu planen, wenn Staff (Sponsorenmanager) und Sponsorenverträge stehen – sonst plant der Vorstand
   // mit leeren Flächen und ohne Sponsorenarbeit, und die erste Saison endet deutlich im Plus
   // W-12 (01.12.2026): zweimal anpassen – die Neuplanung nach dem ersten Durchgang senkt den Rahmen um 6–13 %
-  const once = fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())))));
+  const once = fitClubsToMoney(beginSeasonFinances(initSalaryPrices(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()))))));
+  // K-22: Jede Planung braucht Startpreise, nach dem Anpassen der Gehälter neu (Kaderplan, Bedarf des Mäzens)
   // P-08: Gehaltsmarkt – Startpreise je Segment aus der Tabelle, Auslandspreis der Ausländer
   // P-12 a8: Bindung und Zugehörigkeit zum Start (nur mit P-12)
-  return initBonds(startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(once))))));
+  return initBonds(startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(initSalaryPrices(once)))))));
 }
 
 /**

@@ -75,21 +75,29 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   const balance = phase === 1 ? seasonOutlook(world, club) : club.finances.balance - booked;
   const open = phase === 1 ? club.lead?.seasonRisk ?? 0 : 0;
   const wish = wishGoal(claimPlace(world, club), lastPlace(world, club, next && phase > 1), mates.length);
+  // Mäzen (L21): Er zahlt nur, was bis zum Ziel fehlt, höchstens bis zum Wunschziel (Mitte der Spannen, Aufbau der Reserve ist Teil der Rechnung) – höhere
+  // Ziele trägt der Verein selbst. Überteuerte Verträge zahlt er nicht mit: Jeder Spieler zählt höchstens mit dem „bis“ seines Platzes, Spieler über den Plan
+  // hinaus gar nicht (L24). Maßstab ist die nötige Stärke des Ziels, nicht der Notplan eines Vereins, der schwächer planen muss.
+  const max = k22Income() ? patronGrant(world, club) : 0;
+  const grants = new Map<Goal, number>();
+  const grantFor = (goal: Goal): number => {
+    const g = ORDER.indexOf(goal) > ORDER.indexOf(wish) ? wish : goal;
+    if (!grants.has(g)) {
+      const strength = strengthForGoal(S, g);
+      const { slots } = balanceSlots(world, assignSlots(emptySlots(world, club, strength), signed).slots, strength, (id) => rating.get(id) ?? 0, best, false);
+      const cost = slotCost(slots.map((s) => (s.playerId ? { ...s, salary: Math.min(s.salary, s.to) } : s)), 'mid');
+      const full = moneyPlan(world, club, g, { balance, open, next, backer: max });
+      const over = Math.max(0, full.players - cost) * (1 + full.perks) * (1 + COSTS.SOCIAL);
+      grants.set(g, Math.max(0, Math.ceil((max - over) / 10_000) * 10_000));
+    }
+    return grants.get(g)!;
+  };
   const draft = (goal: Goal, strength: number, save = false, dropStaff = false): Draft => {
-    const plan = (backer?: number): MoneyPlan => {
-      const m0 = moneyPlan(world, club, goal, { balance, open, next, ...(backer === undefined ? {} : { backer }) });
-      return dropStaff ? { ...m0, players: m0.players + m0.money.staffExtra, money: { ...m0.money, staffExtra: 0 } } : m0;
-    };
+    const m0 = moneyPlan(world, club, goal, { balance, open, next, ...(max > 0 ? { backer: grantFor(goal) } : {}) });
+    const m = dropStaff ? { ...m0, players: m0.players + m0.money.staffExtra, money: { ...m0.money, staffExtra: 0 } } : m0;
     const a = assignSlots(emptySlots(world, club, strength), signed);
     const b = balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save);
-    return { goal, strength, m: plan(max > 0 ? grantFor(goal, slotCost(b.slots, 'mid') + a.extra, plan) : undefined), dropStaff, extra: a.extra, ...b };
-  };
-  // Mäzen (L21): Er zahlt nur, was bis zum Wunschziel fehlt (Mitte der Spannen, Aufbau der Reserve ist Teil der Rechnung) – höhere Ziele trägt der Verein selbst
-  const max = k22Income() ? patronGrant(world, club) : 0;
-  const grantFor = (goal: Goal, cost: number, plan: (backer: number) => MoneyPlan): number => {
-    if (ORDER.indexOf(goal) > ORDER.indexOf(wish)) return at(wish).m.money.backer;
-    const full = plan(max), over = Math.max(0, full.players - cost) * (1 + full.perks) * (1 + COSTS.SOCIAL);
-    return Math.max(0, Math.ceil((max - over) / 10_000) * 10_000);
+    return { goal, strength, m, dropStaff, extra: a.extra, ...b };
   };
   const at = (g: Goal, save = false, drop = false) => draft(g, strengthForGoal(S, g), save, drop);
   const fits = (d: Draft, w: 'from' | 'mid') => slotCost(d.slots, w) + d.extra <= d.m.players;
