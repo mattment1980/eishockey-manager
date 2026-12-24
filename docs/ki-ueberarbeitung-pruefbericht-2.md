@@ -10,7 +10,7 @@
 
 **Bereit für den Lauf: nein, noch nicht.** Fund 1 und 2 vorher beheben. Planung, Gebote und letzte Runde tragen. Fund 1 verfälscht aber genau das, was der Lauf messen soll: Geld, Nachwuchs und Stärke der reichen Vereine.
 
-**Zur Frage „Macht L53 die Reichen auf Dauer zu stark?“ – Nach dieser Rechnung nein, eher schwächer.** Voll ausgebaut kostet der Nachwuchs einen reichen Verein der Liga 2 rund 550 bis 620 mehr im Jahr. Dafür bekommt er rund 0,05 Talente ab Potenzial 12 mehr je Jahrgang, also eines in 20 Jahren. Dieses Geld fehlt im nächsten Sommer beim Kader. In Liga 1 sind je Startwelt die drei reichsten Vereine schon fertig ausgebaut; dort nimmt der Nachwuchs gar nichts mehr auf.
+**Zur Frage „Macht L53 die Reichen auf Dauer zu stark?“ – Nach dieser Rechnung nein, eher schwächer.** Voll ausgebaut kostet der Nachwuchs einen reichen Verein der Liga 2 rund 430 bis 620 mehr im Jahr. Dafür bekommt er 0,03 bis 0,06 Talente ab Potenzial 12 mehr je Jahrgang, also etwa eines in 20 Jahren. Dieses Geld fehlt im nächsten Sommer beim Kader. In Liga 1 sind je Startwelt die drei reichsten Vereine schon fertig ausgebaut; dort nimmt der Nachwuchs gar nichts mehr auf.
 
 ## Belegte Funde
 
@@ -102,7 +102,7 @@ Dass das Augustgeld „fast ganz in den Nachwuchs“ geht, gilt nur für die Tes
 
 - **Verdeckte Gebote:** Die KI-Gebote bleiben bis zum Stichtag verdeckt, auch in der Anzeige des Managers. Sie binden sofort Geld. Mehrere letzte Runden zugleich sprengen das Budget nicht.
 - **Zusage frühestens nach der ersten gemeinsamen Runde, „klar vorne“ nur mit zwei Angeboten:** gebaut wie beschlossen, Ausnahme Eigengewächs richtig.
-- **Plan mit verfügbaren Spielern in Liga 2 und 3:** Mein Verdacht war, dass dort Stars mitzählen, die nie kommen würden. Widerlegt: Alle 381 offenen Stammplätze sind mit wechselwilligen Spielern besetzbar.
+- **Plan mit verfügbaren Spielern in Liga 2 und 3:** Mein Verdacht war, dass dort Stars mitzählen, die nie kommen würden. Widerlegt: Alle 381 offenen Stammplätze (Testwelt und Startwelt 2026) lassen sich mit Spielern besetzen, die kommen würden (bis zum 1,5-Fachen ihrer Forderung).
 - **Umbuchung in Halle und Nachwuchs** verschiebt den Rang beim Saisonziel in keinem geprüften Fall.
 - **Austausch und Geld:** Die Abfindung ist beim Gebot zurückgelegt; Hallenbauten in bar lassen sie unberührt.
 
