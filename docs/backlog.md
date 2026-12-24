@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-24). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-73, B-41, A-88, O-100, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-73, B-41, A-88, O-101, T-17.
 
 ## Releases
 
@@ -191,6 +191,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-94** Tempo Liga 3 steigt 8,2 → 9,2 in sieben Saisons (Kriterium ±0,3); dadurch steigt der Fitness-Anspruch (S3-11) dort um rund 1,5 Punkte. Ergänzt O-85 · B? — T-14 Schicht 7 mit O-85 *(Claude)*
   - **O-95** Trainerwechsel im Sommer (fast die Hälfte aller Wechsel): Abfindungen nicht gemessen; Geldabfluss vor allem Liga 2/3 · S · B? — T-14 Schicht 6, Messfühler A-75 *(Claude)*
   - **O-96** Topform und Formtief erscheinen viel öfter (Form über 70 / unter 30 bei 5,5 / 7,2 % statt 2,0 / 0,2 %); Anzeigeschwellen 68/32 unverändert · S · B? — T-14 Schicht 8 mit A-70 *(Claude)*
+  - **O-100** Personalnot: Bei vielen Ausfällen bleibt manchmal ein gesunder Stürmer draußen, während ein Platzhalter spielt (Testwelt K-22, Kassel: 6 gesunde Feldspieler, 5 auf dem Eis). Aufstellungslogik unverändert, daher älter als K-22 · S? · B? — Ursache suchen (`training/injuries.ts` `coverPlan`, `lineup/shortage.ts`), dann tests/shortage.test.ts wieder fest auf 11 Helfer stellen *(Claude)*
   - **O-45** Würfeltabelle macht die Liga ausgeglichener als die Engine (Top 4 gegen Bottom 4 78 statt 87 %; T-10 C6). P-22-Welt-Lauf: Stärkewirkung beim Würfeln in Liga 2/3 ≈ 3 Punkte schwächer als die Engine · S · C — T-14 Schicht 3 (docs/t14-testkonzept.md) · bisher: T-12 Phase 1 (13.12.2026): Tabelle passt zum Stand (neu geeicht = identisch); Liga 2 würfelt 2–4,5 Punkte ausgeglichener, mit 8 Welten nicht nachweisbar; Stempel unvollständig (B10) *(Claude)*
   - **O-49** Rechenzeit der Simulation (aus P-10 Block B herausgenommen, Matthias 11.12.2026: im Spiel nicht störend). Messung perf-check 11.12.: Saison 28,5 / 33,3 s, Spieltag 95 % 773 / 929 ms (Ziel war ≤ 23 s / ≤ 500 ms). Erster Versuch „Vereinsstärke je Verein merken“ (rankCache in market/valuation.ts) ohne messbare Wirkung – Vereinsobjekte ändern sich vermutlich zu oft; vor weiteren Schritten ein Profil der heutigen Hotspots nötig · M · C — T-14 Schicht 1 (messen) und 11 (bewerten) (docs/t14-testkonzept.md) · bisher: wieder aufnehmen bei der App-Version (R-2, schwächere Geräte) oder wenn Simlab-Läufe zu lange dauern; dann zuerst Profil-Lauf (Rückfrage), Ansätze aus Projekt architektur-review-5.md (P1, P3) *(Matthias)*
   - **A-44** labProbe (Mess-Protokoll des Labors) hat globalen Modulzustand PROBE.on/log in core/base/labProbe.ts – je Lauf kapseln bzw. als optionalen Empfänger übergeben, bevor Worker-Parallelität oder Multiplayer kommt (Review 5 W9) · S · C? — T-14 Schicht 11 (docs/t14-testkonzept.md) · bisher: vor Multiplayer bzw. parallelen Läufen in einem Prozess *(Claude)*
