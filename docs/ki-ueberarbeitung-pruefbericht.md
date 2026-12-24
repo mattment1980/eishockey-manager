@@ -75,6 +75,13 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
   *Warum überzeichnet:* Mit nur einer Liga greift der Nachschub nach Lücken (L4, `gapFillers` nur bei `multi`) nicht. Es kommen jedes Jahr fest 36 Neue mit Stärke um 9 dazu, und Schwächere können in keine tiefere Liga. Preise deshalb erst im Lauf mit drei Ligen beurteilen (A20, K3, K4).
 - *Entschieden (Matthias 24.12.):* zuerst holen alle Vereine das Maximum aus ihrem Budget, dann messen, erst danach bei Bedarf die Einnahmen oben senken. Dazu das Ziel „Dynastie“; Regeln siehe Entscheidungen.
 
+**Nachprüfung Fund 8 und Vergleichsmessung** (24.12., Stand `6d52905b`)
+- **Fund 8 ist behoben** (L40, L41): `club/squadPlan.ts` wählt die Spieler und sieht kein Konto, `club/clubPlan.ts` gibt Stärke und Abfindungsbetrag vor. Kaderbreite entfernt, Anzeige angepasst. Typprüfung und 47 Tests (Ebenen, Markt, Plan, Abstieg, Architektur) grün.
+- **Kleiner Rest:** Anträge in der Saison (Kaderplanung) und ihre Bewilligung (Vereinsführung) stehen weiter zusammen in `marketAi.ts`, `aiRound`. Verhalten richtig, nur die Trennung fehlt; nicht dringend.
+- **Bietertypen wirken** (gleiche Welt wie Fund 9, 10 Sommer): Verpflichtungen über „bis“ je Verein und Sommer: Mäzen 0,85, Tradition 0,43, Konzern und Ausbildung 0, Aufsteiger 0,05.
+- **Nutzung des Budgets ohne Fund 9 noch niedriger:** nach zehn Saisons 58 % statt 64 %, Konto 53 % statt 43 % vom Umsatz. Der Rest entsteht weiter fast ganz über dem Ziel. Eine Welt, daher kein Beleg für eine Verschlechterung durch Fund 8.
+- **Ausgangswerte für den Vergleich nach Fund 9:** Nutzung 80 → 58 %, reichster zu ärmstem Verein bei Gehältern 1,9 : 1 und bei Budgets 3,9 : 1 (Mittel über zehn Saisons), 3 verschiedene Meister in 10 Saisons, Ziel sinkt zwischen Bilanz und September in 49 von 140 Fällen.
+
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
 Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht geschehen (L30 und L31 stehen dort schon).
