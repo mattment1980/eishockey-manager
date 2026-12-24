@@ -13,7 +13,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | gebaut auf `k22-ki` (L8, L10 bis L14, L16 bis L19), noch nicht simuliert |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich (`ki-ueberarbeitung-schere.md`) | Ü6 | gebaut auf `k22-ki` (L15, L20 bis L23), noch nicht simuliert; Zuschauer und Fixkosten bleiben |
 | **4 Markt** | Aufhebungsvertrag zum Saisonende (L25, L26), Talente ohne Vertrag (L27) | Ü8 | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
-| danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
+| danach | T-14 Schicht 5: Abdeckungsliste, prüfen, kalibrieren (`t14-daten/abdeckung-schicht5.md`) | E1–E13 der Abdeckungsliste | Liste angepasst (Fassung 2, 24.12.2026), wartet auf Freigabe |
 
 **Warum so:** Der Bedarf in Schritt 2 rechnet mit Marktpreisen, die müssen vorher stimmen. Fixkosten vergrößern die Schere und gehören zu den Einnahmen. Den Markt zu öffnen, bevor die Schere begrenzt ist, würde sie vergrößern.
 
