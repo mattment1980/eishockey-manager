@@ -161,7 +161,7 @@ export const SQUAD = {
   /** Klauseln „Gehalt bei Auf-/Abstieg“ gelten auch für Verträge, die vor dem Saisonwechsel für die neue Saison geschlossen wurden (E3.45 B); false = nur für laufende */
   LEVEL_PAY_NEXT: true,
   /** Kaderbreite: Zuschlag auf das Soll (F, D) je Stufe; Mindestbesetzung bei Stufe 0 */
-  DEPTH_EXTRA: [0, 0, 1] as number[],
+  DEPTH_EXTRA: 1,
   /** Antrag „sportliche Chance“: Platz höchstens so weit vom Zielplatz der nächsten Stufe; Kandidat mindestens so viel besser als der Schwächste */
   REQUEST_REACH: 2, REQUEST_MARGIN: 1.5,
   /** Antrag „Ersatz“: Stammspieler (Top-N der Gruppe nach Stärke) fällt mindestens so viele Tage aus */

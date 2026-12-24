@@ -31,9 +31,9 @@ function fillTo(w: World, clubId: string, n: number): World {
 }
 
 describe('B-12 Obergrenze je Positionsgruppe (KI)', () => {
-  it('Soll liegt für jede Kaderbreite zwischen Mindestbesetzung und Obergrenze', () => {
-    for (const depth of [0, 1, 2] as const) {
-      const t = squadTarget({ depth } as never);
+  it('Soll liegt in jeder Lage zwischen Mindestbesetzung und Obergrenze', () => {
+    for (const lead of [{ stage: 1, oneOff: 0 }, { stage: 0, oneOff: 0 }, { stage: 0, oneOff: 1 }]) {
+      const t = squadTarget(lead);
       for (const g of ['F', 'D', 'G'] as const) {
         expect(t[g]).toBeGreaterThanOrEqual(AI_MONEY.CUT_KEEP[g]);
         expect(t[g]).toBeLessThanOrEqual(AI_MONEY.GROUP_MAX[g]);

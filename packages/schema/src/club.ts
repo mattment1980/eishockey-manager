@@ -143,6 +143,10 @@ export const ClubPlanSchema = z.object({
   slots: z.array(PlanSlotSchema),
   /** Austausch zum Saisonende (K-22 L30): `out` geht gegen Abfindung, sobald `in` fest zugesagt hat; null = Ersatz wird noch gesucht */
   swaps: z.array(z.object({ out: z.string(), in: z.string().nullable() })).default([]),
+  /** Freigabe der Vereinsführung für Abfindungen (K-22 L40): so viel darf die Kaderplanung für Austausche noch ausgeben */
+  severance: z.number().default(0),
+  /** Spieler, für die der Verein über das „bis“ ihres Platzes gegangen ist (K-22 L41) */
+  over: z.array(z.string()).default([]),
   /** Planziel vom Saisonende – daran misst der Vorstand Ende August die Kaderplanung (K-22 L35) */
   announced: SeasonGoalSchema.optional(),
   /** nach dem Platzplan übrig (Mitte der Spannen), negativ = nur mit Plätzen unter der Mitte bezahlbar */
@@ -174,8 +178,8 @@ export const ClubLeadSchema = z.object({
   goalShift: z.number().int().default(0),
   /** Saisonziel ohne die Zielverschiebung – daran messen die Fans (S3-37); fehlt = `seasonGoal` ist nicht verschoben */
   squadGoal: SeasonGoalSchema.optional(),
-  /** Leitlinien (E12): Zeithorizont (jetzt · ausgewogen · Zukunft), Zahlungsbereitschaft, Absicherung (fest · normal · flexibel), Kaderbreite */
-  guide: z.object({ horizon: Step3.default(1), pay: Step3.default(0), hedge: Step3.default(1), depth: Step3.default(1) }).default({}),
+  /** Leitlinien (E12): Zeithorizont (jetzt · ausgewogen · Zukunft), Bietertyp (nüchtern · normal · hitzig), Absicherung (fest · normal · flexibel) */
+  guide: z.object({ horizon: Step3.default(1), pay: Step3.default(0), hedge: Step3.default(1) }).default({}),
   /** Auftrag des Vorstands (E6, E34, E44) für die Saison, Ergebnis nach der Saisonbilanz */
   task: z.object({ id: z.string(), season: z.number().int(), base: z.number().default(0) }).nullable().default(null),
   /** Anspruch (E4): Platz in der Pyramide über alle Ligen (1 = bester Verein), passt sich über etwa zehn Jahre an; Jahre mit Planung darunter */

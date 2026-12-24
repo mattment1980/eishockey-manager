@@ -412,7 +412,10 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
         const perSlot = Math.max(0, (frame - paid) / Math.max(1, open));
         const pool = isHuman ? [] : w.players
           .filter((p) => !p.contract && !p.nextContract && !p.youth && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster) && !w.market.blocked.includes(`${p.id}:${club.id}`));
-        const affordable = pool.filter((p) => marketSalary(w, p) <= perSlot).sort((a, b) => overall(b) - overall(a))
+        // K-22 L38: nur Notfälle und nie teurer als die offenen Plätze des Kaderplans
+        const tops = byPlan ? now.plan!.slots.filter((s) => !s.playerId && s.line[0] === g).map((s) => s.to) : [];
+        const limit = tops.length ? Math.min(perSlot, Math.max(...tops)) : perSlot;
+        const affordable = pool.filter((p) => marketSalary(w, p) <= limit).sort((a, b) => overall(b) - overall(a))
           // mit Nebenleistungen nach den Standardbedingungen
           .filter((p) => { const t = standardTerms(w, p, club, 1); return (byPlan ? t.salary : contractCost(t)) <= perSlot; });
         // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen

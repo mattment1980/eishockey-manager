@@ -448,7 +448,8 @@ describe('Z-6: Sommer-Termine im Kalender', () => {
 describe('KI-Sommerlager (T-14 S3 P4, E3.25)', () => {
   it('niedrige Moral → Teambuilding; Schalter aus → keine Wirkung; an → Moral steigt', () => {
     const w0 = humanSeason();
-    const club = w0.clubs.find((c) => !isHuman(c) && c.matchplan)!;
+    // ein Verein, der sich das Lager leisten kann (keine Sparstufe)
+    const club = w0.clubs.find((c) => !isHuman(c) && c.matchplan && c.lead!.stage === 0 && c.lead!.planEnd - c.lead!.lower > 100_000)!;
     const low: World = { ...w0, players: w0.players.map((p) => (p.contract?.clubId === club.id ? { ...p, condition: { ...p.condition, morale: 30 } } : p)) };
     expect(aiCampChoice(low, club).id).toBe('team');
     const after = aiSummerCamps(low);

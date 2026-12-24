@@ -7,34 +7,23 @@
  * Reine Rechnung; ausgeführt wird der Plan am Markt und bei den Investitionen.
  */
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
-import { AI_MONEY, BACKER, COSTS } from '../config/economy.ts';
+import { BACKER, COSTS } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, homeNation, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, nextSeasonContract, overall, playerIndex, round10k, rulesOfFor, updateClub } from '../base/index.ts';
+import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, round10k, updateClub } from '../base/index.ts';
 import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
-import { youngNeed } from '../market/index.ts';
-import { endContractFee } from './endContract.ts';
+import { feesOf } from './endContract.ts';
+import { squadPlanner } from './squadPlan.ts';
 import { seasonPriceStep } from './stadiumPricing.ts';
 import { moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
-import { type Goal, assignSlots, balanceSlots, emptySlots, goalOfRank, goalRanks, leagueBest, leagueStrengths, markSwaps, patronGrant, prePlanning, shiftGoal, slotCost, strengthForGoal } from '../lead/index.ts';
+import { type Goal, bidderOf, goalOfRank, goalRanks, leagueStrengths, patronGrant, prePlanning, shiftGoal, slotCost, strengthForGoal } from '../lead/index.ts';
 
 /** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt); sonst unverändert */
 export function nextLeagueWorld(world: World): World {
   return { ...world, clubs: world.clubs.map((c) => { const id = c.matchplan ? nextLeagueOf(world, c.id).id : c.leagueId; return id === c.leagueId ? c : { ...c, leagueId: id }; }) };
 }
 
-/** Verträge, die in der geplanten Saison laufen – nach feststehendem Auf- oder Abstieg nur, wer laut Klausel bleibt, mit dem dann gültigen Gehalt */
-export function signedFor(world: World, clubId: string, season: number): { p: Player; salary: number }[] {
-  const out: { p: Player; salary: number }[] = [];
-  for (const p of world.players) {
-    if (p.youth) continue;
-    const c = season === world.season ? p.contract : nextSeasonContract(world, p);
-    if (c?.clubId === clubId && c.untilSeason >= season) out.push({ p, salary: c.salary });
-  }
-  return out;
-}
-
 const ORDER: Goal[] = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
-type Draft = { goal: Goal; strength: number; m: MoneyPlan; slots: PlanSlot[]; extra: number; reach: boolean; dropStaff: boolean };
+type Draft = { goal: Goal; strength: number; m: MoneyPlan; slots: PlanSlot[]; extra: number; reach: boolean; out: Player[]; dropStaff: boolean };
 
 /**
  * Plan für `season` rechnen. `phase` 1 = laufende Saison noch offen, 2 und 3 = Ergebnis bekannt. `strengths` und `ranks` = Stärken
@@ -48,52 +37,20 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   const club = clubOf(world, clubId)!;
   const league = world.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId), mates = league.map((c) => c.id);
   const S = strengths ?? leagueStrengths(world, mates);
-  const best = leagueBest(world, mates);
-  // mit `world0`: Dort steht noch die alte Liga, sonst griffe keine Klausel
-  const signed = signedFor(world0, clubId, season);
-  const rating = new Map(signed.map((x) => [x.p.id, overall(x.p) / 10]));
+  // Kaderplanung (L40): bekommt nur Stärke und Höchstbetrag für Abfindungen, meldet Platzplan und Erreichbarkeit
+  const squad = squadPlanner(world0, world, club, season, mates);
   // Kontostand zu Beginn der geplanten Saison: Was die laufende Saison schon gebucht hat (z. B. Dauerkarten), steckt in den erwarteten Einnahmen
   const booked = next ? 0 : club.finances.ledger.reduce((t, l) => t + Object.values(l.items).reduce((a, b) => a + b, 0), 0);
   const balance = phase === 1 ? seasonOutlook(world, club) : club.finances.balance - booked;
   const open = phase === 1 ? club.lead?.seasonRisk ?? 0 : 0;
   // Wunschziel aus Anspruch, Geld und Kader (L34)
   const wish = goalOfRank((ranks ?? goalRanks(world, league, GOAL_WEIGHTS.PLAN)).get(clubId) ?? 99);
-  // Austausch (L30): nur zum Saisonende, mit Geld über der Reserve; ein Tausch lohnt sich, wenn der stärkste Spieler, der noch zum Platz
-  // passt (Soll + RANGE), klar besser ist als der heutige
-  const maySwap = k22Market() && next, byId = playerIndex(world0), rules = rulesOfFor(world0, clubId, season), gain = AI_MONEY.UPGRADE_MARGIN / 10 - SP.RANGE;
-  const level = world.leagues.find((l) => l.id === club.leagueId)?.level ?? 9, nation = homeNation(world0, clubId);
-  const youngOpen = (ps: Player[]) => youngNeed(ps, rules.young, level, season, nation).open;
-  const withSwaps = (strength: number, save: boolean, cash0: number, swap: boolean) => {
-    const empty = emptySlots(world, club, strength), out: Player[] = [];
-    let squad = signed, cash = cash0;
-    const run = () => {
-      const a = assignSlots(empty, squad);
-      return { extra: a.extra, base: a.slots, ...balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save) };
-    };
-    let r = run();
-    // Austauschen, bis die Stärke erreichbar ist und kein offener Platz weit über seine Reihe hinaus muss
-    const strained = () => !r.reach || r.slots.some((s, i) => !s.playerId && s.q > r.base[i].q + SP.RANGE);
-    while (maySwap && swap && strained()) {
-      const ps = squad.map((x) => x.p);
-      const pick = r.base.flatMap((s) => {
-        const p = s.playerId ? byId.get(s.playerId) : undefined;
-        if (!p || !contractedTo(p, clubId) || p.nextContract || s.q - rating.get(p.id)! < gain) return [];
-        const fee = endContractFee(world0, p);
-        if (fee > cash || youngOpen(ps.filter((x) => x.id !== p.id)) > youngOpen(ps)) return [];
-        return [{ p, fee, gap: s.q - rating.get(p.id)! }];
-      }).sort((a, b) => b.gap - a.gap)[0];
-      if (!pick) break;
-      cash -= pick.fee; out.push(pick.p); squad = squad.filter((x) => x.p.id !== pick.p.id);
-      r = run();
-    }
-    return { extra: r.extra, reach: r.reach, slots: markSwaps(r.slots, out) };
-  };
   const max = k22Income() ? patronGrant(world, club) : 0;
   let backer = 0;
   const draft = (goal: Goal, strength: number, save = false, dropStaff = false, swap = true): Draft => {
     const m0 = moneyPlan(world, club, goal, { balance, open, next, ...(max > 0 ? { backer } : {}) });
     const m = dropStaff ? { ...m0, players: m0.players + m0.staffOpen, money: { ...m0.money, staffExtra: m0.money.staffExtra - m0.staffOpen } } : m0;
-    return { goal, strength, m, dropStaff, ...withSwaps(strength, save, balance - open - m.money.reserve, swap) };
+    return { goal, strength, m, dropStaff, ...squad({ strength, save, severance: swap ? Math.max(0, balance - open - m.money.reserve) : 0 }) };
   };
   const at = (g: Goal, save = false, drop = false) => draft(g, strengthForGoal(S, g), save, drop);
   const fits = (d: Draft, w: 'from' | 'mid') => slotCost(d.slots, w) + d.extra <= d.m.players;
@@ -141,7 +98,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
     if (d.slots.some((s) => !s.playerId)) for (let k = SP.WEAKER_STEP; k <= SP.WEAKER_MAX && !fits(d, 'from'); k += SP.WEAKER_STEP) d = draft(goal, strength - k, true, dropStaff);
   }
   // nach oben nur, wer sein Wunschziel ohne Abstriche trägt – und mit dem Kader, den er hat: Ein Austausch hält das Wunschziel, er begründet kein höheres (L36)
-  while (fitting && !d.slots.some((s) => s.out) && ORDER.indexOf(d.goal) >= ORDER.indexOf(wish) && !d.dropStaff && d.goal !== 'title') {
+  while (fitting && !d.out.length && ORDER.indexOf(d.goal) >= ORDER.indexOf(wish) && !d.dropStaff && d.goal !== 'title') {
     const g = shiftGoal(d.goal, 1), up = draft(g, strengthForGoal(S, g), false, false, false);
     if (!up.reach || !fits(up, 'mid')) break;
     d = up;
@@ -149,7 +106,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   return {
     season, phase, date: world.date, wish, goal: d.goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,
     frame: Math.round(d.m.players * (1 + d.m.perks) + d.m.money.staffCore + d.m.money.staffExtra),
-    slots: d.slots, swaps: phase === 2 ? d.slots.flatMap((s) => (s.out ? [{ out: s.out, in: null }] : [])) : [], spare: Math.round(d.m.players - d.extra - slotCost(d.slots, 'mid')),
+    slots: d.slots, swaps: phase === 2 ? d.out.map((p) => ({ out: p.id, in: null })) : [], severance: 0, over: [], spare: Math.round(d.m.players - d.extra - slotCost(d.slots, 'mid')),
   };
 }
 
@@ -169,10 +126,14 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
     // Laufende Gebote für einen Austausch gelten weiter; das Planziel vom Saisonende bleibt der Maßstab (L35)
     const running = announce ? (old?.swaps ?? []).filter((s) => s.in) : [];
     const announced = old?.announced ?? (announce ? plan.goal : undefined);
-    return { ...c, plan: {
-      ...plan, swaps: [...running, ...plan.swaps.filter((s) => !running.some((r) => r.out === s.out))],
-      ...(old?.invest ? { invest: old.invest } : {}), ...(announced ? { announced } : {}),
-    } };
+    const swaps = [...running, ...plan.swaps.filter((s) => !running.some((r) => r.out === s.out))];
+    return { ...c,
+      // Bietertyp nach Charakter und Lage (L41): die Leitlinie für den Markt bis zum nächsten Plan
+      ...(c.lead && k22Market() ? { lead: { ...c.lead, guide: { ...c.lead.guide, pay: bidderOf(c) } } } : {}),
+      plan: {
+        ...plan, swaps, severance: feesOf(world, swaps), over: old?.over ?? [],
+        ...(old?.invest ? { invest: old.invest } : {}), ...(announced ? { announced } : {}),
+      } };
   }) };
 }
 

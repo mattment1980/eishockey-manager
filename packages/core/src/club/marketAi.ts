@@ -30,7 +30,7 @@ import { candidateValue } from './candidate.ts';
 import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, squadTarget } from '../lead/index.ts';
 import { FINE, SQUAD } from '../config/lead.ts';
 import { loanSalaryShare } from '../base/index.ts';
-import { k22Plan, k22Prices, probe } from '../base/index.ts';
+import { k22Market, k22Plan, k22Prices, probe } from '../base/index.ts';
 import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
 import { planPoints } from './clubPlan.ts';
 import { planRound } from './planMarket.ts';
@@ -82,16 +82,21 @@ function aiRound(world: World): World {
     const rules = rulesOf(w, club.id);
     // P-09 E14: Vorplanung der nächsten Saison ab dem gezogenen Planungspunkt des Vereins (alt: fest ab 1. November)
     const nextSeasonPhase = prePlanning(w, club);
-    const forSeason = nextSeasonPhase ? season + 1 : season;
+    let forSeason = nextSeasonPhase ? season + 1 : season;
     // K-22: Der Kaderplan füllt den Kader; in der laufenden Saison bleiben danach nur Mindestbesetzung und Anträge
     const planned = k22Plan() && club.plan?.season === forSeason;
     if (planned) {
       w = planRound(w, club.id, forSeason);
-      if (forSeason > season) continue;
+      if (forSeason > season) {
+        // Anträge der laufenden Saison (E1) laufen neben der Planung weiter: Ersatz bei langem Ausfall, sportliche Chance (L39)
+        const comp = compOf(w, club.id)!;
+        if (!k22Market() || comp.finished || w.date > comp.transferDeadline) continue;
+        forSeason = season;
+      }
     }
     const roster = w.players.filter((p) =>
       forSeason === season ? contractedTo(p, club.id) && !p.loan : (contractedTo(p, club.id) && !endsWithSeason(w, p)) || p.nextContract?.clubId === club.id);
-    const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open');
+    const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open' && (!k22Market() || o.forSeason === forSeason));
     const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length + myOpen.filter((o) => group(byId.get(o.playerId)!.position) === g).length;
     const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)
       + myOpen.reduce((s, o) => s + contractCost(o.terms), 0)
@@ -117,7 +122,9 @@ function aiRound(world: World): World {
     const maxContract = frame * SQUAD.MAX_CONTRACT[gd.hedge];
     // P-09 E1/E29a: Antrag in der Saison – sportliche Chance oder Ersatz bei langem Ausfall; Spielraum bis zur Untergrenze, nur Verträge bis Saisonende
     const inSeason = forSeason === season;
-    const outGroups = inSeason && !cautious ? longOut(w, roster, (p) => group(p.position)) : [];
+    // Ein Ersatz je Ausfall: nur solange der Gruppe Einsatzfähige zum Soll fehlen
+    const fit = (g: 'F' | 'D' | 'G') => count(g) - roster.filter((p) => group(p.position) === g && p.injury && daysBetween(w.date, p.injury.out) >= SQUAD.REQUEST_OUT_DAYS).length;
+    const outGroups = inSeason && !cautious ? longOut(w, roster, (p) => group(p.position)).filter((g) => !k22Market() || fit(g) < TARGET[g]) : [];
     const chance = inSeason && !cautious && inReach(club, placeOf(w, club.id));
     let request = inSeason && (outGroups.length > 0 || chance) ? requestRoom(club, outlook) : 0;
     // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
@@ -158,7 +165,7 @@ function aiRound(world: World): World {
     const minOpen = () => (['G', 'D', 'F'] as const).reduce((t, x) => t + Math.max(0, AI_MONEY.CUT_KEEP[x] - count(x) - signedNow[x]), 0);
     for (const g of ['G', 'D', 'F'] as const) {
       // P-08: ohne freien Rahmen nur bis zur Mindestbesetzung auffüllen
-      const tgt = squadTarget(gd);
+      const tgt = squadTarget(club.lead!);
       let missing = (budget <= 0 ? AI_MONEY.CUT_KEEP[g] : tgt[g]) - count(g);
       // P-09 E40h: unter der Mindestbesetzung Ersatz ohne Antrag (Vertrag bis Saisonende); Antrag „Ersatz“ für lange Ausfälle
       const belowMin = AI_MONEY.CUT_KEEP[g] - count(g) > 0 && (inSeason || !SQUAD.FRAME_FOR_MIN);

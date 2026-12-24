@@ -5,7 +5,7 @@
  *  - derselbe Verein kann ihn danach nicht neu verpflichten
  * Die KI plant Austausche zur Saisonbilanz (`clubPlan.ts`), sucht zuerst den Ersatz (`planMarket.ts`) und hebt erst nach dessen Zusage auf.
  */
-import type { Club, Player, World } from '@ehm/schema';
+import type { ClubPlan, Player, World } from '@ehm/schema';
 import { UTILITY } from '../config/market.ts';
 import { LEAD } from '../config/lead.ts';
 import {
@@ -38,10 +38,10 @@ export function endContract(world: World, clubId: string, playerId: string): { w
   return { world: w };
 }
 
-/** Abfindungen, die der Verein für geplante Austausche zurücklegt (`pending` = nur mit laufendem Angebot an den Ersatz) */
-export function swapFees(world: World, club: Club, pending = false): number {
+/** Abfindungen für geplante Austausche (`pending` = nur mit laufendem Angebot an den Ersatz) */
+export function feesOf(world: World, swaps: ClubPlan['swaps'], pending = false): number {
   const byId = playerIndex(world);
-  return (club.plan?.swaps ?? []).reduce((t, s) => { const p = byId.get(s.out); return p && (!pending || s.in) ? t + endContractFee(world, p) : t; }, 0);
+  return swaps.reduce((t, s) => { const p = byId.get(s.out); return p && (!pending || s.in) ? t + endContractFee(world, p) : t; }, 0);
 }
 
 /** Täglich nach den Entscheidungen der Spieler: Hat der Ersatz fest zugesagt, endet der alte Vertrag; hat er abgesagt, sucht der Verein weiter (L30) */
@@ -52,15 +52,17 @@ export function settleSwaps(world: World): World {
     if (!plan?.swaps?.some((s) => s.in) || plan.season <= world.season) continue;
     const byId = playerIndex(w), open = new Set(w.market.offers.filter((o) => o.clubId === c.id && o.status === 'open').map((o) => o.playerId));
     const swaps: typeof plan.swaps = [];
+    let severance = plan.severance;
     for (const s of plan.swaps) {
       const next = s.in ? byId.get(s.in) : undefined;
       if (s.in && next?.nextContract?.clubId === c.id) {
         const p = byId.get(s.out), fee = p ? endContractFee(w, p) : 0, r = endContract(w, c.id, s.out);
         probe({ kind: 'release', club: c.id, option: 'Aufhebung', chosen: !r.error, value: p ? (overall(next) - overall(p)) / 10 : 0, cost: fee, ref: s.out });
         w = r.world;
+        if (!r.error) severance = Math.max(0, severance - fee);
       } else swaps.push(s.in && !open.has(s.in) ? { ...s, in: null } : s);
     }
-    w = updateClub(w, c.id, (x) => ({ ...x, plan: { ...x.plan!, swaps } }));
+    w = updateClub(w, c.id, (x) => ({ ...x, plan: { ...x.plan!, swaps, severance } }));
   }
   return w;
 }

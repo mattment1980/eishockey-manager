@@ -76,6 +76,12 @@ export const SLOT_PLAN = {
   OFFERS_WEEK: 25, TRIES: 4,
   /** Nachbessern je Woche als Anteil am Angebot. Spanne 0,03–0,1 */
   RAISE: 0.07,
+  /** Bietertypen (L41) nüchtern · normal · hitzig: im Wettbewerb um einen Gerüstspieler bis zum Basispreis eines so viele Punkte stärkeren Spielers als bei „bis“; Spanne 0–1,5 */
+  BID_OVER: [0, 0.5, 1] as number[],
+  /** … und für höchstens so viele Spieler je geplanter Saison. Spanne 0–3 */
+  BID_COUNT: [0, 1, 2] as number[],
+  /** Ab diesem Tag (Monat-Tag) füllt der Verein Plätze unter der Mindestbesetzung mit dem besten Bezahlbaren, statt weiter zu warten (L38). Spanne 06-15 bis 07-15 */
+  MUST_FROM: '07-01',
   /** Reihenfolge am Markt (L7): 1 = Gerüst, 2 = Breite, 3 = Ergänzung */
   TIER: { F1: 1, D1: 1, G1: 1, F2: 1, D2: 1, F3: 2, D3: 2, F4: 2, FX: 3, DX: 3, G2: 3 } as Record<PlanLine, 1 | 2 | 3>,
   /** Reicht das Geld auch für den Klassenerhalt nicht, plant der Verein schrittweise schwächer (Schritt, tiefster Abschlag) */

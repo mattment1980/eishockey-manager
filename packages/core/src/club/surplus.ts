@@ -8,7 +8,6 @@
  */
 import type { Club, PlanInvest, Situation, World } from '@ehm/schema';
 import { AI_VENUE } from '../config/venue.ts';
-import { swapFees } from './endContract.ts';
 import { COSTS } from '../config/economy.ts';
 import { Rng, ageOn, clubOf, contractSquadOf, policyOf, probe, stance, updateClub } from '../base/index.ts';
 import { academyCost } from '../academy/index.ts';
@@ -71,7 +70,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
     if (orders >= AI_VENUE.MAX_ORDERS) return;
     const club = clubOf(w, clubId)!;
     const byRule = fundingFor(w, club, o);
-    const f: Funding | null = o.operatorOnly ? byRule : o.cost <= money && club.finances.balance - swapFees(w, club) - o.cost >= L.lower ? 'cash' : byRule === null ? null : 'loan';
+    const f: Funding | null = o.operatorOnly ? byRule : o.cost <= money && club.finances.balance - plan.severance - o.cost >= L.lower ? 'cash' : byRule === null ? null : 'loan';
     const cost = f === 'operator' ? 0 : f === 'cash' ? o.cost : annuity(o.cost, o.years);
     if (!f || cost > money) return;
     const r = orderVenueBuild(w, clubId, o.key, f);

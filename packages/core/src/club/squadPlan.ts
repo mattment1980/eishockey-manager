@@ -1,0 +1,65 @@
+/**
+ * Kaderplanung (K-14 E1, K-22 L40): Die Vereinsführung (`clubPlan.ts`) nennt die nötige Stärke und den Höchstbetrag für Abfindungen. Die Kaderplanung
+ * macht daraus den Platzplan, wählt die Spieler, die ersetzt werden sollen, und meldet zurück, ob die Stärke erreichbar ist und was das kostet.
+ * Sie sieht kein Konto und entscheidet nicht über die Höhe des Geldes. Reine Rechnung; ausgeführt wird der Plan in `planMarket.ts`.
+ */
+import type { Club, PlanSlot, Player, World } from '@ehm/schema';
+import { AI_MONEY } from '../config/economy.ts';
+import { SLOT_PLAN as SP } from '../config/k22.ts';
+import { contractedTo, homeNation, k22Market, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
+import { assignSlots, balanceSlots, emptySlots, leagueBest, markSwaps } from '../lead/index.ts';
+import { youngNeed } from '../market/index.ts';
+import { endContractFee } from './endContract.ts';
+
+/** Verträge, die in der geplanten Saison laufen – nach feststehendem Auf- oder Abstieg nur, wer laut Klausel bleibt, mit dem dann gültigen Gehalt */
+export function signedFor(world: World, clubId: string, season: number): { p: Player; salary: number }[] {
+  const out: { p: Player; salary: number }[] = [];
+  for (const p of world.players) {
+    if (p.youth) continue;
+    const c = season === world.season ? p.contract : nextSeasonContract(world, p);
+    if (c?.clubId === clubId && c.untilSeason >= season) out.push({ p, salary: c.salary });
+  }
+  return out;
+}
+
+/** Vorgabe der Vereinsführung: nötige Stärke, sparsam planen (offene Plätze nicht stärker als nötig), Höchstbetrag für Abfindungen */
+export interface SquadOrder { strength: number; save: boolean; severance: number }
+/** Antwort: Platzplan, Gehälter über den Plan hinaus, Stärke erreichbar?, Spieler zum Ersetzen */
+export interface SquadReport { slots: PlanSlot[]; extra: number; reach: boolean; out: Player[] }
+
+/** Platzplaner eines Vereins für eine Saison; `world0` = heutige Welt (Verträge), `world` = Welt mit den Ligen der geplanten Saison */
+export function squadPlanner(world0: World, world: World, club: Club, season: number, leagueIds: string[]): (o: SquadOrder) => SquadReport {
+  const best = leagueBest(world, leagueIds);
+  // mit `world0`: Dort steht noch die alte Liga, sonst griffe keine Klausel
+  const signed = signedFor(world0, club.id, season);
+  const rating = new Map(signed.map((x) => [x.p.id, overall(x.p) / 10]));
+  // Austausch (L30, L36): nur zum Saisonende; ein Tausch lohnt sich, wenn der stärkste Spieler, der noch zum Platz passt (Soll + RANGE), klar besser ist
+  const maySwap = k22Market() && season > world0.season, byId = playerIndex(world0), rules = rulesOfFor(world0, club.id, season), gain = AI_MONEY.UPGRADE_MARGIN / 10 - SP.RANGE;
+  const level = world.leagues.find((l) => l.id === club.leagueId)?.level ?? 9, nation = homeNation(world0, club.id);
+  const youngOpen = (ps: Player[]) => youngNeed(ps, rules.young, level, season, nation).open;
+  return ({ strength, save, severance }) => {
+    const empty = emptySlots(world, club, strength), out: Player[] = [];
+    let squad = signed, left = severance;
+    const run = () => {
+      const a = assignSlots(empty, squad);
+      return { extra: a.extra, base: a.slots, ...balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save) };
+    };
+    let r = run();
+    // Austauschen, bis die Stärke erreichbar ist und kein offener Platz weit über seine Reihe hinaus muss
+    const strained = () => !r.reach || r.slots.some((s, i) => !s.playerId && s.q > r.base[i].q + SP.RANGE);
+    while (maySwap && left > 0 && strained()) {
+      const ps = squad.map((x) => x.p);
+      const pick = r.base.flatMap((s) => {
+        const p = s.playerId ? byId.get(s.playerId) : undefined;
+        if (!p || !contractedTo(p, club.id) || p.nextContract || s.q - rating.get(p.id)! < gain) return [];
+        const fee = endContractFee(world0, p);
+        if (fee > left || youngOpen(ps.filter((x) => x.id !== p.id)) > youngOpen(ps)) return [];
+        return [{ p, fee, gap: s.q - rating.get(p.id)! }];
+      }).sort((a, b) => b.gap - a.gap)[0];
+      if (!pick) break;
+      left -= pick.fee; out.push(pick.p); squad = squad.filter((x) => x.p.id !== pick.p.id);
+      r = run();
+    }
+    return { extra: r.extra, reach: r.reach, slots: markSwaps(r.slots, out), out };
+  };
+}

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Contract, World } from '@ehm/schema';
-import { advanceOffseason } from '@ehm/data';
-import { availability, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, planClub, relegationDanger, standardTerms } from '@ehm/core';
+import { advanceOffseason, offseasonDay } from '@ehm/data';
+import { availability, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, offseasonPhase, planClub, relegationDanger, standardTerms } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
@@ -86,5 +86,42 @@ describe('K-22 Saisonwechsel nach dem Abstieg', () => {
     const s = w.season;
     while (w.season === s) w = advanceOffseason(w);
     for (const p of w.players) if (p.contract && p.contract.clauses.league !== null) expect(p.contract.clauses.league).toBe(levelOfClub(w, p.contract.clubId));
+  });
+});
+
+describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
+  // Startwelt, Saison für gespielt erklärt (Ergebnisse aus der gespielten Testwelt), je Liga ein Meister und ein Absteiger
+  let w: World, moves: ReturnType<typeof leagueMoves>, season: number;
+  beforeAll(() => {
+    const results = aiSeason().competitions[0].fixtures.filter((f) => f.result).map((f) => f.result);
+    const o = startWorld(2026);
+    season = o.season;
+    w = { ...o, date: `${o.season + 1}-04-28`, competitions: o.competitions.map((c) => {
+      const level = o.leagues.find((l) => l.id === c.leagueId)!.level, own = o.clubs.filter((x) => x.matchplan && x.leagueId === c.leagueId).map((x) => x.id);
+      const fixtures = c.fixtures.map((f, i) => ({ ...f, result: results[i % results.length] }));
+      return { ...c, fixtures, finished: true, champion: own[0], ...(level > 1 ? { promoted: own[0] } : {}), ...(level < 3 ? { down: [own[own.length - 1]] } : {}) };
+    }) };
+    moves = leagueMoves(w);
+    for (let i = 0; i < 200 && offseasonPhase(w) !== null; i++) w = offseasonDay(w);
+  }, 120_000);
+
+  it('der Sommer endet in der neuen Saison, vier Vereine haben die Liga gewechselt', () => {
+    expect(offseasonPhase(w)).toBeNull();
+    expect(w.season).toBe(season + 1);
+    expect(moves).toHaveLength(4);
+    const before = startWorld(2026);
+    for (const m of moves) expect(levelOfClub(w, m.clubId) - levelOfClub(before, m.clubId)).toBe(m.kind === 'down' ? 1 : -1);
+  });
+  it('jeder KI-Verein hat einen Plan für die neue Saison und mindestens die Mindestbesetzung', () => {
+    for (const c of w.clubs.filter((x) => x.matchplan)) {
+      expect(c.plan!.season).toBe(w.season);
+      expect(w.players.filter((p) => p.contract?.clubId === c.id && !p.youth).length).toBeGreaterThanOrEqual(23);
+    }
+  });
+  it('höchstens wenige Vereine liegen über ihrem Spielerbudget; Aufsteiger nicht', () => {
+    const share = (id: string) => w.players.reduce((t, p) => t + (p.contract?.clubId === id && !p.youth ? p.contract.salary : 0), 0) / w.clubs.find((c) => c.id === id)!.plan!.players;
+    const ids = w.clubs.filter((c) => c.matchplan).map((c) => c.id);
+    expect(ids.filter((id) => share(id) > 1.05).length).toBeLessThanOrEqual(ids.length / 10);
+    for (const m of moves.filter((x) => x.kind === 'up')) expect(share(m.clubId)).toBeLessThanOrEqual(1.05);
   });
 });

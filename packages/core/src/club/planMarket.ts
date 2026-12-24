@@ -20,8 +20,8 @@ import { assignSlots, balanceSlots, contractYears, emptySlots, leagueBest, markS
 import { aiPerceived } from '../people/index.ts';
 import { payrollFor } from './restructuring.ts';
 import { candidateValue } from './candidate.ts';
-import { signedFor } from './clubPlan.ts';
-import { endContractFee, swapFees } from './endContract.ts';
+import { signedFor } from './squadPlan.ts';
+import { endContractFee, feesOf } from './endContract.ts';
 import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
 
 type Committed = { p: Player; salary: number; long: boolean };
@@ -65,10 +65,12 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
   const rules = rulesOfFor(w, clubId, forSeason);
   const maxContract = plan.players * SQUAD.MAX_CONTRACT[gd.hedge];
   // Eskalation (P-09): ab Stufe 1 nur bis zur Mindestbesetzung
-  const capped = club.lead!.stage >= 1 || club.finances.frozen;
+  const capped = club.lead!.stage >= 1 || club.finances.frozen, bidder = capped ? 0 : gd.pay;
+  // Pflichtplätze ab Juli (L38)
+  const late = !inSeason && w.date >= `${forSeason}-${SP.MUST_FROM}`;
 
   // 1. Nachbessern, wenn ein anderer Verein vorne liegt oder das Angebot den Spieler noch nicht überzeugt (L8): bis zum „bis“ des Platzes, bei einem
-  // stärkeren Spieler bis zum „bis“ seiner Stärke; darüber nur im Wettbewerb um einen Gerüstspieler. Geht nicht mehr, zieht der Verein zurück
+  // stärkeren Spieler bis zum „bis“ seiner Stärke; darüber nur nach Bietertyp (L41). Geht nicht mehr, zieht der Verein zurück
   // und sucht einen anderen, statt den Platz zu blockieren (L37)
   for (const o of w.market.offers.filter((x) => x.clubId === clubId && x.status === 'open')) {
     const p = playerIndex(w).get(o.playerId)!;
@@ -77,8 +79,16 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const s = standing(w, clubOf(w, clubId)!, forSeason);
     const slot = s.slots.find((x) => x.playerId === p.id);
     const raise = Math.max(500, Math.round((o.terms.salary * SP.RAISE) / 500) * 500), next = o.terms.salary + raise;
-    const top = slot ? Math.max(slot.to, topPrice(w, overall(p) / 10, group(p.position))) : 0;
-    if (slot && next <= maxContract && raise <= s.left - s.openFrom && (next <= top || (behind && tierOf(slot) === 1))) w = raiseOffer(w, club, o.id, raise);
+    const g = group(p.position), q = overall(p) / 10;
+    const bis = slot ? Math.max(slot.to, topPrice(w, q, g)) : 0;
+    // Bietertyp (L41): im Wettbewerb um einen Gerüstspieler darf der Verein für wenige Spieler über „bis“ gehen
+    const over = clubOf(w, clubId)!.plan!.over.filter((id) => id !== p.id && s.have.some((x) => x.p.id === id));
+    const star = slot && behind && tierOf(slot) === 1 && over.length < SP.BID_COUNT[bidder];
+    const top = star ? Math.max(bis, topPrice(w, Math.max(slot.q, q) + SP.BID_OVER[bidder], g)) : bis;
+    if (slot && next <= maxContract && raise <= s.left - s.openFrom && next <= top) {
+      w = raiseOffer(w, club, o.id, raise);
+      if (next > bis) w = updateClub(w, clubId, (c) => ({ ...c, plan: { ...c.plan!, over: [...over, p.id] } }));
+    }
     else if (unsure) w = withdrawOffer(w, p.id, clubId);
   }
 
@@ -93,7 +103,8 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
   for (let n = 0; n < SP.OFFERS_WEEK; n++) {
     const s = standing(w, clubOf(w, clubId)!, forSeason);
     const count = (g: string) => s.have.filter((x) => group(x.p.position) === g).length;
-    const cash = clubOf(w, clubId)!.finances.balance - Math.max(0, plan.money.reserve) - swapFees(w, clubOf(w, clubId)!, true);
+    // Abfindungen nur aus dem Betrag, den die Vereinsführung freigegeben hat (L40)
+    const cash = plan.severance - feesOf(w, clubOf(w, clubId)!.plan!.swaps, true);
     const swappable = (x: PlanSlot) => plan.phase === 2 && !inSeason && endContractFee(w, playerIndex(w).get(x.out!)!) <= cash;
     const open = s.slots.filter((x) => !x.playerId && (!x.out || swappable(x)) && !(capped && count(slotGroup(x.line)) >= AI_MONEY.CUT_KEEP[slotGroup(x.line)]));
     // Phase I Gerüst, II Breite, III Ergänzung; steht eine Stufe, darf die nächste beginnen
@@ -115,11 +126,11 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
         const cost = terms.salary + Math.round(feeFor(w, p, clubId, forSeason) / Math.max(1, terms.years));
         return { p, seen, terms, cost };
       }).filter((x) => x.cost <= limit);
-    // Solange noch Zeit ist, wartet der Verein auf einen Spieler, der zum Platz passt; in Phase III nimmt er den besten bezahlbaren
+    // Solange noch Zeit ist, wartet der Verein auf einen Spieler, der zum Platz passt; in Phase III und bei Pflichtplätzen ab Juli nimmt er den besten bezahlbaren
     // Ersatz für einen Spieler unter Vertrag muss dazu klar stärker sein als er
     const old = slot.out ? aiPerceived(w, clubId, playerIndex(w).get(slot.out)!) + AI_MONEY.UPGRADE_MARGIN : 0;
     const fitting = cands.filter((x) => x.seen / 10 >= slot.q - SP.RANGE && x.seen >= old);
-    const list = fitting.length || plan.phase < 3 || slot.out ? fitting : cands;
+    const list = fitting.length || slot.out || (plan.phase < 3 && !(late && count(g) < AI_MONEY.CUT_KEEP[g])) ? fitting : cands;
     const pick = list.map((x) => ({ ...x, value: candidateValue(w, clubId, x.p, x.seen, gd.horizon, x.terms.salary + (x.cost - x.terms.salary) * Math.max(1, x.terms.years) / YOUNG.FEE_SPREAD_YEARS)
       + (rules.young && yValue > 0 && fillsNeed(x.p, need, forSeason, nation) ? yValue * countingShare(x.p, inSeason ? 1 : years(x.p), forSeason, nation, rules.young) : 0) }))
       .sort((a, b) => b.value - a.value)[0];
