@@ -73,7 +73,7 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
 - **Nebenbefund Preise** (nur Verdacht, in dieser Welt überzeichnet): Stärke 8 31 → 17 T€, Stärke 9 48 → 31, Stärke 10 78 → 63, Stärke 12 121 → 130.
   *Ursache:* Wer ohne Angebot geht, zählt als Abschluss bei −25 % (L5). Im Testsommer (Stand `ce3aa5e6`) waren das bei Stärke 8 bis 10 18 von 50 Abschlüssen, ab 12 keiner; die echten Abschlüsse lagen nur rund 2 % unter dem Basispreis.
   *Warum überzeichnet:* Mit nur einer Liga greift der Nachschub nach Lücken (L4, `gapFillers` nur bei `multi`) nicht. Es kommen jedes Jahr fest 36 Neue mit Stärke um 9 dazu, und Schwächere können in keine tiefere Liga. Preise deshalb erst im Lauf mit drei Ligen beurteilen (A20, K3, K4).
-- *Offen, entscheidet Matthias:* was reiche Vereine mit dem Geld tun sollen, siehe Chat.
+- *Entschieden (Matthias 24.12.):* zuerst mehr Ehrgeiz bei Titelkandidaten (Wettrüsten), dann messen, erst danach bei Bedarf die Einnahmen oben senken. *In Arbeit, noch nicht bauen:* Einfluss des Vereinscharakters und ein Ziel „Dynastie“ über dem Titel (Idee Matthias).
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
