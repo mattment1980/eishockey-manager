@@ -157,6 +157,7 @@ A21 aus Basispreisen ist vertretbar, misst aber die Forderung, nicht das bezahlt
 - **Complication:** O-101 wartet auf Lauf 1. Der Wert folgt aber fast nur aus den festen Aufschlägen (`GEM_ASK`) und der Mischung, er ist in allen drei Ligen gleich. Ein Lauf ändert ihn voraussichtlich kaum. Er betrifft nur den Manager.
 - **Solution (nachgerechnet):** A) lassen und Grenze auf 1,15 heben. B) Schnäppchen 0,75 → 0,85 und solide Tipps 1,15 → 1,25 des Marktpreises: 1,00. C) nur Schnäppchen auf 0,95: 0,97, dann lohnt sich aber kaum ein Tipp noch.
 - **Recommendation: B.** Blind zugreifen lohnt nicht mehr, wer gut auswählt, gewinnt weiter (1,18). *Nachteil:* Tipps werden insgesamt teurer.
+- **Entschieden (Matthias 24.12.2026): B.** `AGENTS.GEM_ASK`: `gem` 0,75 → 0,85, `solid` 1,15 → 1,25, `flop` bleibt 1,7. Spieländerung, Bau im Bau-Chat; danach `scripts/t14/geheimtipps.ts` (Ziel höchstens 1,00).
 
 Funde 1 bis 3 und 6 bis 17 sind Fehlerbehebungen am Messgerät ohne Grundsatzfrage (Fund 9 und 16 teils über Entscheidung 4 und 5).
 
@@ -170,4 +171,4 @@ Funde 1 bis 3 und 6 bis 17 sind Fehlerbehebungen am Messgerät ohne Grundsatzfra
 
 ## Reihenfolge
 
-1. Matthias entscheidet 1 bis 5. 2. Bau-Chat behebt Fund 1 bis 6, möglichst 7 bis 17, je ein Test mit gestellten Daten; Fingerabdruck des Spiels muss gleich bleiben. 3. Abdeckungsliste ergänzen (N1–N9, S5-L2 mit 12 Saisons). 4. S5-L1 auf dem Laptop, nur nach Matthias' Ja.
+1. Entscheidungen 1 bis 6: getroffen am 24.12.2026. 2. Bau-Chat behebt Fund 1 bis 6, möglichst 7 bis 17, je ein Test mit gestellten Daten; Fingerabdruck des Spiels muss gleich bleiben. 3. Abdeckungsliste ergänzen (N1–N9, S5-L2 mit 12 Saisons). 4. S5-L1 auf dem Laptop, nur nach Matthias' Ja.
