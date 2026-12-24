@@ -19,12 +19,12 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A1 | Nutzung des Spielerbudgets (`plan.players`, ersetzt den Gehaltsrahmen als Maßstab, E5.1 erledigt) | Budget aus dem Finanzplan (K12), Platzplan (K6, K7) | gebundene Gehälter ÷ Spielerbudget am 31. Juli und am 1. September, je Liga; höchster Wert | 90–100 % an beiden Tagen; über 105 %: K9, K49 | Design, E1 entschieden | alter Rahmen: 76 / 84 / 80 %, richtig gerechnet 78 / 88 / 89 % (C11) | F |
+| A1 | Nutzung des Spielerbudgets (`plan.players`, ersetzt den Gehaltsrahmen als Maßstab, E5.1 erledigt) | Budget aus dem Finanzplan (K12), Platzplan (K6, K7) | gebundene Gehälter ÷ Spielerbudget am 31. Juli und am 1. September, je Liga; höchster Wert | 90–100 % an beiden Tagen (ohne Umbuchung zu sehen: N10); über 105 %: K9, K49 | Design, E1 entschieden | alter Rahmen: 76 / 84 / 80 %, richtig gerechnet 78 / 88 / 89 % (C11) | F |
 | A2 | wie A1 | wie A1 | Personalkosten-Anteil am Umsatz | 55–65 %; Liga 3 nach Lauf 1 neu | DEL, E1 entschieden | 59 / 53 / 47 % | B |
 | A3 | Geld bleibt liegen | wie A1, `AI_MONEY.RESERVE` | Kontostand Saisonende, Median vom Umsatz | 5–20 % | Design | 27 / 20 / 10 % | B |
-| A4 | Reiche gegen arme Vereine | wie A1 | Nutzung des Spielerbudgets: drei reichste gegen Rest der Liga | ab 85 % ab Saison 3 (vier Reichste, K38) | Design, E1 entschieden | alter Rahmen Liga 1 Rang 1 / 2 / 3 / 14: 55 / 62 / 69 / 91 % (S4-L1) | F |
+| A4 | Reiche gegen arme Vereine | wie A1 | Nutzung des Spielerbudgets: vier Reichste; dazu N10 | ab 85 % ab Saison 3 (vier Reichste, K38) | Design, E1 entschieden | alter Rahmen Liga 1 Rang 1 / 2 / 3 / 14: 55 / 62 / 69 / 91 % (S4-L1) | F |
 | A5 | Reich und erfolglos | wie A1 | Vereine mit Konto über 30 % vom Umsatz ohne Playoffs in 2 Saisons | ≤ 5 % | Design | – | R |
-| A6 | Rahmen kauft Stärke (O-27) | `SALARY.*` (Startpreise), `SALARY_MARKET`, A8–A10 | Rahmen +15 % → Stärke, aus dem Hauptlauf (Budget gegen Stärke je Liga); gepaart nur, wenn darunter | ≥ +0,3 in allen drei Ligen | Design, E2 entschieden | +0,02 bis +0,29 (alt) | F; bei Bedarf `simlab verein` |
+| A6 | Rahmen kauft Stärke (O-27) | `SALARY.*` (Startpreise), `SALARY_MARKET`, A8–A10 | Rahmen +15 % → Stärke, aus dem Hauptlauf (Steigung Budget gegen Stärke je Liga, je Welt und Saison); gepaart nur, wenn darunter | ≥ +0,3 in allen drei Ligen | Design, E2 entschieden | +0,02 bis +0,29 (alt) | F; bei Bedarf `simlab verein` |
 | A7 | Finanzielle Spreizung über die Jahre (O-98) | A1, Preisgelder (Schicht 6) | Etat und Spielergehälter reichster ÷ ärmster je Liga und Saison | Etat ≤ 3,5; Gehälter ≤ 4; letzte Saison höchstens +10 % gegen Saison 3 | Design, E3 entschieden | Start 3,2 / 3,2 / 3,5; Verlauf – | R |
 
 ### A-II Kaderplanung der KI
@@ -34,9 +34,9 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | A8 | Offene Plätze nach Plan füllen (ersetzt Lücken und Aufrüsten) | `SLOT_PLAN.*`; mit Plan **ohne Wirkung:** `UPGRADE_FROM_ROOM`, `UPGRADE_STEP`, `UPGRADES_MAX`, `ROOM_VALUE`, `SQUAD.SLOT_RESERVE` | siehe K7; Grund, warum ein Platz offen bleibt | ohne Ziel (V), Diagnose zu K7 | ohne Ziel (V) | – | F |
 | A9 | ~~Tausch im Sommer bei vollem Kader~~ | **entfällt**, ersetzt durch den Aufhebungsvertrag (K19) | – | – | – | – | – |
 | A10 | Laufende Verträge ersetzen (O-58) | jetzt vorhanden (L25, L26) | siehe K19 | siehe K19 | Design | – | F |
-| A11 | Gebote und Nachbessern | `SLOT_PLAN.OFFERS_WEEK`, `TRIES`, `RAISE`, `SQUAD.MAX_CONTRACT`; mit K-22 **ohne Wirkung:** `BID_MAX`, `PAY_FACTOR` | Abschlüsse je Angebot; Ablehnungsgründe | ohne Ziel (V); „Budget“ darf nicht der häufigste Grund bleiben | Design, E10 entschieden, Ergebnis melden | „Budget“ rund 12.900 je Welt und Saison (C6) | B, F |
-| A12 | Kadergröße und Positionen (Rest O-57) | `TARGET` 14/9/2, `CUT_KEEP` 13/8/2, `GROUP_MAX` 18/10/4, `DEPTH_EXTRA`, `maxRoster` 28 | Kadergröße Ø; F / D / G je Verein; Vereinswochen unter der Mindestbesetzung | Liga 1: Ø 24–28 Spieler im September; Positionen ohne Ziel; Liga 2, 3 ohne Ziel (E4); unter Mindestbesetzung 0 | DEL + genau | Liga 3 26,0; Liga 1, 2 – | B (L3), R |
-| A13 | Ersatz für Abgänge in der Saison (O-90) | Ereignis `lageFreigabe`, `TROUBLE_RELEASE`, `PROTECT_TOP`, `REPLACE_WITHIN`, `REPLACE_TRIES`; neu: der endgültige Plan füllt frei gewordene Plätze auch in der Saison, solange Budget da ist und die Eskalationsstufe 0 ist | Stammspieler, die in der Saison gehen; davon binnen 6 Wochen ersetzt; ohne Ersatz: kein Passender, zu teuer, abgelehnt | ab 80 % derer, für die ein passender Vereinsloser da war | Design, E5 entschieden | Einzelfall Hamburg 2031 (Kader 29 → 23) | R, F |
+| A11 | Gebote und Nachbessern | `SLOT_PLAN.OFFERS_WEEK`, `TRIES`, `RAISE`, `SQUAD.MAX_CONTRACT`; mit K-22 **ohne Wirkung:** `BID_MAX`, `PAY_FACTOR`, `SQUAD.RAISES`, `PRE_SHARE` (N8) | je Platz und Sommer einmal der letzte Grund, Zahl der vergeblichen Wochen daneben; Ablehnungen getrennt | ohne Ziel (V); „Budget“ darf nicht der häufigste Grund bleiben | Design, E10 entschieden, Ergebnis melden | „Budget“ rund 12.900 je Welt und Saison (C6) | B, F |
+| A12 | Kadergröße und Positionen (Rest O-57) | `TARGET` 14/9/2, `CUT_KEEP` 13/8/2, `GROUP_MAX` 18/10/4, `DEPTH_EXTRA`, `maxRoster` 28 | Kadergröße Ø (ohne abgegebene Förderspieler); F / D / G je Verein; Vereinswochen unter der Mindestbesetzung | Liga 1: Ø 24–28 Spieler im September; Positionen ohne Ziel; Liga 2, 3 ohne Ziel (E4); unter Mindestbesetzung 0 | DEL + genau | Liga 3 26,0; Liga 1, 2 – | B (L3), R |
+| A13 | Ersatz für Abgänge in der Saison (O-90) | Ereignis `lageFreigabe`, `TROUBLE_RELEASE`, `PROTECT_TOP`, `REPLACE_WITHIN`, `REPLACE_TRIES`; neu: der endgültige Plan füllt frei gewordene Plätze auch in der Saison, solange Budget da ist und die Eskalationsstufe 0 ist | Stammspieler, die in der Saison gehen; davon binnen 6 Wochen ersetzt; ohne Ersatz: Grund je Abgang; nach Wechselschluss und in Sparstufe oder Sanierung getrennt mit Fallzahl | ab 80 % derer, für die ein passender Vereinsloser da war und der Verein suchen durfte (Entscheidung 4) | Design, E5 entschieden | Einzelfall Hamburg 2031 (Kader 29 → 23) | R, F |
 | A14 | Eigene Spieler verlängern (A-32) | `HOMEGROWN_DISCOUNT`, `BOND.UTIL_*`, `YOUNG.FIRST_TALK_UNTIL`, Vorplanung `LEAD_DATES` | Verlängerungen je Welt und Saison; Anteil der Auslaufenden, die bleiben | Liga 1: ohne Ziel, melden; Liga 2, 3 ohne Ziel (E4) | DEL, nur beobachten (P-14) | 218 Zusagen zu Gesprächen je Welt und Saison (C7) | F |
 | A15 | Umbruch | wie A8, A14, A16 | Neuzugänge je Verein und Sommer | Liga 1: Ligaschnitt 6–10; Liga 2, 3 ohne Ziel (E4) | DEL | – | R |
 | A16 | Vertragslaufzeiten | `contractYears` (Zeithorizont, Absicherung) | Anteil 1 / 2 / 3+ Jahre | Liga 1: ohne Ziel, immer melden; Liga 2, 3 ohne Ziel (E4) | DEL | – | R (`bis`) |
@@ -48,8 +48,8 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
 | A19 | Gehaltsniveau je Rolle | `SALARY.*`, `ANCHORS`, `TOP_SLOPE`, `LO_FACTOR`, `MID_CURVE` | Gehalt Spitze / Stamm / Ergänzung je Liga | Liga 1: ohne Ziel, immer melden; Stand nach 10–12 Saisons entscheidet (K53); Liga 2, 3 ohne Ziel (E4) (Quellen dünn) | DEL (Schätzung) | – | R |
-| A20 | Preisverlauf über die Jahre | `BASE_PRICE.YEAR_SHARE`, `FULL_DEALS`, `WIDEN_MAX` (K1); mit K-22 **ohne Wirkung:** `STEP_MAX`, `SENS`, `DEAL_PULL`, `SMOOTH` | Preis je Stärkeband (8,5–9,5 · 10,5–11,5 · 12,5–13,5), letzte Saison ÷ Saison 3, geteilt durch dieselbe Änderung des Spielerbudgets je Liga | 0,8–1,25 | Design, E7 entschieden | alte Preisformel, nur 8,5–9,5: 31 → 14 / 31 → 15 / 29 → 14 T€ | F |
-| A21 | Torhüter (O-80) | `SALARY_MARKET` je Positionsgruppe, Auswahlwert der KI | Wirkung je € Torhüter ÷ Feldspieler | ≤ 1,5× ab Saison 3 | Design, E8 entschieden | 1,5–2,3× (19.12.) | S (`t14-preis.ts`) |
+| A20 | Preisverlauf über die Jahre | `BASE_PRICE.YEAR_SHARE`, `FULL_DEALS`, `WIDEN_MAX` (K1); mit K-22 **ohne Wirkung:** `STEP_MAX`, `SENS`, `DEAL_PULL`, `SMOOTH` | Preis je Stärkeband (9, 11, 13), für deutsche Stürmer, Verteidiger, Torhüter und ausländische Stürmer, letzte Saison ÷ Saison 3, geteilt durch dieselbe Änderung des Spielerbudgets je Liga, beide vom selben 1. September | 0,8–1,25 | Design, E7 entschieden | alte Preisformel, nur 8,5–9,5: 31 → 14 / 31 → 15 / 29 → 14 T€ | F |
+| A21 | Torhüter (O-80) | `SALARY_MARKET` je Positionsgruppe, Auswahlwert der KI | Wirkung je € aus Basispreisen (Forderung, nicht bezahltes Gehalt), Torhüter ÷ Stürmer | ≤ 1,5× ab Saison 3 | Design, E8 entschieden | 1,5–2,3× (19.12.) | S (`t14-preis.ts`) |
 | A22 | Junge Deutsche | `POTENTIAL_EXP`, U23-Regel | Gehalt junger Deutscher (Stärke 10–12) ÷ beste Jahre | ohne Ziel (V), melden über 130 % | ohne Ziel (V) | 117 % | B |
 | A23 | Ausländer | `ABROAD_TOP_SHARE`, `ABROAD_SLOPE`, `STRONG_IMPORTS`, `importSlots` 11/6/4 | Ausländer je Kader und je Aufgebot; Gehalt gegen Deutsche gleicher Stärke | Liga 1: nie über 11 im Kader, 9 je Spiel, sonst ohne Ziel; Liga 2, 3 ohne Ziel (E4); nie über dem Limit | DEL + genau | Liga 3: 11 % Ausländer im Kader | R, T |
 | A24 | Vereinslose | `BASE_PRICE.FLOOR`, `LEAVE_MONTHS`, `YOUNG.LEAVE_AGE` (K3) | Vereinslose ab Stärke 11 zum Saisonstart | ohne Ziel, Verlauf über die Jahre zeigen; Aufhebungsverträge erhöhen die Zahl | ohne Ziel (E9) | 14,3 je Welt | B |
@@ -82,13 +82,13 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 |---|---|---|---|---|---|---|---|
 | A37 | Preis und Güte | `STAFF_QUALITY`, `SALARY_POWER_ROLE`, `STAFF_TERM_DISCOUNT`, `COACH_CHANGE.SALARY` | Staff-Anteil am Rahmen; Können je Rolle und Liga | ohne Ziel (V); O-61 bestätigt | ohne Ziel (V) | 13 / 21 / 24 % der Personalsumme (aus dem Geldfluss) | B, S |
 | A38 | Spitzentrainer für kleine Ligen (O-91) | **keine Regel**: `hireStaff` prüft nur Stelle und Höchstzahl (C4) | bester Cheftrainer, den ein Verein der Liga 2 / 3 holen kann, gegen Ø seiner Liga | **E12** | Design | Liga 2: Können 16 für 324 T€ | S |
-| A39 | Freie Leute (O-93) | `STAFF_POOL`, `ensureStaff` | freie Cheftrainer und übrige Rollen je Saison | stabil (± 2 über 10 Saisons), Vorschlag **E12** | Design | 22 → 34 in sieben Saisons (C3) | F (Zähler) |
+| A39 | Freie Leute (O-93) | `STAFF_POOL`, `ensureStaff` | freie Cheftrainer und übrige Rollen (beide als Kurve) je Saison | stabil (± 2 über 10 Saisons), Vorschlag **E12** | Design | 22 → 34 in sieben Saisons (C3) | F (Zähler) |
 
 ### A-VII Nur für den Manager-Verein
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Art | Heute | Messung |
 |---|---|---|---|---|---|---|---|
-| A40 | Berater-Anrufe und Tryout | `AGENTS.*` | Wirkung je € der Geheimtipps im Mittel gegen den Markt | im Mittel nicht besser als der Markt, E10 entschieden, Ergebnis melden | Design | – | S |
+| A40 | Berater-Anrufe und Tryout | `AGENTS.*` | Wirkung je € der Geheimtipps im Mittel gegen den Markt | im Mittel nicht besser als der Markt, E10 entschieden, Ergebnis melden | Design | 1,00 seit O-101 (`k22-ki`), vorher 1,11 | S |
 | A41 | Transferfenster | `TRANSFER_WINDOW` | Termine stimmen überall | genau | genau | Tests aus Schicht 4 | T |
 
 ### A-VIII Nachmessen aus Schicht 3 und 4 (im ersten Welt-Lauf)
@@ -113,7 +113,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Heute | Messung |
 |---|---|---|---|---|---|---|
 | K1 | Basispreis folgt den Abschlüssen | `BASE_PRICE.YEAR_SHARE`, `FULL_DEALS`, `WIDEN_MAX`, `SALARY.*` (Start) | Abschluss ÷ Basispreis, Median je Liga; Verlauf in A20 | 0,9–1,1 | – | F |
-| K2 | Forderung sinkt ohne Angebot | `FLOOR`, `EXPIRING_FROM_MONTH`, `ASK_DROP` | Anteil der Abschlüsse bei höchstens 80 % des Basispreises; Abschlüsse je Monat | höchstens 25 %; Monate ohne Ziel | – | F |
+| K2 | Forderung sinkt ohne Angebot | `FLOOR`, `EXPIRING_FROM_MONTH`, `ASK_DROP`; dazu `SALARY_MARKET.EARLY_EXIT_*` (N6: schwache Vereinslose senken 10 statt 5 % im Monat, wirkt auch auf K3) | Anteil der Abschlüsse bei höchstens 80 % des Basispreises; Abschlüsse je Monat | höchstens 25 %; Monate ohne Ziel | – | F |
 | K3 | Karriereende, Ausland, Rückkehr | `LEAVE_MONTHS`, `RETIRE_AGE`, `ABROAD_MAX_YEARS`, `SIGNAL_WIDTH` | Abgänge je Saison nach Art; Anteil Rückkehrer | ohne Ziel, aber jede Art kommt vor | – | F |
 | K4 | **Bestand der Welt** (O-99) | K3, K5, A25, `YOUTH.SIZE` | Spieler je Stärkeband 7–8, 9–10, 11–12, ab 13: letzte ÷ erste Saison | 0,9–1,1 über 10 Saisons | alt: Stärke 9–10 509 → 777 (1,53) | F |
 | K5 | Talente ohne Vertrag hören auf | `TALENT_EXIT.*` | Talente je Sommer: übernommen, anderer Verein, aufgehört; 5-Sterne-Talente ohne Verein | ohne Ziel; keine 5-Sterne-Talente weg (genau) | Testwelt: 25 von 28 weg (eine Liga) | F |
@@ -123,7 +123,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Heute | Messung |
 |---|---|---|---|---|---|---|
 | K6 | Plan gegen Ergebnis: Stärke | `SLOT_PLAN.OFFSET`, `RANGE` | Kaderstärke im September minus geplante Stärke, Ø und schwächstes Zehntel | Ø −0,3 bis +0,3; Zehntel ab −1,0 | – | F |
-| K7 | Gerüst zuerst, Ergänzung zuletzt | `TIER`, `FINAL_FROM`, Phasentermine | belegte Plätze am 1. September; Gerüst belegt zum Saisonende | ab 97 % (rund 24 von 25); Gerüst ab 85 % | Testwelt Gerüst über 85 % | F |
+| K7 | Gerüst zuerst, Ergänzung zuletzt (L7) | `TIER`, `FINAL_FROM`, Phasentermine | belegte Plätze am 1. September; Gerüst belegt zum Saisonende | ab 97 % (rund 24 von 25); Gerüst ab 85 % | Testwelt Gerüst über 85 % | F |
 | K8 | Planziel | L10, L19, `PLAN.GOAL_RANKS` | Wunschziel, Planziel, erreichtes Ziel je Liga: Verteilung | Ziel erreicht 40–60 % (E4.8); Verteilung ohne Ziel | 57 / 58 / 58 % (alt) | B, F |
 | K9 | **Ziel sinkt nach den Verpflichtungen** (Fall Lindau) | Zeitpunkt Phase III, Einnahmenplan | Vereine, die Mitte August das Ziel senken; Vereine über 105 % Budget am 1. September | höchstens 20 %; höchstens 5 % | Testwelt: 1 von 14 über 105 % | F |
 | K10 | Profile Stars, Breite, ausgewogen | `SLOT_PLAN.SPREAD` | Tabellenplatz minus Budgetrang, Ø je Vereinstyp | jeder Typ −1,5 bis +1,5 | – | F |
@@ -135,51 +135,67 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Heute | Messung |
 |---|---|---|---|---|---|---|
-| K14 | Schere der Einnahmen, Liga 1 | `MARKET_VALUE.SPREAD` | vier reichste ÷ vier ärmste; reichster Verein | bis 2,3 zu 1; Spitze rund 20 Mio. € (17–23) | Startwelt 2,06 zu 1; 16,9 / 8,2 Mio. € | F |
-| K15 | Erfolg bei Sponsoren gegen das Saisonziel | `GOAL_STEP`, `GOAL_MAX` | Faktor je Liga im Schnitt und je Saison (treibt die Regel das Geld der ganzen Liga?) | 0,97–1,03 | – (Verdacht: Meister zählt immer mindestens +1, kein Gegenstück unten) | F |
+| K14 | Schere der Einnahmen, Liga 1 (L15) | `MARKET_VALUE.SPREAD` | vier reichste ÷ vier ärmste; reichster Verein | bis 2,3 zu 1; Spitze rund 20 Mio. € (17–23) | Startwelt 2,06 zu 1; 16,9 / 8,2 Mio. € | F |
+| K15 | Erfolg bei Sponsoren gegen das Saisonziel | `GOAL_STEP`, `GOAL_MAX` | Faktor je Liga im Schnitt, je Saison und nach Einnahmen gewichtet (treibt die Regel das Geld der ganzen Liga?) | 0,97–1,03 | – (Verdacht: Meister zählt immer mindestens +1, kein Gegenstück unten) | F |
 | K16 | Sponsorenboni nach Chance | `FINE.TOP6_CHANCE`, `CALC.SPONSOR_ACTIONS`, `OUTLOOK` | geplante ÷ gebuchte Boni je Liga | 0,9–1,1 | – | F |
 | K17 | Mäzen zahlt nur nach Bedarf | L21, L24, `BACKER.*` | Anteil der Mäzenvereine mit Zuschuss, Betrag; Mäzene, die aussteigen | ohne Ziel; Ausstieg höchstens 1 je Welt in 10 Saisons (wie P-06) | Startwelten: niemand zahlt; alt Ø 1,9 / 0,4 / 0,2 Mio. € | B, F |
-| K18 | **Halten Mäzenvereine ohne Zuschuss durch?** | wie K17 | Anteil der Vereinsmonate in Stufe 2 oder höher: Mäzenvereine gegen alle anderen | höchstens 5 Punkte schlechter | – | F |
+| K18 | **Halten Mäzenvereine ohne Zuschuss durch?** | wie K17 | Anteil der Vereinsmonate in Stufe 2 oder höher: Mäzenvereine in Saisons ohne Zuschuss gegen Vereine ohne Mäzen | höchstens 5 Punkte schlechter | – | F |
 
 ### K-IV Markt, Überschuss, Personal (L16, L17, L25, L26)
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Band | Heute | Messung |
 |---|---|---|---|---|---|---|
 | K19 | Aufhebungsvertrag der KI | `UPGRADE_MARGIN`, `RELEASE_FEE_FORCED`, `CRED_NEGOTIATED` | a) Aufhebungen je Verein und Sommer; b) Stärke des neuen minus Stärke des alten Spielers auf dem Platz; c) Abfindungen in % der Personalkosten; d) Rückkehr zum selben Verein | a) ohne Ziel; b) Ø ab +0,5; c) höchstens 2 %; d) 0 (genau) | Testwelt: 14 bei 7 von 14 Vereinen; Krefeld fünf Abfindungen für +0,12 | F |
-| K25 | **Absteiger im ersten Jahr** (L28, L29) | `DANGER_FROM_MONTH`, `DANGER_PLACES`, `LEAGUE_CLAUSE_FROM`, `SQUAD.RELEGATION_CUT` | a) Gehälter der Bleibenden ÷ neues Spielerbudget im Mai; b) belegte Plätze am 1. September; c) Tabellenplatz im ersten Jahr; d) Absteiger in Eskalationsstufe 2 oder höher; e) gebrochene Regel: ungültige Verträge nach dem 1. August | a) höchstens 100 % bei 80 % der Absteiger; b) ab 24; c) ohne Ziel; d) höchstens 20 %; e) 0 (genau) | – | F |
-| K26 | Preis der Absicherung: bekommen Bedrohte noch Spieler? | wie K25 | Abschlüsse je Angebot ab November: letzte drei Plätze gegen den Rest der Liga | mindestens halb so hoch | – | F |
-| K27 | **Saisonziel aus Anspruch, Geld und Kader** (L34) | `GOAL_WEIGHTS`, `PLAN.GOAL_RANKS` | a) Ziel erreicht je Liga (E4.8 neu messen); b) endgültiges Ziel gegen Planziel: höher / gleich / tiefer; c) Jobgefahr und Trainerwechsel (hängen am Ziel) | a) 40–60 %; b) tiefer höchstens 30 %; c) Bänder aus Schicht 3 und 4 | – | F |
-| K28 | Verfehltes Planziel kostet Vertrauen (L35) | `LEAD.PLAN_MISS` | Ø Abzug je Verein und Saison; Vereine mit −6 oder mehr | Ø höchstens 1,5; höchstens 10 % | – | F |
+| K25 | **Absteiger im ersten Jahr** (L28, L29) | `DANGER_FROM_MONTH`, `DANGER_PLACES`, `LEAGUE_CLAUSE_FROM`, `SQUAD.RELEGATION_CUT` | a) Gehälter der Bleibenden ÷ neues Spielerbudget im Mai; b) belegte Plätze am 1. September; c) Tabellenplatz im ersten Jahr (Ø, bester, schlechtester); dazu N4; d) Absteiger in Eskalationsstufe 2 oder höher; e) gebrochene Regel: ungültige Verträge nach dem 1. August | a) höchstens 100 % bei 80 % der Absteiger; b) ab 24; c) ohne Ziel; d) höchstens 20 %; e) 0 (genau) | – | F |
+| K26 | Preis der Absicherung: bekommen Bedrohte noch Spieler? | wie K25 | Abschlüsse je Gebot für die neue Saison, ab November bis zum Saisonende: am Tag des Gebots auf den letzten drei Plätzen gegen den Rest der Liga | mindestens halb so hoch | – | F |
+| K27 | **Saisonziel aus Anspruch, Geld und Kader** (L34) | `GOAL_WEIGHTS`, `PLAN.GOAL_RANKS` | a) Ziel erreicht je Liga (E4.8 neu messen); b) endgültiges Ziel gegen das im Mai verkündete Planziel; c) Jobgefahr und Trainerwechsel (hängen am Ziel) | a) 40–60 %; b) tiefer höchstens 30 %; c) Bänder aus Schicht 3 und 4 | – | F |
+| K28 | Verfehltes Planziel kostet Vertrauen (L35) | `LEAD.PLAN_MISS` | Ø Abzug je Verein und Saison, gemessen am Vertrauen; Vereine mit −6 oder mehr | Ø höchstens 1,5; höchstens 10 % | – | F |
 | K29 | **Austausch: erst Zusage, dann Aufhebung** (L30, L36) | `UPGRADE_MARGIN`, `RANGE`, `RELEASE_FEE_FORCED`, `OFFERS_WEEK` | a) geplante und vollzogene Austausche je Liga und Sommer; b) Stärkegewinn; c) Aufhebung ohne Zusage | a) mindestens die Hälfte vollzogen; b) Ø ab 1,0; c) 0 (genau) | – | F |
 | K30 | **Budget genutzt** | alle Preis- und Planwerte | Gehälter ÷ Spielerbudget am 31. Juli und 1. September je Liga und Saison (steigt der Anteil, wenn die Basispreise folgen?) | 90–100 % ab Saison 3 | Testsommer 78 % (eine Liga, erste Saison) | F |
-| K31 | **Kommen Gebote ans Ziel?** (L8, L37) | `SLOT_PLAN.RAISE`, `OFFERS_WEEK`, `TRIES`, `DECISION.*` | a) Zusagen ÷ Gebote je Monat; b) Gebote, die am 1. August verfallen; c) Zusagen über dem „bis“; d) Spieler, die erst der Saisonwechsel automatisch zuteilt | a) ohne Ziel; b) höchstens 5 %; c) höchstens 10 %; d) höchstens 1 je Verein (L38), keiner über dem „bis“ | Testwelt: c) 1 von 82; d) 24 bei 14 Vereinen (vor L38) | F |
-| K32 | **Bietertypen und Mehrwert** (L41, L47) | `BID_SHARE`, `SQUAD.MAX_CONTRACT`, `RAISE`, `LEAD.TASK_BELOW` | a) Vereine je Typ; b) Gehalt ÷ Basispreis je Stärke und Typ; c) Preise der Topspieler (A20); d) Platz gegen Budgetrang je Typ (K10); e) höchstes Einzelgehalt in % vom Spielerbudget; f) Mehrjahresverträge über dem dauerhaften Geld | a), b) ohne Ziel, b) höher bei hitzig; e) höchstens 20 %; f) 0 (genau) | Testwelt: 6 von 88 Zusagen über „bis“, höchstens 8 % | F |
+| K31 | **Kommen Gebote ans Ziel?** (L8, L33, L37) | `SLOT_PLAN.RAISE`, `OFFERS_WEEK`, `TRIES`, `DECISION.*` | a) Zusagen ÷ Gebote je Monat; b) Gebote, die am 1. August verfallen; c) Zusagen über dem „bis“; d) Spieler, die erst der Saisonwechsel automatisch zuteilt; davon ohne offenen Platz im Plan und Notfall-Nachwuchs eigens | a) ohne Ziel; b) höchstens 5 %; c) höchstens 10 %; d) höchstens 1 je Verein (L38), keiner über dem „bis“ | Testwelt: c) 1 von 82; d) 24 bei 14 Vereinen (vor L38) | F |
+| K32 | **Bietertypen und Mehrwert** (L41, L47) | `BID_SHARE`, `SQUAD.MAX_CONTRACT`, `RAISE`, `LEAD.TASK_BELOW` | a) Vereine je Typ; b) Gehalt ÷ Basispreis je Stärke und Typ; c) Preise der Topspieler (A20); d) Platz gegen Budgetrang je Typ (K10); e) höchstes neues Einzelgehalt in % vom Spielerbudget der Saison, für die der Vertrag gilt; f) Mehrjahresverträge über dem dauerhaften Geld | a), b) ohne Ziel, b) höher bei hitzig; e) höchstens 20 %; f) 0 (genau) | Testwelt: 6 von 88 Zusagen über „bis“, höchstens 8 % | F |
 | K33 | **Ersatz bei langem Ausfall** (L39) | `REQUEST_OUT_DAYS`, `REQUEST_STARTERS`, `REQUEST_MARGIN` | a) lange Ausfälle von Stammspielern mit Ersatz in 4 Wochen; b) Kosten der Anträge in % vom Umsatz; c) Vereine in Stufe 1 oder höher gegen Vergleichsstand | a) ohne Ziel; b) höchstens 3 %; c) höchstens +5 Punkte | Testwelt: Anträge 0,90 → 0,98 Mio. €, Stufe ≥ 1 5 → 6 von 14 | F |
 | K34 | **Sponsoren nach Ligawechsel** (L42) | `SPON.CLAUSE_BY_TYPE`, `PROMOTION.PHASE`, `MARKET_VALUE.LEAGUE_BASE` | Budget im Mai ÷ Budget am 1. August: Auf- und Absteiger getrennt; Absteiger in Stufe 2 oder Sanierung im ersten Jahr (K25 d) | 0,7–1,1; K25 | gestellter Sommer: Absteiger 0,64 / 0,48, Aufsteiger 1,05 / 0,78 | F |
-| K35 | **Maximum aus dem Budget und seine Folge** (L43, L45) | `GOAL_BUFFER`, `RANGE`, `UPGRADE_MARGIN` | a) Budget genutzt (K30); b) Gehälter reichster ÷ ärmster Verein je Liga und Saison; c) Preise der Topspieler (A20); d) Konto der vier Reichsten | b) höchstens 4 : 1, letzte Saison höchstens +10 % gegen Saison 3 (E3); d) kein Anstieg über 5 Saisons | gestellter Sommer 4,6 / 2,7 / 3,8 : 1; vorher (eine Liga, 10 Saisons) 1,9 : 1 | F |
+| K35 | **Maximum aus dem Budget und seine Folge** (L43, L45) | `GOAL_BUFFER`, `RANGE`, `UPGRADE_MARGIN` | a) Budget genutzt (K30); b) Gehälter reichster ÷ ärmster Verein je Liga und Saison; c) Preise der Topspieler (A20); d) Konto der vier Reichsten | b) höchstens 4 : 1, letzte Saison höchstens +10 % gegen Saison 3 (E3); d) kein Anstieg über 5 Saisons (Konto der vier Reichsten vom Umsatz, braucht 8 Saisons) | gestellter Sommer 4,6 / 2,7 / 3,8 : 1; vorher (eine Liga, 10 Saisons) 1,9 : 1 | F |
 | K36 | **Anteile nach Lage** (L44) | `SURPLUS_SHARE` | a) Verteilung der Lagen; b) Geld je Topf; c) Ausgaben der Titelkandidaten für Halle, Geschäftsstelle, Nachwuchs | a), b) ohne Ziel; c) über 0 außerhalb der Dynastie | – | F |
 | K37 | **Dynastie** (L46) | `DYNASTY.*` | a) Zahl und Länge je Liga; b) verschiedene Meister in 10 Saisons; c) Vertrauensabzug und Entlassungen | a) höchstens 1 zugleich je Liga im Schnitt; b) in 10 Saisons Liga 1 mindestens 3, Liga 2 mindestens 5, Liga 3 ohne Ziel (Matthias 24.12.2026, nach Recherche); c) Jobgefahr im Band | Prüf-Chat vor Fund 9: 3 Meister in 10 Saisons | F |
 | K38 | **Je Liga:** **Kommt das Geld der Reichen an?** (Fund 10, L47) | `BID_SHARE`, `ONE_OFF_YEARS` | je Liga und Saison: Budget genutzt der vier Reichsten, der mittleren und der kleinen Vereine; Konto ÷ Obergrenze; Anteil der Spieler ab 12 bei den vier Reichsten; geplante gegen erreichte Stärke | Reiche ab 85 % ab Saison 3 (E1); sonst Einnahmen oben senken | eine Liga, 10 Saisons vor L47: Reichste 52 %, kleine 84–92 % | F |
-| K39 | **Letzte Runde** (L48–L51) | `CLEAR_OFFERS`, `FINAL_CLUBS`, `AHEAD`, `FINAL_RAISE` | a) Abschlüsse ab Stärke 12 mit mindestens 2 Angeboten; b) Gehalt ÷ Forderung bei 1, 2, 3 Angeboten; c) letzte Gebote je Bietertyp und Stufe, Aussteiger; d) Preise Stärke 11 und 13 über die Jahre | a) über die Hälfte; b), c) ohne Ziel; d) wie A20 | Wegwerf-Test Prüf-Chat: a) 131 von 240; b) 0,98 / 1,25 / 1,43; d) Stärke 11 rund +60 % in 10 Jahren, ungeklärt | F |
+| K39 | **Letzte Runde** (L48–L51) | `CLEAR_OFFERS`, `FINAL_CLUBS`, `AHEAD`, `FINAL_RAISE` | a) Abschlüsse ab Stärke 12 mit mindestens 2 Bietern (am Ende noch dabei; alle Bieter stehen daneben); b) Gehalt ÷ Forderung bei 1, 2, 3 Angeboten; c) letzte Gebote je Bietertyp und Stufe, Aussteiger; d) Preise Stärke 11 und 13 über die Jahre | a) über die Hälfte; b), c) ohne Ziel; d) wie A20 | Wegwerf-Test Prüf-Chat: a) 131 von 240; b) 0,98 / 1,25 / 1,43; d) Stärke 11 rund +60 % in 10 Jahren, ungeklärt | F |
 | K40 | **Je Liga:** **Plan mit verfügbaren Spielern** (L52) | – (Regel) | a) geplante gegen erreichte Stärke; b) Rest im September; c) Ausgaben je Topf; d) Einnahmen der vier Reichsten über die Jahre; e) Planziele je Stufe im Mai (Titelanwärter) | a) wie K6 (Ø höchstens 0,3 daneben); d) Trend nach E3; übrige ohne Ziel | Ludwigshafen im Mai 13,0 → 11,9 geplant; Titelziele im Mai 2 → 1 (ein Sommer) | F |
 | K41 | **Je Liga:** **Zweite Verteilung im August** (L53) | `SURPLUS_SHARE`, `FINAL_FROM` | a) Spielerbudget genutzt am 31. Juli und im September; b) übriges Geld im September je Verein; c) im August verteilt je Topf; d) Nachwuchsniveau und Einnahmen der vier Reichsten gegen den Ligaschnitt über die Jahre; e) Sprung des Budgets von Mai bis August (lernt der Plan?) | a) 90–100 % an beiden Tagen (E1); b) höchstens 5 % des Spielerbudgets je Liga (E1); e) sinkt über die Jahre; übrige ohne Ziel | ein Sommer: 93 % / 94 %; übrig 1,17 Mio. €; verteilt 1,86 Mio. € | F |
-| K42 | **Nachwuchs: Ausbau und Stilllegung** (L54) | `AI_CUT_FROM`, `MOTHBALL` | a) Ausbau und Kürzung innerhalb von zwei Jahren beim selben Verein; b) Raten für gestrichene Stufen; c) stillgelegte Stufen je Liga | a) höchstens 1 Verein je Liga und Saison; b) 0; c) ohne Ziel | Testsommer: 2 von 14 sparen | F |
+| K42 | **Nachwuchs: Ausbau und Stilllegung** (L54) | `AI_CUT_FROM`, `MOTHBALL` | a) Ausbau und Kürzung in beiden Richtungen innerhalb von zwei Jahren beim selben Verein; b) Raten für gestrichene Stufen; c) stillgelegte Stufen je Liga | a) höchstens 1 Verein je Liga und Saison; b) 0; c) ohne Ziel | Testsommer: 2 von 14 sparen | F |
 | K43 | **Dauerkosten aus Einjahresgeld** (Ausnahme von L13) | – | Nachwuchs, Betriebsstufen und Raten, die aus Einjahresgeld bezahlt sind | ohne Ziel, beobachten | Mai in vier Welten 2,97 Mio. € bei 23 Vereinen (Prüfbericht 2) | F |
 | K44 | **Das Jahr nach einem Ausbau** (L54) | – | Spielerbudget und Planziel gegen das Jahr davor | ohne Ziel | – | F |
-| K45 | **Planziel gegen geplante Stärke** (L55) | `WEAKER_MAX` | Vereine, deren Plan mehr als 0,5 unter dem Bedarf ihres verkündeten Ziels liegt | 0; wer schon Klassenerhalt verkündet, zählt nicht | drei Startwelten: 6 von 162 | F |
+| K45 | **Planziel gegen geplante Stärke** (L55) | `WEAKER_MAX` | Vereine, deren Plan mehr als 0,5 unter dem Bedarf ihres verkündeten Ziels liegt, in der Liga, in der sie dann spielen | 0; wer schon Klassenerhalt verkündet, zählt nicht | drei Startwelten: 6 von 162 | F |
 | K46 | **Absteiger im Sommer** (L42, L55) | – | Budget von Mai bis August; wohin das Augustgeld geht | mehr in Kader als in Nachwuchs | – | F |
 | K47 | **Letzte Runde und Fristen** (L49) | `AGAIN`, `LATEST` | a) Anteil, der in derselben Marktrunde wie das erste Gebot beginnt, je Monat; b) Stichtage ohne Zusage | a) ohne Ziel; b) höchstens 10 % | vor dem Umbau: 12. Juli 126 von 344, 19. Juli alle | F |
 | K48 | **Mehr Spieler als Plätze nach einem Austausch** (L30, L51) | – | Zahl der Vereine | 0 | – | F |
-| K49 | **Personal ÷ Rahmen am Saisonende** | – | Vereine über 105 % | höchstens 5 % (E1) | K9 misst nur September | F |
+| K49 | **Personal ÷ Rahmen am Saisonende** | – | Vereine über 105 %; im Rahmen zählen Nebenleistungen mit (`PERK_COST`, N7) | höchstens 5 % (E1) | K9 misst nur September | F |
 | K50 | **Manager gegen KI** (L50, L53, L56) | – | a) Gehaltsrahmen gegen gleich große KI-Vereine nach dem 15. August; b) Fenster „Letzte Runde“ und „Noch kein Angebot“ je Saison | ohne Ziel | – | F |
-| K51 | **Abschluss ÷ Basispreis** (L5) | `BID_SHARE`, `FINAL_RAISE` | je Stärke, Zahl der Bieter und Saison | Mittel 0,95–1,05 ab Saison 3 | Verdacht Preisanstieg Stärke 11 | F |
+| K51 | **Abschluss ÷ Basispreis** (L5) | `BID_SHARE`, `FINAL_RAISE` | je Stärke, Zahl der Bieter und Saison | **ohne Ziel** (Entscheidung 5): Ursache zu A20; Abgänge ohne Angebot stehen getrennt daneben | Verdacht Preisanstieg Stärke 11 | F |
 | K52 | **Überschuss und Konto der vier Reichsten nach Mittelherkunft** (Matthias 24.12.2026) | alles in K-III, `ONE_OFF_YEARS`, `SURPLUS_SHARE` | je Liga und Saison, vier Vereine mit den höchsten Einnahmen gegen die Ligamitte: a) Überschuss und Konto am Saisonende in T€ und % vom Umsatz; b) Einnahmen je Quelle (Tickets und Dauerkarten je Platzkategorie, Playoffs, Catering, Fanshop, Sponsoren mit Boni, Medien, Nachwuchsförderung, Zuschüsse, Logen, Vermietung) und Vorsprung auf die Ligamitte je Quelle; c) Herkunft des Überschusses: Mehreinnahme gegen den Plan je Quelle, nicht genutztes Spielerbudget, Minderausgabe in den übrigen Kosten – Summe = Überschuss minus geplanter Überschuss (genau); d) Konto über die Jahre: Anfangsstand plus Summe aus c je Saison | a) wie alle: 1–3 % und 5–20 % (E1); b), c), d) ohne Ziel | S4-L2, Liga 1 Top 4 der Tabelle: Einnahmen 20,2 Mio. €, davon Sponsoren 9,1; Mitte 15,8 und 7,3 | F; braucht A-87 (Zweig `t14-runde`) |
 | K53 | **Preisverlauf je Stärkepunkt auf Monatsscheiben** (Matthias 24.12.2026) | `BASE_PRICE.YEAR_SHARE`, `FULL_DEALS`, `WIDEN_MAX`, `SALARY.*` (Startpreise) | Kurven über 12 Saisons: Basispreis je Stärke 7–14 in T€ und mit Start = 100; gegen das Spielerbudget je Liga; gezahlte Gehälter; sechs Spielergruppen bei Stärke 11 | ohne Ziel, immer vorlegen (Grenze für Stärke 9 / 11 / 13: A20) | – | F |
-| K20 | Überschuss: Lage und Töpfe | L16, Geduld, `AI_SURPLUS_MAX`, `MAX_ORDERS` | Überschuss je Topf (Kader, Halle/Geschäftsstelle, Nachwuchs, Prestige); nicht verwendeter Rest | Aufteilung ohne Ziel; Rest wie E1 (höchstens 5 % des Spielerbudgets) | – | F |
+| K20 | Überschuss: Lage und Töpfe | L16, Geduld, `AI_SURPLUS_MAX`, `MAX_ORDERS` | Überschuss je Topf (Kader, Halle/Geschäftsstelle, Nachwuchs, Prestige); nicht verwendeter Rest (Fehlbeträge getrennt, N3) | Aufteilung ohne Ziel; Rest wie E1 (höchstens 5 % des Spielerbudgets) | – | F |
 | K21 | Eigenes Personalbudget | L17, `STAFF_QUALITY` | Staff-Anteil am Personal; Können je Rolle und Liga gegen Vergleichsstand | Können −0,5 bis +0,5 | 13 / 21 / 24 % (alt) | F |
 | K22 | Abstand der Ligen und Startwelt | Startpreise vor der Planung, Rahmen kleiner | Durchschnittsstärke je Liga in Saison 1 gegen Vergleichsstand | −0,5 bis +0,5 | – | B |
 | K23 | Geld der ganzen Liga | alles in K-III, Schicht 6 | Summe aller Konten je Liga: Veränderung je Saison in % vom Umsatz | 0–3 % | – | F |
 | K24 | Gleiche Regeln für den Manager-Verein | L18, L26 | Budgets, Aufhebungsvertrag, Talente wie bei der KI | genau | Tests grün; **Knopf im Browser nicht angesehen** | T, Bildschirmfoto |
+
+### K-V Zeilen aus der Gegenprüfung (24.12.2026, `abdeckung-schicht5-pruefung.md`)
+
+Alle ohne Ziel, im ersten Lauf nur zeigen und melden.
+
+| # | Mechanismus | Stellschrauben | Kennzahl | Band | Heute | Messung |
+|---|---|---|---|---|---|---|
+| N1 | Blick der KI beim Kauf (L47) | `KNOWLEDGE.player`, `aiPerceived` | gesehene minus echte Stärke der Neuzugänge, je Liga und Zahl der Bieter | ohne Ziel | Testwelt: 44 von 54 überschätzt, im Mittel 0,18 | F |
+| N2 | Mäzen springt ein (L31) | L31, `BACKER.*` | Mäzenvereine: Wunschziel minus Planziel im Mai; Fälle über eine Stufe mit Zuschuss in % des Höchstbetrags | ohne Ziel | – | F |
+| N3 | Offener Fehlbetrag (L32) | – | Vereine mit offenem Fehlbetrag am 1. September, Zahl und Betrag | ohne Ziel | Testwelt: 5 von 14, bis 92 T€ | F |
+| N4 | Ausländer nach dem Abstieg | `importSlots`, `enforceImportLimits` | Ausländer, die am 1. August ersatzlos gehen, je Absteiger: Zahl und Stärke | ohne Ziel, zu K25 | – | F |
+| N5 | Bestand nach Position, Herkunft, Alter (L4) | `RETIRE_AGE`, `gapFillers`, `STRONG_IMPORTS` | Spieler je Position, deutsch oder Ausland, bis 23 / 24–30 / ab 31: letzte ÷ erste Saison, dazu Verlauf | ohne Ziel, zu K4 | – | F |
+| N10 | Geldstau der Reichen (Entscheidung 1) | `SURPLUS_SHARE`, `ONE_OFF_YEARS` | Kadergeld der vier Reichsten je Liga und Saison, das mangels Spielern in Halle, Nachwuchs, Reisen, Prestige oder auf dem Konto landet, in % des Kadergelds; gewollte Anteile (L44) zählen nicht mit | ohne Ziel, **immer melden** | – | F |
+| N11 | Gemeinsames Wachstum (Entscheidung 2) | alles in K-III | Einnahmen und Spielerbudget je Verein und Liga, letzte Saison gegen Saison 3, dazu Verlauf | ohne Ziel | – | F |
+
+N6, N7 und N8 stehen bei K2, K49 und A11, N9 in Abschnitt D.
 
 ## B Zahlen und Aussagen, die der Spieler sieht
 
@@ -252,6 +268,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 
 - Engine, Anzeige-Gewichte, Zustand (`STATE`, `TANK`, `MOOD`, `BOND` außer `UTIL_*`, `CALM`, `TROUBLE_RELEASE` nur mit Matthias) → gesperrt.
 - `PLAN`, `DEBT`, `CALC`, `MARKET_VALUE`, `BACKER`, `BUDGET_PLAN`, `COSTS`, `PROMOTION`, `WAIVER_*`, `RESCUE_FROM` → Schicht 6; die Folgen von A1 dort nachprüfen.
+- `LEAD`-Werte des Stresstests (`RISK_FLOOR`, `ATT_DOWN`, `FREE_SLOTS_DOWN` …): bestimmen die Reserve in K13, eingestellt werden sie in Schicht 6 (N9).
 - `ACADEMY`, `BASIS`, `YOUTH_*`, `POACH`, Jahrgangsgröße, Stärke-Drift → Schicht 7. Nachwuchsspieler je Verein (O-89) → Schicht 6.
 - `COACH_CHANGE` (Schub, Vertrauen), `PSYCH_STAFF`, `FAN_FAV`, `PROMISE_MORALE` → Schicht 3, fertig.
 - `TEAM_FUND`, `LEAD.TASK_*`, `CHARACTER` → Schicht 3/4/6. Auslandsligen → P-13. Markt-Umbau → P-14.
@@ -266,13 +283,13 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E4 | **Umfang der Recherche – entschieden (Matthias 24.12.2026).** DEL-Zahlen nur für Liga 1; aus der DEL2 nur die Zahl der verschiedenen Meister (K37 b). Kadergröße, Verlängerungen, Neuzugänge, Laufzeiten, Gehälter, Ausländer und Junge in Liga 2 und 3: ohne Ziel, beobachten. **Meister (Recherche 24.12.2026):** letzte 10 vergebene Titel DEL 2016–2026 (2020 keiner): 3 verschiedene (Berlin 5, München 4, Mannheim 1), über alle Zehnerfenster seit 2010 3–5; DEL2 2016–2026: 7 verschiedene, seit 2014 6–7. Quellen: sport1.de (Endspiele seit 1981), dewiki.de/Lexikon/DEL2. **Bänder Liga 1 (Matthias 24.12.2026, Variante B):** nur bei guter Quelle – Neuzugänge im Ligaschnitt 6–10 je Sommer, Kadergröße im September 24–28, Ausländer nie über 11 / 9. Ohne Ziel: Positionen, Laufzeiten, Verlängerungen, Gehälter, U23. Gehälter (Startwelt Ø 206 T€ gegen DEL rund 120–150 T€) werden erst nach 10–12 Saisons an den Preiskurven K53 beurteilt; Gehalt und Laufzeiten nach dem Lauf immer melden. Zahlen: `kader-markt-del.md` | A12, A14–A16, A19, A23, A31, K37 |
 | E5 | **Stammspieler, die in der Saison gehen – entschieden (Matthias 24.12.2026, Variante B, L57).** Ein Abgang wird wie eine lange Verletzung behandelt: Ersatz bis Saisonende, höchstens für das frei gewordene Gehalt. Ziel: 80 % binnen 6 Wochen, sofern ein passender Vereinsloser da ist | A13 |
 | E6 | **Bündelung der Stars – entschieden (Matthias 24.12.2026, Variante A).** Im ersten Lauf nur messen, keine Grenze: Stars je Verein, höchster Verein, Anteil der drei Vereine mit den meisten Stars, je Liga und Saison. Danach neu entscheiden. Vergleich Startwelten 2026 / 7 / 11, Liga 1 ab Stärke 13: 85 / 81 / 75 Stars, höchster Verein je 14, Anteil der drei 44 / 52 / 48 % | A18 |
-| E7 | **Gehälter über die Jahre – entschieden (Matthias 24.12.2026, Variante B).** Preisänderung ÷ Änderung des Spielerbudgets der Liga zwischen 0,8 und 1,25, von Saison 3 bis zur letzten Saison, je Liga und getrennt für Stärke 9, 11 und 13 (nur Bänder, die in der Liga vorkommen). Gemeinsamen Anstieg von Geld und Preisen fängt K23 auf, die Ursache zeigt K51 | A20, K23, K51 |
+| E7 | **Gehälter über die Jahre – entschieden (Matthias 24.12.2026, Variante B).** Preisänderung ÷ Änderung des Spielerbudgets der Liga zwischen 0,8 und 1,25, von Saison 3 bis zur letzten Saison, je Liga und getrennt für Stärke 9, 11 und 13 (nur Bänder, die in der Liga vorkommen). Gemeinsamen Anstieg von Geld und Preisen zeigt N11 (K23 misst nur die Konten), die Ursache K51 | A20, K23, K51 |
 | E8 | **Torhüter – entschieden (Matthias 24.12.2026, Variante A).** Höchstens 1,5-mal so viel Wirkung je € wie Feldspieler, geprüft ab Saison 3. Startpreise bleiben; der Markt soll es über die Gebote nach Mehrwert (L47) selbst richten. Bleibt die Zeile rot: Startpreise der Torhüter anheben | A21 |
 | E9 | **Spieler ohne Verein und Wechsel nach unten – entschieden (Matthias 24.12.2026).** Wer ohne Verein in der Liste steht, spielt erzählerisch im Ausland und ist wechselwillig. Deshalb keine Grenze für Vereinslose ab Stärke 11, nur messen (läuft die Liste über die Jahre voll oder leer?). Wechsel in tiefere Ligen: höchstens 1 Spieler ab Stärke 12,5 unter 30 je Welt und Sommer. Texte: A-88, Entwicklung im Ausland: I-73 | A24, A27 |
 | E10 | **Kleinere Punkte aus Abschnitt A – entschieden (Matthias 24.12.2026, Variante A).** Vier Grenzen: „Budget“ ist nicht der häufigste Ablehnungsgrund (A11); kein Grund entscheidet über 60 % der Zusagen (A26); höchstens 5 % der U23-Pflichtplätze mit Platzhaltern (A30); Geheimtipps der Berater im Mittel nicht besser als der Markt (A40). **Das Ergebnis dieser vier wird Matthias nach dem Lauf immer gemeldet, auch wenn es grün ist.** Der Rest ohne Ziel, nur beobachten; Hinweis, wenn junge Deutsche über 130 % verdienen (A22) | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
 | E11 | **Förderspieler – entschieden (Matthias 24.12.2026, Variante A).** Statistik bei beiden Vereinen, im Profil und in der Kaderliste getrennt gezeigt; das Saisongespräch rechnet mit allen Spielen. Eiszeit und Saisonnote zählen den Partner schon heute, Auszeichnungen bleiben je Liga. Umbau nach dem ersten Lauf (A-46), kein Einfluss auf die Bänder | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
-| E13 | **Bänder in Abschnitt K – entschieden (Matthias 24.12.2026, Variante A).** Alle Bänder wie in den Tabellen, mit Bereinigung: Restgeld nur nach E1, Plan gegen Ergebnis überall höchstens 0,3, Einnahmen der Reichsten nach dem Trend aus E3. Ohne Vergleichszahl und deshalb unsicher: zwei Bieter (K39 a), Stichtage ohne Zusage (K47 b). Werden sie rot, zuerst die Grenze prüfen, dann das Spiel | K1–K53 |
+| E13 | **Bänder in Abschnitt K – entschieden (Matthias 24.12.2026, Variante A).** Alle Bänder wie in den Tabellen, außer K51 (seit 24.12.2026 ohne Ziel, Entscheidung 5 der Gegenprüfung), mit Bereinigung: Restgeld nur nach E1, Plan gegen Ergebnis überall höchstens 0,3, Einnahmen der Reichsten nach dem Trend aus E3. Ohne Vergleichszahl und deshalb unsicher: zwei Bieter (K39 a), Stichtage ohne Zusage (K47 b). Werden sie rot, zuerst die Grenze prüfen, dann das Spiel | K1–K53 |
 
 ## F Querbezüge
 
@@ -296,25 +313,25 @@ Dazu C11 korrigieren. Fingerabdruck des Spiels muss gleich bleiben.
 | Lauf | Ziel in einem Satz | Umfang | Wo | Dauer (Schätzung) |
 |---|---|---|---|---|
 | **S5-L1 Funktion** | Läuft das neue System fünf Jahre ohne groben Fehler (Kader voll, Geld stabil, Bestand und Preise ohne Absturz)? | 1 Welt × 5 Saisons, neu und Vergleichsstand | Laptop, 2 von 8 Kernen | rund 30 min |
-| S5-L2 Messung | Liegen alle Zeilen im Band? | 4 Welten × 10 Saisons, neu und Vergleichsstand | Laptop, 8 Kerne | rund 1 h |
+| S5-L2 Messung | Liegen alle Zeilen im Band? | 4 Welten × 12 Saisons, neu und Vergleichsstand | Laptop, 8 Kerne | rund 62 min je Stand |
 | S5-L3 Bestätigung | Halten die Bänder nach dem Einstellen? | 8 Welten × 11 Saisons, nur neu | Laptop | rund 1 h |
 
 Dauer hergeleitet aus S4-L2 (88 Welt-Saisons auf 8 Kernen in 57 Minuten, gut 5 Minuten je Welt-Saison und Kern). **Simuliert wird immer auf dem Laptop** (Matthias 24.12.2026, Vorgehen `laptop-rechnen.md` im Claude-Projekt). Laufbudget: diese drei, jeder weitere Lauf nur nach Rückfrage.
 **S5-L1 urteilt nicht über Bänder:** Fünf Saisons einer Welt sind dafür zu wenig. Er sucht nur Fehler und Abstürze.
 
-**Vor S5-L2 fehlen noch:** Recherche der DEL-Bänder (E4), Gegenprüfung durch einen zweiten Chat, Bänder in `lab/analyse.ts`.
+**Vor S5-L1:** Fingerabdruck vorher/nachher und Matthias' Ja. DEL-Bänder, Gegenprüfung und Bänder in `lab/analyse.ts` liegen vor.
 
 **Nicht geprüft in S5-L1:** Strategie-Lauf (A32), Budget +15 % (A6), Torhüter je € (A21), Staff-Markt (A38, A39), Manager-Verein (K24), alles mit Band über zehn Saisons.
 
-## H Messfühler (gebaut 24.12.2026 auf `k22-ki`, noch kein Lauf)
+## H Messfühler (gebaut 24.12.2026, nach der Gegenprüfung berichtigt 25.12.2026, `k22-ki`, noch kein Lauf)
 
 **Wo steht welche Zeile?** Alle Zielzeilen stehen auch in `bericht.md` und gehen in den Vergleich zweier Stände ein.
 
 | Bericht | Zeilen | Code |
 |---|---|---|
-| `k22-geld.html` | A1, A3, A4, A5, A7, K6, K9, K12, K13, K14, K23, K30, K49, K52 | `lab/money.ts`, Ziele `km…` |
+| `k22-geld.html` | N11, K35 d, A1, A3, A4, A5, A7, K6, K9, K12, K13, K14, K23, K30, K49, K52 | `lab/money.ts`, Ziele `km…` |
 | `k22.html` | A20 (Kurven), K53 | `lab/k22.ts` |
-| `k22-markt.html` | A6, A8, A10, A11, A12–A16, A18 b und c, A19, A20 (Grenze), A21, A23–A28, A31, A37, A39 (Zahl freier Trainer), K1–K5, K7, K8, K10, K11, K15–K20, K25–K29, K31–K48, K51 | `lab/squads.ts`, `lab/squadValues.ts`, Ziele `ks…` |
+| `k22-markt.html` | A6, A8, A10, A11, A12–A16, A18 b und c, A19, A20 (Grenze), A21, A23–A28, A31, A37, A39 (Zahl freier Trainer), K1–K5, K7, K8, K10, K11, K15–K20, K25–K29, K31–K48, K51, N1–N5, N10 | `lab/squads.ts`, `lab/squadValues.ts`, Ziele `ks…` |
 | `bericht.md`, `t10.md`, `schicht3.md`, `schicht4.md` | A2, A17, A18 a, A22, A23 (Aufgebot je Spiel), A29, A30, A32–A36, A42–A48, K13 (Monate in Stufe 2), K22 | vorhanden |
 
 **So wird gemessen (Auslegungen, bitte mitprüfen):**
@@ -322,23 +339,32 @@ Dauer hergeleitet aus S4-L2 (88 Welt-Saisons auf 8 Kernen in 57 Minuten, gut 5 M
 - Saison = August bis Juli. Ein Sommer zählt bis zum 31. Juli zur alten, ab dem 1. August zur neuen Saison.
 - „Vier Reichste“ = höchste Einnahmen der Saison ohne Zuschüsse, je Ligaebene; Liga 3 beide Staffeln zusammen. Budgetrang (K10) je Staffel.
 - Die erste Saison zählt nicht. „Ab Saison 3“ gilt für A4, A18 c, A20, A21, K38, K39 a, K51 und K52 a.
-- A6: Steigung der Kaderstärke über dem Spielerbudget aller Vereine einer Liga, umgerechnet auf +15 %. Das ist ein Zusammenhang, kein Beweis; darunter folgt der gepaarte Lauf (E2).
-- A11: gezählt wird, warum ein offener Platz in einer Marktrunde leer bleibt oder ein Gebot scheitert. „Budget“ = es gab einen passenden, aber keinen bezahlbaren Spieler.
-- A13: Nenner ohne Fälle, in denen nie ein passender Vereinsloser da war. „Kein Versuch“ zählt als nicht ersetzt.
-- A21: Wirkung je € aus den Basispreisen deutscher Spieler von 24 bis 30, Stärke 9 bis 13, gegen Stürmer (Rechnung wie `scripts/t14-preis.ts`).
+- **Ampel:** Unter 20 Fällen steht „zu wenige Fälle“. A7, A18 c, A20, K4, K35 und K37 b sind nur grün, wenn der Mittelwert und mindestens 3 von 4 Welten im Band liegen, sonst höchstens gelb; bei zwei oder drei Welten müssen alle passen. Jede Welt steht im Bericht (`lab/verdict.ts`).
+- **Feste Regeln:** Neben den Verstößen steht die Zahl der geprüften Fälle; ohne Fälle „keine Daten“.
+- **Vereine, die die drei Ligen verlassen** (Regionalliga, Insolvenz): Stand vom letzten Spieltag statt Abschlussbilanz. Buchungen aus der Sommerpause fehlen dort. Der Bericht nennt ihre Zahl.
+- A6: Steigung der Kaderstärke über dem Spielerbudget aller Vereine einer Liga, je Welt und Saison gerechnet und gemittelt, umgerechnet auf +15 %. Das ist ein Zusammenhang, kein Beweis; darunter folgt der gepaarte Lauf (E2).
+- A11: je Platz und geplanter Saison zählt der letzte Grund, auch wenn der Platz später besetzt wurde. „Budget“ = es gab einen passenden, aber keinen bezahlbaren Spieler.
+- A13: Reihenfolge je Abgang: ersetzt, sonst letzter Grund der Suche, sonst „nach Wechselschluss“ (kein Markttag mehr davor), sonst „Sparstufe“, sonst „kein Versuch“. Bis zur Vorplanung zählt die Suche des Kaderplans in derselben Gruppe.
+- A20: Eine Stärke zählt, wenn mindestens 2 % der Abschlüsse der Liga in ihrer Spielergruppe und Nähe liegen (vorher 5 % ohne Gruppen).
+- A21: Wirkung je € aus den Basispreisen (Forderung) deutscher Spieler von 24 bis 30, Stärke 9 bis 13, gegen Stürmer (Rechnung wie `scripts/t14-preis.ts`).
 - A26: nur Entscheidungen mit mindestens zwei Angeboten; Grund = der Teil des Nutzens mit dem größten Vorsprung vor dem zweitbesten Angebot.
 - K1, K51: Gehalt ohne Rabatte, geteilt durch den Basispreis dieses Spielers.
+- K10: Vereinstypen mit unter 20 Fällen zählen nicht in die Zielzeile, stehen aber mit Fallzahl in der Tabelle.
 - K12, K52: Finanzplan vom 1. September; Playoffs stehen im Plan abzüglich ihrer Spieltagskosten, im Ist brutto.
 - K19, K29: Es zählt nur die strengere Grenze für den Stärkegewinn (ab 1,0).
-- K32 e: höchstes **neues** Einzelgehalt; alte Verträge können nach einem Abstieg darüber liegen.
+- K32 e: höchstes **neues** Einzelgehalt; alte Verträge können nach einem Abstieg darüber liegen. K32 f: Es gilt der höhere Betrag aus dem Plan am Tag des Gebots und am Tag der Unterschrift.
 - K43: Obergrenze (alle dauerhaften Ausgaben aus dem Überschuss), nicht der genaue Anteil aus Einjahresgeld.
+- N2: Ob der Höchstbetrag gereicht hätte, sieht der Fühler nicht: Kostet die nächste Stufe mehr, als der Mäzen geben kann, zahlt er für diese Stufe nichts. Der Bericht zeigt deshalb die Fälle und den Zuschuss in % des Höchstbetrags, ohne Urteil.
+- N10: Was im Mai übrig bleibt, zählt noch nicht: Es sucht im Sommer weiter Spieler und wird im August erneut verteilt.
 
 **Nicht im Lauf gemessen:**
 
 | Zeile | Grund | Weg |
 |---|---|---|
 | A38, E12 | Entscheidung erst nach Lauf 1 | Standbild |
-| A40 | Geheimtipps gibt es nur beim Manager | `scripts/t14/geheimtipps.ts`, ohne Lauf. Startwelten: 1,11-facher Marktwert je € (Schnäppchen 1,33, solide 0,87, Flops 0,59) → **über der Grenze aus E10** |
+| A40 | Geheimtipps gibt es nur beim Manager | `scripts/t14/geheimtipps.ts`, ohne Lauf. Seit O-101 (`k22-ki`): 1,00-facher Marktwert je € (Schnäppchen 1,18, solide 0,80, Flops 0,59), vorher 1,11 → Grenze aus E10 eingehalten |
+| K37 c (Entlassungen in der Dynastie) | kein Fühler je Verein; gemessen wird nur der Vertrauensabzug für das Planziel | Jobgefahr der ganzen Liga in `schicht3.md` |
+| A20 für ausländische Verteidiger und Torhüter | zu wenige Abschlüsse je Stärke | nur A18 c und Kurve K53 |
 | A41, K24, K29 c, K42 b | feste Regeln | Tests |
 | K50, B1–B16 | nur beim Manager, im Welt-Lauf gibt es keinen | Tests, Browser |
 | A32 (Strategie „nur Gehälter“) | eigener Strategie-Lauf | offen, nicht Teil von S5-L1 |
@@ -348,4 +374,4 @@ Im Vergleichsstand `k22-aus` fehlen alle Zeilen, die den Kaderplan brauchen (Bud
 
 **Schon an der Startwelt 2026 auffällig (Standbild, kein Lauf):** A21 Torhüter 2,07 (Grenze 1,5, gilt ab Saison 3); A6 in Liga 2 und 3 nur +0,22 / +0,19 (Ziel +0,3), Liga 1 +0,31.
 
-**Umfang der Läufe:** Matthias will die Gehälter nach 10–12 Jahren sehen (K53), das Meister-Band braucht 10 gezählte Saisons. S5-L2 braucht deshalb 12 statt 10 Saisons.
+**Umfang der Läufe:** Matthias will die Gehälter nach 10–12 Jahren sehen (K53), das Meister-Band braucht 10 gezählte Saisons. S5-L2 hat deshalb 12 Saisons.
