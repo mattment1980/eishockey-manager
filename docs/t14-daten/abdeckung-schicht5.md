@@ -152,6 +152,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | K28 | Verfehltes Planziel kostet Vertrauen (L35) | `LEAD.PLAN_MISS` | Ø Abzug je Verein und Saison; Vereine mit −6 oder mehr | Ø höchstens 1,5; höchstens 10 % | – | F |
 | K29 | **Austausch: erst Zusage, dann Aufhebung** (L30, L36) | `UPGRADE_MARGIN`, `RANGE`, `RELEASE_FEE_FORCED`, `OFFERS_WEEK` | a) geplante und vollzogene Austausche je Liga und Sommer; b) Stärkegewinn; c) Aufhebung ohne Zusage | a) mindestens die Hälfte vollzogen; b) Ø ab 1,0; c) 0 (genau) | – | F |
 | K30 | **Budget genutzt** | alle Preis- und Planwerte | Gehälter ÷ Spielerbudget am 1. September je Liga und Saison (steigt der Anteil, wenn die Basispreise folgen?) | 90–100 % ab Saison 3 | Testsommer 78 % (eine Liga, erste Saison) | F |
+| K31 | **Kommen Gebote ans Ziel?** (L8, L37) | `SLOT_PLAN.RAISE`, `OFFERS_WEEK`, `TRIES`, `DECISION.*` | a) Zusagen ÷ Gebote je Monat; b) Gebote, die am 1. August verfallen; c) Zusagen über dem „bis“; d) Spieler, die erst der Saisonwechsel automatisch zuteilt | a) ohne Ziel; b) höchstens 5 %; c) höchstens 10 %; d) offen (Entscheidung Matthias) | Testwelt: c) 1 von 82; d) 24 bei 14 Vereinen | F |
 | K20 | Überschuss: Lage und Töpfe | L16, Geduld, `AI_SURPLUS_MAX`, `MAX_ORDERS` | Überschuss je Topf (Kader, Halle/Geschäftsstelle, Nachwuchs, Prestige); nicht verwendeter Rest | Aufteilung ohne Ziel; Rest höchstens 20 % | – | F |
 | K21 | Eigenes Personalbudget | L17, `STAFF_QUALITY` | Staff-Anteil am Personal; Können je Rolle und Liga gegen Vergleichsstand | Können −0,5 bis +0,5 | 13 / 21 / 24 % (alt) | F |
 | K22 | Abstand der Ligen und Startwelt | Startpreise vor der Planung, Rahmen kleiner | Durchschnittsstärke je Liga in Saison 1 gegen Vergleichsstand | −0,5 bis +0,5 | – | B |
@@ -249,7 +250,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E10 | Sammelentscheidung „ohne Ziel (V)“ und kleine Vorschläge | A8, A9, A11, A17, A22, A25, A26, A28, A30, A34–A37, A40, B3, B13 |
 | E11 | Förderspieler zählen bei beiden Vereinen (A-46)? | A36, B12 |
 | E12 | Staff-Markt: Absage für kleine Vereine, Zahl freier Leute (O-91, O-93). Unabhängig von K-22, einzeln nach Lauf 1 | A38, A39 |
-| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K30 |
+| E13 | Sammelentscheidung über alle Bänder in Abschnitt K | K1–K31 |
 
 ## F Querbezüge
 
