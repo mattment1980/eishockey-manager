@@ -84,7 +84,7 @@ Dass das Augustgeld „fast ganz in den Nachwuchs“ geht, gilt nur für die Tes
 ### 5. Manager ohne eigenes Angebot ist bei seinem eigenen Spieler ausgesperrt (klein bis mittel; L49, L50)
 
 `market/finalRound.ts`, `market/offers.ts` (`availability`). Beginnt die letzte Runde, darf nur bieten, wer schon ein Angebot hat. Das gilt auch für den bisherigen Verein. Der Manager liest dann „Von euch liegt kein Angebot vor“ und kann nichts mehr tun. Die KI trifft das kaum, sie bietet jede Woche.
-*Vorschlag:* Entscheidung 3.
+*Entschieden:* Warnung eine Woche vorher, siehe Entscheidung 3.
 
 ### 6. Kleinere Punkte
 
@@ -163,7 +163,7 @@ Vorschläge für `t14-daten/abdeckung-schicht5.md`; Bänder entscheidet Matthias
 
 K38, K40 und K41 außerdem **je Liga** ausweisen (Fund 4).
 
-## Entscheidungen für Matthias
+## Entscheidungen von Matthias – Übergabe an den Bau-Chat
 
 **Entscheidung 1 – Nachwuchs (Fund 1): entschieden von Matthias am 24.12.2026.** Variante B, erweitert um seine Idee der schrittweisen Stilllegung. Bitte als eigene L-Nummer in den Leitfaden übernehmen.
 
@@ -189,11 +189,12 @@ K38, K40 und K41 außerdem **je Liga** ausweisen (Fund 4).
 *Zurückgestellt bis nach der Messung (K46):* Absteiger lassen Plätze für Breite und Ergänzung bis August offen.
 *Beim Bau beachten:* Nur das verkündete Ziel (`announced`) und seine Anzeige ändern oder auch `plan.goal`? `plan.goal` bestimmt die Lage des Vereins (`situationOf`): Mit Klassenerhalt würde aus „Build“ ein „Survive“, also erst Reserve, dann Kader. Folgen als Tabelle vorlegen.
 
-**Entscheidung 3 – Darf der bisherige Verein in der letzten Runde noch einsteigen? (Fund 5)**
-- *Situation:* Neue Angebote sind ausgeschlossen.
-- *Complication:* Der Manager erfährt es erst, wenn er nichts mehr tun kann.
-- *Solution:* **A** Der bisherige Verein darf immer einsteigen. **B** Eine Woche vorher kommt eine Warnung. **C** So lassen.
-- *Recommendation:* **B.** Die Regel bleibt für alle gleich, und frühes Bieten lohnt sich weiter. A gäbe dem bisherigen Verein einen Vorteil, den du bei L49 nicht wolltest.
+**Entscheidung 3 – Letzte Runde ohne eigenes Angebot (Fund 5): entschieden von Matthias am 24.12.2026.** Variante B. Bitte als eigene L-Nummer in den Leitfaden übernehmen (ergänzt L49, L50).
+
+*Regel:* Eine Woche vor der letzten Runde warnt ein Fenster den Manager, zum Beispiel: „Ab Montag verhandelt er nur noch mit den besten Angeboten. Von euch liegt keins vor.“ Es erscheint nur bei eigenen Spielern, für die ein anderer Verein bietet und der Manager noch nicht. In der letzten Runde selbst bleibt es dabei: Niemand steigt mehr ein, auch nicht der bisherige Verein.
+*Kurze Fristen (Juli):* Ist keine Woche Vorlauf möglich, kommt die Warnung sofort mit dem ersten fremden Gebot.
+*Bekannter Nachteil:* ein weiteres Fenster; Zahl je Saison mit K50 messen.
+*Beim Bau beachten:* „Weiter“ hält dafür an, Meldung mit eigener Art in `NEWS_TOPIC`. Kommt das erste fremde Gebot erst in der Marktrunde, in der die letzte Runde beginnt, käme auch die sofortige Warnung zu spät. Das hängt an Fund 3 und ist dort mit zu lösen.
 
 Fund 3 und die Punkte in Fund 6 sind Fehlerbehebungen ohne Grundsatzfrage.
 
@@ -207,7 +208,7 @@ Fund 3 und die Punkte in Fund 6 sind Fehlerbehebungen ohne Grundsatzfrage.
 
 ## Reihenfolge
 
-1. Entscheidung 3 (1 und 2 sind getroffen).
+1. Entscheidungen 1 bis 3: getroffen am 24.12.2026.
 2. Fund 1, 2 und 3 beheben, je ein Test (Ausbau über zwei Sommer, Absteiger in Liga 3, Frist im Juli); Fund 5 und 6 mit erledigen.
 3. K42 bis K51 in die Abdeckungsliste, Bänder freigeben, Messfühler bauen.
 4. Lauf S5-L1 auf dem Laptop, nach Rückfrage.
