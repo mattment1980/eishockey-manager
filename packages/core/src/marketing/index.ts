@@ -5,6 +5,6 @@ export { BONUS_LABEL, SLOT, SLOT_ORDER, TYPE } from './sponsors/catalog.ts';
 export { acceptOffer, autoDecide, negotiateOffer, rejectOffer } from './sponsors/negotiate.ts';
 export { activeDeals, dealOf, dealPerSlot, makeOffer, offerValue, sponsorAnnual } from './sponsors/offers.ts';
 export {
-  creditSponsorTermin, ensureSponsors, loyaltyAfterSeason, loyaltyText, openSponsorTermine, openTerminDeals, renewalFactor,
+  creditSponsorTermin, dealsAfterMove, ensureSponsors, loyaltyAfterSeason, loyaltyText, openSponsorTermine, openTerminDeals, renewalFactor,
   sponsorKickoff, sponsorMonth, sponsorRelegation, sponsorSeasonEnd, sponsorSummer,
 } from './sponsors/season.ts';

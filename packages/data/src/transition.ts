@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   k22Plan, k22Prices, abroadYear, dealSignal, dealValue,
-  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, PROMOTION, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -10,7 +10,7 @@ import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './gene
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
 import { contractAfterMove, endsWithSeason, posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
-import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors } from '@ehm/core';
+import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews } from '@ehm/core';
 
@@ -77,14 +77,6 @@ function openTransition(input: World) {
     const name = clubName.get(id) ?? id;
     say(bankrupt.has(id) ? `Insolvenz: ${name} hat das Sanierungsziel verfehlt und meldet den Spielbetrieb ab.` : `Zwangsabstieg: ${name} hat das Sanierungsziel verfehlt und erhält keine Lizenz für die bisherige Liga.`, human.has(id));
   }
-  const budgetFactorOf = (id: string | undefined) => world.leagues.find((l) => l.id === id)?.budgetFactor ?? 1;
-  // M-06: Aufsteiger wachsen stufenweise in die neue Liga (1. Jahr PROMOTION.PHASE[0] des Sprungs); Absteiger sofort voll
-  const levelOfId = (id: string | undefined) => world.leagues.find((l) => l.id === id)?.level ?? 99;
-  const stepFactor = (from: string | undefined, to: string | undefined) => {
-    const a = budgetFactorOf(from), b = budgetFactorOf(to);
-    const share = levelOfId(to) < levelOfId(from) ? PROMOTION.PHASE[0] ?? 1 : 1;
-    return (a + (b - a) * share) / a;
-  };
   const levelOf = (leagueId: string) => world.leagues.find((l) => l.id === leagueId)?.level ?? 9;
   const oldLevel = new Map(world.clubs.map((c) => [c.id, levelOf(c.leagueId)]));
   const newLevel = (clubId: string) => levelOf(lg.league.get(clubId) ?? '');
@@ -96,7 +88,7 @@ function openTransition(input: World) {
   const toRegional = new Set(lg.moves.filter((m) => !world.leagues.find((l) => l.id === m.to)?.playable).map((m) => m.clubId));
   // P-23: Spieler, die ihre Karriere beenden (für die Ruhmeshalle, vor dem Entfernen festgehalten)
   const retired: Player[] = [];
-  return { world, old, next, rng, gen, human, clubName, news, date, say, place, failed, lg, bankrupt, stepFactor, levelOf, oldLevel, newLevel, toRegional, retired, abroad: world.abroad ?? [] };
+  return { world, old, next, rng, gen, human, clubName, news, date, say, place, failed, lg, bankrupt, levelOf, oldLevel, newLevel, toRegional, retired, abroad: world.abroad ?? [] };
 }
 
 /** Schritt 2: Verträge der Spieler – Versprechen, Klauseln, auslaufende und neue Verträge, Karriereenden */
@@ -296,12 +288,12 @@ function newSeasonWorld(t: Transition, players: Player[]): World {
 
 /** Schritt 6: Ligen setzen (Etat, Sponsoren, Lizenzfrist), Folgen für den Manager, neue Vereine aus der Regionalliga */
 function applyLeagueMoves(t: Transition, w0: World): World {
-  const { next, rng, gen, human, clubName, say, failed, lg, bankrupt, stepFactor, levelOf, toRegional } = t;
+  const { next, rng, gen, human, clubName, say, failed, lg, bankrupt, levelOf, toRegional } = t;
   let w = w0;
   // Ligaklausel „nur diese Liga“ (P-06): Hinweis an den Manager, welche Verträge mit dem Ligawechsel enden
   for (const c of w.clubs) {
     if (!human.has(c.id) || lg.league.get(c.id) === c.leagueId || toRegional.has(c.id)) continue;
-    const ending = c.sponsors.deals.filter((d) => d.leagueClause === 'leagueOnly').map((d) => d.name);
+    const ending = c.sponsors.deals.filter((d) => d.leagueClause === 'leagueOnly' && (d.from ?? 0) < next).map((d) => d.name);
     if (ending.length) say(`Ligawechsel: Die Verträge mit ${ending.join(', ')} galten nur für die bisherige Liga und enden jetzt.`, true);
   }
   // Ligen setzen, Regionalliga-Absteiger ohne Personal, neue Vereine aus der Regionalliga
@@ -315,9 +307,7 @@ function applyLeagueMoves(t: Transition, w0: World): World {
       // Etat: keine pauschale Umrechnung mehr (P-06) – die Saisonplanung zum Saisonstart rechnet ihn aus den Einnahmen der neuen Liga
       matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
       // Ligaklausel je Vertrag (P-06): Anpassung ans Liganiveau, Ende mit dem Ligawechsel oder fester Betrag
-      sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: c.sponsors.deals
-        .filter((d) => d.leagueClause !== 'leagueOnly')
-        .map((d) => (d.leagueClause === 'adjust' ? { ...d, base: Math.round((d.base * stepFactor(c.leagueId, lg.league.get(c.id))) / 1000) * 1000 } : d)), offers: [] } } : c)),
+      sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: dealsAfterMove(w, c.sponsors.deals, c.leagueId, lg.league.get(c.id) ?? c.leagueId, next), offers: [] } } : c)),
     staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
   };
   // P-09 E21: KI legt nach einem Abstieg Räume über der Lizenzauflage still, nach einem Aufstieg öffnet sie sie wieder

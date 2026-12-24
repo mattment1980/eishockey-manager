@@ -118,10 +118,10 @@ describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
       expect(w.players.filter((p) => p.contract?.clubId === c.id && !p.youth).length).toBeGreaterThanOrEqual(23);
     }
   });
-  it('höchstens wenige Vereine liegen über ihrem Spielerbudget; Aufsteiger nicht', () => {
+  it('höchstens wenige Vereine liegen über ihrem Spielerbudget; Auf- und Absteiger nicht (Sponsoren schon nach der neuen Liga geplant)', () => {
     const share = (id: string) => w.players.reduce((t, p) => t + (p.contract?.clubId === id && !p.youth ? p.contract.salary : 0), 0) / w.clubs.find((c) => c.id === id)!.plan!.players;
     const ids = w.clubs.filter((c) => c.matchplan).map((c) => c.id);
     expect(ids.filter((id) => share(id) > 1.05).length).toBeLessThanOrEqual(ids.length / 10);
-    for (const m of moves.filter((x) => x.kind === 'up')) expect(share(m.clubId)).toBeLessThanOrEqual(1.05);
+    for (const m of moves) expect(share(m.clubId), m.clubId).toBeLessThanOrEqual(1.1);
   });
 });

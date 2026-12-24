@@ -9,17 +9,24 @@
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { BACKER, COSTS } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, round10k, updateClub } from '../base/index.ts';
+import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, relegatedClubs, round10k, updateClub } from '../base/index.ts';
 import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
+import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
 import { squadPlanner } from './squadPlan.ts';
 import { seasonPriceStep } from './stadiumPricing.ts';
 import { moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
 import { type Goal, bidderOf, goalOfRank, goalRanks, leagueStrengths, patronGrant, prePlanning, shiftGoal, slotCost, strengthForGoal } from '../lead/index.ts';
 
-/** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt); sonst unverändert */
+/** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt), samt Folgen für die Sponsorenverträge der Auf- und Absteiger; sonst unverändert */
 export function nextLeagueWorld(world: World): World {
-  return { ...world, clubs: world.clubs.map((c) => { const id = c.matchplan ? nextLeagueOf(world, c.id).id : c.leagueId; return id === c.leagueId ? c : { ...c, leagueId: id }; }) };
+  const to = new Map(world.clubs.filter((c) => c.matchplan).map((c) => [c.id, nextLeagueOf(world, c.id).id]));
+  if (!world.clubs.some((c) => c.matchplan && to.get(c.id) !== c.leagueId)) return world;
+  const w = relegatedClubs(world).reduce(sponsorRelegation, world);
+  return { ...w, clubs: w.clubs.map((c) => {
+    const id = to.get(c.id) ?? c.leagueId;
+    return id === c.leagueId ? c : { ...c, leagueId: id, sponsors: { ...c.sponsors, deals: dealsAfterMove(world, c.sponsors.deals, c.leagueId, id, world.season + 1) } };
+  }) };
 }
 
 const ORDER: Goal[] = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];

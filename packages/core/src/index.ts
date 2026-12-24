@@ -100,7 +100,7 @@ export { planClub, planClubs, replanSeason, spendSurplus } from './club/index.ts
 export { decisionDateFor, offerReasons, planningStart, playerPriorities } from './market/index.ts';
 export {
   BONUS_LABEL, CITY_CLASS_TEXT, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, SLOT, SLOT_ORDER, TYPE, activeDeals,
-  creditSponsorTermin, dealOf, ensureSponsors, fanLoyalty, fansOf, locationFactor, loyaltyAfterSeason, loyaltyLabel,
+  creditSponsorTermin, dealOf, dealsAfterMove, ensureSponsors, fanLoyalty, fansOf, locationFactor, loyaltyAfterSeason, loyaltyLabel,
   loyaltyText, makeOffer, marketRating, marketValue, negotiateOffer, offerValue, openSponsorTermine, openTerminDeals,
   renewalFactor, sponsorAnnual, sponsorKickoff, sponsorRelegation, sponsorSummer,
 } from './marketing/index.ts';

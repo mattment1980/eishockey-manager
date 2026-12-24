@@ -1,5 +1,5 @@
 /** Sponsoring: Saisonablauf (Termine, Zufriedenheit, Sommer, Saisonstart) */
-import { compOf, finalPlaceOf, relegatedClubs } from '../../base/index.ts';
+import { compOf, finalPlaceOf, nextLeagueOf, relegatedClubs } from '../../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../../base/index.ts';
 import { isHuman } from '../../base/index.ts';
 import { clamp } from '../../base/index.ts';
@@ -7,6 +7,7 @@ import type { Club, SponsorDeal, SponsorOffer, World } from '@ehm/schema';
 import { SLOT, SLOT_ORDER, SPON, SPON_LOYALTY, SPONSOR_WORK, k1 } from './catalog.ts';
 import { autoDecide, sponsorNews, setClub } from './negotiate.ts';
 import { activeDeals, attractiveness, dealOf, makeOffer, offerValue } from './offers.ts';
+import { PROMOTION } from '../../config/economy.ts';
 import { businessManager, sponsorManager } from '../../people/index.ts';
 
 /** Fehlende Verträge anlegen (neue Welt, alte Spielstände): alle Flächen belegt, Laufzeiten gestaffelt */
@@ -150,6 +151,26 @@ export function sponsorSeasonEnd(world: World, reached: (clubId: string, round: 
   return { world: { ...world, clubs }, bonus };
 }
 
+/**
+ * Sponsorenverträge nach einem Ligawechsel (P-06): „nur diese Liga“ endet, „angepasst“ folgt dem Liganiveau (Aufsteiger stufenweise, Absteiger sofort voll).
+ * Verträge, die erst ab `season` (Saison in der neuen Liga) laufen, sind schon dafür bemessen. Eine Regel für den Saisonwechsel und den Finanzplan.
+ */
+export function dealsAfterMove(world: World, deals: SponsorDeal[], from: string, to: string, season: number): SponsorDeal[] {
+  const league = (id: string) => world.leagues.find((l) => l.id === id);
+  const a = league(from)?.budgetFactor ?? 1, b = league(to)?.budgetFactor ?? 1;
+  const share = (league(to)?.level ?? 99) < (league(from)?.level ?? 99) ? PROMOTION.PHASE[0] ?? 1 : 1;
+  const factor = (a + (b - a) * share) / a, isNew = (d: SponsorDeal) => (d.from ?? 0) >= season;
+  return deals.filter((d) => isNew(d) || d.leagueClause !== 'leagueOnly')
+    .map((d) => (!isNew(d) && d.leagueClause === 'adjust' ? { ...d, base: Math.round((d.base * factor) / 1000) * 1000 } : d));
+}
+
+/** Angebot für die kommende Saison: bewertet den Verein in der Liga, in der er dann spielt */
+function offerNext(world: World, club: Club, ...rest: [Parameters<typeof makeOffer>[2], string, number?, SponsorDeal['type']?]): SponsorOffer {
+  const id = nextLeagueOf(world, club.id).id;
+  if (id === club.leagueId) return makeOffer(world, club, ...rest);
+  return makeOffer({ ...world, clubs: world.clubs.map((c) => (c.id === club.id ? { ...c, leagueId: id } : c)) }, { ...club, leagueId: id }, ...rest);
+}
+
 /** Sommerpause (Vertragsgespräche): Angebote für auslaufende und freie Flächen; KI unterschreibt sofort */
 export function sponsorSummer(world: World): World {
   let w = world;
@@ -164,12 +185,12 @@ export function sponsorSummer(world: World): World {
       // Verlängerung vom bisherigen Partner, wenn er zufrieden war – treue Partner verzeihen mehr und zahlen mehr
       if (old && old.satisfaction >= SPON_LOYALTY.RENEW_FROM - old.loyalty * SPON_LOYALTY.FORGIVE) {
         // K-13 1c: Kette Zufriedenheit → Loyalität → Aufschlag – die Zufriedenheit wirkt über die Loyalität (und ob verlängert wird), nicht noch einmal als eigener Faktor
-        const o = makeOffer(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-alt`, renewalFactor(old.loyalty), old.type);
+        const o = offerNext(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-alt`, renewalFactor(old.loyalty), old.type);
         offers.push({ ...o, name: old.name, loyalty: old.loyalty, since: old.since ?? world.season, reply: `Verlängerungsangebot des bisherigen Partners (${loyaltyText(old.loyalty)}, seit ${old.since ?? world.season}).` });
       }
       const spm = sponsorManager(w, c.id);
       const n = (slot === 'main' || slot === 'naming' ? 3 : 2) + (spm && spm.skill >= SPONSOR_WORK.EXTRA_OFFER_FROM ? 1 : 0);
-      for (let i = 0; i < n; i++) offers.push(makeOffer(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-${i}`));
+      for (let i = 0; i < n; i++) offers.push(offerNext(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${next}-${slot}-${i}`));
     }
     const until = addDays(world.date, 80);
     w = setClub(w, c.id, (x) => ({ ...x, sponsors: { ...x.sponsors, offers: offers.map((o) => ({ ...o, until })) } }));
@@ -192,7 +213,7 @@ export function sponsorKickoff(world: World): World {
     const offers = [...c.sponsors.offers];
     for (const slot of SLOT_ORDER) {
       if (dealOf(c, slot, w.season + 1) || offers.some((o) => o.slot === slot)) continue;
-      offers.push(makeOffer(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${w.season + 1}-${slot}-not`, SPON.MIDSEASON_VALUE));
+      offers.push(offerNext(w, { ...c, sponsors: { ...c.sponsors, offers } }, slot, `${c.id}-${w.season + 1}-${slot}-not`, SPON.MIDSEASON_VALUE));
     }
     w = setClub(w, c.id, (x) => ({ ...x, sponsors: { ...x.sponsors, offers } }));
     if (!offers.length) continue;
@@ -206,7 +227,7 @@ export function sponsorKickoff(world: World): World {
 
 /** Abstieg: Partner mit Ausstiegsklausel steigen aus – außer sehr treuen */
 export function sponsorRelegation(world: World, clubId: string): World {
-  return setClub(world, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, deals: c.sponsors.deals.filter((d) => !d.relegationExit || d.loyalty >= SPON_LOYALTY.STAY_AFTER_RELEGATION) } }));
+  return setClub(world, clubId, (c) => ({ ...c, sponsors: { ...c.sponsors, deals: c.sponsors.deals.filter((d) => !d.relegationExit || (d.from ?? 0) > world.season || d.loyalty >= SPON_LOYALTY.STAY_AFTER_RELEGATION) } }));
 }
 
 /** Loyalität nach einer Saison: wächst aus Zufriedenheit, Tempo je Partner-Typ */
