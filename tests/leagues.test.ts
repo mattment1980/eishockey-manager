@@ -176,7 +176,8 @@ describe('Ligensystem', () => {
   it('Vertragsklauseln: Gehalt bei Aufstieg, Ligavertrag wird bei Abstieg ungültig', () => {
     const l1 = core.compOfLeague(played, 'de-1')!, l2 = core.compOfLeague(played, 'de-2')!;
     const up = l2.promoted || l2.champion!, down = l1.down[0];
-    const pick = (clubId: string) => played.players.find((p) => p.contract?.clubId === clubId && p.contract.untilSeason > played.season && p.nationalities.includes('DE'))!;
+    // ohne Gehaltsverzicht: Der endet mit der Saison, das Gehalt steigt dann ohnehin
+    const pick = (clubId: string) => played.players.find((p) => p.contract?.clubId === clubId && p.contract.untilSeason > played.season && !p.contract.waiver && p.nationalities.includes('DE'))!;
     const a = pick(up), b = pick(down);
     const w0: World = {
       ...played,

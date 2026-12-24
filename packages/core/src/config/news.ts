@@ -40,6 +40,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'market.pending': { group: 'market', popup: false, label: 'Spieler hat sich noch nicht entschieden' },
   'market.scarcity': { group: 'market', popup: false, label: 'Schlagzeilen zum Knappheitsmarkt' },
   'market.league': { group: 'market', popup: false, label: 'Transfers anderer Vereine' },
+  'market.final': { group: 'market', popup: false, label: 'Letzte Runde um einen eigenen Spieler (eigenes Fenster, hält „Weiter“ an)' },
   'market.window': { group: 'market', popup: true, label: 'Transferfenster öffnet, schließt bald oder ist geschlossen (A-72)' },
   'finance.crisis': { group: 'finance', popup: true, label: 'Krisensitzung mit Transfersperre, Sperre aufgehoben' },
   'finance.restructuring': { group: 'finance', popup: true, label: 'Sanierungsfall, Vertragsauflösung wegen drohender Insolvenz' },

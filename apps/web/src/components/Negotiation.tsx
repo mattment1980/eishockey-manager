@@ -85,6 +85,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
               <span>Erwartete Rolle: <b>{ROLE_LABEL[expectedRole(world, player)]}</b></span>
               {info && <span>Interessenten: <b>{info.interested}</b>{info.topClub ? ' (darunter ein Topclub)' : ''}{info.decideBy ? ` · Entscheidung bis ${formatDate(info.decideBy)}` : ''}</span>}
               {info?.tendency.text && <span>{info.tendency.text}</span>}
+              {info?.final && <span data-tip="Er verhandelt nur noch mit den besten Angeboten. Was die anderen zuletzt bieten, erfährt niemand vor seiner Entscheidung."><b>Letzte Runde</b></span>}
               {p12On() && own && player.bond && <span data-tip="Wie verbunden er sich dem Verein fühlt – Zeit im Verein, Freunde, Trainer, gehaltene Versprechen. Verbundene Spieler verlängern lieber und günstiger.">Bindung an den Verein: <b>{BOND_LABEL(player.bond.value)}</b></span>}
             </div>
             {p12On() && <Priorities list={playerPriorities(world, club.id, player)} name={player.lastName} />}

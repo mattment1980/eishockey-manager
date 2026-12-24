@@ -6,7 +6,7 @@ import { KnowledgeDots } from '../../components/KnowledgeDots.tsx';
 import { OverallBadge, viewSortValue as sortValue, YoungTag } from '../../components/Badges.tsx';
 import { Crest } from '../../components/Crest.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
-import { NATION_LABEL } from '../../labels.ts';
+import { NATION_LABEL, stageTone } from '../../labels.ts';
 import { useStoredFilter, activeCount, matchesBasic, matchesView, talentEstimate, nationCounts, QuickFilters, FilterPanel, SortSelect } from '../../components/PlayerFilters.tsx';
 import { Scene } from '../../components/Scene.tsx';
 import { directorOf, DIRECTOR, planningStart } from '@ehm/core';
@@ -201,7 +201,8 @@ export function Market() {
                   {ok ? <span className="tag pos" data-tip="Du kannst jetzt ein Angebot machen">verhandelbar</span>
                     : <span className="tag dim" data-tip={why && !why.ok ? `Kein Angebot möglich: ${why.reason}` : ''}>gebunden</span>}
                   {ok && m.interested > 0 && <span className="tag" data-tip="Anzahl offener Angebote anderer Vereine">{m.interested} {m.interested === 1 ? 'Angebot' : 'Angebote'}</span>}
-                  {m.myOffer && <span className={`tag ${m.tendency.code === 'leading' ? 'pos' : m.tendency.code === 'behind' ? 'neg' : 'mix'}`} data-tip={m.tendency.text || 'Dein Angebot liegt vor'}>dein Angebot</span>}
+                  {m.myOffer && <span className={`tag ${stageTone(m.tendency.code)}`} data-tip={m.tendency.text || 'Dein Angebot liegt vor'}>dein Angebot</span>}
+                  {ok && m.final && <span className="tag mix" data-tip={`Er verhandelt nur noch mit den besten Angeboten. Entscheidung am ${formatDate(m.decideBy!)}.`}>letzte Runde</span>}
                 </small>
               </div>
               <KnowledgeDots level={v.level} />

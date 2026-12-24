@@ -85,13 +85,14 @@ describe('K-22 Markt führt den Plan aus', () => {
     }
   });
 
-  it('Überschuss: jeder Euro genau einmal verteilt, jeder Topf höchstens mit seinem Anteil, der Rest geht in den Kader (L44)', () => {
+  it('Überschuss: jeder Euro genau einmal verteilt, jeder Topf höchstens mit seinem Anteil und dem, was der Kader nicht braucht (L44, L52)', () => {
     for (const c of ai(may)) {
       const inv = c.plan!.invest!, share = CONFIG.SURPLUS_SHARE[inv.situation];
       const pot = (p: string) => inv.items.filter((x) => x.pot === p).reduce((t, x) => t + x.cost, 0);
       expect(c.plan!.phase).toBe(2);
-      expect(pot('invest'), c.name).toBeLessThanOrEqual(inv.money * share.INVEST + 5);
-      expect(pot('youth'), c.name).toBeLessThanOrEqual(inv.money * share.YOUTH + 5);
+      // Halle und Nachwuchs zusammen: mehr als ihre Anteile nur aus dem, was der Kader nicht braucht (L52)
+      const free = Math.max(0, inv.money * share.SQUAD - inv.squad);
+      expect(pot('invest') + pot('youth'), c.name).toBeLessThanOrEqual(inv.money * (share.INVEST + share.YOUTH) + free + 5);
       expect(inv.items.reduce((t, x) => t + x.cost, 0) + inv.rest, c.name).toBeLessThanOrEqual(inv.money + 5);
       expect(['title', 'semifinal'].includes(c.plan!.goal) && !c.lead!.stage ? 'winNow' : inv.situation).toBe(inv.situation);
       if (c.lead!.stage >= 1) expect(inv.items).toEqual([]);

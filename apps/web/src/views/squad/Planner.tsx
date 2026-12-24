@@ -5,7 +5,7 @@ import { useStore } from '../../store.tsx';
 import { Negotiation } from '../../components/Negotiation.tsx';
 import { PlayerName, ClubName, useUi } from '../../ui.tsx';
 import { RatingBadge } from '../../components/Badges.tsx';
-import { euro } from '../../labels.ts';
+import { euro, stageTone } from '../../labels.ts';
 import { endsWithSeason, groupOf, nextSeasonContract, planningStart } from '@ehm/core';
 import { Searches } from './Searches.tsx';
 import { BudgetRow } from '../../components/BudgetRow.tsx';
@@ -75,8 +75,9 @@ export function Planner() {
             const m = marketInfo(world, p, club.id);
             const others = m.interested - (m.myOffer ? 1 : 0);
             const extra = <>
-              {m.myOffer ? <span className={`tag ${m.tendency.code === 'leading' ? 'pos' : m.tendency.code === 'behind' ? 'neg' : 'mix'}`}>Angebot läuft</span> : <span className="tag dim">kein Angebot</span>}
+              {m.myOffer ? <span className={`tag ${stageTone(m.tendency.code)}`}>Angebot läuft</span> : <span className="tag dim">kein Angebot</span>}
               {others > 0 && <span className="tag neg">{others} {others === 1 ? 'anderer Verein' : 'andere Vereine'}</span>}
+              {m.final && <span className="tag mix" data-tip="Er verhandelt nur noch mit den besten Angeboten. Neue Vereine kommen nicht mehr dazu.">letzte Runde</span>}
               {m.decideBy && <span className="tag dim">bis {formatDate(m.decideBy)}</span>}
             </>;
             return row(p, extra, () => setNego(p));

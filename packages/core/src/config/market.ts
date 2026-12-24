@@ -404,4 +404,10 @@ export const DECISION = {
   AGAIN: 21,
   /** Vor dem Stichtag sagt er zu, wenn das beste Angebot mindestens so attraktiv ist und so weit vor dem zweiten liegt (Nutzen, 0 = fair). Spanne 0,1–0,4 / 0,2–0,5 */
   CLEAR_FROM: 0.2, CLEAR_LEAD: 0.3,
+  /** So viele Angebote braucht er dafür mindestens; darunter wartet er auf den Stichtag (K-22 L48). Spanne 1–3 */
+  CLEAR_OFFERS: 2,
+  /** Vorne oder hinten statt knapp ab diesem Abstand im Nutzen; klar vorne oder klar hinten ab CLEAR_LEAD (K-22 L50). Spanne 0,05–0,15 */
+  AHEAD: 0.08,
+  /** So viele Angebote bleiben in der letzten Runde vor dem Stichtag (K-22 L49). Spanne 2–4 */
+  FINAL_CLUBS: 3,
 };

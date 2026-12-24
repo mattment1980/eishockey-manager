@@ -7,7 +7,7 @@ import type { Club, PlanSlot, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
 import { contractedTo, homeNation, k22Market, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
-import { assignSlots, balanceSlots, emptySlots, leagueBest, markSwaps, slotCost } from '../lead/index.ts';
+import { assignSlots, balanceSlots, emptySlots, leagueBest, marketSupply, markSwaps, slotCost } from '../lead/index.ts';
 import { youngNeed } from '../market/index.ts';
 import { endContractFee } from './endContract.ts';
 
@@ -27,9 +27,12 @@ export interface SquadOrder { strength: number; save: boolean; severance: number
 /** Antwort: Platzplan, Gehälter über den Plan hinaus, Stärke erreichbar?, muss ein offener Platz weit über seine Reihe hinaus?, Spieler zum Ersetzen */
 export interface SquadReport { slots: PlanSlot[]; extra: number; reach: boolean; strained: boolean; out: Player[] }
 
-/** Platzplaner eines Vereins für eine Saison; `world0` = heutige Welt (Verträge), `world` = Welt mit den Ligen der geplanten Saison */
-export function squadPlanner(world0: World, world: World, club: Club, season: number, leagueIds: string[]): (o: SquadOrder) => SquadReport {
-  const best = leagueBest(world, leagueIds);
+/**
+ * Platzplaner eines Vereins für eine Saison; `world0` = heutige Welt (Verträge), `world` = Welt mit den Ligen der geplanten Saison. `real`: Offene Plätze
+ * nur mit Spielern, die wirklich zu haben sind (ab der Saisonbilanz, L52); sonst begrenzt sie der stärkste Spieler der Liga
+ */
+export function squadPlanner(world0: World, world: World, club: Club, season: number, leagueIds: string[], real: boolean): (o: SquadOrder) => SquadReport {
+  const best = real ? marketSupply(world0, season) : leagueBest(world, leagueIds);
   // mit `world0`: Dort steht noch die alte Liga, sonst griffe keine Klausel
   const signed = signedFor(world0, club.id, season);
   const rating = new Map(signed.map((x) => [x.p.id, overall(x.p) / 10]));

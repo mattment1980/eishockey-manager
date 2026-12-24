@@ -8,7 +8,7 @@ import { PLAN } from '../config/economy.ts';
 import { SALARY } from '../config/market.ts';
 import { YOUTH } from '../config/development.ts';
 import { DYNASTY, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
-import { group, overall } from '../base/index.ts';
+import { endsWithSeason, group, overall, seasonClosed } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { abroadPrice, familyKey, minBasePrice, priceAt } from '../market/index.ts';
 import { type Goal } from './goal.ts';
@@ -85,14 +85,42 @@ export function leagueBest(world: World, clubIds: string[]): Record<'F' | 'D' | 
   return out;
 }
 
+/** Grenze für offene Plätze je Gruppe: eine feste Stärke (Phase I, `leagueBest`) oder die verfügbaren Spieler, stärkster zuerst (`marketSupply`) */
+export type SlotCeiling = Record<'F' | 'D' | 'G', number | number[]>;
+
+/**
+ * Wer für die Saison wirklich zu haben ist (K-22 L52): Stärken (Anzeige) je Gruppe, stärkster zuerst, ohne die Spieler in `except`. Jeder zählt in
+ * `balanceSlots` nur für einen Platz.
+ */
+const supplyCache = new WeakMap<Player[], Map<string, { id: string; g: 'F' | 'D' | 'G'; q: number }[]>>();
+export function marketSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set()): SlotCeiling {
+  let bySeason = supplyCache.get(world.players);
+  if (!bySeason) { bySeason = new Map(); supplyCache.set(world.players, bySeason); }
+  const key = `${world.season}:${forSeason}:${seasonClosed(world)}:${world.offseason?.phase ?? ''}`;
+  let all = bySeason.get(key);
+  if (!all) {
+    all = world.players.filter((p) => !p.youth && !p.nextContract && (!p.contract || (forSeason > world.season && endsWithSeason(world, p))))
+      .map((p) => ({ id: p.id, g: group(p.position), q: overall(p) / 10 })).sort((a, b) => b.q - a.q);
+    bySeason.set(key, all);
+  }
+  const out = { F: [] as number[], D: [] as number[], G: [] as number[] };
+  for (const x of all) if (!except.has(x.id)) out[x.g].push(x.q);
+  return out;
+}
+
 /**
  * Offene Plätze gemeinsam so anheben (mit `save` auch senken, wenn der Bestand stärker ist als nötig), dass die Aufstellung mit den Spielern unter Vertrag (ihre echte Stärke `rating`) die nötige
- * Stärke erreicht. Grenze nach oben ist der stärkste Spieler der Liga (`best`). `reach` = false: Auch damit reicht es nicht.
+ * Stärke erreicht. Grenze nach oben ist `best`: der stärkste Spieler der Liga oder je Platz der nächste verfügbare Spieler, der stärkste offene Platz zuerst. `reach` = false: Auch damit reicht es nicht.
  */
-export function balanceSlots(world: World, slots: PlanSlot[], strength: number, rating: (id: string) => number, best: Record<'F' | 'D' | 'G', number>, save: boolean): { slots: PlanSlot[]; reach: boolean } {
+export function balanceSlots(world: World, slots: PlanSlot[], strength: number, rating: (id: string) => number, best: SlotCeiling, save: boolean): { slots: PlanSlot[]; reach: boolean } {
   const w = lineWeights();
   const share = (s: PlanSlot) => (w[s.line as PlanLine] ?? 0) / slots.filter((x) => x.line === s.line).length;
-  const at = (s: PlanSlot, lift: number) => Math.min(best[slotGroup(s.line)], s.q + lift);
+  const cap = new Map<string, number>();
+  for (const g of ['F', 'D', 'G'] as const) {
+    const top = best[g];
+    slots.filter((s) => !s.playerId && slotGroup(s.line) === g).sort((a, b) => b.q - a.q).forEach((s, i) => cap.set(s.id, typeof top === 'number' ? top : top[i] ?? 1));
+  }
+  const at = (s: PlanSlot, lift: number) => Math.min(cap.get(s.id)!, s.q + lift);
   const total = (lift: number) => slots.reduce((t, s) => t + share(s) * (s.playerId ? rating(s.playerId) : at(s, lift)), 0);
   // 1–20 deckt jeden möglichen Abstand ab
   let lo = save ? -20 : 0, hi = 20;

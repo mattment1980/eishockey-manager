@@ -46,6 +46,8 @@ export function availability(world: World, p: Player, clubId: string, fromNext =
   if (p.youth) return { ok: false, reason: 'Jugendspieler – nicht auf dem Markt' };
   if (p.nextContract) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
   if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
+  const final = world.market.finals[p.id];
+  if (final && !final.clubs.includes(clubId)) return { ok: false, reason: 'verhandelt vor seiner Entscheidung nur noch mit den besten Angeboten' };
   if (!p.contract) {
     const comp = compOf(world, clubId);
     const immediate = !fromNext && !!comp && !comp.finished && world.date <= comp.transferDeadline;
@@ -139,7 +141,8 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   let market: Market = { ...wm, offers: [...wm.offers], decideBy: { ...wm.decideBy }, patience: { ...wm.patience }, blocked: [...wm.blocked] };
   const u = offerUtility(world, p, clubId, terms, av.forSeason);
   const patience = market.patience[key] ?? 3;
-  if (!market.decideBy[p.id]) market.decideBy[p.id] = decisionDateFor(world, p);
+  // Neue Frist auch, wenn die alte ohne ein offenes Angebot verstrichen ist
+  if (!market.decideBy[p.id] || (market.decideBy[p.id] <= world.date && !wm.offers.some((o) => o.playerId === p.id && o.status === 'open'))) market.decideBy[p.id] = decisionDateFor(world, p);
 
   const pr = preferences(world, p);
   const exp = marketSalary(world, p);
@@ -174,7 +177,7 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   let w: World = { ...world, market: recordOffer(world, market, p) };
 
   // Vereinslose entscheiden bei klar gutem Angebot sofort
-  if (av.immediate && u >= 0.15 && u >= bestOtherUtility(w, p, clubId) + 0.1) {
+  if (av.immediate && !world.market.finals[p.id] && u >= 0.15 && u >= bestOtherUtility(w, p, clubId) + 0.1) {
     w = sign(w, offer);
     return { world: w, response: { kind: 'accepted', text: `${p.firstName} ${p.lastName} sagt zu und unterschreibt sofort!` } };
   }
@@ -205,19 +208,32 @@ export interface MarketInfo {
   topClub: boolean;
   myOffer: Offer | null;
   decideBy: string | null;
+  /** letzte Runde läuft: neue Vereine kommen nicht mehr dazu */
+  final: boolean;
   tendency: Tendency;
 }
-export interface Tendency { code: 'none' | 'leading' | 'close' | 'behind'; text: string }
+/** Stand eines Angebots im Vergleich zum besten anderen (K-22 L50), vom besten zum schlechtesten */
+export const STAGES = ['clear', 'leading', 'close', 'behind', 'far'] as const;
+export type Stage = (typeof STAGES)[number];
+export interface Tendency { code: 'none' | Stage; text: string }
+
+const STAGE_TEXT: Record<Stage, string> = {
+  clear: 'Euer Angebot liegt klar vorne.', leading: 'Euer Angebot liegt vorne.', close: 'Es ist knapp – ein anderer Verein ist dicht dran.',
+  behind: 'Ein anderer Verein liegt vorne. Nachbessern?', far: 'Ein anderer Verein liegt klar vorne. Nachbessern?',
+};
+export const stageText = (code: Tendency['code']): string => (code === 'none' ? '' : STAGE_TEXT[code]);
+/** Liegt das Angebot hinten? */
+export const trails = (code: Tendency['code']): boolean => code === 'behind' || code === 'far';
 
 export function tendency(world: World, p: Player, clubId: string): Tendency {
   const mine = world.market.offers.find((o) => o.playerId === p.id && o.clubId === clubId && o.status === 'open');
   if (!mine) return { code: 'none', text: '' };
   const u = offerUtility(world, p, clubId, mine.terms, mine.forSeason);
   const other = bestOtherUtility(world, p, clubId);
-  if (other === -Infinity) return { code: 'leading', text: 'Bisher liegt nur euer Angebot vor.' };
-  if (u >= other + 0.08) return { code: 'leading', text: 'Euer Angebot liegt vorne.' };
-  if (u >= other - 0.08) return { code: 'close', text: 'Es ist eng – ein anderer Verein ist dicht dran.' };
-  return { code: 'behind', text: 'Ein anderer Verein liegt vorne. Nachbessern?' };
+  if (other === -Infinity) return { code: 'clear', text: 'Bisher liegt nur euer Angebot vor.' };
+  const lead = u - other, D = DECISION;
+  const code: Stage = lead >= D.CLEAR_LEAD ? 'clear' : lead >= D.AHEAD ? 'leading' : lead >= -D.AHEAD ? 'close' : lead >= -D.CLEAR_LEAD ? 'behind' : 'far';
+  return { code, text: stageText(code) };
 }
 
 export function marketInfo(world: World, p: Player, clubId: string): MarketInfo {
@@ -228,6 +244,7 @@ export function marketInfo(world: World, p: Player, clubId: string): MarketInfo 
     topClub: open.some((o) => o.clubId !== clubId && strong.includes(o.clubId)),
     myOffer: open.find((o) => o.clubId === clubId) ?? null,
     decideBy: world.market.decideBy[p.id] ?? null,
+    final: !!world.market.finals[p.id],
     tendency: tendency(world, p, clubId),
   };
 }
@@ -270,6 +287,7 @@ export function sign(world: World, offer: Offer): World {
     offers: world.market.offers.map((o) => (o.playerId !== p.id || o.status !== 'open' ? o : o.id === offer.id ? { ...o, status: 'accepted' as const } : { ...o, status: 'rejected' as const })),
     // Kopie: die Welt davor darf sich nicht ändern (Sprunglänge, Multiplayer)
     decideBy: Object.fromEntries(Object.entries(world.market.decideBy).filter(([k]) => k !== p.id)),
+    finals: Object.fromEntries(Object.entries(world.market.finals).filter(([k]) => k !== p.id)),
   };
   const club = clubOf(world, offer.clubId)!;
   const human = [...humanClubIds(world)];

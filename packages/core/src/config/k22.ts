@@ -107,6 +107,11 @@ export const SLOT_PLAN = {
   RAISE: 0.07,
   /** Bietertypen (L41, L47) nüchtern · normal · hitzig: Anteil am Mehrwert eines Spielers, den der Verein höchstens bietet (`club/bid.ts`). Spanne 0,6–1,4 */
   BID_SHARE: [0.8, 1, 1.2] as number[],
+  /**
+   * Letztes Gebot (L51) je Bietertyp (nüchtern · normal · hitzig) und Stand (klar vorne · vorne · knapp · hinten · klar hinten): Anteil der Luft bis zum
+   * Höchstgebot, den der Verein drauflegt; null = steigt aus. Vorläufige Werte aus dem Test des Prüf-Chats. Spanne 0–1
+   */
+  FINAL_RAISE: [[0, 0, 0.25, 0.5, null], [0, 0, 0.5, 1, 1], [0, 0.25, 0.75, 1, 1]] as (number | null)[][],
   /** Ab diesem Tag (Monat-Tag) füllt der Verein Plätze unter der Mindestbesetzung mit dem besten Bezahlbaren, statt weiter zu warten (L38). Spanne 06-15 bis 07-15 */
   MUST_FROM: '07-01',
   /** Reihenfolge am Markt (L7): 1 = Gerüst, 2 = Breite, 3 = Ergänzung */

@@ -57,12 +57,15 @@ function startCash(world: World, club: Club, phase: number, next: boolean): { ba
 export function liftPlan(world0: World, clubId: string, plan: ClubPlan, players: number): ClubPlan {
   const phase = plan.phase, { next, world, club, mates } = planView(world0, clubId, phase, plan.season);
   const { balance, open } = startCash(world, club, phase, next);
-  const top = maxSquad(squadPlanner(world0, world, club, plan.season, mates), plan.strength, players, Math.max(0, balance - open - plan.money.reserve));
+  const top = maxSquad(squadPlanner(world0, world, club, plan.season, mates, realMarket(phase)), plan.strength, players, Math.max(0, balance - open - plan.money.reserve));
   if (!top) return plan;
   const { slots, extra, out } = top.report;
   const running = plan.swaps.filter((s) => s.in), swaps = phase === 2 && next ? [...running, ...out.filter((p) => !running.some((r) => r.out === p.id)).map((p) => ({ out: p.id, in: null }))] : [];
   return { ...plan, strength: Math.round(top.strength * 10) / 10, need: plan.need ?? plan.strength, slots, swaps, severance: feesOf(world0, swaps), spare: Math.round(plan.players - extra - slotCost(slots, 'mid')) };
 }
+
+/** Ab der Saisonbilanz plant der Verein nur noch mit Spielern, die zu haben sind (L52) */
+const realMarket = (phase: number): boolean => phase > 1 && k22Market();
 
 /** Kaderanteil, solange die Lage noch nicht bestimmt ist (Oktober): Lage des letzten Sommers, sonst nach dem Planziel */
 const squadShare = (c: Club, plan: ClubPlan): number => SURPLUS_SHARE[c.dynasty ? 'dynasty' : c.plan?.invest?.situation
@@ -76,7 +79,8 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   const { next, world, club, league, mates } = planView(world0, clubId, phase, season);
   const S = strengths ?? leagueStrengths(world, mates);
   // Kaderplanung (L40): bekommt nur Stärke und Höchstbetrag für Abfindungen, meldet Platzplan und Erreichbarkeit
-  const squad = squadPlanner(world0, world, club, season, mates);
+  // Die Zielsuche misst am stärksten Spieler der Liga: Ob ein Ziel zum Verein passt, hängt nicht daran, wer gerade frei ist
+  const squad = squadPlanner(world0, world, club, season, mates, false);
   const { balance, open } = startCash(world, club, phase, next);
   // Wunschziel aus Anspruch, Geld und Kader (L34), in einer Dynastie der Titel (L46)
   const wish = boardGoal(club, (ranks ?? goalRanks(world, league, GOAL_WEIGHTS.PLAN)).get(clubId) ?? 99);
@@ -133,6 +137,15 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
     // Offene Plätze so weit schwächer planen, dass sie neben den laufenden Verträgen bezahlbar sind; ein voller Kader ändert sich dadurch nicht
     const { goal, strength, dropStaff } = d;
     if (d.slots.some((s) => !s.playerId)) for (let k = SP.WEAKER_STEP; k <= SP.WEAKER_MAX && !fits(d, 'from'); k += SP.WEAKER_STEP) d = draft(goal, strength - k, true, dropStaff);
+  }
+  // Ab der Saisonbilanz (L52): Das Ziel steht, die Plätze richten sich danach, wer zu haben ist. Gibt der Markt die nötige Stärke nicht her, plant der
+  // Verein die höchste, die geht – das Geld ist dann frei für Halle und Nachwuchs, statt auf Spieler zu warten, die es nicht gibt
+  if (realMarket(phase)) {
+    const real = squadPlanner(world0, world, club, season, mates, true), severance = Math.max(0, balance - open - d.m.money.reserve), top = d;
+    search: for (let k = 0; k <= SP.WEAKER_MAX; k += SP.WEAKER_STEP) for (const save of [false, true]) {
+      const y: Draft = { ...top, strength: top.strength - k, ...real({ strength: top.strength - k, save, severance }) };
+      if (y.reach && (fits(y, 'from') || gap(y) <= gap(top))) { d = y; break search; }
+    }
   }
   return {
     season, phase, date: world.date, wish, goal: d.goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,

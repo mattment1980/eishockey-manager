@@ -12,7 +12,8 @@ import { isHuman, humanClubIds } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import type { News, Offer, Player, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts';
-import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency } from '../market/index.ts';
+import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, sign, submitOffer, tendency, trails } from '../market/index.ts';
+import { closeFinal, firstJointRound, firstTalkUntil, openFinals } from '../market/index.ts';
 import { credibilityOf, marketSalary, offerUtility, reservation, successChance } from '../market/index.ts';
 import { aiPerceived } from '../people/index.ts';
 import { DECISION, TARGET, PROMISE_MORALE } from '../config/market.ts';
@@ -33,27 +34,37 @@ import { loanSalaryShare } from '../base/index.ts';
 import { k22Market, k22Plan, k22Prices, probe } from '../base/index.ts';
 import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
 import { planPoints } from './clubPlan.ts';
-import { planRound } from './planMarket.ts';
+import { finalBids, planRound } from './planMarket.ts';
 import { settleSwaps } from './endContract.ts';
 import { expectedFrameNext, payrollOf } from '../finance/index.ts';
 
-/** Spieler mit offenen Angeboten entscheiden sich (bei Frist oder klar bestem Angebot). */
+/**
+ * Spieler mit offenen Angeboten entscheiden sich: am Stichtag oder vorher bei klar bestem Angebot. Mit laufendem Vertrag sagt niemand vor der ersten
+ * gemeinsamen Marktrunde zu, und „klar vorne“ setzt ein zweites Angebot voraus – außer beim Eigengewächs, solange nur sein Ausbildungsverein verhandeln
+ * darf (K-22 L48). In der letzten Runde zählt nur der Stichtag (L49).
+ */
 function decide(world: World): World {
   let w = world;
   const byPlayer = new Map<string, Offer[]>();
+  for (const pid of Object.keys(w.market.finals)) byPlayer.set(pid, []);
   for (const o of w.market.offers) if (o.status === 'open') { const l = byPlayer.get(o.playerId); if (l) l.push(o); else byPlayer.set(o.playerId, [o]); }
-  for (const [pid, offers] of byPlayer) {
+  const joint = firstJointRound(w.season);
+  for (const [pid, offers0] of byPlayer) {
     const p = playerIndex(w).get(pid);
     if (!p || p.nextContract) continue;
+    const by = w.market.decideBy[pid] ?? decisionDateFor(w, p), due = w.date >= by, final = !!w.market.finals[pid];
+    if (final && !due) continue;
+    if (final) w = closeFinal(w, pid);
+    const offers = final ? w.market.offers.filter((o) => o.playerId === pid && o.status === 'open') : offers0;
     const valid = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason, o.terms) && availability(w, p, o.clubId, !!o.terms.fromNext).ok);
-    if (!valid.length) continue;
+    // Nach einer letzten Runde ohne Ergebnis ist der Markt für ihn wieder offen, mit neuer Frist
+    if (!valid.length && !final) continue;
     const scored = valid.map((o) => ({ o, u: offerUtility(w, p, o.clubId, o.terms, o.forSeason) })).sort((a, b) => b.u - a.u);
     const best = scored[0], second = scored[1]?.u ?? -Infinity;
-    const by = w.market.decideBy[pid] ?? decisionDateFor(w, p);
-    const due = w.date >= by;
-    const clear = best.u >= DECISION.CLEAR_FROM && best.u >= second + DECISION.CLEAR_LEAD;
+    const rivals = k22Market() && !firstTalkUntil(w, p), open = !rivals || (scored.length >= DECISION.CLEAR_OFFERS && (!p.contract || w.date >= joint));
+    const clear = !!best && open && best.u >= DECISION.CLEAR_FROM && best.u >= second + DECISION.CLEAR_LEAD;
     if (!(due || clear)) continue;
-    if (best.u >= reservation(w, p)) {
+    if (best && best.u >= reservation(w, p)) {
       w = sign(w, best.o);
     } else if (due) {
       const by2 = addDays(w.date, DECISION.AGAIN);
@@ -142,7 +153,7 @@ function aiRound(world: World): World {
     // Nachbessern, wenn ein anderer Verein vorne liegt
     if (!planned) for (const o of myOpen) {
       const p = playerIndex(w).get(o.playerId)!;
-      if (o.raises >= maxRaises || tendency(w, p, club.id).code !== 'behind') continue;
+      if (o.raises >= maxRaises || !trails(tendency(w, p, club.id).code)) continue;
       const raise = Math.round((o.terms.salary * 0.07) / 500) * 500;
       if (raise > budget) continue;
       budget -= raise;
@@ -261,6 +272,9 @@ function aiRound(world: World): World {
     // O-39 (Matthias 11.12.2026): Die gezielte Schleife „Zielbestand jung“ ist entfallen – sie lief nach Lücken und Aufrüsten fast nur
     // ins Budget (215 Fehlversuche gegen 1,7 Abschlüsse je Welt und Saison); die Pflicht erfüllt die normale Planung über den Pflichtwert (`yBonus`)
   }
+  // Zum Schluss die letzte Runde für alle, die vor der nächsten Marktrunde entscheiden (K-22 L49, L51)
+  const last = openFinals(w);
+  w = finalBids(last.world, last.opened);
   return { ...w, market: { ...w.market, lastAiRun: w.date } };
 }
 

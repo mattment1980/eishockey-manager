@@ -4,7 +4,8 @@
  *  - Halle und Geschäftsstelle: was sich innerhalb der Geduld zurückzahlt, schnellste Rückzahlung zuerst, danach Sporträume
  *  - Nachwuchs: Ausbauschritte, bis das Niveau zum Verein passt
  *  - Kader: sein Anteil und alles, was die anderen Töpfe nicht lohnend ausgeben – daraus holt die Kaderplanung das Maximum (`liftPlan`, L45)
- * Gibt der Markt nicht mehr her, folgen Reisen und Ausrüstung, dann Prestige; der Rest bleibt auf dem Konto (dort greift die Obergrenze der Reserve).
+ * Gibt der Markt nicht mehr her (gezählt wird nur, wer wirklich zu haben ist, L52), geht der Rest noch einmal im Verhältnis der Anteile an Halle und
+ * Nachwuchs, dann an Reisen und Ausrüstung, dann an Prestige; was bleibt, bleibt auf dem Konto (dort greift die Obergrenze der Reserve).
  */
 import type { Club, PlanInvest, Situation, World } from '@ehm/schema';
 import { AI_VENUE } from '../config/venue.ts';
@@ -56,7 +57,10 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
   const situation = situationOf(w, start, leagueAge, paying.length > 0);
   const inv: PlanInvest = { situation, money: Math.round(total), rest: 0, squad: 0, office: [], sport: false, youth: 0, items: [] };
   let orders = 0;
-  const add = (pot: string, key: string, cost: number, years: number | null) => inv.items.push({ pot, key, cost: Math.round(cost), years: years === null || !Number.isFinite(years) ? null : Math.round(years * 10) / 10 });
+  const add = (pot: string, key: string, cost: number, years: number | null) => {
+    const old = inv.items.find((x) => x.pot === pot && x.key === key);
+    if (old) old.cost += Math.round(cost); else inv.items.push({ pot, key, cost: Math.round(cost), years: years === null || !Number.isFinite(years) ? null : Math.round(years * 10) / 10 });
+  };
 
   /** Bau bezahlen: bar, wenn Überschuss und Konto reichen, sonst Kredit mit der Rate aus dem Überschuss */
   const build = (pot: string, o: VenueOption, years: number | null) => {
@@ -76,20 +80,25 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
   const free = situation === 'survive' ? Math.max(0, total - Math.max(0, L.lower - start.finances.balance)) : total;
   const share = SURPLUS_SHARE[situation];
   let kader = free * share.SQUAD;
-  if (free > 0) {
-    money = free * share.INVEST;
+  /** Halle, Geschäftsstelle und Sporträume aus `money`; was schon bestellt ist, kommt nicht noch einmal dran */
+  const invest = () => {
+    const done = new Set(inv.items.map((x) => x.key));
     for (const o of paying) {
+      if (done.has(o.key)) continue;
       if (o.venue) build('invest', o.venue, o.years);
       else if (o.cost <= money) { inv.office.push(o.area!); money -= o.cost; add('invest', o.key, o.cost, o.years); }
     }
-    for (const o of wishes.filter(isSportRoom)) build('invest', o, null);
-    kader += money;
-    money = free * share.YOUTH;
-    const club = clubOf(w, clubId)!, season = plan.season;
-    const now = academyCost(club, season).total;
-    const cost = money > 0 ? academyCost(academySteps(w, club, season, Math.min(youthCeiling(club, true), now + money)), season).total - now : 0;
-    if (cost > 0) { inv.youth = Math.round(cost); money = Math.max(0, money - cost); add('youth', 'academy', cost, null); }
-    kader += money;
+    for (const o of wishes.filter(isSportRoom)) if (!done.has(o.key)) build('invest', o, null);
+  };
+  /** Nachwuchs aus `money`, zusätzlich zu dem, was er schon bekommt */
+  const youth = () => {
+    const club = clubOf(w, clubId)!, season = plan.season, now = academyCost(club, season).total;
+    const cost = money > 0 ? academyCost(academySteps(w, club, season, Math.min(youthCeiling(club, true), now + inv.youth + money)), season).total - now - inv.youth : 0;
+    if (cost > 0) { inv.youth += Math.round(cost); money = Math.max(0, money - cost); add('youth', 'academy', cost, null); }
+  };
+  if (free > 0) {
+    money = free * share.INVEST; invest(); kader += money;
+    money = free * share.YOUTH; youth(); kader += money;
   }
   // Was andere Töpfe bekommen, geht aus dem Spielerbudget – zuerst aus dem Geld für ein Jahr
   const takenFor = () => inv.items.filter((x) => x.key !== 'players').reduce((t, x) => t + x.cost, 0);
@@ -98,6 +107,14 @@ function spendClub(w0: World, clubId: string, leagueAge: number): World {
   inv.squad = Math.round(Math.max(0, lifted.players - lifted.spare - base) * gross);
   if (inv.squad > 0) add('squad', 'players', inv.squad, null);
   money = Math.max(0, kader - inv.squad);
+  // Was der Kader nicht braucht, bekommen sofort Halle und Nachwuchs (L52); wo die Lage dafür keinen Anteil nennt, im Verhältnis von „Win now“
+  if (money > 0 && situation !== 'survive') {
+    const r = share.INVEST + share.YOUTH > 0 ? share : SURPLUS_SHARE.winNow, rest = money, part = (rest * r.INVEST) / (r.INVEST + r.YOUTH);
+    money = part; invest();
+    // Was die Halle nicht ausgibt, geht mit an den Nachwuchs und umgekehrt
+    money += rest - part; youth();
+    if (money > 0) invest();
+  }
   if (money > 0) {
     const club = clubOf(w, clubId)!, biz = bizOf(club);
     const cost = expectedOtherCosts(w, { ...club, business: { ...biz, travel: 'high', equipment: 'top' } }) - expectedOtherCosts(w, club);

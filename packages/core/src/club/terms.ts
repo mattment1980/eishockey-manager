@@ -10,7 +10,7 @@ import { TROUBLE_RELEASE } from '../config/board.ts';
 import { SQUAD } from '../config/lead.ts';
 import { SALARY } from '../config/market.ts';
 import { placeOf } from '../arena/index.ts';
-import { expectedRole, homegrownDiscount, marketNews, marketSalary, strengthPayFactor, tendency } from '../market/index.ts';
+import { expectedRole, homegrownDiscount, marketNews, marketSalary, strengthPayFactor, tendency, trails } from '../market/index.ts';
 import { type Guide, contractYears, wantsRelegationClause } from '../lead/index.ts';
 import { troublemakers } from '../team/index.ts';
 import { reserveOf } from './rescue.ts';
@@ -100,8 +100,8 @@ export function raiseOffer(w0: World, club: Club, offerId: string, raise: number
   if (humanOffer) {
     // Fenster nur, wenn das Angebot des Managers danach nicht mehr klar vorne liegt (Matthias 01.12.2026)
     const code = tendency(w, p, humanOffer.clubId).code;
-    const threat = code === 'behind' || code === 'close';
-    const text = `${club.name} bessert das Angebot für ${p.firstName} ${p.lastName} nach.${code === 'behind' ? ' Euer Angebot liegt nicht mehr vorne.' : code === 'close' ? ' Es wird eng.' : ''}`;
+    const threat = trails(code) || code === 'close';
+    const text = `${club.name} bessert das Angebot für ${p.firstName} ${p.lastName} nach.${trails(code) ? ' Euer Angebot liegt nicht mehr vorne.' : code === 'close' ? ' Es wird eng.' : ''}`;
     w = { ...w, market: marketNews(w.market, { date: w.date, text, kind: 'offer', mine: true, topic: threat ? 'market.raise.threat' : 'market.raise' }) };
   }
   return w;
