@@ -73,7 +73,7 @@ Messung: eine Welt, eine Liga (Liga 2, Startwert 2026), 10 Saisons, 14 Vereine, 
 - **Nebenbefund Preise** (nur Verdacht, in dieser Welt überzeichnet): Stärke 8 31 → 17 T€, Stärke 9 48 → 31, Stärke 10 78 → 63, Stärke 12 121 → 130.
   *Ursache:* Wer ohne Angebot geht, zählt als Abschluss bei −25 % (L5). Im Testsommer (Stand `ce3aa5e6`) waren das bei Stärke 8 bis 10 18 von 50 Abschlüssen, ab 12 keiner; die echten Abschlüsse lagen nur rund 2 % unter dem Basispreis.
   *Warum überzeichnet:* Mit nur einer Liga greift der Nachschub nach Lücken (L4, `gapFillers` nur bei `multi`) nicht. Es kommen jedes Jahr fest 36 Neue mit Stärke um 9 dazu, und Schwächere können in keine tiefere Liga. Preise deshalb erst im Lauf mit drei Ligen beurteilen (A20, K3, K4).
-- *Entschieden (Matthias 24.12.):* zuerst mehr Ehrgeiz bei Titelkandidaten (Wettrüsten), dann messen, erst danach bei Bedarf die Einnahmen oben senken. *In Arbeit, noch nicht bauen:* Einfluss des Vereinscharakters und ein Ziel „Dynastie“ über dem Titel (Idee Matthias).
+- *Entschieden (Matthias 24.12.):* zuerst mehr Ehrgeiz bei Titelkandidaten (Wettrüsten), dann messen, erst danach bei Bedarf die Einnahmen oben senken. Dazu das Ziel „Dynastie“; Regeln siehe Entscheidungen.
 
 ## Entscheidungen von Matthias (24.12.2026) – Übergabe an den Bau-Chat
 
@@ -102,6 +102,23 @@ Bitte als eigene L-Nummern in den Leitfaden übernehmen, soweit noch nicht gesch
   *Anzeige:* Das Vereinsfenster nennt den Bietertyp in Worten, ohne Zahlen.
   *Im Lauf messen:* Preise der Topspieler (A20), Zahl der Abschlüsse über „bis“ je Typ, Tabellenplatz gegen Budgetrang je Vereinstyp (K10).
 
+- **Zu Fund 9, Wettrüsten (ergänzt L19):** Ein Verein mit Titelziel plant nicht mehr so stark wie die zwei Besten heute, sondern **stärker als sein stärkster Rivale**. Legt einer nach, ziehen die anderen mit. Grenze sind nur Geld und Markt, keine feste Obergrenze.
+- **Zu Fund 9, Ziel „Dynastie“ über dem Titel (Idee Matthias):**
+
+  | Verein | Vorstand ruft Dynastie aus | Stil |
+  |---|---|---|
+  | Mäzen | nach 1 Titel | Stars, überbietet (hitzig) |
+  | Tradition | nach 2 Titeln in 3 Jahren | ausgewogen (normal) |
+  | Konzern | nach 2 Titeln in 3 Jahren | stark bis in die 4. Reihe, überbietet nicht (nüchtern) |
+  | Ausbildung, Aufsteiger | nie | bleiben beim Titel |
+
+  *Start:* nur, wenn der Plan die höhere Stärke bezahlen kann. *Steigerung:* Mit jedem weiteren Titel fordert der Vorstand mehr Abstand zum stärksten Rivalen. *Ende:* Verpasst der Verein das Finale, ist die Dynastie vorbei. Das kostet Vertrauen, das Ziel ist wieder „Titel“, und für eine neue zählen nur neue Titel.
+  *Gilt für KI und Manager gleich:* Auch beim Manager fordert der Vorstand nach Titeln mehr.
+  *Vorschläge Prüf-Chat für den Bau:* Startwerte in `config/`: Titel 0,2 Punkte über dem stärksten Rivalen, Dynastie 0,5, je weiterem Titel 0,2 mehr. Titel zählen nur in der heutigen Liga. Bei den Sponsoren (L22) zählt „Dynastie“ wie „Titel“, sonst wird Erfolg bestraft.
+  *Beim Bau beachten:* `Goal` und die Zielstufen werden an vielen Stellen gelesen (`GOAL_RANKS`, `GOAL_PLACE`, `GOAL_LEVEL`, Prämien, Lage „Win now“, Texte). Erst die Tabelle „Wert → Stelle → Folge“ vorlegen. Alternative: „Titel“ bleibt das Ziel, die Dynastie ist ein eigener Zustand am Verein. Neue Meldung: Matthias fragen, ob ein Fenster kommt.
+  *Im Lauf messen:* Nutzung des Spielerbudgets (A1, A4), verschiedene Meister in 10 Saisons je Liga, Länge der Dynastien, Preise der Topspieler (A20), Konto der Reichen (A3).
+  *Danach, nur bei Bedarf:* Einnahmen oben senken (Schritt 2 der Entscheidung).
+
 ## Verdacht (nicht belegt)
 
 - **Nach fünf bis zehn Saisons:** Reiche Vereine horten wieder Geld. Jedes Jahr bleibt Budget übrig, und der nächste Plan kann es wieder nicht ausgeben (Fund 2). Ludwigshafen: Hochrechnung 4,5 bei Obergrenze 1,2.
@@ -122,4 +139,4 @@ Ganze Saisons und Langzeitwirkung, Auf- und Abstieg im Ablauf, Oberfläche im Br
 
 ## Empfohlene Reihenfolge
 
-1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 8 vor dem ersten Lauf umbauen (von Matthias zugestimmt), Fund 6 nur im Leitfaden festhalten. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
+1. Fund 1 bis 3 beheben, je ein Test dazu. 2. Fund 4 und 5 wie entschieden bauen, Fund 7 mit erledigen, Fund 8 vor dem ersten Lauf umbauen (von Matthias zugestimmt), danach Fund 9 (Wettrüsten, Dynastie), auch vor dem ersten Lauf, Fund 6 nur im Leitfaden festhalten. Zu jedem Verdacht entweder am Code klären oder eine Kennzahl im Lauf festlegen. 3. Startwelten neu rechnen: Notplan höchstens 1 von 14 (K11), niemand über 105 %. 4. Dann erst Lauf S5-L1, mit Auf- und Abstieg.
