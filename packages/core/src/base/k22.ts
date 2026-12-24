@@ -7,3 +7,5 @@ export const k22Prices = (): boolean => K22.PRICES;
 export const k22Plan = (): boolean => K22.PLAN;
 /** Schritt 3: Einnahmen */
 export const k22Income = (): boolean => K22.INCOME;
+/** Schritt 4: Aufhebungsverträge und Talente ohne Vertrag */
+export const k22Market = (): boolean => K22.MARKET;

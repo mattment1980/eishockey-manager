@@ -76,7 +76,9 @@ describe('K-22 Markt führt den Plan aus', () => {
       expect(c.plan!.phase).toBe(3);
       const squad = contractSquadOf(w, c.id);
       expect(squad.length, c.name).toBeGreaterThanOrEqual(22);
-      expect(c.plan!.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeLessThanOrEqual(c.plan!.players * 1.02);
+      // Verpflichtet wird bis Mitte August mit dem Budget aus Phase II. Senkt der endgültige Plan danach das Ziel und damit die erwarteten Einnahmen, stehen die Verträge schon
+      const signing = august.clubs.find((x) => x.id === c.id)!.plan!.players;
+      expect(c.plan!.slots.reduce((t, s) => t + s.salary, 0), c.name).toBeLessThanOrEqual(Math.max(signing, c.plan!.players) * 1.02);
     }
   });
 

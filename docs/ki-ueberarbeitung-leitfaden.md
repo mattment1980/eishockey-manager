@@ -12,7 +12,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | **1 Preise aus Verhandlungen** | Preisformel durch Einzelverhandlungen ersetzen (L2), Abgang unter dem Basispreis (L3); B-39 beheben | – | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
 | **2 Planungsprozess** | drei Phasen mit je fünf Schritten, Platzplan (L8); Fixkosten nur in Klassen einteilen, Höhe bleibt | – | gebaut auf `k22-ki` (L8, L10 bis L14, L16 bis L19), noch nicht simuliert |
 | **3 Einnahmen und Fixkosten** | Schere zwischen Arm und Reich (`ki-ueberarbeitung-schere.md`) | Ü6 | gebaut auf `k22-ki` (L15, L20 bis L23), noch nicht simuliert; Zuschauer und Fixkosten bleiben |
-| **4 Markt** | Aufrüsthürde, laufende Verträge ersetzen, Aufrüsten im August, Nachschub an Spielern | Ü8 | – |
+| **4 Markt** | Aufhebungsvertrag zum Saisonende (L25, L26), Talente ohne Vertrag (L27) | Ü8 | gebaut auf `k22-ki`, Tests grün, nicht simuliert, nicht online |
 | danach | T-14 Schicht 5: Abdeckungsliste an die neuen Logiken anpassen, prüfen, kalibrieren | E1–E12 der Abdeckungsliste | pausiert |
 
 **Warum so:** Der Bedarf in Schritt 2 rechnet mit Marktpreisen, die müssen vorher stimmen. Fixkosten vergrößern die Schere und gehören zu den Einnahmen. Den Markt zu öffnen, bevor die Schere begrenzt ist, würde sie vergrößern.
@@ -53,6 +53,9 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L22 | **Erfolg bei Sponsoren relativ zum Saisonziel** (Idee Matthias): Ziel erreicht = gleich, je Stufe darüber oder darunter ±4,5 %, höchstens ±18 %, letzte drei Jahre 50/30/20 %. Meister mindestens +1 Stufe. Maßstab ist das Ziel nach Kaderstärke | 24.12.2026 |
 | L23 | **Sponsorenboni nach den Verträgen planen:** jeder Bonus mal seiner Chance beim Planziel statt fester Aufschlag je Ziel; dazu 10 % aus Terminen und Aktionen | 24.12.2026 |
 | L24 | **Mäzen zahlt überteuerte Verträge nicht mit:** Bei seinem Bedarf zählt jeder Spieler höchstens mit dem „bis“ seines Platzes, Spieler über die 25 Plätze hinaus gar nicht | 24.12.2026 |
+| L25 | **KI ersetzt laufende Verträge** nur zum Saisonende (nach der Saisonbilanz): Ersatz am Markt mindestens 1,0 Punkte stärker und im Budget, Abfindung (80 % der übrigen Saisons) nur aus Geld über der Reserve | 24.12.2026 |
+| L26 | **Aufhebungsvertrag zum Saisonende** ist für Manager und KI jederzeit möglich. Abfindung sofort fällig und vom Konto gedeckt; der Spieler zählt danach wie auslaufend und kann nicht zum selben Verein zurück | 24.12.2026 |
+| L27 | **Talente ohne Vertrag hören Ende August auf** (Deutsche bis Saisonalter 20, auch aus der Akademie des Managers); nur 5-Sterne-Talente bleiben auf dem Markt | 24.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 

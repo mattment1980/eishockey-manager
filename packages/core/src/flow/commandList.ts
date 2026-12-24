@@ -14,7 +14,7 @@
  * Neue Eingabe: Funktion im Teilsystem schreiben (kleine in `flow/commands.ts`), hier eintragen, im Store mit `cmd('name')` anbinden.
  */
 import { acceptOffer, negotiateOffer, rejectOffer } from '../marketing/index.ts';
-import { addSearch, answerAgent, crisisWaiver, emergencyRelease, markReportsSeen, markTryoutSeen, moveSearch, offerTermination, removeSearch, savingsProgram, updateSearch } from '../club/index.ts';
+import { addSearch, answerAgent, crisisWaiver, emergencyRelease, endContract, markReportsSeen, markTryoutSeen, moveSearch, offerTermination, removeSearch, savingsProgram, updateSearch } from '../club/index.ts';
 import { answerCampEvent, bookCamp, bookShortCamp, cancelShortCamp, setDiagnostics, cancelRetrain, coachPlans, coverLineup, resetLoadPlanToCoach, resetPlansToCoach, setBrake, setGroupPlan, setLoadLevel, setLoadPlan, setPlan, setRotationRule, startRehab, startRetrain, stopRehab } from '../training/index.ts';
 import { answerCoop, offerCoop, recallLoan, recommend, releaseYouth, sendOnLoan, signYouth } from '../youth/index.ts';
 import { answerPress, presentJersey } from '../media/index.ts';
@@ -76,6 +76,8 @@ export const COMMANDS = {
   withdrawOffer: (w: World, clubId: string, playerId: string) => withdrawOffer(w, playerId, clubId),
   submitOffer: (w: World, clubId: string, playerId: string, terms: Parameters<typeof submitOffer>[3]) => submitOffer(w, playerId, clubId, terms),
   offerTermination,
+  // K-22 L26: Aufhebungsvertrag zum Saisonende (prüft den eigenen Spieler selbst)
+  endContract,
   toggleWatch, toggleScoutLeague, setScoutRegion, setTermine,
   resolvePending, askPsychologist, answerPk, addSearch, updateSearch, removeSearch, moveSearch, markReportsSeen,
   resolveSite, markSiteNotice, markTryoutSeen, answerAgent,

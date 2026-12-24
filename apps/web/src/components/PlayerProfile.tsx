@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { p12On, playerView, ageOn, availability, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
+import { p12On, playerView, ageOn, availability, endContract as tryEndContract, endContractFee, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { Negotiation } from './Negotiation.tsx';
@@ -9,8 +9,9 @@ import { CombineCard } from '../views/offseason/Combine.tsx';
 
 /** Profil eines Spielers – eigener Spieler mit allen Werten, fremder nach Scouting-Stand mit Scouting- und Angebotsknopf */
 export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void }) {
-  const { world, club, byId, clubById, toggleWatch, suspendPlayer, liftSuspension } = useStore();
+  const { world, club, byId, clubById, toggleWatch, suspendPlayer, liftSuspension, endContract } = useStore();
   const [susp, setSusp] = useState(false);
+  const [ending, setEnding] = useState(false);
   const [nego, setNego] = useState(false);
   const p = byId.get(id);
   if (!p || !club) return null;
@@ -60,6 +61,18 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
         )}
         <CombineCard p={p} />
         {offerNote}
+        {p.contract!.untilSeason > world.season && !p.nextContract && (() => {
+          const { error } = tryEndContract(world, club.id, p.id);
+          return ending ? (
+            <div className="sheet-suspend">
+              <span className="small">{error ?? <>Aufhebungsvertrag: {p.lastName} geht zum Saisonende und kann nicht zurückgeholt werden. Abfindung <b>{fmtNum(endContractFee(world, p))} €</b>, sofort fällig.</>}</span>
+              {!error && <button className="btn small" onClick={() => { endContract(p.id); setEnding(false); }}>Vertrag aufheben</button>}
+              <button className="btn small ghost" onClick={() => setEnding(false)}>Abbrechen</button>
+            </div>
+          ) : (
+            <button className="btn small ghost" onClick={() => setEnding(true)} data-tip="Der Vertrag endet mit dieser Saison. Die Abfindung zahlst du sofort, dafür sind Platz und Gehalt für die nächste Saison frei.">Vertrag zum Saisonende aufheben</button>
+          );
+        })()}
         {av.ok && <button className="btn primary block" onClick={() => setNego(true)}>{info?.myOffer ? 'Verlängerungsangebot ansehen / ändern' : 'Vertrag verlängern'}</button>}
       </PlayerSheet>
     );

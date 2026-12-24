@@ -296,7 +296,10 @@ function fanChanges(t: Transition) {
 /** Schritt 5: Welt der neuen Saison – Datum, Spieler, leerer Markt mit den Meldungen des Wechsels */
 function newSeasonWorld(t: Transition, players: Player[]): World {
   const { world, next, news } = t;
-  const w: World = { ...world, abroad: t.abroad, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor, recentDeals: world.market.recentDeals } };
+  // K-22 L26: Abgebrochene Gespräche mit dem eigenen Verein (auch nach einem Aufhebungsvertrag) gelten für den ausgelaufenen Spieler weiter – sonst käme er nach der Abfindung zurück
+  const ended = new Set(world.players.flatMap((p) => (p.contract && p.contract.untilSeason <= world.season ? [`${p.id}:${p.contract.clubId}`] : [])));
+  const blocked = world.market.blocked.filter((k) => ended.has(k));
+  const w: World = { ...world, abroad: t.abroad, season: next, date: `${next}-08-01`, players, market: { ...structuredClone(EMPTY_MARKET), blocked, news: [...news, ...world.market.news].slice(0, 120), credibility: world.market.credibility, priceIndex: world.market.priceIndex, scarcity: world.market.scarcity, scarcityWindow: world.market.scarcityWindow, salaryPrices: world.market.salaryPrices, salaryStats: world.market.salaryStats, priceMonth: world.market.priceMonth, asking: world.market.asking, abroadAnchor: world.market.abroadAnchor, recentDeals: world.market.recentDeals } };
   return w;
 }
 
@@ -414,7 +417,7 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
         // P-08 (Matthias 07.12.2026, Ausgabenmanagement): genau im Rahmen, kein Aufschlag mehr (vorher × 1,1)
         const perSlot = Math.max(0, (frame - paid) / Math.max(1, open));
         const pool = isHuman ? [] : w.players
-          .filter((p) => !p.contract && !p.nextContract && !p.youth && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster));
+          .filter((p) => !p.contract && !p.nextContract && !p.youth && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster) && !w.market.blocked.includes(`${p.id}:${club.id}`));
         const affordable = pool.filter((p) => marketSalary(w, p) <= perSlot).sort((a, b) => overall(b) - overall(a))
           // mit Nebenleistungen nach den Standardbedingungen
           .filter((p) => contractCost(standardTerms(w, p, club, 1)) <= perSlot);

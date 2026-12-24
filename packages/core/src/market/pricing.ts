@@ -14,9 +14,9 @@ import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
 
 export { SM as SALARY_MARKET };
-import { k22Prices, overall } from '../base/index.ts';
+import { k22Market, k22Prices, overall, seasonAge, talentStars } from '../base/index.ts';
 import { adaptBasePrices, leaveMarket, leavesNow, lowersAsking, minBasePrice } from './basePrice.ts';
-import { BASE_PRICE } from '../config/k22.ts';
+import { BASE_PRICE, TALENT_EXIT } from '../config/k22.ts';
 import { SALARY } from '../config/market.ts';
 import { levelOfClub } from '../base/index.ts';
 import { humanClubIds } from '../base/index.ts';
@@ -126,6 +126,9 @@ export function salaryMarketMonth(world: World): World {
   }
   const asking: Record<string, number> = {};
   const gone = new Set<string>();
+  // K-22 L27: Talente ohne Vertrag hören zum September auf – außer den größten Talenten
+  const quit = new Set<string>();
+  const prospect = (p: Player) => k22Market() && !p.contract && !isImportDE(p) && seasonAge(p, w.season) <= TALENT_EXIT.MAX_AGE;
   // Wer (z. B. nach einer Vertragsauflösung) noch in einer Aufstellung steht, bleibt bis zur nächsten Aufstellung im Markt
   const lined = new Set<string>();
   const walk = (x: unknown) => { if (typeof x === 'string') lined.add(x); else if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
@@ -134,9 +137,10 @@ export function salaryMarketMonth(world: World): World {
     if (k22Prices() ? !lowersAsking(w, p) : p.contract || p.nextContract || p.youth || p.tryout) continue;
     const cur = w.market.asking?.[p.id] ?? 1;
     if (withOffer.has(p.id)) { if (cur < 1) asking[p.id] = cur; continue; }
+    if (prospect(p) && month.slice(5) === TALENT_EXIT.MONTH && talentStars(p.hidden.potential) < TALENT_EXIT.KEEP_STARS && !lined.has(p.id)) { quit.add(p.id); continue; }
     const ref = marketPrice(w, p);
     const floor = Math.min(1, Math.max(k22Prices() ? BASE_PRICE.FLOOR : SM.FLOOR, k22Prices() ? SALARY.MIN / Math.max(1, ref) : 0, isImportDE(p) ? abroadPrice(w, priceQ(overall(p))) / Math.max(1, ref) : 0));
-    if (cur <= floor + 1e-9 && !p.contract && marketAge(p.birthDate, w.date) >= YOUNG.LEAVE_AGE && !lined.has(p.id) && (!k22Prices() || leavesNow(w, p))) { gone.add(p.id); continue; }
+    if (cur <= floor + 1e-9 && !p.contract && marketAge(p.birthDate, w.date) >= YOUNG.LEAVE_AGE && !lined.has(p.id) && (!k22Prices() || leavesNow(w, p)) && !(prospect(p) && talentStars(p.hidden.potential) >= TALENT_EXIT.KEEP_STARS)) { gone.add(p.id); continue; }
     const low = lowEnd[group(p.position)];
     const drop = low !== undefined && priceQ(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
     asking[p.id] = Math.round(Math.max(floor, cur - drop) * 1000) / 1000;
@@ -146,12 +150,13 @@ export function salaryMarketMonth(world: World): World {
     recentDeals = [...recentDeals, ...left.deals];
     w = { ...w, abroad: left.abroad };
   }
+  for (const id of quit) gone.add(id);
   let market = { ...w.market, asking, recentDeals, salaryStats: {}, priceMonth: month };
   if (gone.size) {
     for (const clubId of humanClubIds(w)) for (const id of w.scouting[clubId]?.watch ?? []) {
       if (!gone.has(id)) continue;
       const p = w.players.find((x) => x.id === id)!;
-      market = marketNews(market, { date: w.date, kind: 'info', mine: true, topic: 'market.league', text: `${p.firstName} ${p.lastName} (Beobachtungsliste) hat keinen Verein gefunden und ${k22Prices() && marketAge(p.birthDate, w.date) >= BASE_PRICE.RETIRE_AGE ? 'beendet seine Karriere' : 'wechselt ins Ausland'}.` });
+      market = marketNews(market, { date: w.date, kind: 'info', mine: true, topic: 'market.league', text: `${p.firstName} ${p.lastName} (Beobachtungsliste) hat keinen Verein gefunden und ${quit.has(id) ? 'hört mit dem Profisport auf' : k22Prices() && marketAge(p.birthDate, w.date) >= BASE_PRICE.RETIRE_AGE ? 'beendet seine Karriere' : 'wechselt ins Ausland'}.` });
     }
     const scouting = Object.fromEntries(Object.entries(w.scouting).map(([id, st]) => [id, st.watch.some((x) => gone.has(x)) ? { ...st, watch: st.watch.filter((x) => !gone.has(x)) } : st]));
     return { ...w, players: w.players.filter((p) => !gone.has(p.id)), market, scouting };

@@ -9,6 +9,7 @@ import {
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
   applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters, buildYouthLeagues,
 } from '@ehm/core';
+import { aiEndContracts } from '@ehm/core';
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
 import { gemDay } from './agents.ts';
@@ -327,7 +328,8 @@ function runMilestone(world: World): World {
         if (r) reports.review = { ...r.report, notes: [...r.report.notes.map((n) => n.startsWith('Vertrauen des Vorstands') ? n.replace(/→ \d+ %/, `→ ${conf} %`) : n), ...notes] };
       }
       // K-22 Phase II: Plan für die kommende Saison mit der neuen Liga und dem echten Kontostand
-      if (k22Plan()) w = spendSurplus(planClubs(w, 2, oldSeason + 1));
+      // Danach erst Verträge zum Saisonende aufheben (L25), dann den Überschuss verwenden
+      if (k22Plan()) w = spendSurplus(aiEndContracts(planClubs(w, 2, oldSeason + 1)));
       // K-18 Stufe 2: Kooperationen für die kommende Saison (Auf-/Abstieg steht fest) – vor der Übernahme aus dem Jahrgang
       w = aiCoopRound(w);
       return done(w, undefined, () => reports.review ?? null);

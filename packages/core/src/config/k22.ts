@@ -11,6 +11,8 @@ export const K22 = {
   PLAN: true,
   /** Schritt 3: Mäzen zahlt nach Bedarf, Erfolg bei Sponsoren gemessen am Saisonziel, Sponsorenboni nach den Verträgen geplant (L21 bis L23) */
   INCOME: true,
+  /** Schritt 4: Aufhebungsverträge zum Saisonende, Talente ohne Vertrag hören auf (L25 bis L27) */
+  MARKET: true,
 };
 
 /**
@@ -34,6 +36,16 @@ export const BASE_PRICE = {
   ABROAD_MAX_YEARS: 3,
   /** Rückkehr und Nachschub: Abschlüsse bis zu so vielen Stärkepunkten entfernt zählen als vergleichbar. Spanne 0,5–1,5 */
   SIGNAL_WIDTH: 0.75,
+};
+
+/** Talente ohne Vertrag (K-22 L27): Wer bis Ende August keinen Verein findet, hört mit dem Profisport auf */
+export const TALENT_EXIT = {
+  /** gilt bis zu diesem Saisonalter (Ende der U20); Ältere verlassen den Markt nach BASE_PRICE. Spanne 18–21 */
+  MAX_AGE: 20,
+  /** Talente ab so vielen echten Sternen bleiben auch ohne Vertrag auf dem Markt. Spanne 4–5 */
+  KEEP_STARS: 5,
+  /** Monat, mit dessen Beginn sie gehen */
+  MONTH: '09',
 };
 
 /** Reihen und Paare des Platzplans; FX, DX, G2 = Ergänzung */
