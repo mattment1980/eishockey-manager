@@ -41,7 +41,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | A15 | Umbruch | wie A8, A14, A16 | Neuzugänge je Verein und Sommer | DEL / DEL2 / **E4** | DEL | – | R |
 | A16 | Vertragslaufzeiten | `contractYears` (Zeithorizont, Absicherung) | Anteil 1 / 2 / 3+ Jahre | DEL / DEL2 / **E4** | DEL | – | R (`bis`) |
 | A17 | Klauseln und Prämien | `RELEGATION_CUT`, `wantsRelegationClause`, `LEAGUE_CLAUSE_FROM`, `FINE.BONUS_*`, `FINE.START_CLAUSE_*`, `OUTLOOK` | Verträge mit Klausel; Prämientabelle gegen Messung | Tabelle ≤ 10 Punkte auf Rang 1–4 (E4.12), Rest ohne Ziel (V) | Design | Tabelle im Ziel; je Welt und Saison 370 Abstiegsklauseln, 229 Ligaverträge | B |
-| A18 | Spielertypen und Stars (O-83, K8.5) | A8–A11, Importregel, `STRONG_IMPORTS` | a) Ø Punkte Top 10 · 50+ · 20+ Tore; b) Stars (ab 13) je Verein: höchster Verein, Anteil der drei reichsten; c) Preis je Typ über die Jahre ≤ 1,5× | a) Bänder Schicht 2; b) **E6**; c) ≤ 1,5× | DEL / Design | a) Top 10 58 / 61 / 56 | B, R, S |
+| A18 | Spielertypen und Stars (O-83, K8.5) | A8–A11, Importregel, `STRONG_IMPORTS` | a) Ø Punkte Top 10 · 50+ · 20+ Tore; b) Stars (ab 13) je Verein: höchster Verein, Anteil der drei reichsten und der drei mit den meisten Stars; c) Preis je Typ über die Jahre ≤ 1,5× | a) Bänder Schicht 2; b) ohne Ziel im ersten Lauf (E6); c) ≤ 1,5× | DEL / Design | a) Top 10 58 / 61 / 56 | B, R, S |
 
 ### A-III Preise
 
@@ -264,7 +264,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | E3 | **Abstand zwischen Reich und Arm – entschieden (Matthias 24.12.2026, Variante B).** Reichster ÷ ärmster Verein je Liga und Saison: Etat höchstens 3,5 : 1, Spielergehälter höchstens 4 : 1; keiner der beiden Werte liegt am Ende des Laufs mehr als 10 % über Saison 3. Wird Liga 1 rot: Einnahmen oben senken, Quelle nach K52 | A7, K14, K35 |
 | E4 | Designziele Liga 3 (Kadergröße, Wechsel, Laufzeiten, Ausländer, Gehälter) – nach der Recherche | A12, A14–A16, A19, A23 |
 | E5 | **Stammspieler, die in der Saison gehen – entschieden (Matthias 24.12.2026, Variante B, L57).** Ein Abgang wird wie eine lange Verletzung behandelt: Ersatz bis Saisonende, höchstens für das frei gewordene Gehalt. Ziel: 80 % binnen 6 Wochen, sofern ein passender Vereinsloser da ist | A13 |
-| E6 | Bündelung der Stars. Vorschlag: im ersten Lauf nur messen, dann Grenze setzen | A18 |
+| E6 | **Bündelung der Stars – entschieden (Matthias 24.12.2026, Variante A).** Im ersten Lauf nur messen, keine Grenze: Stars je Verein, höchster Verein, Anteil der drei Vereine mit den meisten Stars, je Liga und Saison. Danach neu entscheiden. Vergleich Startwelten 2026 / 7 / 11, Liga 1 ab Stärke 13: 85 / 81 / 75 Stars, höchster Verein je 14, Anteil der drei 44 / 52 / 48 % | A18 |
 | E7 | Gehälter über die Jahre. Vorschlag: höchstens −20 / +25 % in zehn Saisons | A20 |
 | E8 | Torhüter. Vorschlag: höchstens 1,5-mal so wirksam je € wie Feldspieler | A21 |
 | E9 | Vorschlag: höchstens 10 starke Vereinslose je Welt zum Saisonstart; höchstens 1 starker Spieler unter 30 je Sommer geht in eine tiefere Liga | A24, A27 |
