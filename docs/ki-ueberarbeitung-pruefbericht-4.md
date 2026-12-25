@@ -36,7 +36,7 @@ Kein Code geändert, keine Saison simuliert.
 - **Beispiel:** `c-bie` (Liga 1) plant 0 statt 440 T€ und gibt den Spielern 21 % mehr. Bezahlt werden danach 195 T€. `c-des` (Liga 3) plant 19 T€ und zahlt 118 T€, das entspricht 25 % seines Spielerbudgets.
 - **Umfang:** Endwelt 7 von 54 Vereinen, 972 T€ verplant, 647 T€ davon doch bezahlt. Startwelten: 2 bis 4 von 54 Vereinen, 18 bis 149 T€, voll bezahlt. Es trifft genau die Vereine, denen Geld fehlt.
 - **Dazu:** Das umgebuchte Geld wird ohne Nebenleistungen gerechnet. Dadurch ist der Plan bei diesen 7 Vereinen um 6 bis 58 T€ überzogen; bei allen anderen geht er auf den Euro auf.
-- **Vorschlag:** siehe Entscheidung E1 unten.
+- **Lösung:** Entscheidung E1 unten, Variante A.
 
 ### 4. Die Abstiegsgefahr endet mit der Hauptrunde (L29)
 
@@ -65,10 +65,12 @@ Kein Code geändert, keine Saison simuliert.
 
 | Option | Regel | Vorteil | Nachteil |
 |---|---|---|---|
-| **A (Empfehlung)** | Der Plan streicht nur, was der Saisonwechsel wirklich streicht: Sportdirektor, Geschäftsführer, Sponsorenmanager, Zeugwart und zweite Besetzungen | jeder Verein behält Co-Trainer und Scout; Plan und Kasse stimmen überein | arme Vereine haben etwas weniger Geld für Spieler |
+| **A (gewählt)** | Der Plan streicht nur, was der Saisonwechsel wirklich streicht: Sportdirektor, Geschäftsführer, Sponsorenmanager, Zeugwart und zweite Besetzungen | jeder Verein behält Co-Trainer und Scout; Plan und Kasse stimmen überein | arme Vereine haben etwas weniger Geld für Spieler |
 | B | Der Saisonwechsel streicht alles, was der Plan streicht | mehr Geld für Spieler | arme Vereine ohne Co-Trainer und Scout, werden sportlich noch schwächer |
 
-Bei beiden muss die Prüfung der Saison (`dropped`) korrigiert werden.
+*Entschieden (Matthias, 25.12.2026): Variante A.* Bitte als eigene L-Nummer in den Leitfaden übernehmen (ergänzt L17). Noch nicht gebaut.
+
+Dazu gehört in jedem Fall: die Prüfung der Saison (`dropped`) korrigieren und die Nebenleistungen beim Umbuchen mitrechnen.
 
 **Keine Entscheidung nötig, aber gut zu wissen:** Die Untergrenze bleibt auch bei perfektem Plan knapp. Unter der Untergrenze baut ein Verein nur 34 % der Lücke im Jahr auf, darüber legt er nichts zurück (L61). Eigenes Rechenmodell: Trifft der Plan im Mittel genau, liegen 32 bis 44 % der Vereine darunter (Grenze 40 %). Liegt er im Mittel 2,4 % vom Umsatz daneben, sind es 79 bis 94 %. Der kurze Lauf muss also vor allem zeigen, ob der Plan jetzt trifft. Nach dem Schlussstrich vom 25.12. schlage ich dazu keine neue Regel vor.
 
@@ -234,7 +236,7 @@ Erst nach der eigenen Prüfung gelesen. Fund 1 bis 5 stehen dort nicht. Prüfber
 
 ## Reihenfolge
 
-1. Matthias entscheidet E1.
+1. E1 entschieden: Variante A (25.12.2026). Damit sind alle Entscheidungen getroffen.
 2. Bau-Chat behebt Fund 1 bis 5, je Fund ein Test, der ohne die Korrektur scheitert.
 3. Volle Testsuite, `check:full`, Architektur, Probe auf dem Laptop.
 4. Kurzer Lauf S5-L2a nach Rückfrage: 1 Welt × 10 Saisons, dazu `k22-aus`.
