@@ -44,8 +44,9 @@ function standing(w: World, club: Club, forSeason: number) {
     ...offers.map((o) => ({ p: byId.get(o.playerId)!, salary: o.terms.salary + bonusCost(w, club.id, o.terms.bonus), long: o.terms.years > 1 })),
   ];
   // Sagt der umworbene Ersatz ab, bleibt der alte Spieler: das höhere der beiden Gehälter ist gebunden
+  const payOf = (p: Player) => (forSeason > w.season ? nextSeasonContract(w, p) ?? p.contract : p.contract)!.salary;
   const spent = have.reduce((t, x) => t + x.salary, 0)
-    + outs.reduce((t, s) => t + (s.in ? Math.max(0, byId.get(s.out)!.contract!.salary - (have.find((x) => x.p.id === s.in)?.salary ?? 0)) : 0), 0);
+    + outs.reduce((t, s) => t + (s.in ? Math.max(0, payOf(byId.get(s.out)!) - (have.find((x) => x.p.id === s.in)?.salary ?? 0)) : 0), 0);
   let left = plan.players - spent;
   // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
   const rs = club.finances.restructuring;

@@ -12,7 +12,7 @@ export {
   dressedSkaterIds, dropsOutNext, effectiveRating, emptyTeamStats, ensureJerseyNumbers, estimate, faceOf, finalPlaceOf,
   fixturesOfClub, fmtK, fmtNum, formatDate, formatMonth, freeFace, gamesInWeek, groupOf, hash01, homeNation, humanClub,
   humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isImport, isDefenseman, isHuman, losingStreak, winStreak, kioskAllows,
-  knowledgeSd, contractAfterMove, endsWithSeason, leagueFor, leagueMoves, nextSeasonContract, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
+  knowledgeSd, contractAfterMove, endsWithSeason, leagueFor, leagueMoves, nextSeasonContract, waiverEnded, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
   goalName, isRelegated, relegatedClubs, loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, offenseRating,
   onOrAfter, overall, partnerShare, patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, isImportDE, policyOf, posGroup,
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,

@@ -9,7 +9,7 @@ import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_I
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
-import { contractAfterMove, endsWithSeason, posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
+import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
 const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews, probe } from '@ehm/core';
@@ -106,7 +106,7 @@ function settleContracts(t: Transition): Player[] {
       if (mine) say(`Versprechen gebrochen: Playoffs verpasst – ${p.firstName} ${p.lastName} ist enttäuscht.`, true);
     }
     // P-08: Gehaltsverzicht endet mit der Saison – das volle Gehalt gilt wieder
-    if (contract?.waiver && contract.waiver.season <= old) { const { waiver, ...rest } = contract; contract = { ...rest, salary: rest.salary + waiver.amount }; }
+    if (contract?.waiver && contract.waiver.season <= old) contract = waiverEnded(contract);
     // Auf- und Abstieg: Klauseln und Gehalt laut Vertrag (eine Regel für laufende und schon unterschriebene Verträge)
     const settle = (c: NonNullable<Player['contract']>, other: boolean) => {
       const r = contractAfterMove(c, oldLevel.get(c.clubId) ?? 9, newLevel(c.clubId), !toRegional.has(c.clubId), old);

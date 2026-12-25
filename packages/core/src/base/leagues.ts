@@ -265,10 +265,17 @@ function inNextLeague<T extends Contract>(world: World, c: T): T | null {
 /** Läuft der heutige Vertrag mit dieser Saison aus – nach Laufzeit oder weil eine Klausel nach dem Abstieg greift? */
 export const endsWithSeason = (world: World, p: Player): boolean => !!p.contract && (p.contract.untilSeason <= world.season || !inNextLeague(world, p.contract));
 
-/** Vertrag des Spielers für die kommende Saison: unterschriebener neuer, sonst der weiterlaufende */
+/** Vertrag nach dem Ende eines Gehaltsverzichts: Er gilt nur bis Saisonende, danach das volle Gehalt. Eine Regel für Saisonwechsel und Planung */
+export function waiverEnded(c: Contract): Contract {
+  if (!c.waiver) return c;
+  const { waiver, ...rest } = c;
+  return { ...rest, salary: rest.salary + waiver.amount };
+}
+
+/** Vertrag des Spielers für die kommende Saison: unterschriebener neuer, sonst der weiterlaufende zum vollen Gehalt */
 export function nextSeasonContract(world: World, p: Player): Contract | null {
   if (p.nextContract) return inNextLeague(world, p.nextContract);
-  return p.contract && p.contract.untilSeason > world.season ? inNextLeague(world, p.contract) : null;
+  return p.contract && p.contract.untilSeason > world.season ? inNextLeague(world, waiverEnded(p.contract)) : null;
 }
 
 /** Kennung der feststehenden Auf- und Abstiege für Zwischenspeicher, die an der Spielerliste hängen: Mit der Entscheidung verfallen Verträge, ohne dass sich ein Spieler ändert */
