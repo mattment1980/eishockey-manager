@@ -13,6 +13,13 @@ Dauerprüfungen (`t10.md`) ohne Befund, keine Insolvenz, kein Absturz. Rohdaten:
 | L1-4 | Verträge der KI enthalten keine Final- und Meisterprämie mehr | 0 von 1.316 Verträgen, Vergleichsstand 190 und 141 | offen, vermutlich mit den neuen Vertragsangeboten entfallen |
 | L1-5 | Rechenzeit doppelt so hoch und steigend | Saison 1–5: 178, 246, 333, 302, 333 s; Vergleichsstand im Mittel 133 s. Vergebliche Suchen je Saison 66 → 3.260 → 4.650 → 5.951 → 5.506 | Verlauf passt zur Zahl der Suchen; Profil fehlt |
 
+## Ursachen am Code (25.12.2026, ohne Lauf; Einzelschritte auf der Endwelt)
+
+- **L1-1, bewiesen (der Verdacht oben war falsch):** Absteiger kaufen im Sommer, aber 73 von 90 Verträgen, die sie von Mai bis Juli schließen, sind am 1. August ungültig (übrige Vereine: 12 von 720). `standardTerms` schreibt auch nach feststehendem Abstieg eine Abstiegsklausel hinein; `contractAfterMove` wendet den schon geschehenen Abstieg darauf an. Der Plan (`signedFor`) sieht den Spieler deshalb nie und kauft weiter: 19–29 Abschlüsse je Absteiger statt 8–18. Die Stelle ist älter als K-22 und steht auch im Online-Stand; Angebote des Managers laufen durch dieselbe Regel.
+- **L1-3, Größenordnung geklärt:** Der Plan hat kein Sparziel und liegt bei Vereinen über der Untergrenze bei −1,1 / −0,8 / −1,5 % vom Umsatz. Dazu kommen Posten ohne Plan, zusammen rund 2 %: Mannschaftsprämie 1,0 / 1,2 / 0,7, Trainingslager 0,4 / 0,6 / 0,5, Strafen und Abfindungen rund 0,4, in Liga 3 mehr Behandlungskosten. Vereine unter der Untergrenze machen im Ist Überschuss, solange die Eskalation bremst.
+- **L1-4, bewiesen:** Das Tauschen von Gehalt gegen Final- oder Meisterprämie (P-09 F5) steht nur im alten Verfahren (`marketAi.ts`), nicht in `planRound`.
+- **L1-5, größter Teil gefunden:** 48 % einer Marktrunde im November stecken in `priceAt` (`market/segments.ts`): Jeder Aufruf listet alle 558 Preise auf, nur um zu prüfen, ob es Preise gibt. Ohne Wirkung auf das Ergebnis zu beheben. Danach folgen `costElsewhere` und `standardTerms`.
+
 ## Weitere rote Zeilen
 
 - **Zusagen über dem „bis“ 44 / 35 / 39 % (Ziel 10 %):** folgt aus L47 (Höchstgebot nach Mehrwert). Das Band stammt von vor dieser Regel → Entscheidung nötig.
@@ -29,4 +36,4 @@ Dauerprüfungen (`t10.md`) ohne Befund, keine Insolvenz, kein Absturz. Rohdaten:
 
 ## Nicht geprüft
 
-Bänder (eine Welt, Quoten der Absteiger mit 4 Fällen), Meister in 10 Saisons, Konto der Reichsten über 5 Saisons, Manager-Verein, Browser; Ursache von L1-1, L1-4 und L1-5 nicht bis zum Ende verfolgt.
+Bänder (eine Welt, Quoten der Absteiger mit 4 Fällen), Meister in 10 Saisons, Konto der Reichsten über 5 Saisons, Manager-Verein, Browser; ob die Behebung von L1-1 den Rest der Zuteilungen (91 von 209) mitnimmt.
