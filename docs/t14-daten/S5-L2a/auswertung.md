@@ -42,3 +42,39 @@ Vor K-22 blieben 18–25 % des Gehaltsrahmens liegen, die Konten wuchsen. Jetzt 
 ## Nicht geprüft
 
 Manager-Verein, Oberfläche, Laden von Spielständen (B-47), andere Welten, verschiedene Meister in zehn Saisons (braucht zehn gezählte Saisons), Ursachen zu 3 bis 7 noch nicht bis in den Code verfolgt.
+
+## Entscheidungen zu den Schwerpunkten (Matthias, 25.12.2026, 22:32–22:58) – noch nicht gebaut
+
+| Punkt | Entscheidung |
+|---|---|
+| 1 Personal | A: Der Finanzplan rechnet die Stellen mit, die der Verein am Saisonwechsel wieder besetzen will |
+| 2 Sparstufen | A: Spiel bleibt; Ziele statt des Vergleichs mit `k22-aus`: Stufe ≥ 1 höchstens 25 / 35 / 40 %, Stufe ≥ 2 höchstens 5 / 10 / 10 % der Vereinsmonate, Zeit unter der Untergrenze im Schnitt höchstens 2 Saisons |
+| 3a Rückkehrer | A: L26 gilt für die folgende Saison; alle sechs Fälle waren mindestens zwei Saisons weg |
+| 3b 26. Spieler | A: Ursache beim Bauen mit gestelltem Fall suchen, dann vorlegen |
+| 4 Rücklage | A: Kennzahl nur für Vereine mit geplanter Rücklage, Ziel 80–120 % |
+| 5a Forderung | Die gesenkte Forderung bleibt über den 1. August erhalten (heute springt sie im Monatsschritt vor dem Saisonwechsel auf 100 %) |
+| 5b Ausländer | Neue starke Ausländer nur für Lizenzen, die vereinslose Ausländer und Rückkehrer nicht füllen (L4) |
+| 5 Kennzahl | Spieler ab Stärke 9, die eine ganze Saison ohne Verein aussetzen: höchstens 20 je Saison (heute 56–116) |
+| 6a Aufsteiger | A: Wer gleich weiter aufsteigt, hat die Klasse gehalten (Liga 2 damit 6 von 9); Urteil in S5-L2 |
+| 6b Absteiger | A: beide Fälle (im Minus, mit Geld) nachstellen, Ursache vorlegen |
+| 7 Torniveau Liga 2 und 3 | A: nichts ändern, S5-L2 abwarten |
+
+## Weitere Beobachtungen (zweiter Durchgang)
+
+| Kennung | Beobachtung | Zahlen |
+|---|---|---|
+| O-114 | **Taktik entscheidet zu viel.** Siege gegen Erwartung aus der Nennstärke, alle Ligen, beide Stände | Left Wing Lock mit Swarm und Punktschüssen +6,7 Punkte (9.217 Spiele), 1-3-1 passiv −4,0, 1-2-2 mit Stretch Pass und engem Gap −8,1. `c-gap` damit in Liga 1 7 von 10 Titeln (ohne K-22 8 von 10) bei Stärkerang 4–8; Playoffs 75 % Siege statt 47 % erwartet |
+| O-115 | **Kaum Vereinstreue** | 2035 sind 66 % der Spieler im ersten Jahr beim Verein, 4 % vier Saisons oder länger (ohne K-22 57 / 4 %); von den Auslaufenden bleiben 23 / 16 / 10 %; rund 78 % der neuen Verträge über ein Jahr; im September 2036 laufen 75 % der Verträge aus (Startwelt 34 %); 11,7 Neuzugänge je Sommer in Liga 1 (DEL 8,2) |
+| O-116 | **Torhüter:** drei Erstligisten im September 2036 mit Nummer 1 bei 8,7–9,7 (Ligaschnitt 12,0, Startwelt 13,1), zugleich zwölf vereinslose Torhüter ab 12,0 | Zusammenhang mit Punkt 5; Liga-1-Schnitt über die Saisons 13,2 → 12,8 |
+| O-117 | **Stimmung schlechter als ohne K-22** | kippende Vereine 1,7 / 2,4 / 1,7 (0,6 / 1,2 / 1,7), Vertrauen unter 35 vor der Bilanz 21 / 20 / 14 % (9 / 14 / 13), Wechselwünsche je Verein 0,8 / 2,2 / 1,4 (0,3 / 1,1 / 1,0), Krisen ab 40 Wochen 0 / 19 / 14 % (0 / 0 / 6) |
+| O-118 | **Nachwuchs: Ausbau und Kürzung binnen zwei Jahren** trotz B-42 | 1,3 / 2,9 / 3,3 Vereine je Saison (Ziel höchstens 1, ohne K-22 0) |
+| O-119 | **Keine Dynastie** trotz sieben Titeln des Mäzenvereins `c-gap` (L46: Mäzen nach einem Titel) | 0 Dynastien in zehn Saisons |
+| – | Meister ohne Aufstiegslizenz wegen Kontostand | 2 / 3 von 9 Saisons in Liga 2 / 3 (Punkt 2) |
+| – | Zwei Bieter um Spieler ab Stärke 12 | 34 % (Ziel 50) |
+| – | Gerüst der nächsten Saison am letzten Spieltag belegt | 80 / 84 / 78 % (Ziel 85) |
+| – | Sponsorenboni geplant ÷ gebucht | 0,85 / 0,84 / 0,81 |
+| – | Offener Fehlbetrag am 1. September | 17 / 28 / 50 % der Vereine |
+| – | Einnahmen des reichsten Vereins | 24,6 Mio. € (Ziel höchstens 23) |
+| – | Schiefe Positionen (unter 3 Center oder unter 2 je Seite) | 4 von 54 Vereinen, z. B. `c-lan` 3 C, 1 LW, 9 RW (ohne K-22 10 von 54) |
+
+O-114: Die Taktik hängt fest am Verein, die Gruppen umfassen je Liga 1 bis 11 Vereine; ein Rest kann an Trainer und Eingespieltheit liegen.
