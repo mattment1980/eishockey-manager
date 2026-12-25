@@ -1,0 +1,34 @@
+# S5-L2a: Ursachen der offenen Punkte (25.12.2026)
+
+Grundlage: Rohdaten S5-L2a (Welt 2026 × 10), dazu die Endwelt des Laufs um eine Saison weitergespielt (eine Welt, eine Saison, nur zum Nachstellen; kein Messlauf). Noch nichts davon ist gebaut.
+
+## Dynastie (O-119)
+Die Regel arbeitet richtig. `c-gap` war bei sieben Titeln nur Fünfter bis Neunter nach Kaderstärke und plante mit dem Halbfinale; der Kader für das Titelziel (Stärke rund 13,2 statt 12,6) ist nicht bezahlbar, also keine Dynastie. `c-gap` ist der einzige Verein der Liga 1 mit Left-Wing-Lock, dem Stil ohne echten Konter (O-114). Wahrscheinliche Ursache der Titel ist die Taktik; bewiesen ist das erst mit einem Labortest.
+
+## Taktik (O-114)
+Die sechs KI-Stile stehen seit dem Weltaufbau fest. Schätzung aus Kreuztabelle 5 (Wirkungen addiert, kein Messwert), Siegchance im Mittel gegen die fünf anderen Stile:
+
+| Stil | heute | Vorschlag | Änderung |
+|---|---|---|---|
+| Standard (1-2-2) | 49,7 | 50,4 | Aufbau über D-zu-D, kontrollierter Eintritt, Verkehr vor dem Tor |
+| 2-1-2 | 50,9 | 49,6 | Aufbau durch Tragen, Angriff über den Punkt |
+| 1-3-1 | 52,3 | 50,1 | Aufbau durch Tragen, Verteidigung im Schwarm, normales Tempo |
+| Dump and Chase | 45,7 | 49,8 | keine |
+| Left-Wing-Lock | 54,4 | 49,4 | Scheibe tief spielen, Angriff über den Slot |
+| Stretch | 47,1 | 50,8 | Scheibe tief spielen |
+
+Im Vorschlag hat jeder Stil mindestens einen Gegner, gegen den er unter 46 % liegt, und einen, gegen den er über 54 % liegt.
+
+## Nachwuchs (O-118)
+Am 1. August kürzt der Verein, sobald im Kaderplan mehr als 5.000 € fehlen – ohne auf sein Konto zu schauen. Beispiel aus dem Testsommer: `c-lin` fehlen 5.683 €, auf dem Konto liegen 243.000 €, der Nachwuchs verliert trotzdem 20.000 €; zwei Wochen später sind 49.000 € übrig. In S5-L2a hätte bei 44 von 88 Kürzungen das Geld über der Untergrenze gereicht.
+
+## 26. Spieler
+Kein Fehler im Markt. Der Kaderplan hat 14 Stürmer, 9 Verteidiger und 2 Torhüter. Hat ein Verein schon einen dritten Torhüter unter Vertrag, füllt er trotzdem alle 25 Plätze: 26, erlaubt sind 27. Nachgestellt im Testsommer: vier von vier Vereinen mit drittem Torhüter enden bei 26. Der Kader der drei Vereine aus dem Lauf passt dazu. Falsch ist die Messzeile.
+
+## Absteiger
+- **`c-tue` 2035 (21 Zuteilungen):** Konto −532.000 € unter der Kreditlinie, also Transfersperre; nach dem 28. April keine Unterschrift. Folge der Regel, ein Fall in zehn Saisons.
+- **`c-kau` 2029 (13 Zuteilungen):** zwei Ursachen.
+  1. *Zu wenig Geld im Maiplan.* Freie Werbeflächen zählen nur halb, werden bis August aber fast immer verkauft. Wer die Liga wechselt, verliert viele Sponsoren auf einmal. Spielerbudget Mai ÷ September: Vereine ohne Ligawechsel 0,99, Aufsteiger 0,82, Absteiger 0,76 (Median). Das Geld kommt erst am 1. August, wenn der Markt leer ist.
+  2. *Gebote aus der alten Liga laufen weiter.* Absteiger unterschreiben 0,83 Spieler je Verein ohne Platz im neuen Plan (Vereine ohne Wechsel 0,19), zusammen 8 % des Spielerbudgets. `c-kau` holte so einen Verteidiger für 242.000 €, danach fehlte das Geld für zehn Stürmer.
+
+Nebenbeobachtung: Bei Aufsteigern bleiben Werbeflächen nach dem 1. August leer, deren Vertrag nur für die alte Liga galt (2 von 2 Aufsteigern im Nachstellen).
