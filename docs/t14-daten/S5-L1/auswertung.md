@@ -1,0 +1,32 @@
+# S5-L1 – Probelauf Kader und Markt (25.12.2026)
+
+1 Welt × 5 Saisons (Startwert 2026), `k22-ki` b4a3db2b gegen `k22-aus` auf derselben Welt, Laptop, 0:58–1:22. Sucht grobe Fehler, urteilt nicht über Bänder.
+Dauerprüfungen (`t10.md`) ohne Befund, keine Insolvenz, kein Absturz. Rohdaten: Laptop `Documents\phm\hm-k22-b4a3db2b\sim-ergebnisse\s5-l1`.
+
+## Befunde (Reihenfolge = Gewicht)
+
+| # | Befund | Beleg | Ursache |
+|---|---|---|---|
+| L1-1 | Absteiger verlieren fast den ganzen Kader; der Saisonwechsel teilt ihnen 14–19 Spieler zu | 7 von 8 Absteigern; zusammen 118 von 209 Zuteilungen. Bielefeld 2027: im Mai 4 von 25 Plätzen belegt, 19 zugeteilt, im September 314 T€ übrig. Der Mittelwert 0,97 je Verein (grün) verdeckt es | Im Mai ist das Restgeld im Plan negativ (−82 bis −246 T€). **Verdacht:** Deshalb kommen im Sommer kaum Gebote zustande |
+| L1-2 | Notplan zeigt eine viel zu schwache Mannschaft und setzt das Ziel auf Klassenerhalt | 46 Vereinssaisons, 2030 allein 19 von 54. Füssen 2029: Stärke 9,5 (Ligaspitze), Plan 5,6, Wunsch Titel, Ziel Klassenerhalt, Lücke 5 T€ | `clubPlan.ts`: Die geplante Stärke sinkt in Schritten bis −4, obwohl 23–24 Plätze fest besetzt sind; das Ziel folgt der gesenkten Zahl |
+| L1-3 | Das Geld läuft allen Ligen davon | Überschuss −2,0 / −2,0 / −2,2 % vom Umsatz (Ziel +1 bis +3); Konto-Median 14 → 4 / 10 → 4 / 11 → 3 %; unter der Untergrenze 2030: 50 / 50 / 77 %; Vergleichsstand +5,3 / +1,1 / +2,7 % | Zwei Teile: Der Plan selbst liegt schon bei 0 bis −3,6 %, und das Ergebnis liegt meist darunter. Belegt ist nur ein Posten: Die Mannschaftsprämie für die Playoffs (`teamBonus.ts`) fehlt im Plan (Liga 1 rund 1 % vom Umsatz). Rest offen |
+| L1-4 | Verträge der KI enthalten keine Final- und Meisterprämie mehr | 0 von 1.316 Verträgen, Vergleichsstand 190 und 141 | offen, vermutlich mit den neuen Vertragsangeboten entfallen |
+| L1-5 | Rechenzeit doppelt so hoch und steigend | Saison 1–5: 178, 246, 333, 302, 333 s; Vergleichsstand im Mittel 133 s. Vergebliche Suchen je Saison 66 → 3.260 → 4.650 → 5.951 → 5.506 | Verlauf passt zur Zahl der Suchen; Profil fehlt |
+
+## Weitere rote Zeilen
+
+- **Zusagen über dem „bis“ 44 / 35 / 39 % (Ziel 10 %):** folgt aus L47 (Höchstgebot nach Mehrwert). Das Band stammt von vor dieser Regel → Entscheidung nötig.
+- **Torhüter 2,23** (Ziel 1,5) unverändert gegenüber der Startwelt; der Markt richtet es in fünf Jahren nicht (E8: Startpreise anheben).
+- **A6 +0,23 / +0,22 / +0,14** (Ziel +0,3), **Gerüst 79 / 85 / 78 %** (Ziel 85), **Gehaltsspreizung 4,5 / 3,2 / 5,2 zu 1** (Ziel 4), **Nachwuchs auf und zu 1,75 / 3 / 3** (Ziel 1).
+- **Mehrjahresverträge über dem dauerhaften Geld:** 16 Fälle, alle Zuteilungen an Bielefeld (L1-1).
+- **Höchstes Einzelgehalt 31 / 48 %** (Liga 2 / 3): Beispiel Erfurt, Budget nach dem Abstieg von 636 auf 419 T€ gesenkt.
+
+## Messfehler im Labor
+
+- K5 Talente: leer, der Fühler erfasst Talente nicht, die im selben Schritt aufhören (137 je Saison stehen nur bei den Abgängen).
+- A11: Rund die Hälfte der Einträge kommt aus dem alten Verfahren (Anträge in der Saison) und zählt einzeln statt je Platz. „Budget 39,6 %“ ist deshalb nicht belastbar.
+- K31 d: Mittelwert je Verein verdeckt Absteiger → eigene Zeile nötig.
+
+## Nicht geprüft
+
+Bänder (eine Welt, Quoten der Absteiger mit 4 Fällen), Meister in 10 Saisons, Konto der Reichsten über 5 Saisons, Manager-Verein, Browser; Ursache von L1-1, L1-4 und L1-5 nicht bis zum Ende verfolgt.

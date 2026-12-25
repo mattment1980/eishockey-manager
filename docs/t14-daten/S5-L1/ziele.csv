@@ -1,0 +1,627 @@
+"bereich","kennzahl","einheit","liga","wert","ziel","ampel","hinweis","faelle","schlechteste_welt"
+"Spiel","Tore pro Spiel","","Liga 1",6.065,"5.7 bis 6.4","grün","",,
+"Spiel","Tore pro Spiel","","Liga 2",5.334,"5.7 bis 6.4","gelb","",,
+"Spiel","Tore pro Spiel","","Liga 3",5.628,"5.7 bis 6.4","gelb","",,
+"Spiel","Spiele mit 10+ Toren","%","Liga 1",9.676,"höchstens 10","grün","",,
+"Spiel","Spiele mit 10+ Toren","%","Liga 2",4.856,"höchstens 10","grün","",,
+"Spiel","Spiele mit 10+ Toren","%","Liga 3",6.559,"höchstens 10","grün","",,
+"Spiel","Spiele mit Verlängerung","%","Liga 1",20.187,"20 bis 25","grün","",,
+"Spiel","Spiele mit Verlängerung","%","Liga 2",23.291,"20 bis 25","grün","",,
+"Spiel","Spiele mit Verlängerung","%","Liga 3",22.335,"18 bis 25","grün","",,
+"Spiel","Heimsiege","%","Liga 1",55.501,"55 bis 60","grün","DEL Abgleich 04.12.; Liga 2/3 DEL2 54,1–61,3 % (E-B4)",,
+"Spiel","Heimsiege","%","Liga 2",55.257,"54 bis 60","grün","DEL Abgleich 04.12.; Liga 2/3 DEL2 54,1–61,3 % (E-B4)",,
+"Spiel","Heimsiege","%","Liga 3",55.386,"54 bis 60","grün","DEL Abgleich 04.12.; Liga 2/3 DEL2 54,1–61,3 % (E-B4)",,
+"Spiel","Spiele mit einem Tor Unterschied","%","Liga 1",43.910,"41 bis 47","grün","",,
+"Spiel","Spiele mit einem Tor Unterschied","%","Liga 2",49.128,"41 bis 47","gelb","",,
+"Spiel","Spiele mit einem Tor Unterschied","%","Liga 3",47.950,"41 bis 47","gelb","",,
+"Spiel","Spiele mit 3+ Toren Unterschied","%","Liga 1",32.957,"33 bis 39","gelb","",,
+"Spiel","Spiele mit 3+ Toren Unterschied","%","Liga 2",29.184,"33 bis 39","rot","",,
+"Spiel","Spiele mit 3+ Toren Unterschied","%","Liga 3",29.658,"33 bis 39","rot","",,
+"Spiel","Torhüter mit 6+ Gegentoren","%","Liga 1",8.301,"4 bis 10","grün","",,
+"Spiel","Torhüter mit 6+ Gegentoren","%","Liga 2",4.526,"4 bis 10","grün","",,
+"Spiel","Torhüter mit 6+ Gegentoren","%","Liga 3",4.722,"4 bis 10","grün","",,
+"Spiel","Torhüterwechsel","%","Liga 1",11.346,"6 bis 12","grün","DEL 6–10 % (Untergrenze), DEL2 9–11 % (E-B1)",,
+"Spiel","Torhüterwechsel","%","Liga 2",6.412,"6 bis 12","grün","DEL 6–10 % (Untergrenze), DEL2 9–11 % (E-B1)",,
+"Spiel","Torhüterwechsel","%","Liga 3",8.256,"6 bis 12","grün","DEL 6–10 % (Untergrenze), DEL2 9–11 % (E-B1)",,
+"Spiel","Fangquote der Torhüter (Ligaschnitt)","%","Liga 1",90.150,"90.2 bis 91","gelb","",,
+"Spiel","Fangquote der Torhüter (Ligaschnitt)","%","Liga 2",90.829,"90.2 bis 91","grün","",,
+"Spiel","Fangquote der Torhüter (Ligaschnitt)","%","Liga 3",90.842,"90.2 bis 91","grün","",,
+"Ausgeglichenheit","Siegchance bei +1 Stärkepunkt","%","Liga 1",62.017,"64 bis 66","gelb","",,
+"Ausgeglichenheit","Siegchance bei +1 Stärkepunkt","%","Liga 2",62.611,"64 bis 66","gelb","",,
+"Ausgeglichenheit","Siegchance bei +1 Stärkepunkt","%","Liga 3",64.925,"64 bis 66","grün","",,
+"Ausgeglichenheit","Siegchance bei +3 Stärkepunkten","%","Liga 1",81.318,"85 bis 88","gelb","",,
+"Ausgeglichenheit","Siegchance bei +3 Stärkepunkten","%","Liga 2",82.444,"85 bis 88","gelb","",,
+"Ausgeglichenheit","Siegchance bei +3 Stärkepunkten","%","Liga 3",86.381,"85 bis 88","grün","",,
+"Ausgeglichenheit","Top 4 gewinnen gegen Bottom 4 (Hauptrunde)","%","Liga 1",78.125,"70 bis 80","grün","DEL 69–81 %, DEL2 64–83 %",,
+"Ausgeglichenheit","Top 4 gewinnen gegen Bottom 4 (Hauptrunde)","%","Liga 2",75,"66 bis 80","grün","DEL 69–81 %, DEL2 64–83 %",,
+"Ausgeglichenheit","Top 4 gewinnen gegen Bottom 4 (Hauptrunde)","%","Liga 3",70.898,"66 bis 80","grün","DEL 69–81 %, DEL2 64–83 %",,
+"Ausgeglichenheit","Top 4 gegen Bottom 4: Anteil Verlängerung","%","Liga 1",14.063,"13 bis 23","grün","",,
+"Ausgeglichenheit","Top 4 gegen Bottom 4: Anteil Verlängerung","%","Liga 2",20.703,"13 bis 25","grün","",,
+"Ausgeglichenheit","Top 4 gegen Bottom 4: Anteil Verlängerung","%","Liga 3",22.070,"13 bis 25","grün","",,
+"Ausgeglichenheit","Verschiedene Meister in 10 Saisons","","Liga 1",,"3 bis 6","keine Daten","E4.1, E4.3: nur Liga 1 (darunter steigt der Meister auf); braucht 10 gezählte Saisons",,
+"Ausgeglichenheit","Punkte/Spiel: Erster minus Letzter","","Liga 1",1.639,"1 bis 1.5","gelb","je Staffel",,
+"Ausgeglichenheit","Punkte/Spiel: Erster minus Letzter","","Liga 2",1.173,"0.8 bis 1.6","grün","je Staffel",,
+"Ausgeglichenheit","Punkte/Spiel: Erster minus Letzter","","Liga 3",1.110,"0.8 bis 1.6","grün","je Staffel",,
+"Ausgeglichenheit","Saisons mit Schlusslicht ab 0,7 Punkten je Spiel","%","Liga 1",50,"70 bis 100","rot","E4.2",,
+"Ausgeglichenheit","Saisons mit Schlusslicht ab 0,7 Punkten je Spiel","%","Liga 2",100,"70 bis 100","grün","E4.2",,
+"Ausgeglichenheit","Saisons mit Schlusslicht ab 0,7 Punkten je Spiel","%","Liga 3",87.500,"70 bis 100","grün","E4.2",,
+"Ausgeglichenheit","Längste Niederlagenserie der Liga je Saison (Ø)","","Liga 1",11.500,"9 bis 13","grün","E4.5; Hauptrunde, je Staffel",,
+"Ausgeglichenheit","Längste Niederlagenserie der Liga je Saison (Ø)","","Liga 2",12,"8 bis 13","grün","E4.5; Hauptrunde, je Staffel",,
+"Ausgeglichenheit","Längste Niederlagenserie der Liga je Saison (Ø)","","Liga 3",10.625,"8 bis 13","grün","E4.5; Hauptrunde, je Staffel",,
+"Ausgeglichenheit","Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)","%","Liga 1",0,"höchstens 10","grün","E4.5",,
+"Ausgeglichenheit","Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)","%","Liga 2",0,"höchstens 10","grün","E4.5",,
+"Ausgeglichenheit","Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)","%","Liga 3",0,"höchstens 10","grün","E4.5",,
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)","Pkt","Liga 1",1.364,"höchstens 1.5","grün","E4.6, E4.14; nur Saison 1",,
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)","Pkt","Liga 2",0.893,"höchstens 1.5","grün","E4.6, E4.14; nur Saison 1",,
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)","Pkt","Liga 3",0.921,"höchstens 1.5","grün","E4.6, E4.14; nur Saison 1",,
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)","Pkt","Liga 1",1.364,"höchstens 2","grün","E4.14; nur Saison 1",,
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)","Pkt","Liga 2",0.893,"höchstens 2","grün","E4.14; nur Saison 1",,
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)","Pkt","Liga 3",0.993,"höchstens 2","grün","E4.14; nur Saison 1",,
+"Ausgeglichenheit","Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein","zu 1","Liga 1",3.233,"1 bis 3.5","grün","E4.15; je Staffel, nur Saison 1",,
+"Ausgeglichenheit","Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein","zu 1","Liga 2",2.728,"1 bis 3.5","grün","E4.15; je Staffel, nur Saison 1",,
+"Ausgeglichenheit","Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein","zu 1","Liga 3",3.140,"1 bis 3.5","grün","E4.15; je Staffel, nur Saison 1",,
+"Ausgeglichenheit","Startwelt: Welten, in denen derselbe Verein Letzter wird","%","Liga 1",,"höchstens 50","keine Daten","E4.6; nur Saison 1, ab 4 Welten",,
+"Ausgeglichenheit","Startwelt: Welten, in denen derselbe Verein Letzter wird","%","Liga 2",,"höchstens 50","keine Daten","E4.6; nur Saison 1, ab 4 Welten",,
+"Ausgeglichenheit","Startwelt: Welten, in denen derselbe Verein Letzter wird","%","Liga 3",,"höchstens 50","keine Daten","E4.6; nur Saison 1, ab 4 Welten",,
+"Playoffs","Playoff-Serien, die der schlechter Platzierte gewinnt","%","Liga 1",35.714,"20 bis 30","rot","ab Viertelfinale, Liga 3 ab Achtelfinale; DEL 25 %, DEL2 29 %",,
+"Playoffs","Playoff-Serien, die der schlechter Platzierte gewinnt","%","Liga 2",46.429,"22 bis 34","rot","ab Viertelfinale, Liga 3 ab Achtelfinale; DEL 25 %, DEL2 29 %",,
+"Playoffs","Playoff-Serien, die der schlechter Platzierte gewinnt","%","Liga 3",33.898,"22 bis 34","grün","ab Viertelfinale, Liga 3 ab Achtelfinale; DEL 25 %, DEL2 29 %",,
+"Playoffs","Pre-Playoffs, die der schlechter Platzierte gewinnt","%","Liga 1",37.500,"40 bis 60","gelb","DEL 50 %, DEL2 44 %",,
+"Playoffs","Pre-Playoffs, die der schlechter Platzierte gewinnt","%","Liga 2",50,"40 bis 60","grün","DEL 50 %, DEL2 44 %",,
+"Playoffs","Pre-Playoffs, die der schlechter Platzierte gewinnt","%","Liga 3",43.750,"40 bis 60","grün","DEL 50 %, DEL2 44 %",,
+"Playoffs","Hauptrunden-Erster wird Meister","%","Liga 1",25,"30 bis 60","gelb","DEL 5 von 9, DEL2 2 von 9; Liga 3: Erster einer der beiden Staffeln, deshalb höher als Liga 2 (E4.26)",,
+"Playoffs","Hauptrunden-Erster wird Meister","%","Liga 2",25,"10 bis 40","grün","DEL 5 von 9, DEL2 2 von 9; Liga 3: Erster einer der beiden Staffeln, deshalb höher als Liga 2 (E4.26)",,
+"Playoffs","Hauptrunden-Erster wird Meister","%","Liga 3",25,"30 bis 60","gelb","DEL 5 von 9, DEL2 2 von 9; Liga 3: Erster einer der beiden Staffeln, deshalb höher als Liga 2 (E4.26)",,
+"Auf- und Abstieg","Aufsteiger hält die Klasse","%","Liga 1",75,"60 bis 80","grün","DEL 2 von 3, DEL2 8 von 9",,
+"Auf- und Abstieg","Aufsteiger hält die Klasse","%","Liga 2",100,"80 bis 95","rot","DEL 2 von 3, DEL2 8 von 9",,
+"Auf- und Abstieg","Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr","","Liga 3",1.127,"0.7 bis 3","grün","E4.5",,
+"Auf- und Abstieg","Saisons, in denen der Meister ohne Lizenz nicht aufsteigt","%","Liga 2",25,"höchstens 20","gelb","E4.7; 0 % melden (tote Regel)",,
+"Auf- und Abstieg","Saisons, in denen der Meister ohne Lizenz nicht aufsteigt","%","Liga 3",25,"höchstens 20","gelb","E4.7; 0 % melden (tote Regel)",,
+"Auf- und Abstieg","Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison","","Liga 1",0,"höchstens 2","grün","E4.7; Liga 3 hat keine Auflagen der Halle",,
+"Auf- und Abstieg","Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison","","Liga 2",0,"höchstens 2","grün","E4.7; Liga 3 hat keine Auflagen der Halle",,
+"Auf- und Abstieg","Vereine mit Strafe für den Akademie-Standard je Liga und Saison","","Liga 1",0,"höchstens 2","grün","E4.7",,
+"Auf- und Abstieg","Vereine mit Strafe für den Akademie-Standard je Liga und Saison","","Liga 2",0,"höchstens 2","grün","E4.7",,
+"Vorstand","Vereine, die ihr Saisonziel erreichen","%","Liga 1",60.714,"40 bis 60","gelb","E4.8",,
+"Vorstand","Vereine, die ihr Saisonziel erreichen","%","Liga 2",58.929,"40 bis 60","grün","E4.8",,
+"Vorstand","Vereine, die ihr Saisonziel erreichen","%","Liga 3",56.731,"40 bis 60","grün","E4.8",,
+"Vorstand","Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)","%","Liga 1",23.214,"10 bis 25","grün","E4.10; darunter stellt der Vorstand ein Ultimatum",,
+"Vorstand","Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)","%","Liga 2",33.929,"10 bis 25","rot","E4.10; darunter stellt der Vorstand ein Ultimatum",,
+"Vorstand","Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)","%","Liga 3",27.885,"10 bis 25","gelb","E4.10; darunter stellt der Vorstand ein Ultimatum",,
+"Budget und Geld","Spielerbudget genutzt am 31. Juli","%","Liga 1",94.556,"90 bis 100","grün","A1, E1",56,
+"Budget und Geld","Spielerbudget genutzt am 31. Juli","%","Liga 2",91.042,"90 bis 100","grün","A1, E1",56,
+"Budget und Geld","Spielerbudget genutzt am 31. Juli","%","Liga 3",87.683,"90 bis 100","gelb","A1, E1",96,
+"Budget und Geld","Spielerbudget genutzt am 1. September","%","Liga 1",93.084,"90 bis 100","grün","A1, E1",56,
+"Budget und Geld","Spielerbudget genutzt am 1. September","%","Liga 2",92.339,"90 bis 100","grün","A1, E1",56,
+"Budget und Geld","Spielerbudget genutzt am 1. September","%","Liga 3",94.316,"90 bis 100","grün","A1, E1",104,
+"Budget und Geld","Spielerbudget genutzt, vier Reichste ab Saison 3","%","Liga 1",91.962,"85 bis 100","zu wenige Fälle","A4, K38, E1; über 100 nur mit Ablösung alter Verträge",12,
+"Budget und Geld","Spielerbudget genutzt, vier Reichste ab Saison 3","%","Liga 2",93.107,"85 bis 100","zu wenige Fälle","A4, K38, E1; über 100 nur mit Ablösung alter Verträge",12,
+"Budget und Geld","Spielerbudget genutzt, vier Reichste ab Saison 3","%","Liga 3",95.806,"85 bis 100","zu wenige Fälle","A4, K38, E1; über 100 nur mit Ablösung alter Verträge",12,
+"Budget und Geld","Vereine über 105 % des Spielerbudgets am 1. September","%","Liga 1",7.143,"höchstens 5","rot","K9, E1",56,
+"Budget und Geld","Vereine über 105 % des Spielerbudgets am 1. September","%","Liga 2",10.714,"höchstens 5","rot","K9, E1",56,
+"Budget und Geld","Vereine über 105 % des Spielerbudgets am 1. September","%","Liga 3",17.308,"höchstens 5","rot","K9, E1",104,
+"Budget und Geld","Vereine über 105 % des Gehaltsrahmens am Saisonende","%","Liga 1",0,"höchstens 5","grün","K49, E1; mit Nebenleistungen (PERK_COST)",56,
+"Budget und Geld","Vereine über 105 % des Gehaltsrahmens am Saisonende","%","Liga 2",5.357,"höchstens 5","gelb","K49, E1; mit Nebenleistungen (PERK_COST)",56,
+"Budget und Geld","Vereine über 105 % des Gehaltsrahmens am Saisonende","%","Liga 3",5.769,"höchstens 5","gelb","K49, E1; mit Nebenleistungen (PERK_COST)",104,
+"Budget und Geld","Vereine, die im August ihr Ziel senken","%","Liga 1",16.071,"höchstens 20","grün","K9",56,
+"Budget und Geld","Vereine, die im August ihr Ziel senken","%","Liga 2",17.857,"höchstens 20","grün","K9",56,
+"Budget und Geld","Vereine, die im August ihr Ziel senken","%","Liga 3",32.292,"höchstens 20","rot","K9",96,
+"Budget und Geld","Kaderstärke im September minus Plan (Ø)","Pkt","Liga 1",0.157,"-0.3 bis 0.3","grün","K6",56,
+"Budget und Geld","Kaderstärke im September minus Plan (Ø)","Pkt","Liga 2",0.182,"-0.3 bis 0.3","grün","K6",56,
+"Budget und Geld","Kaderstärke im September minus Plan (Ø)","Pkt","Liga 3",1.113,"-0.3 bis 0.3","rot","K6",104,
+"Budget und Geld","Kaderstärke im September minus Plan (schwächstes Zehntel)","Pkt","Liga 1",-0.500,"mind. -1","grün","K6",56,
+"Budget und Geld","Kaderstärke im September minus Plan (schwächstes Zehntel)","Pkt","Liga 2",-0.300,"mind. -1","grün","K6",56,
+"Budget und Geld","Kaderstärke im September minus Plan (schwächstes Zehntel)","Pkt","Liga 3",-0.200,"mind. -1","grün","K6",104,
+"Budget und Geld","Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)","%","Liga 1",-3.060,"-3 bis 3","gelb","K12, E1",56,
+"Budget und Geld","Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)","%","Liga 2",-2.706,"-3 bis 3","grün","K12, E1",56,
+"Budget und Geld","Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)","%","Liga 3",-3.203,"-3 bis 3","gelb","K12, E1",104,
+"Budget und Geld","Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)","%","Liga 1",-11.070,"mind. -12","grün","K12",56,
+"Budget und Geld","Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)","%","Liga 2",-10.472,"mind. -12","grün","K12",56,
+"Budget und Geld","Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)","%","Liga 3",-12.000,"mind. -12","gelb","K12",104,
+"Budget und Geld","Überschuss vom Umsatz","%","Liga 1",-2.042,"1 bis 3","rot","E1; ohne Zuschüsse im Umsatz",56,
+"Budget und Geld","Überschuss vom Umsatz","%","Liga 2",-2.009,"1 bis 3","rot","E1; ohne Zuschüsse im Umsatz",56,
+"Budget und Geld","Überschuss vom Umsatz","%","Liga 3",-2.186,"1 bis 3","rot","E1; ohne Zuschüsse im Umsatz",104,
+"Budget und Geld","Konto am Saisonende vom Umsatz (Median)","%","Liga 1",7.280,"5 bis 20","grün","A3, E1",56,
+"Budget und Geld","Konto am Saisonende vom Umsatz (Median)","%","Liga 2",6.505,"5 bis 20","grün","A3, E1",56,
+"Budget und Geld","Konto am Saisonende vom Umsatz (Median)","%","Liga 3",4.079,"5 bis 20","gelb","A3, E1",104,
+"Budget und Geld","Überschuss der vier Reichsten vom Umsatz, ab Saison 3","%","Liga 1",0.736,"1 bis 3","zu wenige Fälle","K52 a",12,
+"Budget und Geld","Überschuss der vier Reichsten vom Umsatz, ab Saison 3","%","Liga 2",1.402,"1 bis 3","zu wenige Fälle","K52 a",12,
+"Budget und Geld","Überschuss der vier Reichsten vom Umsatz, ab Saison 3","%","Liga 3",-0.573,"1 bis 3","zu wenige Fälle","K52 a",12,
+"Budget und Geld","Konto der vier Reichsten vom Umsatz (Median), ab Saison 3","%","Liga 1",14.178,"5 bis 20","zu wenige Fälle","K52 a",12,
+"Budget und Geld","Konto der vier Reichsten vom Umsatz (Median), ab Saison 3","%","Liga 2",9.204,"5 bis 20","zu wenige Fälle","K52 a",12,
+"Budget und Geld","Konto der vier Reichsten vom Umsatz (Median), ab Saison 3","%","Liga 3",7.647,"5 bis 20","zu wenige Fälle","K52 a",12,
+"Budget und Geld","Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz","%","Liga 1",-2.071,"höchstens 3","rot","K23",,
+"Budget und Geld","Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz","%","Liga 2",-2.057,"höchstens 3","rot","K23",,
+"Budget und Geld","Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz","%","Liga 3",-2.193,"höchstens 3","rot","K23",,
+"Budget und Geld","Vereine unter ihrer Kontountergrenze am Saisonende","%","Liga 1",33.929,"höchstens 20","rot","K13",56,
+"Budget und Geld","Vereine unter ihrer Kontountergrenze am Saisonende","%","Liga 2",50,"höchstens 20","rot","K13",56,
+"Budget und Geld","Vereine unter ihrer Kontountergrenze am Saisonende","%","Liga 3",67.308,"höchstens 20","rot","K13",104,
+"Budget und Geld","Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs)","%","Liga 1",0,"höchstens 5","grün","A5",42,
+"Budget und Geld","Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs)","%","Liga 2",0,"höchstens 5","grün","A5",42,
+"Budget und Geld","Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs)","%","Liga 3",0,"höchstens 5","grün","A5",72,
+"Budget und Geld","Etat, reichster zu ärmstem Verein","zu 1","Liga 1",3.336,"1 bis 3.5","grün","A7, E3",,3.336
+"Budget und Geld","Etat, reichster zu ärmstem Verein","zu 1","Liga 2",2.166,"1 bis 3.5","grün","A7, E3",,2.166
+"Budget und Geld","Etat, reichster zu ärmstem Verein","zu 1","Liga 3",2.568,"1 bis 3.5","grün","A7, E3",,2.568
+"Budget und Geld","Spielergehälter, reichster zu ärmstem Verein","zu 1","Liga 1",4.508,"1 bis 4","gelb","A7, E3",,4.508
+"Budget und Geld","Spielergehälter, reichster zu ärmstem Verein","zu 1","Liga 2",3.191,"1 bis 4","grün","A7, E3",,3.191
+"Budget und Geld","Spielergehälter, reichster zu ärmstem Verein","zu 1","Liga 3",5.145,"1 bis 4","rot","A7, E3",,5.145
+"Budget und Geld","Spreizung der Etats, letzte Saison gegen Saison 3","%","Liga 1",46.833,"höchstens 10","rot","A7, E3; kleiner werden ist erlaubt",,46.833
+"Budget und Geld","Spreizung der Etats, letzte Saison gegen Saison 3","%","Liga 2",29.886,"höchstens 10","rot","A7, E3; kleiner werden ist erlaubt",,29.886
+"Budget und Geld","Spreizung der Etats, letzte Saison gegen Saison 3","%","Liga 3",-4.307,"höchstens 10","grün","A7, E3; kleiner werden ist erlaubt",,-4.307
+"Budget und Geld","Spreizung der Spielergehälter, letzte Saison gegen Saison 3","%","Liga 1",48.419,"höchstens 10","rot","A7, E3; kleiner werden ist erlaubt",,48.419
+"Budget und Geld","Spreizung der Spielergehälter, letzte Saison gegen Saison 3","%","Liga 2",10.229,"höchstens 10","gelb","A7, E3; kleiner werden ist erlaubt",,10.229
+"Budget und Geld","Spreizung der Spielergehälter, letzte Saison gegen Saison 3","%","Liga 3",2.948,"höchstens 10","grün","A7, E3; kleiner werden ist erlaubt",,2.948
+"Budget und Geld","Einnahmen, vier reichste zu vier ärmsten Vereinen","zu 1","Liga 1",2.371,"1 bis 2.3","gelb","K14",,
+"Budget und Geld","Einnahmen des reichsten Vereins","Mio. €","Liga 1",24.413,"17 bis 23","gelb","K14",,
+"Budget und Geld","Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons","Pkt","Liga 1",,"höchstens 0","keine Daten","K35 d; braucht 8 Saisons",,
+"Budget und Geld","Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons","Pkt","Liga 2",,"höchstens 0","keine Daten","K35 d; braucht 8 Saisons",,
+"Budget und Geld","Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons","Pkt","Liga 3",,"höchstens 0","keine Daten","K35 d; braucht 8 Saisons",,
+"Budget und Geld","Einnahmen der Liga, letzte Saison gegen Saison 3","%","Liga 1",1.964,"ohne Ziel","Info","Entscheidung 2: gemeinsames Wachstum",,
+"Budget und Geld","Einnahmen der Liga, letzte Saison gegen Saison 3","%","Liga 2",8.429,"ohne Ziel","Info","Entscheidung 2: gemeinsames Wachstum",,
+"Budget und Geld","Einnahmen der Liga, letzte Saison gegen Saison 3","%","Liga 3",3.065,"ohne Ziel","Info","Entscheidung 2: gemeinsames Wachstum",,
+"Budget und Geld","Spielerbudget der Liga, letzte Saison gegen Saison 3","%","Liga 1",3.268,"ohne Ziel","Info","Entscheidung 2: gemeinsames Wachstum",,
+"Budget und Geld","Spielerbudget der Liga, letzte Saison gegen Saison 3","%","Liga 2",24.281,"ohne Ziel","Info","Entscheidung 2: gemeinsames Wachstum",,
+"Budget und Geld","Spielerbudget der Liga, letzte Saison gegen Saison 3","%","Liga 3",5.336,"ohne Ziel","Info","Entscheidung 2: gemeinsames Wachstum",,
+"Kader und Markt","Spieler je Verein am 1. September","","Liga 1",25.054,"24 bis 28","grün","A12; DEL, nur Liga 1 (E4)",56,
+"Kader und Markt","Neuzugänge je Verein und Sommer","","Liga 1",9.839,"6 bis 10","grün","A15; DEL, nur Liga 1 (E4)",56,
+"Kader und Markt","Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt","%","Liga 1",100,"80 bis 100","zu wenige Fälle","A13, E5; ohne Fälle, in denen niemand passte oder der Verein nicht suchen durfte",4,
+"Kader und Markt","Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt","%","Liga 2",33.333,"80 bis 100","zu wenige Fälle","A13, E5; ohne Fälle, in denen niemand passte oder der Verein nicht suchen durfte",3,
+"Kader und Markt","Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt","%","Liga 3",50,"80 bis 100","zu wenige Fälle","A13, E5; ohne Fälle, in denen niemand passte oder der Verein nicht suchen durfte",2,
+"Kader und Markt","15 % mehr Spielerbudget bringen so viel Stärke","Pkt","Liga 1",0.226,"mind. 0.3","rot","A6, E2; aus allen Vereinen der Liga abgelesen",,
+"Kader und Markt","15 % mehr Spielerbudget bringen so viel Stärke","Pkt","Liga 2",0.216,"mind. 0.3","rot","A6, E2; aus allen Vereinen der Liga abgelesen",,
+"Kader und Markt","15 % mehr Spielerbudget bringen so viel Stärke","Pkt","Liga 3",0.144,"mind. 0.3","rot","A6, E2; aus allen Vereinen der Liga abgelesen",,
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 1",1.031,"0.8 bis 1.25","grün","A20, E7",,1.031
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 2",0.857,"0.8 bis 1.25","grün","A20, E7",,0.857
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 3",1.011,"0.8 bis 1.25","grün","A20, E7",,1.011
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 1",1.036,"0.8 bis 1.25","grün","A20, E7",,1.036
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 2",0.861,"0.8 bis 1.25","grün","A20, E7",,0.861
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 3",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 1",1.083,"0.8 bis 1.25","grün","A20, E7",,1.083
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 2",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt","×","Liga 3",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 1",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 2",0.872,"0.8 bis 1.25","grün","A20, E7",,0.872
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 3",1.029,"0.8 bis 1.25","grün","A20, E7",,1.029
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 1",1.032,"0.8 bis 1.25","grün","A20, E7",,1.032
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 2",0.858,"0.8 bis 1.25","grün","A20, E7",,0.858
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 3",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 1",1.033,"0.8 bis 1.25","grün","A20, E7",,1.033
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 2",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger","×","Liga 3",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 1",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 2",0.879,"0.8 bis 1.25","grün","A20, E7",,0.879
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 3",1.037,"0.8 bis 1.25","grün","A20, E7",,1.037
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 1",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 2",0.819,"0.8 bis 1.25","grün","A20, E7",,0.819
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 3",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 1",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 2",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter","×","Liga 3",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 1",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 2",0.876,"0.8 bis 1.25","grün","A20, E7",,0.876
+"Kader und Markt","Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 3",1.034,"0.8 bis 1.25","grün","A20, E7",,1.034
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 1",1.109,"0.8 bis 1.25","grün","A20, E7",,1.109
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 2",0.921,"0.8 bis 1.25","grün","A20, E7",,0.921
+"Kader und Markt","Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 3",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 1",1.120,"0.8 bis 1.25","grün","A20, E7",,1.120
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 2",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer","×","Liga 3",,"0.8 bis 1.25","keine Daten","A20, E7",,
+"Kader und Markt","Abschluss ÷ Basispreis (Median)","×","Liga 1",1,"0.9 bis 1.1","grün","K1",1022,
+"Kader und Markt","Abschluss ÷ Basispreis (Median)","×","Liga 2",1,"0.9 bis 1.1","grün","K1",935,
+"Kader und Markt","Abschluss ÷ Basispreis (Median)","×","Liga 3",1,"0.9 bis 1.1","grün","K1",1716,
+"Kader und Markt","Abschluss ÷ Basispreis (Mittel), ab Saison 3","×","Liga 1",1.071,"ohne Ziel","Info","K51; Ursache zu A20 (Entscheidung 5)",818,
+"Kader und Markt","Abschluss ÷ Basispreis (Mittel), ab Saison 3","×","Liga 2",1.103,"ohne Ziel","Info","K51; Ursache zu A20 (Entscheidung 5)",738,
+"Kader und Markt","Abschluss ÷ Basispreis (Mittel), ab Saison 3","×","Liga 3",1.069,"ohne Ziel","Info","K51; Ursache zu A20 (Entscheidung 5)",1363,
+"Kader und Markt","Abschlüsse bei höchstens 80 % des Basispreises","%","Liga 1",5.382,"höchstens 25","grün","K2; dazu EARLY_EXIT_*",1022,
+"Kader und Markt","Abschlüsse bei höchstens 80 % des Basispreises","%","Liga 2",3.957,"höchstens 25","grün","K2; dazu EARLY_EXIT_*",935,
+"Kader und Markt","Abschlüsse bei höchstens 80 % des Basispreises","%","Liga 3",10.140,"höchstens 25","grün","K2; dazu EARLY_EXIT_*",1716,
+"Kader und Markt","Belegte Plätze am 1. September (von 25)","%","Liga 1",98.214,"97 bis 100","grün","K7",56,
+"Kader und Markt","Belegte Plätze am 1. September (von 25)","%","Liga 2",97.786,"97 bis 100","grün","K7",56,
+"Kader und Markt","Belegte Plätze am 1. September (von 25)","%","Liga 3",95.231,"97 bis 100","gelb","K7",104,
+"Kader und Markt","Gerüst der nächsten Saison belegt am letzten Spieltag","%","Liga 1",79.221,"85 bis 100","rot","K7",56,
+"Kader und Markt","Gerüst der nächsten Saison belegt am letzten Spieltag","%","Liga 2",85.227,"85 bis 100","grün","K7",56,
+"Kader und Markt","Gerüst der nächsten Saison belegt am letzten Spieltag","%","Liga 3",78.409,"85 bis 100","rot","K7",104,
+"Kader und Markt","Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps","Plätze","Liga 1",0.120,"höchstens 1.5","grün","K10, K32 d",25,
+"Kader und Markt","Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps","Plätze","Liga 2",1.143,"höchstens 1.5","grün","K10, K32 d",28,
+"Kader und Markt","Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps","Plätze","Liga 3",2.074,"höchstens 1.5","rot","K10, K32 d",104,
+"Kader und Markt","Vereine mit Notplan unter Klassenerhalt je 14 Vereine","","Liga 1",2,"höchstens 1","rot","K11",56,
+"Kader und Markt","Vereine mit Notplan unter Klassenerhalt je 14 Vereine","","Liga 2",1.500,"höchstens 1","rot","K11",56,
+"Kader und Markt","Vereine mit Notplan unter Klassenerhalt je 14 Vereine","","Liga 3",4.442,"höchstens 1","rot","K11",104,
+"Kader und Markt","Sponsorenfaktor aus dem Saisonziel (Ø)","×","Liga 1",0.999,"0.97 bis 1.03","grün","K15",56,
+"Kader und Markt","Sponsorenfaktor aus dem Saisonziel (Ø)","×","Liga 2",0.997,"0.97 bis 1.03","grün","K15",56,
+"Kader und Markt","Sponsorenfaktor aus dem Saisonziel (Ø)","×","Liga 3",0.990,"0.97 bis 1.03","grün","K15",104,
+"Kader und Markt","Sponsorenboni geplant ÷ gebucht","×","Liga 1",0.832,"0.9 bis 1.1","rot","K16",56,
+"Kader und Markt","Sponsorenboni geplant ÷ gebucht","×","Liga 2",0.861,"0.9 bis 1.1","gelb","K16",56,
+"Kader und Markt","Sponsorenboni geplant ÷ gebucht","×","Liga 3",1.022,"0.9 bis 1.1","grün","K16",104,
+"Kader und Markt","Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere","Pkt","Liga 1",-3.030,"höchstens 5","zu wenige Fälle","K18; kleiner ist erlaubt",11,
+"Kader und Markt","Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere","Pkt","Liga 2",-3.912,"höchstens 5","zu wenige Fälle","K18; kleiner ist erlaubt",6,
+"Kader und Markt","Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere","Pkt","Liga 3",-15.686,"höchstens 5","zu wenige Fälle","K18; kleiner ist erlaubt",17,
+"Kader und Markt","Geplante Austausche, die vollzogen werden","%","Liga 1",50,"50 bis 100","zu wenige Fälle","K29 a",16,
+"Kader und Markt","Geplante Austausche, die vollzogen werden","%","Liga 2",66.667,"50 bis 100","zu wenige Fälle","K29 a",18,
+"Kader und Markt","Geplante Austausche, die vollzogen werden","%","Liga 3",66.667,"50 bis 100","zu wenige Fälle","K29 a",9,
+"Kader und Markt","Austausch: Stärkegewinn auf dem Platz (Ø)","Pkt","Liga 1",2.253,"mind. 1","zu wenige Fälle","K29 b (K19 b: ab 0,5)",8,
+"Kader und Markt","Austausch: Stärkegewinn auf dem Platz (Ø)","Pkt","Liga 2",2.152,"mind. 1","zu wenige Fälle","K29 b (K19 b: ab 0,5)",12,
+"Kader und Markt","Austausch: Stärkegewinn auf dem Platz (Ø)","Pkt","Liga 3",2.991,"mind. 1","zu wenige Fälle","K29 b (K19 b: ab 0,5)",6,
+"Kader und Markt","Abfindungen für Austausche an den Personalkosten","%","Liga 1",0.219,"höchstens 2","grün","K19 c",56,
+"Kader und Markt","Abfindungen für Austausche an den Personalkosten","%","Liga 2",0.279,"höchstens 2","grün","K19 c",56,
+"Kader und Markt","Abfindungen für Austausche an den Personalkosten","%","Liga 3",0.061,"höchstens 2","grün","K19 c",104,
+"Kader und Markt","Absteiger, deren Gehälter im Mai ins neue Budget passen","%","Liga 2",100,"80 bis 100","zu wenige Fälle","K25 a",4,
+"Kader und Markt","Absteiger, deren Gehälter im Mai ins neue Budget passen","%","Liga 3",100,"80 bis 100","zu wenige Fälle","K25 a",4,
+"Kader und Markt","Absteiger: belegte Plätze am 1. September","","Liga 2",24,"24 bis 25","zu wenige Fälle","K25 b",4,
+"Kader und Markt","Absteiger: belegte Plätze am 1. September","","Liga 3",23,"24 bis 25","zu wenige Fälle","K25 b",4,
+"Kader und Markt","Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr","%","Liga 2",25,"höchstens 20","zu wenige Fälle","K25 d",4,
+"Kader und Markt","Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr","%","Liga 3",50,"höchstens 20","zu wenige Fälle","K25 d",4,
+"Kader und Markt","Absteiger: Spielerbudget im Mai ÷ am 1. September","×","Liga 2",0.735,"0.7 bis 1.1","zu wenige Fälle","K34",4,
+"Kader und Markt","Absteiger: Spielerbudget im Mai ÷ am 1. September","×","Liga 3",1.190,"0.7 bis 1.1","zu wenige Fälle","K34",4,
+"Kader und Markt","Aufsteiger: Spielerbudget im Mai ÷ am 1. September","×","Liga 1",0.704,"0.7 bis 1.1","zu wenige Fälle","K34",4,
+"Kader und Markt","Aufsteiger: Spielerbudget im Mai ÷ am 1. September","×","Liga 2",0.833,"0.7 bis 1.1","zu wenige Fälle","K34",4,
+"Kader und Markt","Abschlüsse je Gebot ab November: letzte drei gegen den Rest","×","Liga 1",0.824,"mind. 0.5","grün","K26",203,
+"Kader und Markt","Abschlüsse je Gebot ab November: letzte drei gegen den Rest","×","Liga 2",0.824,"mind. 0.5","grün","K26",269,
+"Kader und Markt","Abschlüsse je Gebot ab November: letzte drei gegen den Rest","×","Liga 3",0.764,"mind. 0.5","grün","K26",438,
+"Kader und Markt","Endgültiges Saisonziel unter dem Planziel","%","Liga 1",10.714,"höchstens 30","grün","K27 b; gegen das im Mai verkündete Ziel",56,
+"Kader und Markt","Endgültiges Saisonziel unter dem Planziel","%","Liga 2",12.500,"höchstens 30","grün","K27 b; gegen das im Mai verkündete Ziel",56,
+"Kader und Markt","Endgültiges Saisonziel unter dem Planziel","%","Liga 3",8.333,"höchstens 30","grün","K27 b; gegen das im Mai verkündete Ziel",96,
+"Kader und Markt","Vertrauensabzug für verfehltes Planziel (Ø je Verein)","Pkt","Liga 1",0.321,"höchstens 1.5","grün","K28",56,
+"Kader und Markt","Vertrauensabzug für verfehltes Planziel (Ø je Verein)","Pkt","Liga 2",0.375,"höchstens 1.5","grün","K28",56,
+"Kader und Markt","Vertrauensabzug für verfehltes Planziel (Ø je Verein)","Pkt","Liga 3",0.250,"höchstens 1.5","grün","K28",96,
+"Kader und Markt","Vereine mit 6 oder mehr Punkten Abzug für das Planziel","%","Liga 1",0,"höchstens 10","grün","K28",56,
+"Kader und Markt","Vereine mit 6 oder mehr Punkten Abzug für das Planziel","%","Liga 2",0,"höchstens 10","grün","K28",56,
+"Kader und Markt","Vereine mit 6 oder mehr Punkten Abzug für das Planziel","%","Liga 3",0,"höchstens 10","grün","K28",96,
+"Kader und Markt","Zusagen über dem „bis“ des Platzes","%","Liga 1",44.420,"höchstens 10","rot","K31 c",896,
+"Kader und Markt","Zusagen über dem „bis“ des Platzes","%","Liga 2",35.081,"höchstens 10","rot","K31 c",801,
+"Kader und Markt","Zusagen über dem „bis“ des Platzes","%","Liga 3",38.699,"höchstens 10","rot","K31 c",1522,
+"Kader und Markt","Höchstes neues Einzelgehalt vom Spielerbudget","%","Liga 1",19.717,"höchstens 20","grün","K32 e",849,
+"Kader und Markt","Höchstes neues Einzelgehalt vom Spielerbudget","%","Liga 2",30.721,"höchstens 20","rot","K32 e",832,
+"Kader und Markt","Höchstes neues Einzelgehalt vom Spielerbudget","%","Liga 3",48.203,"höchstens 20","rot","K32 e",1448,
+"Kader und Markt","Anträge in der Saison vom Umsatz","%","Liga 1",1.056,"höchstens 3","grün","K33 b",56,
+"Kader und Markt","Anträge in der Saison vom Umsatz","%","Liga 2",2.502,"höchstens 3","grün","K33 b",56,
+"Kader und Markt","Anträge in der Saison vom Umsatz","%","Liga 3",3.369,"höchstens 3","gelb","K33 b",104,
+"Kader und Markt","Dynastien zugleich (Ø)","","Liga 1",0.250,"höchstens 1","grün","K37 a",,
+"Kader und Markt","Dynastien zugleich (Ø)","","Liga 2",0,"höchstens 1","grün","K37 a",,
+"Kader und Markt","Dynastien zugleich (Ø)","","Liga 3",0.250,"höchstens 1","grün","K37 a",,
+"Kader und Markt","Verschiedene Meister in 10 Saisons (K-22)","","Liga 1",,"mind. 3","keine Daten","K37 b; braucht 10 gezählte Saisons",,
+"Kader und Markt","Verschiedene Meister in 10 Saisons (K-22)","","Liga 2",,"mind. 5","keine Daten","K37 b; braucht 10 gezählte Saisons",,
+"Kader und Markt","Abschlüsse ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3","%","Liga 1",33.958,"50 bis 100","rot","K39 a; Grenze unsicher (E13)",480,
+"Kader und Markt","Abschlüsse ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3","%","Liga 2",52,"50 bis 100","grün","K39 a; Grenze unsicher (E13)",25,
+"Kader und Markt","Abschlüsse ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3","%","Liga 3",,"50 bis 100","keine Daten","K39 a; Grenze unsicher (E13)",0,
+"Kader und Markt","Geld ohne Verwendung am 1. September vom Spielerbudget","%","Liga 1",6.259,"höchstens 5","rot","K41 b, K20, E1",56,
+"Kader und Markt","Geld ohne Verwendung am 1. September vom Spielerbudget","%","Liga 2",6.183,"höchstens 5","gelb","K41 b, K20, E1",56,
+"Kader und Markt","Geld ohne Verwendung am 1. September vom Spielerbudget","%","Liga 3",3.294,"höchstens 5","grün","K41 b, K20, E1",104,
+"Kader und Markt","Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison","","Liga 1",1.750,"höchstens 1","rot","K42 a",,
+"Kader und Markt","Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison","","Liga 2",3,"höchstens 1","rot","K42 a",,
+"Kader und Markt","Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison","","Liga 3",3,"höchstens 1","rot","K42 a",,
+"Kader und Markt","Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3","%","Liga 1",3.391,"ohne Ziel","Info","Entscheidung 1; Anteile nach Lage (L44) zählen nicht mit",12,
+"Kader und Markt","Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3","%","Liga 2",1.222,"ohne Ziel","Info","Entscheidung 1; Anteile nach Lage (L44) zählen nicht mit",12,
+"Kader und Markt","Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3","%","Liga 3",0.612,"ohne Ziel","Info","Entscheidung 1; Anteile nach Lage (L44) zählen nicht mit",12,
+"Kader und Markt","Vereine mit offenem Fehlbetrag am 1. September","%","Liga 1",19.643,"ohne Ziel","Info","N3, L32",56,
+"Kader und Markt","Vereine mit offenem Fehlbetrag am 1. September","%","Liga 2",30.357,"ohne Ziel","Info","N3, L32",56,
+"Kader und Markt","Vereine mit offenem Fehlbetrag am 1. September","%","Liga 3",54.808,"ohne Ziel","Info","N3, L32",104,
+"Kader und Markt","Neuzugänge: gesehene minus echte Stärke (Ø)","Pkt","Liga 1",0.283,"ohne Ziel","Info","N1",734,
+"Kader und Markt","Neuzugänge: gesehene minus echte Stärke (Ø)","Pkt","Liga 2",0.338,"ohne Ziel","Info","N1",772,
+"Kader und Markt","Neuzugänge: gesehene minus echte Stärke (Ø)","Pkt","Liga 3",0.334,"ohne Ziel","Info","N1",1441,
+"Liga-Gefüge","Stärke-Drift über die Saisons (letzte minus erste)","Pkt","Liga 1",-0.321,"-0.5 bis 0.5","grün","",,
+"Liga-Gefüge","Stärke-Drift über die Saisons (letzte minus erste)","Pkt","Liga 2",-0.064,"-0.5 bis 0.5","grün","",,
+"Liga-Gefüge","Stärke-Drift über die Saisons (letzte minus erste)","Pkt","Liga 3",-0.123,"-0.5 bis 0.5","grün","",,
+"Liga-Gefüge","Durchschnittsstärke der Liga","Pkt","Liga 1",12.200,"Info","Info","",,
+"Liga-Gefüge","Durchschnittsstärke der Liga","Pkt","Liga 2",10.057,"Info","Info","",,
+"Liga-Gefüge","Durchschnittsstärke der Liga","Pkt","Liga 3",8.647,"Info","Info","",,
+"Fitness und Verletzungen","Verletzungen pro Team und Saison","","Liga 1",19.414,"12 bis 30","grün","Richtwert, nicht abgestimmt",,
+"Fitness und Verletzungen","Verletzungen pro Team und Saison","","Liga 2",24,"12 bis 30","grün","Richtwert, nicht abgestimmt",,
+"Fitness und Verletzungen","Verletzungen pro Team und Saison","","Liga 3",25.038,"12 bis 30","grün","Richtwert, nicht abgestimmt",,
+"Fitness und Verletzungen","P-25 Fitness am Spieltag (Kondition × Frische)","","Liga 1",72.247,"72 bis 76","grün","",,
+"Fitness und Verletzungen","P-25 Fitness am Spieltag (Kondition × Frische)","","Liga 2",67.629,"68 bis 72","gelb","",,
+"Fitness und Verletzungen","P-25 Fitness am Spieltag (Kondition × Frische)","","Liga 3",65.131,"65 bis 69","grün","",,
+"Fitness und Verletzungen","P-25 Frische am Spieltag (Ø)","%","Liga 1",90.832,"88 bis 93","grün","Richtwert aus den Lagen der Bauanleitung (2 Spiele je Woche 88–92)",,
+"Fitness und Verletzungen","P-25 Frische am Spieltag (Ø)","%","Liga 2",88.600,"88 bis 93","grün","Richtwert aus den Lagen der Bauanleitung (2 Spiele je Woche 88–92)",,
+"Fitness und Verletzungen","P-25 Frische am Spieltag (Ø)","%","Liga 3",87.823,"88 bis 93","gelb","Richtwert aus den Lagen der Bauanleitung (2 Spiele je Woche 88–92)",,
+"Fitness und Verletzungen","P-25 Zuspitzen: Frische über dem Saisonschnitt","Pkt","Liga 1",1.895,"2 bis 4","gelb","Matthias 16.12.2026 statt 97–99 % absolut",,
+"Fitness und Verletzungen","P-25 Zuspitzen: Frische über dem Saisonschnitt","Pkt","Liga 2",-0.175,"2 bis 4","rot","Matthias 16.12.2026 statt 97–99 % absolut",,
+"Fitness und Verletzungen","P-25 Zuspitzen: Frische über dem Saisonschnitt","Pkt","Liga 3",0.284,"2 bis 4","rot","Matthias 16.12.2026 statt 97–99 % absolut",,
+"Fitness und Verletzungen","P-25 Aufgestellte mit Frische im roten Bereich","%","Liga 1",1.940,"höchstens 5","grün","Richtwert",,
+"Fitness und Verletzungen","P-25 Aufgestellte mit Frische im roten Bereich","%","Liga 2",5.705,"höchstens 5","gelb","Richtwert",,
+"Fitness und Verletzungen","P-25 Aufgestellte mit Frische im roten Bereich","%","Liga 3",7.607,"höchstens 5","rot","Richtwert",,
+"Fitness und Verletzungen","P-25 Kondition im März","","Liga 1",76.834,"75 bis 79","grün","",,
+"Fitness und Verletzungen","P-25 Kondition im März","","Liga 2",73.578,"72 bis 76","grün","",,
+"Fitness und Verletzungen","P-25 Kondition im März","","Liga 3",71.235,"70 bis 74","grün","",,
+"Fitness und Verletzungen","P-25 Verletzte je Team gleichzeitig","","Liga 1",1.187,"1 bis 2","grün","",,
+"Fitness und Verletzungen","P-25 Verletzte je Team gleichzeitig","","Liga 2",1.670,"1 bis 2","grün","",,
+"Fitness und Verletzungen","P-25 Verletzte je Team gleichzeitig","","Liga 3",1.895,"1 bis 2","grün","",,
+"Fitness und Verletzungen","P-25 Spieltage mit vier und mehr Verletzten","%","Liga 1",3.876,"höchstens 12","grün","„selten“ – Richtwert; 10 → 12 mit spürbarer Belastung (E3.32), Folge für den Spieler: Spiele mit Platzhaltern bleiben selten",,
+"Fitness und Verletzungen","P-25 Spieltage mit vier und mehr Verletzten","%","Liga 2",10.281,"höchstens 12","grün","„selten“ – Richtwert; 10 → 12 mit spürbarer Belastung (E3.32), Folge für den Spieler: Spiele mit Platzhaltern bleiben selten",,
+"Fitness und Verletzungen","P-25 Spieltage mit vier und mehr Verletzten","%","Liga 3",13.218,"höchstens 12","gelb","„selten“ – Richtwert; 10 → 12 mit spürbarer Belastung (E3.32), Folge für den Spieler: Spiele mit Platzhaltern bleiben selten",,
+"Fitness und Verletzungen","P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein","T€","Liga 1",31.264,"höchstens 350","grün","nur Obergrenze",,
+"Fitness und Verletzungen","P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein","T€","Liga 2",26.521,"höchstens 350","grün","nur Obergrenze",,
+"Fitness und Verletzungen","P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein","T€","Liga 3",14.908,"höchstens 350","grün","nur Obergrenze",,
+"Spielstatistik","Schussversuche je Team und Spiel","","Liga 1",52.352,"50 bis 54","grün","DEL, auch Liga 2/3 (DEL2 nicht veröffentlicht, E-B4)",,
+"Spielstatistik","Schussversuche je Team und Spiel","","Liga 2",49.207,"50 bis 54","gelb","DEL, auch Liga 2/3 (DEL2 nicht veröffentlicht, E-B4)",,
+"Spielstatistik","Schussversuche je Team und Spiel","","Liga 3",51.700,"50 bis 54","grün","DEL, auch Liga 2/3 (DEL2 nicht veröffentlicht, E-B4)",,
+"Spielstatistik","Schüsse aufs Tor je Team und Spiel","","Liga 1",29.820,"28 bis 30","grün","",,
+"Spielstatistik","Schüsse aufs Tor je Team und Spiel","","Liga 2",27.596,"30 bis 32","rot","",,
+"Spielstatistik","Schüsse aufs Tor je Team und Spiel","","Liga 3",29.266,"30 bis 32","gelb","",,
+"Spielstatistik","Anteil aufs Tor an den Schussversuchen","%","Liga 1",56.970,"53 bis 57","grün","DEL, auch Liga 2/3 (E-B4)",,
+"Spielstatistik","Anteil aufs Tor an den Schussversuchen","%","Liga 2",56.079,"53 bis 57","grün","DEL, auch Liga 2/3 (E-B4)",,
+"Spielstatistik","Anteil aufs Tor an den Schussversuchen","%","Liga 3",56.607,"53 bis 57","grün","DEL, auch Liga 2/3 (E-B4)",,
+"Spielstatistik","Geblockte Schüsse je Team und Spiel","","Liga 1",8.978,"9 bis 10.5","gelb","DEL, auch Liga 2/3 (E-B4)",,
+"Spielstatistik","Geblockte Schüsse je Team und Spiel","","Liga 2",9.205,"9 bis 10.5","grün","DEL, auch Liga 2/3 (E-B4)",,
+"Spielstatistik","Geblockte Schüsse je Team und Spiel","","Liga 3",8.964,"9 bis 10.5","gelb","DEL, auch Liga 2/3 (E-B4)",,
+"Spielstatistik","Schussquote","%","Liga 1",10.243,"9.5 bis 10.5","grün","",,
+"Spielstatistik","Schussquote","%","Liga 2",9.628,"9 bis 10.5","grün","",,
+"Spielstatistik","Schussquote","%","Liga 3",9.571,"9 bis 10.5","grün","",,
+"Spielstatistik","Kleine Strafen je Team und Spiel","","Liga 1",3.169,"3.4 bis 4","gelb","",,
+"Spielstatistik","Kleine Strafen je Team und Spiel","","Liga 2",3.151,"3.6 bis 4","gelb","",,
+"Spielstatistik","Kleine Strafen je Team und Spiel","","Liga 3",3.424,"3.6 bis 4","gelb","",,
+"Spielstatistik","Überzahl-Gelegenheiten je Team und Spiel","","Liga 1",3.136,"2.8 bis 3.3","grün","",,
+"Spielstatistik","Überzahl-Gelegenheiten je Team und Spiel","","Liga 2",3.131,"3.1 bis 3.3","grün","",,
+"Spielstatistik","Überzahl-Gelegenheiten je Team und Spiel","","Liga 3",3.390,"3.1 bis 3.3","gelb","",,
+"Spielstatistik","Überzahlquote (Liga)","%","Liga 1",19.934,"18 bis 22","grün","",,
+"Spielstatistik","Überzahlquote (Liga)","%","Liga 2",17.213,"19 bis 22","rot","",,
+"Spielstatistik","Überzahlquote (Liga)","%","Liga 3",18.716,"19 bis 22","gelb","",,
+"Spielstatistik","Anteil Überzahltore an allen Toren","%","Liga 1",20.466,"20 bis 23","grün","DEL 20,4–21,5 %, DEL2 20,6–23,1 % (E-B4)",,
+"Spielstatistik","Anteil Überzahltore an allen Toren","%","Liga 2",20.290,"20 bis 23","grün","DEL 20,4–21,5 %, DEL2 20,6–23,1 % (E-B4)",,
+"Spielstatistik","Anteil Überzahltore an allen Toren","%","Liga 3",22.629,"20 bis 23","grün","DEL 20,4–21,5 %, DEL2 20,6–23,1 % (E-B4)",,
+"Spielstatistik","Vorlagen je Tor","","Liga 1",1.598,"1.65 bis 1.8","gelb","",,
+"Spielstatistik","Vorlagen je Tor","","Liga 2",1.610,"1.65 bis 1.75","gelb","",,
+"Spielstatistik","Vorlagen je Tor","","Liga 3",1.599,"1.65 bis 1.75","gelb","",,
+"Spielstatistik","Anteil der Tore von Verteidigern","%","Liga 1",15.554,"15 bis 19","grün","",,
+"Spielstatistik","Anteil der Tore von Verteidigern","%","Liga 2",18.166,"14 bis 16","rot","",,
+"Spielstatistik","Anteil der Tore von Verteidigern","%","Liga 3",15.103,"14 bis 16","grün","",,
+"Spielstatistik","Topscorer, Punkte (52 Spiele)","","Liga 1",74,"55 bis 75","grün","",,
+"Spielstatistik","Topscorer, Punkte (52 Spiele)","","Liga 2",63.600,"65 bis 80","gelb","",,
+"Spielstatistik","Topscorer, Punkte (52 Spiele)","","Liga 3",65.427,"65 bis 80","grün","",,
+"Spielstatistik","Ø Punkte der Top 10 (52 Spiele)","","Liga 1",60.420,"47 bis 57","rot","",,
+"Spielstatistik","Ø Punkte der Top 10 (52 Spiele)","","Liga 2",50.500,"57 bis 64","rot","",,
+"Spielstatistik","Ø Punkte der Top 10 (52 Spiele)","","Liga 3",52.647,"57 bis 64","rot","",,
+"Spielstatistik","Spieler mit 50+ Punkten (14 Teams)","","Liga 1",13.200,"3 bis 10","rot","",,
+"Spielstatistik","Spieler mit 50+ Punkten (14 Teams)","","Liga 2",4.600,"8 bis 19","rot","",,
+"Spielstatistik","Spieler mit 50+ Punkten (14 Teams)","","Liga 3",6.600,"8 bis 19","gelb","",,
+"Spielstatistik","Spieler mit 40+ Punkten (14 Teams)","","Liga 1",32,"20 bis 30","gelb","",,
+"Spielstatistik","Spieler mit 40+ Punkten (14 Teams)","","Liga 2",16.200,"28 bis 33","rot","",,
+"Spielstatistik","Spieler mit 40+ Punkten (14 Teams)","","Liga 3",18.367,"28 bis 33","rot","",,
+"Spielstatistik","Torjäger, Tore (52 Spiele)","","Liga 1",34.600,"27 bis 37","grün","",,
+"Spielstatistik","Torjäger, Tore (52 Spiele)","","Liga 2",30.600,"35 bis 38","rot","",,
+"Spielstatistik","Torjäger, Tore (52 Spiele)","","Liga 3",31.836,"35 bis 38","rot","",,
+"Spielstatistik","Spieler mit 20+ Toren (14 Teams)","","Liga 1",22.400,"12 bis 19","rot","",,
+"Spielstatistik","Spieler mit 20+ Toren (14 Teams)","","Liga 2",9.600,"18 bis 22","rot","",,
+"Spielstatistik","Spieler mit 20+ Toren (14 Teams)","","Liga 3",15.350,"18 bis 22","rot","",,
+"Spielstatistik","Bester Verteidiger, Punkte (52 Spiele)","","Liga 1",50.400,"45 bis 50","gelb","",,
+"Spielstatistik","Bester Verteidiger, Punkte (52 Spiele)","","Liga 2",49,"44 bis 56","grün","",,
+"Spielstatistik","Bester Verteidiger, Punkte (52 Spiele)","","Liga 3",45.255,"44 bis 56","grün","",,
+"Spielstatistik","Spiele mit Penaltyschießen","%","Liga 1",8.462,"6 bis 11","grün","",,
+"Spielstatistik","Spiele mit Penaltyschießen","%","Liga 2",10.055,"7 bis 10","gelb","",,
+"Spielstatistik","Spiele mit Penaltyschießen","%","Liga 3",10.478,"7 bis 10","gelb","",,
+"Spielstatistik","Bullys je Spiel","","Liga 1",59.171,"57 bis 60","grün","",,
+"Spielstatistik","Bullys je Spiel","","Liga 2",54.741,"57 bis 60","gelb","",,
+"Spielstatistik","Bullys je Spiel","","Liga 3",57.567,"57 bis 60","grün","",,
+"Spielstatistik","Zu-null-Spiele (Anteil Torhüter-Spiele)","%","Liga 1",6.401,"5 bis 6","gelb","DEL 5–6 %, DEL2 5,5–6,6 % (E-B4)",,
+"Spielstatistik","Zu-null-Spiele (Anteil Torhüter-Spiele)","%","Liga 2",7.967,"5 bis 7","rot","DEL 5–6 %, DEL2 5,5–6,6 % (E-B4)",,
+"Spielstatistik","Zu-null-Spiele (Anteil Torhüter-Spiele)","%","Liga 3",6.895,"5 bis 7","grün","DEL 5–6 %, DEL2 5,5–6,6 % (E-B4)",,
+"Spielstatistik","Eiszeit Stürmer, Ø der Top 3 (min)","","Liga 1",22.569,"20 bis 22","gelb","",,
+"Spielstatistik","Eiszeit Stürmer, Ø der Top 3 (min)","","Liga 2",23.089,"22 bis 24","grün","",,
+"Spielstatistik","Eiszeit Stürmer, Ø der Top 3 (min)","","Liga 3",23.382,"22 bis 24","grün","",,
+"Spielstatistik","Eiszeit Stürmer, Median ab 40 Spielen (min)","","Liga 1",14.936,"ohne Ziel (DEL 17–18)","Info","strukturell: 12 Stürmer/6 Verteidiger je Spiel, DEL oft 13/7 (E2.39)",,
+"Spielstatistik","Eiszeit Stürmer, Median ab 40 Spielen (min)","","Liga 2",15.157,"ohne Ziel (DEL 17–18)","Info","strukturell: 12 Stürmer/6 Verteidiger je Spiel, DEL oft 13/7 (E2.39)",,
+"Spielstatistik","Eiszeit Stürmer, Median ab 40 Spielen (min)","","Liga 3",15.281,"ohne Ziel (DEL 17–18)","Info","strukturell: 12 Stürmer/6 Verteidiger je Spiel, DEL oft 13/7 (E2.39)",,
+"Spielstatistik","Eiszeit Verteidiger, Ø der Top 3 (min)","","Liga 1",25.592,"24 bis 26","grün","",,
+"Spielstatistik","Eiszeit Verteidiger, Ø der Top 3 (min)","","Liga 2",25.901,"24 bis 28","grün","",,
+"Spielstatistik","Eiszeit Verteidiger, Ø der Top 3 (min)","","Liga 3",26.074,"24 bis 28","grün","",,
+"Spielstatistik","Eiszeit Verteidiger, Median ab 40 Spielen (min)","","Liga 1",21.090,"ohne Ziel (DEL 18.5–19.5)","Info","strukturell: 12 Stürmer/6 Verteidiger je Spiel, DEL oft 13/7 (E2.39)",,
+"Spielstatistik","Eiszeit Verteidiger, Median ab 40 Spielen (min)","","Liga 2",20.775,"ohne Ziel (DEL 18.5–19.5)","Info","strukturell: 12 Stürmer/6 Verteidiger je Spiel, DEL oft 13/7 (E2.39)",,
+"Spielstatistik","Eiszeit Verteidiger, Median ab 40 Spielen (min)","","Liga 3",20.606,"ohne Ziel (DEL 18.5–19.5)","Info","strukturell: 12 Stürmer/6 Verteidiger je Spiel, DEL oft 13/7 (E2.39)",,
+"Zuschauer","Auslastung der Heimspiele","%","Liga 1",88.508,"78 bis 86","gelb","",,
+"Zuschauer","Auslastung der Heimspiele","%","Liga 2",83.258,"74 bis 82","gelb","",,
+"Zuschauer","Auslastung der Heimspiele","%","Liga 3",76.712,"68 bis 76","gelb","",,
+"Finanzen","Jahresüberschuss in % vom Umsatz","%","Liga 1",-1.213,"1 bis 3","rot","",,
+"Finanzen","Jahresüberschuss in % vom Umsatz","%","Liga 2",-1.436,"1 bis 3","rot","",,
+"Finanzen","Jahresüberschuss in % vom Umsatz","%","Liga 3",-0.853,"1 bis 3","rot","",,
+"Finanzen","Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)","%","Liga 1",60.685,"55 bis 65","grün","",,
+"Finanzen","Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)","%","Liga 2",55.023,"55 bis 65","grün","",,
+"Finanzen","Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)","%","Liga 3",51.033,"55 bis 65","rot","",,
+"Finanzen","Gehaltsrahmen ausgeschöpft","%","Liga 1",96.153,"90 bis 100","grün","",,
+"Finanzen","Gehaltsrahmen ausgeschöpft","%","Liga 2",96.902,"90 bis 100","grün","",,
+"Finanzen","Gehaltsrahmen ausgeschöpft","%","Liga 3",97.089,"90 bis 100","grün","",,
+"Finanzen","Vereine mit Verlust in der Saison (Anteil)","%","Liga 1",60,"höchstens 50","gelb","",,
+"Finanzen","Vereine mit Verlust in der Saison (Anteil)","%","Liga 2",60,"höchstens 50","gelb","",,
+"Finanzen","Vereine mit Verlust in der Saison (Anteil)","%","Liga 3",60.769,"höchstens 50","gelb","",,
+"Finanzen","Vereine mit Kontostand im Minus (Anteil)","%","Liga 1",14.286,"höchstens 25","grün","Richtwert, nicht abgestimmt",,
+"Finanzen","Vereine mit Kontostand im Minus (Anteil)","%","Liga 2",20,"höchstens 25","grün","Richtwert, nicht abgestimmt",,
+"Finanzen","Vereine mit Kontostand im Minus (Anteil)","%","Liga 3",23.077,"höchstens 25","grün","Richtwert, nicht abgestimmt",,
+"Finanzen","Sanierungsfälle pro Sommer (Ø / max.)","","alle Ligen",0,"höchstens 3","grün","max. 0"
+"Finanzen","Insolvenzen pro Welt (je 10 Saisons)","","alle Ligen",0,"höchstens 1","grün","je Welt: 0"
+"Markt","Ø Gehalt bei Stärke 8,5–9,5 (T€)","","Liga 1",24.248,"Info","Info","erste 31, letzte 20"
+"Markt","Ø Gehalt bei Stärke 8,5–9,5 (T€)","","Liga 2",34.582,"Info","Info","erste 30, letzte 36"
+"Markt","Ø Gehalt bei Stärke 8,5–9,5 (T€)","","Liga 3",32.339,"Info","Info","erste 29, letzte 35"
+"Liga-Gefüge","Weltschnitt der Stärke: letzte minus erste Saison","Pkt","alle Ligen",0.197,"−0,2 bis 0,2","grün","P-08"
+"Markt","Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer","","alle Ligen",0,"höchstens 1","Info",""
+"Spieler","Vereinslose ab Stärke 11 zum Saisonstart","","alle Ligen",44.800,"Info","Info",""
+"Spielstatistik (Info)","Checks je Team und Spiel","","Liga 1",16.929,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","xG je Team und Spiel","","Liga 1",3.058,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Puckverluste je Team und Spiel","","Liga 1",40.243,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Puckgewinne je Team und Spiel","","Liga 1",40.243,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Breakout sauber","%","Liga 1",43.673,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Kontrollierte Eintritte je Team und Spiel","","Liga 1",41.237,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Kontrollierte Eintritte erfolgreich","%","Liga 1",49.720,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Dump-ins je Team und Spiel","","Liga 1",35.169,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Dump-ins zurückerobert","%","Liga 1",58.017,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Zeit in der Angriffszone je Team (min)","","Liga 1",12.237,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 1. Drittel","%","Liga 1",31.058,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 2. Drittel","%","Liga 1",30.641,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 3. Drittel","%","Liga 1",36.513,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore Verlängerung","%","Liga 1",1.788,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Tore ins leere Tor je Spiel","","Liga 1",0.262,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Große Strafen je Team und Spiel","","Liga 1",0.055,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Unterzahltore je Team und Spiel","","Liga 1",0.104,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)","%","Liga 1",12.171,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Trefferquote im Penaltyschießen","%","Liga 1",35.627,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Auszeiten je Spiel","","Liga 1",0.689,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 1. Reihe (5 gegen 5)","%","Liga 1",37.608,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 2. Reihe","%","Liga 1",30.047,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 3. Reihe","%","Liga 1",20.372,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 4. Reihe","%","Liga 1",11.973,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft dasselbe Team binnen 2 min","%","Liga 1",9.251,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft der Gegner binnen 2 min","%","Liga 1",8.646,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: Erwartung aus der Torrate (2 min)","%","Liga 1",9.682,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)","","Liga 1",0,"0 Verstöße","grün","1820 Spiele"
+"Spielstatistik (Info)","Checks je Team und Spiel","","Liga 2",15.324,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","xG je Team und Spiel","","Liga 2",2.681,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Puckverluste je Team und Spiel","","Liga 2",38.126,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Puckgewinne je Team und Spiel","","Liga 2",38.126,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Breakout sauber","%","Liga 2",47.011,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Kontrollierte Eintritte je Team und Spiel","","Liga 2",40.510,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Kontrollierte Eintritte erfolgreich","%","Liga 2",42.683,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Dump-ins je Team und Spiel","","Liga 2",36.185,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Dump-ins zurückerobert","%","Liga 2",62.790,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Zeit in der Angriffszone je Team (min)","","Liga 2",12.131,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 1. Drittel","%","Liga 2",29.591,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 2. Drittel","%","Liga 2",29.946,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 3. Drittel","%","Liga 2",38.150,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore Verlängerung","%","Liga 2",2.313,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Tore ins leere Tor je Spiel","","Liga 2",0.278,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Große Strafen je Team und Spiel","","Liga 2",0.054,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Unterzahltore je Team und Spiel","","Liga 2",0.084,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)","%","Liga 2",11.112,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Trefferquote im Penaltyschießen","%","Liga 2",35.532,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Auszeiten je Spiel","","Liga 2",0.542,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 1. Reihe (5 gegen 5)","%","Liga 2",36.156,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 2. Reihe","%","Liga 2",29.803,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 3. Reihe","%","Liga 2",20.928,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 4. Reihe","%","Liga 2",13.112,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft dasselbe Team binnen 2 min","%","Liga 2",8.067,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft der Gegner binnen 2 min","%","Liga 2",7.758,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: Erwartung aus der Torrate (2 min)","%","Liga 2",8.474,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)","","Liga 2",0,"0 Verstöße","grün","1820 Spiele"
+"Spielstatistik (Info)","Checks je Team und Spiel","","Liga 3",18.032,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","xG je Team und Spiel","","Liga 3",2.803,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Puckverluste je Team und Spiel","","Liga 3",38.135,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Puckgewinne je Team und Spiel","","Liga 3",38.135,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Breakout sauber","%","Liga 3",43.714,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Kontrollierte Eintritte je Team und Spiel","","Liga 3",40.777,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Kontrollierte Eintritte erfolgreich","%","Liga 3",49.493,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Dump-ins je Team und Spiel","","Liga 3",32.491,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Dump-ins zurückerobert","%","Liga 3",59.414,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Zeit in der Angriffszone je Team (min)","","Liga 3",12.703,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 1. Drittel","%","Liga 3",30.310,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 2. Drittel","%","Liga 3",30.934,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 3. Drittel","%","Liga 3",36.631,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore Verlängerung","%","Liga 3",2.125,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Tore ins leere Tor je Spiel","","Liga 3",0.263,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Große Strafen je Team und Spiel","","Liga 3",0.060,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Unterzahltore je Team und Spiel","","Liga 3",0.101,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)","%","Liga 3",11.702,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Trefferquote im Penaltyschießen","%","Liga 3",34.856,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Auszeiten je Spiel","","Liga 3",0.588,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 1. Reihe (5 gegen 5)","%","Liga 3",36.329,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 2. Reihe","%","Liga 3",29.954,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 3. Reihe","%","Liga 3",21.132,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Anteil Tore 4. Reihe","%","Liga 3",12.585,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft dasselbe Team binnen 2 min","%","Liga 3",8.017,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft der Gegner binnen 2 min","%","Liga 3",8.228,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Momentum: Erwartung aus der Torrate (2 min)","%","Liga 3",8.915,"ohne Ziel","Info","Plausibilität (E-C1)"
+"Spielstatistik (Info)","Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)","","Liga 3",0,"0 Verstöße","grün","3140 Spiele"
+"Finanzen","Zwangsabstiege pro Welt (je 10 Saisons)","","alle Ligen",0,"höchstens 1","grün","je Welt: 0"
+"Finanzen","Mäzen steigt aus, pro Welt (je 10 Saisons)","","alle Ligen",2,"höchstens 1","gelb","Vorschlag P-06"
+"Finanzen","Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)","%","Liga 1",0,"höchstens 10","grün","Vorschlag P-06"
+"Finanzen","Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)","%","Liga 1",0,"höchstens 10","grün","Richtwert P-06"
+"Finanzen","Kontostand Saisonende in % vom Umsatz (Median)","%","Liga 1",7.129,"5 bis 20","grün","unteres Zehntel -4.0 %"
+"Finanzen","Mäzen: Bitten je Mäzen-Verein und Saison","","Liga 1",0.167,"Info","Info","Ø Zuschuss 0 T€"
+"Finanzen","Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)","%","Liga 2",0,"höchstens 10","grün","Vorschlag P-06"
+"Finanzen","Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)","%","Liga 2",3.571,"höchstens 10","grün","Richtwert P-06"
+"Finanzen","Kontostand Saisonende in % vom Umsatz (Median)","%","Liga 2",6.240,"5 bis 20","grün","unteres Zehntel -3.3 %"
+"Finanzen","Mäzen: Bitten je Mäzen-Verein und Saison","","Liga 2",0.286,"Info","Info","Ø Zuschuss 0 T€"
+"Finanzen","Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)","%","Liga 3",0,"höchstens 10","grün","Vorschlag P-06"
+"Finanzen","Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)","%","Liga 3",1.923,"höchstens 10","grün","Richtwert P-06"
+"Finanzen","Kontostand Saisonende in % vom Umsatz (Median)","%","Liga 3",4.295,"5 bis 20","gelb","unteres Zehntel -5.4 %"
+"Finanzen","Mäzen: Bitten je Mäzen-Verein und Saison","","Liga 3",0.048,"Info","Info","Ø Zuschuss 10 T€"
+"Kader und Markt (Welt)","Spieler der Stärke 7–8: letzte ÷ erste Saison","","alle Ligen",1.184,"0.9 bis 1.1","rot","K4",,1.184
+"Kader und Markt (Welt)","Spieler der Stärke 9–10: letzte ÷ erste Saison","","alle Ligen",0.958,"0.9 bis 1.1","grün","K4",,0.958
+"Kader und Markt (Welt)","Spieler der Stärke 11–12: letzte ÷ erste Saison","","alle Ligen",1.063,"0.9 bis 1.1","grün","K4",,1.063
+"Kader und Markt (Welt)","Spieler der Stärke ab 13: letzte ÷ erste Saison","","alle Ligen",1.225,"0.9 bis 1.1","rot","K4",,1.225
+"Kader und Markt (Welt)","Spieler, Stürmer: letzte ÷ erste Saison","","alle Ligen",0.987,"ohne Ziel","Info","K4, N5",,
+"Kader und Markt (Welt)","Spieler, Verteidiger: letzte ÷ erste Saison","","alle Ligen",1.030,"ohne Ziel","Info","K4, N5",,
+"Kader und Markt (Welt)","Spieler, Torhüter: letzte ÷ erste Saison","","alle Ligen",1.102,"ohne Ziel","Info","K4, N5",,
+"Kader und Markt (Welt)","Spieler, Deutsche: letzte ÷ erste Saison","","alle Ligen",0.985,"ohne Ziel","Info","K4, N5",,
+"Kader und Markt (Welt)","Spieler, Ausländer: letzte ÷ erste Saison","","alle Ligen",1.116,"ohne Ziel","Info","K4, N5",,
+"Kader und Markt (Welt)","Spieler, bis 23: letzte ÷ erste Saison","","alle Ligen",0.901,"ohne Ziel","Info","K4, N5",,
+"Kader und Markt (Welt)","Spieler, 24–30: letzte ÷ erste Saison","","alle Ligen",1.093,"ohne Ziel","Info","K4, N5",,
+"Kader und Markt (Welt)","Spieler, ab 31: letzte ÷ erste Saison","","alle Ligen",1.002,"ohne Ziel","Info","K4, N5",,
+"Kader und Markt (Welt)","Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer","","alle Ligen",0,"höchstens 1","grün","A27, E9",,
+"Kader und Markt (Welt)","Gebote, die am 1. August verfallen","%","alle Ligen",0.873,"höchstens 5","grün","K31 b",6986,
+"Kader und Markt (Welt)","Stichtage ohne Zusage","%","alle Ligen",2.392,"höchstens 10","grün","K47 b; Grenze unsicher (E13)",3763,
+"Kader und Markt (Welt)","Vom Saisonwechsel zugeteilte Spieler je Verein","","alle Ligen",0.968,"höchstens 1","grün","K31 d",216,
+"Kader und Markt (Welt)","Zugeteilt ohne offenen Platz im Plan, je Verein","","alle Ligen",0.056,"ohne Ziel","Info","K31 d",209,
+"Kader und Markt (Welt)","Notfall-Nachwuchs am Saisonwechsel, je Verein","","alle Ligen",0.324,"ohne Ziel","Info","K31 d; niemand Bezahlbares da",216,
+"Kader und Markt (Welt)","Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison","","alle Ligen",25,"ohne Ziel","Info","K51",100,
+"Kader und Markt (Welt)","Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3","×","alle Ligen",2.225,"höchstens 1.5","rot","A21, E8; nicht das bezahlte Gehalt",,
+"Kader und Markt (Welt)","Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung","×","alle Ligen",1.271,"1 bis 1.5","grün","A18 c",,1.271
+"Kader und Markt (Welt)","Vereine über der Ausländergrenze am 1. September","Fälle","alle Ligen",0,"0 Verstöße","grün","A23; Aufgebot je Spiel: Dauerprüfungen in t10.md",270,
+"Kader und Markt (Welt)","Zuteilung am Saisonwechsel über dem „bis“ des Platzes","Fälle","alle Ligen",0,"0 Verstöße","grün","K31 d",197,
+"Kader und Markt (Welt)","Mehrjahresverträge über dem dauerhaften Geld","Fälle","alle Ligen",16,"0 Verstöße","rot","K32 f",785,
+"Kader und Markt (Welt)","Rückkehr zum Verein nach einer Aufhebung","Fälle","alle Ligen",0,"0 Verstöße","grün","K19 d",31,
+"Kader und Markt (Welt)","5-Sterne-Talente ohne Verein verschwunden","Fälle","alle Ligen",,"0 Verstöße","keine Daten","K5; geprüft: alle Talente eines Sommers",0,
+"Kader und Markt (Welt)","Ungültige Ligaverträge nach dem 1. August","Fälle","alle Ligen",0,"0 Verstöße","grün","K25 e",984,
+"Kader und Markt (Welt)","Planziel mehr als 0,5 über der geplanten Stärke (ohne Klassenerhalt)","Fälle","alle Ligen",0,"0 Verstöße","grün","K45",156,
+"Kader und Markt (Welt)","Vereine mit mehr Spielern als Plätzen am 31. Juli","Fälle","alle Ligen",1,"0 Verstöße","rot","K48; nur nach einem Austausch",19,
+"Kader und Markt (Welt)","Vereinswochen unter der Mindestbesetzung","Fälle","alle Ligen",0,"0 Verstöße","grün","A12",11286,
+"K-18 Jugend","Regel bindet (Anteil Vereine zum Saisonstart)","%","Liga 1",45.714,"Info","Info","beste Aufstellung ohne Regel verletzt sie"
+"K-18 Jugend","Stärkekosten der Regel (Vereine, bei denen sie bindet)","Pkt","Liga 1",0.091,"Info","Info","Aufstellung ohne Regel minus Aufstellung nach der Regel"
+"K-18 Jugend","Pflichtplätze: Spieler mit Vertrag","%","Liga 1",99.943,"Info","Info",""
+"K-18 Jugend","Pflichtplätze: Hochgezogene","%","Liga 1",0,"Info","Info","nur Manager-Vereine"
+"K-18 Jugend","Pflichtplätze: Platzhalter","%","Liga 1",0.057,"Info","Info",""
+"K-18 Jugend","Pflichtplätze: leer","%","Liga 1",0,"Info","Info",""
+"K-18 Jugend","Spiele mit drei Reihen wegen leerer Pflichtplätze","%","Liga 1",0,"Info","Info",""
+"K-18 Jugend","Vereine unter dem Mindeststandard (Saisonstart)","%","Liga 1",0,"Info","Info",""
+"K-18 Jugend","Junge Deutsche (U23) im Kader je Verein","","Liga 1",4.629,"Info","Info","Zielbestand 4"
+"K-18 Jugend","Regel bindet (Anteil Vereine zum Saisonstart)","%","Liga 2",51.429,"Info","Info","beste Aufstellung ohne Regel verletzt sie"
+"K-18 Jugend","Stärkekosten der Regel (Vereine, bei denen sie bindet)","Pkt","Liga 2",0.061,"Info","Info","Aufstellung ohne Regel minus Aufstellung nach der Regel"
+"K-18 Jugend","Pflichtplätze: Spieler mit Vertrag","%","Liga 2",98.795,"Info","Info",""
+"K-18 Jugend","Pflichtplätze: Hochgezogene","%","Liga 2",0,"Info","Info","nur Manager-Vereine"
+"K-18 Jugend","Pflichtplätze: Platzhalter","%","Liga 2",1.205,"Info","Info",""
+"K-18 Jugend","Pflichtplätze: leer","%","Liga 2",0,"Info","Info",""
+"K-18 Jugend","Spiele mit drei Reihen wegen leerer Pflichtplätze","%","Liga 2",0,"Info","Info",""
+"K-18 Jugend","Vereine unter dem Mindeststandard (Saisonstart)","%","Liga 2",2.857,"Info","Info",""
+"K-18 Jugend","Junge Deutsche (U23) im Kader je Verein","","Liga 2",5.843,"Info","Info","Zielbestand 4"
+"K-18 Jugend","Stärke der Platzhalter (U20 der Akademie minus Abstand)","Pkt","Liga 1",6.982,"Info","Info",""
+"K-18 Jugend","Eigengewächse unter den 18 Feldspielern","","Liga 1",1.200,"Info","Info",""
+"K-18 Jugend","Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)","%","Liga 1",5.146,"Info","Info",""
+"K-18 Jugend","Übernahmen aus der eigenen Jugend je Verein und Sommer","","Liga 1",1.357,"Info","Info",""
+"K-18 Jugend","Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein","%","Liga 1",13.636,"Info","Info","8.8 je Saison, zu anderem Verein 73 %"
+"K-18 Jugend","Vereine in Eskalationsstufe 2 oder höher zum Saisonende","","Liga 1",0.600,"Info","Info",""
+"K-18 Jugend","Stärke der Platzhalter (U20 der Akademie minus Abstand)","Pkt","Liga 2",6.022,"Info","Info",""
+"K-18 Jugend","Eigengewächse unter den 18 Feldspielern","","Liga 2",1.200,"Info","Info",""
+"K-18 Jugend","Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)","%","Liga 2",5.391,"Info","Info",""
+"K-18 Jugend","Übernahmen aus der eigenen Jugend je Verein und Sommer","","Liga 2",1.186,"Info","Info",""
+"K-18 Jugend","Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein","%","Liga 2",16.216,"Info","Info","7.4 je Saison, zu anderem Verein 70 %"
+"K-18 Jugend","Vereine in Eskalationsstufe 2 oder höher zum Saisonende","","Liga 2",1.600,"Info","Info",""
+"K-18 Jugend","Stärke der Platzhalter (U20 der Akademie minus Abstand)","Pkt","Liga 3",5.737,"Info","Info",""
+"K-18 Jugend","Eigengewächse unter den 18 Feldspielern","","Liga 3",0.592,"Info","Info",""
+"K-18 Jugend","Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)","%","Liga 3",2.755,"Info","Info",""
+"K-18 Jugend","Übernahmen aus der eigenen Jugend je Verein und Sommer","","Liga 3",0.462,"Info","Info",""
+"K-18 Jugend","Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein","%","Liga 3",36,"Info","Info","5.0 je Saison, zu anderem Verein 60 %"
+"K-18 Jugend","Vereine in Eskalationsstufe 2 oder höher zum Saisonende","","Liga 3",6.400,"Info","Info",""
+"K-18 Jugend","Liga 3: Kadergröße","","Liga 3",24.285,"Info","Info","Vorrangregel 3e"
+"K-18 Jugend","Liga 3: Anteil Deutscher im Kader","%","Liga 3",87.360,"Info","Info","Vorrangregel 3e"
+"K-18 Jugend","Deutsche U23-Feldspieler ab Stärke 11 in der Welt","","alle Ligen",18.200,"Info","Info",""
+"K-18 Jugend","Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre","%","alle Ligen",93.211,"Info","Info","ohne Förderverträge"
+"K-18 Jugend","Vereinslose deutsche U23: Stärke unter 9","","alle Ligen",13,"Info","Info",""
+"K-18 Jugend","Vereinslose deutsche U23: Stärke 9 bis unter 11","","alle Ligen",2.600,"Info","Info",""
+"K-18 Jugend","Vereinslose deutsche U23: Stärke ab 11","","alle Ligen",0.600,"Info","Info",""
+"K-18 Jugend","Vereinslose deutsche U21 (Stau nach Alter)","","alle Ligen",2.600,"Info","Info",""
+"K-18 Jugend","Vereinslose deutsche U22/U23 (Stau nach Alter)","","alle Ligen",13.600,"Info","Info",""
+"K-18 Jugend","Spieler in der Welt","","alle Ligen",1524.800,"Info","Info",""
+"K-18 Jugend","Übernommene mit 20/21: noch unter Vertrag","%","alle Ligen",95.041,"Info","Info",""
+"K-18 Jugend","Kooperationen je Saison (abgebender Verein)","","Liga 1",3.200,"Info","Info","davon eine Liga tiefer 69 %, Laufzeit Ø 2.2"
+"K-18 Jugend","Förderspieler geschickt gegen zugesagt","%","Liga 1",56.250,"Info","Info","1.8 geschickt je Saison"
+"K-18 Jugend","Rückrufe je Saison","","Liga 1",0.600,"Info","Info","davon im September 0.2"
+"K-18 Jugend","Gebrochene Eiszeit-Zusagen je Saison","","Liga 1",0,"Info","Info",""
+"K-18 Jugend","Vereine mit Strafe unter dem Mindeststandard","","Liga 1",0,"Info","Info",""
+"K-18 Jugend","Ausbildungsentschädigung (neuer Verein in dieser Liga)","T€","Liga 1",52.600,"Info","Info","1.6 Wechsel je Saison"
+"K-18 Jugend","Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)","","Liga 1",0.711,"Info","Info",""
+"K-18 Jugend","Kooperationen je Saison (abgebender Verein)","","Liga 2",1,"Info","Info","davon eine Liga tiefer 100 %, Laufzeit Ø 1.8"
+"K-18 Jugend","Förderspieler geschickt gegen zugesagt","%","Liga 2",60,"Info","Info","0.6 geschickt je Saison"
+"K-18 Jugend","Rückrufe je Saison","","Liga 2",0.200,"Info","Info","davon im September 0.0"
+"K-18 Jugend","Gebrochene Eiszeit-Zusagen je Saison","","Liga 2",0.200,"Info","Info",""
+"K-18 Jugend","Vereine mit Strafe unter dem Mindeststandard","","Liga 2",0,"Info","Info",""
+"K-18 Jugend","Ausbildungsentschädigung (neuer Verein in dieser Liga)","T€","Liga 2",50.600,"Info","Info","3.6 Wechsel je Saison"
+"K-18 Jugend","Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)","","Liga 2",0.602,"Info","Info",""
+"K-18 Jugend","Ausbildungsentschädigung (neuer Verein in dieser Liga)","T€","Liga 3",27.200,"Info","Info","7.2 Wechsel je Saison"
+"K-18 Jugend","Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)","","Liga 3",0.174,"Info","Info",""
+"K-18 Jugend","Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison","","Liga 1",0,"Info","Info",""
+"K-18 Jugend","Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison","","Liga 2",1,"Info","Info",""
