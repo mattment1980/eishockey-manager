@@ -250,7 +250,7 @@ function aiRound(world: World): World {
           if (viaRequest) {
             const used = Math.min(request, cost - Math.max(0, budget));
             request -= used;
-            w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id && c.lead ? { ...c, lead: { ...c.lead, requests: c.lead.requests + used, approved: c.lead.approved + used, planEnd: c.lead.planEnd - used } } : c)) };
+            w = { ...w, clubs: w.clubs.map((c) => (c.id === club.id && c.lead ? { ...c, lead: { ...c.lead, requests: c.lead.requests + used, approved: c.lead.approved + used, asked: [...(c.lead.asked ?? []), { p: p.id, cost: used }], planEnd: c.lead.planEnd - used } } : c)) };
           }
           budget -= cost;
           added++;

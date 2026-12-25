@@ -10,6 +10,6 @@ export {
 } from './costs.ts';
 export { assumedPostRounds, expectedPostRounds, postPlan, roundChance } from './postseason.ts';
 export {
-  actionShare, baseFill, creditLine, expectedFrameNext, expectedIncome, expectedOtherCosts, liquidityForecast,
+  actionShare, baseFill, inSeasonCost, creditLine, expectedFrameNext, expectedIncome, expectedOtherCosts, liquidityForecast,
   nextSeasonOutlook, payrollOf, securePlayoffs, successRoom, frameUse, restructureTargetPlanned, seasonEndDebt,
 } from './forecast.ts';

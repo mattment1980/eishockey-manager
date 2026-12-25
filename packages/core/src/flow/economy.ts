@@ -1,10 +1,10 @@
 import { bonusPayout, teamBonusCost } from '../effects/index.ts';
 import { policyOf } from '../base/index.ts';
-import { diagnosticsCost, diagnosticsLevel, plannedCampCost } from '../training/index.ts';
+import { diagnosticsCost, diagnosticsLevel, plannedCampCost, shortCampCost } from '../training/index.ts';
 import { compOf, levelOfClub } from '../base/index.ts';
 import { decayNews, groundsMonth, logeIncome } from '../arena/index.ts';
 import { p23On } from '../base/index.ts';
-import type { World, Club, Fixture, News } from '@ehm/schema';
+import type { World, Club, Fixture, News, Player } from '@ehm/schema';
 import { monthKey, monthsBetween } from '../base/index.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from '../marketing/index.ts';
@@ -37,7 +37,7 @@ import { COSTS } from '../config/economy.ts';
 import { venueShortfalls, licenceGrace } from '../arena/index.ts';
 import { FACILITY_LABEL } from '../arena/index.ts';
 import { ROOMS } from '../config/venue.ts';
-import { updateClub, clubOf, contractedTo } from '../base/index.ts';
+import { updateClub, clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { seasonPriceStep } from '../club/index.ts';
 import { leaguesOfLevel, levels } from '../base/index.ts';
 import { seasonEndDebt } from '../finance/index.ts';
@@ -200,7 +200,10 @@ function closingBalance(c: Club): Club['finances']['history'] {
   const items: Record<string, number> = {};
   for (const m of f.ledger) for (const [k, v] of Object.entries(m.items)) items[k] = (items[k] ?? 0) + v;
   const details = sumDetails(f.ledger);
-  const entry = { season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, items, ...(Object.keys(details).length ? { details } : {}), months: f.ledger };
+  // Anträge und Kurz-Trainingslager dieser Saison: Grundlage der Rücklage im nächsten Plan (K-22 L68)
+  const camps = (c.shortCamps ?? []).filter((x) => x.season === season && x.done).reduce((t, x) => t + shortCampCost(x.days), 0);
+  const inSeason = Math.round((c.lead?.season === season ? c.lead.askedPaid ?? 0 : 0) + camps);
+  const entry = { season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, items, inSeason, ...(Object.keys(details).length ? { details } : {}), months: f.ledger };
   const all = [...old.filter((h) => h.season !== season), entry].sort((a, b) => a.season - b.season);
   if (isHuman(c)) return all;
   return all.map((h) => { if (!h.months || h.season > season - BOOKS.AI_MONTHS_SEASONS) return h; const { months: _, ...rest } = h; return rest; });
@@ -244,9 +247,16 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
   return updateClub(w, fixture.away, (c) => book(c, month, 'travel', -travelPerGame(w, c.id, fixture.home), 'away'));
 }
 
+/** Bezahlte Anträge mitzählen (K-22 L68): nur, wer wirklich unterschrieben hat und noch da ist */
+function payAsked(c: Club, byId: ReadonlyMap<string, Player>): Club {
+  if (!c.lead?.asked?.length) return c;
+  const month = c.lead.asked.reduce((t, x) => { const p = byId.get(x.p); return t + (p && contractedTo(p, c.id) ? x.cost / 12 : 0); }, 0);
+  return month ? { ...c, lead: { ...c.lead, askedPaid: (c.lead.askedPaid ?? 0) + month * (1 + COSTS.SOCIAL) } } : c;
+}
+
 /** Monatsabschluss: laufende Einnahmen und Ausgaben, Vorstandsvertrauen. */
 export function closeMonth(world: World, month: string, place: (clubId: string) => number | null): World {
-  const news: News[] = [];
+  const news: News[] = [], byId = playerIndex(world);
   const clubs = world.clubs.map((c0) => {
     let c = c0;
     // Vereine ohne Spielbetrieb (Regionalliga) führen kein Monatsbuch
@@ -254,6 +264,7 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     // T-11 (O-36): Ausbaugrad und Ausländer für das Saisonmittel der Nachwuchsförderung
     c = sampleYouthWork(world, c);
     const pay = payrollOf(world, c.id);
+    c = payAsked(c, byId);
     // Kostenarten (A-25) bei allen Vereinen
     const sp = costSplits(world, c);
     let x = book(c, month, 'salaries', -pay.players / 12, sp.salaries);

@@ -137,6 +137,8 @@ export const ClubPlanSchema = z.object({
     staffCore: z.number(), staffExtra: z.number(),
     /** Zuschuss des Mäzens: nur, was bis zum Wunschziel fehlt (K-22 L21) */
     backer: z.number(),
+    /** in `otherCosts` enthalten: Rücklage für Anträge und Kurz-Trainingslager in der Saison (K-22 L68) */
+    inSeason: z.number().optional(),
   }),
   /** Spielerbudget (Gehälter ohne Nebenleistungen), davon nur für Verträge bis Saisonende (L13, L14) */
   players: z.number(), oneYear: z.number(),
@@ -202,6 +204,9 @@ export const ClubLeadSchema = z.object({
   requests: z.number().default(0),
   /** davon bewilligte Gehälter über dem Rahmen (Jahreswert) – kein Überziehen aus Sicht des Vorstands (E3.45) */
   approved: z.number().default(0),
+  /** Verpflichtungen auf Antrag in dieser Saison (K-22 L68): Spieler und Jahreskosten über dem Rahmen; `askedPaid` = davon bisher bezahlt, mit Sozialabgaben */
+  asked: z.array(z.object({ p: z.string(), cost: z.number() })).optional(),
+  askedPaid: z.number().optional(),
   /** neu gegründeter Verein: Startpolster in Höhe des eigenen Korridors bei der ersten Planung (E30) */
   newcomer: z.boolean().default(false),
   /** Stammspieler, die in dieser Saison mitten in der Spielzeit gegangen sind (K-22 L57): Tag, Gruppe, Stärke, Jahreskosten; neu mit jeder Saison */
@@ -286,6 +291,8 @@ export const ClubSchema = z.object({
       items: z.record(z.number()),
       /** A-25: Summen je Kostenart (Vergleich mit dem Vorjahr) */
       details: LedgerDetailsSchema,
+      /** davon in der Saison dazugekommen: bezahlte Anträge und Kurz-Trainingslager (K-22 L68) */
+      inSeason: z.number().optional(),
       months: z.array(z.object({ month: z.string(), items: z.record(z.number()), details: LedgerDetailsSchema })).optional(),
     })).default([]),
     /** Zuschauer der Heimspiele der laufenden Saison */

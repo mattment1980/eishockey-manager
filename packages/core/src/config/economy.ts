@@ -221,6 +221,8 @@ export const CALC = {
   SPONSOR_EXTRA_BY_GOAL: { survival: 0.1, prePlayoffs: 0.15, quarterfinal: 0.19, semifinal: 0.25, title: 0.29 } as Record<string, number>,
   /** Einnahmen aus Sponsorenterminen und Aktionen als Anteil am Grundbetrag, solange der Verein keine abgeschlossene Saison in den Büchern hat; danach Schnitt der letzten SPONSOR_ACTIONS_SEASONS Saisons (K-22 L23, L66). Spanne 0,05–0,15 / 1–5 */
   SPONSOR_ACTIONS: 0.1, SPONSOR_ACTIONS_SEASONS: 3,
+  /** Rücklage für Anträge und Kurz-Trainingslager: Schnitt so vieler letzter Saisons (K-22 L68). Spanne 1–5 */
+  IN_SEASON_SEASONS: 3,
   /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
   PLAYOFFS_BY_GOAL: { title: 'semifinal', semifinal: 'quarterfinal', quarterfinal: 'quarterfinal', prePlayoffs: 'prePlayoffs', survival: 'none' } as const,
   /** Erwartete Scorerpunkte je Spiel (Prämien-Schätzung) nach Positionsgruppe */

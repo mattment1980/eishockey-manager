@@ -9,8 +9,8 @@ import { CAMP } from '../config/camp.ts';
 import { calmOf } from '../team/index.ts';
 import { campCost, campImpact, plannedCampCost } from '../training/index.ts';
 
-/** Geld fürs Lager (nur ohne Eskalation): was der Finanzplan dafür vorsieht (L60), dazu der Platz im Saisonplan über der Untergrenze, wie bei Kurz-Trainingslagern */
-const room = (club: Club): number => (club.lead && club.lead.stage === 0 ? plannedCampCost(club, club.seasonGoal) + Math.max(0, club.lead.planEnd - club.lead.lower) : 0);
+/** Geld fürs Lager (nur ohne Eskalation): was der Finanzplan dafür vorsieht (L60), dazu der Platz im Saisonplan über der Untergrenze, wie bei Kurz-Trainingslagern – ohne die Rücklage für die Saison (L68) */
+const room = (club: Club): number => (club.lead && club.lead.stage === 0 ? plannedCampCost(club, club.seasonGoal) + Math.max(0, club.lead.planEnd - club.lead.lower - (club.plan?.season === club.lead.season ? club.plan.money.inSeason ?? 0 : 0)) : 0);
 
 /** Wahl eines KI-Vereins: Art und Dauer */
 export function aiCampChoice(world: World, club: Club): { id: string; days: number } {

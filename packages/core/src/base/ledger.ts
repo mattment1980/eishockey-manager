@@ -7,6 +7,9 @@ import { monthKey } from './calendar.ts';
 import { updateClub } from './update.ts';
 import { EVT } from '../config/events.ts';
 
+/** Umsatz einer Bilanz: selbst erwirtschaftete Einnahmen ohne Zuschüsse */
+export const bookRevenue = (items: Record<string, number>): number => Object.entries(items).reduce((t, [k, v]) => t + (v > 0 && k !== 'subsidy' ? v : 0), 0);
+
 /**
  * Umsatz eines Vereins (P-06, Grundsatz „Entscheidungen auf realen Daten“): Einnahmen der letzten Abschlussbilanz ohne Zuschüsse.
  * Ohne Vorsaison (neue Welt) die geplanten Einnahmen der laufenden Saison. Maßstab für Kreditlinie, Schuldentiefe,
@@ -16,7 +19,7 @@ export function revenueOf(club: Club): number {
   const h = club.finances.history?.at(-1);
   if (h) {
     // Umsatz = selbst erwirtschaftete Einnahmen; Zuschüsse (Mäzen, Konzern, Spenden) zählen nicht dazu
-    const r = Object.entries(h.items).reduce((t, [k, v]) => t + (v > 0 && k !== 'subsidy' ? v : 0), 0);
+    const r = bookRevenue(h.items);
     if (r > 0) return r;
   }
   return Math.max(1, club.finances.incomePlan ?? 0);

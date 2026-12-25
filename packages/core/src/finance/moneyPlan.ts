@@ -3,7 +3,8 @@
  *  - sicher: Verträge, Medien, Mäzen, Vermietung · erwartet: Hauptrunde, Fanshop, freie Werbeflächen, eine kurze Playoff-Runde ab Viertelfinale
  *  - riskant: weitere Playoffs und Erfolgsboni der Sponsoren mit ihrer Chance, abzüglich der Prämien, die im selben Fall fällig werden –
  *    Playoff-Prämien der Spieler und die Prämie der ganzen Mannschaft (L60); Final- und Meisterprämien zählen am Platz des Spielers (L62)
- *  - Kosten: dazu das Sommerlager, das der Verein nach seinem Ziel bucht (L60)
+ *  - Kosten: dazu das Sommerlager, das der Verein nach seinem Ziel bucht (L60), und die Rücklage für Anträge und Kurz-Trainingslager (L68).
+ *    Die Rücklage steht im erwarteten Kontostand (`lead.planEnd`) über der Untergrenze und ist genau dort in der Saison frei
  *  - Reserve: allein aus dem Stresstest. Solange die laufende Saison offen ist, zählt der Kontostand im schlechten Fall – der Puffer
  *    schrumpft also von selbst, sobald das Ergebnis feststeht.
  * Vorsicht steckt nur in der Reserve, die Einnahmen sind treffsicher geschätzt.
@@ -15,7 +16,7 @@ import { contractedTo, estimate, fixturesOfClub, isHuman, perkCost, policyOf, po
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary } from '../people/index.ts';
-import { expectedIncome, expectedOtherCosts, payrollOf, securePlayoffs } from './forecast.ts';
+import { expectedIncome, expectedOtherCosts, inSeasonCost, payrollOf, securePlayoffs } from './forecast.ts';
 import { roundChance } from './postseason.ts';
 import { teamBonusCost } from '../effects/index.ts';
 import { plannedCampCost } from '../training/index.ts';
@@ -67,7 +68,8 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const riskyIn = inc.playoffs - sure + inc.sponsorUpside;
   // Nachwuchsbauten, die in der geplanten Saison fertig werden, kosten ab dann Betrieb (L54)
   const ends = `${world.season + (o.next ? 2 : 1)}-07-31`;
-  const other = expectedOtherCosts(world, club) + academyCostBuilt(club, world.season, ends) - academyCost(club, world.season).total + plannedCampCost(club, goal);
+  const inSeason = inSeasonCost(club);
+  const other = inSeason + expectedOtherCosts(world, club) + academyCostBuilt(club, world.season, ends) - academyCost(club, world.season).total + plannedCampCost(club, goal);
   const staff = staffOfClub(world, club.id);
   const wage = (s: (typeof staff)[number]) => (o.next && s.contract!.untilSeason <= world.season ? askingSalary(s) : s.contract!.salary);
   const staffCore = staff.filter((s) => CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + wage(s), 0);
@@ -91,7 +93,7 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   return {
     money: {
       safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
-      withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra), backer: r(backer),
+      withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra), backer: r(backer), inSeason: r(inSeason),
     },
     players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffOpen, cover: r(build + Math.max(0, bal - withdrawal - st.lower)),
   };

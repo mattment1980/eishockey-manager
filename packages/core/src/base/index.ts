@@ -21,7 +21,7 @@ export {
   setComp, toggleImportRelease,
 } from './leagues.ts';
 export {
-  CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory, book, bookExpense, moneyScale, revenueOf,
+  CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory, book, bookExpense, bookRevenue, moneyScale, revenueOf,
   splitAmount, subLabel, sumDetails,
 } from './ledger.ts';
 export { loanPartnerThisSeason, loanSalaryShare, partnerShare, seasonClubOf } from './loanStats.ts';

@@ -1,5 +1,5 @@
 import { EVT } from '../config/events.ts';
-import { loanSalaryShare } from '../base/index.ts';
+import { bookRevenue, loanSalaryShare } from '../base/index.ts';
 import { policyOf } from '../base/index.ts';
 import { fixturesOfClub, leagueOfClub, levelOfClub } from '../base/index.ts';
 import { logeIncome } from '../arena/index.ts';
@@ -92,6 +92,17 @@ export function actionShare(club: Club): number {
     actions += event; base += (h.items.sponsors ?? 0) - event - (d.bonus ?? 0);
   }
   return base > 0 ? Math.max(0, actions / base) : CALC.SPONSOR_ACTIONS;
+}
+
+/**
+ * Rücklage für die Saison (K-22 L68): was Anträge und Kurz-Trainingslager in den letzten Saisons im Verhältnis zum Umsatz gekostet haben. Ohne
+ * abgeschlossene Saison 0; in einer Sparstufe ebenfalls, dort gibt es beides nicht (wie beim Sommerlager, L60)
+ */
+export function inSeasonCost(club: Club): number {
+  if (club.lead?.stage) return 0;
+  let paid = 0, revenue = 0;
+  for (const h of (club.finances.history ?? []).slice(-CALC.IN_SEASON_SEASONS)) if (h.inSeason !== undefined) { paid += h.inSeason; revenue += bookRevenue(h.items); }
+  return revenue > 0 ? (paid / revenue) * revenueOf(club) : 0;
 }
 
 /**

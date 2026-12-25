@@ -38,9 +38,9 @@ export type MoneyRow = {
   /** Konto zu Beginn und Ende; Umsatz ohne Zuschüsse; Etat; Spielergehälter der Saison */
   start: number; end: number; revenue: number; budget: number; salaries: number;
   /** Kosten ohne eigenen Posten in `ist` (L60) */
-  extra?: { camp: number; fines: number; /** Sponsorentermine und -aktionen */ act: number };
+  extra?: { camp: number; fines: number; /** Sponsorentermine und -aktionen */ act: number; /** bezahlte Anträge und Kurz-Trainingslager (L68); fehlt ohne Abschlussbilanz */ season?: number };
   /** geplant am 1. September: Tickets nach der Hauptrunde, Sponsorenaktionen (L65, L66) */
-  exp?: { po: number; act: number } | null;
+  exp?: { po: number; act: number; /** Rücklage für die Saison (L68) */ season?: number } | null;
   /** Geld ohne Buchung (Rundung, sonst Fehler) */
   off: number;
   /** 1 = keine Abschlussbilanz (Abstieg in die Regionalliga, Insolvenz): Stand vom letzten Spieltag */
@@ -120,8 +120,9 @@ export function moneyCollector() {
         sep.set(key(w.season, c.id), {
           useSep: p ? use(w, c) : null, strGap: p ? toDisplay1(teamStrength(c.matchplan!, byId)) - p.strength : null,
           lowered: p?.announced ? GOALS.indexOf(p.goal) < GOALS.indexOf(p.announced) : null,
-          planEnd: c.lead?.planEnd ?? null, lower: c.lead?.lower ?? null, upper: c.lead?.upper ?? null, plan: planSplit(w, c),
-          exp: p ? { po: postPlan(w, c, expectedPostRounds(w, c, p.goal)).tickets, act: sponsorAnnual(c, w.season) * actionShare(c) } : null,
+          // Die Rücklage für die Saison (L68) wird noch ausgegeben: erwartet wird das Konto danach
+          planEnd: c.lead ? c.lead.planEnd - (p?.money.inSeason ?? 0) : null, lower: c.lead?.lower ?? null, upper: c.lead?.upper ?? null, plan: planSplit(w, c),
+          exp: p ? { po: postPlan(w, c, expectedPostRounds(w, c, p.goal)).tickets, act: sponsorAnnual(c, w.season) * actionShare(c), season: p.money.inSeason ?? 0 } : null,
         });
       }
     },
@@ -147,7 +148,7 @@ export function moneyCollector() {
         const total = sum(h.items), prev = open ? last.prev : hist[i - 1], x = sep.get(k);
         out.push({
           id, ...e, useJul: jul.get(k) ?? null, ...(x ?? { useSep: null, strGap: null, lowered: null, planEnd: null, lower: null, upper: null, plan: null }),
-          ist: split(h), src: sources(h), extra: { camp: h.details?.travel?.camp ?? 0, fines: h.items.fines ?? 0, act: h.details?.sponsors?.event ?? 0 }, start: prev?.season === season - 1 ? prev.balance : h.balance - total, end: h.balance,
+          ist: split(h), src: sources(h), extra: { camp: h.details?.travel?.camp ?? 0, fines: h.items.fines ?? 0, act: h.details?.sponsors?.event ?? 0, season: h.inSeason }, start: prev?.season === season - 1 ? prev.balance : h.balance - total, end: h.balance,
           revenue: Object.entries(h.items).reduce((t, [c, v]) => t + (v > 0 && c !== 'subsidy' ? v : 0), 0), budget: h.budget, salaries: -(h.items.salaries ?? 0),
           off: prev?.season === season - 1 ? h.balance - prev.balance - total : 0, open: open ? 1 : 0,
         });
@@ -218,6 +219,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmSurplus: (100 * rows.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rows.reduce((t, r) => t + r.revenue, 0)),
     kmBonus: cost((r) => r.ist.bonus), kmFees: cost((r) => r.ist.fees), kmCamp: cost((r) => r.extra?.camp ?? 0), kmFines: cost((r) => r.extra?.fines ?? 0),
     kmPoPlan: planned((r) => r.exp?.po, (r) => r.src.playoffs), kmActPlan: planned((r) => r.exp?.act, (r) => r.extra?.act),
+    kmSeasonPlan: planned((r) => (r.extra?.season === undefined ? undefined : r.exp?.season), (r) => r.extra?.season), kmSeason: cost((r) => -(r.extra?.season ?? 0)),
     kmBalance: quantile(rows.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),
     kmRichSurplus: (100 * rich.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rich.reduce((t, r) => t + r.revenue, 0)),
     kmRichBalance: quantile(rich.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),
