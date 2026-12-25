@@ -28,23 +28,7 @@
 
 ## Geldverlust
 
-Überschuss in Prozent vom Umsatz, alle Vereine und alle fünf Saisons (die Zielzeile oben lässt die erste Saison weg):
-
-| | Liga 1 | Liga 2 | Liga 3 |
-|---|---|---|---|
-| geplant | −1,8 | −0,6 | −0,2 |
-| Spieltag und übrige Kosten zusammen gegen Plan | −1,0 | −2,5 | **−3,2** |
-| Prämien gegen Plan | −0,8 | −0,5 | −0,7 |
-| Spielergehälter gegen Plan | +3,2 | +2,5 | +2,0 |
-| **Ergebnis** | −1,4 | −1,1 | −1,7 |
-
-Kleinere Posten fehlen in der Tabelle. Spieltag und übrige Kosten stehen zusammen, weil der Plan Playoff-Einnahmen schon abzüglich ihrer Kosten führt, die Buchung beides getrennt.
-
-1. **Ein Teil ist gewollt:** Vereine über ihrer Untergrenze planen, Geld auszugeben (−2,7 / −1,3 / −1,7 %).
-2. **Übrige Kosten liegen über dem Plan** (3,1 / 3,7 / 4,7 % vom Umsatz). Das ist nicht nur Playoff: Auch die 47 Vereinssaisons der Liga 3, deren Spieltagseinnahmen im Plan lagen, brauchten 3,6 % mehr. Verdacht: Reisen (mit Trainingslager), Spieltagskosten, Sicherheit, Strafen, Ereigniskosten. **Nicht belegt**, weil der Finanzplan die übrigen Kosten nur als Summe festhält; der Vergleich der Kalkulation 2031 mit der Vorsaison gibt nur einen Hinweis.
-3. **Vereine der Liga 3 mit Einbruch am Spieltag:** 41 Vereinssaisons mit mehr als 3 % zu wenig Einnahmen enden 7,7 % unter dem Plan. Zehn Vereinssaisons mit offener Restlücke enden bei −9,9 % (geplant −0,9 %).
-4. **Reserve in den Gehältern verdeckt das:** Spieler kosten jedes Jahr 2 bis 3 % vom Umsatz weniger als geplant.
-5. Prämien der vier Reichsten in Liga 1: geplant 112, gebucht 592 T€. Klein ist die Fallzahl (12), aber die Richtung passt zu Punkt 2.
+**Berichtigt am 25.12.2026:** Die erste Fassung nannte „übrige Kosten 3 bis 5 % über dem Plan“ als Loch. Das war überwiegend ein Darstellungsfehler (Playoff-Kosten doppelt gegenübergestellt). Hauptursache ist, dass die Vereine den Ertrag eines Playoff-Heimspiels überschätzen. Zahlen, Herleitung und offene Punkte: [`geldanalyse.md`](geldanalyse.md).
 
 ## Vereine über 105 % des Budgets am 1. September
 
@@ -73,4 +57,4 @@ Fünf Saisons 1.427 s (S5-L1 rund 1.392 s): `priceAt` (L58) half nicht spürbar.
 
 ## Nicht geprüft
 
-Bänder (eine Welt); Absteiger (8 Fälle), Reichste (12 Fälle); Meister in 10 Saisons; Konto der Reichsten über 5 Saisons; welche Posten die übrigen Kosten über den Plan treiben; warum zwei Absteiger und fünf Drittligisten noch Zuteilungen brauchen; Manager-Verein über Saisons; Browser; Fingerabdruck nach der Beschleunigung; `check:full`; Regressionsprüfung.
+Bänder (eine Welt); Absteiger (8 Fälle), Reichste (12 Fälle); Meister in 10 Saisons; Konto der Reichsten über 5 Saisons; warum zwei Absteiger und fünf Drittligisten noch Zuteilungen brauchen; Manager-Verein über Saisons; Browser; Fingerabdruck nach der Beschleunigung; `check:full`; Regressionsprüfung.
