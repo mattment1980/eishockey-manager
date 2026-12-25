@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 25.12.2026 **K-22: Finanzplan rechnet mit wirklichen Einnahmen** (Matthias, L65–L67, Anlass Geldanalyse S5-L1b, Zweig `k22-ki`, Spieländerung, nicht online, nicht simuliert). Gegenprobe an den Kassenbüchern von S5-L1b (Saison 2030), Liga 1 / 2 / 3:
+  - Spiele nach der Hauptrunde nach Ligaformat und Chance je Runde, Einnahmen nur aus Tageskarten, alle Kosten samt Schiedsrichter und Auswärtsfahrten (L65, `finance/postseason.ts`): Tickets je Spiel im Plan 261 / 98 / 62 → 171 / 58 / 37 T€, gebucht 169 / 58 / 39; Heimspiele 3,0 / 4,5 / 2,8, gespielt 3,4 / 4,0 / 2,9. Oberliga: Viertel- und Halbfinale eine Runde schwerer als bisher gerechnet, auch bei Sponsorenboni und Mannschaftsprämie. Gilt auch für die Saisonkalkulation des Managers. A-84 damit überholt
+  - Sponsorenaktionen aus dem Schnitt der letzten drei Saisons statt überall 10 % (L66, `actionShare`, `CALC.SPONSOR_ACTIONS_SEASONS` neu = 3): Plan 6,3 / 9,6 / 14,5 %, gebucht 5,5 / 11,4 / 15,0 %
+  - Derbyzuschlag und gelernter Zuschauerfaktor bei Spieltag und Ordnern (L67): Lücke 79 / 22 / 13 → 33 / 18 / 9 T€ je Verein und Saison
+  - Startwelt: Spielerbudget je Verein 5.763 / 1.749 / 663 → 5.711 / 1.715 / 640 T€
+  - Labor: Plan und Ist zählen Playoffs gleich, umgewidmetes Geld steht im Plan bei den übrigen Kosten; neue Zielzeilen `kmPoPlan` und `kmActPlan` (0,9–1,1)
 - 25.12.2026 **K-22: Marktrunden schneller** (Matthias, reiner Umbau, Zweig `k22-ki`, nicht online): Speichert ein Verein in der Marktrunde nur seinen Plan (`updatePlan`), behalten Stärkerang, Ruhe und Abstiegsgefahr ihren Zwischenspeicher (`clubsKey`), statt für jeden der 54 Vereine neu gerechnet zu werden. Markttage 30–38 % kürzer (Endwelt S5-L1b: 3 Wochen November 19,6 → 12,2 s, 2 Wochen Februar 16,6 → 10,2 s, 3 Wochen Juli 26,3 → 18,4 s), Welt danach jeweils zeichengleich. Test `k22-tempo`; Fingerabdruck über ganze Saisons noch nicht gerechnet
 - 25.12.2026 **K-22: Entscheidungen nach dem Probelauf S5-L1** (Matthias, L59–L64, Zweig `k22-ki`, Spieländerung, nicht online, nicht simuliert). Einzelschritte auf der Endwelt von S5-L1:
   - Lücke im Plan vom Konto decken, Planziel nach wirklicher Stärke (L59): Pläne, die über einen Punkt unter dem wirklichen Kader liegen, 17 → 2 von 54

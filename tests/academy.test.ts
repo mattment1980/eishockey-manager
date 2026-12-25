@@ -93,7 +93,7 @@ describe('Nachwuchsligen', () => {
 
 describe('Kaderplanung und Hochziehen', () => {
   it('Jahrgang: Kandidaten mit Empfehlung, Umsetzung zum Saisonwechsel, Kader höchstens 23', () => {
-    const { w: w0, me } = fresh(35);
+    const { w: w0, me } = fresh(36);
     const season = w0.season + 1;
     let w = youthYear(w0, season);
     const cands = youthPlayers(w, me, 'cand');

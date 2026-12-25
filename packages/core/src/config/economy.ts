@@ -219,8 +219,8 @@ export const CALC = {
    * Pre-Playoffs 1,00, Viertelfinale 1,04, Halbfinale 1,09, Titel 1,12). Spanne je Wert ±0,05
    */
   SPONSOR_EXTRA_BY_GOAL: { survival: 0.1, prePlayoffs: 0.15, quarterfinal: 0.19, semifinal: 0.25, title: 0.29 } as Record<string, number>,
-  /** K-22 L23: Einnahmen aus Sponsorenterminen und Aktionen als Anteil am Grundbetrag – entspricht dem alten Wert für den Klassenerhalt, wo keine Erfolgsboni fließen. Spanne 0,05–0,15 */
-  SPONSOR_ACTIONS: 0.1,
+  /** Einnahmen aus Sponsorenterminen und Aktionen als Anteil am Grundbetrag, solange der Verein keine abgeschlossene Saison in den Büchern hat; danach Schnitt der letzten SPONSOR_ACTIONS_SEASONS Saisons (K-22 L23, L66). Spanne 0,05–0,15 / 1–5 */
+  SPONSOR_ACTIONS: 0.1, SPONSOR_ACTIONS_SEASONS: 3,
   /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
   PLAYOFFS_BY_GOAL: { title: 'semifinal', semifinal: 'quarterfinal', quarterfinal: 'quarterfinal', prePlayoffs: 'prePlayoffs', survival: 'none' } as const,
   /** Erwartete Scorerpunkte je Spiel (Prämien-Schätzung) nach Positionsgruppe */

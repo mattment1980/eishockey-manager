@@ -10,8 +10,8 @@ const plan = (c: Club, goal: 'title' | 'quarterfinal') => moneyPlan({ ...w, club
 describe('K-22 Prämie der Mannschaft und Trainingslager im Finanzplan (L60)', () => {
   it('Prämie: jede Runde mit ihrer Chance, im Erfolgsfall voll, nach Haltung des Vereins', () => {
     const c = at(clubs.find((x) => levelOfClub(w, x.id) === 1)!, { stage: 0, planEnd: 1e9 });
-    const ch = roundChance(w, c, 'title'), all = { playoffs: 1, semifinal: 1, final: 1, title: 1 };
-    expect(ch.playoffs).toBeGreaterThan(ch.semifinal);
+    const ch = roundChance(w, c, 'title'), all = { quarterfinal: 1, semifinal: 1, final: 1, title: 1 };
+    expect(ch.quarterfinal).toBeGreaterThan(ch.semifinal);
     expect(ch.semifinal).toBeGreaterThan(ch.final);
     expect(ch.final).toBeGreaterThan(ch.title);
     expect(teamBonusCost(c, 'title', ch)).toBeLessThan(teamBonusCost(c, 'title', all));

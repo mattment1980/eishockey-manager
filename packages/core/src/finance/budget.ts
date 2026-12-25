@@ -7,11 +7,11 @@ import { SeasonPlanSchema } from '@ehm/schema';
 import { EVT } from '../config/events.ts';
 import { logeIncome } from '../arena/index.ts';
 import type { Club, SeasonPlan, World } from '@ehm/schema';
-import { fixturesOfClub, leagueOfClub } from '../base/index.ts';
+import { fixturesOfClub } from '../base/index.ts';
 import { postseasonOver, postseasonReached } from '../competition/index.ts';
 import { monthKey, monthsBetween, seasonClosed } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
-import { arenaPerGame, costSplits, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
+import { arenaPerGame, costSplits, derbyHomes, expectedMedical, fixedMonth, gamedayCost, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from './costs.ts';
 import { mediaOwnIncome, outletsMonth, salesPerExtraGame } from '../business/index.ts';
 import { marketingShop } from '../business/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
@@ -26,7 +26,8 @@ import { isHuman } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { bonusPayout, teamBonusCost } from '../effects/index.ts';
 import { campWindow, plannedCampCost } from '../training/index.ts';
-import { payrollOf, creditLine, roundChance, sponsorExtras } from './forecast.ts';
+import { payrollOf, creditLine, sponsorExtras } from './forecast.ts';
+import { assumedPostRounds, expectedPostRounds, postPlan, roundChance } from './postseason.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
@@ -65,18 +66,19 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const homes = fx.filter((f) => f.home === clubId).length;
   const aways = fx.filter((f) => f.away === clubId).length;
   const playedPostHome = fixturesOfClub(world, clubId).filter((f) => f.stage !== 'regular' && f.result && f.home === clubId).length;
-  const playdowns = a.playoffs === 'none' && leagueOfClub(world, clubId).format.playdowns ? CALC.PLAYDOWNS : 0;
-  // P-08: KI-Vereine rechnen nur mit der Chance, ihr Saisonziel zu erreichen (CALC.PLAYOFF_REACH); der Manager wählt seine Annahme selbst
-  const reach = club.controller.type === 'ai' && club.seasonGoal ? CALC.PLAYOFF_REACH[club.seasonGoal] ?? 1 : 1;
+  // K-22 L65: KI-Vereine rechnen mit der Chance je Runde bei ihrem Saisonziel; der Manager wählt seine Annahme selbst
+  const post = postPlan(world, club, club.controller.type === 'ai' && club.seasonGoal ? expectedPostRounds(world, club, club.seasonGoal) : assumedPostRounds(world, club, a.playoffs));
   // B-13 (B1): Hochrechnung ohne weitere Heimspiele nach der Hauptrunde, sobald für den Verein dort nichts mehr kommt (verpasst, ausgeschieden)
   const over = mode === 'rest' && postseasonOver(world, clubId);
-  const poHome = over ? 0 : Math.max(0, CALC.PLAYOFFS[a.playoffs] * reach + playdowns - (mode === 'rest' ? playedPostHome : 0));
+  const poHome = over ? 0 : Math.max(0, post.homes - (mode === 'rest' ? playedPostHome : 0));
+  /** Anteil der geplanten Spiele nach der Hauptrunde, der noch aussteht */
+  const po = post.homes > 0 ? poHome / post.homes : 0;
   const closed = mode === 'rest' && seasonClosed(world);
   const months = closed ? [] : monthsBetween(mode === 'season' ? `${world.season}-08` : monthKey(world.date), seasonEnd(world));
   const fundDue = !!club.youthFund && club.youthFund.season === world.season - 1 && (mode === 'season' || !club.youthFund.booked);
   const share = months.length / 12;
   const att = CALC.ATTENDANCE[a.attendance];
-  const g = expectedHomeGame(world, club);
+  const g = expectedHomeGame(world, club), derbies = derbyHomes(world, club, homes);
   const pay = payrollOf(world, clubId);
   // Fanshop nach Saisonverlauf der Monate (wie shopMonth, ohne Tabellen- und Stimmungseinfluss)
   const sh = ST.SHOP[club.stadium.shop];
@@ -113,9 +115,9 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const sponsorBase = sponsorAnnual(club, world.season);
   const lines: CalcResult['lines'] = {
     tickets: homes * g.tickets * att,
-    // Playoff-Heimspiele: Umsatz × Playoff-Faktor (W-07)
-    playoffs: poHome * g.tickets * att * CALC.PLAYOFF_GAME,
-    catering: (homes + poHome * CALC.PLAYOFF_GAME) * g.cateringIncome * att,
+    // Heimspiele nach der Hauptrunde: Tageskarten, Dauerkarten gelten weiter (K-22 L65)
+    playoffs: po * post.tickets * att,
+    catering: (homes * g.cateringIncome + po * post.cateringIncome) * att,
     merch: shopRev,
     sponsors: (sponsorBase + sponsorExtras(world, club, sponsorBase, club.seasonGoal).extra) * share,
     media: club.finances.mediaIncome * share,
@@ -129,10 +131,10 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     social: -socialOf(pay.players + pay.staff) * share,
     youth: -fm.youth * months.length,
     arena: -((homes + poHome) * arenaPerGame(world, club) + fm.rent * months.length),
-    gameday: -(homes * gamedayCost(g.fans * att, false, club) + poHome * gamedayCost(g.fans * att, true, club)),
-    security: -(homes * securityCost(club, g.fans * att, false) + poHome * securityCost(club, g.fans * att, true)),
-    matchday: -((homes + poHome * CALC.PLAYOFF_GAME) * g.cateringCosts * att + shopCost),
-    fees: -ticketFee((homes + poHome * CALC.PLAYOFF_GAME) * g.tickets * att),
+    gameday: -((homes - derbies) * gamedayCost(g.fans * att, false, club) + derbies * gamedayCost(g.fans * att, true, club) + po * post.gameday),
+    security: -((homes - derbies) * securityCost(club, g.fans * att, false) + derbies * securityCost(club, g.fans * att, true) + po * post.security),
+    matchday: -((homes * g.cateringCosts + po * post.cateringCosts) * att + shopCost),
+    fees: -(ticketFee(homes * g.tickets * att) + po * post.fees * att),
     // Reisen (S-02b): echte Entfernung je Auswärtsspiel im Spielplan, Playoffs mit dem Mittel der Liga
     travel: -(fx.filter((f) => f.away === clubId).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0) + poHome * travelPerGame(world, clubId) + camp),
     equipment: -fm.equipment * months.length,

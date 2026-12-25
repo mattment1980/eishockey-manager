@@ -73,7 +73,7 @@ export function moneyReport(stands: { key: string; runs: Runs }[]): string[] | n
         'Woher der Überschuss kommt (positiv = mehr Geld als geplant):', '', '| Posten | Reichste Plan | Reichste Ist | Abweichung | Mitte Plan | Mitte Ist | Abweichung |', '|---|---|---|---|---|---|---|',
         ...(Object.keys(LAB.MONEY_PARTS) as (keyof typeof LAB.MONEY_PARTS)[]).map((k) => `| ${LAB.MONEY_PARTS[k]} | ${eur(a.plan[k])} | ${eur(a.ist[k])} | ${dev(a.dev[k])} | ${eur(b.plan[k])} | ${eur(b.ist[k])} | ${dev(b.dev[k])} |`),
         `| **Überschuss** | ${eur(a.planned)} | ${eur(a.reached)} | ${dev(a.reached - a.planned)} | ${eur(b.planned)} | ${eur(b.reached)} | ${dev(b.reached - b.planned)} |`, '',
-        'Playoffs stehen im Plan abzüglich ihrer Spieltagskosten, im Ist mit vollem Erlös; der Unterschied steckt gegenläufig in „übrige Kosten“.', '');
+        'Plan und Ist zählen gleich: Playoffs mit vollem Erlös, ihre Kosten bei den übrigen Kosten (L65).', '');
     }
     const off = st.runs.flatMap((r) => r.data.flatMap((s) => (s.money ?? []).filter((m) => Math.abs(m.off) > 100)));
     md.push(`Geld ohne Buchung: ${off.length ? `${off.length} Vereinssaisons, größter Betrag ${eur(Math.max(...off.map((m) => Math.abs(m.off))))} T€` : 'keines'}.`, '');

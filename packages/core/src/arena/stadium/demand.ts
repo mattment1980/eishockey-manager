@@ -83,6 +83,9 @@ export function actionBlocked(world: World, club: Club, fixture: Fixture, def: A
 const isFirstHome = (world: World, club: Club, fixture: Fixture) =>
   fixture.stage === 'regular' && !fixturesOfClub(world, club.id).some((f) => f.home === club.id && f.stage === 'regular' && f.day < fixture.day);
 
+/** Derby: Einer der beiden nennt den anderen als Rivalen */
+export const isDerby = (a: Club, b: Club): boolean => a.rivals.includes(b.id) || b.rivals.includes(a.id);
+
 /**
  * Nachfrage, Zuschauer, Stimmung und Heimvorteil eines Heimspiels (deterministisch).
  * Ohne `gameDay` ist es die Erwartung vorab (ohne Tagesschwankung) – so zeigt die Planung kein Vorwissen.
@@ -99,7 +102,7 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const factors: Factor[] = [];
   const add = (key: string, label: string, pct: number) => { if (Math.abs(pct) >= X.FACTOR_MIN) factors.push({ key, label, pct }); };
   const playoffs = fixture.stage === 'playoffs';
-  const derby = home.rivals.includes(away.id) || away.rivals.includes(home.id);
+  const derby = isDerby(home, away);
   const top = derby || playoffs || (oppPlace !== null && oppPlace <= X.TOP_OPP_PLACE);
   // Sport (treue Fans dämpfen schlechte Phasen)
   const cushion = fanCushion(home);

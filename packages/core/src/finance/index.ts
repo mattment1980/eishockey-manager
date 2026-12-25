@@ -8,7 +8,8 @@ export {
   arenaPerGame, costSplits, equipmentPerSeason, fixedMonth, gamedayCost, medicalMonth, refereePerGame, securityCost,
   socialOf, ticketFee, travelPerGame,
 } from './costs.ts';
+export { assumedPostRounds, expectedPostRounds, postPlan, roundChance } from './postseason.ts';
 export {
-  baseFill, creditLine, expectedFrameNext, expectedIncome, expectedOtherCosts, liquidityForecast,
-  nextSeasonOutlook, payrollOf, roundChance, successRoom, frameUse, restructureTargetPlanned, seasonEndDebt,
+  actionShare, baseFill, creditLine, expectedFrameNext, expectedIncome, expectedOtherCosts, liquidityForecast,
+  nextSeasonOutlook, payrollOf, securePlayoffs, successRoom, frameUse, restructureTargetPlanned, seasonEndDebt,
 } from './forecast.ts';

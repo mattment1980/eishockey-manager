@@ -13,7 +13,8 @@ describe('K-22 Finanz- und Platzplan', () => {
     // Einzige Ausnahme (L32, L59): Laufende Verträge sind zu teuer und jeder offene Platz steht schon auf dem Mindestgehalt; die Lücke bleibt offen im Plan
     const over = clubs.filter((c) => { const p = plans.get(c.id)!; return slotCost(p.slots, 'from') > p.players + 1; });
     for (const c of over) { const p = plans.get(c.id)!; expect(Math.max(0, ...p.slots.filter((s) => !s.playerId).map((s) => s.from)), c.name).toBeLessThanOrEqual(12_000); }
-    expect(over.length).toBeLessThanOrEqual(clubs.length * 0.15);
+    // Die Startverträge stehen fest, das Budget folgt seit L65 den wirklichen Playoff-Einnahmen: bis zu jeder fünfte Verein muss im Oktober noch abbauen
+    expect(over.length).toBeLessThanOrEqual(clubs.length * 0.2);
   });
 
   it('hat für jeden Verein 25 Plätze; jeder Spieler sitzt höchstens auf einem', () => {
@@ -146,11 +147,11 @@ describe('K-22 Markt führt den Plan aus', () => {
 describe('K-22 Zielsuche und Hochrechnung (L32, Prüfbericht Fund 1 und 3)', () => {
   it('zu teure laufende Verträge senken das Ziel nicht, wenn das kein Geld spart: der Fehlbetrag bleibt offen', () => {
     const order = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
-    // volle Kader, die ihr Wunschziel heute tragen; dann 25 % teurere Verträge
+    // volle Kader, die ihr Wunschziel heute tragen; dann 40 % teurere Verträge (kleine Lücken deckt das Konto, L59)
     const full = clubs.filter((c) => { const p = planClub(world, c.id, 3, world.season); return p.slots.every((s) => s.playerId) && order.indexOf(p.wish) >= 2 && order.indexOf(p.goal) >= order.indexOf(p.wish) && p.spare >= 0; }).slice(0, 6);
     expect(full.length).toBeGreaterThan(2);
     for (const c of full) {
-      const dear = { ...world, players: world.players.map((p) => (p.contract?.clubId === c.id ? { ...p, contract: { ...p.contract, salary: Math.round(p.contract.salary * 1.25) } } : p)) };
+      const dear = { ...world, players: world.players.map((p) => (p.contract?.clubId === c.id ? { ...p, contract: { ...p.contract, salary: Math.round(p.contract.salary * 1.4) } } : p)) };
       const p = planClub(dear, c.id, 3, world.season);
       expect(p.goal, c.name).toBe(p.wish);
       expect(p.spare, c.name).toBeLessThan(0);

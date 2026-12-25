@@ -13,9 +13,10 @@ import { CALC, COSTS, DEBT } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
 import { contractedTo, estimate, fixturesOfClub, isHuman, perkCost, policyOf, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
-import { type Goal, holderShare, stressTest } from '../lead/index.ts';
+import { type Goal, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary } from '../people/index.ts';
-import { expectedIncome, expectedOtherCosts, payrollOf, roundChance } from './forecast.ts';
+import { expectedIncome, expectedOtherCosts, payrollOf, securePlayoffs } from './forecast.ts';
+import { roundChance } from './postseason.ts';
 import { teamBonusCost } from '../effects/index.ts';
 import { plannedCampCost } from '../training/index.ts';
 import { withStartPrices } from '../arena/index.ts';
@@ -49,8 +50,7 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const inc = { ...raw, matchday, freeSlots: free, sponsors: raw.sponsors - raw.freeSlots + free, total: raw.total - raw.matchday + matchday - raw.freeSlots + free };
   const pay = payrollOf(world, club.id);
   const st = stressTest(world, club, { inc, freeSlots: free, players: pay.players, goal });
-  const homes = goal === 'survival' || goal === 'prePlayoffs' ? 0 : LEAD.SAFE_PLAYOFF_HOMES;
-  const sure = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, homes / inc.playoffHomes) * (1 - holderShare(club)) : 0;
+  const sure = securePlayoffs(club, inc, goal);
   const safe = inc.sponsors - inc.sponsorUpside - free + inc.media + inc.backer + inc.rental + inc.mediaOwn + inc.youthFund;
   const expected = matchday + free + sure;
   // Prämien der heutigen Verträge als Maßstab: Punkte sicher, Erfolg nach Chance

@@ -142,6 +142,8 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
     ...c, plan: {
       ...plan, strength: lifted.strength, ...(lifted.need !== undefined ? { need: lifted.need } : {}), slots: lifted.slots, swaps: lifted.swaps, severance: lifted.severance, players: Math.round(plan.players - less), oneYear: Math.round(Math.max(0, plan.oneYear - less)), frame: Math.round(plan.frame - taken / (1 + COSTS.SOCIAL)),
       spare: Math.round(plan.spare - less - inv.squad / gross), invest: all,
+      // Das Geld wechselt den Topf: weniger Gehälter, mehr übrige Kosten
+      money: { ...plan.money, otherCosts: Math.round(plan.money.otherCosts + taken) },
     },
     // In der Saison gilt der kleinere Gehaltsrahmen sofort; Etat und erwarteter Kontostand bleiben, das Geld ist nur anders verplant
     ...(late ? { finances: { ...c.finances, salaryBudget: Math.min(c.finances.salaryBudget, round10k(plan.frame - taken / (1 + COSTS.SOCIAL))) } } : {}),

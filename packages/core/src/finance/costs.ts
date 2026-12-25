@@ -17,7 +17,7 @@ import { dealOf } from '../marketing/index.ts';
 import { toDisplay } from '../base/index.ts';
 import { clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from '../base/index.ts';
 import { academyCost } from '../academy/index.ts';
-import { groundsUpkeep, loanRates, venueUpkeep } from '../arena/index.ts';
+import { groundsUpkeep, isDerby, loanRates, venueUpkeep } from '../arena/index.ts';
 import { EQUIPMENT } from '../config/business.ts';
 import { licenceFine } from '../arena/index.ts';
 import { standardPenalty } from '../academy/index.ts';
@@ -25,7 +25,7 @@ import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from '../business/i
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from '../business/index.ts';
 import { equipmentCostT } from '../business/index.ts';
 import { loanSalaryShare } from '../base/index.ts';
-import { p23On } from '../base/index.ts';
+import { fixturesOfClub, k22Income, p23On } from '../base/index.ts';
 import { injuryStatus } from '../base/index.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
@@ -121,6 +121,18 @@ export const fixedMonthTotal = (f: ReturnType<typeof fixedMonth>) => Object.valu
 /** Kosten eines Heimspiels (Halle, Spieltagsbetrieb, Sicherheitsdienst, Ticketing, Schiedsrichter) */
 export const homeGameCosts = (world: World, club: Club, fans: number, tickets: number, highRisk = false) =>
   arenaPerGame(world, club) + gamedayCost(fans, highRisk, club) + securityCost(club, fans, highRisk) + ticketFee(tickets) + refereePerGame(world, club.id);
+
+/** Derbys unter den Heimspielen der Hauptrunde (K-22 L67): nach dem Spielplan; steht er noch nicht, nach den Rivalen in der Liga */
+export function derbyHomes(world: World, club: Club, homes: number): number {
+  if (!k22Income()) return 0;
+  const fx = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular' && f.home === club.id), rival = (id: string) => { const c = clubOf(world, id); return !!c && isDerby(club, c); };
+  if (fx.length) return (fx.filter((f) => rival(f.away)).length * homes) / fx.length;
+  const others = world.clubs.filter((c) => c.leagueId === club.leagueId && c.id !== club.id);
+  return (others.filter((c) => isDerby(club, c)).length * homes) / Math.max(1, others.length);
+}
+/** Mehrkosten eines Derbys: Spieltagsbetrieb und Sicherheitsdienst mit Zuschlag */
+export const derbyExtra = (club: Club, fans: number): number =>
+  gamedayCost(fans, true, club) - gamedayCost(fans, false, club) + securityCost(club, fans, true) - securityCost(club, fans, false);
 
 /**
  * Aufteilung der laufenden Monatsposten in Kostenarten (A-25, rein darstellend): Gewichte je Kostenart, aus denen

@@ -103,6 +103,8 @@ export const T: Target[] = [
   { key: 'kmSurplus', label: 'Überschuss vom Umsatz', unit: '%', lo: 0, hi: 2, group: 'Budget und Geld', note: 'E1, L61: kein Sparziel über der Untergrenze; ohne Zuschüsse im Umsatz' },
   { key: 'kmBonus', label: 'Prämien vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'L60, L62' },
   { key: 'kmCamp', label: 'Trainingslager vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'L60' },
+  { key: 'kmPoPlan', label: 'Tickets nach der Hauptrunde: geplant ÷ gebucht', unit: '×', lo: 0.9, hi: 1.1, group: 'Budget und Geld', note: 'L65' },
+  { key: 'kmActPlan', label: 'Sponsorenaktionen: geplant ÷ gebucht', unit: '×', lo: 0.9, hi: 1.1, group: 'Budget und Geld', note: 'L66' },
   { key: 'kmFines', label: 'Strafen vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'nicht im Finanzplan (L60)' },
   { key: 'kmFees', label: 'Abfindungen und Beraterhonorare vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'nicht im Finanzplan (L60)' },
   { key: 'kmBalance', label: 'Konto am Saisonende vom Umsatz (Median)', unit: '%', lo: 5, hi: 20, group: 'Budget und Geld', note: 'A3, E1' },

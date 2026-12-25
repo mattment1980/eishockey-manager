@@ -77,6 +77,15 @@ export function nextFixtureOf(comp: Competition, clubId: string): Fixture | null
 /** Siege, die für eine Serie nötig sind (best of n) */
 export const needed = (bestOf: number) => Math.ceil(bestOf / 2);
 
+/** Erwartete Zahl der Spiele einer Serie „best of n“ bei gleich starken Gegnern (best of 7: 5,8); je Verein im Schnitt die Hälfte davon zu Hause */
+export function seriesGames(bestOf: number): number {
+  const n = needed(bestOf);
+  // Ende nach k Spielen: Der Sieger gewinnt das letzte und n − 1 der übrigen k − 1
+  let sum = 0, ways = 1;
+  for (let k = n; k < 2 * n; k++) { sum += (k * 2 * ways) / 2 ** k; ways = (ways * k) / (k - n + 1); }
+  return sum;
+}
+
 function seriesDone(list: Series[]): boolean {
   return list.length > 0 && list.every((s) => s.winner);
 }

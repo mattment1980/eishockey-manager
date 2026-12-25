@@ -1,7 +1,7 @@
 /** Stadion: Planung, Geschäftsführer, KI, Saisonwechsel */
 import { marketingShop, marketingFanbase, bizOf } from '../../business/index.ts';
 import { outletsMonth } from '../../business/index.ts';
-import { finalPlaceOf, levelOfClub } from '../../base/index.ts';
+import { finalPlaceOf, k22Income, levelOfClub } from '../../base/index.ts';
 import { hash01 } from '../../base/index.ts';
 import { clamp } from '../../base/index.ts';
 import { ACTIONS } from './actions.ts';
@@ -10,6 +10,8 @@ import { cateringOf } from './catering.ts';
 import { baseDemand, fanBaseline } from './catchment.ts';
 import { FAN_POTENTIAL } from '../../config/stadium.ts';
 import { ST, map, sumOf } from './constants.ts';
+import { DEMAND } from '../../config/stadium.ts';
+import { seasonTicketOffer } from './seasonTickets.ts';
 import { r1 } from '../../base/index.ts';
 import type { GameForecast } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
@@ -70,7 +72,27 @@ export function expectedHomeGame(world: World, club0: Club): { fans: number; tic
   const cateringIncome = cat.income * fc0;
   const cateringCosts = (cat.costs - cat.incident - cat.fixed) * fc0 + cat.fixed + incident;
   // K-13 1e: Lernfaktor der Vorsaison auf den Ticketerlös; `rawTickets` = rechnerischer Erlös ohne Faktor (Vergleichswert)
-  return { fans: total, tickets: tickets * planUplift(club), rawTickets: tickets, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: cat.income, demand: sumOf(want), ticketsBy, cateringBy: cat.by };
+  // K-22 L67: Kamen in der Vorsaison mehr Zuschauer als gerechnet, braucht die Halle auch mehr Personal und Ordner
+  const fans = k22Income() ? Math.min(club.arena.capacity, total * planUplift(club)) : total;
+  return { fans, tickets: tickets * planUplift(club), rawTickets: tickets, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: cat.income, demand: sumOf(want), ticketsBy, cateringBy: cat.by };
+}
+
+/**
+ * Erwartung je Heimspiel nach der Hauptrunde: Zuschlag der Runde wie am Spieltag (`homeGameForecast`), in den Playoffs dazu der Preisaufschlag.
+ * Dauerkarten gelten weiter (W-14): Ihre Inhaber sitzen in der Halle und essen, Eintritt zahlen nur die übrigen.
+ */
+export function expectedPostGame(world: World, club: Club, stage: 'prePlayoffs' | 'playoffs' | 'playdowns', round: string): { fans: number; tickets: number; cateringIncome: number; cateringCosts: number } {
+  const playoffs = stage === 'playoffs', st = club.stadium.seasonTickets;
+  const seats = seatsOf(club), list = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id)), share = demandShare(club);
+  const base = baseDemand(world, club) * ST.PLAN_UPLIFT * planUplift(club) * (1 + (playoffs ? DEMAND.PLAYOFF_STAGE[round] ?? DEMAND.PLAYOFFS : DEMAND.OTHER_STAGE));
+  const p = map((s) => list[s] * (1 + (playoffs ? club.stadium.playoffSurcharge : 0))), accept = 1 + (playoffs ? ST.ACCEPT_PLAYOFF : 0);
+  const holders = st.holders ?? seasonTicketOffer(world, club, st.discount, st.campaign).holders, held = map((s) => holders[s] * ST.ST_SHOW);
+  const att = map((s) => Math.min(seats[s], Math.max(held[s], base * share[s] * priceDemandFactor(ref[s] * accept, p[s], ST.ELASTICITY[s]))));
+  const fans = sumOf(att), cat = cateringOf(world, club, { fixtureId: 'plan', derby: false, playoffs, attendance: att, fill: fans / club.arena.capacity } as GameForecast, null, null);
+  return {
+    fans, tickets: sumOf(map((s) => Math.max(0, att[s] - held[s]) * p[s])), cateringIncome: cat.income,
+    cateringCosts: cat.costs - cat.incident + (cateringMode(club) === 'own' ? ST.INCIDENT * 6000 : 0),
+  };
 }
 
 /** Erwarteter Fanshop-Gewinn einer Saison: Shop in der Halle plus Läden in der Stadt und online (S-02b), Marketing wirkt auf den Umsatz */

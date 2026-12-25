@@ -23,7 +23,7 @@ import { leadLog } from '../lead/index.ts';
 import { E, PLAN, DEBT, MARKET_VALUE, BACKER, BOOKS, INVEST, AI_MONEY } from '../config/economy.ts';
 import { sampleYouthWork } from '../academy/index.ts';
 import { book, sumDetails } from '../base/index.ts';
-import { creditLine, payrollOf, frameUse, expectedIncome, expectedOtherCosts, roundChance } from '../finance/index.ts';
+import { creditLine, payrollOf, frameUse, expectedIncome, expectedOtherCosts, roundChance, securePlayoffs } from '../finance/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtK, seasonLabel } from '../base/index.ts';
@@ -71,8 +71,7 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
     inc = { ...inc, matchday: md, freeSlots: fs, sponsors: inc.sponsors - inc.freeSlots + fs, total: inc.total - inc.matchday + md - inc.freeSlots + fs };
   }
   const st = stressTest(world, cp, { inc, freeSlots: inc.freeSlots, players, goal });
-  const safeHomes = goal && ['quarterfinal', 'semifinal', 'title'].includes(goal) ? LEAD.SAFE_PLAYOFF_HOMES : 0;
-  const safePlayoffs = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, safeHomes / inc.playoffHomes) * (1 - st.holderShare) : 0;
+  const safePlayoffs = securePlayoffs(c, inc, goal);
   const newcomer = !!c.lead?.newcomer;
   const balance = newcomer ? Math.max(c.finances.balance, st.lower) : c.finances.balance;
   let budget = inc.total - inc.playoffs + safePlayoffs - inc.sponsorUpside - Math.max(0, c.finances.carry);

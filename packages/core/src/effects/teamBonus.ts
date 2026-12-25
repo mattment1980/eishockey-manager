@@ -41,7 +41,7 @@ export function bonusStance(club: Club): 0 | 1 | 2 {
 }
 
 /** Chance je Runde: im Viertelfinale, Halbfinale, Finale zu stehen und den Titel zu holen */
-export interface RoundChance { playoffs: number; semifinal: number; final: number; title: number }
+export interface RoundChance { quarterfinal: number; semifinal: number; final: number; title: number }
 
 /**
  * Kosten der Mannschaftsprämie bei Ziel `goal`, jede Runde mit ihrer Chance; Chance 1 = Kosten im Erfolgsfall (L60). Der Anteil folgt der Haltung des
@@ -49,7 +49,7 @@ export interface RoundChance { playoffs: number; semifinal: number; final: numbe
  */
 export function teamBonusCost(club: Club, goal: Club['seasonGoal'], ch: RoundChance, season?: number): number {
   const S = EVT.PLAYOFF_BONUS.SHARE;
-  const share = S.Viertelfinale * ch.playoffs + S.Halbfinale * ch.semifinal + S.Finale * ch.final + S.title * ch.title;
+  const share = S.Viertelfinale * ch.quarterfinal + S.Halbfinale * ch.semifinal + S.Finale * ch.final + S.title * ch.title;
   const deal = club.events.playoffBonus;
   const factor = deal && deal.season === season ? deal.factor : bonusFactor(club, undefined, goal) * [0, EVT.PLAYOFF_BONUS.COUNTER, 1][bonusStance(club)];
   return revenueOf(club) * share * factor;

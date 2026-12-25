@@ -23,7 +23,7 @@ export {
 } from './base/index.ts';
 export {
   type FormCode, type TeamSeasonStats, fixturesOfDay, lastResults, nextFixtureOf, phasedByLevel, postseasonOver,
-  postseasonReached, regularDays, regularTable, regularTableOf, roundRobinSchedule, stageLabel, stageName, standings,
+  postseasonReached, regularDays, regularTable, regularTableOf, roundRobinSchedule, seriesGames, stageLabel, stageName, standings,
   teamSeasonStats,
 } from './competition/index.ts';
 export {
@@ -131,7 +131,7 @@ export { placeOf } from './arena/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
-  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, coverGap, moneyPlan, roundChance, successRoom,
+  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, coverGap, moneyPlan, roundChance, successRoom, actionShare, assumedPostRounds, expectedPostRounds, postPlan,
 } from './finance/index.ts';
 export {
   GOALS, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,

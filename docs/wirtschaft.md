@@ -93,7 +93,7 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 ## Saisonplanung (Saisonbeginn, `beginSeasonFinances`)
 
 - **Saisonziel** nach Kaderstärke in der Liga.
-- **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Playoff-Heimspiele nach Saisonziel × Erreichens-Chance (`CALC.PLAYOFF_REACH`, P-08 an der Finanz-Diagnose geeicht) × Vorsicht (`PLAYOFF_CAUTION`); Mäzen-Zuschuss.
+- **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Spiele nach der Hauptrunde nach Chance je Runde und Ligaformat, netto nach allen Kosten (`finance/postseason.ts`, K-22 L65); Mäzen-Zuschuss.
 - **Erwartete übrige Kosten** enthalten die Ereigniskosten (`EVT.PLAN_SHARE` 0,8 % des Umsatzes); Ereignisbeträge wachsen mit dem Umsatz (`EVT.MONEY_REF`).
 - **Startwelt:** Der Etat der ersten Saison wird geplant, wenn Staff und Sponsorenverträge stehen (`generateWorld`) – vorher endete die erste Saison deutlich im Plus (Liga 1 +770 T€ → jetzt +460 T€).
 - **Etat = erwartete Einnahmen × (1 − Ziel)** (`BUDGET_PLAN.TARGET` 0, bei dünnem Polster `RESERVE_TARGET`) − Tilgungsrate der Schulden (`DEBT.CARRY_SHARE` 34 % des Minus je Saison, P-08). Überschuss der Vorjahre (`SURPLUS_SHARE`) vorerst aus: Die Regel hat bis P-08 wegen eines Fehlers im Saisonwechsel nie gewirkt; Entscheidung mit dem Thema Einnahmen Liga 1/2.
@@ -180,7 +180,7 @@ Konzept Matthias: In der Spitze bestimmen Angebot und Nachfrage den Preis.
 ## Playoff-Einnahmen und Überschuss (W-07, 30.11.2026)
 
 - **Playoff-Heimspiel:** Nachfrage + `DEMAND.PLAYOFF_STAGE` je Runde (W-14; Dauerkarteninhaber kommen ohne Zusatzkarte), Gästefans × `ST.AWAY_PLAYOFF`, Preis nur mit Playoff-Zuschlag (nicht zusätzlich Topspiel), akzeptiert bis `ST.ACCEPT_PLAYOFF`. Ergebnis: Umsatz 1,6–1,9× ein Hauptrundenspiel.
-- **Planung:** erwartete Playoff-Heimspiele nach Saisonziel (`CALC.PLAYOFFS`) × netto je Spiel (Tickets und Catering × `CALC.PLAYOFF_GAME`, abzüglich Halle, Spieltag Hochrisiko, Gebühren); im Etat davon nur `BUDGET_PLAN.PLAYOFF_CAUTION` (60 %).
+- **Planung (K-22 L65):** Chance je Runde beim Saisonziel × Heimspiele einer Serie × netto je Spiel. Netto = Tageskarten und Catering, abzüglich Halle, Spieltag, Ordner, Gebühren, Schiedsrichter, Vertrieb und Auswärtsfahrten. Dauerkarten gelten in den Playoffs weiter und bringen nichts zusätzlich.
 - **Überschuss:** Beim Saisonstart fließt `SURPLUS_SHARE` (50 %) des Kontostands über `SURPLUS_RESERVE` (5 % der erwarteten Einnahmen) in den Etat – Gegenstück zur Etatkürzung nach einem Minus. Nicht beim Weltaufbau.
 - Prüfen: früheres Skript `playoff-check` (heute `pnpm simlab`) (geplant gegenüber tatsächlich je Liga, Ergebnis nach Playoff-Heimspielen) und früheres Skript `wirtschaft-check` (heute `pnpm simlab`).
 

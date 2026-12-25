@@ -6,6 +6,7 @@ import { logeIncome } from '../arena/index.ts';
 import { pressMedia } from '../base/index.ts';
 import type { World, Club, News } from '@ehm/schema';
 import { type RoundChance, teamBonusCost } from '../effects/index.ts';
+import { assumedPostRounds, expectedPostRounds, goalChance, postPlan, roundChance } from './postseason.ts';
 import { monthKey, monthsBetween, nextMonth } from '../base/index.ts';
 import { perkCost } from '../base/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
@@ -26,10 +27,10 @@ import { fmtK } from '../base/index.ts';
 import { backerSeason, patronGrant } from '../lead/index.ts';
 import { hasPatron } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
-import { expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, refereePerGame, socialOf, travelPerGame } from './costs.ts';
+import { derbyExtra, derbyHomes, expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, refereePerGame, socialOf, travelPerGame } from './costs.ts';
 import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from '../business/index.ts';
 import { COSTS } from '../config/economy.ts';
-import { clubOf, compOf, contractedTo, groupsOf, k22Income } from '../base/index.ts';
+import { clubOf, contractedTo, k22Income } from '../base/index.ts';
 
 /**
  * Finanzprognose (Planrechnung): erwartete Einnahmen und Kosten einer Saison, Gehaltsrahmen der nächsten Saison, Ausblick und
@@ -78,25 +79,24 @@ function homeGames(world: World, clubId: string): number {
   return 0;
 }
 
-/** Chance, einen Rang-Wert aus einer Tabelle zu erreichen, als Mittel über die Ränge des Saisonziels */
-function goalChance(table: number[], goal: NonNullable<Club['seasonGoal']>): number {
-  const R = PLAN.GOAL_RANKS, to = { title: R.title, semifinal: R.semifinal, quarterfinal: R.quarterfinal, prePlayoffs: R.prePlayoffs, survival: table.length }[goal];
-  const from = { title: 0, semifinal: R.title, quarterfinal: R.semifinal, prePlayoffs: R.quarterfinal, survival: R.prePlayoffs }[goal];
-  const xs = table.slice(from, to);
-  return xs.reduce((t, v) => t + v, 0) / Math.max(1, xs.length);
-}
-
-/** Chance je Playoff-Runde beim Saisonziel – eine Quelle für Sponsorenboni und Prämien (L60) */
-export function roundChance(world: World, club: Club, goal: NonNullable<Club['seasonGoal']>): RoundChance {
-  const comp = compOf(world, club.id), groups = comp ? groupsOf(comp).length : 1;
-  const playoffs = goalChance(FINE.PLAYOFF_CHANCE, goal), final = goalChance(FINE.FINAL_CHANCE, goal);
-  // Halbfinale liegt eine Runde zwischen beiden: gleiche Siegchance je Runde
-  return { playoffs, semifinal: Math.sqrt(playoffs * final), final: final / groups, title: goalChance(FINE.TITLE_CHANCE, goal) / groups };
+/**
+ * Anteil der Sponsorentermine und -aktionen am Grundbetrag (K-22 L66): aus den eigenen Büchern der letzten Saisons, wie bei Zuschauern und Catering.
+ * Ohne abgeschlossene Saison der Startwert.
+ */
+export function actionShare(club: Club): number {
+  let actions = 0, base = 0;
+  for (const h of (club.finances.history ?? []).slice(-CALC.SPONSOR_ACTIONS_SEASONS)) {
+    const d = h.details?.sponsors;
+    if (!d) continue;
+    const event = d.event ?? 0;
+    actions += event; base += (h.items.sponsors ?? 0) - event - (d.bonus ?? 0);
+  }
+  return base > 0 ? Math.max(0, actions / base) : CALC.SPONSOR_ACTIONS;
 }
 
 /**
  * Sponsoreneinnahmen über die Grundbeträge hinaus: `extra` gesamt, `upside` = davon vom sportlichen Ergebnis abhängig.
- * K-22 L23: jeder Bonus der laufenden Verträge mal seiner Chance beim Saisonziel, dazu Termine und Aktionen; vorher ein fester Aufschlag je Ziel.
+ * K-22 L23: jeder Bonus der laufenden Verträge mal seiner Chance beim Saisonziel, dazu Termine und Aktionen (`actionShare`); vorher ein fester Aufschlag je Ziel.
  */
 export function sponsorExtras(world: World, club: Club, base: number, goal: Club['seasonGoal']): { extra: number; upside: number } {
   if (!k22Income() || !goal) {
@@ -104,7 +104,8 @@ export function sponsorExtras(world: World, club: Club, base: number, goal: Club
     const share = goal ? CALC.SPONSOR_EXTRA_BY_GOAL[goal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA;
     return { extra: base * share, upside: base * Math.max(0, share - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA)) };
   }
-  const chance = { ...roundChance(world, club, goal), top6: goalChance(FINE.TOP6_CHANCE, goal) };
+  // Der Playoff-Bonus der Sponsoren zahlt ab dem Viertelfinale
+  const rc = roundChance(world, club, goal), chance = { playoffs: rc.quarterfinal, semifinal: rc.semifinal, title: rc.title, top6: goalChance(FINE.TOP6_CHANCE, goal) };
   const bonuses = dealPerSlot(club, world.season).flatMap((d) => d.bonuses);
   let fill = -1;
   const upside = bonuses.reduce((t, b) => {
@@ -112,14 +113,14 @@ export function sponsorExtras(world: World, club: Club, base: number, goal: Club
     if (fill < 0) fill = expectedHomeGame(world, club).fans / Math.max(1, club.arena.capacity);
     return t + (fill >= (b.threshold ?? 1) ? b.amount : 0);
   }, 0);
-  return { extra: base * CALC.SPONSOR_ACTIONS + upside, upside };
+  return { extra: base * actionShare(club) + upside, upside };
 }
 
 /**
  * Erwartete Einnahmen einer Saison (Grundlage des Etats): Sponsoren aus laufenden Verträgen plus erwarteter Anteil freier Flächen
  * (Marktwert) und Boni, Medien, Heimspiele (Tickets, Catering netto), Fanshop netto, Playoff-Heimspiele nach Saisonziel.
  */
-export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; youthFund: number; total: number; freeSlots: number; playoffHomes: number; sponsorUpside: number } {
+export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'] = club.seasonGoal): { sponsors: number; media: number; matchday: number; playoffs: number; backer: number; rental: number; mediaOwn: number; youthFund: number; total: number; freeSlots: number; playoffHomes: number; playoffCosts: number; sponsorUpside: number } {
   const lf = phasedByLevel(world, club.id, (lv) => world.leagues.find((l) => l.level === lv)?.budgetFactor ?? leagueOfClub(world, club.id).budgetFactor);
   const mv = marketValue(world, club).total;
   const deals = dealPerSlot(club, world.season);
@@ -141,12 +142,17 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   // Planung näher an die Wirklichkeit (S-02b): Ticket-/Catering-Erwartung je Liga angehoben
   const pt = CALC.PLAN_TICKETS[levelOfClub(world, club.id)] ?? 1;
   const matchday = games * (exp.tickets + exp.catering) * pt + expectedShopSeason(world, club);
-  const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
-  // Playoff-Heimspiele netto (W-07): Tickets und Catering × Playoff-Faktor, abzüglich Halle, Spieltag (Hochrisiko) und Gebühren
-  const poGames = CALC.PLAYOFFS[po] * (goal ? CALC.PLAYOFF_REACH[goal] ?? 1 : 1) + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
-  // K-13 1e: Playoffs ohne den Lernfaktor der Hauptrunde (der enthält Dauerkarten, die in den Playoffs mitgelten); PLAYOFF_REACH ist darauf geeicht
-  const poTickets = exp.rawTickets * CALC.PLAYOFF_GAME;
-  const playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
+  // Spiele nach der Hauptrunde: K-22 L65 nach Ligaformat, Chance je Runde und Tageskarten; `playoffCosts` steckt schon im Nettobetrag
+  let playoffs: number, poGames: number, playoffCosts = 0;
+  if (k22Income() && goal) {
+    const post = postPlan(world, club, expectedPostRounds(world, club, goal));
+    playoffs = Math.max(0, post.net); poGames = post.homes; playoffCosts = post.costs;
+  } else {
+    const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
+    poGames = CALC.PLAYOFFS[po] * (goal ? CALC.PLAYOFF_REACH[goal] ?? 1 : 1) + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
+    const poTickets = exp.rawTickets * CALC.PLAYOFF_GAME;
+    playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
+  }
   // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
   // K-22 L21: nur, was laut Finanzplan bis zum Wunschziel fehlt; in den roten Zahlen gibt er, was er kann
   const planned = k22Income() && club.plan && club.finances.balance >= 0 ? club.plan.money.backer : Infinity;
@@ -157,7 +163,16 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const mediaOwn = mediaOwnIncome(world, club);
   // P-09: Anteil freier Flächen (schlechter Fall im Stresstest) und Zahl der eingeplanten Playoff-Heimspiele
   const freeSlots = mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
-  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, youthFund, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn + youthFund, freeSlots, playoffHomes: poGames, sponsorUpside };
+  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, youthFund, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn + youthFund, freeSlots, playoffHomes: poGames, playoffCosts, sponsorUpside };
+}
+
+/**
+ * Playoff-Einnahmen, mit denen der Verein fest plant (E25): ab Ziel Viertelfinale zwei Heimspiele. Die Einnahmen enthalten nur Tageskarten; im alten
+ * Weg (ohne `k22Income`) steckten die Dauerkarten noch darin und gehen hier ab (E48)
+ */
+export function securePlayoffs(club: Club, inc: { playoffs: number; playoffHomes: number }, goal: Club['seasonGoal']): number {
+  if (!goal || goal === 'survival' || goal === 'prePlayoffs' || inc.playoffHomes <= 0) return 0;
+  return inc.playoffs * Math.min(1, LEAD.SAFE_PLAYOFF_HOMES / inc.playoffHomes) * (k22Income() ? 1 : 1 - holderShare(club));
 }
 
 /**
@@ -166,11 +181,11 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
  */
 export function successRoom(world: World, club0: Club, goal: NonNullable<Club['seasonGoal']>): { final: number; title: number } {
   const club = withStartPrices(world, club0), inc = expectedIncome(world, club, goal), ch = roundChance(world, club, goal);
-  const homes = inc.playoffHomes > 0 ? (inc.playoffs / inc.playoffHomes) * Math.max(0, CALC.PLAYOFFS.final - inc.playoffHomes) : 0;
+  const homes = Math.max(0, postPlan(world, club, assumedPostRounds(world, club, 'final')).net - inc.playoffs);
   const bonuses = dealPerSlot(club, world.season).flatMap((d) => d.bonuses), planned = teamBonusCost(club, goal, ch);
   const room = (won: RoundChance) => Math.max(0, homes - (teamBonusCost(club, goal, won) - planned)
-    + bonuses.reduce((t, b) => t + (b.kind === 'playoffs' || b.kind === 'semifinal' || b.kind === 'title' ? b.amount * (won[b.kind] - ch[b.kind]) : 0), 0));
-  return { final: room({ playoffs: 1, semifinal: 1, final: 1, title: 0 }), title: room({ playoffs: 1, semifinal: 1, final: 1, title: 1 }) };
+    + bonuses.reduce((t, b) => t + (b.kind === 'playoffs' ? b.amount * (won.quarterfinal - ch.quarterfinal) : b.kind === 'semifinal' || b.kind === 'title' ? b.amount * (won[b.kind] - ch[b.kind]) : 0), 0));
+  return { final: room({ quarterfinal: 1, semifinal: 1, final: 1, title: 0 }), title: room({ quarterfinal: 1, semifinal: 1, final: 1, title: 1 }) };
 }
 
 /**
@@ -200,10 +215,7 @@ export function expectedFrameNext(world: World, club0: Club, balanceEnd: number)
   // P-09: Vorplanung nach derselben Regel wie die Sommerplanung (planLead) – sichere Playoff-Heimspiele statt aller, Aufbau unter der
   // Untergrenze, Einmalgeld über der Obergrenze (Korridor der laufenden Saison als Schätzung für den nächsten)
   if (club.lead) {
-    const goal = club.seasonGoal;
-    const safeHomes = goal && ['quarterfinal', 'semifinal', 'title'].includes(goal) ? LEAD.SAFE_PLAYOFF_HOMES : 0;
-    const safePlayoffs = inc.playoffHomes > 0 ? inc.playoffs * Math.min(1, safeHomes / inc.playoffHomes) * (1 - holderShare(club)) : 0;
-    budget = inc.total - inc.playoffs + safePlayoffs - inc.sponsorUpside - carry;
+    budget = inc.total - inc.playoffs + securePlayoffs(club, inc, club.seasonGoal) - inc.sponsorUpside - carry;
     if (balanceEnd >= 0 && balanceEnd < club.lead.lower) budget -= (club.lead.lower - balanceEnd) * LEAD.BUILD_RATE;
     if (balanceEnd > club.lead.upper) budget += (balanceEnd - club.lead.upper) / LEAD.ONE_OFF_YEARS;
   }
@@ -222,7 +234,7 @@ export function nextSeasonOutlook(world: World, club0: Club, payroll: number): n
 
 /**
  * Erwartete Kosten einer Saison ohne Gehälter und Sozialabgaben (Grundlage des Gehaltsrahmens):
- * Halle, Spieltagsbetrieb, Ticketing, Schiedsrichter je Heimspiel, Reisen je Auswärtsspiel, Nachwuchs, Ausrüstung, Lizenz,
+ * Halle, Spieltagsbetrieb, Ticketing, Schiedsrichter je Heimspiel, Zuschlag der Derbys (K-22 L67), Reisen je Auswärtsspiel, Nachwuchs, Ausrüstung, Lizenz,
  * Geschäftsstelle, Marketing, Medizin (Erwartung). Catering- und Fanshopkosten stecken netto in den erwarteten Einnahmen.
  */
 export function expectedOtherCosts(world: World, club: Club): number {
@@ -231,7 +243,7 @@ export function expectedOtherCosts(world: World, club: Club): number {
   const g = expectedHomeGame(world, club);
   void aways;
   // Reisen (S-02b): echte Entfernungen der Auswärtsspiele im Spielplan
-  return homes * homeGameCosts(world, club, g.fans, g.tickets) + expectedTravel(world, club) + 12 * fixedMonthTotal(fixedMonth(world, club)) + expectedMedical() + revenueOf(club) * EVT.PLAN_SHARE;
+  return homes * homeGameCosts(world, club, g.fans, g.tickets) + derbyHomes(world, club, homes) * derbyExtra(club, g.fans) + expectedTravel(world, club) + 12 * fixedMonthTotal(fixedMonth(world, club)) + expectedMedical() + revenueOf(club) * EVT.PLAN_SHARE;
 }
 
 export interface ForecastMonth { month: string; income: number; expense: number; balance: number; actual: boolean }
@@ -269,7 +281,7 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
     const aways = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).length;
     const inc = monthly.inc + homes * (game.tickets + game.catering);
     const awayCost = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0);
-    const exp = -monthly.exp - homes * homeGameCosts(world, club, game.fans, game.tickets) - (aways ? awayCost : 0);
+    const exp = -monthly.exp - homes * homeGameCosts(world, club, game.fans, game.tickets) - derbyHomes(world, club, homes) * derbyExtra(club, game.fans) - (aways ? awayCost : 0);
     balance += inc + exp;
     out.push({ month: m, income: inc, expense: exp, balance, actual: false });
   }

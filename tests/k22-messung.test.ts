@@ -23,6 +23,13 @@ function closed(w: World): World {
   return { ...w, clubs: w.clubs.map((c) => (c.matchplan ? close(c) : c)) };
 }
 
+/** Ein deutscher Feldspieler ohne Verein – in der Testwelt steht im April oft keiner mehr frei */
+const withFree = (w: World): World => {
+  const club = w.clubs.filter((c) => c.matchplan && c.controller.type === 'ai')[5].id;
+  const p = w.players.find((x) => x.contract?.clubId === club && !x.nextContract && !x.youth && !x.loan && x.position !== 'G' && x.nationalities[0] === 'DE')!;
+  return { ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, contract: null } : x)) };
+};
+
 describe('Messfühler Budget und Geld (K52)', () => {
   it('jede Buchung landet genau einmal: Posten und Quellen ergeben die Bilanz', () => {
     const w = closed(aiSeason());
@@ -93,7 +100,7 @@ describe('Messfühler Markt, Kader, Verein', () => {
   });
 
   it('hält einen Abschluss mit Bietern, Preis und ausschlaggebendem Grund fest, Abgang ins Ausland und Nachschub in der Welt', () => {
-    const w0 = human60(), A = w0.clubs.filter((x) => x.matchplan && x.controller.type === 'ai');
+    const w0 = withFree(human60()), A = w0.clubs.filter((x) => x.matchplan && x.controller.type === 'ai');
     const p = w0.players.find((x) => !x.contract && !x.nextContract && !x.youth && !x.tryout && x.position !== 'G' && x.nationalities[0] === 'DE')!;
     const c = LAB.squadCollector(w0);
     logged(() => {
@@ -329,7 +336,9 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
   });
 
   it('S5-L1: Trainingslager, Strafen, Prämien und Abfindungen je Liga vom Umsatz', () => {
-    const v = LAB.moneyMeasures([runsOf(1, { money: () => ids.map((id) => money(id, { revenue: 1000, ist: { ...empty, bonus: -10, fees: -4 }, extra: { camp: -5, fines: -2 } })) })], 1).v;
+    const v = LAB.moneyMeasures([runsOf(1, { money: () => ids.map((id) => money(id, { revenue: 1000, ist: { ...empty, bonus: -10, fees: -4 }, extra: { camp: -5, fines: -2, act: 40 }, exp: { po: 90, act: 60 }, src: { playoffs: 100 } })) })], 1).v;
+    // L65, L66: geplant ÷ gebucht
+    expect([v.kmPoPlan, v.kmActPlan]).toEqual([0.9, 1.5]);
     expect([v.kmBonus, v.kmFees, v.kmCamp, v.kmFines].map((x) => Math.round(x * 100) / 100)).toEqual([1, 0.4, 0.5, 0.2]);
   });
 
@@ -349,7 +358,7 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
   });
 
   it('Fund 15, N1: Abschluss kennt auch ausgestiegene Bieter und den Blick des Käufers', () => {
-    const w0 = human60(), cs = w0.clubs.filter((x) => x.matchplan && x.controller.type === 'ai');
+    const w0 = withFree(human60()), cs = w0.clubs.filter((x) => x.matchplan && x.controller.type === 'ai');
     const p = w0.players.find((x) => !x.contract && !x.nextContract && !x.youth && !x.tryout && x.position !== 'G' && x.nationalities[0] === 'DE')!, c = LAB.squadCollector(w0);
     const offer = (club: Club, status: 'open' | 'withdrawn') => ({ id: `o-${club.id}`, playerId: p.id, clubId: club.id, terms: { ...standardTerms(w0, p, club, 1), years: 1 }, forSeason: w0.season, date: w0.date, status, raises: 0 });
     const mine = offer(cs[0], 'open'), open = { ...w0, market: { ...w0.market, offers: [...w0.market.offers, mine, offer(cs[1], 'withdrawn')] } };
