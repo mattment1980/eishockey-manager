@@ -4,6 +4,11 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 25.12.2026 **K-22 Labor: Prüfbericht 3, Fund 2 bis 5** (Matthias, Zweig `k22-ki`, keine Spieländerung):
+  - Sparstufen gegen den Stand ohne K-22 (`k22-aus` im selben Lauf): Stufe ≥ 1 höchstens +5 Punkte, Stufe ≥ 2 nicht mehr; `LAB.stageRows`, in `ziele.csv` und `k22-markt.md`
+  - Geldziele: unter der Untergrenze 20 → 40 %, neu im Minus höchstens 20 % (`kmMinus`), Überschuss der vier Reichsten ohne Ziel, Jahresüberschuss (`result`) 1–3 → 0–2 %
+  - Neue Verträge über 20 % des Spielerbudgets höchstens 1 % (`ksTopShare`), höchstes Einzelgehalt nur gemeldet; Spieler je Stärke (K4) gegen Saison 3 statt gegen die erste
+  - Regressionsprüfung (A-89): `pnpm regression basis|vergleich`, Basis `docs/t14-daten/basen/schicht4.csv` aus S4-L2 (Welten 2026–2029, 11 Saisons, 385 Zeilen); `pnpm simlab` vergleicht am Ende selbst und schreibt `regression.md`. Der Ordner `docs/t14-daten/basen` muss mit auf den Laptop
 - 25.12.2026 **K-22: Rücklage für Ausgaben in der Saison** (Matthias, L68, dritter Prüfbericht Fund 1, Zweig `k22-ki`, Spieländerung, nicht online, nicht simuliert): Der Finanzplan legt den Schnitt der letzten drei Saisons für Anträge und Kurz-Trainingslager zurück, `CALC.IN_SEASON_SEASONS` neu = 3; erste Saison 0. Neue Felder `lead.asked`, `lead.askedPaid`, `history.inSeason`, `plan.money.inSeason` (alle optional). Zielzeilen `kmSeason` (höchstens 3 % vom Umsatz) und `kmSeasonPlan` (0,9–1,1); „Konto gegen Finanzplan“ rechnet die Rücklage heraus. Test `k22-saisonkosten`
 - 25.12.2026 **K-22: Finanzplan rechnet mit wirklichen Einnahmen** (Matthias, L65–L67, Anlass Geldanalyse S5-L1b, Zweig `k22-ki`, Spieländerung, nicht online, nicht simuliert). Gegenprobe an den Kassenbüchern von S5-L1b (Saison 2030), Liga 1 / 2 / 3:
   - Spiele nach der Hauptrunde nach Ligaformat und Chance je Runde, Einnahmen nur aus Tageskarten, alle Kosten samt Schiedsrichter und Auswärtsfahrten (L65, `finance/postseason.ts`): Tickets je Spiel im Plan 261 / 98 / 62 → 171 / 58 / 37 T€, gebucht 169 / 58 / 39; Heimspiele 3,0 / 4,5 / 2,8, gespielt 3,4 / 4,0 / 2,9. Oberliga: Viertel- und Halbfinale eine Runde schwerer als bisher gerechnet, auch bei Sponsorenboni und Mannschaftsprämie. Gilt auch für die Saisonkalkulation des Managers. A-84 damit überholt

@@ -6,6 +6,7 @@ export * from './overrides.ts';
 export * from './stats.ts';
 export * from './job.ts';
 export * from './compare.ts';
+export * from './regression.ts';
 export * from './match/teams.ts';
 export * from './match/play.ts';
 export * from './match/curve.ts';

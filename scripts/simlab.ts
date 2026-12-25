@@ -32,6 +32,7 @@ import { checkOverrides, compare, lines, order, TARGETS, type Compared, type Job
 import { chart, writeExtra, writeReport } from './simlab-html.ts';
 import { moneyReport, priceReport } from './simlab-k22.ts';
 import { squadReport } from './simlab-k22-markt.ts';
+import { regression } from './regression.ts';
 import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
 // Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
@@ -184,6 +185,12 @@ writeFileSync(join(outDir, 'verlauf.csv'), LAB.csv(s1.verlauf));
 writeFileSync(join(outDir, 'sommer.csv'), LAB.csv(s1.sommer));
 mkdirSync(join(outDir, 'laeufe'), { recursive: true });
 for (const r of base) writeFileSync(join(outDir, 'laeufe', `basis-${r.job.seed}.json`), JSON.stringify(r.run));
+// A-89: gegen die eingefrorenen Kennzahlen der freigegebenen Schichten (gleiche Welten)
+{
+  const r = regression(outDir);
+  if (r) { writeFileSync(join(outDir, 'regression.md'), r.md.join('\n')); console.log(`\nRegressionsprüfung: ${r.shifted} Zeilen verschoben – sim-ergebnisse/${name}/regression.md`); }
+  else console.log('\nRegressionsprüfung: keine Basis unter docs/t14-daten/basen mit gemeinsamen Welten – nicht geprüft.');
+}
 writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
   name, commit, codeStand, seeds, saisons, kerne, sekunden, primary,
   basis: { configHash: base[0].configHash, zeilen: baseLines.map((x) => x.line), laeufe: base.map((r) => r.run) },

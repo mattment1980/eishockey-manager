@@ -11,7 +11,8 @@
     "check:params": "tsx scripts/check.ts params",
     "check:full": "tsx scripts/check.ts full",
     "kennzahlen": "tsx scripts/kennzahlen.ts",
-    "simlab": "tsx scripts/simlab.ts"
+    "simlab": "tsx scripts/simlab.ts",
+    "regression": "tsx scripts/regression.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

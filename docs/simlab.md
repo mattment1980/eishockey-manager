@@ -329,3 +329,7 @@ Werkzeug für T-14 Schicht 1: Ein Manager-Verein ruft je Spieltag (Sommer: je Ta
 ## Kondition, Frische und Belastung (P-25)
 
 Der Welt-Lauf schreibt zusätzlich `p25.md`: Fitness, Frische und Kondition am Morgen des Spieltags, Verletzte und ihre Wege, Rotation und Bremse nach Wert des Co-Trainers, Geld nach Posten. Die Tabelle „Niederlagenserien“ darin gilt für alle Stände (O-52). Zielwerte stehen wie immer in `data/lab/analyse.ts` (Schlüssel `load…`); Varianten des Messlaufs in `scripts/p25/`.
+
+## Regressionsprüfung (A-89)
+
+`pnpm regression basis <Laufordner> --schicht 4 --welten 2026-2029` friert alle Zielzeilen eines Abschlusslaufs mit dem Wert je Welt ein (`docs/t14-daten/basen/schichtN.csv`). Jeder `pnpm simlab`-Lauf mit gemeinsamen Welten wird am Ende gegen alle Basen verglichen (`regression.md`), gekürzt auf die Saisonzahl der Basis; nachträglich mit `pnpm regression vergleich <Laufordner>`. Verschoben heißt: Ampel schlechter oder Unterschied außerhalb des gepaarten 95-%-Intervalls. Wurde ein Ziel geändert, zählt nur der Wert.
