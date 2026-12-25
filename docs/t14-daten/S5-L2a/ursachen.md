@@ -46,6 +46,8 @@ Schätzung vor dem Test: im Vorschlag hat jeder Stil mindestens einen Gegner, ge
 ## Nachwuchs (O-118)
 Am 1. August kürzt der Verein, sobald im Kaderplan mehr als 5.000 € fehlen – ohne auf sein Konto zu schauen. Beispiel aus dem Testsommer: `c-lin` fehlen 5.683 €, auf dem Konto liegen 243.000 €, der Nachwuchs verliert trotzdem 20.000 €; zwei Wochen später sind 49.000 € übrig. In S5-L2a hätte bei 44 von 88 Kürzungen das Geld über der Untergrenze gereicht.
 
+**Entscheidung Matthias (26.12.2026):** Erst deckt das Konto über der Untergrenze die Lücke, dann spart der Nachwuchs. Auf `k22-ki` gebaut. Hochgerechnet aus S5-L2a entfallen 41 von 88 Kürzungen und 41 von 68 Fällen von Ausbau und Kürzung.
+
 ## 26. Spieler
 Kein Fehler im Markt. Der Kaderplan hat 14 Stürmer, 9 Verteidiger und 2 Torhüter. Hat ein Verein schon einen dritten Torhüter unter Vertrag, füllt er trotzdem alle 25 Plätze: 26, erlaubt sind 27. Nachgestellt im Testsommer: vier von vier Vereinen mit drittem Torhüter enden bei 26. Der Kader der drei Vereine aus dem Lauf passt dazu. Falsch ist die Messzeile.
 
