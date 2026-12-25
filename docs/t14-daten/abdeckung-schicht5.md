@@ -395,3 +395,22 @@ Im Vergleichsstand `k22-aus` fehlen alle Zeilen, die den Kaderplan brauchen (Bud
 **Nicht geprüft:** B-47 (im Lauf wird nie geladen, nur Test), Manager-Verein, Oberfläche, Startwerte anderer Welten, O-112, O-113.
 
 **Vorbereitung:** `check:full` ohne Fehler (943 Tests; Fingerabdruck weicht gewollt ab, Basis nicht gespeichert). Probe 1 Welt × 1 Saison auf dem Laptop ohne Absturz, Dauerprüfungen ohne Befund, alle Berichte da. Tickets nach der Hauptrunde sind in Saison 1 nur gut halb so hoch geplant wie gebucht: Dort gibt es noch keine Dauerkarten, der Plan rechnet schon mit ihnen; Saison 1 zählt nicht mit.
+
+## S5-L2: Wirkungstabelle und Vorbereitung (26.12.2026, `k22-ki`)
+
+**Ziel:** Freigabeentscheidung für K-22 in Schicht 5 vorbereiten: alle Zielzeilen mit genug Fällen, besonders Auf- und Absteiger, Sparstufen, Meister. **Umfang:** 8 Welten (2026–2033) × 12 Saisons, dazu `k22-aus`; Vergleich mit S4-L2 auf denselben Welten. Geändert seit S5-L2a (efcf5521):
+
+| Geändert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Plan bezahlt offene Zusatzstellen | `wantedStaff`, `moneyPlan`, `ensureStaff` | weniger Geld für Spieler, Konto wie geplant | Zusatzpersonal: bezahlt ÷ geplant und Abweichung über 10 %; Konto gegen Finanzplan; Sparstufen |
+| Forderung bleibt am 1. August | `keepsAsking` | Vereinslose finden im August eher einen Verein | Spieler ab Stärke 9 nach einer Saison ohne Verein; Preis Stärke 9 bis 13 |
+| Neue Ausländer nur für offene Lizenzen | `addFreeAgents` | weniger starke Vereinslose | wie oben; Spieler je Stärke, letzte Saison ÷ Saison 3 |
+| Konto deckt Lücke vor dem Nachwuchs | `accountCover`, `aiAcademy` | weniger Kürzungen, etwas kleinere Konten | Vereine mit Ausbau und Kürzung binnen zwei Jahren; Vereine unter der Untergrenze |
+| KI-Sponsoren vor dem Maiplan | `sponsorSummer`, `summerFlow` | Auf- und Absteiger kaufen im Juni mit dem richtigen Budget | Auf- und Absteiger: Spielerbudget im Mai ÷ September; Zuteilungen an Absteiger |
+| Gebote nach dem Maiplan zurückziehen | `reviewOffers` | Absteiger kaufen nicht mehr für die alte Liga | Zurückgezogene Gebote; Zuteilungen; offener Fehlbetrag |
+| Gehaltsverzicht endet in Plan und Abfindung | `waiverEnded` | arme Vereine planen vorsichtiger | Vereine über dem Spielerbudget; Sparstufen |
+| KI-Spielstile neu gemischt (auch in `k22-aus`) | `TACTIC_STYLES` | kein Stil ohne Konter | verschiedene Meister, Siegquote der Favoriten; Siege gegen Erwartung je Stil (Auswertung aus `laeufe`) |
+
+**Neue oder geänderte Ziele (Matthias 25./26.12.2026):** Sparstufen fest statt gegen `k22-aus`, Zeit unter der Untergrenze ≤ 2 Saisons, Rücklage 0,8–1,2, Aussetzer ab Stärke 9 ≤ 20 je Saison. **Ohne Ziel, nur gemessen:** Sanierungsfälle und Vereine tief im Minus (O-120), Torhüter (O-116), Stimmung (O-117).
+
+**Nicht geprüft:** Manager-Verein, Laden von Spielständen (B-47), Oberfläche, KI-Stile in Liga 2 und 3 im Labor, alte Left-Wing-Lock-Kombination eines Managers gegen die neuen Stile, leere Werbeflächen der Aufsteiger, übrige Abfindungen in der Saison nach einem Gehaltsverzicht, O-112, O-113, O-115 (Vereinstreue, danach). `k22-aus` enthält die neuen Spielstile und den richtigen Gehaltsverzicht, ist also nicht ganz der Stand aus S5-L2a.

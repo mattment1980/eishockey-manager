@@ -51,6 +51,8 @@ Am 1. August kürzt der Verein, sobald im Kaderplan mehr als 5.000 € fehlen �
 ## 26. Spieler
 Kein Fehler im Markt. Der Kaderplan hat 14 Stürmer, 9 Verteidiger und 2 Torhüter. Hat ein Verein schon einen dritten Torhüter unter Vertrag, füllt er trotzdem alle 25 Plätze: 26, erlaubt sind 27. Nachgestellt im Testsommer: vier von vier Vereinen mit drittem Torhüter enden bei 26. Der Kader der drei Vereine aus dem Lauf passt dazu. Falsch ist die Messzeile.
 
+**Gebaut (26.12.2026):** Die Messzeile prüft jetzt den Austausch selbst: Stehen der alte Spieler und sein Ersatz am 31. Juli beide unter Vertrag?
+
 ## Absteiger
 - **`c-tue` 2035 (21 Zuteilungen):** Konto −532.000 € unter der Kreditlinie, also Transfersperre; nach dem 28. April keine Unterschrift. Folge der Regel, ein Fall in zehn Saisons.
 - **`c-kau` 2029 (13 Zuteilungen):** zwei Ursachen.
