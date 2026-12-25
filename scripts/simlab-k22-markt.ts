@@ -41,10 +41,12 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
     md.push('### Zielzeilen je Liga', ...table(['Kennzahl', 'Ziel', ...LIGEN, 'Zeile'], labels.map((l) => { const r = own.find((x) => x[1] === l)!, z = [...new Set(own.filter((x) => x[1] === l).map((x) => x[5]))].join(' / '); return [`${l}${r[2] ? ` (${r[2]})` : ''}`, String(z), ...LAB.LV.map((lv) => cell(l, lv)), String(r[7])]; })));
     md.push('### Zielzeilen der ganzen Welt', ...table(['Kennzahl', 'Ziel', 'Wert', 'Zeile'], ziele.filter((r) => r[0] === 'Kader und Markt (Welt)').map((r) => [`${r[1]}${r[2] ? ` (${r[2]})` : ''}`, String(r[5]), goalCell(r), String(r[7])])));
 
+    if (st.key !== LAB.STAGE_REF) md.push('### Sparstufen gegen den Stand ohne K-22', ...table(['Kennzahl', 'Liga', 'Unterschied (Pkt)', 'Ziel', 'Urteil', 'Zeile'], LAB.stageRows(st.runs, stands.find((x) => x.key === LAB.STAGE_REF)?.runs).map((r) => [String(r[1]), String(r[3]), n1(typeof r[4] === 'number' ? r[4] : NaN), String(r[5]), String(r[6]), String(r[7])])));
+
     const perWorldRows = LAB.T.filter((t) => LAB.PER_WORLD.includes(t.key)), one = st.runs.map((r) => LAB.LV.map((lv) => ({ ...LAB.moneyValues([r], lv), ...LAB.squadValues([r], lv) }) as Record<string, number>));
     const worldLines = perWorldRows.flatMap((t) => LAB.LV.filter((lv) => !t.only || t.only.includes(lv)).map((lv) => [t.label, `Liga ${lv}`, ...one.map((w) => n1(w[lv - 1][t.key] ?? NaN, 2))]));
     md.push('### Verlaufszeilen je Welt', ...table(['Kennzahl', 'Liga', ...st.runs.map((_, i) => `Welt ${i + 1}`)], [...worldLines, ['Preisabstand der Spielergruppen (A18 c)', 'alle', ...st.runs.map((r) => n1(LAB.groupDrift([r]), 2))],
-      ...['7–8', '9–10', '11–12', 'ab 13'].map((k) => [`Spieler der Stärke ${k}: letzte ÷ erste Saison (K4)`, 'alle', ...st.runs.map((r) => n1((r.data.at(-1)?.squads?.world.bands[k] ?? NaN) / (r.data[0]?.squads?.world.bands[k] ?? NaN), 2))])]));
+      ...['7–8', '9–10', '11–12', 'ab 13'].map((k) => [`Spieler der Stärke ${k}: letzte Saison ÷ Saison 3 (K4)`, 'alle', ...st.runs.map((r) => n1(LAB.stockChange(r, 'bands', k), 2))])]));
 
     md.push('### Kader (ohne Ziel)', ...table(['', ...LIGEN], [
       ['A12 Stürmer / Verteidiger / Torhüter', ...each((r) => (['F', 'D', 'G'] as const).map((g) => n1(mean(r.filter((x) => x.squad).map((x) => x.squad![g])))).join(' / '))],

@@ -225,7 +225,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmRichBalance: quantile(rich.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),
     kmLiga: mean(seasons.map((x) => (100 * x.reduce((t, r) => t + r.end - r.start, 0)) / Math.max(1, x.reduce((t, r) => t + r.revenue, 0)))),
     kmLower: share(rows.filter((r) => r.lower !== null), (r) => r.end < r.lower!),
-    kmIdle: share(idle, (x) => x),
+    kmMinus: share(rows, (r) => r.end < 0), kmIdle: share(idle, (x) => x),
     kmBudgetGap: mean(seasons.map((x) => ratio(x, (r) => r.budget))), kmSalaryGap: mean(seasons.map((x) => ratio(x, (r) => r.salaries))),
     kmBudgetTrend: trend((r) => r.budget), kmSalaryTrend: trend((r) => r.salaries),
     kmScissors: mean(seasons.map((x) => { const { rich: a, poor: b } = richAndMiddle(x); return a.reduce((t, r) => t + r.revenue, 0) / Math.max(1, b.reduce((t, r) => t + r.revenue, 0)); })),
@@ -235,7 +235,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   const n = {
     kmUseJul: have((r) => r.useJul), kmUseSep: have((r) => r.useSep), kmRichUse: have((r) => r.useSep, rich), kmOverSep: have((r) => r.useSep), kmOverEnd: have((r) => r.frameEnd), kmLowered: have((r) => r.lowered),
     kmStrGap: have((r) => r.strGap), kmStrLow: have((r) => r.strGap), kmPlanMed: planGap.length, kmPlanLow: planGap.length, kmSurplus: rows.length, kmBalance: rows.length, kmRichSurplus: rich.length, kmRichBalance: rich.length,
-    kmLower: have((r) => r.lower), kmIdle: idle.length,
+    kmLower: have((r) => r.lower), kmIdle: idle.length, kmMinus: rows.length,
   };
   return { v, n };
 }

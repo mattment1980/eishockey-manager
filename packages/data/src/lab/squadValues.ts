@@ -111,7 +111,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksDownPay: share(down.filter((r) => r.may), (r) => r.may!.signed <= r.may!.players), ksDownSlots: mean(down.map((r) => r.sep!.slots)), ksDownAuto: down.length ? downAuto / down.length : NaN, ksDownStage: share(down, (r) => r.months.ge2 > 0),
     ksThreat: conv('low') / (conv('rest') || NaN),
     ksGoalDown: share(promised, (r) => r.final! < r.announced!), ksTrust: mean(trust.map((r) => r.trust)), ksTrustBig: share(trust, (r) => r.trust >= 6),
-    ksOver: share(planned, (d) => d.over! > 1.001), ksOver25: share(signed, (d) => d.ratio > 1.25), ksOver100: share(signed, (d) => d.ratio > 2), ksTopDeal: topDeal.length ? Math.max(...topDeal) : NaN,
+    ksOver: share(planned, (d) => d.over! > 1.001), ksOver25: share(signed, (d) => d.ratio > 1.25), ksOver100: share(signed, (d) => d.ratio > 2), ksTopShare: share(topDeal, (x) => x > 20), ksTopDeal: topDeal.length ? Math.max(...topDeal) : NaN,
     ksRequests: pct(sum(joined, (x) => x.c.requests), sum(joined, (x) => x.m.revenue)),
     ksMoveDown: move(down), ksMoveUp: move(up),
     ksDynasty: sum(rows, (r) => r.dynasty) / seasons.length, ksChamps: mean(windows),
@@ -122,7 +122,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   const n: Record<string, number> = {
     ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksWeak: rows.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
     ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
-    ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: strong.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
+    ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: strong.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
   };
   return { v, n };
 }
@@ -130,6 +130,30 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
 /** Bestand nach Position, Herkunft, Alter (N5) */
 export const STOCK = ['Stürmer', 'Verteidiger', 'Torhüter', 'Deutsche', 'Ausländer', 'bis 23', '24–30', 'ab 31'];
 type Out = (string | number | null)[];
+/** K4: Bestand der letzten Saison gegen Saison 3 – davor läuft der Übergang aus der Startwelt */
+export function stockChange(r: Run, f: 'bands' | 'stock', k: string): number {
+  const a = r.data[2]?.squads?.world[f][k], b = r.data.at(-1)?.squads?.world[f][k];
+  return a && b && r.data.length > 3 ? b / a : NaN;
+}
+
+/** Vergleichsstand vor K-22 (`presets.ts`) */
+export const STAGE_REF = 'k22-aus';
+/** Vereinsmonate in Sparstufe `from` oder höher, in % */
+export function stageShare(runs: Run[], lv: number, from: 1 | 2): number {
+  const m = runs.flatMap(counted).flatMap((s) => squadRows(s, lv)).map((r) => r.months);
+  return pct(sum(m, (x) => (from === 1 ? x.ge1 : x.ge2)), sum(m, (x) => x.n));
+}
+/**
+ * Sparstufen gegen den Stand ohne K-22 auf denselben Welten (Prüfbericht 3 Fund 2): Stufe 1 oder höher höchstens 5 Punkte mehr (K33 c, E13),
+ * Stufe 2 oder höher nicht mehr (K13). Ohne Vergleichsstand kein Urteil.
+ */
+export function stageRows(runs: Run[], ref?: Run[]): Out[] {
+  if (!runs.some((r) => r.data.some((s) => s.squads))) return [];
+  return ([[1, 5, 'K33 c, E13'], [2, 0, 'K13']] as const).flatMap(([from, hi, note]) => [1, 2, 3].map((lv): Out => {
+    const own = stageShare(runs, lv, from), old = ref ? stageShare(ref, lv, from) : NaN, d = own - old, n = (x: number) => (Number.isFinite(x) ? x.toFixed(0) : '–');
+    return ['Kader und Markt', `Vereinsmonate in Sparstufe ${from} oder höher: mehr als ohne K-22`, 'Pkt', `Liga ${lv}`, Number.isFinite(d) ? d : null, `höchstens ${hi}`, judge(d, -Infinity, hi, 2), `${note}; ${n(own)} % gegen ${n(old)} %`, null, null];
+  }));
+}
 /** Zeilen für die ganze Welt; `exact` = feste Regel, jeder Verstoß ist rot */
 export function squadWorldRows(runs: Run[]): Out[] {
   const all = runs.flatMap((r) => r.data), seasons = runs.flatMap(counted).filter((s) => s.squads);
@@ -144,10 +168,9 @@ export function squadWorldRows(runs: Run[]): Out[] {
   /** feste Regel: `n` Verstöße unter `checked` geprüften Fällen; ohne geprüfte Fälle kein Urteil */
   const exact = (label: string, n: number, checked: number, note = '') => out.push([G, label, 'Fälle', 'alle Ligen', checked ? n : null, '0 Verstöße', !checked ? 'keine Daten' : n ? 'rot' : 'grün', note, checked, null]);
   const worldsAll = all.flatMap((s) => (s.squads ? [s.squads.world] : [])), broken = mergeTally(worldsAll.map((w) => w.ruleBreaks)), rowsAll = all.flatMap((s) => s.squads?.clubs ?? []);
-  /** Bestand: letzte ÷ erste Saison, je Welt */
-  const stock = (f: 'bands' | 'stock', k: string) => runs.flatMap((r) => { const a = r.data[0]?.squads?.world[f][k], b = r.data.at(-1)?.squads?.world[f][k]; return a && b && r.data.length > 1 ? [b / a] : []; });
-  for (const k of ['7–8', '9–10', '11–12', 'ab 13']) { const x = stock('bands', k); band(`Spieler der Stärke ${k}: letzte ÷ erste Saison`, '', mean(x), 0.9, 1.1, 'K4', { worlds: x }); }
-  for (const k of STOCK) free(`Spieler, ${k}: letzte ÷ erste Saison`, '', mean(stock('stock', k)), 'K4, N5');
+  const stock = (f: 'bands' | 'stock', k: string) => runs.map((r) => stockChange(r, f, k)).filter(Number.isFinite);
+  for (const k of ['7–8', '9–10', '11–12', 'ab 13']) { const x = stock('bands', k); band(`Spieler der Stärke ${k}: letzte Saison ÷ Saison 3`, '', mean(x), 0.9, 1.1, 'K4', { worlds: x }); }
+  for (const k of STOCK) free(`Spieler, ${k}: letzte Saison ÷ Saison 3`, '', mean(stock('stock', k)), 'K4, N5');
   band('Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer', '', mean(seasons.map((s) => s.moves.filter(([f, t, q, age]) => t > f && q >= 12.5 && age < 30).length)), 0, 1, 'A27, E9');
   const exp = W.map((w) => w.expired).filter((x) => x[1]);
   band('Gebote, die am 1. August verfallen', '%', pct(sum(exp, (x) => x[0]), sum(exp, (x) => x[1])), 0, 5, 'K31 b', { n: sum(exp, (x) => x[1]) });

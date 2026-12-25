@@ -131,9 +131,9 @@ describe('Zielwerte', () => {
     }
   });
 
-  it('Jahresüberschuss ist Zielkennzahl mit etwa 2 % im Mittel; klare Siege und Ein-Tor-Spiele sind erfasst', () => {
+  it('Jahresüberschuss ist Zielkennzahl mit 0 bis 2 % (L61); klare Siege und Ein-Tor-Spiele sind erfasst', () => {
     const r = TARGETS.find((t) => t.key === 'result')!;
-    expect([r.lo, r.hi]).toEqual([1, 3]);
+    expect([r.lo, r.hi]).toEqual([0, 2]);
     expect(TARGETS.some((t) => t.key === 'big')).toBe(true);
     expect(TARGETS.some((t) => t.key === 'one')).toBe(true);
     expect(TARGETS.find((t) => t.key === 'loss')!.hi).toBe(50);

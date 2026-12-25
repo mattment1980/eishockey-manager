@@ -175,7 +175,11 @@ if (welten < 8) console.log(`\nHinweis: Mit ${welten} Welt(en) sind die Interval
 const html = writeReport(name, 'Welt-Lauf', md, { commit, summary: `${welten} Welten × ${saisons} Saisons${cal ? ', gewürfelt' : ''}${varianten.length ? ` · ${varianten.map((v) => v.key).join(', ')}` : ''}` });
 // Tabellen wie im früheren Langzeit-Test und Rohdaten je Welt (für `betrieb-report.ts`, `stadion-report.ts`)
 const s1 = LAB.stufe1(base.map((r) => r.run));
-writeFileSync(join(outDir, 'ziele.csv'), LAB.csv(s1.ziele));
+// Schicht 5: Sparstufen gegen den Stand ohne K-22 – nur mit der Variante „k22-aus“ im selben Lauf
+const refAt = varianten.findIndex((v) => v.key === LAB.STAGE_REF);
+const stageRows = LAB.stageRows(base.map((r) => r.run), refAt < 0 ? undefined : results.slice(welten * (refAt + 1), welten * (refAt + 2)).map((r) => r.run));
+writeFileSync(join(outDir, 'ziele.csv'), LAB.csv([...s1.ziele, ...stageRows]));
+for (const r of stageRows) console.log(`  ${r[1]} · ${r[3]}: ${r[6]} (${r[7]})`);
 writeFileSync(join(outDir, 'verlauf.csv'), LAB.csv(s1.verlauf));
 writeFileSync(join(outDir, 'sommer.csv'), LAB.csv(s1.sommer));
 mkdirSync(join(outDir, 'laeufe'), { recursive: true });

@@ -191,6 +191,10 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     const edit = (r: Row, i: number): Row => (r.id === A ? { ...r, sep: { ...r.sep!, players: i === 2 ? 1_000_000 : 100_000_000 } } : { ...r, sep: { ...r.sep!, players: 1e9 } });
     const deals = (i: number) => (i === 1 ? Array.from({ length: 20 }, () => deal({ season: S + 2, sal: 600_000 })) : []);
     expect(LAB.squadValues([runsOf(4, { edit, deals })], 1).ksTopDeal).toBeCloseTo(60, 5);
+    // Prüfbericht 3 Fund 4: das Urteil hängt am Anteil über 20 %, der größte Fall wird nur gemeldet
+    const mixed = (i: number) => (i === 1 ? Array.from({ length: 200 }, (_, k) => deal({ season: S + 2, sal: k ? 100_000 : 600_000 })) : []);
+    expect(LAB.squadValues([runsOf(4, { edit, deals: mixed })], 1)).toMatchObject({ ksTopShare: 0.5, ksTopDeal: 60 });
+    expect(LAB.T.find((t) => t.key === 'ksTopDeal')!.free).toBe(true);
     // ein Vertrag für eine Saison nach dem Lauf hat kein Budget
     expect(LAB.squadValues([runsOf(3, { edit, deals: () => [deal({ season: S + 9, sal: 9e9 })] })], 1).ksTopDeal).toBeNaN();
   });
@@ -336,9 +340,11 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
   });
 
   it('S5-L1: Trainingslager, Strafen, Prämien und Abfindungen je Liga vom Umsatz', () => {
-    const v = LAB.moneyMeasures([runsOf(1, { money: () => ids.map((id) => money(id, { revenue: 1000, ist: { ...empty, bonus: -10, fees: -4 }, extra: { camp: -5, fines: -2, act: 40 }, exp: { po: 90, act: 60 }, src: { playoffs: 100 } })) })], 1).v;
+    const v = LAB.moneyMeasures([runsOf(1, { money: () => ids.map((id) => money(id, { revenue: 1000, ist: { ...empty, bonus: -10, fees: -4 }, end: -1, extra: { camp: -5, fines: -2, act: 40, season: 20 }, exp: { po: 90, act: 60, season: 25 }, src: { playoffs: 100 } })) })], 1).v;
     // L65, L66: geplant ÷ gebucht
     expect([v.kmPoPlan, v.kmActPlan]).toEqual([0.9, 1.5]);
+    // L68: Rücklage ÷ bezahlt, bezahlt vom Umsatz; Konto im Minus
+    expect([v.kmSeasonPlan, v.kmSeason, v.kmMinus]).toEqual([1.25, 2, 100]);
     expect([v.kmBonus, v.kmFees, v.kmCamp, v.kmFines].map((x) => Math.round(x * 100) / 100)).toEqual([1, 0.4, 0.5, 0.2]);
   });
 
@@ -403,8 +409,21 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect([long(0), long(99_999_999)]).toEqual([0, 1]);
   });
 
+  it('Prüfbericht 3 Fund 2: Sparstufen gegen den Stand ohne K-22, ohne Vergleichsstand kein Urteil', () => {
+    const runs = (ge1: number, ge2: number) => [runsOf(3, { edit: (r) => ({ ...r, months: { n: 100, ge1, ge2 } }) })];
+    const row = (own: LAB.Run[], ref: LAB.Run[] | undefined, from: number) => LAB.stageRows(own, ref).find((r) => String(r[1]).includes(`Sparstufe ${from} `) && r[3] === 'Liga 1')!;
+    expect(row(runs(25, 3), runs(20, 3), 1).slice(4, 7)).toEqual([5, 'höchstens 5', 'grün']);
+    expect(row(runs(28, 3), runs(1, 0), 1).slice(4, 7)).toEqual([27, 'höchstens 5', 'rot']);
+    expect(row(runs(20, 6), runs(20, 3), 2)[6]).toBe('rot');
+    expect(row(runs(20, 1), runs(20, 3), 2)[6]).toBe('grün');
+    expect(row(runs(20, 1), undefined, 1)[6]).toBe('keine Daten');
+    expect(LAB.stageRows(runs(1, 1))).toHaveLength(6);
+  });
+
   it('Entscheidung 3 und Fallzahl: Mittel im Band reicht nicht, wenn die Welten auseinanderliegen; unter 20 Fällen keine Ampel', () => {
-    const run = (last: number) => runsOf(3, { world: (i) => ({ bands: { '9–10': i === 2 ? last : 100 } }) });
+    // Gemessen wird gegen Saison 3: der Übergang aus der Startwelt (40 → 100) zählt nicht
+    const run = (last: number) => runsOf(4, { world: (i) => ({ bands: { '9–10': i === 3 ? last : i === 2 ? 100 : 40 } }) });
+    expect(LAB.stockChange(runsOf(3, { world: () => ({ bands: { '9–10': 100 } }) }), 'bands', '9–10')).toBeNaN();
     expect(world([run(160), run(60), run(80)], 'Spieler der Stärke 9–10').slice(4, 10)).toMatchObject([1, '0.9 bis 1.1', 'gelb', 'K4', null, 1.6]);
     expect(world([run(105), run(100), run(95), run(80)], 'Spieler der Stärke 9–10')[6]).toBe('grün');
     expect(LAB.judge(50, 0, 100, 1, { n: 19 })).toBe('zu wenige Fälle');
