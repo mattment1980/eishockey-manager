@@ -4,6 +4,14 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 26.12.2026 **K-22: Punkte aus S5-L2a** (Matthias, Zweig `k22-ki`, Spieländerung, nicht online; Ursachen und Zahlen: `docs/t14-daten/S5-L2a/ursachen.md`):
+  - Personal: Der Finanzplan bezahlt offene Zusatzstellen, die der Saisonwechsel besetzt (`wantedStaff`, eine Liste für beide); mit Konto im Minus plant der Verein ohne sie (L69)
+  - Markt: Eine gesenkte Forderung bleibt über den 1. August (`keepsAsking`, L3); neue starke Ausländer nur für Lizenzen, die vereinslose Ausländer nicht füllen (L4)
+  - Nachwuchs: Eine Lücke im Plan deckt zuerst das Konto über der Untergrenze (`accountCover`), dann erst wird gekürzt (L54, O-118)
+  - Auf- und Absteiger: Die KI schließt ihre Sponsorenverträge vor dem Maiplan ab und zieht danach Gebote zurück, die nicht mehr passen (`reviewOffers`, L28)
+  - B-48, B-49 Gehaltsverzicht: Planung und Abfindung rechnen ab der nächsten Saison mit dem vollen Gehalt (`waiverEnded`)
+  - KI-Spielstile neu gemischt (O-114), Labortest 31 × 3.000 Spiele: größte Abweichung im Mittel 4,7 → 2,0 Punkte. Die Taktiken selbst sind unverändert
+  - Labor: Sparstufen gegen feste Höchstwerte, Rücklage nur für Vereine mit Rücklage (0,8–1,2), Aufsteiger halten die Klasse auch beim Durchmarsch, Rückkehr nach Aufhebung nur für die folgende Saison ein Verstoß, Austausch nach Personen statt Kopfzahl; neu: Dauer unter der Untergrenze, Spieler ab Stärke 9 nach einer Saison ohne Verein, zurückgezogene Gebote, Sanierungsfälle
 - 25.12.2026 **K-22: Test-Check, Variante C** (Matthias, Prüfbericht 5, Zweig `k22-ki`, nicht online, nicht simuliert):
   - B-46 Austausch: Steigt ein Verein beim Nachbessern um den Ersatzmann aus, ist der Austausch wieder offen (`dropSwap` in `planRound` und `finalBids`), er sucht neu. Vorher blieb der alte Vertrag stehen, im Testsommer 26 Spieler auf 25 Plätzen
   - B-47 Personal: Das Laden eines Spielstands besetzt keine Zusatzstellen mehr neu (`ensureStaff(world, false)`), das geschieht nur im Sommer
