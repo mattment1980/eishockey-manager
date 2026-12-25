@@ -909,6 +909,16 @@ Entscheidungen:
 
 ## Schicht 6 – Wirtschaft (geplant)
 
+**Wird nach K-22 neu aufgesetzt** (Matthias 25.12.2026). K-22 ersetzt große Teile der Wirtschaftslogik der KI; die Fragen, Kennzahlen und Stellschrauben unten sind Stand vor K-22 und gelten nur noch als Ausgangspunkt.
+
+- **Vor Schicht 6: vollständige Code-Analyse** aller für die Wirtschaft relevanten Stellen (Einnahmen, Kosten, Plan und Überschuss-Töpfe der KI, Bauen, Zuschauer und Ticketpreise, Lizenz, Eskalation, Sanierung und Insolvenz, P-23). Ergebnis je Stellschraube: wirkt / ohne Wirkung mit K-22 / neu; dazu Wirkungstabelle (Wert → Stelle → Folge → Kennzahl) und Geldfluss (wo Geld entsteht oder verschwindet). Erst danach die Abdeckungsliste, DEL-Bänder und Gegenprüfung wie in Schicht 5.
+- **Erster Befund am Code (`k22-ki`, nur die Schaltstellen gelesen):**
+  - *Entfällt mit K-22:* Einmalgeld (`lead.oneOff`), Winter-Aufstockung (`businessSurplus`), Sponsorenerfolg über `MARKET_VALUE.SUCCESS` (ersetzt durch `GOAL_STEP`/`GOAL_MAX`), alte Baulogik der KI für Halle und Geschäftsstelle (`venueAi`) und für P-23 (`groundsAi`); gebaut wird aus den Überschuss-Töpfen (`SURPLUS_SHARE`).
+  - *Neu und wirtschaftlich wirksam, in Schicht 5 nur gemessen:* Überschuss-Töpfe, Sponsorenspreizung 0,5, Mäzen nach Bedarf, Reserve aus dem Stresstest, `ONE_OFF_YEARS`, `BUILD_RATE`, Dynastie.
+  - *Unverändert:* Zuschauer und Ticketpreise (nur die Planung rechnet anders), Kosten, Lizenz und Strafen, Eskalation (`HYSTERESIS`), Sanierung und Insolvenz, Preise, Unterhalt und Erwartung von P-23 (`grounds.ts`).
+- **P-23 und T-15 neu denken:** Was die Vereine bauen, hängt jetzt am Prestige-Topf; für den Vergleich mit gegen ohne P-23 klären, welcher Schalter was abschaltet.
+- **Was Schicht 5 schon misst** (Überschuss, Verlust, Minus, Krisen am Geld, Spreizung, Finanzplan; Abdeckungsliste Schicht 5 A47, K12, K13, K18, K23, A7), wird in Schicht 6 nur nachgeprüft (Regressionsprüfung) und hier eingestellt; die Stellschrauben dafür sind Schicht 6 vorbehalten (Abdeckungsliste Schicht 5, Abschnitt D).
+
 **Pflicht am Ende dieser Schicht:** Schalter der Schicht 3 abbauen (A-78, E3.68, Matthias 22.12.2026).
 
 ### 1 Fragen
