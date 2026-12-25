@@ -6,7 +6,7 @@ export {
 } from './scouting.ts';
 export { businessManager, sponsorManager, sponsorWork } from './sponsorPeople.ts';
 export {
-  ROLE_MAIN, STAFF_ROLE_LABEL, aiMoneyTight, CORE_STAFF_ROLES, askingSalary, expiringStaff, extendStaff, extendStaffContracts, hireStaff,
+  ROLE_MAIN, STAFF_ROLE_LABEL, aiMoneyTight, CORE_STAFF_ROLES, askingSalary, expiringStaff, extendStaff, droppableStaff, extendStaffContracts, hireStaff,
   recentCoachChanges, releaseStaff, setStaffLeave, severance, staffDemand, staffLevel, staffQualityFor, staffSalary,
 } from './staff.ts';
 export { type PsycheSeen, coupleToPsyche, neutralPsyche, psycheView, rollPsyche } from './psyche.ts';

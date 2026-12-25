@@ -157,6 +157,8 @@ export const ClubPlanSchema = z.object({
   invest: PlanInvestSchema.optional(),
   /** am 1. August im Nachwuchs gespart (€ je Saison), weil im Plan Geld fehlte (K-22 L54) */
   youthCut: z.number().optional(),
+  /** Gehälter der Zusatzstellen, die der Verein zum Saisonwechsel nicht verlängert, weil sein Geld sonst nicht reicht (K-22 L69); fehlt = er verlängert alle */
+  staffCut: z.number().optional(),
 });
 export type ClubPlan = z.infer<typeof ClubPlanSchema>;
 

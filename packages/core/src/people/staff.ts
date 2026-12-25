@@ -3,7 +3,7 @@ import { INPUT_MSG, type Refused, isInt, isNum, refuseInput } from '../base/inde
 import { summerOf, setSummer } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from '../base/index.ts';
-import { staffOfClub, contractedTo } from '../base/index.ts';
+import { clubOf, staffOfClub, contractedTo } from '../base/index.ts';
 import { bookExpense } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtNum } from '../base/index.ts';
@@ -163,16 +163,29 @@ export function aiMoneyTight(world: World, club: Club): boolean {
   if (club.controller.type !== 'ai') return false;
   // K-22 L17: Der Plan der kommenden Saison sagt, ob Geld für zusätzliches Personal da ist
   if (k22Plan() && club.plan) {
-    // Verzichten kann er nur auf auslaufende Verträge: Deckt der Plan nicht mehr als die weiterlaufenden, werden sie nicht verlängert
-    const extra = staffOfClub(world, club.id).filter((s) => !CORE_STAFF_ROLES.includes(s.role));
-    const stays = extra.filter((s) => s.contract!.untilSeason > world.season), planned = club.plan.money.staffExtra;
-    const dropped = club.plan.season > world.season && stays.length < extra.length && planned <= stays.reduce((t, s) => t + s.contract!.salary, 0) + 1;
-    return planned === 0 || dropped || club.finances.balance < 0;
+    return club.plan.money.staffExtra === 0 || !!club.plan.staffCut || club.finances.balance < 0;
   }
   // Gehalt mit Anteil (K-18 Stufe 2): abgegebene halb, aufgenommene Förderspieler halb
   const players = world.players.reduce((t, p) => t + (p.loan && p.contract ? Math.round(p.contract.salary * loanSalaryShare(p, club.id)) + (contractedTo(p, club.id) ? contractCost(p.contract) - p.contract.salary : 0) : contractedTo(p, club.id) ? contractCost(p.contract!) : 0), 0);
   const staff = world.staff.reduce((t, s) => t + (contractedTo(s, club.id) ? s.contract.salary : 0), 0);
   return players + staff > club.finances.salaryBudget || club.finances.balance < 0;
+}
+
+/** Rollen, auf die ein KI-Verein bei knappem Geld ganz verzichtet; Co-Trainer, Scout und Psychologe behält er (L69) */
+const SPARE_ROLES: StaffRole[] = ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager'];
+
+/**
+ * Wen ein KI-Verein zum Beginn von `season` nicht verlängert, wenn sein Geld nicht reicht: auslaufende Verträge der `SPARE_ROLES` und zweite Besetzungen
+ * (die günstigere Person je Rolle bleibt). Einzige Stelle für Finanzplan und Saisonwechsel (L69). Beim Manager niemand: Dort entscheidet er selbst.
+ */
+export function droppableStaff(world: World, clubId: string, season: number): Staff[] {
+  if (clubOf(world, clubId)?.controller.type !== 'ai') return [];
+  const seen = new Set<StaffRole>();
+  return [...staffOfClub(world, clubId)].sort((a, b) => a.contract!.salary - b.contract!.salary).filter((s) => {
+    const extra = !CORE_STAFF_ROLES.includes(s.role) && (seen.has(s.role) || SPARE_ROLES.includes(s.role));
+    seen.add(s.role);
+    return extra && s.contract!.untilSeason < season;
+  });
 }
 
 /**
@@ -184,16 +197,7 @@ export function extendStaffContracts(world: World, nextSeason: number): World {
   const leave = new Set(world.clubs.flatMap((c) => c.summer?.staffLeave ?? []));
   // P-08: bei knapper Kasse gehen Zusatzstellen und zweite Besetzungen (die günstigere Person je Rolle bleibt)
   const tight = new Set(world.clubs.filter((c) => aiMoneyTight(world, c)).map((c) => c.id));
-  const dropAi = new Set<string>();
-  for (const id of tight) {
-    const mine = world.staff.filter((s) => contractedTo(s, id)).sort((a, b) => a.contract!.salary - b.contract!.salary);
-    const seen = new Set<StaffRole>();
-    for (const s of mine) {
-      const extra = !CORE_STAFF_ROLES.includes(s.role) && (seen.has(s.role) || ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager'].includes(s.role));
-      seen.add(s.role);
-      if (extra && s.contract!.untilSeason < nextSeason) dropAi.add(s.id);
-    }
-  }
+  const dropAi = new Set([...tight].flatMap((id) => droppableStaff(world, id, nextSeason).map((s) => s.id)));
   const humanIds = new Set(world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id));
   let w = world;
   const notes: string[] = [];

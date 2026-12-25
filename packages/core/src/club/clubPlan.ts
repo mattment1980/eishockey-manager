@@ -17,6 +17,7 @@ import { feesOf } from './endContract.ts';
 import { maxSquad, squadPlanner } from './squadPlan.ts';
 import { seasonPriceStep } from './stadiumPricing.ts';
 import { coverGap, moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
+import { droppableStaff } from '../people/index.ts';
 import { type Goal, bidderOf, boardGoal, goalRanks, leagueStrengths, patronGrant, planStrength, prePlanning, slotCost, strengthForGoal } from '../lead/index.ts';
 
 /** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt), samt Folgen für die Sponsorenverträge der Auf- und Absteiger; sonst unverändert */
@@ -94,17 +95,16 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   const max = k22Income() ? patronGrant(world, club) : 0;
   let backer = 0;
   const draft = (goal: Goal, strength: number, save = false, dropStaff = false): Draft => {
-    const m0 = moneyPlan(world, club, goal, { balance, open, next, ...(max > 0 ? { backer } : {}) });
-    const m = dropStaff ? { ...m0, players: m0.players + m0.staffOpen, money: { ...m0.money, staffExtra: m0.money.staffExtra - m0.staffOpen } } : m0;
+    const m = moneyPlan(world, club, goal, { balance, open, next, dropStaff, ...(max > 0 ? { backer } : {}) });
     return { goal, strength, m, dropStaff, ...squad({ strength, save, severance: Math.max(0, balance - open - m.money.reserve) }) };
   };
   const at = (g: Goal, save = false, drop = false, buffer = 0) => draft(g, strengthForGoal(S, g) + buffer, save, drop);
   const fits = (d: Draft, w: 'from' | 'mid') => slotCost(d.slots, w) + d.extra <= d.m.players;
-  // Personal streichen geht nur für die kommende Saison, laufende Verträge binden
-  const mayDrop = season > world0.season;
+  // Personal streichen geht nur für die kommende Saison und nur, wen der Saisonwechsel dann auch gehen lässt (L69)
+  const mayDrop = season > world0.season && droppableStaff(world, clubId, season).length > 0;
   const gap = (x: Draft) => slotCost(x.slots, 'from') + x.extra - x.m.players;
-  /** Entwürfe für ein Ziel: ohne Abstriche, sparsam, dazu ohne auslaufendes Zusatzpersonal */
-  const drafts = (g: Goal) => [() => at(g), () => at(g, true), () => at(g, true, mayDrop)];
+  /** Entwürfe für ein Ziel: ohne Abstriche, sparsam, dazu ohne streichbares Zusatzpersonal */
+  const drafts = (g: Goal) => [() => at(g), () => at(g, true), ...(mayDrop ? [() => at(g, true, true)] : [])];
   // Mäzen (L31): Er springt ein, wenn das Ziel ohne ihn um zwei oder mehr Stufen oder auf Klassenerhalt fiele, und zahlt bis eine Stufe unter dem Wunschziel –
   // reicht sein Höchstbetrag nicht, für so viele Stufen, wie es geht. Überteuerte Verträge zahlt er nicht mit: Jeder Spieler zählt höchstens mit dem „bis“
   // seines Platzes, Spieler über den Plan hinaus gar nicht (L24).
@@ -173,6 +173,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
     season, phase, date: world.date, wish, goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,
     frame: Math.round(d.m.players * (1 + d.m.perks) + d.m.money.staffCore + d.m.money.staffExtra),
     slots: d.slots, swaps: phase === 2 ? d.out.map((p) => ({ out: p.id, in: null })) : [], severance: 0, spare: Math.round(d.m.players - d.extra - slotCost(d.slots, 'mid')),
+    ...(d.m.staffCut ? { staffCut: d.m.staffCut } : {}),
   };
 }
 
@@ -194,7 +195,9 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
     const announced = old?.announced ?? (announce ? plan.goal : undefined);
     const swaps = [...running, ...plan.swaps.filter((s) => !running.some((r) => r.out === s.out))];
     const invest = old?.invest;
-    let full: ClubPlan = { ...plan, swaps, severance: feesOf(world, swaps), ...(invest ? { invest } : {}), ...(old?.youthCut ? { youthCut: old.youthCut } : {}), ...(announced ? { announced } : {}) };
+    let full: ClubPlan = { ...plan, swaps, severance: feesOf(world, swaps), ...(invest ? { invest } : {}), ...(old?.youthCut ? { youthCut: old.youthCut } : {}),
+      // Beim Saisonwechsel gestrichene Stellen bleiben die ganze Saison unbesetzt
+      ...(old?.staffCut && season === world.season ? { staffCut: old.staffCut } : {}), ...(announced ? { announced } : {}) };
     // Maximum aus dem Geld (L45): im Oktober mit dem Kaderanteil, ab August mit allem, was da ist; nach der Saison teilt erst `spendSurplus` auf
     if (c.controller.type === 'ai' && !(c.lead?.stage ?? 0) && full.spare > 0 && (phase !== 2 || invest)) {
       full = liftPlan(world, c.id, full, full.players - full.spare * (1 - (phase === 1 ? squadShare(c, full) : 1)));
