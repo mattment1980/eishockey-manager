@@ -109,6 +109,11 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
       },
     };
   };
+  /** Höchstbetrag (Gehalt und anteilige Ablöse) für einen Spieler auf einem offenen Platz: das „bis“ des Platzes oder mehr, wenn er so viel mehr bringt */
+  const limitFor = (slot: PlanSlot, room: number, value: ReturnType<typeof valuer>) => (p: Player, seen: number): number => {
+    const bis = isImportDE(p) ? Math.max(slot.to, topPrice(now(), slot.q, slotGroup(slot.line), true)) : slot.to;
+    return Math.min(room, bis >= room ? bis : Math.max(bis, value.bid(p, seen)));
+  };
   /** Höchstgebot für ein laufendes Angebot auf seinen Platz (L47): mindestens das „bis“ des Platzes, höchstens das Geld, das dafür frei ist */
   const ceiling = (o: Offer, s: Stand, slot: PlanSlot): number => {
     const w = now(), p = playerIndex(w).get(o.playerId)!, g = group(p.position), q = overall(p) / 10, imp = isImportDE(p);
@@ -117,7 +122,7 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
     // Eine Final- oder Meisterprämie ist Teil des Preises (L62)
     return Math.min(room, bis >= room ? room : Math.max(bis, valuer(s, slot, candidates(s, g), room).bid(p, aiPerceived(w, clubId, p))) - bonusCost(w, clubId, o.terms.bonus));
   };
-  return { club, plan, gd, inSeason, rules, maxContract, capped, bidder, failed, candidates, valuer, ceiling };
+  return { club, plan, gd, inSeason, rules, maxContract, capped, bidder, failed, candidates, valuer, limitFor, ceiling };
 }
 
 /** Wer beim Ersatzmann aussteigt, sucht für den Austausch sofort neu; sonst hielte er den Platz für frei und hätte am Ende beide (L30) */
@@ -161,9 +166,41 @@ export function finalBids(world: World, playerIds: string[]): World {
   return w;
 }
 
+/**
+ * Neuer Kaderplan nach der Saisonbilanz (L28): Die KI zieht laufende Gebote zurück, für die sie keinen offenen Platz mehr hat oder die mehr kosten, als sie
+ * heute für den Platz bieten würde – sonst kauft ein Absteiger noch für die alte Liga ein. Das teuerste zuerst, damit das Geld für die übrigen reicht; in
+ * der letzten Runde steigt sie aus.
+ */
+export function reviewOffers(world: World, forSeason: number): World {
+  let w = world;
+  for (const c of world.clubs) {
+    if (c.controller.type !== 'ai' || !c.matchplan || c.plan?.season !== forSeason) continue;
+    const { maxContract, candidates, valuer, limitFor } = marketView(w, c.id, forSeason, () => w);
+    const open = w.market.offers.flatMap((o) => (o.clubId === c.id && o.status === 'open' && o.forSeason === forSeason ? finalOffer(w, o) ?? [] : [])).sort((a, b) => b.terms.salary - a.terms.salary);
+    for (const o of open) {
+      const p = playerIndex(w).get(o.playerId)!, g = group(p.position), f = w.market.finals[p.id];
+      const out = dropSwap(f ? { ...w, market: { ...w.market, finals: { ...w.market.finals, [p.id]: { ...f, bids: { ...f.bids, [c.id]: null } } } } } : withdrawOffer(w, p.id, c.id), c.id, p.id);
+      // Stand ohne dieses Gebot: Welcher Platz wäre frei, und was würde der Verein dafür heute ausgeben?
+      const s = standing(out, clubOf(out, c.id)!, forSeason);
+      const slot = s.slots.filter((x) => !x.playerId && slotGroup(x.line) === g).sort((a, b) => tierOf(a) - tierOf(b) || b.q - a.q)[0];
+      let why: string | null = 'kein Platz';
+      if (slot) {
+        const room = Math.min(maxContract, s.left - (s.openFrom - slot.from)), value = valuer(s, slot, candidates(s, g), room);
+        const cost = o.terms.salary + Math.round(feeFor(w, p, c.id, forSeason) / Math.max(1, o.terms.years));
+        // Das „von“ kostet der Platz auf jeden Fall: Ein so günstiges Gebot bleibt auch, wenn der Plan insgesamt nicht aufgeht
+        why = cost > Math.max(slot.from, limitFor(slot, room, value)(p, aiPerceived(w, c.id, p))) ? 'zu teuer' : null;
+      }
+      if (!why) continue;
+      w = out;
+      probe({ kind: 'withdraw', club: c.id, option: 'neuer Plan', chosen: true, cost: o.terms.salary, reason: why, ref: p.id, data: { season: forSeason } });
+    }
+  }
+  return w;
+}
+
 export function planRound(world: World, clubId: string, forSeason: number): World {
   let w = world;
-  const { club, plan, gd, inSeason, rules, maxContract, capped, failed, candidates, valuer, ceiling } = marketView(w, clubId, forSeason, () => w);
+  const { club, plan, gd, inSeason, rules, maxContract, capped, failed, candidates, valuer, limitFor: limits, ceiling } = marketView(w, clubId, forSeason, () => w);
   // Pflichtplätze ab Juli (L38)
   const late = !inSeason && w.date >= `${forSeason}-${SP.MUST_FROM}`;
   const level = forSeason > w.season ? nextLeagueOf(w, clubId).level : levelOfClub(w, clubId);
@@ -223,7 +260,7 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const g = slotGroup(slot.line);
     const room = Math.min(maxContract, s.left - (s.openFrom - slot.from));
     const all = candidates(s, g), value = valuer(s, slot, all, room);
-    const limitFor = (p: Player, seen: number) => { const bis = isImportDE(p) ? Math.max(slot.to, topPrice(w, slot.q, g, true)) : slot.to; return Math.min(room, bis >= room ? bis : Math.max(bis, value.bid(p, seen))); };
+    const limitFor = limits(slot, room, value);
     // Über dem Mindestkader nimmt der Verein das Beste, was der Markt hergibt: Passen muss ein Spieler nur zur Reihe, die das Ziel verlangt (L45)
     const least = Math.min(slot.q, needed.get(slot.id) ?? slot.q);
     const need = youngNeed(s.have.map((x) => x.p), rules.young, level, forSeason, nation);

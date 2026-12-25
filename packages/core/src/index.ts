@@ -100,7 +100,7 @@ export { bonusCost, forSuccess, nextLeagueWorld, replaceLeavers, signedFor } fro
 export { openLeavers, starters } from './lead/index.ts';
 export { academySpend, academySteps, youthCeiling } from './club/index.ts';
 export { academyCostBuilt, saveOnAcademy } from './academy/index.ts';
-export { planClub, planClubs, planPoints, planRound, finalBids, replanSeason, spendSurplus, costElsewhere, lineupGain, maxBid, dynastyCost, dynastyReview, titlesOf } from './club/index.ts';
+export { planClub, planClubs, planPoints, planRound, finalBids, reviewOffers, replanSeason, spendSurplus, costElsewhere, lineupGain, maxBid, dynastyCost, dynastyReview, titlesOf } from './club/index.ts';
 export { decisionDateFor, finalWarnings, firstJointRound, nextDecision, offerReasons, openFinals, ownFinals, tendency, trails, type Tendency, planningStart, playerPriorities, warnFinals } from './market/index.ts';
 export {
   BONUS_LABEL, CITY_CLASS_TEXT, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, SLOT, SLOT_ORDER, TYPE, activeDeals,

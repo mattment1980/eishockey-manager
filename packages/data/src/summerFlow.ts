@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, k22Plan, planClubs, spendSurplus } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, k22Plan, planClubs, reviewOffers, spendSurplus } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -331,7 +331,8 @@ function runMilestone(world: World): World {
       }
       // K-22 Phase II: Plan für die kommende Saison mit der neuen Liga und dem echten Kontostand
       // Der Plan legt auch fest, wen der Verein ersetzen will (L30); danach wird der Überschuss verwendet
-      if (k22Plan()) w = spendSurplus(planClubs(w, 2, oldSeason + 1));
+      // Vorher schließt die KI ihre Sponsorenverträge ab: Auf- und Absteiger verlieren viele auf einmal und wüssten sonst erst am 1. August, was sie ausgeben können
+      if (k22Plan()) w = reviewOffers(spendSurplus(planClubs(sponsorSummer(w, 'ai'), 2, oldSeason + 1)), oldSeason + 1);
       // K-18 Stufe 2: Kooperationen für die kommende Saison (Auf-/Abstieg steht fest) – vor der Übernahme aus dem Jahrgang
       w = aiCoopRound(w);
       return done(w, undefined, () => reports.review ?? null);
@@ -344,8 +345,9 @@ function runMilestone(world: World): World {
       const rev = developSummerStep(w, oldSeason + 1, 'review', target);
       w = rev.world;
       for (const c of w.clubs) if (isHuman(c)) w = setSummer(w, c.id, (x) => ({ ...x, review: buildTestDay(before, w, rev.report, c.id, 'review') }));
-      // Sponsoren: Angebote für auslaufende und freie Flächen
-      w = sponsorSummer(w);
+      // Sponsoren: Angebote für auslaufende und freie Flächen; die KI hat mit dem Kaderplan schon abgeschlossen
+      if (!k22Plan()) w = sponsorSummer(w, 'ai');
+      w = sponsorSummer(w, 'human');
       // Saison-Exit-Gespräche für den Verein des Managers
       if (human) w = openExitTalks(w, human.id);
       // KI im Sanierungsfall: kostenlose Vertragsauflösungen anbieten

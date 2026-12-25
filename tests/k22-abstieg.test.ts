@@ -140,6 +140,8 @@ describe('K-22 Saisonwechsel nach dem Abstieg', () => {
 describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
   // Startwelt, Saison für gespielt erklärt (Ergebnisse aus der gespielten Testwelt), je Liga ein Meister und ein Absteiger
   let w: World, moves: ReturnType<typeof leagueMoves>, season: number;
+  /** Stand mit dem Maiplan und am 1. August */
+  let may: World | null = null, august: World | null = null;
   beforeAll(() => {
     const results = aiSeason().competitions[0].fixtures.filter((f) => f.result).map((f) => f.result);
     const o = startWorld(2026);
@@ -150,7 +152,11 @@ describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
       return { ...c, fixtures, finished: true, champion: own[0], ...(level > 1 ? { promoted: own[0] } : {}), ...(level < 3 ? { down: [own[own.length - 1]] } : {}) };
     }) };
     moves = leagueMoves(w);
-    for (let i = 0; i < 200 && offseasonPhase(w) !== null; i++) w = offseasonDay(w);
+    for (let i = 0; i < 200 && offseasonPhase(w) !== null; i++) {
+      w = offseasonDay(w);
+      if (!may && w.clubs.some((c) => c.plan?.phase === 2 && c.plan.season === season + 1)) may = w;
+      if (!august && w.season > season) august = w;
+    }
   }, 120_000);
 
   it('der Sommer endet in der neuen Saison, vier Vereine haben die Liga gewechselt', () => {
@@ -165,6 +171,11 @@ describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
       expect(c.plan!.season).toBe(w.season);
       expect(w.players.filter((p) => p.contract?.clubId === c.id && !p.youth).length).toBeGreaterThanOrEqual(23);
     }
+  });
+  it('Auf- und Absteiger kennen im Mai ihre Sponsoren: Die sicheren Einnahmen im Plan treffen die vom 1. August (Matthias 26.12.2026)', () => {
+    const safe = (x: World, id: string) => x.clubs.find((c) => c.id === id)!.plan!.money.safe;
+    const ratio = moves.map((m) => safe(may!, m.clubId) / safe(august!, m.clubId));
+    for (const [i, r] of ratio.entries()) { expect(r, moves[i].clubId).toBeGreaterThan(0.9); expect(r, moves[i].clubId).toBeLessThan(1.1); }
   });
   it('Absteiger behalten, wen sie nach dem Abstieg verpflichtet haben, auch mit Abstiegsklausel (L58)', () => {
     const kept = w.players.filter((p) => p.contract?.moveKnown === season && moves.some((m) => m.kind === 'down' && m.clubId === p.contract!.clubId));

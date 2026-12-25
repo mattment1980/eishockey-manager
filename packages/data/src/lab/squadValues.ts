@@ -173,6 +173,8 @@ export function squadWorldRows(runs: Run[]): Out[] {
   band('Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer', '', mean(seasons.map((s) => s.moves.filter(([f, t, q, age]) => t > f && q >= 12.5 && age < 30).length)), 0, 1, 'A27, E9');
   const exp = W.map((w) => w.expired).filter((x) => x[1]);
   band('Gebote, die am 1. August verfallen', '%', pct(sum(exp, (x) => x[0]), sum(exp, (x) => x[1])), 0, 5, 'K31 b', { n: sum(exp, (x) => x[1]) });
+  const back = (k: string) => sum(W, (w) => w.offers[`Rückzug ${k}`] ?? 0);
+  free('Gebote, die die KI nach dem Maiplan zurückzieht, je Saison', '', (back('kein Platz') + back('zu teuer')) / W.length, `L28; kein Platz ${back('kein Platz')}, zu teuer ${back('zu teuer')}`, W.length);
   const signed = deals.filter((d) => !d.auto).length, open = sum(W, (w) => w.undecided), auto = deals.filter((d) => d.auto);
   band('Stichtage ohne Zusage', '%', pct(open, open + signed), 0, 10, 'K47 b; Grenze unsicher (E13)', { n: open + signed });
   band('Vom Saisonwechsel zugeteilte Spieler je Verein', '', auto.length / Math.max(1, rows.length), 0, 1, 'K31 d', { n: rows.length });

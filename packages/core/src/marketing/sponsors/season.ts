@@ -1,5 +1,5 @@
 /** Sponsoring: Saisonablauf (Termine, Zufriedenheit, Sommer, Saisonstart) */
-import { compOf, finalPlaceOf, nextLeagueOf, relegatedClubs } from '../../base/index.ts';
+import { clubOf, compOf, finalPlaceOf, nextLeagueOf, relegatedClubs } from '../../base/index.ts';
 import { addDays, daysBetween, hash01 } from '../../base/index.ts';
 import { isHuman } from '../../base/index.ts';
 import { clamp } from '../../base/index.ts';
@@ -172,12 +172,12 @@ function offerNext(world: World, club: Club, ...rest: [Parameters<typeof makeOff
 }
 
 /** Sommerpause (Vertragsgespräche): Angebote für auslaufende und freie Flächen; KI unterschreibt sofort */
-export function sponsorSummer(world: World): World {
+export function sponsorSummer(world: World, who: 'ai' | 'human'): World {
   let w = world;
-  const next = world.season + 1;
-  for (const rel of relegatedClubs(world)) w = sponsorRelegation(w, rel);
+  const next = world.season + 1, turn = (c: Club) => (c.controller.type === 'ai') === (who === 'ai');
+  for (const rel of relegatedClubs(world)) if (turn(clubOf(world, rel)!)) w = sponsorRelegation(w, rel);
   for (const c of w.clubs) {
-    if (!c.sponsors.deals.length) continue;
+    if (!c.sponsors.deals.length || !turn(c)) continue;
     const offers: SponsorOffer[] = [];
     for (const slot of SLOT_ORDER) {
       if (dealOf(c, slot, next)) continue;

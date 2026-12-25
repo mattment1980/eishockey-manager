@@ -1,7 +1,7 @@
 /** K-22: Was ein Verein höchstens bietet – gestellter Fall mit einem fast fertigen Kader und einem einzigen freien Spieler (Test-Check, Prüfbericht 5) */
 import { describe, expect, it } from 'vitest';
 import type { Club, Offer, Player, World } from '@ehm/schema';
-import { finalBids, levelOfClub, overall, planRound, posGroup, standardTerms } from '@ehm/core';
+import { finalBids, levelOfClub, overall, planRound, posGroup, reviewOffers, standardTerms } from '@ehm/core';
 import { startWorld } from './fixtures.ts';
 
 const base = startWorld(2026), s = base.season, date = `${s + 1}-06-07`;
@@ -86,6 +86,22 @@ describe('K-22 Grenzen eines Gebots (L13, L47)', () => {
 describe('K-22 Mindestbesetzung (L38)', () => {
   const at = (w: World, date: string, stage: 0 | 1, phase: 1 | 2 | 3): World => ({ ...w, date, clubs: w.clubs.map((c) => (c.id === X ? { ...c, lead: { ...c.lead!, stage }, plan: { ...c.plan!, phase } } : c)) });
   const count = (w: World) => offers(planRound(w, X, s + 1)).length;
+
+  it('neuer Plan nach dem Abstieg: Gebote ohne Platz oder über dem Höchstgebot zieht er zurück, passende bleiben (Matthias 26.12.2026)', () => {
+    const t = stage({ own: 9, gaps: { F: 2 }, free: [['F', 9.5], ['F', 13.5], ['D', 9.5]], budget: 600_000, strength: 9.5 }), [fit, star, back] = t.free;
+    const at = (list: Offer[], finals: World['market']['finals'] = {}): World => ({ ...t.w, market: { ...t.w.market, offers: list, finals } }), left = (w: World) => offers(reviewOffers(w, s + 1)).map((o) => o.playerId);
+    const ok = offer(t.w, fit, X, t.price(0), 1), old = offer(t.w, star, X, 290_000, 1), full = offer(t.w, back, X, 20_000, 1);
+    expect(left(at([ok]))).toEqual([fit.id]);
+    // der Star aus der Zeit vor dem Abstieg: 290.000 € bei höchstens 120.000 € je Vertrag (20 % von 600.000 €); der Verteidiger: alle neun Plätze sind besetzt
+    expect(left(at([ok, old, full]))).toEqual([fit.id]);
+    // Der Manager entscheidet selbst; Gebote für die laufende Saison bleiben
+    const human = { ...at([old]), clubs: t.w.clubs.map((c) => (c.id === X ? { ...c, controller: { type: 'human', name: 'Test' } as Club['controller'] } : c)) };
+    expect(left(human)).toEqual([star.id]);
+    expect(left(at([{ ...old, forSeason: s }]))).toEqual([star.id]);
+    // in der letzten Runde steigt er aus
+    const last = reviewOffers(at([old], { [star.id]: { from: date, clubs: [X], bids: {} } }), s + 1);
+    expect(last.market.finals[star.id].bids[X]).toBeNull();
+  });
 
   it('Sparstufe 1: Der Verein füllt nur bis 13 Stürmer, nicht bis 14', () => {
     // 12 Stürmer unter Vertrag, zwei Plätze offen, drei passende Spieler frei, Geld ist genug da

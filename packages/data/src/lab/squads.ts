@@ -270,6 +270,7 @@ export function squadCollector(w0: World) {
       else if (e.kind === 'finalOpen') add(world.finals, `${e.option} ${e.reason}`);
       else if (e.kind === 'final') add(world.bids, `${e.option}|${e.reason}|${!e.chosen ? 'steigt aus' : e.value! > 0 ? 'legt drauf' : 'bleibt'}`);
       else if (e.kind === 'undecided') world.undecided++;
+      else if (e.kind === 'withdraw') add(world.offers, `Rückzug ${e.reason}`);
       else if (e.kind === 'surplus') {
         const x = e.data!, m = row(x.season, e.club).moved, missed = Math.max(0, x.want - e.value!), kept = Math.min(missed, x.rest);
         m.out += (missed - kept) / x.gross;
