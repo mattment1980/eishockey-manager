@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-25). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-46, A-95, O-113, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-48, A-96, O-113, T-17.
 
 ## Releases
 
@@ -230,6 +230,9 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **B-43** Finanzplan streicht Zusatzpersonal, das der Saisonwechsel doch verlängert; das Geld ist dann doppelt verplant (L17), Endwelt 7 von 54 Vereinen, 647 T€ · S · A? ✓ — Gebaut auf k22-ki (4b247fa3) mit Test; Wirkung in S5-L2a lesen, erledigt nach Deploy *(Claude)*
   - **B-44** Abstiegsgefahr endet mit der Hauptrunde statt mit der Entscheidung (L29): in den Playdowns keine Pflicht zum Ligavertrag · S · A? ✓ — Gebaut auf k22-ki (4b247fa3) mit Test; Wirkung in S5-L2a lesen, erledigt nach Deploy *(Claude)*
   - **B-45** Vergleichsstand k22-aus ist nicht der alte Stand: Vertragsgrenze, Torhüterpreis, Fristen, Klauselregeln bleiben neu · S · A? ✓ — Gebaut auf k22-ki (4b247fa3) mit Test; Wirkung in S5-L2a lesen, erledigt nach Deploy *(Claude)*
+  - **B-46** KI-Verein steigt beim Nachbessern um den Ersatzmann aus, der Austausch bleibt falsch verknüpft: alter Vertrag wird nie aufgehoben, 26 Spieler auf 25 Plätzen (L30, K48); Testsommer 2 von 14 Vereinen · S · A? — Vor S5-L2a beheben (planRound setzt den Austausch beim Rückzug zurück) mit Test *(Claude)*
+  - **B-47** Laden eines Spielstands stellt im Sommer gestrichenes Zusatzpersonal wieder ein, sobald der Oktoberplan da ist (L69) · S · A? — Vor dem Deploy beheben: beim Laden keine Zusatzstellen besetzen, mit Test *(Claude)*
+  - **A-95** Tests nachbauen: zehn aus dem Test-Check (42 von 93 Eingriffen blind), dazu zwei vorhandene schärfen · M · A? — Test 1 bis 3 vor S5-L2a, der Rest vor S5-L2 *(Claude)*
   - **O-99** Zu viel Mittelmaß und Preisverfall unten: Spieler der Stärke 9 und 10 je Welt 509 → 777 in zehn Jahren, Gehalt bei Stärke 10 von 60 auf 12,5 T€ (Mindestgehalt 12 T€). Ursachen: Bestand rutscht nach oben, Preisformel vergleicht Angebote eines Monats mit allen offenen Spielern, innerer Preis fällt unter das Mindestgehalt weiter · S? · A? — Preisformel entfällt mit Schritt 1 des Leitfadens (L2); Überschuss an Mittelmaß über Abgänge und Nachschub (L3, S1.4) *(Claude)*
   - **I-72** Platzplan des Vorstands im Kaderplaner zeigen: Zielstärke und Budget von/bis je Platz als Vorschlag für den Manager · B? — nach der KI-Überarbeitung einordnen *(Matthias)*
   - **A-94** Zwei Kennzahlen fehlen: geplantes gegen bezahltes Zusatzpersonal, Verträge ohne Ligavertrag in Abstiegsgefahr · S · B? ✓ — Gebaut auf k22-ki (435930c0): K25 f und K54; Grenzen mit Matthias bestätigen, in S5-L2a lesen *(Claude)*
