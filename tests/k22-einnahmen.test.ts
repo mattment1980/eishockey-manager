@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
 import { advanceOffseason } from '@ehm/data';
-import { backerOptions, expectedIncome, levelOfClub, marketValue, planClub } from '@ehm/core';
+import { backerOptions, expectedIncome, levelOfClub, marketValue, planClub, slotCost } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
@@ -38,7 +38,8 @@ describe('K-22 Mäzen nach Bedarf (L21, L31)', () => {
       paid++;
       expect(p.wish).not.toBe('survival');
       expect(order.indexOf(p.goal)).toBeLessThanOrEqual(order.indexOf(p.wish));
-      if (order.indexOf(p.goal) === order.indexOf(p.wish) && p.wish !== 'prePlayoffs') reached++;
+      // Mit offener Lücke nennt der Plan das Ziel nach der wirklichen Stärke (L59) – das hat der Mäzen nicht bezahlt
+      if (p.goal === p.wish && p.wish !== 'prePlayoffs' && slotCost(p.slots, 'from') <= p.players) reached++;
     }
     expect(paid).toBeGreaterThan(0);
     // Das Wunschziel selbst nur im Ausnahmefall, dass es nicht mehr kostet als die Stufe darunter

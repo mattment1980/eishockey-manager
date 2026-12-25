@@ -153,11 +153,13 @@ describe('Grundeigenschaften (P-12)', () => {
     // ein paar Spieltage: Paare derselben Reihe haben positive Erlebnisse gesammelt
     let w = startWorld(2026, { singleLeague: true });
     for (let d = 0; d < 12; d++) w = playDay(w).world;
-    const club = w.clubs.find((c) => c.matchplan)!;
+    const clubs = w.clubs.filter((c) => c.matchplan), club = clubs[0];
     const [a, b] = club.matchplan!.forwardLines[0];
     const pa = w.players.find((p) => p.id === a)!, pb = w.players.find((p) => p.id === b)!;
     expect(Object.keys(w.relations).length).toBeGreaterThan(0);
-    expect(w.relations[[a, b].sort().join('|')] ?? 0).toBeGreaterThan(0);
+    // im Mittel aller ersten Reihen: Ein einzelnes Paar kann nach Niederlagen auch auseinanderrücken (K-1)
+    const pairs = clubs.map((c) => { const [x, y] = c.matchplan!.forwardLines[0]; return w.relations[[x, y].sort().join('|')] ?? 0; });
+    expect(pairs.reduce((t, x) => t + x, 0) / pairs.length).toBeGreaterThan(0);
     expect(relationOf(w, pa, pb, club.id)).toBeGreaterThanOrEqual(-100);
   });
 
