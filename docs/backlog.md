@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-25). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-48, A-97, O-113, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-48, A-98, O-113, T-17.
 
 ## Releases
 
@@ -194,6 +194,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-94** Tempo Liga 3 steigt 8,2 → 9,2 in sieben Saisons (Kriterium ±0,3); dadurch steigt der Fitness-Anspruch (S3-11) dort um rund 1,5 Punkte. Ergänzt O-85 · B? — T-14 Schicht 7 mit O-85 *(Claude)*
   - **O-95** Trainerwechsel im Sommer (fast die Hälfte aller Wechsel): Abfindungen nicht gemessen; Geldabfluss vor allem Liga 2/3 · S · B? — T-14 Schicht 6, Messfühler A-75 *(Claude)*
   - **O-96** Topform und Formtief erscheinen viel öfter (Form über 70 / unter 30 bei 5,5 / 7,2 % statt 2,0 / 0,2 %); Anzeigeschwellen 68/32 unverändert · S · B? — T-14 Schicht 8 mit A-70 *(Claude)*
+  - **A-97** Testsuite aufräumen: rund 900 Tests (nach K-22) einordnen in behalten / in Bereichsdatei verschieben / zusammenlegen / umschreiben / löschen. Befunde 25.12.2026: Dateien nach Paket benannt statt nach Bereich (p09, k18, k18stufe2, b12, b13, o30, t10, t11, z5, k13-einnahmen, kleinigkeiten); drei übersprungene Migrations-Tests (injuries, stadium, team) sind tot; Tests für Schalter „aus“ fallen mit den Abbauten weg; Tests auf Logik, die K-22 abgelöst hat, bleiben grün und schützen toten Code · M? · B? — in T-14 Schicht 11 (Architektur) nach dem letzten Schalter-Abbau: Abdeckungslauf (welche Tests treffen nur ungenutzten Code), Einordnung je Test, Umordnung nach den 21 Bereichen; reiner Umbau, check:full --umbau mit gleichem Fingerabdruck *(Claude)*
   - **O-100** Personalnot: Bei vielen Ausfällen bleibt manchmal ein gesunder Stürmer draußen, während ein Platzhalter spielt (Testwelt K-22, Kassel: 6 gesunde Feldspieler, 5 auf dem Eis). Aufstellungslogik unverändert, daher älter als K-22 · S? · B? — Ursache suchen (`training/injuries.ts` `coverPlan`, `lineup/shortage.ts`), dann tests/shortage.test.ts wieder fest auf 11 Helfer stellen *(Claude)*
   - **O-101** Geheimtipps der Berater sind im Mittel besser als der Markt: 1,11-facher Marktwert je € (Schnäppchen 1,33, solide 0,87, Flops 0,59; Startwelten, ohne Simulation). Grenze aus T-14 E10 ist höchstens 1,0 · S? · B? ▶ — Entschieden (Matthias 24.12.2026, Gegenprüfung Schicht 5, Entscheidung 6 B): GEM_ASK gem 0,75 → 0,85 und solid 1,15 → 1,25; gebaut auf k22-ki (25.12.2026), scripts/t14/geheimtipps.ts jetzt 1,00; erledigt mit dem Deploy von K-22 *(Claude)*
   - **O-103** Final- und Meisterprämien laufen mehrjährig weiter, wenn Ziel oder Konto sinken (Kiel: 666 T€ für ein Finale bei 390 T€ Luft) · S? · B? — In S5-L2 prüfen, ob es mit den neuen Grenzen noch vorkommt *(Claude)*
