@@ -48,7 +48,7 @@ Kleinere Posten fehlen in der Tabelle. Spieltag und übrige Kosten stehen zusamm
 
 ## Vereine über 105 % des Budgets am 1. September
 
-0 / 7,1 / 14,4 % (S5-L1: 7,1 / 10,7 / 17,3; Ziel 5). Über 115 %: sieben Fälle, davon fünf in Liga 3 ohne Abstieg, wo das Budget zwischen Mai und September sinkt (z. B. `c-hei` 2029: 358 → 221 T€), dazu Absteiger (`c-ros` 2028: im Mai schon 1.300 T€ unter Vertrag bei 1.172 T€ Budget). Keine Aufhebungen zum Sparen (L61) heißt: Der Verein trägt das bis zum Vertragsende.
+0 / 7,1 / 14,4 % (S5-L1: 7,1 / 10,7 / 17,3; Ziel 5). Über 115 %: sieben Fälle, davon vier in Liga 3 ohne Abstieg, wo das Budget zwischen Mai und September sinkt (z. B. `c-hei` 2029: 358 → 221 T€), dazu drei Absteiger (z. B. `c-ros` 2028: im Mai schon 1.300 T€ unter Vertrag bei 1.172 T€ Budget). Keine Aufhebungen zum Sparen (L61) heißt: Der Verein trägt das bis zum Vertragsende.
 
 ## Weitere rote Zeilen
 
