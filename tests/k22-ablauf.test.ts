@@ -163,7 +163,11 @@ describe('K-22 zweite Verteilung Mitte August (L53)', () => {
   it('Geld, das nach Mai dazukommt, geht an Halle, Nachwuchs und Betrieb; Mindestkader und Konto bleiben heil, Eskalation bekommt nichts', () => {
     let w: World = aiSeason(), before = w;
     const s = w.season;
-    while (w.date < `${s + 1}-08-15`) { before = w; w = offseasonDay(w); }
+    while (w.date < `${s + 1}-08-14`) w = offseasonDay(w);
+    // Geld nach Mai: Das Konto liegt am Tag vor dem endgültigen Plan deutlich über der Obergrenze
+    before = { ...w, clubs: w.clubs.map((c) => (c.lead ? { ...c, finances: { ...c.finances, balance: c.finances.balance + 3 * Math.max(500_000, c.lead.upper) } } : c)) };
+    w = offseasonDay(before);
+    expect(w.date).toBe(`${s + 1}-08-15`);
     let spent = 0;
     for (const c of w.clubs.filter((x) => x.matchplan && x.controller.type === 'ai')) {
       const old = before.clubs.find((x) => x.id === c.id)!, was = old.plan!.invest, inv = c.plan!.invest!;
