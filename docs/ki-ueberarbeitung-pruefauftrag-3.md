@@ -1,18 +1,18 @@
 # K-22 KI-Überarbeitung – dritter Prüfauftrag
 
-Startprompt für einen **frischen Chat**, der weder am Bau noch an den ersten beiden Prüfungen beteiligt war. Erst starten, wenn die Playoff-Planung entschieden und gebaut ist (siehe `docs/arbeitsstand.md`). Stand: Zweig `k22-ki`.
+Startprompt für einen **frischen Chat**, der weder am Bau noch an den ersten beiden Prüfungen beteiligt war. Stand: Zweig `k22-ki`, `4e2573ee` oder neuer (Regeln L1–L67).
 
 ## Die eine Frage
 
 **Gibt es einen Fehler, der den großen Lauf S5-L2 (4 Welten × 12 Saisons) wertlos macht?** Alles andere ist nicht Teil des Auftrags (Matthias 25.12.2026).
 
-Wertlos macht den Lauf zum Beispiel: Vereine rechnen mit Geld, das es nicht gibt; eine Regel L58–L64 wirkt anders als beschlossen; ein gemerkter Wert veraltet und verfälscht den Markt; eine Kennzahl misst das Falsche, sodass wir falsche Schlüsse ziehen; eine Kennzahl, die für die Freigabe nötig ist, fehlt.
+Wertlos macht den Lauf zum Beispiel: Vereine rechnen mit Geld, das es nicht gibt; eine Regel L58–L67 wirkt anders als beschlossen; ein gemerkter Wert veraltet und verfälscht den Markt; eine Kennzahl misst das Falsche, sodass wir falsche Schlüsse ziehen; eine Kennzahl, die für die Freigabe nötig ist, fehlt.
 
 ## Einstieg
 
 1. `main` und `k22-ki` holen, `CLAUDE.md` und `docs/arbeitsstand.md` lesen, dort eintragen (Art „Doku/Prüfung“, K-22).
 2. `docs/t14-daten/S5-L1b/auswertung.md` und `geldanalyse.md`, dann `docs/ki-ueberarbeitung-leitfaden.md` (auf `k22-ki`) ab L58.
-3. Code: `finance/forecast.ts`, `finance/moneyPlan.ts`, `club/clubPlan.ts`, `club/surplus.ts`, `club/bid.ts`, `base/update.ts` (`updatePlan`, `clubsKey`) und die Messung in `packages/data/src/lab/money.ts`.
+3. Code: `finance/postseason.ts`, `finance/forecast.ts`, `finance/moneyPlan.ts`, `club/clubPlan.ts`, `club/surplus.ts`, `club/bid.ts`, `base/update.ts` (`updatePlan`, `clubsKey`) und die Messung in `packages/data/src/lab/money.ts`.
 
 ## Regeln
 

@@ -50,6 +50,29 @@ Zerlegung in Hauptrunde und Playoffs: Der Plan speichert nur die Summe; aufgetei
 
 Viele kleine Posten: Verletzte über der festen Annahme 0,2, Strafen 0,1, Klinik 0,1, Ablösen im Nachwuchs 0,1. Der Rest (rund 1 %) ist nicht einem Posten zuzuordnen; ein Kandidat sind Derbys (Spieltag und Ordner kosten 25 % mehr, der Plan rechnet ohne). Playoff-Reisen erklären ihn nicht.
 
+## Entscheidung und Umsetzung (Matthias, 25.12.2026, `k22-ki` 4e2573ee, nicht simuliert)
+
+- **L65** Playoffs nach Ligaformat, Chance je Runde und Tageskarten (Variante A)
+- **L66** Sponsorenaktionen aus dem Schnitt der letzten drei Saisons, Startwert 10 % (Variante B)
+- **L67** Derbyzuschlag und gelernter Zuschauerfaktor bei Spieltag und Ordnern
+
+**Berichtigung:** Derbys allein kosten nur 7 / 2 / 2 T€ je Verein und Saison. Der größere Teil der Lücke bei Spieltag und Ordnern kommt von volleren Hallen; mit L67 bleiben 33 / 18 / 9 T€ von 79 / 22 / 13 offen.
+
+Wirkung im Plan, ohne Lauf (Endwelten S5-L1 und S5-L1b neu geplant, Gegenprobe Saison 2030):
+
+| Wert | Stelle | Folge im Spiel | Vorher → jetzt (gebucht), Liga 1 / 2 / 3 | Kennzahl |
+|---|---|---|---|---|
+| Tickets je Spiel nach der Hauptrunde, T€ | `expectedPostGame` → `postPlan` → `expectedIncome`, `seasonCalc`, `successRoom` | Spielerbudget, Untergrenze (Stresstest), Grenze der Erfolgsprämien, Kalkulation des Managers | 261 / 98 / 62 → 171 / 58 / 37 (169 / 58 / 39) | `kmPoPlan` (neu) |
+| Heimspiele nach der Hauptrunde je Zielart, Titel bis Pre-Playoffs | `expectedPostRounds` | wie oben | 4,7 / 3,4 / 2,7 / 1,6 → 5,9 / 4,6 / 3,4 / 2,3 (S4-L2, 4 Welten: 5,6 / 4,2 / 3,2 / 2,1) | `kmPoPlan` |
+| Chance je Runde, Oberliga | `roundChance` → Sponsorenboni, Mannschaftsprämie, `successRoom` | Oberliga plant weniger Sponsorenboni und Prämien | bisher eine Runde zu leicht; Boni geplant ÷ gebucht 1,30 | `ksBonus`, `kmBonus` |
+| Sponsorenaktionen, % der Grundbeträge | `actionShare` → `sponsorExtras` | Spielerbudget | 10 / 10 / 10 → 6,3 / 9,6 / 14,5 (5,5 / 11,4 / 15,0) | `kmActPlan` (neu) |
+| Spieltag und Ordner | `derbyHomes`, `expectedHomeGame.fans` → `expectedOtherCosts`, `seasonCalc`, `liquidityForecast`; `fans` auch für den Zuschauerbonus der Sponsoren | Spielerbudget, Vorschau | siehe oben | `kmSurplus`, Zerlegung in `k22-geld` |
+| **Spielerkosten im Plan** | `moneyPlan` | schwächere Kader, weniger Ausgaben | 7.656 / 2.445 / 916 → 7.367 / 2.354 / 887 T€ (−3,8 / −3,7 / −3,1 %) | `kmSurplus`, `kmLower`, `kmStrGap` |
+
+**Erwartung**, wenn die Vereine genau das weniger ausgeben: Ergebnis −167 / −32 / −59 → rund +120 / +60 / −30 T€ je Verein und Saison (+0,9 / +1,2 / −1,2 % vom Umsatz). Liga 3 bleibt damit voraussichtlich leicht im Minus.
+
+**A-84** ist überholt: Die gemessenen Spiele dort stimmen, der „Ist“-Betrag war aber mit dem geplanten Ertrag je Spiel hochgerechnet, nicht gebucht. Nur `PLAYOFF_REACH` anzuheben, hätte das Loch vergrößert.
+
 ## Nicht geprüft
 
 Ob eine Korrektur wirkt (braucht den Lauf); 1 % Kostenrest in Liga 3; genaue Aufteilung der Prämien auf Punkte, Playoffs und Mannschaft; Saisons 2026 und 2027 je Posten (keine Monatsbücher). Beide Läufe starten mit derselben Welt.
