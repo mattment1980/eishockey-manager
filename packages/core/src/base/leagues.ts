@@ -271,11 +271,15 @@ export function nextSeasonContract(world: World, p: Player): Contract | null {
   return p.contract && p.contract.untilSeason > world.season ? inNextLeague(world, p.contract) : null;
 }
 
+/** Kennung der feststehenden Auf- und Abstiege für Zwischenspeicher, die an der Spielerliste hängen: Mit der Entscheidung verfallen Verträge, ohne dass sich ein Spieler ändert */
+export const movesKey = (world: World): string => [...movesOf(world).values()].map((m) => `${m.clubId}>${m.to}`).join();
+
+/** Spieler eines Vereins; für die kommende Saison nur, wessen Vertrag dann gilt (verfallene Vorverträge eines Absteigers zählen nicht, L28) */
 export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
   return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
     forSeason === world.season
       ? contractedTo(p, clubId) && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
-      : (contractedTo(p, clubId) && !endsWithSeason(world, p)) || p.nextContract?.clubId === clubId
+      : nextSeasonContract(world, p)?.clubId === clubId
   )).length;
 }
 

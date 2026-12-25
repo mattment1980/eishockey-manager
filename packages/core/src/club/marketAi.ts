@@ -1,7 +1,7 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
 import { marketAge } from '../base/index.ts';
 import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
-import { compOf, endsWithSeason, rulesOf, rulesOfFor, nextLeagueOf, homeNation, levelOfClub } from '../base/index.ts';
+import { compOf, nextSeasonContract, rulesOf, rulesOfFor, nextLeagueOf, homeNation, levelOfClub } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { feeFor } from '../market/index.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from '../market/index.ts';
@@ -110,10 +110,10 @@ function aiRound(world: World): World {
       }
     }
     const roster = w.players.filter((p) =>
-      forSeason === season ? contractedTo(p, club.id) && !p.loan : (contractedTo(p, club.id) && !endsWithSeason(w, p)) || p.nextContract?.clubId === club.id);
+      forSeason === season ? contractedTo(p, club.id) && !p.loan : nextSeasonContract(w, p)?.clubId === club.id);
     const myOpen = w.market.offers.filter((o) => o.clubId === club.id && o.status === 'open' && (!k22Market() || o.forSeason === forSeason));
     const count = (g: 'F' | 'D' | 'G') => roster.filter((p) => group(p.position) === g).length + myOpen.filter((o) => group(byId.get(o.playerId)!.position) === g).length;
-    const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : p.nextContract?.clubId === club.id ? p.nextContract : p.contract)!), 0)
+    const committed = roster.reduce((s, p) => s + contractCost((forSeason === season ? p.contract : nextSeasonContract(w, p))!), 0)
       + myOpen.reduce((s, o) => s + contractCost(o.terms), 0)
       // K-18 Stufe 2: Förderlizenzen der laufenden Saison – halbes Gehalt der abgegebenen bleibt, aufgenommene kosten ihren Anteil
       + (forSeason === season ? w.players.reduce((t, p) => t + (p.loan && p.contract ? Math.round(p.contract.salary * loanSalaryShare(p, club.id)) : 0), 0) : 0);

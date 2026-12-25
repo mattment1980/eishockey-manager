@@ -4,7 +4,7 @@ import { TermsSchema } from '@ehm/schema';
 import { playerIndex, clubOf, nextLeagueOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
-import { compOf, endsWithSeason, rulesOf, rulesOfFor } from '../base/index.ts';
+import { compOf, endsWithSeason, movesKey, nextSeasonContract, rulesOf, rulesOfFor } from '../base/index.ts';
 import { planningStart } from './window.ts';
 import { DECISION } from '../config/market.ts';
 import { addDays, daysBetween, formatDate, hash01, k22Market, mondayOf } from '../base/index.ts';
@@ -87,7 +87,7 @@ const countCache = new WeakMap<Player[], Map<string, Map<string, [number, number
 function rosterCounts(world: World, clubId: string, forSeason: number): [number, number] {
   let bySeason = countCache.get(world.players);
   if (!bySeason) { bySeason = new Map(); countCache.set(world.players, bySeason); }
-  const key = `${world.season}:${forSeason}`;
+  const key = `${world.season}:${forSeason}:${movesKey(world)}`;
   let m = bySeason.get(key);
   if (!m) {
     m = new Map();
@@ -96,9 +96,8 @@ function rosterCounts(world: World, clubId: string, forSeason: number): [number,
       if (p.youth?.upUntil) continue;
       const imp = isImportDE(p);
       if (forSeason === world.season) { if (p.contract && !p.loan) add(p.contract.clubId, imp); continue; }
-      const cur = p.contract && (forSeason === world.season || !endsWithSeason(world, p)) ? p.contract.clubId : null;
-      if (cur) add(cur, imp);
-      if (p.nextContract && p.nextContract.clubId !== cur) add(p.nextContract.clubId, imp);
+      const next = nextSeasonContract(world, p);
+      if (next) add(next.clubId, imp);
     }
     bySeason.set(key, m);
   }

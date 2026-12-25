@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Contract, World } from '@ehm/schema';
 import { advanceOffseason, offseasonDay } from '@ehm/data';
-import { availability, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, offseasonPhase, planClub, relegationDanger, sign, standardTerms } from '@ehm/core';
+import { availability, checkLimits, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, offerUtility, offseasonPhase, planClub, relegationDanger, rosterCount, rulesOfFor, sign, standardTerms } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
@@ -86,6 +86,25 @@ describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
     expect(next.clauses.relegation).toBe(true);
     expect(nextSeasonContract(w, { ...p, nextContract: next })).toBeNull();
     expect(nextSeasonContract(open, { ...p, nextContract: next })).not.toBeNull();
+  });
+
+  it('verfallene Vorverträge belegen beim Absteiger weder Kaderplatz noch Rolle (Prüfbericht 4, Fund 1)', () => {
+    // Der Kader des Absteigers ist mit Vorverträgen voll, die nur für die alte Liga gelten; eigene Verträge laufen alle aus
+    const max = rulesOfFor(w, down, w.season + 1).maxRoster, old = own(open)[0].contract!;
+    const pre = new Set(open.players.filter((p) => p.contract && p.contract.clubId !== down && !p.youth).slice(0, max).map((p) => p.id));
+    const players = open.players.map((p) => (pre.has(p.id) ? { ...p, nextContract: { ...old, fromSeason: open.season + 1, clauses: { ...old.clauses, league: 1 } } }
+      : p.contract?.clubId === down ? { ...p, contract: { ...p.contract, untilSeason: open.season } } : p));
+    const before = { ...open, players }, after = { ...w, players }, free = players.find((p) => !p.contract && !p.youth && !p.nextContract)!;
+    expect(rosterCount(before, down, w.season + 1)).toBe(max);
+    expect(checkLimits(before, free, down, w.season + 1)).toBe('Kader voll');
+    // gleiche Spielerliste, jetzt steht der Abstieg fest: auch die Zwischenspeicher müssen das merken
+    expect(rosterCount(after, down, w.season + 1)).toBe(0);
+    expect(checkLimits(after, free, down, w.season + 1)).toBeNull();
+    expect(planClub(after, down, 2, w.season + 1).slots.filter((s) => s.playerId)).toHaveLength(0);
+    // Rolle: Das Angebot ist so viel wert, als gäbe es die verfallenen Vorverträge nicht
+    const none = { ...w, players: players.map((p) => (pre.has(p.id) ? { ...p, nextContract: null } : p)) };
+    const value = (x: World) => offerUtility(x, free, down, standardTerms(x, free, x.clubs.find((c) => c.id === down)!, 1), x.season + 1);
+    expect(value(after)).toBeCloseTo(value(none), 9);
   });
 
   it('Abstiegsgefahr: ab November nur noch Ligaverträge, vorher und in sicherer Lage nicht, nach der Entscheidung für die neue Liga', () => {

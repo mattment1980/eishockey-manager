@@ -5,7 +5,7 @@ import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
-import { clubsKey, compOfLeague, endsWithSeason, nextLeagueOf, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
+import { clubsKey, compOfLeague, movesKey, nextLeagueOf, nextSeasonContract, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
@@ -211,14 +211,14 @@ const NO_ROSTER: { id: string; ov: number }[] = [];
 function rosterOverall(world: World, clubId: string, forSeason: number, g: string): { id: string; ov: number }[] {
   let bySeason = rosterCache.get(world.players);
   if (!bySeason) { bySeason = new Map(); rosterCache.set(world.players, bySeason); }
-  const sKey = `${world.season}:${forSeason}`;
+  const sKey = `${world.season}:${forSeason}:${movesKey(world)}`;
   let m = bySeason.get(sKey);
   if (!m) {
     m = new Map();
     const add = (id: string, pg: string, x: Player, ov: number) => { const k = `${id}:${pg}`; const l = m!.get(k); if (l) l.push({ id: x.id, ov }); else m!.set(k, [{ id: x.id, ov }]); };
     for (const x of world.players) {
-      const cur = x.contract && (forSeason === world.season || !endsWithSeason(world, x)) ? x.contract.clubId : null;
-      const next = x.nextContract && x.nextContract.clubId !== cur ? x.nextContract.clubId : null;
+      const now = forSeason === world.season, cur = (now ? x.contract : nextSeasonContract(world, x))?.clubId ?? null;
+      const next = now && x.nextContract && x.nextContract.clubId !== cur ? x.nextContract.clubId : null;
       if (!cur && !next) continue;
       const pg = group(x.position), ov = overall(x);
       if (cur) add(cur, pg, x, ov);
