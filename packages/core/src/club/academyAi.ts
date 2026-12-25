@@ -6,6 +6,7 @@ import { PROBE, Rng, boardCharacter, clubOf, k22Plan, nextLeagueOf, policyOf, pr
 import { YOUNG } from '../config/young.ts';
 import { academyAtStandard, academyCost, academyCostBuilt, academyDormant, helpersNeeded, nextBuild, orderBuild, reopenAcademy, trimAcademyToMin, youthTarget } from '../academy/index.ts';
 import { academyYield } from '../youth/index.ts';
+import { accountCover } from '../finance/index.ts';
 import { planGap, planGross } from './clubPlan.ts';
 
 /** Jährliche Kosten, bis zu denen sich der Ausbau des Nachwuchses für den Verein lohnt: Kostenziel, mit Überschuss bis AI_SURPLUS_MAX davon */
@@ -63,8 +64,9 @@ export function aiAcademy(world: World, club: Club, season: number, rng: Rng): W
   const cost = academyCost(c, season).total;
   // Was der Plan für den Nachwuchs hergibt: das Geld vom Mai, verrechnet mit dem, was seither frei ist oder fehlt (L54)
   const youth = inv?.youth ?? 0, money = plan ? youth + Math.min(0, plan.spare) * planGross(plan) : 0;
-  // Sparen muss er erst bei einer Lücke: wenn das Geld nicht einmal für die „von“-Werte reicht und der Verzicht auf den Ausbau sie nicht schließt
-  const short = plan ? planGap(plan) * planGross(plan) - youth : 0;
+  // Sparen muss er erst bei einer Lücke: wenn das Geld nicht einmal für die „von“-Werte reicht, der Verzicht auf den Ausbau sie nicht schließt und auch
+  // das Konto über der Untergrenze nicht
+  const short = plan ? planGap(plan) * planGross(plan) - youth - accountCover(c.finances.balance, plan.money) : 0;
   const before = c;
   if (policyOf(c).youth === 'standard') {
     // Strategie „genau auf dem Mindeststandard“ (K-18, Simulationsumgebung): Minimum plus die Auflagen der Liga der kommenden Saison

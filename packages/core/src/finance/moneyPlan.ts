@@ -30,6 +30,10 @@ import { academyCost, academyCostBuilt } from '../academy/index.ts';
  */
 export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffCut: number; cover: number }
 
+/** Was das Konto höchstens tragen kann, wenn im Plan Geld fehlt (L59, L54): was der Verein zurücklegen wollte, und alles über der Untergrenze, das nicht schon verplant ist */
+export const accountCover = (balance: number, m: { build: number; withdrawal: number; reserve: number }): number =>
+  m.build + Math.max(0, balance - m.withdrawal - m.reserve);
+
 /** Betrag vom Konto (L59) in den Plan nehmen: zuerst weniger zurücklegen, dann Geld über der Untergrenze. Nur für ein Jahr, `gap` in Gehältern */
 export function coverGap(m: MoneyPlan, gap: number): MoneyPlan {
   const gross = (1 + m.perks) * (1 + COSTS.SOCIAL), sum = Math.min(m.cover, gap * gross), build = Math.min(m.money.build, sum);
@@ -99,6 +103,6 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
       safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
       withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra), backer: r(backer), inSeason: r(inSeason),
     },
-    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffCut: r(staffCut), cover: r(build + Math.max(0, bal - withdrawal - st.lower)),
+    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffCut: r(staffCut), cover: r(accountCover(bal, { build, withdrawal, reserve: st.lower })),
   };
 }

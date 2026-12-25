@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, Rng, academyCost, academyCostBuilt, academySpend, academySteps, aiAcademy, finishBuilds, planClub, saveOnAcademy, slotCost, withAc, youthCeiling } from '@ehm/core';
+import { CONFIG, Rng, accountCover, academyCost, academyCostBuilt, academySpend, academySteps, aiAcademy, finishBuilds, planClub, saveOnAcademy, slotCost, withAc, youthCeiling } from '@ehm/core';
 import { aiSeason } from './fixtures.ts';
 
 const base = aiSeason(), s = base.season + 1;
@@ -11,8 +11,12 @@ const id = base.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && !
 const full = (w: World): Club => withAc(club(w, id), { equipment: 'top', housing: 'smallBoarding', center: 2, rinks: 2, helpers: 10, builds: [], dormant: undefined, loans: [{ kind: 'rink', perYear: 200_000, untilSeason: s + 9 }] } as Partial<Club['academy']>);
 /** Abstand der offenen Plätze zwischen Mitte und „von“ (Gehälter) */
 const range = (w: World): number => { const { slots } = planClub(w, id, 2, s); return slotCost(slots, 'mid') - slotCost(slots, 'from'); };
-/** Plan mit so viel freiem Geld (minus = Lücke: fehlt auch bei den „von“-Werten) */
-const spare = (c: Club, w: World, v: number, youth = 0): Club => ({ ...c, lead: { ...c.lead!, stage: 0 }, plan: { ...planClub(w, id, 2, s), spare: v < 0 ? v - range(w) : v, invest: { situation: 'build', money: 0, rest: 0, squad: 0, office: [], sport: false, youth, items: [] } } });
+/** Plan mit so viel freiem Geld (minus = Lücke: fehlt auch bei den „von“-Werten); das Konto liegt um `above` über der Untergrenze */
+const spare = (c: Club, w: World, v: number, youth = 0, above = 0): Club => {
+  const plan = planClub(w, id, 2, s);
+  return { ...c, lead: { ...c.lead!, stage: 0 }, finances: { ...c.finances, balance: 300_000 + above }, plan: { ...plan, money: { ...plan.money, build: 0, withdrawal: 0, reserve: 300_000 },
+    spare: v < 0 ? v - range(w) : v, invest: { situation: 'build', money: 0, rest: 0, squad: 0, office: [], sport: false, youth, items: [] } } };
+};
 const summer = (c: Club, w = base, season = s) => club(aiAcademy(put({ ...w, date: `${season}-08-01` }, c), c, season, new Rng('t')), id);
 
 describe('K-22 Nachwuchs: stilllegen statt streichen (L54)', () => {
@@ -20,6 +24,22 @@ describe('K-22 Nachwuchs: stilllegen statt streichen (L54)', () => {
     const c = full(base), w = put(base, c), before = academyCost(c, s).total;
     expect(academyCost(summer(spare(c, w, -20_000, 200_000)), s).total).toBeGreaterThanOrEqual(before);
     expect(academyCost(summer(spare(c, w, -200_000, 50_000)), s).total).toBeLessThan(before);
+  });
+  it('das Konto über der Untergrenze deckt die Lücke, bevor der Nachwuchs spart; gekürzt wird nur, was dann noch fehlt (Matthias 26.12.2026)', () => {
+    const c = full(base), w = put(base, c), cut = (gap: number, above: number) => summer(spare(c, w, gap, 0, above)).plan!.youthCut ?? 0;
+    // 500.000 € Gehalt kosten mit Sozialabgaben und Nebenleistungen weniger als 1 Mio. €
+    expect(cut(-500_000, 1_000_000)).toBe(0);
+    // Reicht das Konto nur für einen Teil, genügt die kleine Einsparung (Ausrüstung); ohne Konto kommt eine Baustufe dazu
+    expect(cut(-100_000, 120_000)).toBeGreaterThan(0);
+    expect(cut(-100_000, 120_000)).toBeLessThan(cut(-100_000, 0));
+    // Unter der Untergrenze hilft das Konto nicht
+    expect(cut(-100_000, -200_000)).toBe(cut(-100_000, 0));
+  });
+  it('was das Konto trägt, von Hand: Zurückgelegtes plus alles über der Untergrenze, das nicht schon verplant ist', () => {
+    const m = { build: 30_000, withdrawal: 0, reserve: 100_000 };
+    expect(accountCover(150_000, m)).toBe(80_000);
+    expect(accountCover(90_000, m)).toBe(30_000);
+    expect(accountCover(150_000, { build: 0, withdrawal: 20_000, reserve: 100_000 })).toBe(30_000);
   });
   it('reicht das Geld für die „von“-Werte, wird nicht gekürzt, auch wenn es für die Mitte der Spannen fehlt (Prüfbericht 4, Fund 2)', () => {
     const c = full(base), w = put(base, c), open = range(w);

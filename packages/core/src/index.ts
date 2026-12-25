@@ -131,7 +131,7 @@ export { placeOf } from './arena/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
-  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, coverGap, moneyPlan, roundChance, successRoom, actionShare, inSeasonCost, assumedPostRounds, expectedPostRounds, postPlan,
+  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, accountCover, coverGap, moneyPlan, roundChance, successRoom, actionShare, inSeasonCost, assumedPostRounds, expectedPostRounds, postPlan,
 } from './finance/index.ts';
 export {
   GOALS, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,
@@ -174,7 +174,7 @@ export {
 export { PERSONNEL_FEED_EVENTS, fanGoal, goalMid, planAiTermine, psychAdvice, rollLage, updateMoods } from './flow/index.ts';
 export { AGENTS } from './config/agents.ts';
 export { BOARD, BOARD_T14 } from './config/board.ts';
-export { AI_BUSINESS, OPERATOR } from './config/business.ts';
+export { OPERATOR } from './config/business.ts';
 export { CAPTAIN_PICK, MORALE, MORALE_MIDDLE } from './config/chemistry.ts';
 export { DEV, YOUTH } from './config/development.ts';
 export { AI_MONEY, BACKER, DEBT, MARKET_VALUE, PROMOTION } from './config/economy.ts';
@@ -183,11 +183,11 @@ export { GRADES } from './config/grades.ts';
 export { INJ } from './config/injuries.ts';
 export { K08 } from './config/k08.ts';
 export { SQUAD } from './config/lead.ts';
-export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_POOL, STAFF_QUALITY, TARGET, PSYCH_STAFF, ROSTER_MIN, PROMISE_MORALE } from './config/market.ts';
+export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_POOL, STAFF_QUALITY, TARGET, ROSTER_MIN, PROMISE_MORALE } from './config/market.ts';
 export { NEWS_GROUP, NEWS_TOPIC, type NewsGroup } from './config/news.ts';
 export { DIRECTOR } from './config/scouting.ts';
 export { LICENCE, SUMMER, TEST } from './config/season.ts';
-export { SPON, SPONSOR_WORK, SPON_LOYALTY } from './config/sponsors.ts';
+export { SPON, SPON_LOYALTY } from './config/sponsors.ts';
 export { CATCHMENT, FAN_POTENTIAL, ST } from './config/stadium.ts';
 export { INTENSITY } from './config/training.ts';
 export { ROOMS, SITE, VENUE } from './config/venue.ts';
