@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Contract, World } from '@ehm/schema';
 import { advanceOffseason, offseasonDay } from '@ehm/data';
-import { availability, checkLimits, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, offerUtility, offseasonPhase, planClub, relegationDanger, rosterCount, rulesOfFor, sign, standardTerms } from '@ehm/core';
+import { availability, checkLimits, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, offerUtility, offseasonPhase, planClub, regularTable, relegationDanger, rosterCount, rulesOfFor, sign, standardTerms } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
@@ -116,6 +116,15 @@ describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
     const c = last.find((x) => levelOfClub(open, x.id) === 1)!, p = [...open.players].filter((x) => !x.contract && !x.youth)[0];
     expect(standardTerms(nov, p, c, 1, undefined, true).clauses.league).toBe(1);
     expect(relegationDanger(w, down)).toBe(false);
+    // Hauptrunde vorbei, Playdowns laufen: dieselben Vereine sind weiter bedroht, bis der Wettbewerb entschieden ist (Prüfbericht 4, Fund 4)
+    const ids = (x: World) => x.clubs.filter((y) => y.matchplan && relegationDanger(x, y.id)).map((y) => y.id).sort();
+    const playdowns = (finished: boolean): World => ({ ...nov, date: `${open.season + 1}-03-20`, competitions: nov.competitions.map((k) => {
+      const table = (id: string) => regularTable(nov, id).map((r) => r.clubId), groups = k.groups;
+      return { ...k, finished, finalStandings: table(k.leagueId), ...(groups.length ? { groupStandings: Object.fromEntries(groups.map((g) => [g, table(g)])) } : {}) };
+    }) });
+    expect(ids(playdowns(false))).toEqual(ids(nov));
+    expect(standardTerms(playdowns(false), p, c, 1, undefined, true).clauses.league).toBe(1);
+    expect(ids(playdowns(true))).toEqual([]);
     const club = w.clubs.find((x) => x.id === down)!;
     expect(standardTerms(w, p, club, 1, undefined, true).clauses.league).toBeNull();
   });

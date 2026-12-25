@@ -2,7 +2,7 @@
 import { NO_PERKS } from '@ehm/schema';
 import type { Club, Player, Terms, World } from '@ehm/schema';
 import {
-  clubOf, clubsKey, compOf, contractedTo, group, hash01, isHuman, isImportDE, levelOfClub, marketAge, mondayOf, nextLeagueOf, overall, p12On, playerIndex, toDisplay,
+  clubOf, clubsKey, compOf, contractedTo, finalPlaceOf, group, hash01, isHuman, isImportDE, levelOfClub, marketAge, mondayOf, nextLeagueOf, overall, p12On, playerIndex, toDisplay,
 } from '../base/index.ts';
 import { AGENTS } from '../config/agents.ts';
 import { AI_MONEY } from '../config/economy.ts';
@@ -35,7 +35,8 @@ function inDanger(world: World, clubId: string): boolean {
   if (!comp || comp.finished || !world.leagues.some((l) => l.level > levelOfClub(world, clubId))) return false;
   const m = SALARY.DANGER_FROM_MONTH;
   if (world.date < `${world.season + (m >= 8 ? 0 : 1)}-${String(m).padStart(2, '0')}-01`) return false;
-  const place = placeOf(world, clubId);
+  // Nach der Hauptrunde zählt deren Endstand: Entschieden ist der Abstieg erst mit den Playdowns
+  const place = placeOf(world, clubId) ?? finalPlaceOf(world, clubId);
   const n = world.clubs.filter((c) => c.leagueId === clubOf(world, clubId)!.leagueId).length;
   return place !== null && place > n - SALARY.DANGER_PLACES;
 }
