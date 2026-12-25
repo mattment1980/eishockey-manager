@@ -2,21 +2,22 @@
  * Finanz- und Kaderplan eines Vereins (K-22 Schritt 2): stimmt Geldplan und Platzplan ab.
  *  1. Wunschziel aus Anspruch, Geld und Kader (L34)
  *  2. Geldplan zum Ziel, Platzplan zur nötigen Stärke, laufende Verträge anrechnen
- *  3. Können die offenen Plätze die nötige Stärke nicht mehr herstellen oder reicht das Geld nicht für alle „von“-Werte: erst offene Plätze schwächer planen, soweit der Bestand das trägt, dann zusätzliches Personal streichen, dann das Ziel um eine Stufe senken
+ *  3. Trägt das Geld kein Ziel: Lücke vom Konto decken, soweit es über der Untergrenze liegt; Ziel nach der wirklichen Stärke (L59)
+ *     Können die offenen Plätze die nötige Stärke nicht mehr herstellen oder reicht das Geld nicht für alle „von“-Werte: erst offene Plätze schwächer planen, soweit der Bestand das trägt, dann zusätzliches Personal streichen, dann das Ziel um eine Stufe senken
  *  4. Übriges Geld nach Lage aufteilen (`surplus.ts`, L44) und aus dem Kaderanteil das Maximum an Stärke holen (L45); das Ziel steigt dadurch nicht
  * Reine Rechnung; ausgeführt wird der Plan am Markt und bei den Investitionen.
  */
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { BACKER, COSTS } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
-import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, relegatedClubs, round10k, updateClub } from '../base/index.ts';
+import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, updateClub } from '../base/index.ts';
 import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
 import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
 import { maxSquad, squadPlanner } from './squadPlan.ts';
 import { seasonPriceStep } from './stadiumPricing.ts';
-import { moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
-import { type Goal, bidderOf, boardGoal, goalRanks, leagueStrengths, patronGrant, prePlanning, slotCost, strengthForGoal } from '../lead/index.ts';
+import { coverGap, moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
+import { type Goal, bidderOf, boardGoal, goalRanks, leagueStrengths, patronGrant, planStrength, prePlanning, slotCost, strengthForGoal } from '../lead/index.ts';
 
 /** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt), samt Folgen für die Sponsorenverträge der Auf- und Absteiger; sonst unverändert */
 export function nextLeagueWorld(world: World): World {
@@ -135,13 +136,22 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
       if (!short || gap(y) < gap(short)) short = y;
     }
   }
-  let weaker = false;
+  // Trägt das Geld kein Ziel: vom Wunschziel abwärts prüfen, ob das Konto die Lücke deckt – weniger zurücklegen, dann Geld über der Untergrenze (L59)
+  const tight = !d;
+  for (let k = ORDER.indexOf(wish); k >= 0 && !d; k--) for (const x of drafts(ORDER[k])) {
+    const y = x(), m = coverGap(y.m, gap(y));
+    if ((y.reach || k === 0) && fits({ ...y, m }, 'from')) { d = { ...y, m }; break; }
+  }
+  const covered = d?.goal;
   if (!d) {
-    d = short!;
-    // Offene Plätze so weit schwächer planen, dass sie neben den laufenden Verträgen bezahlbar sind; ein voller Kader ändert sich dadurch nicht
-    const { goal, strength, dropStaff } = d;
-    if (d.slots.some((s) => !s.playerId)) for (let k = SP.WEAKER_STEP; k <= SP.WEAKER_MAX && !fits(d, 'from'); k += SP.WEAKER_STEP) d = draft(goal, strength - k, true, dropStaff);
-    weaker = d.strength < strength;
+    // Auch das reicht nicht: die kleinste Lücke so weit decken, wie es geht, und offene Plätze schwächer planen – aber nur, solange das Geld spart.
+    // Stehen sie schon auf dem Mindestpreis, bliebe die Lücke gleich und nur der Plan würde schlechter (L59)
+    const { goal, strength, dropStaff } = short!, tried = (y: Draft): Draft => ({ ...y, m: coverGap(y.m, gap(y)) });
+    d = tried(short!);
+    if (d.slots.some((s) => !s.playerId)) for (let k = SP.WEAKER_STEP; k <= SP.WEAKER_MAX && !fits(d, 'from'); k += SP.WEAKER_STEP) {
+      const y = tried(draft(goal, strength - k, true, dropStaff));
+      if (gap(y) < gap(d) - 1) d = y;
+    }
   }
   // Ab der Saisonbilanz (L52): Das Ziel steht, die Plätze richten sich danach, wer zu haben ist. Gibt der Markt die nötige Stärke nicht her, plant der
   // Verein die höchste, die geht – das Geld ist dann frei für Halle und Nachwuchs, statt auf Spieler zu warten, die es nicht gibt
@@ -152,9 +162,10 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
       if (y.reach && (fits(y, 'from') || gap(y) <= gap(top))) { d = y; break search; }
     }
   }
-  // Trägt das Geld kein Ziel, gilt das höchste, das zur geplanten Stärke passt, mindestens Klassenerhalt (L55); die Geldrechnung bleibt
-  const planned = d.strength + SP.REACH_TOLERANCE;
-  const goal = weaker ? ORDER.slice(0, ORDER.indexOf(d.goal) + 1).reverse().find((g) => strengthForGoal(S, g) <= planned) ?? 'survival' : d.goal;
+  // Trägt das laufende Geld kein Ziel, gilt das höchste bis zum Wunschziel, das zur wirklichen Stärke passt, mindestens Klassenerhalt (L55, L59); die Geldrechnung bleibt.
+  // Deckt das Konto die Lücke, gilt mindestens das so bezahlte Ziel: Fehlt dann ein Spieler am Markt, bleibt es (L52)
+  const byId = playerIndex(world0), real = tight ? planStrength(d.slots, (id) => overall(byId.get(id)!) / 10) + SP.REACH_TOLERANCE : 0;
+  const goal = tight ? ORDER.slice(0, ORDER.indexOf(wish) + 1).reverse().find((g) => g === covered || strengthForGoal(S, g) <= real) ?? 'survival' : d.goal;
   return {
     season, phase, date: world.date, wish, goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,
     frame: Math.round(d.m.players * (1 + d.m.perks) + d.m.money.staffCore + d.m.money.staffExtra),

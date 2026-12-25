@@ -100,7 +100,7 @@ export { nextLeagueWorld, replaceLeavers, signedFor } from './club/index.ts';
 export { openLeavers, starters } from './lead/index.ts';
 export { academySpend, academySteps, youthCeiling } from './club/index.ts';
 export { academyCostBuilt, saveOnAcademy } from './academy/index.ts';
-export { planClub, planClubs, replanSeason, spendSurplus, costElsewhere, maxBid, dynastyCost, dynastyReview, titlesOf } from './club/index.ts';
+export { planClub, planClubs, replanSeason, spendSurplus, costElsewhere, lineupGain, maxBid, dynastyCost, dynastyReview, titlesOf } from './club/index.ts';
 export { decisionDateFor, finalWarnings, firstJointRound, nextDecision, offerReasons, openFinals, ownFinals, tendency, trails, type Tendency, planningStart, playerPriorities, warnFinals } from './market/index.ts';
 export {
   BONUS_LABEL, CITY_CLASS_TEXT, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, SLOT, SLOT_ORDER, TYPE, activeDeals,
@@ -126,12 +126,12 @@ export {
 export {
   type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, basePrestige, bidderOf, clubPrestige, prestigeClaimOf, prestigeReview, prestigeStand, seasonValue, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, goalRanks, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronGrant, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
 } from './lead/index.ts';
-export { slotGroup, teamFundLeft } from './lead/index.ts';
+export { planStrength, slotGroup, teamFundLeft } from './lead/index.ts';
 export { placeOf } from './arena/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
-  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, moneyPlan, roundChance,
+  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, coverGap, moneyPlan, roundChance,
 } from './finance/index.ts';
 export {
   GOALS, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,

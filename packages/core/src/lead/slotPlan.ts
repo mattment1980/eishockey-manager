@@ -65,8 +65,18 @@ export function topPrice(world: World, q: number, g: 'F' | 'D' | 'G', imp = fals
 /** Basispreis eines einheimischen Spielers im besten Alter bei Stärke `q` */
 export const localPrice = basePrice;
 
+/** Stärkster einheimischer Spieler (Anzeige), der noch zum kleinsten Basispreis zu haben ist – wer eine Lücke ohne Geld füllt (L63) */
+export function cheapStrength(world: World, g: 'F' | 'D' | 'G'): number {
+  let q = 1;
+  while (q < 20 && basePrice(world, q + 0.5, g) <= minBasePrice() + 1) q += 0.5;
+  return q;
+}
+
 /** Anteil eines einzelnen Platzes an der Mannschaftsstärke (Ergänzungsplätze und Ersatztorhüter 0) */
 export const slotShare = (line: string): number => (lineWeights()[line as PlanLine] ?? 0) / PLAN_SLOTS.filter((x) => x.line === line).length;
+
+/** Wirkliche Stärke eines Platzplans: Spieler unter Vertrag mit ihrer Stärke `rating`, offene Plätze wie geplant (L59) */
+export const planStrength = (slots: PlanSlot[], rating: (id: string) => number): number => slots.reduce((t, s) => t + slotShare(s.line) * (s.playerId ? rating(s.playerId) : s.q), 0);
 
 /** Leere Plätze zur Mannschaftsstärke `strength` */
 export function emptySlots(world: World, club: Club, strength: number): PlanSlot[] {

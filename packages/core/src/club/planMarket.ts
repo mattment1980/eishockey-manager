@@ -16,7 +16,7 @@ import {
   addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, k22Market, levelOfClub, nextLeagueOf, overall, playerIndex, probe, rulesOfFor, updateClub,
 } from '../base/index.ts';
 import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
-import { assignSlots, balanceSlots, contractYears, emptySlots, leagueBest, marketSupply, markSwaps, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
+import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, leagueBest, marketSupply, markSwaps, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
 import { aiPerceived } from '../people/index.ts';
 import { payrollFor } from './restructuring.ts';
 import { type Alternative, type Supply, costElsewhere, maxBid } from './bid.ts';
@@ -92,16 +92,18 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
     const supply: Supply = { F: 0, D: 0, G: 0 };
     for (const x of market()) { const k = group(x.p.position); if (!taken.has(x.p.id) && !failed.has(x.p.id)) supply[k] = Math.max(supply[k], x.seen / 10); }
     const others = s.slots.filter((x) => !x.playerId && x.id !== slot.id);
-    // Ohne den Spieler: der Stärkste, der sonst zu haben ist, der alte Spieler bei einem Austausch oder der beste eigene Ergänzungsspieler
+    // Ohne den Spieler: der Stärkste, der sonst zu haben ist, der alte Spieler bei einem Austausch oder jemand zum kleinsten Preis; die eigenen Spieler rücken
+    // auf, die Lücke liegt dann in der letzten Reihe (L63)
     const old = slot.out ? playerIndex(now()).get(slot.out) : undefined;
-    const bench = s.slots.filter((x) => x.playerId && !slotShare(x.line) && slotGroup(x.line) === g).map((x) => ({ q: overall(playerIndex(now()).get(x.playerId!)!) / 10, cost: x.salary }));
-    const own: Alternative[] = [...(old ? [{ q: overall(old) / 10, cost: old.contract!.salary }] : []), ...bench, { q: 1, cost: SALARY.MIN }];
+    const own: Alternative[] = [...(old ? [{ q: overall(old) / 10, cost: old.contract!.salary }] : []), { q: cheapStrength(now(), g), cost: SALARY.MIN }];
+    const planned = others.filter((x) => slotGroup(x.line) === g).map((x) => x.q);
+    const mates = (without: string) => [...s.have.filter((x) => x.p.id !== without && group(x.p.position) === g).map((x) => overall(x.p) / 10), ...planned];
     const market2 = cands.filter((x) => x.cost <= room).sort((a, b) => b.seen - a.seen).slice(0, 2);
     return {
       idle: costElsewhere(now(), others, supply, SP.LIFT_STEP * slotShare(slot.line)) === Infinity && slotShare(slot.line) > 0,
       bid: (p: Player, seen: number) => {
         const alt = [...own, ...market2.filter((x) => x.p.id !== p.id).map((x) => ({ q: x.seen / 10, cost: x.cost }))].sort((a, b) => b.q - a.q)[0];
-        return maxBid(now(), slot, others, supply, seen / 10, alt, bidder);
+        return maxBid(now(), slot, others, supply, seen / 10, alt, bidder, mates(p.id));
       },
     };
   };

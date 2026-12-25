@@ -21,8 +21,20 @@ import { plannedCampCost } from '../training/index.ts';
 import { withStartPrices } from '../arena/index.ts';
 import { academyCost, academyCostBuilt } from '../academy/index.ts';
 
-/** `staffOpen` = Kosten des zusätzlichen Personals, dessen Vertrag vor der geplanten Saison ausläuft – nur darauf kann der Plan verzichten */
-export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffOpen: number }
+/**
+ * `staffOpen` = Kosten des zusätzlichen Personals, dessen Vertrag vor der geplanten Saison ausläuft – nur darauf kann der Plan verzichten.
+ * `cover` = was der Verein höchstens vom Konto nehmen kann, wenn das Geld für kein Ziel reicht (L59), in Euro: die geplante Rücklage und alles über der Untergrenze
+ */
+export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffOpen: number; cover: number }
+
+/** Betrag vom Konto (L59) in den Plan nehmen: zuerst weniger zurücklegen, dann Geld über der Untergrenze. Nur für ein Jahr, `gap` in Gehältern */
+export function coverGap(m: MoneyPlan, gap: number): MoneyPlan {
+  const gross = (1 + m.perks) * (1 + COSTS.SOCIAL), sum = Math.min(m.cover, gap * gross), build = Math.min(m.money.build, sum);
+  if (sum <= 0) return m;
+  // Aufrunden: Ein Bruchteil eines Euros soll kein Ziel kosten
+  const more = Math.ceil(sum / gross);
+  return { ...m, players: m.players + more, oneYear: m.oneYear + more, cover: m.cover - sum, money: { ...m.money, build: Math.round(m.money.build - build), withdrawal: Math.round(m.money.withdrawal + sum - build) } };
+}
 
 /**
  * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
@@ -80,6 +92,6 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
       safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
       withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra), backer: r(backer),
     },
-    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffOpen,
+    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffOpen, cover: r(build + Math.max(0, bal - withdrawal - st.lower)),
   };
 }
