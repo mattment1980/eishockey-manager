@@ -32,6 +32,7 @@ export { aiVenueSummer, aiVenueWishes } from './venueAi.ts';
 export { aiGroundsClub, aiGroundsSummer } from './groundsAi.ts';
 export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase, coachSkill, leagueCoachSkill } from './coachChange.ts';
 export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRelease.ts';
+export { finalBids, planRound } from './planMarket.ts';
 export { applyFrame, nextLeagueWorld, planClub, planClubs, planPoints, replanSeason } from './clubPlan.ts';
 export { costElsewhere, lineupGain, maxBid } from './bid.ts';
 export { spendSurplus } from './surplus.ts';
