@@ -1,6 +1,6 @@
 /** T-14 Schicht 5: Messfühler Budget und Geld (`data/lab/money.ts`) – Zerlegung geht auf, Zeitpunkte stimmen, Zielzeilen rechnen richtig */
 import { describe, expect, it } from 'vitest';
-import { PROBE, aiPerceived, contractedTo, levelOfClub, marketDay, nextLeagueWorld, overall, sign, standardTerms, toDisplay1 } from '@ehm/core';
+import { CONFIG, PROBE, aiPerceived, contractedTo, decisionDateFor, levelOfClub, marketDay, nextLeagueWorld, overall, sign, standardTerms, toDisplay1 } from '@ehm/core';
 import { LAB, seasonTransition } from '@ehm/data';
 import type { Club, World } from '@ehm/schema';
 import { moneyReport } from '../scripts/simlab-k22.ts';
@@ -452,5 +452,27 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(b).toContain('Kadergeld der vier Reichsten');
     expect(b).toMatch(/\d+ Fälle\)/);
     expect(a + b).not.toMatch(/NaN|undefined|Infinity/);
+  });
+});
+
+describe('K-22 Vergleichsstand k22-aus (Prüfbericht 4, Fund 5)', () => {
+  it('setzt jeden Stellwert, den K-22 geändert hat, auf den Stand davor und danach wieder zurück', () => {
+    // Werte vor K-22 (dd3b14bd)
+    const old: Record<string, unknown> = {
+      'K22.PRICES': false, 'K22.PLAN': false, 'K22.INCOME': false, 'K22.MARKET': false, 'MARKET_VALUE.SPREAD': 1, 'SQUAD.MAX_CONTRACT': [0.15, 0.12, 0.1],
+      'SALARY.GOALIE': 1, 'SALARY.DANGER_FROM_MONTH': 2, 'AGENTS.GEM_ASK': { gem: 0.75, solid: 1.15, flop: 1.7 },
+    };
+    const now = JSON.stringify(CONFIG), undo = LAB.applyParams(LAB.VARIANTEN[LAB.STAGE_REF].params);
+    try {
+      for (const [k, v] of Object.entries(old)) expect(LAB.readParam(k), k).toEqual(v);
+      // Bedenkzeit eines Vereinslosen: 7 bis 21 Tage, auch über den 1. August hinaus
+      const w = { ...startWorld(2026) }, late = { ...w, date: `${w.season + 1}-07-20` }, days = w.players.filter((p) => !p.contract && !p.youth).map((p) => (Date.parse(decisionDateFor(late, p)) - Date.parse(late.date)) / 864e5);
+      expect(Math.min(...days)).toBeGreaterThanOrEqual(7);
+      expect(Math.max(...days)).toBeGreaterThan(12);
+    } finally { undo(); }
+    expect(JSON.stringify(CONFIG)).toBe(now);
+  });
+  it('der Bericht nennt, was auch dort neu bleibt', () => {
+    expect(LAB.VARIANTEN[LAB.STAGE_REF].fest!.length).toBeGreaterThan(0);
   });
 });

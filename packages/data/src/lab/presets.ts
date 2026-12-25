@@ -4,7 +4,8 @@
  * Jede Variante überschreibt Stellschrauben aus `core/config` oder `data/leagueSystem` (Pfad = Objekt.Schlüssel…).
  * Neue Variante: Eintrag ergänzen – Beschreibung in einem Satz, was sie prüfen soll.
  */
-export interface Variante { text: string; params: Record<string, unknown> }
+/** `fest` = Regeln ohne Stellschraube oder Schalter, die auch in der Variante neu bleiben – der Bericht nennt sie */
+export interface Variante { text: string; params: Record<string, unknown>; fest?: string[] }
 
 export const VARIANTEN: Record<string, Variante> = {
   'aufsteiger-hart': {
@@ -27,10 +28,22 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'Großstädte mit niedrigerem Grundniveau der Fanbasis (stärkere Konkurrenz, K-13)',
     params: { 'FAN_POTENTIAL.BASE': { A: 24, B: 32, C: 45, D: 47, E: 58 } },
   },
-  // T-14 Schicht 5: Vergleichsstand für K-22 (Abdeckungsliste Abschnitt G). Die Startpreise vor der ersten Planung haben keinen Schalter
+  // T-14 Schicht 5: Vergleichsstand für K-22 (Abdeckungsliste Abschnitt G). Zurückgesetzt ist jeder Stellwert, den K-22 geändert hat und der ohne die
+  // Schalter noch wirkt – abgeglichen mit dem Stand vor K-22 (dd3b14bd, alle Werte in `config/`)
   'k22-aus': {
     text: 'Vergleichsstand vor K-22: Preise, Kaderplan, Einnahmen und Markt nach den alten Regeln, Standort bei Sponsoren wieder voll',
-    params: { 'K22.PRICES': false, 'K22.PLAN': false, 'K22.INCOME': false, 'K22.MARKET': false, 'MARKET_VALUE.SPREAD': 1 },
+    params: { 'K22.PRICES': false, 'K22.PLAN': false, 'K22.INCOME': false, 'K22.MARKET': false, 'MARKET_VALUE.SPREAD': 1,
+      'SQUAD.MAX_CONTRACT': [0.15, 0.12, 0.1], 'SALARY.GOALIE': 1, 'SALARY.DANGER_FROM_MONTH': 2, 'AGENTS.GEM_ASK': { gem: 0.75, solid: 1.15, flop: 1.7 },
+      // spätester Tag erst Monate nach dem Saisonwechsel: Bedenkzeit wieder ungekürzt
+      'DECISION.LATEST': '12-31' },
+    fest: [
+      'Klauseln wirken, sobald Auf- oder Abstieg feststeht, auch auf Vorverträge (L28, L58); vorher erst am 1. August',
+      'Abstiegsgefahr gilt auch nach der Hauptrunde bis zur Entscheidung (L29, B-44)',
+      'Sponsoren der Auf- und Absteiger nach der neuen Liga (L42)',
+      'Hochrechnung des Kontos (bestimmt die Sparstufe): Prämie der Mannschaft und Sommerlager eingerechnet (L60), Playoff-Heimspiele nach der Chance je Runde (L65)',
+      'Neue Frist eines Spielers, wenn die alte ohne offenes Angebot verstrichen ist; abgebrochene Gespräche gelten für Ausgelaufene über den Sommer weiter (L26)',
+      'Startpreise stehen schon vor der ersten Planung der Startwelt',
+    ],
   },
   // T-14 Schicht 3 (Abdeckungsliste Abschnitt E, M3c–M3e)
   'zustand-0': {
