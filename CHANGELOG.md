@@ -4,6 +4,11 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 25.12.2026 **K-22: Test-Check, Variante C** (Matthias, Prüfbericht 5, Zweig `k22-ki`, nicht online, nicht simuliert):
+  - B-46 Austausch: Steigt ein Verein beim Nachbessern um den Ersatzmann aus, ist der Austausch wieder offen (`dropSwap` in `planRound` und `finalBids`), er sucht neu. Vorher blieb der alte Vertrag stehen, im Testsommer 26 Spieler auf 25 Plätzen
+  - B-47 Personal: Das Laden eines Spielstands besetzt keine Zusatzstellen mehr neu (`ensureStaff(world, false)`), das geschieht nur im Sommer
+  - A-95 Tests: zehn neue Prüfungen und zwei geschärfte, je mit Gegenprobe aus dem Anhang des Berichts; neue Dateien `k22-manager`, `k22-vermerke`, `k22-gebotsgrenzen`, `k22-planwelt`
+  - Gemeinsamer Testsommer (`summer` in `tests/fixtures.ts`): einmal vorgerechnet, Stände vom Mai bis zum Ende der Sommerpause; reiner Testumbau
 - 25.12.2026 **K-22 Labor: Kennzahlen zu Personal und Abstiegsgefahr** (A-94, Matthias, Zweig `k22-ki`, keine Spieländerung): `kmStaff` (Vereine, deren Zusatzpersonal am 1. August über 10 % vom Plan abweicht, höchstens 5 %) und `kmStaffSum` (bezahlt ÷ geplant, 0,95–1,05); feste Regel „Neue Gebote ohne Ligavertrag aus Abstiegsgefahr“ (0 Verstöße, eigene Rechnung statt `relegationDanger`). `ksThreat` zählt jetzt auch Gebote nach der Hauptrunde – vorher fehlten sie wie im Spiel (B-44)
 - 25.12.2026 **K-22: Prüfbericht 4, Fund 1 bis 5 behoben** (B-41 bis B-45, Zweig `k22-ki`, nicht online, nicht simuliert):
   - B-41 Absteiger: Verfallene Vorverträge zählen nicht mehr für Kadergrenze, Ausländerlizenzen, Rollenaussicht und Kaderfilter (`nextSeasonContract` überall); Zwischenspeicher kennen die feststehenden Auf- und Abstiege (`movesKey`)
