@@ -5,7 +5,7 @@
  */
 import type { PlanSlot, World } from '@ehm/schema';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { PLAN_SLOTS, localPrice, slotGroup, slotShare } from '../lead/index.ts';
+import { groupWeights, localPrice, slotGroup, slotShare } from '../lead/index.ts';
 
 /** Wer den Platz sonst bekäme: Stärke (Anzeige) und Kosten je Saison */
 export interface Alternative { q: number; cost: number }
@@ -39,7 +39,7 @@ export function costElsewhere(world: World, others: PlanSlot[], supply: Supply, 
  * Reihen, `mates` = eigene Spieler und schon geplante offene Plätze. Fehlt der Neue, rücken die anderen auf, und die Lücke liegt in der letzten Reihe.
  */
 export function lineupGain(group: 'F' | 'D' | 'G', mates: number[], q: number, alt: number): number {
-  const weights = PLAN_SLOTS.filter((s) => slotGroup(s.line) === group).map((s) => slotShare(s.line)).sort((a, b) => b - a);
+  const weights = groupWeights(group);
   const total = (x: number) => { const xs = [...mates, x].sort((a, b) => b - a); return weights.reduce((t, w, i) => t + w * (xs[i] ?? 0), 0); };
   return total(q) - total(alt);
 }

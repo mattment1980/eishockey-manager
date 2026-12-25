@@ -75,6 +75,12 @@ export function cheapStrength(world: World, g: 'F' | 'D' | 'G'): number {
 /** Anteil eines einzelnen Platzes an der Mannschaftsstärke (Ergänzungsplätze und Ersatztorhüter 0) */
 export const slotShare = (line: string): number => (lineWeights()[line as PlanLine] ?? 0) / PLAN_SLOTS.filter((x) => x.line === line).length;
 
+/** Anteile der Plätze einer Gruppe an der Mannschaftsstärke, größter zuerst */
+export function groupWeights(g: 'F' | 'D' | 'G'): number[] {
+  const w = lineWeights(), own = PLAN_SLOTS.filter((x) => slotGroup(x.line) === g);
+  return own.map((x) => (w[x.line] ?? 0) / own.filter((y) => y.line === x.line).length).sort((a, b) => b - a);
+}
+
 /** Wirkliche Stärke eines Platzplans: Spieler unter Vertrag mit ihrer Stärke `rating`, offene Plätze wie geplant (L59) */
 export const planStrength = (slots: PlanSlot[], rating: (id: string) => number): number => slots.reduce((t, s) => t + slotShare(s.line) * (s.playerId ? rating(s.playerId) : s.q), 0);
 
