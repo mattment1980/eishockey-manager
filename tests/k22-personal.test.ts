@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { ensureStaff } from '@ehm/data';
+import { ensureChemistry, ensureStaff } from '@ehm/data';
 import { extendStaffContracts, moneyPlan, planClub } from '@ehm/core';
 import { startWorld } from './fixtures.ts';
 
@@ -56,5 +56,18 @@ describe('K-22 Personal: Plan und Saisonwechsel streichen dieselben Stellen (L69
 
   it('beim Manager-Verein rechnet der Plan nie mit gestrichenen Stellen: Dort entscheidet er selbst', () => {
     for (const { id, w } of cases) expect(planClub(put(w, id, (c) => ({ ...c, controller: { type: 'human', name: 'Test' } as Club['controller'] })), id, 1, next).staffCut, id).toBeUndefined();
+  });
+
+  it('Laden eines Spielstands besetzt keine Zusatzstelle neu, auch wenn der Vermerk mit dem Oktoberplan weg ist (B-47)', () => {
+    // Personal im August gestrichen, im Oktober steht der Plan der nächsten Saison: Geld ist wieder da, kein Vermerk
+    const gone = ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager', 'psychologist'];
+    const had = base.staff.filter((s) => s.contract && gone.includes(s.role)).length;
+    const october: World = { ...base, date: `${base.season}-10-15`, staff: base.staff.map((s) => (gone.includes(s.role) ? { ...s, contract: null } : s)),
+      clubs: base.clubs.map((c) => (c.plan ? { ...c, finances: { ...c.finances, balance: 5e6, history: [{ season: base.season - 1 }] as Club['finances']['history'] }, plan: { ...c.plan, staffCut: undefined, money: { ...c.plan.money, staffExtra: 100_000 } } } : c)) };
+    const hired = (w: World) => w.staff.filter((s) => s.contract && gone.includes(s.role)).length;
+    expect(had).toBeGreaterThan(50);
+    expect(hired(ensureChemistry(october))).toBe(0);
+    // Im Sommer dürfen dieselben Vereine die Stellen wieder besetzen
+    expect(hired(ensureStaff(october))).toBeGreaterThan(50);
   });
 });

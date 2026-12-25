@@ -18,7 +18,7 @@ export function isOutdated(raw: unknown): boolean {
 /** Alte Spielstände: Reihen bekommen eine Anfangschemie (vor v6), Vereine eine Taktik-Eingespieltheit (vor v7) */
 export function ensureChemistry(world: World): World {
   // medizinische Abteilung und Staff-Markt (ab v13)
-  let w = ensureAcademy(ensureStadium(ensureSponsors(ensureStaff(devRefIfNone(seedFamiliarity(ensureLeagueSystem(world)))))));
+  let w = ensureAcademy(ensureStadium(ensureSponsors(ensureStaff(devRefIfNone(seedFamiliarity(ensureLeagueSystem(world))), false))));
   if (Object.keys(w.chemistry).length > 0) return w;
   const rng = new Rng(w.seed + 606);
   w = seedChemistry(w, () => rng.next());

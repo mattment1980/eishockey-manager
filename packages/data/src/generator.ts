@@ -603,14 +603,15 @@ export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalie
  * Jeder Verein bekommt (falls nötig) Arzt, Physiotherapeut und Athletiktrainer passend zu seinem Etat,
  * auf dem Markt stehen je Rolle einige vereinslose Kandidaten. Eigener Zufall, damit die übrige Welt unverändert bleibt.
  */
-export function ensureStaff(world: World): World {
+export function ensureStaff(world: World, extras = true): World {
   const has = (clubId: string, role: StaffRole) => world.staff.some((x) => contractedTo(x, clubId) && x.role === role);
   // Menschlicher Verein: nur auffüllen, wenn die Abteilung ganz fehlt (alte Spielstände) – bewusst freie Stellen bleiben frei
   const missingClubs = world.clubs.filter((c) => (c.controller.type === 'human' ? MEDICAL_ROLES.every((r) => !has(c.id, r)) : MEDICAL_ROLES.some((r) => !has(c.id, r))));
   // Sponsorenmanager (D3): ein fester Teil der KI-Vereine hat einen (deterministisch je Verein); der Mensch entscheidet selbst
   // Strategie „Personal auf dem Minimum“ (Simulationsumgebung): keine Zusatzstellen
   // P-08: auch bei knapper Kasse keine Zusatzstellen (aiMoneyTight) – nicht beim Weltaufbau, da steht der Rahmen noch nicht
-  const lean = (c: World['clubs'][number]) => policyOf(c).staff === 'min' || (c.finances.history.length > 0 && aiMoneyTight(world, c));
+  // `extras` = false beim Laden: Zusatzstellen besetzt ein Verein nur im Sommer, sonst käme gestrichenes Personal zurück (L69)
+  const lean = (c: World['clubs'][number]) => !extras || policyOf(c).staff === 'min' || (c.finances.history.length > 0 && aiMoneyTight(world, c));
   const wantsSpm = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sponsorManager') && hash01(`${world.seed}:spm:${c.id}`) < SPONSOR_WORK.AI_SHARE;
   const spmClubs = world.clubs.filter(wantsSpm);
   // Zeugwart (S-02b): ein fester Teil der KI-Vereine hat einen; der Mensch entscheidet selbst
