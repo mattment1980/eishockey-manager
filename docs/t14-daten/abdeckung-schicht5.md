@@ -129,7 +129,7 @@ Bänder sind **Vorschläge**, Entscheidung gesammelt in E1 und E13.
 | K10 | Profile Stars, Breite, ausgewogen | `SLOT_PLAN.SPREAD` | Tabellenplatz minus Budgetrang, Ø je Vereinstyp | jeder Typ −1,5 bis +1,5 | – | F |
 | K11 | Notplan unter Klassenerhalt | `WEAKER_STEP`, `WEAKER_MAX` | Vereine mit Notplan je Liga und Saison | höchstens 1 von 14 | – | F |
 | K12 | **Trifft der Finanzplan zu?** | `moneyPlan`: sichere, erwartete, riskante Einnahmen (L13), Reserve (L14), `ONE_OFF_YEARS`, `BUILD_RATE` | Kontostand am Saisonende minus Plan (`planEnd`), in % vom Umsatz: Median, unteres Zehntel | Median −3 bis +3 %; Zehntel ab −12 % | – | F |
-| K13 | Reserve aus dem Stresstest | `lead.lower`, Stresstest | Vereine unter ihrer Untergrenze am Saisonende; Vereinsmonate in Eskalationsstufe 2 oder höher | unter der Untergrenze höchstens 40 %, im Minus höchstens 20 %; Stufe ≥ 2 nicht mehr als `k22-aus` im selben Lauf (Prüfbericht 3 Fund 2 und 3) | – | F, B |
+| K13 | Reserve aus dem Stresstest | `lead.lower`, Stresstest | Vereine unter ihrer Untergrenze am Saisonende; Vereinsmonate in Eskalationsstufe 2 oder höher | unter der Untergrenze höchstens 40 %, im Minus höchstens 20 %; Stufe ≥ 2 nicht mehr als `k22-aus` im selben Lauf (dort bleiben einige feste Regeln neu, der Bericht nennt sie, B-45) (Prüfbericht 3 Fund 2 und 3) | – | F, B |
 
 ### K-III Einnahmen (L20–L24)
 
