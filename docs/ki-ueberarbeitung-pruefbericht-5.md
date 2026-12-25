@@ -12,6 +12,8 @@ Kein Code auf dem Zweig geändert, keine Simulation gestartet, kein Deploy. Diff
 
 Die übrigen Tests können vor S5-L2 folgen.
 
+**Entscheidung Matthias (25.12.2026, Variante C):** beide Fehler, alle zehn Tests und die zwei Schärfungen vor S5-L2a, dazu ein gemeinsamer Testsommer. Die volle Testsuite läuft dadurch nur einmal.
+
 **Wo das Netz hält:** Finanzplan (L59, L65, L68), Personal (L69), letzte Runde (L49), Abstieg (L28, L29, L58). Dort wurden fast alle Eingriffe aus dem richtigen Grund rot.
 **Wo es Löcher hat:** Regressionsprüfung (4 von 4 Eingriffen blind), Regeln für den Manager-Verein (9 von 9 blind), Bieten am Markt, Zustand über den 1. August hinweg.
 
