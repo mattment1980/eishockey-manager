@@ -9,9 +9,10 @@
 |---|---|---|---|
 | Konto der vier Reichsten vom Umsatz (%) | 67 / 21 / 30 | 20 / 11 / 7 | 5–20 |
 | Zuwachs aller Konten je Saison vom Umsatz (%) | 6,2 / 2,2 / 0,7 | −0,1 / −0,3 / −0,9 | 0–3 |
-| Spreizung der Spielergehälter, letzte Saison gegen Saison 3 (%) | +42 / +67 / +15 | −29 / −12 / −19 | ≤ 10 |
 | Basispreis Stärke 9, 2026 → 2036 (T€) | 28 → 0 | 31 → 36 | stabil |
 | Spielerbudget genutzt am 1. September (%) | – | 95 / 97 / 97 | 90–100 |
+
+**Kein Beleg: Spreizung der Spielergehälter** (höchste ÷ niedrigste Gehaltssumme der Liga). Der Vergleich letzte Saison gegen Saison 3 (ohne K-22 +42 / +67 / +15 %, mit −29 / −12 / −19 %) hängt am Ausgangsjahr: In Liga 1 war Saison 3 mit K-22 der höchste Wert (5,5), ohne K-22 fast der niedrigste (2,7). Im Mittel der Saisons 2 bis 10 liegt sie mit K-22 höher: 4,2 / 2,9 / 5,4 gegen 3,4 / 3,0 / 5,2 (Ziel höchstens 4).
 
 Dauerprüfungen ohne Befund, kein Geld ohne Buchung. Finanzplan trifft: Konto gegen Plan +0,9 / −0,4 / −1,5 % vom Umsatz (Median). Gegen S5-L1b (5 Saisons) ist der Überschuss besser: −1,1 / −1,3 / −3,0 → −0,1 / −0,3 / −1,0 %.
 Gegen Schicht 4 (S4-L2, Welt 2026, ebenfalls 10 Saisons, 218 Zeilen mit Ampel): 36 schlechter, 29 besser.
