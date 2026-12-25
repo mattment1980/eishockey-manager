@@ -78,6 +78,8 @@ export const SALARY = {
    * (Gehaltskurve oben steiler, Entscheidung Matthias 30.11.2026). Spanne TOP_SLOPE 0–0,4.
    */
   TOP_SLOPE: 0.45, TOP_MAX: 1.5,
+  /** Torhüter: Startgehalt und Startpreis gegen Feldspieler gleicher Stärke – der erste Torhüter zählt gut doppelt so viel wie ein Stürmer der ersten Reihe (L64). Spanne 1–2,2 */
+  GOALIE: 1.6,
   /**
    * Anker der Gehaltskurve (Anzeige-Stärke): bis [0] Oberliga-Niveau, bei [1] Zweitliga-Niveau, ab [2] Erstliga-Niveau.
    * Elite ist selten und teuer (Entscheidung Matthias 30.11.2026): unten günstig, oben steil – so kauft Geld oben weniger Stärke je Euro.

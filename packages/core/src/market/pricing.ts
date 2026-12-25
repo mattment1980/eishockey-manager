@@ -40,10 +40,10 @@ export function initSalaryPrices(world: World): World {
   const young = (p: Player) => {
     if (marketAge(p.birthDate, world.date) > YOUNG.AGE_U23) return 1;
     const age = marketAge(p.birthDate, world.date), q = priceQ(overall(p));
-    const seg = tablePrice(world, q, false, age);
-    return youngPrice(seg, tablePrice(world, Math.max(q, priceQ(p.hidden.potential)), false, age)) / seg;
+    const goalie = p.position === 'G', seg = tablePrice(world, q, false, age, goalie);
+    return youngPrice(seg, tablePrice(world, Math.max(q, priceQ(p.hidden.potential)), false, age, goalie)) / seg;
   };
-  const ratios = contracted.filter((p) => !isImportDE(p)).map((p) => p.contract!.salary / young(p) / Math.max(1, tablePrice(world, priceQ(overall(p)), false, marketAge(p.birthDate, world.date)))).sort((a, b) => a - b);
+  const ratios = contracted.filter((p) => !isImportDE(p)).map((p) => p.contract!.salary / young(p) / Math.max(1, tablePrice(world, priceQ(overall(p)), false, marketAge(p.birthDate, world.date), p.position === 'G'))).sort((a, b) => a - b);
   const k = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
   const seen: Record<string, number[]> = {};
   for (const p of contracted) if (!isImportDE(p)) (seen[segmentOf(world, p)] ??= []).push(p.contract!.salary / young(p));
@@ -53,7 +53,7 @@ export function initSalaryPrices(world: World): World {
     const keys = BANDS.map((b) => segKey(b, fam));
     BANDS.forEach((b, i) => {
       const obs = (seen[keys[i]] ?? []).sort((x, y) => x - y);
-      prices[keys[i]] = obs.length >= SM.START_MIN ? obs[Math.floor(obs.length / 2)] : tablePrice(world, b + half, false, SM.START_AGE[ag]) * k;
+      prices[keys[i]] = obs.length >= SM.START_MIN ? obs[Math.floor(obs.length / 2)] : tablePrice(world, b + half, false, SM.START_AGE[ag], fam[0] === 'G') * k;
     });
     for (let i = keys.length - 2; i >= 0; i--) prices[keys[i]] = Math.min(prices[keys[i]], prices[keys[i + 1]]);
     for (const key of keys) prices[key] = Math.round(k22Prices() ? Math.max(minBasePrice(), prices[key]) : prices[key]);
@@ -62,7 +62,7 @@ export function initSalaryPrices(world: World): World {
   const q = l1.length ? l1[Math.min(l1.length - 1, Math.floor(l1.length * (1 - SM.ABROAD_TOP_SHARE)))] : 12;
   const salary = priceAt(prices, q, 'F:i:b') ?? tablePrice(world, q, false, SM.START_AGE.b) * k;
   const w0: World = { ...world, market: { ...world.market, abroadAnchor: { q: Math.round(q * 100) / 100, salary: Math.round(salary) } } };
-  for (const fam of FAMILIES.filter((f) => f.split(':')[1] === 'a')) for (const b of BANDS) prices[segKey(b, fam)] = Math.round(Math.max(1, abroadPrice(w0, b + half)));
+  for (const fam of FAMILIES.filter((f) => f.split(':')[1] === 'a')) for (const b of BANDS) prices[segKey(b, fam)] = Math.round(Math.max(1, abroadPrice(w0, b + half) * (fam[0] === 'G' ? SALARY.GOALIE : 1)));
   return { ...w0, market: { ...w0.market, salaryPrices: prices, salaryStats: {}, priceMonth: monthKey(world.date) } };
 }
 

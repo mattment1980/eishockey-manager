@@ -153,3 +153,16 @@ describe('Messfühler Preisverlauf (K53)', () => {
     expect([...first].sort((a, b) => a - b)).toEqual(first);
   });
 });
+
+describe('K-22 Startpreis der Torhüter (L64)', () => {
+  it('Torhüter kosten zum Start gut das Anderthalbfache eines gleich starken Stürmers, auch im Vertrag', () => {
+    const w = generateWorld(2026), at = (g: string, q: string) => w.market.salaryPrices[`${q}:${g}:i:b`];
+    const steps = ['9.0', '10.0', '11.0', '12.0'].filter((q) => at('F', q) && at('G', q));
+    expect(steps.length).toBeGreaterThan(2);
+    const mean = steps.reduce((t, q) => t + at('G', q) / at('F', q), 0) / steps.length;
+    expect(mean).toBeGreaterThan(1.35);
+    expect(mean).toBeLessThan(1.9);
+    const pay = (pos: (x: string) => boolean) => { const xs = w.players.filter((p) => p.contract && !p.youth && pos(p.position) && Math.abs(overall(p) - 110) < 6 && !isImportDE(p)).map((p) => p.contract!.salary).sort((a, b) => a - b); return xs[xs.length >> 1]; };
+    expect(pay((x) => x === 'G') / pay((x) => x !== 'G')).toBeGreaterThan(1.25);
+  });
+});

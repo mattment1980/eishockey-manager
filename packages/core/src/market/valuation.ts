@@ -91,16 +91,16 @@ export function marketPrice(world: World, p: Player): number {
 
 /**
  * Startpreis eines Segments aus der Tabelle (P-08): Inländer nach SALARY (Stärke, Alter der Gruppe, Gehaltsniveau nach Stärke),
- * Ausländer zum Auslandspreis (Außenoption). `q` = Anzeige-Stärke der Bandmitte.
+ * Ausländer zum Auslandspreis (Außenoption), Torhüter mit `SALARY.GOALIE`. `q` = Anzeige-Stärke der Bandmitte.
  */
-export function tablePrice(world: World, q: number, imp: boolean, age: number): number {
+export function tablePrice(world: World, q: number, imp: boolean, age: number, goalie = false): number {
   const ov = q * 10;
   const f = payFactorAt(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), ov);
-  if (imp && world.market.abroadAnchor) return Math.max(SALARY.MIN, abroadPrice(world, q));
+  if (imp && world.market.abroadAnchor) return Math.max(SALARY.MIN, abroadPrice(world, q) * (goalie ? SALARY.GOALIE : 1));
   const S = SALARY;
   let s = imp ? S.IMPORT_BASE + (ov - S.IMPORT_REF) * S.IMPORT_PER_POINT : S.LOCAL_BASE + (ov - S.LOCAL_REF) * S.LOCAL_PER_POINT;
   s *= age < 21 ? S.AGE_U21 : age < 24 ? S.AGE_U24 : age >= 35 ? S.AGE_35 : age >= 33 ? S.AGE_33 : 1;
-  return Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f);
+  return Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f * (goalie ? S.GOALIE : 1));
 }
 
 /** Knappheitsmarkt: Stärkeband eines Spielers (nur Spitze), sonst null */
@@ -116,7 +116,7 @@ export function salaryOn(date: string, p: Player, f: number): number {
   let s = isImportDE(p) ? S.IMPORT_BASE + (q - S.IMPORT_REF) * S.IMPORT_PER_POINT : S.LOCAL_BASE + (q - S.LOCAL_REF) * S.LOCAL_PER_POINT;
   if (age < 24) s += Math.max(0, p.hidden.potential - q) * S.POTENTIAL_PER_POINT;
   s *= age < 21 ? S.AGE_U21 : age < 24 ? S.AGE_U24 : age >= 35 ? S.AGE_35 : age >= 33 ? S.AGE_33 : 1;
-  return Math.round(Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f) / S.ROUND) * S.ROUND;
+  return Math.round(Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f * (p.position === 'G' ? S.GOALIE : 1)) / S.ROUND) * S.ROUND;
 }
 
 /** Rolle, die der Spieler aufgrund seiner Stärke erwartet (Vergleich mit der Liga) */
