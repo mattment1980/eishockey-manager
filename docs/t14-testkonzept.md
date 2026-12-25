@@ -77,6 +77,12 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
   - Ampel aller Kennzahlen gegen den Stand vor der Schicht;
   - kurzer Bericht, was sich in welchen Schichten verschoben hat;
   - erst dann die nächste Schicht.
+- **Regressionsprüfung (Matthias 25.12.2026):**
+  - Jede freigegebene Schicht hat eine **eingefrorene Kennzahlen-Basis** (`docs/t14-daten/basen/schichtN.csv`, die `ziele.csv` ihres Abschlusslaufs).
+  - Vor jeder Freigabe und vor jedem Paket mit Spielwirkung wird auf denselben Welten gegen **alle Basen der darunterliegenden Schichten** verglichen; Bericht nach Schichten gegliedert.
+  - „Verschoben“ heißt: Ampel schlechter oder Wert außerhalb der Messungenauigkeit gegenüber der Basis – auch wenn die Zeile noch im Band liegt.
+  - Verschiebt sich eine untere Schicht, entscheidet Matthias: neue Basis oder zurück.
+  - Nachholen (A-89): Nach Schicht 3 und 4 lief kein Wechselwirkungs-Check; die Regressionsprüfung gegen die Freigabe von Schicht 4 ersetzt sie und ist Pflicht **vor dem Merge von K-22**.
 - **Jeder Testschritt höchstens 2 Stunden Rechenzeit** auf dem Laptop, damit Ursachen schnell getestet werden können. Größere Messungen werden geteilt.
 - **Ein langer Lauf erst ganz am Ende** (Abschluss, siehe `docs/t14-laufplan.md`).
 - **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11; Schicht 9 läuft daneben.
