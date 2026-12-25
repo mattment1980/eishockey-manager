@@ -5,6 +5,7 @@ import { fixturesOfClub, leagueOfClub, levelOfClub } from '../base/index.ts';
 import { logeIncome } from '../arena/index.ts';
 import { pressMedia } from '../base/index.ts';
 import type { World, Club, News } from '@ehm/schema';
+import type { RoundChance } from '../effects/index.ts';
 import { monthKey, monthsBetween, nextMonth } from '../base/index.ts';
 import { perkCost } from '../base/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
@@ -85,6 +86,14 @@ function goalChance(table: number[], goal: NonNullable<Club['seasonGoal']>): num
   return xs.reduce((t, v) => t + v, 0) / Math.max(1, xs.length);
 }
 
+/** Chance je Playoff-Runde beim Saisonziel – eine Quelle für Sponsorenboni und Prämien (L60) */
+export function roundChance(world: World, club: Club, goal: NonNullable<Club['seasonGoal']>): RoundChance {
+  const comp = compOf(world, club.id), groups = comp ? groupsOf(comp).length : 1;
+  const playoffs = goalChance(FINE.PLAYOFF_CHANCE, goal), final = goalChance(FINE.FINAL_CHANCE, goal);
+  // Halbfinale liegt eine Runde zwischen beiden: gleiche Siegchance je Runde
+  return { playoffs, semifinal: Math.sqrt(playoffs * final), final: final / groups, title: goalChance(FINE.TITLE_CHANCE, goal) / groups };
+}
+
 /**
  * Sponsoreneinnahmen über die Grundbeträge hinaus: `extra` gesamt, `upside` = davon vom sportlichen Ergebnis abhängig.
  * K-22 L23: jeder Bonus der laufenden Verträge mal seiner Chance beim Saisonziel, dazu Termine und Aktionen; vorher ein fester Aufschlag je Ziel.
@@ -95,10 +104,7 @@ export function sponsorExtras(world: World, club: Club, base: number, goal: Club
     const share = goal ? CALC.SPONSOR_EXTRA_BY_GOAL[goal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA;
     return { extra: base * share, upside: base * Math.max(0, share - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA)) };
   }
-  const comp = compOf(world, club.id), groups = comp ? groupsOf(comp).length : 1;
-  const po = goalChance(FINE.PLAYOFF_CHANCE, goal), fin = goalChance(FINE.FINAL_CHANCE, goal);
-  // Halbfinale liegt eine Runde zwischen beiden: gleiche Siegchance je Runde
-  const chance = { playoffs: po, semifinal: Math.sqrt(po * fin), title: goalChance(FINE.TITLE_CHANCE, goal) / groups, top6: goalChance(FINE.TOP6_CHANCE, goal) };
+  const chance = { ...roundChance(world, club, goal), top6: goalChance(FINE.TOP6_CHANCE, goal) };
   const bonuses = dealPerSlot(club, world.season).flatMap((d) => d.bonuses);
   let fill = -1;
   const upside = bonuses.reduce((t, b) => {

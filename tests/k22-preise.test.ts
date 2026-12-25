@@ -1,8 +1,8 @@
 /** K-22 Schritt 1: Preise aus Verhandlungen – Basispreis, Forderung ohne Angebot, Abgang, Rückkehr (docs/ki-ueberarbeitung-leitfaden.md) */
 import { describe, expect, it } from 'vitest';
 import type { Player, World } from '@ehm/schema';
-import { BANDS, CONFIG, FAMILIES, abroadYear, ageOn, dealSignal, dealValue, marketPrice, marketSalary, nextPrices, overall, priceAt, recordDeal, salaryMarketMonth, segKey, standardTerms, familyOf } from '@ehm/core';
-import { LAB, seasonTransition } from '@ehm/data';
+import { BANDS, CONFIG, FAMILIES, abroadYear, ageOn, dealSignal, dealValue, marketPrice, marketSalary, nextPrices, overall, priceAt, recordDeal, salaryMarketMonth, segKey, standardTerms, familyOf, isImportDE } from '@ehm/core';
+import { LAB, generateWorld, seasonTransition } from '@ehm/data';
 import { human60, startWorld } from './fixtures.ts';
 
 const fam = 'F:i:b';

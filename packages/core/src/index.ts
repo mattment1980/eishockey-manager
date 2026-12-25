@@ -65,7 +65,7 @@ export {
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
 export {
   type Cond, type EventCategory, HOOKS, MOOD_LABEL, type OutcomeSpec, type Pick, RANDOM_EVENTS, SPONSOR_LABEL, TERMINE, terminActive,
-  type TerminDef, type TextSpec, applyEffects, bonusMax, bonusPayout, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,
+  type TerminDef, type TextSpec, applyEffects, bonusMax, bonusPayout, bonusStance, teamBonusCost, eventCtx, randomDef, terminBlocked, terminDef, terminSlots, wear,
 } from './effects/index.ts';
 export {
   AUTO_PICK, CAMPS, type DevFactors, FOCUS, INTENSITIES, PLANS, PLAN_GROUPS, type PlanGroup, TRAINING_FOCUS_ORDER,
@@ -77,7 +77,7 @@ export {
   planById, planOf, plansFor, prognosisText, progressRetrain, recoverFitness, recoveryFactor, resetDevRef,
   retrainMonthsLeft, retrainOptions, retrainPace, rosterAverages, runTraining, seedDevRef, setGroupPlan, startCamp,
   startRetrain, suggestPlan, suggestTraining, summerDrive, talentSpeed, trainingDev, updateCondition, weekEffect, expectedGame, lineupDefense, winExpectation, gradeMatch, gradeExpect, gradeSamples, gradeValues, winningGoalScorer,
-  weekStatus, withInjury,
+  weekStatus, withInjury, plannedCampCost,
   conditioningPace, conditioningTarget, stepConditioning, coachLoadPlan, phaseIntensities, plannedPhase, weekPhase,
   rotatePlan, rotationOf, noteRotation, loadWeekNews,
   conditionRisk, medicalRound, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed,
@@ -131,7 +131,7 @@ export { placeOf } from './arena/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
-  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan,
+  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, moneyPlan, roundChance,
 } from './finance/index.ts';
 export {
   GOALS, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,

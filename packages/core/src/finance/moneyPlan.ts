@@ -1,7 +1,9 @@
 /**
  * Geldplan des Vereins für eine Saison (K-22 Schritt 2, L13, L14, L17): Einnahmen in Klassen, Kosten, eine Reserve, getrennte Budgets.
  *  - sicher: Verträge, Medien, Mäzen, Vermietung · erwartet: Hauptrunde, Fanshop, freie Werbeflächen, eine kurze Playoff-Runde ab Viertelfinale
- *  - riskant: weitere Playoffs und Erfolgsboni der Sponsoren mit ihrer Chance, abzüglich der Prämien, die im selben Fall fällig werden
+ *  - riskant: weitere Playoffs und Erfolgsboni der Sponsoren mit ihrer Chance, abzüglich der Prämien, die im selben Fall fällig werden –
+ *    Playoff-Prämien der Spieler und die Prämie der ganzen Mannschaft (L60); Final- und Meisterprämien zählen am Platz des Spielers (L62)
+ *  - Kosten: dazu das Sommerlager, das der Verein nach seinem Ziel bucht (L60)
  *  - Reserve: allein aus dem Stresstest. Solange die laufende Saison offen ist, zählt der Kontostand im schlechten Fall – der Puffer
  *    schrumpft also von selbst, sobald das Ergebnis feststeht.
  * Vorsicht steckt nur in der Reserve, die Einnahmen sind treffsicher geschätzt.
@@ -13,7 +15,9 @@ import { contractedTo, estimate, fixturesOfClub, perkCost, policyOf, posGroup, r
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, holderShare, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary } from '../people/index.ts';
-import { expectedIncome, expectedOtherCosts, payrollOf } from './forecast.ts';
+import { expectedIncome, expectedOtherCosts, payrollOf, roundChance } from './forecast.ts';
+import { teamBonusCost } from '../effects/index.ts';
+import { plannedCampCost } from '../training/index.ts';
 import { withStartPrices } from '../arena/index.ts';
 import { academyCost, academyCostBuilt } from '../academy/index.ts';
 
@@ -44,12 +48,13 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
     if (!contractedTo(p, club.id)) continue;
     const b = p.contract.bonus;
     points += b.perPoint * CALC.PPG[posGroup(p.position)] * games;
-    success += successBonusValue(world, club.id, b, 1);
+    success += successBonusValue(world, club.id, { playoffs: b.playoffs }, 1);
   }
+  success += teamBonusCost(club, goal, roundChance(world, club, goal));
   const riskyIn = inc.playoffs - sure + inc.sponsorUpside;
   // Nachwuchsbauten, die in der geplanten Saison fertig werden, kosten ab dann Betrieb (L54)
   const ends = `${world.season + (o.next ? 2 : 1)}-07-31`;
-  const other = expectedOtherCosts(world, club) + academyCostBuilt(club, world.season, ends) - academyCost(club, world.season).total;
+  const other = expectedOtherCosts(world, club) + academyCostBuilt(club, world.season, ends) - academyCost(club, world.season).total + plannedCampCost(club, goal);
   const staff = staffOfClub(world, club.id);
   const wage = (s: (typeof staff)[number]) => (o.next && s.contract!.untilSeason <= world.season ? askingSalary(s) : s.contract!.salary);
   const staffCore = staff.filter((s) => CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + wage(s), 0);

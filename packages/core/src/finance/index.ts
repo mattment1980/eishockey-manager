@@ -10,5 +10,5 @@ export {
 } from './costs.ts';
 export {
   baseFill, creditLine, expectedFrameNext, expectedIncome, expectedOtherCosts, liquidityForecast,
-  nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonEndDebt,
+  nextSeasonOutlook, payrollOf, roundChance, frameUse, restructureTargetPlanned, seasonEndDebt,
 } from './forecast.ts';

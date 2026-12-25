@@ -9,14 +9,14 @@
 import type { Club, Fixture, Player, Staff, World } from '@ehm/schema';
 import { GRADES_T14, LAGE, gradesOn } from '../config/events.ts';
 import { TROUBLE_RELEASE } from '../config/board.ts';
-import { addDays, boardCharacter, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, winStreak, type MatchResult } from '../base/index.ts';
+import { addDays, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, winStreak, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
 import type { Trigger } from '../effects/index.ts';
 import { cabinMood, hasTrait, seesRelation, troublemakers } from '../team/index.ts';
 import { mayReleaseAuto, protectedTop, releasePlayer } from '../club/index.ts';
 import { leadershipMood } from '../team/index.ts';
 import {
-  type EventCtx, type Outcome, type RandomDef, RANDOM_EVENTS, applyEffects, eventCtx, logEvent,
+  type EventCtx, type Outcome, type RandomDef, RANDOM_EVENTS, applyEffects, bonusStance, eventCtx, logEvent,
 } from '../effects/index.ts';
 
 type Lage = NonNullable<EventCtx['lage']>;
@@ -231,18 +231,10 @@ function releaseChoice(world: World, clubId: string, def: RandomDef, ctx: EventC
   return def.options.find((o) => o.resolve({ ...ctx, subject: s }).effects.some((e) => e.kind === 'release')) ?? null;
 }
 
-/**
- * b4 (Matthias 13.12.2026): KI-Vereine entscheiden Geldfragen nach der Vereinsführung – Finanzlage gibt den Rahmen (Eskalationsstufe ab 2:
- * ablehnen; Stufe 1 oder Hochrechnung unter der Untergrenze des Korridors: Gegenangebot; sonst zahlen), der Charakter des Vorstands
- * verschiebt um eine Stufe (risikofreudig großzügiger, vorsichtig sparsamer).
- */
+/** b4: KI-Vereine entscheiden Geldfragen nach der Vereinsführung (`bonusStance`, dieselbe Regel wie im Finanzplan) */
 function financeChoice(def: RandomDef, club: Club): RandomDef['options'][number] {
-  const order = ['ablehnen', 'gegenangebot', 'zahlen'];
-  const L = club.lead;
-  let i = !L ? 2 : L.stage >= 2 ? 0 : L.stage === 1 || L.planEnd < L.lower ? 1 : 2;
-  const risk = boardCharacter(club).risk;
-  i = Math.max(0, Math.min(2, i + (risk === 'bold' ? 1 : risk === 'careful' ? -1 : 0)));
-  return def.options.find((o) => o.id === order[i]) ?? def.options.find((o) => o.id === def.fallback) ?? def.options[0];
+  const id = ['ablehnen', 'gegenangebot', 'zahlen'][bonusStance(club)];
+  return def.options.find((o) => o.id === id) ?? def.options.find((o) => o.id === def.fallback) ?? def.options[0];
 }
 
 const byIds = (world: World, ids: string[]) => ids.map((id) => world.players.find((p) => p.id === id)).filter((p): p is Player => !!p);

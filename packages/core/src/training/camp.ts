@@ -63,6 +63,9 @@ export const campDef = (id: string | null | undefined): CampDef => { const c = C
 /** Kosten nach Tagen (Z-2b): Wochenpreis anteilig, ab der zweiten Woche 10 % günstiger */
 /** Kosten des Trainingslagers; K-13 1d (B-09): × Größe des Vereins (moneyScale), ohne Verein fester Betrag */
 export const campCost = (id: string, days: number, club?: Club) => Math.round(campDef(id).costPerWeek * (days / 7) * (days > 7 ? CAMP.LONG_DISCOUNT : 1) * (club ? moneyScale(club) : 1) / CAMP.COST_STEP) * CAMP.COST_STEP;
+/** Sommerlager, das ein Verein nach seinem Saisonziel einplant (K-22 L60): lang und nur ab `AI_NORDIC_GOALS`, in einer Sparstufe keins; sonst 0 € */
+export const plannedCampCost = (club: Club, goal: Club['seasonGoal']): number =>
+  (CAMP.AI_ON && !(club.lead?.stage ?? 0) && CAMP.AI_NORDIC_GOALS.includes(goal ?? 'survival') ? campCost('nordic', CAMP.AI_DAYS_LONG, club) : 0);
 /** Stärke der Camp-Wirkung nach Dauer: 7 Tage = 1, 14 Tage = 1,5 (wie früher zwei Wochen) */
 export const campStrength = (days: number) => CAMP.STRENGTH_BASE + (CAMP.STRENGTH_PER_WEEK * Math.max(1, Math.min(CAMP.MAX_DAYS, days))) / 7;
 /** Trainingslager: frühester Start und spätestes Ende (Konzept Z-2: ab 08.08., Ende bis 05.09.) */

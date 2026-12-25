@@ -1,6 +1,6 @@
-import { bonusPayout } from '../effects/index.ts';
+import { bonusPayout, teamBonusCost } from '../effects/index.ts';
 import { policyOf } from '../base/index.ts';
-import { diagnosticsCost, diagnosticsLevel } from '../training/index.ts';
+import { diagnosticsCost, diagnosticsLevel, plannedCampCost } from '../training/index.ts';
 import { compOf, levelOfClub } from '../base/index.ts';
 import { decayNews, groundsMonth, logeIncome } from '../arena/index.ts';
 import { p23On } from '../base/index.ts';
@@ -23,7 +23,7 @@ import { leadLog } from '../lead/index.ts';
 import { E, PLAN, DEBT, MARKET_VALUE, BACKER, BOOKS, INVEST, AI_MONEY } from '../config/economy.ts';
 import { sampleYouthWork } from '../academy/index.ts';
 import { book, sumDetails } from '../base/index.ts';
-import { creditLine, payrollOf, frameUse, expectedIncome, expectedOtherCosts } from '../finance/index.ts';
+import { creditLine, payrollOf, frameUse, expectedIncome, expectedOtherCosts, roundChance } from '../finance/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtK, seasonLabel } from '../base/index.ts';
@@ -84,7 +84,9 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
   // P-09 F5: erwartete Final- und Meisterprämien gehören in den erwarteten Fall (die Playoff-Erlöse dazu stehen in `inc.total`);
   // Punkt- und Playoff-Prämien stehen hier wie bisher nicht
   const successBonus = world.players.reduce((t, p) => t + (contractedTo(p, c.id) ? successBonusValue(world, c.id, { final: p.contract.bonus.final, title: p.contract.bonus.title }, 1) : 0), 0);
-  const planEnd = Math.round(balance + inc.total - budget - successBonus);
+  // K-22 L60: Mannschaftsprämie und Sommerlager wie im Finanzplan
+  const extra = goal ? teamBonusCost(c, goal, roundChance(world, c, goal)) + plannedCampCost(c, goal) : 0;
+  const planEnd = Math.round(balance + inc.total - budget - successBonus - extra);
   const prev = c.lead;
   return {
     budget, lower: st.lower, newcomer,

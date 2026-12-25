@@ -20,11 +20,13 @@ import { expectedHomeGame } from '../arena/index.ts';
 import { ST } from '../arena/index.ts';
 import { posGroup } from '../base/index.ts';
 import { CALC } from '../config/economy.ts';
-import { updateClub, clubOf, contractedTo } from '../base/index.ts';
+import { updateClub, clubOf, compOf, contractedTo } from '../base/index.ts';
 import { revenueOf, splitAmount, sumDetails, INCOME, EXPENSE, type LedgerCategory } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
-import { payrollOf, creditLine, sponsorExtras } from './forecast.ts';
+import { bonusPayout, teamBonusCost } from '../effects/index.ts';
+import { campWindow, plannedCampCost } from '../training/index.ts';
+import { payrollOf, creditLine, roundChance, sponsorExtras } from './forecast.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
 export const DEFAULT_ASSUMPTIONS: PlanAssumptions = { attendance: 'realistic', playoffs: 'none', bonus: 'normal', reserve: 'none' };
@@ -98,7 +100,15 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     const success = done ? (done.final ? b.final ?? 0 : 0) + (done.champion ? b.title ?? 0 : 0) : successBonusValue(world, clubId, { final: b.final, title: b.title }, 1);
     bonus += b.perPoint * CALC.PPG[posGroup(p.position)] * games + (inPlayoffs ? b.playoffs : 0) + success;
   }
+  // K-22 L60: Prämie der Mannschaft – erreichte Runden, sonst mit der Chance je Runde
+  if (!closed && club.seasonGoal) {
+    const rounds = compOf(world, clubId)?.series.filter((s) => s.high === clubId || s.low === clubId).map((s) => s.roundName) ?? [];
+    bonus += done ? bonusPayout(club, world.season, ['Viertelfinale', 'Halbfinale', 'Finale'].filter((r) => rounds.includes(r)), done.champion)
+      : teamBonusCost(club, club.seasonGoal, roundChance(world, club, club.seasonGoal), world.season);
+  }
   bonus *= CALC.BONUS[a.bonus];
+  // K-22 L60: Sommerlager nach dem Saisonziel, solange es noch bevorsteht
+  const camp = mode === 'season' || (!closed && world.date < campWindow(world.season).to && !club.finances.ledger.some((m) => m.details?.travel?.camp)) ? plannedCampCost(club, club.seasonGoal) : 0;
   const fm = fixedMonth(world, club);
   const sponsorBase = sponsorAnnual(club, world.season);
   const lines: CalcResult['lines'] = {
@@ -124,7 +134,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     matchday: -((homes + poHome * CALC.PLAYOFF_GAME) * g.cateringCosts * att + shopCost),
     fees: -ticketFee((homes + poHome * CALC.PLAYOFF_GAME) * g.tickets * att),
     // Reisen (S-02b): echte Entfernung je Auswärtsspiel im Spielplan, Playoffs mit dem Mittel der Liga
-    travel: -(fx.filter((f) => f.away === clubId).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0) + poHome * travelPerGame(world, clubId)),
+    travel: -(fx.filter((f) => f.away === clubId).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0) + poHome * travelPerGame(world, clubId) + camp),
     equipment: -fm.equipment * months.length,
     medical: -expectedMedical() * share,
     // P-08: erwartete Kosten der Ereignisse (Reparaturen, Strafen …) nach Größe des Vereins
@@ -169,7 +179,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   // Tickets und Catering nach Platzkategorie wie die Buchung; Dauerkarten stehen im Plan bei ihrer Kategorie
   const by = (cat: LedgerCategory, w: Record<string, number>) => { if (human && lines[cat]) out[cat] = splitAmount(lines[cat]!, w); };
   by('tickets', g.ticketsBy); by('playoffs', g.ticketsBy); by('catering', g.cateringBy);
-  one('travel', 'away'); one('subsidy', 'grant'); one('build', 'loans'); one('bonus', 'players');
+  if (human && lines.travel) out.travel = camp ? { away: lines.travel + Math.round(camp / 1000) * 1000, camp: -Math.round(camp / 1000) * 1000 } : { away: lines.travel };
+  one('subsidy', 'grant'); one('build', 'loans'); one('bonus', 'players');
   const rent = -Math.round((fm.rent * months.length) / 1000) * 1000;
   if (human && lines.arena) out.arena = { games: lines.arena - rent, ...(rent ? { rent } : {}) };
   const shopPlan = -Math.round(shopCost / 1000) * 1000;
