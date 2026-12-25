@@ -78,3 +78,5 @@ Manager-Verein, Oberfläche, Laden von Spielständen (B-47), andere Welten, vers
 | – | Schiefe Positionen (unter 3 Center oder unter 2 je Seite) | 4 von 54 Vereinen, z. B. `c-lan` 3 C, 1 LW, 9 RW (ohne K-22 10 von 54) |
 
 O-114: Die Taktik hängt fest am Verein, die Gruppen umfassen je Liga 1 bis 11 Vereine; ein Rest kann an Trainer und Eingespieltheit liegen.
+
+**Entscheidungen Matthias (25.12.2026):** Vereinstreue in Schicht 5, aber nach dem KI-Umbau. Taktik noch einmal ansehen. Dynastie und Nachwuchs untersuchen, im Zweifel gezielt testen. Torhüter und Stimmung in S5-L2 messen. Umfang von S5-L2: 8 Welten × 12 Saisons. Ursachen: `ursachen.md`.
