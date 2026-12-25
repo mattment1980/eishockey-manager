@@ -17,7 +17,31 @@ Die sechs KI-Stile stehen seit dem Weltaufbau fest. Schätzung aus Kreuztabelle 
 | Left-Wing-Lock | 54,4 | 49,4 | Scheibe tief spielen, Angriff über den Slot |
 | Stretch | 47,1 | 50,8 | Scheibe tief spielen |
 
-Im Vorschlag hat jeder Stil mindestens einen Gegner, gegen den er unter 46 % liegt, und einen, gegen den er über 54 % liegt.
+**Labortest (25.12.2026, Laptop, 31 Paarungen × 3.000 Spiele, Liga 1, neutral, Eingespieltheit 90; je Paarung ± 1,8):** Vorschlag A angenommen und auf `k22-ki` eingebaut.
+
+| Mittel gegen die fünf anderen | alt | neu |
+|---|---|---|
+| Standard | 49,9 | 48,8 |
+| 2-1-2 | 50,2 | 48,6 |
+| 1-3-1 | 50,1 | 49,1 |
+| Dump and Chase | 49,6 | 52,0 |
+| Left-Wing-Lock | 54,7 | 50,9 |
+| Stretch | 45,4 | 50,5 |
+
+Siegchance der Zeile gegen die Spalte, neue Mischung:
+
+| | Standard | 2-1-2 | 1-3-1 | Dump | LWL | Stretch |
+|---|---|---|---|---|---|---|
+| Standard | – | 58,7 | 42,2 | 47,9 | 44,4 | 50,6 |
+| 2-1-2 | 41,3 | – | 48,5 | 55,3 | 53,8 | 44,0 |
+| 1-3-1 | 57,8 | 51,5 | – | 42,9 | 41,2 | 52,4 |
+| Dump | 52,1 | 44,7 | 57,1 | – | 55,1 | 51,3 |
+| LWL | 55,6 | 46,2 | 58,8 | 44,9 | – | 49,1 |
+| Stretch | 49,4 | 56,0 | 47,6 | 48,7 | 50,9 | – |
+
+Ziel (kein Stil über ± 3 Punkte) erreicht. Einschränkung: Stretch hat keinen deutlichen Konter (47,6 gegen 1-3-1). Nicht geprüft: Liga 2 und 3, die alte LWL-Kombination eines Managers gegen die neuen KI-Stile, Wirkung über ganze Saisons (S5-L2).
+
+Schätzung vor dem Test: im Vorschlag hat jeder Stil mindestens einen Gegner, gegen den er unter 46 % liegt, und einen, gegen den er über 54 % liegt.
 
 ## Nachwuchs (O-118)
 Am 1. August kürzt der Verein, sobald im Kaderplan mehr als 5.000 € fehlen – ohne auf sein Konto zu schauen. Beispiel aus dem Testsommer: `c-lin` fehlen 5.683 €, auf dem Konto liegen 243.000 €, der Nachwuchs verliert trotzdem 20.000 €; zwei Wochen später sind 49.000 € übrig. In S5-L2a hätte bei 44 von 88 Kürzungen das Geld über der Untergrenze gereicht.
