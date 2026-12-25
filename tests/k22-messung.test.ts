@@ -187,6 +187,29 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
   /** ein Protokolleintrag an einem Tag */
   const day = (w: World, date: string) => ({ ...w, date });
 
+  it('Konto gegen Plan, Untergrenze, Boni: Vorzeichen und Bezug stimmen (ungleiche Zahlen, Sollwerte von Hand)', () => {
+    // Abweichung vom Umsatz: −40, −20, +10 %. Unter der Untergrenze: nur der erste; unter der Obergrenze wären es zwei
+    const rows = [money('a', { end: 100, planEnd: 500, lower: 300, upper: 900, revenue: 1000 }), money('b', { end: 250, planEnd: 450, lower: 200, upper: 800, revenue: 1000 }), money('c', { end: 700, planEnd: 600, lower: 100, upper: 650, revenue: 1000 })];
+    const v = LAB.moneyMeasures([{ data: [{ season: S, clubs: [], leagues: [], money: rows }] }] as never, 1).v;
+    expect([v.kmPlanMed, v.kmPlanLow]).toEqual([-20, -40]);
+    expect(v.kmLower).toBeCloseTo(100 / 3, 6);
+    // Boni: 60 geplant, 100 gebucht
+    const bonus = runsOf(2, { edit: (r) => ({ ...r, upside: 60 }), money: () => ids.map((id) => money(id, { src: { sponsorBonus: 100 } })) });
+    expect(LAB.squadValues([bonus], 1).ksBonus).toBeCloseTo(0.6, 6);
+  });
+
+  it('erwartetes Konto enthält die Rücklage der Saison, der Umsatz keine Zuschüsse (von Hand gerechnet)', () => {
+    const w: World = { ...base, clubs: base.clubs.map((c) => (c.id === A ? { ...c, lead: { ...c.lead!, planEnd: 1_000_000 }, plan: { ...c.plan!, season: S, money: { ...c.plan!.money, inSeason: 100_000 } } } : c)) };
+    const c = LAB.moneyCollector();
+    c.step(w, { ...w, date: `${S}-09-01` }); c.end({ ...w, date: `${S}-09-01` });
+    const items = { tickets: 700_000, subsidy: 300_000, salaries: -900_000 };
+    const row = c.closed({ ...w, clubs: w.clubs.map((x) => ({ ...x, finances: { ...x.finances, history: [{ season: S, budget: 1, salaryBudget: 1, balance: 1, items, details: {} }] } })) } as World, S).find((r) => r.id === A)!;
+    expect(row.planEnd).toBe(900_000);
+    expect(row.revenue).toBe(700_000);
+    // Überschuss 100.000 von 700.000; mit Zuschüssen im Umsatz wären es 10 %
+    expect(LAB.moneyMeasures([{ data: [{ season: S, clubs: [], leagues: [], money: [row] }] }] as never, row.lv).v.kmSurplus).toBeCloseTo(14.2857, 3);
+  });
+
   it('Fund 1: ein Vertrag aus dem Januar zählt am Spielerbudget der Saison, für die er gilt', () => {
     const edit = (r: Row, i: number): Row => (r.id === A ? { ...r, sep: { ...r.sep!, players: i === 2 ? 1_000_000 : 100_000_000 } } : { ...r, sep: { ...r.sep!, players: 1e9 } });
     const deals = (i: number) => (i === 1 ? Array.from({ length: 20 }, () => deal({ season: S + 2, sal: 600_000 })) : []);
