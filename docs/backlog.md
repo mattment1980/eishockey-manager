@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-25). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-50, A-98, O-120, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-50, A-98, O-121, T-17.
 
 ## Releases
 
@@ -203,6 +203,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-107** Verdacht Schlupfloch Manager: Der Mäzen deckt den Fehlbetrag bis eine Stufe unter dem Wunschziel; L24 begrenzt nur teure Spieler, nicht Nachwuchs oder Geschäftsstelle · S? · B? — Mit einem gestellten Manager-Verein prüfen *(Claude)*
   - **O-108** Lehnt ein Spieler das Angebot aus einem Antrag später ab, bleiben Antragssumme und erwarteter Kontostand bis Saisonende gemindert; der Verein hält sich für ärmer, als er ist · S? · B? — Wirkung in S5-L2 schätzen (gestellte gegen bezahlte Anträge), dann entscheiden *(Claude)*
   - **O-117** Stimmung schlechter als ohne K-22: mehr kippende Vereine, weniger Vertrauen des Vorstands, mehr Wechselwünsche, lange Krisen in Liga 2 und 3 · S? · B? — In S5-L2 ansehen, hängt an den Sparstufen *(Claude)*
+  - **O-120** In zehn Saisons kein einziger Sanierungsfall, obwohl 19 Vereinssaisons mit mehr als 8 % vom Umsatz im Minus enden: Die Prüfung zählt nur bestehende Verträge, und die meisten laufen aus · S? · B? — In S5-L2 messen, danach entscheidet Matthias *(Claude)*
   - **O-45** Würfeltabelle macht die Liga ausgeglichener als die Engine (Top 4 gegen Bottom 4 78 statt 87 %; T-10 C6). P-22-Welt-Lauf: Stärkewirkung beim Würfeln in Liga 2/3 ≈ 3 Punkte schwächer als die Engine · S · C — T-14 Schicht 3 (docs/t14-testkonzept.md) · bisher: T-12 Phase 1 (13.12.2026): Tabelle passt zum Stand (neu geeicht = identisch); Liga 2 würfelt 2–4,5 Punkte ausgeglichener, mit 8 Welten nicht nachweisbar; Stempel unvollständig (B10) *(Claude)*
   - **O-49** Rechenzeit der Simulation (aus P-10 Block B herausgenommen, Matthias 11.12.2026: im Spiel nicht störend). Messung perf-check 11.12.: Saison 28,5 / 33,3 s, Spieltag 95 % 773 / 929 ms (Ziel war ≤ 23 s / ≤ 500 ms). Erster Versuch „Vereinsstärke je Verein merken“ (rankCache in market/valuation.ts) ohne messbare Wirkung – Vereinsobjekte ändern sich vermutlich zu oft; vor weiteren Schritten ein Profil der heutigen Hotspots nötig · M · C — T-14 Schicht 1 (messen) und 11 (bewerten) (docs/t14-testkonzept.md) · bisher: wieder aufnehmen bei der App-Version (R-2, schwächere Geräte) oder wenn Simlab-Läufe zu lange dauern; dann zuerst Profil-Lauf (Rückfrage), Ansätze aus Projekt architektur-review-5.md (P1, P3) *(Matthias)*
   - **A-44** labProbe (Mess-Protokoll des Labors) hat globalen Modulzustand PROBE.on/log in core/base/labProbe.ts – je Lauf kapseln bzw. als optionalen Empfänger übergeben, bevor Worker-Parallelität oder Multiplayer kommt (Review 5 W9) · S · C? — T-14 Schicht 11 (docs/t14-testkonzept.md) · bisher: vor Multiplayer bzw. parallelen Läufen in einem Prozess *(Claude)*

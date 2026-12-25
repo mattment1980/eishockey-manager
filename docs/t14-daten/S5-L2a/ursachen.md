@@ -67,3 +67,12 @@ Nachgerechnet an der weitergespielten Endwelt: Fünf Tage nach dem Maiplan (31. 
 | `c-gun` (Aufsteiger) | 0,76 | 0,79 | 0,73 |
 
 Nebenbeobachtung: Bei Aufsteigern bleiben Werbeflächen nach dem 1. August leer, deren Vertrag nur für die alte Liga galt (2 von 2 Aufsteigern im Nachstellen).
+
+**Entscheidung Matthias (26.12.2026):** beide Ursachen beheben, `c-tue` bleibt. Auf `k22-ki` gebaut (76e0fdf1): Die KI schließt ihre Sponsorenverträge am selben Tag vor dem Maiplan ab (statt fünf Tage danach den Plan neu zu rechnen) und zieht danach Gebote zurück, für die kein Platz ist oder die mehr kosten, als sie heute bieten würde.
+
+## Wie `c-tue` unter die Kreditlinie rutschte
+Konto am Saisonende in T€: 2026 264 · 2027 159 · 2028 −158 · 2029 192 · 2030 10 · 2031 −173 · 2032 −124 · 2033 −371 · 2034 −532 · 2035 −293.
+
+Zusammen landete der Verein 1,37 Mio. € unter seinen Plänen: Spieltag −1,04 Mio., Sponsoren −0,44 Mio., nicht geplantes Personal −0,65 Mio. (2027–2030, mit Punkt 1 behoben), dagegen 0,86 Mio. bei den Spielern gespart; Rest Abfindungen und übrige Kosten. 2032 bis 2034 plante er mit dem Viertelfinale, war aber nur Zehnter bis Zwölfter nach Stärke und wurde 13., 12., 13. Das Muster gilt allgemein: Das untere Tabellendrittel landet im Mittel rund 3 % vom Umsatz unter Plan, das obere 3 % darüber.
+
+Ein Sanierungsfall war es nie (O-120): Geprüft wird, ob der Verein mit den **bestehenden** Verträgen aus dem Minus kommt. Bei `c-tue` liefen jeden Sommer fast alle aus, also hieß die Antwort immer ja.
