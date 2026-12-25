@@ -57,4 +57,13 @@ Kein Fehler im Markt. Der Kaderplan hat 14 Stürmer, 9 Verteidiger und 2 Torhüt
   1. *Zu wenig Geld im Maiplan.* Freie Werbeflächen zählen nur halb, werden bis August aber fast immer verkauft. Wer die Liga wechselt, verliert viele Sponsoren auf einmal. Spielerbudget Mai ÷ September: Vereine ohne Ligawechsel 0,99, Aufsteiger 0,82, Absteiger 0,76 (Median). Das Geld kommt erst am 1. August, wenn der Markt leer ist.
   2. *Gebote aus der alten Liga laufen weiter.* Absteiger unterschreiben 0,83 Spieler je Verein ohne Platz im neuen Plan (Vereine ohne Wechsel 0,19), zusammen 8 % des Spielerbudgets. `c-kau` holte so einen Verteidiger für 242.000 €, danach fehlte das Geld für zehn Stürmer.
 
+Nachgerechnet an der weitergespielten Endwelt: Fünf Tage nach dem Maiplan (31. Mai) haben die KI-Vereine ihre freien Flächen vergeben. Ein Plan von diesem Tag trifft das Budget vom 1. August fast genau:
+
+| Verein | Maiplan 26.5. | neu gerechnet 31.5. | 1. August |
+|---|---|---|---|
+| `c-reg` (Absteiger) | 2,06 Mio. € | 2,61 | 2,61 |
+| `c-pei` (Aufsteiger) | 1,57 | 2,50 | 2,42 |
+| `c-lin` (Absteiger) | 0,75 | 0,75 | 0,69 |
+| `c-gun` (Aufsteiger) | 0,76 | 0,79 | 0,73 |
+
 Nebenbeobachtung: Bei Aufsteigern bleiben Werbeflächen nach dem 1. August leer, deren Vertrag nur für die alte Liga galt (2 von 2 Aufsteigern im Nachstellen).
