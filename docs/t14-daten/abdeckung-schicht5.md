@@ -376,3 +376,22 @@ Im Vergleichsstand `k22-aus` fehlen alle Zeilen, die den Kaderplan brauchen (Bud
 **Schon an der Startwelt 2026 auffällig (Standbild, kein Lauf):** A21 Torhüter 2,07 (Grenze 1,5, gilt ab Saison 3); A6 in Liga 2 und 3 nur +0,22 / +0,19 (Ziel +0,3), Liga 1 +0,31.
 
 **Umfang der Läufe:** Matthias will die Gehälter nach 10–12 Jahren sehen (K53), das Meister-Band braucht 10 gezählte Saisons. S5-L2 hat deshalb 12 Saisons.
+
+## S5-L2a: Wirkungstabelle und Vorbereitung (25.12.2026, `k22-ki` efcf5521)
+
+**Ziel:** Schwerpunkte finden, bevor der große Lauf startet. **Umfang:** 1 Welt (2026) × 10 Saisons, dazu `k22-aus`. Geändert seit S5-L1b (36a81e8c):
+
+| Geändert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Playoff-Einnahmen nach Ligaformat (L65) | `finance/postseason.ts` | Spielerbudget, erwartetes Konto | Tickets nach der Hauptrunde: geplant ÷ gebucht; Konto gegen Finanzplan |
+| Sponsorenaktionen aus den Büchern (L66), Derbys und Zuschauerfaktor (L67) | `finance/forecast.ts` | Spielerbudget | Sponsorenaktionen: geplant ÷ gebucht; Konto gegen Finanzplan |
+| Rücklage für Anträge und Kurz-Lager (L68) | `finance/moneyPlan.ts` | etwas kleineres Spielerbudget ab Saison 2 | Rücklage ÷ bezahlt; Vereine im Minus |
+| Verfallene Vorverträge zählen nicht (B-41) | `nextSeasonContract` | Absteiger füllen ihren Kader | Absteiger: vom Saisonwechsel zugeteilte Spieler; Vereine über der Ausländergrenze |
+| Nachwuchs nur bei echter Lücke kürzen (B-42) | `planGap` | weniger Hin und Her in der Akademie | Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren |
+| Plan und Saisonwechsel streichen dasselbe Personal (B-43, L69) | `droppableStaff` | Personalkosten wie geplant | Zusatzpersonal: bezahlt ÷ geplant und Abweichung über 10 % |
+| Abstiegsgefahr bis Saisonende (B-44) | `relegationDanger` | Verträge mit Ligabindung auch im März und April | Neue Gebote ohne Ligavertrag aus Abstiegsgefahr |
+| Austausch wieder offen nach Ausstieg (B-46) | `planRound` | kein 26. Spieler auf 25 Plätzen | Vereine mit mehr Spielern als Plätzen am 31. Juli; vollzogene Austausche |
+
+**Nicht geprüft:** B-47 (im Lauf wird nie geladen, nur Test), Manager-Verein, Oberfläche, Startwerte anderer Welten, O-112, O-113.
+
+**Vorbereitung:** `check:full` ohne Fehler (943 Tests; Fingerabdruck weicht gewollt ab, Basis nicht gespeichert). Probe 1 Welt × 1 Saison auf dem Laptop ohne Absturz, Dauerprüfungen ohne Befund, alle Berichte da. Tickets nach der Hauptrunde sind in Saison 1 nur gut halb so hoch geplant wie gebucht: Dort gibt es noch keine Dauerkarten, der Plan rechnet schon mit ihnen; Saison 1 zählt nicht mit.
