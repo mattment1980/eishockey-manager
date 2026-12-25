@@ -4,7 +4,7 @@
  * Zerlegung (K52 c): Überschuss = geplanter Überschuss + Abweichung je Posten – geht je Verein genau auf (`split`, `off`).
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, actionShare, clubOf, estimate, expectedIncome, expectedPostRounds, frameUse, levelOfClub, playerIndex, postPlan, signedFor, sponsorAnnual, teamStrength, toDisplay1 } from '@ehm/core';
+import { CONFIG, CORE_STAFF_ROLES, actionShare, clubOf, estimate, expectedIncome, expectedPostRounds, frameUse, levelOfClub, playerIndex, postPlan, signedFor, sponsorAnnual, staffOfClub, teamStrength, toDisplay1 } from '@ehm/core';
 import type { Run, Season } from './analyse.ts';
 import type { Measures } from './verdict.ts';
 
@@ -26,6 +26,8 @@ export type MoneyRow = {
   id: string; lv: number;
   /** gebundene Gehälter und Spielerbudget am 31. Juli davor und am 1. September; null = nicht gemessen */
   useJul: Used | null; useSep: Used | null;
+  /** Zusatzpersonal der neuen Saison (L17, L69): Gehälter laut Plan am 31. Juli und bezahlt am 1. August; fehlt ohne Plan */
+  staffExtra?: [planned: number, paid: number] | null;
   /** Kaderstärke minus geplante Stärke im September */
   strGap: number | null;
   /** endgültiges Planziel unter dem vom Saisonende */
@@ -99,8 +101,10 @@ export function planSplit(w: World, c: Club): MoneySplit | null {
 
 const use = (w: World, c: Club): Used | null => (c.plan && c.plan.players > 0 ? [signedFor(w, c.id, c.plan.season).reduce((t, x) => t + x.salary, 0), c.plan.players] : null);
 
+const extraStaff = (w: World, id: string): number => staffOfClub(w, id).filter((s) => !CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + s.contract!.salary, 0);
+
 export function moneyCollector() {
-  const jul = new Map<string, Used | null>();
+  const jul = new Map<string, Used | null>(), staff = new Map<string, [number, number]>();
   type Sep = Pick<MoneyRow, 'useSep' | 'strGap' | 'lowered' | 'planEnd' | 'lower' | 'upper' | 'plan' | 'exp'>;
   const sep = new Map<string, Sep>(), end = new Map<string, Pick<MoneyRow, 'lv' | 'frameEnd'>>(), stand = new Map<string, { h: Closed; prev: Closed | undefined }>();
   const done = new Set<string>();
@@ -110,7 +114,10 @@ export function moneyCollector() {
     /** nach jedem Schritt (Spieltag oder Sommertag); `before` = Welt davor */
     step(before: World, w: World): void {
       // Saisonwechsel: letzter Stand mit den Verträgen der alten Saison = 31. Juli
-      if (w.season !== before.season) for (const c of clubs(before)) if (c.plan?.season === w.season) jul.set(key(w.season, c.id), use(before, c));
+      if (w.season !== before.season) for (const c of clubs(before)) if (c.plan?.season === w.season) {
+        jul.set(key(w.season, c.id), use(before, c));
+        if (clubOf(w, c.id)?.matchplan) staff.set(key(w.season, c.id), [c.plan.money.staffExtra, extraStaff(w, c.id)]);
+      }
       const tag = `${w.season}-09-01`;
       if (w.date < tag || done.has(tag)) return;
       done.add(tag);
@@ -147,12 +154,12 @@ export function moneyCollector() {
         stand.delete(k);
         const total = sum(h.items), prev = open ? last.prev : hist[i - 1], x = sep.get(k);
         out.push({
-          id, ...e, useJul: jul.get(k) ?? null, ...(x ?? { useSep: null, strGap: null, lowered: null, planEnd: null, lower: null, upper: null, plan: null }),
+          id, ...e, useJul: jul.get(k) ?? null, staffExtra: staff.get(k) ?? null, ...(x ?? { useSep: null, strGap: null, lowered: null, planEnd: null, lower: null, upper: null, plan: null }),
           ist: split(h), src: sources(h), extra: { camp: h.details?.travel?.camp ?? 0, fines: h.items.fines ?? 0, act: h.details?.sponsors?.event ?? 0, season: h.inSeason }, start: prev?.season === season - 1 ? prev.balance : h.balance - total, end: h.balance,
           revenue: Object.entries(h.items).reduce((t, [c, v]) => t + (v > 0 && c !== 'subsidy' ? v : 0), 0), budget: h.budget, salaries: -(h.items.salaries ?? 0),
           off: prev?.season === season - 1 ? h.balance - prev.balance - total : 0, open: open ? 1 : 0,
         });
-        jul.delete(k); sep.delete(k);
+        jul.delete(k); sep.delete(k); staff.delete(k);
       }
       return out;
     },
@@ -181,6 +188,8 @@ export function richAndMiddle(rows: MoneyRow[]): { rich: MoneyRow[]; middle: Mon
   const s = byRevenue(rows);
   return { rich: s.slice(0, 4), middle: s.slice(4, -4), poor: s.slice(-4) };
 }
+/** Zusatzpersonal gilt als getroffen, wenn es höchstens so viel vom Plan abweicht (Forderungen ändern sich bis zum 1. August leicht) */
+const STAFF_OFF = 0.1;
 /** gezählte Saisons (ohne die erste, wie in den anderen Schichten) */
 const counted = (r: Run) => r.data.slice(r.data.length > 1 ? 1 : 0);
 
@@ -205,6 +214,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   // reich und erfolglos: Konto über 30 % vom Umsatz, zwei Saisons in Folge ohne Playoffs
   const idle: boolean[] = [];
   for (const r of runs) counted(r).forEach((s, i, all) => { if (!i) return; for (const m of rowsOf(s, lv)) { const at = (x: Season) => x.clubs.find((c) => c.id === m.id) as { post?: number } | undefined, a = at(all[i - 1]), b = at(s); if (a?.post !== undefined && b?.post !== undefined) idle.push(m.end > 0.3 * m.revenue && !a.post && !b.post); } });
+  const staffed = rows.filter((r) => r.staffExtra), sumOf = (xs: MoneyRow[], i: 0 | 1) => xs.reduce((t, r) => t + r.staffExtra![i], 0), pctOf = (a: number, b: number) => (b ? a / b : NaN);
   const have = (f: (r: MoneyRow) => unknown, xs = rows) => xs.filter((r) => f(r) !== null).length;
   /** Kosten der Liga vom Umsatz (positiv = Ausgabe) */
   const cost = (f: (r: MoneyRow) => number) => (-100 * rows.reduce((t, r) => t + f(r), 0)) / Math.max(1, rows.reduce((t, r) => t + r.revenue, 0));
@@ -219,6 +229,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmSurplus: (100 * rows.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rows.reduce((t, r) => t + r.revenue, 0)),
     kmBonus: cost((r) => r.ist.bonus), kmFees: cost((r) => r.ist.fees), kmCamp: cost((r) => r.extra?.camp ?? 0), kmFines: cost((r) => r.extra?.fines ?? 0),
     kmPoPlan: planned((r) => r.exp?.po, (r) => r.src.playoffs), kmActPlan: planned((r) => r.exp?.act, (r) => r.extra?.act),
+    kmStaff: share(staffed, (r) => Math.abs(r.staffExtra![1] - r.staffExtra![0]) > STAFF_OFF * Math.max(1, r.staffExtra![0])), kmStaffSum: pctOf(sumOf(staffed, 1), sumOf(staffed, 0)),
     kmSeasonPlan: planned((r) => (r.extra?.season === undefined ? undefined : r.exp?.season), (r) => r.extra?.season), kmSeason: cost((r) => -(r.extra?.season ?? 0)),
     kmBalance: quantile(rows.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),
     kmRichSurplus: (100 * rich.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rich.reduce((t, r) => t + r.revenue, 0)),
@@ -235,7 +246,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   const n = {
     kmUseJul: have((r) => r.useJul), kmUseSep: have((r) => r.useSep), kmRichUse: have((r) => r.useSep, rich), kmOverSep: have((r) => r.useSep), kmOverEnd: have((r) => r.frameEnd), kmLowered: have((r) => r.lowered),
     kmStrGap: have((r) => r.strGap), kmStrLow: have((r) => r.strGap), kmPlanMed: planGap.length, kmPlanLow: planGap.length, kmSurplus: rows.length, kmBalance: rows.length, kmRichSurplus: rich.length, kmRichBalance: rich.length,
-    kmLower: have((r) => r.lower), kmIdle: idle.length, kmMinus: rows.length,
+    kmStaff: staffed.length, kmLower: have((r) => r.lower), kmIdle: idle.length, kmMinus: rows.length,
   };
   return { v, n };
 }

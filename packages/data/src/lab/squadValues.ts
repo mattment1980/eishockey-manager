@@ -192,6 +192,8 @@ export function squadWorldRows(runs: Run[]): Out[] {
   exact('Rückkehr zum Verein nach einer Aufhebung', broken['Rückkehr nach Aufhebung'] ?? 0, sum(worldsAll, (w) => w.releases), 'K19 d');
   exact('5-Sterne-Talente ohne Verein verschwunden', broken['5-Sterne-Talent weg'] ?? 0, sum(worldsAll, (w) => sum(Object.values(w.talents), (x) => x)), 'K5; geprüft: alle Talente eines Sommers');
   exact('Ungültige Ligaverträge nach dem 1. August', sum(rows, (r) => r.squad?.badLeague ?? 0), sum(rows, (r) => r.squad?.leagueClause ?? 0), 'K25 e');
+  const threat = worldsAll.map((w) => w.danger).filter((x) => !!x);
+  exact('Neue Gebote ohne Ligavertrag aus Abstiegsgefahr', sum(threat, (x) => x.bad), sum(threat, (x) => x.n), `K25 f, L29; geprüft: ${sum(threat, (x) => x.n)}, davon nach der Hauptrunde ${sum(threat, (x) => x.post)}`);
   exact('Planziel mehr als 0,5 über der wirklichen Stärke (ohne Klassenerhalt)', promised.filter((r) => r.may!.real < r.may!.announcedNeed! - 0.5).length, promised.length, 'K45');
   exact('Vereine mit mehr Spielern als Plätzen am 31. Juli', swapped.filter((r) => (r.tooMany ?? 0) > 0).length, swapped.length, 'K48; nur nach einem Austausch');
   exact('Vereinswochen unter der Mindestbesetzung', sum(W, (w) => w.underMin), sum(W, (w) => w.clubWeeks), 'A12');

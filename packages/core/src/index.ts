@@ -28,7 +28,7 @@ export {
 } from './competition/index.ts';
 export {
   type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
-  aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, formatView,
+  CORE_STAFF_ROLES, aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, formatView,
   characterStage, coupleToPsyche, hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, psycheView, type PsycheSeen, playerTraitIds, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
   severance, sponsorWork, staffDemand, staffLevel, staffQualityFor, staffSalary, toggleScoutLeague, traitScore, updateScouting, newImport,
 } from './people/index.ts';

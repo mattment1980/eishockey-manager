@@ -5,7 +5,7 @@
  */
 import type { Club, Player, World } from '@ehm/schema';
 import {
-  CONFIG, PROBE, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
+  CONFIG, PROBE, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, finalPlaceOf, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
   overall, patronGrant, placeOf, planStrength, playerIndex, posGroup, rulesOf, seasonAge, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
 } from '@ehm/core';
 
@@ -74,6 +74,8 @@ export type WorldRow = {
   out: Tally; in: Tally; bands: Tally; talents: Tally;
   /** letzte Runde: Beginn je Monat und Art, letzte Gebote je Bietertyp und Stand, Stichtage ohne Zusage */
   finals: Tally; bids: Tally; undecided: number;
+  /** neue Gebote für die nächste Saison aus Abstiegsgefahr (L29): alle, davon ohne Ligavertrag, davon nach der Hauptrunde */
+  danger?: { n: number; bad: number; post: number };
   /** Gebote und Abschlüsse je Monat; am 1. August verfallene und alle Gebote für die neue Saison; Gründe offener Plätze und abgelehnter Gebote */
   offers: Tally; expired: [number, number]; reasons: Tally; ruleBreaks: Tally;
   freeStaff: Tally; underMin: number;
@@ -245,6 +247,10 @@ export function squadCollector(w0: World) {
         const counts = !old && !summer && season === w.season + 1 && !e.option.startsWith('Verlängerung') && (month >= '11' || month < '08') && comp && !comp.finished && place;
         const nov = counts ? (place.place > place.of - CONFIG.SALARY.DANGER_PLACES ? 'low' : 'rest') : null;
         if (nov) row(w.season, e.club).nov[nov][0]++;
+        if (!old && season === w.season + 1 && endangered(before, e.club) && endangered(w, e.club)) {
+          const o = w.market.offers.find((x) => x.playerId === e.ref && x.clubId === e.club && x.forSeason === season), post = !!comp?.finalStandings;
+          if (o) { const d = (world.danger ??= { n: 0, bad: 0, post: 0 }); d.n++; if (post) d.post++; if (o.terms.clauses.league === null) d.bad++; }
+        }
         bids.set(k, { season: old?.season ?? w.season, nov: old ? old.nov : nov, lasting: Math.max(old?.lasting ?? 0, plan ? plan.players - plan.oneYear : 0) });
       } else if (e.kind === 'slot') why(world, e, w.season, w.date, e.reason!);
       else if (e.kind === 'finalOpen') add(world.finals, `${e.option} ${e.reason}`);
@@ -272,8 +278,16 @@ export function squadCollector(w0: World) {
     if (e.slot && e.data) { const s = open.get(e.data.season) ?? new Map<string, { reason: string; n: number }>(), k = `${e.club}|${e.slot}`; open.set(e.data.season, s); s.set(k, { reason, n: (s.get(k)?.n ?? 0) + 1 }); }
     else add(world.asked, reason);
   }
-  /** Tabellenplatz am Tag, mit Größe der Staffel */
-  const placeNow = (w: World, id: string) => { const place = placeOf(w, id), lid = clubOf(w, id)?.leagueId; return place ? { place, of: clubs(w).filter((c) => c.leagueId === lid).length } : null; };
+  /** Tabellenplatz am Tag, nach der Hauptrunde deren Endstand, mit Größe der Staffel */
+  const placeNow = (w: World, id: string) => { const place = placeOf(w, id) ?? finalPlaceOf(w, id), lid = clubOf(w, id)?.leagueId; return place ? { place, of: clubs(w).filter((c) => c.leagueId === lid).length } : null; };
+  /**
+   * Abstiegsgefahr nach der Regel (L29), bewusst nicht über `relegationDanger` gerechnet: Sonst fiele ein Fehler dort nicht auf. Vor und nach dem Schritt
+   * muss sie gelten, weil das Gebot dazwischen entstand
+   */
+  const endangered = (w: World, id: string): boolean => {
+    const comp = compOf(w, id), at = placeNow(w, id), m = CONFIG.SALARY.DANGER_FROM_MONTH, lv = levelOfClub(w, id);
+    return !!comp && !comp.finished && !!at && at.place > at.of - CONFIG.SALARY.DANGER_PLACES && w.leagues.some((l) => l.level > lv) && w.date >= `${w.season + (m >= 8 ? 0 : 1)}-${String(m).padStart(2, '0')}-01`;
+  };
   /** Darf der Verein Ersatz für einen Abgang holen (L57)? */
   const mayReplace = (c: Club) => !!c.lead && c.lead.stage < 1 && !c.finances.frozen && !c.finances.restructuring;
 

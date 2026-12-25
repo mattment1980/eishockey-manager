@@ -1,6 +1,6 @@
 /** T-14 Schicht 5: Messfühler Budget und Geld (`data/lab/money.ts`) – Zerlegung geht auf, Zeitpunkte stimmen, Zielzeilen rechnen richtig */
 import { describe, expect, it } from 'vitest';
-import { CONFIG, PROBE, aiPerceived, contractedTo, decisionDateFor, levelOfClub, marketDay, nextLeagueWorld, overall, sign, standardTerms, toDisplay1 } from '@ehm/core';
+import { CONFIG, PROBE, aiPerceived, contractedTo, decisionDateFor, levelOfClub, marketDay, nextLeagueWorld, overall, planClubs, regularTable, sign, standardTerms, toDisplay1 } from '@ehm/core';
 import { LAB, seasonTransition } from '@ehm/data';
 import type { Club, World } from '@ehm/schema';
 import { moneyReport } from '../scripts/simlab-k22.ts';
@@ -474,5 +474,44 @@ describe('K-22 Vergleichsstand k22-aus (Prüfbericht 4, Fund 5)', () => {
   });
   it('der Bericht nennt, was auch dort neu bleibt', () => {
     expect(LAB.VARIANTEN[LAB.STAGE_REF].fest!.length).toBeGreaterThan(0);
+  });
+});
+
+describe('K-22 Kennzahlen zu Personal und Abstiegsgefahr (A-94)', () => {
+  const logged = <R>(f: () => R): R => { PROBE.on = true; PROBE.log = []; try { return f(); } finally { PROBE.on = false; PROBE.log = []; } };
+
+  it('Zusatzpersonal: 31. Juli laut Plan gegen 1. August bezahlt; ein Plan, der zu wenig vorsieht, fällt auf', () => {
+    const w = aiSeason(), planned = planClubs(w, 2, w.season + 1), next = seasonTransition(planned), id = planned.clubs.find((c) => c.matchplan && c.plan!.money.staffExtra > 50_000)!.id;
+    const measure = (before: World) => {
+      const c = LAB.moneyCollector();
+      c.step(before, next); c.end(next);
+      const rows = c.closed({ ...next, clubs: next.clubs.map((x) => ({ ...x, finances: { ...x.finances, history: [...x.finances.history, { season: next.season, budget: 1, salaryBudget: 1, balance: 1, items: { tickets: 1 }, details: {} }] } })) } as World, next.season);
+      return { rows, v: LAB.moneyMeasures([{ data: [{ season: 0, clubs: [], leagues: [], money: [] }, { season: next.season, clubs: [], leagues: [], money: rows }] }] as never, rows[0].lv).v };
+    };
+    const good = measure(planned);
+    expect(good.rows.every((r) => r.staffExtra)).toBe(true);
+    expect(good.v.kmStaff).toBe(0);
+    expect(good.v.kmStaffSum).toBeCloseTo(1, 2);
+    const wrong = measure({ ...planned, clubs: planned.clubs.map((c) => (c.id === id ? { ...c, plan: { ...c.plan!, money: { ...c.plan!.money, staffExtra: 0 } } } : c)) });
+    expect(wrong.v.kmStaff).toBeCloseTo(100 / wrong.rows.length, 5);
+    expect(wrong.v.kmStaffSum).toBeGreaterThan(1);
+  });
+
+  it('Abstiegsgefahr: zählt neue Gebote der letzten drei auch nach der Hauptrunde und meldet jedes ohne Ligavertrag', () => {
+    const base = startWorld(2026), date = `${base.season + 1}-03-16`;
+    const table = (id: string) => regularTable(base, id).map((r) => r.clubId);
+    const w: World = { ...base, date, competitions: base.competitions.map((k) => ({ ...k, day: 40, finished: false, finalStandings: table(k.leagueId), ...(k.groups.length ? { groupStandings: Object.fromEntries(k.groups.map((g) => [g, table(g)])) } : {}) })) };
+    const lid = base.competitions[0].leagueId, low = table(lid).at(-1)!, top = table(lid)[0], club = (id: string) => w.clubs.find((c) => c.id === id)!;
+    const free = w.players.filter((p) => !p.contract && !p.youth && !p.nextContract).slice(0, 3);
+    const run = (id: string, clause: boolean) => logged(() => {
+      const c = LAB.squadCollector(w), offers = free.map((p, i) => { const t = standardTerms(w, p, club(id), 1, undefined, true); return { id: `x${i}`, playerId: p.id, clubId: id, forSeason: w.season + 1, date, status: 'open' as const, raises: 0, terms: { ...t, clauses: { ...t.clauses, league: clause ? t.clauses.league : null } } }; });
+      for (const p of free) PROBE.log.push({ kind: 'offer', club: id, option: 'Neuzugang', chosen: true, cost: 1, ref: p.id, data: { season: w.season + 1 } });
+      const after = { ...w, market: { ...w.market, offers: [...w.market.offers, ...offers] } };
+      c.step(w, after);
+      return c.take(w.season).world.danger;
+    });
+    expect(run(low, true)).toEqual({ n: 3, bad: 0, post: 3 });
+    expect(run(low, false)).toEqual({ n: 3, bad: 3, post: 3 });
+    expect(run(top, false)).toBeUndefined();
   });
 });

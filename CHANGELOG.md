@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 25.12.2026 **K-22 Labor: Kennzahlen zu Personal und Abstiegsgefahr** (A-94, Matthias, Zweig `k22-ki`, keine Spieländerung): `kmStaff` (Vereine, deren Zusatzpersonal am 1. August über 10 % vom Plan abweicht, höchstens 5 %) und `kmStaffSum` (bezahlt ÷ geplant, 0,95–1,05); feste Regel „Neue Gebote ohne Ligavertrag aus Abstiegsgefahr“ (0 Verstöße, eigene Rechnung statt `relegationDanger`). `ksThreat` zählt jetzt auch Gebote nach der Hauptrunde – vorher fehlten sie wie im Spiel (B-44)
 - 25.12.2026 **K-22: Prüfbericht 4, Fund 1 bis 5 behoben** (B-41 bis B-45, Zweig `k22-ki`, nicht online, nicht simuliert):
   - B-41 Absteiger: Verfallene Vorverträge zählen nicht mehr für Kadergrenze, Ausländerlizenzen, Rollenaussicht und Kaderfilter (`nextSeasonContract` überall); Zwischenspeicher kennen die feststehenden Auf- und Abstiege (`movesKey`)
   - B-42 Nachwuchs: Gekürzt wird erst, wenn das Geld nicht einmal für die „von“-Werte der offenen Plätze reicht (`planGap`); beim Ausbau bleibt die Rechnung gegen die Mitte
