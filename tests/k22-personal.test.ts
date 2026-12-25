@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
 import { ensureChemistry, ensureStaff } from '@ehm/data';
-import { extendStaffContracts, moneyPlan, planClub } from '@ehm/core';
+import { extendStaffContracts, moneyPlan, planClub, wantedStaff } from '@ehm/core';
 import { startWorld } from './fixtures.ts';
 
 const base = startWorld(2026), next = base.season + 1;
@@ -67,6 +67,49 @@ describe('K-22 Personal: Plan und Saisonwechsel streichen dieselben Stellen (L69
       expect(b.staffCut, id).toBeGreaterThan(0);
       if (a.players > a.oneYear) expect(Math.abs(frame(a) - frame(b)), id).toBeLessThanOrEqual(3);
     }
+  });
+
+  describe('Zusatzstellen, die der Saisonwechsel neu besetzt (Matthias 25.12.2026)', () => {
+    const GONE = ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager', 'psychologist'];
+    const paid = (w: World, id: string) => extra(w, id).reduce((t, s) => t + s.contract!.salary, 0);
+    /** Der Verein hatte diese Stellen und hat sie verloren; `cash` = Kontostand */
+    const vacant = (cash: number): World => ({ ...base, staff: base.staff.filter((s) => !s.contract || !GONE.includes(s.role)),
+      clubs: base.clubs.map((c) => (c.matchplan ? { ...c, finances: { ...c.finances, balance: cash } } : c)) });
+    const past = [{ season: base.season }] as Club['finances']['history'];
+    const open = clubIds.filter((id) => base.staff.some((s) => s.contract?.clubId === id && GONE.includes(s.role)));
+
+    it('der Plan bezahlt die offenen Stellen; am 1. August kosten sie im Schnitt so viel wie geplant', () => {
+      const w = vacant(20e6), plans = new Map(open.map((id) => [id, planClub(w, id, 1, next)]));
+      const at = extendStaffContracts({ ...w, season: next, date: `${next}-08-01`, clubs: w.clubs.map((c) => (plans.has(c.id) ? { ...c, plan: plans.get(c.id)!, finances: { ...c.finances, history: past } } : c)) }, next), after = ensureStaff(at);
+      const rich = open.filter((id) => !plans.get(id)!.staffCut);
+      expect(rich.length).toBeGreaterThan(20);
+      for (const id of rich) expect(extra(after, id).filter((s) => GONE.includes(s.role)).map((s) => s.role).sort(), id).toEqual(base.staff.filter((s) => s.contract?.clubId === id && GONE.includes(s.role)).map((s) => s.role).sort());
+      const sum = (f: (id: string) => number) => rich.reduce((t, id) => t + f(id), 0), plan = sum((id) => plans.get(id)!.money.staffExtra);
+      expect(sum((id) => paid(after, id)) / plan).toBeGreaterThan(0.93);
+      expect(sum((id) => paid(after, id)) / plan).toBeLessThan(1.1);
+      // ohne die offenen Stellen läge der Plan deutlich darunter
+      expect(sum((id) => paid(at, id)) / plan).toBeLessThan(0.85);
+    });
+
+    it('mit Konto im Minus plant der Verein ohne sie und stellt niemanden ein', () => {
+      const w = vacant(-1000), some = open.slice(0, 12); // knapp im Minus: Das Geld würde für die Stellen reichen
+      let checked = 0;
+      for (const id of some) {
+        const plan = planClub(w, id, 2, next);
+        checked++;
+        expect(plan.staffCut, id).toBeGreaterThan(0);
+        const at = put({ ...w, season: next, date: `${next}-08-01` }, id, (c) => ({ ...c, plan, finances: { ...c.finances, balance: 1e6, history: past } }));
+        expect(extra(ensureStaff(at), id).filter((s) => GONE.includes(s.role)), id).toEqual([]);
+      }
+      expect(checked).toBe(12);
+    });
+
+    it('der Manager-Verein hat keine Wunschstellen, jede KI-Stelle steht nur einmal in der Liste', () => {
+      const w = vacant(1e6), human = put(w, open[0], (c) => ({ ...c, controller: { type: 'human', name: 'Test' } as Club['controller'] }));
+      expect(wantedStaff(w, open[0]).length).toBeGreaterThan(0);
+      expect(wantedStaff(human, open[0])).toEqual([]);
+      expect(open.flatMap((id) => wantedStaff(base, id))).toEqual([]);
+    });
   });
 
   it('beim Manager-Verein rechnet der Plan nie mit gestrichenen Stellen: Dort entscheidet er selbst', () => {

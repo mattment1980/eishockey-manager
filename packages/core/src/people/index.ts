@@ -7,7 +7,7 @@ export {
 export { businessManager, sponsorManager, sponsorWork } from './sponsorPeople.ts';
 export {
   ROLE_MAIN, STAFF_ROLE_LABEL, aiMoneyTight, CORE_STAFF_ROLES, askingSalary, expiringStaff, extendStaff, droppableStaff, extendStaffContracts, hireStaff,
-  recentCoachChanges, releaseStaff, setStaffLeave, severance, staffDemand, staffLevel, staffQualityFor, staffSalary,
+  recentCoachChanges, releaseStaff, setStaffLeave, severance, staffDemand, staffLevel, staffQualityFor, staffSalary, wantedStaff, EXTRA_ROLES,
 } from './staff.ts';
 export { type PsycheSeen, coupleToPsyche, neutralPsyche, psycheView, rollPsyche } from './psyche.ts';
 export { type TraitHolder, deriveTraits, playerTraitIds, initialTraits, newImport, traitCount, traitFits, traitScore } from './traits.ts';

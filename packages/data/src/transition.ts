@@ -211,6 +211,13 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
   const strong: Player[] = [];
   // Starke Ausländer für die oberen Ligen, wenn dort Lizenzen frei sind (Balancing der Ligen, Entscheidung Matthias 29.11.2026)
   if (multi) {
+    // K-22 (L4): Vereinslose Ausländer und Rückkehrer füllen die Lizenzen zuerst; jeder zählt einmal, bei der höchsten Ebene, für die er stark genug ist
+    const tiers = Object.entries(STRONG_IMPORTS).sort((a, b) => b[1].quality - a[1].quality), avail: Record<string, number> = {};
+    if (k22Prices()) for (const p of players) {
+      if (p.contract || p.nextContract || p.youth || !isImport(p)) continue;
+      const tier = tiers.find(([, x]) => overall(p) >= x.quality - x.sd);
+      if (tier) avail[tier[0]] = (avail[tier[0]] ?? 0) + 1;
+    }
     for (const [level, cfg] of Object.entries(STRONG_IMPORTS)) {
       const freeSlots = world.clubs.filter((c) => c.matchplan).reduce((sum, c) => {
         const leagueId = lg.league.get(c.id) ?? c.leagueId;
@@ -219,7 +226,8 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
         const imps = players.filter((p) => (p.nextContract?.clubId ?? p.contract?.clubId) === c.id && isImport(p)).length;
         return sum + Math.max(0, rulesOfLeague(world, leagueId).importSlotsRoster - imps);
       }, 0);
-      const n = Math.min(cfg.max, Math.round(freeSlots * cfg.perSlot) + cfg.extra);
+      const rest = freeSlots - (avail[level] ?? 0);
+      const n = k22Prices() && rest <= 0 ? 0 : Math.min(cfg.max, Math.round(rest * cfg.perSlot) + cfg.extra);
       for (let i = 0; i < n; i++) {
         const pos = rng.weighted(positions, [3, 3, 3, 3, 3, 1.5]);
         const nat = rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1]));

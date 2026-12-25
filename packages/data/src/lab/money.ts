@@ -230,7 +230,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmBonus: cost((r) => r.ist.bonus), kmFees: cost((r) => r.ist.fees), kmCamp: cost((r) => r.extra?.camp ?? 0), kmFines: cost((r) => r.extra?.fines ?? 0),
     kmPoPlan: planned((r) => r.exp?.po, (r) => r.src.playoffs), kmActPlan: planned((r) => r.exp?.act, (r) => r.extra?.act),
     kmStaff: share(staffed, (r) => Math.abs(r.staffExtra![1] - r.staffExtra![0]) > STAFF_OFF * Math.max(1, r.staffExtra![0])), kmStaffSum: pctOf(sumOf(staffed, 1), sumOf(staffed, 0)),
-    kmSeasonPlan: planned((r) => (r.extra?.season === undefined ? undefined : r.exp?.season), (r) => r.extra?.season), kmSeason: cost((r) => -(r.extra?.season ?? 0)),
+    kmSeasonPlan: planned((r) => (r.extra?.season === undefined ? undefined : r.exp?.season || undefined), (r) => r.extra?.season), kmSeason: cost((r) => -(r.extra?.season ?? 0)),
     kmBalance: quantile(rows.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),
     kmRichSurplus: (100 * rich.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rich.reduce((t, r) => t + r.revenue, 0)),
     kmRichBalance: quantile(rich.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),
@@ -246,9 +246,22 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   const n = {
     kmUseJul: have((r) => r.useJul), kmUseSep: have((r) => r.useSep), kmRichUse: have((r) => r.useSep, rich), kmOverSep: have((r) => r.useSep), kmOverEnd: have((r) => r.frameEnd), kmLowered: have((r) => r.lowered),
     kmStrGap: have((r) => r.strGap), kmStrLow: have((r) => r.strGap), kmPlanMed: planGap.length, kmPlanLow: planGap.length, kmSurplus: rows.length, kmBalance: rows.length, kmRichSurplus: rich.length, kmRichBalance: rich.length,
-    kmStaff: staffed.length, kmLower: have((r) => r.lower), kmIdle: idle.length, kmMinus: rows.length,
+    kmSeasonPlan: rows.filter((r) => r.extra?.season !== undefined && r.exp?.season).length, kmStaff: staffed.length, kmLower: have((r) => r.lower), kmIdle: idle.length, kmMinus: rows.length,
   };
   return { v, n };
+}
+
+/** Wie viele Saisons in Folge ein Verein am Saisonende unter seiner Untergrenze bleibt (auch über einen Ligawechsel); am Laufende offene Fälle zählen mit */
+export function lowerSpells(runs: Run[]): number[] {
+  return runs.flatMap((r) => {
+    const open = new Map<string, number>(), done: number[] = [];
+    for (const s of counted(r)) {
+      const low = new Set((s.money ?? []).filter((m) => m.lower !== null && m.end < m.lower).map((m) => m.id));
+      for (const [id, n] of open) if (!low.has(id)) { done.push(n); open.delete(id); }
+      for (const id of low) open.set(id, (open.get(id) ?? 0) + 1);
+    }
+    return [...done, ...open.values()];
+  });
 }
 
 /** Summe der Liga je Verein und Saison (Mittel, damit fehlende Vereine nicht zählen); fehlt die Messung, `null` */

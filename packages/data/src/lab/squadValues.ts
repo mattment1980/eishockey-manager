@@ -5,7 +5,7 @@
 import { CONFIG } from '@ehm/core';
 import type { Run, Season } from './analyse.ts';
 import { PRICE_POINTS, priceCurves } from './k22.ts';
-import { quantile, richAndMiddle, rowsOf, type MoneyRow } from './money.ts';
+import { lowerSpells, quantile, richAndMiddle, rowsOf, type MoneyRow } from './money.ts';
 import { FEW_CASES, judge, worstWorld, type Measures } from './verdict.ts';
 import type { Deal, SquadRow, Tally } from './squads.ts';
 
@@ -143,15 +143,14 @@ export function stageShare(runs: Run[], lv: number, from: 1 | 2): number {
   const m = runs.flatMap(counted).flatMap((s) => squadRows(s, lv)).map((r) => r.months);
   return pct(sum(m, (x) => (from === 1 ? x.ge1 : x.ge2)), sum(m, (x) => x.n));
 }
-/**
- * Sparstufen gegen den Stand ohne K-22 auf denselben Welten (Prüfbericht 3 Fund 2): Stufe 1 oder höher höchstens 5 Punkte mehr (K33 c, E13),
- * Stufe 2 oder höher nicht mehr (K13). Ohne Vergleichsstand kein Urteil.
- */
+/** Höchstens so viele Vereinsmonate in Sparstufe 1 bzw. 2 oder höher, in % je Liga (Matthias 25.12.2026) */
+const STAGE_MAX = { 1: [25, 35, 40], 2: [5, 10, 10] } as const;
+/** Sparstufen je Liga; der Stand ohne K-22 auf denselben Welten steht nur zum Vergleich im Hinweis */
 export function stageRows(runs: Run[], ref?: Run[]): Out[] {
   if (!runs.some((r) => r.data.some((s) => s.squads))) return [];
-  return ([[1, 5, 'K33 c, E13'], [2, 0, 'K13']] as const).flatMap(([from, hi, note]) => [1, 2, 3].map((lv): Out => {
-    const own = stageShare(runs, lv, from), old = ref ? stageShare(ref, lv, from) : NaN, d = own - old, n = (x: number) => (Number.isFinite(x) ? x.toFixed(0) : '–');
-    return ['Kader und Markt', `Vereinsmonate in Sparstufe ${from} oder höher: mehr als ohne K-22`, 'Pkt', `Liga ${lv}`, Number.isFinite(d) ? d : null, `höchstens ${hi}`, judge(d, -Infinity, hi, 2), `${note}; ${n(own)} % gegen ${n(old)} %`, null, null];
+  return ([[1, 'K33 c, E13'], [2, 'K13']] as const).flatMap(([from, note]) => [1, 2, 3].map((lv): Out => {
+    const own = stageShare(runs, lv, from), old = ref ? stageShare(ref, lv, from) : NaN, hi = STAGE_MAX[from][lv - 1];
+    return ['Kader und Markt', `Vereinsmonate in Sparstufe ${from} oder höher`, '%', `Liga ${lv}`, Number.isFinite(own) ? own : null, `höchstens ${hi}`, judge(own, 0, hi, 0.1 * hi), `${note}; ohne K-22 ${Number.isFinite(old) ? `${old.toFixed(0)} %` : '–'}`, null, null];
   }));
 }
 /** Zeilen für die ganze Welt; `exact` = feste Regel, jeder Verstoß ist rot */
@@ -179,6 +178,10 @@ export function squadWorldRows(runs: Run[]): Out[] {
   band('Vom Saisonwechsel zugeteilte Spieler je Verein', '', auto.length / Math.max(1, rows.length), 0, 1, 'K31 d', { n: rows.length });
   free('Zugeteilt ohne offenen Platz im Plan, je Verein', '', auto.filter((d) => d.noSlot).length / Math.max(1, rows.length), 'K31 d', auto.length);
   free('Notfall-Nachwuchs am Saisonwechsel, je Verein', '', sum(W, (w) => w.in['Notfall-Nachwuchs'] ?? 0) / Math.max(1, rows.length), 'K31 d; niemand Bezahlbares da', rows.length);
+  const spells = lowerSpells(runs);
+  band('Unter der Kontountergrenze: Saisons in Folge', '', mean(spells), 0, 2, 'K13; am Laufende offene Fälle zählen mit, so lang sie sind', { n: spells.length });
+  const paused = W.map((w) => w.paused).filter((x): x is number => x !== undefined);
+  band('Spieler ab Stärke 9, die nach einer ganzen Saison ohne Verein zurückkommen, je Saison', '', mean(paused), 0, 20, 'L4; Ausland zählt mit');
   // K51: Wer ohne Angebot geht, senkt den Basispreis (L5), steht aber in keinem Abschluss
   const none = sum(seasons, (s) => sum(Object.values(s.market?.gone ?? {}), (x) => x));
   free('Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison', '', none / seasons.length, 'K51', none);
@@ -189,7 +192,7 @@ export function squadWorldRows(runs: Run[]): Out[] {
   exact('Vereine über der Ausländergrenze am 1. September', broken['Ausländer über dem Limit'] ?? 0, rowsAll.length, 'A23; Aufgebot je Spiel: Dauerprüfungen in t10.md');
   exact('Zuteilung am Saisonwechsel über dem „bis“ des Platzes', placed.filter((d) => d.over! > 1.001).length, placed.length, 'K31 d');
   exact('Mehrjahresverträge über dem dauerhaften Geld', long.filter((d) => d.long).length, long.length, 'K32 f');
-  exact('Rückkehr zum Verein nach einer Aufhebung', broken['Rückkehr nach Aufhebung'] ?? 0, sum(worldsAll, (w) => w.releases), 'K19 d');
+  exact('Rückkehr zum Verein für die Saison nach einer Aufhebung', broken['Rückkehr nach Aufhebung'] ?? 0, sum(worldsAll, (w) => w.releases), 'K19 d');
   exact('5-Sterne-Talente ohne Verein verschwunden', broken['5-Sterne-Talent weg'] ?? 0, sum(worldsAll, (w) => sum(Object.values(w.talents), (x) => x)), 'K5; geprüft: alle Talente eines Sommers');
   exact('Ungültige Ligaverträge nach dem 1. August', sum(rows, (r) => r.squad?.badLeague ?? 0), sum(rows, (r) => r.squad?.leagueClause ?? 0), 'K25 e');
   const threat = worldsAll.map((w) => w.danger).filter((x) => !!x);

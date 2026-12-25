@@ -1,9 +1,9 @@
 /** K-22 Schritt 1: Preise aus Verhandlungen – Basispreis, Forderung ohne Angebot, Abgang, Rückkehr (docs/ki-ueberarbeitung-leitfaden.md) */
 import { describe, expect, it } from 'vitest';
 import type { Offer, Player, World } from '@ehm/schema';
-import { BANDS, CONFIG, FAMILIES, abroadYear, ageOn, dealSignal, dealValue, marketPrice, marketSalary, nextPrices, overall, priceAt, leaveMarket, recordDeal, salaryMarketMonth, segKey, sign, standardTerms, familyOf, isImportDE } from '@ehm/core';
+import { BANDS, CONFIG, FAMILIES, abroadYear, ageOn, dealSignal, dealValue, marketPrice, marketSalary, nextPrices, overall, planClubs, priceAt, leaveMarket, recordDeal, salaryMarketMonth, segKey, sign, standardTerms, familyOf, isImportDE } from '@ehm/core';
 import { LAB, generateWorld, seasonTransition } from '@ehm/data';
-import { human60, startWorld } from './fixtures.ts';
+import { human60, startWorld, summer as summerWorld } from './fixtures.ts';
 
 const fam = 'F:i:b';
 const ladder = () => Object.fromEntries(FAMILIES.flatMap((f) => BANDS.map((b, i) => [segKey(b, f), Math.round(20_000 * 1.1 ** i)])));
@@ -183,5 +183,39 @@ describe('K-22 Startpreis der Torhüter (L64)', () => {
     expect(mean).toBeLessThan(1.9);
     const pay = (pos: (x: string) => boolean) => { const xs = w.players.filter((p) => p.contract && !p.youth && pos(p.position) && Math.abs(overall(p) - 110) < 6 && !isImportDE(p)).map((p) => p.contract!.salary).sort((a, b) => a - b); return xs[xs.length >> 1]; };
     expect(pay((x) => x === 'G') / pay((x) => x !== 'G')).toBeGreaterThan(1.25);
+  });
+});
+
+describe('K-22 L4, L6: starke Ausländer und Vereinslose am 1. August (Matthias 25.12.2026)', () => {
+  it('Wer im Juli weniger verlangt, verlangt am 1. August nicht wieder den vollen Preis', () => {
+    const w = summerWorld('0731'), ends = w.players.filter((p) => p.contract && p.contract.untilSeason === w.season && !p.nextContract && !p.youth && !p.tryout), stays = w.players.find((p) => p.contract && p.contract.untilSeason > w.season && !p.youth)!;
+    expect(ends.length).toBeGreaterThan(10);
+    const [a, b] = ends, set = { ...w, date: `${w.season + 1}-08-01`, market: { ...w.market, offers: [], asking: { [a.id]: 0.8, [stays.id]: 0.8 }, priceMonth: '' } };
+    const out = salaryMarketMonth(set).market.asking!;
+    expect(out[a.id]).toBe(0.8);
+    expect(out[b.id]).toBeUndefined();
+    expect(out[stays.id]).toBeUndefined();
+    // Neuer Vertrag oder ein Vertrag, der erst mit der neuen Saison endet: keine alte Forderung mehr
+    const signed = { ...set, players: set.players.map((p) => (p.id === a.id ? { ...p, nextContract: { ...p.contract!, untilSeason: w.season + 1 } } : p)) };
+    expect(salaryMarketMonth(signed).market.asking![a.id]).toBeUndefined();
+    const sep = { ...set, season: w.season + 1, date: `${w.season + 1}-09-01`, players: set.players.map((p) => (p.id === a.id ? { ...p, contract: { ...p.contract!, untilSeason: w.season + 1 } } : p)) };
+    expect(salaryMarketMonth(sep).market.asking![a.id]).toBeUndefined();
+  });
+
+  it('auch über den Saisonwechsel des Spiels: Am 1. August stehen gesenkte Forderungen vom 31. Juli noch', () => {
+    const before = summerWorld('0731'), after = summerWorld('0801'), free = after.players.filter((p) => !p.contract && !p.nextContract && !p.youth && before.players.some((x) => x.id === p.id && x.contract) && (before.market.asking?.[p.id] ?? 1) < 1);
+    expect(free.length).toBeGreaterThan(5);
+    for (const p of free) expect(after.market.asking?.[p.id], p.id).toBe(before.market.asking![p.id]);
+  });
+
+  it('neue starke Ausländer kommen nur für Lizenzen, die vereinslose Ausländer nicht füllen', () => {
+    const w = planClubs(startWorld(2026), 2, 2027), strong = w.players.filter((p) => p.contract && !p.youth && isImportDE(p) && overall(p) >= 129);
+    expect(strong.length).toBeGreaterThan(60);
+    const add = (n: number): World => ({ ...w, players: [...w.players, ...strong.slice(0, n).map((p, i) => ({ ...p, id: `frei-${i}`, contract: null, nextContract: null }))] });
+    const fresh = (x: World) => { const known = new Set(x.players.map((p) => p.id)); return seasonTransition(x).players.filter((p) => !known.has(p.id) && !p.youth && isImportDE(p) && overall(p) >= 129).length; };
+    const n = [fresh(w), fresh(add(15)), fresh(add(60))];
+    expect(n[0]).toBeGreaterThan(15);
+    expect(n[1]).toBeLessThan(n[0]);
+    expect(n[2]).toBe(0);
   });
 });

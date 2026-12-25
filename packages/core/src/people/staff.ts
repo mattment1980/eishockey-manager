@@ -11,7 +11,11 @@ import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
 import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY, SALARY_POWER_ROLE } from '../config/market.ts';
-import { k22Plan, loanSalaryShare } from '../base/index.ts';
+import { hash01, k22Plan, levelOfClub, loanSalaryShare, policyOf } from '../base/index.ts';
+import { PSYCH_STAFF } from '../config/market.ts';
+import { SPONSOR_WORK } from '../config/sponsors.ts';
+import { AI_BUSINESS } from '../config/business.ts';
+import { DIRECTOR } from '../config/scouting.ts';
 
 /**
  * Staff-Markt: vereinslose Trainer, Scouts und die medizinische Abteilung einstellen und entlassen.
@@ -186,6 +190,25 @@ export function droppableStaff(world: World, clubId: string, season: number): St
     seen.add(s.role);
     return extra && s.contract!.untilSeason < season;
   });
+}
+
+/** Zusatzstellen, die der Saisonwechsel bei KI-Vereinen besetzt; die Reihenfolge ist Teil des Spielverhaltens (gemeinsamer Zufall) */
+export const EXTRA_ROLES = ['sponsorManager', 'manager', 'equipmentManager', 'sportsDirector', 'psychologist'] as const;
+
+/**
+ * Zusatzstellen, die ein KI-Verein haben will, aber nicht besetzt hat: ein fester Teil der Vereine je Rolle (deterministisch je Verein), Sportdirektor und
+ * Psychologe nach Ligaebene. Einzige Stelle für Finanzplan und Saisonwechsel (L69): Der Plan bezahlt genau die Stellen, die der Saisonwechsel dann besetzt.
+ * `world` = Welt mit den Ligen der geplanten Saison. Ob das Geld reicht, entscheiden Plan und `aiMoneyTight`. Beim Manager keine: Dort entscheidet er selbst.
+ */
+export function wantedStaff(world: World, clubId: string): StaffRole[] {
+  const c = clubOf(world, clubId);
+  if (c?.controller.type !== 'ai' || !c.matchplan || policyOf(c).staff === 'min') return [];
+  const lv = levelOfClub(world, clubId), has = new Set(staffOfClub(world, clubId).map((s) => s.role));
+  const share: Record<(typeof EXTRA_ROLES)[number], [string, number]> = {
+    sponsorManager: ['spm', SPONSOR_WORK.AI_SHARE], manager: ['gf', AI_BUSINESS.GM_SHARE], equipmentManager: ['zeugwart', AI_BUSINESS.KEEPER_SHARE],
+    sportsDirector: ['sd', DIRECTOR.AI_SHARE[lv] ?? 0], psychologist: ['psy', p12On() ? PSYCH_STAFF.AI_SHARE[lv] ?? 0 : 0],
+  };
+  return EXTRA_ROLES.filter((r) => !has.has(r) && hash01(`${world.seed}:${share[r][0]}:${clubId}`) < share[r][1]);
 }
 
 /**

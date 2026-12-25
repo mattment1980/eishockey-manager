@@ -17,7 +17,7 @@ import { feesOf } from './endContract.ts';
 import { maxSquad, squadPlanner } from './squadPlan.ts';
 import { seasonPriceStep } from './stadiumPricing.ts';
 import { coverGap, moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
-import { droppableStaff } from '../people/index.ts';
+import { droppableStaff, wantedStaff } from '../people/index.ts';
 import { type Goal, bidderOf, boardGoal, goalRanks, leagueStrengths, patronGrant, planStrength, prePlanning, slotCost, strengthForGoal } from '../lead/index.ts';
 
 /** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt), samt Folgen für die Sponsorenverträge der Auf- und Absteiger; sonst unverändert */
@@ -94,14 +94,17 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   const wish = boardGoal(club, (ranks ?? goalRanks(world, league, GOAL_WEIGHTS.PLAN)).get(clubId) ?? 99);
   const max = k22Income() ? patronGrant(world, club) : 0;
   let backer = 0;
-  const draft = (goal: Goal, strength: number, save = false, dropStaff = false): Draft => {
+  const draft = (goal: Goal, strength: number, save = false, drop = false): Draft => {
+    const dropStaff = drop || broke;
     const m = moneyPlan(world, club, goal, { balance, open, next, dropStaff, ...(max > 0 ? { backer } : {}) });
     return { goal, strength, m, dropStaff, ...squad({ strength, save, severance: Math.max(0, balance - open - m.money.reserve) }) };
   };
   const at = (g: Goal, save = false, drop = false, buffer = 0) => draft(g, strengthForGoal(S, g) + buffer, save, drop);
   const fits = (d: Draft, w: 'from' | 'mid') => slotCost(d.slots, w) + d.extra <= d.m.players;
   // Personal streichen geht nur für die kommende Saison und nur, wen der Saisonwechsel dann auch gehen lässt (L69)
-  const mayDrop = season > world0.season && droppableStaff(world, clubId, season).length > 0;
+  const mayDrop = next && (droppableStaff(world, clubId, season).length > 0 || wantedStaff(world, clubId).length > 0);
+  // Mit Konto im Minus hält der Saisonwechsel nur das Nötigste (`aiMoneyTight`): Dann plant der Verein von vornherein so
+  const broke = mayDrop && balance < 0;
   const gap = (x: Draft) => slotCost(x.slots, 'from') + x.extra - x.m.players;
   /** Entwürfe für ein Ziel: ohne Abstriche, sparsam, dazu ohne streichbares Zusatzpersonal */
   const drafts = (g: Goal) => [() => at(g), () => at(g, true), ...(mayDrop ? [() => at(g, true, true)] : [])];

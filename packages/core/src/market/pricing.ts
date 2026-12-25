@@ -15,7 +15,7 @@ import { SALARY_MARKET as SM } from '../config/market.ts';
 
 export { SM as SALARY_MARKET };
 import { k22Market, k22Prices, overall, seasonAge, talentStars } from '../base/index.ts';
-import { adaptBasePrices, leaveMarket, leavesNow, lowersAsking, minBasePrice } from './basePrice.ts';
+import { adaptBasePrices, leaveMarket, leavesNow, keepsAsking, lowersAsking, minBasePrice } from './basePrice.ts';
 import { BASE_PRICE, TALENT_EXIT } from '../config/k22.ts';
 import { SALARY } from '../config/market.ts';
 import { levelOfClub } from '../base/index.ts';
@@ -134,8 +134,11 @@ export function salaryMarketMonth(world: World): World {
   const walk = (x: unknown) => { if (typeof x === 'string') lined.add(x); else if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
   for (const c of w.clubs) if (c.matchplan) walk(c.matchplan);
   for (const p of w.players) {
-    if (k22Prices() ? !lowersAsking(w, p) : p.contract || p.nextContract || p.youth || p.tryout) continue;
     const cur = w.market.asking?.[p.id] ?? 1;
+    if (k22Prices() ? !lowersAsking(w, p) : p.contract || p.nextContract || p.youth || p.tryout) {
+      if (k22Prices() && cur < 1 && keepsAsking(w, p)) asking[p.id] = cur;
+      continue;
+    }
     if (withOffer.has(p.id)) { if (cur < 1) asking[p.id] = cur; continue; }
     if (prospect(p) && month.slice(5) === TALENT_EXIT.MONTH && talentStars(p.hidden.potential) < TALENT_EXIT.KEEP_STARS && !lined.has(p.id)) { quit.add(p.id); continue; }
     const ref = marketPrice(w, p);

@@ -432,15 +432,56 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect([long(0), long(99_999_999)]).toEqual([0, 1]);
   });
 
-  it('Prüfbericht 3 Fund 2: Sparstufen gegen den Stand ohne K-22, ohne Vergleichsstand kein Urteil', () => {
+  it('Sparstufen je Liga gegen feste Höchstwerte, der Stand ohne K-22 steht nur im Hinweis (Matthias 25.12.2026)', () => {
     const runs = (ge1: number, ge2: number) => [runsOf(3, { edit: (r) => ({ ...r, months: { n: 100, ge1, ge2 } }) })];
     const row = (own: LAB.Run[], ref: LAB.Run[] | undefined, from: number) => LAB.stageRows(own, ref).find((r) => String(r[1]).includes(`Sparstufe ${from} `) && r[3] === 'Liga 1')!;
-    expect(row(runs(25, 3), runs(20, 3), 1).slice(4, 7)).toEqual([5, 'höchstens 5', 'grün']);
-    expect(row(runs(28, 3), runs(1, 0), 1).slice(4, 7)).toEqual([27, 'höchstens 5', 'rot']);
-    expect(row(runs(20, 6), runs(20, 3), 2)[6]).toBe('rot');
-    expect(row(runs(20, 1), runs(20, 3), 2)[6]).toBe('grün');
-    expect(row(runs(20, 1), undefined, 1)[6]).toBe('keine Daten');
-    expect(LAB.stageRows(runs(1, 1))).toHaveLength(6);
+    expect(row(runs(25, 3), runs(20, 3), 1).slice(4, 8)).toEqual([25, 'höchstens 25', 'grün', 'K33 c, E13; ohne K-22 20 %']);
+    expect(row(runs(28, 3), runs(60, 0), 1)[6]).toBe('rot');
+    expect(row(runs(20, 5), undefined, 2).slice(4, 8)).toEqual([5, 'höchstens 5', 'grün', 'K13; ohne K-22 –']);
+    expect(row(runs(20, 6), undefined, 2)[6]).toBe('rot');
+    expect(LAB.stageRows(runs(1, 1)).map((r) => r[5])).toEqual([25, 35, 40, 5, 10, 10].map((x) => `höchstens ${x}`));
+  });
+
+  it('Untergrenze: Saisons in Folge je Verein, von Hand gezählt', () => {
+    // a: 2 Saisons darunter, dann eine darüber, dann 1 offen; b: 3 am Stück; c: nie. Saison 1 zählt nicht
+    const low: Record<string, number[]> = { a: [1, 1, 1, 0, 1], b: [0, 1, 1, 1, 0], c: [0, 0, 0, 0, 0] };
+    const run = runsOf(5, { money: (i) => Object.keys(low).map((id) => money(id, { lower: 50, end: low[id][i] ? 49 : 50 })) });
+    expect(LAB.lowerSpells([run]).sort()).toEqual([1, 2, 3]);
+    expect(world([run], 'Unter der Kontountergrenze').slice(4, 7)).toEqual([2, 'höchstens 2', 'zu wenige Fälle']);
+  });
+
+  it('Rücklage zählt nur bei Vereinen, die eine geplant haben', () => {
+    const rows = [money('a', { exp: { po: 0, act: 0, season: 90 }, extra: { camp: 0, fines: 0, act: 0, season: 100 } }), money('b', { exp: { po: 0, act: 0, season: 0 }, extra: { camp: 0, fines: 0, act: 0, season: 500 } })];
+    expect(LAB.moneyMeasures([runsOf(2, { money: () => rows })], 1).v.kmSeasonPlan).toBeCloseTo(0.9, 6);
+  });
+
+  it('eine ganze Saison ohne Verein: zählt bei der Rückkehr, nicht bei Unterschrift in derselben Saison und nicht unter Stärke 9', () => {
+    const q = (p: World['players'][number]) => overall(p) / 10;
+    const strong = base.players.filter((p) => p.contract && !p.youth && q(p) >= 9.5).slice(0, 4), weak = base.players.find((p) => p.contract && !p.youth && q(p) < 8)!;
+    expect(strong).toHaveLength(4);
+    const free = (ids: string[], season: number, date: string, away: string[] = []): World => ({ ...base, season, date, clubs: [], // nur die Spieler zählen hier
+      players: base.players.filter((p) => !away.includes(p.id)).map((p) => (ids.includes(p.id) ? { ...p, contract: null, nextContract: null } : p.contract ? { ...p, contract: { ...p.contract, untilSeason: S + 9 } } : p)),
+      abroad: base.players.filter((p) => away.includes(p.id)).map((player) => ({ player: { ...player, contract: null }, since: date, years: 1 })) });
+    const [soon, back, gone, winter] = strong.map((p) => p.id), others = base.players.filter((p) => !p.contract).map((p) => p.id);
+    expect(others.length).toBeGreaterThan(0);
+    const c = LAB.squadCollector(base), y0 = free([soon, back, winter, weak.id], S, `${S}-09-01`, [gone]);
+    c.step(base, y0); c.end(free([back, winter, weak.id], S, `${S + 1}-04-01`, [gone]));
+    // nächste Saison: `back` und der aus dem Ausland haben im Sommer unterschrieben, `winter` erst in der Saison
+    const y1 = free([winter], S + 1, `${S + 1}-09-01`);
+    c.step({ ...y1, date: `${S + 1}-08-31` }, y1); c.end(free([], S + 1, `${S + 2}-04-01`));
+    expect([c.take(S).world.paused, c.take(S + 1).world.paused]).toEqual([0, 3]);
+  });
+
+  it('Rückkehr nach Aufhebung ist nur für die direkt folgende Saison ein Verstoß (L26)', () => {
+    const back = (season: number) => logged(() => {
+      const c = LAB.squadCollector(base), p = base.players.find((x) => x.contract?.clubId === A && !x.youth)!;
+      PROBE.log.push({ kind: 'release', club: A, option: 'Aufhebung', chosen: true, ref: p.id, value: 1, cost: 1 });
+      c.step(base, base);
+      PROBE.log.push({ kind: 'deal', club: A, option: 'Neuzugang', chosen: true, ref: p.id, value: 1, cost: 1, data: { season, years: 1, bidders: 1, all: 1 } });
+      c.step(base, base);
+      return c.take(S).world.ruleBreaks['Rückkehr nach Aufhebung'] ?? 0;
+    });
+    expect([back(S + 1), back(S + 2)]).toEqual([1, 0]);
   });
 
   it('Entscheidung 3 und Fallzahl: Mittel im Band reicht nicht, wenn die Welten auseinanderliegen; unter 20 Fällen keine Ampel', () => {

@@ -15,7 +15,7 @@ import { LEAD } from '../config/lead.ts';
 import { contractedTo, estimate, fixturesOfClub, isHuman, perkCost, policyOf, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, stressTest } from '../lead/index.ts';
-import { CORE_STAFF_ROLES, askingSalary, droppableStaff } from '../people/index.ts';
+import { CORE_STAFF_ROLES, askingSalary, droppableStaff, staffQualityFor, staffSalary, wantedStaff } from '../people/index.ts';
 import { expectedIncome, expectedOtherCosts, inSeasonCost, payrollOf, securePlayoffs } from './forecast.ts';
 import { roundChance } from './postseason.ts';
 import { teamBonusCost } from '../effects/index.ts';
@@ -24,7 +24,8 @@ import { withStartPrices } from '../arena/index.ts';
 import { academyCost, academyCostBuilt } from '../academy/index.ts';
 
 /**
- * `staffCut` = Gehälter der Zusatzstellen, auf die der Plan verzichtet (`dropStaff`): genau die, die der Saisonwechsel dann nicht verlängert (L69).
+ * `staffCut` = Gehälter der Zusatzstellen, auf die der Plan verzichtet (`dropStaff`): genau die, die der Saisonwechsel dann nicht verlängert oder nicht
+ * besetzt (L69).
  * `cover` = was der Verein höchstens vom Konto nehmen kann, wenn das Geld für kein Ziel reicht (L59), in Euro: die geplante Rücklage und alles über der Untergrenze
  */
 export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffCut: number; cover: number }
@@ -70,12 +71,14 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const ends = `${world.season + (o.next ? 2 : 1)}-07-31`;
   const inSeason = inSeasonCost(club);
   const other = inSeason + expectedOtherCosts(world, club) + academyCostBuilt(club, world.season, ends) - academyCost(club, world.season).total + plannedCampCost(club, goal);
+  // Zusatzstellen, die der Verein am Saisonwechsel neu besetzt (L69): im Plan mit dem üblichen Gehalt, oder er verzichtet darauf
+  const vacant = o.next ? wantedStaff(world, club.id).reduce((t, r) => t + staffSalary(r, staffQualityFor(club)), 0) : 0;
   const cut = new Set(o.dropStaff && o.next ? droppableStaff(world, club.id, world.season + 1) : []);
   const all = staffOfClub(world, club.id), staff = all.filter((s) => !cut.has(s));
   const wage = (s: (typeof staff)[number]) => (o.next && s.contract!.untilSeason <= world.season ? askingSalary(s) : s.contract!.salary);
   const staffCore = staff.filter((s) => CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + wage(s), 0);
-  const staffExtra = staff.reduce((t, s) => t + wage(s), 0) - staffCore;
-  const staffCut = [...cut].reduce((t, s) => t + wage(s), 0);
+  const staffExtra = staff.reduce((t, s) => t + wage(s), 0) - staffCore + (o.dropStaff ? 0 : vacant);
+  const staffCut = [...cut].reduce((t, s) => t + wage(s), 0) + (o.dropStaff ? vacant : 0);
   const bal = o.balance - o.open;
   const carry = bal < 0 ? Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX) : 0;
   const build = bal >= 0 && bal < st.lower ? (st.lower - bal) * LEAD.BUILD_RATE : 0;

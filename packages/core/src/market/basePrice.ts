@@ -74,6 +74,14 @@ export function lowersAsking(world: World, p: Player): boolean {
   return endsWithSeason(world, p) && m >= BP.EXPIRING_FROM_MONTH && m < 8;
 }
 
+/**
+ * Behält der Spieler seine gesenkte Forderung? Der Monatsschritt am 1. August läuft vor dem Saisonwechsel, der alte Vertrag gilt da noch: Wer keinen neuen
+ * hat, ist gleich danach vereinslos und verlangt nicht plötzlich wieder den vollen Preis.
+ */
+export function keepsAsking(world: World, p: Player): boolean {
+  return !p.nextContract && !p.youth && !p.tryout && !!p.contract && endsWithSeason(world, p) && world.date >= `${world.season + 1}-08-01`;
+}
+
 /** Verlässt ein Vereinsloser am Boden seiner Forderung jetzt den Markt? Von August bis zu seinem gezogenen Monat wartet er noch */
 export function leavesNow(world: World, p: Player): boolean {
   const m = Number(world.date.slice(5, 7)), since = (x: number) => (x + 4) % 12; // Monate seit August

@@ -81,6 +81,8 @@ export type WorldRow = {
   freeStaff: Tally; underMin: number;
   /** geprüfte Vereinswochen, geprüfte Aufhebungen */
   clubWeeks: number; releases: number;
+  /** Spieler ab Stärke 9, die eine ganze Saison ohne Verein waren und in dieser Saison wieder einen haben */
+  paused?: number;
   /** Bestand am 1. September nach Position, Herkunft und Alter */
   stock: Tally;
   /** Wochen, in denen ein Platz vergeblich gesucht wurde (`reasons` zählt jeden Platz einmal) */
@@ -149,7 +151,8 @@ export function squadCollector(w0: World) {
   const tries = new Map<string, string>(), blocked = new Set<string>();
   /** Suche des Kaderplans in der laufenden Saison (bis zur Vorplanung ersetzt er Abgänge): je Verein und Gruppe Tag und Ergebnis */
   const plans = new Map<string, { date: string; reason: string }[]>();
-  const released = new Map<string, string>(), talents = new Map<string, string>(), outs: { club: string; season: number; g: string; date: string }[] = [];
+  /** aufgehobene Verträge: Verein und Saison, für die er den Spieler nicht zurückholen darf (L26) */
+  const released = new Map<string, { club: string; season: number }>(), talents = new Map<string, string>(), outs: { club: string; season: number; g: string; date: string }[] = [];
   for (const p of w0.players) if (p.contract && !p.youth) member.set(p.id, p.contract.clubId);
 
   /** `S` rechnet mit den Ligen der geplanten Saison: Im Mai stehen Auf- und Absteiger noch in der alten Liga */
@@ -163,7 +166,18 @@ export function squadCollector(w0: World) {
   /** Stärken je Liga nur einmal je Zeitpunkt */
   const strengthsOf = (w: World, next = false) => needsIn(next ? nextLeagueWorld(w) : w);
 
+  /** Spieler ab Stärke 9 ohne Verein (hier oder im Ausland) am 1. September: seit welcher Saison */
+  const idle = new Map<string, number>();
+  /** Wer wieder einen Verein hat, wartet nicht mehr; gezählt wird nur, wer mindestens eine ganze Saison ausgesetzt hat */
+  function backInClub(w: World): void {
+    const byId = playerIndex(w), world = worldOf(w.season);
+    world.paused ??= 0;
+    for (const [id, since] of idle) if (byId.get(id)?.contract) { if (since < w.season) world.paused++; idle.delete(id); }
+  }
+
   function september(w: World): void {
+    backInClub(w);
+    for (const p of [...w.players.filter((x) => !x.contract && !x.youth), ...(w.abroad ?? []).map((x) => x.player)]) if (st(p) >= 9 && !idle.has(p.id)) idle.set(p.id, w.season);
     const world = worldOf(w.season);
     const byId = playerIndex(w), S = strengthsOf(w);
     for (const p of w.players) if (!p.youth) { const q = st(p); add(world.bands, q >= 13 ? 'ab 13' : q >= 11 ? '11–12' : q >= 9 ? '9–10' : q >= 7 ? '7–8' : 'unter 7'); const age = ageOn(p.birthDate, w.date); add(world.stock, { F: 'Stürmer', D: 'Verteidiger', G: 'Torhüter' }[posGroup(p.position)]); add(world.stock, isImportDE(p) ? 'Ausländer' : 'Deutsche'); add(world.stock, age <= 23 ? 'bis 23' : age <= 30 ? '24–30' : 'ab 31'); }
@@ -230,7 +244,7 @@ export function squadCollector(w0: World) {
         };
         const all = dealsOf.get(w.season); if (all) all.push(d); else dealsOf.set(w.season, [d]);
         if (!d.auto) add(world.offers, `Abschluss ${month}`);
-        if (released.get(p.id) === e.club && !d.ext) add(world.ruleBreaks, 'Rückkehr nach Aufhebung');
+        if (released.get(p.id)?.club === e.club && released.get(p.id)!.season === season && !d.ext) add(world.ruleBreaks, 'Rückkehr nach Aufhebung');
         if (bid?.nov && !auto) { row(bid.season, e.club).nov[bid.nov][1]++; bid.nov = null; }
       } else if (e.kind === 'offer' && e.option === 'Ersatz Abgang') {
         if (e.chosen) add(world.offers, `Gebot ${month}`);
@@ -265,7 +279,7 @@ export function squadCollector(w0: World) {
       else if (e.kind === 'importCut') { const cut = row(w.season, e.club).importCut; cut[0]++; cut[1] += toDisplay1(e.value!); }
       else if (e.kind === 'release' && e.option === 'Aufhebung' && e.chosen) {
         const r = row(w.season + 1, e.club).release; r.n++; r.gain += e.value!; r.fee += e.cost!; world.releases++;
-        released.set(e.ref!, e.club);
+        released.set(e.ref!, { club: e.club, season: w.season + 1 });
       }
     }
   }
@@ -354,6 +368,7 @@ export function squadCollector(w0: World) {
     },
     /** nach dem letzten Spiel, vor der Sommerpause */
     end(w: World): void {
+      backInClub(w);
       member = new Map(w.players.filter((p) => p.contract && !p.youth).map((p) => [p.id, p.contract!.clubId]));
       for (const c of clubs(w)) {
         const r = row(w.season, c.id);
