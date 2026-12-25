@@ -57,6 +57,9 @@ describe('K-22 Erfolg bei Sponsoren gegen das Saisonziel (L22)', () => {
     expect(f(0, 0, 0)).toBe(1);
     expect(f(2)).toBeCloseTo(1.045, 5);
     expect(f(2, 2, 2)).toBeCloseTo(1.09, 5);
+    // Gewichte 50, 30 und 20 %: Die jüngste Saison zählt am meisten
+    expect(f(2, 0, 0)).toBeCloseTo(1.045, 5);
+    expect(f(0, 0, 2)).toBeCloseTo(1.018, 5);
     expect(f(-1)).toBeLessThan(1);
     expect(f(9, 9, 9)).toBeCloseTo(1.18, 5);
   });

@@ -93,7 +93,7 @@ export {
   fourthLineLevel, homegrownDiscount, initSalaryPrices, leagueOutlook, longInjured, marketInfo, marketPlayers, marketPrice,
   BOND_LABEL, bondTarget, initBonds, marketSalary, nextPrices, offerUtility, priceAt, recordDeal, recordOffer, refreshLineup, relegationAgeFactor,
   salaryMarketMonth, salaryOn, segKey, segmentOf, sign, slotAlternative, slotValue, strengthPayFactor, strengthRanking,
-  submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue,
+  submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue, leaveMarket,
 } from './market/index.ts';
 export { emptySlots, leagueStrengths, lineTargets, marketSupply, slotCost, strengthForGoal } from './lead/index.ts';
 export { bonusCost, forSuccess, nextLeagueWorld, replaceLeavers, signedFor } from './club/index.ts';

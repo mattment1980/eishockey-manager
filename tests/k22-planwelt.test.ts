@@ -1,8 +1,8 @@
 /** K-22: Womit der Verein plant – Gewichte des Planziels, neue Liga nach dem Abstieg, Zuschuss, Prämie und Lager im erwarteten Konto (Test-Check, Prüfbericht 5) */
 import { describe, expect, it } from 'vitest';
-import type { Club, World } from '@ehm/schema';
+import type { Club, Player, World } from '@ehm/schema';
 import { LAB } from '@ehm/data';
-import { beginSeasonFinances, levelOfClub, planClubs } from '@ehm/core';
+import { beginSeasonFinances, levelOfClub, marketSupply, overall, planClubs, planPoints, posGroup } from '@ehm/core';
 import { startWorld } from './fixtures.ts';
 
 const base = startWorld(2026), s = base.season;
@@ -51,5 +51,29 @@ describe('K-22 Womit der Verein plant', () => {
     expect(on.map((x, i) => noCamp[i].v - x.v)).toEqual(on.map((x) => (['semifinal', 'title'].includes(x.goal!) ? 86_500 : 0)));
     // Startverträge kennen keine Prämien, im Plan steht also nur die Mannschaftsprämie. Gleich viel ist es, wo sich die Haltung zur Prämie seit der Vorsaison nicht geändert hat
     expect(on.filter((x, i) => x.bonus > 0 && Math.abs(noBonus[i].v - x.v - x.bonus) <= 1).length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('Eintritt in eine Sparstufe: Im Monat danach plant der Verein neu, sonst nicht', () => {
+    const [a, b] = level(1).map((c) => c.id);
+    const planned = planClubs({ ...base, date: `${s}-11-03` }, 1, s + 1);
+    const w: World = { ...planned, date: `${s + 1}-01-05`, clubs: planned.clubs.map((c) => (!c.plan ? c : { ...c, lead: { ...c.lead!, stage: c.id === a || c.id === b ? 1 : 0, stageSince: c.id === a ? `${s}-12` : c.id === b ? `${s}-10` : null } })) };
+    const again = planPoints(w).clubs.filter((c, i) => c.plan !== w.clubs[i].plan).map((c) => c.id);
+    // `b` war schon im Oktober in der Stufe, sein Plan vom November kennt sie
+    expect(again).toEqual([a]);
+    expect(club(planPoints(w), a).plan!.date).toBe(`${s + 1}-01-05`);
+  });
+
+  it('Vorrat für die nächste Saison: ohne Jugend, ohne laufende Verträge und ohne Spieler, die schon anderswo unterschrieben haben (L52)', () => {
+    const [f1, f2, f3, f4, f5, d1] = [...base.players.filter((p) => p.contract && !p.youth && posGroup(p.position) === 'F').slice(0, 5), base.players.find((p) => p.contract && !p.youth && posGroup(p.position) === 'D')!];
+    const ends = (p: Player, untilSeason: number): Player => ({ ...p, nextContract: null, contract: { ...p.contract!, untilSeason } });
+    const w: World = { ...base, players: [
+      ends(f1, s), // läuft aus
+      { ...f2, contract: null, nextContract: null }, // vereinslos
+      { ...ends(f3, s), nextContract: { ...f3.contract!, clubId: level(1)[0].id, untilSeason: s + 2 } }, // läuft aus, hat aber schon woanders unterschrieben
+      ends(f4, s + 1), // noch ein Jahr Vertrag
+      { ...f5, contract: null, nextContract: null, youth: true }, // Akademie
+      { ...d1, contract: null, nextContract: null },
+    ] as Player[] };
+    expect(marketSupply(w, s + 1)).toEqual({ F: [overall(f1) / 10, overall(f2) / 10].sort((a, b) => b - a), D: [overall(d1) / 10], G: [] });
   });
 });

@@ -1,7 +1,7 @@
 /** K-22 Schritt 1: Preise aus Verhandlungen – Basispreis, Forderung ohne Angebot, Abgang, Rückkehr (docs/ki-ueberarbeitung-leitfaden.md) */
 import { describe, expect, it } from 'vitest';
-import type { Player, World } from '@ehm/schema';
-import { BANDS, CONFIG, FAMILIES, abroadYear, ageOn, dealSignal, dealValue, marketPrice, marketSalary, nextPrices, overall, priceAt, recordDeal, salaryMarketMonth, segKey, standardTerms, familyOf, isImportDE } from '@ehm/core';
+import type { Offer, Player, World } from '@ehm/schema';
+import { BANDS, CONFIG, FAMILIES, abroadYear, ageOn, dealSignal, dealValue, marketPrice, marketSalary, nextPrices, overall, priceAt, leaveMarket, recordDeal, salaryMarketMonth, segKey, sign, standardTerms, familyOf, isImportDE } from '@ehm/core';
 import { LAB, generateWorld, seasonTransition } from '@ehm/data';
 import { human60, startWorld } from './fixtures.ts';
 
@@ -50,6 +50,25 @@ describe('K-22 Basispreis', () => {
       const t = standardTerms(w, p, club, 1);
       expect(Math.abs(dealValue(w, p, club.id, t) / marketSalary(w, p) - 1), p.id).toBeLessThan(0.05);
     }
+  });
+  it('B-40: Unterschreibt ein Eigengewächs mit Treuerabatt, zählt der Abschluss ohne den Rabatt', () => {
+    const w0 = human60(), club = w0.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
+    const p0 = w0.players.find((x) => x.contract?.clubId === club.id && !x.youth && !x.nextContract)!;
+    // stärkste Bindung an den Verein: voller Rabatt von 17 %
+    const p: Player = { ...p0, youthClub: club.id, bond: { ...p0.bond!, clubId: club.id, value: 100 } };
+    const w = { ...w0, players: w0.players.map((x) => (x.id === p.id ? p : x)) };
+    const t = { ...standardTerms(w, p, club, 1), salary: Math.round(0.83 * marketPrice(w, p)), bonus: { perPoint: 0, playoffs: 0 } };
+    const deal = sign(w, { id: 'x', playerId: p.id, clubId: club.id, forSeason: w.season + 1, date: w.date, status: 'open', raises: 0, terms: t } as Offer).market.recentDeals.at(-1)!;
+    expect(deal.v! / priceAt(w.market.salaryPrices, deal.q, deal.f!)!).toBeCloseTo(1, 2);
+  });
+  it('L4: Wer ohne Verein bleibt, geht bis 30 ins Ausland; mit 31 hört er auf', () => {
+    const w = startWorld(2026), free = w.players.filter((p) => !p.youth).slice(0, 3);
+    // Alter der Saison 2026: 30, 31 und 32
+    const gone = [1996, 1995, 1994].map((year, i): Player => ({ ...free[i], birthDate: `${year}-06-01`, contract: null, nextContract: null }));
+    const left = leaveMarket(w, gone, () => 0.75);
+    expect(left.abroad.slice((w.abroad ?? []).length).map((x) => x.player.id)).toEqual([gone[0].id]);
+    // Als Ergebnis der Verhandlung zählen alle drei
+    expect(left.deals).toHaveLength(3);
   });
   it('Abschluss: hält das Ergebnis als Basispreis fest', () => {
     const w = withDeals(human60(), 0, 11, 1);

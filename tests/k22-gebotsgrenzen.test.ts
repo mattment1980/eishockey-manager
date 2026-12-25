@@ -82,3 +82,24 @@ describe('K-22 Grenzen eines Gebots (L13, L47)', () => {
     expect(last(true)).toBe(1);
   });
 });
+
+describe('K-22 Mindestbesetzung (L38)', () => {
+  const at = (w: World, date: string, stage: 0 | 1, phase: 1 | 2 | 3): World => ({ ...w, date, clubs: w.clubs.map((c) => (c.id === X ? { ...c, lead: { ...c.lead!, stage }, plan: { ...c.plan!, phase } } : c)) });
+  const count = (w: World) => offers(planRound(w, X, s + 1)).length;
+
+  it('Sparstufe 1: Der Verein füllt nur bis 13 Stürmer, nicht bis 14', () => {
+    // 12 Stürmer unter Vertrag, zwei Plätze offen, drei passende Spieler frei, Geld ist genug da
+    const { w } = stage({ own: 12, gaps: { F: 2 }, free: [['F', 12], ['F', 12], ['F', 12]], budget: 20_000_000 });
+    expect(count(at(w, date, 0, 3))).toBe(2);
+    expect(count(at(w, date, 1, 3))).toBe(1);
+  });
+
+  it('Lücke unter der Mindestbesetzung: Im Juni wartet der Verein auf einen passenden Spieler, ab 1. Juli nimmt er, wen er bekommt', () => {
+    // 11 Stürmer unter Vertrag. Passende Spieler gibt es, sie kosten aber mehr als 20 % des Budgets; bezahlbar sind nur viel schwächere
+    const o: Omit<Setup, 'budget'> = { own: 12, gaps: { F: 3 }, free: [['F', 15], ['F', 15], ['F', 15], ['F', 8], ['F', 8], ['F', 8]] };
+    const { w } = stage({ ...o, budget: 4 * stage({ ...o, budget: 1 }).price() });
+    expect(count(at(w, `${s + 1}-06-28`, 0, 2))).toBe(0);
+    // bis 13 Stürmer, dann ist die Mindestbesetzung erreicht
+    expect(count(at(w, `${s + 1}-07-05`, 0, 2))).toBe(2);
+  });
+});

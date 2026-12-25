@@ -38,6 +38,21 @@ describe('K-22 Personal: Plan und Saisonwechsel streichen dieselben Stellen (L69
     }
   });
 
+  it('auch der einzige Co-Trainer bleibt, wenn der Verein sparen muss: Gestrichen werden nur Stellen, auf die er ganz verzichten kann', () => {
+    let seen = 0;
+    for (const { id, w, plan } of cases) {
+      // ohne die zweite Besetzung mit längerem Vertrag
+      const one = { ...w, staff: w.staff.filter((s) => !s.id.endsWith('-2')) }, coaches = (x: World) => extra(x, id).filter((s) => s.role === 'assistantCoach').length;
+      if (coaches(one) !== 1) continue;
+      seen++;
+      const at = put({ ...one, season: next, date: `${next}-08-01` }, id, (c) => ({ ...c, plan: { ...plan, staffCut: 1 }, finances: { ...c.finances, balance: 1e6 } }));
+      const after = extendStaffContracts(at, next);
+      expect(coaches(after), id).toBe(1);
+      expect(extra(after, id).filter((s) => ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager'].includes(s.role)), id).toEqual([]);
+    }
+    expect(seen).toBeGreaterThan(5);
+  });
+
   it('ohne Sparbedarf verlängert der Verein alle', () => {
     const id = clubIds.find((x) => extra(base, x).length > 1)!;
     const at = put({ ...tight(id), season: next }, id, (c) => { const plan = planClub(base, id, 1, next); expect(plan.staffCut).toBeUndefined(); return { ...c, plan, finances: { ...c.finances, balance: 1e6 } }; });
