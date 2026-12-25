@@ -30,8 +30,8 @@ Von Matthias erweitert: allgemeine Logik und Schlupflöcher, Einfluss auf Schich
 - **Beispiel:** Ein Kurzlager kostet in jeder Liga 40 T€ (`SHORT_CAMP`, 10 T€ je Tag). Oberligisten zahlten dafür im Schnitt 2,1 % ihres Umsatzes (10 Fälle), Vereine der Liga 1 0,5 %.
 - **Warum vor dem Lauf:** Die Erwartung zu L65–L67 (+120 / +60 / −30 T€) gilt nur, wenn die Vereine genau so viel weniger ausgeben. Vereine über der Untergrenze haben dann aber mehr Platz für Anträge. Ein Teil der Verbesserung wird wieder ausgegeben.
 
-*Entscheidung nötig:*
-- **A (Empfehlung):** beide Posten in den Finanzplan, wie L60 und L66: Schnitt der eigenen letzten Saisons. Nachteil: rund 1,5 bis 2,5 % vom Umsatz weniger für den Kader, also etwas schwächere Mannschaften.
+*Entschieden (Matthias, 25.12.2026): Variante A.* Bitte als eigene L-Nummer in den Leitfaden übernehmen (ergänzt L60, L66). Noch nicht gebaut.
+- **A (gewählt):** beide Posten in den Finanzplan, wie L60 und L66: Schnitt der eigenen letzten Saisons. Nachteil: rund 1,5 bis 2,5 % vom Umsatz weniger für den Kader, also etwas schwächere Mannschaften.
 - **B:** so lassen und die Geldziele an das Verhalten anpassen (Fund 3).
 
 ### 2. Sparen ist der Normalzustand geworden, und keine Zielzeile zeigt es (schwer; wirkt auf Schicht 3 und 4)
@@ -143,6 +143,6 @@ Stand S5-L1b, eine Welt, nicht beurteilbar; genannt ist, was am Code eine Verbin
 
 ## Reihenfolge
 
-1. Matthias entscheidet Fund 1 (A oder B) und Fund 3 (Grenzen).
+1. Fund 1: entschieden, Variante A (25.12.2026). Offen: Fund 3 (Grenzen).
 2. Bau-Chat: Fund 1 nach Entscheidung; im Labor Fund 2 (zwei Zeilen), 3 und 4; Basis für Fund 5.
 3. S5-L2 auf dem Laptop nach Rückfrage: 4 Welten × 12 Saisons, neu und `k22-aus`.
