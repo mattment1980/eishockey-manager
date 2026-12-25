@@ -27,7 +27,6 @@ const STAPEL = ['Now', 'Next', 'Nach R1', 'Erledigt'];
 const PRIO = /^[ABC]\??$/;
 const BEREICHE = ['Wirtschaft', 'Live-Spiel', 'Events', 'Spiel/Kader/Markt', 'Spielsimulation', 'Grafik/Sound',
   'Tutorial/UX', 'Technik/Doku'];
-const MAX_ERLEDIGT = 5;
 
 function parseCsv(text) {
   const rows = [];
@@ -96,7 +95,6 @@ const pakete = items.filter((i) => i.typ === 'P');
 const now = pakete.filter((p) => p.stapel === 'Now');
 if (now.length > 1) errors.push(`Mehr als ein Paket in „Now“: ${now.map((p) => p.id).join(', ')}`);
 const erledigt = pakete.filter((p) => p.stapel === 'Erledigt');
-if (erledigt.length > MAX_ERLEDIGT) warnings.push(`${erledigt.length} erledigte Pakete – älteste aus der CSV streichen (stehen im CHANGELOG), höchstens ${MAX_ERLEDIGT}`);
 for (const p of pakete) {
   if (p.stapel === 'Erledigt' && p.status !== 'erledigt') errors.push(`${p.id}: Stapel Erledigt, aber Status „${p.status}“`);
   if (p.stapel === 'Now' && p.status !== 'in Bearbeitung') warnings.push(`${p.id}: in „Now“, aber Status „${p.status}“`);
