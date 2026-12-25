@@ -45,7 +45,7 @@ export type SquadRow = {
   pay: { imp: [number, number]; de: [number, number] } | null;
   /** Gerüst (Stufe 1 des Platzplans) belegt am letzten Spieltag: belegt, vorgesehen */
   core: [number, number] | null;
-  /** Spieler über den 25 Plätzen am 31. Juli */
+  /** Austausche, bei denen am 31. Juli alter und neuer Spieler beide unter Vertrag stehen */
   tooMany: number | null;
   sponsor: number | null; upside: number | null; academy: number | null; dormant: number; youthCut: number;
   months: { n: number; ge1: number; ge2: number };
@@ -348,8 +348,11 @@ export function squadCollector(w0: World) {
         // Saisonwechsel: 31. Juli mit den Verträgen der alten Saison, dann die neuen
         for (const o of before.market.offers) if (o.forSeason === w.season) { world.expired[1]++; if (o.status === 'open') world.expired[0]++; }
         for (const c of clubs(before)) {
-          const r = row(before.season, c.id), n = signedFor(before, c.id, w.season).length;
-          row(w.season, c.id).tooMany = Math.max(0, n - (c.plan?.slots.length ?? 25));
+          const r = row(before.season, c.id);
+          // Austausch (K48): der alte Spieler steht noch neben seinem Ersatz unter Vertrag. Wer schon drei Torhüter hat, darf 26 Spieler haben
+          const kept = new Set(signedFor(before, c.id, w.season).map((x) => x.p.id));
+          row(w.season, c.id).tooMany = [...released].filter(([p, x]) => x.club === c.id && x.season === w.season && kept.has(p)).length
+            + (c.plan?.swaps ?? []).filter((s) => s.in && kept.has(s.in) && kept.has(s.out)).length;
           for (const p of before.players) if (contractedTo(p, c.id) && !p.youth && p.contract.untilSeason === before.season) { r.expiring[0]++; const q = playerIndex(w).get(p.id); if (q && contractedTo(q, c.id)) r.expiring[1]++; }
           level.set(c.id, levelOfClub(before, c.id));
         }

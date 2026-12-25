@@ -373,9 +373,9 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
 
   it('Fund 13: ohne geprüfte Fälle gibt es kein Urteil über eine feste Regel', () => {
     const none = [runsOf(3, { edit: (r) => ({ ...r, may: null, tooMany: 0, release: { n: 0, gain: 0, fee: 0 } }), deals: () => [deal({ long: null })] })];
-    for (const t of ['Zuteilung am Saisonwechsel über', 'Mehrjahresverträge über', 'Planziel mehr als', 'Vereine mit mehr Spielern']) expect(world(none, t)[6], t).toBe('keine Daten');
+    for (const t of ['Zuteilung am Saisonwechsel über', 'Mehrjahresverträge über', 'Planziel mehr als', 'Austausch: alter und neuer']) expect(world(none, t)[6], t).toBe('keine Daten');
     const some = [runsOf(3, { edit: (r) => ({ ...r, tooMany: 0, release: { n: 1, gain: 1, fee: 0 } }), deals: () => [deal({ long: 0 }), deal({ long: 1 })] })];
-    expect(world(some, 'Vereine mit mehr Spielern').slice(6, 9)).toEqual(['grün', 'K48; nur nach einem Austausch', 2 * first.clubs.length]);
+    expect(world(some, 'Austausch: alter und neuer').slice(6, 9)).toEqual(['grün', 'K48', 2 * first.clubs.length]);
     expect(world(some, 'Mehrjahresverträge über').slice(4, 9)).toMatchObject([2, '0 Verstöße', 'rot', 'K32 f', 4]);
   });
 
@@ -470,6 +470,21 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     const y1 = free([winter], S + 1, `${S + 1}-09-01`);
     c.step({ ...y1, date: `${S + 1}-08-31` }, y1); c.end(free([], S + 1, `${S + 2}-04-01`));
     expect([c.take(S).world.paused, c.take(S + 1).world.paused]).toEqual([0, 3]);
+  });
+
+  it('Austausch: Verstoß nur, wenn der alte Spieler neben seinem Ersatz bleibt; ein dritter Torhüter zählt nicht (Matthias 26.12.2026)', () => {
+    const [old, fresh] = base.players.filter((p) => p.contract?.clubId === A && !p.youth);
+    const both = (until: number, swaps: { out: string; in: string | null }[]) => {
+      const long = { ...base, players: base.players.map((p) => (p.contract?.clubId === A && !p.youth ? { ...p, contract: { ...p.contract, untilSeason: p.id === old.id ? until : S + 1, clauses: { ...p.contract.clauses, league: null } } } : p)),
+        clubs: base.clubs.map((c) => (c.id === A ? { ...c, plan: { ...c.plan!, swaps } } : c)) } as World;
+      const c = LAB.squadCollector(long), next = { ...long, season: S + 1, date: `${S + 1}-08-01` };
+      c.step(long, next); c.step(next, { ...next, date: `${S + 1}-09-01` });
+      return c.take(S + 1).clubs.find((x) => x.id === A)!.tooMany;
+    };
+    expect(both(S + 1, [])).toBe(0); // der ganze Kader der Startwelt läuft weiter, mehr als 25
+    expect(both(S + 1, [{ out: old.id, in: fresh.id }])).toBe(1);
+    expect(both(S, [{ out: old.id, in: fresh.id }])).toBe(0);
+    expect(both(S + 1, [{ out: old.id, in: null }])).toBe(0);
   });
 
   it('Rückkehr nach Aufhebung ist nur für die direkt folgende Saison ein Verstoß (L26)', () => {

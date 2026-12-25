@@ -9,14 +9,14 @@ import type { ClubPlan, Player, World } from '@ehm/schema';
 import { UTILITY } from '../config/market.ts';
 import { LEAD } from '../config/lead.ts';
 import {
-  addNews, bookExpense, clubOf, contractCost, contractedTo, endsWithSeason, fmtK, isHuman, myNews, overall, playerIndex, probe, updatePlan, updatePlayer,
+  addNews, bookExpense, clubOf, contractCost, contractedTo, endsWithSeason, fmtK, isHuman, myNews, overall, playerIndex, probe, updatePlan, updatePlayer, waiverEnded,
 } from '../base/index.ts';
 import { marketNews } from '../market/index.ts';
 
-/** Abfindung: Anteil der Kosten aller Saisons nach der laufenden */
+/** Abfindung: Anteil der Kosten aller Saisons nach der laufenden, zum vollen Gehalt (ein Gehaltsverzicht endet mit der Saison) */
 export function endContractFee(world: World, p: Player): number {
   const years = p.contract ? Math.max(0, p.contract.untilSeason - world.season) : 0;
-  return p.contract ? Math.round((contractCost(p.contract) * years * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000 : 0;
+  return p.contract ? Math.round((contractCost(waiverEnded(p.contract)) * years * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000 : 0;
 }
 
 /** Vertrag zum Saisonende aufheben; Fehlertext, wenn es nicht geht */

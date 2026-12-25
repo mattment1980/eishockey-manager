@@ -180,6 +180,10 @@ export function squadWorldRows(runs: Run[]): Out[] {
   band('Vom Saisonwechsel zugeteilte Spieler je Verein', '', auto.length / Math.max(1, rows.length), 0, 1, 'K31 d', { n: rows.length });
   free('Zugeteilt ohne offenen Platz im Plan, je Verein', '', auto.filter((d) => d.noSlot).length / Math.max(1, rows.length), 'K31 d', auto.length);
   free('Notfall-Nachwuchs am Saisonwechsel, je Verein', '', sum(W, (w) => w.in['Notfall-Nachwuchs'] ?? 0) / Math.max(1, rows.length), 'K31 d; niemand Bezahlbares da', rows.length);
+  // O-120: Greift der Sanierungsfall, wenn ein Verein tief im Minus steht?
+  const deep = seasons.flatMap((s) => s.money ?? []).filter((m) => m.end < -0.08 * m.revenue).length, cases = sum(seasons, (s) => (s as { restructuring?: number }).restructuring ?? 0);
+  free('Vereine, deren Konto die Saison mit mehr als 8 % vom Umsatz im Minus beendet, je Saison', '', deep / seasons.length, 'O-120', deep);
+  free('Sanierungsfälle je Saison', '', cases / seasons.length, 'O-120', cases);
   const spells = lowerSpells(runs);
   band('Unter der Kontountergrenze: Saisons in Folge', '', mean(spells), 0, 2, 'K13; am Laufende offene Fälle zählen mit, so lang sie sind', { n: spells.length });
   const paused = W.map((w) => w.paused).filter((x): x is number => x !== undefined);
@@ -190,7 +194,7 @@ export function squadWorldRows(runs: Run[]): Out[] {
   band('Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3', '×', goalieEdge(runs), 0, 1.5, 'A21, E8; nicht das bezahlte Gehalt');
   band('Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung', '×', groupDrift(runs), 1, 1.5, 'A18 c', { worlds: runs.map((r) => groupDrift([r])) });
   // feste Regeln
-  const promised = rows.filter((r) => r.may && r.announced && r.may.announcedNeed !== null), placed = auto.filter((d) => d.over !== null), long = deals.filter((d) => d.long !== null), swapped = rows.filter((r) => r.release.n > 0);
+  const promised = rows.filter((r) => r.may && r.announced && r.may.announcedNeed !== null), placed = auto.filter((d) => d.over !== null), long = deals.filter((d) => d.long !== null), swapped = rows.filter((r) => r.release.n > 0 || (r.tooMany ?? 0) > 0);
   exact('Vereine über der Ausländergrenze am 1. September', broken['Ausländer über dem Limit'] ?? 0, rowsAll.length, 'A23; Aufgebot je Spiel: Dauerprüfungen in t10.md');
   exact('Zuteilung am Saisonwechsel über dem „bis“ des Platzes', placed.filter((d) => d.over! > 1.001).length, placed.length, 'K31 d');
   exact('Mehrjahresverträge über dem dauerhaften Geld', long.filter((d) => d.long).length, long.length, 'K32 f');
@@ -200,7 +204,7 @@ export function squadWorldRows(runs: Run[]): Out[] {
   const threat = worldsAll.map((w) => w.danger).filter((x) => !!x);
   exact('Neue Gebote ohne Ligavertrag aus Abstiegsgefahr', sum(threat, (x) => x.bad), sum(threat, (x) => x.n), `K25 f, L29; geprüft: ${sum(threat, (x) => x.n)}, davon nach der Hauptrunde ${sum(threat, (x) => x.post)}`);
   exact('Planziel mehr als 0,5 über der wirklichen Stärke (ohne Klassenerhalt)', promised.filter((r) => r.may!.real < r.may!.announcedNeed! - 0.5).length, promised.length, 'K45');
-  exact('Vereine mit mehr Spielern als Plätzen am 31. Juli', swapped.filter((r) => (r.tooMany ?? 0) > 0).length, swapped.length, 'K48; nur nach einem Austausch');
+  exact('Austausch: alter und neuer Spieler am 31. Juli beide unter Vertrag', swapped.filter((r) => (r.tooMany ?? 0) > 0).length, swapped.length, 'K48');
   exact('Vereinswochen unter der Mindestbesetzung', sum(W, (w) => w.underMin), sum(W, (w) => w.clubWeeks), 'A12');
   return out;
 }

@@ -19,6 +19,10 @@ describe('K-22 Aufhebungsvertrag zum Saisonende (L25, L26)', () => {
     const after = r.world.players.find((x) => x.id === p.id)!;
     expect(after.contract).toMatchObject({ clubId: club.id, untilSeason: w.season });
   });
+  it('nach einem Gehaltsverzicht gilt für die Abfindung das volle Gehalt (B-49)', () => {
+    const cut = { ...p, contract: { ...p.contract!, salary: p.contract!.salary - 5_000, waiver: { season: w.season, amount: 5_000 } } };
+    expect(endContractFee(w, cut)).toBe(fee);
+  });
   it('zählt in der nächsten Saison nicht mehr im Kaderplan; der eigene Verein kann ihn nicht neu verpflichten, andere schon', () => {
     const r = endContract(w, club.id, p.id).world, after = r.players.find((x) => x.id === p.id)!;
     const has = (x: World) => planClub(x, club.id, 1, x.season + 1).slots.some((s) => s.playerId === p.id);
