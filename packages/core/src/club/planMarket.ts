@@ -119,6 +119,10 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
   return { club, plan, gd, inSeason, rules, maxContract, capped, bidder, failed, candidates, valuer, ceiling };
 }
 
+/** Wer beim Ersatzmann aussteigt, sucht für den Austausch sofort neu; sonst hielte er den Platz für frei und hätte am Ende beide (L30) */
+const dropSwap = (w: World, clubId: string, playerId: string): World => (clubOf(w, clubId)!.plan!.swaps.some((x) => x.in === playerId)
+  ? updatePlan(w, clubId, (pl) => ({ ...pl, swaps: pl.swaps.map((x) => (x.in === playerId ? { ...x, in: null } : x)) })) : w);
+
 /**
  * Letzte Gebote der KI (L51) für die Spieler, deren letzte Runde gerade beginnt: Je nach Stand und Bietertyp legt der Verein einen Anteil der Luft bis zu
  * seinem Höchstgebot drauf oder steigt aus. Alle rechnen gegen denselben Stand, weil die Gebote erst am Stichtag gelten.
@@ -151,8 +155,7 @@ export function finalBids(world: World, playerIds: string[]): World {
     if (!bid) note(null);
     const f = w.market.finals[pid];
     w = { ...w, market: { ...w.market, finals: { ...w.market.finals, [pid]: { ...f, bids: { ...f.bids, [clubId]: bid } } } } };
-    // Wer beim Ersatzmann aussteigt, sucht für den Austausch sofort neu; sonst hielte er den Platz für frei und hätte am Ende beide (Prüfbericht 2 Fund 6)
-    if (!bid && club.plan.swaps.some((x) => x.in === pid)) w = updatePlan(w, clubId, (pl) => ({ ...pl, swaps: pl.swaps.map((x) => (x.in === pid ? { ...x, in: null } : x)) }));
+    if (!bid) w = dropSwap(w, clubId, pid);
   }
   return w;
 }
@@ -192,7 +195,7 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
       }
     }
     if (done) w = done;
-    else if (slot || !at.sure) { w = withdrawOffer(w, p.id, clubId); failed.add(p.id); }
+    else if (slot || !at.sure) { w = dropSwap(withdrawOffer(w, p.id, clubId), clubId, p.id); failed.add(p.id); }
   }
 
   // Final- und Meisterprämien bieten Vereine, die um den Titel mitspielen, ihren Stars (Plätze des Gerüsts, stärkster zuerst; L62)

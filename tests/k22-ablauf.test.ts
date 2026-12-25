@@ -152,6 +152,25 @@ describe('K-22 Prüfbericht 2: Fristen, Warnung, Ausstieg (L33, L49, L56)', () =
   });
 });
 
+describe('K-22 Austausch im Sommer (L30, L36, B-46)', () => {
+  it('kein Austausch zeigt auf einen Spieler, für den der Verein kein Gebot mehr hat', () => {
+    let linked = 0;
+    const days = summerDays();
+    for (const d of days.filter((x) => x.season === days[0].season)) for (const [clubId, swaps] of Object.entries(d.swaps)) for (const x of swaps) if (x.in) {
+      linked++;
+      expect(d.open.some((o) => o.playerId === x.in && o.clubId === clubId), `${d.date} ${clubId}: ${x.in} für ${x.out}`).toBe(true);
+    }
+    expect(linked).toBeGreaterThan(20);
+  });
+  it('am 31. Juli hat kein Verein mehr als 25 Spieler für die neue Saison', () => {
+    const w = summer('0731'), next = w.season + 1;
+    for (const c of w.clubs.filter((x) => x.matchplan)) {
+      const n = w.players.filter((p) => !p.youth && (p.nextContract ? p.nextContract.clubId === c.id : p.contract?.clubId === c.id && p.contract.untilSeason >= next)).length;
+      expect(n, c.name).toBeLessThanOrEqual(25);
+    }
+  });
+});
+
 describe('K-22 zweite Verteilung Mitte August (L53)', () => {
   it('Geld, das nach Mai dazukommt, geht an Halle, Nachwuchs und Betrieb; Mindestkader und Konto bleiben heil, Eskalation bekommt nichts', () => {
     let w = summer('0814'), before = w;
