@@ -37,3 +37,11 @@ Dauerprüfungen (`t10.md`) ohne Befund, keine Insolvenz, kein Absturz. Rohdaten:
 ## Nicht geprüft
 
 Bänder (eine Welt, Quoten der Absteiger mit 4 Fällen), Meister in 10 Saisons, Konto der Reichsten über 5 Saisons, Manager-Verein, Browser; ob die Behebung von L1-1 den Rest der Zuteilungen (91 von 209) mitnimmt.
+
+## Entscheidungen (Matthias, 25.12.2026)
+
+Ablauf: erst alle Punkte einzeln entscheiden, dann bauen; je Punkt kleine lokale Tests, volle Testsuite einmal am Ende.
+
+- **1 zu L1-1, Variante A, gebaut** (`k22-ki` 08e1e768, L58): Klauseln gelten nur für künftige Auf- und Abstiege. Dazu `priceAt` beschleunigt (L1-5).
+- **2 zu L1-2, Variante A mit Zusatz, noch nicht gebaut:** Trägt das Geld kein Ziel, richtet sich das Planziel nach der wirklichen Stärke (Spieler unter Vertrag plus geplante Einkäufe), höchstens Wunschziel. Schwächer planen endet, sobald die Lücke nicht mehr kleiner wird. Vorher schließt der Verein die Lücke in zwei Stufen, für alle Ziele: (1) weniger für die Reserve zurücklegen, (2) Geld über der Untergrenze nehmen. Eine Restlücke bleibt offen im Plan. Endwelt des Laufs: 8 von 20 Lücken wären damit geschlossen.
+- **Offen bei Entscheidung 3 (Geldverlust):** Stufe 3 (für Klassenerhalt und Titel in die Reserve gehen, Idee Matthias) und Aufhebungsverträge für stark überbezahlte Spieler zum Saisonende.
