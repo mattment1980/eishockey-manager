@@ -46,14 +46,17 @@ const STAFF_TRAITS: TraitId[] = ['disziplinfanatiker', 'spielerversteher', 'moti
 
 const r200 = (v: number) => clamp(Math.round(v), 1, 200);
 
-/** Spielstile der KI-Trainer, damit sich die Gegner unterschiedlich anfühlen. */
+/**
+ * Spielstile der KI-Trainer, damit sich die Gegner unterschiedlich anfühlen. Kein Stil gewinnt gegen das gemischte Feld klar, jeder verliert gegen
+ * mindestens einen anderen. Bei Änderungen im Labor prüfen: `scripts/t12/kette.ts phase4-t14s --neutral` (O-114)
+ */
 const TACTIC_STYLES: (() => Tactics)[] = [
-  () => ({ ...DEFAULT_TACTICS }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: '2-1-2', forecheckIntensity: 'aggressive', tempo: 'high', entry: 'controlled' }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: '1-3-1', forecheckIntensity: 'passive', gap: 'loose', tempo: 'slow', breakout: 'boards' }),
+  () => ({ ...DEFAULT_TACTICS, breakout: 'd2d', entry: 'controlled', offensiveZone: 'netFront' }),
+  () => ({ ...DEFAULT_TACTICS, forecheck: '2-1-2', forecheckIntensity: 'aggressive', tempo: 'high', entry: 'controlled', breakout: 'carry', offensiveZone: 'point' }),
+  () => ({ ...DEFAULT_TACTICS, forecheck: '1-3-1', forecheckIntensity: 'passive', gap: 'loose', breakout: 'carry', defensiveZone: 'swarm' }),
   () => ({ ...DEFAULT_TACTICS, physicality: 'hard', entry: 'dump', offensiveZone: 'netFront', forecheckIntensity: 'aggressive' }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: 'leftWingLock', offensiveZone: 'point', defensiveZone: 'swarm' }),
-  () => ({ ...DEFAULT_TACTICS, breakout: 'stretch', offensiveZone: 'slot', gap: 'tight', tempo: 'high' }),
+  () => ({ ...DEFAULT_TACTICS, forecheck: 'leftWingLock', entry: 'dump', offensiveZone: 'slot', defensiveZone: 'swarm' }),
+  () => ({ ...DEFAULT_TACTICS, breakout: 'stretch', entry: 'dump', offensiveZone: 'slot', gap: 'tight', tempo: 'high' }),
 ];
 
 /** Faktor für die Stärkeunterschiede zwischen den Vereinen (1 = Vorlagenwerte) */

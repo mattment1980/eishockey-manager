@@ -1,4 +1,5 @@
 /** Tests: Zufall, Weltgenerator, Import/Export, Aufstellung */
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { WorldSchema } from '@ehm/schema';
 import { Rng, autoMatchplan, isImport, overall } from '@ehm/core';
@@ -52,5 +53,16 @@ describe('Aufstellung', () => {
       expect(imports).toBeLessThanOrEqual(2);
       expect(ids.size).toBe(20);
     }
+  });
+});
+
+describe('Spielstile der KI (O-114)', () => {
+  it('KI-Vereine spielen genau die sechs Stile, die im Labor gegeneinander geprüft sind', () => {
+    const lab = JSON.parse(readFileSync(new URL('../scripts/t12/phase4-t14s-varianten.json', import.meta.url), 'utf8')).varianten as { key: string; p3: { set: object }; p3opp: { set: object } }[];
+    const key = (t: object) => JSON.stringify(Object.entries(t).sort(([a], [b]) => a.localeCompare(b)));
+    const tested = new Set(lab.filter((v) => v.key === 'neu').flatMap((v) => [key(v.p3.set), key(v.p3opp.set)]));
+    const played = new Set(startWorld(2026).clubs.filter((c) => c.matchplan).map((c) => key(c.matchplan!.tactics)));
+    expect(tested.size).toBe(6);
+    expect([...played].sort()).toEqual([...tested].sort());
   });
 });
