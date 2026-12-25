@@ -44,4 +44,9 @@ Ablauf: erst alle Punkte einzeln entscheiden, dann bauen; je Punkt kleine lokale
 
 - **1 zu L1-1, Variante A, gebaut** (`k22-ki` 08e1e768, L58): Klauseln gelten nur für künftige Auf- und Abstiege. Dazu `priceAt` beschleunigt (L1-5).
 - **2 zu L1-2, Variante A mit Zusatz, noch nicht gebaut:** Trägt das Geld kein Ziel, richtet sich das Planziel nach der wirklichen Stärke (Spieler unter Vertrag plus geplante Einkäufe), höchstens Wunschziel. Schwächer planen endet, sobald die Lücke nicht mehr kleiner wird. Vorher schließt der Verein die Lücke in zwei Stufen, für alle Ziele: (1) weniger für die Reserve zurücklegen, (2) Geld über der Untergrenze nehmen. Eine Restlücke bleibt offen im Plan. Endwelt des Laufs: 8 von 20 Lücken wären damit geschlossen.
-- **Offen bei Entscheidung 3 (Geldverlust):** Stufe 3 (für Klassenerhalt und Titel in die Reserve gehen, Idee Matthias) und Aufhebungsverträge für stark überbezahlte Spieler zum Saisonende.
+- **3 zu L1-3, noch nicht gebaut:**
+  - 3a, Variante A: Playoff-Prämie der Mannschaft mit der Chance je Runde (Abzug von den riskanten Einnahmen) und das Trainingslager, das der Verein nach seinem Ziel bucht, stehen im Geldplan. Strafen und Abfindungen bleiben draußen, im nächsten Lauf getrennt melden.
+  - 3b, Variante C: kein Sparziel; die Untergrenze ist der einzige Puffer (L14). Zielwert Überschuss 0 bis 2 % statt 1 bis 3 %; Vereine unter der Untergrenze (höchstens 20 %) und Konto (5 bis 20 %) bleiben.
+  - 3c, Variante A: kein Griff unter die Untergrenze, auch nicht für Titel oder Klassenerhalt.
+  - 3d, Variante A: keine Aufhebung überbezahlter Verträge zum Sparen (lohnt sich bei 1 von 343 laufenden Verträgen). Vereine weit über dem Budget (z. B. Kassel) im nächsten Lauf einzeln ansehen.
+- **4 zu L1-4, noch nicht gebaut:** KI-Vereine mit Ziel Titel oder Halbfinale tauschen wieder 10 % Gehalt gegen eine Final- oder Meisterprämie, unabhängig vom Kontostand. Grenze: Was der Erfolg einbringt (Playoffs, Sponsorenboni) minus Mannschaftsprämie; stärkste Spieler zuerst. Der Plan rechnet die Prämien mit der Gewinnchance ein, wie die Playoff-Einnahmen (Matthias).
