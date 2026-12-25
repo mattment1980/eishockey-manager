@@ -43,10 +43,19 @@ Bänder (eine Welt, Quoten der Absteiger mit 4 Fällen), Meister in 10 Saisons, 
 Ablauf: erst alle Punkte einzeln entscheiden, dann bauen; je Punkt kleine lokale Tests, volle Testsuite einmal am Ende.
 
 - **1 zu L1-1, Variante A, gebaut** (`k22-ki` 08e1e768, L58): Klauseln gelten nur für künftige Auf- und Abstiege. Dazu `priceAt` beschleunigt (L1-5).
-- **2 zu L1-2, Variante A mit Zusatz, noch nicht gebaut:** Trägt das Geld kein Ziel, richtet sich das Planziel nach der wirklichen Stärke (Spieler unter Vertrag plus geplante Einkäufe), höchstens Wunschziel. Schwächer planen endet, sobald die Lücke nicht mehr kleiner wird. Vorher schließt der Verein die Lücke in zwei Stufen, für alle Ziele: (1) weniger für die Reserve zurücklegen, (2) Geld über der Untergrenze nehmen. Eine Restlücke bleibt offen im Plan. Endwelt des Laufs: 8 von 20 Lücken wären damit geschlossen.
-- **3 zu L1-3, noch nicht gebaut:**
+- **2 zu L1-2, Variante A mit Zusatz, gebaut (L59):** Trägt das Geld kein Ziel, richtet sich das Planziel nach der wirklichen Stärke (Spieler unter Vertrag plus geplante Einkäufe), höchstens Wunschziel. Schwächer planen endet, sobald die Lücke nicht mehr kleiner wird. Vorher schließt der Verein die Lücke in zwei Stufen, für alle Ziele: (1) weniger für die Reserve zurücklegen, (2) Geld über der Untergrenze nehmen. Eine Restlücke bleibt offen im Plan. Endwelt des Laufs: 8 von 20 Lücken wären damit geschlossen.
+- **3 zu L1-3, gebaut (L60, L61):**
   - 3a, Variante A: Playoff-Prämie der Mannschaft mit der Chance je Runde (Abzug von den riskanten Einnahmen) und das Trainingslager, das der Verein nach seinem Ziel bucht, stehen im Geldplan. Strafen und Abfindungen bleiben draußen, im nächsten Lauf getrennt melden.
   - 3b, Variante C: kein Sparziel; die Untergrenze ist der einzige Puffer (L14). Zielwert Überschuss 0 bis 2 % statt 1 bis 3 %; Vereine unter der Untergrenze (höchstens 20 %) und Konto (5 bis 20 %) bleiben.
   - 3c, Variante A: kein Griff unter die Untergrenze, auch nicht für Titel oder Klassenerhalt.
   - 3d, Variante A: keine Aufhebung überbezahlter Verträge zum Sparen (lohnt sich bei 1 von 343 laufenden Verträgen). Vereine weit über dem Budget (z. B. Kassel) im nächsten Lauf einzeln ansehen.
-- **4 zu L1-4, noch nicht gebaut:** KI-Vereine mit Ziel Titel oder Halbfinale tauschen wieder 10 % Gehalt gegen eine Final- oder Meisterprämie, unabhängig vom Kontostand. Grenze: Was der Erfolg einbringt (Playoffs, Sponsorenboni) minus Mannschaftsprämie; stärkste Spieler zuerst. Der Plan rechnet die Prämien mit der Gewinnchance ein, wie die Playoff-Einnahmen (Matthias).
+- **4 zu L1-4, gebaut (L62):** KI-Vereine mit Ziel Titel oder Halbfinale tauschen wieder 10 % Gehalt gegen eine Final- oder Meisterprämie, unabhängig vom Kontostand. Grenze: Was der Erfolg einbringt (Playoffs, Sponsorenboni) minus Mannschaftsprämie; stärkste Spieler zuerst. Der Plan rechnet die Prämien mit der Gewinnchance ein, wie die Playoff-Einnahmen (Matthias).
+- **5 zu K31 c, Variante A, gebaut (nur Labor):** Überzahlen misst am Marktpreis des Spielers, der kommt: mehr als 25 % darüber höchstens 15 % der Zusagen (S5-L1: 13 / 17 / 18 %), über dem Doppelten höchstens 1 % (39 von 3.639). Zusagen über dem „bis“ nur noch melden.
+- **6 zu Ausreißern (Hamburg: 1,55 Mio. € für Stärke 12,3, das 6,8-Fache), Variante A, gebaut (L63):** Ohne Ersatz am Markt rechnete das Höchstgebot mit einem Spieler der Stärke 1 und lief bis zur Grenze je Vertrag (Hamburg genau 17,5 % des Budgets). Jetzt rückt die eigene Mannschaft auf; der Zugewinn darf sich auf mehrere andere Plätze verteilen.
+- **7 zu E8, Variante A, gebaut (L64):** Startpreis der Torhüter × 1,6.
+
+## Stand nach dem Bau (25.12.2026, `k22-ki`)
+
+Volle Testsuite: 879 von 885 bestanden, 4 übersprungen; zwei Tests an die neuen Regeln angepasst und einzeln bestanden. Messfehler K5, A11, K31 d behoben. Eine Marktrunde im November (Endwelt, Cloud) 21,1 → rund 11,5 s.
+
+**Im nächsten Lauf ansehen:** Zuteilungen je Absteiger; Vereine unter der Untergrenze; ob L63 die Gebote der Reichen so weit senkt, dass Geld liegen bleibt (K38); ob der Torhüterpreis hält; Zahl und Kosten der Final- und Meisterprämien; Strafen und Abfindungen getrennt; Vereine über 105 % einzeln (Kassel); Rechenzeit.
