@@ -49,7 +49,7 @@ describe('K-22 Womit der Verein plant', () => {
     const on = rest({}), noBonus = rest({ 'EVT.PLAYOFF_BONUS.SHARE': { Viertelfinale: 0, Halbfinale: 0, Finale: 0, title: 0 } }), noCamp = rest({ 'CAMP.AI_ON': false });
     // Lager für Vereine mit Ziel Halbfinale oder Titel
     expect(on.map((x, i) => noCamp[i].v - x.v)).toEqual(on.map((x) => (['semifinal', 'title'].includes(x.goal!) ? 86_500 : 0)));
-    // Startverträge kennen keine Prämien, im Plan steht also nur die Mannschaftsprämie. Gleich viel ist es, wo sich die Haltung zur Prämie seit der Vorsaison nicht geändert hat
+    // Startverträge kennen keine Prämien, im Plan steht also nur die Mannschaftsprämie. Gleich viel ist es, wo Saisonziel und Planziel gleich sind
     expect(on.filter((x, i) => x.bonus > 0 && Math.abs(noBonus[i].v - x.v - x.bonus) <= 1).length).toBeGreaterThanOrEqual(8);
   });
 
