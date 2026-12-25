@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Offer, World } from '@ehm/schema';
 import { offseasonDay } from '@ehm/data';
 import { CONFIG, academyCost, addDays, decisionDateFor, nextDecision, warnFinals, availability, firstJointRound, marketDay, marketSupply, mondayOf, offerUtility, openDecisions, openFinals, submitOffer, tendency } from '@ehm/core';
-import { aiSeason, startWorld } from './fixtures.ts';
+import { startWorld, summer, summerDays } from './fixtures.ts';
 
 const monday = (d: string) => { const m = mondayOf(d); return m === d ? d : addDays(m, 7); };
 /** Welt an einem Montag im Winter: Ein Spieler mit auslaufendem Vertrag hat Angebote mehrerer Vereine, der Stichtag liegt in derselben Woche */
@@ -96,17 +96,11 @@ describe('K-22 letztes Gebot und Plan mit verfügbaren Spielern (L51, L52)', () 
     for (let i = 0; i < 5; i++) for (const k of [1, 2]) expect(t[k][i] ?? -1).toBeGreaterThanOrEqual(t[k - 1][i] ?? -1);
   });
   it('nach der Saisonbilanz plant kein Verein mehr oder stärkere offene Plätze, als Spieler zu haben sind; im Sommer gibt es letzte Gebote', () => {
-    let w: World = aiSeason(); const s = w.season; let bids = 0, checked = 0;
-    while (w.date < `${s + 1}-07-30`) {
-      const before = w;
-      w = offseasonDay(w);
-      for (const f of Object.values(w.market.finals)) bids += Object.keys(f.bids).length;
-      if (checked || !w.clubs.some((c) => c.plan?.phase === 2)) continue;
-      const have = marketSupply(before, s + 1);
-      for (const c of w.clubs) for (const g of ['F', 'D', 'G'] as const) {
-        const open = (c.plan?.slots ?? []).filter((x) => !x.playerId && x.line[0] === g && !['FX', 'DX', 'G2'].includes(x.line)).sort((a, b) => b.q - a.q);
-        open.forEach((x, i) => { expect(x.q).toBeLessThanOrEqual(((have[g] as number[])[i] ?? 1) + 0.051); checked++; });
-      }
+    const before = summer('beforePlan'), s = before.season, have = marketSupply(before, s + 1); let bids = 0, checked = 0;
+    for (const d of summerDays().filter((x) => x.date <= `${s + 1}-07-30`)) for (const f of Object.values(d.finals)) bids += Object.keys(f.bids).length;
+    for (const c of summer('plan').clubs) for (const g of ['F', 'D', 'G'] as const) {
+      const open = (c.plan?.slots ?? []).filter((x) => !x.playerId && x.line[0] === g && !['FX', 'DX', 'G2'].includes(x.line)).sort((a, b) => b.q - a.q);
+      open.forEach((x, i) => { expect(x.q).toBeLessThanOrEqual(((have[g] as number[])[i] ?? 1) + 0.051); checked++; });
     }
     expect(checked).toBeGreaterThan(20);
     expect(bids).toBeGreaterThan(0);
@@ -150,20 +144,18 @@ describe('K-22 Prüfbericht 2: Fristen, Warnung, Ausstieg (L33, L49, L56)', () =
     expect(openDecisions(at(10), rival[0].clubId).filter((d) => d.kind === 'finalWarn')).toHaveLength(0);
   });
   it('Sommer: Kein Verein steigt beim Ersatzmann aus und behält den Austausch auf ihn', () => {
-    let w: World = aiSeason(); const s = w.season;
-    while (w.date < `${s + 1}-07-30`) {
-      w = offseasonDay(w);
-      for (const [pid, f] of Object.entries(w.market.finals)) for (const [clubId, bid] of Object.entries(f.bids)) if (!bid) expect(w.clubs.find((c) => c.id === clubId)!.plan!.swaps.some((x) => x.in === pid)).toBe(false);
-      for (const [pid, by] of Object.entries(w.market.decideBy)) if (w.market.offers.some((o) => o.playerId === pid && o.status === 'open')) expect(by <= `${s + 1}-07-31`).toBe(true);
+    const days = summerDays(), last = `${days.at(-1)!.season}-07-31`;
+    for (const d of days.filter((x) => x.date <= last.replace('31', '30'))) {
+      for (const [pid, f] of Object.entries(d.finals)) for (const [clubId, bid] of Object.entries(f.bids)) if (!bid) expect((d.swaps[clubId] ?? []).some((x) => x.in === pid)).toBe(false);
+      for (const [pid, by] of Object.entries(d.decideBy)) if (d.open.some((o) => o.playerId === pid)) expect(by <= last).toBe(true);
     }
   });
 });
 
 describe('K-22 zweite Verteilung Mitte August (L53)', () => {
   it('Geld, das nach Mai dazukommt, geht an Halle, Nachwuchs und Betrieb; Mindestkader und Konto bleiben heil, Eskalation bekommt nichts', () => {
-    let w: World = aiSeason(), before = w;
-    const s = w.season;
-    while (w.date < `${s + 1}-08-14`) w = offseasonDay(w);
+    let w = summer('0814'), before = w;
+    const s = w.season - 1;
     // Geld nach Mai: Das Konto liegt am Tag vor dem endgültigen Plan deutlich über der Obergrenze
     before = { ...w, clubs: w.clubs.map((c) => (c.lead ? { ...c, finances: { ...c.finances, balance: c.finances.balance + 3 * Math.max(500_000, c.lead.upper) } } : c)) };
     w = offseasonDay(before);

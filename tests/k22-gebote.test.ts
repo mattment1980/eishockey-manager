@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { World } from '@ehm/schema';
-import { offseasonDay } from '@ehm/data';
 import { CONFIG, bonusCost, costElsewhere, emptySlots, forSuccess, lineupGain, maxBid, signedFor, standardTerms, strengthRanking, successBonusValue, successRoom } from '@ehm/core';
-import { aiSeason, startWorld } from './fixtures.ts';
+import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 describe('K-22 Höchstgebot nach Mehrwert (L47)', () => {
   const w = startWorld(2026), club = w.clubs.find((c) => c.matchplan)!;
@@ -61,10 +59,8 @@ describe('K-22 Prämie für den Erfolg (L62)', () => {
 
 describe('K-22 Gebote im Sommer (L47, L13)', () => {
   it('kein Einzelvertrag über der Obergrenze, kein Verein bindet mehr Mehrjahresgeld als dauerhaft da ist', () => {
-    let w: World = aiSeason();
-    const s = w.season, top = Math.max(...CONFIG.SQUAD.MAX_CONTRACT);
-    const start = new Set(w.players.filter((p) => p.nextContract).map((p) => p.id));
-    while (w.date < `${s + 1}-07-30`) w = offseasonDay(w);
+    const w = summer('0730'), top = Math.max(...CONFIG.SQUAD.MAX_CONTRACT);
+    const start = new Set(aiSeason().players.filter((p) => p.nextContract).map((p) => p.id));
     const fresh = w.players.filter((p) => p.nextContract && !start.has(p.id));
     expect(fresh.length).toBeGreaterThan(5);
     // Final- und Meisterprämien (L62): nur bei Vereinen, die um den Titel mitspielen, und nur, was der Erfolg auch einbringt

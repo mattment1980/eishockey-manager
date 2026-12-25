@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { Rng, roundRobinSchedule, standings, playDays, regularTable, nextFixtureOf, playDay, initScouting, playerView, levelOf, liquidityForecast, payrollOf } from '@ehm/core';
 import { generateWorld } from '@ehm/data';
 import { world, comp } from './helpers.ts';
-import { aiSeason, startWorld } from './fixtures.ts';
+import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 describe('Saison', () => {
   it('Spielplan: 52 Spiele je Verein, 26 daheim', () => {
@@ -107,13 +107,10 @@ describe('Kalender, Wirtschaft, Scouting', () => {
 });
 
 describe('Saisonarchiv', () => {
-  it('Saisonwechsel archiviert Tabelle, Teamstatistik und Spielerkarrieren', async () => {
-    const core = await import('@ehm/core');
-    const data = await import('@ehm/data');
-    let w = aiSeason();
-    const year = comp(w)!.year;
-    const top = Object.entries(comp(w)!.stats.regular).sort((a, b) => b[1].g + b[1].a - a[1].g - a[1].a)[0];
-    while (core.offseasonPhase(w) !== null) w = data.advanceOffseason(w);
+  it('Saisonwechsel archiviert Tabelle, Teamstatistik und Spielerkarrieren', () => {
+    const before = aiSeason(), w = summer('end');
+    const year = comp(before)!.year;
+    const top = Object.entries(comp(before)!.stats.regular).sort((a, b) => b[1].g + b[1].a - a[1].g - a[1].a)[0];
     expect(w.archive).toHaveLength(1);
     const a = w.archive[0];
     expect(a.season).toBe(year);

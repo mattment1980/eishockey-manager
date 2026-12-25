@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { offseasonDay } from '@ehm/data';
 import { AI_MONEY, bidderOf, contractCost, marketAdvance, addDays, posGroup } from '@ehm/core';
-import { aiSeason, startWorld } from './fixtures.ts';
+import { startWorld, summer } from './fixtures.ts';
 
 describe('K-22 Bietertypen (L41)', () => {
   const w = startWorld(2026), clubs = w.clubs.filter((c) => c.matchplan && c.lead);
@@ -19,8 +18,7 @@ describe('K-22 Bietertypen (L41)', () => {
 
 describe('K-22 Vereinsführung gibt Geld, Kaderplanung wählt Spieler (L40)', () => {
   it('Austausche kosten nie mehr als freigegeben, und die Freigabe ist vom Konto über der Reserve gedeckt', () => {
-    let w = aiSeason(); const s = w.season;
-    while (!w.clubs.some((c) => c.plan?.season === s + 1 && c.plan.phase === 2)) w = offseasonDay(w);
+    const w = summer('plan');
     for (const c of w.clubs.filter((x) => x.plan)) {
       const p = c.plan!;
       if (!p.swaps.length) expect(p.severance).toBe(0);
@@ -56,8 +54,7 @@ describe('K-22 Ersatz bei langem Ausfall neben der Planung (L39)', () => {
 
 describe('K-22 Pflichtplätze vor dem Saisonwechsel (L38)', () => {
   it('der Saisonwechsel teilt nur noch wenige Spieler zu, und nie teurer als geplant', () => {
-    let w = aiSeason(), last = w; const s = w.season;
-    while (w.season === s) { last = w; w = offseasonDay(w); }
+    const last = summer('0731'), w = summer('0801'), s = last.season;
     const before = new Map(last.players.map((p) => [p.id, p]));
     const auto = w.players.filter((p) => { const o = before.get(p.id); return o && p.contract && !p.youth && !o.nextContract && !(o.contract && o.contract.untilSeason > s) && !o.youth; });
     expect(auto.length).toBeLessThanOrEqual(w.clubs.filter((c) => c.matchplan).length);

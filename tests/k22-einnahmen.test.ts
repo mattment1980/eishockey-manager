@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { advanceOffseason } from '@ehm/data';
 import { backerOptions, expectedIncome, levelOfClub, marketValue, planClub, slotCost } from '@ehm/core';
-import { aiSeason, startWorld } from './fixtures.ts';
+import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
 
@@ -62,7 +61,7 @@ describe('K-22 Erfolg bei Sponsoren gegen das Saisonziel (L22)', () => {
     expect(f(9, 9, 9)).toBeCloseTo(1.18, 5);
   });
   it('die Saisonbilanz schreibt das Ergebnis fort; der Meister liegt immer über dem Ziel', () => {
-    const before = aiSeason(), after = advanceOffseason(before);
+    const before = aiSeason(), after = summer('phase1');
     const champion = before.competitions[0].champion!;
     const clubs = after.clubs.filter((x) => x.matchplan);
     expect(clubs.every((x) => x.goalRecord.length === 1 && x.goalRecord[0].season === before.season)).toBe(true);
@@ -72,9 +71,9 @@ describe('K-22 Erfolg bei Sponsoren gegen das Saisonziel (L22)', () => {
 
 describe('K-22 Sponsorenboni nach den Verträgen (L23)', () => {
   it('alter und neuer Vertrag derselben Fläche zählen im Sommer nicht doppelt', () => {
-    let s = advanceOffseason(aiSeason());
+    let s = summer('phase1');
     const may = new Map(s.clubs.filter((x) => x.matchplan).map((c) => [c.id, expectedIncome(s, c, 'prePlayoffs').sponsors]));
-    s = advanceOffseason(s); // Exit-Gespräche: neue Verträge unterschrieben
+    s = summer('phase2'); // Exit-Gespräche: neue Verträge unterschrieben
     for (const c of s.clubs.filter((x) => x.matchplan)) expect(expectedIncome(s, c, 'prePlayoffs').sponsors / may.get(c.id)!, c.name).toBeLessThan(1.35);
   });
 

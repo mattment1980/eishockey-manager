@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { World } from '@ehm/schema';
-import { advanceOffseason, generateWorld } from '@ehm/data';
-import { CONFIG, academyCost, applyEffects, contractSquadOf, defaultAssumptions, eventCtx, frameUse, levelOfClub, lineTargets, offseasonPhase, planClub, seasonCalc, slotCost } from '@ehm/core';
-import { aiSeason, startWorld } from './fixtures.ts';
+import { generateWorld } from '@ehm/data';
+import { CONFIG, academyCost, applyEffects, contractSquadOf, defaultAssumptions, eventCtx, frameUse, levelOfClub, lineTargets, planClub, seasonCalc, slotCost } from '@ehm/core';
+import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 const world: World = generateWorld(2026);
 const clubs = world.clubs.filter((c) => c.matchplan);
@@ -60,11 +60,7 @@ describe('K-22 Finanz- und Platzplan', () => {
 
 describe('K-22 Markt führt den Plan aus', () => {
   // gespielte Saison (Testwelt), dann durch die Sommerpause bis zum ersten Spieltag
-  let w = aiSeason();
-  const spring = w;
-  const may = advanceOffseason(w);
-  let august = may;
-  while (offseasonPhase(w) !== null) { w = advanceOffseason(w); if (w.season > spring.season && august.season === spring.season) august = w; }
+  const spring = aiSeason(), may = summer('phase1'), august = summer('0801'), w = summer('end');
   const ai = (x: World) => x.clubs.filter((c) => c.matchplan && c.controller.type === 'ai' && c.plan);
   const core = ['F1', 'F2', 'D1', 'D2', 'G1'];
 

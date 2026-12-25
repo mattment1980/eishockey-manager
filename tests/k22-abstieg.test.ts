@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Contract, World } from '@ehm/schema';
-import { advanceOffseason, offseasonDay } from '@ehm/data';
+import { offseasonDay } from '@ehm/data';
 import { availability, checkLimits, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, offerUtility, offseasonPhase, planClub, regularTable, relegationDanger, rosterCount, rulesOfFor, sign, standardTerms } from '@ehm/core';
-import { aiSeason, startWorld } from './fixtures.ts';
+import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
   // Startwelt mit drei Ligen; Saison der ersten Liga für entschieden erklärt: der letzte Verein steigt ab
@@ -132,9 +132,7 @@ describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
 
 describe('K-22 Saisonwechsel nach dem Abstieg', () => {
   it('niemand steht nach dem 1. August mit ungültigem Vertrag da', () => {
-    let w = aiSeason();
-    const s = w.season;
-    while (w.season === s) w = advanceOffseason(w);
+    const w = summer('0801');
     for (const p of w.players) if (p.contract && p.contract.clauses.league !== null) expect(p.contract.clauses.league).toBe(levelOfClub(w, p.contract.clubId));
   });
 });

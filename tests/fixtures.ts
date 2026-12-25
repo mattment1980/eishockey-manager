@@ -11,6 +11,22 @@ const load = (name: string): World => JSON.parse(readFileSync(new URL(`./.fixtur
 
 /** Startwert 2026, eine Liga, nur KI-Vereine, Saison komplett gespielt (Sommerpause Phase 0) */
 export const aiSeason = (): World => load('ai-season.json');
+/**
+ * Sommerpause von `aiSeason()`, einmal für alle Tests gespielt. Wer die Welt vorher verändert, muss selbst spielen.
+ *   beforePlan / plan   letzter Tag vor und erster Tag mit dem Kaderplan nach der Saisonbilanz (Phase II)
+ *   phase1 / phase2     nach dem ersten und zweiten `advanceOffseason`
+ *   0710 / 0730 / 0814  dieser Tag
+ *   0731 / 0801         letzter Tag der alten, erster der neuen Saison
+ *   end                 vor dem ersten Spieltag
+ */
+export type SummerState = 'beforePlan' | 'plan' | 'phase1' | 'phase2' | '0710' | '0730' | '0731' | '0801' | '0814' | 'end';
+export const summer = (state: SummerState): World => load(`summer-${state}.json`);
+/** Markt am Ende jedes Tages derselben Sommerpause: offene Gebote, letzte Runden, Fristen, geplante Austausche je Verein */
+export interface SummerDay {
+  date: string; season: number; finals: World['market']['finals']; decideBy: World['market']['decideBy'];
+  open: { playerId: string; clubId: string }[]; swaps: Record<string, NonNullable<World['clubs'][number]['plan']>['swaps']>;
+}
+export const summerDays = (): SummerDay[] => load('summer-days.json') as unknown as SummerDay[];
 /** Startwert 2027, eine Liga, Manager = erster Verein, nach 60 Spieltagen (erstes Heimspiel: Aktion „sponsorenabend“) */
 export const human60 = (): World => load('human-60.json');
 /** wie human60, Saison komplett gespielt (Sommerpause Phase 0) */

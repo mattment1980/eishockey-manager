@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Player, World } from '@ehm/schema';
 import { advanceOffseason, offseasonDay } from '@ehm/data';
 import { availability, contractCost, decisionDateFor, endContract, endContractFee, offseasonPhase, planClub, salaryMarketMonth, talentStars } from '@ehm/core';
-import { aiSeason, startWorld } from './fixtures.ts';
+import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 const money = (w: World, id: string, balance: number): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, finances: { ...c.finances, balance } } : c)) });
 
@@ -124,8 +124,7 @@ describe('K-22 KI bessert nach, bis der Spieler überzeugt ist (L8, L37)', () =>
     expect(!after || after.status !== 'open' || after.raises > 0).toBe(true);
   });
   it('höchstens ein kleiner Rest der offenen Gebote überzeugt im Juli noch nicht', () => {
-    let w = base;
-    while (w.date < `${base.season + 1}-07-10`) w = offseasonDay(w);
+    const w = summer('0710');
     const open = w.market.offers.filter((o) => o.status === 'open');
     const stuck = open.filter((o) => { const from = new Date(o.date).getTime(); return new Date(w.date).getTime() - from > 14 * 864e5 && w.players.find((p) => p.id === o.playerId)?.nextContract == null && o.raises === 0 && w.market.decideBy[o.playerId] < w.date; });
     expect(stuck).toHaveLength(0);
