@@ -65,7 +65,8 @@ Von Matthias erweitert: allgemeine Logik und Schlupflöcher, Einfluss auf Schich
 
 **c) Alte Zeile „Jahresüberschuss 1 bis 3 %“** steht weiter im Bericht, obwohl seit L61 0 bis 2 % gilt.
 
-*Entscheidung nötig:* zu a) entweder die Grenze anheben (Empfehlung: 40 %, dazu „im Minus“ höchstens 20 %) oder doch ein Sparziel von rund 1 % (widerspricht L61); zu b) K52 a „ohne Ziel“, K35 d behalten; c) anpassen.
+*Entschieden zu a) (Matthias, 25.12.2026): Grenze anheben.* Unter der Untergrenze höchstens 40 % der Vereine je Liga, dazu neue Zeile: am Saisonende im Minus höchstens 20 %. Kein Sparziel, L61 bleibt. Beides sind reine Messgrenzen im Labor, das Spiel ändert sich dadurch nicht. Noch nicht gebaut.
+*Offen:* zu b) Vorschlag K52 a „ohne Ziel“, K35 d behalten; c) an L61 anpassen (0 bis 2 %).
 
 ### 4. Zwei Marktzeilen messen etwas anderes, als sie sagen (mittel)
 
@@ -143,6 +144,6 @@ Stand S5-L1b, eine Welt, nicht beurteilbar; genannt ist, was am Code eine Verbin
 
 ## Reihenfolge
 
-1. Fund 1: entschieden, Variante A (25.12.2026). Offen: Fund 3 (Grenzen).
+1. Fund 1: entschieden, Variante A (25.12.2026). Fund 3 a: entschieden, Grenze 40 % und „im Minus“ höchstens 20 %. Offen: Fund 3 b und c.
 2. Bau-Chat: Fund 1 nach Entscheidung; im Labor Fund 2 (zwei Zeilen), 3 und 4; Basis für Fund 5.
 3. S5-L2 auf dem Laptop nach Rückfrage: 4 Welten × 12 Saisons, neu und `k22-aus`.
