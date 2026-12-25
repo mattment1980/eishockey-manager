@@ -33,8 +33,8 @@ describe('Messfühler Budget und Geld (K52)', () => {
       expect(s.players).toBeLessThan(0);
       expect(s.staff).toBeLessThan(0);
       expect(s.other).toBeLessThan(0);
-      // Tickets sind nach Platzkategorie aufgeteilt, es bleibt höchstens Rundung
-      expect(Math.abs(q.ticketsRest)).toBeLessThan(0.01 * h.items.tickets);
+      // Tickets sind nach Platzkategorie aufgeteilt, daneben stehen nur Buchungen aus Ereignissen; sonst bleibt höchstens Rundung
+      expect(Math.abs(q.ticketsRest - (h.details?.tickets?.event ?? 0))).toBeLessThan(0.01 * h.items.tickets);
     }
   });
 
@@ -306,6 +306,31 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(v.ksPrice11G).toBeCloseTo(1, 5);
     expect(v.ksPrice11A).toBeCloseTo(1, 5);
     expect(v.ksPrice13).toBeNaN(); // in der Liga nicht gehandelt
+  });
+
+  it('S5-L1: Zuteilungen an Absteiger stehen für sich, Überzahlen misst am Marktpreis des Spielers', () => {
+    const edit = (r: Row): Row => ({ ...r, prev: r.id === A ? 1 : r.lv, lv: r.id === A ? 2 : r.lv });
+    const deals = () => [...Array.from({ length: 9 }, () => deal({ auto: 1, over: null })), ...[1, 1, 1.3, 2.4].map((ratio) => deal({ ratio, over: 1.5, club: ids[1] }))];
+    const v = LAB.squadValues([runsOf(3, { edit, deals })], 2), one = LAB.squadValues([runsOf(3, { edit, deals })], 1);
+    expect(v.ksDownAuto).toBe(9);
+    expect([one.ksOver, one.ksOver25, one.ksOver100]).toEqual([100, 50, 25]);
+  });
+
+  it('S5-L1: Talente, die beim Verlassen des Nachwuchses aufhören, zählen; Anträge stehen neben den Plätzen', () => {
+    const c = LAB.squadCollector(base), one = base.players.find((p) => !p.contract && !p.youth)!, t = { ...one, id: 'talent-1', birthDate: `${S - 18}-03-01`, youth: null };
+    logged(() => {
+      PROBE.log.push({ kind: 'offer', club: A, option: 'Neuzugang', chosen: false, reason: 'Budget' });
+      c.step({ ...base, players: [...base.players, t] }, { ...base, date: `${S}-09-01` });
+    });
+    const x = c.take(S).world;
+    expect(x.talents.aufgehört).toBe(1);
+    expect(x.reasons).toEqual({});
+    expect(x.asked).toEqual({ Budget: 1 });
+  });
+
+  it('S5-L1: Trainingslager, Strafen, Prämien und Abfindungen je Liga vom Umsatz', () => {
+    const v = LAB.moneyMeasures([runsOf(1, { money: () => ids.map((id) => money(id, { revenue: 1000, ist: { ...empty, bonus: -10, fees: -4 }, extra: { camp: -5, fines: -2 } })) })], 1).v;
+    expect([v.kmBonus, v.kmFees, v.kmCamp, v.kmFines].map((x) => Math.round(x * 100) / 100)).toEqual([1, 0.4, 0.5, 0.2]);
   });
 
   it('Fund 13: ohne geprüfte Fälle gibt es kein Urteil über eine feste Regel', () => {

@@ -37,6 +37,8 @@ export type MoneyRow = {
   plan: MoneySplit | null; ist: MoneySplit; src: Record<string, number>;
   /** Konto zu Beginn und Ende; Umsatz ohne Zuschüsse; Etat; Spielergehälter der Saison */
   start: number; end: number; revenue: number; budget: number; salaries: number;
+  /** Kosten ohne eigenen Posten in `ist` (L60) */
+  extra?: { camp: number; fines: number };
   /** Geld ohne Buchung (Rundung, sonst Fehler) */
   off: number;
   /** 1 = keine Abschlussbilanz (Abstieg in die Regionalliga, Insolvenz): Stand vom letzten Spieltag */
@@ -142,7 +144,7 @@ export function moneyCollector() {
         const total = sum(h.items), prev = open ? last.prev : hist[i - 1], x = sep.get(k);
         out.push({
           id, ...e, useJul: jul.get(k) ?? null, ...(x ?? { useSep: null, strGap: null, lowered: null, planEnd: null, lower: null, upper: null, plan: null }),
-          ist: split(h), src: sources(h), start: prev?.season === season - 1 ? prev.balance : h.balance - total, end: h.balance,
+          ist: split(h), src: sources(h), extra: { camp: h.details?.travel?.camp ?? 0, fines: h.items.fines ?? 0 }, start: prev?.season === season - 1 ? prev.balance : h.balance - total, end: h.balance,
           revenue: Object.entries(h.items).reduce((t, [c, v]) => t + (v > 0 && c !== 'subsidy' ? v : 0), 0), budget: h.budget, salaries: -(h.items.salaries ?? 0),
           off: prev?.season === season - 1 ? h.balance - prev.balance - total : 0, open: open ? 1 : 0,
         });
@@ -200,6 +202,8 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   const idle: boolean[] = [];
   for (const r of runs) counted(r).forEach((s, i, all) => { if (!i) return; for (const m of rowsOf(s, lv)) { const at = (x: Season) => x.clubs.find((c) => c.id === m.id) as { post?: number } | undefined, a = at(all[i - 1]), b = at(s); if (a?.post !== undefined && b?.post !== undefined) idle.push(m.end > 0.3 * m.revenue && !a.post && !b.post); } });
   const have = (f: (r: MoneyRow) => unknown, xs = rows) => xs.filter((r) => f(r) !== null).length;
+  /** Kosten der Liga vom Umsatz (positiv = Ausgabe) */
+  const cost = (f: (r: MoneyRow) => number) => (-100 * rows.reduce((t, r) => t + f(r), 0)) / Math.max(1, rows.reduce((t, r) => t + r.revenue, 0));
   const v = {
     kmUseJul: usedShare(rows, 'useJul'), kmUseSep: usedShare(rows, 'useSep'), kmRichUse: usedShare(rich, 'useSep'),
     kmOverSep: share(rows.map((r) => r.useSep).filter((x): x is Used => !!x), ([a, b]) => a > 1.05 * b), kmOverEnd: share(nums(rows.map((r) => r.frameEnd)), (x) => x > 1.05),
@@ -207,6 +211,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmStrGap: mean(nums(rows.map((r) => r.strGap))), kmStrLow: quantile(nums(rows.map((r) => r.strGap)), 0.1),
     kmPlanMed: quantile(planGap, 0.5), kmPlanLow: quantile(planGap, 0.1),
     kmSurplus: (100 * rows.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rows.reduce((t, r) => t + r.revenue, 0)),
+    kmBonus: cost((r) => r.ist.bonus), kmFees: cost((r) => r.ist.fees), kmCamp: cost((r) => r.extra?.camp ?? 0), kmFines: cost((r) => r.extra?.fines ?? 0),
     kmBalance: quantile(rows.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),
     kmRichSurplus: (100 * rich.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rich.reduce((t, r) => t + r.revenue, 0)),
     kmRichBalance: quantile(rich.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),

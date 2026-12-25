@@ -24,7 +24,7 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
     if (!seasons.length) continue;
     const per = Math.max(1, seasons.length), rows = LAB.LV.map((lv) => seasons.flatMap((s) => LAB.squadRows(s, lv))), deals = LAB.LV.map((lv) => all.filter((d) => d.lv === lv));
     const each = (f: (r: Row[], lv: number) => string) => rows.map((r, i) => f(r, i + 1));
-    const world = (k: 'out' | 'in' | 'bands' | 'talents' | 'finals' | 'bids' | 'offers' | 'reasons' | 'refused' | 'freeStaff' | 'stock') => LAB.mergeTally(seasons.map((s) => s.squads!.world[k]));
+    const world = (k: 'out' | 'in' | 'bands' | 'talents' | 'finals' | 'bids' | 'offers' | 'reasons' | 'refused' | 'asked' | 'freeStaff' | 'stock') => LAB.mergeTally(seasons.map((s) => s.squads!.world[k]));
     const perWorld = (t: LAB.Tally) => Object.entries(t).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, n1(v / per)]);
     md.push(`## ${st.key}`, '');
     md.push('### Immer vorlegen (E10, E4)', ...table(['Punkt', 'Ergebnis', 'Grenze', 'Urteil'], LAB.e10Rows(st.runs).map((r) => [r.label, r.value, r.goal, r.ok === null ? 'keine Daten' : r.ok ? 'grün' : 'rot'])),
@@ -92,6 +92,7 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
     md.push('A26 Was den Ausschlag gegen das zweitbeste Angebot gab (%):', ...table(['Grund', 'Anteil'], Object.entries(whys).sort((a, b) => b[1] - a[1]).map(([k, v]) => [LAB.WHY[k] ?? k, pc(v, wt)])));
     const slots = sum(seasons, (s) => s.squads!.world.slots), waits = sum(seasons, (s) => s.squads!.world.waits);
     md.push(`A8, A11 Warum Plätze offen blieben (je Welt und Saison). Jeder Platz zählt je geplanter Saison einmal, mit dem letzten Grund; vergeblich gesucht wurde je Platz ${n1(waits / Math.max(1, slots))}-mal:`, ...table(['letzter Grund', 'Plätze'], perWorld(world('reasons')).slice(0, 14)));
+    md.push('A11 Gescheiterte Versuche ohne Platz im Kaderplan – Anträge in der Saison, altes Verfahren (je Welt und Saison):', ...table(['Grund', 'Versuche'], perWorld(world('asked')).slice(0, 8)));
     md.push('A11 Gescheiterte Gebote nach Antwort des Spielers (je Welt und Saison):', ...table(['Antwort', 'Anzahl'], perWorld(world('refused')).slice(0, 10)));
 
     md.push('### Welt (je Welt und Saison)', ...table(['K3 Abgänge', 'Zahl'], perWorld(world('out'))), ...table(['A25 Zugänge', 'Zahl'], perWorld(world('in'))), ...table(['K5 Talente', 'Zahl'], perWorld(world('talents'))));

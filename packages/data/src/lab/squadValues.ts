@@ -92,6 +92,9 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   // A6: Steigung je Welt und Saison, sonst mischt das Wachstum der Budgets mit
   const slopes = seasons.map((s) => slope(squadRows(s, lv).filter((r) => r.strength !== null && r.sep && r.sep.players > 0).map((r) => [Math.log(r.sep!.players), r.strength!]))).filter(Number.isFinite);
   const strong = lateDeals.filter((d) => d.q >= 12), squads = has('squad'), sep = has('sep'), promised = rows.filter((r) => r.final !== null && r.announced !== null), trust = has('trust'), planned = deals.filter((d) => d.over !== null);
+  const signed = deals.filter((d) => !d.auto), ambitious = sep.filter((r) => r.sep.goal >= 3);
+  /** Zuteilungen an Absteiger: Verein und Saison, für die der Vertrag gilt */
+  const downAuto = seasons.flatMap((s) => { const ids = new Set(squadRows(s, lv).filter((r) => r.prev && r.prev < lv).map((r) => r.id)); return s.squads!.deals.filter((d) => d.auto && ids.has(d.club)); }).length;
   const seen = deals.filter((d) => d.seen !== null), swaps = sum(rows, (r) => r.release.n), wanted = sum(rows, (r) => Math.max(r.release.n, r.may?.swaps ?? 0)), core = has('core'), rich = late.flatMap((s) => richSquads(s, lv)).filter((r) => r.sep);
   const v: Record<string, number> = {
     ksRoster: mean(squads.map((r) => r.squad.n)), ksReplace: pct(left.ersetzt ?? 0, gone), ksNew: mean(squads.map((r) => r.squad.newcomers)),
@@ -100,26 +103,26 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksRatio: quantile(deals.map((d) => d.ratio), 0.5), ksFloor: share(deals, (d) => d.ratio <= 0.8), ksDeal: mean(lateDeals.map((d) => d.ratio)),
     ksSlots: pct(sum(sep, (r) => Math.min(25, r.sep.slots)), 25 * sep.length), ksCore: pct(sum(core, (r) => r.core[0]), sum(core, (r) => r.core[1])),
     ksStyle: styles.length ? Math.max(...styles.map((x) => Math.abs(mean(x)))) : NaN,
-    ksWeak: sum(rows, (r) => (r.sep && r.sep.strength < r.sep.survivalNeed - 0.05 ? 1 : 0)) / (rows.length / 14),
+    ksWeak: sum(rows, (r) => (r.sep && r.sep.real < r.sep.survivalNeed - 0.05 ? 1 : 0)) / (rows.length / 14),
     ksSponsor: mean(has('sponsor').map((r) => r.sponsor)),
     ksBonus: sum(joined, (x) => x.c.upside ?? 0) / (sum(joined, (x) => x.m.src.sponsorBonus ?? 0) || NaN),
     ksPatron: patrons.length ? months(patrons) - months(others) : NaN,
     ksSwapGain: sum(rows, (r) => r.release.gain) / (swaps || NaN), ksSwapFee: pct(sum(joined, (x) => x.c.release.fee), -sum(joined, (x) => x.m.ist.players + x.m.ist.staff)), ksSwapDone: pct(swaps, wanted),
-    ksDownPay: share(down.filter((r) => r.may), (r) => r.may!.signed <= r.may!.players), ksDownSlots: mean(down.map((r) => r.sep!.slots)), ksDownStage: share(down, (r) => r.months.ge2 > 0),
+    ksDownPay: share(down.filter((r) => r.may), (r) => r.may!.signed <= r.may!.players), ksDownSlots: mean(down.map((r) => r.sep!.slots)), ksDownAuto: down.length ? downAuto / down.length : NaN, ksDownStage: share(down, (r) => r.months.ge2 > 0),
     ksThreat: conv('low') / (conv('rest') || NaN),
     ksGoalDown: share(promised, (r) => r.final! < r.announced!), ksTrust: mean(trust.map((r) => r.trust)), ksTrustBig: share(trust, (r) => r.trust >= 6),
-    ksOver: share(planned, (d) => d.over! > 1.001), ksTopDeal: topDeal.length ? Math.max(...topDeal) : NaN,
+    ksOver: share(planned, (d) => d.over! > 1.001), ksOver25: share(signed, (d) => d.ratio > 1.25), ksOver100: share(signed, (d) => d.ratio > 2), ksTopDeal: topDeal.length ? Math.max(...topDeal) : NaN,
     ksRequests: pct(sum(joined, (x) => x.c.requests), sum(joined, (x) => x.m.revenue)),
     ksMoveDown: move(down), ksMoveUp: move(up),
     ksDynasty: sum(rows, (r) => r.dynasty) / seasons.length, ksChamps: mean(windows),
     ksBidders: share(strong, (d) => d.n >= 2), ksRest: pct(sum(sep, (r) => Math.max(0, r.sep.rest)), sum(sep, (r) => r.sep.players)), ksShort: share(sep, (r) => r.sep.rest < 0),
     ksFlip: sum(runs, (r) => youthFlips(r, lv)) / Math.max(1, sum(runs, (r) => r.data.length - 1)),
-    ksMoved: movedShare(rich), ksSeen: mean(seen.map((d) => d.seen!)),
+    ksSuccess: mean(ambitious.map((r) => r.success)), ksMoved: movedShare(rich), ksSeen: mean(seen.map((d) => d.seen!)),
   };
   const n: Record<string, number> = {
     ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksWeak: rows.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
     ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
-    ksOver: planned.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: strong.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
+    ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: strong.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
   };
   return { v, n };
 }
@@ -166,7 +169,7 @@ export function squadWorldRows(runs: Run[]): Out[] {
   exact('Rückkehr zum Verein nach einer Aufhebung', broken['Rückkehr nach Aufhebung'] ?? 0, sum(worldsAll, (w) => w.releases), 'K19 d');
   exact('5-Sterne-Talente ohne Verein verschwunden', broken['5-Sterne-Talent weg'] ?? 0, sum(worldsAll, (w) => sum(Object.values(w.talents), (x) => x)), 'K5; geprüft: alle Talente eines Sommers');
   exact('Ungültige Ligaverträge nach dem 1. August', sum(rows, (r) => r.squad?.badLeague ?? 0), sum(rows, (r) => r.squad?.leagueClause ?? 0), 'K25 e');
-  exact('Planziel mehr als 0,5 über der geplanten Stärke (ohne Klassenerhalt)', promised.filter((r) => r.may!.strength < r.may!.announcedNeed! - 0.5).length, promised.length, 'K45');
+  exact('Planziel mehr als 0,5 über der wirklichen Stärke (ohne Klassenerhalt)', promised.filter((r) => r.may!.real < r.may!.announcedNeed! - 0.5).length, promised.length, 'K45');
   exact('Vereine mit mehr Spielern als Plätzen am 31. Juli', swapped.filter((r) => (r.tooMany ?? 0) > 0).length, swapped.length, 'K48; nur nach einem Austausch');
   exact('Vereinswochen unter der Mindestbesetzung', sum(W, (w) => w.underMin), sum(W, (w) => w.clubWeeks), 'A12');
   return out;

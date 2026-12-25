@@ -6,7 +6,7 @@
 import type { Club, Player, World } from '@ehm/schema';
 import {
   CONFIG, PROBE, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
-  overall, patronGrant, placeOf, playerIndex, posGroup, rulesOf, seasonAge, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
+  overall, patronGrant, placeOf, planStrength, playerIndex, posGroup, rulesOf, seasonAge, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
 } from '@ehm/core';
 
 const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
@@ -28,7 +28,8 @@ export type Deal = {
   /** Blick des Käufers: gesehene minus echte Stärke, nur Neuzugänge */
   seen: number | null;
 };
-export type Shot = { goal: number; need: number; strength: number; players: number; oneYear: number; signed: number; slots: number; swaps: number; items: Tally; rest: number; situation: string | null; announcedNeed: number | null; survivalNeed: number; backer: number; backerMax: number; wish: number };
+/** `strength` = Vorgabe für den Einkauf, `real` = Spieler unter Vertrag plus geplante Plätze (L59) */
+export type Shot = { goal: number; need: number; strength: number; real: number; players: number; oneYear: number; signed: number; slots: number; swaps: number; items: Tally; rest: number; situation: string | null; announcedNeed: number | null; survivalNeed: number; backer: number; backerMax: number; wish: number };
 export type SquadRow = {
   id: string; lv: number; lid: string; style: Club['profile']; bidder: number; dynasty: 0 | 1; patron: 0 | 1;
   /** Ligaebene der Vorsaison (0 = neu) */
@@ -38,6 +39,8 @@ export type SquadRow = {
   /** Kader am 1. September */
   squad: { n: number; F: number; D: number; G: number; imp: number; u23: number; ge12: number; ge13: number; aboveCap: number; top: number; mid: number; low: number; avg: number; max: number; years: [number, number, number]; badLeague: number; leagueClause: number; loaned: number; newcomers: number; staffShare: number; staffSkill: number; coach: number } | null;
   strength: number | null;
+  /** Verträge mit Final- oder Meisterprämie (L62) */
+  success: number;
   /** Gehalt der Ausländer und der Deutschen bei Stärke 10–12: Summe, Zahl */
   pay: { imp: [number, number]; de: [number, number] } | null;
   /** Gerüst (Stufe 1 des Platzplans) belegt am letzten Spieltag: belegt, vorgesehen */
@@ -82,13 +85,15 @@ export type WorldRow = {
   waits: number; slots: number;
   /** gescheiterte Gebote nach Antwort des Spielers */
   refused: Tally;
+  /** Gescheiterte Versuche ohne Platz im Kaderplan: Anträge in der Saison, altes Verfahren */
+  asked: Tally;
 };
 export type SquadSeason = { clubs: SquadRow[]; world: WorldRow; deals: Deal[] };
 
-const emptyWorld = (): WorldRow => ({ out: {}, in: {}, bands: {}, talents: {}, finals: {}, bids: {}, undecided: 0, offers: {}, expired: [0, 0], reasons: {}, ruleBreaks: {}, freeStaff: {}, underMin: 0, clubWeeks: 0, releases: 0, stock: {}, waits: 0, slots: 0, refused: {} });
+const emptyWorld = (): WorldRow => ({ out: {}, in: {}, bands: {}, talents: {}, finals: {}, bids: {}, undecided: 0, offers: {}, expired: [0, 0], reasons: {}, asked: {}, ruleBreaks: {}, freeStaff: {}, underMin: 0, clubWeeks: 0, releases: 0, stock: {}, waits: 0, slots: 0, refused: {} });
 type Acc = Omit<SquadRow, 'id'>;
 const emptyAcc = (): Acc => ({
-  lv: 0, lid: '', style: 'tradition', bidder: 0, dynasty: 0, patron: 0, prev: 0, wish: null, goal: null, announced: null, final: null, may: null, sep: null, squad: null, strength: null, pay: null, core: null, tooMany: null,
+  lv: 0, lid: '', style: 'tradition', bidder: 0, dynasty: 0, patron: 0, prev: 0, wish: null, goal: null, announced: null, final: null, may: null, sep: null, squad: null, strength: null, success: 0, pay: null, core: null, tooMany: null,
   sponsor: null, upside: null, academy: null, dormant: 0, youthCut: 0, months: { n: 0, ge1: 0, ge2: 0 }, requests: 0, trust: null, left: {}, outs: [0, 0], nov: { low: [0, 0], rest: [0, 0] }, moved: { out: 0, kept: 0 }, importCut: [0, 0], expiring: [0, 0], release: { n: 0, gain: 0, fee: 0 },
 });
 const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
@@ -149,7 +154,7 @@ export function squadCollector(w0: World) {
   function shot(w: World, c: Club, S: ReturnType<typeof needsIn>): Shot {
     const p = c.plan!, items: Tally = {}, signed = signedFor(w, c.id, p.season), ids = new Set(signed.map((x) => x.p.id));
     for (const i of p.invest?.items ?? []) add(items, i.pot, i.cost);
-    return { goal: GOALS.indexOf(p.goal), need: p.need ?? p.strength, strength: p.strength, players: p.players, oneYear: p.oneYear, signed: signed.reduce((t, x) => t + x.salary, 0), slots: p.slots.filter((s) => s.playerId && ids.has(s.playerId)).length,
+    return { goal: GOALS.indexOf(p.goal), need: p.need ?? p.strength, strength: p.strength, real: r2(planStrength(p.slots, (id) => overall(playerIndex(w).get(id)!) / 10)), players: p.players, oneYear: p.oneYear, signed: signed.reduce((t, x) => t + x.salary, 0), slots: p.slots.filter((s) => s.playerId && ids.has(s.playerId)).length,
       swaps: p.swaps.length, items, rest: p.spare, situation: p.invest?.situation ?? null, announcedNeed: p.announced ? S(c.id, p.announced) : null, survivalNeed: S(c.id, 'survival'),
       backer: p.money.backer, backerMax: c.profile === 'patron' ? patronGrant(w, c) : 0, wish: GOALS.indexOf(p.wish) };
   }
@@ -182,6 +187,7 @@ export function squadCollector(w0: World) {
         r.upside = Math.round(expectedIncome(w, c, c.plan.goal).sponsorUpside);
       }
       r.strength = r2(toDisplay1(teamStrength(c.matchplan!, byId)));
+      r.success = own.filter((p) => p.contract!.bonus.final || p.contract!.bonus.title).length;
       r.squad = {
         n: here.length, loaned: own.length - here.length, ...g, imp: own.filter(isImportDE).length, u23: own.filter((p) => !isImportDE(p) && seasonAge(p, w.season) <= CONFIG.YOUNG.AGE_U23).length, ge12: own.filter((p) => st(p) >= 12).length, ge13: own.filter((p) => st(p) >= 13).length,
         aboveCap: own.filter((p) => aboveLeagueCap(w, p, c.id)).length, top: part(0, 0.15), mid: part(0.15, 0.7), low: part(0.7, 1), avg: part(0, 1), max: sal[0] ?? 0, years,
@@ -257,14 +263,14 @@ export function squadCollector(w0: World) {
       }
     }
   }
-  /** Grund, warum ein Platz offen blieb: je Platz und geplanter Saison zählt nur der letzte (A11), die Wochen stehen daneben; ohne Platz (altes Verfahren) jeder einzeln */
+  /** Grund, warum ein Platz offen blieb: je Platz und geplanter Saison zählt nur der letzte (A11), die Wochen stehen daneben; ohne Platz (Anträge in der Saison, altes Verfahren) jeder einzeln in `asked` */
   function why(world: WorldRow, e: ProbeEntry, now: number, date: string, reason: string): void {
     if (e.kind === 'slot' || /^Plan /.test(e.reason ?? '')) if (e.data?.season === now) {
       const line = e.kind === 'slot' ? e.option : e.reason!.slice(5), k = `${now}|${e.club}|${slotGroup(line)}`, x = { date, reason: reason === 'Budget' ? 'zu teuer' : reason.startsWith('Spieler') ? 'abgelehnt' : 'kein Passender' };
       const list = plans.get(k); if (list) list.push(x); else plans.set(k, [x]);
     }
     if (e.slot && e.data) { const s = open.get(e.data.season) ?? new Map<string, { reason: string; n: number }>(), k = `${e.club}|${e.slot}`; open.set(e.data.season, s); s.set(k, { reason, n: (s.get(k)?.n ?? 0) + 1 }); }
-    else add(world.reasons, reason);
+    else add(world.asked, reason);
   }
   /** Tabellenplatz am Tag, mit Größe der Staffel */
   const placeNow = (w: World, id: string) => { const place = placeOf(w, id), lid = clubOf(w, id)?.leagueId; return place ? { place, of: clubs(w).filter((c) => c.leagueId === lid).length } : null; };
@@ -284,6 +290,8 @@ export function squadCollector(w0: World) {
           if (!q) {
             const kind = exitKind(before, w, p, gone);
             add(world.out, kind);
+            // am Tag des Abgangs zählen: Am 1. September fehlen sie schon, und nicht jedes Talent war vorher im Nachwuchs eines Vereins (K5, S5-L1)
+            if (kind === 'Talent hört auf') { talents.delete(p.id); add(world.talents, 'aufgehört'); }
             if (kind === 'Talent hört auf' && talentStars(p.hidden.potential) >= CONFIG.TALENT_EXIT.KEEP_STARS) add(world.ruleBreaks, '5-Sterne-Talent weg');
           } else if (p.youth && !q.youth && !q.contract) talents.set(p.id, p.youthClub ?? '');
           else if (p.youth && !q.youth && q.contract) add(world.talents, 'übernommen');
