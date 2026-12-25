@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 25.12.2026 **K-22: Prüfbericht 4, Fund 1 bis 5 behoben** (B-41 bis B-45, Zweig `k22-ki`, nicht online, nicht simuliert):
+  - B-41 Absteiger: Verfallene Vorverträge zählen nicht mehr für Kadergrenze, Ausländerlizenzen, Rollenaussicht und Kaderfilter (`nextSeasonContract` überall); Zwischenspeicher kennen die feststehenden Auf- und Abstiege (`movesKey`)
+  - B-42 Nachwuchs: Gekürzt wird erst, wenn das Geld nicht einmal für die „von“-Werte der offenen Plätze reicht (`planGap`); beim Ausbau bleibt die Rechnung gegen die Mitte
+  - B-43 Personal (L69, Variante A): Plan und Saisonwechsel streichen dieselben Stellen (`droppableStaff`, `plan.staffCut`), Nebenleistungen eingerechnet. Endwelt S5-L1b nachgerechnet: Abweichung 7 Vereine und 647 T€ → 0
+  - B-44 Abstiegsgefahr gilt nach der Hauptrunde weiter, bis die Saison entschieden ist (Endstand der Hauptrunde)
+  - B-45 Labor: `k22-aus` setzt auch Vertragsgrenze, Torhüterpreis, Abstiegsgefahr ab Februar, Bedenkzeit und Geheimtipps zurück; der Bericht nennt die Regeln, die auch dort neu bleiben
 - 25.12.2026 **K-22 Labor: Prüfbericht 3, Fund 2 bis 5** (Matthias, Zweig `k22-ki`, keine Spieländerung):
   - Sparstufen gegen den Stand ohne K-22 (`k22-aus` im selben Lauf): Stufe ≥ 1 höchstens +5 Punkte, Stufe ≥ 2 nicht mehr; `LAB.stageRows`, in `ziele.csv` und `k22-markt.md`
   - Geldziele: unter der Untergrenze 20 → 40 %, neu im Minus höchstens 20 % (`kmMinus`), Überschuss der vier Reichsten ohne Ziel, Jahresüberschuss (`result`) 1–3 → 0–2 %
