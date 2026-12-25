@@ -230,10 +230,13 @@ export function nextLeagueOf(world: World, clubId: string): League {
 
 /**
  * Was wird aus einem Vertrag, wenn der Verein die Ligastufe wechselt? Einzige Stelle für diese Regel (Saisonwechsel, Planung, Markt, Oberfläche):
- * Regionalliga = alle Verträge enden · Abstiegsklausel = endet bei Abstieg · Ligavertrag = endet außerhalb seiner Ligastufe · sonst Gehalt laut Klausel
+ * Regionalliga = alle Verträge enden · Abstiegsklausel = endet bei Abstieg · Ligavertrag = endet außerhalb seiner Ligastufe · sonst Gehalt laut Klausel.
+ * Stand der Wechsel am Ende von `season` bei der Unterschrift schon fest (`moveKnown`), ist er für die neue Liga geschlossen: Dieser Wechsel löst weder Abstiegsklausel noch
+ * Gehaltsklausel aus. Ein Ligavertrag, der ausdrücklich nur für die alte Liga gilt, endet trotzdem (L58)
  */
-export function contractAfterMove<T extends Contract>(c: T, from: number, to: number, playable: boolean): { ends: 'regional' | 'relegation' | 'league' } | { ends: null; contract: T } {
+export function contractAfterMove<T extends Contract>(c: T, from0: number, to: number, playable: boolean, season: number): { ends: 'regional' | 'relegation' | 'league' } | { ends: null; contract: T } {
   if (!playable) return { ends: 'regional' };
+  const from = c.moveKnown === season ? to : from0;
   if (to > from && c.clauses.relegation) return { ends: 'relegation' };
   if (c.clauses.league !== null && c.clauses.league !== to) return { ends: 'league' };
   const k = to < from ? 1 + c.clauses.promotionRaise : to > from ? 1 - c.clauses.relegationCut : 1;
@@ -255,7 +258,7 @@ function inNextLeague<T extends Contract>(world: World, c: T): T | null {
   const m = movesOf(world).get(c.clubId);
   if (!m) return c;
   const to = leagueById(world, m.to);
-  const r = contractAfterMove(c, leagueById(world, m.from)?.level ?? 9, to?.level ?? 9, !!to?.playable);
+  const r = contractAfterMove(c, leagueById(world, m.from)?.level ?? 9, to?.level ?? 9, !!to?.playable, world.season);
   return r.ends ? null : r.contract;
 }
 

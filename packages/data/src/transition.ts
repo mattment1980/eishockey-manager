@@ -109,7 +109,7 @@ function settleContracts(t: Transition): Player[] {
     if (contract?.waiver && contract.waiver.season <= old) { const { waiver, ...rest } = contract; contract = { ...rest, salary: rest.salary + waiver.amount }; }
     // Auf- und Abstieg: Klauseln und Gehalt laut Vertrag (eine Regel für laufende und schon unterschriebene Verträge)
     const settle = (c: NonNullable<Player['contract']>, other: boolean) => {
-      const r = contractAfterMove(c, oldLevel.get(c.clubId) ?? 9, newLevel(c.clubId), !toRegional.has(c.clubId));
+      const r = contractAfterMove(c, oldLevel.get(c.clubId) ?? 9, newLevel(c.clubId), !toRegional.has(c.clubId), old);
       const name = `${p.firstName} ${p.lastName}`, own = human.has(c.clubId);
       if (r.ends === null) {
         const k = r.contract.salary / Math.max(1, c.salary);

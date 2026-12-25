@@ -1,7 +1,7 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
 import { INPUT_MSG, PROBE, fitsSchema, probe } from '../base/index.ts';
 import { TermsSchema } from '@ehm/schema';
-import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
+import { playerIndex, clubOf, nextLeagueOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, endsWithSeason, rulesOf, rulesOfFor } from '../base/index.ts';
@@ -309,6 +309,7 @@ export function sign(world: World, offer: Offer): World {
     perks: t.perks, bonus: t.bonus, clauses: t.clauses,
     promises: t.promises.map((type) => ({ type, status: 'ok' as const, strikes: 0 })),
     fromSeason: offer.forSeason,
+    ...(nextLeagueOf(world, offer.clubId).id !== clubOf(world, offer.clubId)?.leagueId ? { moveKnown: world.season } : {}),
   });
   const immediate = offer.forSeason === world.season;
   const fromClub = p.contract?.clubId;

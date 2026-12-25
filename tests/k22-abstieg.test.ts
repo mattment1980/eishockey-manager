@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Contract, World } from '@ehm/schema';
 import { advanceOffseason, offseasonDay } from '@ehm/data';
-import { availability, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, offseasonPhase, planClub, relegationDanger, standardTerms } from '@ehm/core';
+import { availability, contractAfterMove, endContract, endsWithSeason, isRelegated, leagueMoves, levelOfClub, nextSeasonContract, offseasonPhase, planClub, relegationDanger, sign, standardTerms } from '@ehm/core';
 import { aiSeason, startWorld } from './fixtures.ts';
 
 describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
@@ -28,11 +28,33 @@ describe('K-22 Abstieg: Verträge und Planung (L28, L29)', () => {
 
   it('Regel an einer Stelle: Klauseln greifen nur beim passenden Ligawechsel', () => {
     const c = { ...own(open)[2].contract!, salary: 100_000 } as Contract;
-    expect(contractAfterMove(c, 1, 2, true)).toMatchObject({ ends: null, contract: { salary: 70_000 } });
-    expect(contractAfterMove(c, 1, 1, true)).toMatchObject({ ends: null, contract: { salary: 100_000 } });
-    expect(contractAfterMove({ ...c, clauses: { ...c.clauses, league: 1 } }, 1, 2, true)).toEqual({ ends: 'league' });
-    expect(contractAfterMove({ ...c, clauses: { ...c.clauses, relegation: true } }, 1, 2, true)).toEqual({ ends: 'relegation' });
-    expect(contractAfterMove(c, 3, 4, false)).toEqual({ ends: 'regional' });
+    expect(contractAfterMove(c, 1, 2, true, 2026)).toMatchObject({ ends: null, contract: { salary: 70_000 } });
+    expect(contractAfterMove(c, 1, 1, true, 2026)).toMatchObject({ ends: null, contract: { salary: 100_000 } });
+    expect(contractAfterMove({ ...c, clauses: { ...c.clauses, league: 1 } }, 1, 2, true, 2026)).toEqual({ ends: 'league' });
+    expect(contractAfterMove({ ...c, clauses: { ...c.clauses, relegation: true } }, 1, 2, true, 2026)).toEqual({ ends: 'relegation' });
+    expect(contractAfterMove(c, 3, 4, false, 2026)).toEqual({ ends: 'regional' });
+  });
+
+  it('nach dem Abstieg unterschrieben: Dieser Abstieg löst nichts aus, der nächste schon (L58)', () => {
+    const p = open.players.find((x) => !x.contract && !x.youth && !x.nextContract)!, club = open.clubs.find((c) => c.id === down)!;
+    const base = standardTerms(w, p, club, 1);
+    const terms = { ...base, years: 3, clauses: { ...base.clauses, relegation: true, relegationCut: 0.3, promotionRaise: 0.2, league: null } };
+    const at = (x: World) => {
+      const s = sign(x, { id: 'o-test', playerId: p.id, clubId: down, forSeason: x.season + 1, terms, date: x.date, status: 'open' } as unknown as Parameters<typeof sign>[1]);
+      return { s, q: s.players.find((y) => y.id === p.id)! };
+    };
+    const after = at(w), c = after.q.nextContract!;
+    expect(c.moveKnown).toBe(w.season);
+    expect(nextSeasonContract(after.s, after.q)).toMatchObject({ clubId: down, salary: terms.salary });
+    // Ein Jahr später gelten die Klauseln wieder
+    expect(contractAfterMove(c, 2, 3, true, w.season + 1)).toEqual({ ends: 'relegation' });
+    expect(contractAfterMove(c, 2, 1, true, w.season + 1)).toMatchObject({ ends: null, contract: { salary: Math.round(terms.salary * 1.2 / 500) * 500 } });
+    // Vor der Entscheidung unterschrieben: Der Abstieg löst die Klausel aus
+    const before = at(open);
+    expect(before.q.nextContract!.moveKnown).toBeUndefined();
+    expect(contractAfterMove(before.q.nextContract!, 1, 2, true, open.season)).toEqual({ ends: 'relegation' });
+    // Regionalliga ohne Spielbetrieb: Alle Verträge enden weiterhin
+    expect(contractAfterMove(c, 1, 4, false, w.season)).toEqual({ ends: 'regional' });
   });
 
   it('Plan zählt nach dem Abstieg nur, wer bleibt, mit gekürztem Gehalt', () => {
@@ -117,6 +139,10 @@ describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
       expect(c.plan!.season).toBe(w.season);
       expect(w.players.filter((p) => p.contract?.clubId === c.id && !p.youth).length).toBeGreaterThanOrEqual(23);
     }
+  });
+  it('Absteiger behalten, wen sie nach dem Abstieg verpflichtet haben, auch mit Abstiegsklausel (L58)', () => {
+    const kept = w.players.filter((p) => p.contract?.moveKnown === season && moves.some((m) => m.kind === 'down' && m.clubId === p.contract!.clubId));
+    expect(kept.length).toBeGreaterThan(0);
   });
   it('höchstens wenige Vereine liegen über ihrem Spielerbudget; Auf- und Absteiger nicht (Sponsoren schon nach der neuen Liga geplant)', () => {
     const share = (id: string) => w.players.reduce((t, p) => t + (p.contract?.clubId === id && !p.youth ? p.contract.salary : 0), 0) / w.clubs.find((c) => c.id === id)!.plan!.players;

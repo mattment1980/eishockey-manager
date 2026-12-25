@@ -38,7 +38,6 @@ export const segmentOf = (world: Pick<World, 'date'>, p: Player) => segKey(bandO
  * Marktpreis bei Stärke `q` (Anzeige) in einer Familie: lineare Interpolation zwischen den Bandmitten. null, wenn noch keine Preise.
  */
 export function priceAt(prices: Record<string, number>, q: number, fam: string): number | null {
-  if (!Object.keys(prices).length) return null;
   const half = SM.BAND / 2;
   const x = Math.min(SM.MAX + half, Math.max(SM.MIN + half, q));
   const b0 = bandOf(x - half);
