@@ -3,7 +3,7 @@
  */
 import type { Club, ClubProfile, Player, World } from '@ehm/schema';
 import { CALM, CALM_LOG, DAMPER } from '../config/calm.ts';
-import { clamp, clubOf, hash01, hasPatron, losingStreak, winStreak } from '../base/index.ts';
+import { clamp, clubOf, clubsKey, hash01, hasPatron, losingStreak, winStreak } from '../base/index.ts';
 import { cabinMood } from './cabin.ts';
 
 /** Umfeldfaktor eines Vereins: Wert des Vereinstyps plus fester Zufall aus der Kennung (zieht keine Zufallszahl, Weltaufbau bleibt gleich) */
@@ -48,8 +48,9 @@ function calmMemo(world: World): Map<string, number> {
   if (!a) calmCache.set(world.players, (a = new WeakMap()));
   let b = a.get(world.relations);
   if (!b) a.set(world.relations, (b = new WeakMap()));
-  let m = b.get(world.clubs);
-  if (!m) b.set(world.clubs, (m = new Map()));
+  const clubs = clubsKey(world);
+  let m = b.get(clubs);
+  if (!m) b.set(clubs, (m = new Map()));
   return m;
 }
 

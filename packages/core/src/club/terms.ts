@@ -2,7 +2,7 @@
 import { NO_PERKS } from '@ehm/schema';
 import type { Club, Player, Terms, World } from '@ehm/schema';
 import {
-  clubOf, compOf, contractedTo, group, hash01, isHuman, isImportDE, levelOfClub, marketAge, mondayOf, nextLeagueOf, overall, p12On, playerIndex, toDisplay,
+  clubOf, clubsKey, compOf, contractedTo, group, hash01, isHuman, isImportDE, levelOfClub, marketAge, mondayOf, nextLeagueOf, overall, p12On, playerIndex, toDisplay,
 } from '../base/index.ts';
 import { AGENTS } from '../config/agents.ts';
 import { AI_MONEY } from '../config/economy.ts';
@@ -16,8 +16,21 @@ import { troublemakers } from '../team/index.ts';
 import { reserveOf } from './rescue.ts';
 import { protectedTop } from './troubleRelease.ts';
 
-/** Abstiegsgefahr: ab `DANGER_FROM_MONTH` auf einem der letzten Plätze einer Liga mit Abstieg, bis die Saison entschieden ist */
+const dangerCache = new WeakMap<Club[], { comps: World['competitions']; leagues: World['leagues']; days: Map<string, boolean> }>();
+/** Abstiegsgefahr (`inDanger`), je Verein und Tag einmal gerechnet: Der Markt fragt sie für jeden Kandidaten ab */
 export function relegationDanger(world: World, clubId: string): boolean {
+  const clubs = clubsKey(world);
+  let c = dangerCache.get(clubs);
+  if (!c || c.comps !== world.competitions || c.leagues !== world.leagues) dangerCache.set(clubs, (c = { comps: world.competitions, leagues: world.leagues, days: new Map() }));
+  const key = `${world.season}:${world.date}:${clubId}`, hit = c.days.get(key);
+  if (hit !== undefined) return hit;
+  const v = inDanger(world, clubId);
+  c.days.set(key, v);
+  return v;
+}
+
+/** Abstiegsgefahr: ab `DANGER_FROM_MONTH` auf einem der letzten Plätze einer Liga mit Abstieg, bis die Saison entschieden ist */
+function inDanger(world: World, clubId: string): boolean {
   const comp = compOf(world, clubId);
   if (!comp || comp.finished || !world.leagues.some((l) => l.level > levelOfClub(world, clubId))) return false;
   const m = SALARY.DANGER_FROM_MONTH;

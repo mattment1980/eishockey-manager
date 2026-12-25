@@ -45,7 +45,7 @@ export {
 } from './u23.ts';
 export {
   clubOf, contractSquadOf, contractedTo, mergeTable, playClubId, playerIndex, playsFor, rosterOf, squadOf,
-  staffOfClub, updateClub, updatePlayer,
+  clubsKey, staffOfClub, updateClub, updatePlan, updatePlayer,
 } from './update.ts';
 export {
   ATHLETIC_ATTRS, amplified, athleticsGain, awayBelowMin, awayEdge, awayMin, cateringLevelOf, comfortImage, kioskAllows,

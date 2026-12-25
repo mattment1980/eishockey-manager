@@ -9,7 +9,7 @@ import type { ClubPlan, Player, World } from '@ehm/schema';
 import { UTILITY } from '../config/market.ts';
 import { LEAD } from '../config/lead.ts';
 import {
-  addNews, bookExpense, clubOf, contractCost, contractedTo, endsWithSeason, fmtK, isHuman, myNews, overall, playerIndex, probe, updateClub, updatePlayer,
+  addNews, bookExpense, clubOf, contractCost, contractedTo, endsWithSeason, fmtK, isHuman, myNews, overall, playerIndex, probe, updatePlan, updatePlayer,
 } from '../base/index.ts';
 import { marketNews } from '../market/index.ts';
 
@@ -62,7 +62,7 @@ export function settleSwaps(world: World): World {
         if (!r.error) severance = Math.max(0, severance - fee);
       } else swaps.push(s.in && !open.has(s.in) ? { ...s, in: null } : s);
     }
-    w = updateClub(w, c.id, (x) => ({ ...x, plan: { ...x.plan!, swaps, severance } }));
+    w = updatePlan(w, c.id, (pl) => ({ ...pl, swaps, severance }));
   }
   return w;
 }

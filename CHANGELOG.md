@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 25.12.2026 **K-22: Marktrunden schneller** (Matthias, reiner Umbau, Zweig `k22-ki`, nicht online): Speichert ein Verein in der Marktrunde nur seinen Plan (`updatePlan`), behalten Stärkerang, Ruhe und Abstiegsgefahr ihren Zwischenspeicher (`clubsKey`), statt für jeden der 54 Vereine neu gerechnet zu werden. Markttage 30–38 % kürzer (Endwelt S5-L1b: 3 Wochen November 19,6 → 12,2 s, 2 Wochen Februar 16,6 → 10,2 s, 3 Wochen Juli 26,3 → 18,4 s), Welt danach jeweils zeichengleich. Test `k22-tempo`; Fingerabdruck über ganze Saisons noch nicht gerechnet
 - 25.12.2026 **K-22: Entscheidungen nach dem Probelauf S5-L1** (Matthias, L59–L64, Zweig `k22-ki`, Spieländerung, nicht online, nicht simuliert). Einzelschritte auf der Endwelt von S5-L1:
   - Lücke im Plan vom Konto decken, Planziel nach wirklicher Stärke (L59): Pläne, die über einen Punkt unter dem wirklichen Kader liegen, 17 → 2 von 54
   - Mannschaftsprämie und Sommerlager im Finanzplan, in der Saisonkalkulation und im erwarteten Kontostand (L60)

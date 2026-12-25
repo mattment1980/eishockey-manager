@@ -5,7 +5,7 @@ import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
-import { compOfLeague, endsWithSeason, nextLeagueOf, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
+import { clubsKey, compOfLeague, endsWithSeason, nextLeagueOf, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
@@ -182,14 +182,19 @@ export function perceivedPerks(world: World, p: Player, perks: Perks): number {
 }
 
 const rankCache = new WeakMap<Club[], string[]>();
+/** Letzter Rang je Vereinsliste ohne Planänderungen, mit allem, wovon die bestmögliche Aufstellung sonst abhängt */
+const rankLast = new WeakMap<Club[], { of: unknown[]; rank: string[] }>();
 export function strengthRanking(world: World): string[] {
   let r = rankCache.get(world.clubs);
   if (!r) {
+    const key = clubsKey(world), last = rankLast.get(key), of = [world.players, world.staff, world.leagues, world.competitions, world.season, world.date];
+    if (last && last.of.every((x, i) => x === of[i])) { rankCache.set(world.clubs, last.rank); return last.rank; }
     const byId = new Map(world.players.map((x) => [x.id, x]));
     // P-09 E42: Rang aus der bestmöglichen Aufstellung (die eingestellte ist steuerbar)
     const str = new Map(world.clubs.filter((c) => c.matchplan).map((c) => [c.id, bestStrength(world, c.id, byId)]));
     r = world.clubs.filter((c) => c.matchplan).sort((a, b) => str.get(b.id)! - str.get(a.id)!).map((c) => c.id);
     rankCache.set(world.clubs, r);
+    rankLast.set(key, { of, rank: r });
   }
   return r;
 }

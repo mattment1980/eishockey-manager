@@ -13,7 +13,7 @@ import { SQUAD } from '../config/lead.ts';
 import { DECISION, SALARY } from '../config/market.ts';
 import { YOUNG } from '../config/young.ts';
 import {
-  addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, k22Market, levelOfClub, nextLeagueOf, nextSeasonContract, overall, playerIndex, probe, rulesOfFor, updateClub,
+  addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, k22Market, levelOfClub, nextLeagueOf, nextSeasonContract, overall, playerIndex, probe, rulesOfFor, updatePlan,
 } from '../base/index.ts';
 import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
 import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, leagueBest, marketSupply, markSwaps, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
@@ -152,7 +152,7 @@ export function finalBids(world: World, playerIds: string[]): World {
     const f = w.market.finals[pid];
     w = { ...w, market: { ...w.market, finals: { ...w.market.finals, [pid]: { ...f, bids: { ...f.bids, [clubId]: bid } } } } };
     // Wer beim Ersatzmann aussteigt, sucht für den Austausch sofort neu; sonst hielte er den Platz für frei und hätte am Ende beide (Prüfbericht 2 Fund 6)
-    if (!bid && club.plan.swaps.some((x) => x.in === pid)) w = updateClub(w, clubId, (c) => ({ ...c, plan: { ...c.plan!, swaps: c.plan!.swaps.map((x) => (x.in === pid ? { ...x, in: null } : x)) } }));
+    if (!bid && club.plan.swaps.some((x) => x.in === pid)) w = updatePlan(w, clubId, (pl) => ({ ...pl, swaps: pl.swaps.map((x) => (x.in === pid ? { ...x, in: null } : x)) }));
   }
   return w;
 }
@@ -260,11 +260,11 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
       continue;
     }
     w = res.world;
-    if (slot.out) w = updateClub(w, clubId, (c) => ({ ...c, plan: { ...c.plan!, swaps: c.plan!.swaps.map((x) => (x.out === slot.out ? { ...x, in: pick.p.id } : x)) } }));
+    if (slot.out) w = updatePlan(w, clubId, (pl) => ({ ...pl, swaps: pl.swaps.map((x) => (x.out === slot.out ? { ...x, in: pick.p.id } : x)) }));
     if (pick.p.contract && res.response.kind === 'interested' && isHuman(clubOf(w, pick.p.contract.clubId))) {
       w = { ...w, market: marketNews(w.market, { date: w.date, text: `${club.name} bietet für euren Spieler ${pick.p.firstName} ${pick.p.lastName}.`, kind: 'offer', mine: true, topic: 'market.bid' }) };
     }
   }
   const end = standing(w, clubOf(w, clubId)!, forSeason);
-  return updateClub(w, clubId, (c) => ({ ...c, plan: { ...c.plan!, slots: end.slots, spare: Math.round(end.left - slotCost(end.slots.filter((x) => !x.playerId), 'mid')) } }));
+  return updatePlan(w, clubId, (pl) => ({ ...pl, slots: end.slots, spare: Math.round(end.left - slotCost(end.slots.filter((x) => !x.playerId), 'mid')) }));
 }
