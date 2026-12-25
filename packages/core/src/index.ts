@@ -96,7 +96,7 @@ export {
   submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue,
 } from './market/index.ts';
 export { emptySlots, leagueStrengths, lineTargets, marketSupply, slotCost, strengthForGoal } from './lead/index.ts';
-export { nextLeagueWorld, replaceLeavers, signedFor } from './club/index.ts';
+export { bonusCost, forSuccess, nextLeagueWorld, replaceLeavers, signedFor } from './club/index.ts';
 export { openLeavers, starters } from './lead/index.ts';
 export { academySpend, academySteps, youthCeiling } from './club/index.ts';
 export { academyCostBuilt, saveOnAcademy } from './academy/index.ts';
@@ -131,7 +131,7 @@ export { placeOf } from './arena/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
-  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, coverGap, moneyPlan, roundChance,
+  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, coverGap, moneyPlan, roundChance, successRoom,
 } from './finance/index.ts';
 export {
   GOALS, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,

@@ -13,7 +13,7 @@ import { SQUAD } from '../config/lead.ts';
 import { DECISION, SALARY } from '../config/market.ts';
 import { YOUNG } from '../config/young.ts';
 import {
-  addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, k22Market, levelOfClub, nextLeagueOf, overall, playerIndex, probe, rulesOfFor, updateClub,
+  addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, k22Market, levelOfClub, nextLeagueOf, nextSeasonContract, overall, playerIndex, probe, rulesOfFor, updateClub,
 } from '../base/index.ts';
 import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
 import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, leagueBest, marketSupply, markSwaps, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
@@ -21,9 +21,10 @@ import { aiPerceived } from '../people/index.ts';
 import { payrollFor } from './restructuring.ts';
 import { type Alternative, type Supply, costElsewhere, maxBid } from './bid.ts';
 import { candidateValue } from './candidate.ts';
-import { signedFor } from './squadPlan.ts';
+import { bonusCost, signedFor } from './squadPlan.ts';
+import { successRoom } from '../finance/index.ts';
 import { endContractFee, feesOf } from './endContract.ts';
-import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
+import { forSuccess, offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
 
 type Committed = { p: Player; salary: number; long: boolean };
 const tierOf = (s: PlanSlot) => SP.TIER[s.line as PlanLine];
@@ -40,7 +41,7 @@ function standing(w: World, club: Club, forSeason: number) {
   const leaving = new Map(outs.map((s) => [s.out, s.in]));
   const have: Committed[] = [
     ...signed.filter((x) => !leaving.has(x.p.id)).map((x) => ({ ...x, long: (x.p.nextContract && forSeason > w.season ? x.p.nextContract : x.p.contract!).untilSeason > forSeason })),
-    ...offers.map((o) => ({ p: byId.get(o.playerId)!, salary: o.terms.salary, long: o.terms.years > 1 })),
+    ...offers.map((o) => ({ p: byId.get(o.playerId)!, salary: o.terms.salary + bonusCost(w, club.id, o.terms.bonus), long: o.terms.years > 1 })),
   ];
   // Sagt der umworbene Ersatz ab, bleibt der alte Spieler: das höhere der beiden Gehälter ist gebunden
   const spent = have.reduce((t, x) => t + x.salary, 0)
@@ -112,7 +113,8 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
     const w = now(), p = playerIndex(w).get(o.playerId)!, g = group(p.position), q = overall(p) / 10, imp = isImportDE(p);
     const room = Math.min(maxContract, o.terms.salary + s.left - s.openFrom);
     const bis = Math.max(slot.to, topPrice(w, Math.max(q, imp ? slot.q : 0), g, imp));
-    return Math.min(room, bis >= room ? room : Math.max(bis, valuer(s, slot, candidates(s, g), room).bid(p, aiPerceived(w, clubId, p))));
+    // Eine Final- oder Meisterprämie ist Teil des Preises (L62)
+    return Math.min(room, bis >= room ? room : Math.max(bis, valuer(s, slot, candidates(s, g), room).bid(p, aiPerceived(w, clubId, p))) - bonusCost(w, clubId, o.terms.bonus));
   };
   return { club, plan, gd, inSeason, rules, maxContract, capped, bidder, failed, candidates, valuer, ceiling };
 }
@@ -193,6 +195,14 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     else if (slot || !at.sure) { w = withdrawOffer(w, p.id, clubId); failed.add(p.id); }
   }
 
+  // Final- und Meisterprämien bieten Vereine, die um den Titel mitspielen, ihren Stars (Plätze des Gerüsts, stärkster zuerst; L62)
+  const stars = plan.goal === 'title' || plan.goal === 'semifinal' ? successRoom(w, club, plan.goal) : null;
+  /** Schon versprochen: im Finale fällig sind die Finalprämien, beim Titel beide */
+  const promised = (k: 'final' | 'title') => [
+    ...w.players.flatMap((p) => { const c = inSeason ? p.contract : nextSeasonContract(w, p); return c?.clubId === clubId && c.untilSeason >= forSeason ? [c.bonus] : []; }),
+    ...w.market.offers.filter((o) => o.clubId === clubId && o.status === 'open' && o.forSeason === forSeason).map((o) => o.terms.bonus),
+  ].reduce((t, b) => t + (b.final ?? 0) + (k === 'title' ? b.title ?? 0 : 0), 0);
+
   // 2. Offene Plätze füllen
   const tries = new Map<string, number>();
   for (let n = 0; n < SP.OFFERS_WEEK; n++) {
@@ -232,11 +242,16 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
       tries.set(slot.id, SP.TRIES);
       continue;
     }
-    const terms = startOf(w, clubId, forSeason, pick.p, pick.terms);
+    const swap = stars && tierOf(slot) === 1 ? forSuccess(w, clubId, pick.terms) : null;
+    // Prämie für den Erfolg (L62): solange sie aus dem bezahlt werden kann, was der Erfolg einbringt, und der Preis mit ihr noch in den Platz passt
+    const price = swap ? swap.salary - pick.terms.salary + bonusCost(w, clubId, swap.bonus) : 0;
+    const due = (k: 'final' | 'title') => (swap ? promised(k) + (swap.bonus.final ?? 0) + (k === 'title' ? swap.bonus.title ?? 0 : 0) : 0);
+    const fair = !!swap && due('final') <= stars!.final && due('title') <= stars!.title && pick.cost + price <= limitFor(pick.p, pick.seen);
+    const terms = startOf(w, clubId, forSeason, pick.p, fair ? swap! : pick.terms);
     let res = submitOffer(w, pick.p.id, clubId, terms);
     // Der Berater nennt, was fehlt: Passt das in den Platz, geht der Verein darauf ein
     const ask = res.response.demand;
-    if (ask !== undefined && ask > terms.salary && pick.cost + ask - terms.salary <= limitFor(pick.p, pick.seen)) res = submitOffer(res.world, pick.p.id, clubId, { ...terms, salary: ask, years: terms.years > 1 && ask > s.longLeft ? 1 : terms.years });
+    if (ask !== undefined && ask > terms.salary && pick.cost + (fair ? price : 0) + ask - terms.salary <= limitFor(pick.p, pick.seen)) res = submitOffer(res.world, pick.p.id, clubId, { ...terms, salary: ask, years: terms.years > 1 && ask > s.longLeft ? 1 : terms.years });
     const ok = res.response.kind === 'interested' || res.response.kind === 'accepted';
     probe({ kind: 'offer', club: clubId, option: contractedTo(pick.p, clubId) ? 'Verlängerung' : 'Neuzugang', chosen: ok, cost: pick.cost, reason: `Plan ${slot.line}: ${res.response.kind}`, ref: pick.p.id, slot: slot.id, data: { season: forSeason } });
     if (!ok) {

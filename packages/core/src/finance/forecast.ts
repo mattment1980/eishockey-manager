@@ -5,7 +5,7 @@ import { fixturesOfClub, leagueOfClub, levelOfClub } from '../base/index.ts';
 import { logeIncome } from '../arena/index.ts';
 import { pressMedia } from '../base/index.ts';
 import type { World, Club, News } from '@ehm/schema';
-import type { RoundChance } from '../effects/index.ts';
+import { type RoundChance, teamBonusCost } from '../effects/index.ts';
 import { monthKey, monthsBetween, nextMonth } from '../base/index.ts';
 import { perkCost } from '../base/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
@@ -158,6 +158,19 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   // P-09: Anteil freier Flächen (schlechter Fall im Stresstest) und Zahl der eingeplanten Playoff-Heimspiele
   const freeSlots = mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
   return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, youthFund, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn + youthFund, freeSlots, playoffHomes: poGames, sponsorUpside };
+}
+
+/**
+ * Was Finale und Titel über den Finanzplan hinaus einbringen (L62): weitere Playoff-Heimspiele und Sponsorenboni, abzüglich der Prämie für die ganze
+ * Mannschaft. So viel kann ein Verein seinen Stars für den Erfolg versprechen, ohne dass ihn der Erfolg Geld kostet.
+ */
+export function successRoom(world: World, club0: Club, goal: NonNullable<Club['seasonGoal']>): { final: number; title: number } {
+  const club = withStartPrices(world, club0), inc = expectedIncome(world, club, goal), ch = roundChance(world, club, goal);
+  const homes = inc.playoffHomes > 0 ? (inc.playoffs / inc.playoffHomes) * Math.max(0, CALC.PLAYOFFS.final - inc.playoffHomes) : 0;
+  const bonuses = dealPerSlot(club, world.season).flatMap((d) => d.bonuses), planned = teamBonusCost(club, goal, ch);
+  const room = (won: RoundChance) => Math.max(0, homes - (teamBonusCost(club, goal, won) - planned)
+    + bonuses.reduce((t, b) => t + (b.kind === 'playoffs' || b.kind === 'semifinal' || b.kind === 'title' ? b.amount * (won[b.kind] - ch[b.kind]) : 0), 0));
+  return { final: room({ playoffs: 1, semifinal: 1, final: 1, title: 0 }), title: room({ playoffs: 1, semifinal: 1, final: 1, title: 1 }) };
 }
 
 /**

@@ -11,7 +11,7 @@
 import type { Club, ClubPlan, World } from '@ehm/schema';
 import { CALC, COSTS, DEBT } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
-import { contractedTo, estimate, fixturesOfClub, perkCost, policyOf, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
+import { contractedTo, estimate, fixturesOfClub, isHuman, perkCost, policyOf, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, holderShare, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary } from '../people/index.ts';
@@ -60,7 +60,8 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
     if (!contractedTo(p, club.id)) continue;
     const b = p.contract.bonus;
     points += b.perPoint * CALC.PPG[posGroup(p.position)] * games;
-    success += successBonusValue(world, club.id, { playoffs: b.playoffs }, 1);
+    // Final- und Meisterprämien der KI zählen am Platz des Spielers (`signedFor`), beim Manager hier: Sein Budget entsteht ohne Platzplan
+    success += successBonusValue(world, club.id, isHuman(club) ? b : { playoffs: b.playoffs }, 1);
   }
   success += teamBonusCost(club, goal, roundChance(world, club, goal));
   const riskyIn = inc.playoffs - sure + inc.sponsorUpside;

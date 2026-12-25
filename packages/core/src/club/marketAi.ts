@@ -14,7 +14,7 @@ import type { News, Offer, Player, World } from '@ehm/schema';
 import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, nextDecision, sign, submitOffer, tendency, trails } from '../market/index.ts';
 import { closeFinal, firstJointRound, firstTalkUntil, openFinals, warnFinals } from '../market/index.ts';
-import { credibilityOf, marketSalary, offerUtility, reservation, successChance } from '../market/index.ts';
+import { credibilityOf, marketSalary, offerUtility, reservation } from '../market/index.ts';
 import { aiPerceived } from '../people/index.ts';
 import { DECISION, TARGET, PROMISE_MORALE } from '../config/market.ts';
 import { MORALE } from '../config/chemistry.ts';
@@ -29,10 +29,10 @@ import { mondayOf } from '../base/index.ts';
 import { leadMonth } from './leadEscalation.ts';
 import { candidateValue } from './candidate.ts';
 import { contractYears, groupRoom, inReach, longOut, payFactor, prePlanning, requestRoom, squadTarget } from '../lead/index.ts';
-import { FINE, SQUAD } from '../config/lead.ts';
+import { SQUAD } from '../config/lead.ts';
 import { loanSalaryShare } from '../base/index.ts';
 import { k22Market, k22Plan, k22Prices, probe } from '../base/index.ts';
-import { offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
+import { forSuccess, offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
 import { planPoints } from './clubPlan.ts';
 import { replaceLeavers } from './leavers.ts';
 import { spendLate } from './surplus.ts';
@@ -227,14 +227,7 @@ function aiRound(world: World): World {
         // P-09 F5 (O-30): mit Einmalgeld und Ziel ab Halbfinale einen Teil des Gehalts gegen eine Erfolgsprämie gleichen Werts für den Spieler
         // tauschen – erwartete Kosten für den Verein sind höher (÷ BONUS_RISK), das nimmt Einmalgeld aus dem Spiel
         if (club.lead!.oneOff > 0 && (club.seasonGoal === 'semifinal' || club.seasonGoal === 'title')) {
-          const ch = successChance(w, club.id);
-          const x = Math.round((terms.salary * FINE.BONUS_SHARE) / 500) * 500;
-          const useTitle = ch.title >= FINE.BONUS_TITLE_FROM;
-          const chance = useTitle ? ch.title : ch.final;
-          if (x > 0 && chance > 0) {
-            const amount = Math.round(x / (chance * FINE.BONUS_RISK) / 1000) * 1000;
-            terms = { ...terms, salary: terms.salary - x, bonus: { ...terms.bonus, ...(useTitle ? { title: amount } : { final: amount }) } };
-          }
+          terms = forSuccess(w, club.id, terms) ?? terms;
         }
         // Antrag und Ersatz in der Saison: nur Verträge bis Saisonende
         if (inSeason) terms = { ...terms, years: 1 };

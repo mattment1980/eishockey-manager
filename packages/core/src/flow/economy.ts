@@ -83,7 +83,8 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
   const path = balance < 0 ? Math.round(balance * (1 - DEBT.CARRY_SHARE)) : null;
   // P-09 F5: erwartete Final- und Meisterprämien gehören in den erwarteten Fall (die Playoff-Erlöse dazu stehen in `inc.total`);
   // Punkt- und Playoff-Prämien stehen hier wie bisher nicht
-  const successBonus = world.players.reduce((t, p) => t + (contractedTo(p, c.id) ? successBonusValue(world, c.id, { final: p.contract.bonus.final, title: p.contract.bonus.title }, 1) : 0), 0);
+  // K-22 L62: Bei der KI stecken sie schon im Spielerbudget (Preis des Platzes)
+  const successBonus = !isHuman(c) && k22Plan() ? 0 : world.players.reduce((t, p) => t + (contractedTo(p, c.id) ? successBonusValue(world, c.id, { final: p.contract.bonus.final, title: p.contract.bonus.title }, 1) : 0), 0);
   // K-22 L60: Mannschaftsprämie und Sommerlager wie im Finanzplan
   const extra = goal ? teamBonusCost(c, goal, roundChance(world, c, goal)) + plannedCampCost(c, goal) : 0;
   const planEnd = Math.round(balance + inc.total - budget - successBonus - extra);

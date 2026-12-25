@@ -7,10 +7,10 @@ import {
 import { AGENTS } from '../config/agents.ts';
 import { AI_MONEY } from '../config/economy.ts';
 import { TROUBLE_RELEASE } from '../config/board.ts';
-import { SQUAD } from '../config/lead.ts';
+import { FINE, SQUAD } from '../config/lead.ts';
 import { SALARY } from '../config/market.ts';
 import { placeOf } from '../arena/index.ts';
-import { expectedRole, homegrownDiscount, marketNews, marketSalary, strengthPayFactor, tendency, trails } from '../market/index.ts';
+import { expectedRole, homegrownDiscount, marketNews, marketSalary, strengthPayFactor, successChance, tendency, trails } from '../market/index.ts';
 import { type Guide, contractYears, wantsRelegationClause } from '../lead/index.ts';
 import { troublemakers } from '../team/index.ts';
 import { reserveOf } from './rescue.ts';
@@ -65,6 +65,18 @@ export function standardTerms(world: World, p: Player, club: Club, factor: numbe
     clauses: { exit: imp && toDisplay(overall(p)) >= 13, relegation: g ? wantsRelegationClause(club, g, survival) : club.profile === 'promoted', league: needsLeagueClause(world, p, club.id) ? nextLeagueOf(world, club.id).level : null, promotionRaise: 0, relegationCut: g && survives ? relegationCutOf(world, club, g) : 0 },
     promises: [],
   };
+}
+
+/**
+ * Final- oder Meisterprämie statt eines Teils des Gehalts (P-09 F5): gleicher Wert für den Spieler, der die unsichere Prämie nur mit `BONUS_RISK` zählt.
+ * Titel ab `BONUS_TITLE_FROM` Chance, sonst Finale; null = keine Chance oder Gehalt zu klein
+ */
+export function forSuccess(world: World, clubId: string, t: Terms): Terms | null {
+  const ch = successChance(world, clubId), title = ch.title >= FINE.BONUS_TITLE_FROM, chance = title ? ch.title : ch.final;
+  const x = Math.round((t.salary * FINE.BONUS_SHARE) / 500) * 500;
+  if (x <= 0 || chance <= 0) return null;
+  const amount = Math.round(x / (chance * FINE.BONUS_RISK) / 1000) * 1000;
+  return { ...t, salary: t.salary - x, bonus: { ...t.bonus, ...(title ? { title: amount } : { final: amount }) } };
 }
 
 /** Unruhestifter, deren Vertrag die KI nicht verlängert (die geschützten Besten ausgenommen) */
