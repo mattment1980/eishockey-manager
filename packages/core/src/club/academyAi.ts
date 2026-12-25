@@ -6,7 +6,7 @@ import { PROBE, Rng, boardCharacter, clubOf, k22Plan, nextLeagueOf, policyOf, pr
 import { YOUNG } from '../config/young.ts';
 import { academyAtStandard, academyCost, academyCostBuilt, academyDormant, helpersNeeded, nextBuild, orderBuild, reopenAcademy, trimAcademyToMin, youthTarget } from '../academy/index.ts';
 import { academyYield } from '../youth/index.ts';
-import { planGross } from './clubPlan.ts';
+import { planGap, planGross } from './clubPlan.ts';
 
 /** Jährliche Kosten, bis zu denen sich der Ausbau des Nachwuchses für den Verein lohnt: Kostenziel, mit Überschuss bis AI_SURPLUS_MAX davon */
 export const youthCeiling = (club: Club, surplus: boolean) => youthTarget(club) * (surplus ? A.AI_SURPLUS_MAX : 1);
@@ -62,7 +62,9 @@ export function aiAcademy(world: World, club: Club, season: number, rng: Rng): W
   const target = inv ? youthCeiling(c, plan!.spare >= 0) : youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
   // Was der Plan für den Nachwuchs hergibt: das Geld vom Mai, verrechnet mit dem, was seither frei ist oder fehlt (L54)
-  const money = plan ? (inv?.youth ?? 0) + Math.min(0, plan.spare) * planGross(plan) : 0;
+  const youth = inv?.youth ?? 0, money = plan ? youth + Math.min(0, plan.spare) * planGross(plan) : 0;
+  // Sparen muss er erst bei einer Lücke: wenn das Geld nicht einmal für die „von“-Werte reicht und der Verzicht auf den Ausbau sie nicht schließt
+  const short = plan ? planGap(plan) * planGross(plan) - youth : 0;
   const before = c;
   if (policyOf(c).youth === 'standard') {
     // Strategie „genau auf dem Mindeststandard“ (K-18, Simulationsumgebung): Minimum plus die Auflagen der Liga der kommenden Saison
@@ -70,9 +72,9 @@ export function aiAcademy(world: World, club: Club, season: number, rng: Rng): W
   } else if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
-  } else if (plan && money < -A.AI_CUT_FROM) {
+  } else if (plan && short > A.AI_CUT_FROM) {
     // Im Plan fehlt mehr, als der Verzicht auf den Ausbau bringt (L54): nur so viel sparen, wie fehlt, stilllegen statt streichen
-    c = saveOnAcademy(world, c.id, season, -money, nextLeagueOf(world, c.id).level);
+    c = saveOnAcademy(world, c.id, season, short, nextLeagueOf(world, c.id).level);
     const youthCut = cost - academyCost(c, season).total;
     if (youthCut > 0) c = { ...c, plan: { ...plan, youthCut: Math.round(youthCut) } };
   } else if (c.lead ? (c.lead.stage >= 2 && boardCharacter(c).patience <= 4) || (!plan && cost > target * A.AI_DOWN) : c.finances.balance < 0 || cost > target * A.AI_DOWN) {

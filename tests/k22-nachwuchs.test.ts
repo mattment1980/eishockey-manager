@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, Rng, academyCost, academyCostBuilt, academySpend, academySteps, aiAcademy, finishBuilds, planClub, saveOnAcademy, withAc, youthCeiling } from '@ehm/core';
+import { CONFIG, Rng, academyCost, academyCostBuilt, academySpend, academySteps, aiAcademy, finishBuilds, planClub, saveOnAcademy, slotCost, withAc, youthCeiling } from '@ehm/core';
 import { aiSeason } from './fixtures.ts';
 
 const base = aiSeason(), s = base.season + 1;
@@ -9,8 +9,10 @@ const put = (w: World, c: Club): World => ({ ...w, clubs: w.clubs.map((x) => (x.
 const id = base.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && !c.finances.frozen)!.id;
 /** Voll ausgebaute Akademie mit laufenden Raten */
 const full = (w: World): Club => withAc(club(w, id), { equipment: 'top', housing: 'smallBoarding', center: 2, rinks: 2, helpers: 10, builds: [], dormant: undefined, loans: [{ kind: 'rink', perYear: 200_000, untilSeason: s + 9 }] } as Partial<Club['academy']>);
-/** Plan mit so viel freiem Geld (minus = Lücke) */
-const spare = (c: Club, w: World, v: number, youth = 0): Club => ({ ...c, lead: { ...c.lead!, stage: 0 }, plan: { ...planClub(w, id, 2, s), spare: v, invest: { situation: 'build', money: 0, rest: 0, squad: 0, office: [], sport: false, youth, items: [] } } });
+/** Abstand der offenen Plätze zwischen Mitte und „von“ (Gehälter) */
+const range = (w: World): number => { const { slots } = planClub(w, id, 2, s); return slotCost(slots, 'mid') - slotCost(slots, 'from'); };
+/** Plan mit so viel freiem Geld (minus = Lücke: fehlt auch bei den „von“-Werten) */
+const spare = (c: Club, w: World, v: number, youth = 0): Club => ({ ...c, lead: { ...c.lead!, stage: 0 }, plan: { ...planClub(w, id, 2, s), spare: v < 0 ? v - range(w) : v, invest: { situation: 'build', money: 0, rest: 0, squad: 0, office: [], sport: false, youth, items: [] } } });
 const summer = (c: Club, w = base, season = s) => club(aiAcademy(put({ ...w, date: `${season}-08-01` }, c), c, season, new Rng('t')), id);
 
 describe('K-22 Nachwuchs: stilllegen statt streichen (L54)', () => {
@@ -18,6 +20,13 @@ describe('K-22 Nachwuchs: stilllegen statt streichen (L54)', () => {
     const c = full(base), w = put(base, c), before = academyCost(c, s).total;
     expect(academyCost(summer(spare(c, w, -20_000, 200_000)), s).total).toBeGreaterThanOrEqual(before);
     expect(academyCost(summer(spare(c, w, -200_000, 50_000)), s).total).toBeLessThan(before);
+  });
+  it('reicht das Geld für die „von“-Werte, wird nicht gekürzt, auch wenn es für die Mitte der Spannen fehlt (Prüfbericht 4, Fund 2)', () => {
+    const c = full(base), w = put(base, c), open = range(w);
+    expect(open).toBeGreaterThan(CONFIG.ACADEMY.AI_CUT_FROM);
+    const p = spare(c, w, 0), next = summer({ ...p, plan: { ...p.plan!, spare: -open } });
+    expect(next.academy).toMatchObject({ equipment: 'top', center: 2, housing: 'smallBoarding', rinks: 2, helpers: 10 });
+    expect(next.plan!.youthCut).toBeUndefined();
   });
   it('ohne Lücke bleibt alles, mit kleiner Lücke reicht die Ausrüstung, sonst eine Baustufe; Raten laufen weiter', () => {
     const c = full(base), w = put(base, c);

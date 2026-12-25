@@ -71,6 +71,9 @@ const realMarket = (phase: number): boolean => phase > 1 && k22Market();
 /** Gehalt → Kosten des Vereins (Nebenleistungen, Sozialabgaben), aus dem Verhältnis im Plan */
 export const planGross = (plan: ClubPlan): number => ((plan.frame - plan.money.staffCore - plan.money.staffExtra) / Math.max(1, plan.players)) * (1 + COSTS.SOCIAL);
 
+/** Lücke im Plan (Gehälter, > 0 = Geld fehlt): was selbst bei den „von“-Werten der offenen Plätze fehlt. `spare` misst dagegen bis zur Mitte, ein Minus dort ist normal (L54) */
+export const planGap = (plan: ClubPlan): number => slotCost(plan.slots, 'from') - slotCost(plan.slots, 'mid') - plan.spare;
+
 /** Kaderanteil, solange die Lage noch nicht bestimmt ist (Oktober): Lage des letzten Sommers, sonst nach dem Planziel */
 const squadShare = (c: Club, plan: ClubPlan): number => SURPLUS_SHARE[c.dynasty ? 'dynasty' : c.plan?.invest?.situation
   ?? (plan.goal === 'survival' ? 'survive' : plan.goal === 'title' || plan.goal === 'semifinal' ? 'winNow' : 'build')].SQUAD;
