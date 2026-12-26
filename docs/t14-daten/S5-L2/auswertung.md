@@ -1,0 +1,41 @@
+# S5-L2 – Auswertung (26.12.2026)
+
+**Lauf:** 8 Welten (2026–2033) × 12 Saisons, `k22-ki` 3025d530, dazu `k22-aus`; Laptop, 00:52–03:09, Code 0. Dauerprüfungen ohne Befund (beide Stände), Summenregeln 0 Verstöße. Ampeln: 334 grün, 66 gelb, 47 rot (Rest Info oder ohne Daten). Gegen S5-L2a (1 Welt × 10): 73 Zeilen besser, 34 schlechter; S5-L2a hat nur eine Welt, einzelne Wechsel können Zufall sein. Gegen Schicht 4 (Welten 2026–2029, 11 Saisons): 163 von 385 Zeilen verschoben, 40 mit schlechterer Ampel (`regression.md`).
+
+## Was gewirkt hat (S5-L2a → S5-L2)
+
+| Änderung | Kennzahl | vorher | jetzt | Ziel |
+|---|---|---|---|---|
+| Personal im Plan | Vereine über 10 % Abweichung, Liga 1 / 2 | 17,5 / 23,0 % | 1,5 / 3,7 % | ≤ 5 % |
+| Rücklage (neues Ziel) | Rücklage ÷ bezahlt, Liga 1 / 2 / 3 | 0,69 / 0,72 / 0,51 (alte Definition) | 0,94 / 1,01 / 0,80 | 0,8–1,2 |
+| Nachwuchs | Ausbau und Kürzung je Saison, Liga 1 / 2 | 1,3 / 2,9 | 0,2 / 1,1 | ≤ 1 |
+| Sponsoren vor dem Maiplan | Budget Mai ÷ September, Auf- und Absteiger | 0,76–0,82 (Median) | 0,94–0,97 | 0,7–1,1 |
+| Austausch, Rückkehr nach Aufhebung | Verstöße | – | 0 / 0 | 0 |
+| KI-Stile | Punkte je Spiel gegen die Erwartung aus der Kaderstärke, größte Abweichung | LWL +, Stretch − | Dump +0,05 (≈ 3 Punkte je Saison), Standard −0,04 | klein |
+| KI-Stile | Meister Liga 1: Rang nach Kaderstärke | ein Verein 7 Titel als Fünfter bis Neunter | 27 von 88 Titeln Rang 1, 56 von 88 Rang 1–3; 4–6 verschiedene Meister in 11 Saisons | 3–6 in 10 |
+| Dynastie (O-119) | Dynastien zugleich, Liga 1 | 0 | 0,39 | ≤ 1 |
+
+Sparstufen Liga 1 und 2 im Ziel (18 / 30 % und 2 / 3 %), Stärke-Drift in allen Ligen im Ziel, Siegchance +1 und +3 in allen Ligen im Ziel. Etat-Schere Liga 1 am Ende 3,3 (ohne K-22 4,1).
+
+## Schwerpunkte
+
+**1. Zu viele Tore in Liga 1.** Tore je Spiel 6,46 / 6,27 / 6,09 (Ziel 5,7–6,4), Spiele mit 10+ Toren 12,5 / 10,8 / 9,6 % (≤ 10), Scorer Liga 1: 17,5 Spieler mit 50+ Punkten (3–10). Sehr wahrscheinlich eine Nebenwirkung der neuen KI-Stile: Welt 2026, Saison 2–10, vorher 6,03 / 5,52 / 5,60, jetzt 6,36 / 5,94 / 6,05; auch `k22-aus` liegt jetzt bei 6,33 / 6,35 / 6,24. Im Labortest wurden nur Siegchancen gelesen, nicht die Tore. In Liga 2 und 3 hebt derselbe Anstieg das zu niedrige Niveau ins Ziel (Schwerpunkt 7 aus S5-L2a).
+
+**2. Liga 3 ist zu knapp bei Kasse.** Sparstufe ≥ 1 43,9 % (≤ 40), unter der Untergrenze 51 % (≤ 40), Verluste 58 % (≤ 50), Überschuss −0,7 %. Im Schnitt landen die Vereine 0,5 % vom Umsatz unter Plan: Spieltag −1,1 %, übrige Kosten −0,9 %, Spieler +1,9 %.
+
+**3. Absteiger in Liga 3.** 2,6 Zuteilungen je Verein (≤ 1), aber ungleich verteilt: 57 von 88 haben höchstens einen, 15 mehr als fünf (höchstens 18). Liga 2: 1,2; 6 von 88 mehr als fünf.
+
+**4. Sanierungsfall greift nie (O-120).** 115 Vereinssaisons enden mit mehr als 8 % vom Umsatz im Minus (Liga 1 / 2 / 3: 21 / 15 / 79), keine einzige Sanierung.
+
+**5. Spieler ab Stärke 9, die ein Jahr aussetzen und zurückkommen.** 66 je Saison (≤ 20), ohne K-22 14. Die beiden Änderungen vom 25.12. reichen nicht. S5-L2a wurde mit 56–116 ausgezählt.
+
+**6. Aufsteiger.** Sie halten die Klasse in Liga 1 zu 53 % (60–80), Liga 2 zu 72 % (80–95); ohne K-22 65 / 74 %, der Unterschied ist nicht gesichert. Dazu gewinnen die Top 4 in Liga 1 81 % gegen die Bottom 4 (≤ 80), die Schere der Etats wächst dort um 33 % (≤ 10; ohne K-22 73 %).
+
+**7. Kleinere Punkte.** Nachwuchs Liga 3 1,3 (≤ 1) · Sponsorenboni geplant ÷ gebucht 0,84 / 0,84 / 0,79 · Gerüst der nächsten Saison 78 / 82 / 74 % (≥ 85) · ausgefallene Stammspieler ersetzt 65 / 64 / 38 % (≥ 80, je rund 30 Fälle) · Abschlüsse ab Stärke 12 mit zwei Bietern 29 % (≥ 50) · 15 % mehr Budget bringen 0,25 / 0,22 / 0,15 Stärkepunkte (≥ 0,3) · Torhüter zu günstig 1,63 (≤ 1,5; O-116).
+
+**Schon länger offen, nicht durch K-22:** Auslastung 90 / 87 / 80 % (ohne K-22 90 / 86 / 80), Zuspitzen der Frische in Liga 2 und 3, Personalkosten-Anteil Liga 3.
+
+**Stimmung (O-117):** gegenüber `k22-aus` fast gleich (Moral 66 / 62 / 59, Fans 57 / 56 / 55). Mehr Vereine kippen: 1,1 / 1,4 / 2,0 je Liga und Saison statt 0,4 / 0,9 / 1,3.
+
+## Nicht geprüft
+Manager-Verein, Oberfläche, KI-Stile je Liga im Labor, Tore je Stil und Paarung, Ursache der Punkte 2, 3 und 5 im Einzelnen, `schicht3.md`-Zeilen ohne Ziel.
