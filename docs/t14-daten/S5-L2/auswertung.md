@@ -121,3 +121,8 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 
 - 15 % mehr Spielerbudget: +0,25 / +0,22 / +0,15 Stärke, +6,0 / +5,2 / +3,8 Punkte auf 52 Spiele (Gerade über alle Vereine, Saison 2–12). Korrelation Budget und Stärke 0,95 / 0,91 / 0,93; ein Stärkepunkt kostet etwa das Doppelte.
 - Das Ziel 0,3 (E2) hätte flachere Preise gebraucht und widerspricht der begrenzten Schere (E3) und „Top 4 gegen Bottom 4“ (81 %). Von Jahr zu Jahr im selben Verein 0,20 / 0,17 / 0,10. Kein gepaarter Lauf.
+
+**7e Ersatz für Abgänge in der Saison – entschieden (A-108), nichts zu bauen**
+
+- Gezählt werden 26 / 33 / 26 Fälle in 88 Saisons je Liga; 87 / 127 / 119 Abgänge liegen nach dem Wechselschluss, 13 / 23 / 36 bei Vereinen in einer Sparstufe, bei 17 / 20 / 19 passte niemand. Ersetzt 17 / 21 / 10, zu teuer 6 / 9 / 14, abgesagt 3 / 3 / 2.
+- Im gemeinsamen Lauf ansehen: Durch A-98 ist im Winter fast niemand mehr frei; „kein Passender“ und Ersatz bei langen Ausfällen (heute 17 / 10 / 9 %).
