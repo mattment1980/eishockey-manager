@@ -39,3 +39,11 @@ Sparstufen Liga 1 und 2 im Ziel (18 / 30 % und 2 / 3 %), Stärke-Drift in allen 
 
 ## Nicht geprüft
 Manager-Verein, Oberfläche, KI-Stile je Liga im Labor, Tore je Stil und Paarung, Ursache der Punkte 2, 3 und 5 im Einzelnen, `schicht3.md`-Zeilen ohne Ziel.
+
+## Bearbeitung (26.12.2026, Matthias)
+
+Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann Schwerpunkt 5, 4, 3, 2, 1, zum Schluss 6 (Aufsteiger halten die Klasse).
+
+- **L71 gebaut:** Aufsteiger nahmen 14 % (Liga 1) bzw. 11 % (Liga 2) weniger mit Zuschauern ein als geplant, 98 % bzw. 92 % von ihnen lagen unter Plan. Grund: Der Plan übernahm den Erfolg des Aufstiegsjahrs und rechnete über die volle Halle hinaus.
+- **Zu 6 geprüft und nicht gebaut:** Aufsteiger setzen alles oder die Hälfte des Geldes über der Reserve ein (64 bzw. 23 % endeten in Liga 1 im Minus, heute 8 %); Zweitligisten halten Plätze bis Mai offen (schwächt jede Saison rund vier Spitzenvereine, die nicht aufsteigen).
+- Offen: Sponsoreneinnahmen der Aufsteiger in Liga 1 rund 0,15 Mio. € unter Plan; B-50 Catering-Planung.
