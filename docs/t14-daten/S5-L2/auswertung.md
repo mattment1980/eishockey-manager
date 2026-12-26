@@ -95,3 +95,11 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - **Warum schwach:** vor allem Geld (Umsatz 7,3 gegen 15,6 Mio. €, Spielergeld 2,8 gegen 6,4 Mio. €, Halle 4.790 gegen 8.516 Plätze). Dazu sind im Mai schon 21 von 25 Plätzen vergeben; rund 230 T€ bleiben ungenutzt.
 - **Wer oben bleibt, holt auf:** Dieselben 15 Vereine in Liga 1, Jahr 1 → 6: Abstand zur Ligastärke −1,22 → −0,22, Umsatz 8,1 → 11,7 Mio. €, Endrang 11,5 → 9,8. Liga 2 (21 Vereine): −0,75 → +0,26, Endrang 9,6 → 5,2. Nach drei Jahren sind in Liga 1 noch 34 % dabei, in Liga 2 53 %. Die Hallen wachsen kaum (O-123).
 - **Vorschlag, noch nicht entschieden:** keine neue Regel; Ziel mindestens 50 % (Liga 1) und 70 % (Liga 2), dazu messen, ob Aufsteiger schlechter abschneiden als gleich starke Vereine.
+
+### Schwerpunkt 7 – übrige rote Werte (26.12., vorhandene Laufdaten; erst alle Punkte klären, dann gemeinsam bauen, dann ein Lauf)
+
+**7a Etat-Schere Liga 1 – entschieden (A-103, A-104), noch nicht gebaut**
+
+- Reichster ÷ ärmster Etat 2,8 (Saison 3) → 3,6 (Saison 12), +33 %. In 52 von 80 Saisons ist der Ärmste ein Neuling; ohne Neulinge, Saison 2–4 gegen 10–12, +12 %.
+- Einnahmen des Reichsten 22,6 → 28,7 Mio. €: Logen +1,3, Tickets +1,2, Sponsorenboni +1,1, Sponsoren +1,1, Catering +1,0. Auf dem Eis kommt es kaum an: Vorsprung auf das Mittelfeld 1,0 → 1,1 Punkte, Stuttgart 20 von 88 Titeln, Konto 19–28 % vom Umsatz.
+- Logen in Betreiberhallen kosten den Verein fast nichts: Der Betreiber bekommt künftig die Hälfte der Miete. Überschlag: Schere ohne Neulinge +9,5 %, Stuttgart in Saison 12 rund −0,6 Mio. €. Nicht geprüft: Bauverhalten danach; Logen in eigenen und städtischen Hallen (rechnen sich in etwa zwei Jahren).
