@@ -163,3 +163,14 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - 50+ Punkte: S5-L1b 14,2, S5-L2a 13,2, S5-L2 17,5 (Ziel 3–10); in S5-L2 kein Trend über die Saisons (Saison 1 17, Saison 12 15,8). Hängt nur teilweise an den Toren: bei 5,8 Toren noch rund 12.
 - Streuung der Stürmerstärke (ab 40 Spielen, 12 Saisons aus Welten von S5-L2a): Liga 1 / 2 / 3 1,68 / 1,20 / 0,89. Ein Stärkepunkt bringt in Liga 1 rund 6 Punkte je Saison und 1,8 Minuten Eiszeit. Eiszeit der Top 3 22,8 min (Ziel 20–22).
 - Probe Vereinstreue: 17,4 → 14,4 Spieler mit 50+ Punkten (eine Welt).
+
+**12 Verfallener Vorvertrag (O-112) – entschieden (A-113, Matthias 27.12.), noch nicht gebaut**
+
+- Sechs Sommer (drei Jahre, zwei Rechenstände): 18 bis 46 Spieler je Sommer. Von 206 haben Anfang September 46 einen Verein, 121 sind ohne, 39 nicht mehr im Spiel.
+- Ein laufender Vertrag, der durch den Abstieg endet, macht den Spieler schon heute ab Mai frei (`endsWithSeason`); beim Vorvertrag sperrt `availability` bis 1. August.
+
+**13 Abfindung in der Saison (Rest B-49) – entschieden (Matthias 27.12.):** Rest dieser Saison zum gekürzten, danach zum vollen Gehalt. 54 von 390 Spielern mit Gehaltsverzicht hatten einen Vertrag über die Saison hinaus.
+
+**14 Sanierungsfall (O-120) – entschieden (Matthias 27.12.): bleibt.** S5-L2: 98 Vereinssaisons unter −8 % vom Umsatz (71 in Liga 3), 44 von 67 mit bekanntem Folgejahr danach wieder darüber, vier Strecken über drei Saisons, keine länger.
+
+**Topscorer (O-83) – entschieden (Matthias 27.12.):** jetzt nichts bauen, nach dem gemeinsamen Lauf neu.
