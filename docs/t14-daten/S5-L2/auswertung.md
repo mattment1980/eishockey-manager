@@ -54,5 +54,5 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
   - Gehälter je Verein 2041: Liga 2 1.928 → 1.697 T€, Liga 3 615 → 670 T€; keine Spirale (Liga 2 bei festen Preisen konstant 1,00–1,02)
   - Stärke 2041: Liga 2 10,05 → 9,90, Liga 3 8,55 → 8,64; Zuteilungen 2039–2041 153 → 203, neu erzeugte Talente mit Vertrag 205 → 243
   - Im nächsten Lauf prüfen: Zuteilungen, Gehälter Liga 3, Stärke Liga 2, Vereine im Minus
-- **3 Zuteilungen – in Arbeit:** hängen am leeren Kader im Mai, nicht am Abstieg; 38 von 60 geprüften Zugeteilten hätten abgesagt; Notfall-Nachwuchs ist zu gut (Stärke 7,5–8,8 für 12 T€).
+- **3 Zuteilungen – in Arbeit:** hängen am leeren Kader im Mai, nicht am Abstieg; 38 von 60 geprüften Zugeteilten hätten abgesagt; Notfall-Nachwuchs ist zu gut (Stärke 7,5–8,8 für 12 T€). **Entschieden, noch nicht gebaut (A-99, Matthias):** Er richtet sich nach der eigenen Akademie – nicht 20 gleich starke Spieler, sondern zwei bis drei auf ihrem Spitzenniveau, danach fallend; keine Akademiemannschaft hat 20 Spitzenleute. Offen: Zuteilung nur für Spieler, die auch zusagen würden.
 - **4 Sanierungsfall – zurückgestellt** bis nach 3: Ein Auslöser über die Kreditlinie hätte fast keine Folgen, die nicht schon die Sparstufen haben. Danach 1, dann 6.
