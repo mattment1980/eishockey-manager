@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-26). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-109, O-124, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-110, O-124, T-17.
 
 ## Releases
 
@@ -254,6 +254,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-106** Labor: Ziel „Gerüst der nächsten Saison belegt am letzten Spieltag“ von mindestens 85 auf mindestens 70 % (alter Wert aus einer Testwelt; die Vereine warten bewusst auf fallende Forderungen) · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
   - **A-107** Labor: „15 % mehr Spielerbudget bringen so viel Stärke“ (Ziel 0,3) ersetzen durch „bringen so viele Punkte je Saison“ (auf 52 Spiele, Ziel mindestens 3); Stärke nur noch zeigen · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
   - **A-108** Labor: „Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt“ ohne Ziel zeigen (26 bis 33 Fälle je Liga in 88 Saisons) · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
+  - **A-109** Labor: Bieter ab Stärke 12 mit allen, die geboten haben (auch Ausgestiegene); Neuzugänge (Ziel mindestens 50 %) und Verlängerungen (ohne Ziel) getrennt · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
   - **B-49** Abfindung bei Aufhebung rechnet mit dem durch Gehaltsverzicht gekürzten Gehalt, obwohl sie die Saisons danach abgilt: Erst Verzicht, dann Aufhebung ist zu billig (auch für Manager) · S · B? ✓ — Gebaut mit Test auf k22-ki; offen: Auflösungen in der Saison (`pctLeft`, `releaseFee`) rechnen noch mit dem gekürzten Gehalt *(Claude)*
   - **B-50** Catering-Planung zählt Pre-Playoff- und Playdown-Heimspiele beim Ist mit, beim Vergleichswert nicht: Der Lernfaktor wird zu hoch (Testsaison Liga 2: 1,13 statt 1,02, im Mittel 29 T€ zu viel geplant) · S · B? — Matthias entscheidet *(Claude)*
   - **I-72** Platzplan des Vorstands im Kaderplaner zeigen: Zielstärke und Budget von/bis je Platz als Vorschlag für den Manager · B? — nach der KI-Überarbeitung einordnen *(Matthias)*
