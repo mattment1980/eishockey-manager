@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-26). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-99, O-123, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-100, O-123, T-17.
 
 ## Releases
 
@@ -243,6 +243,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-95** Tests nachbauen: zehn aus dem Test-Check (42 von 93 Eingriffen blind), dazu zwei vorhandene schärfen · M · A? ✓ — Zehn Tests und zwei Schärfungen gebaut, je mit Gegenprobe (k22-ki b2f11efb); übrige blinde Eingriffe bewusst offen *(Claude)*
   - **A-98** Vereinslose gehen früher: am Preisboden ab 1. September oder 1. Oktober statt ab November (`BASE_PRICE.LEAVE_MONTHS` [11, 12, 1] → [9, 10]) · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: zusammen mit den übrigen Lösungen aus S5-L2 bauen *(Claude)*
   - **O-99** Zu viel Mittelmaß und Preisverfall unten: Spieler der Stärke 9 und 10 je Welt 509 → 777 in zehn Jahren, Gehalt bei Stärke 10 von 60 auf 12,5 T€ (Mindestgehalt 12 T€). Ursachen: Bestand rutscht nach oben, Preisformel vergleicht Angebote eines Monats mit allen offenen Spielern, innerer Preis fällt unter das Mindestgehalt weiter · S? · A? — Preisformel entfällt mit Schritt 1 des Leitfadens (L2); Überschuss an Mittelmaß über Abgänge und Nachschub (L3, S1.4) *(Claude)*
+  - **A-99** Notfall-Nachwuchs am 1. August so stark wie die eigene Akademie: zwei bis drei Talente auf ihrem Spitzenniveau, danach fallend (heute überall um 7,8, egal welche Akademie; `fillRosters` und `shedToFrame` in `data/transition.ts`) · S · A? — Entschieden (Matthias 26.12.2026: „auf jeden Fall“), noch nicht gebaut. Offen: wie steil die Stärke fällt; Vorschlag mit Test an einem Sommer, dann mit A-98 zusammen bauen *(Claude)*
   - **B-49** Abfindung bei Aufhebung rechnet mit dem durch Gehaltsverzicht gekürzten Gehalt, obwohl sie die Saisons danach abgilt: Erst Verzicht, dann Aufhebung ist zu billig (auch für Manager) · S · B? ✓ — Gebaut mit Test auf k22-ki; offen: Auflösungen in der Saison (`pctLeft`, `releaseFee`) rechnen noch mit dem gekürzten Gehalt *(Claude)*
   - **B-50** Catering-Planung zählt Pre-Playoff- und Playdown-Heimspiele beim Ist mit, beim Vergleichswert nicht: Der Lernfaktor wird zu hoch (Testsaison Liga 2: 1,13 statt 1,02, im Mittel 29 T€ zu viel geplant) · S · B? — Matthias entscheidet *(Claude)*
   - **I-72** Platzplan des Vorstands im Kaderplaner zeigen: Zielstärke und Budget von/bis je Platz als Vorschlag für den Manager · B? — nach der KI-Überarbeitung einordnen *(Matthias)*
