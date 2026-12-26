@@ -41,7 +41,8 @@ export const planCatering = (club: Club) => club.stadium.planCatering ?? 1;
  * Vor dem Löschen der Spielberichte aufrufen.
  */
 export function learnPlanUplift(club: Club, expected?: number): Club {
-  const games = club.stadium.games.filter((g) => !g.playoffs);
+  // Nur die Hauptrunde, wie im Vergleichswert: Pre-Playoffs und Playdowns stehen in den Spielberichten dahinter (B-50)
+  const n = club.stadium.planGames, games = club.stadium.games.filter((g) => !g.playoffs).slice(0, n);
   if (!games.length || !(club.stadium.planDemand > 0)) return club;
   // Ticketerlös der Saison aus dem Monatsbuch (Tageskarten je Spiel + Dauerkarten im Sommer; Playoffs stehen getrennt)
   const season = club.finances.ledger.reduce((t, m) => t + Math.max(0, m.items.tickets ?? 0), 0);
@@ -49,10 +50,9 @@ export function learnPlanUplift(club: Club, expected?: number): Club {
   // O-30 (D): Catering ebenso – tatsächlicher Catering-Erlös der Hauptrunden-Heimspiele ÷ rechnerischer Erlös ohne Faktor
   const cat = games.reduce((t, g) => t + g.catering, 0);
   const planCatering = club.stadium.planCateringDemand > 0 && cat > 0 ? Math.round((cat / club.stadium.planCateringDemand) * 1000) / 1000 : club.stadium.planCatering ?? 1;
-  // Zähler statt Spielberichte: Dort stehen auch Pre-Playoffs und Playdowns
-  const n = Math.max(1, club.stadium.planGames), last = club.stadium.sportDemand / n, next = last + ((expected ?? last) - last) * ST.PLAN_SPORT_SHARE;
+  const last = club.stadium.sportDemand / n, next = last + ((expected ?? last) - last) * ST.PLAN_SPORT_SHARE;
   const planSport = Math.round(((1 + next) / (1 + last)) * 1000) / 1000;
-  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000, planCatering, planSport, planWant: club.stadium.planGames ? map((s) => Math.round((club.stadium.demandSum[s] / n) * 1000) / 1000) : club.stadium.planWant } };
+  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000, planCatering, planSport, planWant: map((s) => Math.round((club.stadium.demandSum[s] / n) * 1000) / 1000) } };
 }
 
 /** Wirkung des erwarteten Erfolgs auf die Zuschauer: Tabellenplatz, dazu die Form eines Vereins, der dort zuletzt landete (L71) */

@@ -8,6 +8,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - Prognose: Im Lernfaktor steckt der Erfolg der Vorsaison; geplant wird mit der Mitte zwischen ihm und dem erwarteten Tabellenplatz (`ST.PLAN_SPORT_SHARE` 0,5, `expectedSport`, `planSport`). Aufsteiger planten 11 bis 14 % zu viel, Absteiger zu wenig
   - Höchstens eine volle Halle: Der Lernfaktor zählt nur, soweit noch Plätze frei sind
   - Preise: Maßstab ist die erwartete Nachfrage der neuen Saison statt der Auslastung der Vorsaison; der Verein lernt sie je Bereich, auch aus Abgewiesenen (`planWant`). `PRICE_SEASON.RAISE_FROM` 0,95 → 1 (mehr Nachfrage als Plätze); Schritt und Grenzen gleich
+  - B-50 Catering-Planung: Der Lernfaktor zählt nur noch Hauptrundenspiele (vorher auch Pre-Playoffs und Playdowns; Testsaison Liga 2: 1,13 → 1,02)
   - `SCHEMA_VERSION` 45. Nachgerechnet an der Welt vom Mai 2037: Aufsteiger behalten ihr Spielergeld und ihre Stärke, Vereine ohne Ligawechsel im Mittel ±1 %
 - 26.12.2026 **K-22: Punkte aus S5-L2a** (Matthias, Zweig `k22-ki`, Spieländerung, nicht online; Ursachen und Zahlen: `docs/t14-daten/S5-L2a/ursachen.md`):
   - Personal: Der Finanzplan bezahlt offene Zusatzstellen, die der Saisonwechsel besetzt (`wantedStaff`, eine Liste für beide); mit Konto im Minus plant der Verein ohne sie (L69)
