@@ -6,23 +6,22 @@
  *  - die KI ersetzt nur Jugendspieler, die eine Lücke füllen; Talente, die sie bewusst übernommen hat (`youthClub`), behält sie
  */
 import type { Club, Player, World } from '@ehm/schema';
-import { AI_MONEY } from '../config/economy.ts';
 import { TALENT_EXIT, YOUTH_FILL } from '../config/k22.ts';
-import { addNews, clubOf, compOf, contractedTo, firstYearYouth, group, isHuman, k22Market, myNews, overall, playerIndex, probe, rosterOf, talentStars, updatePlayer } from '../base/index.ts';
+import { addNews, clubOf, compOf, contractedTo, firstYearYouth, group, isHuman, k22Market, myNews, overall, playerIndex, probe, contractSquadOf, talentStars, updatePlayer } from '../base/index.ts';
 import { refreshLineup } from '../market/index.ts';
-import { keepsMinimum } from './squadMinimum.ts';
+import { keepsMinimum, mayReleaseAuto } from './squadMinimum.ts';
 
 /** Jugendspieler eines KI-Vereins, die nur eine Lücke füllen: Ihr Platz ist für den Kaderplan offen, solange der Verein noch einkaufen darf */
 export function fillers(world: World, club: Club): Player[] {
   if (club.controller.type !== 'ai' || !k22Market()) return [];
   const comp = compOf(world, club.id);
   if (comp && (comp.finished || world.date > comp.transferDeadline)) return [];
-  return rosterOf(world, club.id).filter((p) => firstYearYouth(world, p) && !p.youthClub && !p.loan && !p.nextContract);
+  return contractSquadOf(world, club.id).filter((p) => firstYearYouth(world, p) && !p.youthClub && !p.loan && !p.nextContract);
 }
 
 /** Neuzugang dieser Saison, für den `youth` kostenlos gehen darf: der schwächste, der stärker ist */
 const replacementFor = (world: World, clubId: string, youth: Player): Player | undefined =>
-  rosterOf(world, clubId).filter((p) => p.contract!.frees && p.contract!.fromSeason === world.season && group(p.position) === group(youth.position) && overall(p) > overall(youth)).sort((a, b) => overall(a) - overall(b))[0];
+  contractSquadOf(world, clubId).filter((p) => p.contract!.frees && p.contract!.fromSeason === world.season && group(p.position) === group(youth.position) && overall(p) > overall(youth)).sort((a, b) => overall(a) - overall(b))[0];
 
 /** Bleibt ein ersetzter Jugendspieler am Markt? */
 const staysOnMarket = (p: Player): boolean => overall(p) / 10 >= YOUTH_FILL.STAY_FROM || talentStars(p.hidden.potential) >= TALENT_EXIT.KEEP_STARS;
@@ -51,8 +50,7 @@ export function settleYouth(world: World): World {
   const buyers = new Set(world.players.flatMap((p) => (p.contract?.frees ? [p.contract.clubId] : [])));
   for (const id of buyers) {
     for (const y of fillers(w, clubOf(w, id)!).sort((a, b) => overall(a) - overall(b))) {
-      const g = group(y.position);
-      if (rosterOf(w, id).filter((p) => group(p.position) === g).length > AI_MONEY.CUT_KEEP[g]) w = replaceYouth(w, id, y.id).world;
+      if (mayReleaseAuto(w, id, y)) w = replaceYouth(w, id, y.id).world;
     }
   }
   return w;

@@ -6,7 +6,7 @@
 import type { Club, Player, World } from '@ehm/schema';
 import {
   CONFIG, PROBE, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, finalPlaceOf, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
-  firstYearYouth, overall, patronGrant, placeOf, planStrength, playerIndex, posGroup, rosterOf, rulesOf, seasonAge, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
+  firstYearYouth, overall, patronGrant, placeOf, planStrength, playerIndex, contractSquadOf, posGroup, rulesOf, seasonAge, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
 } from '@ehm/core';
 
 const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
@@ -195,7 +195,7 @@ export function squadCollector(w0: World) {
     const fill = fillOf(world);
     (world.free ??= {}).sep = freeCount(w);
     for (const c of clubs(w)) {
-      const kids = rosterOf(w, c.id).filter((p) => firstYearYouth(w, p) && !p.youthClub).length;
+      const kids = contractSquadOf(w, c.id).filter((p) => firstYearYouth(w, p) && !p.youthClub).length;
       fill.sep += kids; if (kids > 5) fill.many++;
       const r = row(w.season, c.id), lv = levelOfClub(w, c.id), own = w.players.filter((p) => contractedTo(p, c.id) && !p.youth), sal = own.map((p) => p.contract!.salary).sort((a, b) => b - a);
       const g = { F: 0, D: 0, G: 0 };

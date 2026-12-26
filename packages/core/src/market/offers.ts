@@ -1,7 +1,7 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
 import { INPUT_MSG, PROBE, fitsSchema, probe } from '../base/index.ts';
 import { TermsSchema } from '@ehm/schema';
-import { playerIndex, clubOf, firstYearYouth, group, nextLeagueOf, rosterOf, squadOf, contractedTo } from '../base/index.ts';
+import { playerIndex, clubOf, firstYearYouth, group, contractSquadOf, nextLeagueOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, endsWithSeason, movesKey, nextSeasonContract, rulesOf, rulesOfFor } from '../base/index.ts';
@@ -313,7 +313,7 @@ export function sign(world: World, offer: Offer): World {
   const immediate = offer.forSeason === world.season;
   const fromClub = p.contract?.clubId;
   // Kommt ein Vereinsloser für einen Jugendspieler im ersten Vertragsjahr? Dann darf der Jugendspieler kostenlos gehen (`club/replaceYouth.ts`)
-  if (immediate && !fromClub && rosterOf(world, offer.clubId).some((x) => firstYearYouth(world, x) && group(x.position) === group(p.position) && overall(x) < overall(p))) contract.frees = true;
+  if (immediate && !fromClub && contractSquadOf(world, offer.clubId).some((x) => firstYearYouth(world, x) && group(x.position) === group(p.position) && overall(x) < overall(p))) contract.frees = true;
   if (PROBE.on) probeDeal(world, p, offer);
   // K-18 Stufe 2 (5a): Ausbildungsentschädigung beim ersten Wechsel weg vom Ausbildungsverein
   const due = feeDue(world, p, offer.clubId, offer.forSeason);
