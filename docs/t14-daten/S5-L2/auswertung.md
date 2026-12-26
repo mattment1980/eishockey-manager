@@ -144,3 +144,11 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 
 - Gemeldet 0,22 / 1,09 / 1,30 Fälle je Saison, davon 0,01 / 0,49 / 0,41 mit Ligawechsel. Der Ausbaugrad gilt je Liga (`FULL_REF` 1 / 0,6 / 0,35): dieselbe Akademie von Ludwigshafen 0,24 in Liga 1, 0,60 in Liga 2. Im Spiel richtig (Fördertopf je Liga), nur die Messung täuscht.
 - Ohne Ligawechsel 0,20 / 0,60 / 0,89, eher etwas zu niedrig, weil auch echter Ausbau im Wechseljahr wegfällt. Etwa die Hälfte ist „erst Kürzung, dann wieder öffnen“ und gewollt.
+
+**9 Vereinstreue (O-115) – entschieden (A-112, Matthias 27.12.), noch nicht gebaut**
+
+- **Probe** (Laptop, 1 Welt × 6 Saisons, Zweig `k22-treue-probe` 60569d0a; Zweijahresverträge + Bonus für eingespielte Reihen, gegen `k22-ki` f80d1765), Saison 4–6, Liga 1 / 2 / 3: Neuzugänge 11,4 / 13,5 / 15,1 → 9,8 / 11,0 / 12,9; auslaufende Verträge 76 / 76 / 71 → 58 / 55 / 58 %; Verlängerungen (Saison 3–6) 35 / 24 / 17 → 29 / 26 / 20 % der Auslaufenden, also kaum mehr Treue. Stärke, Preise, Vereine im Minus stabil. Auffällig: Geld ohne Verwendung Liga 1 4,6 → 5,9 % (≤ 5), Aussetzer ab Stärke 9 33 → 37 je Saison (≤ 20).
+- **Ursache:** Eigene Spieler sieht die KI genau, fremde mit Fehler (`aiPerceived`). Sie wählt aus Hunderten die scheinbar Besten und überschätzt sie um 0,34–0,43 Stärkepunkte; nur 1–6 % der ersten Gebote gehen an eigene Spieler.
+- **Lösung:** gesehen = wahr × (1 + (u − Vorsicht) × Streuung). Die Streuung folgt wie bisher dem besten Scout oder Sportdirektor. Vorsicht nach `stance(club).risk`: 0,2 / 0,37 / 0,5. Die 0,37 ist aus der gemessenen Überschätzung abgeleitet, 0,2 und 0,5 sind gesetzt.
+- **Durchgerechnet** (erste Runde im November, drei Jahre, Welt von vor A-98 bis A-102): Gebote an eigene Spieler risikofreudig / normal / vorsichtig 1 / 2 / 5 → 13 / 25 / 32 %; umworbene Fremde im Schnitt 0,26 zu hoch / 0,06 zu hoch / 0,13 zu niedrig gesehen.
+- **Im gemeinsamen Lauf prüfen:** Neuzugänge, Verlängerungen, Jahre im Verein, Treuerabatt, Preise, freie Spieler, Geld ohne Verwendung, Geld und Tabellenplatz der risikofreudigen Vereine, Absteiger.
