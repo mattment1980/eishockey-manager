@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-26). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-103, O-123, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-103, O-124, T-17.
 
 ## Releases
 
@@ -219,6 +219,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-104** Auf- und Absteiger planen im Mai die Punktprämien mit 0 Spielen (neue Liga noch ohne Spielplan); am 1. August stimmt es · S? · C? — Spielzahl aus dem Ligaformat statt aus dem Spielplan nehmen *(Claude)*
   - **O-105** Weniger Geld kann ein höheres Saisonziel ergeben, weil das Konto vom Wunschziel abwärts hilft (L59; 1 von 54 Vereinen) · S? · C? — In S5-L2 Häufigkeit ansehen, dann entscheiden *(Claude)*
   - **O-106** Jeden Sommer hören 125 bis 145 Talente ohne Vertrag auf, zugleich entstehen rund 130 neue Spieler als Nachschub · S? · C? — In Schicht 7 (Nachwuchs) behandeln *(Claude)*
+  - **O-123** Aufsteiger in Liga 1 bauen ihre Halle kaum aus, obwohl sie zu 96–99 % voll ist: 15 Vereine mit mindestens sechs Saisons, 4.851 → 4.981 Plätze (Liga-Schnitt rund 8.500) · ? · C? — Klären, ob Geld, Platz oder die Bauentscheidung der KI bremst (`club/venueAi.ts`) *(Claude)*
 
 - **T-15** Vergleich der Wirtschaft mit und ohne P-23 (Schalter P23.ON): Kontostände, Gehaltsrahmen, Nutzung des Rahmens und Ergebnis je Liga über viele Saisons · S? · A? — T-14 Schicht 6 (docs/t14-testkonzept.md) · bisher: Teil von T-14 Schicht 6/7 (Wunsch Matthias 16.12.2026): gleiche Welten einmal mit P23.ON und einmal ohne rechnen (Variante über die Stellschraube P23.ON), Unterschied in der Wirtschaft ausweisen; danach Schalter abbauen (A-56) *(Claude)*
 

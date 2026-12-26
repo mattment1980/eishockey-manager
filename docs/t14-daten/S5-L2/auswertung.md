@@ -88,3 +88,10 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - **Ursache:** Die neue Mischung der KI-Stile (O-114) hat zwei schnelle, aber keinen langsamen Stil mehr. Tempo verschiebt die Tore je Spiel um etwa ±0,35 je Verein und lässt die Siegchance fast gleich (`L2d/phase4-t14k`). In Welten mit der alten Mischung fallen in Liga 1 6,09 Tore. Kaderstärke ist nicht der Grund (Tore steigen, Stärke sinkt leicht).
 - **Labortest (24 Paarungen × 3.000 Spiele, Liga 1, neutral, `phase4-lang.jsonl.gz`), 1-3-1 und Left-Wing-Lock langsam (Variante B):** Tore 6,27 → 6,03, Spiele mit 10+ Toren 9,9 → 8,5 %. Siegchance im Mittel gegen die anderen Stile: Dump and Chase 52,1 → 53,9 (über der Grenze ±3), 1-3-1 49,2 → 47,0, LWL 51,3 → 50,1, 2-1-2 48,3 → 51,1, Standard 48,9 → 48,2, Stretch 50,3 → 49,8. Dump gegen 1-3-1 57,7 → 63,1.
 - **Nur Left-Wing-Lock langsam** (aus denselben Paarungen gerechnet, die Paarung LWL gegen 1-3-1 gemittelt): alle Stile innerhalb ±3, Tore etwa −0,11. **Entschieden, noch nicht gebaut (A-102, Matthias 26.12.).**
+
+### Schwerpunkt 6 – Aufsteiger halten die Klasse (26.12., vorhandene Laufdaten)
+
+- **Kein eigener Nachteil:** Mit dem schwächsten Kader der Liga 1 halten 45 % der Aufsteiger und 48 % der anderen Vereine die Klasse (Liga 2: 62 / 72 %, nicht gesichert). 67 von 88 Aufsteigern haben in Liga 1 den schwächsten Kader.
+- **Warum schwach:** vor allem Geld (Umsatz 7,3 gegen 15,6 Mio. €, Spielergeld 2,8 gegen 6,4 Mio. €, Halle 4.790 gegen 8.516 Plätze). Dazu sind im Mai schon 21 von 25 Plätzen vergeben; rund 230 T€ bleiben ungenutzt.
+- **Wer oben bleibt, holt auf:** Dieselben 15 Vereine in Liga 1, Jahr 1 → 6: Abstand zur Ligastärke −1,22 → −0,22, Umsatz 8,1 → 11,7 Mio. €, Endrang 11,5 → 9,8. Liga 2 (21 Vereine): −0,75 → +0,26, Endrang 9,6 → 5,2. Nach drei Jahren sind in Liga 1 noch 34 % dabei, in Liga 2 53 %. Die Hallen wachsen kaum (O-123).
+- **Vorschlag, noch nicht entschieden:** keine neue Regel; Ziel mindestens 50 % (Liga 1) und 70 % (Liga 2), dazu messen, ob Aufsteiger schlechter abschneiden als gleich starke Vereine.
