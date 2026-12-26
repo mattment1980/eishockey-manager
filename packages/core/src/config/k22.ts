@@ -144,3 +144,15 @@ export const SLOT_PLAN = {
   /** Reicht das Geld auch für den Klassenerhalt nicht, plant der Verein schrittweise schwächer (Schritt, tiefster Abschlag) */
   WEAKER_STEP: 0.25, WEAKER_MAX: 4,
 };
+
+/** PROBE Vereinstreue (O-115), nicht entschieden: eingespielte eigene Spieler zählen mehr, dazu öfter zwei Jahre Vertrag */
+export const LOYAL = {
+  ON: false,
+  /**
+   * Stärkepunkte (0–200) je Punkt Reihenchemie, die beim Abgang verloren ginge: Chemie der ganzen Mannschaft +25 ≈ +0,25 Stärke (Schicht 3), ein Spieler
+   * trägt zwei von drei Paaren einer von vier Reihen, der Vorsprung hält im Schnitt knapp die halbe Saison
+   */
+  SETTLED: 0.1,
+  /** Anteil Zweijahresverträge, wo Alter oder Vorsicht dagegen sprechen; ab OLD_FROM bis OLD_UNTIL gilt er auch bei mittlerer Absicherung */
+  TWO_SHARE: 0.5, OLD_FROM: 31, OLD_UNTIL: 33,
+};

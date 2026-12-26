@@ -23,6 +23,7 @@ import { type Alternative, type Supply, costElsewhere, maxBid } from './bid.ts';
 import { candidateValue } from './candidate.ts';
 import { bonusCost, signedFor } from './squadPlan.ts';
 import { fillers } from './replaceYouth.ts';
+import { settledValue } from './settled.ts';
 import { successRoom } from '../finance/index.ts';
 import { endContractFee, feesOf } from './endContract.ts';
 import { forSuccess, offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
@@ -128,7 +129,7 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
   /** Höchstbetrag (Gehalt und anteilige Ablöse) für einen Spieler auf einem offenen Platz: das „bis“ des Platzes oder mehr, wenn er so viel mehr bringt */
   const limitFor = (slot: PlanSlot, room: number, value: ReturnType<typeof valuer>) => (p: Player, seen: number): number => {
     const bis = isImportDE(p) ? Math.max(slot.to, topPrice(now(), slot.q, slotGroup(slot.line), true)) : slot.to;
-    return Math.min(room, bis >= room ? bis : Math.max(bis, value.bid(p, seen)));
+    return Math.min(room, bis >= room ? bis : Math.max(bis, value.bid(p, seen + settledValue(now(), clubId, p))));
   };
   /** Höchstgebot für ein laufendes Angebot auf seinen Platz (L47): mindestens das „bis“ des Platzes, höchstens das Geld, das dafür frei ist */
   const ceiling = (o: Offer, s: Stand, slot: PlanSlot): number => {
@@ -136,7 +137,7 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
     const room = Math.min(maxContract, o.terms.salary + s.left - s.openFrom);
     const bis = Math.max(slot.to, topPrice(w, Math.max(q, imp ? slot.q : 0), g, imp));
     // Eine Final- oder Meisterprämie ist Teil des Preises (L62)
-    return Math.min(room, bis >= room ? room : Math.max(bis, valuer(s, slot, candidates(s, g), room).bid(p, aiPerceived(w, clubId, p))) - bonusCost(w, clubId, o.terms.bonus));
+    return Math.min(room, bis >= room ? room : Math.max(bis, valuer(s, slot, candidates(s, g), room).bid(p, aiPerceived(w, clubId, p) + settledValue(w, clubId, p))) - bonusCost(w, clubId, o.terms.bonus));
   };
   return { club, plan, gd, inSeason, rules, maxContract, capped, bidder, failed, candidates, valuer, limitFor, ceiling };
 }
@@ -291,7 +292,7 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const fitting = cands.filter((x) => x.seen / 10 >= least - SP.RANGE && x.seen >= old);
     const list = fitting.length || slot.out || (plan.phase < 3 && !(late && count(g) < AI_MONEY.CUT_KEEP[g])) ? fitting : cands;
     // Bringt Geld anderswo keine Stärke mehr, zählt nur der Spieler, nicht sein Preis (L47)
-    const pick = list.map((x) => ({ ...x, value: candidateValue(w, clubId, x.p, x.seen, gd.horizon, value.idle ? 0 : x.terms.salary + (x.cost - x.terms.salary) * Math.max(1, x.terms.years) / YOUNG.FEE_SPREAD_YEARS, Math.max(0, s.left - s.openFrom) / Math.max(1, plan.players))
+    const pick = list.map((x) => ({ ...x, value: settledValue(w, clubId, x.p) + candidateValue(w, clubId, x.p, x.seen, gd.horizon, value.idle ? 0 : x.terms.salary + (x.cost - x.terms.salary) * Math.max(1, x.terms.years) / YOUNG.FEE_SPREAD_YEARS, Math.max(0, s.left - s.openFrom) / Math.max(1, plan.players))
       + (rules.young && yValue > 0 && fillsNeed(x.p, need, forSeason, nation) ? yValue * countingShare(x.p, inSeason ? 1 : years(x.p), forSeason, nation, rules.young) : 0) }))
       .sort((a, b) => b.value - a.value)[0];
     if (!pick) {

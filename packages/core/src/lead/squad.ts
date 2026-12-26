@@ -16,6 +16,7 @@ import { planningStart } from '../market/index.ts';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, k22Market, k22Plan, playerIndex, updateClub } from '../base/index.ts';
+import { LOYAL } from '../config/k22.ts';
 import { stance } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import { DYNASTY } from '../config/k22.ts';
@@ -105,6 +106,14 @@ export const groupRoom = (g: 'F' | 'D' | 'G', have: number) => Math.max(0, AI_MO
 export function contractYears(world: World, p: Player, clubId: string, g: Guide): number {
   const age = marketAge(p.birthDate, world.date);
   const coin = hash01(`jahre:${p.id}:${clubId}`);
+  if (LOYAL.ON) {
+    const some = coin < LOYAL.TWO_SHARE ? 2 : 1;
+    if (age > LOYAL.OLD_UNTIL) return 1;
+    if (age >= LOYAL.OLD_FROM) return g.hedge === 0 ? 2 : g.hedge === 1 ? some : 1;
+    if (g.hedge === 2) return age <= 23 && g.horizon === 2 ? 2 : some;
+    if (age <= 23 && g.horizon === 2) return g.hedge === 0 ? 3 : 2;
+    return g.horizon === 0 ? some : 2;
+  }
   if (g.hedge === 2) return age <= 23 && g.horizon === 2 ? 2 : 1;
   if (age >= 31) return 1;
   if (g.horizon === 2 && age <= 23) return g.hedge === 0 ? 3 : 2;

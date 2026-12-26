@@ -47,6 +47,10 @@ export const VARIANTEN: Record<string, Variante> = {
       'Startpreise stehen schon vor der ersten Planung der Startwelt',
     ],
   },
+  'treue': {
+    text: 'PROBE O-115: KI rechnet die Reihenchemie eigener Spieler mit ein und gibt öfter zwei Jahre Vertrag',
+    params: { 'LOYAL.ON': true },
+  },
   // T-14 Schicht 3 (Abdeckungsliste Abschnitt E, M3c–M3e)
   'zustand-0': {
     text: 'A28: Wirkung des Zustands im Spiel 0 – Bereitschaft (Moral, Fitness), Form, Torhüter-Tagesform aus dem Zustand und Chemie der Reihen ohne Wirkung; Tank, Spielmoral und Eingespieltheit bleiben',
