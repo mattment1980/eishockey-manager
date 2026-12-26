@@ -116,3 +116,8 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - 78 / 82 / 74 % der elf Gerüstplätze der nächsten Saison sind belegt. Bei 109 von 117 Vereinen mit Lücken (eine Welt, drei Sommer) reicht das Geld für das Gerüst; sie warten auf fallende Forderungen.
 - Folge klein: Liga 1 mit 0–1 / 2–4 / 5+ Lücken im September −0,08 / −0,19 / −0,24 unter Planstärke, Ziel erreicht 65 / 51 / 55 %. Nur Zusammenhang, keine Ursache geprüft.
 - Eigentlicher Hebel: 18 von 25 Verträgen enden nach der Saison (O-115 Vereinstreue). Kommt ans Ende dieser Liste, Matthias entscheidet dann, ob vor dem Lauf.
+
+**7d Budget und Stärke – entschieden (A-107), nichts zu bauen**
+
+- 15 % mehr Spielerbudget: +0,25 / +0,22 / +0,15 Stärke, +6,0 / +5,2 / +3,8 Punkte auf 52 Spiele (Gerade über alle Vereine, Saison 2–12). Korrelation Budget und Stärke 0,95 / 0,91 / 0,93; ein Stärkepunkt kostet etwa das Doppelte.
+- Das Ziel 0,3 (E2) hätte flachere Preise gebraucht und widerspricht der begrenzten Schere (E3) und „Top 4 gegen Bottom 4“ (81 %). Von Jahr zu Jahr im selben Verein 0,20 / 0,17 / 0,10. Kein gepaarter Lauf.
