@@ -1,8 +1,8 @@
 # Backlog – Übersicht
 
-> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-25). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
+> **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-26). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-50, A-98, O-121, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-50, A-98, O-123, T-17.
 
 ## Releases
 
@@ -160,6 +160,8 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-98** Finanzielle Spreizung Liga 1 steiler als die DEL und verstärkt sich zum Kader hin: Etat höchster/niedrigster 3,2–3,5 : 1 → Gehaltsrahmen ≈ 4,3 : 1 → Kadersumme ≈ 5,2 : 1 (Startwelt, drei Welten); DEL-Schätzung 2013/14 ≈ 2,5 : 1. Niveau passt (Etat-Median ≈ 12 Mio. wie DEL Ø 12,3 Mio.; Liga 2 ≈ 4,5 Mio. wie DEL2 Ø ≈ 4,1 Mio.). Ärmster Verein Liga 1 immer Tübingen · M? · A? — T-14 Schicht 4 (Spreizung der Startwelt): Zeile in die Abdeckungsliste (Band Etat-Verhältnis Liga 1 etwa 2–3 : 1, mit Matthias festlegen); zusammen mit O-83 und O-60 ansehen; Verlauf über die Saisons in Schicht 5/6 (Matthias 22.12.2026: „finanzielle Spreizung sollten wir uns anschauen“) *(Claude)*
   - **O-114** Taktik entscheidet zu viel: gegen die Erwartung aus der Stärke gewinnt Left Wing Lock mit Swarm +6,7 Punkte, 1-2-2 mit Stretch Pass −8,1; Garmisch wird so in 7 von 10 Saisons Meister · M? · A? — Neue Mischung der KI-Stile auf k22-ki eingebaut, Labortest bestanden (ursachen.md); Wirkung über Saisons in S5-L2 prüfen *(Claude)*
   - **O-115** Kaum Vereinstreue: 66 % der Spieler sind im ersten Jahr beim Verein, 78 % der Verträge über ein Jahr, 10–23 % der Auslaufenden bleiben · M? · A? — In Schicht 5 nach dem KI-Umbau (Matthias 25.12.2026) *(Claude)*
+  - **O-121** Neue KI-Spielstile heben die Tore je Spiel um rund 0,3 bis 0,45: Liga 2 und 3 im Ziel, Liga 1 mit 6,46 darüber, zu viele 10+-Spiele und Topscorer · S? · A? — Matthias entscheidet *(Claude)*
+  - **O-122** Liga 3 zu knapp bei Kasse: 44 % der Vereinsmonate in Sparstufe 1, 51 % der Vereine unter der Untergrenze, 58 % mit Verlust · M? · A? — Matthias entscheidet *(Claude)*
   - **O-42** Engine: Spiele mit 10+ Toren zu häufig (Liga 1 9,4 %, Liga 3 10,4 %), Verlängerungen knapp unter Ziel, Liga 3 zu viele klare Siege (T-10 C1) · S · B — T-14 Schicht 2 (docs/t14-testkonzept.md) · bisher: Stand nach P-22 T-9: Verlängerungen 20,2 % in check:params (im Ziel), im Welt-Lauf 17–18 % (schon ohne P-22 unter Ziel); 10+ Tore Liga 1 12,3 % (ohne P-22 10,4 %); weiter in der Engine-Vollprüfung (P-22 Test 13.12.2026) *(Claude)*
   - **A-46** Förderspieler: Statistik bei beiden Vereinen zählen (Matthias 24.12.2026, E11 Variante A). Spielerprofil und Kaderliste zeigen Stammverein und Partner in getrennten Zeilen, das Saisongespräch (talkStats) rechnet mit allen Spielen. Eiszeit und Saisonnote berücksichtigen den Partner schon (loanStats.ts), Auszeichnungen bleiben je Liga · S · B — nach dem ersten Lauf von Schicht 5 bauen, zusammen mit A-88 *(Claude)*
   - **A-49** Trainerteam und Zustand: Aufstellung nach Trainerqualität wirkt heute praktisch nicht (Verlust ≤ 0,005 Stärkepunkte); spürbar nur über Schonen und Rotieren müder Spieler · S · B ▶ — T-14 Schicht 3 (docs/t14-testkonzept.md) · bisher: im Konzept P-25 aufgenommen (F4, F7: Schonen, Rotation, Trainerqualität), im Bau mit P-25 · bisher: in der Konzeptrunde P-25 Fitness und Belastung mitdenken (P-22 Test 13.12.2026) *(Claude)*

@@ -15,7 +15,7 @@
 | KI-Stile | Meister Liga 1: Rang nach Kaderstärke | ein Verein 7 Titel als Fünfter bis Neunter | 27 von 88 Titeln Rang 1, 56 von 88 Rang 1–3; 4–6 verschiedene Meister in 11 Saisons | 3–6 in 10 |
 | Dynastie (O-119) | Dynastien zugleich, Liga 1 | 0 | 0,39 | ≤ 1 |
 
-Sparstufen Liga 1 und 2 im Ziel (18 / 30 % und 2 / 3 %), Stärke-Drift in allen Ligen im Ziel, Siegchance +1 und +3 in allen Ligen im Ziel. Etat-Schere Liga 1 am Ende 3,3 (ohne K-22 4,1).
+Sparstufen Liga 1 und 2 im Ziel (18 / 30 % und 2 / 3 %), Stärke-Drift in allen Ligen im Ziel, Siegchance +1 und +3 in allen Ligen im Ziel. Etat-Schere Liga 1 im Schnitt 3,3 (ohne K-22 4,1).
 
 ## Schwerpunkte
 
