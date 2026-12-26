@@ -139,3 +139,8 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - Ursache: `SLOT_PLAN.OFFSET.G1` ist fest, die KI fragt bei fallendem Preis nicht mehr nach. Torhüter ohne Angebot sind nicht der Grund (Preis fällt auch bei 0 %).
 - Ausnutzen lohnt wenig: Torhüter 1 Punkt stärker, Feldspieler rund 0,1 schwächer, gleiche Mannschaftsstärke: Kader 1,9 / 2,7 / 0,3 % billiger (Planrechnung, Oktober 2040).
 - Höhere Startpreise (E8) ändern nur den Ausgangspunkt, nicht den Trend. O-116 geschlossen: höchstens 1 von 14 Erstligisten je Jahr mit deutlich zu schwachem Stammtorhüter (eine Welt, vier Jahre).
+
+**7h Nachwuchs, Ausbau und Kürzung – entschieden (A-111), nichts am Spiel zu bauen**
+
+- Gemeldet 0,22 / 1,09 / 1,30 Fälle je Saison, davon 0,01 / 0,49 / 0,41 mit Ligawechsel. Der Ausbaugrad gilt je Liga (`FULL_REF` 1 / 0,6 / 0,35): dieselbe Akademie von Ludwigshafen 0,24 in Liga 1, 0,60 in Liga 2. Im Spiel richtig (Fördertopf je Liga), nur die Messung täuscht.
+- Ohne Ligawechsel 0,20 / 0,60 / 0,89, eher etwas zu niedrig, weil auch echter Ausbau im Wechseljahr wegfällt. Etwa die Hälfte ist „erst Kürzung, dann wieder öffnen“ und gewollt.
