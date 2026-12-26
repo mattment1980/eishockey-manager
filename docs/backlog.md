@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-26). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-110, O-124, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-111, O-124, T-17.
 
 ## Releases
 
@@ -255,12 +255,13 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-107** Labor: „15 % mehr Spielerbudget bringen so viel Stärke“ (Ziel 0,3) ersetzen durch „bringen so viele Punkte je Saison“ (auf 52 Spiele, Ziel mindestens 3); Stärke nur noch zeigen · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
   - **A-108** Labor: „Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt“ ohne Ziel zeigen (26 bis 33 Fälle je Liga in 88 Saisons) · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
   - **A-109** Labor: Bieter ab Stärke 12 mit allen, die geboten haben (auch Ausgestiegene); Neuzugänge (Ziel mindestens 50 %) und Verlängerungen (ohne Ziel) getrennt · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
+  - **A-110** Labor: „Torhüter: Wirkung je € Forderung gegen Stürmer“ Ziel höchstens 1,5 → höchstens 2,0; über 2,0 wäre die Lösung, dass die KI bei günstigen Torhütern einen stärkeren plant · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
   - **B-49** Abfindung bei Aufhebung rechnet mit dem durch Gehaltsverzicht gekürzten Gehalt, obwohl sie die Saisons danach abgilt: Erst Verzicht, dann Aufhebung ist zu billig (auch für Manager) · S · B? ✓ — Gebaut mit Test auf k22-ki; offen: Auflösungen in der Saison (`pctLeft`, `releaseFee`) rechnen noch mit dem gekürzten Gehalt *(Claude)*
   - **B-50** Catering-Planung zählt Pre-Playoff- und Playdown-Heimspiele beim Ist mit, beim Vergleichswert nicht: Der Lernfaktor wird zu hoch (Testsaison Liga 2: 1,13 statt 1,02, im Mittel 29 T€ zu viel geplant) · S · B? — Matthias entscheidet *(Claude)*
   - **I-72** Platzplan des Vorstands im Kaderplaner zeigen: Zielstärke und Budget von/bis je Platz als Vorschlag für den Manager · B? — nach der KI-Überarbeitung einordnen *(Matthias)*
   - **A-94** Zwei Kennzahlen fehlen: geplantes gegen bezahltes Zusatzpersonal, Verträge ohne Ligavertrag in Abstiegsgefahr · S · B? ✓ — Gebaut auf k22-ki (435930c0): K25 f und K54; Grenzen mit Matthias bestätigen, in S5-L2a lesen *(Claude)*
   - **O-112** Spieler mit verfallenem Vorvertrag (Absteiger, Ligavertrag) steht bis zum 1. August als „hat bereits unterschrieben“ da: Er ist für keinen Verein zu haben, und Sommerbericht und Neuzugänge des Managers zeigen ihn noch als Zugang · S? · B? — Matthias fragen: Vorvertrag beim feststehenden Abstieg sofort lösen, damit der Spieler ab Mai wieder auf dem Markt ist? *(Claude)*
-  - **O-116** Drei Erstligisten ohne brauchbaren Torhüter (8,7–9,7), zugleich zwölf bessere vereinslos · S? · B? — In S5-L2 messen (Matthias 25.12.2026) *(Claude)*
+  - **O-116** Drei Erstligisten ohne brauchbaren Torhüter (8,7–9,7), zugleich zwölf bessere vereinslos · S? · B? ✔ — Geprüft 26.12.2026: höchstens 1 von 14 Erstligisten je Jahr betroffen; geschlossen (Matthias) *(Claude)*
   - **O-118** Nachwuchs: Ausbau und Kürzung binnen zwei Jahren bei 1,3 / 2,9 / 3,3 Vereinen je Saison, trotz B-42 · S? · B? — Entscheidung Matthias 26.12.2026: erst das Konto über der Untergrenze; auf k22-ki gebaut, in S5-L2 prüfen *(Claude)*
   - **O-119** Keine einzige Dynastie, obwohl der Mäzenverein Garmisch siebenmal Meister wird (L46) · S · B? — Regel arbeitet richtig, Titel kommen vermutlich aus der Taktik (O-114); nach dem Labortest schließen *(Claude)*
   - **I-71** Geschäftsführer verbessert die Genauigkeit der ganzen Finanzplanung (Einnahmen, Kosten, Bedarf) und das ist für den Manager sichtbar; heute schätzt er schon Zuschauer und Sponsoren (KNOWLEDGE.income) · C? — nur als Idee vermerkt (Matthias 23.12.2026); nach der KI-Überarbeitung einordnen, zusammen mit I-36 *(Matthias)*

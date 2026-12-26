@@ -132,3 +132,10 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - Mit allen Bietern gezählt: Neuzugänge 55 / 65 %, Verlängerungen 30 / 37 % (Liga 1 / 2, ab Stärke 12), zusammen 45 / 55 %. Gehalt ÷ Basispreis bei 1 / 2 / 3 / 4+ Bietern 0,97 / 1,05 / 1,13 / 1,22 (Neuzugänge Liga 1). Umkämpfte Spieler gehen öfter und zählen dann als Neuzugang.
 - Warum Fremde oft nicht mitbieten (138 Spieler, nur eigener Verein bietet, Anfang Dezember, eine Welt, vier Jahre): kein offener Platz 38 %, zu teuer 35 % (davon 86 % Restgeld gebunden), noch nicht dran 10 %. Die KI gibt je Platz ein voll gedecktes Gebot ab; im Schnitt sind 2,9 von 5,8 Mio. € in zehn offenen Geboten gebunden.
 - **Verworfen (Matthias):** KI wirbt für wichtige Plätze um zwei Spieler zugleich (höhere Preise, Gefahr eines Spielers zu viel).
+
+**7g Torhüter – entschieden (A-110), nichts zu bauen**
+
+- Vorteil je € gegen Stürmer 1,3 (Saison 1) → 1,4 (3) → 1,6 (6) → 1,8–2,0 (12). Torhüter Stärke 11 171 → 137 T€, Stürmer 107 → 129 T€.
+- Ursache: `SLOT_PLAN.OFFSET.G1` ist fest, die KI fragt bei fallendem Preis nicht mehr nach. Torhüter ohne Angebot sind nicht der Grund (Preis fällt auch bei 0 %).
+- Ausnutzen lohnt wenig: Torhüter 1 Punkt stärker, Feldspieler rund 0,1 schwächer, gleiche Mannschaftsstärke: Kader 1,9 / 2,7 / 0,3 % billiger (Planrechnung, Oktober 2040).
+- Höhere Startpreise (E8) ändern nur den Ausgangspunkt, nicht den Trend. O-116 geschlossen: höchstens 1 von 14 Erstligisten je Jahr mit deutlich zu schwachem Stammtorhüter (eine Welt, vier Jahre).
