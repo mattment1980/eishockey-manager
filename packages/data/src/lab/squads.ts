@@ -6,7 +6,7 @@
 import type { Club, Player, World } from '@ehm/schema';
 import {
   CONFIG, PROBE, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, finalPlaceOf, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
-  overall, patronGrant, placeOf, planStrength, playerIndex, posGroup, rulesOf, seasonAge, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
+  firstYearYouth, overall, patronGrant, placeOf, planStrength, playerIndex, posGroup, rosterOf, rulesOf, seasonAge, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
 } from '@ehm/core';
 
 const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
@@ -85,6 +85,10 @@ export type WorldRow = {
   paused?: number;
   /** Bestand am 1. September nach Position, Herkunft und Alter */
   stock: Tally;
+  /** Lückenfüller aus dem Nachwuchs (A-100): am 1. September noch da, durch einen Stärkeren vom Markt ersetzt, davon am Markt geblieben; Vereine mit mehr als fünf */
+  fill?: { sep: number; swapped: number; stay: number; many: number };
+  /** Vereinslose (ohne Nachwuchs) am 1. September und am ersten Tag im Dezember */
+  free?: { sep?: number; dec?: number };
   /** Wochen, in denen ein Platz vergeblich gesucht wurde (`reasons` zählt jeden Platz einmal) */
   waits: number; slots: number;
   /** gescheiterte Gebote nach Antwort des Spielers */
@@ -109,6 +113,7 @@ const coreSlots = (c: Club) => (c.plan?.slots ?? []).filter((s) => CONFIG.SLOT_P
 function exitKind(before: World, after: World, p: Player, abroad: ReadonlySet<string>): string {
   if (abroad.has(p.id)) return 'Ausland';
   if (p.youth) return 'Jugend aussortiert';
+  if (p.contract?.youth === after.season && after.season === before.season) return 'Jugendspieler ersetzt';
   if (p.contract && !clubOf(after, p.contract.clubId)?.matchplan) return 'Regionalliga';
   const age = ageOn(p.birthDate, after.date);
   return seasonAge(p, before.season) <= CONFIG.TALENT_EXIT.MAX_AGE ? 'Talent hört auf' : age >= CONFIG.BASE_PRICE.RETIRE_AGE ? 'Karriereende' : 'übrige';
@@ -131,6 +136,9 @@ export function needsIn(w: World) {
     return r2(strengthForGoal(s, goal));
   };
 }
+
+const fillOf = (world: WorldRow) => (world.fill ??= { sep: 0, swapped: 0, stay: 0, many: 0 });
+const freeCount = (w: World) => w.players.filter((p) => !p.contract && !p.youth).length;
 
 export function squadCollector(w0: World) {
   let seen = 0, week = '';
@@ -184,7 +192,11 @@ export function squadCollector(w0: World) {
     for (const s of w.staff) if (!s.contract) add(world.freeStaff, s.role === 'headCoach' ? 'Cheftrainer' : 'übrige');
     for (const [id, from] of talents) { const p = byId.get(id); if (!p) add(world.talents, 'aufgehört'); else add(world.talents, !p.contract ? 'offen' : contractedTo(p, from) ? 'übernommen' : 'anderer Verein'); }
     talents.clear();
+    const fill = fillOf(world);
+    (world.free ??= {}).sep = freeCount(w);
     for (const c of clubs(w)) {
+      const kids = rosterOf(w, c.id).filter((p) => firstYearYouth(w, p) && !p.youthClub).length;
+      fill.sep += kids; if (kids > 5) fill.many++;
       const r = row(w.season, c.id), lv = levelOfClub(w, c.id), own = w.players.filter((p) => contractedTo(p, c.id) && !p.youth), sal = own.map((p) => p.contract!.salary).sort((a, b) => b - a);
       const g = { F: 0, D: 0, G: 0 };
       // Kadergröße ohne abgegebene Förderspieler: Sie stehen beim Partner im Kader
@@ -266,7 +278,8 @@ export function squadCollector(w0: World) {
           if (o) { const d = (world.danger ??= { n: 0, bad: 0, post: 0 }); d.n++; if (post) d.post++; if (o.terms.clauses.league === null) d.bad++; }
         }
         bids.set(k, { season: old?.season ?? w.season, nov: old ? old.nov : nov, lasting: Math.max(old?.lasting ?? 0, plan ? plan.players - plan.oneYear : 0) });
-      } else if (e.kind === 'slot') why(world, e, w.season, w.date, e.reason!);
+      } else if (e.kind === 'youthSwap') { const f = fillOf(world); f.swapped++; if (e.reason === 'bleibt am Markt') f.stay++; }
+      else if (e.kind === 'slot') why(world, e, w.season, w.date, e.reason!);
       else if (e.kind === 'finalOpen') add(world.finals, `${e.option} ${e.reason}`);
       else if (e.kind === 'final') add(world.bids, `${e.option}|${e.reason}|${!e.chosen ? 'steigt aus' : e.value! > 0 ? 'legt drauf' : 'bleibt'}`);
       else if (e.kind === 'undecided') world.undecided++;
@@ -367,6 +380,7 @@ export function squadCollector(w0: World) {
           const sq = squadOf(w, c.id); if ((['G', 'D', 'F'] as const).some((g) => sq.filter((p) => posGroup(p.position) === g).length < ROSTER_MIN[g])) world.underMin++;
         }
       }
+      if (w.date.slice(5, 7) === '12' && world.free && world.free.dec === undefined) world.free.dec = freeCount(w);
       const tag = `${w.season}-09-01`;
       if (w.date >= tag && !done.has(tag)) { done.add(tag); september(w); }
     },

@@ -179,11 +179,24 @@ export function squadWorldRows(runs: Run[]): Out[] {
   band('Stichtage ohne Zusage', '%', pct(open, open + signed), 0, 10, 'K47 b; Grenze unsicher (E13)', { n: open + signed });
   band('Vom Saisonwechsel zugeteilte Spieler je Verein', '', auto.length / Math.max(1, rows.length), 0, 1, 'K31 d', { n: rows.length });
   free('Zugeteilt ohne offenen Platz im Plan, je Verein', '', auto.filter((d) => d.noSlot).length / Math.max(1, rows.length), 'K31 d', auto.length);
-  free('Notfall-Nachwuchs am Saisonwechsel, je Verein', '', sum(W, (w) => w.in['Notfall-Nachwuchs'] ?? 0) / Math.max(1, rows.length), 'K31 d; niemand Bezahlbares da', rows.length);
+  free('Notfall-Nachwuchs am Saisonwechsel, je Verein', '', sum(W, (w) => w.in['Notfall-Nachwuchs'] ?? 0) / Math.max(1, rows.length), 'K31 d; Lückenfüller aus der eigenen Akademie (A-100)', rows.length);
+  const fills = W.map((w) => w.fill).filter((x): x is NonNullable<typeof x> => !!x), filled = sum(W, (w) => w.in['Notfall-Nachwuchs'] ?? 0), replaced = sum(fills, (f) => f.swapped), perClub = Math.max(1, rows.length);
+  free('Davon in der Saison durch einen Stärkeren vom Markt ersetzt', '%', pct(replaced, filled), `A-100; ${sum(fills, (f) => f.stay)} blieben am Markt`, filled);
+  free('Vereine mit mehr als fünf Lückenfüllern am 1. September', '%', (100 * sum(fills, (f) => f.many)) / perClub, `A-100; insgesamt ${sum(fills, (f) => f.sep)} Lückenfüller`, rows.length);
+  const freeN = W.map((w) => w.free).filter((x): x is NonNullable<typeof x> => !!x);
+  free('Vereinslose am 1. September je Welt', '', mean(freeN.flatMap((x) => (x.sep === undefined ? [] : [x.sep]))), 'A-98', freeN.length);
+  free('Vereinslose Anfang Dezember je Welt', '', mean(freeN.flatMap((x) => (x.dec === undefined ? [] : [x.dec]))), 'A-98', freeN.length);
+  // A-100: Kauft die KI im Winter zu teuer, um Lücken zu füllen?
+  for (const [name, ms] of [['Juli', ['07']], ['August bis Oktober', ['08', '09', '10']], ['November bis Februar', ['11', '12', '01', '02']]] as [string, string[]][]) {
+    const xs = deals.filter((d) => !d.auto && !d.ext && ms.includes(d.date.slice(5, 7)) && (name === 'Juli' || d.now === 1));
+    free(`Neuzugänge ${name}: Gehalt ÷ Basispreis`, '×', mean(xs.map((d) => d.ratio)), 'A-100', xs.length);
+  }
   // O-120: Greift der Sanierungsfall, wenn ein Verein tief im Minus steht?
   const deep = seasons.flatMap((s) => s.money ?? []).filter((m) => m.end < -0.08 * m.revenue).length, cases = sum(seasons, (s) => (s as { restructuring?: number }).restructuring ?? 0);
   free('Vereine, deren Konto die Saison mit mehr als 8 % vom Umsatz im Minus beendet, je Saison', '', deep / seasons.length, 'O-120', deep);
   free('Sanierungsfälle je Saison', '', cases / seasons.length, 'O-120', cases);
+  const debts = lowerSpells(runs, (m) => m.end < -0.08 * m.revenue);
+  free('Vereine länger als zwei Saisons in Folge mit mehr als 8 % vom Umsatz im Minus, je Welt', '', debts.filter((n) => n > 2).length / Math.max(1, runs.length), `O-120; längste Strecke ${debts.length ? Math.max(...debts) : 0} Saisons`, debts.length);
   const spells = lowerSpells(runs);
   band('Unter der Kontountergrenze: Saisons in Folge', '', mean(spells), 0, 2, 'K13; am Laufende offene Fälle zählen mit, so lang sie sind', { n: spells.length });
   const paused = W.map((w) => w.paused).filter((x): x is number => x !== undefined);

@@ -48,14 +48,15 @@ const r200 = (v: number) => clamp(Math.round(v), 1, 200);
 
 /**
  * Spielstile der KI-Trainer, damit sich die Gegner unterschiedlich anfühlen. Kein Stil gewinnt gegen das gemischte Feld klar, jeder verliert gegen
- * mindestens einen anderen. Bei Änderungen im Labor prüfen: `scripts/t12/kette.ts phase4-t14s --neutral` (O-114)
+ * mindestens einen anderen; einer nimmt Tempo heraus, sonst fallen in allen Ligen zu viele Tore (A-102). Bei Änderungen im Labor Siegchancen und Tore
+ * prüfen: `scripts/t12/kette.ts phase4-t14s --neutral` (O-114)
  */
 const TACTIC_STYLES: (() => Tactics)[] = [
   () => ({ ...DEFAULT_TACTICS, breakout: 'd2d', entry: 'controlled', offensiveZone: 'netFront' }),
   () => ({ ...DEFAULT_TACTICS, forecheck: '2-1-2', forecheckIntensity: 'aggressive', tempo: 'high', entry: 'controlled', breakout: 'carry', offensiveZone: 'point' }),
   () => ({ ...DEFAULT_TACTICS, forecheck: '1-3-1', forecheckIntensity: 'passive', gap: 'loose', breakout: 'carry', defensiveZone: 'swarm' }),
   () => ({ ...DEFAULT_TACTICS, physicality: 'hard', entry: 'dump', offensiveZone: 'netFront', forecheckIntensity: 'aggressive' }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: 'leftWingLock', entry: 'dump', offensiveZone: 'slot', defensiveZone: 'swarm' }),
+  () => ({ ...DEFAULT_TACTICS, forecheck: 'leftWingLock', entry: 'dump', offensiveZone: 'slot', defensiveZone: 'swarm', tempo: 'slow' }),
   () => ({ ...DEFAULT_TACTICS, breakout: 'stretch', entry: 'dump', offensiveZone: 'slot', gap: 'tight', tempo: 'high' }),
 ];
 

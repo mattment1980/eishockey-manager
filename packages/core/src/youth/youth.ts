@@ -50,7 +50,7 @@ export function signYouth(world: World, playerId: string, fromSeason = world.sea
   const clubId = p.youthClub;
   const rules = rulesOf(world, clubId);
   if (!overCap && rosterCount(world, clubId, fromSeason) >= rules.maxRoster) return { world, error: `Kader für die nächste Saison ist voll (${rules.maxRoster} Spieler).` };
-  const contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: fromSeason + YOUTH.YEARS - 1, role: 'prospect', fromSeason });
+  const contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: fromSeason + YOUTH.YEARS - 1, role: 'prospect', fromSeason, youth: fromSeason });
   const pf = fitFace(world, clubId, p);
   return { world: { ...world, players: world.players.map((x) => (x.id === playerId ? { ...pf, contract, youthClub: clubId } : x)) } };
 }

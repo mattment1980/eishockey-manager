@@ -41,7 +41,7 @@ export function curve(pairs: [number, number][]) {
  * Quellen der Spielwerte: echte DEL und DEL2, Hauptrunden 2022/23–2024/25 (2.247 Spiele, Abgleich 04.12.2026,
  * Projekt `simulationsumgebung-v2-nachtrag.md`). Liga 3: bis zum Abgleich mit der Oberliga die bisherigen Werte.
  */
-export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number; info?: boolean; /** ohne Ziel (Entscheidung Matthias): Wert nur zeigen */ free?: boolean; /** nur für diese Ligaebenen eine Zeile */ only?: number[] };
+export type Target = { key: string; label: string; unit: string; lo: number; hi: number; group: string; byLv?: Record<number, [number, number]>; note?: string; mde?: number; info?: boolean; /** ohne Ziel (Entscheidung Matthias): Wert nur zeigen */ free?: boolean; /** ohne Ziel nur auf diesen Ligaebenen */ freeLv?: number[]; /** nur für diese Ligaebenen eine Zeile */ only?: number[] };
 export const T: Target[] = [
   // DEL echt 5,78 (5,67–5,93), DEL2 echt 5,88 (5,82–5,99)
   // T-14 (Matthias 18.12.2026): 5,7–6,4 Tore in allen Ligen
@@ -82,7 +82,8 @@ export const T: Target[] = [
   { key: 'lgSeries', label: 'Playoff-Serien, die der schlechter Platzierte gewinnt', unit: '%', lo: 22, hi: 34, group: 'Playoffs', byLv: { 1: [20, 30] }, note: 'ab Viertelfinale, Liga 3 ab Achtelfinale; DEL 25 %, DEL2 29 %' },
   { key: 'lgPre', label: 'Pre-Playoffs, die der schlechter Platzierte gewinnt', unit: '%', lo: 40, hi: 60, group: 'Playoffs', note: 'DEL 50 %, DEL2 44 %' },
   { key: 'lgFirst', label: 'Hauptrunden-Erster wird Meister', unit: '%', lo: 10, hi: 40, group: 'Playoffs', byLv: { 1: [30, 60], 3: [30, 60] }, note: 'DEL 5 von 9, DEL2 2 von 9; Liga 3: Erster einer der beiden Staffeln, deshalb höher als Liga 2 (E4.26)' },
-  { key: 'promoSurvive', label: 'Aufsteiger hält die Klasse', unit: '%', lo: 60, hi: 95, group: 'Auf- und Abstieg', only: [1, 2], byLv: { 1: [60, 80], 2: [80, 95] }, note: 'DEL 2 von 3, DEL2 8 von 9; wer gleich weiter aufsteigt, zählt als gehalten' },
+  { key: 'promoSurvive', label: 'Aufsteiger hält die Klasse', unit: '%', lo: 50, hi: 95, group: 'Auf- und Abstieg', only: [1, 2], byLv: { 1: [50, 80], 2: [70, 95] }, note: 'DEL 2 von 3, DEL2 8 von 9, wenige Fälle; Untergrenze Matthias 26.12.2026; wer gleich weiter aufsteigt, zählt als gehalten' },
+  { key: 'lgPromoGap', label: 'Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga', unit: '', lo: 0, hi: 0, free: true, group: 'Auf- und Abstieg', only: [1, 2], note: 'unter 0 = schlechter, als ihre Stärke erwarten lässt' },
   { key: 'lgNew', label: 'Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr', unit: '', lo: 0.7, hi: 3, group: 'Auf- und Abstieg', only: [3], note: 'E4.5' },
   { key: 'lgNoUp', label: 'Saisons, in denen der Meister ohne Lizenz nicht aufsteigt', unit: '%', lo: 0, hi: 20, group: 'Auf- und Abstieg', only: [2, 3], note: 'E4.7; 0 % melden (tote Regel)' },
   { key: 'lgVenueFine', label: 'Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison', unit: '', lo: 0, hi: 2, group: 'Auf- und Abstieg', only: [1, 2], note: 'E4.7; Liga 3 hat keine Auflagen der Halle' },
@@ -115,8 +116,7 @@ export const T: Target[] = [
   { key: 'kmRichSurplus', label: 'Überschuss der vier Reichsten vom Umsatz, ab Saison 3', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'K52 a; Ziel ist das Konto, das nicht wächst (K35 d)' },
   { key: 'kmRichBalance', label: 'Konto der vier Reichsten vom Umsatz (Median), ab Saison 3', unit: '%', lo: 5, hi: 20, group: 'Budget und Geld', note: 'K52 a' },
   { key: 'kmLiga', label: 'Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz', unit: '%', lo: 0, hi: 3, group: 'Budget und Geld', note: 'K23' },
-  { key: 'kmLower', label: 'Vereine unter ihrer Kontountergrenze am Saisonende', unit: '%', lo: 0, hi: 40, group: 'Budget und Geld', note: 'K13; ohne Sparziel (L61) darf der Plan auf die Untergrenze zielen', only: [1, 2] },
-  { key: 'kmLower', label: 'Vereine unter ihrer Kontountergrenze am Saisonende', unit: '%', lo: 0, hi: 40, group: 'Budget und Geld', note: 'K13; ohne Ziel (Matthias 26.12.2026): Der Plan zielt in Liga 3 genau auf die Untergrenze, etwa die Hälfte liegt darunter; Risiko messen kmMinus und das mittlere Konto', free: true, only: [3] },
+  { key: 'kmLower', label: 'Vereine unter ihrer Kontountergrenze am Saisonende', unit: '%', lo: 0, hi: 40, group: 'Budget und Geld', note: 'K13; ohne Sparziel (L61) darf der Plan auf die Untergrenze zielen. Liga 3 ohne Ziel (Matthias 26.12.2026): etwa die Hälfte liegt darunter; Risiko messen kmMinus und das mittlere Konto', freeLv: [3] },
   { key: 'kmMinus', label: 'Vereine mit Konto im Minus am Saisonende', unit: '%', lo: 0, hi: 20, group: 'Budget und Geld', note: 'K13, Prüfbericht 3 Fund 3' },
   { key: 'kmIdle', label: 'Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs)', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'A5' },
   { key: 'kmBudgetGap', label: 'Etat, reichster zu ärmstem Verein', unit: 'zu 1', lo: 1, hi: 3.5, group: 'Budget und Geld', note: 'A7, E3' },
@@ -292,6 +292,7 @@ export const ZUSTAND_ZIELE: { key: string; label: string; lo: number; hi: number
 /** E3.17 (Matthias 20.12.2026): bei vollem Tank wirkt Fitness halb so stark wie Moral (1 : 2); im Spielverlauf darf die Fitness über den Tank übernehmen */
 export const VOLLTANK_ZIEL = { lo: 0.35, hi: 0.65, note: 'E3.17: Fitness ÷ Moral bei vollem Tank ≈ 1 : 2 (± 30 %)' };
 
+const isFree = (t: Target, lv?: number): boolean => !!t.free || (lv !== undefined && !!t.freeLv?.includes(lv));
 export function targetRange(key: string, level?: number): [number, number] {
   const t = T.find((x) => x.key === key);
   if (!t) throw new Error(`Zielwert ${key} gibt es nicht`);
@@ -308,6 +309,14 @@ const arrivals = (r: Run, lv: number) => r.data.slice(1).flatMap((s, k) => {
   return s.clubs.filter((c) => c.lv === lv && before.get(c.id) !== lv).map((c) => ({ c, s, from: before.get(c.id) ?? null }));
 });
 const seriesOf = (runs: Run[], lv: number, stage: SeriesLg[0]) => runs.flatMap((r) => counted(r).flatMap((s) => leagueOf(s, lv)?.liga?.series ?? [])).filter((x) => x[0] === stage);
+
+/** Punkte je Spiel, die Vereine der Stärke `at` in dieser Staffel holen (Gerade durch die übrigen Vereine); null ohne Streuung oder Messung */
+function strengthPoints(cs: Cl[], at: number | null): number | null {
+  const xs = cs.filter((c) => c.strength !== null && c.strength !== undefined).map((c) => [c.strength!, c.ppg] as const);
+  if (at === null || at === undefined || xs.length < 4) return null;
+  const mx = mean(xs.map((x) => x[0])), my = mean(xs.map((x) => x[1])), sxx = xs.reduce((t, x) => t + (x[0] - mx) ** 2, 0);
+  return sxx ? my + (xs.reduce((t, x) => t + (x[0] - mx) * (x[1] - my), 0) / sxx) * (at - mx) : null;
+}
 
 /** Vereine der Startwelt je Staffel */
 const startGroups = (runs: Run[], lv: number): Cl[][] => runs.flatMap((r) => {
@@ -347,6 +356,7 @@ function leagueValues(runs: Run[], lv: number): Record<string, number> {
     lgStartLast: runs.length >= 4 && lastN.size ? pct(Math.max(...lastN.values()), runs.length) : NaN,
     lgSeries: under('playoffs'), lgPre: under('prePlayoffs'), lgFirst: pct(lg.filter((x) => x.champFirst).length, lg.length),
     promoSurvive: pct(promoted.filter((x) => x.s.levelAfter[x.c.id] <= lv).length, promoted.length),
+    lgPromoGap: mean(promoted.flatMap((x) => { const e = strengthPoints(x.s.clubs.filter((c) => c.lid === x.c.lid && c.id !== x.c.id), x.c.strength); return e === null ? [] : [x.c.ppg - e]; })),
     lgNew: mean(fresh.map((x) => x.c.ppg)),
     lgNoUp: pct(ups.filter((x) => !x.champUp).length, ups.length),
     lgVenueFine: lg.length ? mean(lg.map((x) => x.venueFine)) : NaN, lgYouthFine: mean(fines),
@@ -417,18 +427,18 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
   }
   const ampel = (t: Target, lv: number, v: number) => {
     if (Number.isNaN(v)) return 'keine Daten';
-    if (t.key === 'strAvg' || t.info || t.free) return 'Info';
+    if (t.key === 'strAvg' || t.info || isFree(t, lv)) return 'Info';
     const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi];
     // Schicht 5: Verhältnisse und offene Grenzen brauchen ein engeres Gelb als einen halben Punkt
     const span = !/^k[ms][A-Z]/.test(t.key) ? Math.max(0.5, (hi - lo) * 0.25, Math.abs(hi) * 0.05) : hi >= 999 ? Math.max(0.05, Math.abs(lo) * 0.1) : lo <= -100 ? Math.max(0.5, Math.abs(hi) * 0.25) : Math.max((hi - lo) * 0.25, Math.abs(hi) * 0.05);
     return judge(v, lo, hi, span, more.get(`${t.key}|${lv}`));
   };
-  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; if (t.free) return 'ohne Ziel'; if (t.info) return `ohne Ziel (DEL ${t.lo}–${t.hi})`; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : (lo === 0 || lo <= -100) && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
+  const zielText = (t: Target, lv: number) => { if (t.key === 'strAvg') return 'Info'; if (isFree(t, lv)) return 'ohne Ziel'; if (t.info) return `ohne Ziel (DEL ${t.lo}–${t.hi})`; const [lo, hi] = t.byLv?.[lv] ?? [t.lo, t.hi]; return hi >= 999 ? `mind. ${lo}` : (lo === 0 || lo <= -100) && t.key !== 'result' ? `höchstens ${hi}` : `${lo} bis ${hi}`; };
   const ziele: (string | number | null)[][] = [['bereich', 'kennzahl', 'einheit', 'liga', 'wert', 'ziel', 'ampel', 'hinweis', 'faelle', 'schlechteste_welt']];
   for (const t of T) for (const lv of LV) {
     if (t.only && !t.only.includes(lv)) continue;
     const v = val[t.key]?.[lv] ?? NaN, x = more.get(`${t.key}|${lv}`);
-    ziele.push([t.group, t.label, t.unit, `Liga ${lv}`, Number.isNaN(v) ? null : v, zielText(t, lv), ampel(t, lv, v), t.note ?? '', x?.n ?? null, x?.worlds && !t.free ? worstWorld(x.worlds, ...(t.byLv?.[lv] ?? [t.lo, t.hi])) : null]);
+    ziele.push([t.group, t.label, t.unit, `Liga ${lv}`, Number.isNaN(v) ? null : v, zielText(t, lv), ampel(t, lv, v), t.note ?? '', x?.n ?? null, x?.worlds && !isFree(t, lv) ? worstWorld(x.worlds, ...(t.byLv?.[lv] ?? [t.lo, t.hi])) : null]);
   }
   // Sommer und Markt (je Welt, nach jeder Saison)
   const sommer: (string | number | null)[][] = [['welt', 'saison', 'sanierungsfaelle', 'insolvenzen', 'zwangsabstiege', 'marktpreis_l1', 'marktpreis_l2', 'marktpreis_l3', 'vereinslose_ab_11', 'vereinslose_ab_9', 'wechsel_nach_unten_stark_jung', 'wechsel_gesamt']];
@@ -1033,7 +1043,7 @@ const LIGA_KETTEN: { kette: string; rows: [string, string][] }[] = [
   { kette: 'Tabelle', rows: [['A1', 'ppgSpread'], ['A2', 'top4'], ['A3', 'top4Ot'], ['A4', 'lgLast'], ['A5', 'lgStreak'], ['A6', 'lgStreakOut'], ['A7', 'p1'], ['A7', 'p3']] },
   { kette: 'Playoffs und Meister', rows: [['A8', 'lgSeries'], ['A9', 'lgPre'], ['A11', 'lgFirst'], ['A11', 'champs']] },
   { kette: 'Startwelt und Stars', rows: [['A12', 'lgStartGap'], ['A12', 'lgStartMax'], ['A12', 'lgFrame'], ['A13', 'lgStartLast'], ['A14', 'strDrift'], ['A15', 'stTop10'], ['A15', 'stP50'], ['A15', 'stG20']] },
-  { kette: 'Auf- und Abstieg, Auflagen', rows: [['A17', 'lgNew'], ['A18', 'promoSurvive'], ['A21', 'lgNoUp'], ['A22', 'lgVenueFine'], ['A23', 'lgYouthFine']] },
+  { kette: 'Auf- und Abstieg, Auflagen', rows: [['A17', 'lgNew'], ['A18', 'promoSurvive'], ['A18', 'lgPromoGap'], ['A21', 'lgNoUp'], ['A22', 'lgVenueFine'], ['A23', 'lgYouthFine']] },
   { kette: 'Vorstand', rows: [['A25', 'lgGoal'], ['A26', 'lgTrust']] },
 ];
 

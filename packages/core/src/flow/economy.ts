@@ -15,7 +15,7 @@ import { stressTest } from '../lead/index.ts';
 import { boardGoal, finalGoals, goalRanks } from '../lead/index.ts';
 import { planDates } from '../lead/index.ts';
 import { estimate, k22Plan } from '../base/index.ts';
-import { aiInvest, applyFrame, planClubs } from '../club/index.ts';
+import { aiInvest, applyFrame, planClubs, plansToGoal } from '../club/index.ts';
 import { holderShare } from '../lead/index.ts';
 import { replanGuide } from '../club/index.ts';
 import { successBonusValue } from '../market/index.ts';
@@ -346,7 +346,7 @@ export function closeMonthsBetween(world: World, fromIso: string, toIso: string,
   for (const m of monthsBetween(monthKey(fromIso), monthKey(toIso))) {
     w = closeMonth(w, m, place);
     // P-09 E35: mit dem Monat des Deadline Day steht das endgültige Saisonziel fest
-    if (m.slice(5, 7) === LEAD.GOAL_MONTH) w = finalGoals(w);
+    if (m.slice(5, 7) === LEAD.GOAL_MONTH) w = plansToGoal(finalGoals(w), w);
     // KI: in der Not Mäzen, Konzern oder Fans um Geld bitten
     w = aiBackerMonth(w);
     // Sponsoren: Zufriedenheit, Ausstiege, Angebote für freie Flächen

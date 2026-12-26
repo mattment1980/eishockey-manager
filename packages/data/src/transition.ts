@@ -2,7 +2,7 @@ import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
   k22Plan, k22Prices, abroadYear, dealSignal, dealValue,
-  YOUNG, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  YOUNG, youthFillStrength, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, monthsLeft, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
@@ -15,6 +15,16 @@ const P09B3 = () => true;
 import { updateClub, updatePlayer, addNews, probe } from '@ehm/core';
 
 const group = posGroup;
+
+/** Jugendspieler der eigenen Akademie zum Fördervertrag, damit eine Aufstellung möglich bleibt (A-99, A-100) */
+function youthFiller(t: Transition, w: World, clubId: string, g: 'F' | 'D' | 'G'): Player {
+  const { gen, rng, next, date } = t;
+  const position: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
+  const quality = youthFillStrength(w, clubOf(w, clubId)!, g === 'G', contractSquadOf(w, clubId), date);
+  const p = gen.generatePlayer({ position, quality, age: rng.int(18, 20), nationality: 'DE', clubId, role: 'prospect' });
+  p.contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: next + CONFIG.YOUTH_FILL.YEARS - 1, role: 'prospect', fromSeason: next, youth: next });
+  return p;
+}
 const isImport = (p: Player) => !p.nationalities.includes('DE');
 
 /**
@@ -373,7 +383,7 @@ function enforceImportLimits(t: Transition, w0: World): World {
  * Vorher füllte die KI mit dem Rahmen der alten Saison – Absteiger und schrumpfende Vereine lagen danach über dem neuen Rahmen.
  */
 function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): World {
-  const { next, rng, gen, human, date } = t;
+  const { next, rng, human, date } = t;
   let w = w0;
   // Kader auffüllen (nur Vereine mit Spielbetrieb)
   const playableLeague = new Set(w.leagues.filter((l) => l.playable).map((l) => l.id));
@@ -418,16 +428,13 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
           // mit Nebenleistungen nach den Standardbedingungen
           .filter((p) => { const t = standardTerms(w, p, club, 1); return (byPlan ? t.salary : contractCost(t)) <= perSlot; });
         // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen
-        const free = affordable;
+        // A-100: Lücken füllt nur noch der eigene Nachwuchs; Spieler vom Markt sucht der Verein selbst
+        const free = k22Plan() ? [] : affordable;
         if (stage === 'post' && !free.length) break; // Mindestbesetzung steht schon – ohne Bezahlbares bleibt der Platz frei
         if (isHuman || !free.length) {
-          // Nachwuchsspieler hochziehen, damit eine Aufstellung möglich bleibt (KI, wenn der Markt nichts Bezahlbares hat) – zum Fördervertrag
-          const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
-          const p = gen.generatePlayer({ position: pos, quality: 78 + rng.normal(0, 5), age: rng.int(18, 20), nationality: 'DE', clubId: club.id, role: 'prospect' });
-          // P-08 (Ausgabenmanagement): eigener Nachwuchs zum Fördervertrag, nicht zum Marktpreis
-          p.contract = makeContract({ clubId: club.id, salary: YOUTH.SALARY, untilSeason: next + 1, role: 'prospect' });
+          const p = youthFiller(t, w, club.id, g);
           w = { ...w, players: [...w.players, p] };
-          if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${pos}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true, topic: 'summer' });
+          if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${p.position}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true, topic: 'summer' });
         } else {
           const pick = free[Math.min(free.length - 1, rng.int(0, 2))];
           const terms = standardTerms(w, pick, club, 1);
@@ -517,7 +524,7 @@ function shedToFrame(t: Transition, w0: World): World {
   // P-09 E10: Abgeben zu Saisonbeginn bei Personal über dem Rahmen entfällt – Verträge binden. Ausnahme Notlage (Abschlussprüfung 09.12.):
   // Konto im Minus und Stufe 3 (Notausgang) bzw. Sanierungsfall – dann löst die KI wie beim Notausgang mit Abfindung auf, sonst dreht sich die
   // Spirale aus sinkendem Rahmen (Tilgung) und festen Verträgen bis zur Insolvenz weiter
-  const { rng, gen, next, human, date, world } = t;
+  const { next, human, date, world } = t;
   // Abstieg (Entscheidung 21): Wer mit den bestehenden Verträgen in der neuen Liga die Kreditlinie reißt, ist in der Notlage, auch wenn das
   // Konto zum Saisonwechsel noch knapp im Plus steht (E40j wörtlich griffe erst, wenn das Geld schon weg ist)
   const lvOf = (x: World, id: string) => x.leagues.find((l) => l.id === clubOf(x, id)?.leagueId)?.level ?? 9;
@@ -549,11 +556,7 @@ function shedToFrame(t: Transition, w0: World): World {
       if (!pick) break;
       w = forced ? relegationRelease(w, club0.id, pick.p.id) : releasePlayer(w, club0.id, pick.p.id);
       if (pick.replace) {
-        const g = group(pick.p.position);
-        const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
-        const y = gen.generatePlayer({ position: pos, quality: 78 + rng.normal(0, 5), age: rng.int(18, 20), nationality: 'DE', clubId: club0.id, role: 'prospect' });
-        y.contract = makeContract({ clubId: club0.id, salary: YOUTH.SALARY, untilSeason: next + 1, role: 'prospect' });
-        w = { ...w, players: [...w.players, y] };
+        w = { ...w, players: [...w.players, youthFiller(t, w, club0.id, group(pick.p.position))] };
       }
       w = addNews(w, { date, kind: 'info', mine: false, topic: 'market.league', text: `${club0.name} löst aus Kostengründen den Vertrag mit ${pick.p.firstName} ${pick.p.lastName} auf.` });
       changed = true;

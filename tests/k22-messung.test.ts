@@ -27,7 +27,8 @@ function closed(w: World): World {
 const withFree = (w: World): World => {
   const club = w.clubs.filter((c) => c.matchplan && c.controller.type === 'ai')[5].id;
   const p = w.players.find((x) => x.contract?.clubId === club && !x.nextContract && !x.youth && !x.loan && x.position !== 'G' && x.nationalities[0] === 'DE')!;
-  return { ...w, players: w.players.map((x) => (x.id === p.id ? { ...x, contract: null } : x)) };
+  // ohne offene Angebote der Testwelt: Die Bieter gibt jeder Test selbst vor
+  return { ...w, market: { ...w.market, offers: [] }, players: w.players.map((x) => (x.id === p.id ? { ...x, contract: null } : x)) };
 };
 
 describe('Messfühler Budget und Geld (K52)', () => {
@@ -120,12 +121,13 @@ describe('Messfühler Markt, Kader, Verein', () => {
     });
   });
 
-  it('Saisonwechsel: auslaufende Verträge, Zu- und Abgänge der Welt ohne unbekannte Art, automatische Zuteilungen', () => {
+  it('Saisonwechsel: auslaufende Verträge, Zu- und Abgänge der Welt ohne unbekannte Art, Jugendspieler statt Zuteilungen', () => {
     const w = aiSeason(), c = LAB.squadCollector(w);
     const [next, assigned] = logged(() => { const x = seasonTransition(w); c.step(w, x); return [x, PROBE.log.filter((e) => e.kind === 'assign').length] as const; });
     const old = c.take(w.season), now = c.take(next.season);
     expect(old.clubs).toEqual([]); // ohne 1. September keine Zeile
-    expect(now.deals.filter((d) => d.auto)).toHaveLength(assigned);
+    expect([assigned, now.deals.filter((d) => d.auto).length]).toEqual([0, 0]);
+    expect(now.world.in['Notfall-Nachwuchs']).toBe(next.players.filter((p) => !w.players.some((q) => q.id === p.id) && p.contract?.youth === next.season && !p.youthClub).length);
     expect(Object.values(now.world.in).reduce((a, b) => a + b, 0)).toBe(next.players.filter((p) => !w.players.some((q) => q.id === p.id)).length);
     expect(Object.values(now.world.out).reduce((a, b) => a + b, 0)).toBe(w.players.filter((p) => !next.players.some((q) => q.id === p.id)).length);
   });
@@ -384,6 +386,17 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(world(runs, 'Zuteilung am Saisonwechsel über')[8]).toBe(2);
     expect(world(runs, 'Zugeteilt ohne offenen Platz')[4]).toBeCloseTo(1 / n, 5);
     expect(world(runs, 'Notfall-Nachwuchs')[4]).toBeCloseTo(3 / n, 5);
+  });
+
+  it('A-98, A-100: ersetzte Lückenfüller, volle Kader mit Jugendspielern, Vereinslose und Dauer im Minus, von Hand gezählt', () => {
+    // a steht drei Saisons in Folge mit 10 % vom Umsatz im Minus, b nur zwei; Saison 1 zählt nicht
+    const deep: Record<string, number[]> = { a: [0, 1, 1, 1], b: [0, 1, 0, 1] };
+    const runs = [runsOf(4, { money: (i) => Object.keys(deep).map((id) => money(id, { revenue: 1000, end: deep[id][i] ? -100 : 0 })),
+      world: () => ({ in: { 'Notfall-Nachwuchs': 8 }, fill: { sep: 6, swapped: 2, stay: 1, many: 1 }, free: { sep: 90, dec: 4 } }) })];
+    expect(world(runs, 'Davon in der Saison durch')[4]).toBeCloseTo(25, 6);
+    expect(world(runs, 'Vereine mit mehr als fünf Lückenfüllern')[4]).toBeCloseTo(100 / first.clubs.length, 6);
+    expect([world(runs, 'Vereinslose am 1. September')[4], world(runs, 'Vereinslose Anfang Dezember')[4]]).toEqual([90, 4]);
+    expect(world(runs, 'Vereine länger als zwei Saisons').slice(4, 5)).toEqual([1]);
   });
 
   it('Fund 15, N1: Abschluss kennt auch ausgestiegene Bieter und den Blick des Käufers', () => {

@@ -74,6 +74,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Markt', 'BASE_PRICE.YEAR_SHARE', 'Basispreis folgt den Abschlüssen (Anteil je Jahr)', 0.2, 0.8, 0.05, 'K-22 L5: Anteil der mittleren Abweichung in 12 Monaten'),
   P('Markt', 'BASE_PRICE.FLOOR', 'Forderung ohne Angebot: Untergrenze', 0.6, 0.9, 0.05, 'K-22 L3: Anteil am Basispreis; darunter Karriereende oder Ausland'),
   P('Markt', 'BASE_PRICE.RETIRE_AGE', 'Marktabgang: Karriereende ab Alter', 29, 33, 1, 'K-22 L4: Jüngere gehen ins Ausland'),
+  P('Markt', 'YOUTH_FILL.GOALIE_STEP', 'Jugendspieler als Lückenfüller: Abstand zwischen Torhütern', 0.5, 1.5, 0.25, 'K-22 L72: vom ersten zum zweiten, in Stärkepunkten'),
+  P('Markt', 'YOUTH_FILL.STAY_FROM', 'Ersetzter Jugendspieler bleibt am Markt ab Stärke', 7.5, 9.5, 0.5, 'K-22 L73: darunter nur mit fünf Sternen Potenzial'),
   P('Markt', 'SALARY_MARKET.POTENTIAL_EXP', 'Gehaltszuschlag junger Spieler (Potenzial)', 0, 0.25, 0.01, 'B-14: Vorschuss auf das Potenzial im Verhältnis Segmentpreis Potenzial ÷ Stärke (0 = keiner, 0,1 = Summe wie früher 6 % je Punkt)'),
   P('Markt', 'UTILITY.RELEGATION_PER_RISK', 'Wert der Abstiegsklausel je Abstiegsrisiko', 0.1, 0.3, 0.01, 'P-09 E38: Wie viel Spielern die Abstiegsklausel wert ist, je nach Abstiegsrisiko des Vereins (sichere Vereine: fast nichts)'),
   P('Markt', 'PREFS.OLD_SECURITY', 'Sicherheitswunsch ab 30', 0, 1, 0.05, 'P-10 D: Wie stark ältere Spieler lange Verträge schätzen'),

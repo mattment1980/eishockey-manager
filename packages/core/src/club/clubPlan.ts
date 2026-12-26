@@ -13,7 +13,7 @@ import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
 import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, updateClub } from '../base/index.ts';
 import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
-import { maxSquad, squadPlanner } from './squadPlan.ts';
+import { maxSquad, signedFor, squadPlanner } from './squadPlan.ts';
 import { newStadiumSeason } from './stadiumPricing.ts';
 import { coverGap, moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
 import { droppableStaff, wantedStaff } from '../people/index.ts';
@@ -235,6 +235,31 @@ export function replanSeason(world: World, ids: Set<string>): World {
   if (!k22Plan()) return world;
   const w = planClubs(world, 2, world.season, ids);
   return { ...w, clubs: w.clubs.map((c) => (ids.has(c.id) ? applyFrame(c) : c)) };
+}
+
+/**
+ * Senkt der Vorstand mit dem endgültigen Saisonziel (`finalGoals`) das Ziel, rechnet die KI ihren Geldplan mit dem neuen Ziel (A-101): Playoff-Geld und
+ * Boni, die sie nicht mehr erwartet, gibt sie nicht aus. Was schon vertraglich gebunden ist, bleibt. Beim Manager entscheidet er selbst.
+ * Einnahmeplan und erwarteter Kontostand stehen mit dem vorläufigen Ziel vom 1. August (`before`) in den Büchern – was davon wegfällt, geht dort ab.
+ */
+export function plansToGoal(world: World, before: World): World {
+  if (!k22Plan()) return world;
+  const earlier = new Map(before.clubs.map((c) => [c.id, c.seasonGoal]));
+  return { ...world, clubs: world.clubs.map((c) => {
+    const p = c.plan;
+    if (c.controller.type !== 'ai' || !p || p.season !== world.season || !c.seasonGoal || ORDER.indexOf(c.seasonGoal) >= ORDER.indexOf(p.goal)) return c;
+    const cash = startCash(world, c, 3, false), at = (goal: Goal) => moneyPlan(world, c, goal, { ...cash, next: false, backer: p.money.backer });
+    const now = at(c.seasonGoal), signed = signedFor(world, c.id, p.season).reduce((t, x) => t + x.salary, 0);
+    const less = Math.max(0, Math.min(at(p.goal).players - now.players, p.players - signed));
+    const { safe, expected, risky, bonuses } = now.money;
+    const was = at(earlier.get(c.id) ?? c.seasonGoal).money, sum = (m: typeof was) => m.safe + m.expected + m.risky;
+    const income = Math.max(0, sum(was) - sum(now.money)), end = Math.max(0, income - (was.bonuses - bonuses));
+    const booked = { ...c, finances: { ...c.finances, incomePlan: c.finances.incomePlan - round10k(income) }, ...(c.lead ? { lead: { ...c.lead, planEnd: Math.round(c.lead.planEnd - end) } } : {}) };
+    return applyFrame({ ...booked, plan: {
+      ...p, goal: c.seasonGoal, players: p.players - less, oneYear: Math.max(0, p.oneYear - less), spare: p.spare - less, frame: Math.max(0, Math.round(p.frame - less * (1 + now.perks))),
+      money: { ...p.money, safe, expected, risky, bonuses },
+    } });
+  }) };
 }
 
 /**

@@ -22,5 +22,5 @@ export {
   trainingFee, youthPoachTick,
 } from './youthPoach.ts';
 export {
-  belowYouthLicence, fillStrength, meetsStandard, standardGraceRunning, standardItems, standardLevelOf, standardPenalty,
+  belowYouthLicence, fillStrength, meetsStandard, standardGraceRunning, standardItems, standardLevelOf, standardPenalty, youthFillStrength,
 } from './youthStandard.ts';

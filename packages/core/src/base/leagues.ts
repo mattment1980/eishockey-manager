@@ -262,6 +262,9 @@ function inNextLeague<T extends Contract>(world: World, c: T): T | null {
   return r.ends ? null : r.contract;
 }
 
+/** Jugendspieler im ersten Jahr seines Fördervertrags (A-100) */
+export const firstYearYouth = (world: Pick<World, 'season'>, p: Player): boolean => p.contract?.youth === world.season;
+
 /** Läuft der heutige Vertrag mit dieser Saison aus – nach Laufzeit oder weil eine Klausel nach dem Abstieg greift? */
 export const endsWithSeason = (world: World, p: Player): boolean => !!p.contract && (p.contract.untilSeason <= world.season || !inNextLeague(world, p.contract));
 

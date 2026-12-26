@@ -251,12 +251,12 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   return { v, n };
 }
 
-/** Wie viele Saisons in Folge ein Verein am Saisonende unter seiner Untergrenze bleibt (auch über einen Ligawechsel); am Laufende offene Fälle zählen mit */
-export function lowerSpells(runs: Run[]): number[] {
+/** Wie viele Saisons in Folge ein Verein am Saisonende unter seiner Untergrenze bleibt (oder nach `isLow` schlecht steht; auch über einen Ligawechsel); am Laufende offene Fälle zählen mit */
+export function lowerSpells(runs: Run[], isLow = (m: MoneyRow): boolean => m.lower !== null && m.end < m.lower): number[] {
   return runs.flatMap((r) => {
     const open = new Map<string, number>(), done: number[] = [];
     for (const s of counted(r)) {
-      const low = new Set((s.money ?? []).filter((m) => m.lower !== null && m.end < m.lower).map((m) => m.id));
+      const low = new Set((s.money ?? []).filter(isLow).map((m) => m.id));
       for (const [id, n] of open) if (!low.has(id)) { done.push(n); open.delete(id); }
       for (const id of low) open.set(id, (open.get(id) ?? 0) + 1);
     }

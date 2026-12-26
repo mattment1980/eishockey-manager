@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { p12On, playerView, ageOn, availability, endContract as tryEndContract, endContractFee, endsWithSeason, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
+import { p12On, playerView, ageOn, availability, endContract as tryEndContract, endContractFee, endsWithSeason, firstYearYouth, replaceYouth as tryReplaceYouth, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { Negotiation } from './Negotiation.tsx';
@@ -9,7 +9,7 @@ import { CombineCard } from '../views/offseason/Combine.tsx';
 
 /** Profil eines Spielers – eigener Spieler mit allen Werten, fremder nach Scouting-Stand mit Scouting- und Angebotsknopf */
 export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void }) {
-  const { world, club, byId, clubById, toggleWatch, suspendPlayer, liftSuspension, endContract } = useStore();
+  const { world, club, byId, clubById, toggleWatch, suspendPlayer, liftSuspension, endContract, replaceYouth } = useStore();
   const [susp, setSusp] = useState(false);
   const [ending, setEnding] = useState(false);
   const [nego, setNego] = useState(false);
@@ -61,6 +61,13 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
         )}
         <CombineCard p={p} />
         {offerNote}
+        {firstYearYouth(world, p) && (() => {
+          const { error } = tryReplaceYouth(world, club.id, p.id);
+          return (
+            <button className="btn small ghost" disabled={!!error} onClick={() => { replaceYouth(p.id); onClose(); }}
+              data-tip={error ?? 'Im ersten Jahr seines Fördervertrags darf er ohne Abfindung gehen, wenn ihr einen stärkeren Spieler vom Markt geholt habt. Zurückholen könnt ihr ihn nicht.'}>Ohne Abfindung ersetzen</button>
+          );
+        })()}
         {!endsWithSeason(world, p) && !p.nextContract && (() => {
           const { error } = tryEndContract(world, club.id, p.id);
           return ending ? (

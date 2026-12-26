@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 26.12.2026 **K-22: Sammelbau nach S5-L2** (A-98 bis A-102, L72–L75, Matthias, Zweig `k22-ki`, Spieländerung, nicht online, noch nicht gemeinsam simuliert):
+  - A-98 `BASE_PRICE.LEAVE_MONTHS` [11, 12, 1] → [9, 10]: Vereinslose am Preisboden gehen im Herbst (Probe: Dezember fast keiner mehr ohne Verein)
+  - A-99 Jugendspieler, die am 1. August Lücken füllen, sind so stark wie die U20 der eigenen Akademie, je Rang schwächer (`YOUTH_FILL`, vorher fest 78 ± 5); gilt auch beim Manager
+  - A-100 Keine Zuteilung vom Markt mehr (Probe, zwei Sommer: 109 → 0). Jugendspieler im ersten Vertragsjahr gehen ohne Abfindung, wenn ein stärkerer Vereinsloser kommt (`club/replaceYouth.ts`, Befehl `replaceYouth`, Knopf im Spielerprofil); am Markt bleibt nur, wer ab 8,5 stark ist oder fünf Sterne hat. Ab 1. Juli plant die KI offene Plätze nach dem Restgeld; sparende und gesperrte Vereine nur bis zur Mindestbesetzung
+  - A-101 Senkt der Vorstand Ende August das Saisonziel, rechnet die KI ihren Geldplan neu (`plansToGoal`); Gebundenes bleibt
+  - A-102 Left-Wing-Lock spielt langsam (Labor: 6,27 → 6,16 Tore je Spiel, alle Stile 48,6–52,8 %; Liste `scripts/t12/phase4-t14l-varianten.json`)
+  - Labor: Lückenfüller und Ersatz, Vereinslose im September und Dezember, Preise je Marktphase, Dauer tief im Minus, Aufsteiger gegen gleich starke Vereine; `promoSurvive` Untergrenze 60/80 → 50/70 %; Transfersperre wird an jedem Spieltag erfasst (vorher nie)
 - 26.12.2026 **K-22: Zuschauerprognose und Ticketpreise** (L71, Matthias, Zweig `k22-ki`, Spieländerung, nicht online, nicht simuliert):
   - Prognose: Im Lernfaktor steckt der Erfolg der Vorsaison; geplant wird mit der Mitte zwischen ihm und dem erwarteten Tabellenplatz (`ST.PLAN_SPORT_SHARE` 0,5, `expectedSport`, `planSport`). Aufsteiger planten 11 bis 14 % zu viel, Absteiger zu wenig
   - Höchstens eine volle Halle: Der Lernfaktor zählt nur, soweit noch Plätze frei sind

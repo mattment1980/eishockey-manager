@@ -28,8 +28,11 @@ export const BASE_PRICE = {
   FLOOR: 0.75,
   /** Spieler mit auslaufendem Vertrag senken ihre Forderung ohne Angebot ab diesem Monat (3 = März: bis zum Vertragsende am Boden). Spanne 1–6 */
   EXPIRING_FROM_MONTH: 3,
-  /** Vereinslose am Boden verlassen den Markt frühestens in einem dieser Monate (je Spieler gezogen) – vorher Ersatz für Verletzte */
-  LEAVE_MONTHS: [11, 12, 1] as number[],
+  /**
+   * Vereinslose am Boden verlassen den Markt frühestens in einem dieser Monate (je Spieler gezogen): Wer zum Saisonstart keinen Verein hat, wartet
+   * nicht den Winter über. Je später, desto mehr Ersatz für Verletzte und desto mehr Spieler setzen eine Saison aus (A-98)
+   */
+  LEAVE_MONTHS: [9, 10] as number[],
   /** Ab diesem Alter Karriereende, darunter Ausland (L4). Spanne 29–33 */
   RETIRE_AGE: 31,
   /** Rückkehr aus dem Ausland frühestens nach 1 bis so vielen Jahren (gezogen); danach nicht mehr */
@@ -82,6 +85,23 @@ export const TALENT_EXIT = {
   MONTH: '09',
 };
 
+/** Jugendspieler, die am 1. August die Lücken im Kader füllen (A-99, A-100) */
+export const YOUTH_FILL = {
+  /**
+   * Stärke je Rang (Anzeige) gegen die U20 der eigenen Akademie, bester zuerst; danach gilt der letzte Wert. Abgelesen an 27 U20-Mannschaften: zwei bis
+   * drei Talente auf Spitzenniveau, dann fallend
+   */
+  CURVE: [1.6, 1.1, 0.7, 0.4, 0.3, 0.1, -0.1, -0.1, -0.3, -0.4, -0.5, -0.6, -0.7, -0.8, -0.9, -1, -1.1, -1.2, -1.4, -1.5] as number[],
+  /** Torhüter: Abstand vom ersten zum zweiten und weiter (Anzeige). Spanne 0,5–1,5 */
+  GOALIE_STEP: 1,
+  /** Bis zu diesem Alter belegen eigene Spieler mit Fördervertrag die ersten Ränge – der Verein bekommt sein bestes Talent nicht zweimal */
+  MAX_AGE: 20,
+  /** Laufzeit in Saisons */
+  YEARS: 2,
+  /** Ein ersetzter Jugendspieler bleibt ab dieser Stärke (Anzeige) am Markt, sonst nur mit `TALENT_EXIT.KEEP_STARS` Sternen. Spanne 7,5–9,5 */
+  STAY_FROM: 8.5,
+};
+
 /** Reihen und Paare des Platzplans; FX, DX, G2 = Ergänzung */
 export type PlanLine = 'F1' | 'F2' | 'F3' | 'F4' | 'FX' | 'D1' | 'D2' | 'D3' | 'DX' | 'G1' | 'G2';
 
@@ -114,7 +134,10 @@ export const SLOT_PLAN = {
    * Höchstgebot, den der Verein drauflegt; null = steigt aus. Vorläufige Werte aus dem Test des Prüf-Chats. Spanne 0–1
    */
   FINAL_RAISE: [[0, 0, 0.25, 0.5, null], [0, 0, 0.5, 1, 1], [0, 0.25, 0.75, 1, 1]] as (number | null)[][],
-  /** Ab diesem Tag (Monat-Tag) füllt der Verein Plätze unter der Mindestbesetzung mit dem besten Bezahlbaren, statt weiter zu warten (L38). Spanne 06-15 bis 07-15 */
+  /**
+   * Ab diesem Tag (Monat-Tag) füllt der Verein Plätze unter der Mindestbesetzung mit dem besten Bezahlbaren, statt weiter zu warten (L38), und passt den
+   * Platzplan ans Restgeld an (A-100). Früher kauft er zu teuer: Forderungen fallen von März bis Juli. Spanne 06-15 bis 07-15
+   */
   MUST_FROM: '07-01',
   /** Reihenfolge am Markt (L7): 1 = Gerüst, 2 = Breite, 3 = Ergänzung */
   TIER: { F1: 1, D1: 1, G1: 1, F2: 1, D2: 1, F3: 2, D3: 2, F4: 2, FX: 3, DX: 3, G2: 3 } as Record<PlanLine, 1 | 2 | 3>,

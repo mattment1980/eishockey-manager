@@ -38,6 +38,7 @@ import { replaceLeavers } from './leavers.ts';
 import { spendLate } from './surplus.ts';
 import { finalBids, planRound } from './planMarket.ts';
 import { settleSwaps } from './endContract.ts';
+import { settleYouth } from './replaceYouth.ts';
 import { expectedFrameNext, payrollOf } from '../finance/index.ts';
 
 /**
@@ -320,7 +321,7 @@ export function marketTick(world: World, prevDate: string): World {
   // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
   if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
-  return settleSwaps(decide(w));
+  return settleYouth(settleSwaps(decide(w)));
 }
 
 /**
@@ -332,7 +333,7 @@ export function marketDay(world: World, prevDate: string): World {
   let w = spendLate(world, planPoints(world));
   if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
   if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
-  return settleSwaps(decide(w));
+  return settleYouth(settleSwaps(decide(w)));
 }
 
 /** Vereinslose mit offenem Angebot: sofort entscheiden lassen (z. B. im Sommer ohne Spieltage). */

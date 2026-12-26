@@ -6,7 +6,9 @@ import { aiSeason } from './fixtures.ts';
 const base = aiSeason(), s = base.season + 1;
 const club = (w: World, id: string) => w.clubs.find((c) => c.id === id)!;
 const put = (w: World, c: Club): World => ({ ...w, clubs: w.clubs.map((x) => (x.id === c.id ? c : x)) });
-const id = base.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && !c.finances.frozen)!.id;
+/** KI-Verein, der noch offene Plätze plant */
+const openRange = (cid: string): number => { const { slots } = planClub(base, cid, 2, s); return slotCost(slots, 'mid') - slotCost(slots, 'from'); };
+const id = base.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && !c.finances.frozen && openRange(c.id) > CONFIG.ACADEMY.AI_CUT_FROM)!.id;
 /** Voll ausgebaute Akademie mit laufenden Raten */
 const full = (w: World): Club => withAc(club(w, id), { equipment: 'top', housing: 'smallBoarding', center: 2, rinks: 2, helpers: 10, builds: [], dormant: undefined, loans: [{ kind: 'rink', perYear: 200_000, untilSeason: s + 9 }] } as Partial<Club['academy']>);
 /** Abstand der offenen Plätze zwischen Mitte und „von“ (Gehälter) */

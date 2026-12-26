@@ -22,9 +22,21 @@ import { payrollFor } from './restructuring.ts';
 import { type Alternative, type Supply, costElsewhere, maxBid } from './bid.ts';
 import { candidateValue } from './candidate.ts';
 import { bonusCost, signedFor } from './squadPlan.ts';
+import { fillers } from './replaceYouth.ts';
 import { successRoom } from '../finance/index.ts';
 import { endContractFee, feesOf } from './endContract.ts';
 import { forSuccess, offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
+
+/** Ab Sparstufe 1 oder mit Transfersperre nur bis zur Mindestbesetzung (P-09) */
+const onlyMinimum = (club: Club): boolean => club.lead!.stage >= 1 || club.finances.frozen;
+
+/** Offene Plätze über der Mindestbesetzung weglassen, die schwächsten zuerst – ein sparender Verein darf sie nicht besetzen und legt dafür nichts zurück */
+function withinMinimum(slots: PlanSlot[]): PlanSlot[] {
+  const left = { ...AI_MONEY.CUT_KEEP } as Record<'F' | 'D' | 'G', number>;
+  for (const s of slots) if (s.playerId) left[slotGroup(s.line)]--;
+  const drop = new Set(slots.filter((s) => !s.playerId).sort((a, b) => b.q - a.q).filter((s) => left[slotGroup(s.line)]-- <= 0).map((s) => s.id));
+  return slots.filter((s) => !drop.has(s.id));
+}
 
 type Committed = { p: Player; salary: number; long: boolean };
 const tierOf = (s: PlanSlot) => SP.TIER[s.line as PlanLine];
@@ -54,12 +66,17 @@ function standing(w: World, club: Club, forSeason: number) {
   const rating = new Map(have.map((x) => [x.p.id, overall(x.p) / 10]));
   const best = plan.phase > 1 && k22Market() ? marketSupply(w, forSeason, new Set(have.map((x) => x.p.id)))
     : leagueBest(w, w.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).map((c) => c.id));
-  const placed = assignSlots(emptySlots(w, club, plan.strength), have).slots;
+  // Ab Juli folgt der Platzplan dem Restgeld (A-100): Vorher wartet der Verein auf fallende Forderungen, danach plant er offene Plätze schrittweise schwächer
+  const late = forSeason === w.season || w.date >= `${forSeason}-${SP.MUST_FROM}`;
   const toSwap = outs.filter((s) => !s.in).map((s) => byId.get(s.out)!);
-  const at = (save: boolean) => markSwaps(balanceSlots(w, placed, plan.strength, (id) => rating.get(id) ?? 0, best, save).slots, toSwap);
+  const at = (save: boolean, less = 0) => {
+    const placed = assignSlots(emptySlots(w, club, plan.strength - less), have).slots;
+    return markSwaps(balanceSlots(w, late && onlyMinimum(club) ? withinMinimum(placed) : placed, plan.strength - less, (id) => rating.get(id) ?? 0, best, save).slots, toSwap);
+  };
   let slots = at(false);
   const openFrom = (xs: PlanSlot[]) => slotCost(xs.filter((s) => !s.playerId), 'from');
   if (openFrom(slots) > left) slots = at(true);
+  if (late) for (let less = SP.WEAKER_STEP; less <= SP.WEAKER_MAX && openFrom(slots) > left; less += SP.WEAKER_STEP) slots = at(true, less);
   return { have, offers, left, slots, openFrom: openFrom(slots), longLeft: plan.players - plan.oneYear - have.reduce((t, x) => t + (x.long ? x.salary : 0), 0) };
 }
 
@@ -70,8 +87,7 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
   const club = clubOf(start, clubId)!, plan = club.plan!, gd = club.lead!.guide, inSeason = forSeason === start.season;
   const rules = rulesOfFor(start, clubId, forSeason);
   const maxContract = plan.players * SQUAD.MAX_CONTRACT[gd.hedge];
-  // Eskalation (P-09): ab Stufe 1 nur bis zur Mindestbesetzung
-  const capped = club.lead!.stage >= 1 || club.finances.frozen, bidder = capped ? 0 : gd.pay;
+  const capped = onlyMinimum(club), bidder = capped ? 0 : gd.pay;
   // Wer das letzte Angebot des Vereins ausgeschlagen hat, wird eine Weile nicht wieder gefragt
   const pause = addDays(start.date, -DECISION.AGAIN);
   const failed = new Set(start.market.offers.filter((o) => o.clubId === clubId && o.status === 'withdrawn' && o.date > pause).map((o) => o.playerId));
@@ -266,7 +282,9 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const need = youngNeed(s.have.map((x) => x.p), rules.young, level, forSeason, nation);
     const yValue = rules.young && need.open > 0 ? slotValue(w, club, level, playerIndex(w)) : 0;
     const years = (p: Player) => contractYears(w, p, clubId, gd);
-    const cands = all.filter((x) => x.cost <= limitFor(x.p, x.seen));
+    // Ist die Gruppe mit Jugendspielern besetzt, muss der Neue stärker sein als der schwächste von ihnen (A-100)
+    const kids = inSeason ? fillers(w, club).filter((p) => group(p.position) === g).map(overall) : [], above = kids.length ? Math.min(...kids) : 0;
+    const cands = all.filter((x) => x.seen > above && x.cost <= limitFor(x.p, x.seen));
     // Solange noch Zeit ist, wartet der Verein auf einen Spieler, der zum Platz passt; in Phase III und bei Pflichtplätzen ab Juli nimmt er den besten bezahlbaren
     // Ersatz für einen Spieler unter Vertrag muss dazu klar stärker sein als er
     const old = slot.out ? aiPerceived(w, clubId, playerIndex(w).get(slot.out)!) + AI_MONEY.UPGRADE_MARGIN : 0;

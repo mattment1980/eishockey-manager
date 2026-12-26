@@ -183,8 +183,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       market.step(w);
       money.step(before, w);
       squads?.step(before, w);
-      // P-06: Transfersperre (Konto unter der Kreditlinie) – Stichprobe am Monatsersten
-      if (w.date.endsWith('-01')) for (const c of w.clubs) if (c.matchplan && c.finances.frozen) frozenIds.add(c.id);
+      // P-06: Transfersperre (Konto unter der Kreditlinie) – an jedem Spieltag; der Monatserste ist selten einer
+      for (const c of w.clubs) if (c.matchplan && c.finances.frozen) frozenIds.add(c.id);
     }
 
     // Saisonende: Tabellen, Meister, Finanzen

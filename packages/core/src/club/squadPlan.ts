@@ -6,22 +6,25 @@
 import type { Club, PlanSlot, Player, Terms, World } from '@ehm/schema';
 import { AI_MONEY, COSTS } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { contractedTo, homeNation, k22Market, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
+import { clubOf, contractedTo, homeNation, k22Market, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
 import { assignSlots, balanceSlots, emptySlots, leagueBest, marketSupply, markSwaps, slotCost } from '../lead/index.ts';
 import { successBonusValue, youngNeed } from '../market/index.ts';
 import { endContractFee } from './endContract.ts';
+import { fillers } from './replaceYouth.ts';
 
 /** Erwartete Kosten der Final- und Meisterprämie als Gehalt gerechnet (auf Prämien fallen keine Sozialabgaben an), mit der Chance, sie zu zahlen (L62) */
 export const bonusCost = (world: World, clubId: string, bonus: Terms['bonus']): number =>
   Math.round(successBonusValue(world, clubId, { final: bonus.final, title: bonus.title }, 1) / (1 + COSTS.SOCIAL));
 
 /**
- * Verträge, die in der geplanten Saison laufen, mit Gehalt und erwarteter Final- und Meisterprämie – nach feststehendem Auf- oder Abstieg nur, wer laut Klausel bleibt, mit dem dann gültigen Gehalt
+ * Verträge, die in der geplanten Saison laufen, mit Gehalt und erwarteter Final- und Meisterprämie – nach feststehendem Auf- oder Abstieg nur, wer laut Klausel bleibt, mit dem dann gültigen Gehalt.
+ * Jugendspieler, die nur eine Lücke füllen, zählen nicht: Ihr Platz ist offen (A-100)
  */
 export function signedFor(world: World, clubId: string, season: number): { p: Player; salary: number }[] {
   const out: { p: Player; salary: number }[] = [];
+  const club = season === world.season ? clubOf(world, clubId) : undefined, open = new Set(club ? fillers(world, club).map((p) => p.id) : []);
   for (const p of world.players) {
-    if (p.youth) continue;
+    if (p.youth || open.has(p.id)) continue;
     const c = season === world.season ? p.contract : nextSeasonContract(world, p);
     if (c?.clubId === clubId && c.untilSeason >= season) out.push({ p, salary: c.salary + bonusCost(world, clubId, c.bonus) });
   }
