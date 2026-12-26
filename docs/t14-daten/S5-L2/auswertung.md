@@ -47,3 +47,12 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - **L71 gebaut:** Aufsteiger nahmen 14 % (Liga 1) bzw. 11 % (Liga 2) weniger mit Zuschauern ein als geplant, 98 % bzw. 92 % von ihnen lagen unter Plan. Grund: Der Plan übernahm den Erfolg des Aufstiegsjahrs und rechnete über die volle Halle hinaus.
 - **Zu 6 geprüft und nicht gebaut:** Aufsteiger setzen alles oder die Hälfte des Geldes über der Reserve ein (64 bzw. 23 % endeten in Liga 1 im Minus, heute 8 %); Zweitligisten halten Plätze bis Mai offen (schwächt jede Saison rund vier Spitzenvereine, die nicht aufsteigen).
 - Offen: Sponsoreneinnahmen der Aufsteiger in Liga 1 rund 0,15 Mio. € unter Plan; B-50 Catering-Planung.
+- **B-50 gebaut** (Catering-Planung lernt nur aus der Hauptrunde, `ae51a680`).
+- **2 Geld in Liga 3 – geklärt:** Einnahmen und Ausgaben gleichen sich ab Saison 6 aus, das Konto bleibt bei rund 150 T€. Der Plan zielt auf die Untergrenze (L61), deshalb liegt etwa die Hälfte darunter. Ziel `kmLower` in Liga 3 gestrichen, Risiko messen „im Minus“ (≤ 20 %) und das mittlere Konto.
+- **5 Aussetzer – entschieden, noch nicht gebaut (A-98):** Vereinslose am Preisboden gehen ab 1. September oder 1. Oktober statt ab November. Gebaut wird zusammen mit den übrigen Lösungen. Test: eine Welt, vier Jahre (2037–2041), wie heute gegen früher gehen:
+  - ohne Verein ab Stärke 9 im September: 181 / 190 / 203 / 199 → 57 / 77 / 111 / 58; Aussetzer mit neuem Verein im Schnitt 142 → 38 je Jahr
+  - Gehälter je Verein 2041: Liga 2 1.928 → 1.697 T€, Liga 3 615 → 670 T€; keine Spirale (Liga 2 bei festen Preisen konstant 1,00–1,02)
+  - Stärke 2041: Liga 2 10,05 → 9,90, Liga 3 8,55 → 8,64; Zuteilungen 2039–2041 153 → 203, neu erzeugte Talente mit Vertrag 205 → 243
+  - Im nächsten Lauf prüfen: Zuteilungen, Gehälter Liga 3, Stärke Liga 2, Vereine im Minus
+- **3 Zuteilungen – in Arbeit:** hängen am leeren Kader im Mai, nicht am Abstieg; 38 von 60 geprüften Zugeteilten hätten abgesagt; Notfall-Nachwuchs ist zu gut (Stärke 7,5–8,8 für 12 T€).
+- **4 Sanierungsfall – zurückgestellt** bis nach 3: Ein Auslöser über die Kreditlinie hätte fast keine Folgen, die nicht schon die Sparstufen haben. Danach 1, dann 6.
