@@ -5,7 +5,7 @@ export { cateringOf, cateringSwitchNow, setCateringMode, shopMonth } from './sta
 export { ST, STAND_LABEL, map } from './stadium/constants.ts';
 export { ATMOSPHERE_LABEL, type GameForecast, actionBlocked, actionFor, aiAction, aiCrisisActions, attendanceOutlook, homeGameForecast, isDerby, placeOf } from './stadium/demand.ts';
 export {
-  beginSeasonStadium, ensureStadium, expectedHomeGame, expectedPostGame, expectedShopSeason, fanBaseChange, fansChange, learnPlanUplift,
+  beginSeasonStadium, ensureStadium, expectedHomeGame, expectedPostGame, expectedShopSeason, expectedSport, fanBaseChange, fansChange, learnPlanUplift,
   withStartPrices,
 } from './stadium/planning.ts';
 export { averagePrice, cateringMode, changePrices, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './stadium/prices.ts';

@@ -72,6 +72,11 @@ export const ST = {
   FANBASE_MAX: 3,
   /** Planung: typischer Zuschlag aus Gästefans, Wochentag, Stars usw. gegenüber der Grundnachfrage */
   PLAN_UPLIFT: 1.08,
+  /**
+   * Zuschauerprognose: Gewicht des erwarteten Tabellenplatzes gegenüber dem Erfolg der Vorsaison. 0 = es läuft wieder wie im Vorjahr, 1 = genau wie der
+   * Rang im Ligavergleich. Die Mitte, weil vor der Saison niemand seinen Platz kennt (Matthias 26.12.2026). Spanne 0–1 (L71)
+   */
+  PLAN_SPORT_SHARE: 0.5,
   /** Dauerkarten: Anteil der erwarteten Zuschauer je Bereich, höchstens Anteil der Plätze, Anwesenheit, Treue-Zuschlag */
   ST_RATE: { standing: 0.38, seated: 0.45, business: 0.55 } as StandValues,
   ST_MAX: 0.65,
@@ -219,14 +224,14 @@ export const FANS = {
  */
 /**
  * Ticketpreise einmal je Saison zur Sommerplanung (KI und delegierender
- * Manager), je Platzbereich nach der Auslastung der Hauptrunden-Heimspiele der Vorsaison: ab RAISE_FROM + STEP, unter LOWER_BELOW − STEP,
+ * Manager), je Platzbereich nach der Zuschauerprognose der neuen Saison (erwartete Nachfrage ÷ Plätze, L71): ab RAISE_FROM + STEP, unter LOWER_BELOW − STEP,
  * dazwischen unverändert. Grenzen relativ zum üblichen Preis: unten FLOOR, oben CAP je Preishaltung (fanfreundlich: üblicher Preis,
  * ausgewogen: Ärgergrenze, gewinnorientiert: knapp unter der Schmerzgrenze, vgl. PRICE_PAIN). Vorläufig, Eichung nach der Gesamtmessung.
- * Spannen: STEP 0,03–0,08, RAISE_FROM 0,9–1, LOWER_BELOW 0,6–0,8. (P-09 E26/E39)
+ * Spannen: STEP 0,03–0,08, RAISE_FROM 0,95–1,1, LOWER_BELOW 0,6–0,8. (P-09 E26/E39)
  */
 export const PRICE_SEASON = {
   STEP: 0.05,
-  RAISE_FROM: 0.95,
+  RAISE_FROM: 1,
   LOWER_BELOW: 0.7,
   FLOOR: 0.75,
   CAP: { fans: 1, balanced: 1.1, profit: 1.18 } as Record<'fans' | 'balanced' | 'profit', number>,

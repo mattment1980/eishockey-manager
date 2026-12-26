@@ -8,7 +8,7 @@ import type { World, Club, Fixture, News, Player } from '@ehm/schema';
 import { monthKey, monthsBetween } from '../base/index.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { sponsorAnnual, sponsorMonth, sponsorSeasonEnd } from '../marketing/index.ts';
-import { beginSeasonStadium, withStartPrices, expectedHomeGame, expectedShopSeason, learnPlanUplift, settleHomeGame, shopMonth, type GameForecast } from '../arena/index.ts';
+import { map, withStartPrices, expectedHomeGame, expectedShopSeason, settleHomeGame, shopMonth, type GameForecast } from '../arena/index.ts';
 import { LEAD } from '../config/lead.ts';
 import { GOAL_WEIGHTS } from '../config/k22.ts';
 import { stressTest } from '../lead/index.ts';
@@ -38,7 +38,7 @@ import { venueShortfalls, licenceGrace } from '../arena/index.ts';
 import { FACILITY_LABEL } from '../arena/index.ts';
 import { ROOMS } from '../config/venue.ts';
 import { updateClub, clubOf, contractedTo, playerIndex } from '../base/index.ts';
-import { seasonPriceStep } from '../club/index.ts';
+import { newStadiumSeason } from '../club/index.ts';
 import { leaguesOfLevel, levels } from '../base/index.ts';
 import { seasonEndDebt } from '../finance/index.ts';
 import { createCompetition, postseasonReached, prepareNextDay } from '../competition/index.ts';
@@ -112,15 +112,17 @@ export function beginSeasonFinances(world: World): World {
   for (const [k, ids] of ranked) ranked.set(k, ids.sort((a, b) => strength.get(b)! - strength.get(a)!));
   // Vorläufiges Saisonziel mit derselben Formel wie Ende August (L34)
   const best = goalRanks(world, world.clubs.filter(playing), GOAL_WEIGHTS.FINAL);
+  // Erwarteter Rang für die Zuschauerprognose: gleiche Gewichte wie im Plan nach der Saisonbilanz
+  const places = goalRanks(world, world.clubs.filter(playing), GOAL_WEIGHTS.PLAN);
   const clubs = world.clubs.map((c0) => {
     if (!playing(c0)) return c0;
     // K-13 1e: aus der Vorsaison lernen, bevor die Spielberichte gelöscht werden
-    // P-09 E26: Ticketpreise einmal je Saison anpassen (KI, delegierender Manager), solange die Spielberichte der Vorsaison da sind
-    let c = beginSeasonStadium(learnPlanUplift(seasonPriceStep(world, c0)));
+    // P-09 E26: Ticketpreise einmal je Saison nach der Prognose festlegen (KI, delegierender Manager)
+    let c = newStadiumSeason(world, c0, places.get(c0.id) ?? 99);
     const rank = best!.get(c.id) ?? 99;
     const goal: Club['seasonGoal'] = boardGoal(c0, rank);
     // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)
-    c = { ...c, stadium: { ...c.stadium, planDemand: 0, planCateringDemand: 0 } };
+    c = { ...c, stadium: { ...c.stadium, planDemand: 0, planCateringDemand: 0, planGames: 0, sportDemand: 0, demandSum: map(() => 0) } };
     // K-13 1f: geplant wird zu den Startpreisen (gleiche Grundlage wie der Lernfaktor)
     const cp = withStartPrices(world, c);
     const inc = expectedIncome(world, cp, goal);
@@ -237,7 +239,9 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
         if (post) x = book(x, month, 'sales', -salesPerExtraGame(c));
         x = book(x, month, 'fees', -ticketFee(s.report.tickets));
         x = book(x, month, 'license', -refereePerGame(w, c.id), 'referee');
-        const stadium = post ? x.stadium : { ...x.stadium, planDemand: (x.stadium.planDemand ?? 0) + raw, planCateringDemand: (x.stadium.planCateringDemand ?? 0) + rawCat };
+        const stadium = post ? x.stadium : { ...x.stadium, planDemand: (x.stadium.planDemand ?? 0) + raw, planCateringDemand: (x.stadium.planCateringDemand ?? 0) + rawCat,
+          planGames: x.stadium.planGames + 1, demandSum: map((s) => x.stadium.demandSum[s] + fc.demand[s] / Math.max(1, plan!.rawWant[s])),
+          sportDemand: x.stadium.sportDemand + fc.factors.reduce((t, y) => t + (y.key === 'table' || y.key === 'form' ? y.pct : 0), 0) };
         return { ...x, stadium, finances: { ...x.finances, attendance: [...x.finances.attendance, fc.total] } };
       }),
     };

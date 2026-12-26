@@ -27,7 +27,7 @@ export {
   aiRestructure, offerTermination, openRestructuring, payrollFor, restructureFailures, restructureStatus,
   terminationCandidates, terminationChance,
 } from './restructuring.ts';
-export { seasonPriceStep } from './stadiumPricing.ts';
+export { newStadiumSeason, seasonPriceStep } from './stadiumPricing.ts';
 export { aiVenueSummer, aiVenueWishes } from './venueAi.ts';
 export { aiGroundsClub, aiGroundsSummer } from './groundsAi.ts';
 export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase, coachSkill, leagueCoachSkill } from './coachChange.ts';

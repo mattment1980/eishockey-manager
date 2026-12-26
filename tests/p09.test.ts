@@ -76,27 +76,27 @@ describe('Baustein 0: E36 Nachverhandlung beim Vorstand ohne Zuschuss', () => {
 
 describe('Baustein 1: Ticketpreise einmal je Saison (E26, E39)', () => {
   const ai = world.clubs.find((c) => c.matchplan && c.controller.type === 'ai')!;
-  const seats = core.seatsOf(ai);
-  /** KI-Verein mit Preisen und Hauptrunden-Heimspielen, Auslastung je Bereich `fill` */
-  const withGames = (fill: number, priceFactor = 1) => {
-    const ref = core.refPrices(ai, core.levelOfClub(world, ai.id));
-    const g = { fixtureId: 'x', date: world.date, opponent: 'y', playoffs: false, derby: false, away: 0, turnedAway: 0, free: 0, atmosphere: 50,
-      attendance: { standing: seats.standing * fill, seated: seats.seated * fill, business: seats.business * fill }, demand: { standing: 0, seated: 0, business: 0 } };
-    return { ...ai, stadium: { ...ai.stadium, prices: { standing: core.roundPrice(ref.standing * priceFactor), seated: core.roundPrice(ref.seated * priceFactor), business: core.roundPrice(ref.business * priceFactor) }, games: [g, { ...g, fixtureId: 'z' }] } } as typeof ai;
+  const ref = core.refPrices(ai, core.levelOfClub(world, ai.id)), seats = core.seatsOf(ai);
+  const game = { fixtureId: 'x', date: world.date, opponent: 'y', playoffs: false, derby: false, away: 0, turnedAway: 0, free: 0, atmosphere: 50, attendance: seats, demand: seats };
+  /** KI-Verein mit Preisen und so vielen Sitzplätzen, dass die Prognose dort `load` der Plätze erreicht; die Halle war in der Vorsaison voll */
+  const step = (load: number, f = 1, games = [game]) => {
+    const prices = { standing: core.roundPrice(ref.standing * f), seated: core.roundPrice(ref.seated * f), business: core.roundPrice(ref.business * f) };
+    const c0 = { ...ai, stadium: { ...ai.stadium, prices, games } } as unknown as typeof ai, want = core.expectedHomeGame(world, c0).load.seated * seats.seated;
+    const seated = Math.round(want / load), c = { ...c0, arena: { ...c0.arena, capacity: seats.standing + seated + seats.business, seats: { ...seats, seated } } };
+    return { before: core.pricesOf(c), after: core.pricesOf(core.seasonPriceStep(world, c)) };
   };
-  const step = (fill: number, f = 1) => { const c = withGames(fill, f); return { before: core.pricesOf(c), after: core.pricesOf(core.seasonPriceStep(world, c)) }; };
 
-  it('volle Halle: ein Schritt hoch; schwache Auslastung: ein Schritt runter; dazwischen bleibt der Preis', () => {
-    const up = step(0.97, 0.9), down = step(0.6), mid = step(0.85);
+  it('nach der Prognose, nicht nach der Vorsaison: mehr Nachfrage als Plätze hoch, schwache runter, dazwischen bleibt der Preis (L71)', () => {
+    const up = step(1.3, 0.9), down = step(0.6), mid = step(0.85);
     expect(up.after.seated).toBeCloseTo(core.roundPrice(up.before.seated * (1 + CONFIG.PRICE_SEASON.STEP)), 5);
     expect(down.after.seated).toBeLessThan(down.before.seated);
-    expect(mid.after).toEqual(mid.before);
+    expect(mid.after.seated).toBe(mid.before.seated);
+    expect(step(1.3, 0.9, []).after).toEqual(up.before);
   });
 
   it('Obergrenze nach Preishaltung', () => {
-    const ref = core.refPrices(ai, core.levelOfClub(world, ai.id));
     const cap = CONFIG.PRICE_SEASON.CAP[CONFIG.ST.AI_STRATEGY[ai.profile]];
-    expect(step(1, 1.5).after.seated).toBeLessThanOrEqual(core.roundPrice(ref.seated * cap) + 0.5);
+    expect(step(1.3, 1.5).after.seated).toBeLessThanOrEqual(core.roundPrice(ref.seated * cap) + 0.5);
   });
 
   it('Manager: Preise und Aufschläge ab dem Dauerkartenverkauf gesperrt, in der Sommerpause frei', () => {

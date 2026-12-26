@@ -13,7 +13,7 @@ import { ST, map, sumOf } from './constants.ts';
 import { DEMAND } from '../../config/stadium.ts';
 import { seasonTicketOffer } from './seasonTickets.ts';
 import { r1 } from '../../base/index.ts';
-import type { GameForecast } from './demand.ts';
+import { type GameForecast, formDemand, tableDemand } from './demand.ts';
 import { ensureVenue } from '../venue/layout.ts';
 import { averagePrice, cateringMode, defaultPrices, demandShare, priceDemandFactor, pricesOf, refPrices, roundPrice, seatsOf } from './prices.ts';
 import { cityFanbaseT } from '../../business/index.ts';
@@ -36,9 +36,11 @@ export const planCatering = (club: Club) => club.stadium.planCatering ?? 1;
  * Saisonbeginn mit den Preisen dieses Tages – lagen sie hinter der Schmerzgrenze, sprang der Faktor (gemessen 0,9 ↔ 2,9).
  * Der rechnerische Erlös ist der der Planung ohne Faktor; der Faktor ist damit nicht selbstbezüglich (kein Aufschaukeln) und
  * fängt alles ein, was die Rechnung nicht kennt: Ausweichen auf andere Bereiche, Dauerkarten, Freikarten, Spieltagseinflüsse.
+ * `expected` = Wirkung des erwarteten Erfolgs der neuen Saison (`expectedSport`): Im Faktor steckt der Erfolg der Vorsaison, die Prognose rechnet
+ * mit der Mitte zwischen beiden (`PLAN_SPORT_SHARE`, L71). Ohne Angabe: gleicher Erfolg wie im Vorjahr.
  * Vor dem Löschen der Spielberichte aufrufen.
  */
-export function learnPlanUplift(club: Club): Club {
+export function learnPlanUplift(club: Club, expected?: number): Club {
   const games = club.stadium.games.filter((g) => !g.playoffs);
   if (!games.length || !(club.stadium.planDemand > 0)) return club;
   // Ticketerlös der Saison aus dem Monatsbuch (Tageskarten je Spiel + Dauerkarten im Sommer; Playoffs stehen getrennt)
@@ -47,34 +49,52 @@ export function learnPlanUplift(club: Club): Club {
   // O-30 (D): Catering ebenso – tatsächlicher Catering-Erlös der Hauptrunden-Heimspiele ÷ rechnerischer Erlös ohne Faktor
   const cat = games.reduce((t, g) => t + g.catering, 0);
   const planCatering = club.stadium.planCateringDemand > 0 && cat > 0 ? Math.round((cat / club.stadium.planCateringDemand) * 1000) / 1000 : club.stadium.planCatering ?? 1;
-  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000, planCatering } };
+  // Zähler statt Spielberichte: Dort stehen auch Pre-Playoffs und Playdowns
+  const n = Math.max(1, club.stadium.planGames), last = club.stadium.sportDemand / n, next = last + ((expected ?? last) - last) * ST.PLAN_SPORT_SHARE;
+  const planSport = Math.round(((1 + next) / (1 + last)) * 1000) / 1000;
+  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000, planCatering, planSport, planWant: club.stadium.planGames ? map((s) => Math.round((club.stadium.demandSum[s] / n) * 1000) / 1000) : club.stadium.planWant } };
+}
+
+/** Wirkung des erwarteten Erfolgs auf die Zuschauer: Tabellenplatz, dazu die Form eines Vereins, der dort zuletzt landete (L71) */
+export function expectedSport(world: World, club: Club, place: number): number {
+  const n = world.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).length;
+  const table = world.archive.filter((a) => a.leagueId === club.leagueId).sort((a, b) => b.season - a.season)[0]?.table;
+  const row = table?.[Math.min(place, table.length) - 1];
+  return tableDemand(club, place, n) + (row ? formDemand(club, (row.w + row.otw) / Math.max(1, row.gp)) : 0);
 }
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
-export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; rawCatering: number; demand: number; ticketsBy: StandValues; cateringBy: Record<string, number> } {
+export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; rawCatering: number; demand: number; rawWant: StandValues; load: StandValues; ticketsBy: StandValues; cateringBy: Record<string, number> } {
   // K-13 1f: Planung immer zu den Startpreisen der Saison; was die Preise in der Saison bewegen, steckt im Lernfaktor
   const club = withStartPrices(world, club0);
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id));
   const base = baseDemand(world, club) * ST.PLAN_UPLIFT;
   // K-13 1b: gleiche Preiskurve und Kundschaft wie am Spieltag (B-03, B-06)
   const share = demandShare(club);
-  const want = map((s) => base * share[s] * priceDemandFactor(ref[s], p[s], ST.ELASTICITY[s]));
-  const att = map((s) => Math.min(seats[s], want[s]));
-  const total = sumOf(att);
-  const ticketsBy = map((s) => att[s] * p[s]);
-  const tickets = sumOf(ticketsBy);
-  const fc = { fixtureId: 'plan', derby: false, playoffs: false, attendance: att, fill: total / club.arena.capacity } as GameForecast;
-  const cat = cateringOf(world, club, fc, null, null);
+  /** Besuch und Erlöse bei `k` × Grundnachfrage, vor den Lernfaktoren */
+  const at = (k: number) => {
+    const want = map((s) => base * k * share[s] * priceDemandFactor(ref[s], p[s], ST.ELASTICITY[s]));
+    const att = map((s) => Math.min(seats[s], want[s])), total = sumOf(att), ticketsBy = map((s) => att[s] * p[s]);
+    const fc = { fixtureId: 'plan', derby: false, playoffs: false, attendance: att, fill: total / club.arena.capacity } as GameForecast;
+    return { want, total, ticketsBy, tickets: sumOf(ticketsBy), cat: cateringOf(world, club, fc, null, null) };
+  };
+  // Vergleichswert für die Lernfaktoren ohne den erwarteten Erfolg, sonst lernte der Faktor an der eigenen Prognose
+  const raw = at(1), sport = club.stadium.planSport, { want, total, ticketsBy, tickets, cat } = sport === 1 ? raw : at(sport);
+  const up = planUplift(club);
+  // Mehr als eine volle Halle ist nicht zu verkaufen: Der Lernfaktor zählt nur, soweit noch Plätze frei sind (L71)
+  const fit = up > 1 && total > 0 ? Math.min(1, Math.max(1, club.arena.capacity / total) / up) : 1;
   // Störfälle mit ihrem Erwartungswert statt des Zufallswurfs
   const incident = cateringMode(club) === 'own' ? ST.INCIDENT * 6000 : 0;
   // O-30 (D): Lernfaktor der Vorsaison auf den Catering-Erlös und die mitlaufenden Kosten (Wareneinsatz); Personal und Störfälle fest
-  const fc0 = planCatering(club);
+  const fc0 = planCatering(club) * fit;
   const cateringIncome = cat.income * fc0;
   const cateringCosts = (cat.costs - cat.incident - cat.fixed) * fc0 + cat.fixed + incident;
   // K-13 1e: Lernfaktor der Vorsaison auf den Ticketerlös; `rawTickets` = rechnerischer Erlös ohne Faktor (Vergleichswert)
   // K-22 L67: Kamen in der Vorsaison mehr Zuschauer als gerechnet, braucht die Halle auch mehr Personal und Ordner
-  const fans = k22Income() ? Math.min(club.arena.capacity, total * planUplift(club)) : total;
-  return { fans, tickets: tickets * planUplift(club), rawTickets: tickets, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: cat.income, demand: sumOf(want), ticketsBy, cateringBy: cat.by };
+  const fans = k22Income() ? total * up * fit : total;
+  return { fans, tickets: tickets * up * fit, rawTickets: raw.tickets, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: raw.cat.income, demand: sumOf(want),
+    // erwartete Nachfrage ÷ Plätze je Bereich, auch über 1: Grundlage der Ticketpreise
+    rawWant: raw.want, load: map((s) => (want[s] * club.stadium.planWant[s]) / Math.max(1, seats[s])), ticketsBy, cateringBy: cat.by };
 }
 
 /**
@@ -84,7 +104,7 @@ export function expectedHomeGame(world: World, club0: Club): { fans: number; tic
 export function expectedPostGame(world: World, club: Club, stage: 'prePlayoffs' | 'playoffs' | 'playdowns', round: string): { fans: number; tickets: number; cateringIncome: number; cateringCosts: number } {
   const playoffs = stage === 'playoffs', st = club.stadium.seasonTickets;
   const seats = seatsOf(club), list = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id)), share = demandShare(club);
-  const base = baseDemand(world, club) * ST.PLAN_UPLIFT * planUplift(club) * (1 + (playoffs ? DEMAND.PLAYOFF_STAGE[round] ?? DEMAND.PLAYOFFS : DEMAND.OTHER_STAGE));
+  const base = baseDemand(world, club) * ST.PLAN_UPLIFT * planUplift(club) * club.stadium.planSport * (1 + (playoffs ? DEMAND.PLAYOFF_STAGE[round] ?? DEMAND.PLAYOFFS : DEMAND.OTHER_STAGE));
   const p = map((s) => list[s] * (1 + (playoffs ? club.stadium.playoffSurcharge : 0))), accept = 1 + (playoffs ? ST.ACCEPT_PLAYOFF : 0);
   const holders = st.holders ?? seasonTicketOffer(world, club, st.discount, st.campaign).holders, held = map((s) => holders[s] * ST.ST_SHOW);
   const att = map((s) => Math.min(seats[s], Math.max(held[s], base * share[s] * priceDemandFactor(ref[s] * accept, p[s], ST.ELASTICITY[s]))));

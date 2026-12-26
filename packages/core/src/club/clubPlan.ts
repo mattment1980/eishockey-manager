@@ -11,11 +11,10 @@ import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { BACKER, COSTS } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
 import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, updateClub } from '../base/index.ts';
-import { beginSeasonStadium, learnPlanUplift } from '../arena/index.ts';
 import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
 import { maxSquad, squadPlanner } from './squadPlan.ts';
-import { seasonPriceStep } from './stadiumPricing.ts';
+import { newStadiumSeason } from './stadiumPricing.ts';
 import { coverGap, moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
 import { droppableStaff, wantedStaff } from '../people/index.ts';
 import { type Goal, bidderOf, boardGoal, goalRanks, leagueStrengths, patronGrant, planStrength, prePlanning, slotCost, strengthForGoal } from '../lead/index.ts';
@@ -35,11 +34,15 @@ const ORDER: Goal[] = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', '
 type Draft = { goal: Goal; strength: number; m: MoneyPlan; slots: PlanSlot[]; extra: number; reach: boolean; out: Player[]; dropStaff: boolean };
 
 /** Welt, Verein und Liga der geplanten Saison */
-function planView(world0: World, clubId: string, phase: number, season: number) {
+function planView(world0: World, clubId: string, phase: number, season: number, ranks?: Map<string, number>) {
   const next = season > world0.season;
   let world = next && phase > 1 ? nextLeagueWorld(world0) : world0;
-  // Phase II kennt die gespielte Saison: Ticketpreise und Lernfaktor der neuen Saison stehen damit schon fest (gleiche Rechnung wie am 1. August)
-  if (next && phase > 1) world = updateClub(world, clubId, (c) => beginSeasonStadium(learnPlanUplift(seasonPriceStep(world0, c))));
+  // Phase II kennt die gespielte Saison: Zuschauerprognose und Ticketpreise der neuen Saison stehen damit schon fest (gleiche Rechnung wie am 1. August)
+  if (next && phase > 1) {
+    const view = world, lid = clubOf(view, clubId)!.leagueId;
+    const place = (ranks ?? goalRanks(view, view.clubs.filter((c) => c.matchplan && c.leagueId === lid), GOAL_WEIGHTS.PLAN)).get(clubId) ?? 99;
+    world = updateClub(view, clubId, (c) => newStadiumSeason(view, c, place));
+  }
   const club = clubOf(world, clubId)!;
   const league = world.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId);
   return { next, world, club, league, mates: league.map((c) => c.id) };
@@ -84,7 +87,7 @@ const squadShare = (c: Club, plan: ClubPlan): number => SURPLUS_SHARE[c.dynasty 
  * und Zielränge der Liga (für mehrere Vereine einmal rechnen).
  */
 export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season: number, strengths?: number[], ranks?: Map<string, number>): ClubPlan {
-  const { next, world, club, league, mates } = planView(world0, clubId, phase, season);
+  const { next, world, club, league, mates } = planView(world0, clubId, phase, season, ranks);
   const S = strengths ?? leagueStrengths(world, mates);
   // Kaderplanung (L40): bekommt nur Stärke und Höchstbetrag für Abfindungen, meldet Platzplan und Erreichbarkeit
   // Die Zielsuche misst am stärksten Spieler der Liga: Ob ein Ziel zum Verein passt, hängt nicht daran, wer gerade frei ist
