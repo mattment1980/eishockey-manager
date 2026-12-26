@@ -152,3 +152,14 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - **Lösung:** gesehen = wahr × (1 + (u − Vorsicht) × Streuung). Die Streuung folgt wie bisher dem besten Scout oder Sportdirektor. Vorsicht nach `stance(club).risk`: 0,2 / 0,37 / 0,5. Die 0,37 ist aus der gemessenen Überschätzung abgeleitet, 0,2 und 0,5 sind gesetzt.
 - **Durchgerechnet** (erste Runde im November, drei Jahre, Welt von vor A-98 bis A-102): Gebote an eigene Spieler risikofreudig / normal / vorsichtig 1 / 2 / 5 → 13 / 25 / 32 %; umworbene Fremde im Schnitt 0,26 zu hoch / 0,06 zu hoch / 0,13 zu niedrig gesehen.
 - **Im gemeinsamen Lauf prüfen:** Neuzugänge, Verlängerungen, Jahre im Verein, Treuerabatt, Preise, freie Spieler, Geld ohne Verwendung, Geld und Tabellenplatz der risikofreudigen Vereine, Absteiger.
+
+**10 Tore in Liga 1 (O-121) – entschieden (Matthias 27.12.): nichts weiter bauen**
+
+- Erwartet mit A-102 rund 6,35 Tore je Spiel (6,46 − 0,11 aus dem Labortest) und 11,6 % Spiele mit 10+ Toren (Zusammenhang über 88 Saisons von S5-L2, r = 0,79; unter 10 % erst bei etwa 6,1 Toren). Weiteres Bremsen träfe auch Liga 3 mit schon zu wenigen Scorern.
+- Probe (Welt 2026, Saison 2–6): 6,48 → 6,47, noch kein Rückgang; am Ende spielten in Liga 1 fünf Vereine schnell, zwei langsam.
+
+**11 Topscorer Liga 1 (O-83) – geprüft**
+
+- 50+ Punkte: S5-L1b 14,2, S5-L2a 13,2, S5-L2 17,5 (Ziel 3–10); in S5-L2 kein Trend über die Saisons (Saison 1 17, Saison 12 15,8). Hängt nur teilweise an den Toren: bei 5,8 Toren noch rund 12.
+- Streuung der Stürmerstärke (ab 40 Spielen, 12 Saisons aus Welten von S5-L2a): Liga 1 / 2 / 3 1,68 / 1,20 / 0,89. Ein Stärkepunkt bringt in Liga 1 rund 6 Punkte je Saison und 1,8 Minuten Eiszeit. Eiszeit der Top 3 22,8 min (Ziel 20–22).
+- Probe Vereinstreue: 17,4 → 14,4 Spieler mit 50+ Punkten (eine Welt).
