@@ -110,3 +110,9 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - Der Lernfaktor lernt den Ticketerlös (Plan ÷ Ist 1,00), nicht die Zuschauerzahl. Erwartete Auslastung 0,84 / 0,82 / 0,77, tatsächlich 0,90 / 0,88 / 0,82.
 - Nachgerechnet mit gelernter Zuschauerzahl: Fehler im Mittel 0 (± 4 / 6 / 7,5 Punkte), Zuschauerbonus geplant 3,1 / 1,6 / 0,43 Mio. € gegen 2,7 / 1,8 / 0,35 bekommen. Gesamtquote überschlagen 0,87 bis 0,92.
 - Nach dem Lauf ansehen: Playoff-Chancen je Ziel (`FINE`, gemessen vor K-22). Nicht geprüft: Mehrkosten im Plan für Ordner und Personal, Neulinge.
+
+**7c Leistungsträger am letzten Spieltag – entschieden (A-106), nichts zu bauen**
+
+- 78 / 82 / 74 % der elf Gerüstplätze der nächsten Saison sind belegt. Bei 109 von 117 Vereinen mit Lücken (eine Welt, drei Sommer) reicht das Geld für das Gerüst; sie warten auf fallende Forderungen.
+- Folge klein: Liga 1 mit 0–1 / 2–4 / 5+ Lücken im September −0,08 / −0,19 / −0,24 unter Planstärke, Ziel erreicht 65 / 51 / 55 %. Nur Zusammenhang, keine Ursache geprüft.
+- Eigentlicher Hebel: 18 von 25 Verträgen enden nach der Saison (O-115 Vereinstreue). Kommt ans Ende dieser Liste, Matthias entscheidet dann, ob vor dem Lauf.
