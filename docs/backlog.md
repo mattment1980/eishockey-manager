@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-26). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-105, O-124, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-32, K-23, I-74, B-51, A-106, O-124, T-17.
 
 ## Releases
 
@@ -250,6 +250,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-102** KI-Stil Left-Wing-Lock spielt langsam (`TACTIC_STYLES` in `data/generator.ts`, `tempo: slow`): seit der neuen Mischung (O-114) spielt kein KI-Verein mehr langsam, deshalb fallen in Liga 1 zu viele Tore · S · A? ▶ — Gebaut auf `k22-ki` (f80d1765, 26.12.2026), Tests grün, nicht online. Im gemeinsamen Lauf messen, danach Freigabe durch Matthias *(Claude)*
   - **A-103** Logen in der Betreiberhalle: Der Betreiber bekommt die Hälfte der Logenmiete. Heute zahlt er den Bau (360 T€ je Reihe), der Verein zahlt rund 40 T€ mehr Miete im Jahr und nimmt 180 bis 230 T€ ein · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 nach Klärung aller offenen Punkte aus S5-L2 *(Claude)*
   - **A-104** Labor: Spreizung der Etats (Trend) ohne Neulinge und je drei Saisons (2–4 gegen 10–12) messen; Einnahmen des reichsten Vereins ohne Ziel zeigen · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
+  - **A-105** Vereine lernen ihre Zuschauerzahl aus der Vorsaison (wie Tickets und Catering): heute rechnen sie mit 5 bis 6 Prozentpunkten zu wenig Auslastung und planen den Zuschauerbonus der Sponsoren fast nie ein · S · A? — Entschieden (Matthias 26.12.2026), noch nicht gebaut: Sammelbau 2 *(Claude)*
   - **B-49** Abfindung bei Aufhebung rechnet mit dem durch Gehaltsverzicht gekürzten Gehalt, obwohl sie die Saisons danach abgilt: Erst Verzicht, dann Aufhebung ist zu billig (auch für Manager) · S · B? ✓ — Gebaut mit Test auf k22-ki; offen: Auflösungen in der Saison (`pctLeft`, `releaseFee`) rechnen noch mit dem gekürzten Gehalt *(Claude)*
   - **B-50** Catering-Planung zählt Pre-Playoff- und Playdown-Heimspiele beim Ist mit, beim Vergleichswert nicht: Der Lernfaktor wird zu hoch (Testsaison Liga 2: 1,13 statt 1,02, im Mittel 29 T€ zu viel geplant) · S · B? — Matthias entscheidet *(Claude)*
   - **I-72** Platzplan des Vorstands im Kaderplaner zeigen: Zielstärke und Budget von/bis je Platz als Vorschlag für den Manager · B? — nach der KI-Überarbeitung einordnen *(Matthias)*

@@ -103,3 +103,10 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 - Reichster ÷ ärmster Etat 2,8 (Saison 3) → 3,6 (Saison 12), +33 %. In 52 von 80 Saisons ist der Ärmste ein Neuling; ohne Neulinge, Saison 2–4 gegen 10–12, +12 %.
 - Einnahmen des Reichsten 22,6 → 28,7 Mio. €: Logen +1,3, Tickets +1,2, Sponsorenboni +1,1, Sponsoren +1,1, Catering +1,0. Auf dem Eis kommt es kaum an: Vorsprung auf das Mittelfeld 1,0 → 1,1 Punkte, Stuttgart 20 von 88 Titeln, Konto 19–28 % vom Umsatz.
 - Logen in Betreiberhallen kosten den Verein fast nichts: Der Betreiber bekommt künftig die Hälfte der Miete. Überschlag: Schere ohne Neulinge +9,5 %, Stuttgart in Saison 12 rund −0,6 Mio. €. Nicht geprüft: Bauverhalten danach; Logen in eigenen und städtischen Hallen (rechnen sich in etwa zwei Jahren).
+
+**7b Sponsorenboni – entschieden (A-105), noch nicht gebaut**
+
+- Geplant ÷ bekommen 0,84 / 0,84 / 0,79. Nach Bonusart (eine Welt, vier Saisons, zwei Varianten), Liga 1: Zuschauerschnitt 0,12, Playoffs 0,88, Halbfinale 0,89, Titel 1,05, Top 6 0,99.
+- Der Lernfaktor lernt den Ticketerlös (Plan ÷ Ist 1,00), nicht die Zuschauerzahl. Erwartete Auslastung 0,84 / 0,82 / 0,77, tatsächlich 0,90 / 0,88 / 0,82.
+- Nachgerechnet mit gelernter Zuschauerzahl: Fehler im Mittel 0 (± 4 / 6 / 7,5 Punkte), Zuschauerbonus geplant 3,1 / 1,6 / 0,43 Mio. € gegen 2,7 / 1,8 / 0,35 bekommen. Gesamtquote überschlagen 0,87 bis 0,92.
+- Nach dem Lauf ansehen: Playoff-Chancen je Ziel (`FINE`, gemessen vor K-22). Nicht geprüft: Mehrkosten im Plan für Ordner und Personal, Neulinge.
