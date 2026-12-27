@@ -16,6 +16,20 @@ Auftrag: `k22-review-auftrag.md`. Geprüft: `main` → `k22-ki` (`51c1647a`), Ve
 
 **Größte Lücke:** Niemand hat bisher eine Saison mit echten Entscheidungen des Managers gespielt. Letzte Runde, Aufhebungsvertrag und Jugendspieler ersetzen greifen dort ineinander. Das Labor spielt ohne Manager, F1 wäre dort nie aufgefallen.
 
+## Entschieden (Matthias 27.12.2026)
+
+| Fund | Entscheidung | Umsetzung auf `k22-ki` |
+|---|---|---|
+| F1 | beheben | „Weiter“ hält an, sobald eine **neue** Entscheidung dabei ist, auch wenn gleichzeitig eine andere wegfällt. Beide Stellen (`flow/matchday.ts advanceToNextEvent`, `data/summerFlow.ts advanceSummerToNext`), dazu ein Test: Warnung für A endet am selben Tag, an dem die letzte Runde um B beginnt |
+| F2 | Spiel bleibt, Beschreibung anpassen | L83, `k22-wirkungstabelle-a124-a129.md` und Hinweis an `kmPatronBuild`: Wer tilgt, nimmt keinen Baukredit auf; vom Konto baut er, wenn der Plan Geld übrig hat |
+| F3 | Text ändern | `Backers.tsx`: „weil euer Geld reicht“ entfällt, der Mäzen springt erst ein, wenn das Ziel deutlich sinken müsste |
+
+F4 bis F8 bleiben wie eingestuft. Vor dem Deploy außerdem `docs/aufbau.md` um die neuen KI-Dateien ergänzen.
+
+**Startprompt für den Bau-Chat:**
+
+> Der Review-Chat ist fertig. Hol `main` und lies `docs/k22-review.md`, Abschnitt „Entschieden“. Setze F1, F2 und F3 auf `k22-ki` um und ergänze `docs/aufbau.md`. Trag F1 bis F9 mit Kennungen ins Backlog ein. Kein Lauf und kein Deploy ohne mein Ja. Sag mir zuerst kurz, was du vorhast.
+
 ## Funde
 
 | Nr. | Fund | Beleg | Folge im Spiel | Kleinster Eingriff | Schwere |
