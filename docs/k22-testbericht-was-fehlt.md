@@ -102,25 +102,30 @@ Meine Liste entstand vor dem Lesen von Leitfaden, Wirkungstabelle und Prüfberic
 
 ### 1. Tore und Punkte in Liga 1 (O-128)
 
-**Ursache.** Am Engine-Code hat sich seit Schicht 4 nichts geändert (Diff). 5,86 → 6,35 Tore je Spiel (die 5,77 aus dem Auftrag stehen nicht in `S4-l2/ziele.csv`):
+*Berichtigt am 27.12.2026 abends: Die erste Fassung ließ rund 0,15 Tore offen, verglich mit dem Schnitt aus acht Welten (5,86 Tore, 11,3 Spieler mit 50+ Punkten) und nannte Schicht 4 deshalb schon über dem Ziel. Auf denselben vier Welten (`basen/schicht4.csv`) waren es 5,77 Tore und 9,75 Spieler, also im Ziel.*
+
+**Ursache: die neuen Spielstile (O-114), auf zwei Wegen.** Der Engine-Code ist seit Schicht 4 gleich. Zerlegung von Saison 2 bis 8 auf denselben vier Welten, Schicht-4-Code gegen S5-L5 (Tore je Spiel, alle Tore samt Verlängerung):
 
 | Anteil | Tore | Beleg |
 |---|---|---|
-| neue Spielstile | rund +0,20 | gleiche Startwelten, eine Saison: alte Stile 5,98 / 5,86 / 5,84, neue 6,18 / 6,11 / 6,14 |
-| Kader über die Jahre | rund +0,15 | Torhüter 12,45 → 12,26, neun beste Stürmer 12,58 → 12,74; umgerechnet mit einer Regression über 31.772 Spiele |
-| offen | rund +0,15 | andere Welten, Rest |
+| Die neuen Stile selbst bringen mehr Tore | rund +0,27 (mit Streuung und kleinem Rest) | direkte Probe mit gleichem Code und gleichen Welten, nur Stile getauscht: +0,16 bis +0,20 |
+| Schnelle Vereine bleiben jetzt in Liga 1 | +0,19 (Saison 5–8: +0,29) | Vereine mit Stretch in Liga 1: Schicht 4 11 → 5, S5-L5 11 → 9; mit 1-3-1 oder Left Wing Lock 12 → 23 gegen 12 → 16 (vier Welten zusammen) |
+| schwächere Torhüter | +0,07 (Saison 5–8: +0,14) | bester Torhüter je Verein in Saison 8: 13,6 gegen 12,8. Verdacht: teurere Torhüter (L64); nicht einzeln geprüft |
+| Stürmer | +0,01 | – |
+| **zusammen** | **+0,53** | rund 85 % davon kommen von den Stilen |
 
-Die Kaderbildung von K-22 in der Startwelt hebt die Tore nicht (S4-Code 6,12, K-22 mit alten Stilen 5,98). Ein Verein mit 2-1-2 oder Stretch bringt je Spiel rund 1 Tor mehr, für beide Seiten zusammen. **50+ Punkte lagen schon in Schicht 4 mit 11,3 über dem Ziel;** die Stile bringen in der Probe 13,3 → 17,0.
+**Warum fielen die Tore in Schicht 4?** Die alten Stile waren unausgewogen. Gemessen an der Stärke gewann Left Wing Lock 10,6 Prozentpunkte zu oft, Stretch 7,6 zu selten. Stretch bringt je Spiel gut ein Tor mehr. Diese Vereine stiegen nach und nach ab und nahmen die Tore mit: Liga 1 fiel von 6,30 (Saison 1) auf 5,61 (Saison 8). Mit den neuen Stilen liegen alle innerhalb von ±1,7 Punkten, niemand wird aussortiert, die Tore bleiben bei rund 6,5. **Der gute Wert aus Schicht 4 war also eine Folge des Taktikfehlers, den O-114 behoben hat.** Die Kader- und Geldplanung von K-22 ist nicht der Auslöser.
 
 | Eingriff | Stelle | Tore Liga 1 · 50+ | Wechselwirkung | Geprüft | Aufwand |
 |---|---|---|---|---|---|
-| 2-1-2: Forecheck „normal“ statt „aggressiv“ | `TACTIC_STYLES` | Labor 6,15 → 5,97 · 15,8 → 13,8; Saison 6,18 → 6,09 · 17 → 15,8 | Liga 2 / 3 in der Saisonprobe 6,11 → 5,81 und 6,14 → 5,86, weniger Scorer; Siegquote des Stils 53 → 51 % | Labor und vier Startwelten × eine Saison | S |
-| Torhüter um 0,5 stärker | `SLOT_PLAN.OFFSET.G1` | Labor 6,15 → 5,98 · 15,8 → 14,0 | Ob der Markt so viele gute Torhüter hergibt, ist offen | Wirkung im Labor, der Weg dahin nicht | S–M |
+| Torhüter um 0,5 stärker | `SLOT_PLAN.OFFSET.G1`, `SALARY.GOALIE` | Labor 6,15 → 5,98 · 15,8 → 14,0 | holt den verlorenen Torhüteranteil zurück; ob der Markt genug hergibt, ist offen | Wirkung im Labor, der Weg dahin nicht | S–M |
+| 2-1-2: Forecheck „normal“ statt „aggressive“ | `TACTIC_STYLES` | Labor 6,15 → 5,97 · 15,8 → 13,8; Saison 6,18 → 6,09 · 17 → 15,8 | Liga 2 / 3 in der Saisonprobe 6,11 → 5,81 und 6,14 → 5,86, dort fehlen dann Scorer; Siegquote des Stils 53 → 51 % | Labor und vier Startwelten × eine Saison | S |
 | flachere Eiszeit der Reihen (30/27/24/19) | `LINEUP.SHARES` | Labor 6,15 → 6,13 · 15,8 → 14,8 | ändert alle Ligen, Stärkeformel | Labor | S |
 | Stretch mit „cycle“ | `TACTIC_STYLES` | Labor 5,95 · 11,3 | Siegquote des Stils 53 → 58 %, bricht O-114 | Labor | verworfen |
+| alte Stile zurück | `TACTIC_STYLES` | 5,77 · 9,75 | Taktik entscheidet wieder zu viel (+10,6 / −7,6 Punkte) | Schicht 4 | verworfen |
 | so lassen | – | 6,35 · 16,3 | Tore selbst im Ziel (5,7–6,4) | – | – |
 
-**Empfehlung: so lassen, für Schicht 5 mit O-83.** Kein kleiner, ausgewogener Eingriff erreicht 3–10 Spieler mit 50+ Punkten; der Stileingriff nimmt den Ligen 2 und 3 mehr Tore als Liga 1. Preis: Die Scorer-Werte bleiben bis dahin rot.
+**Empfehlung: für K-22 so lassen, in Schicht 5 mit O-83 lösen, Torhüter zuerst.** Die Stile gelten für alle Ligen; wer sie bremst, nimmt Liga 3 Scorer weg, die dort schon fehlen. Kein einzelner kleiner Eingriff erreicht 3–10. Preis: Die Scorer-Werte sind gegenüber Schicht 4 echt schlechter und bleiben bis dahin rot.
 
 ### 2. Schere in Liga 1 (O-127)
 
@@ -184,7 +189,7 @@ Doppelte Zahlung nach dem Laden · Ausstieg des Mäzens bei Minus · Budgetüber
 - **F1 über mehrere Jahre:** nur gestellt und überschlagen. Kleinster fehlender Lauf: der ohnehin geplante gemeinsame Lauf.
 - **Jede Regel einzeln:** L1–L82 sind nach Element gebündelt; nicht jede hat einen eigenen gestellten Fall.
 - **Nicht gestellt:** Auf- oder Abstieg im selben Sommer wie Ausgleich oder Staffwechsel, Abmeldung eines Mäzenvereins, Entlassung und Vertragsende innerhalb von 200 Tagen.
-- **Tore:** ein Rest von rund 0,15 bleibt offen; Rohdaten aus Schicht 4 fehlen.
+- **Tore:** ob L64 (Torhüterpreis) die Torhüter schwächer macht, ist nicht einzeln getrennt. Die Zerlegung reicht bis Saison 8; Unterschiede unter etwa 0,1 Toren können Streuung sein.
 - `simlab eichen`, Fingerabdruck, volle Testsuite.
 
-**Eigene Proben:** Spiel-Labor auf den Endwelten (neutraler Zustand, rund 2.900 Spiele je Variante) und viermal vier Startwelten × eine Saison (S4-Code, K-22, K-22 mit alten Stilen, K-22 mit geändertem 2-1-2), alles in Kopien unter `/tmp`. Der Auftrag nennt „eine Welt, wenige Saisons“; vier Welten × eine Saison sind etwa gleich viel Rechnung. Unterschiede unter etwa 0,1 Toren sind Zufall.
+**Eigene Proben:** Spiel-Labor auf den Endwelten (neutraler Zustand, rund 2.900 Spiele je Variante) und viermal vier Startwelten × eine Saison (S4-Code, K-22, K-22 mit alten Stilen, K-22 mit geändertem 2-1-2), dazu für die Tore vier Welten × acht Saisons mit S4-Code und × vier Saisons mit K-22 und alten Stilen, alles in Kopien unter `/tmp`. Der Auftrag nennt „eine Welt, wenige Saisons“; die Proben für die Tore gehen nach Matthias’ Rückfrage darüber hinaus. Unterschiede unter etwa 0,1 Toren sind Zufall.
