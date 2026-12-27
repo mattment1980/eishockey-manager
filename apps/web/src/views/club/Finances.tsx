@@ -370,7 +370,7 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
           <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{DEBT.TRUST_BELOW_LINE} % Vertrauen pro Monat.</li>
           {(
             <>
-              <li><b>Saisonende im Minus:</b> Die Schulden werden über etwa drei Saisons getilgt – der Etat der nächsten Saison sinkt um {Math.round(DEBT.CARRY_SHARE * 100)} % der Schulden (Tilgungspfad). Wer auf dem Pfad bleibt, ist für den Vorstand in keiner Krise; die Finanznote ist höchstens „schwach“.</li>
+              <li><b>Saisonende im Minus:</b> Die Schulden werden über etwa drei Saisons getilgt – der Etat der nächsten Saison sinkt um {Math.round(DEBT.CARRY_SHARE * 100)} % der Schulden (Tilgungspfad), auch wenn ein Mäzen das Minus ausgleicht. Wer auf dem Pfad bleibt, ist für den Vorstand in keiner Krise; die Finanznote ist höchstens „schwach“.</li>
               <li><b>Krise</b> (der schlechte Fall reißt das Polster): Gehaltsverzicht und Notprogramm sind möglich. <b>Notlage</b> (Hochrechnung unter der Kreditlinie, Konto im Minus): Vertragsauflösungen gegen Abfindung.</li>
               <li><b>Saisonbilanz (Mai) im Minus und nicht einmal die Tilgungsrate in Sicht</b> (mit den bestehenden Verträgen): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken. Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
             </>

@@ -10,13 +10,13 @@
  * Vorsicht steckt nur in der Reserve, die Einnahmen sind treffsicher geschätzt.
  */
 import type { Club, ClubPlan, World } from '@ehm/schema';
-import { CALC, COSTS, DEBT } from '../config/economy.ts';
+import { CALC, COSTS } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
-import { contractedTo, estimate, fixturesOfClub, isHuman, perkCost, policyOf, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
+import { contractedTo, estimate, fixturesOfClub, isHuman, perkCost, policyOf, posGroup, staffOfClub } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary, droppableStaff, oversizedStaff, staffQualityAt, staffQualityFor, staffSalary, wantedStaff } from '../people/index.ts';
-import { expectedIncome, expectedOtherCosts, inSeasonCost, payrollOf, securePlayoffs } from './forecast.ts';
+import { debtRate, expectedIncome, expectedOtherCosts, inSeasonCost, payrollOf, securePlayoffs } from './forecast.ts';
 import { roundChance } from './postseason.ts';
 import { teamBonusCost } from '../effects/index.ts';
 import { plannedCampCost } from '../training/index.ts';
@@ -46,9 +46,9 @@ export function coverGap(m: MoneyPlan, gap: number): MoneyPlan {
 
 /**
  * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
- * vorbei ist), `next` = Plan für die kommende Saison (Personal verlängert zur Forderung). `world` enthält die Ligen der geplanten Saison.
+ * vorbei ist), `before` = Kontostand vor dem Ausgleich durch den Mäzen: davon rechnet die Tilgungsrate (A-124), `next` = Plan für die kommende Saison (Personal verlängert zur Forderung). `world` enthält die Ligen der geplanten Saison.
  */
-export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean; backer?: number; dropStaff?: boolean; fitStaff?: boolean }): MoneyPlan {
+export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean; before?: number; backer?: number; dropStaff?: boolean; fitStaff?: boolean }): MoneyPlan {
   const club = withStartPrices(world, club0);
   const raw0 = expectedIncome(world, club, goal);
   // K-22 L21: Zuschuss des Mäzens nach Bedarf – die Abstimmung (`club/clubPlan.ts`) gibt ihn vor
@@ -81,7 +81,7 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const cut = new Set(o.dropStaff && o.next ? droppableStaff(world, club.id, world.season + 1) : []);
   const all = staffOfClub(world, club.id), staff = all.filter((s) => !cut.has(s));
   const bal = o.balance - o.open;
-  const carry = bal < 0 ? Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX) : 0;
+  const carry = debtRate(club, (o.before ?? o.balance) - o.open);
   const build = bal >= 0 && bal < st.lower ? (st.lower - bal) * LEAD.BUILD_RATE : 0;
   const withdrawal = bal > st.upper ? (bal - st.upper) / LEAD.ONE_OFF_YEARS : 0;
   const wages = (x: number) => x / (1 + COSTS.SOCIAL);

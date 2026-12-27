@@ -94,7 +94,7 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
     const wt = sum(Object.values(whys), (v) => v);
     md.push('A26 Was den Ausschlag gegen das zweitbeste Angebot gab (%):', ...table(['Grund', 'Anteil'], Object.entries(whys).sort((a, b) => b[1] - a[1]).map(([k, v]) => [LAB.WHY[k] ?? k, pc(v, wt)])));
     const slots = sum(seasons, (s) => s.squads!.world.slots), waits = sum(seasons, (s) => s.squads!.world.waits);
-    md.push(`A8, A11 Warum Plätze offen blieben (je Welt und Saison). Jeder Platz zählt je geplanter Saison einmal, mit dem letzten Grund; vergeblich gesucht wurde je Platz ${n1(waits / Math.max(1, slots))}-mal:`, ...table(['letzter Grund', 'Plätze'], perWorld(world('reasons')).slice(0, 14)));
+    md.push(`A8, A11 Warum Plätze am 1. September frei sind (je Welt und Saison), mit dem letzten Grund bis dahin. Vergeblich gesucht wurde je Platz ${n1(waits / Math.max(1, slots))}-mal, auch an später besetzten:`, ...table(['letzter Grund', 'Plätze'], perWorld(world('reasons')).slice(0, 14)));
     md.push('A11 Gescheiterte Versuche ohne Platz im Kaderplan – Anträge in der Saison, altes Verfahren (je Welt und Saison):', ...table(['Grund', 'Versuche'], perWorld(world('asked')).slice(0, 8)));
     md.push('A11 Gescheiterte Gebote nach Antwort des Spielers (je Welt und Saison):', ...table(['Antwort', 'Anzahl'], perWorld(world('refused')).slice(0, 10)));
 

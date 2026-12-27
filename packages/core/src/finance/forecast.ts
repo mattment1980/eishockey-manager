@@ -200,10 +200,16 @@ export function successRoom(world: World, club0: Club, goal: NonNullable<Club['s
 }
 
 /**
+ * Tilgungsrate: Anteil eines Minus, um den der Etat der neuen Saison sinkt. `balance` = Kontostand, bevor der Mäzen ausgleicht – sein Geld nimmt dem
+ * Verein das Minus ab, nicht das Sparen (A-124)
+ */
+export const debtRate = (club: Club, balance: number): number => (balance < 0 ? Math.min(-balance * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX) : 0);
+
+/**
  * Sanierungsziel aus der Planung der neuen Saison (P-08, Matthias 07.12.2026 – wie eine Lizenzprüfung): Die Gehälter der neuen Saison
  * müssen so weit sinken, dass die erwarteten Einnahmen alle übrigen Kosten und die Tilgungsrate der Schulden (DEBT.CARRY_SHARE) decken.
  * Ziel = (erwartete Einnahmen − übrige Kosten − Rate) ÷ (1 + Sozialabgaben). Liegt das unter den Kosten eines Kaders, ist der Verein
- * tatsächlich nicht tragfähig.
+ * tatsächlich nicht tragfähig. Schulden sind hier nur, was der Mäzen nicht ausgleicht, wie bei der Prüfung auf den Sanierungsfall (A-124, E2).
  */
 export function restructureTargetPlanned(world: World, club0: Club): number {
   const club = withStartPrices(world, club0);
@@ -221,9 +227,9 @@ export function restructureTargetPlanned(world: World, club0: Club): number {
 export function expectedFrameNext(world: World, club0: Club, end: number, season = world.season + 1): number {
   const club = withStartPrices(world, club0);
   const inc = expectedIncome(world, club);
-  // Ein Minus gleicht der Mäzen zu Saisonbeginn aus (L82)
+  // Ein Minus gleicht der Mäzen zu Saisonbeginn aus (L82), die Tilgungsrate bleibt (A-124)
   const balanceEnd = end + patronRelief(world, club, end, season, inc.backer);
-  const carry = Math.min(Math.max(0, -balanceEnd) * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX);
+  const carry = debtRate(club, end);
   const target = balanceEnd < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
   let budget = inc.total * (1 - target) - carry;
   // P-09: Vorplanung nach derselben Regel wie die Sommerplanung (planLead) – sichere Playoff-Heimspiele statt aller, Aufbau unter der
@@ -322,9 +328,11 @@ export function seasonEndDebt(world0: World, season: number): World {
     const human = isHuman(c);
     if (human && relief > 0) news.push(myNews(world.date, `Der Mäzen gleicht das Minus auf dem Konto ${bal < 0 ? 'zum Teil ' : ''}aus: ${fmtK(relief)}. Das kostet ihn Geduld – er erwartet, dass ihr künftig ohne Schulden auskommt.`, 'backer.reply'));
     const f = { ...c.finances, carry: 0, restructuring: null, plan: null };
-    if (bal < 0) {
-      f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) / 10_000) * 10_000;
-      if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)} (Tilgungsrate der Schulden).` });
+    if (c.finances.balance < 0) {
+      f.carry = Math.round(debtRate(c, c.finances.balance) / 10_000) * 10_000;
+      if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: relief > 0
+        ? `Der Vorstand kürzt den Etat der neuen Saison trotzdem um ${fmtK(f.carry)}: Ein Drittel des Minus von ${fmtK(-c.finances.balance)} spart der Verein selbst.`
+        : `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)} (Tilgungsrate der Schulden).` });
     }
     return { ...c, finances: f };
   });

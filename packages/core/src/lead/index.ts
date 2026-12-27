@@ -10,7 +10,7 @@ export {
   GUIDE_LABEL, type Guide, bidderOf, contractYears, deriveGuide, groupRoom, inReach, longOut, payFactor, planDates, prePlanning,
   noteLeaver, openLeavers, requestRoom, squadTarget, starters, wantsRelegationClause,
 } from './squad.ts';
-export { creditLineOf, holderShare, newcomerLead, stressTest, structuralRisk } from './stress.ts';
+export { creditLineOf, holderShare, newcomerLead, planFloor, stressTest, structuralRisk } from './stress.ts';
 export { TASK_LABEL, initialClaims, leadReview, taskMet, trustResetMonth } from './trust.ts';
 export { horizonValue } from './value.ts';
 export { PLAN_SLOTS, assignSlots, balanceSlots, cheapStrength, emptySlots, groupWeights, leagueBest, leagueStrengths, localPrice, markSwaps, marketSupply, type SlotCeiling, lineTargets, planStrength, slotCost, slotGroup, slotShare, strengthForGoal, topPrice } from './slotPlan.ts';

@@ -40,7 +40,7 @@ import { ROOMS } from '../config/venue.ts';
 import { updateClub, clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { newStadiumSeason } from '../club/index.ts';
 import { leaguesOfLevel, levels } from '../base/index.ts';
-import { seasonEndDebt } from '../finance/index.ts';
+import { debtRate, seasonEndDebt } from '../finance/index.ts';
 import { createCompetition, postseasonReached, prepareNextDay } from '../competition/index.ts';
 
 export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
@@ -79,7 +79,9 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
   if (balance >= 0 && balance < st.lower) budget -= (st.lower - balance) * LEAD.BUILD_RATE;
   if (balance > st.upper) { oneOff = (balance - st.upper) / LEAD.ONE_OFF_YEARS; budget += oneOff; }
   budget = Math.round(budget / 10_000) * 10_000;
-  const path = balance < 0 ? Math.round(balance * (1 - DEBT.CARRY_SHARE)) : null;
+  // Tilgungspfad: Konto nach dem Ausgleich durch den Mäzen plus die Rate vom Minus davor (A-124)
+  const relief = c.backer.relief?.season === world.season ? c.backer.relief.amount : 0, before = c.finances.balance - relief;
+  const path = !newcomer && before < 0 ? Math.round(balance + debtRate(c, before)) : null;
   // P-09 F5: erwartete Final- und Meisterprämien gehören in den erwarteten Fall (die Playoff-Erlöse dazu stehen in `inc.total`);
   // Punkt- und Playoff-Prämien stehen hier wie bisher nicht
   // K-22 L62: Bei der KI stecken sie schon im Spielerbudget (Preis des Platzes)

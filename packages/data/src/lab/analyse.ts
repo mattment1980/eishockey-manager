@@ -102,7 +102,8 @@ export const T: Target[] = [
   { key: 'kmStrLow', label: 'Kaderstärke im September minus Plan (schwächstes Zehntel)', unit: 'Pkt', lo: -1, hi: 999, group: 'Budget und Geld', note: 'K6' },
   { key: 'kmPlanMed', label: 'Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)', unit: '%', lo: -3, hi: 3, group: 'Budget und Geld', note: 'K12, E1' },
   { key: 'kmPlanLow', label: 'Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)', unit: '%', lo: -12, hi: 999, group: 'Budget und Geld', note: 'K12' },
-  { key: 'kmSurplus', label: 'Überschuss vom Umsatz', unit: '%', lo: 0, hi: 2, group: 'Budget und Geld', note: 'E1, L61: kein Sparziel über der Untergrenze; ohne Zuschüsse im Umsatz' },
+  { key: 'kmSurplus', label: 'Überschuss vom Umsatz (Liga 3 ab Saison 7)', unit: '%', lo: 0, hi: 2, group: 'Budget und Geld', byLv: { 3: [-0.5, 2] }, note: 'E1, L61: kein Sparziel über der Untergrenze; ohne Zuschüsse im Umsatz; Liga 3 bis Saison 6 eigene Zeile (A-129, Matthias 27.12.2026)' },
+  { key: 'kmSurplusEarly', label: 'Überschuss vom Umsatz, Saison 2 bis 6', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', only: [3], note: 'A-129; die Vereine bauen zu volle Startkonten ab' },
   { key: 'kmBonus', label: 'Prämien vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'L60, L62' },
   { key: 'kmCamp', label: 'Trainingslager vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'L60' },
   { key: 'kmPoPlan', label: 'Tickets nach der Hauptrunde: geplant ÷ gebucht', unit: '×', lo: 0.9, hi: 1.1, group: 'Budget und Geld', note: 'L65' },
@@ -128,8 +129,9 @@ export const T: Target[] = [
   { key: 'kmVacant', label: 'Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren', unit: '', lo: 0, hi: 0, group: 'Budget und Geld', note: 'L81; feste Regel' },
   { key: 'kmRelief', label: 'Mäzenvereine: Minus zu Saisonbeginn ausgeglichen', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'L82; Anteil der Mäzenvereine je Saison' },
   { key: 'kmPatronDeep', label: 'Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'L82; S5-L3 zum Vergleich 11 %' },
-  { key: 'kmBudgetTrend', label: 'Spreizung der Etats ohne Neulinge, letzte drei Saisons gegen Saison 2 bis 4', unit: '%', lo: -100, hi: 10, group: 'Budget und Geld', note: 'A7, E3, A-104; kleiner werden ist erlaubt, braucht 7 Saisons' },
-  { key: 'kmSalaryTrend', label: 'Spreizung der Spielergehälter ohne Neulinge, letzte drei Saisons gegen Saison 2 bis 4', unit: '%', lo: -100, hi: 10, group: 'Budget und Geld', note: 'A7, E3, A-104; kleiner werden ist erlaubt, braucht 7 Saisons' },
+  { key: 'kmPatronBuild', label: 'Mäzenvereine, die im Sommer an der Halle bauen', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'A-124; wer tilgt, baut nicht. Ohne die Bauten der zweiten Verteilung im August' },
+  { key: 'kmBudgetTrend', label: 'Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4', unit: '%', lo: -100, hi: 10, group: 'Budget und Geld', note: 'A7, E3, A-127; je Staffel, alle Vereine; kleiner werden ist erlaubt, braucht 7 Saisons' },
+  { key: 'kmSalaryTrend', label: 'Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4', unit: '%', lo: -100, hi: 10, group: 'Budget und Geld', note: 'A7, E3, A-127; je Staffel, alle Vereine; kleiner werden ist erlaubt, braucht 7 Saisons' },
   { key: 'kmScissors', label: 'Einnahmen, vier reichste zu vier ärmsten Vereinen', unit: 'zu 1', lo: 1, hi: 2.3, group: 'Budget und Geld', only: [1], note: 'K14' },
   { key: 'kmTop', label: 'Einnahmen des reichsten Vereins', unit: 'Mio. €', lo: 17, hi: 23, free: true, group: 'Budget und Geld', only: [1], note: 'K14; ohne Ziel, auf dem Eis bringt der Vorsprung kaum etwas (A-104)' },
   { key: 'kmRichTrend', label: 'Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons', unit: 'Pkt', lo: -100, hi: 0, group: 'Budget und Geld', note: 'K35 d; braucht 8 Saisons' },
@@ -159,11 +161,12 @@ export const T: Target[] = [
   { key: 'ksSlots', label: 'Belegte Plätze am 1. September (von 25)', unit: '%', lo: 97, hi: 100, group: 'Kader und Markt', note: 'K7' },
   { key: 'ksCore', label: 'Gerüst der nächsten Saison belegt am letzten Spieltag', unit: '%', lo: 70, hi: 100, group: 'Kader und Markt', note: 'K7, A-106; die Vereine warten bewusst auf fallende Forderungen' },
   { key: 'ksStyle', label: 'Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps', unit: 'Plätze', lo: 0, hi: 1, group: 'Kader und Markt', note: 'K10, K32 d; gegen den üblichen Platz desselben Budgetrangs (A-118)' },
-  { key: 'ksWeak', label: 'Vereine, deren Kader im September schwächer ist, als der Klassenerhalt verlangt, je 14 Vereine', unit: '', lo: 0, hi: 1, group: 'Kader und Markt', note: 'K11; echte Kaderstärke statt Plan (A-114)' },
+  { key: 'ksBehind', label: 'Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen)', unit: '%', lo: 0, hi: 25, group: 'Kader und Markt', note: 'K11, A-128; je Staffel, ohne Saison 1; Ziel gesetzt, kein DEL-Wert' },
   { key: 'ksKids', label: 'Zugeteilte Jugendspieler im Kader am 1. September je Verein', unit: '', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'A-114' },
   { key: 'ksSponsor', label: 'Sponsorenfaktor aus dem Saisonziel (Ø)', unit: '×', lo: 0.97, hi: 1.03, group: 'Kader und Markt', note: 'K15' },
   { key: 'ksBonus', label: 'Sponsorenboni geplant ÷ gebucht', unit: '×', lo: 0.9, hi: 1.1, group: 'Kader und Markt', note: 'K16' },
   { key: 'ksPatron', label: 'Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere', unit: 'Pkt', lo: -999, hi: 5, group: 'Kader und Markt', note: 'K18; kleiner ist erlaubt' },
+  { key: 'ksPatronAll', label: 'Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'A-125; die Zeile darüber wählt nach Zahlungen aus' },
   { key: 'ksSwapDone', label: 'Geplante Austausche, die vollzogen werden', unit: '%', lo: 50, hi: 100, group: 'Kader und Markt', note: 'K29 a' },
   { key: 'ksSwapGain', label: 'Austausch: Stärkegewinn auf dem Platz (Ø)', unit: 'Pkt', lo: 1, hi: 999, group: 'Kader und Markt', note: 'K29 b (K19 b: ab 0,5)' },
   { key: 'ksSwapFee', label: 'Abfindungen für Austausche an den Personalkosten', unit: '%', lo: 0, hi: 2, group: 'Kader und Markt', note: 'K19 c' },
@@ -484,7 +487,7 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
   }
   // P-06 (Matthias 07.12.2026): Beobachtungen der Wirtschaft auf realen Daten – Ziele als Vorschlag, noch nicht abgestimmt
   {
-    type C = { lv: number; balance: number; income: number; revenue?: number; frozen?: boolean; youthLow?: boolean; patron?: { gone: boolean; asks: number; grant: number } | null };
+    type C = { lv: number; balance: number; income: number; revenue?: number; frozen?: boolean; youthLow?: boolean; patron?: { gone: boolean; early?: boolean; asks: number; grant: number } | null };
     const per10 = (n: number[]) => (mean(n) * 10) / Math.max(1, basis[0]?.data.length ?? 10);
     const forced = basis.map((r) => r.data.reduce((t, s) => t + s.events.filter((e) => e.startsWith('Zwangsabstieg')).length, 0));
     const gone = basis.map((r) => r.data.reduce((t, s) => t + (s.clubs as C[]).filter((c) => c.patron?.gone).length, 0));
@@ -493,6 +496,11 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
       ['Finanzen', 'Zwangsabstiege pro Welt (je 10 Saisons)', '', 'alle Ligen', fz, 'höchstens 1', fz <= 1 ? 'grün' : fz <= 2 ? 'gelb' : 'rot', `je Welt: ${forced.join(', ')}`],
       ['Finanzen', 'Mäzen steigt aus, pro Welt (je 10 Saisons)', '', 'alle Ligen', gz, 'höchstens 1', gz <= 1 ? 'grün' : gz <= 2 ? 'gelb' : 'rot', 'Vorschlag P-06'],
     );
+    // Die KI bittet nur, soweit der Mäzen bleibt (A-125); Läufe davor kennen den Zeitpunkt nicht
+    if (basis.some((r) => r.data.some((s) => (s.clubs as C[]).some((c) => c.patron?.early !== undefined)))) {
+      const early = basis.map((r) => r.data.reduce((t, s) => t + (s.clubs as C[]).filter((c) => c.patron?.early).length, 0)), n = early.reduce((a, b) => a + b, 0);
+      extra.push(['Finanzen', 'Mäzen steigt nach einer Bitte in der Saison aus (Fälle im Lauf)', '', 'alle Ligen', n, 'genau 0', n ? 'rot' : 'grün', `A-125; je Welt: ${early.join(', ')}`]);
+    }
     for (const lv of LV) {
       const cl = basis.flatMap((r) => r.data.slice(1).flatMap((s) => (s.clubs as C[]).filter((c) => c.lv === lv)));
       if (!cl.length) continue;

@@ -66,6 +66,11 @@ export const movedShare = (rows: SquadRow[]): number => { const x = rows.filter(
 /** Vereinszeilen der vier Reichsten einer Saison */
 export const richSquads = (s: Season, lv: number): SquadRow[] => { const ids = new Set(richAndMiddle(rowsOf(s, lv)).rich.map((m) => m.id)); return squadRows(s, lv).filter((r) => ids.has(r.id)); };
 
+/** Ab diesem Rückstand (Stärkepunkte) gilt ein Verein als abgehängt (A-128) */
+const BEHIND = 1;
+/** Rückstand des schwächsten Kaders einer Staffel auf den Schnitt der fünf schwächsten anderen */
+export const lagOfLast = (strengths: number[]): number => { const s = [...strengths].sort((a, b) => a - b); return s.length < 6 ? NaN : mean(s.slice(1, 6)) - s[0]; };
+
 /** Zielwerte `ks…` einer Ligaebene; ohne Messfühler leer */
 export const squadValues = (runs: Run[], lv: number): Record<string, number> => squadMeasures(runs, lv).v;
 /** dazu die Fallzahl jeder Quote */
@@ -84,7 +89,8 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   const bids = (k: 'low' | 'rest', i: 0 | 1) => sum(rows, (r) => r.nov[k][i]), conv = (k: 'low' | 'rest') => (bids(k, 0) ? bids(k, 1) / bids(k, 0) : NaN);
   const months = (xs: SquadRow[]) => pct(sum(xs, (r) => r.months.ge2), sum(xs, (r) => r.months.n));
   // K18: Mäzenvereine in Saisons ohne Zuschuss gegen Vereine ohne Mäzen
-  const patrons = joined.filter((x) => x.c.patron && !(x.m.src.subsidy > 0)).map((x) => x.c), others = rows.filter((r) => !r.patron);
+  const patrons = joined.filter((x) => x.c.patron && !(x.m.src.subsidy > 0)).map((x) => x.c), others = rows.filter((r) => !r.patron), allPatrons = rows.filter((r) => r.patron);
+  const behind = seasons.flatMap((s) => { const all = squadRows(s, lv).filter((r) => r.strength !== null); return [...new Set(all.map((r) => r.lid))].flatMap((k) => { const x = lagOfLast(all.filter((r) => r.lid === k).map((r) => r.strength!)); return Number.isFinite(x) ? [x] : []; }); });
   // A20: Preis gegen Spielerbudget, beide vom selben September, Saison 3 bis zur letzten (E7); nur Stärken und Gruppen, die in der Liga gehandelt werden
   const price = (q: number, g: string): number => {
     const { f, is } = PRICE_ROWS[g];
@@ -113,11 +119,11 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksRatio: quantile(deals.map((d) => d.ratio), 0.5), ksFloor: share(deals, (d) => d.ratio <= 0.8), ksDeal: mean(lateDeals.map((d) => d.ratio)),
     ksSlots: pct(sum(sep, (r) => Math.min(25, r.sep.slots)), 25 * sep.length), ksCore: pct(sum(core, (r) => r.core[0]), sum(core, (r) => r.core[1])),
     ksStyle: styles.length ? Math.max(...styles.map((x) => Math.abs(mean(x)))) : NaN,
-    ksWeak: sum(rows, (r) => (r.sep && r.strength !== null && r.strength < r.sep.survivalNeed - 0.05 ? 1 : 0)) / (rows.length / 14),
+    ksBehind: share(behind, (x) => x >= BEHIND - 1e-9),
     ksKids: mean(rows.flatMap((r) => (r.kids === undefined ? [] : [r.kids]))),
     ksSponsor: mean(has('sponsor').map((r) => r.sponsor)),
     ksBonus: sum(joined, (x) => x.c.upside ?? 0) / (sum(joined, (x) => x.m.src.sponsorBonus ?? 0) || NaN),
-    ksPatron: patrons.length ? months(patrons) - months(others) : NaN,
+    ksPatron: patrons.length ? months(patrons) - months(others) : NaN, ksPatronAll: allPatrons.length ? months(allPatrons) - months(others) : NaN,
     ksSwapGain: sum(rows, (r) => r.release.gain) / (swaps || NaN), ksSwapFee: pct(sum(joined, (x) => x.c.release.fee), -sum(joined, (x) => x.m.ist.players + x.m.ist.staff)), ksSwapDone: pct(swaps, wanted),
     ksDownPay: share(down.filter((r) => r.may), (r) => r.may!.signed <= r.may!.players), ksDownSlots: mean(down.flatMap((r) => (r.squad ? [r.squad.n] : []))), ksDownAuto: down.length ? downAuto / down.length : NaN, ksDownStage: share(down, (r) => r.months.ge2 > 0),
     ksThreat: conv('low') / (conv('rest') || NaN),
@@ -131,7 +137,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksSuccess: mean(ambitious.map((r) => r.success)), ksMoved: movedShare(rich), ksSeen: mean(seen.map((d) => d.seen!)),
   };
   const n: Record<string, number> = {
-    ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksWeak: rows.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
+    ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksBehind: behind.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
     ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
     ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: fresh.length, ksBiddersExt: kept.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
   };
@@ -259,7 +265,7 @@ export function e10Rows(runs: Run[]): { label: string; value: string; goal: stri
   const budget = reasons.filter(([k]) => k === 'Budget').reduce((t, x) => t + x[1], 0), t = topShare();
   function topShare() { return top ? pct(top[1], contested.length) : NaN; }
   return [
-    { label: 'A11 Häufigster letzter Grund, warum ein Platz offen blieb (je Platz einmal)', value: reasons.length ? `${reasons[0][0]} ${f(pct(reasons[0][1], total))} %; Budget ${f(pct(budget, total))} % von ${total}` : '–', goal: 'nicht „Budget“', ok: reasons.length ? reasons[0][0] !== 'Budget' : null },
+    { label: 'A11 Häufigster letzter Grund an Plätzen, die am 1. September frei sind', value: reasons.length ? `${reasons[0][0]} ${f(pct(reasons[0][1], total))} %; Budget ${f(pct(budget, total))} % von ${total}` : '–', goal: 'nicht „Budget“', ok: reasons.length ? reasons[0][0] !== 'Budget' : null },
     { label: 'A26 Häufigster Grund für die Wahl zwischen zwei Angeboten', value: top ? `${WHY[top[0]] ?? top[0]} ${f(t)} % von ${contested.length}` : '–', goal: 'höchstens 60 %', ok: top ? t <= 60 : null },
     { label: 'A30 U23-Pflichtplätze mit Platzhaltern (Liga 1 / Liga 2)', value: `${f(temp[0])} / ${f(temp[1])} %`, goal: 'höchstens 5 %', ok: temp.every(Number.isFinite) ? temp.every((x) => x <= 5) : null },
   ];

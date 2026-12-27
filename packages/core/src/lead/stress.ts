@@ -66,6 +66,12 @@ export function stressTest(world: World, club: Club, x: StressInput): Stress {
   return { seasonRisk, structRisk, floor, lower, upper: lower + structRisk, holderShare: hs, creditLine: cl };
 }
 
+/**
+ * Konto, das am Saisonende mindestens stehen soll: die Untergrenze, nach einem Minus auch der Tilgungspfad. Frei für Ausgaben in der Saison ist nur, was
+ * der Plan darüber erwartet – sonst gäbe ein Verein die gesparte Rate gleich wieder aus (A-124, E1)
+ */
+export const planFloor = (lead: NonNullable<Club['lead']>): number => Math.max(lead.lower, lead.path ?? 0);
+
 /** E30: neu gegründeter Verein – bei der ersten Sommerplanung bekommt er ein Startpolster in Höhe seines Korridors (Untergrenze) */
 export const newcomerLead = (season: number): NonNullable<Club['lead']> => ({
   season, lower: 0, upper: 0, floor: 0, seasonRisk: 0, structRisk: 0, path: null, planEnd: 0, oneOff: 0, stage: 0, stageSince: null,

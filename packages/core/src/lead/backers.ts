@@ -182,18 +182,29 @@ export function askBacker(world: World, clubId: string, action: BackerAction, am
   return { world: w, ok, text };
 }
 
-/** KI: bei Konto im Minus die Geldgeber ansprechen (je Saison höchstens einmal je Art) */
 /** B-08: Vertrauenskosten des Konzernzuschusses – doppelt, wenn er schon in der Vorsaison beantragt wurde */
 export const corpTrustCost = (world: World, club: Club) => BACKER.CORP_TRUST_COST * (club.backer.corp === world.season - 1 ? BACKER.CORP_REPEAT : 1);
 
+/** Höchster Betrag bis `want`, um den ein Verein bitten kann, ohne dass der Mäzen danach aussteigt; 0 = lieber nicht fragen (A-125) */
+export function askWithoutExit(world: World, club: Club, want: number): number {
+  const { free } = patronLimits(world, club), S = BACKER.STEP;
+  for (let a = Math.floor(Math.min(want, free) / S) * S; a > 0; a -= S) if (club.backer.mood - askCost(a, free) >= BACKER.PATRON_QUIT_BELOW) return a;
+  return 0;
+}
+
+/** KI: bei Konto im Minus die Geldgeber ansprechen (je Saison höchstens einmal je Art) */
 export function aiBackerMonth(world: World): World {
   let w = world;
   for (const c of world.clubs) {
     if (c.controller.type !== 'ai' || !c.matchplan || c.finances.balance >= 0) continue;
     // P-09 E11: Geldgeber bitten gehört zu Eskalationsstufe 2
     if (c.lead && c.lead.stage < 2) continue;
-    // Mäzen: nur das Nötige, höchstens bis zu seiner Schwelle
-    for (const o of backerOptions(w, c)) if (o.available) w = askBacker(w, c.id, o.action, o.action === 'patron' ? Math.min(o.amount, Math.round(-c.finances.balance / 10_000) * 10_000 + 10_000) : undefined).world;
+    // Mäzen: nur das Nötige, höchstens bis zu seiner Schwelle und nur so viel, dass er bleibt
+    for (const o of backerOptions(w, c)) {
+      if (!o.available) continue;
+      const amount = o.action === 'patron' ? askWithoutExit(w, c, Math.round(-c.finances.balance / 10_000) * 10_000 + 10_000) : undefined;
+      if (amount !== 0) w = askBacker(w, c.id, o.action, amount).world;
+    }
   }
   return w;
 }

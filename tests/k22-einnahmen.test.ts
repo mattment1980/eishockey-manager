@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { backerOptions, beginSeasonFinances, expectedFrameNext, expectedIncome, nextSeasonOutlook, levelOfClub, marketValue, patronWealth, planClub, slotCost } from '@ehm/core';
+import { loadBudgetFor, planFloor, requestRoom, aiBackerMonth, backerOptions, beginSeasonFinances, restructureTargetPlanned, seasonEndDebt, expectedFrameNext, expectedIncome, nextSeasonOutlook, levelOfClub, marketValue, patronWealth, planClub, slotCost } from '@ehm/core';
 import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
@@ -91,7 +91,7 @@ describe('K-22 Sponsorenboni nach den Verträgen (L23)', () => {
   });
 });
 
-describe('K-22 Mäzen gleicht ein Minus aus (L82, B-51)', () => {
+describe('K-22 Mäzen gleicht ein Minus aus (L82, B-51, A-124)', () => {
   // Multimillionär in Liga 2 (Etatfaktor 1): Höchstbetrag 500.000 € × (0,75 + Stimmung 50 / 200) = 500.000 €
   const w0 = startWorld(2026), league = w0.leagues.find((l) => l.level === 2 && l.playable)!;
   const base = w0.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.leagueId === league.id && patronWealth(c) === 'multimillionaire')!;
@@ -105,20 +105,23 @@ describe('K-22 Mäzen gleicht ein Minus aus (L82, B-51)', () => {
     expect(c.finances.balance).toBe(0);
     expect(subsidy(c)).toBe(250_000);
     expect(c.backer.mood).toBe(43); // 50 − 3 − 9 × 0,5 = 42,5, gerundet
-    expect(c.plan!.money.carry).toBe(0);
+    // Der Verein spart trotzdem 34 % von 250.000 selbst, das Konto soll am Saisonende dort stehen
+    expect(c.plan!.money.carry).toBe(85_000);
+    expect(c.lead!.path).toBe(85_000);
   });
-  it('höchstens seinen Höchstbetrag, dann bleibt für das Ziel nichts; getilgt wird nur der Rest', () => {
+  it('höchstens seinen Höchstbetrag, dann bleibt für das Ziel nichts; getilgt wird vom ganzen Minus', () => {
     const c = own(beginSeasonFinances(at(-800_000)));
     expect(c.finances.balance).toBe(-300_000);
     expect(c.backer.mood).toBe(38);
     expect(c.backer.grant).toBe(0);
-    expect(c.plan!.money.carry).toBe(102_000); // 34 % von 300.000
+    expect(c.plan!.money.carry).toBe(272_000); // 34 % von 800.000
+    expect(c.lead!.path).toBe(-28_000);
   });
   it('steigt durch den Ausgleich nicht mitten in der Saison aus und zahlt beim nächsten Plan nicht noch einmal', () => {
     const w = beginSeasonFinances(at(-250_000, 22)), c = own(w), again = planClub(w, base.id, 3, w.season);
     expect(c.backer.mood).toBeLessThan(20);
     expect(c.backer.gone).toBe(false);
-    expect(again.money.carry).toBe(0);
+    expect(again.money.carry).toBe(85_000);
     expect(again.money.backer).toBe(c.plan!.money.backer);
   });
   it('Konto im Plus oder kein Mäzen: nichts passiert', () => {
@@ -132,8 +135,56 @@ describe('K-22 Mäzen gleicht ein Minus aus (L82, B-51)', () => {
     expect(expectedIncome(w, own(w)).backer).toBe(100_000);
     // Zuschuss 100.000 und Ausgleich 400.000 oder nur Ausgleich 500.000: zusammen immer der Höchstbetrag
     expect(nextSeasonOutlook(w, own(w), 0)).toBeCloseTo(nextSeasonOutlook(zero, own(zero), 0), 0);
-    // Restschuld 400.000 statt 900.000 bei der Vorschau auf den Rahmen: 34 % von 500.000 weniger Tilgung, geteilt durch 1 + Sozialabgaben
+    // Die Vorschau auf den Rahmen tilgt vom ganzen Minus, ob der Mäzen hilft oder nicht (A-124)
     const none = set(zero, base.id, (c) => ({ ...c, backer: { ...c.backer, gone: true } }));
-    expect(expectedFrameNext(zero, own(zero), -900_000)).toBeGreaterThan(expectedFrameNext(none, own(none), -900_000));
+    expect(expectedFrameNext(zero, own(zero), -900_000)).toBeCloseTo(expectedFrameNext(none, own(none), -900_000), 0);
+  });
+  it('Bücher am 1. August: Etatkürzung vom Minus vor dem Ausgleich, mit Meldung an den Manager', () => {
+    const w = seasonEndDebt(set(at(-250_000), base.id, (c) => ({ ...c, controller: { type: 'human', managerName: 'Test' } as Club['controller'] })), w0.season);
+    expect(own(w).finances.carry).toBe(90_000); // 85.000 auf 10.000 gerundet
+    const text = w.market.news.filter((n) => n.mine).map((n) => n.text).join(' ');
+    expect(text).toContain('Der Mäzen gleicht das Minus auf dem Konto aus');
+    expect(text).toContain('trotzdem');
+    expect(text).not.toContain('Saisonabschluss im Minus');
+  });
+  it('die gesparte Rate ist in der Saison nicht frei; ohne Minus und ohne Mäzen ändert sich nichts (E1)', () => {
+    const lead = own(beginSeasonFinances(at(-250_000))).lead!;
+    expect(planFloor({ ...lead, lower: 0 })).toBe(85_000);
+    expect(planFloor({ ...lead, lower: 200_000 })).toBe(200_000);
+    expect(planFloor({ ...lead, lower: 50_000, path: null })).toBe(50_000);
+    expect(planFloor({ ...lead, lower: 0, path: -165_000 })).toBe(0); // Verein, der allein tilgt
+    const c = { ...own(at(0)), lead: { ...lead, stage: 0, lower: 0 } };
+    expect(requestRoom(c, 100_000)).toBe(15_000);
+    expect(loadBudgetFor({ ...c, seasonGoal: 'title', lead: { ...c.lead, planEnd: 85_000 } }).cost).toBe(0);
+    expect(loadBudgetFor({ ...c, seasonGoal: 'title', lead: { ...c.lead, path: null, planEnd: 85_000 } }).cost).toBeGreaterThan(0);
+  });
+  it('Sanierungsziel: Schulden sind nur, was der Mäzen nicht ausgleicht (E2)', () => {
+    const plan = (w: World) => set(w, base.id, (c) => ({ ...c, plan: { ...c.plan!, season: w.season + 1, money: { ...c.plan!.money, backer: 0 } } }));
+    const [covered, even] = [plan(at(-250_000)), plan(at(0))];
+    expect(restructureTargetPlanned(covered, own(covered))).toBeCloseTo(restructureTargetPlanned(even, own(even)), 0);
+  });
+});
+
+describe('K-22 KI bittet den Mäzen nur, soweit er bleibt (A-125)', () => {
+  // Multimillionär in Liga 2 (Etatfaktor 1): Obergrenze 350.000 €, je Bitte die Hälfte × (0,5 + Stimmung / 100)
+  const w0 = startWorld(2026), league = w0.leagues.find((l) => l.level === 2 && l.playable)!;
+  const base = w0.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.leagueId === league.id && patronWealth(c) === 'multimillionaire')!;
+  const month = (mood: number, balance = -5_000_000) => {
+    const w = { ...set(w0, base.id, (c) => ({ ...c, profile: 'patron', backer: { ...c.backer, mood, gone: false, grant: 0, asks: [], relief: undefined }, finances: { ...c.finances, balance, ledger: [] }, lead: { ...c.lead!, stage: 2 } })), leagues: w0.leagues.map((l) => (l.id === league.id ? { ...l, budgetFactor: 1 } : l)) };
+    const c = aiBackerMonth(w).clubs.find((x) => x.id === base.id)!;
+    return { mood: c.backer.mood, gone: c.backer.gone, got: c.finances.balance - balance };
+  };
+  it('gute Stimmung: voller Betrag wie bisher', () => {
+    expect(month(50)).toEqual({ mood: 38, gone: false, got: 180_000 }); // 350.000 × 0,5 × 1,0 = 175.000, gerundet; 50 − 3 − 9
+  });
+  it('knappe Stimmung: kleinerer Betrag, der Mäzen bleibt', () => {
+    // Schwelle 350.000 × 0,5 × 0,76 = 133.000 → 130.000; 26 − 3 − 9 × a / 130.000 ≥ 20 → a ≤ 43.333
+    expect(month(26)).toEqual({ mood: 20, gone: false, got: 40_000 });
+  });
+  it('passt auch der kleinste Betrag nicht: keine Bitte, keine Stimmung verloren', () => {
+    expect(month(23)).toEqual({ mood: 23, gone: false, got: 0 });
+  });
+  it('fehlt weniger, bittet er nur um das Nötige', () => {
+    expect(month(50, -30_000).got).toBe(40_000);
   });
 });

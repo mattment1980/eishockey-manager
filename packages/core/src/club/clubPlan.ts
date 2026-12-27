@@ -50,12 +50,13 @@ function planView(world0: World, clubId: string, phase: number, season: number, 
 
 /**
  * Kontostand zu Beginn der geplanten Saison: Was die laufende Saison schon gebucht hat (z. B. Dauerkarten), steckt in den erwarteten Einnahmen. Ein Minus
- * gleicht der Mäzen aus (`relief`, L82): für die kommende Saison erwartet, in der laufenden schon gezahlt.
+ * gleicht der Mäzen aus (`relief`, L82): für die kommende Saison erwartet, in der laufenden schon gezahlt. `before` = Stand vor dem Ausgleich, davon
+ * tilgt der Verein weiter (A-124).
  */
-function startCash(world: World, club: Club, phase: number, next: boolean): { balance: number; open: number; relief: number } {
+function startCash(world: World, club: Club, phase: number, next: boolean): { balance: number; open: number; relief: number; before: number } {
   const { balance, open } = accountAt(world, club, phase, next), season = world.season + (next ? 1 : 0), paid = club.backer.relief;
   const relief = !next && paid?.season === season ? paid.amount : patronRelief(world, club, balance, season);
-  return { balance: balance + relief, open, relief };
+  return { balance: balance + relief, open, relief, before: balance };
 }
 function accountAt(world: World, club: Club, phase: number, next: boolean): { balance: number; open: number } {
   if (phase === 1) return { balance: seasonOutlook(world, club), open: club.lead?.seasonRisk ?? 0 };
@@ -100,7 +101,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   // Kaderplanung (L40): bekommt nur Stärke und Höchstbetrag für Abfindungen, meldet Platzplan und Erreichbarkeit
   // Die Zielsuche misst am stärksten Spieler der Liga: Ob ein Ziel zum Verein passt, hängt nicht daran, wer gerade frei ist
   const squad = squadPlanner(world0, world, club, season, mates, false);
-  const { balance, open, relief } = startCash(world, club, phase, next);
+  const { balance, open, relief, before } = startCash(world, club, phase, next);
   // Wunschziel aus Anspruch, Geld und Kader (L34), in einer Dynastie der Titel (L46)
   const wish = boardGoal(club, (ranks ?? goalRanks(world, league, GOAL_WEIGHTS.PLAN)).get(clubId) ?? 99);
   // Höchstbetrag des Mäzens für das Ziel: was der Ausgleich des Kontos übrig lässt (L82)
@@ -108,7 +109,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   let backer = 0;
   const draft = (goal: Goal, strength: number, save = false, drop = false, fitStaff = false): Draft => {
     const dropStaff = drop || broke;
-    const m = moneyPlan(world, club, goal, { balance, open, next, dropStaff, fitStaff, ...(k22Income() ? { backer } : {}) });
+    const m = moneyPlan(world, club, goal, { balance, open, before, next, dropStaff, fitStaff, ...(k22Income() ? { backer } : {}) });
     return { goal, strength, m, dropStaff, fitStaff, ...squad({ strength, save, severance: Math.max(0, balance - open - m.money.reserve) }) };
   };
   const at = (g: Goal, save = false, drop = false, buffer = 0) => draft(g, strengthForGoal(S, g) + buffer, save, drop, drop);

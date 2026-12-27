@@ -29,7 +29,7 @@ export type Deal = {
   seen: number | null;
 };
 /** `strength` = Vorgabe für den Einkauf, `real` = Spieler unter Vertrag plus geplante Plätze (L59) */
-export type Shot = { goal: number; need: number; strength: number; real: number; players: number; oneYear: number; signed: number; slots: number; swaps: number; items: Tally; rest: number; situation: string | null; announcedNeed: number | null; survivalNeed: number; backer: number; backerMax: number; wish: number };
+export type Shot = { goal: number; need: number; strength: number; real: number; players: number; oneYear: number; signed: number; slots: number; swaps: number; items: Tally; rest: number; situation: string | null; announcedNeed: number | null; backer: number; backerMax: number; wish: number };
 export type SquadRow = {
   id: string; lv: number; lid: string; style: Club['profile']; bidder: number; dynasty: 0 | 1; patron: 0 | 1;
   /** Ligaebene der Vorsaison (0 = neu) */
@@ -91,7 +91,7 @@ export type WorldRow = {
   fill?: { sep: number; swapped: number; stay: number; many: number };
   /** Vereinslose (ohne Nachwuchs) am 1. September und am ersten Tag im Dezember */
   free?: { sep?: number; dec?: number };
-  /** Wochen, in denen ein Platz vergeblich gesucht wurde (`reasons` zählt jeden Platz einmal) */
+  /** Wochen, in denen ein Platz vergeblich gesucht wurde, und Zahl dieser Plätze, auch wenn sie später besetzt wurden (`reasons` zählt nur die am 1. September freien) */
   waits: number; slots: number;
   /** gescheiterte Gebote nach Antwort des Spielers */
   refused: Tally;
@@ -170,7 +170,7 @@ export function squadCollector(w0: World) {
     const p = c.plan!, items: Tally = {}, signed = signedFor(w, c.id, p.season), ids = new Set(signed.map((x) => x.p.id));
     for (const i of p.invest?.items ?? []) add(items, i.pot, i.cost);
     return { goal: GOALS.indexOf(p.goal), need: p.need ?? p.strength, strength: p.strength, real: r2(planStrength(p.slots, (id) => overall(playerIndex(w).get(id)!) / 10)), players: p.players, oneYear: p.oneYear, signed: signed.reduce((t, x) => t + x.salary, 0), slots: p.slots.filter((s) => s.playerId && ids.has(s.playerId)).length,
-      swaps: p.swaps.length, items, rest: p.spare, situation: p.invest?.situation ?? null, announcedNeed: p.announced ? S(c.id, p.announced) : null, survivalNeed: S(c.id, 'survival'),
+      swaps: p.swaps.length, items, rest: p.spare, situation: p.invest?.situation ?? null, announcedNeed: p.announced ? S(c.id, p.announced) : null,
       backer: p.money.backer, backerMax: c.profile === 'patron' ? patronGrant(w, c) : 0, wish: GOALS.indexOf(p.wish) };
   }
   /** Stärken je Liga nur einmal je Zeitpunkt */
@@ -213,6 +213,9 @@ export function squadCollector(w0: World) {
       r.prev = level.get(c.id) ?? 0; r.lv = lv; r.lid = c.leagueId; r.style = c.profile;
       r.bidder = bidderOf(c); r.dynasty = c.dynasty ? 1 : 0; r.patron = c.profile === 'patron' ? 1 : 0;
       if (c.plan?.season === w.season) {
+        // A11: Plätze, die heute wirklich frei sind, mit dem letzten Grund bis heute (A-126)
+        const signed = new Set(signedFor(w, c.id, w.season).map((x) => x.p.id));
+        for (const s of c.plan.slots) if (!s.playerId || !signed.has(s.playerId)) add(world.reasons, open.get(w.season)?.get(`${c.id}|${s.id}`)?.reason ?? 'nicht gesucht');
         r.sep = shot(w, c, S); r.wish = GOALS.indexOf(c.plan.wish); r.goal = GOALS.indexOf(c.plan.goal); r.announced = c.plan.announced ? GOALS.indexOf(c.plan.announced) : null; r.youthCut = c.plan.youthCut ?? 0;
         r.upside = Math.round(expectedIncome(w, c, c.plan.goal).sponsorUpside);
       }
@@ -300,7 +303,7 @@ export function squadCollector(w0: World) {
       }
     }
   }
-  /** Grund, warum ein Platz offen blieb: je Platz und geplanter Saison zählt nur der letzte (A11), die Wochen stehen daneben; ohne Platz (Anträge in der Saison, altes Verfahren) jeder einzeln in `asked` */
+  /** Grund, warum ein Platz offen blieb: je Platz und geplanter Saison zählt nur der letzte bis zum 1. September (A11), die Wochen stehen daneben; ohne Platz (Anträge in der Saison, altes Verfahren) jeder einzeln in `asked` */
   function why(world: WorldRow, e: ProbeEntry, now: number, date: string, reason: string): void {
     if (e.kind === 'slot' || /^Plan /.test(e.reason ?? '')) if (e.data?.season === now) {
       const line = e.kind === 'slot' ? e.option : e.reason!.slice(5), k = `${now}|${e.club}|${slotGroup(line)}`, x = { date, reason: reason === 'Budget' ? 'zu teuer' : reason.startsWith('Spieler') ? 'abgelehnt' : 'kein Passender' };
@@ -419,7 +422,7 @@ export function squadCollector(w0: World) {
         if (r.squad) out.push({ id, ...r });
       }
       const world = worldOf(season);
-      for (const x of open.get(season)?.values() ?? []) { add(world.reasons, x.reason); world.slots++; world.waits += x.n; }
+      for (const x of open.get(season)?.values() ?? []) { world.slots++; world.waits += x.n; }
       open.delete(season);
       for (const k of bids.keys()) if (Number(k.split('|')[0]) <= season) bids.delete(k);
       const res = { clubs: out, world, deals: dealsOf.get(season) ?? [] };

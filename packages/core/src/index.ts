@@ -124,7 +124,7 @@ export {
   groundsTotals, groundsView, decayNews,
 } from './arena/index.ts';
 export {
-  type BackerAction, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, basePrestige, bidderOf, clubPrestige, prestigeClaimOf, prestigeReview, prestigeStand, seasonValue, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, goalRanks, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronGrant, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
+  type BackerAction, aiBackerMonth, planFloor, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, basePrestige, bidderOf, clubPrestige, prestigeClaimOf, prestigeReview, prestigeStand, seasonValue, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, goalRanks, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronGrant, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, payFactor, requestRoom, squadTarget, structuralRisk, taskMet, trustResetMonth,
 } from './lead/index.ts';
 export { planStrength, slotGroup, teamFundLeft } from './lead/index.ts';
 export { placeOf } from './arena/index.ts';

@@ -293,16 +293,21 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(v.ksGoalDown).toBe(100);
   });
 
-  it('Fund 8: ein Platz zählt einmal, mit dem letzten Grund; die Wochen stehen daneben', () => {
-    const c = LAB.squadCollector(base);
+  it('Fund 8, A-126: nur am 1. September freie Plätze zählen, mit dem letzten Grund bis dahin; die Wochen stehen daneben', () => {
+    // F1-LW und F1-C sind frei, F1-RW ist besetzt; für F1-C hat niemand gesucht
+    const club = base.clubs.find((x) => x.id === A)!, mine = base.players.find((p) => p.contract?.clubId === A)!;
+    const slot = (id: string, playerId: string | null) => ({ ...club.plan!.slots[0], id, playerId });
+    const world: World = { ...base, clubs: base.clubs.map((x) => (x.id === A ? { ...x, plan: { ...x.plan!, season: S, slots: [slot('F1-LW', null), slot('F1-C', null), slot('F1-RW', mine.id)] } } : { ...x, plan: undefined })) } as World;
+    const c = LAB.squadCollector(world), say = (reason: string, id: string, season = S) => PROBE.log.push({ kind: 'slot', club: A, option: 'F1', chosen: false, reason, slot: id, data: { season } });
     logged(() => {
-      let w = day(base, `${S}-08-31`);
-      ['kein Passender', 'kein Passender', 'kein Passender', 'Budget'].forEach((reason, i) => { PROBE.log.push({ kind: 'slot', club: A, option: 'F1', chosen: false, reason, slot: 'F1-0', data: { season: S } }); const next = day(base, `${S}-09-0${i + 1}`); c.step(w, next); w = next; });
-      PROBE.log.push({ kind: 'slot', club: A, option: 'F2', chosen: false, reason: 'kein Passender', slot: 'F2-0', data: { season: S + 1 } }); c.step(w, day(base, `${S}-09-05`));
+      let w = day(world, `${S}-08-28`);
+      for (const [d, reason] of [['08-29', 'kein Passender'], ['08-30', 'kein Passender'], ['09-01', 'Budget'], ['09-02', 'kein Passender']]) { say(reason, 'F1-LW'); if (d < '09') say('Budget', 'F1-RW'); const next = day(world, `${S}-${d}`); c.step(w, next); w = next; }
+      say('kein Passender', 'F2-LW', S + 1); c.step(w, day(world, `${S}-09-05`));
     });
     const x = c.take(S).world;
-    expect(x.reasons).toEqual({ Budget: 1 });
-    expect([x.slots, x.waits]).toEqual([1, 4]);
+    expect(x.reasons).toEqual({ Budget: 1, 'nicht gesucht': 1 });
+    // F1-LW viermal, F1-RW zweimal vergeblich
+    expect([x.slots, x.waits]).toEqual([2, 6]);
   });
 
   it('Fund 9, Entscheidung 4: Gründe gelten je Abgang; nach Wechselschluss und in der Sparstufe zählt er nicht in die Quote', () => {
@@ -364,7 +369,7 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     });
     const x = c.take(S).world;
     expect(x.talents.aufgehört).toBe(1);
-    expect(x.reasons).toEqual({});
+    expect(x.reasons.Budget).toBeUndefined();
     expect(x.asked).toEqual({ Budget: 1 });
   });
 
@@ -433,11 +438,40 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(LAB.squadValues([r], 1).ksPoints).toBeCloseTo(10.48, 2);
   });
 
-  it('A-104: Trend der Schere über je drei Saisons, Neulinge zählen nicht', () => {
-    // Reichster zu Ärmstem 2 in Saison 2–4, 3 in den letzten drei: +50 %. Ein bettelarmer Neuling, jedes Jahr ein anderer, ändert nichts
-    const rows = (i: number) => [money('a', { budget: i < 4 ? 200 : 300 }), money('b', { budget: 100 }), money(`neu-${i}`, { budget: i < 4 ? 50 : 10 })];
-    expect(LAB.moneyValues([runsOf(8, { money: rows })], 1).kmBudgetTrend).toBeCloseTo(50, 5);
-    expect(LAB.moneyValues([runsOf(6, { money: rows })], 1).kmBudgetTrend).toBeNaN();
+  it('A-127: Trend der Schere, Platz 2–5 gegen die letzten fünf vor dem Letzten, je Staffel; der Reichste und der Ärmste zählen nicht', () => {
+    // 14 Vereine: Platz 2–5 mit 200, ab Saison 5 mit 300, Platz 9–13 mit 100 → 2 : 1 wird 3 : 1, +50 %. Reichster und Ärmster springen wild
+    const rows = (i: number, up = 300, id = 'n') => Array.from({ length: 14 }, (_, k) => money(`${id}${k}`, { budget: k === 0 ? 1000 * (i + 1) : k < 5 ? (i < 4 ? 200 : up) : k < 8 ? 150 : k < 13 ? 100 : 50 / (i + 1) }));
+    expect(LAB.moneyValues([runsOf(8, { money: (i) => rows(i) })], 1).kmBudgetTrend).toBeCloseTo(50, 5);
+    expect(LAB.moneyValues([runsOf(6, { money: (i) => rows(i) })], 1).kmBudgetTrend).toBeNaN();
+    // Zweite Staffel ohne Änderung: Mittel aus +50 und 0
+    const two = runsOf(8, { money: (i) => [...rows(i), ...rows(i, 200, 's')] });
+    two.data.forEach((x, i) => { x.clubs = [...rows(i), ...rows(i, 200, 's')].map((m) => ({ id: m.id, lid: m.id[0] })) as never; });
+    expect(LAB.moneyValues([two], 1).kmBudgetTrend).toBeCloseTo(25, 5);
+  });
+
+  it('A-128: abgehängt ist, wer 1,0 unter dem Schnitt der fünf schwächsten anderen liegt', () => {
+    expect(LAB.lagOfLast([9, 10, 10, 10, 10, 10, 14, 15])).toBe(1);
+    expect(LAB.lagOfLast([9.2, 10, 10, 10, 10, 10, 14, 15])).toBeCloseTo(0.8, 5);
+    expect(LAB.lagOfLast([9, 10])).toBeNaN();
+    // drei gezählte Saisons (die erste nicht), in einer davon ist der Letzte abgehängt
+    const run = runsOf(4, { edit: (r, i) => ({ ...r, lid: 'x', strength: r.id !== A ? 10 : i === 0 || i === 2 ? 8 : 9.5 }) });
+    expect(LAB.squadValues([run], 1).ksBehind).toBeCloseTo(100 / 3, 5);
+  });
+
+  it('A-129: Liga 3 wertet den Überschuss ab Saison 7, davor eigene Zeile; andere Ligen ab Saison 2', () => {
+    const at = (lv: number, n = 8) => LAB.moneyValues([runsOf(n, { money: (i) => [money('a', { lv, revenue: 100, ist: { ...money('a').ist, matchday: i < 6 ? -10 : 20 } })] })], lv);
+    const rest = LAB.total(money('a').ist) - money('a').ist.matchday;
+    expect([at(3).kmSurplus, at(3).kmSurplusEarly]).toEqual([20 + rest, -10 + rest]);
+    expect(at(1).kmSurplus).toBeCloseTo((5 * -10 + 2 * 20) / 7 + rest, 5);
+    expect(at(1).kmSurplusEarly).toBeNaN();
+    expect(at(3, 6).kmSurplus).toBeNaN();
+  });
+
+  it('A-124: Bauten der Mäzenvereine im Sommer', () => {
+    const aug = (relief: number | null) => ({ fit: 0 as const, planned: 1, paid: 1, vacant: 0, relief });
+    const run = runsOf(3, { money: () => [money('a', { august: aug(0) }), money('b', { august: aug(5) }), money('c', { august: aug(null) })] });
+    run.data.forEach((x) => { (x as unknown as { venueOrders: { id: string }[] }).venueOrders = [{ id: 'a' }, { id: 'a' }, { id: 'c' }]; });
+    expect(LAB.moneyValues([run], 1).kmPatronBuild).toBe(50);
   });
 
   it('A-119: Etat und Gehälter je Staffel, Neulinge nur in der Info-Zeile weg', () => {

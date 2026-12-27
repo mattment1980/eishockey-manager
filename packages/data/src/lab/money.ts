@@ -212,7 +212,6 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   const rich = later.flatMap((x) => richAndMiddle(x).rich);
   const planGap = rows.filter((r) => r.planEnd !== null).map((r) => (100 * (r.end - r.planEnd!)) / Math.max(1, r.revenue));
   const ratio = (x: MoneyRow[], f: (r: MoneyRow) => number) => Math.max(...x.map(f)) / Math.max(1, Math.min(...x.map(f)));
-  // Trend der Spreizung je Welt: Mittel der letzten drei Saisons gegen Saison 2 bis 4. Ohne Neulinge, sonst misst er vor allem, wie arm der jeweilige Aufsteiger ist (A-104)
   const settled = (r: Run, i: number) => { const was = new Set(rowsOf(r.data[i - 1], lv).map((m) => m.id)); return rowsOf(r.data[i], lv).filter((m) => was.has(m.id)); };
   /** Vereine je Staffel und Saison: In Liga 3 spielen Nord und Süd getrennt (A-119); `old` = ohne Neulinge der Ligaebene */
   const groups = (old = false) => runs.flatMap((r) => r.data.flatMap((s, i) => {
@@ -221,11 +220,24 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     const xs = old && i ? settled(r, i) : rowsOf(s, lv), ids = [...new Set(xs.map((m) => lid.get(m.id) ?? ''))];
     return ids.map((k) => xs.filter((m) => (lid.get(m.id) ?? '') === k));
   }));
+  // Trend der Spreizung je Welt: Mittel der letzten drei Saisons gegen Saison 2 bis 4, je Staffel. Platz 2–5 gegen die letzten fünf vor dem Letzten –
+  // der Reichste und der Ärmste sind Einzelfälle, über sie wacht `kmBudgetGap` (A-127)
+  const midRatio = (x: MoneyRow[], f: (r: MoneyRow) => number) => { const s = x.map(f).sort((a, b) => b - a); return s.length < 11 ? NaN : mean(s.slice(1, 5)) / Math.max(1, mean(s.slice(-6, -1))); };
   const trend = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => {
-    if (r.data.length < 7) return [];
-    const spread = (at: number[]) => mean(at.map((i) => settled(r, i)).filter((x) => x.length > 1).map((x) => ratio(x, f))), n = r.data.length, ch = 100 * (spread([n - 3, n - 2, n - 1]) / spread([1, 2, 3]) - 1);
+    const n = r.data.length;
+    if (n < 7) return [];
+    const lidOf = (i: number) => new Map(r.data[i].clubs.map((c) => [c.id, (c as { lid?: string }).lid ?? '']));
+    const groupsAt = (i: number) => { const lid = lidOf(i), g = new Map<string, MoneyRow[]>(); for (const m of rowsOf(r.data[i], lv)) { const k = lid.get(m.id) ?? ''; g.set(k, [...(g.get(k) ?? []), m]); } return g; };
+    const spread = (at: number[], k: string) => mean(at.map((i) => midRatio(groupsAt(i).get(k) ?? [], f)).filter(Number.isFinite));
+    const ch = mean([...groupsAt(1).keys()].map((k) => 100 * (spread([n - 3, n - 2, n - 1], k) / spread([1, 2, 3], k) - 1)).filter(Number.isFinite));
     return Number.isFinite(ch) ? [ch] : [];
   }));
+  // Liga 3 baut bis Saison 6 zu volle Startkonten ab, das ist gewollt: gewertet wird ab Saison 7 (A-129)
+  const part = (from: number, to?: number) => runs.flatMap((r) => r.data.slice(from, to).flatMap((s) => rowsOf(s, lv)));
+  const surplus = (xs: MoneyRow[]) => (xs.length ? (100 * xs.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, xs.reduce((t, r) => t + r.revenue, 0)) : NaN);
+  const settledRows = lv === 3 ? part(6) : rows;
+  // Mäzenvereine und ihre Bauaufträge im Sommer nach der Saison (A-124)
+  const patronBuilds = runs.flatMap((r) => counted(r).flatMap((s) => { const o = (s as { venueOrders?: { id: string }[] }).venueOrders; return o ? rowsOf(s, lv).filter((m) => m.august && m.august.relief !== null).map((m) => o.some((x) => x.id === m.id)) : []; }));
   // gemeinsames Wachstum (Entscheidung 2): Summe der Liga, letzte Saison gegen Saison 3, je Welt
   const grown = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => { const a = growth(r, lv, f), x = a[2], y = a.at(-1); return a.length > 3 && x && y ? [100 * (y / x - 1)] : []; }));
   // Konto der vier Reichsten (K35 d): letzte Saison gegen fünf Saisons davor, frühestens Saison 3
@@ -246,7 +258,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmLowered: share(rows.filter((r) => r.lowered !== null), (r) => r.lowered!),
     kmStrGap: mean(nums(rows.map((r) => r.strGap))), kmStrLow: quantile(nums(rows.map((r) => r.strGap)), 0.1),
     kmPlanMed: quantile(planGap, 0.5), kmPlanLow: quantile(planGap, 0.1),
-    kmSurplus: (100 * rows.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rows.reduce((t, r) => t + r.revenue, 0)),
+    kmSurplus: surplus(settledRows), kmSurplusEarly: lv === 3 ? surplus(part(1, 6)) : NaN,
     kmBonus: cost((r) => r.ist.bonus), kmFees: cost((r) => r.ist.fees), kmCamp: cost((r) => r.extra?.camp ?? 0), kmFines: cost((r) => r.extra?.fines ?? 0),
     kmPoPlan: planned((r) => r.exp?.po, (r) => r.src.playoffs), kmActPlan: planned((r) => r.exp?.act, (r) => r.extra?.act),
     kmStaff: share(staffed, (r) => Math.abs(r.staffExtra![1] - r.staffExtra![0]) > STAFF_OFF * r.revenue), kmStaffSum: pctOf(sumOf(staffed, 1), sumOf(staffed, 0)),
@@ -260,6 +272,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmBudgetGap: mean(groups().map((x) => ratio(x, (r) => r.budget))), kmSalaryGap: mean(groups().map((x) => ratio(x, (r) => r.salaries))), kmSalaryGapOld: mean(groups(true).filter((x) => x.length > 1).map((x) => ratio(x, (r) => r.salaries))),
     kmFit: share(aug, (a) => !!a.fit), kmFitSum: pctOf(aug.reduce((t, a) => t + (a.fit ? a.paid : 0), 0), aug.reduce((t, a) => t + (a.fit ? a.planned : 0), 0)), kmVacant: aug.length ? aug.reduce((t, a) => t + a.vacant, 0) : NaN,
     kmRelief: share(aug.filter((a) => a.relief !== null), (a) => a.relief! > 0), kmPatronDeep: share(rows.filter((r) => r.august && r.august.relief !== null), (r) => r.end < -0.08 * r.revenue),
+    kmPatronBuild: share(patronBuilds, (x) => x),
     kmBudgetTrend: trend((r) => r.budget), kmSalaryTrend: trend((r) => r.salaries),
     kmScissors: mean(seasons.map((x) => { const { rich: a, poor: b } = richAndMiddle(x); return a.reduce((t, r) => t + r.revenue, 0) / Math.max(1, b.reduce((t, r) => t + r.revenue, 0)); })),
     kmTop: mean(seasons.map((x) => Math.max(...x.map((r) => r.revenue)) / 1e6)),
@@ -267,7 +280,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   };
   const n = {
     kmUseJul: have((r) => r.useJul), kmUseSep: have((r) => r.useSep), kmRichUse: have((r) => r.useSep, rich), kmOverSep: have((r) => r.useSep), kmOverEnd: have((r) => r.frameEnd), kmLowered: have((r) => r.lowered),
-    kmStrGap: have((r) => r.strGap), kmStrLow: have((r) => r.strGap), kmPlanMed: planGap.length, kmPlanLow: planGap.length, kmSurplus: rows.length, kmBalance: rows.length, kmRichSurplus: rich.length, kmRichBalance: rich.length,
+    kmStrGap: have((r) => r.strGap), kmStrLow: have((r) => r.strGap), kmPlanMed: planGap.length, kmPlanLow: planGap.length, kmSurplus: settledRows.length, kmPatronBuild: patronBuilds.length, kmBalance: rows.length, kmRichSurplus: rich.length, kmRichBalance: rich.length,
     kmSeasonPlan: rows.filter((r) => r.extra?.season !== undefined && r.exp?.season).length, kmStaff: staffed.length, kmLower: have((r) => r.lower), kmIdle: idle.length, kmMinus: rows.length,
   };
   return { v, n };

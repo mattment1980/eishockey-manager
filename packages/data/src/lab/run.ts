@@ -302,6 +302,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     let restr = 0;
     const attendance = opts.snapshotAfter?.includes(s + 1) ? attendanceOf(w) : {};
     if (opts.beforeSummer) w = opts.beforeSummer(w, seasonNo);
+    // Ausstiege in der Saison (nach einer Bitte), getrennt vom Saisonwechsel danach (A-125)
+    const quitEarly = patronExits(start, w);
     const venueOrders: { id: string; lv: number; key: string; cost: number; funding: string; ready: string }[] = [];
     {
       while (offseasonPhase(w) !== null) {
@@ -374,7 +376,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     }
     // Ausstiege in der Saison und am Saisonwechsel danach (B-54)
     const quit = patronExits(start, w);
-    for (const c of clubsOut as { id: string; patron: { gone: boolean } | null }[]) if (c.patron) c.patron.gone = quit.has(c.id);
+    for (const c of clubsOut as { id: string; patron: { gone: boolean; early?: boolean } | null }[]) if (c.patron) { c.patron.gone = quit.has(c.id); c.patron.early = quitEarly.has(c.id); }
     out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), money: money.closed(w, seasonNo), ...(squads ? { squads: squads.take(seasonNo) } : {}), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
     if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1, attendance);
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));

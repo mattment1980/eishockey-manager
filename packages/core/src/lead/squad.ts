@@ -21,6 +21,7 @@ import { stance } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import { DYNASTY } from '../config/k22.ts';
 import { LEAD, LEAD_DATES, SQUAD } from '../config/lead.ts';
+import { planFloor } from './stress.ts';
 
 export type GuideKey = 'horizon' | 'pay' | 'hedge';
 export type Guide = Record<GuideKey, number>;
@@ -149,8 +150,8 @@ export function longOut(world: World, roster: Player[], group: (p: Player) => 'F
   return out;
 }
 
-/** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) */
-export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - club.lead.lower) : 0);
+/** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) oder den Tilgungspfad */
+export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - planFloor(club.lead)) : 0);
 
 // ── Abgänge in der Saison (K-22 L57) ───────────────────────────────────────
 
