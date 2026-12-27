@@ -15,7 +15,6 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 | Kennung | Frage | Empfehlung |
 |---|---|---|
-| O-120 | Mäzene zahlen öfter und mehr als überschlagen (29,5 statt 10 Mio.), zwei Drittel der Vereine stehen danach wieder im Minus | so lassen. Offen: Soll der Vorstand nach dem Ausstieg vorsichtiger werden („abwägend“ statt „risikofreudig“)? Empfehlung: ja, in Schicht 5 |
 | A-121 | Prüfregel Zusatzpersonal rot, obwohl die Summe stimmt | Abweichung am Umsatz messen (über 1 %, höchstens 5 % der Vereine) |
 
 ## 3 Mit S5-L5 geprüft
@@ -32,7 +31,7 @@ Auswertung: `t14-daten/S5-L5/auswertung.md`.
 
 - B-53: ungültige Moral nach Trainerwechsel ohne Entlassung (Lauf S5-L4 deshalb wertlos), behoben
 - A-121: siehe Abschnitt 2
-- B-54: Kennzahl „Mäzen steigt aus“ übersieht Ausstiege am Saisonwechsel, noch zu beheben (nur Labor)
+- B-54: Kennzahl „Mäzen steigt aus“ übersieht Ausstiege am Saisonwechsel, behoben (`b50e0648`, nur Labor)
 - O-127: Etats in Liga 1 gehen über die Jahre auseinander, Abstand noch im Ziel → Schicht 5
 
 ## 5 Funde des unabhängigen Testchats
@@ -49,7 +48,7 @@ Auswertung: `t14-daten/S5-L5/auswertung.md`.
 
 ## Nicht mehr in K-22
 
-- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse), O-127 (Etats Liga 1), O-83 (Topscorer), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
+- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse), O-127 (Etats Liga 1), A-122 (vorsichtigerer Vorstand nach dem Ausstieg des Mäzens), O-83 (Topscorer), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
 - **Schicht 6:** O-126 (Aufsteiger in Liga 1) mit O-123
 - **Später:** A-96, A-97 Testsuite, I-71, I-72 Ideen
 - **Schon behoben auf `k22-ki`:** B-50 (Catering-Planung zählt nur noch die Hauptrunde)

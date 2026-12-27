@@ -1,6 +1,6 @@
 # K-22 – Auftrag für den unabhängigen Testchat: „Was fehlt?“
 
-Startprompt für einen **frischen Chat**, der weder am Bau noch an den bisherigen Prüfungen beteiligt war. Er deckt die Zeile R-K22 im Laufplan (`t14-laufplan.md`) ab. Stand: Zweig `k22-ki`, `cc7f718`.
+Startprompt für einen **frischen Chat**, der weder am Bau noch an den bisherigen Prüfungen beteiligt war. Er deckt die Zeile R-K22 im Laufplan (`t14-laufplan.md`) ab. Stand: Zweig `k22-ki`, `b50e0648`.
 
 ## Die eine Frage
 
@@ -23,7 +23,7 @@ Warnung aus der Praxis: Der Lauf S5-L4 war wertlos, obwohl die Tests grün waren
 
 ## Aufgaben
 
-1. **Änderungen seit S5-L3** (`git diff a9719838..cc7f718`): Mäzen gleicht das Minus aus, Staff passt sich dem Budget an, Geldplan folgt dem Ziel nach oben, Rücklage bei Bauten, „Neuer Besen“. Je geändertem Wert: Wer liest ihn, wer setzt ihn, welche Stelle fehlt in unserer Wirkungstabelle?
+1. **Änderungen seit S5-L3** (`git diff a9719838..b50e0648`): Mäzen gleicht das Minus aus, Staff passt sich dem Budget an, Geldplan folgt dem Ziel nach oben, Rücklage bei Bauten, „Neuer Besen“. Je geändertem Wert: Wer liest ihn, wer setzt ihn, welche Stelle fehlt in unserer Wirkungstabelle?
 2. **Nähte:** Was passiert, wenn zwei Dinge zusammentreffen? Mindestens diese Fälle stellen und nachrechnen:
    - Mäzen steigt aus, und der Verein steht am 1. August im Minus.
    - Auf- oder Abstieg im selben Sommer wie ein Ausgleich oder ein Staffwechsel.
