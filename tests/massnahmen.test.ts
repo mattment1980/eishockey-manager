@@ -109,6 +109,19 @@ describe('Trainerwechsel', () => {
     expect(many.staff.slice(0, few.staff.length)).toEqual(few.staff);
   });
 
+  it('neuer Cheftrainer ohne Entlassung (Vertrag lief aus, K-22 L81): kein „Neuer Besen“, auch wenn früher einmal jemand entlassen wurde (Lauf S5-L4: ungültige Moral)', () => {
+    const { w, id } = setup();
+    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.ON': false });
+    const monday = mondayOf(addDays(fixturesOfClub(w, id)[0].date, 7)), since = addDays(monday, -40);
+    for (const fired of [400, 800, 1550]) { // Emden: Entlassung im Mai 2027, neuer Trainer im August 2031
+      const x = setClub(w, id, (c) => ({ ...c, boardConfidence: 20, events: { ...c.events, week: null, done: [], coaching: { changes: [addDays(monday, -fired)], since, prev: null } } }));
+      const out = runWeekEvents(x, monday);
+      expect(get(out, id).events.done.some((d) => d.id === 'neuerBesen')).toBe(false);
+      expect(get(out, id).boardConfidence).toBe(20);
+      expect(squadOf(out, id).every((p) => Number.isFinite(p.condition.morale))).toBe(true);
+    }
+  });
+
   it('ein Wechsel aus früheren Jahren wirkt zum Saisonstart nicht noch einmal (Lauf 3: ungültige Moral)', () => {
     const { w, id } = setup();
     params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.ON': false });

@@ -60,6 +60,10 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   const situation = situationOf(w, start, leagueAge, paying.length > 0);
   const inv: PlanInvest = { situation, money: Math.round(total), rest: 0, squad: 0, office: [], sport: false, youth: 0, items: [] };
   // Höchstzahl Bauten je Sommer: die vom Mai zählen mit
+  // Zurückgelegt für Abfindungen: vom Mai, nach dem Anheben des Kaderplans die neue Freigabe – Bauten danach dürfen sie nicht aufbrauchen (B-52)
+  let fees = plan.severance;
+  // Freigegeben wurden sie über der Rücklage des neuen Plans, also bleibt auch die unberührt
+  const floor = () => (fees > 0 ? Math.max(L.lower, plan.money.reserve) : L.lower);
   let orders = late ? (plan.invest?.items ?? []).filter((x) => x.venue).length : 0;
   const add = (pot: string, key: string, cost: number, years: number | null, venue = false) => {
     const old = inv.items.find((x) => x.pot === pot && x.key === key);
@@ -71,7 +75,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
     if (orders >= AI_VENUE.MAX_ORDERS) return;
     const club = clubOf(w, clubId)!;
     const byRule = fundingFor(w, club, o);
-    const f: Funding | null = o.operatorOnly ? byRule : o.cost <= money && club.finances.balance - plan.severance - o.cost >= L.lower ? 'cash' : byRule === null ? null : 'loan';
+    const f: Funding | null = o.operatorOnly ? byRule : o.cost <= money && club.finances.balance - fees - o.cost >= floor() ? 'cash' : byRule === null ? null : 'loan';
     const cost = f === 'operator' ? 0 : f === 'cash' ? o.cost : annuity(o.cost, o.years);
     if (!f || cost > money) return;
     const r = orderVenueBuild(w, clubId, o.key, f);
@@ -110,6 +114,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   const takenFor = () => inv.items.filter((x) => x.key !== 'players').reduce((t, x) => t + x.cost, 0);
   const base = plan.players - plan.spare, cut = takenFor() / gross;
   const lifted = kader > 0 && !late ? liftPlan(w, clubId, { ...plan, players: Math.round(plan.players - cut), spare: Math.round(plan.spare - cut) }, base + kader / gross) : plan;
+  fees = lifted.severance;
   inv.squad = Math.round(Math.max(0, lifted.players - lifted.spare - base) * gross);
   if (inv.squad > 0) add('squad', 'players', inv.squad, null);
   money = Math.max(0, kader - inv.squad);
