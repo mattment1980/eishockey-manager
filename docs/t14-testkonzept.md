@@ -819,7 +819,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 
 ---
 
-## Schicht 5 – Kader und Markt (läuft über K-22; Ablauf: `docs/t14-laufplan.md`, „Fahrplan ab 27.12.2026“)
+## Schicht 5 – Kader und Markt (läuft über K-22; Ablauf: `docs/t14-laufplan.md`, Tabelle „Reihenfolge“ ab K22-B)
 
 **Pausiert** (Matthias 23.12.2026): Die Logiken von Budget, Kader und Markt werden erst neu gebaut (K-22, `docs/ki-ueberarbeitung-leitfaden.md`). Danach wird die Abdeckungsliste angepasst und hier geprüft.
 
