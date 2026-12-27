@@ -174,3 +174,22 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 **14 Sanierungsfall (O-120) – entschieden (Matthias 27.12.): bleibt.** S5-L2: 98 Vereinssaisons unter −8 % vom Umsatz (71 in Liga 3), 44 von 67 mit bekanntem Folgejahr danach wieder darüber, vier Strecken über drei Saisons, keine länger.
 
 **Topscorer (O-83) – entschieden (Matthias 27.12.):** jetzt nichts bauen, nach dem gemeinsamen Lauf neu.
+
+### Sammelbau 2 gebaut (27.12., `k22-ki` a9719838) und Lauf S5-L3
+
+- Volle Testsuite: 995 grün, 1 rot; der rote Test verglich nach dem Bieten offene Plätze und eine Kostenquote, jetzt die geplanten Plätze (danach nur diese Datei: 13 grün). Rauchtest 1 Welt × 1 Saison: alle Berichte entstehen.
+- Lauf S5-L3 (Matthias 27.12.): 4 Welten (2026–2029) × 12 Saisons, Laptop, nur neuer Stand. Vergleich: S5-L2 auf denselben Welten (direkter gemessener Vorgänger; Sammelbau 1 dazwischen nur mit einer Welt × 6 geprüft).
+
+**Wirkungsprüfung**
+
+| Wert | Gelesen an | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| `LOYAL.TWO_SHARE`, `OLD_*` | `contractYears` (Angebote der KI, Ersatz, Startangebote) | mehr Verträge über zwei Jahre, weniger Auslaufende | Laufzeiten, Restlaufzeit September, Neuzugänge, Mehrjahresverträge über dauerhaftem Geld, Gerüst |
+| `LOYAL.SETTLED` | `settledValue` → Gebotsgrenze, Höchstgebot, Auswahl in `planMarket` | eigene eingespielte Spieler öfter und etwas teurer gehalten | Verlängerungen je Auslaufende, Zusagen über dem „bis“, Preise je Marktphase |
+| `LOYAL.CAUTION` | `aiPerceived` → `planMarket`, `marketAi`, `leavers` | weniger Gebote an Fremde, weniger Fehlkäufe, schwächere Gebote bei schwachen Scouts | gesehene minus echte Stärke, Neuzugänge, freie Spieler, Bieter, Geld ohne Verwendung, Tabellenplatz und Geld nach Vereinstyp |
+| `dropVoided` | Saisonbilanz (`summerFlow`) | Spieler ab Mai auf dem Markt | Aussetzer ab Stärke 9, Vereinslose September, Absteiger (Plätze, Sparstufe) |
+| `planFans` | `expectedHomeGame().fans` → Zuschauerbonus, Ordner, Personal | mehr Bonus, mehr Spieltagskosten geplant | Sponsorenboni geplant ÷ gebucht, Konto gegen Plan |
+| `OPERATOR.LOGE_SHARE` | `logeIncome` → Prognose, Finanzplan, Monatsbuch | weniger Einnahmen der Reichen in Betreiberhallen | Schere, Einnahmen des Reichsten, Konto der Reichsten |
+| `restCost` | Abfindung und Ersparnis bei Auflösung | etwas teurere Auflösung nach Verzicht | Abfindungen vom Umsatz |
+
+**Nicht geprüft:** Managerverein, Meldung und Knopf im Browser; Playoff-Zuschauer nutzen weiter den Erlösfaktor (`expectedPostGame`).
