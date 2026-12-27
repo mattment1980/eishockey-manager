@@ -34,7 +34,7 @@ describe('K-22 Womit der Verein plant', () => {
 
   it('Mäzen: Gebucht wird der Zuschuss, den der Plan braucht (L21)', () => {
     const patrons = base.clubs.filter((x) => x.profile === 'patron' && x.matchplan).map((x) => x.id);
-    const poor = { ...base, clubs: base.clubs.map((c) => (patrons.includes(c.id) ? { ...c, finances: { ...c.finances, balance: -4_000_000 } } : c)) };
+    const poor = { ...base, clubs: base.clubs.map((c) => (patrons.includes(c.id) ? { ...c, finances: { ...c.finances, balance: 0 } } : c)) };
     const after = beginSeasonFinances(poor), paid = patrons.map((id) => club(after, id));
     expect(paid.filter((c) => c.backer.grant > 0).length).toBeGreaterThan(0);
     expect(paid.map((c) => c.backer.grant)).toEqual(paid.map((c) => c.plan!.money.backer));

@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 27.12.2026 **K-22 Sammelbau 3** (A-114 bis A-120, B-51; Zweig `k22-ki`, nicht online, noch nicht simuliert):
+  - **Staff passt zum Budget** (A-116, L81): Reicht das Geld nicht für das Ziel, besetzt ein KI-Verein auslaufende zu teure Kernrollen passend zum neuen Personalbudget neu (`oversizedStaff`, `plan.staffFit`, `ensureStaff`). Gestellter Fall (56 Zweitligisten steigen ab): greift bei 79 %.
+  - **Mäzen gleicht ein Minus aus** (A-115, L82): einmal am 1. August, höchstens sein Höchstbetrag, kostet Stimmung wie eine Bitte (`payRelief`, `patronRelief`, `patronRoom`; `club.backer.relief`).
+  - **Mäzen-Fehler** (B-51): Vorschau, Vorplanung und Sanierungsprüfung rechnen mit dem geplanten Zuschuss und dem Ausgleich statt mit dem Höchstbetrag.
+  - **Geldplan folgt dem Endziel auch nach oben** (A-117, L75): zusätzliches Geld nur für Einjahresverträge.
+  - **Nur Messung:** echte Kaderstärke und Kadergröße (A-114), Platz gegen üblichen Platz desselben Budgetrangs, Ziel 1,0, Playoff-Überraschungen 20–35 % (A-118), Gehaltsschere je Staffel (A-119), Zuspitzen ohne gebremste Wochen, Personalkosten Liga 3 45–55 %, Auslastung Liga 1 86–94 % (A-120).
+
 - 27.12.2026 **K-22: Sammelbau 2 nach S5-L2** (A-103 bis A-113, L76–L80, Matthias, Zweig `k22-ki`, Spieländerung, nicht online):
   - A-112 Vereinstreue (`LOYAL`): öfter Zweijahresverträge (31- bis 33-Jährige nach Absicherung), eingespielte Reihen zählen im Gebot (`club/settled.ts`), die KI zieht bei fremden Spielern einen Teil des möglichen Irrtums ihrer Scouts ab, je nach Risikofreude 20 / 37 / 50 % (`aiPerceived`). Vorher überschätzte sie Umworbene um rund 0,4 Stärke und bot nur zu 1 bis 6 % für eigene Spieler
   - A-113 Verfallene Vorverträge enden zur Saisonbilanz statt am 1. August (`market/voided.ts`); der Manager bekommt eine Meldung mit Fenster (`market.decision`)

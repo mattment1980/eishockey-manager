@@ -404,7 +404,7 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
     const bound = () => roster().reduce((t, p) => t + (p.contract ? (byPlan ? p.contract.salary : contractCost(p.contract)) : 0), 0)
       + (byPlan ? 0 : w.staff.filter((s) => contractedTo(s, club.id)).reduce((t, s) => t + (s.contract?.salary ?? 0), 0));
     const frame = byPlan ? now.plan!.players : stage === 'pre' && !isHuman && now.lead && CONFIG.SQUAD.FRAME_FOR_MIN
-      ? expectedFrameNext(w, now, now.finances.balance) * CONFIG.SQUAD.PRE_SHARE[now.lead.guide.hedge] : now.finances.salaryBudget;
+      ? expectedFrameNext(w, now, now.finances.balance, next) * CONFIG.SQUAD.PRE_SHARE[now.lead.guide.hedge] : now.finances.salaryBudget;
     for (const g of ['G', 'D', 'F'] as const) {
       let missing = target[g] - roster().filter((p) => group(p.position) === g).length;
       while (missing > 0) {
@@ -489,7 +489,7 @@ function summerReset(t: Transition, w0: World, fans: ReturnType<typeof fanChange
   const seedRng = new Rng(w.seed + next * 7);
   w = seedChemistry(pruneChemistry(w), () => seedRng.next());
   // Staff: Verträge laufen weiter, Staff-Markt wird aufgefüllt
-  w = ensureStaff(extendStaffContracts(w, next));
+  w = ensureStaff(extendStaffContracts(w, next), true, w.staff);
   // Stimmung im Umfeld pendelt über den Sommer Richtung Mitte; Event-Boni verfallen
   w = { ...w, clubs: w.clubs.map((c) => ({ ...c, fanBase: Math.round(Math.max(1, Math.min(100, c.fanBase + (fanBase.get(c.id)?.delta ?? 0))) * 10) / 10, fans: fansNext.get(c.id)?.fans ?? c.fans,
     // Ruf bei Sponsoren nach Zwangsabstieg/Insolvenz
@@ -529,7 +529,7 @@ function shedToFrame(t: Transition, w0: World): World {
   // Konto zum Saisonwechsel noch knapp im Plus steht (E40j wörtlich griffe erst, wenn das Geld schon weg ist)
   const lvOf = (x: World, id: string) => x.leagues.find((l) => l.id === clubOf(x, id)?.leagueId)?.level ?? 9;
   const relegatedCrisis = (c: World['clubs'][number]) => lvOf(w0, c.id) > lvOf(world, c.id)
-    && nextSeasonOutlook(w0, c, payrollFor(w0, c.id, next)) < -creditLineOf(c);
+    && nextSeasonOutlook(w0, c, payrollFor(w0, c.id, next), next) < -creditLineOf(c);
   const notlage = (c: World['clubs'][number]) => !P09B3() || (c.finances.balance < 0 && (!!c.finances.restructuring || (c.lead?.stage ?? 0) >= 3)) || relegatedCrisis(c);
   // nur Spieler, die schon in der Vorsaison im Verein waren – Neuzugänge werden nicht gleich wieder abgegeben
   const before = new Map(world.players.map((p) => [p.id, p.contract?.clubId]));

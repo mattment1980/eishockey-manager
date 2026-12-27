@@ -39,6 +39,8 @@ export type SquadRow = {
   /** Kader am 1. September */
   squad: { n: number; F: number; D: number; G: number; imp: number; u23: number; ge12: number; ge13: number; aboveCap: number; top: number; mid: number; low: number; avg: number; max: number; years: [number, number, number]; badLeague: number; leagueClause: number; loaned: number; newcomers: number; staffShare: number; staffSkill: number; coach: number } | null;
   strength: number | null;
+  /** zugeteilte Jugendspieler im ersten Vertragsjahr am 1. September (A-100) */
+  kids?: number;
   /** Verträge mit Final- oder Meisterprämie (L62) */
   success: number;
   /** Gehalt der Ausländer und der Deutschen bei Stärke 10–12: Summe, Zahl */
@@ -215,6 +217,7 @@ export function squadCollector(w0: World) {
         r.upside = Math.round(expectedIncome(w, c, c.plan.goal).sponsorUpside);
       }
       r.strength = r2(toDisplay1(teamStrength(c.matchplan!, byId)));
+      r.kids = kids;
       r.success = own.filter((p) => p.contract!.bonus.final || p.contract!.bonus.title).length;
       r.squad = {
         n: here.length, loaned: own.length - here.length, ...g, imp: own.filter(isImportDE).length, u23: own.filter((p) => !isImportDE(p) && seasonAge(p, w.season) <= CONFIG.YOUNG.AGE_U23).length, ge12: own.filter((p) => st(p) >= 12).length, ge13: own.filter((p) => st(p) >= 13).length,

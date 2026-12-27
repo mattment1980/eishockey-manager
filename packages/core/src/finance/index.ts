@@ -11,5 +11,5 @@ export {
 export { assumedPostRounds, expectedPostRounds, postPlan, roundChance } from './postseason.ts';
 export {
   actionShare, baseFill, inSeasonCost, creditLine, expectedFrameNext, expectedIncome, expectedOtherCosts, liquidityForecast,
-  nextSeasonOutlook, payrollOf, securePlayoffs, successRoom, frameUse, restructureTargetPlanned, seasonEndDebt,
+  nextSeasonOutlook, startBalance, payrollOf, securePlayoffs, successRoom, frameUse, restructureTargetPlanned, seasonEndDebt,
 } from './forecast.ts';

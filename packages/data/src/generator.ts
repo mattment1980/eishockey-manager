@@ -5,7 +5,7 @@ import {
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { YOUNG, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_POOL, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
+import { YOUNG, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_POOL, STAFF_QUALITY, FIT_ROLES, staffQualityAt, staffQualityFor, SALARY, salaryOn, strengthPayFactor, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -607,7 +607,7 @@ export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalie
  * Jeder Verein bekommt (falls nötig) Arzt, Physiotherapeut und Athletiktrainer passend zu seinem Etat,
  * auf dem Markt stehen je Rolle einige vereinslose Kandidaten. Eigener Zufall, damit die übrige Welt unverändert bleibt.
  */
-export function ensureStaff(world: World, extras = true): World {
+export function ensureStaff(world: World, extras = true, before: Staff[] = []): World {
   const has = (clubId: string, role: StaffRole) => world.staff.some((x) => contractedTo(x, clubId) && x.role === role);
   // Menschlicher Verein: nur auffüllen, wenn die Abteilung ganz fehlt (alte Spielstände) – bewusst freie Stellen bleiben frei
   const missingClubs = world.clubs.filter((c) => (c.controller.type === 'human' ? MEDICAL_ROLES.every((r) => !has(c.id, r)) : MEDICAL_ROLES.some((r) => !has(c.id, r))));
@@ -616,18 +616,23 @@ export function ensureStaff(world: World, extras = true): World {
   // `extras` = false beim Laden: Zusatzstellen besetzt ein Verein nur im Sommer, sonst käme gestrichenes Personal zurück (L69)
   const lean = (c: World['clubs'][number]) => !extras || policyOf(c).staff === 'min' || (c.finances.history.length > 0 && aiMoneyTight(world, c));
   // Zusatzstellen (Sponsorenmanager, Geschäftsführer, Zeugwart, Sportdirektor, Psychologe): dieselbe Liste, mit der der Finanzplan rechnet (L69)
+  // Kernrollen, deren zu teurer Vertrag zum Saisonwechsel nicht verlängert wurde (`before` = Staff davor): neu besetzt, passend zum Personalbudget des Plans (K-22 L81)
+  const held = new Set(before.flatMap((s) => (s.contract ? [`${s.contract.clubId}:${s.role}`] : [])));
+  const fitRoles = world.clubs.flatMap((c) => (extras && c.controller.type === 'ai' && c.plan?.season === world.season && c.plan.staffFit ? FIT_ROLES.filter((role) => held.has(`${c.id}:${role}`) && !has(c.id, role)).map((role) => ({ c, role, q: staffQualityAt(c.plan!.staffFit!) })) : []));
+  const refit = new Set(fitRoles.map((x) => `${x.c.id}:${x.role}`));
   const extraRoles = world.clubs.flatMap((c) => (lean(c) ? [] : wantedStaff(world, c.id).map((role) => ({ c, role }))));
   const roles = p12On() ? [...MARKET_ROLES, 'psychologist' as StaffRole] : MARKET_ROLES;
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = roles.some((r) => free(r) < STAFF_POOL.PER_ROLE) || free('headCoach') < STAFF_POOL.HEAD_COACHES;
-  if (!missingClubs.length && !poolMissing && !extraRoles.length) return world;
+  if (!missingClubs.length && !poolMissing && !extraRoles.length && !fitRoles.length) return world;
   const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const added: Staff[] = [];
   // Qualität nach Gehaltsrahmen (was sich der Verein leisten kann, P-06), Gehalt nach Können (staffMember)
   for (const c of missingClubs) {
     const q = staffQualityFor(c);
-    for (const r of MEDICAL_ROLES) if (!has(c.id, r)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
+    for (const r of MEDICAL_ROLES) if (!has(c.id, r) && !refit.has(`${c.id}:${r}`)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
   }
+  for (const x of fitRoles) added.push(gen.staffMember(x.role, x.c.id, x.q, world.season + 1));
   for (const role of EXTRA_ROLES) for (const x of extraRoles) if (x.role === role) added.push(gen.staffMember(role, x.c.id, staffQualityFor(x.c), world.season + 1));
   for (const r of roles) {
     const n = STAFF_POOL.PER_ROLE - free(r);
@@ -636,7 +641,10 @@ export function ensureStaff(world: World, extras = true): World {
   // E3.55: weitere freie Cheftrainer, gleichmäßig über alle Klassen; zuletzt, damit der übrige Staff gleich bleibt
   const more = STAFF_POOL.HEAD_COACHES - Math.max(free('headCoach'), STAFF_POOL.PER_ROLE), [lo, hi] = STAFF_POOL.HEAD_RANGE;
   for (let i = 0; i < more; i++) added.push(gen.staffMember('headCoach', null, lo + ((hi - lo) * (i + 0.5)) / more, world.season));
-  return { ...world, staff: [...world.staff, ...added] };
+  // Ein neuer Cheftrainer beginnt seine Amtszeit (wie bei `hireStaff`)
+  const coached = new Set(fitRoles.filter((x) => x.role === 'headCoach').map((x) => x.c.id));
+  const clubs = !coached.size ? world.clubs : world.clubs.map((c) => (coached.has(c.id) ? { ...c, events: { ...c.events, coaching: { ...c.events.coaching, since: world.date } } } : c));
+  return { ...world, clubs, staff: [...world.staff, ...added] };
 }
 
 /**

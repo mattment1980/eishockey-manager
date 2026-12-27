@@ -141,6 +141,15 @@ describe('Geldplan nach dem endgültigen Saisonziel (A-101)', () => {
     expect(b.finances.incomePlan).toBe(a.finances.incomePlan);
     expect(b.lead!.planEnd).toBeGreaterThan(a.lead!.planEnd);
   });
+  it('höheres Ziel (L75): Das zusätzlich erwartete Geld kommt nur als Einjahresgeld ins Spielerbudget, Einnahmeplan und Rahmen ziehen mit', () => {
+    const total = signedFor(w0, id, w0.season).reduce((t, x) => t + x.salary, 0);
+    const before = editClub(w0, id, (c) => ({ ...c, seasonGoal: 'survival', plan: { ...c.plan!, season: w0.season, goal: 'survival', players: total, spare: 0, oneYear: 0 } }));
+    const [a, b] = run({ before, after: editClub(before, id, (c) => ({ ...c, seasonGoal: 'title' })) }), more = b.plan!.players - a.plan!.players;
+    expect(more).toBeGreaterThan(0);
+    expect([b.plan!.oneYear, b.plan!.spare, b.plan!.goal]).toEqual([more, more, 'title']);
+    expect(b.finances.incomePlan).toBeGreaterThan(a.finances.incomePlan);
+    expect(b.finances.salaryBudget).toBeGreaterThan(a.finances.salaryBudget);
+  });
   it('was vertraglich gebunden ist, bleibt', () => {
     const [a, b] = run(setup('survival', 0));
     expect(b.plan!.players).toBe(a.plan!.players);

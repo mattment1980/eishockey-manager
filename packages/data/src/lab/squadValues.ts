@@ -27,11 +27,20 @@ function slope(xy: [number, number][]): number {
   return xy.length > 2 && d > 0 ? xy.reduce((t, p) => t + (p[0] - mx) * (p[1] - my), 0) / d : NaN;
 }
 
-/** Tabellenplatz minus Budgetrang in der eigenen Staffel, je Verein */
-export function rankGaps(s: Season, lv: number): { row: SquadRow; gap: number }[] {
-  const rows = squadRows(s, lv).filter((r) => r.sep), out: { row: SquadRow; gap: number }[] = [];
+/**
+ * Tabellenplatz minus üblicher Platz desselben Budgetrangs in der Liga, je Verein. Der bloße Abstand zum Budgetrang täuscht: Wer beim Budget Letzter ist,
+ * kann nur besser abschneiden, wer Erster ist, nur schlechter (A-118)
+ */
+export function rankGaps(seasons: Season[], lv: number): { row: SquadRow; gap: number }[] {
+  const all = seasons.flatMap((s) => ranked(s, lv)), usual = new Map<number, number>();
+  for (const k of new Set(all.map((x) => x.rank))) usual.set(k, mean(all.filter((x) => x.rank === k).map((x) => x.place)));
+  return all.map(({ row, rank, place }) => ({ row, gap: place - usual.get(rank)! }));
+}
+/** Budgetrang und Tabellenplatz in der eigenen Staffel */
+function ranked(s: Season, lv: number): { row: SquadRow; rank: number; place: number }[] {
+  const rows = squadRows(s, lv).filter((r) => r.sep), out: { row: SquadRow; rank: number; place: number }[] = [];
   for (const lid of new Set(rows.map((r) => r.lid))) {
-    rows.filter((r) => r.lid === lid).sort((a, b) => b.sep!.players - a.sep!.players).forEach((row, i) => { const place = placeOf(s, row.id); if (place) out.push({ row, gap: place - (i + 1) }); });
+    rows.filter((r) => r.lid === lid).sort((a, b) => b.sep!.players - a.sep!.players).forEach((row, i) => { const place = placeOf(s, row.id); if (place) out.push({ row, rank: i + 1, place }); });
   }
   return out;
 }
@@ -71,7 +80,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   const down = rows.filter((r) => r.prev && r.prev < lv && r.sep), up = rows.filter((r) => r.prev > lv && r.sep);
   const moving = (xs: SquadRow[]) => xs.filter((r) => r.may && r.sep!.players > 0), move = (xs: SquadRow[]) => mean(moving(xs).map((r) => r.may!.players / r.sep!.players));
   // Vereinstypen mit genug Fällen; der Typ „Aufsteiger“ kommt anfangs kaum vor
-  const gaps = seasons.flatMap((s) => rankGaps(s, lv)), styles = [...new Set(gaps.map((g) => g.row.style))].map((k) => gaps.filter((g) => g.row.style === k).map((g) => g.gap)).filter((x) => x.length >= FEW_CASES);
+  const gaps = rankGaps(seasons, lv), styles = [...new Set(gaps.map((g) => g.row.style))].map((k) => gaps.filter((g) => g.row.style === k).map((g) => g.gap)).filter((x) => x.length >= FEW_CASES);
   const bids = (k: 'low' | 'rest', i: 0 | 1) => sum(rows, (r) => r.nov[k][i]), conv = (k: 'low' | 'rest') => (bids(k, 0) ? bids(k, 1) / bids(k, 0) : NaN);
   const months = (xs: SquadRow[]) => pct(sum(xs, (r) => r.months.ge2), sum(xs, (r) => r.months.n));
   // K18: Mäzenvereine in Saisons ohne Zuschuss gegen Vereine ohne Mäzen
@@ -104,12 +113,13 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksRatio: quantile(deals.map((d) => d.ratio), 0.5), ksFloor: share(deals, (d) => d.ratio <= 0.8), ksDeal: mean(lateDeals.map((d) => d.ratio)),
     ksSlots: pct(sum(sep, (r) => Math.min(25, r.sep.slots)), 25 * sep.length), ksCore: pct(sum(core, (r) => r.core[0]), sum(core, (r) => r.core[1])),
     ksStyle: styles.length ? Math.max(...styles.map((x) => Math.abs(mean(x)))) : NaN,
-    ksWeak: sum(rows, (r) => (r.sep && r.sep.real < r.sep.survivalNeed - 0.05 ? 1 : 0)) / (rows.length / 14),
+    ksWeak: sum(rows, (r) => (r.sep && r.strength !== null && r.strength < r.sep.survivalNeed - 0.05 ? 1 : 0)) / (rows.length / 14),
+    ksKids: mean(rows.flatMap((r) => (r.kids === undefined ? [] : [r.kids]))),
     ksSponsor: mean(has('sponsor').map((r) => r.sponsor)),
     ksBonus: sum(joined, (x) => x.c.upside ?? 0) / (sum(joined, (x) => x.m.src.sponsorBonus ?? 0) || NaN),
     ksPatron: patrons.length ? months(patrons) - months(others) : NaN,
     ksSwapGain: sum(rows, (r) => r.release.gain) / (swaps || NaN), ksSwapFee: pct(sum(joined, (x) => x.c.release.fee), -sum(joined, (x) => x.m.ist.players + x.m.ist.staff)), ksSwapDone: pct(swaps, wanted),
-    ksDownPay: share(down.filter((r) => r.may), (r) => r.may!.signed <= r.may!.players), ksDownSlots: mean(down.map((r) => r.sep!.slots)), ksDownAuto: down.length ? downAuto / down.length : NaN, ksDownStage: share(down, (r) => r.months.ge2 > 0),
+    ksDownPay: share(down.filter((r) => r.may), (r) => r.may!.signed <= r.may!.players), ksDownSlots: mean(down.flatMap((r) => (r.squad ? [r.squad.n] : []))), ksDownAuto: down.length ? downAuto / down.length : NaN, ksDownStage: share(down, (r) => r.months.ge2 > 0),
     ksThreat: conv('low') / (conv('rest') || NaN),
     ksGoalDown: share(promised, (r) => r.final! < r.announced!), ksTrust: mean(trust.map((r) => r.trust)), ksTrustBig: share(trust, (r) => r.trust >= 6),
     ksOver: share(planned, (d) => d.over! > 1.001), ksOver25: share(signed, (d) => d.ratio > 1.25), ksOver100: share(signed, (d) => d.ratio > 2), ksTopShare: share(topDeal, (x) => x > 20), ksTopDeal: topDeal.length ? Math.max(...topDeal) : NaN,

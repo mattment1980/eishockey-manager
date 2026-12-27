@@ -60,6 +60,8 @@ export const ClubBackerSchema = z.object({
   donation: z.number().int().nullable().default(null),
   /** Bitten an den Mäzen mit Betrag (P-06): für die Obergrenze je zwölf Monate und höchstens eine Bitte je Monat */
   asks: z.array(z.object({ date: z.string(), amount: z.number() })).default([]),
+  /** Der Mäzen hat zum Beginn von `season` das Minus auf dem Konto ausgeglichen: Betrag in € und was es an Stimmung gekostet hat (K-22 L82) */
+  relief: z.object({ season: z.number().int(), amount: z.number(), mood: z.number() }).optional(),
 });
 export type ClubBacker = z.infer<typeof ClubBackerSchema>;
 
@@ -159,6 +161,8 @@ export const ClubPlanSchema = z.object({
   youthCut: z.number().optional(),
   /** Gehälter der Zusatzstellen, die der Verein zum Saisonwechsel nicht verlängert, weil sein Geld sonst nicht reicht (K-22 L69); fehlt = er verlängert alle */
   staffCut: z.number().optional(),
+  /** Personalbudget (Spieler und Staff), nach dem der Verein zu teure auslaufende Staffverträge ersetzt, weil sein Geld sonst nicht reicht (K-22 L81); fehlt = er verlängert alle */
+  staffFit: z.number().optional(),
 });
 export type ClubPlan = z.infer<typeof ClubPlanSchema>;
 

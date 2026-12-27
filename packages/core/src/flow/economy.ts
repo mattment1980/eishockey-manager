@@ -27,7 +27,7 @@ import { creditLine, payrollOf, frameUse, expectedIncome, expectedOtherCosts, ro
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtK, seasonLabel } from '../base/index.ts';
-import { aiBackerMonth } from '../lead/index.ts';
+import { aiBackerMonth, payRelief } from '../lead/index.ts';
 import { hasPatron } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
 import { arenaPerGame, costSplits, fixedMonth, gamedayCost, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from '../finance/index.ts';
@@ -119,6 +119,11 @@ export function beginSeasonFinances(world: World): World {
     // K-13 1e: aus der Vorsaison lernen, bevor die Spielberichte gelöscht werden
     // P-09 E26: Ticketpreise einmal je Saison nach der Prognose festlegen (KI, delegierender Manager)
     let c = newStadiumSeason(world, c0, places.get(c0.id) ?? 99);
+    // Abschlussbilanz der abgelaufenen Saison sichern, bevor das Monatsbuch geleert wird (W-09)
+    const history = closingBalance(c);
+    // K-22 L82: Der Mäzen gleicht ein Minus aus, bevor geplant wird – erste Buchung im Monatsbuch der neuen Saison
+    const opened = payRelief(world, { ...c, finances: { ...c.finances, ledger: [] } }), ledger = opened.finances.ledger;
+    c = { ...c, backer: opened.backer, finances: { ...c.finances, balance: opened.finances.balance } };
     const rank = best!.get(c.id) ?? 99;
     const goal: Club['seasonGoal'] = boardGoal(c0, rank);
     // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)
@@ -147,8 +152,6 @@ export function beginSeasonFinances(world: World): World {
       const grace = licenceGrace(c, world.season);
       news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.licence', text: `Lizenzauflagen der Liga für die Halle: ${list}. ${grace ? `Frist bis Saisonende ${seasonLabel(c.venue.licenceUntil ?? world.season)} – danach ${fmtK(ROOMS.LICENCE_FINE[lv] ?? 0)} Strafe je fehlender Auflage und Saison.` : `Die Frist ist abgelaufen: ${fmtK((ROOMS.LICENCE_FINE[lv] ?? 0) * short.length)} Strafe je Saison, bis alles erfüllt ist.`} Ausbau unter Verein › Ausbau.` });
     }
-    // Abschlussbilanz der abgelaufenen Saison sichern, bevor das Monatsbuch geleert wird (W-09)
-    const history = closingBalance(c);
     return {
       ...c,
       seasonGoal: goal,
@@ -161,7 +164,7 @@ export function beginSeasonFinances(world: World): World {
         sponsorIncome: Math.round(inc.sponsors / 1000) * 1000,
         mediaIncome: inc.media,
         salaryBudget: Math.round(salaryBudget / 10_000) * 10_000,
-        ledger: [],
+        ledger,
         attendance: [],
         history,
       },

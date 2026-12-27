@@ -14,7 +14,7 @@ import { youthIntake } from './youth.ts';
 import { gemDay } from './agents.ts';
 import { dropVoided } from '@ehm/core';
 import { aiCoopRound, coopSeasonChange, aiAssignLoans, endLoansAtSeasonEnd } from '@ehm/core';
-import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, restructureTargetPlanned, payrollFor, DEBT, revenueOf } from '@ehm/core';
+import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, startBalance, expectedIncome, restructureTargetPlanned, payrollFor, DEBT, revenueOf } from '@ehm/core';
 
 // ---------------------------------------------------------------- Sommerpause in Tagen (Z-2)
 //
@@ -305,8 +305,11 @@ function runMilestone(world: World): World {
       const ws = w;
       // P-09 E41: Nach einem Minusjahr ist der Tilgungspfad das Ziel – Sanierungsfall (Stufe 4) erst, wenn der Verein mit den bestehenden
       // Verträgen nicht einmal die Tilgungsrate schafft (vorher: zurück über 0 in einer Saison)
-      const goal = (c: World['clubs'][number]) => (c.finances.balance < 0)
-        ? c.finances.balance + Math.min(-c.finances.balance * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) : 0;
+      // Ein Minus zählt nach dem Ausgleich durch den Mäzen (K-22 L82)
+      const goal = (c: World['clubs'][number]) => {
+        const bal = startBalance(ws, c, expectedIncome(ws, c).backer);
+        return bal < 0 ? bal + Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) : 0;
+      };
       w = openRestructuring(w, oldSeason + 1, (c) => nextSeasonOutlook(ws, c, payrollFor(ws, c.id, oldSeason + 1)) < goal(c), (c) => restructureTargetPlanned(ws, c));
       if (human) {
         const r = reviews.get(human.id);

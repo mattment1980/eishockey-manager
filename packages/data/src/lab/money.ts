@@ -4,7 +4,7 @@
  * Zerlegung (K52 c): Überschuss = geplanter Überschuss + Abweichung je Posten – geht je Verein genau auf (`split`, `off`).
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, CORE_STAFF_ROLES, actionShare, clubOf, estimate, expectedIncome, expectedPostRounds, frameUse, levelOfClub, playerIndex, postPlan, signedFor, sponsorAnnual, staffOfClub, teamStrength, toDisplay1 } from '@ehm/core';
+import { CONFIG, CORE_STAFF_ROLES, FIT_ROLES, hasPatron, actionShare, clubOf, estimate, expectedIncome, expectedPostRounds, frameUse, levelOfClub, playerIndex, postPlan, signedFor, sponsorAnnual, staffOfClub, teamStrength, toDisplay1 } from '@ehm/core';
 import type { Run, Season } from './analyse.ts';
 import type { Measures } from './verdict.ts';
 
@@ -28,6 +28,8 @@ export type MoneyRow = {
   useJul: Used | null; useSep: Used | null;
   /** Zusatzpersonal der neuen Saison (L17, L69): Gehälter laut Plan am 31. Juli und bezahlt am 1. August; fehlt ohne Plan */
   staffExtra?: [planned: number, paid: number] | null;
+  /** Kernrollen und Mäzen am 1. August (L81, L82): ersetzt laut Plan, ganzer Staff geplant und bezahlt, Rollen ohne Besetzung, Ausgleich in €; null = kein Mäzen */
+  august?: { fit: 0 | 1; planned: number; paid: number; vacant: number; relief: number | null };
   /** Kaderstärke minus geplante Stärke im September */
   strGap: number | null;
   /** endgültiges Planziel unter dem vom Saisonende */
@@ -95,18 +97,21 @@ export function planSplit(w: World, c: Club): MoneySplit | null {
   const staff = p.money.staffCore + p.money.staffExtra;
   return {
     matchday: est('matchday', inc.matchday) + inc.playoffs + inc.playoffCosts, sponsors: inc.sponsors - inc.freeSlots + est('freeSlots', inc.freeSlots), media: inc.media, mediaOwn: inc.mediaOwn,
-    youthFund: inc.youthFund, venue: inc.rental, subsidy: p.money.backer, players: -(p.frame - staff) * soc, fees: 0, staff: -staff * soc, bonus: -p.money.bonuses, other: -p.money.otherCosts - inc.playoffCosts,
+    youthFund: inc.youthFund, venue: inc.rental, subsidy: p.money.backer + (c.backer.relief?.season === w.season ? c.backer.relief.amount : 0), players: -(p.frame - staff) * soc, fees: 0, staff: -staff * soc, bonus: -p.money.bonuses, other: -p.money.otherCosts - inc.playoffCosts,
   };
 }
 
 const use = (w: World, c: Club): Used | null => (c.plan && c.plan.players > 0 ? [signedFor(w, c.id, c.plan.season).reduce((t, x) => t + x.salary, 0), c.plan.players] : null);
 
+/** Kernrollen, die der Verein vor dem Saisonwechsel besetzt hatte und danach nicht */
+const vacated = (before: World, w: World, id: string): number => { const now = new Set(staffOfClub(w, id).map((s) => s.role)); return FIT_ROLES.filter((r) => !now.has(r) && staffOfClub(before, id).some((s) => s.role === r)).length; };
 const extraStaff = (w: World, id: string): number => staffOfClub(w, id).filter((s) => !CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + s.contract!.salary, 0);
 
 export function moneyCollector() {
   const jul = new Map<string, Used | null>(), staff = new Map<string, [number, number]>();
   type Sep = Pick<MoneyRow, 'useSep' | 'strGap' | 'lowered' | 'planEnd' | 'lower' | 'upper' | 'plan' | 'exp'>;
   const sep = new Map<string, Sep>(), end = new Map<string, Pick<MoneyRow, 'lv' | 'frameEnd'>>(), stand = new Map<string, { h: Closed; prev: Closed | undefined }>();
+  const august = new Map<string, NonNullable<MoneyRow['august']>>();
   const done = new Set<string>();
   const key = (season: number, id: string) => `${season}|${id}`;
   const clubs = (w: World) => w.clubs.filter((c) => c.matchplan);
@@ -117,6 +122,8 @@ export function moneyCollector() {
       if (w.season !== before.season) for (const c of clubs(before)) if (c.plan?.season === w.season) {
         jul.set(key(w.season, c.id), use(before, c));
         if (clubOf(w, c.id)?.matchplan) staff.set(key(w.season, c.id), [c.plan.money.staffExtra, extraStaff(w, c.id)]);
+        const now = clubOf(w, c.id);
+        if (now?.matchplan) august.set(key(w.season, c.id), { fit: c.plan.staffFit ? 1 : 0, planned: c.plan.money.staffCore + c.plan.money.staffExtra, paid: staffOfClub(w, c.id).reduce((t, s) => t + s.contract!.salary, 0), vacant: vacated(before, w, c.id), relief: hasPatron(now) ? now.backer.relief?.season === w.season ? now.backer.relief.amount : 0 : null });
       }
       const tag = `${w.season}-09-01`;
       if (w.date < tag || done.has(tag)) return;
@@ -154,12 +161,12 @@ export function moneyCollector() {
         stand.delete(k);
         const total = sum(h.items), prev = open ? last.prev : hist[i - 1], x = sep.get(k);
         out.push({
-          id, ...e, useJul: jul.get(k) ?? null, staffExtra: staff.get(k) ?? null, ...(x ?? { useSep: null, strGap: null, lowered: null, planEnd: null, lower: null, upper: null, plan: null }),
+          id, ...e, useJul: jul.get(k) ?? null, staffExtra: staff.get(k) ?? null, ...(august.has(k) ? { august: august.get(k)! } : {}), ...(x ?? { useSep: null, strGap: null, lowered: null, planEnd: null, lower: null, upper: null, plan: null }),
           ist: split(h), src: sources(h), extra: { camp: h.details?.travel?.camp ?? 0, fines: h.items.fines ?? 0, act: h.details?.sponsors?.event ?? 0, season: h.inSeason }, start: prev?.season === season - 1 ? prev.balance : h.balance - total, end: h.balance,
           revenue: Object.entries(h.items).reduce((t, [c, v]) => t + (v > 0 && c !== 'subsidy' ? v : 0), 0), budget: h.budget, salaries: -(h.items.salaries ?? 0),
           off: prev?.season === season - 1 ? h.balance - prev.balance - total : 0, open: open ? 1 : 0,
         });
-        jul.delete(k); sep.delete(k); staff.delete(k);
+        jul.delete(k); sep.delete(k); staff.delete(k); august.delete(k);
       }
       return out;
     },
@@ -207,6 +214,13 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   const ratio = (x: MoneyRow[], f: (r: MoneyRow) => number) => Math.max(...x.map(f)) / Math.max(1, Math.min(...x.map(f)));
   // Trend der Spreizung je Welt: Mittel der letzten drei Saisons gegen Saison 2 bis 4. Ohne Neulinge, sonst misst er vor allem, wie arm der jeweilige Aufsteiger ist (A-104)
   const settled = (r: Run, i: number) => { const was = new Set(rowsOf(r.data[i - 1], lv).map((m) => m.id)); return rowsOf(r.data[i], lv).filter((m) => was.has(m.id)); };
+  /** Vereine je Staffel und Saison: In Liga 3 spielen Nord und Süd getrennt (A-119); `old` = ohne Neulinge der Ligaebene */
+  const groups = (old = false) => runs.flatMap((r) => r.data.flatMap((s, i) => {
+    if (i === 0 && r.data.length > 1) return [];
+    const lid = new Map(s.clubs.map((c) => [c.id, (c as { lid?: string }).lid ?? '']));
+    const xs = old && i ? settled(r, i) : rowsOf(s, lv), ids = [...new Set(xs.map((m) => lid.get(m.id) ?? ''))];
+    return ids.map((k) => xs.filter((m) => (lid.get(m.id) ?? '') === k));
+  }));
   const trend = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => {
     if (r.data.length < 7) return [];
     const spread = (at: number[]) => mean(at.map((i) => settled(r, i)).filter((x) => x.length > 1).map((x) => ratio(x, f))), n = r.data.length, ch = 100 * (spread([n - 3, n - 2, n - 1]) / spread([1, 2, 3]) - 1);
@@ -219,6 +233,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   // reich und erfolglos: Konto über 30 % vom Umsatz, zwei Saisons in Folge ohne Playoffs
   const idle: boolean[] = [];
   for (const r of runs) counted(r).forEach((s, i, all) => { if (!i) return; for (const m of rowsOf(s, lv)) { const at = (x: Season) => x.clubs.find((c) => c.id === m.id) as { post?: number } | undefined, a = at(all[i - 1]), b = at(s); if (a?.post !== undefined && b?.post !== undefined) idle.push(m.end > 0.3 * m.revenue && !a.post && !b.post); } });
+  const aug = rows.flatMap((r) => (r.august ? [r.august] : []));
   const staffed = rows.filter((r) => r.staffExtra), sumOf = (xs: MoneyRow[], i: 0 | 1) => xs.reduce((t, r) => t + r.staffExtra![i], 0), pctOf = (a: number, b: number) => (b ? a / b : NaN);
   const have = (f: (r: MoneyRow) => unknown, xs = rows) => xs.filter((r) => f(r) !== null).length;
   /** Kosten der Liga vom Umsatz (positiv = Ausgabe) */
@@ -242,7 +257,9 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmLiga: mean(seasons.map((x) => (100 * x.reduce((t, r) => t + r.end - r.start, 0)) / Math.max(1, x.reduce((t, r) => t + r.revenue, 0)))),
     kmLower: share(rows.filter((r) => r.lower !== null), (r) => r.end < r.lower!),
     kmMinus: share(rows, (r) => r.end < 0), kmIdle: share(idle, (x) => x),
-    kmBudgetGap: mean(seasons.map((x) => ratio(x, (r) => r.budget))), kmSalaryGap: mean(seasons.map((x) => ratio(x, (r) => r.salaries))),
+    kmBudgetGap: mean(groups().map((x) => ratio(x, (r) => r.budget))), kmSalaryGap: mean(groups().map((x) => ratio(x, (r) => r.salaries))), kmSalaryGapOld: mean(groups(true).filter((x) => x.length > 1).map((x) => ratio(x, (r) => r.salaries))),
+    kmFit: share(aug, (a) => !!a.fit), kmFitSum: pctOf(aug.reduce((t, a) => t + (a.fit ? a.paid : 0), 0), aug.reduce((t, a) => t + (a.fit ? a.planned : 0), 0)), kmVacant: aug.length ? aug.reduce((t, a) => t + a.vacant, 0) : NaN,
+    kmRelief: share(aug.filter((a) => a.relief !== null), (a) => a.relief! > 0), kmPatronDeep: share(rows.filter((r) => r.august && r.august.relief !== null), (r) => r.end < -0.08 * r.revenue),
     kmBudgetTrend: trend((r) => r.budget), kmSalaryTrend: trend((r) => r.salaries),
     kmScissors: mean(seasons.map((x) => { const { rich: a, poor: b } = richAndMiddle(x); return a.reduce((t, r) => t + r.revenue, 0) / Math.max(1, b.reduce((t, r) => t + r.revenue, 0)); })),
     kmTop: mean(seasons.map((x) => Math.max(...x.map((r) => r.revenue)) / 1e6)),

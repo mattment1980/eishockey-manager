@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { backerOptions, expectedIncome, levelOfClub, marketValue, planClub, slotCost } from '@ehm/core';
+import { backerOptions, beginSeasonFinances, expectedFrameNext, expectedIncome, nextSeasonOutlook, levelOfClub, marketValue, patronWealth, planClub, slotCost } from '@ehm/core';
 import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
 
 describe('K-22 Mäzen nach Bedarf (L21, L31)', () => {
   const w = startWorld(2026);
-  const c = w.clubs.find((x) => x.profile === 'patron' && x.matchplan && levelOfClub(w, x.id) === 1 && planClub(set(w, x.id, (y) => ({ ...y, finances: { ...y.finances, balance: -8_000_000, ledger: [] } })), x.id, 3, w.season).money.backer > 0)!;
+  const c = w.clubs.find((x) => x.profile === 'patron' && x.matchplan && levelOfClub(w, x.id) === 1 && planClub(set(w, x.id, (y) => ({ ...y, finances: { ...y.finances, balance: 0, ledger: [] } })), x.id, 3, w.season).money.backer > 0)!;
   const withMoney = (balance: number) => set(w, c.id, (x) => ({ ...x, finances: { ...x.finances, balance, ledger: [] } }));
 
   it('volles Konto: kein Zuschuss, und auf Bitten auch nichts', () => {
@@ -16,13 +16,13 @@ describe('K-22 Mäzen nach Bedarf (L21, L31)', () => {
     expect(backerOptions(rich, rich.clubs.find((x) => x.id === c.id)!).find((o) => o.action === 'patron')!.available).toBe(false);
   });
   it('je voller das Konto, desto weniger – nie mehr als sein Höchstbetrag', () => {
-    const g = [-8_000_000, -4_000_000, 0, 8_000_000].map((b) => planClub(withMoney(b), c.id, 3, w.season).money.backer);
+    const g = [0, 4_000_000, 8_000_000].map((b) => planClub(withMoney(b), c.id, 3, w.season).money.backer);
     expect(g).toEqual([...g].sort((a, b) => b - a));
     expect(g[0]).toBeGreaterThan(0);
   });
   it('überteuerte Verträge erhöhen den Zuschuss nicht (L24)', () => {
     // Gehälter weit über jedem „bis“: Zusätzlich fällt nur noch die Berufsgenossenschaft an (Betriebskosten, unter 3 % des Gehalts), nicht das Gehalt selbst
-    const base = withMoney(-8_000_000);
+    const base = withMoney(0);
     const raise = (k: number): World => ({ ...base, players: base.players.map((p) => (p.contract?.clubId === c.id ? { ...p, contract: { ...p.contract, salary: Math.round(p.contract.salary * k) } } : p)) });
     const pay = base.players.reduce((s, p) => s + (p.contract?.clubId === c.id ? p.contract.salary : 0), 0);
     const [x, y] = [raise(3), raise(6)].map((v) => planClub(v, c.id, 3, w.season).money.backer);
@@ -88,5 +88,52 @@ describe('K-22 Sponsorenboni nach den Verträgen (L23)', () => {
       expect(Math.max(...up)).toBeLessThanOrEqual(max);
       expect(up).toEqual([...up].sort((a, b) => a - b));
     }
+  });
+});
+
+describe('K-22 Mäzen gleicht ein Minus aus (L82, B-51)', () => {
+  // Multimillionär in Liga 2 (Etatfaktor 1): Höchstbetrag 500.000 € × (0,75 + Stimmung 50 / 200) = 500.000 €
+  const w0 = startWorld(2026), league = w0.leagues.find((l) => l.level === 2 && l.playable)!;
+  const base = w0.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.leagueId === league.id && patronWealth(c) === 'multimillionaire')!;
+  const at = (balance: number, mood = 50): World => ({ ...set(w0, base.id, (c) => ({ ...c, profile: 'patron', backer: { ...c.backer, mood, gone: false, grant: 0, relief: undefined }, finances: { ...c.finances, balance, ledger: [], carry: 0 } })),
+    leagues: w0.leagues.map((l) => (l.id === league.id ? { ...l, budgetFactor: 1 } : l)) });
+  const own = (w: World) => w.clubs.find((c) => c.id === base.id)!;
+  const subsidy = (c: Club) => c.finances.ledger.reduce((t, m) => t + (m.items.subsidy ?? 0), 0);
+
+  it('zahlt auf einmal, was bis 0 fehlt; das kostet Stimmung: 3 und 9 × Anteil am Höchstbetrag', () => {
+    const c = own(beginSeasonFinances(at(-250_000)));
+    expect(c.finances.balance).toBe(0);
+    expect(subsidy(c)).toBe(250_000);
+    expect(c.backer.mood).toBe(43); // 50 − 3 − 9 × 0,5 = 42,5, gerundet
+    expect(c.plan!.money.carry).toBe(0);
+  });
+  it('höchstens seinen Höchstbetrag, dann bleibt für das Ziel nichts; getilgt wird nur der Rest', () => {
+    const c = own(beginSeasonFinances(at(-800_000)));
+    expect(c.finances.balance).toBe(-300_000);
+    expect(c.backer.mood).toBe(38);
+    expect(c.backer.grant).toBe(0);
+    expect(c.plan!.money.carry).toBe(102_000); // 34 % von 300.000
+  });
+  it('steigt durch den Ausgleich nicht mitten in der Saison aus und zahlt beim nächsten Plan nicht noch einmal', () => {
+    const w = beginSeasonFinances(at(-250_000, 22)), c = own(w), again = planClub(w, base.id, 3, w.season);
+    expect(c.backer.mood).toBeLessThan(20);
+    expect(c.backer.gone).toBe(false);
+    expect(again.money.carry).toBe(0);
+    expect(again.money.backer).toBe(c.plan!.money.backer);
+  });
+  it('Konto im Plus oder kein Mäzen: nichts passiert', () => {
+    expect(own(beginSeasonFinances(at(100_000))).backer).toMatchObject({ mood: 50 });
+    const c = own(beginSeasonFinances(set(at(-250_000), base.id, (x) => ({ ...x, profile: 'corporate' }))));
+    expect([c.finances.balance, subsidy(c)]).toEqual([-250_000, 0]);
+  });
+  it('Vorschau und Sanierungsprüfung rechnen mit dem geplanten Zuschuss und dem Ausgleich, nicht mit dem Höchstbetrag', () => {
+    const plan = (backer: number) => (w: World) => set(w, base.id, (c) => ({ ...c, plan: { ...c.plan!, season: w.season + 1, money: { ...c.plan!.money, backer } } }));
+    const w = plan(100_000)(at(-1_000_000)), zero = plan(0)(at(-1_000_000));
+    expect(expectedIncome(w, own(w)).backer).toBe(100_000);
+    // Zuschuss 100.000 und Ausgleich 400.000 oder nur Ausgleich 500.000: zusammen immer der Höchstbetrag
+    expect(nextSeasonOutlook(w, own(w), 0)).toBeCloseTo(nextSeasonOutlook(zero, own(zero), 0), 0);
+    // Restschuld 400.000 statt 900.000 bei der Vorschau auf den Rahmen: 34 % von 500.000 weniger Tilgung, geteilt durch 1 + Sozialabgaben
+    const none = set(zero, base.id, (c) => ({ ...c, backer: { ...c.backer, gone: true } }));
+    expect(expectedFrameNext(zero, own(zero), -900_000)).toBeGreaterThan(expectedFrameNext(none, own(none), -900_000));
   });
 });

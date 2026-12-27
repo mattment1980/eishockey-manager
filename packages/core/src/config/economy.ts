@@ -281,7 +281,7 @@ export const BACKER = {
     multimillionaire: { label: 'Multimillionär', share: 0.4, GRANT: 500_000, CAP: 350_000 },
     billionaire: { label: 'Milliardär', share: 0.2, GRANT: 900_000, CAP: 800_000 },
   },
-  /** Bitte an den Mäzen: Anteil der Obergrenze ohne großen Ärger; Stimmungskosten innerhalb (Grund + je Anteil an der Schwelle), Ablehnung darüber */
+  /** Bitte an den Mäzen (Stimmungskosten auch, wenn er zu Saisonbeginn ein Minus ausgleicht, L82; Anteil dann am Höchstbetrag): Anteil der Obergrenze ohne großen Ärger; Stimmungskosten innerhalb (Grund + je Anteil an der Schwelle), Ablehnung darüber */
   PATRON_FREE: 0.5, PATRON_ASK_BASE: 3, PATRON_ASK_COST: 9, PATRON_ASK_REFUSE: 15,
   /** Mäzen-Stimmung: je Saison nach Ziel (±), Rückkehr zur Mitte, Ausstieg darunter */
   PATRON_MOOD_GOAL: 10, PATRON_MOOD_DRIFT: 0.2, PATRON_QUIT_BELOW: 20, PATRON_START: 60, PATRON_TRUST_MID: 60,

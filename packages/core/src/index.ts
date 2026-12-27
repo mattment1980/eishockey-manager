@@ -30,7 +30,7 @@ export {
   type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
   CORE_STAFF_ROLES, aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, wantedStaff, EXTRA_ROLES, formatView,
   characterStage, coupleToPsyche, hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, psycheView, type PsycheSeen, playerTraitIds, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
-  severance, sponsorWork, staffDemand, staffLevel, staffQualityFor, staffSalary, toggleScoutLeague, traitScore, updateScouting, newImport,
+  severance, sponsorWork, staffDemand, staffLevel, staffQualityAt, staffQualityFor, FIT_ROLES, staffSalary, toggleScoutLeague, traitScore, updateScouting, newImport,
 } from './people/index.ts';
 export {
   BIZ_LEVEL_LABEL, CITY_SHOP_LABEL, DEPT_LABEL, KIT_LABEL, MEDIA_LABEL, ONLINE_SHOP_LABEL, TRAVEL_LABEL, adminPerSeason,
@@ -131,7 +131,7 @@ export { placeOf } from './arena/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
-  liquidityForecast, nextSeasonOutlook, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, accountCover, coverGap, moneyPlan, roundChance, successRoom, actionShare, inSeasonCost, assumedPostRounds, expectedPostRounds, postPlan,
+  liquidityForecast, nextSeasonOutlook, startBalance, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, accountCover, coverGap, moneyPlan, roundChance, successRoom, actionShare, inSeasonCost, assumedPostRounds, expectedPostRounds, postPlan,
 } from './finance/index.ts';
 export {
   GOALS, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,

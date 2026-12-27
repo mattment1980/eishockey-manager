@@ -15,7 +15,7 @@ import { LEAD } from '../config/lead.ts';
 import { contractedTo, estimate, fixturesOfClub, isHuman, perkCost, policyOf, posGroup, revenueOf, staffOfClub } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, stressTest } from '../lead/index.ts';
-import { CORE_STAFF_ROLES, askingSalary, droppableStaff, staffQualityFor, staffSalary, wantedStaff } from '../people/index.ts';
+import { CORE_STAFF_ROLES, askingSalary, droppableStaff, oversizedStaff, staffQualityAt, staffQualityFor, staffSalary, wantedStaff } from '../people/index.ts';
 import { expectedIncome, expectedOtherCosts, inSeasonCost, payrollOf, securePlayoffs } from './forecast.ts';
 import { roundChance } from './postseason.ts';
 import { teamBonusCost } from '../effects/index.ts';
@@ -26,9 +26,10 @@ import { academyCost, academyCostBuilt } from '../academy/index.ts';
 /**
  * `staffCut` = Gehälter der Zusatzstellen, auf die der Plan verzichtet (`dropStaff`): genau die, die der Saisonwechsel dann nicht verlängert oder nicht
  * besetzt (L69).
+ * `staffFit` = Personalbudget, nach dem zu teure auslaufende Kernrollen ersetzt werden (`fitStaff`, L81); 0 = niemand wird ersetzt
  * `cover` = was der Verein höchstens vom Konto nehmen kann, wenn das Geld für kein Ziel reicht (L59), in Euro: die geplante Rücklage und alles über der Untergrenze
  */
-export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffCut: number; cover: number }
+export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffCut: number; staffFit: number; cover: number }
 
 /** Was das Konto höchstens tragen kann, wenn im Plan Geld fehlt (L59, L54): was der Verein zurücklegen wollte, und alles über der Untergrenze, das nicht schon verplant ist */
 export const accountCover = (balance: number, m: { build: number; withdrawal: number; reserve: number }): number =>
@@ -47,7 +48,7 @@ export function coverGap(m: MoneyPlan, gap: number): MoneyPlan {
  * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
  * vorbei ist), `next` = Plan für die kommende Saison (Personal verlängert zur Forderung). `world` enthält die Ligen der geplanten Saison.
  */
-export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean; backer?: number; dropStaff?: boolean }): MoneyPlan {
+export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean; backer?: number; dropStaff?: boolean; fitStaff?: boolean }): MoneyPlan {
   const club = withStartPrices(world, club0);
   const raw0 = expectedIncome(world, club, goal);
   // K-22 L21: Zuschuss des Mäzens nach Bedarf – die Abstimmung (`club/clubPlan.ts`) gibt ihn vor
@@ -79,21 +80,24 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const vacant = o.next ? wantedStaff(world, club.id).reduce((t, r) => t + staffSalary(r, staffQualityFor(club)), 0) : 0;
   const cut = new Set(o.dropStaff && o.next ? droppableStaff(world, club.id, world.season + 1) : []);
   const all = staffOfClub(world, club.id), staff = all.filter((s) => !cut.has(s));
-  const wage = (s: (typeof staff)[number]) => (o.next && s.contract!.untilSeason <= world.season ? askingSalary(s) : s.contract!.salary);
-  const staffCore = staff.filter((s) => CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + wage(s), 0);
-  const staffExtra = staff.reduce((t, s) => t + wage(s), 0) - staffCore + (o.dropStaff ? 0 : vacant);
-  const staffCut = [...cut].reduce((t, s) => t + wage(s), 0) + (o.dropStaff ? vacant : 0);
   const bal = o.balance - o.open;
   const carry = bal < 0 ? Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX) : 0;
   const build = bal >= 0 && bal < st.lower ? (st.lower - bal) * LEAD.BUILD_RATE : 0;
   const withdrawal = bal > st.upper ? (bal - st.upper) / LEAD.ONE_OFF_YEARS : 0;
-  // Nebenleistungen (Wohnung, Auto) im heutigen Verhältnis zum Gehalt
-  const own = world.players.filter((p) => contractedTo(p, club.id));
-  const perks = own.reduce((t, p) => t + perkCost(p.contract!.perks), 0) / Math.max(1, own.reduce((t, p) => t + p.contract!.salary, 0));
   const wages = (x: number) => x / (1 + COSTS.SOCIAL);
   const risky = riskyIn - success;
   // Übersteigen die Erfolgsprämien die riskanten Einnahmen, mindert der Rest das feste Budget
   const fixed = safe + expected - points - other - carry - build + Math.min(0, risky);
+  // Personalbudget des neuen Plans (Spieler und Staff): Danach richtet sich, welchen Staff sich der Verein leisten kann (L81)
+  const personnel = Math.max(0, wages(fixed)) + wages(Math.max(0, risky) + withdrawal);
+  const fit = new Set(o.fitStaff && o.next ? oversizedStaff(world, club.id, world.season + 1, personnel) : []), fitQ = staffQualityAt(personnel);
+  const wage = (s: (typeof staff)[number]) => (fit.has(s) ? staffSalary(s.role, fitQ) : o.next && s.contract!.untilSeason <= world.season ? askingSalary(s) : s.contract!.salary);
+  const staffCore = staff.filter((s) => CORE_STAFF_ROLES.includes(s.role)).reduce((t, s) => t + wage(s), 0);
+  const staffExtra = staff.reduce((t, s) => t + wage(s), 0) - staffCore + (o.dropStaff ? 0 : vacant);
+  const staffCut = [...cut].reduce((t, s) => t + wage(s), 0) + (o.dropStaff ? vacant : 0);
+  // Nebenleistungen (Wohnung, Auto) im heutigen Verhältnis zum Gehalt
+  const own = world.players.filter((p) => contractedTo(p, club.id));
+  const perks = own.reduce((t, p) => t + perkCost(p.contract!.perks), 0) / Math.max(1, own.reduce((t, p) => t + p.contract!.salary, 0));
   const oneYear = wages(Math.max(0, risky) + withdrawal) / (1 + perks);
   // Strategie (Simulationsumgebung): Faktor auf das Spielerbudget
   const players = (Math.max(0, wages(fixed) - staffCore - staffExtra) / (1 + perks) + oneYear) * (policyOf(club).salary ?? 1);
@@ -103,6 +107,6 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
       safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
       withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra), backer: r(backer), inSeason: r(inSeason),
     },
-    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffCut: r(staffCut), cover: r(accountCover(bal, { build, withdrawal, reserve: st.lower })),
+    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffCut: r(staffCut), staffFit: fit.size ? r(personnel) : 0, cover: r(accountCover(bal, { build, withdrawal, reserve: st.lower })),
   };
 }

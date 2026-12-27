@@ -26,16 +26,19 @@ describe('K-22 Personal: Plan und Saisonwechsel streichen dieselben Stellen (L69
 
   it('nach dem Saisonwechsel zahlt der Verein genau das Zusatzpersonal, das im Plan steht', () => {
     expect(cases.length).toBeGreaterThan(5);
+    let exact = 0;
     for (const { id, w, plan } of cases) {
       const at = put({ ...w, season: next, date: `${next}-08-01` }, id, (c) => ({ ...c, plan, finances: { ...c.finances, balance: 1e6, history: [{ season: base.season }] as Club['finances']['history'] } }));
       const after = extendStaffContracts(at, next), kept = extra(after, id);
-      expect(Math.abs(kept.reduce((t, s) => t + s.contract!.salary, 0) - plan.money.staffExtra), id).toBeLessThanOrEqual(1);
+      // Zu teure Co-Trainer und Scouts besetzt er neu (L81): Ihr Gehalt streut um den Plan, die übrigen kosten genau so viel wie geplant
+      if (!plan.staffFit) { exact++; expect(Math.abs(kept.reduce((t, s) => t + s.contract!.salary, 0) - plan.money.staffExtra), id).toBeLessThanOrEqual(1); }
       expect(kept.length, id).toBeLessThan(extra(w, id).length);
       // Co-Trainer, Scout und Psychologe bleiben (E1, Variante A)
-      for (const role of ['assistantCoach', 'scout', 'psychologist']) expect(kept.some((s) => s.role === role), `${id} ${role}`).toBe(extra(w, id).some((s) => s.role === role));
+      for (const role of ['assistantCoach', 'scout', 'psychologist']) expect(extra(ensureStaff(after, true, at.staff), id).some((s) => s.role === role), `${id} ${role}`).toBe(extra(w, id).some((s) => s.role === role));
       // Gestrichene Stellen besetzt der Verein nicht am selben Tag neu
       expect(extra(ensureStaff(after), id).length, id).toBe(kept.length);
     }
+    expect(exact).toBeGreaterThan(0);
   });
 
   it('auch der einzige Co-Trainer bleibt, wenn der Verein sparen muss: Gestrichen werden nur Stellen, auf die er ganz verzichten kann', () => {
@@ -45,8 +48,8 @@ describe('K-22 Personal: Plan und Saisonwechsel streichen dieselben Stellen (L69
       const one = { ...w, staff: w.staff.filter((s) => !s.id.endsWith('-2')) }, coaches = (x: World) => extra(x, id).filter((s) => s.role === 'assistantCoach').length;
       if (coaches(one) !== 1) continue;
       seen++;
-      const at = put({ ...one, season: next, date: `${next}-08-01` }, id, (c) => ({ ...c, plan: { ...plan, staffCut: 1 }, finances: { ...c.finances, balance: 1e6 } }));
-      const after = extendStaffContracts(at, next);
+      const at = put({ ...one, season: next, date: `${next}-08-01` }, id, (c) => ({ ...c, plan: { ...plan, staffCut: 1 }, finances: { ...c.finances, balance: 1e6, history: [{ season: base.season }] as Club['finances']['history'] } }));
+      const after = ensureStaff(extendStaffContracts(at, next), true, at.staff);
       expect(coaches(after), id).toBe(1);
       expect(extra(after, id).filter((s) => ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager'].includes(s.role)), id).toEqual([]);
     }
@@ -127,5 +130,41 @@ describe('K-22 Personal: Plan und Saisonwechsel streichen dieselben Stellen (L69
     expect(hired(ensureChemistry(october))).toBe(0);
     // Im Sommer dürfen dieselben Vereine die Stellen wieder besetzen
     expect(hired(ensureStaff(october))).toBeGreaterThan(50);
+  });
+});
+
+describe('K-22 Staff passt sich dem Budget an (L81)', () => {
+  // Personalbudget 450.000 €: Grundgüte 50. Forderung zum Budget: Cheftrainer 110.000 × 0,5^2,5 = 19.000 €, Physio 7.000 €
+  const id = clubIds.find((x) => base.staff.some((s) => s.contract?.clubId === x && s.role === 'physio'))!;
+  const ADAPT = ['headCoach', 'doctor', 'physio', 'athleticsCoach', 'assistantCoach', 'scout'];
+  const own = (w: World) => w.staff.filter((s) => s.contract?.clubId === id);
+  /** Alle Verträge laufen aus, alle Kernrollen sind mit Güte `q` besetzt; der Plan der neuen Saison nennt das Personalbudget `fit` */
+  const at = (q: number, fit: number | undefined, until = base.season): World => put({ ...base, season: next, date: `${next}-08-01`,
+    staff: base.staff.map((s) => (s.contract?.clubId === id && ADAPT.includes(s.role) ? { ...s, ratings: Object.fromEntries(Object.keys(s.ratings).map((k) => [k, q])) as typeof s.ratings, contract: { ...s.contract, untilSeason: until } } : s)) },
+  id, (c) => ({ ...c, plan: { ...c.plan!, season: next, staffFit: fit, money: { ...c.plan!.money, staffExtra: 100_000 } }, finances: { ...c.finances, balance: 1e6, history: [{ season: base.season }] as Club['finances']['history'] } }));
+  const summerOf = (w: World) => ensureStaff(extendStaffContracts(w, next), true, w.staff);
+
+  it('zu teure auslaufende Kernrollen werden ersetzt, jede Stelle ist wieder besetzt und deutlich billiger', () => {
+    const w = at(100, 450_000), after = summerOf(w), was = own(w).filter((s) => ADAPT.includes(s.role)), now = own(after).filter((s) => ADAPT.includes(s.role));
+    expect(now.map((s) => s.role).sort()).toEqual([...new Set(was.map((s) => s.role))].sort());
+    expect(now.some((s) => was.some((x) => x.id === s.id))).toBe(false);
+    // Bei Güte 100 kosten die sechs Rollen 360.000 €, bei Güte 50 rund 64.000 €
+    expect(was.length).toBe(6);
+    expect(now.reduce((t, s) => t + s.contract!.salary, 0)).toBeLessThan(130_000);
+    // Torwarttrainer hatte der Verein nicht: Der Umbau schafft keine neuen Stellen
+    expect(own(after).some((s) => s.role === 'goalieCoach')).toBe(own(w).some((s) => s.role === 'goalieCoach'));
+  });
+  it('passt die Forderung, läuft der Vertrag noch oder nennt der Plan nichts, bleiben alle', () => {
+    for (const w of [at(45, 450_000), at(100, 450_000, next), at(100, undefined)]) expect(own(summerOf(w)).filter((s) => ADAPT.includes(s.role)).map((s) => s.id).sort()).toEqual(own(w).filter((s) => ADAPT.includes(s.role)).map((s) => s.id).sort());
+  });
+  it('beim Manager entscheidet er selbst', () => {
+    const w = put(at(100, 450_000), id, (c) => ({ ...c, controller: { type: 'human', name: 'Test' } as Club['controller'] }));
+    expect(own(extendStaffContracts(w, next)).filter((s) => ADAPT.includes(s.role)).length).toBe(6);
+  });
+  it('der Plan ersetzt erst, wenn das Geld für das Ziel nicht reicht, und rechnet dann mit billigerem Staff', () => {
+    const plans = clubIds.map((x) => { const w = put(tight(x), x, (c) => ({ ...c, finances: { ...c.finances, balance: 0, ledger: [] } })), all = { ...w, staff: w.staff.map((s) => (s.contract?.clubId === x && ADAPT.includes(s.role) ? { ...s, contract: { ...s.contract, untilSeason: base.season } } : s)) }; return { x, w: all, plan: planClub(all, x, 2, next) }; });
+    const fit = plans.filter((p) => p.plan.staffFit);
+    expect(fit.length).toBeGreaterThan(3);
+    for (const { x, w, plan } of fit) { const m = moneyPlan(w, w.clubs.find((c) => c.id === x)!, plan.goal, { balance: 0, open: 0, next: true, dropStaff: true, backer: plan.money.backer }); expect(plan.money.staffCore + plan.money.staffExtra, x).toBeLessThan(m.money.staffCore + m.money.staffExtra); }
   });
 });

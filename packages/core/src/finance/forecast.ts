@@ -22,9 +22,9 @@ import { phasedByLevel } from '../competition/index.ts';
 import { SLOT } from '../marketing/index.ts';
 import { dealPerSlot } from '../marketing/index.ts';
 import { isHuman } from '../base/index.ts';
-import { addNews } from '../base/index.ts';
+import { addNews, myNews } from '../base/index.ts';
 import { fmtK } from '../base/index.ts';
-import { backerSeason, patronGrant } from '../lead/index.ts';
+import { backerSeason, patronRelief, patronRoom } from '../lead/index.ts';
 import { hasPatron } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
 import { derbyExtra, derbyHomes, expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, refereePerGame, socialOf, travelPerGame } from './costs.ts';
@@ -165,9 +165,9 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
     playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
   }
   // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
-  // K-22 L21: nur, was laut Finanzplan bis zum Wunschziel fehlt; in den roten Zahlen gibt er, was er kann
-  const planned = k22Income() && club.plan && club.finances.balance >= 0 ? club.plan.money.backer : Infinity;
-  const backer = Math.min(patronGrant(world, club), planned);
+  // K-22 L21: nur, was laut Finanzplan bis zum Wunschziel fehlt, auch bei einem Konto im Minus (B-51); den Ausgleich des Minus rechnet `patronRelief`
+  const planned = k22Income() && club.plan ? club.plan.money.backer : Infinity;
+  const backer = Math.min(patronRoom(world, club, club.plan?.season ?? world.season), planned);
   // eigene Halle (S-02a): Fremdveranstaltungen
   const rental = venueRental(club) + logeIncome(world, club).total;
   // Medienteam (S-02b): eigene Kanäle
@@ -207,19 +207,22 @@ export function successRoom(world: World, club0: Club, goal: NonNullable<Club['s
  */
 export function restructureTargetPlanned(world: World, club0: Club): number {
   const club = withStartPrices(world, club0);
-  const rate = Math.max(0, -club.finances.balance) * DEBT.CARRY_SHARE;
-  return (expectedIncome(world, club).total - expectedOtherCosts(world, club) - rate) / (1 + COSTS.SOCIAL);
+  const inc = expectedIncome(world, club), bal = club.finances.balance;
+  const rate = Math.max(0, -bal - patronRelief(world, club, bal, world.season + 1, inc.backer)) * DEBT.CARRY_SHARE;
+  return (inc.total - expectedOtherCosts(world, club) - rate) / (1 + COSTS.SOCIAL);
 }
 
 /**
  * K-13 1f (O-26): Erwarteter Gehaltsrahmen der nächsten Saison für Vorverträge und Verlängerungen ab November – gleiche Rechnung wie
  * beginSeasonFinances (erwartete Einnahmen, Zielergebnis nach Polster, übrige Kosten), dazu die Tilgungsrate aus dem hochgerechneten
  * Kontostand am Saisonende. Vorher galt der Rahmen der laufenden Saison; Vereine auf dem Weg ins Minus banden so Gehälter, die der
- * nächste Etat nicht trägt (schwächstes Drittel Liga 3: Personal 1,14 × Rahmen).
+ * nächste Etat nicht trägt (schwächstes Drittel Liga 3: Personal 1,14 × Rahmen). `season` = Saison, für die gerechnet wird
  */
-export function expectedFrameNext(world: World, club0: Club, balanceEnd: number): number {
+export function expectedFrameNext(world: World, club0: Club, end: number, season = world.season + 1): number {
   const club = withStartPrices(world, club0);
   const inc = expectedIncome(world, club);
+  // Ein Minus gleicht der Mäzen zu Saisonbeginn aus (L82)
+  const balanceEnd = end + patronRelief(world, club, end, season, inc.backer);
   const carry = Math.min(Math.max(0, -balanceEnd) * DEBT.CARRY_SHARE, revenueOf(club) * DEBT.CARRY_MAX);
   const target = balanceEnd < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
   let budget = inc.total * (1 - target) - carry;
@@ -233,14 +236,18 @@ export function expectedFrameNext(world: World, club0: Club, balanceEnd: number)
   return Math.max(0, (budget - expectedOtherCosts(world, club)) / (1 + COSTS.SOCIAL)) * (policyOf(club).salary ?? 1);
 }
 
+/** Kontostand zu Beginn der neuen Saison: Ein Minus gleicht der Mäzen aus, soweit sein Höchstbetrag neben dem Zuschuss `grant` reicht (L82) */
+export const startBalance = (world: World, club: Club, grant: number, season = world.season + 1): number =>
+  club.finances.balance + patronRelief(world, club, club.finances.balance, season, grant);
+
 /**
  * Ausblick auf die neue Saison mit realen Gehältern (Sanierungsfall, P-06): Kontostand + erwartete Einnahmen − Gehälter der
  * bestehenden Verträge (Spieler, Nebenleistungen, Staff; `payroll` aus restructuring.payrollFor) samt Sozialabgaben − übrige erwartete Kosten.
- * Unter null = auch mit der neuen Saison keine Erholung.
+ * Unter null = auch mit der neuen Saison keine Erholung. `season` = Saison, für die gerechnet wird.
  */
-export function nextSeasonOutlook(world: World, club0: Club, payroll: number): number {
-  const club = withStartPrices(world, club0);
-  return club.finances.balance + expectedIncome(world, club).total - payroll * (1 + COSTS.SOCIAL) - expectedOtherCosts(world, club);
+export function nextSeasonOutlook(world: World, club0: Club, payroll: number, season = world.season + 1): number {
+  const club = withStartPrices(world, club0), inc = expectedIncome(world, club);
+  return startBalance(world, club, inc.backer, season) + inc.total - payroll * (1 + COSTS.SOCIAL) - expectedOtherCosts(world, club);
 }
 
 /**
@@ -304,13 +311,16 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
  * Stufe 4 (Sanierungsfall, Zwangsabstieg/Insolvenz) läuft in der Sommerpause: restructuring.ts.
  * `season` = neue Saison. Gilt für alle Vereine; Nachrichten nur für den Manager-Verein.
  */
-export function seasonEndDebt(world: World, season: number): World {
+export function seasonEndDebt(world0: World, season: number): World {
+  // Zuerst die Stimmung des Mäzens (Ausstieg möglich): Nur wer noch da ist, gleicht das Minus aus
+  const world = backerSeason(world0);
   const news: News[] = [];
   let fired: World['fired'] = world.fired;
   const clubs = world.clubs.map((c) => {
     if (!c.matchplan) return c;
-    const bal = c.finances.balance;
+    const relief = patronRelief(world, c, c.finances.balance, season), bal = c.finances.balance + relief;
     const human = isHuman(c);
+    if (human && relief > 0) news.push(myNews(world.date, `Der Mäzen gleicht das Minus auf dem Konto ${bal < 0 ? 'zum Teil ' : ''}aus: ${fmtK(relief)}. Das kostet ihn Geduld – er erwartet, dass ihr künftig ohne Schulden auskommt.`, 'backer.reply'));
     const f = { ...c.finances, carry: 0, restructuring: null, plan: null };
     if (bal < 0) {
       f.carry = Math.round(Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) / 10_000) * 10_000;
@@ -318,6 +328,5 @@ export function seasonEndDebt(world: World, season: number): World {
     }
     return { ...c, finances: f };
   });
-  // Mäzen-Stimmung nach der Saison (Ausstieg möglich)
-  return backerSeason(addNews({ ...world, clubs, fired }, news));
+  return addNews({ ...world, clubs, fired }, news);
 }

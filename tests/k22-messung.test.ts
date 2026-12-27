@@ -440,6 +440,23 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(LAB.moneyValues([runsOf(6, { money: rows })], 1).kmBudgetTrend).toBeNaN();
   });
 
+  it('A-119: Etat und Gehälter je Staffel, Neulinge nur in der Info-Zeile weg', () => {
+    // Nord 300 : 100 = 3, Süd 100 : 50 = 2, Mittel 2,5 (zusammen wären es 6); ohne den Neuling im Süden (50) bleiben dort 100 : 80
+    const rows = (i: number) => [['n1', 300], ['n2', 100], ['s1', 100], ['s2', 80], [`neu-${i}`, 50]].map(([id, x]) => money(id as string, { budget: x as number, salaries: x as number }));
+    const clubs = (i: number) => ['n1', 'n2', 's1', 's2', `neu-${i}`].map((id) => ({ id, lid: id[0] === 'n' && id[1] !== 'e' ? 'nord' : 'sued' }));
+    const run = runsOf(3, { money: rows }); run.data.forEach((s, i) => { s.clubs = clubs(i) as never; });
+    const v = LAB.moneyValues([run], 1);
+    expect([v.kmBudgetGap, v.kmSalaryGap]).toEqual([2.5, 2.5]);
+    expect(v.kmSalaryGapOld).toBeCloseTo((3 + 1.25) / 2, 5);
+  });
+  it('A-118: Platz gegen Budget misst am üblichen Platz desselben Budgetrangs; stärkeres Team verliert', () => {
+    // Drei Vereine: Der Dritte beim Geld wird einmal 1. und einmal 3., im Schnitt 2 – Abweichung −1 und +1, nicht −2 und 0
+    const row = (id: string, players: number): LAB.SquadRow => ({ ...structuredClone(first.clubs[0]), id, lv: 1, lid: 'x', sep: { ...first.clubs[0].sep!, players } });
+    const season = (place: [number, number, number]) => ({ squads: { clubs: [row('a', 3), row('b', 2), row('c', 1)] }, clubs: ['a', 'b', 'c'].map((id, i) => ({ id, place: place[i] })) });
+    const gaps = LAB.rankGaps([season([2, 3, 1]), season([1, 2, 3])] as never, 1);
+    expect(gaps.filter((g) => g.row.id === 'c').map((g) => g.gap)).toEqual([-1, 1]);
+    expect([LAB.upset(12, 11, true), LAB.upset(12, 11, false), LAB.upset(10, 11, true), LAB.upset(11, 11, true)]).toEqual([[0], [1], [1], []]);
+  });
   it('Fund 17: Ausbau nach Kürzung zählt wie Kürzung nach Ausbau', () => {
     const run = (academy: number[], cut: number[]) => runsOf(academy.length, { edit: (r, i) => ({ ...r, academyLv: undefined, academy: r.id === A ? academy[i] : 0.5, youthCut: r.id === A ? cut[i] : 0 }) });
     expect(LAB.youthFlips(run([0.5, 0.6, 0.4], [0, 0, 1]), 1)).toBe(1);

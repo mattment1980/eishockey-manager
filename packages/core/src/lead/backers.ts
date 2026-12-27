@@ -3,7 +3,7 @@
  * - Mäzen-Verein (P-06, Matthias 07.12.2026): Der Mäzen hat ein eigenes Vermögen (Millionär, Multimillionär, Milliardär). Daraus folgen
  *   sein fester Zuschuss je Saison (geplant in den Einnahmen) und die Obergrenze aller Bitten in zwölf Monaten. Bitten mit freiem Betrag,
  *   höchstens einmal im Monat: bis zu einer Schwelle zahlt er (kostet etwas Stimmung, je mehr, desto mehr), darüber oder über der
- *   Obergrenze wird er sauer und gibt nichts. Unter Stimmung 20 steigt er aus.
+ *   Obergrenze wird er sauer und gibt nichts. Unter Stimmung 20 steigt er aus. Ein Minus zu Saisonbeginn gleicht er aus, das kostet ebenfalls Stimmung (`payRelief`).
  * - Konzern-Verein: Konzernzuschuss einmal je Saison, Betrag am Umsatz der Vorsaison (kostet Vorstandsvertrauen).
  * - Traditionsverein: Spendenaufruf einmal je Saison, nur bei Konto im Minus (Betrag nach Fanbasis und Treue der Kernfans).
  * - Ausbildungsverein, Aufsteiger: toleranter Vorstand (Schulden kosten weniger Vertrauen, economy.ts).
@@ -53,6 +53,33 @@ const scale = (world: World, club: Club) => leagueOfClub(world, club.id).budgetF
 export function patronGrant(world: World, club: Club): number {
   if (!hasPatron(club)) return 0;
   return k10(BACKER.WEALTH[patronWealth(club)].GRANT * scale(world, club) * (0.75 + club.backer.mood / 200));
+}
+
+/**
+ * Ausgleich eines Minus durch den Mäzen zu Saisonbeginn (K-22 L82): was bis 0 fehlt, zusammen mit `used` (Zuschuss für das Ziel) höchstens `patronGrant`.
+ * `season` = Saison, für die gerechnet wird; ist ihr Ausgleich schon gezahlt, kommt nichts mehr.
+ */
+export function patronRelief(world: World, club: Club, balance: number, season: number, used = 0): number {
+  if (!k22Income() || balance >= 0 || club.backer.relief?.season === season) return 0;
+  return Math.min(-balance, Math.max(0, patronGrant(world, club) - used));
+}
+
+/** Was der Mäzen in `season` für das Ziel des Vereins noch geben kann: sein Höchstbetrag ohne den Ausgleich. Der Stimmungsabzug des Ausgleichs kürzt die laufende Saison nicht (K-22 L82) */
+export function patronRoom(world: World, club: Club, season: number): number {
+  const r = club.backer.relief;
+  if (r?.season !== season) return patronGrant(world, club);
+  return Math.max(0, patronGrant(world, { ...club, backer: { ...club.backer, mood: Math.min(100, club.backer.mood + r.mood) } }) - r.amount);
+}
+
+/** Stimmungskosten einer Zahlung außer der Reihe: Grundbetrag und je Anteil an `limit` */
+const askCost = (amount: number, limit: number): number => BACKER.PATRON_ASK_BASE + BACKER.PATRON_ASK_COST * (amount / Math.max(1, limit));
+
+/** 1. August: Der Mäzen gleicht das Minus auf einmal aus; das kostet Stimmung wie eine Bitte. Aussteigen kann er erst bei der nächsten Saisonbilanz (K-22 L82) */
+export function payRelief(world: World, club: Club): Club {
+  const amount = Math.round(patronRelief(world, club, club.finances.balance, world.season));
+  if (amount <= 0) return club;
+  const mood = Math.max(0, Math.round(club.backer.mood - askCost(amount, patronGrant(world, club))));
+  return bookSubsidy({ ...club, backer: { ...club.backer, mood, relief: { season: world.season, amount, mood: club.backer.mood - mood } } }, monthKey(world.date), amount, 'relief');
 }
 
 /** Obergrenze aller Bitten in zwölf Monaten, bereits erhaltene Summe und die Schwelle je Bitte ohne großen Ärger */
@@ -129,7 +156,7 @@ export function askBacker(world: World, clubId: string, action: BackerAction, am
     const lim = patronLimits(world, club);
     const want = k10(Math.max(10_000, amount ?? opt.amount));
     ok = want <= lim.free && want <= lim.left;
-    const mood = club.backer.mood - (ok ? BACKER.PATRON_ASK_BASE + BACKER.PATRON_ASK_COST * (want / Math.max(1, lim.free)) : BACKER.PATRON_ASK_REFUSE);
+    const mood = club.backer.mood - (ok ? askCost(want, lim.free) : BACKER.PATRON_ASK_REFUSE);
     const gone = mood < BACKER.PATRON_QUIT_BELOW;
     w = setClub(w, clubId, (c) => {
       const x = { ...c, backer: { ...c.backer, asked: world.season, asks: [...(c.backer.asks ?? []), { date: world.date, amount: ok ? want : 0 }], mood: Math.max(0, Math.round(mood)), gone, grant: gone ? 0 : c.backer.grant } };
