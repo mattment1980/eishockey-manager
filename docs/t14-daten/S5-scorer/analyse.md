@@ -61,3 +61,16 @@ Liga 3 verliert dabei weitere Scorer (40+ heute 27,3, Ziel 28–33). Dieses Ziel
 - Eiszeit-Verteilung nach DEL-Muster (dritte Reihe deutlich mehr)
 - Rückwirkung auf Fitness, wenn Reihe 3 mehr spielt
 - Scorer der Oberliga
+
+## Labor 27.12.2026 (Endwelten S5-L5, je Variante 5.824 / 5.824 / 10.048 Spiele)
+
+| Variante | Tore Liga 1 / 2 / 3 | 50+ Punkte Liga 1 (Labor, ohne Ausfälle) |
+|---|---|---|
+| heute | 6,35 / 6,47 / 6,31 | 18,6 |
+| 2-1-2 normaler Forecheck (A-137) | 6,16 / 6,33 / 6,20 | 16,8 |
+| dazu Ersatztorhüter nur jedes 10. Spiel | 6,08 / 6,27 / 6,14 | 15,7 |
+| dazu Ersatztorhüter jedes 3. Spiel | 6,24 / 6,39 / 6,23 | 17,9 |
+
+Siegquoten je Stil nach der Änderung 48,2 bis 53,0 %, 2-1-2 selbst 50,7 → 48,3 %.
+
+**Ersatztorhüter, Annahme berichtigt:** In der DEL 2024/25 machte der meistgesetzte Torhüter im Schnitt 33,7 von 52 Spielen, also 65 % (je Verein 25 bis 45 Spiele; penny-del.org, Goaliestats). Im Spiel sind es 68 bis 69 %. Der Ersatz spielt also nicht zu oft; ihn seltener einzusetzen wäre weiter weg von der DEL.
