@@ -22,12 +22,12 @@ import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { kioskWait } from '../base/index.ts';
 import { SIGNALS } from '../arena/index.ts';
-import { probe } from '../base/index.ts';
+import { k22Plan, probe } from '../base/index.ts';
 
 const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated + g.attendance.business;
 
 /** Finanzierung für die KI: Eigenmittel mit Reserve, sonst kleiner Kredit; null = nicht leisten */
-function fundingFor(world: World, club: Club, o: VenueOption): Funding | null {
+export function fundingFor(world: World, club: Club, o: VenueOption): Funding | null {
   // Betreiberhalle (S-02b): beim Betreiber beantragen
   if (o.operatorOnly) return operatorAnswer(club, o) ? null : 'operator';
   const f = club.finances;
@@ -90,18 +90,19 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
     const k = opts.find((o) => o.key === 'facility:kiosks');
     if (k) wishes.push(k);
   }
-  // 3. Geld übrig: Räume in fester Reihenfolge bis zur Höchststufe der Liga
-  if (club.finances.balance > revenueOf(club) * A.SPARE) {
+  // 3. Geld übrig: Räume in fester Reihenfolge bis zur Höchststufe der Liga (K-22: alle möglichen, das Geld teilt der Plan zu)
+  const planned = k22Plan();
+  if (planned || club.finances.balance > revenueOf(club) * A.SPARE) {
     const capLv = A.ROOM_CAP[level] ?? 1;
     for (const r of A.ROOM_ORDER) {
       const key = r === 'comfort' ? 'comfort' : `facility:${r}`;
       const o = opts.find((x) => x.key === key);
       if (!o || o.to > capLv) continue;
       // T-08 F7: Sportbauten nur mit Einmalgeld – ohne Einmalgeld gleich zum nächsten Raum (sonst blockiert die Medizin die Reihenfolge)
-      if (club.lead && SPORT_ROOMS.includes(r) && !(club.lead.oneOff > 0)) continue;
+      if (!planned && club.lead && SPORT_ROOMS.includes(r) && !(club.lead.oneOff > 0)) continue;
       if (r === 'comfort' && fill < A.COMFORT_FILL) continue;
       wishes.push(o);
-      break;
+      if (!planned) break;
     }
   }
   return wishes;
@@ -144,6 +145,8 @@ export function aiVenueSummer(world: World): World {
       w = s.key === 'comfort' ? aiUpgradeComfort(w, c.id, s.need) : aiUpgradeFacility(w, c.id, s.key, s.need);
     }
   }
+  // K-22: Bauwünsche entscheidet die Verwendung des Überschusses nach der Saisonbilanz (`surplus.ts`)
+  if (k22Plan()) return w;
   for (const c0 of world.clubs) {
     // Strategie „kein Ausbau“ (Simulationsumgebung): keine Bauwünsche
     if (c0.controller.type !== 'ai' || !c0.matchplan || policyOf(c0).venue === 'none') continue;
@@ -171,18 +174,23 @@ function venuePays(world: World, club: Club, o: VenueOption, funding: Funding): 
   const L = club.lead!;
   if (funding === 'cash' && club.finances.balance - o.cost < L.lower) return false;
   if (funding === 'operator') return true; // der Betreiber trägt die Bausumme, die Miete steigt (eigene Rechnung des Betreibers)
+  // T-08 F7: Sportbauten bringen kein Geld zurück – wie die Sportstufen (E47 c) nur mit Einmalgeld
+  if (isSportRoom(o)) return L.oneOff > 0;
+  return venuePayback(world, club, o) <= stance(club).patience;
+}
+
+export const isSportRoom = (o: VenueOption) => o.key.startsWith('facility:') && SPORT_ROOMS.includes(o.key.split(':')[1]);
+
+/** Jahre, bis ein Bau seine Kosten eingespielt hat (Schätzung des Geschäftsführers); Infinity = nie */
+export function venuePayback(world: World, club: Club, o: VenueOption): number {
   const homes = club.stadium.games.filter((g) => !g.playoffs).length || 26;
   const price = club.finances.ticketPrice || 20;
   if (o.seats <= 0) {
-    // T-08 F7: Sportbauten bringen kein Geld zurück – wie die Sportstufen (E47 c) nur mit Einmalgeld
-    if (o.key.startsWith('facility:') && SPORT_ROOMS.includes(o.key.split(':')[1])) return L.oneOff > 0;
     // Ertragsbauten: Mehrertrag = Saisonkalkulation mit Bau minus ohne Bau (Unterhalt, Miete, Vermietung, Logen, Catering eingeschlossen)
     const calc = (c: Club) => seasonCalc({ ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) }, c.id, defaultAssumptions(c), 'season').result;
     const net = estimate(world, club.id, 'income', `bau:${o.key}`, calc(venueAfter(club, o)) - calc(club));
-    return net > 0 && o.cost / net <= stance(club).patience;
+    return net > 0 ? o.cost / net : Infinity;
   }
-  const gain = o.seats > 0 ? estimate(world, club.id, 'income', `bau:${o.key}`, o.seats * homes * price * 0.9) : estimate(world, club.id, 'income', `bau:${o.key}`, o.cost * 0.12);
-  const upkeep = o.cost * V.UPKEEP_SHARE;
-  const years = gain - upkeep > 0 ? o.cost / (gain - upkeep) : Infinity;
-  return years <= stance(club).patience;
+  const net = estimate(world, club.id, 'income', `bau:${o.key}`, o.seats * homes * price * 0.9) - o.cost * V.UPKEEP_SHARE;
+  return net > 0 ? o.cost / net : Infinity;
 }

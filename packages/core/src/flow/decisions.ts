@@ -14,10 +14,13 @@ import { fixturesOfClub } from '../base/index.ts';
 import { openReports } from '../club/index.ts';
 import { sitePending, openSiteNotices } from '../arena/index.ts';
 import { openAgentCalls, tryoutsEnding } from '../club/index.ts';
+import { finalWarnings, ownFinals } from '../market/index.ts';
 import { pendingCtx } from './eventWeek.ts';
 
 export interface OpenDecision {
-  kind: 'event' | 'director' | 'site' | 'agent' | 'tryout';
+  /** Kennung, an der eine neue Entscheidung zu erkennen ist; bleibt gleich, solange dieselbe offen ist */
+  key: string;
+  kind: 'event' | 'director' | 'site' | 'agent' | 'tryout' | 'final' | 'finalWarn';
   title: string;
   /** geöffnet am */
   opened: string;
@@ -40,6 +43,7 @@ export function openDecisions(world: World, clubId: string): OpenDecision[] {
   if (pend) {
     const club = clubOf(world, clubId)!;
     out.push({
+      key: `event:${club.events.pending!.date}:${pend.def.id}`,
       kind: 'event',
       title: pend.def.title(pend.ctx),
       opened: club.events.pending!.date,
@@ -50,19 +54,29 @@ export function openDecisions(world: World, clubId: string): OpenDecision[] {
   // Z-4: Meldungen des Sportdirektors (keine Frist – der Treffer bleibt beim Suchauftrag stehen)
   const rep = openReports(world, clubId);
   if (rep.length) {
-    out.push({ kind: 'director', title: `Meldung des Sportdirektors (${rep.length})`, opened: rep[0].date, due: null, fallback: 'später ansehen' });
+    out.push({ key: 'director', kind: 'director', title: `Meldung des Sportdirektors (${rep.length})`, opened: rep[0].date, due: null, fallback: 'später ansehen' });
   }
   // Z-5: Baustellen-Ereignis (Frist, dann Geschäftsführer)
   const site = sitePending(world, clubId);
-  if (site) out.push({ kind: 'site', title: site.def.title, opened: site.date, due: site.due, fallback: site.def.options.find((o) => o.id === site.def.fallback)?.label ?? '' });
+  if (site) out.push({ key: `site:${site.date}:${site.def.id}`, kind: 'site', title: site.def.title, opened: site.date, due: site.due, fallback: site.def.options.find((o) => o.id === site.def.fallback)?.label ?? '' });
   // Z-5: Berater-Anrufe (Angebot gilt wenige Tage) und Ende eines Tryouts
-  for (const a of openAgentCalls(world, clubId)) out.push({ kind: 'agent', title: a.kind === 'gem' ? 'Anruf eines Spielerberaters (Geheimtipp)' : 'Anruf eines Spielerberaters', opened: a.date, due: a.due, fallback: 'absagen' });
-  for (const a of tryoutsEnding(world, clubId)) out.push({ kind: 'tryout', title: 'Tryout endet', opened: a.tryoutUntil!, due: null, fallback: 'Spieler gehen lassen' });
+  for (const a of openAgentCalls(world, clubId)) out.push({ key: `agent:${a.id}`, kind: 'agent', title: a.kind === 'gem' ? 'Anruf eines Spielerberaters (Geheimtipp)' : 'Anruf eines Spielerberaters', opened: a.date, due: a.due, fallback: 'absagen' });
+  for (const a of tryoutsEnding(world, clubId)) out.push({ key: `tryout:${a.id}`, kind: 'tryout', title: 'Tryout endet', opened: a.tryoutUntil!, due: null, fallback: 'Spieler gehen lassen' });
+  // K-22 L56: Die letzte Runde beginnt bald, und vom eigenen Verein liegt kein Angebot vor
+  for (const f of finalWarnings(world, clubId)) out.push({ key: `finalWarn:${f.player.id}:${f.start}`, kind: 'finalWarn', title: `Noch kein Angebot für ${f.player.firstName} ${f.player.lastName}`, opened: world.date, due: f.start, fallback: 'kein Angebot' });
+  // K-22 L50: letzte Runde um einen eigenen Spieler, um den ein anderer Verein mitbietet
+  for (const f of ownFinals(world, clubId)) out.push({ key: `final:${f.player.id}:${f.opened}`, kind: 'final', title: `Letzte Runde um ${f.player.firstName} ${f.player.lastName}`, opened: f.opened, due: f.due, fallback: 'bisheriges Angebot gilt' });
   return out;
 }
 
+/** Haltepunkte für „Weiter bis zum nächsten Ereignis“: offene Entscheidungen plus Meilenstein-Fenster der Baustelle (Z-5) */
+const haltKeys = (world: World, clubId: string): string[] => [...openDecisions(world, clubId).map((d) => d.key), ...openSiteNotices(world, clubId).map((n) => `notice:${n.date}:${n.kind}:${n.key}`)];
+
 /**
- * Haltepunkte für „Weiter bis zum nächsten Ereignis“: offene Entscheidungen plus Meilenstein-Fenster der Baustelle (Z-5).
- * Steigt die Zahl während eines Sprungs, hält er an diesem Tag an.
+ * Ist zwischen zwei Tagen eine neue Entscheidung dazugekommen? Dann hält ein Sprung an. Verglichen werden die Kennungen, nicht die Anzahl: Am selben Tag
+ * kann eine Entscheidung wegfallen und eine andere beginnen, z. B. die Warnung für den einen und die letzte Runde um den anderen Spieler (B-56).
  */
-export const haltCount = (world: World, clubId: string) => openDecisions(world, clubId).length + openSiteNotices(world, clubId).length;
+export function newDecision(before: World, after: World, clubId: string): boolean {
+  const known = new Set(haltKeys(before, clubId));
+  return haltKeys(after, clubId).some((k) => !known.has(k));
+}

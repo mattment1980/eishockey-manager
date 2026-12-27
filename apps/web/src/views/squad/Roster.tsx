@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSubPage } from '../../guide.tsx';
 import { TraitTile } from '../../components/CharacterProfile.tsx';
 import type { Player } from '@ehm/schema';
-import { CONFIG, conditioningView, overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate, p12On } from '@ehm/core';
+import { CONFIG, endsWithSeason, conditioningView, overall, toDisplay, ageOn, offenseRating, defenseRating, perkCost, estimatedRating, coachGrid, talentStars, ovrChange, devFactors, ROLE_LABEL, compOf, rulesOf, firstTalkUntil, formatDate, p12On } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, useUi } from '../../ui.tsx';
 import { RatingBadge, EffectiveBadge, YoungTag, ConditionIcons } from '../../components/Badges.tsx';
@@ -100,7 +100,7 @@ function RosterList() {
   };
   const statusTag = (p: Player) => (
     <>
-      {p.contract && p.contract.untilSeason <= world.season && !p.nextContract && <span className="tag mix" data-tip="Vertrag endet nach dieser Saison">läuft aus</span>}
+      {p.contract && endsWithSeason(world, p) && !p.nextContract && <span className="tag mix" data-tip="Vertrag endet nach dieser Saison">läuft aus</span>}
       {p.nextContract && p.nextContract.clubId === club?.id && <span className="tag pos" data-tip="Vertrag für die nächste Saison verlängert">verlängert</span>}
       {p.nextContract && p.nextContract.clubId !== club?.id && <span className="tag neg" data-tip="Hat bei einem anderen Verein unterschrieben">geht</span>}
     </>

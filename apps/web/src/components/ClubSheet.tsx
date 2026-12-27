@@ -7,7 +7,7 @@ function orientation(c: Club): string {
   const ch = boardCharacter(c);
   const who = c.profile === 'patron' ? 'Mäzen' : 'Vorstand';
   const g = c.lead?.guide;
-  const dir = g && c.controller.type === 'ai' ? ` · setzt ${g.horizon === 2 ? 'auf die Zukunft' : g.horizon === 0 ? 'auf das Jetzt' : 'auf eine Mischung aus Jung und Alt'}, zahlt ${GUIDE_LABEL.pay[g.pay].toLowerCase()}` : '';
+  const dir = g && c.controller.type === 'ai' ? ` · setzt ${g.horizon === 2 ? 'auf die Zukunft' : g.horizon === 0 ? 'auf das Jetzt' : 'auf eine Mischung aus Jung und Alt'}, bietet ${GUIDE_LABEL.pay[g.pay]}` : '';
   return `${who}: ${patienceLabel(ch.patience)}, ${riskLabel(ch.risk)}${dir}`;
 }
 import { useStore } from '../store.tsx';

@@ -78,6 +78,8 @@ export const SALARY = {
    * (Gehaltskurve oben steiler, Entscheidung Matthias 30.11.2026). Spanne TOP_SLOPE 0–0,4.
    */
   TOP_SLOPE: 0.45, TOP_MAX: 1.5,
+  /** Torhüter: Startgehalt und Startpreis gegen Feldspieler gleicher Stärke – der erste Torhüter zählt gut doppelt so viel wie ein Stürmer der ersten Reihe (L64). Spanne 1–2,2 */
+  GOALIE: 1.6,
   /**
    * Anker der Gehaltskurve (Anzeige-Stärke): bis [0] Oberliga-Niveau, bei [1] Zweitliga-Niveau, ab [2] Erstliga-Niveau.
    * Elite ist selten und teuer (Entscheidung Matthias 30.11.2026): unten günstig, oben steil – so kauft Geld oben weniger Stärke je Euro.
@@ -98,8 +100,8 @@ export const SALARY = {
   NEWCOMER_FIT_SHARE: 0.9,
   /** Ligavertrag als Standard in Liga 1 (Entscheidung Matthias 30.11.2026): Spieler ab diesem Gehaltsniveau nach Stärke (1 = Liga-2-Niveau) bekommen einen Vertrag, der nur in Liga 1 gilt */
   LEAGUE_CLAUSE_FROM: 1.3,
-  /** Abstiegsgefahr: ab diesem Monat der Saison (2 = Februar) auf den letzten DANGER_PLACES Plätzen → neue Verträge nur als Ligavertrag */
-  DANGER_FROM_MONTH: 2, DANGER_PLACES: 3,
+  /** Abstiegsgefahr: ab diesem Monat der Saison (11 = November, Beginn der Verhandlungen für die nächste Saison, L29) auf den letzten DANGER_PLACES Plätzen → neue Verträge nur als Ligavertrag. Spanne 10–12, 1–3 */
+  DANGER_FROM_MONTH: 11, DANGER_PLACES: 3,
 };
 
 /** Erwartete Rolle nach Rang in der Positionsgruppe der Liga (Anteil besserer Spieler) */
@@ -390,3 +392,24 @@ export const COACH_CHANGE = {
   SUMMER_DAYS: 200,
 };
 
+/**
+ * Bedenkzeit der Spieler. Offene Angebote verfallen mit dem Saisonwechsel am 1. August – deshalb entscheidet jeder vorher (K-22 L33).
+ */
+export const DECISION = {
+  /** Tage bei auslaufendem Vertrag nach Stärke (ab 13, ab 11, darunter – Topspieler entscheiden früher), dazu bis zu SPREAD Tage je Spieler. Spanne 10–90 / 20–50 */
+  DAYS: [20, 45, 75] as number[], SPREAD: 40,
+  /** Vereinslose: Mindesttage und Streuung. Spanne 3–14 / 7–21 */
+  FREE: 7, FREE_SPREAD: 14,
+  /** Spätester Tag (Monat-Tag) vor dem Saisonwechsel; reicht die Zeit nicht für die volle Bedenkzeit, wird sie im gleichen Verhältnis kürzer. Danach bleibt eine Woche für Ersatz */
+  LATEST: '07-24',
+  /** Überzeugt am Stichtag kein Angebot, lässt er sich so viele Tage mehr Zeit. Spanne 14–28 */
+  AGAIN: 21,
+  /** Vor dem Stichtag sagt er zu, wenn das beste Angebot mindestens so attraktiv ist und so weit vor dem zweiten liegt (Nutzen, 0 = fair). Spanne 0,1–0,4 / 0,2–0,5 */
+  CLEAR_FROM: 0.2, CLEAR_LEAD: 0.3,
+  /** So viele Angebote braucht er dafür mindestens; darunter wartet er auf den Stichtag (K-22 L48). Spanne 1–3 */
+  CLEAR_OFFERS: 2,
+  /** Vorne oder hinten statt knapp ab diesem Abstand im Nutzen; klar vorne oder klar hinten ab CLEAR_LEAD (K-22 L50). Spanne 0,05–0,15 */
+  AHEAD: 0.08,
+  /** So viele Angebote bleiben in der letzten Runde vor dem Stichtag (K-22 L49). Spanne 2–4 */
+  FINAL_CLUBS: 3,
+};

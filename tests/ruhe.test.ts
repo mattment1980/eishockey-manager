@@ -126,7 +126,7 @@ describe('Gehaltsplanung der KI (E3.45)', () => {
     const bottom = Math.max(...w.leagues.filter((l) => l.playable).map((l) => l.level));
     const top = w.clubs.find((c) => c.matchplan && c.lead && level(c) === 1)!, low = w.clubs.find((c) => c.matchplan && c.lead && level(c) === bottom)!;
     const old = w.players.find((p) => p.contract && p.birthDate < '1994')!; // ab 31 nur Einjahresverträge
-    const g = { horizon: 1, pay: 0, hedge: 1, depth: 1 };
+    const g = { horizon: 1, pay: 0, hedge: 1 };
     expect(standardTerms(w, old, top, 1, g, true).clauses.relegationCut).toBe(0.2);
     expect(standardTerms(w, old, top, 1, g).clauses.relegationCut).toBe(0);
     expect(standardTerms(w, old, low, 1, g, true).clauses.relegationCut).toBe(0);

@@ -161,6 +161,12 @@ describe('Halle: Wirkungen der Räume (Matthias 03.12.2026)', () => {
     expect(li.loges).toBe(VENUE.LOGES_PER_BLOCK);
     expect(li.total).toBeGreaterThan(0);
     expect(openSeats(x.venue)).toEqual(openSeats(c.venue));
+    // A-103: In der Betreiberhalle behält der Betreiber die Hälfte, sonst bekommt der Verein alles
+    const as = (ownership: 'city' | 'own' | 'operator') => logeIncome(w, { ...x, venue: { ...x.venue, ownership } }), city = as('city');
+    expect([city.total, city.operator]).toEqual([city.rented * city.perLoge, 0]);
+    expect(as('own').operator).toBe(0);
+    expect(as('operator').total * 2).toBe(city.total);
+    expect(as('operator').operator).toBe(as('operator').total);
   });
   it('Rückmeldungen: Signale nach einem Heimspiel und Magazin-Rubrik', async () => {
     const { stadiumSignals, stadiumRubric } = await import('@ehm/core');

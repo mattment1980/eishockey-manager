@@ -98,7 +98,7 @@ export function detailCollector(w0: World) {
     closed(w: World): DetailSeason {
       for (const c of w.clubs) {
         const h = c.finances.history.find((x) => x.season === out.saison);
-        if (h) out.geld[c.id] = { etat: h.budget, rahmen: h.salaryBudget, konto: h.balance, posten: h.items, monate: h.months?.map((m) => [m.month, m.items]) };
+        if (h) out.geld[c.id] = { etat: h.budget, rahmen: h.salaryBudget, konto: h.balance, posten: h.items, monate: h.months?.map((m) => [m.month, m.items, m.details ?? {}]) };
       }
       return out;
     },

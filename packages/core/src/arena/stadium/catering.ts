@@ -11,13 +11,13 @@ import { STADIUM_TRAITS } from '../../config/stadium.ts';
 import type { ActionDef } from './actions.ts';
 import { STANDS } from '@ehm/schema';
 import type { Club, World } from '@ehm/schema';
-import { ST } from './constants.ts';
+import { ST, map } from './constants.ts';
 import { placeOf } from './demand.ts';
 import type { GameForecast } from './demand.ts';
 import { cateringMode } from './prices.ts';
 
 /** Catering eines Heimspiels: Einnahme und Kosten je nach Betriebsmodell */
-export function cateringOf(world: World, club: Club, fc: GameForecast, won: boolean | null, action: ActionDef | null): { income: number; costs: number; revenue: number; incident: number; fixed: number } {
+export function cateringOf(world: World, club: Club, fc: GameForecast, won: boolean | null, action: ActionDef | null): { income: number; costs: number; revenue: number; incident: number; fixed: number; by: Record<string, number> } {
   const cat = club.stadium.catering;
   // Kioske (S-02a): Angebot nur so gut, wie die Hardware es hergibt; Wartezeiten ab der Schwelle der Kiosk-Stufe
   const level = cateringLevelOf(club);
@@ -27,14 +27,20 @@ export function cateringOf(world: World, club: Club, fc: GameForecast, won: bool
   const mood = (won ? 1.06 : 1) * (fc.derby ? 1.08 : 1) * (fc.playoffs ? 1.08 : 1) * (action?.spend ?? 1);
   // VIP-Bereich (S-02a): Hospitality – Business-Gäste geben je Stufe mehr aus
   const biz = (0.85 + club.mood.sponsors / 333) * vipSpend(club);
-  const revenue = STANDS.reduce((t, s) => t + fc.attendance[s] * ST.SPEND[s] * lv.spend * pr.spend * wait * mood * (s === 'business' ? biz : 1), 0);
+  const spent = map((s) => fc.attendance[s] * ST.SPEND[s] * lv.spend * pr.spend * wait * mood * (s === 'business' ? biz : 1));
+  const revenue = STANDS.reduce((t, s) => t + spent[s], 0);
+  // Herkunft der Einnahme (Monatsbuch): Kioske und VIP-Bereich, bei Verpachtung dazu die Grundpacht
+  const by = { kiosk: spent.standing + spent.seated, vip: spent.business };
   const cap = club.arena.capacity;
-  if (cateringMode(club) === 'lease') return { income: Math.round(cap * ST.LEASE_PER_SEAT * lv.lease * kioskLease(club) + revenue * ST.LEASE_SHARE), costs: 0, revenue: Math.round(revenue), incident: 0, fixed: 0 };
+  if (cateringMode(club) === 'lease') {
+    const base = cap * ST.LEASE_PER_SEAT * lv.lease * kioskLease(club);
+    return { income: Math.round(base + revenue * ST.LEASE_SHARE), costs: 0, revenue: Math.round(revenue), incident: 0, fixed: 0, by: { lease: base, kiosk: by.kiosk * ST.LEASE_SHARE, vip: by.vip * ST.LEASE_SHARE } };
+  }
   const gm = businessManager(world, club.id);
   const eff = gm ? 1 - (gm.skill - 10) * 0.006 : 1.03;
   const incident = hash01(`catering:${fc.fixtureId}:${world.season}`) < ST.INCIDENT ? Math.round(3000 + hash01(`catering-hoehe:${fc.fixtureId}`) * 6000) : 0;
   const fixed = cap * ST.STAFF_PER_SEAT * lv.staff;
-  return { income: Math.round(revenue), costs: Math.round(revenue * lv.cost * eff + fixed + incident), revenue: Math.round(revenue), incident, fixed: Math.round(fixed) };
+  return { income: Math.round(revenue), costs: Math.round(revenue * lv.cost * eff + fixed + incident), revenue: Math.round(revenue), incident, fixed: Math.round(fixed), by };
 }
 
 /** Fanshop eines Monats: Umsatz und Kosten */

@@ -1,6 +1,6 @@
 import type { Club, World } from '@ehm/schema';
 import { addDays, compOf, daysBetween, fixturesOfClub, injuryStatus, isHuman, mondayOf, overall, playClubId, seasonRunning, squadOf, updateClub } from '../base/index.ts';
-import { teamFundLeft } from '../lead/index.ts';
+import { planFloor, teamFundLeft } from '../lead/index.ts';
 import { bookShortCamp, diagnosticsCost, freshnessOutlook, plannedPhase, rehabCapacity, rehabUsed, shortCampBlocked, shortCampCost, startRehab } from '../training/index.ts';
 import { INJ } from '../config/injuries.ts';
 import { LOAD } from '../config/load.ts';
@@ -11,8 +11,8 @@ import { LOAD } from '../config/load.ts';
  * für einen Stammspieler ohne Platz beim Physio – kommt aus dem Topf der Vereinsführung. Manager-Vereine entscheiden selbst.
  */
 
-/** Platz im Plan der Saison: erwarteter Kontostand zum Saisonende über der Untergrenze des Korridors (nur ohne Eskalation) */
-const room = (club: Club): number => (club.lead && club.lead.stage === 0 ? Math.max(0, club.lead.planEnd - club.lead.lower) : 0);
+/** Platz im Plan der Saison: erwarteter Kontostand zum Saisonende über der Untergrenze des Korridors und dem Tilgungspfad (nur ohne Eskalation) */
+const room = (club: Club): number => (club.lead && club.lead.stage === 0 ? Math.max(0, club.lead.planEnd - planFloor(club.lead)) : 0);
 
 /** Planung einer Saison für einen KI-Verein: Stufe der Diagnostik und Zahl der Kurz-Trainingslager, die Ziel und Geld hergeben */
 export function loadBudgetFor(club: Club): { diagnostics: number; camps: number; cost: number } {

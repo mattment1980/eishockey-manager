@@ -1,4 +1,5 @@
 import type { SkaterAttribute, GoalieAttribute, TraitId, Tactics, Position, ClubProfile, Competition } from '@ehm/schema';
+import type { Tendency } from '@ehm/core';
 
 export const POSITION_LABEL: Record<Position, string> = {
   C: 'Center', LW: 'Linksaußen', RW: 'Rechtsaußen', LD: 'Verteidiger links', RD: 'Verteidiger rechts', G: 'Torhüter',
@@ -191,3 +192,6 @@ export const PSYCHE_LABEL: Record<string, { name: string; text: string; low: str
 export function ownRound(comp: Competition, clubId: string, day: number): number {
   return comp.fixtures.filter((f) => f.stage === 'regular' && f.day <= day && (f.home === clubId || f.away === clubId)).length;
 }
+
+/** Farbe für den Stand eines Angebots: vorne, hinten, knapp */
+export const stageTone = (code: Tendency['code']): 'pos' | 'neg' | 'mix' => (code === 'clear' || code === 'leading' ? 'pos' : code === 'behind' || code === 'far' ? 'neg' : 'mix');

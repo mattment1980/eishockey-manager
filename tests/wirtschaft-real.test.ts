@@ -1,7 +1,7 @@
 /** P-06 Wirtschaft auf realen Daten: Umsatz als Maßstab, Mäzen mit Vermögen und Schwelle, Sanierungsfall, Jugend-Mindestbetrag */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { askWaiver, reserveOf, budgetOverview, revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman, offseasonPhase } from '@ehm/core';
+import { askWaiver, reserveOf, budgetOverview, revenueOf, patronWealth, patronLimits, askBacker, backerOptions, openRestructuring, youthMinimum, youthBelowMinimum, academyCost, CONFIG, isHuman, offseasonPhase, nextSeasonContract, signedFor } from '@ehm/core';
 import { human60, humanSeason } from './fixtures.ts';
 import { advanceOffseason } from '@ehm/data';
 
@@ -20,7 +20,9 @@ describe('P-06: Umsatz statt Etat', () => {
 });
 
 describe('P-06: Mäzen mit Vermögen, Schwelle und Jahresbudget', () => {
-  const w0 = human60();
+  // K-22 L21: Auf Bitten zahlt er nur, wenn das Konto nicht über dem Polster liegt
+  const h = human60(), hid = h.clubs.find(isHuman)!.id;
+  const w0 = set(h, hid, (c) => ({ ...c, finances: { ...c.finances, balance: 0 } }));
   const me = w0.clubs.find(isHuman)!;
   const w = set(w0, me.id, (c) => ({ ...c, profile: 'patron', backer: { ...c.backer, gone: false, mood: 60, asks: [] } }));
   it('alle drei Vermögensstufen kommen vor', () => {
@@ -92,9 +94,15 @@ describe('A-25: GuV nach Kostenarten (Ist, Plan, Vorjahr)', () => {
     }
     expect(row('staff').parts.some((p) => p.key.startsWith('physio:') || p.key.startsWith('headCoach:'))).toBe(true);
   });
-  it('KI-Vereine buchen keine Kostenarten (Spielstand bleibt klein)', () => {
-    const ai = w.clubs.find((c) => !isHuman(c) && c.matchplan)!;
-    expect(ai.finances.ledger.some((m) => m.details)).toBe(false);
+  it('KI-Vereine buchen dieselben Kostenarten; Tickets und Catering nach Platzkategorie, Teile ergeben die Summe', () => {
+    for (const c of [me, w.clubs.find((x) => !isHuman(x) && x.matchplan)!]) {
+      const keys = new Set(c.finances.ledger.flatMap((m) => Object.keys(m.details?.tickets ?? {})));
+      for (const k of ['standing', 'seated', 'business']) expect(keys.has(k), k).toBe(true);
+      for (const m of c.finances.ledger) for (const cat of ['tickets', 'playoffs', 'catering', 'salaries', 'sponsors', 'staff']) {
+        const d = m.details?.[cat];
+        if (d) expect(Math.abs(Object.values(d).reduce((t, v) => t + v, 0) - m.items[cat]), `${m.month} ${cat}`).toBeLessThan(5);
+      }
+    }
   });
 });
 
@@ -106,6 +114,12 @@ describe('A-25: Vorjahr je Kostenart', () => {
     const me = w.clubs.find((c) => c.id === id)!;
     const h = me.finances.history.at(-1)!;
     expect(Object.keys(h.details ?? {})).toContain('staff');
+    // Monatsbuch auch bei KI-Vereinen; Dauerkarten je Platzkategorie im Monatsbuch der neuen Saison
+    const ai = w.clubs.find((c) => !isHuman(c) && c.matchplan && c.finances.history.length)!;
+    expect(ai.finances.history.at(-1)!.months!.length).toBeGreaterThan(8);
+    const sold = ai.finances.ledger.map((m) => m.details?.tickets ?? {}).reduce((t, d) => ({ ...t, ...d }), {});
+    expect(sold.seasonStanding).toBeGreaterThan(0);
+    expect(sold.seasonSeated).toBeGreaterThan(0);
     const staff = budgetOverview(w, id).rows.find((r) => r.cat === 'staff')!;
     expect(staff.prev).toBe(h.items.staff);
     expect(staff.parts.some((p) => p.prev)).toBe(true);
@@ -124,5 +138,15 @@ describe('P-08: Reserve und Sanierung während der Saison', () => {
     expect(cut.length).toBeGreaterThan(0);
     for (const p of cut) expect(p.contract!.salary + p.contract!.waiver!.amount).toBe(before.get(p.id));
     expect(askWaiver(r.world, club.id).error).toBeTruthy();
+  });
+  it('der Plan der nächsten Saison rechnet mit dem vollen Gehalt, die laufende mit dem gekürzten – KI und Manager (B-48)', () => {
+    const w0 = human60(), S = w0.season;
+    for (const type of ['ai', 'human']) {
+      const id = w0.clubs.find((c) => c.matchplan && c.controller.type === type)!.id, p = w0.players.find((x) => x.contract?.clubId === id && !x.youth && !x.loan)!;
+      const w = { ...w0, players: w0.players.map((x) => (x.id === p.id ? { ...x, nextContract: null, contract: { ...x.contract!, salary: 37_000, waiver: { season: S, amount: 6_500 }, untilSeason: S + 1, bonus: { perPoint: 0, playoffs: 0 }, clauses: { ...x.contract!.clauses, league: null } } } : x)) };
+      const pay = (season: number) => signedFor(w, id, season).find((x) => x.p.id === p.id)!.salary;
+      expect([pay(S), pay(S + 1)], type).toEqual([37_000, 43_500]);
+      expect(nextSeasonContract(w, w.players.find((x) => x.id === p.id)!)!.waiver, type).toBeUndefined();
+    }
   });
 });

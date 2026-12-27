@@ -289,6 +289,10 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 - **Entscheidungsprotokoll** (`core/labProbe.ts`, nur im Labor an): Angebote, Übernahmen, Akademie, Bauten, Kooperation, Abgabe, Rückruf, Abgaben aus Kostengründen, Eskalationsstufen – mit Wertansatz, Wahl und Grund.
 - **Je Lauf zusätzlich** `t10.md` / `t10.json`: Dauerprüfungen (doppelte Spieler, Verträge bei unbekannten Vereinen, abgelaufene Verträge, NaN, ungültige Förderlizenzen, Aufstellung mit fremden Spielern, Ausländergrenze, Verein ohne Torhüter/Vertragsspieler, Kontostand ohne Buchung), Geldfluss je Liga und Buchungsart (je Verein und Saison), Nutzung je Option, Entscheidungen der KI.
 - **T-14 Schicht 4** `schicht4.md`: Tabelle, Playoffs, Startwelt, Auf-/Abstieg, Auflagen und Saisonziel gegen die Bänder (Messfühler `lab/league.ts`, Ziele `lg…` in `lab/analyse.ts`); ohne Saison 1, Liga 3 je Staffel. „Verschiedene Meister“ braucht 11 Saisons, „derselbe Letzte der Startwelt“ 4 Welten.
+- **T-14 Schicht 5, Urteile** (`lab/verdict.ts`): In `ziele.csv` stehen hinten `faelle` und `schlechteste_welt`. Unter 20 Fällen heißt die Ampel „zu wenige Fälle“. Verlaufszeilen (`PER_WORLD`, dazu K4 und A18 c) sind nur grün, wenn Mittel und mindestens drei von vier Welten im Band liegen. Zeilen mit `free` haben kein Ziel.
+- **T-14 Schicht 5, Geld** `k22-geld.md`, `k22-geld.html`: Budgetnutzung am 31. Juli und 1. September, Finanzplan gegen Ergebnis, Spreizung, Überschuss und Konto der vier Reichsten nach Mittelherkunft (Messfühler `lab/money.ts`, Ziele `km…` in `lab/analyse.ts`).
+- **T-14 Schicht 5, Markt und Kader** `k22-markt.md`, `k22-markt.html`: zuerst die Punkte, die Matthias immer sehen will (E10, Gehälter, Laufzeiten), dann Zielzeilen je Liga und Welt, danach alles ohne Ziel (Messfühler `lab/squads.ts`, Auswertung `lab/squadValues.ts`, Ziele `ks…` in `lab/analyse.ts`, Bericht `scripts/simlab-k22-markt.ts`). Braucht das Entscheidungsprotokoll (Standard an). Vergleichsstand vor K-22: Variante `k22-aus`. Geheimtipps der Berater ohne Lauf: `scripts/t14/geheimtipps.ts`.
+- **T-14 Schicht 5** `k22.md`, `k22.html`, `k22-preise.csv`: Basispreis je Stärkepunkt 7–14 auf Monatsscheiben, dazu Verlauf mit Start = 100, Vergleich mit dem Spielerbudget je Liga, gezahlte Gehälter und Spielergruppen (Messfühler `lab/k22.ts`, Bericht `scripts/simlab-k22.ts`).
 - **Rechenzeit** (gemessen 10.12.2026, 1 Welt × 2 Saisons, 1 Kern): Engine ≈ 28 s je Welt-Saison, gewürfelt ≈ 20 s – Würfeln spart hier nur rund 30 %.
 
 ## T-12-Kette Engine-Vollprüfung (`scripts/t12`, P-27 V6)
@@ -325,3 +329,7 @@ Werkzeug für T-14 Schicht 1: Ein Manager-Verein ruft je Spieltag (Sommer: je Ta
 ## Kondition, Frische und Belastung (P-25)
 
 Der Welt-Lauf schreibt zusätzlich `p25.md`: Fitness, Frische und Kondition am Morgen des Spieltags, Verletzte und ihre Wege, Rotation und Bremse nach Wert des Co-Trainers, Geld nach Posten. Die Tabelle „Niederlagenserien“ darin gilt für alle Stände (O-52). Zielwerte stehen wie immer in `data/lab/analyse.ts` (Schlüssel `load…`); Varianten des Messlaufs in `scripts/p25/`.
+
+## Regressionsprüfung (A-89)
+
+`pnpm regression basis <Laufordner> --schicht 4 --welten 2026-2029` friert alle Zielzeilen eines Abschlusslaufs mit dem Wert je Welt ein (`docs/t14-daten/basen/schichtN.csv`). Jeder `pnpm simlab`-Lauf mit gemeinsamen Welten wird am Ende gegen alle Basen verglichen (`regression.md`), gekürzt auf die Saisonzahl der Basis; nachträglich mit `pnpm regression vergleich <Laufordner>`. Verschoben heißt: Ampel schlechter oder Unterschied außerhalb des gepaarten 95-%-Intervalls. Wurde ein Ziel geändert, zählt nur der Wert.

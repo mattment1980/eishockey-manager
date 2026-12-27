@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import type { AgentCall, Player } from '@ehm/schema';
-import { sitePending, openSiteNotices, openAgentCalls, tryoutsEnding, tryoutFee, playerView, formatView, ageOn, formatDate, siteProgress, hash01, AGENTS } from '@ehm/core';
+import type { AgentCall, Offer, Player } from '@ehm/schema';
+import { finalWarnings, ownFinals, tendency, trails, sitePending, openSiteNotices, openAgentCalls, tryoutsEnding, tryoutFee, playerView, formatView, ageOn, formatDate, siteProgress, hash01, AGENTS } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { Scene } from './Scene.tsx';
@@ -88,6 +88,42 @@ export function AgentCallCard({ a, onLater, onTalks }: { a: AgentCall; onLater: 
       {gem && <p className="muted small">Tryout: Er trainiert zwei Monate bei euch mit, und ihr lernt ihn Woche für Woche besser kennen. Er bleibt so lange vereinslos.</p>}
       {msg && <p className="alert small">{msg}</p>}
       <div className="st-row"><button className="btn ghost" onClick={onLater}>Später entscheiden</button><span className="muted small">Ohne Antwort ist das Angebot nach dem {formatDate(a.due)} vom Tisch.</span></div>
+    </div>
+  );
+}
+
+/** Fenster: Die letzte Runde um einen eigenen Spieler beginnt bald, von uns liegt kein Angebot vor (K-22 L56) */
+function FinalWarnCard({ p, start, due, rivals, onLater, onTalks }: { p: Player; start: string; due: string; rivals: number; onLater: () => void; onTalks: () => void }) {
+  return (
+    <div className="ag-card">
+      <div className="td-kicker">Letzte Runde beginnt am {formatDate(start)} · Entscheidung am {formatDate(due)}</div>
+      <h2><PlayerName p={p} /></h2>
+      <p>{rivals === 1 ? 'Ein anderer Verein bietet' : `${rivals} andere Vereine bieten`} für {p.lastName}. Ab dem {formatDate(start)} verhandelt er nur noch mit den besten Angeboten. <b className="loss">Von euch liegt keins vor.</b></p>
+      <div className="event-options">
+        <button className="btn event-option" onClick={onTalks}><b>Angebot machen</b><span className="small muted">öffnet die Vertragsverhandlung</span></button>
+        <button className="btn event-option" onClick={onLater}><b>Kein Angebot</b></button>
+      </div>
+      <p className="muted small">Beginnt die letzte Runde ohne euch, könnt ihr nicht mehr einsteigen.</p>
+    </div>
+  );
+}
+
+/** Fenster: letzte Runde um einen eigenen Spieler, um den ein anderer Verein mitbietet (K-22 L50) */
+function FinalRoundCard({ p, offer, due, onLater, onTalks }: { p: Player; offer: Offer; due: string; onLater: () => void; onTalks: () => void }) {
+  const { world, club } = useStore();
+  const t = tendency(world, p, club!.id), behind = trails(t.code);
+  return (
+    <div className="ag-card">
+      <div className="td-kicker">Letzte Runde · Entscheidung am {formatDate(due)}</div>
+      <h2><PlayerName p={p} /></h2>
+      <p>{p.lastName} verhandelt nur noch mit den besten Angeboten. Das ist eure letzte Gelegenheit, eures zu verbessern.</p>
+      <p><b className={behind ? 'loss' : ''}>{t.text}</b></p>
+      <p className="small"><span className="muted">Euer Angebot:</span> <b>{euro(offer.terms.salary)}</b> je Saison, {offer.terms.years} {offer.terms.years === 1 ? 'Jahr' : 'Jahre'}</p>
+      <div className="event-options">
+        <button className="btn event-option" onClick={onTalks}><b>Letztes Angebot machen</b><span className="small muted">öffnet die Vertragsverhandlung</span></button>
+        <button className="btn event-option" onClick={onLater}><b>Angebot stehen lassen</b></button>
+      </div>
+      <p className="muted small">Auch die anderen Vereine können noch einmal nachlegen. Was sie bieten, erfahrt ihr erst mit seiner Entscheidung.</p>
     </div>
   );
 }
@@ -189,6 +225,16 @@ export function useZ5Window(): ReactNode {
   if (site && !later.includes(siteKey)) return <Sheet onClose={() => skip(siteKey)} label="Baustelle" wide><SiteEventCard onLater={() => skip(siteKey)} /></Sheet>;
   const call = openAgentCalls(world, club.id).find((a) => !later.includes(`${a.id}:${world.date}`));
   if (call) return <Sheet onClose={() => skip(`${call.id}:${world.date}`)} label="Anruf" wide><AgentCallCard key={call.id} a={call} onLater={() => skip(`${call.id}:${world.date}`)} onTalks={(p) => setNego({ playerId: p.id })} /></Sheet>;
+  const warn = finalWarnings(world, club.id).find((f) => !later.includes(`warn:${f.player.id}:${f.due}`));
+  if (warn) {
+    const key = `warn:${warn.player.id}:${warn.due}`;
+    return <Sheet onClose={() => skip(key)} label="Noch kein Angebot"><FinalWarnCard p={warn.player} start={warn.start} due={warn.due} rivals={warn.rivals} onLater={() => skip(key)} onTalks={() => setNego({ playerId: warn.player.id, after: key })} /></Sheet>;
+  }
+  const last = ownFinals(world, club.id).find((f) => !later.includes(`final:${f.player.id}:${f.opened}`));
+  if (last) {
+    const key = `final:${last.player.id}:${last.opened}`;
+    return <Sheet onClose={() => skip(key)} label="Letzte Runde"><FinalRoundCard p={last.player} offer={last.offer} due={last.due} onLater={() => skip(key)} onTalks={() => setNego({ playerId: last.player.id, after: key })} /></Sheet>;
+  }
   const end = tryoutsEnding(world, club.id).find((a) => !later.includes(`${a.id}:${world.date}`));
   if (end) return <Sheet onClose={() => skip(`${end.id}:${world.date}`)} label="Tryout" wide><TryoutEndCard key={end.id} a={end} onDone={() => skip(`${end.id}:${world.date}`)} onTalks={(p) => setNego({ playerId: p.id, after: `${end.id}:${world.date}` })} /></Sheet>;
   const n = openSiteNotices(world, club.id)[0];

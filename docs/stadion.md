@@ -83,7 +83,7 @@ Wiederholungen in den letzten 4 Heimspielen schwächen die Wirkung (×0,6 je Wie
 ## Geschäftsführer und KI
 
 - Leitlinie fanfreundlich (90 % des üblichen Preises) / ausgewogen / gewinnorientiert (112 %); monatliche Anpassung nach den letzten Heimspielen (ausverkauft → +5 %, unter 60 % → −4 %), begrenzt auf 75–140 % des üblichen Preises.
-- **Seit P-09 (E26, E39):** Preise einmal je Saison. KI und delegierender Geschäftsführer passen sie zur Sommerplanung (Saisonwechsel, `seasonPriceStep`) je Platzbereich an: Auslastung der Hauptrunden-Heimspiele der Vorsaison ab 95 % → +5 %, unter 70 % → −5 %, dazwischen nichts; Grenzen 75 % bis Obergrenze der Preishaltung (fanfreundlich 100 %, ausgewogen 110 %, gewinnorientiert 118 % des üblichen Preises, `PRICE_SEASON`). Keine Monatsanpassung, kein Rücksprung zum Zielpreis im Sommer; geplant wird mit den gesetzten Preisen. Der Manager ändert Preise, Playoff- und Topspiel-Aufschlag nur bis zum Dauerkartenverkauf (12.08.); danach gesperrt bis zum Saisonende, Playoffs eingeschlossen (`ticketPricesLocked`).
+- **Seit P-09 (E26, E39):** Preise einmal je Saison. KI und delegierender Geschäftsführer passen sie zur Sommerplanung (Saisonwechsel, `seasonPriceStep`) je Platzbereich an: erwartete Nachfrage der neuen Saison ab 100 % der Plätze → +5 %, unter 70 % → −5 %, dazwischen nichts (L71, vorher Auslastung der Vorsaison); Grenzen 75 % bis Obergrenze der Preishaltung (fanfreundlich 100 %, ausgewogen 110 %, gewinnorientiert 118 % des üblichen Preises, `PRICE_SEASON`). Keine Monatsanpassung, kein Rücksprung zum Zielpreis im Sommer; geplant wird mit den gesetzten Preisen. Der Manager ändert Preise, Playoff- und Topspiel-Aufschlag nur bis zum Dauerkartenverkauf (12.08.); danach gesperrt bis zum Saisonende, Playoffs eingeschlossen (`ticketPricesLocked`).
 - KI-Vereine: Leitlinie nach Profil (Konzern gewinnorientiert, Ausbildungsverein/Aufsteiger fanfreundlich), Catering-Modell nach Profil (Tradition/Konzern Eigenbetrieb), keine Spieltagsaktionen.
 - Preiserhöhungen kosten Fanstimmung (bis −8), Senkungen bringen etwas (bis +3).
 
@@ -103,7 +103,7 @@ Beim Saisonwechsel höchstens ±3 Punkte: Zuschauerzuspruch (Nachfrage gegen 80 
 | Ø Heimvorteil | 0,040 fest | 0,040 (0,025–0,052) |
 | Catering + Merch netto je Verein | ≈ 460 T€ | ≈ 500 T€ |
 
-Die Saisonplanung rechnet die erwarteten Spieltagserlöse aus den aktuellen Preisen (`expectedHomeGame` × `PLAN_UPLIFT`), die Sponsorenplanung gleicht aus. Langzeit-Balance (`pnpm sim seasons 10`) unverändert.
+Die Saisonplanung rechnet die erwarteten Spieltagserlöse aus den aktuellen Preisen (`expectedHomeGame` × `PLAN_UPLIFT`), die Sponsorenplanung gleicht aus. Seit L71: Der Erfolg zählt zur Hälfte wie in der Vorsaison, zur Hälfte wie auf dem erwarteten Platz (`PLAN_SPORT_SHARE`), und mehr als eine volle Halle wird nie geplant. Langzeit-Balance (`pnpm sim seasons 10`) unverändert.
 
 ## Offen
 
@@ -172,7 +172,7 @@ Gilt für Bauten mit Bauzeit (Manager-Vereine; die KI baut ohne Bauzeit). Logik 
 
 - **Lernfaktor** `planUplift` je Verein: Ticketerlös der Hauptrunde aus dem Monatsbuch (Tageskarten und Dauerkarten) ÷ Summe der rechnerischen Erlöse aller Heimspiele. Der rechnerische Erlös wird je Heimspiel mit der Fanbasis des Spieltags und den **Startpreisen** der Saison gebildet (`bookFixture`, Wert `planDemand`), beim Saisonstart gelernt (`learnPlanUplift`). Alles, was die Rechnung nicht kennt (Ausweichen Steh → Sitz, Dauerkarten, Preiserhöhungen bei voller Halle, Spieltagseinflüsse), steckt im Faktor. Gemessen Liga 1/2/3 Median 1,11 / 1,05 / 1,02, höchstens 1,45.
 - **Startpreise** (`withStartPrices`): Die Planung rechnet immer mit den Preisen, mit denen der Verein in die Saison geht – KI und delegierende Manager mit dem Zielpreis ihrer Strategie, der Manager mit seinen eigenen Preisen. Vorher rechnete die Planung im Sommer mit den Preisen vom Saisonende (bei voller Halle bis +40 %, hinter der Schmerzgrenze), sah ein Viertel der Zuschauer und machte gesunde Vereine zu Sanierungsfällen; der Lernfaktor sprang zwischen 0,9 und 2,9.
-- Playoffs ohne Lernfaktor (rechnerischer Erlös × `CALC.PLAYOFF_GAME`).
+- Playoffs (K-22 L65): Nachfrage mit Lernfaktor und Zuschlag der Runde, Preisaufschlag, Einnahmen nur aus Tageskarten (`expectedPostGame`).
 
 ## Stilllegen (P-09 E21, 08.12.2026)
 

@@ -400,7 +400,12 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
         club = { ...club, events: { ...club.events, rules: [...club.events.rules.filter((r) => r.id !== e.id), { id: e.id, season: w.season }] } };
         break;
       case 'budget':
-        club = { ...club, finances: { ...club.finances, salaryBudget: Math.round((club.finances.salaryBudget * (1 + e.pct)) / 10_000) * 10_000 } };
+      {
+        const salaryBudget = Math.round((club.finances.salaryBudget * (1 + e.pct)) / 10_000) * 10_000, more = salaryBudget - club.finances.salaryBudget;
+        // K-22: Mehr Rahmen ist Spielerbudget – auch im Kaderplan der laufenden Saison, nach dem die KI bietet
+        const plan = club.plan?.season === w.season ? { plan: { ...club.plan, players: club.plan.players + more, frame: club.plan.frame + more, spare: club.plan.spare + more } } : {};
+        club = { ...club, finances: { ...club.finances, salaryBudget }, ...plan };
+      }
         break;
       case 'openPress':
         club = { ...club, events: { ...club.events, press: openPress({ ...ctx, club }) } };
@@ -419,7 +424,7 @@ export function applyEffects(world: World, clubId: string, effects: Effect[], ct
   if (gone.size) w = { ...w, players: w.players.filter((p) => !gone.has(p.id)) };
   // P-08: Beträge nach Größe des Vereins (Umsatz der Vorsaison)
   const scale = moneyScale(club);
-  for (const e of effects) if (e.kind === 'money' && e.amount) w = bookExpense(w, clubId, e.cat, -Math.round((e.amount * scale) / 500) * 500);
+  for (const e of effects) if (e.kind === 'money' && e.amount) w = bookExpense(w, clubId, e.cat, -Math.round((e.amount * scale) / 500) * 500, 'event');
   return w;
 }
 

@@ -6,6 +6,7 @@
 import type { Club, Player, World } from '@ehm/schema';
 import { TROUBLE_RELEASE } from '../config/board.ts';
 import { addNews, contractSquadOf, daysBetween, isHuman, overall, updateClub } from '../base/index.ts';
+import { planFloor } from '../lead/index.ts';
 import { cabinMood, cabinPairs, calmOf, troublemakers } from '../team/index.ts';
 import { releaseFee, releasePlayer } from './marketRelease.ts';
 import { mayReleaseAuto } from './squadMinimum.ts';
@@ -34,7 +35,7 @@ export function troubleCheck(w: World, club: Club, date: string): { release: Pla
   const p = all.find((x) => !top.has(x.id));
   if (!p) return { blocked: 'protected' };
   if (!mayReleaseAuto(w, club.id, p)) return { blocked: 'minimum' };
-  return club.lead.planEnd - releaseFee(w, p) < club.lead.lower ? { blocked: 'money' } : { release: p };
+  return club.lead.planEnd - releaseFee(w, p) < planFloor(club.lead) ? { blocked: 'money' } : { release: p };
 }
 
 /** Wöchentlich (montags) */

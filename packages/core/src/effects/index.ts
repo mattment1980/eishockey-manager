@@ -11,5 +11,5 @@ export {
   terminDef, terminSlots,
 } from './events.ts';
 export { checkPledges } from './pledges.ts';
-export { bonusFactor, bonusMax, bonusPayout } from './teamBonus.ts';
+export { type RoundChance, bonusFactor, bonusMax, bonusPayout, bonusStance, teamBonusCost } from './teamBonus.ts';
 export { wear } from './eventWear.ts';

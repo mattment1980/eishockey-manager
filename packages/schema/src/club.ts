@@ -60,6 +60,8 @@ export const ClubBackerSchema = z.object({
   donation: z.number().int().nullable().default(null),
   /** Bitten an den Mäzen mit Betrag (P-06): für die Obergrenze je zwölf Monate und höchstens eine Bitte je Monat */
   asks: z.array(z.object({ date: z.string(), amount: z.number() })).default([]),
+  /** Der Mäzen hat zum Beginn von `season` das Minus auf dem Konto ausgeglichen: Betrag in € und was es an Stimmung gekostet hat (K-22 L82) */
+  relief: z.object({ season: z.number().int(), amount: z.number(), mood: z.number() }).optional(),
 });
 export type ClubBacker = z.infer<typeof ClubBackerSchema>;
 
@@ -93,6 +95,77 @@ const Step3 = z.number().int().min(0).max(2);
 /** Saisonziele, vom höchsten zum niedrigsten */
 const SeasonGoalSchema = z.enum(['title', 'semifinal', 'quarterfinal', 'prePlayoffs', 'survival']);
 
+/** Platz im Kader laut Plan (K-22 L8): Stärke in Anzeige-Punkten, Gehalt von/bis in €, besetzt mit `playerId` (Gehalt `salary`) */
+export const PlanSlotSchema = z.object({
+  id: z.string(), line: z.string(), pos: z.string(), q: z.number(), from: z.number(), to: z.number(),
+  playerId: z.string().nullable(), salary: z.number(),
+  /** Hier soll dieser Spieler ersetzt werden (K-22 L30); bis zur Zusage des Neuen bleibt er unter Vertrag */
+  out: z.string().optional(),
+});
+export type PlanSlot = z.infer<typeof PlanSlotSchema>;
+/** Lage des Vereins (K-22 L16): bestimmt, in welcher Reihenfolge übriges Geld verwendet wird */
+export const SituationSchema = z.enum(['winNow', 'winTomorrow', 'build', 'survive', 'dynasty']);
+export type Situation = z.infer<typeof SituationSchema>;
+/** Verwendung des Überschusses für die kommende Saison (K-22 L16); Beträge in € */
+export const PlanInvestSchema = z.object({
+  situation: SituationSchema,
+  /** übriges Geld vor den Töpfen und nach den Töpfen */
+  money: z.number(), rest: z.number(),
+  /** für den Kader zurückgelegt (offene Plätze bis „bis“) */
+  squad: z.number(),
+  /** Betriebsstufen, die zum Saisonstart steigen; Reisen und Ausrüstung auf der höchsten Stufe */
+  office: z.array(z.string()), sport: z.boolean(),
+  /** zusätzliche Jahreskosten für den Nachwuchs */
+  youth: z.number(),
+  /** Was gekauft wurde: Topf, Schlüssel, Kosten, Jahre bis zur Rückzahlung (null = kein Geldertrag); `venue` = Bauauftrag an der Halle */
+  items: z.array(z.object({ venue: z.boolean().optional(), pot: z.string(), key: z.string(), cost: z.number(), years: z.number().nullable() })),
+});
+export type PlanInvest = z.infer<typeof PlanInvestSchema>;
+/** Finanz- und Kaderplan des Vereins für die Saison `season` (K-22 Schritt 2); Beträge in € je Saison */
+export const ClubPlanSchema = z.object({
+  season: z.number().int(),
+  /** Planungsphase: 1 Oktober, 2 nach der Saison, 3 Mitte August */
+  phase: z.number().int().min(1).max(3),
+  date: z.string(),
+  /** Wunschziel aus Anspruch und letzter Platzierung, Planziel nach Prüfung am Geld (L10) */
+  wish: SeasonGoalSchema, goal: SeasonGoalSchema,
+  /** nötige Mannschaftsstärke für das Planziel (Anzeige) */
+  strength: z.number(),
+  /** davon nötig für das Planziel (Mindestkader); fehlt = `strength`. Alles darüber ist Maximum aus dem Geld (K-22 L45) */
+  need: z.number().optional(),
+  money: z.object({
+    safe: z.number(), expected: z.number(), risky: z.number(), bonuses: z.number(), otherCosts: z.number(),
+    reserve: z.number(), build: z.number(), withdrawal: z.number(), carry: z.number(),
+    staffCore: z.number(), staffExtra: z.number(),
+    /** Zuschuss des Mäzens: nur, was bis zum Wunschziel fehlt (K-22 L21) */
+    backer: z.number(),
+    /** in `otherCosts` enthalten: Rücklage für Anträge und Kurz-Trainingslager in der Saison (K-22 L68) */
+    inSeason: z.number().optional(),
+  }),
+  /** Spielerbudget (Gehälter ohne Nebenleistungen), davon nur für Verträge bis Saisonende (L13, L14) */
+  players: z.number(), oneYear: z.number(),
+  /** Gehaltsrahmen: Spielerbudget mit Nebenleistungen plus Personal */
+  frame: z.number(),
+  slots: z.array(PlanSlotSchema),
+  /** Austausch zum Saisonende (K-22 L30): `out` geht gegen Abfindung, sobald `in` fest zugesagt hat; null = Ersatz wird noch gesucht */
+  swaps: z.array(z.object({ out: z.string(), in: z.string().nullable() })).default([]),
+  /** Freigabe der Vereinsführung für Abfindungen (K-22 L40): so viel darf die Kaderplanung für Austausche noch ausgeben */
+  severance: z.number().default(0),
+  /** Planziel vom Saisonende – daran misst der Vorstand Ende August die Kaderplanung (K-22 L35) */
+  announced: SeasonGoalSchema.optional(),
+  /** nach dem Platzplan übrig (Mitte der Spannen), negativ = nur mit Plätzen unter der Mitte bezahlbar */
+  spare: z.number(),
+  /** Verwendung des Überschusses; fehlt = noch nicht entschieden */
+  invest: PlanInvestSchema.optional(),
+  /** am 1. August im Nachwuchs gespart (€ je Saison), weil im Plan Geld fehlte (K-22 L54) */
+  youthCut: z.number().optional(),
+  /** Gehälter der Zusatzstellen, die der Verein zum Saisonwechsel nicht verlängert, weil sein Geld sonst nicht reicht (K-22 L69); fehlt = er verlängert alle */
+  staffCut: z.number().optional(),
+  /** Personalbudget (Spieler und Staff), nach dem der Verein zu teure auslaufende Staffverträge ersetzt, weil sein Geld sonst nicht reicht (K-22 L81); fehlt = er verlängert alle */
+  staffFit: z.number().optional(),
+});
+export type ClubPlan = z.infer<typeof ClubPlanSchema>;
+
 export const ClubLeadSchema = z.object({
   /** Saison der letzten Sommerplanung */
   season: z.number().int(),
@@ -113,10 +186,10 @@ export const ClubLeadSchema = z.object({
   goalFinal: z.boolean().default(false),
   /** Zielverschiebung aus der Vorstandssitzung des Managers (E45 c: Angriff = endgültiges Ziel + 1) */
   goalShift: z.number().int().default(0),
-  /** Saisonziel nach Kaderstärke ohne die Zielverschiebung – daran messen die Fans (S3-37); fehlt = `seasonGoal` ist nicht verschoben */
+  /** Saisonziel ohne die Zielverschiebung – daran messen die Fans (S3-37); fehlt = `seasonGoal` ist nicht verschoben */
   squadGoal: SeasonGoalSchema.optional(),
-  /** Leitlinien (E12): Zeithorizont (jetzt · ausgewogen · Zukunft), Zahlungsbereitschaft, Absicherung (fest · normal · flexibel), Kaderbreite */
-  guide: z.object({ horizon: Step3.default(1), pay: Step3.default(0), hedge: Step3.default(1), depth: Step3.default(1) }).default({}),
+  /** Leitlinien (E12): Zeithorizont (jetzt · ausgewogen · Zukunft), Bietertyp (nüchtern · normal · hitzig), Absicherung (fest · normal · flexibel) */
+  guide: z.object({ horizon: Step3.default(1), pay: Step3.default(0), hedge: Step3.default(1) }).default({}),
   /** Auftrag des Vorstands (E6, E34, E44) für die Saison, Ergebnis nach der Saisonbilanz */
   task: z.object({ id: z.string(), season: z.number().int(), base: z.number().default(0) }).nullable().default(null),
   /** Anspruch (E4): Platz in der Pyramide über alle Ligen (1 = bester Verein), passt sich über etwa zehn Jahre an; Jahre mit Planung darunter */
@@ -137,8 +210,13 @@ export const ClubLeadSchema = z.object({
   requests: z.number().default(0),
   /** davon bewilligte Gehälter über dem Rahmen (Jahreswert) – kein Überziehen aus Sicht des Vorstands (E3.45) */
   approved: z.number().default(0),
+  /** Verpflichtungen auf Antrag in dieser Saison (K-22 L68): Spieler und Jahreskosten über dem Rahmen; `askedPaid` = davon bisher bezahlt, mit Sozialabgaben */
+  asked: z.array(z.object({ p: z.string(), cost: z.number() })).optional(),
+  askedPaid: z.number().optional(),
   /** neu gegründeter Verein: Startpolster in Höhe des eigenen Korridors bei der ersten Planung (E30) */
   newcomer: z.boolean().default(false),
+  /** Stammspieler, die in dieser Saison mitten in der Spielzeit gegangen sind (K-22 L57): Tag, Gruppe, Stärke, Jahreskosten; neu mit jeder Saison */
+  left: z.array(z.object({ date: z.string(), group: z.enum(['F', 'D', 'G']), q: z.number(), cost: z.number() })).optional(),
 });
 export type ClubLead = z.infer<typeof ClubLeadSchema>;
 
@@ -205,9 +283,11 @@ export const ClubSchema = z.object({
     mediaIncome: z.number().int(),
     /** Gehaltsetat (Spieler + Staff) der laufenden Saison */
     salaryBudget: z.number().int(),
+    /** davon Personalbudget (Staff) nach dem Finanzplan; der Rest ist das Spielerbudget mit Nebenleistungen (K-22 L17) */
+    staffBudget: z.number().int().default(0),
     /** Monatsbuch der laufenden Saison */
     ledger: z.array(z.object({ month: z.string(), items: z.record(z.number()), details: LedgerDetailsSchema })),
-    /** Abschlussbilanzen früherer Saisons (W-09, ab Saison 2026/27): Summen je Posten; Monate nur beim Manager-Verein */
+    /** Abschlussbilanzen früherer Saisons (W-09, ab Saison 2026/27): Summen je Posten und Monatsbuch */
     history: z.array(z.object({
       season: z.number().int(),
       budget: z.number().int(),
@@ -217,6 +297,8 @@ export const ClubSchema = z.object({
       items: z.record(z.number()),
       /** A-25: Summen je Kostenart (Vergleich mit dem Vorjahr) */
       details: LedgerDetailsSchema,
+      /** davon in der Saison dazugekommen: bezahlte Anträge und Kurz-Trainingslager (K-22 L68) */
+      inSeason: z.number().optional(),
       months: z.array(z.object({ month: z.string(), items: z.record(z.number()), details: LedgerDetailsSchema })).optional(),
     })).default([]),
     /** Zuschauer der Heimspiele der laufenden Saison */
@@ -290,6 +372,12 @@ export const ClubSchema = z.object({
   feed: ClubFeedSchema.default({}),
   /** Magazin „Eiszeit“ (L-02, nur Manager-Vereine; rein darstellend) */
   magazine: ClubMagazineSchema.default({}),
+  /** Ergebnis gegen das Saisonziel nach Kaderstärke, neueste Saison zuerst: Stufen darüber (+) oder darunter (−), Meister mindestens +1 (K-22 L22) */
+  goalRecord: z.array(z.object({ season: z.number().int(), diff: z.number().int() })).default([]),
+  /** Dynastie (K-22 L46): seit dieser Saison, so viele Titel; null = keine */
+  dynasty: z.object({ since: z.number().int(), titles: z.number().int() }).nullable().optional(),
+  /** Für eine neue Dynastie zählen nur Titel ab dieser Saison */
+  titlesFrom: z.number().int().optional(),
   /** Rivalen (Derbys) */
   rivals: z.array(z.string()).default([]),
   /** Ultimatum des Vorstands: Saisonziel der genannten Saison muss erreicht werden */
@@ -305,6 +393,8 @@ export const ClubSchema = z.object({
    * Optional (fehlt = alte Logik bzw. noch nicht geplant), damit alte Spielstände gültig bleiben.
    */
   lead: ClubLeadSchema.optional(),
+  /** K-22: Finanz- und Kaderplan; fehlt = noch keiner */
+  plan: ClubPlanSchema.optional(),
   /** P-23: Vereinsgelände (Prestigebauten, Bauaufträge); fehlt = nichts gebaut */
   grounds: ClubGroundsSchema.optional(),
   /** P-23: Ruhmeshalle (Legenden, Bestenlisten); fehlt = noch keine Geschichte */

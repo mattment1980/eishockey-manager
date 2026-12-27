@@ -176,7 +176,8 @@ describe('Ligensystem', () => {
   it('Vertragsklauseln: Gehalt bei Aufstieg, Ligavertrag wird bei Abstieg ungültig', () => {
     const l1 = core.compOfLeague(played, 'de-1')!, l2 = core.compOfLeague(played, 'de-2')!;
     const up = l2.promoted || l2.champion!, down = l1.down[0];
-    const pick = (clubId: string) => played.players.find((p) => p.contract?.clubId === clubId && p.contract.untilSeason > played.season && p.nationalities.includes('DE'))!;
+    // ohne Gehaltsverzicht: Der endet mit der Saison, das Gehalt steigt dann ohnehin
+    const pick = (clubId: string) => played.players.find((p) => p.contract?.clubId === clubId && p.contract.untilSeason > played.season && !p.contract.waiver && p.nationalities.includes('DE'))!;
     const a = pick(up), b = pick(down);
     const w0: World = {
       ...played,
@@ -188,7 +189,8 @@ describe('Ligensystem', () => {
     let w = w0;
     while (offseasonPhase(w) !== null) w = advanceOffseason(w);
     const a2 = w.players.find((p) => p.id === a.id);
-    if (a2?.contract) expect(a2.contract.salary).toBe(Math.round((a.contract!.salary * 1.2) / 500) * 500);
+    // nur der alte Vertrag; nach einem Aufhebungsvertrag im Sommer kann er neu unterschrieben haben (K-22 L25)
+    if (a2?.contract && a2.contract.clubId === up && a2.contract.fromSeason === a.contract!.fromSeason) expect(a2.contract.salary).toBe(Math.round((a.contract!.salary * 1.2) / 500) * 500);
     const b2 = w.players.find((p) => p.id === b.id);
     // Der alte Ligavertrag (nur Liga 1) läuft nach dem Abstieg nicht weiter; ein im Sommer neu ausgehandelter Vertrag ist erlaubt
     expect(b2?.contract?.clubId === down && b2.contract.clauses.league === 1).toBe(false);

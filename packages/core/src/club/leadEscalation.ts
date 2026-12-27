@@ -12,6 +12,7 @@
  * Ein- und Ausstieg haben Abstand (`LEAD.HYSTERESIS`), damit Vereine an der Grenze nicht monatlich umschalten.
  */
 import type { Club, News, Player, World } from '@ehm/schema';
+import { AI_MONEY } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
 import { UTILITY } from '../config/market.ts';
 import { revenueOf, bookExpense } from '../base/index.ts';
@@ -21,8 +22,7 @@ import { hash01 } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { overall } from '../base/index.ts';
-import { contractCost } from '../base/index.ts';
-import { monthsLeft } from './marketRelease.ts';
+import { restCost } from './marketRelease.ts';
 import { belowMinimumText, keepsMinimum, mayReleaseAuto } from './squadMinimum.ts';
 import { refreshLineup } from '../market/index.ts';
 import { terminationChance } from './restructuring.ts';
@@ -32,7 +32,7 @@ import { mothballVenue, activeLevel } from '../arena/index.ts';
 import { mothballAcademy } from '../academy/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { ROOMS } from '../config/venue.ts';
-import { levelOfClub } from '../base/index.ts';
+import { levelOfClub, seasonClosed } from '../base/index.ts';
 import { trustResetMonth } from '../lead/index.ts';
 import { leadLog } from '../lead/index.ts';
 import { probe } from '../base/index.ts';
@@ -51,7 +51,7 @@ export function stageOf(world: World, club: Club, expectedEnd = seasonOutlook(wo
   if (club.finances.restructuring) return 4;
   const hyst = LEAD.HYSTERESIS * revenueOf(club), cur = L.stage;
   const cl = creditLineOf(club);
-  const badEnd = expectedEnd - L.seasonRisk * seasonLeft(world.date);
+  const badEnd = expectedEnd - (seasonClosed(world) ? 0 : L.seasonRisk * seasonLeft(world.date));
   const m = (k: number) => (cur >= k ? hyst : 0);
   if (expectedEnd < -cl + m(3) && club.finances.balance < 0) return 3;
   if (badEnd < L.floor + m(2)) return 2;
@@ -64,8 +64,6 @@ export function stageOf(world: World, club: Club, expectedEnd = seasonOutlook(wo
  * Toleranz wie beim Ausstieg (`LEAD.HYSTERESIS`), damit Rundungen des Etats (10 T€) einen Plan genau auf der Untergrenze nicht kippen.
  */
 const buildYear = (club: Club) => !!club.lead && club.lead.planEnd + club.lead.requests < club.lead.lower - LEAD.HYSTERESIS * revenueOf(club);
-
-const pctLeft = (w: World, p: Player) => (contractCost(p.contract!) / 12) * monthsLeft(w, p);
 
 /** Notausgang: einen Vertrag auflösen – verhandelt (Spieler stimmt zu oder nicht) bzw. erzwungen; Abfindung und Glaubwürdigkeit */
 export function emergencyRelease(world: World, clubId: string, playerId: string, forced = false): { world: World; error?: string; agreed?: boolean } {
@@ -81,7 +79,7 @@ export function emergencyRelease(world: World, clubId: string, playerId: string,
     const w0 = { ...world, market: { ...world.market, credibility: { ...world.market.credibility, [clubId]: Math.max(0, cred) } } };
     return { world: isHuman(club) ? addNews(w0, [myNews(world.date, `${name} lehnt eine Auflösung seines Vertrags ab. Bleibt nur der erzwungene Weg – teurer und schlecht für den Ruf.`, 'finance.crisis')]) : w0, agreed: false };
   }
-  const fee = Math.round((pctLeft(world, p) * (forced ? LEAD.RELEASE_FEE_FORCED : LEAD.RELEASE_FEE_NEGOTIATED)) / 1000) * 1000;
+  const fee = Math.round((restCost(world, p) * (forced ? LEAD.RELEASE_FEE_FORCED : LEAD.RELEASE_FEE_NEGOTIATED)) / 1000) * 1000;
   let w = bookExpense(world, clubId, 'salaries', fee, 'release');
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
   const cred = (w.market.credibility[clubId] ?? UTILITY.CREDIBILITY_START) - (forced ? LEAD.CRED_FORCED : LEAD.CRED_NEGOTIATED);
@@ -100,7 +98,7 @@ export function relegationRelease(world: World, clubId: string, playerId: string
   const p = world.players.find((x) => x.id === playerId);
   const club = clubOf(world, clubId);
   if (!p || !club || !contractedTo(p, clubId)) return world;
-  const fee = Math.round((pctLeft(world, p) * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000;
+  const fee = Math.round((restCost(world, p) * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000;
   let w = bookExpense(world, clubId, 'salaries', fee, 'release');
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
   const cred = (w.market.credibility[clubId] ?? UTILITY.CREDIBILITY_START) - credLoss;
@@ -112,7 +110,7 @@ export function relegationRelease(world: World, clubId: string, playerId: string
 export const summerSwapRelease = (world: World, clubId: string, playerId: string) => relegationRelease(world, clubId, playerId, LEAD.CRED_NEGOTIATED);
 
 /** Abfindung einer erzwungenen Auflösung (für die Abwägung der KI) */
-export const forcedReleaseFee = (world: World, p: Player) => Math.round((pctLeft(world, p) * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000;
+export const forcedReleaseFee = (world: World, p: Player) => Math.round((restCost(world, p) * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000;
 
 /** KI in Stufe 3: Verträge mit dem schlechtesten Preis-Leistungs-Verhältnis auflösen, bis die Hochrechnung über der Kreditlinie liegt */
 function aiEmergency(world: World, clubId: string): World {
@@ -122,7 +120,7 @@ function aiEmergency(world: World, clubId: string): World {
     if (seasonOutlook(w, club) >= -creditLineOf(club)) break;
     const pick = contractSquadOf(w, clubId)
       .filter((p) => mayReleaseAuto(w, clubId, p) && !p.nextContract && p.contract!.salary > 0)
-      .map((p) => ({ p, saving: pctLeft(w, p) * (1 - LEAD.RELEASE_FEE_NEGOTIATED), value: overall(p) - p.contract!.salary / 4000 }))
+      .map((p) => ({ p, saving: restCost(w, p) * (1 - LEAD.RELEASE_FEE_NEGOTIATED), value: overall(p) - p.contract!.salary / AI_MONEY.VALUE_EURO }))
       .filter((x) => x.saving > 0)
       .sort((a, b) => a.value - b.value)[0];
     if (!pick) break;

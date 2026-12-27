@@ -50,7 +50,7 @@ export function sellSeasonTickets(world: World, clubId?: string): World {
     if (st.season === world.season && st.holders) continue;
     const offer = seasonTicketOffer(w, c, st.discount, st.campaign);
     w = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, stadium: { ...x.stadium, seasonTickets: { ...st, holders: offer.holders, season: world.season, revenue: offer.revenue } } } : x)) }; // B-04: Familienpaket zählt in der Saisonbilanz der Fanbasis (fanBaseChange)
-    w = bookExpense(w, c.id, 'tickets', -offer.revenue, 'season');
+    w = bookExpense(w, c.id, 'tickets', -offer.revenue, { seasonStanding: offer.holders.standing * offer.price.standing, seasonSeated: offer.holders.seated * offer.price.seated, seasonBusiness: offer.holders.business * offer.price.business });
     if (offer.cost) w = bookExpense(w, c.id, 'matchday', offer.cost, 'season');
   }
   return w;

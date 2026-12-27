@@ -29,7 +29,10 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { LAB } from '@ehm/data';
 import { checkOverrides, compare, lines, order, TARGETS, type Compared, type Job, type JobResult, type Line, type Overrides } from '@ehm/sim';
-import { chart, writeReport } from './simlab-html.ts';
+import { chart, writeExtra, writeReport } from './simlab-html.ts';
+import { moneyReport, priceReport } from './simlab-k22.ts';
+import { squadReport } from './simlab-k22-markt.ts';
+import { regression } from './regression.ts';
 import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
 // Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
@@ -173,11 +176,21 @@ if (welten < 8) console.log(`\nHinweis: Mit ${welten} Welt(en) sind die Interval
 const html = writeReport(name, 'Welt-Lauf', md, { commit, summary: `${welten} Welten × ${saisons} Saisons${cal ? ', gewürfelt' : ''}${varianten.length ? ` · ${varianten.map((v) => v.key).join(', ')}` : ''}` });
 // Tabellen wie im früheren Langzeit-Test und Rohdaten je Welt (für `betrieb-report.ts`, `stadion-report.ts`)
 const s1 = LAB.stufe1(base.map((r) => r.run));
-writeFileSync(join(outDir, 'ziele.csv'), LAB.csv(s1.ziele));
+// Schicht 5: Sparstufen, zum Vergleich der Stand ohne K-22, falls „k22-aus“ im selben Lauf steht
+const refAt = varianten.findIndex((v) => v.key === LAB.STAGE_REF);
+const stageRows = LAB.stageRows(base.map((r) => r.run), refAt < 0 ? undefined : results.slice(welten * (refAt + 1), welten * (refAt + 2)).map((r) => r.run));
+writeFileSync(join(outDir, 'ziele.csv'), LAB.csv([...s1.ziele, ...stageRows]));
+for (const r of stageRows) console.log(`  ${r[1]} · ${r[3]}: ${r[6]} (${r[7]})`);
 writeFileSync(join(outDir, 'verlauf.csv'), LAB.csv(s1.verlauf));
 writeFileSync(join(outDir, 'sommer.csv'), LAB.csv(s1.sommer));
 mkdirSync(join(outDir, 'laeufe'), { recursive: true });
 for (const r of base) writeFileSync(join(outDir, 'laeufe', `basis-${r.job.seed}.json`), JSON.stringify(r.run));
+// A-89: gegen die eingefrorenen Kennzahlen der freigegebenen Schichten (gleiche Welten)
+{
+  const r = regression(outDir);
+  if (r) { writeFileSync(join(outDir, 'regression.md'), r.md.join('\n')); console.log(`\nRegressionsprüfung: ${r.shifted} Zeilen verschoben – sim-ergebnisse/${name}/regression.md`); }
+  else console.log('\nRegressionsprüfung: keine Basis unter docs/t14-daten/basen mit gemeinsamen Welten – nicht geprüft.');
+}
 writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
   name, commit, codeStand, seeds, saisons, kerne, sekunden, primary,
   basis: { configHash: base[0].configHash, zeilen: baseLines.map((x) => x.line), laeufe: base.map((r) => r.run) },
@@ -205,6 +218,14 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
 {
   const l = LAB.leagueReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
   if (l) { writeFileSync(join(outDir, 'schicht4.md'), l.md); console.log(`\nSchicht 4: Saison und Liga in sim-ergebnisse/${name}/schicht4.md`); }
+}
+// T-14 Schicht 5: Preisverlauf je Stärkepunkt, Budget und Geld
+{
+  const stands = [{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))];
+  const k = priceReport(stands), m = moneyReport(stands), q = squadReport(stands);
+  if (q) { writeExtra(name, 'k22-markt', q); console.log(`\nSchicht 5: Markt, Kader und Verein in sim-ergebnisse/${name}/k22-markt.html`); }
+  if (m) { writeExtra(name, 'k22-geld', m); console.log(`\nSchicht 5: Budget und Geld in sim-ergebnisse/${name}/k22-geld.html`); }
+  if (k) { writeExtra(name, 'k22', k.md); writeFileSync(join(outDir, 'k22-preise.csv'), k.csv); console.log(`\nSchicht 5: Preiskurven in sim-ergebnisse/${name}/k22.html`); }
 }
 // P-23: Vereinsgelände (nur mit Schalter P23.ON)
 {

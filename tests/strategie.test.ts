@@ -85,7 +85,7 @@ describe('Vereinsstrategien', () => {
     arm.forEach((c, i) => expect(budget(c.id)).toBeLessThan(budget(reich[i].id)));
   });
 
-  it('„nur Gehälter“ wirkt sofort: Betrieb, Akademie, Personal auf dem Minimum, der Gehaltsrahmen wächst', () => {
+  it('„nur Gehälter“ wirkt sofort: Betrieb, Akademie, Personal auf dem Minimum, das Spielerbudget wächst', () => {
     const [c] = pickClubs(world, 'mittel');
     const w = LAB.applyPolicies(world, { [c.id]: STRATEGIES['nur-gehaelter'].policy });
     const before = world.clubs.find((x) => x.id === c.id)!, after = w.clubs.find((x) => x.id === c.id)!;
@@ -96,7 +96,8 @@ describe('Vereinsstrategien', () => {
     expect(after.academy.housing).toBe('none');
     expect(w.staff.filter((s) => s.contract?.clubId === c.id).every((s) => MIN_STAFF_ROLES.includes(s.role))).toBe(true);
     expect(expectedOtherCosts(w, after)).toBeLessThan(expectedOtherCosts(world, before));
-    expect(after.finances.salaryBudget).toBeGreaterThan(before.finances.salaryBudget);
+    // Mehr Geld für Spieler; der ganze Rahmen kann sinken, weil das Personal auf dem Minimum steht
+    expect(after.plan!.players).toBeGreaterThan(before.plan!.players);
     // die übrigen Vereine bleiben unberührt
     expect(w.clubs.filter((x) => x.id !== c.id)).toEqual(world.clubs.filter((x) => x.id !== c.id));
     // „kontrolle“ ändert nichts außer dem (leeren) Eintrag

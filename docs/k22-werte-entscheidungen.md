@@ -40,3 +40,13 @@ Auftrag: `k22-testauftrag-was-fehlt.md`, Teil 4.
 | O-127 Schere in Liga 1 | 3, 6 | Etats +21 %, Spielergehälter +15 % (je ≤ 10) |
 | O-129 schwache Kader in Liga 2 | 9 | 1,3 von 14 Vereinen unter dem Klassenerhalt (≤ 1) |
 | O-122 Liga 3 macht Verlust | 15 | −0,8 % vom Umsatz (0–2) |
+
+## Nachtrag vor dem Deploy: 18 Werte mit schlechterer Ampel in S5-L6 (Matthias 27.12.2026)
+
+15 davon stehen oben. Neu entschieden, keiner hält den Deploy auf:
+
+| Wert | Schicht 4 → S5-L6 (11 Saisons) | Ziel | Entscheidung |
+|---|---|---|---|
+| Spiele mit 10+ Toren, Liga 3 | 8,1 → 10,4 % (15 Saisons 10,2) | höchstens 10 | Schicht 5, mit O-128 |
+| Siegchance bei +3 Stärke, Liga 3 | 88,0 → 88,6 % (15 Saisons 87,6, grün) | 85–88 | akzeptiert |
+| Pre-Playoffs, Sieg des schlechter Platzierten, Liga 1 | 46 → 39 % | 40–60 | vorläufig akzeptiert, im nächsten Lauf ansehen |

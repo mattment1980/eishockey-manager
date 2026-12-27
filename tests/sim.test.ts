@@ -131,9 +131,9 @@ describe('Zielwerte', () => {
     }
   });
 
-  it('Jahresüberschuss ist Zielkennzahl mit etwa 2 % im Mittel; klare Siege und Ein-Tor-Spiele sind erfasst', () => {
+  it('Jahresüberschuss ist Zielkennzahl mit 0 bis 2 % (L61); klare Siege und Ein-Tor-Spiele sind erfasst', () => {
     const r = TARGETS.find((t) => t.key === 'result')!;
-    expect([r.lo, r.hi]).toEqual([1, 3]);
+    expect([r.lo, r.hi]).toEqual([0, 2]);
     expect(TARGETS.some((t) => t.key === 'big')).toBe(true);
     expect(TARGETS.some((t) => t.key === 'one')).toBe(true);
     expect(TARGETS.find((t) => t.key === 'loss')!.hi).toBe(50);
@@ -275,6 +275,13 @@ describe('T-14 Schicht 4: Messfühler Saison und Liga', () => {
     expect(value(r, 'lgSeries', 1)).toBe(50);
     expect(value(r, 'lgNoUp', 2)).toBe(50);
     expect(value(r, 'lgNew', 3)).toBe(0.5);
+  });
+
+  it('Aufsteiger hält die Klasse auch, wenn er gleich weiter aufsteigt; wer absteigt, nicht', () => {
+    const r = run(3), at = (id: string, lvs: number[]) => r.data.forEach((s, i) => { s.clubs.push({ ...s.clubs[0], id, lv: lvs[i] }); s.levelAfter[id] = lvs[i + 1]; });
+    // u steigt nach dem Aufstieg weiter auf, v wieder ab, x bleibt: zwei von drei
+    at('u', [3, 2, 1, 1]); at('v', [3, 2, 3, 3]); at('x', [3, 2, 2, 2]);
+    expect(value([r], 'promoSurvive', 2)).toBeCloseTo(200 / 3, 6);
   });
 
   it('verschiedene Meister nur mit zehn gezählten Saisons, derselbe Letzte erst ab vier Welten', () => {

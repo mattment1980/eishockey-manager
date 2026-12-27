@@ -8,6 +8,19 @@ import type { Club, Player, Staff, World } from '@ehm/schema';
 export const updateClub = <W extends Pick<World, 'clubs'>>(world: W, clubId: string | null | undefined, f: (c: Club) => Club): W =>
   ({ ...world, clubs: world.clubs.map((c) => (c.id === clubId ? f(c) : c)) });
 
+const planOnly = new WeakMap<Club[], Club[]>();
+/**
+ * Nur den Finanz- und Kaderplan eines Vereins ändern (K-22). In der wöchentlichen Marktrunde tut das jeder KI-Verein nacheinander; Werte, die nicht am Plan
+ * hängen (Stärkerang, Ruhe, Abstiegsgefahr), behalten über `clubsKey` ihren Zwischenspeicher, statt für jeden Verein neu gerechnet zu werden
+ */
+export function updatePlan<W extends Pick<World, 'clubs'>>(world: W, clubId: string, f: (plan: NonNullable<Club['plan']>) => NonNullable<Club['plan']>): W {
+  const next = updateClub(world, clubId, (c) => (c.plan ? { ...c, plan: f(c.plan) } : c));
+  planOnly.set(next.clubs, clubsKey(world));
+  return next;
+}
+/** Schlüssel für Zwischenspeicher, die von den Vereinen, aber nicht von ihrem Plan abhängen: die Vereinsliste vor den letzten reinen Planänderungen */
+export const clubsKey = (world: Pick<World, 'clubs'>): Club[] => planOnly.get(world.clubs) ?? world.clubs;
+
 /** Spieler `playerId` mit `f` ändern */
 export const updatePlayer = <W extends Pick<World, 'players'>>(world: W, playerId: string | null | undefined, f: (p: Player) => Player): W =>
   ({ ...world, players: world.players.map((p) => (p.id === playerId ? f(p) : p)) });
@@ -115,12 +128,4 @@ export function staffOfClub(world: Pick<World, 'staff'>, clubId: string): Staff[
     staffIndexCache.set(world.staff, m);
   }
   return m.get(clubId) ?? NO_STAFF;
-}
-
-export function rosterCount(world: World, clubId: string, forSeason: number, pred: (p: Player) => boolean = () => true): number {
-  return world.players.filter((p) => pred(p) && !p.youth?.upUntil && (
-    forSeason === world.season
-      ? contractedTo(p, clubId) && !p.loan // K-18 Stufe 2: Förderspieler zählen beim Stammverein nicht auf die Kadergrenze
-      : (contractedTo(p, clubId) && p.contract.untilSeason >= forSeason) || p.nextContract?.clubId === clubId
-  )).length;
 }

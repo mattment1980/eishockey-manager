@@ -4,7 +4,7 @@ export {
   type BusinessPatch, type StadiumPatch, markTerminSeen, readAwayPost, setBusiness, setInjuryPlay,
   setScoutRegion, ticketPricesLocked,
 } from './commands.ts';
-export { haltCount, openDecisions } from './decisions.ts';
+export { newDecision, openDecisions } from './decisions.ts';
 export { beginSeason, beginSeasonFinances, closeMonth, closeMonthsBetween } from './economy.ts';
 export { fanGoal, goalMid, pendingCtx, planAiTermine, resolvePending, runWeekEvents, updateMoods } from './eventWeek.ts';
 export { psychAdvice } from './psychologist.ts';

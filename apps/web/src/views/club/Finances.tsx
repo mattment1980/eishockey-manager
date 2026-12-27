@@ -4,6 +4,7 @@ import { budgetOverview, seasonCalc, ASSUMPTION_LABEL, DEBT, type PlanAssumption
 import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
+import { BudgetRow } from '../../components/BudgetRow.tsx';
 import { boardCharacter, patienceLabel, riskLabel, TASK_LABEL, goalName, licenceCheck, levelOfClub, LICENCE, calcSpread } from '@ehm/core';
 
 /** P-09 E10 (E49): Notausgang in der Notlage – Verträge auflösen, verhandelt oder erzwungen */
@@ -141,11 +142,11 @@ export function Finances() {
 
       <section className="card" data-tour="fin-payroll">
         <h3>Gehaltsetat</h3>
-        <div className="row-between small"><span>Spieler</span><b>{euro(pay.players)}</b></div>
-        <div className="row-between small"><span>Nebenleistungen</span><b>{euro(pay.perks)}</b></div>
-        <div className="row-between small"><span>Staff</span><b>{euro(pay.staff)}</b></div>
-        <div className="row-between small"><span>Gesamt / Etat</span><b>{euro(payroll)} / {euro(f.salaryBudget)}</b></div>
+        <BudgetRow label="Spieler" hint={`Gehälter ${euro(pay.players)}, Nebenleistungen ${euro(pay.perks)}`} used={pay.players + pay.perks} budget={f.salaryBudget - f.staffBudget} />
+        <BudgetRow label="Staff" used={pay.staff} budget={f.staffBudget} />
+        <div className="row-between small"><span>Gesamt / Rahmen</span><b>{euro(payroll)} / {euro(f.salaryBudget)}</b></div>
         <div className="meter big"><div className={usage > 1 ? 'over' : ''} style={{ width: `${Math.min(100, usage * 100)}%` }} /></div>
+        <p className="muted small">Der Vorstand achtet auf die Summe: Was beim Staff übrig ist, darfst du für Spieler ausgeben und umgekehrt.</p>
         {granted > 0 && <p className="muted small">Davon hat der Vorstand {euro(granted)} zusätzlich bewilligt – das zählt nicht als Überziehung.</p>}
         {usage > 1 && <p className="small loss">Etat {usage < 1.01 ? 'knapp' : `um ${Math.round((usage - 1) * 100)} %`} überzogen – kostet monatlich Vorstandsvertrauen.</p>}
         <p className="muted small">Wechselfrist für Sofortverpflichtungen: {formatDate(comp.transferDeadline)}</p>
@@ -369,7 +370,7 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
           <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{DEBT.TRUST_BELOW_LINE} % Vertrauen pro Monat.</li>
           {(
             <>
-              <li><b>Saisonende im Minus:</b> Die Schulden werden über etwa drei Saisons getilgt – der Etat der nächsten Saison sinkt um {Math.round(DEBT.CARRY_SHARE * 100)} % der Schulden (Tilgungspfad). Wer auf dem Pfad bleibt, ist für den Vorstand in keiner Krise; die Finanznote ist höchstens „schwach“.</li>
+              <li><b>Saisonende im Minus:</b> Die Schulden werden über etwa drei Saisons getilgt – der Etat der nächsten Saison sinkt um {Math.round(DEBT.CARRY_SHARE * 100)} % der Schulden (Tilgungspfad), auch wenn ein Mäzen das Minus ausgleicht. Wer auf dem Pfad bleibt, ist für den Vorstand in keiner Krise; die Finanznote ist höchstens „schwach“.</li>
               <li><b>Krise</b> (der schlechte Fall reißt das Polster): Gehaltsverzicht und Notprogramm sind möglich. <b>Notlage</b> (Hochrechnung unter der Kreditlinie, Konto im Minus): Vertragsauflösungen gegen Abfindung.</li>
               <li><b>Saisonbilanz (Mai) im Minus und nicht einmal die Tilgungsrate in Sicht</b> (mit den bestehenden Verträgen): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken. Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
             </>
