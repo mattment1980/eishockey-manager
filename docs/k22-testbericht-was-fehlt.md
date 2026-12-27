@@ -201,6 +201,8 @@ Alle zusammen: 2027–2031 −1,7 %, ab 2032 −0,1 % (Welten +0,3, −0,6, 0,0,
 
 **Empfehlung: so lassen,** Ziel auf „−0,5 bis 2 ab Saison 7“. Trade-off: Die Neulinge verlieren weiter Geld; das gehört zu O-122 in Schicht 5.
 
+**Entschieden (Matthias 27.12.2026, A-129): so, nur für Liga 3 und die Kennzahl „Überschuss vom Umsatz“.** Saison 2–6 bleibt als Zeile ohne Ziel im Bericht. Der „Jahresüberschuss“ (−0,36 % in Liga 3, Ziel 0 bis 2) bleibt unverändert und damit gelb.
+
 ## Geprüft ohne Befund
 
 Doppelte Zahlung nach dem Laden · Ausstieg des Mäzens bei Minus · Budgetüberziehung · Mehrjahresverträge aus Einjahresgeld · ungültige Zahlen · Mannschaften ohne Cheftrainer · Spieler bei Regionalligisten.

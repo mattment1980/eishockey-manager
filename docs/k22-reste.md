@@ -16,12 +16,15 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 | A-126 | Prüfregel A11 zählt nur Plätze, die am 1. September wirklich frei sind; nur Labor (Matthias 27.12.2026, Testbericht F3, Variante B) |
 | A-127 | Schere messen als Platz 2–5 gegen 9–13 nach Geld, Grenze 3,5 bleibt als Wächter; nur Labor (Idee Matthias 27.12.2026) |
 | A-128 | Abgehängte Vereine messen statt „Kader unter Klassenerhalt“: 1,0 Stärkepunkte unter dem Schnitt der fünf schwächsten anderen, höchstens 25 % der Saisons; nur Labor (Idee Matthias 27.12.2026) |
+| A-129 | Überschuss in Liga 3 erst ab Saison 7 werten, Ziel −0,5 bis 2 %, frühere Saisons als Zeile ohne Ziel; nur Labor (Matthias 27.12.2026, Variante A) |
 
 *(A-114 bis A-120 und B-51 bis B-53 sind gebaut und in S5-L5 gemessen)*
 
 ## 2 Matthias entscheidet
 
-Aus dem Testbericht, einzeln: die Empfehlung zu O-122. O-128 ist entschieden: Schicht 5, hält K-22 nicht auf (Matthias 27.12.2026).
+Aus dem Testbericht ist alles entschieden (Matthias 27.12.2026). Spielwirkung haben nur A-124 und A-125; A-126 bis A-129 ändern nur die Messung. O-128 geht nach Schicht 5 und hält K-22 nicht auf.
+
+**Nächster Schritt (Bau-Chat):** A-124 bis A-129 bauen, dann ein gemeinsamer Lauf; vorher Matthias fragen.
 
 ## 3 Mit S5-L5 geprüft
 
@@ -42,7 +45,7 @@ Auswertung: `t14-daten/S5-L5/auswertung.md`.
 
 ## 5 Funde des unabhängigen Testchats
 
-Bericht liegt vor: `k22-testbericht-was-fehlt.md` (kein Freigabe-Stopp). F1 entschieden → A-124, F2 → A-125, F3 → A-126; Finding 1 (O-128) → Schicht 5, Finding 2 (O-127) → A-127, Finding 3 (O-129) → A-128; offen ist Finding 4 (Abschnitt 2).
+Bericht liegt vor: `k22-testbericht-was-fehlt.md` (kein Freigabe-Stopp). F1 entschieden → A-124, F2 → A-125, F3 → A-126; Finding 1 (O-128) → Schicht 5, Finding 2 (O-127) → A-127, Finding 3 (O-129) → A-128, Finding 4 (O-122) → A-129. Der Testchat ist fertig.
 
 Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.md`): O-128 Tore und Punkte in Liga 1, O-127 Schere in Liga 1, O-129 schwache Kader in Liga 2, O-122 Verlust in Liga 3.
 
@@ -56,7 +59,7 @@ Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.
 
 ## Nicht mehr in K-22
 
-- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse; Ursache vorab im Testchat), A-122 (vorsichtigerer Vorstand nach dem Ausstieg des Mäzens), O-83 (Topscorer) mit O-128 (Tore und Punkte in Liga 1; Ursache geklärt, Torhüter zuerst), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
+- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse; Gesamtverlust geklärt), A-122 (vorsichtigerer Vorstand nach dem Ausstieg des Mäzens), O-83 (Topscorer) mit O-128 (Tore und Punkte in Liga 1; Ursache geklärt, Torhüter zuerst), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
 - **Schicht 6:** O-126 (Aufsteiger in Liga 1) mit O-123
 - **Später:** A-96, A-97 Testsuite, I-71, I-72 Ideen
 - **Schon behoben auf `k22-ki`:** B-50 (Catering-Planung zählt nur noch die Hauptrunde)
