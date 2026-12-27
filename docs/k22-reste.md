@@ -9,42 +9,46 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 ## 1 Entschieden, noch zu bauen
 
-| Kennung | Was | Quelle |
-|---|---|---|
-| – | B-52 und B-53 sind gebaut (`c8464ce5`) und werden in S5-L5 gemessen | |
+*(zurzeit nichts; A-114 bis A-120 und B-51 bis B-53 sind gebaut und in S5-L5 gemessen)*
 
 ## 2 Matthias entscheidet
 
-*(zurzeit nichts)*
-
-## 3 Mit S5-L5 prüfen, dann schließen
-
-| Kennung | Was | Auf die Liste nur, wenn |
+| Kennung | Frage | Empfehlung |
 |---|---|---|
-| O-120 | tiefe Saisons, Abstürze in Liga 3, Ausstiege der Mäzene | A-115 oder A-116 schaden oder nicht wirken |
-| O-124 | Quote der Sponsorenboni | A-117 nicht wirkt |
-| O-125 | gesperrte Vereine, die nur mit Jugendspielern auffüllen | der Absturz durch A-100 bleibt |
+| O-120 | Mäzene zahlen öfter und mehr als überschlagen (29,5 statt 10 Mio.), zwei Drittel der Vereine stehen danach wieder im Minus | so lassen: Folge des mutigen Vorstands ohne Polster, jede Zahlung kostet Stimmung |
+| A-121 | Prüfregel Zusatzpersonal rot, obwohl die Summe stimmt | Abweichung am Umsatz messen (über 1 %, höchstens 5 % der Vereine) |
+
+## 3 Mit S5-L5 geprüft
+
+| Kennung | Ergebnis |
+|---|---|
+| O-124 | Quote 0,96 / 0,93 / 0,95, im Ziel: A-117 wirkt |
+| O-125 | Sperren in Liga 3 27 → 18, Jugend bei Gesperrten 6,5 → 1,8: Absturz weg, Rest (14 von 2.376) gehört zu O-122 |
+| O-120 | tiefe Saisons 77 → 63, Ausstiege 1,46 → 0,42; Abstürze gleich oft, aber höchstens −9 statt −55 % vom Umsatz |
 
 ## 4 Funde aus dem Lauf S5-L5
 
+Auswertung: `t14-daten/S5-L5/auswertung.md`.
+
 - B-53: ungültige Moral nach Trainerwechsel ohne Entlassung (Lauf S5-L4 deshalb wertlos), behoben
-- *(Auswertung von S5-L5 offen)*
+- A-121: siehe Abschnitt 2
+- O-127: Etats in Liga 1 gehen über die Jahre auseinander, Abstand noch im Ziel → Schicht 5
 
 ## 5 Funde des unabhängigen Testchats
 
-*(offen; Frage „Was fehlt?“, nicht „Stimmt das?“)*
+*(offen; Auftrag: `k22-testauftrag-was-fehlt.md`)*
 
 ## 6 Vor der Freigabe
 
 - Im Browser ansehen: Fenster bei verfallenen Vorverträgen, Knopf „Ohne Abfindung ersetzen“, Meldung „Mäzen gleicht das Minus aus“.
 - Manager-Verein durchspielen, auch mit Mäzen und Konto im Minus.
-- Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle mit den Zahlen aus S5-L5 erneuern (S5-L3: 142 von 385 Zeilen verschoben, 33 mit schlechterer Ampel). Die Verschiebungen gehen bewusst offen online, Klärung nach Schicht 5.
+- Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle steht in `k22-auftrag-deploy.md` (S5-L5: 146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel). Die Verschiebungen gehen bewusst offen online, Klärung nach Schicht 5.
 - Volle Testsuite grün, `simlab eichen`, Fingerabdruck-Basis neu.
 - Auftrag für den Deploy: `k22-auftrag-deploy.md`. Er gilt weiter („Weg B“, Matthias 27.12.). Schalter und A-93 erst nach der Freigabe von Schicht 5.
 
 ## Nicht mehr in K-22
 
-- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse), O-83 (Topscorer), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
+- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse), O-127 (Etats Liga 1), O-83 (Topscorer), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
 - **Schicht 6:** O-126 (Aufsteiger in Liga 1) mit O-123
 - **Später:** A-96, A-97 Testsuite, I-71, I-72 Ideen
 - **Schon behoben auf `k22-ki`:** B-50 (Catering-Planung zählt nur noch die Hauptrunde)
