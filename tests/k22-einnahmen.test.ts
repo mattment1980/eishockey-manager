@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { loadBudgetFor, planFloor, requestRoom, aiBackerMonth, backerOptions, beginSeasonFinances, restructureTargetPlanned, seasonEndDebt, expectedFrameNext, expectedIncome, nextSeasonOutlook, levelOfClub, marketValue, patronWealth, planClub, slotCost } from '@ehm/core';
+import { NEWS_TOPIC, loadBudgetFor, planFloor, requestRoom, aiBackerMonth, backerOptions, beginSeasonFinances, restructureTargetPlanned, seasonEndDebt, expectedFrameNext, expectedIncome, nextSeasonOutlook, levelOfClub, marketValue, patronWealth, planClub, slotCost } from '@ehm/core';
 import { aiSeason, startWorld, summer } from './fixtures.ts';
 
 const set = (w: World, id: string, f: (c: Club) => Club): World => ({ ...w, clubs: w.clubs.map((c) => (c.id === id ? f(c) : c)) });
@@ -143,6 +143,8 @@ describe('K-22 Mäzen gleicht ein Minus aus (L82, B-51, A-124)', () => {
     const w = seasonEndDebt(set(at(-250_000), base.id, (c) => ({ ...c, controller: { type: 'human', managerName: 'Test' } as Club['controller'] })), w0.season);
     expect(own(w).finances.carry).toBe(90_000); // 85.000 auf 10.000 gerundet
     const text = w.market.news.filter((n) => n.mine).map((n) => n.text).join(' ');
+    expect(w.market.news.filter((n) => n.mine && n.topic === 'backer.relief')).toHaveLength(2); // Ausgleich und Etatkürzung stehen zusammen im Fenster
+    expect(NEWS_TOPIC['backer.relief'].popup).toBe(true);
     expect(text).toContain('Der Mäzen gleicht das Minus auf dem Konto aus');
     expect(text).toContain('trotzdem');
     expect(text).not.toContain('Saisonabschluss im Minus');

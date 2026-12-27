@@ -49,6 +49,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'board.dynasty': { group: 'finance', popup: true, label: 'Vorstand ruft eine Dynastie aus, sie geht weiter oder endet (K-22)' },
   'backer.exit': { group: 'finance', popup: true, label: 'Mäzen zieht sich zurück' },
   'backer.reply': { group: 'finance', popup: false, label: 'Antwort auf eure Bitte (Mäzen, Konzern, Spendenaufruf)' },
+  'backer.relief': { group: 'finance', popup: true, label: 'Mäzen gleicht zu Saisonbeginn ein Minus aus, der Etat sinkt trotzdem' },
   'stadium.incident': { group: 'finance', popup: false, label: 'Catering-Störung beim Heimspiel' },
   'stadium.build': { group: 'finance', popup: true, label: 'Ausbau der Halle fertig, Betreiber baut aus (S-02a/b)' },
   'office.mishap': { group: 'finance', popup: true, label: 'Panne der Verwaltung mit Strafe (S-02b)' },

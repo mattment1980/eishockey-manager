@@ -326,11 +326,11 @@ export function seasonEndDebt(world0: World, season: number): World {
     if (!c.matchplan) return c;
     const relief = patronRelief(world, c, c.finances.balance, season), bal = c.finances.balance + relief;
     const human = isHuman(c);
-    if (human && relief > 0) news.push(myNews(world.date, `Der Mäzen gleicht das Minus auf dem Konto ${bal < 0 ? 'zum Teil ' : ''}aus: ${fmtK(relief)}. Das kostet ihn Geduld – er erwartet, dass ihr künftig ohne Schulden auskommt.`, 'backer.reply'));
+    if (human && relief > 0) news.push(myNews(world.date, `Der Mäzen gleicht das Minus auf dem Konto ${bal < 0 ? 'zum Teil ' : ''}aus: ${fmtK(relief)}. Das kostet ihn Geduld – er erwartet, dass ihr künftig ohne Schulden auskommt.`, 'backer.relief'));
     const f = { ...c.finances, carry: 0, restructuring: null, plan: null };
     if (c.finances.balance < 0) {
       f.carry = Math.round(debtRate(c, c.finances.balance) / 10_000) * 10_000;
-      if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: 'summer', text: relief > 0
+      if (human) news.push({ date: world.date, kind: 'info', mine: true, topic: relief > 0 ? 'backer.relief' : 'summer', text: relief > 0
         ? `Der Vorstand kürzt den Etat der neuen Saison trotzdem um ${fmtK(f.carry)}: Ein Drittel des Minus von ${fmtK(-c.finances.balance)} spart der Verein selbst.`
         : `Saisonabschluss im Minus (${fmtK(bal, true)}): Der Vorstand kürzt den Etat der neuen Saison um ${fmtK(f.carry)} (Tilgungsrate der Schulden).` });
     }
