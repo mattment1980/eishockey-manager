@@ -55,7 +55,8 @@ Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.
 - **Manager-Verein mit Mäzen und Minus durchgespielt** (ohne Eingaben, Sommer und eine Saison): läuft ohne Fehler durch, der Mäzen bleibt. Nicht geprüft: eine Saison mit echten Entscheidungen des Managers.
 - Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle steht in `k22-auftrag-deploy.md` (S5-L5: 146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel; S5-L6: 146 und 18). Entscheidung je Wert: `k22-werte-entscheidungen.md`. Nicht akzeptierte Werte klärt zuerst der Testchat; danach entscheidet Matthias, ob sie die Freigabe aufhalten.
 - **Erledigt (27.12.2026, `51c1647a`):** `check:full --save` grün (1.021 Tests), neue Basen für Kennzahlen und Fingerabdruck, Würfeltabelle neu geeicht.
-- **Offen: Review-Chat**, Auftrag mit Startprompt in `k22-review-auftrag.md`.
+- **Review-Chat fertig (27.12.2026):** Bericht `k22-review.md`, kein Stopp vor dem Deploy. F1 (B-56), F2 (A-130) und F3 (B-57) auf `k22-ki` umgesetzt (`4a2169d4`), `aufbau.md` ergänzt. F4 A-131, F6 A-133, F7 B-58, F8 A-134 nach dem Deploy; F5 A-132 in Schicht 5; F9 A-135 beim Deploy.
+- **Offen:** Entscheidung zu den 18 Werten mit schlechterer Ampel (S5-L6); eine gespielte Saison mit echten Entscheidungen; `check:full` noch einmal vor dem Zusammenführen, weil B-56 Code ändert.
 - Auftrag für den Deploy: `k22-auftrag-deploy.md`. Er gilt weiter („Weg B“, Matthias 27.12.). Schalter und A-93 erst nach der Freigabe von Schicht 5.
 
 ## Nicht mehr in K-22
