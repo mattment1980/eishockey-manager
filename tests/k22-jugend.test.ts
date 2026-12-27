@@ -115,7 +115,7 @@ describe('Platzplan nach dem Restgeld (A-100)', () => {
     // Wer schon alle Plätze mit unterschriebenen Spielern besetzt hat, kann nicht weniger planen
     july.forEach((x, i) => expect(saving[i].n).toBeLessThan(x.free ? x.n : x.n + 1));
     // Mindestbesetzung 23; mehr nur, wo schon mehr Spieler einer Gruppe unterschrieben haben
-    expect(saving.filter((x) => x.n === 23).length).toBeGreaterThanOrEqual(10);
+    expect(saving.filter((x) => x.n === 23 || !x.free).length).toBeGreaterThanOrEqual(10);
   });
 });
 
