@@ -7,7 +7,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 **Regel (Matthias 27.12.2026):** Hinein kommt nur, was K-22 selbst verursacht oder die Freigabe verhindert. Alles Übrige geht nach Schicht 5 oder in ein eigenes Paket. Ziel: K-22 sauber abschließen.
 
-## 1 Gebaut auf `k22-ki`, wartet auf den gemeinsamen Lauf
+## 1 Gebaut auf `k22-ki`, mit S5-L6 gemessen (`t14-daten/S5-L6/auswertung.md`)
 
 | Kennung | Was |
 |---|---|
@@ -24,7 +24,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 Aus dem Testbericht ist alles entschieden (Matthias 27.12.2026). Spielwirkung haben nur A-124 und A-125; A-126 bis A-129 ändern nur die Messung. O-128 geht nach Schicht 5 und hält K-22 nicht auf.
 
-**Nächster Schritt (Bau-Chat):** gemeinsamer Lauf S5-L6; vorher Matthias fragen.
+**Nächster Schritt:** Matthias entscheidet die Grenze von A-126, dann Abschnitt 6.
 
 ## 3 Mit S5-L5 geprüft
 
@@ -53,7 +53,7 @@ Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.
 
 - Im Browser ansehen: Fenster bei verfallenen Vorverträgen, Knopf „Ohne Abfindung ersetzen“, Meldung „Mäzen gleicht das Minus aus“.
 - Manager-Verein durchspielen, auch mit Mäzen und Konto im Minus.
-- Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle steht in `k22-auftrag-deploy.md` (S5-L5: 146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel). Entscheidung je Wert: `k22-werte-entscheidungen.md`. Nicht akzeptierte Werte klärt zuerst der Testchat; danach entscheidet Matthias, ob sie die Freigabe aufhalten.
+- Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle steht in `k22-auftrag-deploy.md` (S5-L5: 146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel; S5-L6: 146 und 18). Entscheidung je Wert: `k22-werte-entscheidungen.md`. Nicht akzeptierte Werte klärt zuerst der Testchat; danach entscheidet Matthias, ob sie die Freigabe aufhalten.
 - Volle Testsuite grün, `simlab eichen`, Fingerabdruck-Basis neu.
 - Auftrag für den Deploy: `k22-auftrag-deploy.md`. Er gilt weiter („Weg B“, Matthias 27.12.). Schalter und A-93 erst nach der Freigabe von Schicht 5.
 
