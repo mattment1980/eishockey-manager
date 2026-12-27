@@ -25,7 +25,7 @@ Je Thema: Ursache am Code und an den Rohdaten von S5-L6, dann Optionen, dann Ent
 |---|---|---|---|
 | 1 | **Tore und Punkte Liga 1** (O-128, O-83) | 50+ Punkte 15,6 (Ziel 3–10), 20+ Tore 24 (12–19), Top 10 63 Punkte (47–57) | Torhüter: Kaufen Vereine wegen des Preises × 1,6 schwächere, oder plant der Platzplan zu wenig? Danach Eiszeit der Reihen und Kaderverteilung |
 | 2 | **Bestand der Welt** (O-132, O-99, O-130) | letzte Saison ÷ Saison 3 (Ziel 0,9–1,1): Stärke 9–10 1,13 · 11–12 0,85 · ab 13 1,22; ein 5-Sterne-Talent verschwunden | Zu- und Abgänge je Stärke aus den Rohdaten; Abgangswege am Code |
-| 3 | **Geld in Liga 3, Krisen, Vorstand ohne Mäzen** (O-122, O-131, O-117, A-122, A-132) | 58 % der Vereine mit Verlust (Ziel ≤ 50), Absteiger im ersten Jahr zu 25 % in Sparstufe 2 (≤ 20); gekippte Vereine ohne neue Krise 54 / 59 / 46 % (Ziel ab 70) | Neulinge und Absteiger getrennt rechnen; entscheiden, was in Schicht 6 gehört |
+| 3 | **Geld in Liga 3, Vorstand ohne Mäzen** (O-122, O-131, A-122, A-132) | 58 % der Vereine mit Verlust (Ziel ≤ 50), Absteiger im ersten Jahr zu 25 % in Sparstufe 2 (≤ 20) | Neulinge und Absteiger getrennt rechnen; entscheiden, was in Schicht 6 gehört |
 | 4 | **Staff-Markt** (O-91, O-93) | Manager kann in Liga 2/3 Spitzentrainer holen; freie Cheftrainer werden mehr (23 → 92 in 14 Saisons, S5-L6) | Ursachen bekannt (C3, C4); Optionen vorlegen |
 
 Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 zuerst, weil es die meisten roten Werte trägt.
@@ -44,6 +44,14 @@ Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 z
 3. **Einstelllauf S5-L7**, 4 Welten × 15 Saisons wie S5-L6. Ziel: Wirken die Änderungen aus Schritt 2, ohne anderes zu verschieben? Vergleich mit S5-L6. Vorher fragen
 
 Ändert Thema 1 nur Torhüter oder Eiszeit, geht eine Vorprobe im Spiel-Labor (Minuten) dem Welt-Lauf voraus.
+
+## Schritt 4b – Krisen, zum Schluss (Matthias 27.12.2026)
+
+O-117: Gekippte Vereine ohne neue Krise in der Folgesaison 54 / 59 / 46 % (S5-L6, Ziel ab 70; Freigabe Schicht 3 77 / 77 / 64). Kommt nach den vier Themen, weil Geld, Kader und Trainer darauf wirken.
+
+1. In S5-L7 mit ansehen: Hat es sich durch die anderen Änderungen gebessert? Dazu Euphorie und Moral aus `schicht3.md`
+2. Wenn weiter rot: Ursache klären, Optionen vorlegen, Matthias entscheidet
+3. Eine Änderung misst der Abnahmelauf L12 mit; ist sie groß, vorher Rücksprache über einen eigenen Lauf
 
 ## Schritt 5 – Abnahme
 
