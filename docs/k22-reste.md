@@ -43,7 +43,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 ## Nicht mehr in K-22
 
-- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
-- **Eigene Pakete:** P-32 Topscorer, P-33 Aufsteiger mit O-123
+- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse), O-83 (Topscorer), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
+- **Schicht 6:** O-126 (Aufsteiger in Liga 1) mit O-123
 - **Später:** A-96, A-97 Testsuite, I-71, I-72 Ideen
 - **Schon behoben auf `k22-ki`:** B-50 (Catering-Planung zählt nur noch die Hauptrunde)
