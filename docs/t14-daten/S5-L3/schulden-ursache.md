@@ -59,3 +59,5 @@ Gestellter Fall: alle 216 KI-Vereine der Endwelten auf −10 % gesetzt, Plan fü
 - **L81 im gestellten Fall** (56 Zweitligisten auf dem Papier abgestiegen, Konto 0): greift bei 79 %; Staff 352 → 208 T€, Spielerbudget 897 → 1.051 T€, Planstärke 8,85 → 9,11. Ohne Abstieg greift L81 in Liga 3 / 2 / 1 bei 28 / 16 / 5 %.
 - **Kleine Vereine ohne Abstieg** (geplante Einnahmen unter 1,75 Mio.): 76 von 93 nie im Minus, 15 höchstens leicht, 2 tief (S5-L2: 134 / 33 / 8 von 175). Ihr Einnahmeplan trifft (Abweichung −0,1 bis +0,2 % vom Umsatz). Sie bauen geplant ihr Startpolster ab; bei einem Konto von 0 bis 2 % erwirtschaften sie wieder +2,0 %.
 - **Transfersperre (O-125):** Seit A-99/A-100 füllen nur Jugendspieler die Lücken, auch bei gesperrten Vereinen. Startet ein Drittligist unter der Kreditlinie, bekommt er im Schnitt 6,5 Jugendspieler und liegt 0,72 unter dem Ligaschnitt (S5-L2 mit Zuteilung vom Markt: 0,07). Das verschärft Abstürze, löst sie aber nicht aus.
+
+**Entschieden (Matthias 27.12.):** Bei den kleinen Vereinen ohne Abstieg wird nichts geändert, auch nicht an der Transfersperre; O-125 wird nach dem nächsten Lauf neu gezählt.
