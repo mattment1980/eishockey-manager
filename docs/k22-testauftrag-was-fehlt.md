@@ -35,7 +35,7 @@ Warnung aus der Praxis: Der Lauf S5-L4 war wertlos, obwohl die Tests grün waren
 5. **Messung:** Welche Folge der Änderungen hat keine Kennzahl? Welche Zeile ist grün, obwohl sie den Fehlerfall gar nicht sehen kann?
 
 6. **Vier Findings: Woher kommt die Abweichung?** Matthias hat diese Werte nicht akzeptiert (`docs/k22-werte-entscheidungen.md`):
-   - **O-128 Tore und Punkte in Liga 1:** zu viele Tore, Scorer und Torhüterwechsel, zu niedrige Fangquote. In Schicht 4 lag alles im Ziel. Prüfe zuerst per Diff, ob die Engine wirklich unverändert ist. Dann den Verdacht: Bildet K-22 die Kader anders (Stars, schwächere Torhüter, Spreizung in der Liga)?
+   - **O-128 Tore und Punkte in Liga 1:** zu viele Tore, Scorer und Torhüterwechsel, zu niedrige Fangquote. In Schicht 4 lag alles im Ziel. Schon bekannt: Die neu gemischten Spielstile der KI (O-114, O-121) heben die Tore um rund 0,3 bis 0,45 je Spiel; insgesamt stiegen sie in Liga 1 von 5,77 auf 6,35. Selbst bei 5,8 Toren blieben rund 12 Spieler mit 50+ Punkten (`docs/t14-daten/S5-L2/auswertung.md`, Punkt 11). Offen: Erklären die Stile den Anstieg allein, oder kommt die Kaderbildung dazu (gebündelte Stars, schwächere Torhüter, O-83)? Prüfe auch per Diff, was sich an der Engine geändert hat.
    - **O-127 Schere in Liga 1:** Etats und Spielergehälter gehen über die Jahre auseinander, in allen vier Welten bei den Etats. Verdacht: A-117 (Geldplan folgt dem Ziel nach oben) oder der Ausgleich der Mäzene.
    - **O-129 Schwache Kader in Liga 2:** 1,3 von 14 Vereinen liegen im September unter der Stärke für den Klassenerhalt. Welche Vereine, warum?
    - **O-122 Liga 3 macht Verlust:** −0,8 % vom Umsatz, in Schicht 4 noch +1,2 %. Geplanter Abbau von Polstern oder Fehler im Plan?
