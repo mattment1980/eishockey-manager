@@ -24,7 +24,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 Aus dem Testbericht ist alles entschieden (Matthias 27.12.2026). Spielwirkung haben nur A-124 und A-125; A-126 bis A-129 ändern nur die Messung. O-128 geht nach Schicht 5 und hält K-22 nicht auf.
 
-**Nächster Schritt:** Matthias entscheidet die Grenze von A-126, dann Abschnitt 6.
+**Nächster Schritt:** Abschnitt 6 (A-126 ohne Ziel, Matthias 27.12.2026).
 
 ## 3 Mit S5-L5 geprüft
 
@@ -51,8 +51,8 @@ Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.
 
 ## 6 Vor der Freigabe
 
-- Im Browser ansehen: Fenster bei verfallenen Vorverträgen, Knopf „Ohne Abfindung ersetzen“, Meldung „Mäzen gleicht das Minus aus“.
-- Manager-Verein durchspielen, auch mit Mäzen und Konto im Minus.
+- **Im Browser angesehen (27.12.2026, `61f969a8`), keine Fehlermeldungen:** Fenster bei verfallenen Vorverträgen erscheint am Tag der Saisonbilanz; Knopf „Ohne Abfindung ersetzen“ ist ohne stärkeren Neuzugang gesperrt (mit Grund), danach aktiv und wirkt; Ausgleich des Mäzens bei −300 T€ und −3 Mio. € mit richtigen Beträgen in Nachricht, Etatkürzung und Tilgungspfad. Offen: B-55 (falscher Text der Geldgeber-Karte); der Ausgleich steht nur in den Nachrichten, ohne Fenster.
+- **Manager-Verein mit Mäzen und Minus durchgespielt** (ohne Eingaben, Sommer und eine Saison): läuft ohne Fehler durch, der Mäzen bleibt. Nicht geprüft: eine Saison mit echten Entscheidungen des Managers.
 - Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle steht in `k22-auftrag-deploy.md` (S5-L5: 146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel; S5-L6: 146 und 18). Entscheidung je Wert: `k22-werte-entscheidungen.md`. Nicht akzeptierte Werte klärt zuerst der Testchat; danach entscheidet Matthias, ob sie die Freigabe aufhalten.
 - Volle Testsuite grün, `simlab eichen`, Fingerabdruck-Basis neu.
 - Auftrag für den Deploy: `k22-auftrag-deploy.md`. Er gilt weiter („Weg B“, Matthias 27.12.). Schalter und A-93 erst nach der Freigabe von Schicht 5.
