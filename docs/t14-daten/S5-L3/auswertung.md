@@ -38,3 +38,12 @@ Tore 6,48 → 6,41 (Ziel bis 6,4), Spiele mit 10+ Toren 12,5 → 12,2 % (≤ 10)
 ## Nicht geprüft
 
 Managerverein, Meldung und Knopf im Browser; Trennung der Wirkung von Sammelbau 1 und 2; Ursache der langen Schulden; `schicht3.md` nur gegen den Bericht von S5-L2 mit acht Welten gelesen (keine neue rote Kette).
+
+## Nachtrag 27.12.: Bewertung je Element (vorhandene Läufe, kein neuer Lauf)
+
+Trennung über Welt 2026 in vier Bauständen (S5-L2 → Sammelbau 1 → dazu Zweijahresverträge und Reihenbonus → beide Pakete; Saison 2–6, eine Welt, grob), sonst S5-L2 gegen S5-L3 (4 Welten × 12).
+
+- **Tragend:** Zweijahresverträge (Neuzugänge 10,0/12,1/13,0 → 8,6/9,7/11,1), Scout-Vorsicht (Auslaufende, die bleiben, 29/26/20 → 42/37/30 %; gesehen minus echt +0,3 → rund −0,05), A-98, A-99 mit A-100, L71 (Aufsteiger: Spieltag gegen Plan −11,8 → −7,8 %, Kontoende gegen Plan −4,5 → −1,7 % vom Umsatz).
+- **Richtig, aber klein:** A-103 trifft rund einen Verein je Welt und Saison (Logen 647 → 337 T€, beim reichsten Verein rund 0,8 % vom Umsatz) – erklärt die engere Etat-Schere nicht. A-102: zwei von vier Welten mit weniger Toren, zwei unverändert. A-105: Sponsorenboni weiter unter Ziel. A-101: kein klarer Unterschied zu Vereinen ohne gesenktes Ziel.
+- **Einzeln nicht nachweisbar:** Reihenbonus, A-113, B-49, B-50.
+- **Schulden (O-120):** Es rutschen weniger Vereine unter −5 % vom Umsatz (79 → 61), aber weniger kommen in der Folgesaison wieder heraus (61 → 34 %). Verbesserung je Saison 4,5 → 1,8 % vom Umsatz bei fast gleichem Plan (2,9 / 3,1 %). Größter Posten: Spieltagseinnahmen gegen Plan −0,6 → −3,0 % vom Umsatz; über alle Vereine ist die Prognose nicht schlechter (mittlere Abweichung 5,0 → 4,8). Ursache offen; zuerst prüfen: erwarteter Tabellenplatz in der Zuschauerprognose (L71) bei Vereinen, die sparen müssen.

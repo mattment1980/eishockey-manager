@@ -43,3 +43,5 @@ Stand 27.12.2026, 07:00. Übergabe des Bau-Chats KI-Überarbeitung an einen neue
 - Ein Punkt nach dem anderen, kurz, mit einfachem Beispiel, Trade-offs, „Nicht geprüft“, nächster Schritt.
 - Erst alle Punkte entscheiden, dann gemeinsam bauen, dann ein gemeinsamer Lauf auf dem Laptop.
 - „Testzeit klein halten: beim Bauen immer nur die betroffene Testdatei, die volle Testsuite genau einmal am Ende.“ „Sollwerte von Hand vorgeben, nicht mit der geprüften Funktion ausrechnen.“
+
+**Nachtrag 27.12.:** Bewertung je Element und neuer Hinweis zu den Schulden (weniger Vereine rutschen hinein, weniger kommen heraus; Spieltagseinnahmen unter Plan): Ende von `docs/t14-daten/S5-L3/auswertung.md`. Zuerst lesen.
