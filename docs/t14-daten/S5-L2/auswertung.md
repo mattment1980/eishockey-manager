@@ -193,3 +193,5 @@ Reihenfolge: Zuschauerprognose der Aufsteiger (erledigt, L71 auf `k22-ki`), dann
 | `restCost` | Abfindung und Ersparnis bei Auflösung | etwas teurere Auflösung nach Verzicht | Abfindungen vom Umsatz |
 
 **Nicht geprüft:** Managerverein, Meldung und Knopf im Browser; Playoff-Zuschauer nutzen weiter den Erlösfaktor (`expectedPostGame`).
+
+Stand der Einträge A-103 bis A-113 und B-49: gebaut, Messung im Lauf S5-L3.
