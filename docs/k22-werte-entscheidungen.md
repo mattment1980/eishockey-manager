@@ -32,7 +32,7 @@ Folge: Die Ziele für Liga 2 und 3 bei 19, 23, 26 und 27 liegen damit weiter weg
 
 ## Nicht akzeptiert, an den Testchat
 
-Auftrag: `k22-testauftrag-was-fehlt.md`, Aufgabe 6.
+Auftrag: `k22-testauftrag-was-fehlt.md`, Teil 4.
 
 | Finding | Nr. | Werte |
 |---|---|---|
