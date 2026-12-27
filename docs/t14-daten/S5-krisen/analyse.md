@@ -1,6 +1,6 @@
 # Krisen: Warum rutschen Vereine wieder hinein? (O-117, 27.12.2026)
 
-Grundlage: Rohdaten S5-L5 und S5-L6 (394 Krisen mit Folgesaison, Saison 1 und 2 nicht gezählt), Wochenwerte S5-L5, Lauf S5-L2 mit und ohne K-22. Dazu die vier Endwelten von S5-L5 je eine Saison bis zur Saisonbilanz weitergespielt (54 Aufträge, 40 Fälle Vertrauen unter der Geduld). Nichts gebaut.
+Grundlage: Rohdaten S5-L5 und S5-L6 (394 Krisen mit Folgesaison, Saison 1 und 2 nicht gezählt), Wochenwerte S5-L5, Lauf S5-L2 mit und ohne K-22. Dazu die vier Endwelten von S5-L5 je eine Saison bis zur Saisonbilanz weitergespielt (53 Aufträge, 40 Fälle Vertrauen unter der Geduld). Nichts gebaut.
 
 ## Kennzahl
 Ohne neue Krise in der Folgesaison (Ziel ab 70): 59 / 60 / 49 % (L5 und L6 zusammen; 71 / 107 / 216 Fälle, Zufall ± 12 / 9 / 7). Freigabe Schicht 3: 77 / 77 / 64. Dritte Krisensaison in Folge oder mehr: 0,9 / 1,4 / 2,3 je 100 Vereinssaisons.
@@ -14,7 +14,7 @@ Ohne neue Krise in der Folgesaison (Ziel ab 70): 59 / 60 / 49 % (L5 und L6 zusam
 | Fund | Beleg | Entscheidung dahinter |
 |---|---|---|
 | Aufträge des Vorstands sind kaum zu schaffen | 11 von 53 erfüllt: Fanbasis +2 0 von 20 (bester Wert +1,1), Stufe über dem Ziel 2 von 16, Ausbau 0 von 3. Verfehlt −6, erfüllt +12 | E34: steuerbare Aufträge nur passend zur Lage |
-| Trainerwechsel im Sommer fällt aus, wenn das Konto im Minus ist | `coachCandidates` verlangt Abfindung und volles Jahresgehalt bar, obwohl das alte Gehalt wegfällt. Im Minus 0 von 25 (Endwelten), 1 von 251 (L5, L6). S5-L2: 342 Sommerwechsel ohne K-22, 161 mit | S3-24 |
+| Trainerwechsel im Sommer fällt aus, wenn das Konto im Minus ist | `coachCandidates` verlangt Abfindung und volles Jahresgehalt bar, obwohl das alte Gehalt wegfällt. Im Minus 0 von 26 (Endwelten), 1 von 251 (L5, L6). S5-L2: 342 Sommerwechsel ohne K-22, 161 mit | S3-24 |
 | Abzug fürs Minus trifft auch Vereine auf dem Tilgungspfad | `closeMonth`: −2 je Monat ab Stufe 1; seit B-13 ist ein tilgender Verein immer Stufe 1. Wirkt fast nur April bis Juli | E41: nur unter dem Pfad |
 
 Der Wechsel an der Vereinsspitze (E31) kommt nicht mehr vor (0,0), weil die Neubewertung im Sommer die zwölf Monate unterbricht.
