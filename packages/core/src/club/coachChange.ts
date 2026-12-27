@@ -10,6 +10,7 @@ import { PLAN } from '../config/economy.ts';
 import { addNews, compOf, daysBetween, hash01, hitChance, isHuman, p12On, staffOfClub, toDisplay, updateClub } from '../base/index.ts';
 import { regularTable } from '../competition/index.ts';
 import { askingSalary, coachRefuses, coachSkill, directorOf, hireStaff, recentCoachChanges, releaseStaff, severance } from '../people/index.ts';
+import { creditLineOf } from '../lead/index.ts';
 import { calmOf } from '../team/index.ts';
 import { eventCtx } from '../effects/index.ts';
 
@@ -23,17 +24,20 @@ function mayChange(club: Club, date: string): boolean {
   return !(club.events.coaching.since && daysBetween(club.events.coaching.since, date) < F.GAP_WEEKS * 7);
 }
 
-/** Freie Cheftrainer derselben Klasse, die der Verein bezahlen kann (Gehaltsfaktor als Trainerschleuder, Abfindung des alten) – der beste zuerst */
+/**
+ * Freie Cheftrainer derselben Klasse, die der Verein bezahlen kann – der beste zuerst. Der Wechsel kostet die Abfindung und das Mehrgehalt (Gehaltsfaktor als
+ * Trainerschleuder), das alte Gehalt fällt weg; das Konto darf dabei bis zur Kreditlinie gehen, sonst könnte ein Verein im Minus nie wechseln (O-117)
+ */
 export function coachCandidates(w: World, club: Club, date: string): Staff[] {
   const F = COACH_FIRE, old = staffOfClub(w, club.id).find((s) => s.role === 'headCoach');
   if (!old) return [];
   const skill = coachSkill(old);
   const fired = recentCoachChanges(club, date) + 1;
   const factor = COACH_CHANGE.SALARY[Math.min(fired, COACH_CHANGE.SALARY.length) - 1];
-  const cash = club.finances.balance - severance(w, old);
+  const cash = club.finances.balance + creditLineOf(club) - severance(w, old), pay = old.contract!.salary;
   return w.staff
     .filter((s) => !s.contract && s.role === 'headCoach' && !coachRefuses(w, club.id, s))
-    .filter((s) => { const k = coachSkill(s); return k >= skill - F.BELOW && k <= skill + F.ABOVE && askingSalary(s) * factor <= cash; })
+    .filter((s) => { const k = coachSkill(s); return k >= skill - F.BELOW && k <= skill + F.ABOVE && Math.max(0, askingSalary(s) * factor - pay) <= cash; })
     .sort((a, b) => coachSkill(b) - coachSkill(a));
 }
 

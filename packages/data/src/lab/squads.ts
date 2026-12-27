@@ -34,6 +34,8 @@ export type SquadRow = {
   id: string; lv: number; lid: string; style: Club['profile']; bidder: number; dynasty: 0 | 1; patron: 0 | 1;
   /** Ligaebene der Vorsaison (0 = neu) */
   prev: number;
+  /** Auftrag des Vorstands: 1 erfüllt, 0 verfehlt; fehlt = keiner */
+  task?: 0 | 1;
   wish: number | null; goal: number | null; announced: number | null; final: number | null;
   may: Shot | null; sep: Shot | null;
   /** Kader am 1. September */
@@ -298,6 +300,8 @@ export function squadCollector(w0: World) {
         // Was im Mai übrig bleibt, sucht im Sommer weiter Spieler und steht im August noch einmal zur Verteilung
         if (e.option === 'August') m.kept += kept / x.gross;
       } else if (e.kind === 'trust') row(w.season, e.club).trust = -e.value!;
+      // Auftrag des Vorstands: erfüllt oder verfehlt (O-117)
+      else if (e.kind === 'task') row(w.season, e.club).task = e.chosen ? 1 : 0;
       else if (e.kind === 'importCut') { const cut = row(w.season, e.club).importCut; cut[0]++; cut[1] += toDisplay1(e.value!); }
       else if (e.kind === 'release' && e.option === 'Aufhebung' && e.chosen) {
         const r = row(w.season + 1, e.club).release; r.n++; r.gain += e.value!; r.fee += e.cost!; world.releases++;

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
 import { seasonTransition } from '@ehm/data';
-import { boardCharacter, clubOf, coachRefuses, hireStaff, levelOfClub, moneyPlan, releaseStaff, settleRequests } from '@ehm/core';
+import { CONFIG, boardCharacter, clubOf, closeMonth, coachCandidates, coachRefuses, coachSkill, askingSalary, creditLine, initialClaims, leadReview, severance, taskMet, hireStaff, levelOfClub, moneyPlan, releaseStaff, settleRequests } from '@ehm/core';
 import { startWorld } from './fixtures.ts';
 
 const base = startWorld(2026);
@@ -53,5 +53,39 @@ describe('Schicht 5: Geld', () => {
     const sum = (m: ReturnType<typeof at>) => m.withdrawal - m.otherCosts;
     // gleich viel Geld vor dem Bau: Wer 300.000 verbaut hat, plant mit 300.000 weniger
     expect(sum(at(up + 1e6, 0)) - sum(at(up + 7e5, 3e5))).toBeCloseTo(3e5, -1);
+  });
+});
+
+describe('Schicht 5: Krisen (O-117)', () => {
+  const c = playing.find((x) => x.lead && boardCharacter(x).patience <= 6)!, claims = initialClaims(base);
+  const review = (stage: number, level: number) => leadReview(base, { ...c, seasonGoal: 'quarterfinal', lead: { ...c.lead!, stage } }, level, 8, claims, 10).lead.task?.id;
+
+  it('Wer spart oder sein Ziel verfehlt hat, soll das nächste Saisonziel erreichen; sonst fordert der Vorstand mehr', () => {
+    expect(review(1, 2)).toBe('goal');
+    expect(review(0, 1)).toBe('goal');
+    expect(review(0, 2)).not.toBe('goal');
+    const met = (level: number) => taskMet(base, { ...c, seasonGoal: 'quarterfinal', lead: { ...c.lead!, task: { id: 'goal', season: base.season, base: 0 } } }, level);
+    expect([met(1), met(2)]).toEqual([false, true]);
+  });
+
+  it('Im Minus kostet ein neuer Trainer nur Abfindung und Mehrgehalt, höchstens bis zur Kreditlinie', () => {
+    const old = base.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === c.id)!, twin = { ...old, id: 'zwilling', contract: null };
+    const w = { ...base, staff: [...base.staff, twin] }, fee = severance(w, old), pay = old.contract!.salary;
+    const list = (balance: number) => coachCandidates(w, { ...clubOf(w, c.id)!, finances: { ...c.finances, balance } }, w.date);
+    const need = fee + Math.max(0, askingSalary(twin) - pay);
+    expect(coachSkill(twin)).toBe(coachSkill(old));
+    const line = creditLine(c);
+    expect(list(need - line + 1000).map((s) => s.id)).toContain('zwilling');
+    expect(list(need - line - 1000).map((s) => s.id)).not.toContain('zwilling');
+  });
+
+  it('Im Minus kostet jeder Monat Vertrauen, auf dem Tilgungspfad nicht (E41)', () => {
+    const conf = (path: number | null) => {
+      const w = put(base, c.id, (x) => ({ ...x, boardConfidence: 60, finances: { ...x.finances, balance: -50_000_000 }, lead: { ...x.lead!, stage: 1, path } }));
+      return clubOf(closeMonth(w, `${base.season}-09`, () => null), c.id)!.boardConfidence;
+    };
+    const off = conf(null);
+    expect(conf(-1e9) - off).toBeGreaterThanOrEqual(CONFIG.DEBT.TRUST_NEGATIVE * 0.5);
+    expect(conf(0)).toBe(off);
   });
 });

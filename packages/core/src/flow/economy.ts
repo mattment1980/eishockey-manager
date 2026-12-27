@@ -23,12 +23,12 @@ import { leadLog } from '../lead/index.ts';
 import { E, PLAN, DEBT, MARKET_VALUE, BACKER, BOOKS, INVEST, AI_MONEY } from '../config/economy.ts';
 import { sampleYouthWork } from '../academy/index.ts';
 import { book, sumDetails } from '../base/index.ts';
-import { creditLine, payrollOf, frameUse, expectedIncome, expectedOtherCosts, roundChance, securePlayoffs } from '../finance/index.ts';
+import { creditLine, seasonOutlook, payrollOf, frameUse, expectedIncome, expectedOtherCosts, roundChance, securePlayoffs } from '../finance/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtK, seasonLabel } from '../base/index.ts';
 import { aiBackerMonth, payRelief } from '../lead/index.ts';
-import { hasPatron } from '../base/index.ts';
+import { hasPatron, revenueOf } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
 import { arenaPerGame, costSplits, fixedMonth, gamedayCost, medicalMonth, refereePerGame, securityCost, socialOf, ticketFee, travelPerGame } from '../finance/index.ts';
 import { mediaOwnIncome, salesPerExtraGame } from '../business/index.ts';
@@ -327,7 +327,9 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     const tol = c.profile === 'development' || c.profile === 'promoted' ? BACKER.TOLERANT : 1;
     // P-09 E41: Abzug für „Minus“ nur unter dem Tilgungspfad (ab Stufe 1); E40d/E45d (Baustein 4): ab Stufe 2 ersetzt der Eintrittsabzug beide Abzüge
     const st = x.lead ? x.lead.stage : null;
-    const trustMinus = st === null || (st >= 1 && !(st >= 2));
+    // E41: Wer seine Schulden nach Plan tilgt, verliert dafür kein Vertrauen (seit B-13 steht er trotzdem in Stufe 1)
+    const onPath = x.finances.balance < 0 && c.lead?.path != null && seasonOutlook(world, c) >= c.lead.path - LEAD.HYSTERESIS * revenueOf(c);
+    const trustMinus = st === null || (st === 1 && !onPath);
     if (x.finances.balance < 0) {
       x = book(x, month, 'interest', Math.round((x.finances.balance * DEBT.INTEREST_YEAR) / 12));
       if (trustMinus) conf -= DEBT.TRUST_NEGATIVE * tol;

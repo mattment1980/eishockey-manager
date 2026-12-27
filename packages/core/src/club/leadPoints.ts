@@ -9,7 +9,7 @@ import { structuralRisk } from '../lead/index.ts';
 
 const DONE = '9999-12-31';
 /** Sportliche Aufträge (Baustein 4): schieben Zeithorizont und Zahlungsbereitschaft */
-export const SPORT_TASKS = new Set(['playoffs', 'survival', 'goalUp', 'homegrown']);
+export const SPORT_TASKS = new Set(['playoffs', 'survival', 'goal', 'goalUp', 'homegrown']);
 export const hasSportTask = (club: Club) => !!club.lead?.task && SPORT_TASKS.has(club.lead.task.id);
 
 /** Leitlinien einer Planung neu setzen (Sommer, Herbst, Winter) */

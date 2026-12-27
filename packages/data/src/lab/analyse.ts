@@ -255,6 +255,8 @@ export const T: Target[] = [
 export const ZUSTAND_DEF = {
   /** Kippen: Ruhe im Verein unter KIPP_BELOW an mindestens KIPP_WEEKS Wochen in Folge (R21) */
   KIPP_BELOW: -40, KIPP_WEEKS: 6,
+  /** schwere Krise ab dieser Schwere (Punkte unter KIPP_BELOW × Wochen; typisch 25 Wochen, tiefster Wert −80) (O-117) */
+  CRISIS_HEAVY: 300,
   /** Zurück: Ruhe über BACK_ABOVE am 1. Spieltag der nächsten Saison (R21); Rauchtest-Maß „binnen RECOVER_WEEKS Wochen“ als Information */
   BACK_ABOVE: -10, RECOVER_WEEKS: 8,
   /** Euphorie: Ruhe über EUPH_ABOVE an mindestens EUPH_WEEKS Wochen in Folge (R23); „hält lange“ ab EUPH_LONG Wochen */
@@ -765,6 +767,26 @@ function kippAgain(runs: Run[], lv: number): [number, number] {
   });
   return [n, again];
 }
+/** Schwere einer Saison: Punkte unter der Krisenschwelle, über alle Spielwochen summiert (10 Punkte darunter über 10 Wochen = 100) */
+const crisisLoad = (weeks: number[]) => weeks.reduce((t, v) => t + Math.max(0, ZK.KIPP_BELOW - v), 0);
+/** Krisen mit Folgesaison, alle Ligen: [Zahl, davon ohne neue oder mit höchstens halb so schwerer Krise, schwere, davon danach wieder schwer] (O-117) */
+function crisisAfter(runs: Run[]): [number, number, number, number] {
+  let n = 0, ok = 0, heavy = 0, again = 0;
+  for (const r of runs) r.data.forEach((s, i) => {
+    const next = r.data[i + 1];
+    if (i < ZK.SKIP_SEASONS || !next) return;
+    const kipp = new Set(next.leagues.flatMap((l) => l.state?.calm.kipp.map(([c]) => c) ?? []));
+    const weeks = new Map(next.leagues.flatMap((l) => Object.entries(l.state?.calm.weeks ?? {})));
+    for (const l of s.leagues) for (const id of new Set(l.state?.calm.kipp.map(([c]) => c) ?? [])) {
+      const w = weeks.get(id);
+      if (!w) continue;
+      const a = crisisLoad(l.state!.calm.weeks?.[id] ?? []), b = crisisLoad(w);
+      n++; if (!kipp.has(id) || b <= a / 2) ok++;
+      if (a >= ZK.CRISIS_HEAVY) { heavy++; if (b >= ZK.CRISIS_HEAVY) again++; }
+    }
+  });
+  return [n, ok, heavy, again];
+}
 /** Anteil der Vereins-Saisons mit Krise bei gut gebauten Vereinen geteilt durch den Anteil bei den anderen, über alle Ligen (E3.61) */
 function wellRisk(runs: Run[]): number {
   const n = [0, 0], k = [0, 0];
@@ -854,6 +876,8 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A12', label: 'Anteil „gut gebaut“ an allen Vereinen', unit: '%', plaus: 'Information; unter ≈ 20 % ist „< 10 % der Kipper“ kaum aussagekräftig (E3.10)', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.calm.well.length), sumS(ls, (s) => s.calm.clubs.length)); } },
     { id: 'A12 (K3.8)', label: 'Gekippte Vereine zum 1. Spieltag der nächsten Saison zurück (Ruhe > −10)', unit: '%', plaus: 'Information; Ziel ersetzt durch „keine neue Krise“ (E3.56)', val: (r, lv) => { const [n, b] = recovery(r, lv); return pct0(b, n); } },
     { id: 'A12 (E3.56)', label: 'Gekippte Vereine ohne neue Krise in der Folgesaison', unit: '%', soll: () => [70, 100], val: (r, lv) => { const [n, k] = kippAgain(r, lv); return pct0(n - k, n); } },
+    { id: 'A12 (O-117)', label: 'Gekippte Vereine, alle Ligen zusammen: danach keine neue oder höchstens halb so schwere Krise', unit: '%', plaus: 'Schwere = Punkte unter −40 × Wochen; S5-L5 und S5-L6 67 %', val: (r) => { const [n, ok] = crisisAfter(r); return pct0(ok, n); } },
+    { id: 'A12 (O-117)', label: 'Schwere Krisen, alle Ligen zusammen: im Jahr danach wieder schwer', unit: '%', plaus: 'schwer ab 300; S5-L5 und S5-L6 38 %', val: (r) => { const [, , n, again] = crisisAfter(r); return pct0(again, n); } },
     { id: 'A12', label: 'Einbrüche unter −40, binnen 8 Wochen über −10 (Rauchtest-Maß)', unit: '%', plaus: 'Information', val: (r, lv) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.calm.recover8), sumS(ls, (s) => s.calm.kippPhases)); } },
     { id: 'A13 (K3.9)', label: 'Euphorie-Phasen je Liga und Saison (14 Teams)', unit: '', soll: () => [1, 999], val: (r, lv) => mean(stLeagues(r, lv).map((l) => l.state.calm.euph.length * perTeams(l))) },
     { id: 'A13 (K3.9)', label: `Euphorie-Phasen mit mindestens ${ZK.EUPH_LONG} Wochen (je Saison gezählt)`, unit: '%', plaus: 'Information; Ziel ersetzt durch 40/60 Spielwochen (Matthias 22.12.2026)', val: (r, lv) => { const xs = stLeagues(r, lv).flatMap((l) => l.state.calm.euph.map(([, n]) => n)); return pct0(xs.filter((n) => n >= ZK.EUPH_LONG).length, xs.length); } },
@@ -900,6 +924,7 @@ export const ZUSTAND_KETTEN: { kette: string; rows: ZRow[] }[] = [
     { id: 'A42', label: 'Vereinswochen mit Vertrauen unter 35 / unter 45 / ab 70', unit: '%', plaus: 'wie oben', val: (r, lv) => (leadSum(r, lv, (x) => x.n) ? ([(x) => x.b35, (x) => x.b45, (x) => x.b70] as ((x: LeadS) => number)[]).map((f) => (100 * leadPer(r, lv, f)).toFixed(0)).join(' / ') : NaN) },
     { id: 'A43', label: 'Vereine mit Vertrauen unter 35 in der letzten Spielwoche (Stellvertreter Ultimatum)', unit: '%', plaus: 'V3 der Gegenprüfung; vor der Saisonbilanz gemessen', val: (r, lv) => { const xs = trustAtEnd(r, lv); return pct0(xs.filter((x) => x < 35).length, xs.length); } },
     { id: 'A44', label: 'Vereine mit Auftrag des Vorstands in der Saison', unit: '%', plaus: 'Information', val: (r, lv) => pct0(leadSum(r, lv, (x) => x.tasks), leadSum(r, lv, (x) => x.clubs)) },
+    { id: 'A44 (O-117)', label: 'Aufträge des Vorstands: erfüllt', unit: '%', plaus: 'vor O-117 21 % (Endwelten S5-L5)', val: (r, lv) => { const xs = r.flatMap((x) => x.data.slice(ZK.SKIP_SEASONS)).flatMap((x) => x.squads?.clubs ?? []).filter((c) => c.lv === lv && c.task !== undefined); return pct0(xs.filter((c) => c.task === 1).length, xs.length); } },
     { id: 'A44', label: 'Wechsel an der Vereinsspitze je Liga und Saison (14 Teams)', unit: '', plaus: 'Information', val: (r, lv) => mean(stLeagues(r, lv).map((l) => (l.state.lead?.resets ?? 0) * perTeams(l))) },
     { id: 'A45', label: 'Trainerwechsel je Liga und Saison: Krise / Saisonziel / Sommer', unit: '', plaus: 'S3-24', val: (r, lv) => (stLeagues(r, lv).some((l) => l.state.measures) ? (['krise', 'ziel', 'sommer'] as const).map((w) => measPer(r, lv, (m) => m.coach.filter((x) => x[2] === w).length).toFixed(1)).join(' / ') : NaN) },
     { id: 'A46', label: 'Freie Cheftrainer am Saisonende (Welt): erste / letzte gezählte Saison', unit: '', plaus: 'S3-25; stabil um 20 wäre erwartet', val: (r, lv) => { const at = (i: number) => mean(r.map((x) => x.data.slice(x.data.length > ZK.SKIP_SEASONS ? ZK.SKIP_SEASONS : 0).at(i)?.leagues.find((l) => l.lv === lv)?.state?.measures?.freeCoaches).filter((x): x is number => typeof x === 'number')); return Number.isNaN(at(0)) ? NaN : `${at(0).toFixed(0)} / ${at(-1).toFixed(0)}`; } },
