@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-27). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-34, K-23, I-74, B-52, A-120, O-126, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-34, K-23, I-74, B-52, A-121, O-126, T-17.
 
 ## Releases
 
@@ -268,6 +268,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-117** Geldplan der KI folgt dem endgültigen Saisonziel auch nach oben (L75 berichtigt) · S · A? ▶ — Entschieden (Matthias 27.12.); im nächsten Sammelbau auf `k22-ki` bauen *(Claude)*
   - **A-118** Prüfregeln Schicht 5/4: Platz gegen Budgetrang im Vergleich mit dem üblichen Platz desselben Budgetrangs in der Liga, Ziel höchstens 1,0 (`ksStyle`, bisher 1,5); Playoff-Überraschungen Ziel 20–35 % für alle drei Ligen (DEL und DEL2 zusammen, 126 Serien, 27 %); neue Info-Zeile ohne Ziel: wie oft das stärkere Team eine Serie verliert · S · A? ▶ — Entschieden (Matthias 27.12.); im nächsten Sammelbau auf `k22-ki` bauen (nur Labor) *(Claude)*
   - **A-119** Prüfregel Etats und Spielergehälter, reichster zu ärmstem Verein: je Staffel statt über beide Staffeln der Liga 3 (`kmBudgetGap`, `kmSalaryGap`), Ziele 3,5 und 4 bleiben; dazu Info-Zeile der Spielergehälter ohne Neulinge · S · A? ▶ — Entschieden (Matthias 27.12.); im nächsten Sammelbau auf `k22-ki` bauen (nur Labor). Liegt Liga 3 nach dem Lauf über 4: sonstige Kosten der ärmsten Vereine ansehen *(Claude)*
+  - **A-120** Prüfregeln ältere rote Werte: Zuspitzen ohne vom Co-Trainer gebremste Wochen messen (`loadPeak`); Personalkosten-Anteil Liga 3 Ziel 45–55 % (`personnel`); Auslastung Liga 1 Ziel 86–94 % (`fill`) · S · A? ▶ — Entschieden (Matthias 27.12.); im nächsten Sammelbau auf `k22-ki` bauen (nur Labor). Auslastung Liga 2/3: Vergleichswerte in Schicht 6 suchen. Euphorie bleibt angenommen (E3.58), Prüfung im Endlauf *(Claude)*
   - **O-124** Vereine planen weiter zu wenig Sponsorenboni ein (0,88 / 0,85 / 0,83), obwohl sie die Zuschauerzahl jetzt lernen (A-105) · S · A? ▶ — Entschieden (Matthias 27.12.): Geldplan folgt dem Ziel auch nach oben (A-117, L75). Quote nach dem nächsten Lauf prüfen *(Claude)*
   - **B-49** Abfindung bei Aufhebung rechnet mit dem durch Gehaltsverzicht gekürzten Gehalt, obwohl sie die Saisons danach abgilt: Erst Verzicht, dann Aufhebung ist zu billig (auch für Manager) · S · B? ▶ — Gebaut auf `k22-ki` (a9719838, 27.12.2026), Tests grün, nicht online. Im Lauf S5-L3 messen, danach Freigabe durch Matthias *(Claude)*
   - **B-50** Catering-Planung zählt Pre-Playoff- und Playdown-Heimspiele beim Ist mit, beim Vergleichswert nicht: Der Lernfaktor wird zu hoch (Testsaison Liga 2: 1,13 statt 1,02, im Mittel 29 T€ zu viel geplant) · S · B? — Matthias entscheidet *(Claude)*
