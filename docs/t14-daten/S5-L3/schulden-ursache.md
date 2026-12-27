@@ -48,3 +48,14 @@ Gestellter Fall: alle 216 KI-Vereine der Endwelten auf −10 % gesetzt, Plan fü
 - Verein des Managers: Ein Mäzen, der jedes Minus ausgleicht, macht Überziehen billiger.
 - Warum Schuldner einen Platz schlechter abschneiden, als ihre Stärke erwarten lässt.
 - Ob die Verschlechterung S5-L2 → S5-L3 zum Teil Zufall ist: wenige Vereine, die Spannen überlappen.
+
+# Nachtrag 27.12.2026: Ist es sportlich ein Problem?
+
+**Stand der Entscheidungen:** Das große Paket M + R + G ist nicht mehr empfohlen. Entschieden ist L81 (Staff passt sich dem Budget an, A-116). Offen: Mäzen und B-51.
+
+- **Liga 1 und 2 erholen sich:** 7 von 10 Vereinen sind drei Jahre nach dem ersten tiefen Minus wieder heraus (S5-L2: 10 von 12), in Liga 3 nur 7 von 16 (14 von 29).
+- **Abstürze** (Liga 3, im Minus, Stärke mehr als 0,8 unter dem Ligaschnitt): 10 Vereine in 4 Welten, S5-L2 6 in 8.
+- **Absteiger mit teurem Staff** (ab 15 % vom Umsatz) enden zu 25 % tief im Minus, die übrigen zu 3 % (S5-L2: 12 % und 1 %).
+- **L81 im gestellten Fall** (56 Zweitligisten auf dem Papier abgestiegen, Konto 0): greift bei 79 %; Staff 352 → 208 T€, Spielerbudget 897 → 1.051 T€, Planstärke 8,85 → 9,11. Ohne Abstieg greift L81 in Liga 3 / 2 / 1 bei 28 / 16 / 5 %.
+- **Kleine Vereine ohne Abstieg** (geplante Einnahmen unter 1,75 Mio.): 76 von 93 nie im Minus, 15 höchstens leicht, 2 tief (S5-L2: 134 / 33 / 8 von 175). Ihr Einnahmeplan trifft (Abweichung −0,1 bis +0,2 % vom Umsatz). Sie bauen geplant ihr Startpolster ab; bei einem Konto von 0 bis 2 % erwirtschaften sie wieder +2,0 %.
+- **Transfersperre (O-125):** Seit A-99/A-100 füllen nur Jugendspieler die Lücken, auch bei gesperrten Vereinen. Startet ein Drittligist unter der Kreditlinie, bekommt er im Schnitt 6,5 Jugendspieler und liegt 0,72 unter dem Ligaschnitt (S5-L2 mit Zuteilung vom Markt: 0,07). Das verschärft Abstürze, löst sie aber nicht aus.
