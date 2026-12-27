@@ -31,5 +31,5 @@ A-114, A-118, A-119, A-120: ändern nur `data/lab/`. Neu berechnet auf den vorha
 - Verein des Managers mit Mäzen: im Labor spielt kein Mensch; Prüfung durch Tests und im Browser.
 - Einzelwirkung der vier Pakete: ein gemeinsamer Lauf trennt sie nicht.
 
-## Offen (Matthias)
-Auszahlung des Ausgleichs auf einmal am 1. August oder in zwölf Monatsraten wie der Zuschuss (`flow/economy.ts`, `grant / 12`).
+## Entschieden (Matthias 27.12.2026)
+Der Ausgleich kommt auf einmal am 1. August, nicht in Raten.
