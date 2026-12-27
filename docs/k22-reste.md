@@ -7,7 +7,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 **Regel (Matthias 27.12.2026):** Hinein kommt nur, was K-22 selbst verursacht oder die Freigabe verhindert. Alles Übrige geht nach Schicht 5 oder in ein eigenes Paket. Ziel: K-22 sauber abschließen.
 
-## 1 Entschieden, noch zu bauen
+## 1 Gebaut auf `k22-ki`, wartet auf den gemeinsamen Lauf
 
 | Kennung | Was |
 |---|---|
@@ -24,7 +24,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 Aus dem Testbericht ist alles entschieden (Matthias 27.12.2026). Spielwirkung haben nur A-124 und A-125; A-126 bis A-129 ändern nur die Messung. O-128 geht nach Schicht 5 und hält K-22 nicht auf.
 
-**Nächster Schritt (Bau-Chat):** A-124 bis A-129 bauen, dann ein gemeinsamer Lauf; vorher Matthias fragen.
+**Nächster Schritt (Bau-Chat):** gemeinsamer Lauf S5-L6; vorher Matthias fragen.
 
 ## 3 Mit S5-L5 geprüft
 
