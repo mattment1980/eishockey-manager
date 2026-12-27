@@ -104,6 +104,11 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L73 | **Jugendspieler im ersten Vertragsjahr ersetzen** (Matthias): Holt ein Verein einen stärkeren Vereinslosen derselben Gruppe, darf ein Jugendspieler ohne Abfindung gehen, je Neuzugang einer; für alle Vereine gleich. Er verlässt das Spiel, außer ab Stärke 8,5 oder mit fünf Sternen Potenzial. Die KI ersetzt nur Lückenfüller, nicht bewusst übernommene Talente; deren Plätze bleiben bis zum Wechselschluss offen. **Einkauf nach Restgeld** erst ab 1. Juli: Der Platzplan wird schrittweise schwächer, bis er bezahlbar ist; früher kaufte die KI zu teuer. Sparende und gesperrte Vereine legen nur für die Mindestbesetzung Geld zurück | 26.12.2026 |
 | L74 | **Vereinslose gehen früher** (Matthias, ergänzt L4): am Preisboden ab September oder Oktober statt November bis Januar | 26.12.2026 |
 | L75 | **Geldplan folgt dem endgültigen Saisonziel** (Matthias, ergänzt L34): Senkt der Vorstand Ende August das Ziel, rechnet die KI mit dem neuen Ziel; Playoff-Geld und Boni, die sie nicht mehr erwartet, gibt sie nicht aus. Gebundenes bleibt. Höhere Ziele ändern nichts | 26.12.2026 |
+| L76 | **Vereinstreue** (Matthias): Die KI gibt öfter zwei Jahre Vertrag, auch vorsichtige Vereine zur Hälfte; 31- bis 33-Jährige je nach Absicherung, ab 34 ein Jahr. Eingespielte Reihen zählen im Gebot für eigene Feldspieler | 27.12.2026 |
+| L77 | **Vorsicht bei Fremden** (Matthias): Wer aus Hunderten die scheinbar Besten wählt, greift vor allem zu Überschätzten. Die KI zieht deshalb einen Teil des größten Irrtums ab, den ihre Scouts machen können: risikofreudig 20 %, normal 37 %, vorsichtig 50 %. Bessere Scouts, weniger Abzug. Eigene Spieler sieht sie genau | 27.12.2026 |
+| L78 | **Verfallene Vorverträge** (Matthias, ergänzt L28): Gilt ein Vorvertrag nach dem Abstieg nicht mehr, endet er mit der Saisonbilanz, nicht erst am 1. August. Der Spieler ist sofort auf dem Markt, auch für den Absteiger | 27.12.2026 |
+| L79 | **Zuschauerzahl aus der Vorsaison** (Matthias, ergänzt L67, L71): Vereine lernen die Zahl der Zuschauer selbst, nicht nur den Erlös; danach planen sie Zuschauerbonus, Ordner und Personal | 27.12.2026 |
+| L80 | **Logen in der Betreiberhalle** (Matthias): Der Betreiber behält die Hälfte der Miete | 27.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 

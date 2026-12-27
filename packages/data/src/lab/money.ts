@@ -205,8 +205,13 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   const rich = later.flatMap((x) => richAndMiddle(x).rich);
   const planGap = rows.filter((r) => r.planEnd !== null).map((r) => (100 * (r.end - r.planEnd!)) / Math.max(1, r.revenue));
   const ratio = (x: MoneyRow[], f: (r: MoneyRow) => number) => Math.max(...x.map(f)) / Math.max(1, Math.min(...x.map(f)));
-  // Trend der Spreizung: letzte Saison gegen Saison 3, je Welt
-  const trend = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => { const a = r.data[2] && rowsOf(r.data[2], lv), b = r.data.length > 3 ? rowsOf(r.data.at(-1)!, lv) : []; return a?.length && b.length ? [100 * (ratio(b, f) / ratio(a, f) - 1)] : []; }));
+  // Trend der Spreizung je Welt: Mittel der letzten drei Saisons gegen Saison 2 bis 4. Ohne Neulinge, sonst misst er vor allem, wie arm der jeweilige Aufsteiger ist (A-104)
+  const settled = (r: Run, i: number) => { const was = new Set(rowsOf(r.data[i - 1], lv).map((m) => m.id)); return rowsOf(r.data[i], lv).filter((m) => was.has(m.id)); };
+  const trend = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => {
+    if (r.data.length < 7) return [];
+    const spread = (at: number[]) => mean(at.map((i) => settled(r, i)).filter((x) => x.length > 1).map((x) => ratio(x, f))), n = r.data.length, ch = 100 * (spread([n - 3, n - 2, n - 1]) / spread([1, 2, 3]) - 1);
+    return Number.isFinite(ch) ? [ch] : [];
+  }));
   // gemeinsames Wachstum (Entscheidung 2): Summe der Liga, letzte Saison gegen Saison 3, je Welt
   const grown = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => { const a = growth(r, lv, f), x = a[2], y = a.at(-1); return a.length > 3 && x && y ? [100 * (y / x - 1)] : []; }));
   // Konto der vier Reichsten (K35 d): letzte Saison gegen fünf Saisons davor, frühestens Saison 3

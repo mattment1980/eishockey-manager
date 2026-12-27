@@ -13,7 +13,7 @@ import { seasonOutlook } from '../finance/index.ts';
 import { payFactorOf } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import { fmtK } from '../base/index.ts';
-import { contractCost, group } from '../base/index.ts';
+import { contractCost, group, waiverEnded } from '../base/index.ts';
 import { marketNews, refreshLineup } from '../market/index.ts';
 import { probe } from '../base/index.ts';
 import { payrollOf } from '../finance/index.ts';
@@ -27,10 +27,17 @@ export function monthsLeft(world: World, p: Player): number {
   return Math.max(0, end - (y * 12 + m) + 1);
 }
 
-/** Abfindung bei Auflösung: Anteil der Restkosten (Gehalt + Nebenleistungen) */
+/** Restkosten eines Vertrags (Gehalt und Nebenleistungen): diese Saison zum heutigen Gehalt, danach ohne Gehaltsverzicht, denn der endet mit der Saison (B-49) */
+export function restCost(world: World, p: Player): number {
+  if (!p.contract) return 0;
+  const months = monthsLeft(world, p), later = Math.min(months, 12 * Math.max(0, p.contract.untilSeason - world.season));
+  return (contractCost(p.contract) * (months - later) + contractCost(waiverEnded(p.contract)) * later) / 12;
+}
+
+/** Abfindung bei Auflösung: Anteil der Restkosten */
 export function releaseFee(world: World, p: Player): number {
   if (!p.contract) return 0;
-  return Math.round((contractCost(p.contract) / 12) * monthsLeft(world, p) * AI_MONEY.RELEASE_FEE / 1000) * 1000;
+  return Math.round(restCost(world, p) * AI_MONEY.RELEASE_FEE / 1000) * 1000;
 }
 
 /** Vertrag auflösen: Abfindung buchen, Spieler wird vereinslos, Aufstellung nachziehen */
@@ -68,7 +75,7 @@ export function aiCostCuts(world: World): World {
       // schlechtestes Preis-Leistungs-Verhältnis zuerst; nur wer über der Mindestbesetzung liegt und Ersparnis bringt
       const pick = roster
         .filter((p) => count(group(p.position)) > AI_MONEY.CUT_KEEP[group(p.position)] && !p.nextContract)
-        .map((p) => ({ p, saving: (contractCost(p.contract!) / 12) * monthsLeft(w, p) - releaseFee(w, p), value: overall(p) - p.contract!.salary / (AI_MONEY.VALUE_EURO * pf) }))
+        .map((p) => ({ p, saving: restCost(w, p) - releaseFee(w, p), value: overall(p) - p.contract!.salary / (AI_MONEY.VALUE_EURO * pf) }))
         .filter((x) => x.saving > 0)
         .sort((a, b) => a.value - b.value)[0];
       if (!pick) break;

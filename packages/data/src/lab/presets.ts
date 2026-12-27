@@ -38,6 +38,7 @@ export const VARIANTEN: Record<string, Variante> = {
       'DECISION.LATEST': '12-31' },
     fest: [
       'Klauseln wirken, sobald Auf- oder Abstieg feststeht, auch auf Vorverträge (L28, L58); vorher erst am 1. August',
+      'Verfallene Vorverträge enden mit der Saisonbilanz (L78), Logenmiete in Betreiberhallen halbiert (L80)',
       'neu gemischte Spielstile der KI (O-114)',
       'nach einem Gehaltsverzicht gilt in Planung und Abfindung das volle Gehalt (B-48, B-49)',
       'Abstiegsgefahr gilt auch nach der Hauptrunde bis zur Entscheidung (L29, B-44)',

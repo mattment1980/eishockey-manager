@@ -122,7 +122,7 @@ export function beginSeasonFinances(world: World): World {
     const rank = best!.get(c.id) ?? 99;
     const goal: Club['seasonGoal'] = boardGoal(c0, rank);
     // K-13 1f: Vergleichswert der neuen Saison sammelt sich je Heimspiel (bookFixture)
-    c = { ...c, stadium: { ...c.stadium, planDemand: 0, planCateringDemand: 0, planGames: 0, sportDemand: 0, demandSum: map(() => 0) } };
+    c = { ...c, stadium: { ...c.stadium, planDemand: 0, planCateringDemand: 0, planFansDemand: 0, planGames: 0, sportDemand: 0, demandSum: map(() => 0) } };
     // K-13 1f: geplant wird zu den Startpreisen (gleiche Grundlage wie der Lernfaktor)
     const cp = withStartPrices(world, c);
     const inc = expectedIncome(world, cp, goal);
@@ -239,7 +239,7 @@ export function bookFixture(world: World, fixture: Fixture, fc: GameForecast | n
         if (post) x = book(x, month, 'sales', -salesPerExtraGame(c));
         x = book(x, month, 'fees', -ticketFee(s.report.tickets));
         x = book(x, month, 'license', -refereePerGame(w, c.id), 'referee');
-        const stadium = post ? x.stadium : { ...x.stadium, planDemand: (x.stadium.planDemand ?? 0) + raw, planCateringDemand: (x.stadium.planCateringDemand ?? 0) + rawCat,
+        const stadium = post ? x.stadium : { ...x.stadium, planDemand: (x.stadium.planDemand ?? 0) + raw, planCateringDemand: (x.stadium.planCateringDemand ?? 0) + rawCat, planFansDemand: x.stadium.planFansDemand + plan!.rawFans,
           planGames: x.stadium.planGames + 1, demandSum: map((s) => x.stadium.demandSum[s] + fc.demand[s] / Math.max(1, plan!.rawWant[s])),
           sportDemand: x.stadium.sportDemand + fc.factors.reduce((t, y) => t + (y.key === 'table' || y.key === 'form' ? y.pct : 0), 0) };
         return { ...x, stadium, finances: { ...x.finances, attendance: [...x.finances.attendance, fc.total] } };

@@ -36,11 +36,11 @@ export function rankGaps(s: Season, lv: number): { row: SquadRow; gap: number }[
   return out;
 }
 
-/** Ausbau und Kürzung des Nachwuchses beim selben Verein binnen zwei Jahren, in beiden Richtungen: Zahl der Fälle (K42 a) */
+/** Ausbau und Kürzung des Nachwuchses beim selben Verein binnen zwei Jahren, in beiden Richtungen: Zahl der Fälle (K42 a). Beide Jahre nach dem Maßstab derselben Liga, sonst zählt ein Abstieg als Ausbau (A-111) */
 export function youthFlips(r: Run, lv: number): number {
   let n = 0;
   r.data.forEach((s, i) => { if (i) for (const c of squadRows(s, lv)) {
-    const at = (k: number) => r.data[k]?.squads?.clubs.find((x) => x.id === c.id), up = (k: number) => { const a = at(k - 1)?.academy, b = at(k)?.academy; return a != null && b != null && b > a + 0.02; }, cut = (k: number) => (at(k)?.youthCut ?? 0) > 0;
+    const at = (k: number) => r.data[k]?.squads?.clubs.find((x) => x.id === c.id), on = (x: SquadRow | undefined, by: number) => x?.academyLv?.[by - 1] ?? x?.academy, up = (k: number) => { const by = at(k)?.lv ?? 0, a = on(at(k - 1), by), b = on(at(k), by); return a != null && b != null && b > a + 0.02; }, cut = (k: number) => (at(k)?.youthCut ?? 0) > 0;
     if ((cut(i) && (up(i - 1) || up(i))) || (up(i) && (cut(i - 1) || cut(i - 2)))) n++;
   } });
   return n;
@@ -91,14 +91,15 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   const windows = runs.flatMap((r) => { const cs = counted(r); return Array.from({ length: Math.max(0, cs.length - 9) }, (_, i) => new Set(cs.slice(i, i + 10).flatMap((s) => s.leagues.find((l) => l.lv === lv)?.champions ?? [])).size); });
   // A6: Steigung je Welt und Saison, sonst mischt das Wachstum der Budgets mit
   const slopes = seasons.map((s) => slope(squadRows(s, lv).filter((r) => r.strength !== null && r.sep && r.sep.players > 0).map((r) => [Math.log(r.sep!.players), r.strength!]))).filter(Number.isFinite);
-  const strong = lateDeals.filter((d) => d.q >= 12), squads = has('squad'), sep = has('sep'), promised = rows.filter((r) => r.final !== null && r.announced !== null), trust = has('trust'), planned = deals.filter((d) => d.over !== null);
+  const pointSlopes = seasons.map((s) => { const ppg = new Map(s.clubs.map((c) => [c.id, (c as { ppg?: number }).ppg])); return slope(squadRows(s, lv).flatMap((r): [number, number][] => { const y = ppg.get(r.id); return y !== undefined && r.sep && r.sep.players > 0 ? [[Math.log(r.sep.players), y]] : []; })); }).filter(Number.isFinite);
+  const strong = lateDeals.filter((d) => d.q >= 12), fresh = strong.filter((d) => !d.ext), kept = strong.filter((d) => d.ext), squads = has('squad'), sep = has('sep'), promised = rows.filter((r) => r.final !== null && r.announced !== null), trust = has('trust'), planned = deals.filter((d) => d.over !== null);
   const signed = deals.filter((d) => !d.auto), ambitious = sep.filter((r) => r.sep.goal >= 3);
   /** Zuteilungen an Absteiger: Verein und Saison, für die der Vertrag gilt */
   const downAuto = seasons.flatMap((s) => { const ids = new Set(squadRows(s, lv).filter((r) => r.prev && r.prev < lv).map((r) => r.id)); return s.squads!.deals.filter((d) => d.auto && ids.has(d.club)); }).length;
   const seen = deals.filter((d) => d.seen !== null), swaps = sum(rows, (r) => r.release.n), wanted = sum(rows, (r) => Math.max(r.release.n, r.may?.swaps ?? 0)), core = has('core'), rich = late.flatMap((s) => richSquads(s, lv)).filter((r) => r.sep);
   const v: Record<string, number> = {
     ksRoster: mean(squads.map((r) => r.squad.n)), ksReplace: pct(left.ersetzt ?? 0, gone), ksNew: mean(squads.map((r) => r.squad.newcomers)),
-    ksBuys: mean(slopes) * Math.log(1.15),
+    ksBuys: mean(slopes) * Math.log(1.15), ksPoints: 52 * mean(pointSlopes) * Math.log(1.15),
     ...Object.fromEntries(Object.keys(PRICE_ROWS).flatMap((g) => [9, 11, 13].map((q) => [`ksPrice${q}${g}`, price(q, g)]))),
     ksRatio: quantile(deals.map((d) => d.ratio), 0.5), ksFloor: share(deals, (d) => d.ratio <= 0.8), ksDeal: mean(lateDeals.map((d) => d.ratio)),
     ksSlots: pct(sum(sep, (r) => Math.min(25, r.sep.slots)), 25 * sep.length), ksCore: pct(sum(core, (r) => r.core[0]), sum(core, (r) => r.core[1])),
@@ -115,14 +116,14 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksRequests: pct(sum(joined, (x) => x.c.requests), sum(joined, (x) => x.m.revenue)),
     ksMoveDown: move(down), ksMoveUp: move(up),
     ksDynasty: sum(rows, (r) => r.dynasty) / seasons.length, ksChamps: mean(windows),
-    ksBidders: share(strong, (d) => d.n >= 2), ksRest: pct(sum(sep, (r) => Math.max(0, r.sep.rest)), sum(sep, (r) => r.sep.players)), ksShort: share(sep, (r) => r.sep.rest < 0),
+    ksBidders: share(fresh, (d) => d.all >= 2), ksBiddersExt: share(kept, (d) => d.all >= 2), ksRest: pct(sum(sep, (r) => Math.max(0, r.sep.rest)), sum(sep, (r) => r.sep.players)), ksShort: share(sep, (r) => r.sep.rest < 0),
     ksFlip: sum(runs, (r) => youthFlips(r, lv)) / Math.max(1, sum(runs, (r) => r.data.length - 1)),
     ksSuccess: mean(ambitious.map((r) => r.success)), ksMoved: movedShare(rich), ksSeen: mean(seen.map((d) => d.seen!)),
   };
   const n: Record<string, number> = {
     ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksWeak: rows.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
     ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
-    ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: strong.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
+    ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: fresh.length, ksBiddersExt: kept.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
   };
   return { v, n };
 }
@@ -204,7 +205,7 @@ export function squadWorldRows(runs: Run[]): Out[] {
   // K51: Wer ohne Angebot geht, senkt den Basispreis (L5), steht aber in keinem Abschluss
   const none = sum(seasons, (s) => sum(Object.values(s.market?.gone ?? {}), (x) => x));
   free('Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison', '', none / seasons.length, 'K51', none);
-  band('Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3', '×', goalieEdge(runs), 0, 1.5, 'A21, E8; nicht das bezahlte Gehalt');
+  band('Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3', '×', goalieEdge(runs), 0, 2, 'A21, A-110; nicht das bezahlte Gehalt');
   band('Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung', '×', groupDrift(runs), 1, 1.5, 'A18 c', { worlds: runs.map((r) => groupDrift([r])) });
   // feste Regeln
   const promised = rows.filter((r) => r.may && r.announced && r.may.announcedNeed !== null), placed = auto.filter((d) => d.over !== null), long = deals.filter((d) => d.long !== null), swapped = rows.filter((r) => r.release.n > 0 || (r.tooMany ?? 0) > 0);

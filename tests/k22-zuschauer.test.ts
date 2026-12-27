@@ -8,7 +8,7 @@ const w: World = startWorld(2026), c = w.clubs.find((x) => x.matchplan)!;
 const stadium = (x: Partial<Club['stadium']>, y: Club = c): Club => ({ ...y, stadium: { ...y.stadium, ...x } });
 /** Verein nach einer Saison mit zwei Heimspielen, in denen der Erfolg im Schnitt `last` Zuschauer brachte; Einnahmen genau wie gerechnet */
 const played = (last: number) => {
-  const g = { playoffs: false, catering: 0 } as Club['stadium']['games'][number];
+  const g = { playoffs: false, catering: 0, attendance: { standing: 0, seated: 0, business: 0 } } as Club['stadium']['games'][number];
   return { ...stadium({ games: [g, g], planGames: 2, sportDemand: 2 * last, planDemand: 50_000 }), finances: { ...c.finances, ledger: [{ month: '2026-09', items: { tickets: 50_000 } }] as unknown as Club['finances']['ledger'] } };
 };
 const sport = (last: number, expected?: number) => learnPlanUplift(played(last), expected).stadium.planSport;
@@ -48,7 +48,34 @@ describe('Volle Halle als Grenze', () => {
   });
 });
 
+describe('Zuschauerzahl aus der Vorsaison (A-105)', () => {
+  // große Halle: jede Nachfrage passt hinein
+  const big = { ...c, arena: { ...c.arena, capacity: 60_000, seats: { standing: 30_000, seated: 28_000, business: 2_000 } } };
+  it('lernt tatsächliche ÷ gerechnete Zuschauer; der Ticketerlös spielt dafür keine Rolle', () => {
+    const x = played(0), g = { playoffs: false, catering: 0, attendance: { standing: 1000, seated: 1800, business: 200 } } as Club['stadium']['games'][number], post = { ...g, playoffs: true, attendance: { standing: 9000, seated: 0, business: 0 } };
+    // zwei Heimspiele mit je 3.000 gegen 5.000 gerechnete; ein Playoff-Spiel zählt nicht
+    const y = learnPlanUplift({ ...x, stadium: { ...x.stadium, games: [g, g, post], planFansDemand: 5_000 } });
+    expect(y.stadium.planFans).toBe(1.2);
+    expect(y.stadium.planUplift).toBe(1);
+  });
+  it('wirkt auf die erwartete Zuschauerzahl, nicht auf Erlöse und Vergleichswert, höchstens bis die Halle voll ist', () => {
+    const a = expectedHomeGame(w, big), b = expectedHomeGame(w, stadium({ planFans: 1.1 }, big));
+    expect(b.fans / a.fans).toBeCloseTo(1.1, 5);
+    expect([b.tickets, b.cateringIncome, b.rawFans]).toEqual([a.tickets, a.cateringIncome, a.rawFans]);
+    const full = { ...c, arena: { ...c.arena, capacity: 1000, seats: { standing: 500, seated: 450, business: 50 } } };
+    expect(expectedHomeGame(w, stadium({ planFans: 1.3 }, full)).fans).toBe(1000);
+  });
+});
+
 describe('Gespielte Saison', () => {
+  it('Zuschauer: Prognose der Vorsaison mit dem gelernten Faktor trifft den Schnitt', () => {
+    const all = aiSeason().clubs.filter((x) => x.matchplan && x.stadium.planFansDemand > 0);
+    expect(all.length).toBeGreaterThan(10);
+    for (const x of all) {
+      const g = x.stadium.games.filter((y) => !y.playoffs).slice(0, x.stadium.planGames), came = g.reduce((t, y) => t + y.attendance.standing + y.attendance.seated + y.attendance.business, 0) / g.length;
+      expect((x.stadium.planFansDemand / g.length) * learnPlanUplift(x).stadium.planFans / came, x.id).toBeCloseTo(1, 2);
+    }
+  });
   const s = aiSeason();
   it('Preise: der Verein lernt aus der Nachfrage, auch aus denen, die keine Karte mehr bekamen', () => {
     const all = s.clubs.filter((x) => x.matchplan && x.stadium.games.some((g) => !g.playoffs));

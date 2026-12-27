@@ -3,7 +3,7 @@ import { comp } from './helpers.ts';
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { submitOffer, addDays, advanceDay, successChance, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, monthsLeft, contractCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
+import { submitOffer, addDays, advanceDay, successChance, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, restCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60, startWorld } from './fixtures.ts';
 
@@ -203,7 +203,7 @@ describe('Vertragsauflösung (S-17)', () => {
     const club = w.clubs.find((c) => c.controller.type === 'ai' && c.matchplan)!;
     const p = w.players.find((x) => x.contract?.clubId === club.id && !x.nextContract)!;
     const fee = releaseFee(w, p);
-    expect(fee).toBeCloseTo((contractCost(p.contract!) / 12) * monthsLeft(w, p) * AI_MONEY.RELEASE_FEE, -4);
+    expect(fee).toBeCloseTo(restCost(w, p) * AI_MONEY.RELEASE_FEE, -4);
     const r = releasePlayer(w, club.id, p.id);
     expect(r.players.find((x) => x.id === p.id)!.contract).toBeNull();
     expect(r.clubs.find((c) => c.id === club.id)!.finances.balance).toBe(club.finances.balance - fee);

@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 27.12.2026 **K-22: Sammelbau 2 nach S5-L2** (A-103 bis A-113, L76–L80, Matthias, Zweig `k22-ki`, Spieländerung, nicht online):
+  - A-112 Vereinstreue (`LOYAL`): öfter Zweijahresverträge (31- bis 33-Jährige nach Absicherung), eingespielte Reihen zählen im Gebot (`club/settled.ts`), die KI zieht bei fremden Spielern einen Teil des möglichen Irrtums ihrer Scouts ab, je nach Risikofreude 20 / 37 / 50 % (`aiPerceived`). Vorher überschätzte sie Umworbene um rund 0,4 Stärke und bot nur zu 1 bis 6 % für eigene Spieler
+  - A-113 Verfallene Vorverträge enden zur Saisonbilanz statt am 1. August (`market/voided.ts`); der Manager bekommt eine Meldung mit Fenster (`market.decision`)
+  - A-105 Vereine lernen die Zuschauerzahl aus der Vorsaison (`planFans`): Grundlage für Zuschauerbonus der Sponsoren, Ordner und Personal; vorher aus dem Ticketerlös abgeleitet und 5 bis 6 Punkte zu niedrig
+  - A-103 `OPERATOR.LOGE_SHARE` 0 → 0,5: In der Betreiberhalle behält der Betreiber die halbe Logenmiete
+  - B-49 Rest: Auflösungen in der Saison rechnen ab der nächsten Saison mit dem vollen Gehalt (`restCost`)
+  - Labor: Trend der Schere ohne Neulinge über je drei Saisons (A-104), Gerüst ab 70 % (A-106), Budget in Punkten statt Stärke, mindestens 3 (A-107), Ersatz in der Saison und reichster Verein ohne Ziel (A-108, A-104), Bieter mit Ausgestiegenen, Neuzugänge und Verlängerungen getrennt (A-109), Torhütervorteil bis 2,0 (A-110), Nachwuchs nach gleichem Ligamaßstab (A-111)
 - 26.12.2026 **K-22: Sammelbau nach S5-L2** (A-98 bis A-102, L72–L75, Matthias, Zweig `k22-ki`, Spieländerung, nicht online, noch nicht gemeinsam simuliert):
   - A-98 `BASE_PRICE.LEAVE_MONTHS` [11, 12, 1] → [9, 10]: Vereinslose am Preisboden gehen im Herbst (Probe: Dezember fast keiner mehr ohne Verein)
   - A-99 Jugendspieler, die am 1. August Lücken füllen, sind so stark wie die U20 der eigenen Akademie, je Rang schwächer (`YOUTH_FILL`, vorher fest 78 ± 5); gilt auch beim Manager

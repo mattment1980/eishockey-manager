@@ -141,7 +141,7 @@ describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
   // Startwelt, Saison für gespielt erklärt (Ergebnisse aus der gespielten Testwelt), je Liga ein Meister und ein Absteiger
   let w: World, moves: ReturnType<typeof leagueMoves>, season: number;
   /** Stand mit dem Maiplan und am 1. August */
-  let may: World | null = null, august: World | null = null;
+  let may: World | null = null, august: World | null = null, voided: string[] = [];
   beforeAll(() => {
     const results = aiSeason().competitions[0].fixtures.filter((f) => f.result).map((f) => f.result);
     const o = startWorld(2026);
@@ -152,6 +152,10 @@ describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
       return { ...c, fixtures, finished: true, champion: own[0], ...(level > 1 ? { promoted: own[0] } : {}), ...(level < 3 ? { down: [own[own.length - 1]] } : {}) };
     }) };
     moves = leagueMoves(w);
+    // sechs Spieler anderer Vereine haben beim Absteiger der ersten Liga nur für diese Liga unterschrieben
+    const down = moves.find((m) => m.kind === 'down' && levelOfClub(o, m.clubId) === 1)!.clubId;
+    voided = w.players.filter((p) => p.contract && !p.youth && !moves.some((m) => m.clubId === p.contract!.clubId) && levelOfClub(o, p.contract.clubId) === 1).slice(0, 6).map((p) => p.id);
+    w = { ...w, players: w.players.map((p) => (voided.includes(p.id) ? { ...p, contract: { ...p.contract!, untilSeason: season }, nextContract: { ...p.contract!, clubId: down, fromSeason: season + 1, untilSeason: season + 1, clauses: { ...p.contract!.clauses, league: 1, relegation: false } } } : p)) };
     for (let i = 0; i < 200 && offseasonPhase(w) !== null; i++) {
       w = offseasonDay(w);
       if (!may && w.clubs.some((c) => c.plan?.phase === 2 && c.plan.season === season + 1)) may = w;
@@ -176,6 +180,11 @@ describe('K-22 ganzer Sommer mit Auf- und Abstieg über drei Ligen', () => {
     const safe = (x: World, id: string) => x.clubs.find((c) => c.id === id)!.plan!.money.safe;
     const ratio = moves.map((m) => safe(may!, m.clubId) / safe(august!, m.clubId));
     for (const [i, r] of ratio.entries()) { expect(r, moves[i].clubId).toBeGreaterThan(0.9); expect(r, moves[i].clubId).toBeLessThan(1.1); }
+  });
+  it('verfallene Vorverträge sind mit dem Maiplan gelöst, die Spieler sind auf dem Markt (A-113)', () => {
+    expect(voided).toHaveLength(6);
+    expect(may!.players.filter((p) => p.nextContract && !nextSeasonContract(may!, p))).toEqual([]);
+    expect(may!.players.filter((p) => voided.includes(p.id) && p.nextContract?.clauses.league === 1 && moves.some((m) => m.kind === 'down' && m.clubId === p.nextContract!.clubId))).toEqual([]);
   });
   it('Absteiger behalten, wen sie nach dem Abstieg verpflichtet haben, auch mit Abstiegsklausel (L58)', () => {
     const kept = w.players.filter((p) => p.contract?.moveKnown === season && moves.some((m) => m.kind === 'down' && m.clubId === p.contract!.clubId));

@@ -154,6 +154,10 @@ describe('Messfühler Markt, Kader, Verein', () => {
     const runs = [{ data }] as unknown as Parameters<typeof LAB.squadValues>[0];
     const v = LAB.squadValues(runs, 1);
     expect(v.ksBidders).toBeCloseTo(75, 5);
+    expect(v.ksBiddersExt).toBeNaN();
+    // A-109: Neuzugänge und Verlängerungen getrennt, Ausgestiegene zählen mit: 1 von 2 Neuzugängen, 1 von 1 Verlängerung
+    const mixed = LAB.squadValues([{ data: data.map((s) => ({ ...s, squads: { ...s.squads, deals: [deal(1, 1), { ...deal(1, 1), all: 2 }, { ...deal(1, 1), all: 3, ext: 1 as const }] } })) }] as unknown as Parameters<typeof LAB.squadValues>[0], 1);
+    expect([mixed.ksBidders, mixed.ksBiddersExt]).toEqual([50, 100]);
     expect(v.ksFloor).toBeCloseTo(25, 5);
     expect(v.ksDeal).toBeCloseTo(1, 5);
     expect(v.ksRoster).toBeGreaterThan(20);
@@ -415,8 +419,29 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(world(runs, 'Abgänge ohne Angebot').slice(4, 7)).toEqual([6, 'ohne Ziel', 'Info']);
   });
 
+  it('A-111: Ein Abstieg ist kein Ausbau – beide Jahre nach dem Maßstab der heutigen Liga', () => {
+    // dieselbe Akademie: Grad 0,24 in Liga 1, 0,60 in Liga 2; im ersten Jahr Liga 1, danach Liga 2 mit einer Kürzung
+    const runs = (deg: number[][]) => runsOf(3, { edit: (r, i) => (r.id === A ? { ...r, lv: i ? 2 : 1, academy: deg[i][i ? 1 : 0], academyLv: deg[i], youthCut: i === 2 ? 1 : 0 } : { ...r, academyLv: undefined, academy: 0.5, youthCut: 0 }) });
+    expect(LAB.youthFlips(runs([[0.24, 0.6, 1], [0.24, 0.6, 1], [0.2, 0.5, 0.9]]), 2)).toBe(0);
+    // wirklich gebaut im Jahr des Wechsels
+    expect(LAB.youthFlips(runs([[0.24, 0.6, 1], [0.3, 0.7, 1], [0.2, 0.5, 0.9]]), 2)).toBe(1);
+  });
+
+  it('A-107: 15 % mehr Budget in Punkten auf 52 Spiele', () => {
+    // Punkte je Spiel steigen um 1 je Verdopplung des Budgets → 52 × log2(1,15) = 10,48
+    const r = runsOf(3, { edit: (x, _i, k) => ({ ...x, sep: { ...x.sep!, players: 1000 * 2 ** (k / 14) } }), extra: () => ({ clubs: first.clubs.map((x, k) => ({ id: x.id, place: 1, ppg: 0.5 + k / 14 })) }) });
+    expect(LAB.squadValues([r], 1).ksPoints).toBeCloseTo(10.48, 2);
+  });
+
+  it('A-104: Trend der Schere über je drei Saisons, Neulinge zählen nicht', () => {
+    // Reichster zu Ärmstem 2 in Saison 2–4, 3 in den letzten drei: +50 %. Ein bettelarmer Neuling, jedes Jahr ein anderer, ändert nichts
+    const rows = (i: number) => [money('a', { budget: i < 4 ? 200 : 300 }), money('b', { budget: 100 }), money(`neu-${i}`, { budget: i < 4 ? 50 : 10 })];
+    expect(LAB.moneyValues([runsOf(8, { money: rows })], 1).kmBudgetTrend).toBeCloseTo(50, 5);
+    expect(LAB.moneyValues([runsOf(6, { money: rows })], 1).kmBudgetTrend).toBeNaN();
+  });
+
   it('Fund 17: Ausbau nach Kürzung zählt wie Kürzung nach Ausbau', () => {
-    const run = (academy: number[], cut: number[]) => runsOf(academy.length, { edit: (r, i) => ({ ...r, academy: r.id === A ? academy[i] : 0.5, youthCut: r.id === A ? cut[i] : 0 }) });
+    const run = (academy: number[], cut: number[]) => runsOf(academy.length, { edit: (r, i) => ({ ...r, academyLv: undefined, academy: r.id === A ? academy[i] : 0.5, youthCut: r.id === A ? cut[i] : 0 }) });
     expect(LAB.youthFlips(run([0.5, 0.6, 0.4], [0, 0, 1]), 1)).toBe(1);
     expect(LAB.youthFlips(run([0.5, 0.3, 0.5], [0, 1, 0]), 1)).toBe(1);
     expect(LAB.youthFlips(run([0.5, 0.3, 0.3, 0.3, 0.5], [0, 1, 0, 0, 0]), 1)).toBe(0);

@@ -70,7 +70,7 @@ describe('Derbys und volle Hallen (L67)', () => {
     const c = inLeague(1)[0], away = w.competitions.flatMap((x) => x.fixtures).find((f) => f.home === c.id)!.away;
     const quiet = { ...c, rivals: [] }, lone = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? quiet : { ...x, rivals: x.rivals.filter((r) => r !== c.id) })) };
     expect(expectedOtherCosts(lone, { ...quiet, rivals: [away] })).toBeGreaterThan(expectedOtherCosts(lone, quiet));
-    const up = (k: number) => expectedHomeGame(w, { ...c, stadium: { ...c.stadium, planUplift: k } }).fans;
+    const up = (k: number) => expectedHomeGame(w, { ...c, stadium: { ...c.stadium, planFans: k } }).fans;
     expect(up(1.05)).toBeGreaterThan(up(1));
     expect(up(9)).toBe(c.arena.capacity);
   });

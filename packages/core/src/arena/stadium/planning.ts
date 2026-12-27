@@ -50,9 +50,12 @@ export function learnPlanUplift(club: Club, expected?: number): Club {
   // O-30 (D): Catering ebenso – tatsächlicher Catering-Erlös der Hauptrunden-Heimspiele ÷ rechnerischer Erlös ohne Faktor
   const cat = games.reduce((t, g) => t + g.catering, 0);
   const planCatering = club.stadium.planCateringDemand > 0 && cat > 0 ? Math.round((cat / club.stadium.planCateringDemand) * 1000) / 1000 : club.stadium.planCatering ?? 1;
+  // Zuschauer ebenso (A-105): Der Ticketerlös verrät sie nicht, Dauerkarten und Freikarten füllen Plätze für weniger Geld
+  const came = games.reduce((t, g) => t + sumOf(g.attendance), 0);
+  const planFans = club.stadium.planFansDemand > 0 && came > 0 ? Math.round((came / club.stadium.planFansDemand) * 1000) / 1000 : club.stadium.planFans;
   const last = club.stadium.sportDemand / n, next = last + ((expected ?? last) - last) * ST.PLAN_SPORT_SHARE;
   const planSport = Math.round(((1 + next) / (1 + last)) * 1000) / 1000;
-  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000, planCatering, planSport, planWant: map((s) => Math.round((club.stadium.demandSum[s] / n) * 1000) / 1000) } };
+  return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000, planCatering, planFans, planSport, planWant: map((s) => Math.round((club.stadium.demandSum[s] / n) * 1000) / 1000) } };
 }
 
 /** Wirkung des erwarteten Erfolgs auf die Zuschauer: Tabellenplatz, dazu die Form eines Vereins, der dort zuletzt landete (L71) */
@@ -64,7 +67,7 @@ export function expectedSport(world: World, club: Club, place: number): number {
 }
 
 /** Erwartung je Heimspiel ohne Sondereinflüsse (Saisonplanung, Liquiditätsprognose) */
-export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; catering: number; cateringIncome: number; cateringCosts: number; rawCatering: number; demand: number; rawWant: StandValues; load: StandValues; ticketsBy: StandValues; cateringBy: Record<string, number> } {
+export function expectedHomeGame(world: World, club0: Club): { fans: number; tickets: number; rawTickets: number; rawFans: number; catering: number; cateringIncome: number; cateringCosts: number; rawCatering: number; demand: number; rawWant: StandValues; load: StandValues; ticketsBy: StandValues; cateringBy: Record<string, number> } {
   // K-13 1f: Planung immer zu den Startpreisen der Saison; was die Preise in der Saison bewegen, steckt im Lernfaktor
   const club = withStartPrices(world, club0);
   const seats = seatsOf(club), p = pricesOf(club), ref = refPrices(club, levelOfClub(world, club.id));
@@ -90,9 +93,10 @@ export function expectedHomeGame(world: World, club0: Club): { fans: number; tic
   const cateringIncome = cat.income * fc0;
   const cateringCosts = (cat.costs - cat.incident - cat.fixed) * fc0 + cat.fixed + incident;
   // K-13 1e: Lernfaktor der Vorsaison auf den Ticketerlös; `rawTickets` = rechnerischer Erlös ohne Faktor (Vergleichswert)
-  // K-22 L67: Kamen in der Vorsaison mehr Zuschauer als gerechnet, braucht die Halle auch mehr Personal und Ordner
-  const fans = k22Income() ? total * up * fit : total;
-  return { fans, tickets: tickets * up * fit, rawTickets: raw.tickets, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: raw.cat.income, demand: sumOf(want),
+  // K-22 L67: Kamen in der Vorsaison mehr Zuschauer als gerechnet, braucht die Halle auch mehr Personal und Ordner; dazu entscheidet die Zahl über
+  // den Zuschauerbonus der Sponsoren (A-105)
+  const fans = k22Income() ? Math.min(club.arena.capacity, total * club.stadium.planFans) : total;
+  return { fans, tickets: tickets * up * fit, rawTickets: raw.tickets, rawFans: raw.total, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: raw.cat.income, demand: sumOf(want),
     // erwartete Nachfrage ÷ Plätze je Bereich, auch über 1: Grundlage der Ticketpreise
     rawWant: raw.want, load: map((s) => (want[s] * club.stadium.planWant[s]) / Math.max(1, seats[s])), ticketsBy, cateringBy: cat.by };
 }

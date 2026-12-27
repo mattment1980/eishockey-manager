@@ -46,6 +46,10 @@ export const ClubStadiumSchema = z.object({
   planCatering: z.number().default(1),
   /** O-30 (D): rechnerischer Catering-Erlös der Heimspiele der laufenden Saison (ohne Lernfaktor) – Vergleichswert zum Saisonende */
   planCateringDemand: z.number().default(0),
+  /** Lernfaktor der Zuschauerzahl = tatsächliche ÷ gerechnete Zuschauer der Hauptrunden-Heimspiele der Vorsaison; 1 = ohne Erfahrung (A-105) */
+  planFans: z.number().default(1),
+  /** Gerechnete Zuschauer der Heimspiele der laufenden Saison (ohne Lernfaktor) – Vergleichswert zum Saisonende (A-105) */
+  planFansDemand: z.number().default(0),
   /** Hauptrunden-Heimspiele der laufenden Saison, die in den Vergleichswerten der Lernfaktoren stecken (L71) */
   planGames: z.number().int().default(0),
   /** Wirkung von Tabellenplatz und Form auf die Zuschauer, Summe der Hauptrunden-Heimspiele der laufenden Saison (Anteile) */

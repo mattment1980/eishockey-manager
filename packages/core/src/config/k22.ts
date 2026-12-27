@@ -144,3 +144,22 @@ export const SLOT_PLAN = {
   /** Reicht das Geld auch für den Klassenerhalt nicht, plant der Verein schrittweise schwächer (Schritt, tiefster Abschlag) */
   WEAKER_STEP: 0.25, WEAKER_MAX: 4,
 };
+
+/**
+ * Vereinstreue (A-112): Ohne sie holt die KI jeden Sommer einen halben neuen Kader. Drei Gründe, den eigenen Spieler zu halten: die eingespielte
+ * Reihe, der Irrtum der eigenen Scouts bei Fremden und längere Verträge
+ */
+export const LOYAL = {
+  /**
+   * Stärkepunkte (0–200) je Punkt Reihenchemie, die beim Abgang verloren ginge: Chemie der ganzen Mannschaft +25 ≈ +0,25 Stärke (Schicht 3), ein Spieler
+   * trägt zwei von drei Paaren einer von vier Reihen, der Vorsprung hält im Schnitt knapp die halbe Saison. Spanne 0–0,3
+   */
+  SETTLED: 0.1,
+  /** Anteil Zweijahresverträge, wo Alter oder Vorsicht dagegen sprechen; ab OLD_FROM bis OLD_UNTIL gilt er auch bei mittlerer Absicherung. Spanne 0–1 */
+  TWO_SHARE: 0.5, OLD_FROM: 31, OLD_UNTIL: 33,
+  /**
+   * Welchen Teil des größtmöglichen Irrtums seiner Scouts ein Verein bei fremden Spielern abzieht, nach Risikofreude des Vorstands. Wer aus Hunderten die
+   * scheinbar Besten wählt, greift vor allem zu Überschätzten: 0,37 gleicht das im Schnitt aus, darunter bleibt Leichtsinn, darüber Misstrauen. Spanne 0–0,8
+   */
+  CAUTION: { bold: 0.2, mid: 0.37, careful: 0.5 } as Record<'careful' | 'mid' | 'bold', number>,
+};

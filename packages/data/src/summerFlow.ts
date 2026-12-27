@@ -12,6 +12,7 @@ import {
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
 import { gemDay } from './agents.ts';
+import { dropVoided } from '@ehm/core';
 import { aiCoopRound, coopSeasonChange, aiAssignLoans, endLoansAtSeasonEnd } from '@ehm/core';
 import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, restructureTargetPlanned, payrollFor, DEBT, revenueOf } from '@ehm/core';
 
@@ -277,6 +278,8 @@ function runMilestone(world: World): World {
     return o;
   };
   if (!ph.newSeason) {
+    // Auf- und Abstieg stehen fest: verfallene Vorverträge lösen, bevor der Markt weiterläuft (A-113)
+    if (ph.id === 'review') w = dropVoided(w);
     w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
     // Halle (S-02a): Baustellen, die bis zu dieser Phase fertig sind
     w = finishVenueBuilds(w, target);

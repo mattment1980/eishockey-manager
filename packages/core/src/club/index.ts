@@ -12,6 +12,7 @@ export {
 } from './director.ts';
 export { emergencyRelease, forcedReleaseFee, relegationRelease, stageOf, summerSwapRelease } from './leadEscalation.ts';
 export { endContract, endContractFee } from './endContract.ts';
+export { settledValue } from './settled.ts';
 export { aiInvest, investAdviceAll } from './leadInvest.ts';
 export { replanGuide } from './leadPoints.ts';
 export { calcSpread, marketTrendWords, perceivedDemand } from './leadView.ts';
@@ -21,7 +22,7 @@ export { bonusCost, signedFor } from './squadPlan.ts';
 export { replaceYouth } from './replaceYouth.ts';
 export { forSuccess } from './terms.ts';
 export { replaceLeavers } from './leavers.ts';
-export { monthsLeft, releaseFee, releasePlayer } from './marketRelease.ts';
+export { releaseFee, releasePlayer, restCost } from './marketRelease.ts';
 export { aiCoverMinimum, mayReleaseAuto } from './squadMinimum.ts';
 export { askWaiver, crisisWaiver, reserveOf, savingsProgram } from './rescue.ts';
 export {

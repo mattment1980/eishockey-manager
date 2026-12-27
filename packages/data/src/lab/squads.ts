@@ -47,7 +47,7 @@ export type SquadRow = {
   core: [number, number] | null;
   /** Austausche, bei denen am 31. Juli alter und neuer Spieler beide unter Vertrag stehen */
   tooMany: number | null;
-  sponsor: number | null; upside: number | null; academy: number | null; dormant: number; youthCut: number;
+  sponsor: number | null; upside: number | null; academy: number | null; /** Ausbaugrad nach dem Maßstab von Liga 1, 2 und 3: Auf- und Absteiger vergleichen nur so mit sich selbst (A-111) */ academyLv?: number[]; dormant: number; youthCut: number;
   months: { n: number; ge1: number; ge2: number };
   requests: number;
   /** gemessener Vertrauensverlust für ein verfehltes Planziel; null = nicht geprüft */
@@ -227,7 +227,7 @@ export function squadCollector(w0: World) {
       if (r.squad.imp > rulesOf(w, c.id).importSlotsRoster) add(world.ruleBreaks, 'Ausländer über dem Limit');
       r.pay = { imp: pay(true), de: pay(false) };
       r.sponsor = marketValue(w, c).success;
-      r.academy = r2(academyDegree(w, c)); r.dormant = Object.values(c.academy.dormant ?? {}).reduce((t: number, v) => t + (typeof v === 'number' ? v : 0), 0);
+      r.academy = r2(academyDegree(w, c)); r.academyLv = [1, 2, 3].map((x) => r2(academyDegree(w, c, x))); r.dormant = Object.values(c.academy.dormant ?? {}).reduce((t: number, v) => t + (typeof v === 'number' ? v : 0), 0);
     }
   }
 

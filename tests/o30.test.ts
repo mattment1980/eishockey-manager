@@ -4,7 +4,7 @@ import { expectedHomeGame, learnPlanUplift } from '@ehm/core';
 import { world } from './helpers.ts';
 
 const club = world.clubs.find((c) => c.matchplan)!;
-const game = (catering: number, playoffs = false) => ({ ...(club.stadium.games[0] ?? {}), fixtureId: `f${catering}`, playoffs, catering, tickets: 1000, costs: 0, actionId: null }) as never;
+const game = (catering: number, playoffs = false) => ({ ...(club.stadium.games[0] ?? {}), fixtureId: `f${catering}`, playoffs, catering, attendance: { standing: 0, seated: 0, business: 0 }, tickets: 1000, costs: 0, actionId: null }) as never;
 
 describe('O-30 D: Lernfaktor Catering', () => {
   it('Faktor = tatsächlicher ÷ rechnerischer Erlös der Hauptrunde (Pre-Playoffs, Playdowns und Playoffs zählen nicht, B-50)', () => {
