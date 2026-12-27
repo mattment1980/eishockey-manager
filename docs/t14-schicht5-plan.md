@@ -29,6 +29,12 @@ Je Thema: Ursache am Code und an den Rohdaten von S5-L6, dann Optionen, dann Ent
 
 Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 zuerst, weil es die meisten roten Werte trägt.
 
+### Bauliste (entschieden, gebaut wird erst nach allen Themen aus Schritt 2; Matthias 27.12.2026)
+
+| Kennung | Was | Thema |
+|---|---|---|
+| A-136 | Ersatztorhüter der KI nach Grund einsetzen (Frische, Abstand zum Ersten, Spieldichte) statt fest jedes vierte Spiel; Zahl aus der Logik nach `config/` | 1 |
+
 ## Schritt 3 – Kleine Funde gebündelt (eine Liste, eine Entscheidung)
 
 - **Cheftrainer und Staff-Markt** (Matthias 27.12.2026, vorher Thema 4): O-93 freie Cheftrainer werden mehr (23 → 92 in 14 Saisons, S5-L6; Ursache C3), O-91 Manager kann in Liga 2/3 Spitzentrainer holen (Ursache C4). Optionen kurz vorlegen; vor dem Einstelllauf bauen, damit S5-L7 es mitmisst
