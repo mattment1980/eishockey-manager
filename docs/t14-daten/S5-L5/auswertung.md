@@ -13,7 +13,7 @@ Stand `k22-ki` c8464ce5 (Sammelbau 3 mit B-52 und B-53), 4 Welten (2026–2029) 
 | A-116 Staff passt sich an | Staffkosten der Absteiger in Liga 3 vom Umsatz | 15,3 % | 12,0 % | wirkt |
 | | davon mit 15 % und mehr | 23 von 44 | 11 von 44 | wirkt |
 | | Kernrollen, die unbesetzt bleiben | – | 0 | in Ordnung |
-| A-115 Mäzen gleicht aus | Ausstiege je Welt und zehn Saisons, Ziel ≤ 1 | 1,46 | 0,42 | wirkt |
+| A-115 Mäzen gleicht aus | Ausstiege in vier Welten (aus den Endwelten gezählt; je Welt und zehn Saisons, Ziel ≤ 1) | 9 (1,9) | 7 (1,5) | kaum anders, über dem Ziel |
 | | tiefe Saisons (< −8 % vom Umsatz) der Mäzenvereine | 49 von 414 | 38 von 400 | wirkt schwächer als überschlagen |
 | zusammen | tiefe Saisons aller Vereine | 77 | 63 | besser |
 | | länger als zwei Saisons am Stück tief, je Welt | 2,0 | 1,5 | besser |
@@ -28,6 +28,10 @@ Stand `k22-ki` c8464ce5 (Sammelbau 3 mit B-52 und B-53), 4 Welten (2026–2029) 
 
 Nach dem Ausgleich enden 68 % wieder im Minus. Geprüft: kein Rechenfehler, der Plan geht mit Ausgleich genau auf null auf. Grund: Bei Mäzenvereinen ist die Untergrenze meist 0 (mutiger Vorstand), sie planen ohne Polster. Bleibt der Erfolg aus, fehlen in Liga 1 und 2 rund 4,5 % vom Umsatz an Tickets und Sponsoren. 21-mal kam der Ausgleich nur ein Jahr lang, 10-mal zwei Jahre, 11-mal drei Jahre und mehr (längste Strecke acht Jahre). Jede Zahlung kostet Stimmung.
 
+**Berichtigung (27.12., B-54):** Die Kennzahl „Mäzen steigt aus“ (1,46 → 0,42) zählt nur Ausstiege nach einer Bitte während der Saison. Ausstiege am Saisonwechsel (`backerSeason`) fehlen. Aus den Endwelten gezählt sind es 9 → 7. In S5-L5 gingen sie nach 1 bis 7 Zahlungen.
+
+**Nach dem Ausstieg** bleibt der Verein ein Mäzenverein mit risikofreudigem Vorstand, nur ohne Geldgeber (`boardCharacter` liest nur den Vereinstyp). Kontostand danach: in S5-L3 73 % der 52 Saisons im Minus, 33 % tief (Zeitpunkt des Ausstiegs bei zwei von neun aus dem Vertrauen nachgerechnet).
+
 ## Neu rot
 
 - **Zusatzpersonal weicht über 10 % vom Plan ab:** Liga 2 4,2 → 8,8 %, Liga 3 4,9 → 13,7 % (Ziel ≤ 5). Messung: Der Plan rechnet mit dem üblichen Gehalt der Stelle, die eingestellte Person ist etwas besser oder schlechter. Seit A-116 wird mehr eingestellt. Die Summe stimmt (bezahlt ÷ geplant 1,00–1,01), eine Abweichung macht bei ersetztem Staff rund 8 T€ in Liga 3 aus. Über 1 % vom Umsatz: 0,2 / 0,5 / 1,4 %, wie in S5-L3 (0,2 / 0,6 / 1,4 %).
@@ -39,7 +43,7 @@ Weiter rot und schon verteilt: Topscorer und Tore der Verteidiger (O-83), Ergebn
 
 ## Regression gegen Schicht 4
 
-146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel (S5-L3: 142 und 33). Neu schlechter: Auslastung Liga 2, Ausreißer-Serie Liga 1, Spieltage mit vielen Verletzten Liga 3 (12,4 %, Ziel ≤ 12). Nicht mehr schlechter: Tore Liga 1, Hauptrunden-Erster wird Meister Liga 1 und 2, Mäzen-Ausstiege, Überraschungen Liga 1, Top 4 gegen Bottom 4 und Auslastung Liga 1, Siegchance bei +3 in Liga 3. Ein Teil davon liegt an den neuen Zielen (A-118, A-120).
+146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel (S5-L3: 142 und 33). Neu schlechter: Auslastung Liga 2, Ausreißer-Serie Liga 1, Spieltage mit vielen Verletzten Liga 3 (12,4 %, Ziel ≤ 12). Nicht mehr schlechter: Tore Liga 1, Hauptrunden-Erster wird Meister Liga 1 und 2, Mäzen-Ausstiege (Kennzahl unvollständig, B-54), Überraschungen Liga 1, Top 4 gegen Bottom 4 und Auslastung Liga 1, Siegchance bei +3 in Liga 3. Ein Teil davon liegt an den neuen Zielen (A-118, A-120).
 
 ## Nicht geprüft
 

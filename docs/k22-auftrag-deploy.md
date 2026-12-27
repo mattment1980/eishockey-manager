@@ -56,6 +56,6 @@ Basis `t14-s4-l2`, Welten 2026–2029, erste 11 Saisons: **146 von 385 Zeilen ve
 
 - **Spiel und Spielstatistik** (Tore, 10+-Tore-Spiele, Torhüterwechsel, Fangquote, Scorer, Schussquote, Überzahl): neue Basis für den Deploy, Ursache als erste Frage im Freigabelauf von Schicht 5 (Kaderbildung, Torhüter).
 - **Playoffs und Ausgeglichenheit** (Hauptrunden-Erster wird Meister, Überraschungen, Schlusslicht, Top 4 gegen Bottom 4): wie oben; breite Intervalle, Bestätigungslauf abwarten.
-- **Finanzen** (Verlust Liga 1/2, Überschuss Liga 3, Mäzen): gehört zur Schulden-Korrektur in Sammelbau 3; S5-L5: Ausstiege der Mäzene im Ziel, der Rest gehört zu O-122.
+- **Finanzen** (Verlust Liga 1/2, Überschuss Liga 3, Mäzen): gehört zur Schulden-Korrektur in Sammelbau 3; S5-L5: Ausstiege der Mäzene 9 → 7 in vier Welten (Kennzahl unvollständig, B-54), der Rest gehört zu O-122.
 - **Fitness** (Frische Liga 3, Fitness Liga 2): klein; vermutlich Folge schwächerer Kader mit mehr Einsatz der Ersten; neue Basis.
 - **Zuschauer Liga 1** (91,7 %, Ziel 78–86): schon vorher gelb (90,3), gehört zu Schicht 6.

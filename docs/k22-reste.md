@@ -15,7 +15,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 | Kennung | Frage | Empfehlung |
 |---|---|---|
-| O-120 | Mäzene zahlen öfter und mehr als überschlagen (29,5 statt 10 Mio.), zwei Drittel der Vereine stehen danach wieder im Minus | so lassen: Folge des mutigen Vorstands ohne Polster, jede Zahlung kostet Stimmung |
+| O-120 | Mäzene zahlen öfter und mehr als überschlagen (29,5 statt 10 Mio.), zwei Drittel der Vereine stehen danach wieder im Minus | so lassen. Offen: Soll der Vorstand nach dem Ausstieg vorsichtiger werden („abwägend“ statt „risikofreudig“)? Empfehlung: ja, in Schicht 5 |
 | A-121 | Prüfregel Zusatzpersonal rot, obwohl die Summe stimmt | Abweichung am Umsatz messen (über 1 %, höchstens 5 % der Vereine) |
 
 ## 3 Mit S5-L5 geprüft
@@ -24,7 +24,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 |---|---|
 | O-124 | Quote 0,96 / 0,93 / 0,95, im Ziel: A-117 wirkt |
 | O-125 | Sperren in Liga 3 27 → 18, Jugend bei Gesperrten 6,5 → 1,8: Absturz weg, Rest (14 von 2.376) gehört zu O-122 |
-| O-120 | tiefe Saisons 77 → 63, Ausstiege 1,46 → 0,42; Abstürze gleich oft, aber höchstens −9 statt −55 % vom Umsatz |
+| O-120 | tiefe Saisons 77 → 63, Ausstiege 9 → 7 (richtig gezählt, B-54); Abstürze gleich oft, aber höchstens −9 statt −55 % vom Umsatz |
 
 ## 4 Funde aus dem Lauf S5-L5
 
@@ -32,6 +32,7 @@ Auswertung: `t14-daten/S5-L5/auswertung.md`.
 
 - B-53: ungültige Moral nach Trainerwechsel ohne Entlassung (Lauf S5-L4 deshalb wertlos), behoben
 - A-121: siehe Abschnitt 2
+- B-54: Kennzahl „Mäzen steigt aus“ übersieht Ausstiege am Saisonwechsel, noch zu beheben (nur Labor)
 - O-127: Etats in Liga 1 gehen über die Jahre auseinander, Abstand noch im Ziel → Schicht 5
 
 ## 5 Funde des unabhängigen Testchats
