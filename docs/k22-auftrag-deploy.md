@@ -52,6 +52,8 @@ Basis `t14-s4-l2`, Welten 2026–2029, erste 11 Saisons: **146 von 385 Zeilen ve
 | Finanzen | Vereine mit Verlust in der Saison (Anteil) | Liga 1 | 38,96 (grün) | 55,19 (gelb) | 16,23 (11,24 bis 21,22) | höchstens 50 | Ampel, Wert |
 | Finanzen | Vereine mit Verlust in der Saison (Anteil) | Liga 2 | 42,53 (grün) | 50,65 (gelb) | 8,12 (1,78 bis 14,46) | höchstens 50 | Ampel, Wert |
 
+**Entscheidung je Wert (Matthias 27.12.2026): `k22-werte-entscheidungen.md`.** Sie geht der pauschalen Regel „bewusst offen online“ vor: Nicht akzeptierte Werte prüft zuerst der Testchat.
+
 ## Vorschlag zur späteren Justierung (Laufplan Zeile H5-R, Matthias entscheidet)
 
 - **Spiel und Spielstatistik** (Tore, 10+-Tore-Spiele, Torhüterwechsel, Fangquote, Scorer, Schussquote, Überzahl): neue Basis für den Deploy, Ursache als erste Frage im Freigabelauf von Schicht 5 (Kaderbildung, Torhüter).

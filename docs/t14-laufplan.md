@@ -50,7 +50,7 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | **R-K22** | 5 | Review-Chat prüft K-22 (neutral, liest nur); Befunde anpassen | keine Rechnung | – | 5 |
 | **H-K22** | | **Deploy K-22** (vorher `release/vX`). Verschiebungen gegen Schicht 4 gehen bewusst offen online (Entscheidung Matthias, Klärung in H5-R) | | | |
 | – | 5 | Fehlende Themen von Schicht 5 sammeln (Abdeckungsliste: nicht abgedeckt, rot, offen) und bauen | je nach Thema | – | 5 |
-| **H5-R** | 4, 5 | Regression gegen Schicht 4 ansehen und justieren; Matthias entscheidet je Zeile: neue Basis oder zurück | aus vorhandenen Läufen, Einstellrunden nach Bedarf | – | 4, 5 |
+| **H5-R** | 4, 5 | Regression gegen Schicht 4 ansehen und justieren; Wiedervorlage der neun vorläufig akzeptierten Werte spätestens vor dem Endlauf (`k22-werte-entscheidungen.md`); Matthias entscheidet je Zeile: neue Basis oder zurück | aus vorhandenen Läufen, Einstellrunden nach Bedarf | – | 4, 5 |
 | – | 5 | **Abnahme planen:** alle Prüfungen der Abnahme durchsehen (Zielzeilen Abdeckungsliste und `analyse.ts`, Dauerprüfungen: behalten, anpassen, streichen); Basen Schicht 2 und 3 nachziehen (A-89); Gegenprüfung durch zweiten Chat, „Nicht geprüft“; Laufumfang und Budget festlegen | keine Rechnung (Basen ggf. ein Lauf) | – | 5 |
 | **L12** | 5 | **Abnahmelauf Schicht 5** mit voller Abdeckungsliste und Regression gegen alle Basen darunter | festlegen in der Planung (Richtwert 8 × 11) | ≈ 1 h | 5 |
 | **H5** | | Freigabe 5, Basis einfrieren (`docs/t14-daten/basen/`) | | | |

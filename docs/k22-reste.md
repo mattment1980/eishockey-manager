@@ -30,23 +30,25 @@ Auswertung: `t14-daten/S5-L5/auswertung.md`.
 - B-53: ungültige Moral nach Trainerwechsel ohne Entlassung (Lauf S5-L4 deshalb wertlos), behoben
 - A-121: Prüfregel Zusatzpersonal misst jetzt am Umsatz (Matthias 27.12.), gebaut (`01e98341`, nur Labor)
 - B-54: Kennzahl „Mäzen steigt aus“ übersieht Ausstiege am Saisonwechsel, behoben (`b50e0648`, nur Labor)
-- O-127: Etats in Liga 1 gehen über die Jahre auseinander, Abstand noch im Ziel → Schicht 5
+- O-127: Etats in Liga 1 gehen über die Jahre auseinander, Abstand noch im Ziel → Testchat
 
 ## 5 Funde des unabhängigen Testchats
 
 *(offen; Auftrag: `k22-testauftrag-was-fehlt.md`)*
 
+Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.md`): O-128 Tore und Punkte in Liga 1, O-127 Schere in Liga 1, O-129 schwache Kader in Liga 2, O-122 Verlust in Liga 3.
+
 ## 6 Vor der Freigabe
 
 - Im Browser ansehen: Fenster bei verfallenen Vorverträgen, Knopf „Ohne Abfindung ersetzen“, Meldung „Mäzen gleicht das Minus aus“.
 - Manager-Verein durchspielen, auch mit Mäzen und Konto im Minus.
-- Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle steht in `k22-auftrag-deploy.md` (S5-L5: 146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel). Die Verschiebungen gehen bewusst offen online, Klärung nach Schicht 5.
+- Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle steht in `k22-auftrag-deploy.md` (S5-L5: 146 von 385 Zeilen verschoben, 28 mit schlechterer Ampel). Entscheidung je Wert: `k22-werte-entscheidungen.md`. Nicht akzeptierte Werte klärt zuerst der Testchat; danach entscheidet Matthias, ob sie die Freigabe aufhalten.
 - Volle Testsuite grün, `simlab eichen`, Fingerabdruck-Basis neu.
 - Auftrag für den Deploy: `k22-auftrag-deploy.md`. Er gilt weiter („Weg B“, Matthias 27.12.). Schalter und A-93 erst nach der Freigabe von Schicht 5.
 
 ## Nicht mehr in K-22
 
-- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse), O-127 (Etats Liga 1), A-122 (vorsichtigerer Vorstand nach dem Ausstieg des Mäzens), O-83 (Topscorer), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
+- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse; Ursache vorab im Testchat), A-122 (vorsichtigerer Vorstand nach dem Ausstieg des Mäzens), O-83 (Topscorer), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
 - **Schicht 6:** O-126 (Aufsteiger in Liga 1) mit O-123
 - **Später:** A-96, A-97 Testsuite, I-71, I-72 Ideen
 - **Schon behoben auf `k22-ki`:** B-50 (Catering-Planung zählt nur noch die Hauptrunde)
