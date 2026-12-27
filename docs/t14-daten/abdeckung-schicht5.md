@@ -414,3 +414,29 @@ Im Vergleichsstand `k22-aus` fehlen alle Zeilen, die den Kaderplan brauchen (Bud
 **Neue oder geänderte Ziele (Matthias 25./26.12.2026):** Sparstufen fest statt gegen `k22-aus`, Zeit unter der Untergrenze ≤ 2 Saisons, Rücklage 0,8–1,2, Aussetzer ab Stärke 9 ≤ 20 je Saison. **Ohne Ziel, nur gemessen:** Sanierungsfälle und Vereine tief im Minus (O-120), Torhüter (O-116), Stimmung (O-117).
 
 **Nicht geprüft:** Manager-Verein, Laden von Spielständen (B-47), Oberfläche, KI-Stile in Liga 2 und 3 im Labor, alte Left-Wing-Lock-Kombination eines Managers gegen die neuen Stile, leere Werbeflächen der Aufsteiger, übrige Abfindungen in der Saison nach einem Gehaltsverzicht, O-112, O-113, O-115 (Vereinstreue, danach). `k22-aus` enthält die neuen Spielstile und den richtigen Gehaltsverzicht, ist also nicht ganz der Stand aus S5-L2a.
+
+## S5-L7: Wirkungstabelle und Vorbereitung (27.12.2026, `t14-s5`)
+
+**Ziel:** Wirken die Änderungen seit S5-L6, ohne anderes zu verschieben? Der Lauf ist zugleich Abnahme der Schicht 5 und schließt O-117. **Umfang:** 4 Welten × 12 Saisons, Laptop, rund 1 h; Vergleich mit S5-L6 auf denselben Welten, dort auf die ersten 12 Saisons gekürzt. Ein zweiter Lauf nur, wenn etwas Spürbares kippt.
+
+| Geändert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Staff geht mit in die Regionalliga (O-93) | `transition.ts applyLeagueMoves` | weniger freier Staff | Freie Cheftrainer: erste / letzte Saison (A46) |
+| Zu teure Kernrollen zuerst vom Markt (O-93) | `generator.ts ensureStaff` | weniger neue Personen, Können und Gehalt der Vereine | A46; Können des Cheftrainers; bezahltes ÷ geplantes Personal |
+| Spitzentrainer sagen ab (O-91) | `coachRefuses`, `COACH_CHANGE.REFUSE_ABOVE` 4 | KI und Manager holen unten keine Spitzentrainer | keine eigene Zeile (KI wählte sie schon vorher nicht), nur Test |
+| Vorstand ohne Mäzen „abwägend“ (A-122) | `boardCharacter` → Boden, Leitlinien | nach dem Ausstieg etwas weniger Spielerbudget, weniger Risiko | Sparstufe 2 und Konto der Mäzenvereine; keine Zeile nur für ausgestiegene |
+| Abgelehnte Anträge geben Geld frei (O-108) | `club/requests.ts` | mehr Geld für weitere Anträge | Anträge je Verein; Konto gegen Finanzplan |
+| Bar bezahlte Bauten zählen im August (O-110) | `surplus.ts`, `clubPlan.ts`, `moneyPlan.ts` | reiche Vereine planen vorsichtiger | Spielerbudget der vier Reichsten; Konto gegen Finanzplan |
+| Förderspieler belegen den Platz, wo sie spielen (O-111) | `squadPlan.ts`, `planMarket.ts` | Verleiher kaufen eher nach, Aufnehmer weniger | Kadergröße, Budgetnutzung; keine eigene Zeile |
+| Eine Reserve für Plan und Vereinsführung (O-109) | `moneyPlan` | kleine Verschiebung im Budget ab August | Budgetnutzung, Sparstufen, Vereine unter der Untergrenze |
+| Eine Formel für die Tilgung (A-133) | `forecast.ts`, `summerFlow.ts` | Sanierungsziel milder bei hohen Schulden | Sanierungsfälle |
+| Wert je Euro aus `config/` (A-134) | `transition.ts shedToFrame` | keine, solange der Wert 4000 ist | – |
+| 2-1-2 mit normalem Forecheck (A-137) | `TACTIC_STYLES` | weniger Tore | Tore je Spiel, Spieler mit 50+ Punkten und 20+ Toren |
+| Aufträge nach Lage (O-117) | `trust.ts chooseTask`, `taskMet`, `LEAD.TASK_FANBASE` 1; `leadPoints.ts SPORT_TASKS` | mehr Vertrauen nach schlechten Jahren; Leitlinien folgen dem sportlichen Auftrag | Aufträge erfüllt (A44); Vertrauen (A42); Euphorie |
+| Trainerwechsel kostet Abfindung und Mehrgehalt (O-117) | `coachChange.ts coachCandidates` | mehr Wechsel, auch im Minus, bis zur Kreditlinie | Trainerwechsel je Weg (A45); Vereine im Minus; Sparstufen Liga 3 |
+| Kein Abzug auf dem Tilgungspfad (O-117, E41) | `economy.ts closeMonth` | etwas mehr Vertrauen im Frühjahr | Vertrauen (A42) |
+| Messung: Ausstiegsklausel getrennt (O-130) | `lab/squads.ts exitKind` | keine | 5-Sterne-Talente verschwunden (Soll 0) |
+
+**Neues Ziel (Matthias 27.12.2026, O-117):** Gekippte Vereine haben danach keine neue oder eine höchstens halb so schwere Krise: ab 70 %, alle Ligen zusammen (S5-L5 und S5-L6 67 %). Schwere = Punkte unter −40, über alle Spielwochen summiert. Ersetzt „ohne neue Krise ab 70 %“ (E3.56). Schwere Krise danach wieder schwer: ohne Ziel (38 %).
+
+**Nicht geprüft im Lauf:** Manager-Verein (Absage der Trainer, neuer Auftrag, Texte), Oberfläche, Abfindungen im Sommer, B-58 und A-131 (nur Anzeige).
