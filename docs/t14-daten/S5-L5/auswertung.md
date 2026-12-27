@@ -20,13 +20,13 @@ Stand `k22-ki` c8464ce5 (Sammelbau 3 mit B-52 und B-53), 4 Welten (2026–2029) 
 
 **Abstürze in Liga 3** (Konto im Minus und mindestens 0,8 schwächer als die Liga): 9 → 11 Vereine, also nicht seltener. Sie sind aber viel milder: Kontostand am Ende −7 bis −55 % vom Umsatz bei sechs von neun Vereinen, jetzt höchstens −9 %. Mehrjährig waren fünf Vereine, jetzt zwei. Die Schuldenspirale ist gebrochen, schwache Jahre gibt es weiter.
 
-**Gesperrte Vereine mit Jugend (O-125):** Sperren in Liga 3 27 → 18. Zugeteilte Jugendspieler bei Gesperrten im Schnitt 1,8 (vorher 6,5). Acht und mehr haben 14 von 2.376 Vereinssaisons, fast alle in Liga 3 mit knapper Kasse.
+**Gesperrte Vereine mit Jugend (O-125):** Sperren in Liga 3 27 → 18. Zugeteilte Jugendspieler bei Gesperrten im Schnitt 1,8 (vorher 6,5, damals von Hand gezählt; nur ungefähr vergleichbar). Acht und mehr haben 14 von 2.376 Vereinssaisons, fast alle in Liga 3 mit knapper Kasse.
 
 ## Mäzene genauer (O-120)
 
 95 Zahlungen in 400 Mäzen-Saisons, zusammen 29,5 Mio. (Liga 1 im Schnitt 540 T€, Liga 2 250 T€, Liga 3 80 T€). Der Überschlag hatte 74 bis 98 Zahlungen und rund 10 Mio. erwartet, die Summe ist also dreimal so hoch.
 
-Nach dem Ausgleich enden 68 % wieder im Minus. Geprüft: kein Rechenfehler, der Plan geht mit Ausgleich genau auf null auf. Grund: Bei Mäzenvereinen ist die Untergrenze meist 0 (mutiger Vorstand), sie planen ohne Polster. Bleibt der Erfolg aus, fehlen in Liga 1 und 2 rund 4,5 % vom Umsatz an Tickets und Sponsoren. 21-mal kam der Ausgleich nur ein Jahr lang, 10-mal zwei Jahre, 12-mal drei Jahre und mehr (längste Strecke acht Jahre). Jede Zahlung kostet Stimmung.
+Nach dem Ausgleich enden 68 % wieder im Minus. Geprüft: kein Rechenfehler, der Plan geht mit Ausgleich genau auf null auf. Grund: Bei Mäzenvereinen ist die Untergrenze meist 0 (mutiger Vorstand), sie planen ohne Polster. Bleibt der Erfolg aus, fehlen in Liga 1 und 2 rund 4,5 % vom Umsatz an Tickets und Sponsoren. 21-mal kam der Ausgleich nur ein Jahr lang, 10-mal zwei Jahre, 11-mal drei Jahre und mehr (längste Strecke acht Jahre). Jede Zahlung kostet Stimmung.
 
 ## Neu rot
 
