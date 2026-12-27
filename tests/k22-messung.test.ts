@@ -168,7 +168,7 @@ describe('Messfühler Markt, Kader, Verein', () => {
     expect(row('Spieler der Stärke 9–10')[4]).toBeCloseTo(1, 5);
     // Budget als häufigster Grund ist rot, Gehalt in allen umkämpften Fällen auch
     const e10 = LAB.e10Rows(runs);
-    expect(e10.map((r) => r.ok)).toEqual([false, false, null]);
+    expect(e10.map((r) => r.ok)).toEqual([null, false, null]);
     // jede Zielzeile der Schicht 5 hat einen Wert in der Auswertung
     const keys = new Set([...Object.keys(v), ...Object.keys(LAB.moneyValues([{ data: [{ season: 1, clubs: [], leagues: [], money: [] }] }] as never, 1))]);
     for (const t of LAB.T.filter((x) => x.key.startsWith('ks'))) expect(keys.has(t.key), t.key).toBe(true);

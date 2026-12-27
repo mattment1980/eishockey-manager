@@ -27,7 +27,7 @@ export function squadReport(stands: { key: string; runs: Runs }[]): string[] | n
     const world = (k: 'out' | 'in' | 'bands' | 'talents' | 'finals' | 'bids' | 'offers' | 'reasons' | 'refused' | 'asked' | 'freeStaff' | 'stock') => LAB.mergeTally(seasons.map((s) => s.squads!.world[k]));
     const perWorld = (t: LAB.Tally) => Object.entries(t).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, n1(v / per)]);
     md.push(`## ${st.key}`, '');
-    md.push('### Immer vorlegen (E10, E4)', ...table(['Punkt', 'Ergebnis', 'Grenze', 'Urteil'], LAB.e10Rows(st.runs).map((r) => [r.label, r.value, r.goal, r.ok === null ? 'keine Daten' : r.ok ? 'grün' : 'rot'])),
+    md.push('### Immer vorlegen (E10, E4)', ...table(['Punkt', 'Ergebnis', 'Grenze', 'Urteil'], LAB.e10Rows(st.runs).map((r) => [r.label, r.value, r.goal, r.goal.startsWith('ohne Ziel') ? 'Info' : r.ok === null ? 'keine Daten' : r.ok ? 'grün' : 'rot'])),
       'Geheimtipps der Berater (A40) laufen nur beim Manager: `npx tsx scripts/t14/geheimtipps.ts`.', '');
     const sq = (f: (q: NonNullable<Row['squad']>) => number) => each((r) => T(mean(r.filter((x) => x.squad).map((x) => f(x.squad!)))));
     const num = (f: (q: NonNullable<Row['squad']>) => number, d = 1) => each((r) => n1(mean(r.filter((x) => x.squad).map((x) => f(x.squad!))), d));

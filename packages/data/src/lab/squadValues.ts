@@ -265,7 +265,7 @@ export function e10Rows(runs: Run[]): { label: string; value: string; goal: stri
   const budget = reasons.filter(([k]) => k === 'Budget').reduce((t, x) => t + x[1], 0), t = topShare();
   function topShare() { return top ? pct(top[1], contested.length) : NaN; }
   return [
-    { label: 'A11 Häufigster letzter Grund an Plätzen, die am 1. September frei sind', value: reasons.length ? `${reasons[0][0]} ${f(pct(reasons[0][1], total))} %; Budget ${f(pct(budget, total))} % von ${total}` : '–', goal: 'nicht „Budget“', ok: reasons.length ? reasons[0][0] !== 'Budget' : null },
+    { label: 'A11 Häufigster letzter Grund an Plätzen, die am 1. September frei sind', value: reasons.length ? `${reasons[0][0]} ${f(pct(reasons[0][1], total))} %; Budget ${f(pct(budget, total))} % von ${total}` : '–', goal: 'ohne Ziel (A-126)', ok: null },
     { label: 'A26 Häufigster Grund für die Wahl zwischen zwei Angeboten', value: top ? `${WHY[top[0]] ?? top[0]} ${f(t)} % von ${contested.length}` : '–', goal: 'höchstens 60 %', ok: top ? t <= 60 : null },
     { label: 'A30 U23-Pflichtplätze mit Platzhaltern (Liga 1 / Liga 2)', value: `${f(temp[0])} / ${f(temp[1])} %`, goal: 'höchstens 5 %', ok: temp.every(Number.isFinite) ? temp.every((x) => x <= 5) : null },
   ];
