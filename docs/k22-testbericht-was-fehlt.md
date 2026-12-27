@@ -9,7 +9,7 @@ Auftrag: `k22-testauftrag-was-fehlt.md`. Code `k22-ki` 200f1197, Daten S5-L3 und
 1. **Funktionieren die Elemente?** Überwiegend ja. Zwei greifen fast nie: Mäzen zahlt fürs Ziel (L31, 4 von 377 Fällen im September) und Torwarttrainer als Kernrolle (L81, kein Verein hat einen). Der Mäzen-Ausgleich (L82) wirkt anders als gedacht.
 2. **Ist die Logik stimmig?** Im Großen ja, die Nähte halten. Ein Logikloch: Nach dem Ausgleich hat das Minus für den Finanzplan keine Folge mehr. Ein Verein mit −540 T€ plant danach genau wie einer mit rund 0 €.
 3. **Was ist nicht geregelt?** Kein neuer Mäzen nach einem Ausstieg, kein Abgang von freiem Staff, der Spielstil bleibt auch beim Trainerwechsel gleich.
-4. **Die vier Findings:** Keines verlangt einen Eingriff vor der Freigabe. Zwei (schwache Kader in Liga 2, Verlust in Liga 3) liegen vor allem an der Messung. Tore und Schere gehören nach Schicht 5.
+4. **Die vier Findings:** Keines verlangt einen Eingriff vor der Freigabe. Schwache Kader in Liga 2, Verlust in Liga 3 und zwei Drittel der Schere liegen vor allem an der Messung. Die Tore gehören nach Schicht 5.
 
 ### Funde nach Schwere
 
@@ -129,9 +129,11 @@ Meine Liste entstand vor dem Lesen von Leitfaden, Wirkungstabelle und Prüfberic
 
 ### 2. Schere in Liga 1 (O-127)
 
-**Ursache.** Etats in Mio. €, ohne Neulinge, 2027 → 2037: reichster 19,3 → 24,1, Schnitt 12,9 → 14,7, ärmster 7,7 → 7,7.
-- **Oben:** meist Stuttgart, später auch Hamburg. Beim jeweils reichsten Verein: Sponsoren +1,7, Boni +1,1, Catering +0,8, Playoffs +0,8, Logen +0,5 Mio. €; Halle 11.600 → 13.700 Plätze.
-- **Unten:** In 8 von 12 späten Fällen ein Verein im ersten bis dritten vollen Jahr nach dem Aufstieg, mit 3.300 bis 5.900 Plätzen. Es sind immer wieder andere.
+*Zerlegung ergänzt am 27.12.2026 abends.*
+
+**Ursache: rund zwei Drittel unten, ein Drittel oben.** Etats, Saison 2–4 gegen die letzten drei: Mitte der Liga +11 %, reichster Verein +18 %, ärmster −2 %. Je Welt schwankt der Anteil stark: In drei Welten kommt die Schere zu 80 bis 99 % von unten, in Welt 2027 zu 74 % von oben.
+- **Unten (rund 68 %):** Der ärmste Verein wächst nicht mit, weil es immer ein anderer ist. Früh ist es in 10 von 12 Fällen ein Verein, der seit dem Start in Liga 1 spielt, spät in 9 von 12 ein Aufsteiger im zweiten oder dritten Jahr. Solche Vereine haben Hallen mit rund 5.000 Plätzen (die Vereine der Startwelt rund 9.400) und sind schon zu 97 % ausgelastet. Die Kennzahl nimmt nur das erste Jahr aus. Ab dem vierten Jahr holen sie auf (Etat 8,1 → 11,8 Mio. €).
+- **Oben (rund 32 %):** meist Stuttgart, später auch Hamburg. Der reichste Verein nimmt 5,9 Mio. € mehr ein, die Mitte 1,4: Sponsoren +1,7, Boni +1,1, Tickets +0,9, Catering +0,8, Playoffs +0,8, Logen +0,5.
 - **Löst K-22 das aus?** Nicht belegbar: In Schicht 4 gab es die Kennzahl nicht.
 
 | Eingriff | Wirkung auf +21 % | Wechselwirkung | Geprüft | Aufwand |
