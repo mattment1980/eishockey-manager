@@ -6,7 +6,7 @@
  *  - `spiegel`: eine Mannschaft gegen ihr Spiegelbild mit abwechselndem Heimrecht – isoliert die Wirkung einer Änderung an
  *    Mannschaft A (Taktik, Fitness, Stärke) oder an einer Stellschraube.
  */
-import { fitnessOf, simulateMatch, type MatchInput, type MatchResult, type TeamInput } from '@ehm/core';
+import { CONFIG, fitnessOf, simulateMatch, type MatchInput, type MatchResult, type TeamInput } from '@ehm/core';
 import { fnv } from '../overrides.ts';
 import { allLeagueTeams, dayStrengthOf, drawState, leagueTeams, mirrorTeam, modTeam, neutralLeague, type LabLeague, type Spread, type TeamMods } from './teams.ts';
 
@@ -126,17 +126,17 @@ export function playMatches(job0: MatchJob): Rec[] {
     const pairs = pairsOf(lg);
     if (job.teamB) throw new Error('$teamB gibt es nur im Spiegel-Szenario');
     const inputs = lg.teams.map((t) => modTeam(t.input, job.team));
-    // wie im Saisonbetrieb: jede Mannschaft beginnt jedes vierte Spiel mit dem Ersatztorhüter
+    // wie im Saisonbetrieb: jede Mannschaft beginnt jedes so vielte Spiel mit dem Ersatztorhüter
     const backups = lg.teams.map((_, k) => modTeam(inputs[k], { backupGoalie: true }));
-    const rotate = job.rotate !== false;
+    const every = CONFIG.LOAD.BACKUP_EVERY, rotate = job.rotate !== false && every > 0;
     // P-22: normal verteilter Zustand je Spiel und Mannschaft (gezogen vor den Änderungen `team`)
     const drawn = (k: number, g: number, backup: boolean) => modTeam(modTeam(drawState(lg.teams[k].input, job.spread, `${job.worldSeed}:${job.level}:${g}:${k}`), job.team), backup ? { backupGoalie: true } : undefined);
     for (let g = job.from; g < job.from + job.count; g++) {
       const [i, j] = pairs[g % pairs.length];
       const h = lg.teams[i], a = lg.teams[j];
-      // Heimvorteil unabhängig vom Ersatztorhüter-Wechsel (g % 4) wählen – sonst fällt „hoher Heimvorteil“ immer mit dem Ersatztorhüter des Heimteams zusammen
-      const edge = job.edges?.length ? job.edges[Math.floor(g / 4) % job.edges.length] : h.homeEdge;
-      const bh = rotate && g % 4 === 3, ba = rotate && g % 4 === 1;
+      // Heimvorteil unabhängig vom Ersatztorhüter-Wechsel (g % every) wählen – sonst fällt „hoher Heimvorteil“ immer mit dem Ersatztorhüter des Heimteams zusammen
+      const edge = job.edges?.length ? job.edges[Math.floor(g / Math.max(1, every)) % job.edges.length] : h.homeEdge;
+      const bh = rotate && g % every === every - 1, ba = rotate && g % every === 1;
       const home = job.spread ? drawn(i, g, bh) : bh ? backups[i] : inputs[i];
       const away = job.spread ? drawn(j, g, ba) : ba ? backups[j] : inputs[j];
       const input: MatchInput = { ...base, home, away, seed: `labor:${job.level}:${job.worldSeed}:${g}`, homeEdge: edge };

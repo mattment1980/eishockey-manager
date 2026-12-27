@@ -1,4 +1,5 @@
 import { COND } from '../config/condition.ts';
+import { LOAD } from '../config/load.ts';
 import { clubOf, squadOf, contractedTo } from '../base/index.ts';
 import { freshOf, withFresh } from '../base/index.ts';
 import { loanDay, trackLoans } from '../youth/index.ts';
@@ -77,7 +78,7 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
   const plan = club.matchplan!;
   if (club.controller.type !== 'ai' || fixture.stage !== 'regular') return plan;
   const played = fixturesOfClub(world, club.id).filter((f) => f.result && f.stage === 'regular').length;
-  if (played % 4 === 3) return { ...plan, goalies: [plan.goalies[1], plan.goalies[0]] };
+  if (LOAD.BACKUP_EVERY > 0 && played % LOAD.BACKUP_EVERY === LOAD.BACKUP_EVERY - 1) return { ...plan, goalies: [plan.goalies[1], plan.goalies[0]] };
   return plan;
 }
 

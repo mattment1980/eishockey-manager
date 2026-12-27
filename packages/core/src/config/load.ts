@@ -85,6 +85,11 @@ export const LOAD = {
    * Größer = er rotiert öfter; Spanne 0–1,5 (P-25 F35)
    */
   ROTATION_GAP: 0.3,
+  /**
+   * KI: Jedes so vielte Hauptrundenspiel beginnt der Ersatztorhüter, unabhängig von der Frische; 0 = nie. Mit Pausen und Ausfällen spielt der Erste
+   * in Liga 1 rund 68 % der Spiele (DEL 2024/25: 65 %, je Verein 48–87 %). Spanne 3–10 (A-136)
+   */
+  BACKUP_EVERY: 4 as number,
   /** Saisonplan: Ab diesem Wert (1–20) legt der Co-Trainer die Phasen nach dem echten Spielplan (spielfreie Wochen = Aufbau), darunter nach Schablone; Spanne 1–20 (P-25 F6) */
   PLAN_GOOD_FROM: 10,
   /** Saisonplan: so viele Wochen vor den Playoffs beginnt das Zuspitzen; Spanne 1–4 (P-25 F6) */
