@@ -51,7 +51,7 @@ Gestellter Fall: alle 216 KI-Vereine der Endwelten auf −10 % gesetzt, Plan fü
 
 # Nachtrag 27.12.2026: Ist es sportlich ein Problem?
 
-**Stand der Entscheidungen:** Das große Paket M + R + G ist nicht mehr empfohlen. Entschieden ist L81 (Staff passt sich dem Budget an, A-116). Offen: Mäzen und B-51.
+**Stand der Entscheidungen:** Das große Paket M + R + G ist nicht mehr empfohlen. Entschieden ist L81 (Staff passt sich dem Budget an, A-116). Ebenfalls entschieden: L82 (Mäzen gleicht ein Minus aus, kostet Stimmung; A-115, B-51).
 
 - **Liga 1 und 2 erholen sich:** 7 von 10 Vereinen sind drei Jahre nach dem ersten tiefen Minus wieder heraus (S5-L2: 10 von 12), in Liga 3 nur 7 von 16 (14 von 29).
 - **Abstürze** (Liga 3, im Minus, Stärke mehr als 0,8 unter dem Ligaschnitt): 10 Vereine in 4 Welten, S5-L2 6 in 8.
@@ -61,3 +61,5 @@ Gestellter Fall: alle 216 KI-Vereine der Endwelten auf −10 % gesetzt, Plan fü
 - **Transfersperre (O-125):** Seit A-99/A-100 füllen nur Jugendspieler die Lücken, auch bei gesperrten Vereinen. Startet ein Drittligist unter der Kreditlinie, bekommt er im Schnitt 6,5 Jugendspieler und liegt 0,72 unter dem Ligaschnitt (S5-L2 mit Zuteilung vom Markt: 0,07). Das verschärft Abstürze, löst sie aber nicht aus.
 
 **Entschieden (Matthias 27.12.):** Bei den kleinen Vereinen ohne Abstieg wird nichts geändert, auch nicht an der Transfersperre; O-125 wird nach dem nächsten Lauf neu gezählt.
+
+**Mäzen mit Stimmungskosten (L82), Überschlag für 40 Mäzen-Vereine in S5-L3:** tiefe Saisons rund 45 → 19 (ohne Kosten 16), Zahlungen 74 statt 98, Ausstiege 13 statt 5. Gerechnet mit dem beobachteten Vertrauen, die Ausstiege sind deshalb eher zu hoch. Rechnung: `werkzeug/maezen-stimmung.py`.
