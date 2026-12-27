@@ -25,3 +25,13 @@ Der Wechsel an der Vereinsspitze (E31) kommt nicht mehr vor (0,0), weil die Neub
 
 ## Überschlag
 Wochenwerte S5-L5 nachgerechnet, ohne Rückwirkung auf Moral und Ergebnisse: +3 / +5 / +8 Vertrauen zum Start nach schlechter Bilanz → ohne neue Krise 58 → 61 / 64 / 65 %, Krisen −10 bis −25 %. 70 % erst bei etwa +15. Weniger Krisen lassen vor allem die schweren übrig, deshalb steigt die Quote langsam.
+
+## Schwere der Krise (Vorschlag Kriterium, 27.12.2026)
+Schwere = Punkte unter −40, über alle Spielwochen summiert. Leicht unter 100 (typisch 10 Wochen, Tiefpunkt −51), mittel (16 Wochen, −62), schwer ab 300 (25 Wochen, −82); je rund ein Drittel der 394 Krisen.
+
+| | S5-L5 und S5-L6 | Überschlag mit Option A (nur Vertrauen) |
+|---|---|---|
+| danach keine neue oder höchstens halb so schwere Krise | 67 % (S5-L5 71, S5-L6 65) | + 2 bis 5 Punkte |
+| schwere Krise, im Jahr danach wieder schwer | 38 % (S5-L5 32) | − 7 bis 11 Punkte |
+
+Der Überschlag nutzt nur S5-L5. Im Lauf S5-L7 sind rund 130 Krisen mit Folgesaison zu erwarten, Zufall rund ± 8 Punkte; bei den schweren (rund 45) rund ± 14.
