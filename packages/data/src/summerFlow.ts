@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, k22Plan, planClubs, reviewOffers, spendSurplus } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, newDecision, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, k22Plan, planClubs, reviewOffers, spendSurplus } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -222,7 +222,7 @@ function runTrainingWithCamp(world: World, date: string): World {
 export function advanceSummerToNext(world: World, clubId: string): World {
   const cur = offseasonPhase(world);
   if (cur === null) return world;
-  let w = world;
+  let w = world, before = world;
   for (let i = 0; i < 200; i++) {
     const next = addDays(w.date, 1);
     if (i > 0 && summerOf(w, clubId).tests.some((t) => !t.result && t.date === next && !inCamp(w, clubId, t.date))) break;
@@ -230,9 +230,10 @@ export function advanceSummerToNext(world: World, clubId: string): World {
     if (i > 0 && summerOf(w, clubId).camp.start === next && !summerOf(w, clubId).camp.events.length) break;
     // Meldung des Sportdirektors (Z-4): am Tag der Meldung anhalten
     // Z-4/Z-5: neue offene Entscheidung (Sportdirektor, Baustelle, Berater) → anhalten
-    if (i > 0 && haltCount(w, clubId) > haltCount(world, clubId)) break;
+    if (i > 0 && newDecision(before, w, clubId)) break;
     // Frist der Kadereinteilung Nachwuchs: am Vortag anhalten
     if (i > 0 && OFFSEASON_PHASES[cur].newSeason && next === youthDeadline(w)) break;
+    before = w;
     w = offseasonDay(w);
     if (offseasonPhase(w) !== cur) break;
     // Z-6: an einem Sommer-Termin anhalten (dort öffnet sein Fenster)

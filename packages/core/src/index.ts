@@ -166,7 +166,7 @@ export { aiCoachChanges, aiCoachSummer, aiReleaseTroublemakers, coachCandidates,
 export {
   type BusinessPatch, COMMANDS, COMMAND_NAMES, type CommandArgs, type CommandName, type MatchPlayer, NOT_YOURS,
   type StadiumPatch, advanceDay, advanceDays, advanceToNextEvent, beginSeason, beginSeasonFinances, closeMonth,
-  closeMonthsBetween, coachPlanTests, haltCount, lineupQuestion, markTerminSeen, matchInputFor, nextMatchDay,
+  closeMonthsBetween, coachPlanTests, lineupQuestion, markTerminSeen, matchInputFor, newDecision, nextMatchDay,
   openDecisions, ownsPlayer, ownsStaff, pendingCtx, playDay, playDays, playDueTests, playTest, prepareMatchday,
   aiCaptains, readAwayPost, resolvePending, runCommand, runWeekEvents, scheduleTest, setBusiness, setInjuryPlay,
   setScoutRegion, shortageFor, shortageYouth, testBlocked, testInput, testSlots, ticketPricesLocked, youngRuleFor,

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer, World } from '@ehm/schema';
-import { offseasonDay } from '@ehm/data';
-import { CONFIG, academyCost, addDays, decisionDateFor, nextDecision, warnFinals, availability, firstJointRound, marketDay, marketSupply, mondayOf, offerUtility, openDecisions, openFinals, submitOffer, tendency } from '@ehm/core';
-import { startWorld, summer, summerDays } from './fixtures.ts';
+import { advanceSummerToNext, offseasonDay } from '@ehm/data';
+import { CONFIG, advanceToNextEvent, fixturesOfClub, newDecision, academyCost, addDays, decisionDateFor, nextDecision, warnFinals, availability, firstJointRound, marketDay, marketSupply, mondayOf, offerUtility, openDecisions, openFinals, submitOffer, tendency } from '@ehm/core';
+import { human60, startWorld, summer, summerDays } from './fixtures.ts';
 
 const monday = (d: string) => { const m = mondayOf(d); return m === d ? d : addDays(m, 7); };
 /** Welt an einem Montag im Winter: Ein Spieler mit auslaufendem Vertrag hat Angebote mehrerer Vereine, der Stichtag liegt in derselben Woche */
@@ -196,5 +196,50 @@ describe('K-22 zweite Verteilung Mitte August (L53)', () => {
     // nur einmal
     const later = offseasonDay(w);
     expect(later.clubs.map((c) => c.plan?.invest?.items.length)).toEqual(w.clubs.map((c) => c.plan?.invest?.items.length));
+  });
+});
+
+describe('„Weiter“ hält bei jeder neuen Entscheidung (B-56)', () => {
+  /**
+   * Sonntag vor der Marktrunde, zwei eigene Spieler mit Stichtag in der neuen Woche: Für A bieten nur Rivalen (Warnung, endet am Montag), für B auch
+   * der eigene Verein (letzte Runde ab Montag). Die Anzahl offener Entscheidungen bleibt bei eins.
+   */
+  const scene = (w0: World, me: string, monday: string): { w: World; b: string } => {
+    const forSeason = w0.season + 1, own = w0.players.filter((p) => p.contract?.clubId === me && !p.youth && !p.loan && p.position !== 'G').slice(0, 2);
+    const rivals = w0.clubs.filter((c) => c.matchplan && c.id !== me).slice(0, 2).map((c) => c.id), sunday = addDays(monday, -1);
+    const offer = (playerId: string, clubId: string): Offer => ({ id: `${playerId}-${clubId}`, playerId, clubId, forSeason, date: sunday, status: 'open', raises: 0,
+      terms: { salary: 200_000, years: 1, role: 'regular', perks: { housing: 0, car: 0, flights: 0, family: 0, extras: 0 }, bonus: { perPoint: 0, playoffs: 0 }, clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 }, promises: [] } as unknown as Offer['terms'] });
+    const [a, b] = own.map((p) => p.id), due = addDays(monday, 3);
+    return { b, w: { ...w0, date: sunday, players: w0.players.map((p) => (p.id === a || p.id === b ? { ...p, nextContract: null, contract: { ...p.contract!, untilSeason: w0.season } } : p)),
+      market: { ...w0.market, lastAiRun: sunday, finals: {}, offers: [...rivals.map((c) => offer(a, c)), offer(b, me), ...rivals.map((c) => offer(b, c))], decideBy: { [a]: due, [b]: due } } } };
+  };
+  const kinds = (w: World, id: string) => openDecisions(w, id).filter((d) => d.kind === 'final' || d.kind === 'finalWarn').map((d) => d.kind);
+
+  it('Saison: Warnung für A endet am selben Tag, an dem die letzte Runde um B beginnt', () => {
+    const w0 = human60(), me = w0.clubs.find((c) => c.controller.type === 'human')!.id;
+    let start = addDays(mondayOf(w0.date), 7);
+    // eine Woche ohne eigenes Spiel am Montag
+    while (fixturesOfClub(w0, me).some((f) => f.date === start)) start = addDays(start, 7);
+    const { w, b } = scene(w0, me, start);
+    expect(kinds(w, me)).toEqual(['finalWarn']);
+    const x = advanceToNextEvent(w, me);
+    expect(x.date).toBe(start);
+    expect(kinds(x, me)).toEqual(['final']);
+    expect(x.market.finals[b]).toBeDefined();
+  });
+  it('Sommer: ebenso', () => {
+    const w0 = summer('0710'), me = w0.clubs.find((c) => c.matchplan)!.id, start = `${w0.season + 1}-07-12`;
+    expect(mondayOf(start)).toBe(start);
+    const human: World = { ...w0, clubs: w0.clubs.map((c) => (c.id === me ? { ...c, controller: { ...c.controller, type: 'human' } as typeof c.controller } : c)) };
+    const { w } = scene(human, me, start), x = advanceSummerToNext(w, me);
+    expect(kinds(w, me)).toEqual(['finalWarn']);
+    expect(x.date).toBe(start);
+    expect(kinds(x, me)).toEqual(['final']);
+  });
+  it('unverändert offene oder nur weggefallene Entscheidungen halten nicht an', () => {
+    const w0 = human60(), me = w0.clubs.find((c) => c.controller.type === 'human')!.id, { w } = scene(w0, me, addDays(mondayOf(w0.date), 7));
+    expect(newDecision(w, w, me)).toBe(false);
+    expect(newDecision(w, { ...w, market: { ...w.market, offers: [] } }, me)).toBe(false);
+    expect(newDecision({ ...w, market: { ...w.market, offers: [] } }, w, me)).toBe(true);
   });
 });

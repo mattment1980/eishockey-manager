@@ -53,7 +53,7 @@ import { prepareNextDay, needed } from '../competition/index.ts';
 import { addDays } from '../base/index.ts';
 import { mondayOf } from '../base/index.ts';
 import { ensureJerseyNumbers } from '../base/index.ts';
-import { haltCount } from './decisions.ts';
+import { newDecision } from './decisions.ts';
 import { THREE_STARS } from '../config/season.ts';
 import { EMPTY_SUMMER } from '../base/index.ts';
 import { coachGrid, isAvailable } from '../base/index.ts';
@@ -523,10 +523,10 @@ export function advanceToNextEvent(world: World, clubId: string, onDay?: (w: Wor
       onDay?.(w);
       break;
     }
-    const before = haltCount(w, clubId);
+    const before = w;
     w = advanceDay(w).world;
     onDay?.(w);
-    if (haltCount(w, clubId) > before) break;
+    if (newDecision(before, w, clubId)) break;
   }
   return w;
 }
