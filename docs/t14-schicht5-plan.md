@@ -15,7 +15,7 @@ Stand: K-22 online. Grundlage: Lauf S5-L6 (4 Welten × 15 Saisons), Backlog, `t1
 | O-119 | keine Dynastie | 0,6 in Liga 1 | höchstens 1 zugleich |
 | O-120, O-121 | Sanierung, Tore je Spiel | Schließen mit der Freigabe von K-22 schon entschieden | – |
 
-O-90 (Ersatz für Abgänge 80 / 68 / 60 %) und O-98 (Spreizung) vor dem Schließen noch gegen ihre Entscheidungen A-108 und A-127 lesen.
+**Erledigt 27.12.2026:** einzeln gegen Messung und Entscheidung geprüft und geschlossen: O-27, O-58, O-80, O-90, O-92, O-98, O-114, O-118, O-119, O-120, O-121 (Begründung je Zeile im Backlog). Offen geblieben und verschärft: O-93, O-117.
 
 ## Schritt 2 – Vier Themen, einzeln mit Matthias
 
@@ -25,8 +25,8 @@ Je Thema: Ursache am Code und an den Rohdaten von S5-L6, dann Optionen, dann Ent
 |---|---|---|---|
 | 1 | **Tore und Punkte Liga 1** (O-128, O-83) | 50+ Punkte 15,6 (Ziel 3–10), 20+ Tore 24 (12–19), Top 10 63 Punkte (47–57) | Torhüter: Kaufen Vereine wegen des Preises × 1,6 schwächere, oder plant der Platzplan zu wenig? Danach Eiszeit der Reihen und Kaderverteilung |
 | 2 | **Bestand der Welt** (O-132, O-99, O-130) | letzte Saison ÷ Saison 3 (Ziel 0,9–1,1): Stärke 9–10 1,13 · 11–12 0,85 · ab 13 1,22; ein 5-Sterne-Talent verschwunden | Zu- und Abgänge je Stärke aus den Rohdaten; Abgangswege am Code |
-| 3 | **Geld in Liga 3, Vorstand ohne Mäzen** (O-122, O-131, A-122, A-132) | 58 % der Vereine mit Verlust (Ziel ≤ 50), Absteiger im ersten Jahr zu 25 % in Sparstufe 2 (≤ 20) | Neulinge und Absteiger getrennt rechnen; entscheiden, was in Schicht 6 gehört |
-| 4 | **Staff-Markt** (O-91, O-93) | Manager kann in Liga 2/3 Spitzentrainer holen; freie Cheftrainer werden mehr (22 → 34 in 7 Saisons, vor K-22 gemessen) | Ursachen bekannt (C3, C4); Optionen vorlegen |
+| 3 | **Geld in Liga 3, Krisen, Vorstand ohne Mäzen** (O-122, O-131, O-117, A-122, A-132) | 58 % der Vereine mit Verlust (Ziel ≤ 50), Absteiger im ersten Jahr zu 25 % in Sparstufe 2 (≤ 20); gekippte Vereine ohne neue Krise 54 / 59 / 46 % (Ziel ab 70) | Neulinge und Absteiger getrennt rechnen; entscheiden, was in Schicht 6 gehört |
+| 4 | **Staff-Markt** (O-91, O-93) | Manager kann in Liga 2/3 Spitzentrainer holen; freie Cheftrainer werden mehr (23 → 92 in 14 Saisons, S5-L6) | Ursachen bekannt (C3, C4); Optionen vorlegen |
 
 Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 zuerst, weil es die meisten roten Werte trägt.
 
@@ -34,7 +34,7 @@ Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 z
 
 - **Geldplan:** O-102, O-103, O-105, O-108, O-109, O-110, O-111, O-113
 - **Reste aus dem Review:** A-131, A-133, A-134, B-58
-- **Ansehen, dann entscheiden:** O-33 (drei Reihen gegen Platzhalter), O-47 (vereinslose U23, Stärke 9–11: 2,4 je Welt, Richtwert 2), O-114 (Taktik), O-117 (Stimmung), A-92 (Preis bei Stärke 10)
+- **Ansehen, dann entscheiden:** O-33 (drei Reihen gegen Platzhalter), O-47 (vereinslose U23, Stärke 9–11: 2,4 je Welt, Richtwert 2), A-92 (Preis bei Stärke 10)
 - **Funde aus der Testsaison von Matthias**
 
 ## Schritt 4 – Bauen und Einstelllauf S5-L7
@@ -52,7 +52,7 @@ Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 z
 3. **Abnahmelauf L12**, 8 Welten × 11 Saisons (Richtwert im Laufplan). Ziel: alle Zeilen der Liste, enger als mit vier Welten. Vorher fragen
 4. **Freigabe H5** mit „Nicht geprüft“, Basis Schicht 5 einfrieren, `check:full`, Würfeltabelle eichen, Deploy auf „Deploy“
 
-Die Schichten 2 und 3 brauchen keine eigene Basis: Die Basis der Schicht 4 enthält ihre Zeilen (A-89). Das spart einen Lauf; der Laufplan sieht das Nachziehen bisher vor.
+**Berichtigt 27.12.2026:** Die Basis der Schicht 4 enthält die Zeilen aus `schicht3.md` nicht (Krisen, Euphorie, Moral). Vor der Abnahme kommt deshalb eine Basis für Schicht 3 dazu (A-89), möglichst aus den Rohdaten von S4-L2 auf dem Laptop, sonst mit einem eigenen Lauf nach Rücksprache.
 
 ## Schritt 6 – Danach
 
