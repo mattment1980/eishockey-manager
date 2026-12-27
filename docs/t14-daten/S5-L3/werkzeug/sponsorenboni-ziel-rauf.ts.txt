@@ -1,0 +1,21 @@
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { moneyPlan } from '../packages/core/src/finance/moneyPlan.ts';
+import { signedFor } from '../packages/core/src/club/squadPlan.ts';
+import { levelOfClub, revenueOf, overall, contractSquadOf } from '../packages/core/src/base/index.ts';
+const O = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'], A: any = {};
+for (const y of [2026, 2027, 2028, 2029]) {
+  const j = JSON.parse(gunzipSync(readFileSync(`/tmp/l3/detail/Basis-welt-${y}-endwelt.json.gz`)).toString()), w = j.world ?? j;
+  const free = w.players.filter((p: any) => !p.contract && !p.youth && !p.nextContract).map((p: any) => overall(p) / 10).sort((a: number, b: number) => b - a);
+  console.log('Welt', y, 'Vereinslose', free.length, 'stärkste', free.slice(0, 5).map((x: number) => x.toFixed(1)).join(' '), 'ab 11:', free.filter((x: number) => x >= 11).length, 'ab 9:', free.filter((x: number) => x >= 9).length);
+  for (const c of w.clubs) {
+    const p = c.plan; if (!c.matchplan || !p || c.controller.type !== 'ai' || p.season !== w.season) continue;
+    const lv = levelOfClub(w, c.id), a = (A[lv] ??= { n: 0, up: 0, more: 0, pct: 0, left: 0, leftAll: 0, risk: 0, neg: 0, squad: 0 }); a.n++;
+    const left = p.players - signedFor(w, c.id, p.season).reduce((t: number, x: any) => t + x.salary, 0); a.leftAll += left;
+    if (O.indexOf(c.seasonGoal) <= O.indexOf(p.goal)) continue;
+    const booked = c.finances.ledger.reduce((t: number, l: any) => t + (Object.values(l.items) as number[]).reduce((q, z) => q + z, 0), 0), cash = { balance: c.finances.balance - booked, open: 0, next: false, backer: p.money.backer };
+    const hi = moneyPlan(w, c, c.seasonGoal, cash), lo = moneyPlan(w, c, p.goal, cash);
+    a.up++; a.more += hi.players - lo.players; a.pct += 100 * (hi.players - lo.players) / lo.players; a.left += left; a.neg += cash.balance < 0 ? 1 : 0; a.risk += hi.money.risky - lo.money.risky - (hi.money.bonuses - lo.money.bonuses); a.squad += contractSquadOf(w, c.id).length;
+  }
+}
+for (const [l, a] of Object.entries(A) as any) console.log('Liga', l, 'Vereine', a.n, 'Ziel gestiegen', a.up, '| mehr Spielerbudget je Verein T€', Math.round(a.more / a.up / 1000), `(${(a.pct / a.up).toFixed(1)} %)`, 'davon unsicher', Math.round(a.risk / a.up / 1000), '| schon jetzt ungenutzt T€', Math.round(a.left / a.up / 1000), 'Kader', (a.squad / a.up).toFixed(1), 'im Minus', a.neg);
