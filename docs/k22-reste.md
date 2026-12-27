@@ -19,7 +19,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 ## 2 Matthias entscheidet
 
-Aus dem Testbericht, einzeln: die Empfehlungen zu O-128, O-127, O-129 und O-122.
+Aus dem Testbericht, einzeln: die Empfehlungen zu O-127, O-129 und O-122. O-128 ist entschieden: Schicht 5, hält K-22 nicht auf (Matthias 27.12.2026).
 
 ## 3 Mit S5-L5 geprüft
 
@@ -40,7 +40,7 @@ Auswertung: `t14-daten/S5-L5/auswertung.md`.
 
 ## 5 Funde des unabhängigen Testchats
 
-Bericht liegt vor: `k22-testbericht-was-fehlt.md` (kein Freigabe-Stopp). F1 entschieden → A-124, F2 → A-125, F3 → A-126; offen sind die vier Findings (Abschnitt 2).
+Bericht liegt vor: `k22-testbericht-was-fehlt.md` (kein Freigabe-Stopp). F1 entschieden → A-124, F2 → A-125, F3 → A-126; Finding 1 (O-128) → Schicht 5; offen sind die Findings 2 bis 4 (Abschnitt 2).
 
 Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.md`): O-128 Tore und Punkte in Liga 1, O-127 Schere in Liga 1, O-129 schwache Kader in Liga 2, O-122 Verlust in Liga 3.
 
@@ -54,7 +54,7 @@ Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.
 
 ## Nicht mehr in K-22
 
-- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse; Ursache vorab im Testchat), A-122 (vorsichtigerer Vorstand nach dem Ausstieg des Mäzens), O-83 (Topscorer), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
+- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse; Ursache vorab im Testchat), A-122 (vorsichtigerer Vorstand nach dem Ausstieg des Mäzens), O-83 (Topscorer) mit O-128 (Tore und Punkte in Liga 1; Ursache geklärt, Torhüter zuerst), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
 - **Schicht 6:** O-126 (Aufsteiger in Liga 1) mit O-123
 - **Später:** A-96, A-97 Testsuite, I-71, I-72 Ideen
 - **Schon behoben auf `k22-ki`:** B-50 (Catering-Planung zählt nur noch die Hauptrunde)
