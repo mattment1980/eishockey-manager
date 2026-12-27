@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-27). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-34, K-23, I-75, B-55, A-126, O-130, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-34, K-23, I-75, B-55, A-127, O-130, T-17.
 
 ## Releases
 
@@ -291,6 +291,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-121** Prüfregel Zusatzpersonal (`kmStaff`): rot, weil neu eingestellte Personen etwas mehr oder weniger verdienen als das übliche Gehalt im Plan; die Summe stimmt (1,00–1,01) · S · B? ▶ — Entschieden (Matthias 27.12.) und gebaut auf `k22-ki` (01e98341, nur Labor): Abweichung über 1 % vom Umsatz, höchstens 5 % der Vereine. Wartet auf Freigabe und Deploy *(Claude)*
   - **A-123** Ziele von sieben Werten angepasst (Fitness, Verletzte, Überzahl, Tore der Verteidiger, Torjäger und Quoten Liga 3) · S · B? ▶ — Entschieden (Matthias 27.12.) und gebaut auf `k22-ki` (200f1197, nur Labor); wartet auf Freigabe und Deploy *(Claude)*
   - **O-125** Transfersperre und Jugendspieler zusammen: Gesperrte Drittligisten füllen Lücken nur mit Jugend (im Schnitt 6,5) und stürzen sportlich ab · S · B? ▶ — S5-L5: Sperren 27 → 18, Jugend bei Gesperrten 6,5 → 1,8. Mit der Freigabe von K-22 schließen; Rest bei O-122 *(Claude)*
+  - **A-126** Prüfregel A11 (Grund für offene Kaderplätze) zählt nur noch Plätze, die am 1. September wirklich frei sind; bisher zählten auch Plätze mit, die später noch besetzt werden · S · B? — Entschieden (Matthias 27.12., Testchat F3, Variante B): nur Labor, keine Spielwirkung. Bau-Chat: Kennzahl umstellen, Wert nach dem nächsten Lauf vorlegen; dann entscheiden, ob die Grenze (nicht überwiegend Budget) passt *(Claude)*
   - **O-127** Etats in Liga 1 gehen über die Jahre auseinander: ohne Neulinge +21 % von Saison 2–4 bis zu den letzten drei (Ziel höchstens 10), in allen vier Welten; Abstand selbst im Ziel (3,1-fach) · S · B? ▶ — Nicht akzeptiert (Matthias 27.12.): Testchat klärt die Ursache, danach entscheidet Matthias *(Claude)*
   - **O-129** Kader in Liga 2 im September zu schwach für den Klassenerhalt: 1,3 von 14 Vereinen (Ziel höchstens 1) · S? · B? — Nicht akzeptiert (Matthias 27.12.): Testchat klärt Ursache und betroffene Vereine *(Claude)*
   - **I-71** Geschäftsführer verbessert die Genauigkeit der ganzen Finanzplanung (Einnahmen, Kosten, Bedarf) und das ist für den Manager sichtbar; heute schätzt er schon Zuschauer und Sponsoren (KNOWLEDGE.income) · C? — nur als Idee vermerkt (Matthias 23.12.2026); nach der KI-Überarbeitung einordnen, zusammen mit I-36 *(Matthias)*
