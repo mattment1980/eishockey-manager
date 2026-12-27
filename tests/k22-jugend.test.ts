@@ -113,7 +113,8 @@ describe('Platzplan nach dem Restgeld (A-100)', () => {
     june.forEach((x, i) => expect(july[i].open).toBeLessThanOrEqual(x.open));
     expect(sum(july)).toBeLessThan(0.8 * sum(june));
     july.forEach((x, i) => expect(saving[i].n).toBeLessThan(x.n));
-    expect(sum(saving)).toBeLessThan(0.7 * sum(july));
+    // Mindestbesetzung 23; mehr nur, wo schon mehr Spieler einer Gruppe unterschrieben haben
+    expect(saving.filter((x) => x.n === 23).length).toBeGreaterThanOrEqual(10);
   });
 });
 
