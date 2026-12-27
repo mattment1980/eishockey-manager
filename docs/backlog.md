@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-27). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-33, K-23, I-74, B-52, A-118, O-126, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-34, K-23, I-74, B-52, A-119, O-126, T-17.
 
 ## Releases
 
@@ -61,6 +61,8 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
   - **I-63** Meisterfeier als Belohnung: Nach einem Titelgewinn oder Aufstieg läuft eine kleine Präsentation – 5–6 zufällige Feierbilder (wüste Kabinenfeiern, Meisterfeier mit Fans, im Stadion …) aus einem Vorrat von 50–60, dazwischen Abschlusstabelle, Playoff-Baum, beste Spieler, Topscorer usw.; eines der Bilder je Titel kann in der Ruhmeshalle ausgestellt werden · M · B ▶ — Entschieden 23.12.2026, siehe P-31; als Nächstes 3 Probebilder (docs/i63-bilder-prompt.md) *(Claude)*
 - **P-32** Stärkeunterschiede der Stürmer in Liga 1 (zu viele Topscorer): Woher kommen die Stars – Gehaltsgefälle, Höchstgrenze je Vertrag oder Ausländerlizenzen? · ? · A? — Nach dem nächsten gemeinsamen Lauf Ursache klären und Matthias Optionen vorlegen *(Claude)*
   - **O-83** Scorer-Spitze Liga 1 zu hoch (Ø Top 10 62 statt 47–57, 50+ 14 statt 3–10, 20+ Tore 22 statt 12–19), Liga 2/3 im Band (seit Lauf 4 Liga 3 darunter: 40+ Punkte 22,5 statt 28–33, 20+ Tore 16 statt 18–22; Liga 2 40+ 27): Engine gleich, Ursache vermutlich Kaderverteilung Liga 1 (Stars gebündelt, Importregel, Gehaltsgefälle) · A — Entschieden (Matthias 27.12.): eigenes Paket nach dem nächsten Lauf (P-32). S5-L3: 16,1 Spieler mit 50+ Punkten; 25 Stürmer mindestens 2 Punkte über dem Ligaschnitt gegen 13 in Liga 2 *(Claude)*
+- **P-33** Aufsteiger in Liga 1: 53 % Umsatz des Ligaschnitts, 48 % halten die Klasse, Schlusslicht nur in 57 % der Saisons ab 0,7 Punkten je Spiel (Ziel ab 70) · ? · A? — Nach dem nächsten gemeinsamen Lauf Ursache klären: Halle (O-123), Sponsoren oder Kader? Dann Matthias Optionen vorlegen *(Claude)*
+  - **O-123** Aufsteiger in Liga 1 bauen ihre Halle kaum aus, obwohl sie zu 96–99 % voll ist: 15 Vereine mit mindestens sechs Saisons, 4.851 → 4.981 Plätze (Liga-Schnitt rund 8.500) · ? · C? — Klären, ob Geld, Platz oder die Bauentscheidung der KI bremst (`club/venueAi.ts`) *(Claude)*
 
 ### Nach R1
 
@@ -220,7 +222,6 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **O-104** Auf- und Absteiger planen im Mai die Punktprämien mit 0 Spielen (neue Liga noch ohne Spielplan); am 1. August stimmt es · S? · C? — Spielzahl aus dem Ligaformat statt aus dem Spielplan nehmen *(Claude)*
   - **O-105** Weniger Geld kann ein höheres Saisonziel ergeben, weil das Konto vom Wunschziel abwärts hilft (L59; 1 von 54 Vereinen) · S? · C? — In S5-L2 Häufigkeit ansehen, dann entscheiden *(Claude)*
   - **O-106** Jeden Sommer hören 125 bis 145 Talente ohne Vertrag auf, zugleich entstehen rund 130 neue Spieler als Nachschub · S? · C? — In Schicht 7 (Nachwuchs) behandeln *(Claude)*
-  - **O-123** Aufsteiger in Liga 1 bauen ihre Halle kaum aus, obwohl sie zu 96–99 % voll ist: 15 Vereine mit mindestens sechs Saisons, 4.851 → 4.981 Plätze (Liga-Schnitt rund 8.500) · ? · C? — Klären, ob Geld, Platz oder die Bauentscheidung der KI bremst (`club/venueAi.ts`) *(Claude)*
 
 - **T-15** Vergleich der Wirtschaft mit und ohne P-23 (Schalter P23.ON): Kontostände, Gehaltsrahmen, Nutzung des Rahmens und Ergebnis je Liga über viele Saisons · S? · A? — T-14 Schicht 6 (docs/t14-testkonzept.md) · bisher: Teil von T-14 Schicht 6/7 (Wunsch Matthias 16.12.2026): gleiche Welten einmal mit P23.ON und einmal ohne rechnen (Variante über die Stellschraube P23.ON), Unterschied in der Wirtschaft ausweisen; danach Schalter abbauen (A-56) *(Claude)*
 
@@ -265,6 +266,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-115** Mäzen gleicht ein Minus auf dem Konto bis zu seinem Höchstbetrag aus, das kostet seine Stimmung wie eine Bitte (L82) · S · A? ▶ — Entschieden (Matthias 27.12., L82); im nächsten Sammelbau auf `k22-ki` bauen *(Claude)*
   - **A-116** KI-Staff passt sich dem Budget an: Reicht das Geld für das Ziel nicht, werden auch Kernrollen bei Vertragsende passend zum Budget ersetzt (L81) · S · A? ▶ — Entschieden (Matthias 27.12.); im nächsten Sammelbau auf `k22-ki` bauen *(Claude)*
   - **A-117** Geldplan der KI folgt dem endgültigen Saisonziel auch nach oben (L75 berichtigt) · S · A? ▶ — Entschieden (Matthias 27.12.); im nächsten Sammelbau auf `k22-ki` bauen *(Claude)*
+  - **A-118** Prüfregeln Schicht 5/4: Platz gegen Budgetrang im Vergleich mit dem üblichen Platz desselben Budgetrangs in der Liga, Ziel höchstens 1,0 (`ksStyle`, bisher 1,5); Playoff-Überraschungen Ziel 20–35 % für alle drei Ligen (DEL und DEL2 zusammen, 126 Serien, 27 %); neue Info-Zeile ohne Ziel: wie oft das stärkere Team eine Serie verliert · S · A? ▶ — Entschieden (Matthias 27.12.); im nächsten Sammelbau auf `k22-ki` bauen (nur Labor) *(Claude)*
   - **O-124** Vereine planen weiter zu wenig Sponsorenboni ein (0,88 / 0,85 / 0,83), obwohl sie die Zuschauerzahl jetzt lernen (A-105) · S · A? ▶ — Entschieden (Matthias 27.12.): Geldplan folgt dem Ziel auch nach oben (A-117, L75). Quote nach dem nächsten Lauf prüfen *(Claude)*
   - **B-49** Abfindung bei Aufhebung rechnet mit dem durch Gehaltsverzicht gekürzten Gehalt, obwohl sie die Saisons danach abgilt: Erst Verzicht, dann Aufhebung ist zu billig (auch für Manager) · S · B? ▶ — Gebaut auf `k22-ki` (a9719838, 27.12.2026), Tests grün, nicht online. Im Lauf S5-L3 messen, danach Freigabe durch Matthias *(Claude)*
   - **B-50** Catering-Planung zählt Pre-Playoff- und Playdown-Heimspiele beim Ist mit, beim Vergleichswert nicht: Der Lernfaktor wird zu hoch (Testsaison Liga 2: 1,13 statt 1,02, im Mittel 29 T€ zu viel geplant) · S · B? — Matthias entscheidet *(Claude)*
