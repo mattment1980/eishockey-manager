@@ -1,0 +1,17 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { LAB } from '@ehm/data';
+import { compare, lines } from '@ehm/sim';
+import { moneyReport } from './simlab-k22.ts'; import { squadReport } from './simlab-k22-markt.ts';
+const ld = (d: string) => [2026, 2027, 2028, 2029].map((y) => { const x = JSON.parse(readFileSync(`/tmp/${d}/laeufe/basis-${y}.json`, 'utf8')); return x; });
+const a = ld('l2'), b = ld('l3'); mkdirSync('/tmp/v', { recursive: true });
+const st = [{ key: 'S5-L2', runs: a }, { key: 'S5-L3', runs: b }];
+writeFileSync('/tmp/v/markt.md', ([] as string[]).concat(squadReport(st as any) as any).join('\n')); writeFileSync('/tmp/v/geld.md', ([] as string[]).concat(moneyReport(st as any) as any).join('\n'));
+writeFileSync('/tmp/v/schicht4.md', LAB.leagueReport(st as any)!.md);
+for (const [k, r] of [['l2', a], ['l3', b]] as any) { const t = LAB.t10Report(r, []); writeFileSync(`/tmp/v/t10-${k}.md`, t.md); console.log(k, 'Dauerprüfungen', t.checks.length, t.checks.slice(0, 5)); }
+const za = new Map(LAB.stufe1(a).ziele.map((r: any) => [r[1] + '|' + r[3], r])); const zb = LAB.stufe1(b).ziele as any[];
+const f = (x: any) => typeof x === 'number' ? (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(2)) : x;
+const cnt: any = {}; for (const [k, z] of [['l2', [...za.values()]], ['l3', zb]] as any) { cnt[k] = {}; for (const r of z) cnt[k][r[6]] = (cnt[k][r[6]] ?? 0) + 1; } console.log(cnt);
+writeFileSync('/tmp/v/alle.txt', zb.map((r) => { const o: any = za.get(r[1] + '|' + r[3]); return [r[1], r[3], 'Ziel ' + r[5], o ? `${f(o[4])} ${o[6]}` : '–', '→', `${f(r[4])} ${r[6]}`, 'Fälle ' + r[8], 'schl. ' + r[9]].join(' | '); }).join('\n'));
+
+console.log('ziele da');
+writeFileSync('/tmp/v/schicht3.md', LAB.stateReport(st as any)!.md);

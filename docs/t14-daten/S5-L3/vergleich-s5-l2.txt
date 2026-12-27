@@ -1,0 +1,696 @@
+kennzahl | liga | Ziel ziel | wert ampel | → | wert ampel | Fälle faelle | schl. schlechteste_welt
+Tore pro Spiel | Liga 1 | Ziel 5.7 bis 6.4 | 6.48 gelb | → | 6.41 gelb | Fälle null | schl. null
+Tore pro Spiel | Liga 2 | Ziel 5.7 bis 6.4 | 6.32 grün | → | 6.18 grün | Fälle null | schl. null
+Tore pro Spiel | Liga 3 | Ziel 5.7 bis 6.4 | 6.15 grün | → | 6.13 grün | Fälle null | schl. null
+Spiele mit 10+ Toren | Liga 1 | Ziel höchstens 10 | 12.53 rot | → | 12.15 gelb | Fälle null | schl. null
+Spiele mit 10+ Toren | Liga 2 | Ziel höchstens 10 | 11.38 gelb | → | 10.22 gelb | Fälle null | schl. null
+Spiele mit 10+ Toren | Liga 3 | Ziel höchstens 10 | 10.10 gelb | → | 9.91 grün | Fälle null | schl. null
+Spiele mit Verlängerung | Liga 1 | Ziel 20 bis 25 | 20.15 grün | → | 20.53 grün | Fälle null | schl. null
+Spiele mit Verlängerung | Liga 2 | Ziel 20 bis 25 | 21.19 grün | → | 21.91 grün | Fälle null | schl. null
+Spiele mit Verlängerung | Liga 3 | Ziel 18 bis 25 | 21.04 grün | → | 21.39 grün | Fälle null | schl. null
+Heimsiege | Liga 1 | Ziel 55 bis 60 | 56.12 grün | → | 56.09 grün | Fälle null | schl. null
+Heimsiege | Liga 2 | Ziel 54 bis 60 | 56.33 grün | → | 55.91 grün | Fälle null | schl. null
+Heimsiege | Liga 3 | Ziel 54 bis 60 | 56.28 grün | → | 56.16 grün | Fälle null | schl. null
+Spiele mit einem Tor Unterschied | Liga 1 | Ziel 41 bis 47 | 43.22 grün | → | 43.99 grün | Fälle null | schl. null
+Spiele mit einem Tor Unterschied | Liga 2 | Ziel 41 bis 47 | 44.99 grün | → | 45.32 grün | Fälle null | schl. null
+Spiele mit einem Tor Unterschied | Liga 3 | Ziel 41 bis 47 | 44.32 grün | → | 44.80 grün | Fälle null | schl. null
+Spiele mit 3+ Toren Unterschied | Liga 1 | Ziel 33 bis 39 | 34.97 grün | → | 34.54 grün | Fälle null | schl. null
+Spiele mit 3+ Toren Unterschied | Liga 2 | Ziel 33 bis 39 | 33.56 grün | → | 32.81 gelb | Fälle null | schl. null
+Spiele mit 3+ Toren Unterschied | Liga 3 | Ziel 33 bis 39 | 33.67 grün | → | 33.50 grün | Fälle null | schl. null
+Torhüter mit 6+ Gegentoren | Liga 1 | Ziel 4 bis 10 | 9.01 grün | → | 8.71 grün | Fälle null | schl. null
+Torhüter mit 6+ Gegentoren | Liga 2 | Ziel 4 bis 10 | 8.14 grün | → | 7.63 grün | Fälle null | schl. null
+Torhüter mit 6+ Gegentoren | Liga 3 | Ziel 4 bis 10 | 7.54 grün | → | 7.63 grün | Fälle null | schl. null
+Torhüterwechsel | Liga 1 | Ziel 6 bis 12 | 13.54 rot | → | 13.54 rot | Fälle null | schl. null
+Torhüterwechsel | Liga 2 | Ziel 6 bis 12 | 12.17 gelb | → | 11.14 grün | Fälle null | schl. null
+Torhüterwechsel | Liga 3 | Ziel 6 bis 12 | 11.23 grün | → | 11.17 grün | Fälle null | schl. null
+Fangquote der Torhüter (Ligaschnitt) | Liga 1 | Ziel 90.2 bis 91 | 89.54 gelb | → | 89.64 gelb | Fälle null | schl. null
+Fangquote der Torhüter (Ligaschnitt) | Liga 2 | Ziel 90.2 bis 91 | 89.71 gelb | → | 89.51 gelb | Fälle null | schl. null
+Fangquote der Torhüter (Ligaschnitt) | Liga 3 | Ziel 90.2 bis 91 | 90.03 gelb | → | 90.17 gelb | Fälle null | schl. null
+Siegchance bei +1 Stärkepunkt | Liga 1 | Ziel 64 bis 66 | 65.25 grün | → | 64.96 grün | Fälle null | schl. null
+Siegchance bei +1 Stärkepunkt | Liga 2 | Ziel 64 bis 66 | 65.31 grün | → | 64.77 grün | Fälle null | schl. null
+Siegchance bei +1 Stärkepunkt | Liga 3 | Ziel 64 bis 66 | 64.81 grün | → | 66.52 gelb | Fälle null | schl. null
+Siegchance bei +3 Stärkepunkten | Liga 1 | Ziel 85 bis 88 | 86.88 grün | → | 86.43 grün | Fälle null | schl. null
+Siegchance bei +3 Stärkepunkten | Liga 2 | Ziel 85 bis 88 | 86.96 grün | → | 86.13 grün | Fälle null | schl. null
+Siegchance bei +3 Stärkepunkten | Liga 3 | Ziel 85 bis 88 | 86.20 grün | → | 88.69 gelb | Fälle null | schl. null
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) | Liga 1 | Ziel 70 bis 80 | 80.47 gelb | → | 81.04 gelb | Fälle null | schl. null
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) | Liga 2 | Ziel 66 bis 80 | 76.38 grün | → | 76.95 grün | Fälle null | schl. null
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) | Liga 3 | Ziel 66 bis 80 | 73.46 grün | → | 75.62 grün | Fälle null | schl. null
+Top 4 gegen Bottom 4: Anteil Verlängerung | Liga 1 | Ziel 13 bis 23 | 16.97 grün | → | 17.44 grün | Fälle null | schl. null
+Top 4 gegen Bottom 4: Anteil Verlängerung | Liga 2 | Ziel 13 bis 25 | 17.83 grün | → | 19.03 grün | Fälle null | schl. null
+Top 4 gegen Bottom 4: Anteil Verlängerung | Liga 3 | Ziel 13 bis 25 | 18.13 grün | → | 17.81 grün | Fälle null | schl. null
+Verschiedene Meister in 10 Saisons | Liga 1 | Ziel 3 bis 6 | 5.13 grün | → | 5.63 grün | Fälle null | schl. null
+Punkte/Spiel: Erster minus Letzter | Liga 1 | Ziel 1 bis 1.5 | 1.44 grün | → | 1.40 grün | Fälle null | schl. null
+Punkte/Spiel: Erster minus Letzter | Liga 2 | Ziel 0.8 bis 1.6 | 1.23 grün | → | 1.23 grün | Fälle null | schl. null
+Punkte/Spiel: Erster minus Letzter | Liga 3 | Ziel 0.8 bis 1.6 | 1.17 grün | → | 1.30 grün | Fälle null | schl. null
+Saisons mit Schlusslicht ab 0,7 Punkten je Spiel | Liga 1 | Ziel 70 bis 100 | 61.36 rot | → | 56.82 rot | Fälle null | schl. null
+Saisons mit Schlusslicht ab 0,7 Punkten je Spiel | Liga 2 | Ziel 70 bis 100 | 84.09 grün | → | 86.36 grün | Fälle null | schl. null
+Saisons mit Schlusslicht ab 0,7 Punkten je Spiel | Liga 3 | Ziel 70 bis 100 | 86.36 grün | → | 84.09 grün | Fälle null | schl. null
+Längste Niederlagenserie der Liga je Saison (Ø) | Liga 1 | Ziel 9 bis 13 | 12.55 grün | → | 12.02 grün | Fälle null | schl. null
+Längste Niederlagenserie der Liga je Saison (Ø) | Liga 2 | Ziel 8 bis 13 | 10.64 grün | → | 10.59 grün | Fälle null | schl. null
+Längste Niederlagenserie der Liga je Saison (Ø) | Liga 3 | Ziel 8 bis 13 | 10.01 grün | → | 10.82 grün | Fälle null | schl. null
+Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3) | Liga 1 | Ziel höchstens 10 | 15.91 rot | → | 9.09 grün | Fälle null | schl. null
+Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3) | Liga 2 | Ziel höchstens 10 | 0.00 grün | → | 0.00 grün | Fälle null | schl. null
+Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3) | Liga 3 | Ziel höchstens 10 | 0.00 grün | → | 3.41 grün | Fälle null | schl. null
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten) | Liga 1 | Ziel höchstens 1.5 | 1.26 grün | → | 1.26 grün | Fälle null | schl. null
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten) | Liga 2 | Ziel höchstens 1.5 | 1.03 grün | → | 1.03 grün | Fälle null | schl. null
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten) | Liga 3 | Ziel höchstens 1.5 | 0.85 grün | → | 0.85 grün | Fälle null | schl. null
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt) | Liga 1 | Ziel höchstens 2 | 1.29 grün | → | 1.29 grün | Fälle null | schl. null
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt) | Liga 2 | Ziel höchstens 2 | 1.23 grün | → | 1.23 grün | Fälle null | schl. null
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt) | Liga 3 | Ziel höchstens 2 | 1.13 grün | → | 1.13 grün | Fälle null | schl. null
+Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein | Liga 1 | Ziel 1 bis 3.5 | 2.64 grün | → | 2.64 grün | Fälle null | schl. null
+Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein | Liga 2 | Ziel 1 bis 3.5 | 2.56 grün | → | 2.56 grün | Fälle null | schl. null
+Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein | Liga 3 | Ziel 1 bis 3.5 | 2.83 grün | → | 2.83 grün | Fälle null | schl. null
+Startwelt: Welten, in denen derselbe Verein Letzter wird | Liga 1 | Ziel höchstens 50 | 50.00 grün | → | 50.00 grün | Fälle null | schl. null
+Startwelt: Welten, in denen derselbe Verein Letzter wird | Liga 2 | Ziel höchstens 50 | 75.00 rot | → | 50.00 grün | Fälle null | schl. null
+Startwelt: Welten, in denen derselbe Verein Letzter wird | Liga 3 | Ziel höchstens 50 | 50.00 grün | → | 50.00 grün | Fälle null | schl. null
+Playoff-Serien, die der schlechter Platzierte gewinnt | Liga 1 | Ziel 20 bis 30 | 33.44 rot | → | 36.36 rot | Fälle null | schl. null
+Playoff-Serien, die der schlechter Platzierte gewinnt | Liga 2 | Ziel 22 bis 34 | 38.64 rot | → | 29.87 grün | Fälle null | schl. null
+Playoff-Serien, die der schlechter Platzierte gewinnt | Liga 3 | Ziel 22 bis 34 | 35.88 gelb | → | 31.75 grün | Fälle null | schl. null
+Pre-Playoffs, die der schlechter Platzierte gewinnt | Liga 1 | Ziel 40 bis 60 | 39.77 gelb | → | 42.05 grün | Fälle null | schl. null
+Pre-Playoffs, die der schlechter Platzierte gewinnt | Liga 2 | Ziel 40 bis 60 | 35.23 gelb | → | 46.59 grün | Fälle null | schl. null
+Pre-Playoffs, die der schlechter Platzierte gewinnt | Liga 3 | Ziel 40 bis 60 | 34.66 rot | → | 38.64 gelb | Fälle null | schl. null
+Hauptrunden-Erster wird Meister | Liga 1 | Ziel 30 bis 60 | 31.82 grün | → | 22.73 gelb | Fälle null | schl. null
+Hauptrunden-Erster wird Meister | Liga 2 | Ziel 10 bis 40 | 34.09 grün | → | 40.91 gelb | Fälle null | schl. null
+Hauptrunden-Erster wird Meister | Liga 3 | Ziel 30 bis 60 | 43.18 grün | → | 52.27 grün | Fälle null | schl. null
+Aufsteiger hält die Klasse | Liga 1 | Ziel 50 bis 80 | 56.82 grün | → | 47.73 gelb | Fälle null | schl. null
+Aufsteiger hält die Klasse | Liga 2 | Ziel 70 bis 95 | 68.18 gelb | → | 75.00 grün | Fälle null | schl. null
+Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga | Liga 1 | Ziel ohne Ziel | 0.03 Info | → | -0.04 Info | Fälle null | schl. null
+Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga | Liga 2 | Ziel ohne Ziel | 0.07 Info | → | -0.00 Info | Fälle null | schl. null
+Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr | Liga 3 | Ziel 0.7 bis 3 | 1.15 grün | → | 1.13 grün | Fälle null | schl. null
+Saisons, in denen der Meister ohne Lizenz nicht aufsteigt | Liga 2 | Ziel höchstens 20 | 15.91 grün | → | 9.09 grün | Fälle null | schl. null
+Saisons, in denen der Meister ohne Lizenz nicht aufsteigt | Liga 3 | Ziel höchstens 20 | 9.09 grün | → | 9.09 grün | Fälle null | schl. null
+Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison | Liga 1 | Ziel höchstens 2 | 0.00 grün | → | 0.00 grün | Fälle null | schl. null
+Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison | Liga 2 | Ziel höchstens 2 | 0.00 grün | → | 0.00 grün | Fälle null | schl. null
+Vereine mit Strafe für den Akademie-Standard je Liga und Saison | Liga 1 | Ziel höchstens 2 | 0.00 grün | → | 0.00 grün | Fälle null | schl. null
+Vereine mit Strafe für den Akademie-Standard je Liga und Saison | Liga 2 | Ziel höchstens 2 | 0.00 grün | → | 0.05 grün | Fälle null | schl. null
+Vereine, die ihr Saisonziel erreichen | Liga 1 | Ziel 40 bis 60 | 58.44 grün | → | 57.95 grün | Fälle null | schl. null
+Vereine, die ihr Saisonziel erreichen | Liga 2 | Ziel 40 bis 60 | 57.95 grün | → | 58.28 grün | Fälle null | schl. null
+Vereine, die ihr Saisonziel erreichen | Liga 3 | Ziel 40 bis 60 | 57.60 grün | → | 57.60 grün | Fälle null | schl. null
+Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz) | Liga 1 | Ziel 10 bis 25 | 16.72 grün | → | 17.21 grün | Fälle null | schl. null
+Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz) | Liga 2 | Ziel 10 bis 25 | 19.64 grün | → | 22.40 grün | Fälle null | schl. null
+Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz) | Liga 3 | Ziel 10 bis 25 | 24.39 grün | → | 25.79 gelb | Fälle null | schl. null
+Spielerbudget genutzt am 31. Juli | Liga 1 | Ziel 90 bis 100 | 93.59 grün | → | 95.30 grün | Fälle 616 | schl. null
+Spielerbudget genutzt am 31. Juli | Liga 2 | Ziel 90 bis 100 | 94.35 grün | → | 96.57 grün | Fälle 616 | schl. null
+Spielerbudget genutzt am 31. Juli | Liga 3 | Ziel 90 bis 100 | 91.38 grün | → | 94.94 grün | Fälle 1056 | schl. null
+Spielerbudget genutzt am 1. September | Liga 1 | Ziel 90 bis 100 | 94.62 grün | → | 95.63 grün | Fälle 616 | schl. null
+Spielerbudget genutzt am 1. September | Liga 2 | Ziel 90 bis 100 | 96.05 grün | → | 96.97 grün | Fälle 616 | schl. null
+Spielerbudget genutzt am 1. September | Liga 3 | Ziel 90 bis 100 | 95.40 grün | → | 95.91 grün | Fälle 1144 | schl. null
+Spielerbudget genutzt, vier Reichste ab Saison 3 | Liga 1 | Ziel 85 bis 100 | 92.79 grün | → | 94.76 grün | Fälle 160 | schl. null
+Spielerbudget genutzt, vier Reichste ab Saison 3 | Liga 2 | Ziel 85 bis 100 | 96.83 grün | → | 97.11 grün | Fälle 160 | schl. null
+Spielerbudget genutzt, vier Reichste ab Saison 3 | Liga 3 | Ziel 85 bis 100 | 95.60 grün | → | 96.69 grün | Fälle 160 | schl. null
+Vereine über 105 % des Spielerbudgets am 1. September | Liga 1 | Ziel höchstens 5 | 1.62 grün | → | 1.30 grün | Fälle 616 | schl. null
+Vereine über 105 % des Spielerbudgets am 1. September | Liga 2 | Ziel höchstens 5 | 4.22 grün | → | 5.19 gelb | Fälle 616 | schl. null
+Vereine über 105 % des Spielerbudgets am 1. September | Liga 3 | Ziel höchstens 5 | 7.78 rot | → | 7.08 rot | Fälle 1144 | schl. null
+Vereine über 105 % des Gehaltsrahmens am Saisonende | Liga 1 | Ziel höchstens 5 | 0.65 grün | → | 0.16 grün | Fälle 616 | schl. null
+Vereine über 105 % des Gehaltsrahmens am Saisonende | Liga 2 | Ziel höchstens 5 | 0.97 grün | → | 1.46 grün | Fälle 616 | schl. null
+Vereine über 105 % des Gehaltsrahmens am Saisonende | Liga 3 | Ziel höchstens 5 | 2.80 grün | → | 3.50 grün | Fälle 1144 | schl. null
+Vereine, die im August ihr Ziel senken | Liga 1 | Ziel höchstens 20 | 18.83 grün | → | 20.29 gelb | Fälle 616 | schl. null
+Vereine, die im August ihr Ziel senken | Liga 2 | Ziel höchstens 20 | 17.69 grün | → | 23.38 gelb | Fälle 616 | schl. null
+Vereine, die im August ihr Ziel senken | Liga 3 | Ziel höchstens 20 | 16.10 grün | → | 19.03 grün | Fälle 1056 | schl. null
+Kaderstärke im September minus Plan (Ø) | Liga 1 | Ziel -0.3 bis 0.3 | -0.15 grün | → | -0.14 grün | Fälle 616 | schl. null
+Kaderstärke im September minus Plan (Ø) | Liga 2 | Ziel -0.3 bis 0.3 | -0.09 grün | → | -0.07 grün | Fälle 616 | schl. null
+Kaderstärke im September minus Plan (Ø) | Liga 3 | Ziel -0.3 bis 0.3 | -0.02 grün | → | -0.01 grün | Fälle 1144 | schl. null
+Kaderstärke im September minus Plan (schwächstes Zehntel) | Liga 1 | Ziel mind. -1 | -0.50 grün | → | -0.40 grün | Fälle 616 | schl. null
+Kaderstärke im September minus Plan (schwächstes Zehntel) | Liga 2 | Ziel mind. -1 | -0.30 grün | → | -0.30 grün | Fälle 616 | schl. null
+Kaderstärke im September minus Plan (schwächstes Zehntel) | Liga 3 | Ziel mind. -1 | -0.20 grün | → | -0.20 grün | Fälle 1144 | schl. null
+Konto am Saisonende gegen Finanzplan (Median, vom Umsatz) | Liga 1 | Ziel -3 bis 3 | 0.01 grün | → | 0.08 grün | Fälle 616 | schl. null
+Konto am Saisonende gegen Finanzplan (Median, vom Umsatz) | Liga 2 | Ziel -3 bis 3 | 0.19 grün | → | 0.40 grün | Fälle 616 | schl. null
+Konto am Saisonende gegen Finanzplan (Median, vom Umsatz) | Liga 3 | Ziel -3 bis 3 | -0.80 grün | → | -0.57 grün | Fälle 1144 | schl. null
+Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz) | Liga 1 | Ziel mind. -12 | -7.23 grün | → | -6.31 grün | Fälle 616 | schl. null
+Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz) | Liga 2 | Ziel mind. -12 | -6.71 grün | → | -5.69 grün | Fälle 616 | schl. null
+Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz) | Liga 3 | Ziel mind. -12 | -7.96 grün | → | -7.16 grün | Fälle 1144 | schl. null
+Überschuss vom Umsatz | Liga 1 | Ziel höchstens 2 | -0.16 gelb | → | -0.18 gelb | Fälle 616 | schl. null
+Überschuss vom Umsatz | Liga 2 | Ziel höchstens 2 | 0.27 grün | → | 0.21 grün | Fälle 616 | schl. null
+Überschuss vom Umsatz | Liga 3 | Ziel höchstens 2 | -0.78 rot | → | -0.79 rot | Fälle 1144 | schl. null
+Prämien vom Umsatz | Liga 1 | Ziel ohne Ziel | 1.64 Info | → | 1.55 Info | Fälle null | schl. null
+Prämien vom Umsatz | Liga 2 | Ziel ohne Ziel | 1.36 Info | → | 1.35 Info | Fälle null | schl. null
+Prämien vom Umsatz | Liga 3 | Ziel ohne Ziel | 0.91 Info | → | 1.09 Info | Fälle null | schl. null
+Trainingslager vom Umsatz | Liga 1 | Ziel ohne Ziel | 0.45 Info | → | 0.45 Info | Fälle null | schl. null
+Trainingslager vom Umsatz | Liga 2 | Ziel ohne Ziel | 0.83 Info | → | 0.78 Info | Fälle null | schl. null
+Trainingslager vom Umsatz | Liga 3 | Ziel ohne Ziel | 1.00 Info | → | 1.03 Info | Fälle null | schl. null
+Tickets nach der Hauptrunde: geplant ÷ gebucht | Liga 1 | Ziel 0.9 bis 1.1 | 0.90 grün | → | 0.91 grün | Fälle null | schl. null
+Tickets nach der Hauptrunde: geplant ÷ gebucht | Liga 2 | Ziel 0.9 bis 1.1 | 0.99 grün | → | 1.01 grün | Fälle null | schl. null
+Tickets nach der Hauptrunde: geplant ÷ gebucht | Liga 3 | Ziel 0.9 bis 1.1 | 0.92 grün | → | 0.90 grün | Fälle null | schl. null
+Sponsorenaktionen: geplant ÷ gebucht | Liga 1 | Ziel 0.9 bis 1.1 | 1.09 grün | → | 1.08 grün | Fälle null | schl. null
+Sponsorenaktionen: geplant ÷ gebucht | Liga 2 | Ziel 0.9 bis 1.1 | 0.98 grün | → | 0.97 grün | Fälle null | schl. null
+Sponsorenaktionen: geplant ÷ gebucht | Liga 3 | Ziel 0.9 bis 1.1 | 0.93 grün | → | 0.93 grün | Fälle null | schl. null
+Bezahlte Anträge und Kurz-Trainingslager vom Umsatz | Liga 1 | Ziel höchstens 3 | 0.74 grün | → | 0.84 grün | Fälle null | schl. null
+Bezahlte Anträge und Kurz-Trainingslager vom Umsatz | Liga 2 | Ziel höchstens 3 | 0.92 grün | → | 0.89 grün | Fälle null | schl. null
+Bezahlte Anträge und Kurz-Trainingslager vom Umsatz | Liga 3 | Ziel höchstens 3 | 1.17 grün | → | 0.97 grün | Fälle null | schl. null
+Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt | Liga 1 | Ziel 0.8 bis 1.2 | 0.91 grün | → | 0.93 grün | Fälle 482 | schl. null
+Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt | Liga 2 | Ziel 0.8 bis 1.2 | 0.99 grün | → | 1.03 grün | Fälle 383 | schl. null
+Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt | Liga 3 | Ziel 0.8 bis 1.2 | 0.80 grün | → | 0.89 grün | Fälle 406 | schl. null
+Vereine, deren Zusatzpersonal am 1. August über 10 % vom Plan abweicht | Liga 1 | Ziel höchstens 5 | 1.30 grün | → | 1.62 grün | Fälle 616 | schl. null
+Vereine, deren Zusatzpersonal am 1. August über 10 % vom Plan abweicht | Liga 2 | Ziel höchstens 5 | 3.57 grün | → | 4.22 grün | Fälle 616 | schl. null
+Vereine, deren Zusatzpersonal am 1. August über 10 % vom Plan abweicht | Liga 3 | Ziel höchstens 5 | 7.48 rot | → | 4.92 grün | Fälle 1056 | schl. null
+Zusatzpersonal: bezahlt ÷ geplant | Liga 1 | Ziel 0.95 bis 1.05 | 1.00 grün | → | 1.00 grün | Fälle null | schl. null
+Zusatzpersonal: bezahlt ÷ geplant | Liga 2 | Ziel 0.95 bis 1.05 | 1.00 grün | → | 1.00 grün | Fälle null | schl. null
+Zusatzpersonal: bezahlt ÷ geplant | Liga 3 | Ziel 0.95 bis 1.05 | 1.01 grün | → | 1.01 grün | Fälle null | schl. null
+Strafen vom Umsatz | Liga 1 | Ziel ohne Ziel | 0.14 Info | → | 0.14 Info | Fälle null | schl. null
+Strafen vom Umsatz | Liga 2 | Ziel ohne Ziel | 0.18 Info | → | 0.17 Info | Fälle null | schl. null
+Strafen vom Umsatz | Liga 3 | Ziel ohne Ziel | 0.13 Info | → | 0.12 Info | Fälle null | schl. null
+Abfindungen und Beraterhonorare vom Umsatz | Liga 1 | Ziel ohne Ziel | 0.10 Info | → | 0.11 Info | Fälle null | schl. null
+Abfindungen und Beraterhonorare vom Umsatz | Liga 2 | Ziel ohne Ziel | 0.18 Info | → | 0.22 Info | Fälle null | schl. null
+Abfindungen und Beraterhonorare vom Umsatz | Liga 3 | Ziel ohne Ziel | 0.11 Info | → | 0.08 Info | Fälle null | schl. null
+Konto am Saisonende vom Umsatz (Median) | Liga 1 | Ziel 5 bis 20 | 10.33 grün | → | 11.50 grün | Fälle 616 | schl. null
+Konto am Saisonende vom Umsatz (Median) | Liga 2 | Ziel 5 bis 20 | 7.15 grün | → | 9.10 grün | Fälle 616 | schl. null
+Konto am Saisonende vom Umsatz (Median) | Liga 3 | Ziel 5 bis 20 | 6.20 grün | → | 6.91 grün | Fälle 1144 | schl. null
+Überschuss der vier Reichsten vom Umsatz, ab Saison 3 | Liga 1 | Ziel ohne Ziel | 0.90 Info | → | 0.58 Info | Fälle 160 | schl. null
+Überschuss der vier Reichsten vom Umsatz, ab Saison 3 | Liga 2 | Ziel ohne Ziel | 2.06 Info | → | 1.66 Info | Fälle 160 | schl. null
+Überschuss der vier Reichsten vom Umsatz, ab Saison 3 | Liga 3 | Ziel ohne Ziel | 1.47 Info | → | 0.15 Info | Fälle 160 | schl. null
+Konto der vier Reichsten vom Umsatz (Median), ab Saison 3 | Liga 1 | Ziel 5 bis 20 | 19.93 grün | → | 18.74 grün | Fälle 160 | schl. null
+Konto der vier Reichsten vom Umsatz (Median), ab Saison 3 | Liga 2 | Ziel 5 bis 20 | 11.83 grün | → | 12.60 grün | Fälle 160 | schl. null
+Konto der vier Reichsten vom Umsatz (Median), ab Saison 3 | Liga 3 | Ziel 5 bis 20 | 9.05 grün | → | 11.07 grün | Fälle 160 | schl. null
+Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz | Liga 1 | Ziel höchstens 3 | -0.15 gelb | → | -0.16 gelb | Fälle null | schl. null
+Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz | Liga 2 | Ziel höchstens 3 | 0.26 grün | → | 0.20 grün | Fälle null | schl. null
+Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz | Liga 3 | Ziel höchstens 3 | -0.78 rot | → | -0.79 rot | Fälle null | schl. null
+Vereine unter ihrer Kontountergrenze am Saisonende | Liga 1 | Ziel höchstens 40 | 22.40 grün | → | 18.51 grün | Fälle 616 | schl. null
+Vereine unter ihrer Kontountergrenze am Saisonende | Liga 2 | Ziel höchstens 40 | 32.63 grün | → | 28.25 grün | Fälle 616 | schl. null
+Vereine unter ihrer Kontountergrenze am Saisonende | Liga 3 | Ziel ohne Ziel | 51.05 Info | → | 49.21 Info | Fälle 1144 | schl. null
+Vereine mit Konto im Minus am Saisonende | Liga 1 | Ziel höchstens 20 | 12.99 grün | → | 12.18 grün | Fälle 616 | schl. null
+Vereine mit Konto im Minus am Saisonende | Liga 2 | Ziel höchstens 20 | 14.94 grün | → | 15.75 grün | Fälle 616 | schl. null
+Vereine mit Konto im Minus am Saisonende | Liga 3 | Ziel höchstens 20 | 18.18 grün | → | 17.83 grün | Fälle 1144 | schl. null
+Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs) | Liga 1 | Ziel höchstens 5 | 0.00 grün | → | 0.00 grün | Fälle 560 | schl. null
+Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs) | Liga 2 | Ziel höchstens 5 | 0.00 grün | → | 0.00 grün | Fälle 560 | schl. null
+Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs) | Liga 3 | Ziel höchstens 5 | 0.00 grün | → | 0.00 grün | Fälle 960 | schl. null
+Etat, reichster zu ärmstem Verein | Liga 1 | Ziel 1 bis 3.5 | 3.10 grün | → | 3.21 grün | Fälle null | schl. 3.317202126286223
+Etat, reichster zu ärmstem Verein | Liga 2 | Ziel 1 bis 3.5 | 2.34 grün | → | 2.35 grün | Fälle null | schl. 2.40799570340514
+Etat, reichster zu ärmstem Verein | Liga 3 | Ziel 1 bis 3.5 | 2.69 grün | → | 2.86 grün | Fälle null | schl. 3.138473025209028
+Spielergehälter, reichster zu ärmstem Verein | Liga 1 | Ziel 1 bis 4 | 3.87 gelb | → | 4.16 gelb | Fälle null | schl. 4.319894974336555
+Spielergehälter, reichster zu ärmstem Verein | Liga 2 | Ziel 1 bis 4 | 3.04 grün | → | 2.94 grün | Fälle null | schl. 3.180974205146717
+Spielergehälter, reichster zu ärmstem Verein | Liga 3 | Ziel 1 bis 4 | 4.81 rot | → | 5.24 rot | Fälle null | schl. 5.550820093559604
+Spreizung der Etats ohne Neulinge, letzte drei Saisons gegen Saison 2 bis 4 | Liga 1 | Ziel höchstens 10 | 17.91 rot | → | -0.68 grün | Fälle null | schl. 20.12687047663433
+Spreizung der Etats ohne Neulinge, letzte drei Saisons gegen Saison 2 bis 4 | Liga 2 | Ziel höchstens 10 | 3.18 grün | → | -1.08 grün | Fälle null | schl. 17.677306657770696
+Spreizung der Etats ohne Neulinge, letzte drei Saisons gegen Saison 2 bis 4 | Liga 3 | Ziel höchstens 10 | 2.33 grün | → | -2.07 grün | Fälle null | schl. 3.0363121629896073
+Spreizung der Spielergehälter ohne Neulinge, letzte drei Saisons gegen Saison 2 bis 4 | Liga 1 | Ziel höchstens 10 | 5.69 gelb | → | -11.80 grün | Fälle null | schl. -4.288054965623756
+Spreizung der Spielergehälter ohne Neulinge, letzte drei Saisons gegen Saison 2 bis 4 | Liga 2 | Ziel höchstens 10 | -6.99 grün | → | -8.22 grün | Fälle null | schl. 37.11102112896063
+Spreizung der Spielergehälter ohne Neulinge, letzte drei Saisons gegen Saison 2 bis 4 | Liga 3 | Ziel höchstens 10 | 5.01 gelb | → | -14.94 grün | Fälle null | schl. -7.6835479695625875
+Einnahmen, vier reichste zu vier ärmsten Vereinen | Liga 1 | Ziel 1 bis 2.3 | 2.49 gelb | → | 2.48 gelb | Fälle null | schl. null
+Einnahmen des reichsten Vereins | Liga 1 | Ziel ohne Ziel | 25.83 Info | → | 25.43 Info | Fälle null | schl. null
+Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons | Liga 1 | Ziel höchstens 0 | -2.72 grün | → | -3.29 grün | Fälle null | schl. -1.6355555078608717
+Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons | Liga 2 | Ziel höchstens 0 | -0.39 gelb | → | 1.77 rot | Fälle null | schl. 3.9227320531024965
+Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons | Liga 3 | Ziel höchstens 0 | -3.23 grün | → | -3.07 grün | Fälle null | schl. 0.799695354050959
+Einnahmen der Liga, letzte Saison gegen Saison 3 | Liga 1 | Ziel ohne Ziel | 10.68 Info | → | 13.09 Info | Fälle null | schl. null
+Einnahmen der Liga, letzte Saison gegen Saison 3 | Liga 2 | Ziel ohne Ziel | 10.52 Info | → | 9.14 Info | Fälle null | schl. null
+Einnahmen der Liga, letzte Saison gegen Saison 3 | Liga 3 | Ziel ohne Ziel | 0.05 Info | → | -0.46 Info | Fälle null | schl. null
+Spielerbudget der Liga, letzte Saison gegen Saison 3 | Liga 1 | Ziel ohne Ziel | 14.60 Info | → | 13.18 Info | Fälle null | schl. null
+Spielerbudget der Liga, letzte Saison gegen Saison 3 | Liga 2 | Ziel ohne Ziel | 16.11 Info | → | 12.83 Info | Fälle null | schl. null
+Spielerbudget der Liga, letzte Saison gegen Saison 3 | Liga 3 | Ziel ohne Ziel | 4.97 Info | → | -0.85 Info | Fälle null | schl. null
+Spieler je Verein am 1. September | Liga 1 | Ziel 24 bis 28 | 25.17 grün | → | 25.11 grün | Fälle 616 | schl. null
+Neuzugänge je Verein und Sommer | Liga 1 | Ziel 6 bis 10 | 11.61 rot | → | 8.01 grün | Fälle 616 | schl. null
+Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt | Liga 1 | Ziel ohne Ziel | 64.71 Info | → | 85.71 Info | Fälle 7 | schl. null
+Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt | Liga 2 | Ziel ohne Ziel | 46.67 Info | → | 76.47 Info | Fälle 17 | schl. null
+Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt | Liga 3 | Ziel ohne Ziel | 37.50 Info | → | 63.64 Info | Fälle 22 | schl. null
+15 % mehr Spielerbudget bringen so viel Stärke | Liga 1 | Ziel ohne Ziel | 0.24 Info | → | 0.23 Info | Fälle null | schl. null
+15 % mehr Spielerbudget bringen so viel Stärke | Liga 2 | Ziel ohne Ziel | 0.22 Info | → | 0.23 Info | Fälle null | schl. null
+15 % mehr Spielerbudget bringen so viel Stärke | Liga 3 | Ziel ohne Ziel | 0.15 Info | → | 0.17 Info | Fälle null | schl. null
+15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele | Liga 1 | Ziel mind. 3 | 5.91 grün | → | 5.41 grün | Fälle null | schl. null
+15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele | Liga 2 | Ziel mind. 3 | 5.74 grün | → | 5.22 grün | Fälle null | schl. null
+15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele | Liga 3 | Ziel mind. 3 | 3.45 grün | → | 4.06 grün | Fälle null | schl. null
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 1 | Ziel 0.8 bis 1.25 | 0.98 grün | → | 1.00 grün | Fälle null | schl. 1.1834865408865456
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 2 | Ziel 0.8 bis 1.25 | 0.97 grün | → | 1.00 grün | Fälle null | schl. 0.9157538863554875
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 3 | Ziel 0.8 bis 1.25 | 1.07 grün | → | 1.14 grün | Fälle null | schl. 1.2059129549032355
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 1 | Ziel 0.8 bis 1.25 | 0.96 grün | → | 0.97 grün | Fälle null | schl. 0.9037705529998181
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 2 | Ziel 0.8 bis 1.25 | 0.95 grün | → | 0.97 grün | Fälle null | schl. 0.9124955430483265
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 3 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 1 | Ziel 0.8 bis 1.25 | 0.98 grün | → | 1.03 grün | Fälle null | schl. 1.0838323067751336
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 2 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 3 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 1 | Ziel 0.8 bis 1.25 | 1.02 grün | → | 1.01 grün | Fälle null | schl. 1.170694631210758
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 2 | Ziel 0.8 bis 1.25 | 1.01 grün | → | 1.01 grün | Fälle null | schl. 0.9381305666612325
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 3 | Ziel 0.8 bis 1.25 | 1.12 grün | → | 1.16 grün | Fälle null | schl. 1.3920390287806195
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 1 | Ziel 0.8 bis 1.25 | 1.06 grün | → | 1.03 grün | Fälle null | schl. 0.9468985970190805
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 2 | Ziel 0.8 bis 1.25 | 1.05 grün | → | 1.03 grün | Fälle null | schl. 1.1357161793082842
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 3 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 1 | Ziel 0.8 bis 1.25 | 0.99 grün | → | 1.02 grün | Fälle null | schl. 1.2575936702830859
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 2 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 3 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 1 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 2 | Ziel 0.8 bis 1.25 | 0.81 grün | → | 0.93 grün | Fälle null | schl. 0.8272402607531455
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 3 | Ziel 0.8 bis 1.25 | 0.90 grün | → | 1.05 grün | Fälle null | schl. 1.0893535502534544
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 1 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 2 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 3 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 1 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 2 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 3 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 1 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 2 | Ziel 0.8 bis 1.25 | null keine Daten | → | 1.07 grün | Fälle null | schl. 1.1282333338330093
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 3 | Ziel 0.8 bis 1.25 | 1.27 gelb | → | 1.22 grün | Fälle null | schl. 1.353128251842911
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 1 | Ziel 0.8 bis 1.25 | 1.14 grün | → | 1.08 grün | Fälle null | schl. 1.2900013909317374
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 2 | Ziel 0.8 bis 1.25 | 1.13 grün | → | 1.08 grün | Fälle null | schl. 1.192922408726956
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 3 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 1 | Ziel 0.8 bis 1.25 | 1.08 grün | → | 1.04 grün | Fälle null | schl. 1.1574811330491366
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 2 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 3 | Ziel 0.8 bis 1.25 | null keine Daten | → | null keine Daten | Fälle null | schl. null
+Abschluss ÷ Basispreis (Median) | Liga 1 | Ziel 0.9 bis 1.1 | 1.00 grün | → | 1.00 grün | Fälle 10115 | schl. null
+Abschluss ÷ Basispreis (Median) | Liga 2 | Ziel 0.9 bis 1.1 | 1.00 grün | → | 1.00 grün | Fälle 9366 | schl. null
+Abschluss ÷ Basispreis (Median) | Liga 3 | Ziel 0.9 bis 1.1 | 1.00 grün | → | 1.00 grün | Fälle 15728 | schl. null
+Abschluss ÷ Basispreis (Mittel), ab Saison 3 | Liga 1 | Ziel ohne Ziel | 1.02 Info | → | 1.03 Info | Fälle 9448 | schl. null
+Abschluss ÷ Basispreis (Mittel), ab Saison 3 | Liga 2 | Ziel ohne Ziel | 1.03 Info | → | 1.02 Info | Fälle 8720 | schl. null
+Abschluss ÷ Basispreis (Mittel), ab Saison 3 | Liga 3 | Ziel ohne Ziel | 1.01 Info | → | 1.00 Info | Fälle 14678 | schl. null
+Abschlüsse bei höchstens 80 % des Basispreises | Liga 1 | Ziel höchstens 25 | 11.49 grün | → | 9.55 grün | Fälle 10115 | schl. null
+Abschlüsse bei höchstens 80 % des Basispreises | Liga 2 | Ziel höchstens 25 | 12.95 grün | → | 10.72 grün | Fälle 9366 | schl. null
+Abschlüsse bei höchstens 80 % des Basispreises | Liga 3 | Ziel höchstens 25 | 16.42 grün | → | 16.90 grün | Fälle 15728 | schl. null
+Belegte Plätze am 1. September (von 25) | Liga 1 | Ziel 97 bis 100 | 98.64 grün | → | 98.53 grün | Fälle 616 | schl. null
+Belegte Plätze am 1. September (von 25) | Liga 2 | Ziel 97 bis 100 | 98.19 grün | → | 98.03 grün | Fälle 616 | schl. null
+Belegte Plätze am 1. September (von 25) | Liga 3 | Ziel 97 bis 100 | 96.20 gelb | → | 93.68 gelb | Fälle 1144 | schl. null
+Gerüst der nächsten Saison belegt am letzten Spieltag | Liga 1 | Ziel 70 bis 100 | 75.97 grün | → | 80.21 grün | Fälle 616 | schl. null
+Gerüst der nächsten Saison belegt am letzten Spieltag | Liga 2 | Ziel 70 bis 100 | 81.60 grün | → | 84.24 grün | Fälle 616 | schl. null
+Gerüst der nächsten Saison belegt am letzten Spieltag | Liga 3 | Ziel 70 bis 100 | 74.54 grün | → | 75.95 grün | Fälle 1144 | schl. null
+Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps | Liga 1 | Ziel höchstens 1.5 | 1.19 grün | → | 1.96 rot | Fälle 600 | schl. null
+Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps | Liga 2 | Ziel höchstens 1.5 | 1.48 grün | → | 2.19 rot | Fälle 616 | schl. null
+Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps | Liga 3 | Ziel höchstens 1.5 | 1.82 gelb | → | 1.44 grün | Fälle 1144 | schl. null
+Vereine mit Notplan unter Klassenerhalt je 14 Vereine | Liga 1 | Ziel höchstens 1 | 0.84 grün | → | 1.41 rot | Fälle 616 | schl. null
+Vereine mit Notplan unter Klassenerhalt je 14 Vereine | Liga 2 | Ziel höchstens 1 | 0.50 grün | → | 1.14 gelb | Fälle 616 | schl. null
+Vereine mit Notplan unter Klassenerhalt je 14 Vereine | Liga 3 | Ziel höchstens 1 | 0.38 grün | → | 1.38 rot | Fälle 1144 | schl. null
+Sponsorenfaktor aus dem Saisonziel (Ø) | Liga 1 | Ziel 0.97 bis 1.03 | 1.00 grün | → | 1.00 grün | Fälle 616 | schl. null
+Sponsorenfaktor aus dem Saisonziel (Ø) | Liga 2 | Ziel 0.97 bis 1.03 | 0.99 grün | → | 0.99 grün | Fälle 616 | schl. null
+Sponsorenfaktor aus dem Saisonziel (Ø) | Liga 3 | Ziel 0.97 bis 1.03 | 0.99 grün | → | 0.99 grün | Fälle 1144 | schl. null
+Sponsorenboni geplant ÷ gebucht | Liga 1 | Ziel 0.9 bis 1.1 | 0.85 gelb | → | 0.88 gelb | Fälle 616 | schl. null
+Sponsorenboni geplant ÷ gebucht | Liga 2 | Ziel 0.9 bis 1.1 | 0.85 gelb | → | 0.85 gelb | Fälle 616 | schl. null
+Sponsorenboni geplant ÷ gebucht | Liga 3 | Ziel 0.9 bis 1.1 | 0.81 rot | → | 0.83 rot | Fälle 1144 | schl. null
+Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere | Liga 1 | Ziel höchstens 5 | -1.76 grün | → | -1.50 grün | Fälle 103 | schl. null
+Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere | Liga 2 | Ziel höchstens 5 | -4.37 grün | → | -1.14 grün | Fälle 150 | schl. null
+Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere | Liga 3 | Ziel höchstens 5 | -8.86 grün | → | -4.97 grün | Fälle 134 | schl. null
+Geplante Austausche, die vollzogen werden | Liga 1 | Ziel 50 bis 100 | 61.80 grün | → | 56.61 grün | Fälle 242 | schl. null
+Geplante Austausche, die vollzogen werden | Liga 2 | Ziel 50 bis 100 | 85.91 grün | → | 72.73 grün | Fälle 143 | schl. null
+Geplante Austausche, die vollzogen werden | Liga 3 | Ziel 50 bis 100 | 71.83 grün | → | 54.32 grün | Fälle 81 | schl. null
+Austausch: Stärkegewinn auf dem Platz (Ø) | Liga 1 | Ziel mind. 1 | 2.94 grün | → | 3.18 grün | Fälle 137 | schl. null
+Austausch: Stärkegewinn auf dem Platz (Ø) | Liga 2 | Ziel mind. 1 | 2.11 grün | → | 2.43 grün | Fälle 104 | schl. null
+Austausch: Stärkegewinn auf dem Platz (Ø) | Liga 3 | Ziel mind. 1 | 2.19 grün | → | 1.98 grün | Fälle 44 | schl. null
+Abfindungen für Austausche an den Personalkosten | Liga 1 | Ziel höchstens 2 | 0.24 grün | → | 0.17 grün | Fälle 616 | schl. null
+Abfindungen für Austausche an den Personalkosten | Liga 2 | Ziel höchstens 2 | 0.34 grün | → | 0.24 grün | Fälle 616 | schl. null
+Abfindungen für Austausche an den Personalkosten | Liga 3 | Ziel höchstens 2 | 0.11 grün | → | 0.09 grün | Fälle 1144 | schl. null
+Absteiger, deren Gehälter im Mai ins neue Budget passen | Liga 2 | Ziel 80 bis 100 | 100 grün | → | 100 grün | Fälle 44 | schl. null
+Absteiger, deren Gehälter im Mai ins neue Budget passen | Liga 3 | Ziel 80 bis 100 | 90.91 grün | → | 88.64 grün | Fälle 44 | schl. null
+Absteiger: belegte Plätze am 1. September | Liga 2 | Ziel 24 bis 25 | 24.36 grün | → | 24.43 grün | Fälle 44 | schl. null
+Absteiger: belegte Plätze am 1. September | Liga 3 | Ziel 24 bis 25 | 23.84 gelb | → | 21.89 rot | Fälle 44 | schl. null
+Absteiger: vom Saisonwechsel zugeteilte Spieler je Verein | Liga 2 | Ziel höchstens 1 | 1.05 gelb | → | 0.00 grün | Fälle null | schl. null
+Absteiger: vom Saisonwechsel zugeteilte Spieler je Verein | Liga 3 | Ziel höchstens 1 | 2.14 rot | → | 0.00 grün | Fälle null | schl. null
+Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr | Liga 2 | Ziel höchstens 20 | 6.82 grün | → | 18.18 grün | Fälle 44 | schl. null
+Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr | Liga 3 | Ziel höchstens 20 | 22.73 gelb | → | 15.91 grün | Fälle 44 | schl. null
+Absteiger: Spielerbudget im Mai ÷ am 1. September | Liga 2 | Ziel 0.7 bis 1.1 | 0.96 grün | → | 0.99 grün | Fälle 44 | schl. null
+Absteiger: Spielerbudget im Mai ÷ am 1. September | Liga 3 | Ziel 0.7 bis 1.1 | 0.94 grün | → | 1.02 grün | Fälle 44 | schl. null
+Aufsteiger: Spielerbudget im Mai ÷ am 1. September | Liga 1 | Ziel 0.7 bis 1.1 | 0.95 grün | → | 0.96 grün | Fälle 44 | schl. null
+Aufsteiger: Spielerbudget im Mai ÷ am 1. September | Liga 2 | Ziel 0.7 bis 1.1 | 0.95 grün | → | 0.94 grün | Fälle 44 | schl. null
+Abschlüsse je Gebot ab November: letzte drei gegen den Rest | Liga 1 | Ziel mind. 0.5 | 0.77 grün | → | 0.85 grün | Fälle 1208 | schl. null
+Abschlüsse je Gebot ab November: letzte drei gegen den Rest | Liga 2 | Ziel mind. 0.5 | 0.72 grün | → | 0.74 grün | Fälle 1622 | schl. null
+Abschlüsse je Gebot ab November: letzte drei gegen den Rest | Liga 3 | Ziel mind. 0.5 | 0.74 grün | → | 0.70 grün | Fälle 2113 | schl. null
+Endgültiges Saisonziel unter dem Planziel | Liga 1 | Ziel höchstens 30 | 14.77 grün | → | 13.31 grün | Fälle 616 | schl. null
+Endgültiges Saisonziel unter dem Planziel | Liga 2 | Ziel höchstens 30 | 14.61 grün | → | 15.91 grün | Fälle 616 | schl. null
+Endgültiges Saisonziel unter dem Planziel | Liga 3 | Ziel höchstens 30 | 10.98 grün | → | 10.61 grün | Fälle 1056 | schl. null
+Vertrauensabzug für verfehltes Planziel (Ø je Verein) | Liga 1 | Ziel höchstens 1.5 | 0.48 grün | → | 0.43 grün | Fälle 616 | schl. null
+Vertrauensabzug für verfehltes Planziel (Ø je Verein) | Liga 2 | Ziel höchstens 1.5 | 0.51 grün | → | 0.51 grün | Fälle 616 | schl. null
+Vertrauensabzug für verfehltes Planziel (Ø je Verein) | Liga 3 | Ziel höchstens 1.5 | 0.34 grün | → | 0.33 grün | Fälle 1056 | schl. null
+Vereine mit 6 oder mehr Punkten Abzug für das Planziel | Liga 1 | Ziel höchstens 10 | 1.30 grün | → | 1.14 grün | Fälle 616 | schl. null
+Vereine mit 6 oder mehr Punkten Abzug für das Planziel | Liga 2 | Ziel höchstens 10 | 2.11 grün | → | 0.97 grün | Fälle 616 | schl. null
+Vereine mit 6 oder mehr Punkten Abzug für das Planziel | Liga 3 | Ziel höchstens 10 | 0.19 grün | → | 0.28 grün | Fälle 1056 | schl. null
+Zusagen über dem „bis“ des Platzes | Liga 1 | Ziel ohne Ziel | 39.36 Info | → | 36.12 Info | Fälle 8911 | schl. null
+Zusagen über dem „bis“ des Platzes | Liga 2 | Ziel ohne Ziel | 34.14 Info | → | 32.76 Info | Fälle 8548 | schl. null
+Zusagen über dem „bis“ des Platzes | Liga 3 | Ziel ohne Ziel | 34.74 Info | → | 32.64 Info | Fälle 14359 | schl. null
+Zusagen mehr als 25 % über dem Marktpreis des Spielers | Liga 1 | Ziel höchstens 15 | 7.91 grün | → | 9.39 grün | Fälle 10115 | schl. null
+Zusagen mehr als 25 % über dem Marktpreis des Spielers | Liga 2 | Ziel höchstens 15 | 9.48 grün | → | 7.88 grün | Fälle 9366 | schl. null
+Zusagen mehr als 25 % über dem Marktpreis des Spielers | Liga 3 | Ziel höchstens 15 | 10.72 grün | → | 10.26 grün | Fälle 15728 | schl. null
+Zusagen über dem doppelten Marktpreis | Liga 1 | Ziel höchstens 1 | 0.94 grün | → | 1.09 gelb | Fälle 10115 | schl. null
+Zusagen über dem doppelten Marktpreis | Liga 2 | Ziel höchstens 1 | 0.79 grün | → | 0.56 grün | Fälle 9366 | schl. null
+Zusagen über dem doppelten Marktpreis | Liga 3 | Ziel höchstens 1 | 0.41 grün | → | 0.44 grün | Fälle 15728 | schl. null
+Neue Verträge über 20 % des Spielerbudgets | Liga 1 | Ziel höchstens 1 | 0.02 grün | → | 0.00 grün | Fälle 9350 | schl. null
+Neue Verträge über 20 % des Spielerbudgets | Liga 2 | Ziel höchstens 1 | 0.05 grün | → | 0.09 grün | Fälle 9158 | schl. null
+Neue Verträge über 20 % des Spielerbudgets | Liga 3 | Ziel höchstens 1 | 0.15 grün | → | 0.20 grün | Fälle 15158 | schl. null
+Höchstes neues Einzelgehalt vom Spielerbudget | Liga 1 | Ziel ohne Ziel | 20.73 Info | → | 19.35 Info | Fälle 9350 | schl. null
+Höchstes neues Einzelgehalt vom Spielerbudget | Liga 2 | Ziel ohne Ziel | 25.97 Info | → | 23.16 Info | Fälle 9158 | schl. null
+Höchstes neues Einzelgehalt vom Spielerbudget | Liga 3 | Ziel ohne Ziel | 60.31 Info | → | 41.37 Info | Fälle 15158 | schl. null
+Anträge in der Saison vom Umsatz | Liga 1 | Ziel höchstens 3 | 2.02 grün | → | 2.31 grün | Fälle 616 | schl. null
+Anträge in der Saison vom Umsatz | Liga 2 | Ziel höchstens 3 | 3.02 gelb | → | 2.61 grün | Fälle 616 | schl. null
+Anträge in der Saison vom Umsatz | Liga 3 | Ziel höchstens 3 | 3.38 gelb | → | 2.32 grün | Fälle 1144 | schl. null
+Dynastien zugleich (Ø) | Liga 1 | Ziel höchstens 1 | 0.48 grün | → | 0.34 grün | Fälle null | schl. null
+Dynastien zugleich (Ø) | Liga 2 | Ziel höchstens 1 | 0.07 grün | → | 0.00 grün | Fälle null | schl. null
+Dynastien zugleich (Ø) | Liga 3 | Ziel höchstens 1 | 0.05 grün | → | 0.05 grün | Fälle null | schl. null
+Verschiedene Meister in 10 Saisons (K-22) | Liga 1 | Ziel mind. 3 | 5.13 grün | → | 5.63 grün | Fälle null | schl. 4.5
+Verschiedene Meister in 10 Saisons (K-22) | Liga 2 | Ziel mind. 5 | 7.63 grün | → | 7.50 grün | Fälle null | schl. 5.5
+Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 1 | Ziel 50 bis 100 | 54.04 grün | → | 50.11 grün | Fälle 2802 | schl. null
+Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 2 | Ziel 50 bis 100 | 60.45 grün | → | 49.70 gelb | Fälle 167 | schl. null
+Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 3 | Ziel 50 bis 100 | 0.00 zu wenige Fälle | → | null keine Daten | Fälle 0 | schl. null
+Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 1 | Ziel ohne Ziel | 29.14 Info | → | 26.15 Info | Fälle 2696 | schl. null
+Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 2 | Ziel ohne Ziel | 37.37 Info | → | 24.48 Info | Fälle 143 | schl. null
+Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 3 | Ziel ohne Ziel | null keine Daten | → | null keine Daten | Fälle 0 | schl. null
+Geld ohne Verwendung am 1. September vom Spielerbudget | Liga 1 | Ziel höchstens 5 | 4.66 grün | → | 4.19 grün | Fälle 616 | schl. null
+Geld ohne Verwendung am 1. September vom Spielerbudget | Liga 2 | Ziel höchstens 5 | 2.95 grün | → | 3.39 grün | Fälle 616 | schl. null
+Geld ohne Verwendung am 1. September vom Spielerbudget | Liga 3 | Ziel höchstens 5 | 2.28 grün | → | 3.23 grün | Fälle 1144 | schl. null
+Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison | Liga 1 | Ziel höchstens 1 | 0.23 grün | → | 0.23 grün | Fälle null | schl. null
+Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison | Liga 2 | Ziel höchstens 1 | 1.00 grün | → | 0.32 grün | Fälle null | schl. null
+Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison | Liga 3 | Ziel höchstens 1 | 1.20 gelb | → | 0.18 grün | Fälle null | schl. null
+Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale | Liga 1 | Ziel ohne Ziel | 3.46 Info | → | 3.51 Info | Fälle null | schl. null
+Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale | Liga 2 | Ziel ohne Ziel | 2.38 Info | → | 2.22 Info | Fälle null | schl. null
+Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale | Liga 3 | Ziel ohne Ziel | 3.85 Info | → | 4.21 Info | Fälle null | schl. null
+Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3 | Liga 1 | Ziel ohne Ziel | 4.65 Info | → | 3.57 Info | Fälle 160 | schl. null
+Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3 | Liga 2 | Ziel ohne Ziel | 1.98 Info | → | 2.39 Info | Fälle 160 | schl. null
+Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3 | Liga 3 | Ziel ohne Ziel | 1.33 Info | → | 1.64 Info | Fälle 160 | schl. null
+Vereine mit offenem Fehlbetrag am 1. September | Liga 1 | Ziel ohne Ziel | 10.06 Info | → | 8.77 Info | Fälle 616 | schl. null
+Vereine mit offenem Fehlbetrag am 1. September | Liga 2 | Ziel ohne Ziel | 17.86 Info | → | 14.45 Info | Fälle 616 | schl. null
+Vereine mit offenem Fehlbetrag am 1. September | Liga 3 | Ziel ohne Ziel | 37.94 Info | → | 31.12 Info | Fälle 1144 | schl. null
+Neuzugänge: gesehene minus echte Stärke (Ø) | Liga 1 | Ziel ohne Ziel | 0.28 Info | → | -0.08 Info | Fälle 6145 | schl. null
+Neuzugänge: gesehene minus echte Stärke (Ø) | Liga 2 | Ziel ohne Ziel | 0.34 Info | → | -0.00 Info | Fälle 5943 | schl. null
+Neuzugänge: gesehene minus echte Stärke (Ø) | Liga 3 | Ziel ohne Ziel | 0.33 Info | → | -0.04 Info | Fälle 10549 | schl. null
+Stärke-Drift über die Saisons (letzte minus erste) | Liga 1 | Ziel -0.5 bis 0.5 | -0.22 grün | → | -0.11 grün | Fälle null | schl. null
+Stärke-Drift über die Saisons (letzte minus erste) | Liga 2 | Ziel -0.5 bis 0.5 | -0.07 grün | → | 0.00 grün | Fälle null | schl. null
+Stärke-Drift über die Saisons (letzte minus erste) | Liga 3 | Ziel -0.5 bis 0.5 | -0.04 grün | → | -0.09 grün | Fälle null | schl. null
+Durchschnittsstärke der Liga | Liga 1 | Ziel Info | 12.27 Info | → | 12.33 Info | Fälle null | schl. null
+Durchschnittsstärke der Liga | Liga 2 | Ziel Info | 10.09 Info | → | 10.14 Info | Fälle null | schl. null
+Durchschnittsstärke der Liga | Liga 3 | Ziel Info | 8.57 Info | → | 8.51 Info | Fälle null | schl. null
+Verletzungen pro Team und Saison | Liga 1 | Ziel 12 bis 30 | 20.04 grün | → | 20.03 grün | Fälle null | schl. null
+Verletzungen pro Team und Saison | Liga 2 | Ziel 12 bis 30 | 23.67 grün | → | 23.57 grün | Fälle null | schl. null
+Verletzungen pro Team und Saison | Liga 3 | Ziel 12 bis 30 | 24.49 grün | → | 24.52 grün | Fälle null | schl. null
+P-25 Fitness am Spieltag (Kondition × Frische) | Liga 1 | Ziel 72 bis 76 | 72.24 grün | → | 72.42 grün | Fälle null | schl. null
+P-25 Fitness am Spieltag (Kondition × Frische) | Liga 2 | Ziel 68 bis 72 | 67.84 gelb | → | 67.84 gelb | Fälle null | schl. null
+P-25 Fitness am Spieltag (Kondition × Frische) | Liga 3 | Ziel 65 bis 69 | 65.22 grün | → | 65.09 grün | Fälle null | schl. null
+P-25 Frische am Spieltag (Ø) | Liga 1 | Ziel 88 bis 93 | 90.97 grün | → | 91.02 grün | Fälle null | schl. null
+P-25 Frische am Spieltag (Ø) | Liga 2 | Ziel 88 bis 93 | 88.77 grün | → | 88.79 grün | Fälle null | schl. null
+P-25 Frische am Spieltag (Ø) | Liga 3 | Ziel 88 bis 93 | 87.88 gelb | → | 87.80 gelb | Fälle null | schl. null
+P-25 Zuspitzen: Frische über dem Saisonschnitt | Liga 1 | Ziel 2 bis 4 | 2.39 grün | → | 2.33 grün | Fälle null | schl. null
+P-25 Zuspitzen: Frische über dem Saisonschnitt | Liga 2 | Ziel 2 bis 4 | 0.25 rot | → | 0.36 rot | Fälle null | schl. null
+P-25 Zuspitzen: Frische über dem Saisonschnitt | Liga 3 | Ziel 2 bis 4 | 0.14 rot | → | 0.26 rot | Fälle null | schl. null
+P-25 Aufgestellte mit Frische im roten Bereich | Liga 1 | Ziel höchstens 5 | 1.86 grün | → | 1.88 grün | Fälle null | schl. null
+P-25 Aufgestellte mit Frische im roten Bereich | Liga 2 | Ziel höchstens 5 | 5.36 gelb | → | 5.38 gelb | Fälle null | schl. null
+P-25 Aufgestellte mit Frische im roten Bereich | Liga 3 | Ziel höchstens 5 | 7.18 rot | → | 7.46 rot | Fälle null | schl. null
+P-25 Kondition im März | Liga 1 | Ziel 75 bis 79 | 76.58 grün | → | 76.72 grün | Fälle null | schl. null
+P-25 Kondition im März | Liga 2 | Ziel 72 bis 76 | 73.63 grün | → | 73.59 grün | Fälle null | schl. null
+P-25 Kondition im März | Liga 3 | Ziel 70 bis 74 | 71.24 grün | → | 71.14 grün | Fälle null | schl. null
+P-25 Verletzte je Team gleichzeitig | Liga 1 | Ziel 1 bis 2 | 1.20 grün | → | 1.22 grün | Fälle null | schl. null
+P-25 Verletzte je Team gleichzeitig | Liga 2 | Ziel 1 bis 2 | 1.63 grün | → | 1.60 grün | Fälle null | schl. null
+P-25 Verletzte je Team gleichzeitig | Liga 3 | Ziel 1 bis 2 | 1.79 grün | → | 1.78 grün | Fälle null | schl. null
+P-25 Spieltage mit vier und mehr Verletzten | Liga 1 | Ziel höchstens 12 | 4.32 grün | → | 4.38 grün | Fälle null | schl. null
+P-25 Spieltage mit vier und mehr Verletzten | Liga 2 | Ziel höchstens 12 | 8.90 grün | → | 8.49 grün | Fälle null | schl. null
+P-25 Spieltage mit vier und mehr Verletzten | Liga 3 | Ziel höchstens 12 | 11.86 grün | → | 11.90 grün | Fälle null | schl. null
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein | Liga 1 | Ziel höchstens 350 | 36.20 grün | → | 36.63 grün | Fälle null | schl. null
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein | Liga 2 | Ziel höchstens 350 | 34.24 grün | → | 32.70 grün | Fälle null | schl. null
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein | Liga 3 | Ziel höchstens 350 | 23.54 grün | → | 23.53 grün | Fälle null | schl. null
+Schussversuche je Team und Spiel | Liga 1 | Ziel 50 bis 54 | 53.22 grün | → | 53.25 grün | Fälle null | schl. null
+Schussversuche je Team und Spiel | Liga 2 | Ziel 50 bis 54 | 53.33 grün | → | 51.25 grün | Fälle null | schl. null
+Schussversuche je Team und Spiel | Liga 3 | Ziel 50 bis 54 | 53.30 grün | → | 53.93 grün | Fälle null | schl. null
+Schüsse aufs Tor je Team und Spiel | Liga 1 | Ziel 28 bis 30 | 29.79 grün | → | 29.84 grün | Fälle null | schl. null
+Schüsse aufs Tor je Team und Spiel | Liga 2 | Ziel 30 bis 32 | 29.51 gelb | → | 28.42 gelb | Fälle null | schl. null
+Schüsse aufs Tor je Team und Spiel | Liga 3 | Ziel 30 bis 32 | 29.57 gelb | → | 29.90 gelb | Fälle null | schl. null
+Anteil aufs Tor an den Schussversuchen | Liga 1 | Ziel 53 bis 57 | 55.99 grün | → | 56.04 grün | Fälle null | schl. null
+Anteil aufs Tor an den Schussversuchen | Liga 2 | Ziel 53 bis 57 | 55.35 grün | → | 55.46 grün | Fälle null | schl. null
+Anteil aufs Tor an den Schussversuchen | Liga 3 | Ziel 53 bis 57 | 55.49 grün | → | 55.44 grün | Fälle null | schl. null
+Geblockte Schüsse je Team und Spiel | Liga 1 | Ziel 9 bis 10.5 | 9.64 grün | → | 9.75 grün | Fälle null | schl. null
+Geblockte Schüsse je Team und Spiel | Liga 2 | Ziel 9 bis 10.5 | 10.10 grün | → | 9.52 grün | Fälle null | schl. null
+Geblockte Schüsse je Team und Spiel | Liga 3 | Ziel 9 bis 10.5 | 9.90 grün | → | 10.16 grün | Fälle null | schl. null
+Schussquote | Liga 1 | Ziel 9.5 bis 10.5 | 10.91 gelb | → | 10.81 gelb | Fälle null | schl. null
+Schussquote | Liga 2 | Ziel 9 bis 10.5 | 10.74 gelb | → | 10.93 gelb | Fälle null | schl. null
+Schussquote | Liga 3 | Ziel 9 bis 10.5 | 10.42 grün | → | 10.26 grün | Fälle null | schl. null
+Kleine Strafen je Team und Spiel | Liga 1 | Ziel 3.4 bis 4 | 3.44 grün | → | 3.41 grün | Fälle null | schl. null
+Kleine Strafen je Team und Spiel | Liga 2 | Ziel 3.6 bis 4 | 3.44 gelb | → | 3.41 gelb | Fälle null | schl. null
+Kleine Strafen je Team und Spiel | Liga 3 | Ziel 3.6 bis 4 | 3.56 gelb | → | 3.58 gelb | Fälle null | schl. null
+Überzahl-Gelegenheiten je Team und Spiel | Liga 1 | Ziel 2.8 bis 3.3 | 3.41 gelb | → | 3.38 gelb | Fälle null | schl. null
+Überzahl-Gelegenheiten je Team und Spiel | Liga 2 | Ziel 3.1 bis 3.3 | 3.41 gelb | → | 3.39 gelb | Fälle null | schl. null
+Überzahl-Gelegenheiten je Team und Spiel | Liga 3 | Ziel 3.1 bis 3.3 | 3.53 gelb | → | 3.55 gelb | Fälle null | schl. null
+Überzahlquote (Liga) | Liga 1 | Ziel 18 bis 22 | 19.92 grün | → | 19.67 grün | Fälle null | schl. null
+Überzahlquote (Liga) | Liga 2 | Ziel 19 bis 22 | 19.46 grün | → | 19.16 grün | Fälle null | schl. null
+Überzahlquote (Liga) | Liga 3 | Ziel 19 bis 22 | 18.76 gelb | → | 18.44 gelb | Fälle null | schl. null
+Anteil Überzahltore an allen Toren | Liga 1 | Ziel 20 bis 23 | 20.93 grün | → | 20.66 grün | Fälle null | schl. null
+Anteil Überzahltore an allen Toren | Liga 2 | Ziel 20 bis 23 | 20.96 grün | → | 20.91 grün | Fälle null | schl. null
+Anteil Überzahltore an allen Toren | Liga 3 | Ziel 20 bis 23 | 21.52 grün | → | 21.33 grün | Fälle null | schl. null
+Vorlagen je Tor | Liga 1 | Ziel 1.65 bis 1.8 | 1.61 gelb | → | 1.61 gelb | Fälle null | schl. null
+Vorlagen je Tor | Liga 2 | Ziel 1.65 bis 1.75 | 1.62 gelb | → | 1.62 gelb | Fälle null | schl. null
+Vorlagen je Tor | Liga 3 | Ziel 1.65 bis 1.75 | 1.62 gelb | → | 1.61 gelb | Fälle null | schl. null
+Anteil der Tore von Verteidigern | Liga 1 | Ziel 15 bis 19 | 16.53 grün | → | 17.15 grün | Fälle null | schl. null
+Anteil der Tore von Verteidigern | Liga 2 | Ziel 14 bis 16 | 16.48 gelb | → | 15.98 grün | Fälle null | schl. null
+Anteil der Tore von Verteidigern | Liga 3 | Ziel 14 bis 16 | 16.65 gelb | → | 17.63 rot | Fälle null | schl. null
+Topscorer, Punkte (52 Spiele) | Liga 1 | Ziel 55 bis 75 | 77.65 gelb | → | 78.19 gelb | Fälle null | schl. null
+Topscorer, Punkte (52 Spiele) | Liga 2 | Ziel 65 bis 80 | 75.27 grün | → | 74.67 grün | Fälle null | schl. null
+Topscorer, Punkte (52 Spiele) | Liga 3 | Ziel 65 bis 80 | 70.05 grün | → | 69.67 grün | Fälle null | schl. null
+Ø Punkte der Top 10 (52 Spiele) | Liga 1 | Ziel 47 bis 57 | 63.78 rot | → | 63.31 rot | Fälle null | schl. null
+Ø Punkte der Top 10 (52 Spiele) | Liga 2 | Ziel 57 bis 64 | 60.81 grün | → | 60.65 grün | Fälle null | schl. null
+Ø Punkte der Top 10 (52 Spiele) | Liga 3 | Ziel 57 bis 64 | 55.44 gelb | → | 55.52 gelb | Fälle null | schl. null
+Spieler mit 50+ Punkten (14 Teams) | Liga 1 | Ziel 3 bis 10 | 17.48 rot | → | 16.08 rot | Fälle null | schl. null
+Spieler mit 50+ Punkten (14 Teams) | Liga 2 | Ziel 8 bis 19 | 13.58 grün | → | 13.25 grün | Fälle null | schl. null
+Spieler mit 50+ Punkten (14 Teams) | Liga 3 | Ziel 8 bis 19 | 8.19 grün | → | 8.90 grün | Fälle null | schl. null
+Spieler mit 40+ Punkten (14 Teams) | Liga 1 | Ziel 20 bis 30 | 38.23 rot | → | 37.17 rot | Fälle null | schl. null
+Spieler mit 40+ Punkten (14 Teams) | Liga 2 | Ziel 28 bis 33 | 33.17 gelb | → | 32.04 grün | Fälle null | schl. null
+Spieler mit 40+ Punkten (14 Teams) | Liga 3 | Ziel 28 bis 33 | 26.95 gelb | → | 26.15 rot | Fälle null | schl. null
+Torjäger, Tore (52 Spiele) | Liga 1 | Ziel 27 bis 37 | 37.77 gelb | → | 36.40 grün | Fälle null | schl. null
+Torjäger, Tore (52 Spiele) | Liga 2 | Ziel 35 bis 38 | 36.33 grün | → | 35.71 grün | Fälle null | schl. null
+Torjäger, Tore (52 Spiele) | Liga 3 | Ziel 35 bis 38 | 33.60 gelb | → | 34.46 gelb | Fälle null | schl. null
+Spieler mit 20+ Toren (14 Teams) | Liga 1 | Ziel 12 bis 19 | 25.94 rot | → | 24.33 rot | Fälle null | schl. null
+Spieler mit 20+ Toren (14 Teams) | Liga 2 | Ziel 18 bis 22 | 21.44 grün | → | 21.04 grün | Fälle null | schl. null
+Spieler mit 20+ Toren (14 Teams) | Liga 3 | Ziel 18 bis 22 | 18.32 grün | → | 17.45 gelb | Fälle null | schl. null
+Bester Verteidiger, Punkte (52 Spiele) | Liga 1 | Ziel 45 bis 50 | 53.65 rot | → | 54.19 rot | Fälle null | schl. null
+Bester Verteidiger, Punkte (52 Spiele) | Liga 2 | Ziel 44 bis 56 | 48.46 grün | → | 49.40 grün | Fälle null | schl. null
+Bester Verteidiger, Punkte (52 Spiele) | Liga 3 | Ziel 44 bis 56 | 46.04 grün | → | 48.58 grün | Fälle null | schl. null
+Spiele mit Penaltyschießen | Liga 1 | Ziel 6 bis 11 | 8.76 grün | → | 9.18 grün | Fälle null | schl. null
+Spiele mit Penaltyschießen | Liga 2 | Ziel 7 bis 10 | 9.34 grün | → | 9.51 grün | Fälle null | schl. null
+Spiele mit Penaltyschießen | Liga 3 | Ziel 7 bis 10 | 9.76 grün | → | 9.84 grün | Fälle null | schl. null
+Bullys je Spiel | Liga 1 | Ziel 57 bis 60 | 59.57 grün | → | 59.30 grün | Fälle null | schl. null
+Bullys je Spiel | Liga 2 | Ziel 57 bis 60 | 59.18 grün | → | 56.95 gelb | Fälle null | schl. null
+Bullys je Spiel | Liga 3 | Ziel 57 bis 60 | 59.87 grün | → | 59.81 grün | Fälle null | schl. null
+Zu-null-Spiele (Anteil Torhüter-Spiele) | Liga 1 | Ziel 5 bis 6 | 4.78 gelb | → | 5.02 grün | Fälle null | schl. null
+Zu-null-Spiele (Anteil Torhüter-Spiele) | Liga 2 | Ziel 5 bis 7 | 5.06 grün | → | 5.37 grün | Fälle null | schl. null
+Zu-null-Spiele (Anteil Torhüter-Spiele) | Liga 3 | Ziel 5 bis 7 | 5.48 grün | → | 5.58 grün | Fälle null | schl. null
+Eiszeit Stürmer, Ø der Top 3 (min) | Liga 1 | Ziel 20 bis 22 | 22.71 gelb | → | 22.74 gelb | Fälle null | schl. null
+Eiszeit Stürmer, Ø der Top 3 (min) | Liga 2 | Ziel 22 bis 24 | 23.08 grün | → | 23.15 grün | Fälle null | schl. null
+Eiszeit Stürmer, Ø der Top 3 (min) | Liga 3 | Ziel 22 bis 24 | 23.00 grün | → | 23.19 grün | Fälle null | schl. null
+Eiszeit Stürmer, Median ab 40 Spielen (min) | Liga 1 | Ziel ohne Ziel (DEL 17–18) | 15.06 Info | → | 15.00 Info | Fälle null | schl. null
+Eiszeit Stürmer, Median ab 40 Spielen (min) | Liga 2 | Ziel ohne Ziel (DEL 17–18) | 15.08 Info | → | 15.23 Info | Fälle null | schl. null
+Eiszeit Stürmer, Median ab 40 Spielen (min) | Liga 3 | Ziel ohne Ziel (DEL 17–18) | 15.26 Info | → | 15.18 Info | Fälle null | schl. null
+Eiszeit Verteidiger, Ø der Top 3 (min) | Liga 1 | Ziel 24 bis 26 | 25.85 grün | → | 25.82 grün | Fälle null | schl. null
+Eiszeit Verteidiger, Ø der Top 3 (min) | Liga 2 | Ziel 24 bis 28 | 25.96 grün | → | 25.90 grün | Fälle null | schl. null
+Eiszeit Verteidiger, Ø der Top 3 (min) | Liga 3 | Ziel 24 bis 28 | 25.72 grün | → | 25.72 grün | Fälle null | schl. null
+Eiszeit Verteidiger, Median ab 40 Spielen (min) | Liga 1 | Ziel ohne Ziel (DEL 18.5–19.5) | 21.21 Info | → | 21.17 Info | Fälle null | schl. null
+Eiszeit Verteidiger, Median ab 40 Spielen (min) | Liga 2 | Ziel ohne Ziel (DEL 18.5–19.5) | 20.87 Info | → | 20.87 Info | Fälle null | schl. null
+Eiszeit Verteidiger, Median ab 40 Spielen (min) | Liga 3 | Ziel ohne Ziel (DEL 18.5–19.5) | 20.64 Info | → | 20.69 Info | Fälle null | schl. null
+Auslastung der Heimspiele | Liga 1 | Ziel 78 bis 86 | 90.48 rot | → | 91.91 rot | Fälle null | schl. null
+Auslastung der Heimspiele | Liga 2 | Ziel 74 bis 82 | 86.76 rot | → | 85.99 gelb | Fälle null | schl. null
+Auslastung der Heimspiele | Liga 3 | Ziel 68 bis 76 | 79.86 rot | → | 79.30 gelb | Fälle null | schl. null
+Jahresüberschuss in % vom Umsatz | Liga 1 | Ziel 0 bis 2 | -0.30 gelb | → | -0.27 gelb | Fälle null | schl. null
+Jahresüberschuss in % vom Umsatz | Liga 2 | Ziel 0 bis 2 | 0.32 grün | → | 0.28 grün | Fälle null | schl. null
+Jahresüberschuss in % vom Umsatz | Liga 3 | Ziel 0 bis 2 | -0.39 gelb | → | -0.34 gelb | Fälle null | schl. null
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) | Liga 1 | Ziel 55 bis 65 | 59.29 grün | → | 59.29 grün | Fälle null | schl. null
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) | Liga 2 | Ziel 55 bis 65 | 54.31 gelb | → | 53.72 gelb | Fälle null | schl. null
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) | Liga 3 | Ziel 55 bis 65 | 49.07 rot | → | 48.21 rot | Fälle null | schl. null
+Gehaltsrahmen ausgeschöpft | Liga 1 | Ziel 90 bis 100 | 96.94 grün | → | 97.60 grün | Fälle null | schl. null
+Gehaltsrahmen ausgeschöpft | Liga 2 | Ziel 90 bis 100 | 97.71 grün | → | 97.74 grün | Fälle null | schl. null
+Gehaltsrahmen ausgeschöpft | Liga 3 | Ziel 90 bis 100 | 97.69 grün | → | 97.70 grün | Fälle null | schl. null
+Vereine mit Verlust in der Saison (Anteil) | Liga 1 | Ziel höchstens 50 | 54.76 gelb | → | 53.27 gelb | Fälle null | schl. null
+Vereine mit Verlust in der Saison (Anteil) | Liga 2 | Ziel höchstens 50 | 51.93 gelb | → | 51.79 gelb | Fälle null | schl. null
+Vereine mit Verlust in der Saison (Anteil) | Liga 3 | Ziel höchstens 50 | 58.25 gelb | → | 58.57 gelb | Fälle null | schl. null
+Vereine mit Kontostand im Minus (Anteil) | Liga 1 | Ziel höchstens 25 | 12.35 grün | → | 11.61 grün | Fälle null | schl. null
+Vereine mit Kontostand im Minus (Anteil) | Liga 2 | Ziel höchstens 25 | 13.84 grün | → | 14.58 grün | Fälle null | schl. null
+Vereine mit Kontostand im Minus (Anteil) | Liga 3 | Ziel höchstens 25 | 16.91 grün | → | 16.43 grün | Fälle null | schl. null
+Sanierungsfälle pro Sommer (Ø / max.) | alle Ligen | Ziel höchstens 3 | 0.00 grün | → | 0.00 grün | Fälle undefined | schl. undefined
+Insolvenzen pro Welt (je 10 Saisons) | alle Ligen | Ziel höchstens 1 | 0.00 grün | → | 0.00 grün | Fälle undefined | schl. undefined
+Ø Gehalt bei Stärke 8,5–9,5 (T€) | Liga 1 | Ziel Info | 22.74 Info | → | 25.12 Info | Fälle undefined | schl. undefined
+Ø Gehalt bei Stärke 8,5–9,5 (T€) | Liga 2 | Ziel Info | 33.71 Info | → | 33.10 Info | Fälle undefined | schl. undefined
+Ø Gehalt bei Stärke 8,5–9,5 (T€) | Liga 3 | Ziel Info | 32.84 Info | → | 32.37 Info | Fälle undefined | schl. undefined
+Weltschnitt der Stärke: letzte minus erste Saison | alle Ligen | Ziel −0,2 bis 0,2 | 0.20 grün | → | 0.22 gelb | Fälle undefined | schl. undefined
+Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer | alle Ligen | Ziel höchstens 1 | 0.29 Info | → | 0.42 Info | Fälle undefined | schl. undefined
+Vereinslose ab Stärke 11 zum Saisonstart | alle Ligen | Ziel Info | 32.69 Info | → | 24.60 Info | Fälle undefined | schl. undefined
+Checks je Team und Spiel | Liga 1 | Ziel ohne Ziel | 17.87 Info | → | 17.34 Info | Fälle undefined | schl. undefined
+xG je Team und Spiel | Liga 1 | Ziel ohne Ziel | 3.23 Info | → | 3.21 Info | Fälle undefined | schl. undefined
+Puckverluste je Team und Spiel | Liga 1 | Ziel ohne Ziel | 41.82 Info | → | 41.42 Info | Fälle undefined | schl. undefined
+Puckgewinne je Team und Spiel | Liga 1 | Ziel ohne Ziel | 41.82 Info | → | 41.42 Info | Fälle undefined | schl. undefined
+Breakout sauber | Liga 1 | Ziel ohne Ziel | 42.74 Info | → | 42.06 Info | Fälle undefined | schl. undefined
+Kontrollierte Eintritte je Team und Spiel | Liga 1 | Ziel ohne Ziel | 28.84 Info | → | 29.01 Info | Fälle undefined | schl. undefined
+Kontrollierte Eintritte erfolgreich | Liga 1 | Ziel ohne Ziel | 47.34 Info | → | 47.78 Info | Fälle undefined | schl. undefined
+Dump-ins je Team und Spiel | Liga 1 | Ziel ohne Ziel | 46.51 Info | → | 44.43 Info | Fälle undefined | schl. undefined
+Dump-ins zurückerobert | Liga 1 | Ziel ohne Ziel | 59.16 Info | → | 58.88 Info | Fälle undefined | schl. undefined
+Zeit in der Angriffszone je Team (min) | Liga 1 | Ziel ohne Ziel | 11.35 Info | → | 11.32 Info | Fälle undefined | schl. undefined
+Anteil Tore 1. Drittel | Liga 1 | Ziel ohne Ziel | 30.74 Info | → | 30.81 Info | Fälle undefined | schl. undefined
+Anteil Tore 2. Drittel | Liga 1 | Ziel ohne Ziel | 31.17 Info | → | 31.09 Info | Fälle undefined | schl. undefined
+Anteil Tore 3. Drittel | Liga 1 | Ziel ohne Ziel | 36.38 Info | → | 36.36 Info | Fälle undefined | schl. undefined
+Anteil Tore Verlängerung | Liga 1 | Ziel ohne Ziel | 1.71 Info | → | 1.74 Info | Fälle undefined | schl. undefined
+Tore ins leere Tor je Spiel | Liga 1 | Ziel ohne Ziel | 0.29 Info | → | 0.29 Info | Fälle undefined | schl. undefined
+Große Strafen je Team und Spiel | Liga 1 | Ziel ohne Ziel | 0.06 Info | → | 0.05 Info | Fälle undefined | schl. undefined
+Unterzahltore je Team und Spiel | Liga 1 | Ziel ohne Ziel | 0.11 Info | → | 0.11 Info | Fälle undefined | schl. undefined
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) | Liga 1 | Ziel ohne Ziel | 13.05 Info | → | 12.93 Info | Fälle undefined | schl. undefined
+Trefferquote im Penaltyschießen | Liga 1 | Ziel ohne Ziel | 36.51 Info | → | 37.32 Info | Fälle undefined | schl. undefined
+Auszeiten je Spiel | Liga 1 | Ziel ohne Ziel | 0.73 Info | → | 0.72 Info | Fälle undefined | schl. undefined
+Anteil Tore 1. Reihe (5 gegen 5) | Liga 1 | Ziel ohne Ziel | 37.50 Info | → | 37.56 Info | Fälle undefined | schl. undefined
+Anteil Tore 2. Reihe | Liga 1 | Ziel ohne Ziel | 29.64 Info | → | 29.55 Info | Fälle undefined | schl. undefined
+Anteil Tore 3. Reihe | Liga 1 | Ziel ohne Ziel | 20.29 Info | → | 20.41 Info | Fälle undefined | schl. undefined
+Anteil Tore 4. Reihe | Liga 1 | Ziel ohne Ziel | 12.58 Info | → | 12.48 Info | Fälle undefined | schl. undefined
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min | Liga 1 | Ziel ohne Ziel | 9.43 Info | → | 9.23 Info | Fälle undefined | schl. undefined
+Momentum: nach einem Tor trifft der Gegner binnen 2 min | Liga 1 | Ziel ohne Ziel | 9.43 Info | → | 9.37 Info | Fälle undefined | schl. undefined
+Momentum: Erwartung aus der Torrate (2 min) | Liga 1 | Ziel ohne Ziel | 10.26 Info | → | 10.18 Info | Fälle undefined | schl. undefined
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) | Liga 1 | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle undefined | schl. undefined
+Checks je Team und Spiel | Liga 2 | Ziel ohne Ziel | 15.80 Info | → | 15.72 Info | Fälle undefined | schl. undefined
+xG je Team und Spiel | Liga 2 | Ziel ohne Ziel | 3.17 Info | → | 3.10 Info | Fälle undefined | schl. undefined
+Puckverluste je Team und Spiel | Liga 2 | Ziel ohne Ziel | 42.13 Info | → | 40.90 Info | Fälle undefined | schl. undefined
+Puckgewinne je Team und Spiel | Liga 2 | Ziel ohne Ziel | 42.13 Info | → | 40.90 Info | Fälle undefined | schl. undefined
+Breakout sauber | Liga 2 | Ziel ohne Ziel | 44.18 Info | → | 43.48 Info | Fälle undefined | schl. undefined
+Kontrollierte Eintritte je Team und Spiel | Liga 2 | Ziel ohne Ziel | 27.93 Info | → | 25.13 Info | Fälle undefined | schl. undefined
+Kontrollierte Eintritte erfolgreich | Liga 2 | Ziel ohne Ziel | 44.09 Info | → | 43.94 Info | Fälle undefined | schl. undefined
+Dump-ins je Team und Spiel | Liga 2 | Ziel ohne Ziel | 48.75 Info | → | 47.85 Info | Fälle undefined | schl. undefined
+Dump-ins zurückerobert | Liga 2 | Ziel ohne Ziel | 61.99 Info | → | 62.45 Info | Fälle undefined | schl. undefined
+Zeit in der Angriffszone je Team (min) | Liga 2 | Ziel ohne Ziel | 11.25 Info | → | 11.26 Info | Fälle undefined | schl. undefined
+Anteil Tore 1. Drittel | Liga 2 | Ziel ohne Ziel | 30.75 Info | → | 30.39 Info | Fälle undefined | schl. undefined
+Anteil Tore 2. Drittel | Liga 2 | Ziel ohne Ziel | 30.90 Info | → | 30.82 Info | Fälle undefined | schl. undefined
+Anteil Tore 3. Drittel | Liga 2 | Ziel ohne Ziel | 36.49 Info | → | 36.81 Info | Fälle undefined | schl. undefined
+Anteil Tore Verlängerung | Liga 2 | Ziel ohne Ziel | 1.86 Info | → | 1.99 Info | Fälle undefined | schl. undefined
+Tore ins leere Tor je Spiel | Liga 2 | Ziel ohne Ziel | 0.28 Info | → | 0.27 Info | Fälle undefined | schl. undefined
+Große Strafen je Team und Spiel | Liga 2 | Ziel ohne Ziel | 0.06 Info | → | 0.06 Info | Fälle undefined | schl. undefined
+Unterzahltore je Team und Spiel | Liga 2 | Ziel ohne Ziel | 0.10 Info | → | 0.10 Info | Fälle undefined | schl. undefined
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) | Liga 2 | Ziel ohne Ziel | 13.01 Info | → | 13.21 Info | Fälle undefined | schl. undefined
+Trefferquote im Penaltyschießen | Liga 2 | Ziel ohne Ziel | 36.59 Info | → | 35.94 Info | Fälle undefined | schl. undefined
+Auszeiten je Spiel | Liga 2 | Ziel ohne Ziel | 0.71 Info | → | 0.69 Info | Fälle undefined | schl. undefined
+Anteil Tore 1. Reihe (5 gegen 5) | Liga 2 | Ziel ohne Ziel | 36.65 Info | → | 37.21 Info | Fälle undefined | schl. undefined
+Anteil Tore 2. Reihe | Liga 2 | Ziel ohne Ziel | 29.73 Info | → | 29.43 Info | Fälle undefined | schl. undefined
+Anteil Tore 3. Reihe | Liga 2 | Ziel ohne Ziel | 20.71 Info | → | 20.68 Info | Fälle undefined | schl. undefined
+Anteil Tore 4. Reihe | Liga 2 | Ziel ohne Ziel | 12.92 Info | → | 12.68 Info | Fälle undefined | schl. undefined
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min | Liga 2 | Ziel ohne Ziel | 9.36 Info | → | 9.19 Info | Fälle undefined | schl. undefined
+Momentum: nach einem Tor trifft der Gegner binnen 2 min | Liga 2 | Ziel ohne Ziel | 9.08 Info | → | 9.17 Info | Fälle undefined | schl. undefined
+Momentum: Erwartung aus der Torrate (2 min) | Liga 2 | Ziel ohne Ziel | 10.01 Info | → | 9.82 Info | Fälle undefined | schl. undefined
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) | Liga 2 | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle undefined | schl. undefined
+Checks je Team und Spiel | Liga 3 | Ziel ohne Ziel | 16.53 Info | → | 16.62 Info | Fälle undefined | schl. undefined
+xG je Team und Spiel | Liga 3 | Ziel ohne Ziel | 3.08 Info | → | 3.07 Info | Fälle undefined | schl. undefined
+Puckverluste je Team und Spiel | Liga 3 | Ziel ohne Ziel | 42.17 Info | → | 41.27 Info | Fälle undefined | schl. undefined
+Puckgewinne je Team und Spiel | Liga 3 | Ziel ohne Ziel | 42.17 Info | → | 41.27 Info | Fälle undefined | schl. undefined
+Breakout sauber | Liga 3 | Ziel ohne Ziel | 44.49 Info | → | 43.57 Info | Fälle undefined | schl. undefined
+Kontrollierte Eintritte je Team und Spiel | Liga 3 | Ziel ohne Ziel | 34.11 Info | → | 33.80 Info | Fälle undefined | schl. undefined
+Kontrollierte Eintritte erfolgreich | Liga 3 | Ziel ohne Ziel | 45.22 Info | → | 46.65 Info | Fälle undefined | schl. undefined
+Dump-ins je Team und Spiel | Liga 3 | Ziel ohne Ziel | 44.90 Info | → | 42.40 Info | Fälle undefined | schl. undefined
+Dump-ins zurückerobert | Liga 3 | Ziel ohne Ziel | 59.40 Info | → | 59.49 Info | Fälle undefined | schl. undefined
+Zeit in der Angriffszone je Team (min) | Liga 3 | Ziel ohne Ziel | 11.36 Info | → | 11.47 Info | Fälle undefined | schl. undefined
+Anteil Tore 1. Drittel | Liga 3 | Ziel ohne Ziel | 30.62 Info | → | 30.57 Info | Fälle undefined | schl. undefined
+Anteil Tore 2. Drittel | Liga 3 | Ziel ohne Ziel | 30.93 Info | → | 31.02 Info | Fälle undefined | schl. undefined
+Anteil Tore 3. Drittel | Liga 3 | Ziel ohne Ziel | 36.63 Info | → | 36.56 Info | Fälle undefined | schl. undefined
+Anteil Tore Verlängerung | Liga 3 | Ziel ohne Ziel | 1.82 Info | → | 1.85 Info | Fälle undefined | schl. undefined
+Tore ins leere Tor je Spiel | Liga 3 | Ziel ohne Ziel | 0.29 Info | → | 0.28 Info | Fälle undefined | schl. undefined
+Große Strafen je Team und Spiel | Liga 3 | Ziel ohne Ziel | 0.06 Info | → | 0.06 Info | Fälle undefined | schl. undefined
+Unterzahltore je Team und Spiel | Liga 3 | Ziel ohne Ziel | 0.11 Info | → | 0.11 Info | Fälle undefined | schl. undefined
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) | Liga 3 | Ziel ohne Ziel | 12.95 Info | → | 12.95 Info | Fälle undefined | schl. undefined
+Trefferquote im Penaltyschießen | Liga 3 | Ziel ohne Ziel | 35.96 Info | → | 35.89 Info | Fälle undefined | schl. undefined
+Auszeiten je Spiel | Liga 3 | Ziel ohne Ziel | 0.68 Info | → | 0.67 Info | Fälle undefined | schl. undefined
+Anteil Tore 1. Reihe (5 gegen 5) | Liga 3 | Ziel ohne Ziel | 35.34 Info | → | 35.82 Info | Fälle undefined | schl. undefined
+Anteil Tore 2. Reihe | Liga 3 | Ziel ohne Ziel | 29.41 Info | → | 29.57 Info | Fälle undefined | schl. undefined
+Anteil Tore 3. Reihe | Liga 3 | Ziel ohne Ziel | 21.60 Info | → | 21.39 Info | Fälle undefined | schl. undefined
+Anteil Tore 4. Reihe | Liga 3 | Ziel ohne Ziel | 13.65 Info | → | 13.21 Info | Fälle undefined | schl. undefined
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min | Liga 3 | Ziel ohne Ziel | 9.06 Info | → | 8.95 Info | Fälle undefined | schl. undefined
+Momentum: nach einem Tor trifft der Gegner binnen 2 min | Liga 3 | Ziel ohne Ziel | 8.98 Info | → | 8.93 Info | Fälle undefined | schl. undefined
+Momentum: Erwartung aus der Torrate (2 min) | Liga 3 | Ziel ohne Ziel | 9.76 Info | → | 9.72 Info | Fälle undefined | schl. undefined
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) | Liga 3 | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle undefined | schl. undefined
+Zwangsabstiege pro Welt (je 10 Saisons) | alle Ligen | Ziel höchstens 1 | 0.00 grün | → | 0.00 grün | Fälle undefined | schl. undefined
+Mäzen steigt aus, pro Welt (je 10 Saisons) | alle Ligen | Ziel höchstens 1 | 0.63 grün | → | 1.46 gelb | Fälle undefined | schl. undefined
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) | Liga 1 | Ziel höchstens 10 | 0.00 grün | → | 0.00 grün | Fälle undefined | schl. undefined
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) | Liga 1 | Ziel höchstens 10 | 0.00 grün | → | 0.00 grün | Fälle undefined | schl. undefined
+Kontostand Saisonende in % vom Umsatz (Median) | Liga 1 | Ziel 5 bis 20 | 10.57 grün | → | 11.60 grün | Fälle undefined | schl. undefined
+Mäzen: Bitten je Mäzen-Verein und Saison | Liga 1 | Ziel Info | 0.03 Info | → | 0.04 Info | Fälle undefined | schl. undefined
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) | Liga 2 | Ziel höchstens 10 | 0.00 grün | → | 0.65 grün | Fälle undefined | schl. undefined
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) | Liga 2 | Ziel höchstens 10 | 0.32 grün | → | 1.46 grün | Fälle undefined | schl. undefined
+Kontostand Saisonende in % vom Umsatz (Median) | Liga 2 | Ziel 5 bis 20 | 7.57 grün | → | 9.37 grün | Fälle undefined | schl. undefined
+Mäzen: Bitten je Mäzen-Verein und Saison | Liga 2 | Ziel Info | 0.02 Info | → | 0.04 Info | Fälle undefined | schl. undefined
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) | Liga 3 | Ziel höchstens 10 | 0.17 grün | → | 2.36 grün | Fälle undefined | schl. undefined
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) | Liga 3 | Ziel höchstens 10 | 2.45 grün | → | 2.27 grün | Fälle undefined | schl. undefined
+Kontostand Saisonende in % vom Umsatz (Median) | Liga 3 | Ziel 5 bis 20 | 6.42 grün | → | 6.89 grün | Fälle undefined | schl. undefined
+Mäzen: Bitten je Mäzen-Verein und Saison | Liga 3 | Ziel Info | 0.06 Info | → | 0.09 Info | Fälle undefined | schl. undefined
+Spieler der Stärke 7–8: letzte Saison ÷ Saison 3 | alle Ligen | Ziel 0.9 bis 1.1 | 0.94 grün | → | 0.96 grün | Fälle null | schl. 0.920863309352518
+Spieler der Stärke 9–10: letzte Saison ÷ Saison 3 | alle Ligen | Ziel 0.9 bis 1.1 | 1.15 gelb | → | 1.13 gelb | Fälle null | schl. 1.1687041564792175
+Spieler der Stärke 11–12: letzte Saison ÷ Saison 3 | alle Ligen | Ziel 0.9 bis 1.1 | 0.84 rot | → | 0.87 gelb | Fälle null | schl. 0.8514056224899599
+Spieler der Stärke ab 13: letzte Saison ÷ Saison 3 | alle Ligen | Ziel 0.9 bis 1.1 | 1.13 gelb | → | 1.16 rot | Fälle null | schl. 1.2285714285714286
+Spieler, Stürmer: letzte Saison ÷ Saison 3 | alle Ligen | Ziel ohne Ziel | 0.96 Info | → | 0.97 Info | Fälle null | schl. null
+Spieler, Verteidiger: letzte Saison ÷ Saison 3 | alle Ligen | Ziel ohne Ziel | 0.96 Info | → | 0.99 Info | Fälle null | schl. null
+Spieler, Torhüter: letzte Saison ÷ Saison 3 | alle Ligen | Ziel ohne Ziel | 1.09 Info | → | 1.03 Info | Fälle null | schl. null
+Spieler, Deutsche: letzte Saison ÷ Saison 3 | alle Ligen | Ziel ohne Ziel | 1.00 Info | → | 1.00 Info | Fälle null | schl. null
+Spieler, Ausländer: letzte Saison ÷ Saison 3 | alle Ligen | Ziel ohne Ziel | 0.87 Info | → | 0.91 Info | Fälle null | schl. null
+Spieler, bis 23: letzte Saison ÷ Saison 3 | alle Ligen | Ziel ohne Ziel | 1.05 Info | → | 1.17 Info | Fälle null | schl. null
+Spieler, 24–30: letzte Saison ÷ Saison 3 | alle Ligen | Ziel ohne Ziel | 0.87 Info | → | 0.85 Info | Fälle null | schl. null
+Spieler, ab 31: letzte Saison ÷ Saison 3 | alle Ligen | Ziel ohne Ziel | 1.05 Info | → | 1.03 Info | Fälle null | schl. null
+Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer | alle Ligen | Ziel höchstens 1 | 0.32 grün | → | 0.45 grün | Fälle null | schl. null
+Gebote, die am 1. August verfallen | alle Ligen | Ziel höchstens 5 | 0.27 grün | → | 0.30 grün | Fälle 58599 | schl. null
+Gebote, die die KI nach dem Maiplan zurückzieht, je Saison | alle Ligen | Ziel ohne Ziel | 37.27 Info | → | 30.95 Info | Fälle 44 | schl. null
+Stichtage ohne Zusage | alle Ligen | Ziel höchstens 10 | 2.41 grün | → | 1.98 grün | Fälle 35922 | schl. null
+Vom Saisonwechsel zugeteilte Spieler je Verein | alle Ligen | Ziel höchstens 1 | 0.75 grün | → | 0.00 grün | Fälle 2376 | schl. null
+Zugeteilt ohne offenen Platz im Plan, je Verein | alle Ligen | Ziel ohne Ziel | 0.06 Info | → | 0.00 Info | Fälle 0 | schl. null
+Notfall-Nachwuchs am Saisonwechsel, je Verein | alle Ligen | Ziel ohne Ziel | 0.26 Info | → | 0.72 Info | Fälle 2376 | schl. null
+Davon in der Saison durch einen Stärkeren vom Markt ersetzt | alle Ligen | Ziel ohne Ziel | 0.00 Info | → | 63.96 Info | Fälle 1712 | schl. null
+Vereine mit mehr als fünf Lückenfüllern am 1. September | alle Ligen | Ziel ohne Ziel | 0.00 Info | → | 1.68 Info | Fälle 2376 | schl. null
+Vereinslose am 1. September je Welt | alle Ligen | Ziel ohne Ziel | null Info | → | 90.09 Info | Fälle 44 | schl. null
+Vereinslose Anfang Dezember je Welt | alle Ligen | Ziel ohne Ziel | null Info | → | 22.25 Info | Fälle 44 | schl. null
+Neuzugänge Juli: Gehalt ÷ Basispreis | alle Ligen | Ziel ohne Ziel | 0.90 Info | → | 0.95 Info | Fälle 7248 | schl. null
+Neuzugänge August bis Oktober: Gehalt ÷ Basispreis | alle Ligen | Ziel ohne Ziel | 0.95 Info | → | 0.97 Info | Fälle 3240 | schl. null
+Neuzugänge November bis Februar: Gehalt ÷ Basispreis | alle Ligen | Ziel ohne Ziel | 0.84 Info | → | 1.04 Info | Fälle 169 | schl. null
+Vereine, deren Konto die Saison mit mehr als 8 % vom Umsatz im Minus beendet, je Saison | alle Ligen | Ziel ohne Ziel | 1.09 Info | → | 1.75 Info | Fälle 77 | schl. null
+Sanierungsfälle je Saison | alle Ligen | Ziel ohne Ziel | 0.00 Info | → | 0.00 Info | Fälle 0 | schl. null
+Vereine länger als zwei Saisons in Folge mit mehr als 8 % vom Umsatz im Minus, je Welt | alle Ligen | Ziel ohne Ziel | 0.50 Info | → | 2.00 Info | Fälle 40 | schl. null
+Unter der Kontountergrenze: Saisons in Folge | alle Ligen | Ziel höchstens 2 | 2.20 gelb | → | 2.56 rot | Fälle 333 | schl. null
+Spieler ab Stärke 9, die nach einer ganzen Saison ohne Verein zurückkommen, je Saison | alle Ligen | Ziel höchstens 20 | 66.20 rot | → | 23.73 gelb | Fälle null | schl. null
+Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison | alle Ligen | Ziel ohne Ziel | 20.93 Info | → | 63.91 Info | Fälle 2812 | schl. null
+Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3 | alle Ligen | Ziel höchstens 2 | 1.61 grün | → | 1.52 grün | Fälle null | schl. null
+Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung | alle Ligen | Ziel 1 bis 1.5 | 1.81 rot | → | 1.38 grün | Fälle null | schl. 1.6217053950813094
+Vereine über der Ausländergrenze am 1. September | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 2592 | schl. null
+Zuteilung am Saisonwechsel über dem „bis“ des Platzes | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | null keine Daten | Fälle 0 | schl. null
+Mehrjahresverträge über dem dauerhaften Geld | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 17463 | schl. null
+Rückkehr zum Verein für die Saison nach einer Aufhebung | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 297 | schl. null
+5-Sterne-Talente ohne Verein verschwunden | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 6409 | schl. null
+Ungültige Ligaverträge nach dem 1. August | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 10617 | schl. null
+Neue Gebote ohne Ligavertrag aus Abstiegsgefahr | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 5145 | schl. null
+Planziel mehr als 0,5 über der wirklichen Stärke (ohne Klassenerhalt) | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 1807 | schl. null
+Austausch: alter und neuer Spieler am 31. Juli beide unter Vertrag | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 192 | schl. null
+Vereinswochen unter der Mindestbesetzung | alle Ligen | Ziel 0 Verstöße | 0.00 grün | → | 0.00 grün | Fälle 123768 | schl. null
+Regel bindet (Anteil Vereine zum Saisonstart) | Liga 1 | Ziel Info | 46.43 Info | → | 48.21 Info | Fälle undefined | schl. undefined
+Stärkekosten der Regel (Vereine, bei denen sie bindet) | Liga 1 | Ziel Info | 0.08 Info | → | 0.07 Info | Fälle undefined | schl. undefined
+Pflichtplätze: Spieler mit Vertrag | Liga 1 | Ziel Info | 99.94 Info | → | 99.93 Info | Fälle undefined | schl. undefined
+Pflichtplätze: Hochgezogene | Liga 1 | Ziel Info | 0.00 Info | → | 0.00 Info | Fälle undefined | schl. undefined
+Pflichtplätze: Platzhalter | Liga 1 | Ziel Info | 0.06 Info | → | 0.07 Info | Fälle undefined | schl. undefined
+Pflichtplätze: leer | Liga 1 | Ziel Info | 0.00 Info | → | 0.00 Info | Fälle undefined | schl. undefined
+Spiele mit drei Reihen wegen leerer Pflichtplätze | Liga 1 | Ziel Info | 0.00 Info | → | 0.00 Info | Fälle undefined | schl. undefined
+Vereine unter dem Mindeststandard (Saisonstart) | Liga 1 | Ziel Info | 0.00 Info | → | 0.00 Info | Fälle undefined | schl. undefined
+Junge Deutsche (U23) im Kader je Verein | Liga 1 | Ziel Info | 4.79 Info | → | 4.74 Info | Fälle undefined | schl. undefined
+Regel bindet (Anteil Vereine zum Saisonstart) | Liga 2 | Ziel Info | 44.94 Info | → | 43.75 Info | Fälle undefined | schl. undefined
+Stärkekosten der Regel (Vereine, bei denen sie bindet) | Liga 2 | Ziel Info | 0.06 Info | → | 0.05 Info | Fälle undefined | schl. undefined
+Pflichtplätze: Spieler mit Vertrag | Liga 2 | Ziel Info | 99.60 Info | → | 99.43 Info | Fälle undefined | schl. undefined
+Pflichtplätze: Hochgezogene | Liga 2 | Ziel Info | 0.00 Info | → | 0.00 Info | Fälle undefined | schl. undefined
+Pflichtplätze: Platzhalter | Liga 2 | Ziel Info | 0.39 Info | → | 0.56 Info | Fälle undefined | schl. undefined
+Pflichtplätze: leer | Liga 2 | Ziel Info | 0.01 Info | → | 0.01 Info | Fälle undefined | schl. undefined
+Spiele mit drei Reihen wegen leerer Pflichtplätze | Liga 2 | Ziel Info | 0.02 Info | → | 0.02 Info | Fälle undefined | schl. undefined
+Vereine unter dem Mindeststandard (Saisonstart) | Liga 2 | Ziel Info | 0.30 Info | → | 0.74 Info | Fälle undefined | schl. undefined
+Junge Deutsche (U23) im Kader je Verein | Liga 2 | Ziel Info | 5.94 Info | → | 5.85 Info | Fälle undefined | schl. undefined
+Stärke der Platzhalter (U20 der Akademie minus Abstand) | Liga 1 | Ziel Info | 7.04 Info | → | 7.07 Info | Fälle undefined | schl. undefined
+Eigengewächse unter den 18 Feldspielern | Liga 1 | Ziel Info | 1.52 Info | → | 1.44 Info | Fälle undefined | schl. undefined
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) | Liga 1 | Ziel Info | 6.43 Info | → | 6.15 Info | Fälle undefined | schl. undefined
+Übernahmen aus der eigenen Jugend je Verein und Sommer | Liga 1 | Ziel Info | 1.25 Info | → | 1.11 Info | Fälle undefined | schl. undefined
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein | Liga 1 | Ziel Info | 14.51 Info | → | 18.97 Info | Fälle undefined | schl. undefined
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende | Liga 1 | Ziel Info | 0.54 Info | → | 0.63 Info | Fälle undefined | schl. undefined
+Stärke der Platzhalter (U20 der Akademie minus Abstand) | Liga 2 | Ziel Info | 6.12 Info | → | 6.17 Info | Fälle undefined | schl. undefined
+Eigengewächse unter den 18 Feldspielern | Liga 2 | Ziel Info | 2.00 Info | → | 2.06 Info | Fälle undefined | schl. undefined
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) | Liga 2 | Ziel Info | 8.90 Info | → | 9.01 Info | Fälle undefined | schl. undefined
+Übernahmen aus der eigenen Jugend je Verein und Sommer | Liga 2 | Ziel Info | 1.22 Info | → | 1.14 Info | Fälle undefined | schl. undefined
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein | Liga 2 | Ziel Info | 25.31 Info | → | 34.03 Info | Fälle undefined | schl. undefined
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende | Liga 2 | Ziel Info | 1.04 Info | → | 1.02 Info | Fälle undefined | schl. undefined
+Stärke der Platzhalter (U20 der Akademie minus Abstand) | Liga 3 | Ziel Info | 5.74 Info | → | 5.75 Info | Fälle undefined | schl. undefined
+Eigengewächse unter den 18 Feldspielern | Liga 3 | Ziel Info | 1.04 Info | → | 1.12 Info | Fälle undefined | schl. undefined
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) | Liga 3 | Ziel Info | 4.93 Info | → | 5.28 Info | Fälle undefined | schl. undefined
+Übernahmen aus der eigenen Jugend je Verein und Sommer | Liga 3 | Ziel Info | 0.49 Info | → | 0.50 Info | Fälle undefined | schl. undefined
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein | Liga 3 | Ziel Info | 32.05 Info | → | 41.02 Info | Fälle undefined | schl. undefined
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende | Liga 3 | Ziel Info | 4.15 Info | → | 4.00 Info | Fälle undefined | schl. undefined
+Liga 3: Kadergröße | Liga 3 | Ziel Info | 24.37 Info | → | 24.41 Info | Fälle undefined | schl. undefined
+Liga 3: Anteil Deutscher im Kader | Liga 3 | Ziel Info | 90.29 Info | → | 89.47 Info | Fälle undefined | schl. undefined
+Deutsche U23-Feldspieler ab Stärke 11 in der Welt | alle Ligen | Ziel Info | 15.21 Info | → | 15.75 Info | Fälle undefined | schl. undefined
+Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre | alle Ligen | Ziel Info | 89.52 Info | → | 91.72 Info | Fälle undefined | schl. undefined
+Vereinslose deutsche U23: Stärke unter 9 | alle Ligen | Ziel Info | 9.02 Info | → | 6.33 Info | Fälle undefined | schl. undefined
+Vereinslose deutsche U23: Stärke 9 bis unter 11 | alle Ligen | Ziel Info | 2.77 Info | → | 2.27 Info | Fälle undefined | schl. undefined
+Vereinslose deutsche U23: Stärke ab 11 | alle Ligen | Ziel Info | 0.40 Info | → | 0.21 Info | Fälle undefined | schl. undefined
+Vereinslose deutsche U21 (Stau nach Alter) | alle Ligen | Ziel Info | 1.71 Info | → | 1.56 Info | Fälle undefined | schl. undefined
+Vereinslose deutsche U22/U23 (Stau nach Alter) | alle Ligen | Ziel Info | 10.48 Info | → | 7.25 Info | Fälle undefined | schl. undefined
+Spieler in der Welt | alle Ligen | Ziel Info | 1516 Info | → | 1433 Info | Fälle undefined | schl. undefined
+Übernommene mit 20/21: noch unter Vertrag | alle Ligen | Ziel Info | 96.42 Info | → | 97.79 Info | Fälle undefined | schl. undefined
+Kooperationen je Saison (abgebender Verein) | Liga 1 | Ziel Info | 4.46 Info | → | 3.85 Info | Fälle undefined | schl. undefined
+Förderspieler geschickt gegen zugesagt | Liga 1 | Ziel Info | 36.65 Info | → | 41.24 Info | Fälle undefined | schl. undefined
+Rückrufe je Saison | Liga 1 | Ziel Info | 0.58 Info | → | 0.75 Info | Fälle undefined | schl. undefined
+Gebrochene Eiszeit-Zusagen je Saison | Liga 1 | Ziel Info | 0.40 Info | → | 0.27 Info | Fälle undefined | schl. undefined
+Vereine mit Strafe unter dem Mindeststandard | Liga 1 | Ziel Info | 0.00 Info | → | 0.00 Info | Fälle undefined | schl. undefined
+Ausbildungsentschädigung (neuer Verein in dieser Liga) | Liga 1 | Ziel Info | 164 Info | → | 158 Info | Fälle undefined | schl. undefined
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) | Liga 1 | Ziel Info | 0.72 Info | → | 0.74 Info | Fälle undefined | schl. undefined
+Kooperationen je Saison (abgebender Verein) | Liga 2 | Ziel Info | 1.54 Info | → | 1.83 Info | Fälle undefined | schl. undefined
+Förderspieler geschickt gegen zugesagt | Liga 2 | Ziel Info | 50.00 Info | → | 51.69 Info | Fälle undefined | schl. undefined
+Rückrufe je Saison | Liga 2 | Ziel Info | 0.48 Info | → | 0.69 Info | Fälle undefined | schl. undefined
+Gebrochene Eiszeit-Zusagen je Saison | Liga 2 | Ziel Info | 0.17 Info | → | 0.17 Info | Fälle undefined | schl. undefined
+Vereine mit Strafe unter dem Mindeststandard | Liga 2 | Ziel Info | 0.00 Info | → | 0.04 Info | Fälle undefined | schl. undefined
+Ausbildungsentschädigung (neuer Verein in dieser Liga) | Liga 2 | Ziel Info | 103 Info | → | 81.42 Info | Fälle undefined | schl. undefined
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) | Liga 2 | Ziel Info | 0.64 Info | → | 0.61 Info | Fälle undefined | schl. undefined
+Ausbildungsentschädigung (neuer Verein in dieser Liga) | Liga 3 | Ziel Info | 62.08 Info | → | 52.23 Info | Fälle undefined | schl. undefined
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) | Liga 3 | Ziel Info | 0.20 Info | → | 0.20 Info | Fälle undefined | schl. undefined
+Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison | Liga 1 | Ziel Info | 0.00 Info | → | 0.00 Info | Fälle undefined | schl. undefined
+Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison | Liga 2 | Ziel Info | 0.09 Info | → | 0.18 Info | Fälle undefined | schl. undefined

@@ -1,0 +1,727 @@
+kennzahl | liga | ziel | S5-L5 (12 Saisons) | S5-L6 (erste 12) | Unterschied [95-%-Intervall] Urteil | S5-L6 (alle 15)
+Tore pro Spiel | Liga 1 | 5.7 bis 6.4 | 6.35 grün | 6.29 grün | -0.06 [-0.27..0.15] nicht unterscheidbar | 6.28 grün
+Tore pro Spiel | Liga 2 | 5.7 bis 6.4 | 6.26 grün | 6.21 grün | -0.05 [-0.59..0.49] nicht unterscheidbar | 6.26 grün
+Tore pro Spiel | Liga 3 | 5.7 bis 6.4 | 6.09 grün | 6.18 grün | 0.10 [-0.50..0.70] nicht unterscheidbar | 6.16 grün
+Spiele mit 10+ Toren | Liga 1 | höchstens 10 | 11.96 gelb | 11.05 gelb | -0.91 [-3.33..1.52] nicht unterscheidbar | 11.10 gelb
+Spiele mit 10+ Toren | Liga 2 | höchstens 10 | 10.64 gelb | 10.42 gelb | -0.21 [-4.64..4.21] nicht unterscheidbar | 10.75 gelb
+Spiele mit 10+ Toren | Liga 3 | höchstens 10 | 9.61 grün | 10.36 gelb | 0.74 [-4.37..5.86] nicht unterscheidbar | 10.18 gelb
+Spiele mit Verlängerung | Liga 1 | 20 bis 25 | 20.53 grün | 20.69 grün | 0.16 [-5.21..5.53] nicht unterscheidbar | 20.81 grün
+Spiele mit Verlängerung | Liga 2 | 20 bis 25 | 21.88 grün | 21.77 grün | -0.11 [-1.21..0.99] nicht unterscheidbar | 21.62 grün
+Spiele mit Verlängerung | Liga 3 | 18 bis 25 | 21.58 grün | 20.88 grün | -0.70 [-3.40..2.00] nicht unterscheidbar | 21.11 grün
+Heimsiege | Liga 1 | 55 bis 60 | 55.99 grün | 55.95 grün | -0.04 [-4.51..4.42] nicht unterscheidbar | 55.74 grün
+Heimsiege | Liga 2 | 54 bis 60 | 56.02 grün | 56.18 grün | 0.16 [-1.46..1.77] nicht unterscheidbar | 56.35 grün
+Heimsiege | Liga 3 | 54 bis 60 | 56.07 grün | 56.17 grün | 0.10 [-1.46..1.66] nicht unterscheidbar | 56.18 grün
+Spiele mit einem Tor Unterschied | Liga 1 | 41 bis 47 | 43.91 grün | 44.36 grün | 0.45 [-4.21..5.11] nicht unterscheidbar | 44.39 grün
+Spiele mit einem Tor Unterschied | Liga 2 | 41 bis 47 | 45.48 grün | 45.01 grün | -0.47 [-5.46..4.53] nicht unterscheidbar | 44.87 grün
+Spiele mit einem Tor Unterschied | Liga 3 | 41 bis 47 | 45.23 grün | 44.08 grün | -1.15 [-5.48..3.18] nicht unterscheidbar | 44.49 grün
+Spiele mit 3+ Toren Unterschied | Liga 1 | 33 bis 39 | 35.00 grün | 34.40 grün | -0.60 [-3.80..2.60] nicht unterscheidbar | 34.28 grün
+Spiele mit 3+ Toren Unterschied | Liga 2 | 33 bis 39 | 33.13 grün | 33.42 grün | 0.29 [-6.77..7.35] nicht unterscheidbar | 33.51 grün
+Spiele mit 3+ Toren Unterschied | Liga 3 | 33 bis 39 | 33.24 grün | 34.13 grün | 0.89 [-1.50..3.29] nicht unterscheidbar | 33.75 grün
+Torhüter mit 6+ Gegentoren | Liga 1 | 4 bis 10 | 9.08 grün | 8.20 grün | -0.88 [-2.61..0.85] nicht unterscheidbar | 8.22 grün
+Torhüter mit 6+ Gegentoren | Liga 2 | 4 bis 10 | 8.09 grün | 7.91 grün | -0.18 [-2.09..1.73] nicht unterscheidbar | 8.12 grün
+Torhüter mit 6+ Gegentoren | Liga 3 | 4 bis 10 | 7.39 grün | 7.87 grün | 0.47 [-2.98..3.93] nicht unterscheidbar | 7.69 grün
+Torhüterwechsel | Liga 1 | 6 bis 12 | 12.26 gelb | 12.45 gelb | 0.19 [-1.39..1.76] nicht unterscheidbar | 12.37 gelb
+Torhüterwechsel | Liga 2 | 6 bis 12 | 11.81 grün | 11.78 grün | -0.02 [-4.69..4.64] nicht unterscheidbar | 11.86 grün
+Torhüterwechsel | Liga 3 | 6 bis 12 | 10.68 grün | 11.58 grün | 0.90 [-3.15..4.95] nicht unterscheidbar | 11.27 grün
+Fangquote der Torhüter (Ligaschnitt) | Liga 1 | 90.2 bis 91 | 89.55 gelb | 89.66 gelb | 0.11 [-0.15..0.36] nicht unterscheidbar | 89.64 gelb
+Fangquote der Torhüter (Ligaschnitt) | Liga 2 | 90.2 bis 91 | 89.77 gelb | 89.70 gelb | -0.07 [-0.77..0.64] nicht unterscheidbar | 89.66 gelb
+Fangquote der Torhüter (Ligaschnitt) | Liga 3 | 90 bis 91 | 90.05 grün | 90.02 grün | -0.03 [-0.85..0.80] nicht unterscheidbar | 89.96 gelb
+Siegchance bei +1 Stärkepunkt | Liga 1 | 64 bis 66 | 64.83 grün | 64.53 grün | -0.32 [-6.23..5.59] nicht unterscheidbar | 64.71 grün
+Siegchance bei +1 Stärkepunkt | Liga 2 | 64 bis 66 | 65.10 grün | 65.66 grün | 0.62 [-0.70..1.94] nicht unterscheidbar | 65.37 grün
+Siegchance bei +1 Stärkepunkt | Liga 3 | 64 bis 66 | 65.02 grün | 66.31 gelb | 1.25 [0.31..2.19] echt und relevant | 65.72 grün
+Siegchance bei +3 Stärkepunkten | Liga 1 | 85 bis 88 | 86.23 grün | 85.76 grün | -0.59 [-10.07..8.88] nicht unterscheidbar | 86.04 grün
+Siegchance bei +3 Stärkepunkten | Liga 2 | 85 bis 88 | 86.65 grün | 87.48 grün | 0.95 [-1.05..2.95] nicht unterscheidbar | 87.06 grün
+Siegchance bei +3 Stärkepunkten | Liga 3 | 85 bis 88 | 86.53 grün | 88.41 gelb | 1.82 [0.38..3.26] echt und relevant | 87.57 grün
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) | Liga 1 | 70 bis 80 | 79.90 grün | 79.72 grün | -0.18 [-2.96..2.60] nicht unterscheidbar | 80.30 gelb
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) | Liga 2 | 66 bis 80 | 76.46 grün | 77.95 grün | 1.49 [-3.65..6.63] nicht unterscheidbar | 77.59 grün
+Top 4 gewinnen gegen Bottom 4 (Hauptrunde) | Liga 3 | 66 bis 80 | 74.25 grün | 75.23 grün | 0.98 [-2.68..4.63] nicht unterscheidbar | 74.41 grün
+Top 4 gegen Bottom 4: Anteil Verlängerung | Liga 1 | 13 bis 23 | 16.48 grün | 16.26 grün | -0.21 [-5.08..4.65] nicht unterscheidbar | 16.02 grün
+Top 4 gegen Bottom 4: Anteil Verlängerung | Liga 2 | 13 bis 25 | 18.04 grün | 17.97 grün | -0.07 [-9.40..9.26] nicht unterscheidbar | 17.89 grün
+Top 4 gegen Bottom 4: Anteil Verlängerung | Liga 3 | 13 bis 25 | 19.44 grün | 17.68 grün | -1.76 [-5.72..2.20] nicht unterscheidbar | 17.89 grün
+Verschiedene Meister in 10 Saisons | Liga 1 | 3 bis 6 | 5.00 grün | 4.38 grün | -0.63 [-4.65..3.40] nicht unterscheidbar | 4.20 grün
+Punkte/Spiel: Erster minus Letzter | Liga 1 | 1 bis 1.5 | 1.37 grün | 1.34 grün | -0.03 [-0.36..0.30] nicht unterscheidbar | 1.39 grün
+Punkte/Spiel: Erster minus Letzter | Liga 2 | 0.8 bis 1.6 | 1.26 grün | 1.25 grün | -0.01 [-0.40..0.39] nicht unterscheidbar | 1.23 grün
+Punkte/Spiel: Erster minus Letzter | Liga 3 | 0.8 bis 1.6 | 1.19 grün | 1.22 grün | 0.04 [-0.20..0.27] nicht unterscheidbar | 1.19 grün
+Saisons mit Schlusslicht ab 0,7 Punkten je Spiel | Liga 1 | 70 bis 100 | 63.64 gelb | 72.73 grün | 9.09 [-12.59..30.77] nicht unterscheidbar | 71.43 grün
+Saisons mit Schlusslicht ab 0,7 Punkten je Spiel | Liga 2 | 70 bis 100 | 75.00 grün | 81.82 grün | 6.82 [-43.44..57.08] nicht unterscheidbar | 82.14 grün
+Saisons mit Schlusslicht ab 0,7 Punkten je Spiel | Liga 3 | 70 bis 100 | 95.45 grün | 81.82 grün | -13.64 [-24.48..-2.80] echt und relevant | 83.04 grün
+Längste Niederlagenserie der Liga je Saison (Ø) | Liga 1 | 9 bis 13 | 11.98 grün | 11.09 grün | -0.89 [-8.79..7.01] nicht unterscheidbar | 11.34 grün
+Längste Niederlagenserie der Liga je Saison (Ø) | Liga 2 | 8 bis 13 | 10.75 grün | 10.50 grün | -0.25 [-3.57..3.07] nicht unterscheidbar | 10.38 grün
+Längste Niederlagenserie der Liga je Saison (Ø) | Liga 3 | 8 bis 13 | 10.23 grün | 10.45 grün | 0.23 [-1.81..2.27] nicht unterscheidbar | 10.29 grün
+Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3) | Liga 1 | höchstens 10 | 13.64 rot | 2.27 grün | -11.36 [-51.19..28.46] nicht unterscheidbar | 3.57 grün
+Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3) | Liga 2 | höchstens 10 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3) | Liga 3 | höchstens 10 | 0.00 grün | 1.14 grün | 1.14 [-5.50..7.77] nicht unterscheidbar | 1.79 grün
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten) | Liga 1 | höchstens 1.5 | 1.26 grün | 1.26 grün | 0.00 [0.00..0.00] gleich | 1.26 grün
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten) | Liga 2 | höchstens 1.5 | 1.03 grün | 1.03 grün | 0.00 [0.00..0.00] gleich | 1.03 grün
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten) | Liga 3 | höchstens 1.5 | 0.85 grün | 0.85 grün | 0.00 [0.00..0.00] gleich | 0.85 grün
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt) | Liga 1 | höchstens 2 | 1.29 grün | 1.29 grün | 0.00 [0.00..0.00] gleich | 1.29 grün
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt) | Liga 2 | höchstens 2 | 1.23 grün | 1.23 grün | 0.00 [0.00..0.00] gleich | 1.23 grün
+Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt) | Liga 3 | höchstens 2 | 1.13 grün | 1.13 grün | 0.00 [0.00..0.00] gleich | 1.13 grün
+Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein | Liga 1 | 1 bis 3.5 | 2.68 grün | 2.68 grün | 0.00 [0.00..0.00] gleich | 2.68 grün
+Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein | Liga 2 | 1 bis 3.5 | 2.60 grün | 2.60 grün | 0.00 [0.00..0.00] gleich | 2.60 grün
+Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein | Liga 3 | 1 bis 3.5 | 2.85 grün | 2.85 grün | 0.00 [0.00..0.00] gleich | 2.85 grün
+Startwelt: Welten, in denen derselbe Verein Letzter wird | Liga 1 | höchstens 50 | 50.00 grün | 50.00 grün | – [–..–] keine Daten | 50.00 grün
+Startwelt: Welten, in denen derselbe Verein Letzter wird | Liga 2 | höchstens 50 | 50.00 grün | 50.00 grün | – [–..–] keine Daten | 50.00 grün
+Startwelt: Welten, in denen derselbe Verein Letzter wird | Liga 3 | höchstens 50 | 50.00 grün | 50.00 grün | – [–..–] keine Daten | 50.00 grün
+Playoff-Serien, die der schlechter Platzierte gewinnt | Liga 1 | 20 bis 35 | 33.12 grün | 27.27 grün | -5.84 [-16.79..5.10] nicht unterscheidbar | 27.81 grün
+Playoff-Serien, die der schlechter Platzierte gewinnt | Liga 2 | 20 bis 35 | 32.47 grün | 31.82 grün | -0.65 [-18.30..17.01] nicht unterscheidbar | 31.38 grün
+Playoff-Serien, die der schlechter Platzierte gewinnt | Liga 3 | 20 bis 35 | 37.80 gelb | 34.60 grün | -3.19 [-11.62..5.24] nicht unterscheidbar | 35.57 gelb
+Playoff-Serien, die das stärkere Team verliert | Liga 1 | ohne Ziel | 38.64 Info | 36.04 Info | -2.60 [-16.10..10.90] nicht unterscheidbar | 35.20 Info
+Playoff-Serien, die das stärkere Team verliert | Liga 2 | ohne Ziel | 38.64 Info | 40.91 Info | 2.27 [-18.82..23.36] nicht unterscheidbar | 40.05 Info
+Playoff-Serien, die das stärkere Team verliert | Liga 3 | ohne Ziel | 37.32 Info | 36.65 Info | -0.66 [-13.21..11.90] nicht unterscheidbar | 38.18 Info
+Pre-Playoffs, die der schlechter Platzierte gewinnt | Liga 1 | 40 bis 60 | 42.05 grün | 38.64 gelb | -3.41 [-59.07..52.26] nicht unterscheidbar | 38.39 gelb
+Pre-Playoffs, die der schlechter Platzierte gewinnt | Liga 2 | 40 bis 60 | 40.91 grün | 43.18 grün | 2.27 [-32.85..37.40] nicht unterscheidbar | 42.86 grün
+Pre-Playoffs, die der schlechter Platzierte gewinnt | Liga 3 | 40 bis 60 | 41.48 grün | 34.66 rot | -6.82 [-33.92..20.28] nicht unterscheidbar | 38.39 gelb
+Hauptrunden-Erster wird Meister | Liga 1 | 30 bis 60 | 34.09 grün | 40.91 grün | 6.82 [-102.38..116.02] nicht unterscheidbar | 39.29 grün
+Hauptrunden-Erster wird Meister | Liga 2 | 10 bis 40 | 36.36 grün | 38.64 grün | 2.27 [-23.15..27.69] nicht unterscheidbar | 35.71 grün
+Hauptrunden-Erster wird Meister | Liga 3 | 30 bis 60 | 45.45 grün | 40.91 grün | -4.55 [-87.09..78.00] nicht unterscheidbar | 39.29 grün
+Aufsteiger hält die Klasse | Liga 1 | 50 bis 80 | 52.27 grün | 45.45 gelb | -6.82 [-52.16..38.52] nicht unterscheidbar | 50.00 grün
+Aufsteiger hält die Klasse | Liga 2 | 70 bis 95 | 70.45 grün | 70.45 grün | -0.00 [-53.10..53.10] nicht unterscheidbar | 64.29 gelb
+Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga | Liga 1 | ohne Ziel | 0.03 Info | 0.01 Info | -0.02 [-0.30..0.26] nicht unterscheidbar | 0.04 Info
+Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga | Liga 2 | ohne Ziel | 0.02 Info | 0.10 Info | 0.07 [-0.29..0.43] nicht unterscheidbar | 0.08 Info
+Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr | Liga 3 | 0.7 bis 3 | 1.15 grün | 1.11 grün | -0.04 [-0.23..0.14] nicht unterscheidbar | 1.13 grün
+Saisons, in denen der Meister ohne Lizenz nicht aufsteigt | Liga 2 | höchstens 20 | 6.82 grün | 6.82 grün | 0.00 [-21.68..21.68] nicht unterscheidbar | 7.14 grün
+Saisons, in denen der Meister ohne Lizenz nicht aufsteigt | Liga 3 | höchstens 20 | 9.09 grün | 6.82 grün | -2.27 [-35.68..31.14] nicht unterscheidbar | 8.93 grün
+Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison | Liga 1 | höchstens 2 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison | Liga 2 | höchstens 2 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Vereine mit Strafe für den Akademie-Standard je Liga und Saison | Liga 1 | höchstens 2 | 0.02 grün | 0.00 grün | -0.02 [-0.16..0.11] nicht unterscheidbar | 0.00 grün
+Vereine mit Strafe für den Akademie-Standard je Liga und Saison | Liga 2 | höchstens 2 | 0.02 grün | 0.02 grün | 0.00 [-0.22..0.22] nicht unterscheidbar | 0.02 grün
+Vereine, die ihr Saisonziel erreichen | Liga 1 | 40 bis 60 | 59.09 grün | 58.44 grün | -0.65 [-10.07..8.77] nicht unterscheidbar | 58.93 grün
+Vereine, die ihr Saisonziel erreichen | Liga 2 | 40 bis 60 | 58.77 grün | 59.58 grün | 0.81 [-8.65..10.28] nicht unterscheidbar | 59.57 grün
+Vereine, die ihr Saisonziel erreichen | Liga 3 | 40 bis 60 | 59.88 grün | 58.92 grün | -0.96 [-5.63..3.71] nicht unterscheidbar | 58.10 grün
+Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz) | Liga 1 | 10 bis 25 | 17.05 grün | 15.91 grün | -1.14 [-4.73..2.45] nicht unterscheidbar | 15.94 grün
+Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz) | Liga 2 | 10 bis 25 | 18.83 grün | 18.67 grün | -0.16 [-6.43..6.10] nicht unterscheidbar | 19.13 grün
+Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz) | Liga 3 | 10 bis 25 | 21.85 grün | 22.64 grün | 0.79 [-8.40..9.97] nicht unterscheidbar | 22.12 grün
+Spielerbudget genutzt am 31. Juli | Liga 1 | 90 bis 100 | 95.32 grün | 95.24 grün | -0.07 [-2.19..2.05] nicht unterscheidbar | 95.55 grün
+Spielerbudget genutzt am 31. Juli | Liga 2 | 90 bis 100 | 96.43 grün | 96.45 grün | 0.01 [-1.66..1.68] nicht unterscheidbar | 96.53 grün
+Spielerbudget genutzt am 31. Juli | Liga 3 | 90 bis 100 | 95.35 grün | 95.40 grün | 0.05 [-0.77..0.88] nicht unterscheidbar | 95.46 grün
+Spielerbudget genutzt am 1. September | Liga 1 | 90 bis 100 | 94.54 grün | 94.71 grün | 0.16 [-2.68..3.01] nicht unterscheidbar | 95.05 grün
+Spielerbudget genutzt am 1. September | Liga 2 | 90 bis 100 | 96.16 grün | 96.53 grün | 0.37 [-1.30..2.04] nicht unterscheidbar | 96.48 grün
+Spielerbudget genutzt am 1. September | Liga 3 | 90 bis 100 | 95.53 grün | 95.25 grün | -0.29 [-1.39..0.81] nicht unterscheidbar | 95.15 grün
+Spielerbudget genutzt, vier Reichste ab Saison 3 | Liga 1 | 85 bis 100 | 93.67 grün | 93.35 grün | -0.31 [-5.21..4.59] nicht unterscheidbar | 93.83 grün
+Spielerbudget genutzt, vier Reichste ab Saison 3 | Liga 2 | 85 bis 100 | 96.42 grün | 96.09 grün | -0.32 [-3.74..3.10] nicht unterscheidbar | 96.02 grün
+Spielerbudget genutzt, vier Reichste ab Saison 3 | Liga 3 | 85 bis 100 | 96.53 grün | 95.91 grün | -0.64 [-1.96..0.69] nicht unterscheidbar | 95.92 grün
+Vereine über 105 % des Spielerbudgets am 1. September | Liga 1 | höchstens 5 | 0.81 grün | 0.00 grün | -0.81 [-2.63..1.00] nicht unterscheidbar | 0.26 grün
+Vereine über 105 % des Spielerbudgets am 1. September | Liga 2 | höchstens 5 | 3.08 grün | 3.57 grün | 0.49 [-5.18..6.15] nicht unterscheidbar | 3.44 grün
+Vereine über 105 % des Spielerbudgets am 1. September | Liga 3 | höchstens 5 | 4.20 grün | 4.28 grün | 0.09 [-4.03..4.20] nicht unterscheidbar | 3.91 grün
+Vereine über 105 % des Gehaltsrahmens am Saisonende | Liga 1 | höchstens 5 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.13 grün
+Vereine über 105 % des Gehaltsrahmens am Saisonende | Liga 2 | höchstens 5 | 0.65 grün | 1.14 grün | 0.49 [-2.75..3.73] nicht unterscheidbar | 1.15 grün
+Vereine über 105 % des Gehaltsrahmens am Saisonende | Liga 3 | höchstens 5 | 1.92 grün | 2.27 grün | 0.35 [-1.09..1.79] nicht unterscheidbar | 2.34 grün
+Vereine, die im August ihr Ziel senken | Liga 1 | höchstens 20 | 13.47 grün | 13.64 grün | 0.16 [-9.55..9.88] nicht unterscheidbar | 12.76 grün
+Vereine, die im August ihr Ziel senken | Liga 2 | höchstens 20 | 16.72 grün | 17.69 grün | 0.97 [-13.92..15.87] nicht unterscheidbar | 17.86 grün
+Vereine, die im August ihr Ziel senken | Liga 3 | höchstens 20 | 12.12 grün | 11.46 grün | -0.66 [-9.25..7.92] nicht unterscheidbar | 11.76 grün
+Kaderstärke im September minus Plan (Ø) | Liga 1 | -0.3 bis 0.3 | -0.16 grün | -0.15 grün | 0.00 [-0.10..0.11] nicht unterscheidbar | -0.15 grün
+Kaderstärke im September minus Plan (Ø) | Liga 2 | -0.3 bis 0.3 | -0.08 grün | -0.07 grün | 0.01 [-0.08..0.10] nicht unterscheidbar | -0.07 grün
+Kaderstärke im September minus Plan (Ø) | Liga 3 | -0.3 bis 0.3 | -0.02 grün | -0.03 grün | -0.01 [-0.06..0.04] nicht unterscheidbar | -0.02 grün
+Kaderstärke im September minus Plan (schwächstes Zehntel) | Liga 1 | mind. -1 | -0.40 grün | -0.50 grün | -0.08 [-0.22..0.07] nicht unterscheidbar | -0.50 grün
+Kaderstärke im September minus Plan (schwächstes Zehntel) | Liga 2 | mind. -1 | -0.40 grün | -0.30 grün | 0.02 [-0.12..0.17] nicht unterscheidbar | -0.30 grün
+Kaderstärke im September minus Plan (schwächstes Zehntel) | Liga 3 | mind. -1 | -0.20 grün | -0.20 grün | -0.00 [-0.00..0.00] nicht unterscheidbar | -0.20 grün
+Konto am Saisonende gegen Finanzplan (Median, vom Umsatz) | Liga 1 | -3 bis 3 | 0.13 grün | 0.31 grün | 0.18 [-0.91..1.27] nicht unterscheidbar | 0.31 grün
+Konto am Saisonende gegen Finanzplan (Median, vom Umsatz) | Liga 2 | -3 bis 3 | 0.76 grün | 0.38 grün | -0.36 [-2.30..1.59] nicht unterscheidbar | 0.39 grün
+Konto am Saisonende gegen Finanzplan (Median, vom Umsatz) | Liga 3 | -3 bis 3 | -0.11 grün | -0.31 grün | -0.15 [-1.06..0.75] nicht unterscheidbar | -0.29 grün
+Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz) | Liga 1 | mind. -12 | -7.04 grün | -7.33 grün | -0.36 [-2.98..2.26] nicht unterscheidbar | -7.18 grün
+Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz) | Liga 2 | mind. -12 | -6.43 grün | -5.68 grün | 0.76 [-2.19..3.71] nicht unterscheidbar | -5.84 grün
+Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz) | Liga 3 | mind. -12 | -7.28 grün | -7.14 grün | 0.17 [-0.79..1.14] nicht unterscheidbar | -7.14 grün
+Überschuss vom Umsatz (Liga 3 ab Saison 7) | Liga 1 | höchstens 2 | -0.26 gelb | -0.25 gelb | 0.01 [-0.57..0.58] nicht unterscheidbar | -0.28 gelb
+Überschuss vom Umsatz (Liga 3 ab Saison 7) | Liga 2 | höchstens 2 | 0.45 grün | 0.22 grün | -0.24 [-1.09..0.62] nicht unterscheidbar | 0.29 grün
+Überschuss vom Umsatz (Liga 3 ab Saison 7) | Liga 3 | -0.5 bis 2 | -0.12 grün | -0.29 grün | -0.17 [-1.12..0.79] nicht unterscheidbar | -0.12 grün
+Überschuss vom Umsatz, Saison 2 bis 6 | Liga 3 | ohne Ziel | -1.66 Info | -1.41 Info | 0.25 [-0.15..0.65] nicht unterscheidbar | -1.41 Info
+Prämien vom Umsatz | Liga 1 | ohne Ziel | 1.60 Info | 1.68 Info | 0.08 [-0.47..0.63] nicht unterscheidbar | 1.69 Info
+Prämien vom Umsatz | Liga 2 | ohne Ziel | 1.33 Info | 1.44 Info | 0.11 [-0.17..0.39] nicht unterscheidbar | 1.43 Info
+Prämien vom Umsatz | Liga 3 | ohne Ziel | 1.10 Info | 1.13 Info | 0.03 [-0.31..0.37] nicht unterscheidbar | 1.03 Info
+Trainingslager vom Umsatz | Liga 1 | ohne Ziel | 0.42 Info | 0.43 Info | 0.01 [-0.06..0.09] nicht unterscheidbar | 0.42 Info
+Trainingslager vom Umsatz | Liga 2 | ohne Ziel | 0.76 Info | 0.80 Info | 0.04 [-0.01..0.09] nicht unterscheidbar | 0.77 Info
+Trainingslager vom Umsatz | Liga 3 | ohne Ziel | 1.01 Info | 1.05 Info | 0.04 [-0.21..0.30] nicht unterscheidbar | 1.00 Info
+Tickets nach der Hauptrunde: geplant ÷ gebucht | Liga 1 | 0.9 bis 1.1 | 1.00 grün | 1.01 grün | 0.01 [-0.02..0.04] nicht unterscheidbar | 1.00 grün
+Tickets nach der Hauptrunde: geplant ÷ gebucht | Liga 2 | 0.9 bis 1.1 | 1.04 grün | 1.04 grün | 0.00 [-0.10..0.10] nicht unterscheidbar | 1.04 grün
+Tickets nach der Hauptrunde: geplant ÷ gebucht | Liga 3 | 0.9 bis 1.1 | 1.01 grün | 1.00 grün | -0.01 [-0.14..0.12] nicht unterscheidbar | 1.00 grün
+Sponsorenaktionen: geplant ÷ gebucht | Liga 1 | 0.9 bis 1.1 | 1.08 grün | 1.09 grün | 0.00 [-0.01..0.02] nicht unterscheidbar | 1.08 grün
+Sponsorenaktionen: geplant ÷ gebucht | Liga 2 | 0.9 bis 1.1 | 0.97 grün | 0.98 grün | 0.01 [-0.04..0.06] nicht unterscheidbar | 0.97 grün
+Sponsorenaktionen: geplant ÷ gebucht | Liga 3 | 0.9 bis 1.1 | 0.94 grün | 0.94 grün | -0.00 [-0.05..0.05] nicht unterscheidbar | 0.94 grün
+Bezahlte Anträge und Kurz-Trainingslager vom Umsatz | Liga 1 | höchstens 3 | 0.76 grün | 0.80 grün | 0.04 [-0.30..0.38] nicht unterscheidbar | 0.87 grün
+Bezahlte Anträge und Kurz-Trainingslager vom Umsatz | Liga 2 | höchstens 3 | 0.74 grün | 0.78 grün | 0.04 [-0.14..0.22] nicht unterscheidbar | 0.79 grün
+Bezahlte Anträge und Kurz-Trainingslager vom Umsatz | Liga 3 | höchstens 3 | 0.93 grün | 0.96 grün | 0.03 [-0.19..0.25] nicht unterscheidbar | 0.92 grün
+Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt | Liga 1 | 0.8 bis 1.2 | 0.92 grün | 0.89 grün | -0.02 [-0.40..0.35] nicht unterscheidbar | 0.86 grün
+Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt | Liga 2 | 0.8 bis 1.2 | 1.11 grün | 1.12 grün | 0.01 [-0.26..0.29] nicht unterscheidbar | 1.05 grün
+Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt | Liga 3 | 0.8 bis 1.2 | 0.81 grün | 0.87 grün | 0.06 [0.02..0.09] echt, aber klein | 0.85 grün
+Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht | Liga 1 | höchstens 5 | 0.16 grün | 0.00 grün | -0.16 [-1.11..0.79] nicht unterscheidbar | 0.13 grün
+Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht | Liga 2 | höchstens 5 | 0.49 grün | 0.32 grün | -0.16 [-1.11..0.79] nicht unterscheidbar | 0.38 grün
+Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht | Liga 3 | höchstens 5 | 1.42 grün | 1.99 grün | 0.57 [-0.86..2.00] nicht unterscheidbar | 2.38 grün
+Zusatzpersonal: bezahlt ÷ geplant | Liga 1 | 0.95 bis 1.05 | 1.00 grün | 1.00 grün | -0.00 [-0.01..0.01] nicht unterscheidbar | 1.00 grün
+Zusatzpersonal: bezahlt ÷ geplant | Liga 2 | 0.95 bis 1.05 | 1.00 grün | 1.01 grün | 0.00 [-0.02..0.03] nicht unterscheidbar | 1.00 grün
+Zusatzpersonal: bezahlt ÷ geplant | Liga 3 | 0.95 bis 1.05 | 1.00 grün | 1.01 grün | 0.00 [-0.01..0.02] nicht unterscheidbar | 1.01 grün
+Strafen vom Umsatz | Liga 1 | ohne Ziel | 0.15 Info | 0.15 Info | 0.00 [-0.04..0.04] nicht unterscheidbar | 0.14 Info
+Strafen vom Umsatz | Liga 2 | ohne Ziel | 0.16 Info | 0.16 Info | 0.01 [-0.05..0.06] nicht unterscheidbar | 0.17 Info
+Strafen vom Umsatz | Liga 3 | ohne Ziel | 0.12 Info | 0.12 Info | 0.01 [-0.06..0.07] nicht unterscheidbar | 0.12 Info
+Abfindungen und Beraterhonorare vom Umsatz | Liga 1 | ohne Ziel | 0.12 Info | 0.09 Info | -0.03 [-0.09..0.04] nicht unterscheidbar | 0.10 Info
+Abfindungen und Beraterhonorare vom Umsatz | Liga 2 | ohne Ziel | 0.20 Info | 0.19 Info | -0.01 [-0.07..0.05] nicht unterscheidbar | 0.18 Info
+Abfindungen und Beraterhonorare vom Umsatz | Liga 3 | ohne Ziel | 0.08 Info | 0.08 Info | 0.00 [-0.08..0.09] nicht unterscheidbar | 0.08 Info
+Konto am Saisonende vom Umsatz (Median) | Liga 1 | 5 bis 20 | 11.04 grün | 10.42 grün | -0.51 [-7.75..6.73] nicht unterscheidbar | 10.40 grün
+Konto am Saisonende vom Umsatz (Median) | Liga 2 | 5 bis 20 | 8.91 grün | 8.40 grün | -0.33 [-4.59..3.94] nicht unterscheidbar | 7.61 grün
+Konto am Saisonende vom Umsatz (Median) | Liga 3 | 5 bis 20 | 6.86 grün | 6.99 grün | 0.10 [-3.29..3.50] nicht unterscheidbar | 6.81 grün
+Überschuss der vier Reichsten vom Umsatz, ab Saison 3 | Liga 1 | ohne Ziel | 0.57 Info | 0.57 Info | 0.01 [-0.56..0.58] nicht unterscheidbar | 0.47 Info
+Überschuss der vier Reichsten vom Umsatz, ab Saison 3 | Liga 2 | ohne Ziel | 1.81 Info | 2.24 Info | 0.42 [0.27..0.58] echt und relevant | 2.09 Info
+Überschuss der vier Reichsten vom Umsatz, ab Saison 3 | Liga 3 | ohne Ziel | 0.76 Info | 1.13 Info | 0.36 [-1.02..1.74] nicht unterscheidbar | 1.48 Info
+Konto der vier Reichsten vom Umsatz (Median), ab Saison 3 | Liga 1 | 5 bis 20 | 19.44 grün | 19.84 grün | 0.06 [-6.75..6.87] nicht unterscheidbar | 18.32 grün
+Konto der vier Reichsten vom Umsatz (Median), ab Saison 3 | Liga 2 | 5 bis 20 | 13.67 grün | 13.80 grün | 0.09 [-9.44..9.62] nicht unterscheidbar | 12.92 grün
+Konto der vier Reichsten vom Umsatz (Median), ab Saison 3 | Liga 3 | 5 bis 20 | 9.24 grün | 9.17 grün | 0.47 [-3.16..4.11] nicht unterscheidbar | 8.82 grün
+Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz | Liga 1 | höchstens 3 | -0.24 gelb | -0.25 gelb | -0.01 [-0.57..0.54] nicht unterscheidbar | -0.27 gelb
+Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz | Liga 2 | höchstens 3 | 0.44 grün | 0.22 grün | -0.22 [-1.07..0.64] nicht unterscheidbar | 0.29 grün
+Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz | Liga 3 | höchstens 3 | -0.82 rot | -0.80 rot | 0.03 [-0.65..0.70] nicht unterscheidbar | -0.58 gelb
+Vereine unter ihrer Kontountergrenze am Saisonende | Liga 1 | höchstens 40 | 22.40 grün | 22.40 grün | 0.00 [-17.10..17.10] nicht unterscheidbar | 21.81 grün
+Vereine unter ihrer Kontountergrenze am Saisonende | Liga 2 | höchstens 40 | 29.38 grün | 27.27 grün | -2.11 [-8.38..4.16] nicht unterscheidbar | 28.70 grün
+Vereine unter ihrer Kontountergrenze am Saisonende | Liga 3 | ohne Ziel | 46.59 Info | 46.07 Info | -0.52 [-15.31..14.26] nicht unterscheidbar | 46.50 Info
+Vereine mit Konto im Minus am Saisonende | Liga 1 | höchstens 20 | 12.50 grün | 15.75 grün | 3.25 [-6.67..13.16] nicht unterscheidbar | 15.43 grün
+Vereine mit Konto im Minus am Saisonende | Liga 2 | höchstens 20 | 15.58 grün | 14.29 grün | -1.30 [-11.33..8.74] nicht unterscheidbar | 15.31 grün
+Vereine mit Konto im Minus am Saisonende | Liga 3 | höchstens 20 | 16.52 grün | 14.51 grün | -2.01 [-15.07..11.05] nicht unterscheidbar | 15.18 grün
+Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs) | Liga 1 | höchstens 5 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.14 grün
+Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs) | Liga 2 | höchstens 5 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs) | Liga 3 | höchstens 5 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Etat, reichster zu ärmstem Verein | Liga 1 | 1 bis 3.5 | 3.12 grün | 3.10 grün | -0.02 [-0.38..0.33] nicht unterscheidbar | 3.12 grün
+Etat, reichster zu ärmstem Verein | Liga 2 | 1 bis 3.5 | 2.38 grün | 2.29 grün | -0.09 [-0.42..0.24] nicht unterscheidbar | 2.32 grün
+Etat, reichster zu ärmstem Verein | Liga 3 | 1 bis 3.5 | 2.43 grün | 2.40 grün | -0.03 [-0.78..0.72] nicht unterscheidbar | 2.39 grün
+Spielergehälter, reichster zu ärmstem Verein | Liga 1 | 1 bis 4 | 3.84 grün | 3.83 grün | -0.00 [-0.81..0.80] nicht unterscheidbar | 3.79 grün
+Spielergehälter, reichster zu ärmstem Verein | Liga 2 | 1 bis 4 | 3.11 grün | 2.89 grün | -0.21 [-1.01..0.58] nicht unterscheidbar | 2.92 grün
+Spielergehälter, reichster zu ärmstem Verein | Liga 3 | 1 bis 4 | 3.96 gelb | 4.03 gelb | 0.07 [-1.56..1.70] nicht unterscheidbar | 3.98 gelb
+Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge | Liga 1 | ohne Ziel | 3.20 Info | 3.15 Info | -0.05 [-0.55..0.44] nicht unterscheidbar | 3.11 Info
+Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge | Liga 2 | ohne Ziel | 2.71 Info | 2.65 Info | -0.06 [-0.87..0.74] nicht unterscheidbar | 2.61 Info
+Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge | Liga 3 | ohne Ziel | 3.35 Info | 3.41 Info | 0.06 [-1.23..1.35] nicht unterscheidbar | 3.37 Info
+Vereine, die am 1. August zu teuren Staff ersetzen | Liga 1 | ohne Ziel | 11.04 Info | 10.71 Info | -0.32 [-6.22..5.57] nicht unterscheidbar | 10.08 Info
+Vereine, die am 1. August zu teuren Staff ersetzen | Liga 2 | ohne Ziel | 14.29 Info | 15.26 Info | 0.97 [-6.37..8.32] nicht unterscheidbar | 14.92 Info
+Vereine, die am 1. August zu teuren Staff ersetzen | Liga 3 | ohne Ziel | 22.44 Info | 22.44 Info | 0.00 [-10.18..10.18] nicht unterscheidbar | 21.58 Info
+Staff gesamt am 1. August: bezahlt ÷ geplant | Liga 1 | ohne Ziel | 1.00 Info | 1.01 Info | 0.00 [-0.03..0.04] nicht unterscheidbar | 1.01 Info
+Staff gesamt am 1. August: bezahlt ÷ geplant | Liga 2 | ohne Ziel | 1.01 Info | 1.02 Info | 0.01 [-0.06..0.07] nicht unterscheidbar | 1.02 Info
+Staff gesamt am 1. August: bezahlt ÷ geplant | Liga 3 | ohne Ziel | 1.01 Info | 1.00 Info | -0.01 [-0.10..0.08] nicht unterscheidbar | 1.01 Info
+Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren | Liga 1 | höchstens 0 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren | Liga 2 | höchstens 0 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren | Liga 3 | höchstens 0 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Mäzenvereine: Minus zu Saisonbeginn ausgeglichen | Liga 1 | ohne Ziel | 29.03 Info | 25.19 Info | -4.24 [-44.58..36.10] nicht unterscheidbar | 23.72 Info
+Mäzenvereine: Minus zu Saisonbeginn ausgeglichen | Liga 2 | ohne Ziel | 26.27 Info | 17.93 Info | -8.96 [-28.97..11.05] nicht unterscheidbar | 23.15 Info
+Mäzenvereine: Minus zu Saisonbeginn ausgeglichen | Liga 3 | ohne Ziel | 20.74 Info | 20.86 Info | 1.81 [-41.60..45.22] nicht unterscheidbar | 23.35 Info
+Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus | Liga 1 | ohne Ziel | 5.65 Info | 3.05 Info | -3.07 [-25.36..19.22] nicht unterscheidbar | 3.85 Info
+Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus | Liga 2 | ohne Ziel | 6.78 Info | 2.76 Info | -4.37 [-8.72..-0.01] echt und relevant | 3.45 Info
+Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus | Liga 3 | ohne Ziel | 9.63 Info | 1.44 Info | -9.22 [-28.45..10.01] nicht unterscheidbar | 2.99 Info
+Mäzenvereine, die im Sommer an der Halle bauen | Liga 1 | ohne Ziel | 20.16 Info | 16.79 Info | -3.34 [-15.32..8.65] nicht unterscheidbar | 15.38 Info
+Mäzenvereine, die im Sommer an der Halle bauen | Liga 2 | ohne Ziel | 16.10 Info | 13.79 Info | -2.25 [-16.27..11.78] nicht unterscheidbar | 13.79 Info
+Mäzenvereine, die im Sommer an der Halle bauen | Liga 3 | ohne Ziel | 11.11 Info | 11.51 Info | 0.55 [-5.80..6.89] nicht unterscheidbar | 9.58 Info
+Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4 | Liga 1 | höchstens 10 | 2.95 grün | 6.20 grün | 3.25 [-8.82..15.32] nicht unterscheidbar | 6.37 grün
+Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4 | Liga 2 | höchstens 10 | -10.11 grün | -8.98 grün | 1.12 [-7.67..9.92] nicht unterscheidbar | -8.38 grün
+Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4 | Liga 3 | höchstens 10 | -3.44 grün | -2.98 grün | 0.46 [-14.34..15.27] nicht unterscheidbar | -3.83 grün
+Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4 | Liga 1 | höchstens 10 | -2.55 grün | -3.05 grün | -0.50 [-10.89..9.89] nicht unterscheidbar | -5.75 grün
+Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4 | Liga 2 | höchstens 10 | -20.79 grün | -18.53 grün | 2.26 [-14.60..19.12] nicht unterscheidbar | -17.87 grün
+Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4 | Liga 3 | höchstens 10 | -10.83 grün | -7.77 grün | 3.06 [-26.18..32.29] nicht unterscheidbar | -6.70 grün
+Einnahmen, vier reichste zu vier ärmsten Vereinen | Liga 1 | 1 bis 2.3 | 2.51 gelb | 2.47 gelb | -0.04 [-0.28..0.21] nicht unterscheidbar | 2.47 gelb
+Einnahmen des reichsten Vereins | Liga 1 | ohne Ziel | 25.85 Info | 24.83 Info | -1.01 [-3.66..1.63] nicht unterscheidbar | 25.35 Info
+Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons | Liga 1 | höchstens 0 | -4.10 grün | -6.21 grün | -2.11 [-16.47..12.25] nicht unterscheidbar | -3.74 gelb
+Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons | Liga 2 | höchstens 0 | -4.35 grün | 0.22 gelb | 4.56 [-9.60..18.73] nicht unterscheidbar | -1.69 grün
+Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons | Liga 3 | höchstens 0 | -1.66 gelb | -2.40 grün | -0.74 [-24.71..23.23] nicht unterscheidbar | -1.68 gelb
+Einnahmen der Liga, letzte Saison gegen Saison 3 | Liga 1 | ohne Ziel | 10.46 Info | 8.75 Info | -1.70 [-7.08..3.67] nicht unterscheidbar | 9.91 Info
+Einnahmen der Liga, letzte Saison gegen Saison 3 | Liga 2 | ohne Ziel | 13.95 Info | 11.60 Info | -2.34 [-21.36..16.68] nicht unterscheidbar | 10.60 Info
+Einnahmen der Liga, letzte Saison gegen Saison 3 | Liga 3 | ohne Ziel | -1.50 Info | 0.35 Info | 1.85 [-15.91..19.62] nicht unterscheidbar | 2.21 Info
+Spielerbudget der Liga, letzte Saison gegen Saison 3 | Liga 1 | ohne Ziel | 11.86 Info | 12.05 Info | 0.19 [-12.36..12.73] nicht unterscheidbar | 12.92 Info
+Spielerbudget der Liga, letzte Saison gegen Saison 3 | Liga 2 | ohne Ziel | 23.46 Info | 20.91 Info | -2.55 [-31.08..25.98] nicht unterscheidbar | 23.49 Info
+Spielerbudget der Liga, letzte Saison gegen Saison 3 | Liga 3 | ohne Ziel | 1.46 Info | 2.40 Info | 0.94 [-30.01..31.89] nicht unterscheidbar | 8.41 Info
+Spieler je Verein am 1. September | Liga 1 | 24 bis 28 | 25.01 grün | 25.03 grün | 0.02 [-0.28..0.31] nicht unterscheidbar | 24.99 grün
+Neuzugänge je Verein und Sommer | Liga 1 | 6 bis 10 | 7.90 grün | 7.81 grün | -0.09 [-0.94..0.75] nicht unterscheidbar | 7.95 grün
+Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt | Liga 1 | ohne Ziel | 87.50 Info | 78.57 Info | -10.56 [-158.61..137.50] nicht unterscheidbar | 80.00 Info
+Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt | Liga 2 | ohne Ziel | 77.78 Info | 65.22 Info | -14.94 [-128.20..98.32] nicht unterscheidbar | 68.00 Info
+Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt | Liga 3 | ohne Ziel | 37.50 Info | 50.00 Info | 14.05 [-185.37..213.46] nicht unterscheidbar | 60.00 Info
+15 % mehr Spielerbudget bringen so viel Stärke | Liga 1 | ohne Ziel | 0.24 Info | 0.24 Info | -0.00 [-0.01..0.00] nicht unterscheidbar | 0.24 Info
+15 % mehr Spielerbudget bringen so viel Stärke | Liga 2 | ohne Ziel | 0.23 Info | 0.24 Info | 0.00 [-0.04..0.04] nicht unterscheidbar | 0.23 Info
+15 % mehr Spielerbudget bringen so viel Stärke | Liga 3 | ohne Ziel | 0.16 Info | 0.16 Info | 0.00 [-0.02..0.02] nicht unterscheidbar | 0.16 Info
+15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele | Liga 1 | mind. 3 | 5.48 grün | 5.33 grün | -0.15 [-1.08..0.78] nicht unterscheidbar | 5.46 grün
+15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele | Liga 2 | mind. 3 | 5.68 grün | 5.73 grün | 0.04 [-1.88..1.96] nicht unterscheidbar | 5.50 grün
+15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele | Liga 3 | mind. 3 | 3.48 grün | 4.08 grün | 0.60 [0.03..1.17] echt und relevant | 3.92 grün
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 1 | 0.8 bis 1.25 | 1.06 grün | 1.05 grün | -0.01 [-0.29..0.26] nicht unterscheidbar | 1.06 grün
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 2 | 0.8 bis 1.25 | 0.96 grün | 0.97 grün | 0.01 [-0.16..0.18] nicht unterscheidbar | 0.97 grün
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 3 | 0.8 bis 1.25 | 1.17 grün | 1.15 grün | -0.02 [-0.39..0.35] nicht unterscheidbar | 1.11 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 1 | 0.8 bis 1.25 | 1.05 grün | 1.04 grün | -0.01 [-0.17..0.15] nicht unterscheidbar | 1.07 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 2 | 0.8 bis 1.25 | 0.96 grün | 0.97 grün | 0.01 [-0.46..0.48] nicht unterscheidbar | 0.98 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 3 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 1 | 0.8 bis 1.25 | 1.06 grün | 1.04 grün | -0.02 [-0.17..0.13] nicht unterscheidbar | 1.05 grün
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 2 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt | Liga 3 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 1 | 0.8 bis 1.25 | 1.00 grün | 1.03 grün | 0.02 [-0.75..0.78] nicht unterscheidbar | 1.05 grün
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 2 | 0.8 bis 1.25 | 0.91 grün | 0.96 grün | 0.05 [-0.46..0.55] nicht unterscheidbar | 0.96 grün
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 3 | 0.8 bis 1.25 | 1.11 grün | 1.13 grün | 0.02 [-0.09..0.13] nicht unterscheidbar | 1.09 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 1 | 0.8 bis 1.25 | 0.99 grün | 0.98 grün | -0.01 [-0.10..0.08] nicht unterscheidbar | 1.01 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 2 | 0.8 bis 1.25 | 0.90 grün | 0.91 grün | 0.01 [-0.35..0.37] nicht unterscheidbar | 0.92 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 3 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 1 | 0.8 bis 1.25 | 1.02 grün | 1.06 grün | 0.03 [-0.39..0.46] nicht unterscheidbar | 1.02 grün
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 2 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger | Liga 3 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 1 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 2 | 0.8 bis 1.25 | 0.85 grün | 0.84 gelb | -0.01 [-0.35..0.33] nicht unterscheidbar | 0.82 gelb
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 3 | 0.8 bis 1.25 | 1.03 grün | 0.99 grün | -0.04 [-0.49..0.41] nicht unterscheidbar | 0.93 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 1 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 2 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 3 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 1 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 2 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter | Liga 3 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 1 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 2 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 3 | 0.8 bis 1.25 | 1.17 grün | 1.23 gelb | 0.06 [-0.19..0.31] nicht unterscheidbar | 1.18 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 1 | 0.8 bis 1.25 | 1.12 grün | 1.04 grün | -0.08 [-0.36..0.20] nicht unterscheidbar | 1.13 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 2 | 0.8 bis 1.25 | 1.02 grün | 0.97 grün | -0.05 [-0.21..0.11] nicht unterscheidbar | 1.03 grün
+Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 3 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 1 | 0.8 bis 1.25 | 1.10 grün | 1.04 grün | -0.06 [-0.21..0.10] nicht unterscheidbar | 1.11 grün
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 2 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer | Liga 3 | 0.8 bis 1.25 | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Abschluss ÷ Basispreis (Median) | Liga 1 | 0.9 bis 1.1 | 1.00 grün | 1.00 grün | 0.00 [0.00..0.00] gleich | 1.00 grün
+Abschluss ÷ Basispreis (Median) | Liga 2 | 0.9 bis 1.1 | 1.00 grün | 1.00 grün | 0.00 [0.00..0.00] gleich | 1.00 grün
+Abschluss ÷ Basispreis (Median) | Liga 3 | 0.9 bis 1.1 | 1.00 grün | 1.00 grün | 0.00 [0.00..0.00] gleich | 1.00 grün
+Abschluss ÷ Basispreis (Mittel), ab Saison 3 | Liga 1 | ohne Ziel | 1.04 Info | 1.04 Info | -0.00 [-0.04..0.03] nicht unterscheidbar | 1.04 Info
+Abschluss ÷ Basispreis (Mittel), ab Saison 3 | Liga 2 | ohne Ziel | 1.02 Info | 1.02 Info | -0.00 [-0.02..0.01] nicht unterscheidbar | 1.02 Info
+Abschluss ÷ Basispreis (Mittel), ab Saison 3 | Liga 3 | ohne Ziel | 1.01 Info | 1.02 Info | 0.01 [-0.04..0.05] nicht unterscheidbar | 1.01 Info
+Abschlüsse bei höchstens 80 % des Basispreises | Liga 1 | höchstens 25 | 8.39 grün | 8.46 grün | 0.08 [-3.52..3.67] nicht unterscheidbar | 8.53 grün
+Abschlüsse bei höchstens 80 % des Basispreises | Liga 2 | höchstens 25 | 8.93 grün | 9.37 grün | 0.43 [-2.26..3.13] nicht unterscheidbar | 10.09 grün
+Abschlüsse bei höchstens 80 % des Basispreises | Liga 3 | höchstens 25 | 15.87 grün | 14.95 grün | -0.93 [-2.00..0.14] nicht unterscheidbar | 15.37 grün
+Belegte Plätze am 1. September (von 25) | Liga 1 | 97 bis 100 | 98.36 grün | 98.24 grün | -0.12 [-1.46..1.23] nicht unterscheidbar | 98.18 grün
+Belegte Plätze am 1. September (von 25) | Liga 2 | 97 bis 100 | 97.67 grün | 97.74 grün | 0.07 [-0.84..0.98] nicht unterscheidbar | 97.74 grün
+Belegte Plätze am 1. September (von 25) | Liga 3 | 97 bis 100 | 94.68 gelb | 94.76 gelb | 0.08 [-2.14..2.30] nicht unterscheidbar | 94.45 gelb
+Gerüst der nächsten Saison belegt am letzten Spieltag | Liga 1 | 70 bis 100 | 80.84 grün | 79.65 grün | -1.20 [-6.33..3.94] nicht unterscheidbar | 80.30 grün
+Gerüst der nächsten Saison belegt am letzten Spieltag | Liga 2 | 70 bis 100 | 85.52 grün | 84.40 grün | -1.12 [-2.09..-0.16] echt, aber klein | 83.88 grün
+Gerüst der nächsten Saison belegt am letzten Spieltag | Liga 3 | 70 bis 100 | 77.45 grün | 77.19 grün | -0.26 [-2.75..2.22] nicht unterscheidbar | 76.95 grün
+Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps | Liga 1 | höchstens 1 | 0.51 grün | 0.73 grün | 0.00 [-1.48..1.48] nicht unterscheidbar | 0.88 grün
+Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps | Liga 2 | höchstens 1 | 0.81 grün | 0.79 grün | -0.15 [-1.94..1.64] nicht unterscheidbar | 0.93 grün
+Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps | Liga 3 | höchstens 1 | 0.45 grün | 0.33 grün | -0.31 [-1.47..0.85] nicht unterscheidbar | 0.28 grün
+Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen) | Liga 1 | höchstens 25 | 29.55 gelb | 25.00 grün | -4.55 [-19.87..10.78] nicht unterscheidbar | 21.43 grün
+Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen) | Liga 2 | höchstens 25 | 9.09 grün | 9.09 grün | 0.00 [-37.55..37.55] nicht unterscheidbar | 12.50 grün
+Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen) | Liga 3 | höchstens 25 | 12.50 grün | 6.82 grün | -5.68 [-25.59..14.23] nicht unterscheidbar | 7.14 grün
+Zugeteilte Jugendspieler im Kader am 1. September je Verein | Liga 1 | ohne Ziel | 0.06 Info | 0.09 Info | 0.03 [-0.22..0.29] nicht unterscheidbar | 0.10 Info
+Zugeteilte Jugendspieler im Kader am 1. September je Verein | Liga 2 | ohne Ziel | 0.13 Info | 0.15 Info | 0.02 [-0.15..0.20] nicht unterscheidbar | 0.15 Info
+Zugeteilte Jugendspieler im Kader am 1. September je Verein | Liga 3 | ohne Ziel | 0.46 Info | 0.45 Info | -0.01 [-0.34..0.33] nicht unterscheidbar | 0.48 Info
+Sponsorenfaktor aus dem Saisonziel (Ø) | Liga 1 | 0.97 bis 1.03 | 1.00 grün | 1.00 grün | 0.00 [-0.00..0.00] nicht unterscheidbar | 1.00 grün
+Sponsorenfaktor aus dem Saisonziel (Ø) | Liga 2 | 0.97 bis 1.03 | 0.99 grün | 0.99 grün | 0.00 [-0.00..0.01] nicht unterscheidbar | 0.99 grün
+Sponsorenfaktor aus dem Saisonziel (Ø) | Liga 3 | 0.97 bis 1.03 | 0.99 grün | 0.99 grün | -0.00 [-0.00..0.00] nicht unterscheidbar | 0.99 grün
+Sponsorenboni geplant ÷ gebucht | Liga 1 | 0.9 bis 1.1 | 0.96 grün | 0.96 grün | 0.00 [-0.04..0.05] nicht unterscheidbar | 0.96 grün
+Sponsorenboni geplant ÷ gebucht | Liga 2 | 0.9 bis 1.1 | 0.93 grün | 0.97 grün | 0.04 [-0.04..0.11] nicht unterscheidbar | 0.97 grün
+Sponsorenboni geplant ÷ gebucht | Liga 3 | 0.9 bis 1.1 | 0.95 grün | 0.94 grün | -0.01 [-0.06..0.03] nicht unterscheidbar | 0.95 grün
+Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere | Liga 1 | höchstens 5 | -2.61 grün | -3.02 grün | -0.26 [-3.92..3.40] nicht unterscheidbar | -3.29 grün
+Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere | Liga 2 | höchstens 5 | -2.64 grün | -5.48 grün | -2.66 [-4.27..-1.05] echt und relevant | -4.91 grün
+Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere | Liga 3 | höchstens 5 | -4.85 grün | -8.10 grün | -3.11 [-19.07..12.86] nicht unterscheidbar | -8.61 grün
+Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss | Liga 1 | ohne Ziel | -1.67 Info | -2.58 Info | -0.88 [-4.59..2.83] nicht unterscheidbar | -2.86 Info
+Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss | Liga 2 | ohne Ziel | -2.88 Info | -5.14 Info | -2.16 [-4.70..0.38] nicht unterscheidbar | -4.25 Info
+Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss | Liga 3 | ohne Ziel | -3.91 Info | -7.80 Info | -3.77 [-18.50..10.97] nicht unterscheidbar | -7.76 Info
+Geplante Austausche, die vollzogen werden | Liga 1 | 50 bis 100 | 52.21 grün | 53.30 grün | 0.64 [-25.58..26.86] nicht unterscheidbar | 55.07 grün
+Geplante Austausche, die vollzogen werden | Liga 2 | 50 bis 100 | 74.65 grün | 77.24 grün | 2.27 [-14.69..19.24] nicht unterscheidbar | 77.11 grün
+Geplante Austausche, die vollzogen werden | Liga 3 | 50 bis 100 | 62.79 grün | 58.75 grün | -5.70 [-23.36..11.95] nicht unterscheidbar | 58.24 grün
+Austausch: Stärkegewinn auf dem Platz (Ø) | Liga 1 | mind. 1 | 3.01 grün | 3.18 grün | 0.21 [-1.43..1.85] nicht unterscheidbar | 3.16 grün
+Austausch: Stärkegewinn auf dem Platz (Ø) | Liga 2 | mind. 1 | 2.59 grün | 2.49 grün | -0.11 [-1.07..0.85] nicht unterscheidbar | 2.47 grün
+Austausch: Stärkegewinn auf dem Platz (Ø) | Liga 3 | mind. 1 | 2.23 grün | 2.21 grün | -0.08 [-0.75..0.59] nicht unterscheidbar | 2.15 grün
+Abfindungen für Austausche an den Personalkosten | Liga 1 | höchstens 2 | 0.17 grün | 0.16 grün | -0.02 [-0.13..0.10] nicht unterscheidbar | 0.14 grün
+Abfindungen für Austausche an den Personalkosten | Liga 2 | höchstens 2 | 0.24 grün | 0.27 grün | 0.03 [-0.08..0.15] nicht unterscheidbar | 0.23 grün
+Abfindungen für Austausche an den Personalkosten | Liga 3 | höchstens 2 | 0.11 grün | 0.10 grün | -0.01 [-0.11..0.10] nicht unterscheidbar | 0.08 grün
+Absteiger, deren Gehälter im Mai ins neue Budget passen | Liga 2 | 80 bis 100 | 100.00 grün | 100.00 grün | 0.00 [0.00..0.00] gleich | 100.00 grün
+Absteiger, deren Gehälter im Mai ins neue Budget passen | Liga 3 | 80 bis 100 | 95.45 grün | 97.73 grün | 2.27 [-11.00..15.55] nicht unterscheidbar | 98.21 grün
+Absteiger: Spieler im Kader am 1. September | Liga 2 | mind. 24 | 24.64 grün | 25.18 grün | 0.55 [-1.46..2.56] nicht unterscheidbar | 25.13 grün
+Absteiger: Spieler im Kader am 1. September | Liga 3 | mind. 24 | 24.05 grün | 23.98 gelb | -0.07 [-1.48..1.34] nicht unterscheidbar | 24.04 grün
+Absteiger: vom Saisonwechsel zugeteilte Spieler je Verein | Liga 2 | höchstens 1 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Absteiger: vom Saisonwechsel zugeteilte Spieler je Verein | Liga 3 | höchstens 1 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr | Liga 2 | höchstens 20 | 13.64 grün | 13.64 grün | -0.00 [-43.36..43.36] nicht unterscheidbar | 12.50 grün
+Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr | Liga 3 | höchstens 20 | 13.64 grün | 27.27 rot | 13.64 [-49.57..76.84] nicht unterscheidbar | 25.00 gelb
+Absteiger: Spielerbudget im Mai ÷ am 1. September | Liga 2 | 0.7 bis 1.1 | 0.99 grün | 1.00 grün | 0.01 [-0.05..0.07] nicht unterscheidbar | 1.00 grün
+Absteiger: Spielerbudget im Mai ÷ am 1. September | Liga 3 | 0.7 bis 1.1 | 0.96 grün | 0.97 grün | 0.01 [-0.11..0.13] nicht unterscheidbar | 0.98 grün
+Aufsteiger: Spielerbudget im Mai ÷ am 1. September | Liga 1 | 0.7 bis 1.1 | 0.95 grün | 0.96 grün | 0.01 [-0.08..0.09] nicht unterscheidbar | 0.96 grün
+Aufsteiger: Spielerbudget im Mai ÷ am 1. September | Liga 2 | 0.7 bis 1.1 | 0.96 grün | 0.96 grün | -0.00 [-0.12..0.12] nicht unterscheidbar | 0.96 grün
+Abschlüsse je Gebot ab November: letzte drei gegen den Rest | Liga 1 | mind. 0.5 | 0.84 grün | 0.84 grün | -0.01 [-0.11..0.10] nicht unterscheidbar | 0.82 grün
+Abschlüsse je Gebot ab November: letzte drei gegen den Rest | Liga 2 | mind. 0.5 | 0.76 grün | 0.78 grün | 0.02 [-0.18..0.21] nicht unterscheidbar | 0.80 grün
+Abschlüsse je Gebot ab November: letzte drei gegen den Rest | Liga 3 | mind. 0.5 | 0.73 grün | 0.73 grün | -0.01 [-0.08..0.07] nicht unterscheidbar | 0.74 grün
+Endgültiges Saisonziel unter dem Planziel | Liga 1 | höchstens 30 | 13.47 grün | 13.64 grün | 0.16 [-9.55..9.88] nicht unterscheidbar | 12.76 grün
+Endgültiges Saisonziel unter dem Planziel | Liga 2 | höchstens 30 | 16.72 grün | 17.69 grün | 0.97 [-13.92..15.87] nicht unterscheidbar | 17.86 grün
+Endgültiges Saisonziel unter dem Planziel | Liga 3 | höchstens 30 | 12.12 grün | 11.46 grün | -0.66 [-9.25..7.92] nicht unterscheidbar | 11.76 grün
+Vertrauensabzug für verfehltes Planziel (Ø je Verein) | Liga 1 | höchstens 1.5 | 0.44 grün | 0.45 grün | 0.01 [-0.35..0.37] nicht unterscheidbar | 0.42 grün
+Vertrauensabzug für verfehltes Planziel (Ø je Verein) | Liga 2 | höchstens 1.5 | 0.60 grün | 0.62 grün | 0.01 [-0.51..0.54] nicht unterscheidbar | 0.61 grün
+Vertrauensabzug für verfehltes Planziel (Ø je Verein) | Liga 3 | höchstens 1.5 | 0.39 grün | 0.35 grün | -0.04 [-0.36..0.28] nicht unterscheidbar | 0.37 grün
+Vereine mit 6 oder mehr Punkten Abzug für das Planziel | Liga 1 | höchstens 10 | 1.14 grün | 1.30 grün | 0.16 [-2.22..2.55] nicht unterscheidbar | 1.02 grün
+Vereine mit 6 oder mehr Punkten Abzug für das Planziel | Liga 2 | höchstens 10 | 3.08 grün | 2.92 grün | -0.16 [-5.15..4.83] nicht unterscheidbar | 2.42 grün
+Vereine mit 6 oder mehr Punkten Abzug für das Planziel | Liga 3 | höchstens 10 | 0.66 grün | 0.28 grün | -0.38 [-2.77..2.01] nicht unterscheidbar | 0.60 grün
+Zusagen über dem „bis“ des Platzes | Liga 1 | ohne Ziel | 36.04 Info | 36.05 Info | 0.00 [-6.91..6.92] nicht unterscheidbar | 35.99 Info
+Zusagen über dem „bis“ des Platzes | Liga 2 | ohne Ziel | 32.71 Info | 31.91 Info | -0.79 [-5.94..4.36] nicht unterscheidbar | 32.06 Info
+Zusagen über dem „bis“ des Platzes | Liga 3 | ohne Ziel | 32.17 Info | 33.40 Info | 1.25 [-5.65..8.16] nicht unterscheidbar | 33.34 Info
+Zusagen mehr als 25 % über dem Marktpreis des Spielers | Liga 1 | höchstens 15 | 9.35 grün | 8.97 grün | -0.38 [-1.97..1.20] nicht unterscheidbar | 8.61 grün
+Zusagen mehr als 25 % über dem Marktpreis des Spielers | Liga 2 | höchstens 15 | 8.16 grün | 7.72 grün | -0.44 [-2.99..2.12] nicht unterscheidbar | 7.39 grün
+Zusagen mehr als 25 % über dem Marktpreis des Spielers | Liga 3 | höchstens 15 | 10.32 grün | 10.69 grün | 0.37 [-4.39..5.13] nicht unterscheidbar | 10.31 grün
+Zusagen über dem doppelten Marktpreis | Liga 1 | höchstens 1 | 1.23 gelb | 1.25 rot | 0.02 [-0.69..0.74] nicht unterscheidbar | 1.13 gelb
+Zusagen über dem doppelten Marktpreis | Liga 2 | höchstens 1 | 0.53 grün | 0.40 grün | -0.13 [-0.50..0.24] nicht unterscheidbar | 0.44 grün
+Zusagen über dem doppelten Marktpreis | Liga 3 | höchstens 1 | 0.43 grün | 0.42 grün | -0.01 [-0.44..0.42] nicht unterscheidbar | 0.43 grün
+Neue Verträge über 20 % des Spielerbudgets | Liga 1 | höchstens 1 | 0.00 grün | 0.06 grün | 0.06 [-0.01..0.14] nicht unterscheidbar | 0.06 grün
+Neue Verträge über 20 % des Spielerbudgets | Liga 2 | höchstens 1 | 0.13 grün | 0.08 grün | -0.06 [-0.18..0.07] nicht unterscheidbar | 0.07 grün
+Neue Verträge über 20 % des Spielerbudgets | Liga 3 | höchstens 1 | 0.06 grün | 0.08 grün | 0.03 [-0.20..0.25] nicht unterscheidbar | 0.10 grün
+Höchstes neues Einzelgehalt vom Spielerbudget | Liga 1 | ohne Ziel | 18.94 Info | 23.15 Info | 4.87 [2.62..7.12] echt und relevant | 23.15 Info
+Höchstes neues Einzelgehalt vom Spielerbudget | Liga 2 | ohne Ziel | 36.91 Info | 36.91 Info | -0.85 [-5.10..3.41] nicht unterscheidbar | 36.91 Info
+Höchstes neues Einzelgehalt vom Spielerbudget | Liga 3 | ohne Ziel | 30.50 Info | 27.08 Info | -0.43 [-19.64..18.79] nicht unterscheidbar | 32.41 Info
+Anträge in der Saison vom Umsatz | Liga 1 | höchstens 3 | 2.03 grün | 2.00 grün | -0.03 [-1.43..1.37] nicht unterscheidbar | 2.18 grün
+Anträge in der Saison vom Umsatz | Liga 2 | höchstens 3 | 2.37 grün | 2.66 grün | 0.29 [-0.56..1.15] nicht unterscheidbar | 3.00 grün
+Anträge in der Saison vom Umsatz | Liga 3 | höchstens 3 | 2.32 grün | 2.17 grün | -0.15 [-0.65..0.35] nicht unterscheidbar | 2.18 grün
+Dynastien zugleich (Ø) | Liga 1 | höchstens 1 | 0.59 grün | 0.59 grün | 0.00 [-0.48..0.48] nicht unterscheidbar | 0.61 grün
+Dynastien zugleich (Ø) | Liga 2 | höchstens 1 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Dynastien zugleich (Ø) | Liga 3 | höchstens 1 | 0.02 grün | 0.05 grün | 0.02 [-0.11..0.16] nicht unterscheidbar | 0.04 grün
+Verschiedene Meister in 10 Saisons (K-22) | Liga 1 | mind. 3 | 5.00 grün | 4.38 grün | -0.63 [-4.65..3.40] nicht unterscheidbar | 4.20 grün
+Verschiedene Meister in 10 Saisons (K-22) | Liga 2 | mind. 5 | 8.25 grün | 7.50 grün | -0.75 [-6.89..5.39] nicht unterscheidbar | 7.65 grün
+Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 1 | 50 bis 100 | 49.53 gelb | 49.77 gelb | 0.26 [-1.32..1.84] nicht unterscheidbar | 49.29 gelb
+Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 2 | 50 bis 100 | 51.35 grün | 55.24 grün | 4.40 [-17.55..26.35] nicht unterscheidbar | 55.84 grün
+Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 3 | 50 bis 100 | 33.33 zu wenige Fälle | – keine Daten | – [–..–] keine Daten | – keine Daten
+Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 1 | ohne Ziel | 25.75 Info | 25.20 Info | -0.62 [-10.77..9.53] nicht unterscheidbar | 24.41 Info
+Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 2 | ohne Ziel | 21.39 Info | 26.92 Info | 5.83 [-0.77..12.44] nicht unterscheidbar | 27.00 Info
+Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3 | Liga 3 | ohne Ziel | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Geld ohne Verwendung am 1. September vom Spielerbudget | Liga 1 | höchstens 5 | 5.17 gelb | 4.87 grün | -0.30 [-2.97..2.38] nicht unterscheidbar | 4.60 grün
+Geld ohne Verwendung am 1. September vom Spielerbudget | Liga 2 | höchstens 5 | 3.68 grün | 3.55 grün | -0.13 [-1.30..1.04] nicht unterscheidbar | 3.64 grün
+Geld ohne Verwendung am 1. September vom Spielerbudget | Liga 3 | höchstens 5 | 3.65 grün | 3.68 grün | 0.02 [-0.57..0.62] nicht unterscheidbar | 3.70 grün
+Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison | Liga 1 | höchstens 1 | 0.16 grün | 0.11 grün | -0.05 [-0.51..0.41] nicht unterscheidbar | 0.09 grün
+Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison | Liga 2 | höchstens 1 | 0.02 grün | 0.16 grün | 0.14 [-0.69..0.96] nicht unterscheidbar | 0.20 grün
+Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison | Liga 3 | höchstens 1 | 0.34 grün | 0.23 grün | -0.11 [-1.04..0.82] nicht unterscheidbar | 0.20 grün
+Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale | Liga 1 | ohne Ziel | 3.02 Info | 3.00 Info | -0.03 [-0.85..0.79] nicht unterscheidbar | 3.04 Info
+Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale | Liga 2 | ohne Ziel | 2.24 Info | 1.77 Info | -0.46 [-1.28..0.35] nicht unterscheidbar | 1.79 Info
+Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale | Liga 3 | ohne Ziel | 3.51 Info | 3.50 Info | -0.01 [-1.03..1.01] nicht unterscheidbar | 3.50 Info
+Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3 | Liga 1 | ohne Ziel | 3.69 Info | 3.29 Info | -0.39 [-3.07..2.28] nicht unterscheidbar | 3.06 Info
+Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3 | Liga 2 | ohne Ziel | 2.01 Info | 1.64 Info | -0.38 [-2.04..1.28] nicht unterscheidbar | 1.54 Info
+Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3 | Liga 3 | ohne Ziel | 1.41 Info | 1.64 Info | 0.24 [-0.59..1.07] nicht unterscheidbar | 1.55 Info
+Vereine mit offenem Fehlbetrag am 1. September | Liga 1 | ohne Ziel | 6.66 Info | 6.98 Info | 0.32 [-9.77..10.42] nicht unterscheidbar | 7.65 Info
+Vereine mit offenem Fehlbetrag am 1. September | Liga 2 | ohne Ziel | 12.66 Info | 13.64 Info | 0.97 [-1.47..3.42] nicht unterscheidbar | 14.29 Info
+Vereine mit offenem Fehlbetrag am 1. September | Liga 3 | ohne Ziel | 22.90 Info | 21.77 Info | -1.14 [-9.24..6.96] nicht unterscheidbar | 21.70 Info
+Neuzugänge: gesehene minus echte Stärke (Ø) | Liga 1 | ohne Ziel | -0.07 Info | -0.08 Info | -0.01 [-0.06..0.04] nicht unterscheidbar | -0.08 Info
+Neuzugänge: gesehene minus echte Stärke (Ø) | Liga 2 | ohne Ziel | -0.00 Info | 0.00 Info | 0.00 [-0.03..0.04] nicht unterscheidbar | 0.01 Info
+Neuzugänge: gesehene minus echte Stärke (Ø) | Liga 3 | ohne Ziel | -0.04 Info | -0.03 Info | 0.00 [-0.05..0.06] nicht unterscheidbar | -0.04 Info
+Stärke-Drift über die Saisons (letzte minus erste) | Liga 1 | -0.5 bis 0.5 | -0.09 grün | -0.12 grün | -0.02 [-0.43..0.39] nicht unterscheidbar | -0.12 grün
+Stärke-Drift über die Saisons (letzte minus erste) | Liga 2 | -0.5 bis 0.5 | 0.04 grün | 0.13 grün | 0.09 [-0.22..0.40] nicht unterscheidbar | 0.07 grün
+Stärke-Drift über die Saisons (letzte minus erste) | Liga 3 | -0.5 bis 0.5 | -0.03 grün | -0.05 grün | -0.02 [-0.31..0.27] nicht unterscheidbar | 0.03 grün
+Durchschnittsstärke der Liga | Liga 1 | Info | 12.35 Info | 12.34 Info | -0.00 [-0.12..0.11] nicht unterscheidbar | 12.34 Info
+Durchschnittsstärke der Liga | Liga 2 | Info | 10.20 Info | 10.21 Info | 0.02 [-0.10..0.13] nicht unterscheidbar | 10.22 Info
+Durchschnittsstärke der Liga | Liga 3 | Info | 8.57 Info | 8.57 Info | -0.00 [-0.08..0.08] nicht unterscheidbar | 8.58 Info
+Verletzungen pro Team und Saison | Liga 1 | 12 bis 30 | 20.01 grün | 20.43 grün | 0.42 [-0.49..1.33] nicht unterscheidbar | 20.45 grün
+Verletzungen pro Team und Saison | Liga 2 | 12 bis 30 | 23.89 grün | 23.91 grün | 0.02 [-1.57..1.61] nicht unterscheidbar | 23.89 grün
+Verletzungen pro Team und Saison | Liga 3 | 12 bis 30 | 24.85 grün | 24.29 grün | -0.55 [-0.91..-0.19] echt, aber klein | 24.40 grün
+P-25 Fitness am Spieltag (Kondition × Frische) | Liga 1 | 72 bis 76 | 72.37 grün | 72.30 grün | -0.07 [-0.55..0.42] nicht unterscheidbar | 72.26 grün
+P-25 Fitness am Spieltag (Kondition × Frische) | Liga 2 | 67.5 bis 72 | 67.70 grün | 67.77 grün | 0.07 [-0.11..0.25] nicht unterscheidbar | 67.76 grün
+P-25 Fitness am Spieltag (Kondition × Frische) | Liga 3 | 65 bis 69 | 65.04 grün | 65.07 grün | 0.02 [-0.17..0.22] nicht unterscheidbar | 65.05 grün
+P-25 Frische am Spieltag (Ø) | Liga 1 | 88 bis 93 | 90.99 grün | 90.96 grün | -0.03 [-0.18..0.12] nicht unterscheidbar | 90.95 grün
+P-25 Frische am Spieltag (Ø) | Liga 2 | 88 bis 93 | 88.63 grün | 88.70 grün | 0.08 [-0.06..0.21] nicht unterscheidbar | 88.68 grün
+P-25 Frische am Spieltag (Ø) | Liga 3 | 87.5 bis 93 | 87.75 grün | 87.74 grün | -0.01 [-0.11..0.08] nicht unterscheidbar | 87.71 grün
+P-25 Zuspitzen: Frische über dem Saisonschnitt | Liga 1 | 2 bis 4 | 3.06 grün | 3.06 grün | 0.01 [-0.09..0.10] nicht unterscheidbar | 3.07 grün
+P-25 Zuspitzen: Frische über dem Saisonschnitt | Liga 2 | 2 bis 4 | 3.78 grün | 3.73 grün | -0.05 [-0.19..0.09] nicht unterscheidbar | 3.75 grün
+P-25 Zuspitzen: Frische über dem Saisonschnitt | Liga 3 | 2 bis 4 | 4.12 gelb | 4.11 gelb | -0.01 [-0.09..0.07] nicht unterscheidbar | 4.14 gelb
+P-25 Aufgestellte mit Frische im roten Bereich | Liga 1 | höchstens 5 | 1.83 grün | 1.90 grün | 0.07 [-0.33..0.48] nicht unterscheidbar | 1.92 grün
+P-25 Aufgestellte mit Frische im roten Bereich | Liga 2 | höchstens 5 | 5.83 gelb | 5.62 gelb | -0.21 [-0.63..0.21] nicht unterscheidbar | 5.64 gelb
+P-25 Aufgestellte mit Frische im roten Bereich | Liga 3 | höchstens 8 | 7.56 grün | 7.50 grün | -0.06 [-0.31..0.19] nicht unterscheidbar | 7.53 grün
+P-25 Kondition im März | Liga 1 | 75 bis 79 | 76.72 grün | 76.65 grün | -0.07 [-0.46..0.31] nicht unterscheidbar | 76.70 grün
+P-25 Kondition im März | Liga 2 | 72 bis 76 | 73.55 grün | 73.55 grün | 0.01 [-0.18..0.19] nicht unterscheidbar | 73.64 grün
+P-25 Kondition im März | Liga 3 | 70 bis 74 | 71.12 grün | 71.15 grün | 0.04 [-0.19..0.26] nicht unterscheidbar | 71.24 grün
+P-25 Verletzte je Team gleichzeitig | Liga 1 | 1 bis 2 | 1.21 grün | 1.26 grün | 0.05 [-0.01..0.10] nicht unterscheidbar | 1.26 grün
+P-25 Verletzte je Team gleichzeitig | Liga 2 | 1 bis 2 | 1.65 grün | 1.66 grün | 0.01 [-0.17..0.19] nicht unterscheidbar | 1.67 grün
+P-25 Verletzte je Team gleichzeitig | Liga 3 | 1 bis 2 | 1.81 grün | 1.78 grün | -0.03 [-0.17..0.11] nicht unterscheidbar | 1.79 grün
+P-25 Spieltage mit vier und mehr Verletzten | Liga 1 | höchstens 12 | 3.99 grün | 4.84 grün | 0.85 [-1.60..3.31] nicht unterscheidbar | 4.83 grün
+P-25 Spieltage mit vier und mehr Verletzten | Liga 2 | höchstens 12 | 9.46 grün | 9.63 grün | 0.18 [-2.62..2.97] nicht unterscheidbar | 9.78 grün
+P-25 Spieltage mit vier und mehr Verletzten | Liga 3 | höchstens 13 | 12.41 grün | 11.65 grün | -0.75 [-2.83..1.33] nicht unterscheidbar | 11.82 grün
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein | Liga 1 | höchstens 350 | 34.68 grün | 35.46 grün | 0.78 [-5.00..6.55] nicht unterscheidbar | 35.59 grün
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein | Liga 2 | höchstens 350 | 33.65 grün | 34.00 grün | 0.36 [-4.22..4.93] nicht unterscheidbar | 33.80 grün
+P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein | Liga 3 | höchstens 350 | 24.14 grün | 24.86 grün | 0.71 [-5.12..6.55] nicht unterscheidbar | 24.35 grün
+Schussversuche je Team und Spiel | Liga 1 | 50 bis 54 | 52.20 grün | 52.02 grün | -0.18 [-1.87..1.50] nicht unterscheidbar | 51.90 grün
+Schussversuche je Team und Spiel | Liga 2 | 50 bis 54 | 53.05 grün | 52.29 grün | -0.75 [-7.17..5.66] nicht unterscheidbar | 52.53 grün
+Schussversuche je Team und Spiel | Liga 3 | 50 bis 54 | 52.94 grün | 53.63 grün | 0.69 [-7.15..8.53] nicht unterscheidbar | 53.14 grün
+Schüsse aufs Tor je Team und Spiel | Liga 1 | 28 bis 30 | 29.21 grün | 29.21 grün | 0.00 [-1.11..1.12] nicht unterscheidbar | 29.17 grün
+Schüsse aufs Tor je Team und Spiel | Liga 2 | 30 bis 32 | 29.39 gelb | 28.94 gelb | -0.45 [-4.39..3.50] nicht unterscheidbar | 29.07 gelb
+Schüsse aufs Tor je Team und Spiel | Liga 3 | 30 bis 32 | 29.31 gelb | 29.68 gelb | 0.36 [-4.35..5.08] nicht unterscheidbar | 29.39 gelb
+Anteil aufs Tor an den Schussversuchen | Liga 1 | 53 bis 57 | 55.96 grün | 56.16 grün | 0.20 [-0.13..0.53] nicht unterscheidbar | 56.20 grün
+Anteil aufs Tor an den Schussversuchen | Liga 2 | 53 bis 57 | 55.40 grün | 55.34 grün | -0.06 [-1.17..1.05] nicht unterscheidbar | 55.35 grün
+Anteil aufs Tor an den Schussversuchen | Liga 3 | 53 bis 57 | 55.37 grün | 55.33 grün | -0.04 [-0.75..0.67] nicht unterscheidbar | 55.31 grün
+Geblockte Schüsse je Team und Spiel | Liga 1 | 9 bis 10.5 | 9.42 grün | 9.26 grün | -0.16 [-0.51..0.19] nicht unterscheidbar | 9.21 grün
+Geblockte Schüsse je Team und Spiel | Liga 2 | 9 bis 10.5 | 10.03 grün | 9.91 grün | -0.12 [-1.48..1.24] nicht unterscheidbar | 9.95 grün
+Geblockte Schüsse je Team und Spiel | Liga 3 | 9 bis 10.5 | 9.97 grün | 10.18 grün | 0.21 [-1.19..1.61] nicht unterscheidbar | 10.04 grün
+Schussquote | Liga 1 | 9.5 bis 10.5 | 10.92 gelb | 10.80 gelb | -0.13 [-0.36..0.11] nicht unterscheidbar | 10.82 gelb
+Schussquote | Liga 2 | 9 bis 10.5 | 10.67 gelb | 10.74 gelb | 0.07 [-0.65..0.79] nicht unterscheidbar | 10.78 gelb
+Schussquote | Liga 3 | 9 bis 10.5 | 10.40 grün | 10.44 grün | 0.04 [-0.82..0.89] nicht unterscheidbar | 10.51 gelb
+Kleine Strafen je Team und Spiel | Liga 1 | 3.4 bis 4 | 3.36 gelb | 3.50 grün | 0.14 [-0.13..0.42] nicht unterscheidbar | 3.54 grün
+Kleine Strafen je Team und Spiel | Liga 2 | 3.6 bis 4 | 3.42 gelb | 3.39 gelb | -0.04 [-0.27..0.20] nicht unterscheidbar | 3.37 gelb
+Kleine Strafen je Team und Spiel | Liga 3 | 3.6 bis 4 | 3.51 gelb | 3.40 gelb | -0.11 [-0.35..0.14] nicht unterscheidbar | 3.39 gelb
+Überzahl-Gelegenheiten je Team und Spiel | Liga 1 | 2.8 bis 3.5 | 3.32 grün | 3.47 grün | 0.15 [-0.12..0.42] nicht unterscheidbar | 3.51 gelb
+Überzahl-Gelegenheiten je Team und Spiel | Liga 2 | 3.1 bis 3.5 | 3.40 grün | 3.36 grün | -0.04 [-0.27..0.19] nicht unterscheidbar | 3.35 grün
+Überzahl-Gelegenheiten je Team und Spiel | Liga 3 | 3.1 bis 3.5 | 3.48 grün | 3.37 grün | -0.11 [-0.34..0.13] nicht unterscheidbar | 3.37 grün
+Überzahlquote (Liga) | Liga 1 | 18 bis 22 | 19.64 grün | 19.39 grün | -0.25 [-0.80..0.31] nicht unterscheidbar | 19.43 grün
+Überzahlquote (Liga) | Liga 2 | 19 bis 22 | 19.16 grün | 18.98 gelb | -0.18 [-2.01..1.66] nicht unterscheidbar | 19.12 grün
+Überzahlquote (Liga) | Liga 3 | 18 bis 22 | 18.50 grün | 18.68 grün | 0.19 [-1.84..2.21] nicht unterscheidbar | 18.61 grün
+Anteil Überzahltore an allen Toren | Liga 1 | 20 bis 23 | 20.51 grün | 21.39 grün | 0.88 [-0.89..2.65] nicht unterscheidbar | 21.64 grün
+Anteil Überzahltore an allen Toren | Liga 2 | 20 bis 23 | 20.79 grün | 20.56 grün | -0.23 [-2.20..1.74] nicht unterscheidbar | 20.46 grün
+Anteil Überzahltore an allen Toren | Liga 3 | 20 bis 23 | 21.17 grün | 20.39 grün | -0.77 [-3.37..1.82] nicht unterscheidbar | 20.33 grün
+Vorlagen je Tor | Liga 1 | 1.65 bis 1.8 | 1.61 gelb | 1.61 gelb | -0.01 [-0.01..-0.00] echt, aber klein | 1.61 gelb
+Vorlagen je Tor | Liga 2 | 1.65 bis 1.75 | 1.61 gelb | 1.61 gelb | -0.00 [-0.03..0.03] nicht unterscheidbar | 1.61 gelb
+Vorlagen je Tor | Liga 3 | 1.65 bis 1.75 | 1.62 gelb | 1.62 gelb | 0.00 [-0.02..0.03] nicht unterscheidbar | 1.62 gelb
+Anteil der Tore von Verteidigern | Liga 1 | 15 bis 19 | 16.74 grün | 16.60 grün | -0.15 [-2.32..2.03] nicht unterscheidbar | 16.60 grün
+Anteil der Tore von Verteidigern | Liga 2 | 14 bis 17.5 | 16.51 grün | 16.28 grün | -0.23 [-3.17..2.70] nicht unterscheidbar | 16.44 grün
+Anteil der Tore von Verteidigern | Liga 3 | 14 bis 17.5 | 17.08 grün | 17.48 grün | 0.39 [-2.12..2.91] nicht unterscheidbar | 17.29 grün
+Topscorer, Punkte (52 Spiele) | Liga 1 | 55 bis 75 | 75.85 gelb | 77.02 gelb | 1.17 [-6.80..9.13] nicht unterscheidbar | 77.17 gelb
+Topscorer, Punkte (52 Spiele) | Liga 2 | 65 bis 80 | 75.75 grün | 75.79 grün | 0.04 [-12.26..12.35] nicht unterscheidbar | 75.68 grün
+Topscorer, Punkte (52 Spiele) | Liga 3 | 65 bis 80 | 68.92 grün | 70.38 grün | 1.46 [-5.74..8.65] nicht unterscheidbar | 70.00 grün
+Ø Punkte der Top 10 (52 Spiele) | Liga 1 | 47 bis 57 | 62.11 rot | 62.81 rot | 0.70 [-3.46..4.86] nicht unterscheidbar | 62.73 rot
+Ø Punkte der Top 10 (52 Spiele) | Liga 2 | 57 bis 64 | 60.59 grün | 60.95 grün | 0.37 [-5.07..5.80] nicht unterscheidbar | 61.09 grün
+Ø Punkte der Top 10 (52 Spiele) | Liga 3 | 57 bis 64 | 55.27 gelb | 55.75 gelb | 0.49 [-4.30..5.27] nicht unterscheidbar | 55.48 gelb
+Spieler mit 50+ Punkten (14 Teams) | Liga 1 | 3 bis 10 | 16.31 rot | 15.90 rot | -0.42 [-3.14..2.31] nicht unterscheidbar | 15.57 rot
+Spieler mit 50+ Punkten (14 Teams) | Liga 2 | 8 bis 19 | 13.25 grün | 13.67 grün | 0.42 [-5.11..5.94] nicht unterscheidbar | 13.67 grün
+Spieler mit 50+ Punkten (14 Teams) | Liga 3 | 8 bis 19 | 8.78 grün | 9.24 grün | 0.46 [-2.71..3.62] nicht unterscheidbar | 8.93 grün
+Spieler mit 40+ Punkten (14 Teams) | Liga 1 | 20 bis 30 | 37.38 rot | 34.73 rot | -2.65 [-9.22..3.93] nicht unterscheidbar | 35.12 rot
+Spieler mit 40+ Punkten (14 Teams) | Liga 2 | 28 bis 33 | 31.54 grün | 31.75 grün | 0.21 [-9.19..9.60] nicht unterscheidbar | 32.13 grün
+Spieler mit 40+ Punkten (14 Teams) | Liga 3 | 28 bis 33 | 26.18 rot | 27.77 gelb | 1.59 [-2.64..5.82] nicht unterscheidbar | 27.26 gelb
+Torjäger, Tore (52 Spiele) | Liga 1 | 27 bis 37 | 35.23 grün | 36.35 grün | 1.12 [-2.60..4.85] nicht unterscheidbar | 36.07 grün
+Torjäger, Tore (52 Spiele) | Liga 2 | 35 bis 38 | 36.71 grün | 36.46 grün | -0.25 [-5.19..4.69] nicht unterscheidbar | 36.45 grün
+Torjäger, Tore (52 Spiele) | Liga 3 | 33 bis 38 | 34.01 grün | 33.87 grün | -0.13 [-3.51..3.24] nicht unterscheidbar | 33.86 grün
+Spieler mit 20+ Toren (14 Teams) | Liga 1 | 12 bis 19 | 23.63 rot | 24.10 rot | 0.48 [-4.32..5.27] nicht unterscheidbar | 24.07 rot
+Spieler mit 20+ Toren (14 Teams) | Liga 2 | 18 bis 22 | 20.79 grün | 20.54 grün | -0.25 [-6.59..6.09] nicht unterscheidbar | 20.92 grün
+Spieler mit 20+ Toren (14 Teams) | Liga 3 | 18 bis 22 | 17.63 gelb | 18.06 grün | 0.43 [-4.14..5.00] nicht unterscheidbar | 17.83 gelb
+Bester Verteidiger, Punkte (52 Spiele) | Liga 1 | 45 bis 50 | 52.35 gelb | 53.79 rot | 1.44 [-21.10..23.98] nicht unterscheidbar | 54.92 rot
+Bester Verteidiger, Punkte (52 Spiele) | Liga 2 | 44 bis 56 | 49.35 grün | 49.00 grün | -0.35 [-14.01..13.31] nicht unterscheidbar | 49.97 grün
+Bester Verteidiger, Punkte (52 Spiele) | Liga 3 | 44 bis 56 | 47.76 grün | 47.47 grün | -0.29 [-7.29..6.71] nicht unterscheidbar | 47.01 grün
+Spiele mit Penaltyschießen | Liga 1 | 6 bis 11 | 9.29 grün | 9.17 grün | -0.13 [-4.01..3.76] nicht unterscheidbar | 9.35 grün
+Spiele mit Penaltyschießen | Liga 2 | 7 bis 10 | 9.67 grün | 9.80 grün | 0.13 [-0.97..1.23] nicht unterscheidbar | 9.75 grün
+Spiele mit Penaltyschießen | Liga 3 | 7 bis 10 | 9.80 grün | 9.66 grün | -0.15 [-2.84..2.55] nicht unterscheidbar | 9.72 grün
+Bullys je Spiel | Liga 1 | 57 bis 60 | 58.41 grün | 58.42 grün | 0.01 [-1.99..2.02] nicht unterscheidbar | 58.33 grün
+Bullys je Spiel | Liga 2 | 57 bis 60 | 58.45 grün | 57.80 grün | -0.65 [-6.71..5.41] nicht unterscheidbar | 57.93 grün
+Bullys je Spiel | Liga 3 | 57 bis 60 | 58.86 grün | 59.64 grün | 0.78 [-7.32..8.89] nicht unterscheidbar | 59.19 grün
+Zu-null-Spiele (Anteil Torhüter-Spiele) | Liga 1 | 5 bis 6 | 5.15 grün | 5.32 grün | 0.17 [-0.50..0.85] nicht unterscheidbar | 5.30 grün
+Zu-null-Spiele (Anteil Torhüter-Spiele) | Liga 2 | 5 bis 7 | 5.33 grün | 5.33 grün | 0.00 [-0.81..0.81] nicht unterscheidbar | 5.16 grün
+Zu-null-Spiele (Anteil Torhüter-Spiele) | Liga 3 | 5 bis 7 | 5.94 grün | 5.52 grün | -0.42 [-2.04..1.19] nicht unterscheidbar | 5.50 grün
+Eiszeit Stürmer, Ø der Top 3 (min) | Liga 1 | 20 bis 22 | 22.75 gelb | 22.91 gelb | 0.16 [-0.26..0.58] nicht unterscheidbar | 22.94 gelb
+Eiszeit Stürmer, Ø der Top 3 (min) | Liga 2 | 22 bis 24 | 23.09 grün | 23.13 grün | 0.04 [-0.24..0.32] nicht unterscheidbar | 23.12 grün
+Eiszeit Stürmer, Ø der Top 3 (min) | Liga 3 | 22 bis 24 | 23.14 grün | 22.97 grün | -0.17 [-0.58..0.24] nicht unterscheidbar | 23.00 grün
+Eiszeit Stürmer, Median ab 40 Spielen (min) | Liga 1 | ohne Ziel (DEL 17–18) | 15.10 Info | 15.05 Info | -0.05 [-0.44..0.33] nicht unterscheidbar | 15.02 Info
+Eiszeit Stürmer, Median ab 40 Spielen (min) | Liga 2 | ohne Ziel (DEL 17–18) | 15.23 Info | 15.20 Info | -0.03 [-0.31..0.25] nicht unterscheidbar | 15.15 Info
+Eiszeit Stürmer, Median ab 40 Spielen (min) | Liga 3 | ohne Ziel (DEL 17–18) | 15.18 Info | 15.13 Info | -0.05 [-0.36..0.27] nicht unterscheidbar | 15.16 Info
+Eiszeit Verteidiger, Ø der Top 3 (min) | Liga 1 | 24 bis 26 | 25.86 grün | 25.90 grün | 0.04 [-0.80..0.88] nicht unterscheidbar | 25.95 grün
+Eiszeit Verteidiger, Ø der Top 3 (min) | Liga 2 | 24 bis 28 | 25.95 grün | 26.06 grün | 0.11 [-0.60..0.82] nicht unterscheidbar | 26.08 grün
+Eiszeit Verteidiger, Ø der Top 3 (min) | Liga 3 | 24 bis 28 | 25.61 grün | 25.67 grün | 0.06 [-0.58..0.69] nicht unterscheidbar | 25.65 grün
+Eiszeit Verteidiger, Median ab 40 Spielen (min) | Liga 1 | ohne Ziel (DEL 18.5–19.5) | 21.16 Info | 21.30 Info | 0.14 [-0.61..0.89] nicht unterscheidbar | 21.31 Info
+Eiszeit Verteidiger, Median ab 40 Spielen (min) | Liga 2 | ohne Ziel (DEL 18.5–19.5) | 20.88 Info | 20.92 Info | 0.04 [-0.41..0.49] nicht unterscheidbar | 20.90 Info
+Eiszeit Verteidiger, Median ab 40 Spielen (min) | Liga 3 | ohne Ziel (DEL 18.5–19.5) | 20.70 Info | 20.71 Info | 0.01 [-0.21..0.22] nicht unterscheidbar | 20.69 Info
+Auslastung der Heimspiele | Liga 1 | 86 bis 94 | 91.14 grün | 91.09 grün | -0.05 [-2.76..2.66] nicht unterscheidbar | 91.49 grün
+Auslastung der Heimspiele | Liga 2 | 74 bis 82 | 87.09 rot | 86.76 rot | -0.33 [-2.51..1.85] nicht unterscheidbar | 87.59 rot
+Auslastung der Heimspiele | Liga 3 | 68 bis 76 | 79.55 gelb | 79.55 gelb | -0.00 [-2.67..2.67] nicht unterscheidbar | 80.38 rot
+Jahresüberschuss in % vom Umsatz | Liga 1 | 0 bis 2 | -0.37 gelb | -0.37 gelb | 0.00 [-0.52..0.52] nicht unterscheidbar | -0.37 gelb
+Jahresüberschuss in % vom Umsatz | Liga 2 | 0 bis 2 | 0.49 grün | 0.28 grün | -0.22 [-1.00..0.57] nicht unterscheidbar | 0.33 grün
+Jahresüberschuss in % vom Umsatz | Liga 3 | 0 bis 2 | -0.36 gelb | -0.34 gelb | 0.02 [-0.58..0.63] nicht unterscheidbar | -0.23 gelb
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) | Liga 1 | 55 bis 65 | 59.61 grün | 59.73 grün | 0.11 [-0.98..1.20] nicht unterscheidbar | 59.66 grün
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) | Liga 2 | 55 bis 65 | 53.44 gelb | 53.96 gelb | 0.53 [-1.20..2.25] nicht unterscheidbar | 54.01 gelb
+Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben) | Liga 3 | 45 bis 55 | 48.19 grün | 47.82 grün | -0.36 [-2.44..1.72] nicht unterscheidbar | 47.81 grün
+Gehaltsrahmen ausgeschöpft | Liga 1 | 90 bis 100 | 96.78 grün | 96.98 grün | 0.20 [-1.39..1.79] nicht unterscheidbar | 97.21 grün
+Gehaltsrahmen ausgeschöpft | Liga 2 | 90 bis 100 | 97.35 grün | 97.65 grün | 0.30 [-1.28..1.87] nicht unterscheidbar | 97.68 grün
+Gehaltsrahmen ausgeschöpft | Liga 3 | 90 bis 100 | 97.04 grün | 97.01 grün | -0.02 [-1.54..1.49] nicht unterscheidbar | 96.97 grün
+Vereine mit Verlust in der Saison (Anteil) | Liga 1 | höchstens 50 | 55.51 gelb | 54.91 gelb | -0.60 [-10.93..9.74] nicht unterscheidbar | 54.17 gelb
+Vereine mit Verlust in der Saison (Anteil) | Liga 2 | höchstens 50 | 50.45 gelb | 52.68 gelb | 2.23 [-10.88..15.35] nicht unterscheidbar | 51.90 gelb
+Vereine mit Verlust in der Saison (Anteil) | Liga 3 | höchstens 50 | 57.37 gelb | 58.57 gelb | 1.20 [-6.68..9.08] nicht unterscheidbar | 57.56 gelb
+Vereine mit Kontostand im Minus (Anteil) | Liga 1 | höchstens 25 | 12.05 grün | 15.18 grün | 3.13 [-4.44..10.69] nicht unterscheidbar | 14.88 grün
+Vereine mit Kontostand im Minus (Anteil) | Liga 2 | höchstens 25 | 14.14 grün | 13.54 grün | -0.60 [-10.53..9.34] nicht unterscheidbar | 14.64 grün
+Vereine mit Kontostand im Minus (Anteil) | Liga 3 | höchstens 25 | 15.14 grün | 13.78 grün | -1.36 [-12.55..9.83] nicht unterscheidbar | 14.42 grün
+Sanierungsfälle pro Sommer (Ø / max.) | alle Ligen | höchstens 3 | 0.02 grün | 0.00 grün | -0.02 [-0.14..0.10] nicht unterscheidbar | 0.00 grün
+Insolvenzen pro Welt (je 10 Saisons) | alle Ligen | höchstens 1 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Ø Gehalt bei Stärke 8,5–9,5 (T€) | Liga 1 | Info | 25.69 Info | 25.53 Info | -0.16 [-10.93..10.62] nicht unterscheidbar | 25.06 Info
+Ø Gehalt bei Stärke 8,5–9,5 (T€) | Liga 2 | Info | 34.20 Info | 33.81 Info | -0.39 [-4.59..3.81] nicht unterscheidbar | 34.14 Info
+Ø Gehalt bei Stärke 8,5–9,5 (T€) | Liga 3 | Info | 32.53 Info | 32.78 Info | 0.25 [-3.27..3.76] nicht unterscheidbar | 33.43 Info
+Weltschnitt der Stärke: letzte minus erste Saison | alle Ligen | −0,2 bis 0,2 | 0.26 gelb | 0.27 gelb | 0.01 [-0.02..0.04] nicht unterscheidbar | 0.29 gelb
+Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer | alle Ligen | höchstens 1 | 0.29 Info | 0.31 Info | 0.02 [-0.76..0.80] nicht unterscheidbar | 0.35 Info
+Vereinslose ab Stärke 11 zum Saisonstart | alle Ligen | Info | 22.81 Info | 23.15 Info | 0.33 [-1.09..1.75] nicht unterscheidbar | 24.20 Info
+Checks je Team und Spiel | Liga 1 | ohne Ziel | 17.36 Info | 18.19 Info | 0.83 [0.35..1.32] echt und relevant | 18.35 Info
+xG je Team und Spiel | Liga 1 | ohne Ziel | 3.18 Info | 3.15 Info | -0.03 [-0.14..0.08] nicht unterscheidbar | 3.16 Info
+Puckverluste je Team und Spiel | Liga 1 | ohne Ziel | 41.34 Info | 40.74 Info | -0.60 [-1.73..0.52] nicht unterscheidbar | 40.63 Info
+Puckgewinne je Team und Spiel | Liga 1 | ohne Ziel | 41.34 Info | 40.74 Info | -0.60 [-1.73..0.52] nicht unterscheidbar | 40.63 Info
+Breakout sauber | Liga 1 | ohne Ziel | 42.46 Info | 42.40 Info | -0.06 [-1.32..1.20] nicht unterscheidbar | 42.36 Info
+Kontrollierte Eintritte je Team und Spiel | Liga 1 | ohne Ziel | 29.15 Info | 28.21 Info | -0.93 [-8.60..6.73] nicht unterscheidbar | 27.47 Info
+Kontrollierte Eintritte erfolgreich | Liga 1 | ohne Ziel | 47.22 Info | 47.79 Info | 0.58 [-1.26..2.41] nicht unterscheidbar | 47.90 Info
+Dump-ins je Team und Spiel | Liga 1 | ohne Ziel | 44.86 Info | 44.70 Info | -0.16 [-3.13..2.81] nicht unterscheidbar | 45.01 Info
+Dump-ins zurückerobert | Liga 1 | ohne Ziel | 58.58 Info | 58.79 Info | 0.21 [-3.23..3.64] nicht unterscheidbar | 58.80 Info
+Zeit in der Angriffszone je Team (min) | Liga 1 | ohne Ziel | 11.27 Info | 11.45 Info | 0.19 [-0.03..0.41] nicht unterscheidbar | 11.48 Info
+Anteil Tore 1. Drittel | Liga 1 | ohne Ziel | 30.41 Info | 30.44 Info | 0.03 [-0.63..0.69] nicht unterscheidbar | 30.44 Info
+Anteil Tore 2. Drittel | Liga 1 | ohne Ziel | 30.79 Info | 30.99 Info | 0.20 [-1.27..1.66] nicht unterscheidbar | 30.91 Info
+Anteil Tore 3. Drittel | Liga 1 | ohne Ziel | 37.06 Info | 36.75 Info | -0.31 [-1.21..0.59] nicht unterscheidbar | 36.83 Info
+Anteil Tore Verlängerung | Liga 1 | ohne Ziel | 1.73 Info | 1.82 Info | 0.09 [-0.48..0.65] nicht unterscheidbar | 1.81 Info
+Tore ins leere Tor je Spiel | Liga 1 | ohne Ziel | 0.30 Info | 0.28 Info | -0.01 [-0.05..0.02] nicht unterscheidbar | 0.28 Info
+Große Strafen je Team und Spiel | Liga 1 | ohne Ziel | 0.05 Info | 0.06 Info | 0.00 [-0.01..0.02] nicht unterscheidbar | 0.06 Info
+Unterzahltore je Team und Spiel | Liga 1 | ohne Ziel | 0.10 Info | 0.11 Info | 0.01 [-0.01..0.02] nicht unterscheidbar | 0.11 Info
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) | Liga 1 | ohne Ziel | 12.88 Info | 12.72 Info | -0.17 [-3.31..2.98] nicht unterscheidbar | 12.59 Info
+Trefferquote im Penaltyschießen | Liga 1 | ohne Ziel | 36.92 Info | 37.12 Info | 0.20 [-1.52..1.92] nicht unterscheidbar | 37.01 Info
+Auszeiten je Spiel | Liga 1 | ohne Ziel | 0.72 Info | 0.71 Info | -0.01 [-0.05..0.02] nicht unterscheidbar | 0.70 Info
+Anteil Tore 1. Reihe (5 gegen 5) | Liga 1 | ohne Ziel | 37.44 Info | 37.83 Info | 0.39 [-1.39..2.17] nicht unterscheidbar | 37.78 Info
+Anteil Tore 2. Reihe | Liga 1 | ohne Ziel | 30.02 Info | 29.58 Info | -0.44 [-1.06..0.18] nicht unterscheidbar | 29.64 Info
+Anteil Tore 3. Reihe | Liga 1 | ohne Ziel | 20.25 Info | 20.18 Info | -0.06 [-2.05..1.92] nicht unterscheidbar | 20.19 Info
+Anteil Tore 4. Reihe | Liga 1 | ohne Ziel | 12.30 Info | 12.41 Info | 0.12 [-1.02..1.26] nicht unterscheidbar | 12.39 Info
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min | Liga 1 | ohne Ziel | 9.41 Info | 9.19 Info | -0.21 [-0.72..0.30] nicht unterscheidbar | 9.17 Info
+Momentum: nach einem Tor trifft der Gegner binnen 2 min | Liga 1 | ohne Ziel | 9.32 Info | 9.07 Info | -0.25 [-0.95..0.44] nicht unterscheidbar | 9.07 Info
+Momentum: Erwartung aus der Torrate (2 min) | Liga 1 | ohne Ziel | 10.08 Info | 9.96 Info | -0.11 [-0.47..0.24] nicht unterscheidbar | 9.96 Info
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) | Liga 1 | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Checks je Team und Spiel | Liga 2 | ohne Ziel | 16.04 Info | 15.74 Info | -0.30 [-2.24..1.63] nicht unterscheidbar | 15.53 Info
+xG je Team und Spiel | Liga 2 | ohne Ziel | 3.13 Info | 3.11 Info | -0.02 [-0.28..0.23] nicht unterscheidbar | 3.13 Info
+Puckverluste je Team und Spiel | Liga 2 | ohne Ziel | 41.11 Info | 40.86 Info | -0.25 [-3.80..3.29] nicht unterscheidbar | 41.04 Info
+Puckgewinne je Team und Spiel | Liga 2 | ohne Ziel | 41.11 Info | 40.86 Info | -0.25 [-3.80..3.29] nicht unterscheidbar | 41.04 Info
+Breakout sauber | Liga 2 | ohne Ziel | 43.16 Info | 43.47 Info | 0.31 [-1.94..2.55] nicht unterscheidbar | 43.31 Info
+Kontrollierte Eintritte je Team und Spiel | Liga 2 | ohne Ziel | 28.14 Info | 26.73 Info | -1.40 [-10.50..7.70] nicht unterscheidbar | 26.26 Info
+Kontrollierte Eintritte erfolgreich | Liga 2 | ohne Ziel | 45.11 Info | 44.68 Info | -0.43 [-5.58..4.71] nicht unterscheidbar | 44.73 Info
+Dump-ins je Team und Spiel | Liga 2 | ohne Ziel | 45.53 Info | 46.78 Info | 1.25 [-1.39..3.90] nicht unterscheidbar | 47.09 Info
+Dump-ins zurückerobert | Liga 2 | ohne Ziel | 61.89 Info | 62.03 Info | 0.14 [-6.70..6.99] nicht unterscheidbar | 62.13 Info
+Zeit in der Angriffszone je Team (min) | Liga 2 | ohne Ziel | 11.41 Info | 11.30 Info | -0.11 [-0.64..0.43] nicht unterscheidbar | 11.25 Info
+Anteil Tore 1. Drittel | Liga 2 | ohne Ziel | 30.52 Info | 30.40 Info | -0.12 [-2.09..1.85] nicht unterscheidbar | 30.35 Info
+Anteil Tore 2. Drittel | Liga 2 | ohne Ziel | 30.80 Info | 30.89 Info | 0.09 [-0.71..0.89] nicht unterscheidbar | 30.94 Info
+Anteil Tore 3. Drittel | Liga 2 | ohne Ziel | 36.73 Info | 36.80 Info | 0.07 [-1.40..1.54] nicht unterscheidbar | 36.82 Info
+Anteil Tore Verlängerung | Liga 2 | ohne Ziel | 1.95 Info | 1.91 Info | -0.04 [-0.14..0.07] nicht unterscheidbar | 1.90 Info
+Tore ins leere Tor je Spiel | Liga 2 | ohne Ziel | 0.28 Info | 0.28 Info | 0.00 [-0.04..0.04] nicht unterscheidbar | 0.28 Info
+Große Strafen je Team und Spiel | Liga 2 | ohne Ziel | 0.06 Info | 0.06 Info | -0.00 [-0.01..0.00] nicht unterscheidbar | 0.06 Info
+Unterzahltore je Team und Spiel | Liga 2 | ohne Ziel | 0.10 Info | 0.10 Info | -0.00 [-0.02..0.02] nicht unterscheidbar | 0.10 Info
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) | Liga 2 | ohne Ziel | 13.23 Info | 12.88 Info | -0.35 [-2.66..1.96] nicht unterscheidbar | 13.06 Info
+Trefferquote im Penaltyschießen | Liga 2 | ohne Ziel | 36.26 Info | 36.35 Info | 0.09 [-2.94..3.12] nicht unterscheidbar | 36.64 Info
+Auszeiten je Spiel | Liga 2 | ohne Ziel | 0.70 Info | 0.69 Info | -0.01 [-0.10..0.08] nicht unterscheidbar | 0.69 Info
+Anteil Tore 1. Reihe (5 gegen 5) | Liga 2 | ohne Ziel | 36.67 Info | 37.08 Info | 0.41 [-0.91..1.72] nicht unterscheidbar | 36.97 Info
+Anteil Tore 2. Reihe | Liga 2 | ohne Ziel | 29.57 Info | 29.67 Info | 0.10 [-1.89..2.08] nicht unterscheidbar | 29.71 Info
+Anteil Tore 3. Reihe | Liga 2 | ohne Ziel | 21.09 Info | 20.64 Info | -0.45 [-1.24..0.34] nicht unterscheidbar | 20.73 Info
+Anteil Tore 4. Reihe | Liga 2 | ohne Ziel | 12.66 Info | 12.61 Info | -0.05 [-1.58..1.47] nicht unterscheidbar | 12.59 Info
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min | Liga 2 | ohne Ziel | 9.21 Info | 9.28 Info | 0.07 [-1.27..1.41] nicht unterscheidbar | 9.25 Info
+Momentum: nach einem Tor trifft der Gegner binnen 2 min | Liga 2 | ohne Ziel | 9.17 Info | 9.09 Info | -0.08 [-0.65..0.49] nicht unterscheidbar | 9.19 Info
+Momentum: Erwartung aus der Torrate (2 min) | Liga 2 | ohne Ziel | 9.91 Info | 9.83 Info | -0.08 [-0.91..0.76] nicht unterscheidbar | 9.91 Info
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) | Liga 2 | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Checks je Team und Spiel | Liga 3 | ohne Ziel | 15.98 Info | 15.29 Info | -0.69 [-3.34..1.96] nicht unterscheidbar | 15.25 Info
+xG je Team und Spiel | Liga 3 | ohne Ziel | 3.04 Info | 3.09 Info | 0.05 [-0.27..0.37] nicht unterscheidbar | 3.08 Info
+Puckverluste je Team und Spiel | Liga 3 | ohne Ziel | 41.03 Info | 42.02 Info | 0.99 [-3.63..5.62] nicht unterscheidbar | 41.91 Info
+Puckgewinne je Team und Spiel | Liga 3 | ohne Ziel | 41.03 Info | 42.02 Info | 0.99 [-3.63..5.62] nicht unterscheidbar | 41.91 Info
+Breakout sauber | Liga 3 | ohne Ziel | 43.96 Info | 43.81 Info | -0.15 [-2.08..1.79] nicht unterscheidbar | 43.85 Info
+Kontrollierte Eintritte je Team und Spiel | Liga 3 | ohne Ziel | 31.89 Info | 33.80 Info | 1.92 [-16.78..20.61] nicht unterscheidbar | 32.90 Info
+Kontrollierte Eintritte erfolgreich | Liga 3 | ohne Ziel | 45.48 Info | 45.87 Info | 0.39 [-4.70..5.49] nicht unterscheidbar | 45.50 Info
+Dump-ins je Team und Spiel | Liga 3 | ohne Ziel | 43.93 Info | 43.65 Info | -0.28 [-9.78..9.22] nicht unterscheidbar | 44.25 Info
+Dump-ins zurückerobert | Liga 3 | ohne Ziel | 60.71 Info | 59.55 Info | -1.16 [-7.79..5.48] nicht unterscheidbar | 59.77 Info
+Zeit in der Angriffszone je Team (min) | Liga 3 | ohne Ziel | 11.35 Info | 11.17 Info | -0.19 [-0.93..0.56] nicht unterscheidbar | 11.14 Info
+Anteil Tore 1. Drittel | Liga 3 | ohne Ziel | 30.38 Info | 30.50 Info | 0.12 [-0.87..1.12] nicht unterscheidbar | 30.51 Info
+Anteil Tore 2. Drittel | Liga 3 | ohne Ziel | 30.92 Info | 31.04 Info | 0.12 [-1.02..1.26] nicht unterscheidbar | 30.94 Info
+Anteil Tore 3. Drittel | Liga 3 | ohne Ziel | 36.76 Info | 36.66 Info | -0.10 [-1.03..0.83] nicht unterscheidbar | 36.72 Info
+Anteil Tore Verlängerung | Liga 3 | ohne Ziel | 1.94 Info | 1.80 Info | -0.14 [-0.45..0.18] nicht unterscheidbar | 1.83 Info
+Tore ins leere Tor je Spiel | Liga 3 | ohne Ziel | 0.28 Info | 0.29 Info | 0.01 [-0.02..0.05] nicht unterscheidbar | 0.29 Info
+Große Strafen je Team und Spiel | Liga 3 | ohne Ziel | 0.06 Info | 0.06 Info | -0.00 [-0.01..0.00] nicht unterscheidbar | 0.06 Info
+Unterzahltore je Team und Spiel | Liga 3 | ohne Ziel | 0.10 Info | 0.10 Info | 0.00 [-0.01..0.01] nicht unterscheidbar | 0.10 Info
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand) | Liga 3 | ohne Ziel | 12.32 Info | 12.64 Info | 0.33 [-1.95..2.60] nicht unterscheidbar | 12.64 Info
+Trefferquote im Penaltyschießen | Liga 3 | ohne Ziel | 35.80 Info | 35.69 Info | -0.11 [-2.81..2.58] nicht unterscheidbar | 35.82 Info
+Auszeiten je Spiel | Liga 3 | ohne Ziel | 0.67 Info | 0.69 Info | 0.01 [-0.09..0.12] nicht unterscheidbar | 0.68 Info
+Anteil Tore 1. Reihe (5 gegen 5) | Liga 3 | ohne Ziel | 35.81 Info | 35.84 Info | 0.03 [-0.63..0.69] nicht unterscheidbar | 35.79 Info
+Anteil Tore 2. Reihe | Liga 3 | ohne Ziel | 29.57 Info | 29.60 Info | 0.03 [-1.20..1.26] nicht unterscheidbar | 29.63 Info
+Anteil Tore 3. Reihe | Liga 3 | ohne Ziel | 21.29 Info | 21.15 Info | -0.15 [-1.04..0.75] nicht unterscheidbar | 21.21 Info
+Anteil Tore 4. Reihe | Liga 3 | ohne Ziel | 13.33 Info | 13.42 Info | 0.09 [-1.09..1.27] nicht unterscheidbar | 13.37 Info
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min | Liga 3 | ohne Ziel | 9.01 Info | 9.13 Info | 0.11 [-1.02..1.25] nicht unterscheidbar | 9.06 Info
+Momentum: nach einem Tor trifft der Gegner binnen 2 min | Liga 3 | ohne Ziel | 8.89 Info | 9.13 Info | 0.24 [-1.41..1.89] nicht unterscheidbar | 9.06 Info
+Momentum: Erwartung aus der Torrate (2 min) | Liga 3 | ohne Ziel | 9.64 Info | 9.80 Info | 0.15 [-0.80..1.11] nicht unterscheidbar | 9.77 Info
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen) | Liga 3 | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Zwangsabstiege pro Welt (je 10 Saisons) | alle Ligen | höchstens 1 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Mäzen steigt aus, pro Welt (je 10 Saisons) | alle Ligen | höchstens 1 | 0.42 grün | 0.00 grün | -0.42 [-1.82..0.99] nicht unterscheidbar | 0.00 grün
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) | Liga 1 | höchstens 10 | 0.16 grün | 0.81 grün | 0.65 [-4.49..5.78] nicht unterscheidbar | 1.02 grün
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) | Liga 1 | höchstens 10 | 0.16 grün | 0.49 grün | 0.32 [-2.96..3.61] nicht unterscheidbar | 0.77 grün
+Kontostand Saisonende in % vom Umsatz (Median) | Liga 1 | 5 bis 20 | 11.27 grün | 10.55 grün | -0.65 [-7.84..6.54] nicht unterscheidbar | 10.55 grün
+Mäzen: Bitten je Mäzen-Verein und Saison | Liga 1 | Info | 0.06 Info | 0.02 Info | -0.04 [-0.18..0.09] nicht unterscheidbar | 0.02 Info
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) | Liga 2 | höchstens 10 | 0.97 grün | 0.81 grün | -0.16 [-4.90..4.58] nicht unterscheidbar | 0.64 grün
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) | Liga 2 | höchstens 10 | 0.81 grün | 0.81 grün | 0.00 [-4.10..4.10] nicht unterscheidbar | 0.77 grün
+Kontostand Saisonende in % vom Umsatz (Median) | Liga 2 | 5 bis 20 | 9.18 grün | 8.70 grün | -0.28 [-5.61..5.04] nicht unterscheidbar | 8.16 grün
+Mäzen: Bitten je Mäzen-Verein und Saison | Liga 2 | Info | 0.02 Info | 0.01 Info | -0.00 [-0.10..0.09] nicht unterscheidbar | 0.03 Info
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2) | Liga 3 | höchstens 10 | 1.57 grün | 1.31 grün | -0.26 [-2.82..2.29] nicht unterscheidbar | 1.92 grün
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag) | Liga 3 | höchstens 10 | 1.49 grün | 0.96 grün | -0.52 [-2.65..1.60] nicht unterscheidbar | 1.44 grün
+Kontostand Saisonende in % vom Umsatz (Median) | Liga 3 | 5 bis 20 | 6.95 grün | 7.06 grün | 0.06 [-3.82..3.95] nicht unterscheidbar | 6.96 grün
+Mäzen: Bitten je Mäzen-Verein und Saison | Liga 3 | Info | 0.05 Info | 0.01 Info | -0.04 [-0.11..0.04] nicht unterscheidbar | 0.03 Info
+Spieler der Stärke 7–8: letzte Saison ÷ Saison 3 | alle Ligen | 0.9 bis 1.1 | 0.97 grün | 0.97 grün | 0.00 [-0.19..0.19] nicht unterscheidbar | 0.96 grün
+Spieler der Stärke 9–10: letzte Saison ÷ Saison 3 | alle Ligen | 0.9 bis 1.1 | 1.11 gelb | 1.11 gelb | -0.00 [-0.11..0.10] nicht unterscheidbar | 1.13 gelb
+Spieler der Stärke 11–12: letzte Saison ÷ Saison 3 | alle Ligen | 0.9 bis 1.1 | 0.86 gelb | 0.86 gelb | 0.00 [-0.05..0.05] nicht unterscheidbar | 0.85 gelb
+Spieler der Stärke ab 13: letzte Saison ÷ Saison 3 | alle Ligen | 0.9 bis 1.1 | 1.13 gelb | 1.20 rot | 0.06 [-0.02..0.15] nicht unterscheidbar | 1.22 rot
+Spieler, Stürmer: letzte Saison ÷ Saison 3 | alle Ligen | ohne Ziel | 0.97 Info | 0.99 Info | 0.02 [0.01..0.04] echt und relevant | 0.99 Info
+Spieler, Verteidiger: letzte Saison ÷ Saison 3 | alle Ligen | ohne Ziel | 0.98 Info | 0.96 Info | -0.02 [-0.12..0.08] nicht unterscheidbar | 0.96 Info
+Spieler, Torhüter: letzte Saison ÷ Saison 3 | alle Ligen | ohne Ziel | 1.05 Info | 1.06 Info | 0.02 [-0.07..0.10] nicht unterscheidbar | 1.06 Info
+Spieler, Deutsche: letzte Saison ÷ Saison 3 | alle Ligen | ohne Ziel | 1.00 Info | 1.00 Info | 0.01 [-0.04..0.05] nicht unterscheidbar | 1.02 Info
+Spieler, Ausländer: letzte Saison ÷ Saison 3 | alle Ligen | ohne Ziel | 0.92 Info | 0.92 Info | 0.01 [-0.05..0.06] nicht unterscheidbar | 0.86 Info
+Spieler, bis 23: letzte Saison ÷ Saison 3 | alle Ligen | ohne Ziel | 1.17 Info | 1.15 Info | -0.02 [-0.24..0.21] nicht unterscheidbar | 1.17 Info
+Spieler, 24–30: letzte Saison ÷ Saison 3 | alle Ligen | ohne Ziel | 0.82 Info | 0.84 Info | 0.02 [-0.06..0.10] nicht unterscheidbar | 0.91 Info
+Spieler, ab 31: letzte Saison ÷ Saison 3 | alle Ligen | ohne Ziel | 1.06 Info | 1.07 Info | 0.01 [-0.16..0.18] nicht unterscheidbar | 0.93 Info
+Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer | alle Ligen | höchstens 1 | 0.30 grün | 0.32 grün | 0.02 [-0.83..0.87] nicht unterscheidbar | 0.36 grün
+Gebote, die am 1. August verfallen | alle Ligen | höchstens 5 | 0.27 grün | 0.26 grün | -0.00 [-0.28..0.27] nicht unterscheidbar | 0.26 grün
+Gebote, die die KI nach dem Maiplan zurückzieht, je Saison | alle Ligen | ohne Ziel | 34.02 Info | 33.82 Info | -0.20 [-9.04..8.63] nicht unterscheidbar | 33.77 Info
+Stichtage ohne Zusage | alle Ligen | höchstens 10 | 1.86 grün | 2.03 grün | 0.17 [-0.36..0.70] nicht unterscheidbar | 2.05 grün
+Vom Saisonwechsel zugeteilte Spieler je Verein | alle Ligen | höchstens 1 | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Zugeteilt ohne offenen Platz im Plan, je Verein | alle Ligen | ohne Ziel | 0.00 Info | 0.00 Info | 0.00 [0.00..0.00] gleich | 0.00 Info
+Notfall-Nachwuchs am Saisonwechsel, je Verein | alle Ligen | ohne Ziel | 0.64 Info | 0.64 Info | 0.00 [-0.19..0.20] nicht unterscheidbar | 0.68 Info
+Davon in der Saison durch einen Stärkeren vom Markt ersetzt | alle Ligen | ohne Ziel | 74.14 Info | 71.23 Info | -2.84 [-13.96..8.29] nicht unterscheidbar | 72.07 Info
+Vereine mit mehr als fünf Lückenfüllern am 1. September | alle Ligen | ohne Ziel | 1.05 Info | 1.01 Info | -0.04 [-1.62..1.53] nicht unterscheidbar | 1.19 Info
+Vereinslose am 1. September je Welt | alle Ligen | ohne Ziel | 88.66 Info | 88.80 Info | 0.14 [-8.54..8.81] nicht unterscheidbar | 90.23 Info
+Vereinslose Anfang Dezember je Welt | alle Ligen | ohne Ziel | 19.48 Info | 18.98 Info | -0.50 [-7.41..6.41] nicht unterscheidbar | 19.71 Info
+Neuzugänge Juli: Gehalt ÷ Basispreis | alle Ligen | ohne Ziel | 0.96 Info | 0.96 Info | -0.00 [-0.04..0.03] nicht unterscheidbar | 0.96 Info
+Neuzugänge August bis Oktober: Gehalt ÷ Basispreis | alle Ligen | ohne Ziel | 0.98 Info | 0.98 Info | 0.01 [-0.04..0.06] nicht unterscheidbar | 0.98 Info
+Neuzugänge November bis Februar: Gehalt ÷ Basispreis | alle Ligen | ohne Ziel | 1.04 Info | 1.01 Info | -0.02 [-0.09..0.04] nicht unterscheidbar | 1.02 Info
+Vereine, deren Konto die Saison mit mehr als 8 % vom Umsatz im Minus beendet, je Saison | alle Ligen | ohne Ziel | 1.43 Info | 1.09 Info | -0.34 [-2.03..1.34] nicht unterscheidbar | 1.29 Info
+Sanierungsfälle je Saison | alle Ligen | ohne Ziel | 0.02 Info | 0.00 Info | -0.02 [-0.16..0.11] nicht unterscheidbar | 0.00 Info
+Vereine länger als zwei Saisons in Folge mit mehr als 8 % vom Umsatz im Minus, je Welt | alle Ligen | ohne Ziel | 1.50 Info | 0.50 Info | -1.00 [-4.37..2.37] nicht unterscheidbar | 1.00 Info
+Unter der Kontountergrenze: Saisons in Folge | alle Ligen | höchstens 2 | 2.20 gelb | 2.25 gelb | 0.05 [-0.63..0.73] nicht unterscheidbar | 2.30 gelb
+Spieler ab Stärke 9, die nach einer ganzen Saison ohne Verein zurückkommen, je Saison | alle Ligen | höchstens 20 | 21.84 gelb | 21.59 gelb | -0.25 [-7.96..7.46] nicht unterscheidbar | 22.96 gelb
+Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison | alle Ligen | ohne Ziel | 60.68 Info | 61.57 Info | 0.89 [-5.42..7.20] nicht unterscheidbar | 60.88 Info
+Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3 | alle Ligen | höchstens 2 | 1.54 grün | 1.52 grün | -0.02 [-0.19..0.15] nicht unterscheidbar | 1.57 grün
+Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung | alle Ligen | 1 bis 1.5 | 1.48 gelb | 1.32 gelb | -0.09 [-0.33..0.16] nicht unterscheidbar | 1.43 gelb
+Vereine über der Ausländergrenze am 1. September | alle Ligen | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Zuteilung am Saisonwechsel über dem „bis“ des Platzes | alle Ligen | 0 Verstöße | – keine Daten | – keine Daten | – [–..–] keine Daten | – keine Daten
+Mehrjahresverträge über dem dauerhaften Geld | alle Ligen | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Rückkehr zum Verein für die Saison nach einer Aufhebung | alle Ligen | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+5-Sterne-Talente ohne Verein verschwunden | alle Ligen | 0 Verstöße | 0.00 grün | 1.00 rot | 0.25 [-1.21..1.71] nicht unterscheidbar | 1.00 rot
+Ungültige Ligaverträge nach dem 1. August | alle Ligen | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Neue Gebote ohne Ligavertrag aus Abstiegsgefahr | alle Ligen | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Planziel mehr als 0,5 über der wirklichen Stärke (ohne Klassenerhalt) | alle Ligen | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Austausch: alter und neuer Spieler am 31. Juli beide unter Vertrag | alle Ligen | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Vereinswochen unter der Mindestbesetzung | alle Ligen | 0 Verstöße | 0.00 grün | 0.00 grün | 0.00 [0.00..0.00] gleich | 0.00 grün
+Regel bindet (Anteil Vereine zum Saisonstart) | Liga 1 | Info | 42.56 Info | 45.09 Info | 2.53 [-13.74..18.80] nicht unterscheidbar | 44.17 Info
+Stärkekosten der Regel (Vereine, bei denen sie bindet) | Liga 1 | Info | 0.07 Info | 0.07 Info | -0.00 [-0.05..0.04] nicht unterscheidbar | 0.08 Info
+Pflichtplätze: Spieler mit Vertrag | Liga 1 | Info | 99.94 Info | 99.95 Info | 0.01 [-0.13..0.15] nicht unterscheidbar | 99.95 Info
+Pflichtplätze: Hochgezogene | Liga 1 | Info | 0.00 Info | 0.00 Info | 0.00 [0.00..0.00] gleich | 0.00 Info
+Pflichtplätze: Platzhalter | Liga 1 | Info | 0.06 Info | 0.05 Info | -0.01 [-0.15..0.13] nicht unterscheidbar | 0.05 Info
+Pflichtplätze: leer | Liga 1 | Info | 0.00 Info | 0.00 Info | 0.00 [0.00..0.00] gleich | 0.00 Info
+Spiele mit drei Reihen wegen leerer Pflichtplätze | Liga 1 | Info | 0.00 Info | 0.00 Info | 0.00 [0.00..0.00] gleich | 0.00 Info
+Vereine unter dem Mindeststandard (Saisonstart) | Liga 1 | Info | 0.15 Info | 0.30 Info | 0.15 [-0.72..1.02] nicht unterscheidbar | 0.24 Info
+Junge Deutsche (U23) im Kader je Verein | Liga 1 | Info | 4.85 Info | 4.81 Info | -0.04 [-0.67..0.59] nicht unterscheidbar | 4.81 Info
+Regel bindet (Anteil Vereine zum Saisonstart) | Liga 2 | Info | 47.17 Info | 43.60 Info | -3.57 [-11.97..4.83] nicht unterscheidbar | 42.74 Info
+Stärkekosten der Regel (Vereine, bei denen sie bindet) | Liga 2 | Info | 0.06 Info | 0.05 Info | -0.00 [-0.02..0.01] nicht unterscheidbar | 0.05 Info
+Pflichtplätze: Spieler mit Vertrag | Liga 2 | Info | 99.44 Info | 99.59 Info | 0.15 [-0.55..0.84] nicht unterscheidbar | 99.64 Info
+Pflichtplätze: Hochgezogene | Liga 2 | Info | 0.00 Info | 0.00 Info | 0.00 [0.00..0.00] gleich | 0.00 Info
+Pflichtplätze: Platzhalter | Liga 2 | Info | 0.56 Info | 0.41 Info | -0.15 [-0.84..0.55] nicht unterscheidbar | 0.36 Info
+Pflichtplätze: leer | Liga 2 | Info | 0.00 Info | 0.00 Info | 0.00 [0.00..0.00] gleich | 0.00 Info
+Spiele mit drei Reihen wegen leerer Pflichtplätze | Liga 2 | Info | 0.00 Info | 0.00 Info | 0.00 [0.00..0.00] gleich | 0.00 Info
+Vereine unter dem Mindeststandard (Saisonstart) | Liga 2 | Info | 0.15 Info | 0.45 Info | 0.30 [-0.71..1.30] nicht unterscheidbar | 0.48 Info
+Junge Deutsche (U23) im Kader je Verein | Liga 2 | Info | 5.80 Info | 5.83 Info | 0.04 [-0.63..0.70] nicht unterscheidbar | 5.91 Info
+Stärke der Platzhalter (U20 der Akademie minus Abstand) | Liga 1 | Info | 7.08 Info | 7.07 Info | -0.01 [-0.15..0.13] nicht unterscheidbar | 7.07 Info
+Eigengewächse unter den 18 Feldspielern | Liga 1 | Info | 1.41 Info | 1.47 Info | 0.06 [-0.29..0.41] nicht unterscheidbar | 1.60 Info
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) | Liga 1 | Info | 5.93 Info | 6.05 Info | 0.12 [-1.24..1.48] nicht unterscheidbar | 6.32 Info
+Übernahmen aus der eigenen Jugend je Verein und Sommer | Liga 1 | Info | 1.09 Info | 1.05 Info | -0.04 [-0.37..0.29] nicht unterscheidbar | 1.05 Info
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein | Liga 1 | Info | 20.66 Info | 25.72 Info | 5.08 [-15.29..25.46] nicht unterscheidbar | 26.99 Info
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende | Liga 1 | Info | 0.79 Info | 0.71 Info | -0.08 [-0.53..0.36] nicht unterscheidbar | 0.80 Info
+Stärke der Platzhalter (U20 der Akademie minus Abstand) | Liga 2 | Info | 6.19 Info | 6.17 Info | -0.02 [-0.10..0.07] nicht unterscheidbar | 6.19 Info
+Eigengewächse unter den 18 Feldspielern | Liga 2 | Info | 1.97 Info | 1.99 Info | 0.01 [-0.66..0.68] nicht unterscheidbar | 2.13 Info
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) | Liga 2 | Info | 8.54 Info | 8.75 Info | 0.21 [-3.36..3.78] nicht unterscheidbar | 9.09 Info
+Übernahmen aus der eigenen Jugend je Verein und Sommer | Liga 2 | Info | 1.11 Info | 1.11 Info | 0.01 [-0.12..0.13] nicht unterscheidbar | 1.11 Info
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein | Liga 2 | Info | 34.76 Info | 35.22 Info | 0.30 [-16.61..17.21] nicht unterscheidbar | 36.25 Info
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende | Liga 2 | Info | 0.92 Info | 1.15 Info | 0.23 [-1.44..1.90] nicht unterscheidbar | 1.07 Info
+Stärke der Platzhalter (U20 der Akademie minus Abstand) | Liga 3 | Info | 5.77 Info | 5.77 Info | 0.00 [-0.05..0.06] nicht unterscheidbar | 5.78 Info
+Eigengewächse unter den 18 Feldspielern | Liga 3 | Info | 1.19 Info | 1.16 Info | -0.03 [-0.32..0.27] nicht unterscheidbar | 1.23 Info
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit) | Liga 3 | Info | 5.55 Info | 5.44 Info | -0.11 [-2.39..2.17] nicht unterscheidbar | 5.58 Info
+Übernahmen aus der eigenen Jugend je Verein und Sommer | Liga 3 | Info | 0.51 Info | 0.51 Info | -0.00 [-0.15..0.15] nicht unterscheidbar | 0.48 Info
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein | Liga 3 | Info | 43.86 Info | 44.44 Info | 0.59 [-13.95..15.13] nicht unterscheidbar | 45.72 Info
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende | Liga 3 | Info | 3.60 Info | 3.48 Info | -0.13 [-1.72..1.47] nicht unterscheidbar | 3.73 Info
+Liga 3: Kadergröße | Liga 3 | Info | 24.48 Info | 24.49 Info | 0.01 [-0.23..0.24] nicht unterscheidbar | 24.42 Info
+Liga 3: Anteil Deutscher im Kader | Liga 3 | Info | 89.15 Info | 89.25 Info | 0.10 [-0.94..1.14] nicht unterscheidbar | 89.77 Info
+Deutsche U23-Feldspieler ab Stärke 11 in der Welt | alle Ligen | Info | 15.35 Info | 15.44 Info | 0.08 [-2.11..2.28] nicht unterscheidbar | 15.13 Info
+Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre | alle Ligen | Info | 91.19 Info | 93.17 Info | 2.06 [-12.43..16.54] nicht unterscheidbar | 94.67 Info
+Vereinslose deutsche U23: Stärke unter 9 | alle Ligen | Info | 5.71 Info | 5.56 Info | -0.15 [-1.64..1.35] nicht unterscheidbar | 5.30 Info
+Vereinslose deutsche U23: Stärke 9 bis unter 11 | alle Ligen | Info | 1.81 Info | 2.21 Info | 0.40 [-1.03..1.82] nicht unterscheidbar | 2.38 Info
+Vereinslose deutsche U23: Stärke ab 11 | alle Ligen | Info | 0.21 Info | 0.19 Info | -0.02 [-0.14..0.10] nicht unterscheidbar | 0.15 Info
+Vereinslose deutsche U21 (Stau nach Alter) | alle Ligen | Info | 1.65 Info | 1.56 Info | -0.08 [-1.40..1.23] nicht unterscheidbar | 1.50 Info
+Vereinslose deutsche U22/U23 (Stau nach Alter) | alle Ligen | Info | 6.08 Info | 6.40 Info | 0.31 [-2.62..3.25] nicht unterscheidbar | 6.33 Info
+Spieler in der Welt | alle Ligen | Info | 1432.31 Info | 1432.56 Info | 0.25 [-10.97..11.47] nicht unterscheidbar | 1430.02 Info
+Übernommene mit 20/21: noch unter Vertrag | alle Ligen | Info | 97.99 Info | 98.29 Info | 0.29 [-1.61..2.20] nicht unterscheidbar | 98.21 Info
+Kooperationen je Saison (abgebender Verein) | Liga 1 | Info | 3.94 Info | 3.60 Info | -0.33 [-0.93..0.26] nicht unterscheidbar | 3.80 Info
+Förderspieler geschickt gegen zugesagt | Liga 1 | Info | 48.77 Info | 40.33 Info | -8.52 [-62.24..45.20] nicht unterscheidbar | 45.57 Info
+Rückrufe je Saison | Liga 1 | Info | 1.02 Info | 0.75 Info | -0.27 [-1.74..1.19] nicht unterscheidbar | 0.78 Info
+Gebrochene Eiszeit-Zusagen je Saison | Liga 1 | Info | 0.19 Info | 0.08 Info | -0.10 [-1.25..1.04] nicht unterscheidbar | 0.25 Info
+Vereine mit Strafe unter dem Mindeststandard | Liga 1 | Info | 0.02 Info | 0.00 Info | -0.02 [-0.14..0.10] nicht unterscheidbar | 0.00 Info
+Ausbildungsentschädigung (neuer Verein in dieser Liga) | Liga 1 | Info | 143.63 Info | 140.96 Info | -2.67 [-43.19..37.86] nicht unterscheidbar | 161.77 Info
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) | Liga 1 | Info | 0.76 Info | 0.76 Info | 0.00 [-0.11..0.12] nicht unterscheidbar | 0.77 Info
+Kooperationen je Saison (abgebender Verein) | Liga 2 | Info | 1.52 Info | 1.46 Info | -0.06 [-1.95..1.83] nicht unterscheidbar | 1.48 Info
+Förderspieler geschickt gegen zugesagt | Liga 2 | Info | 44.59 Info | 45.07 Info | 0.38 [-39.95..40.70] nicht unterscheidbar | 47.78 Info
+Rückrufe je Saison | Liga 2 | Info | 0.56 Info | 0.48 Info | -0.08 [-0.85..0.69] nicht unterscheidbar | 0.55 Info
+Gebrochene Eiszeit-Zusagen je Saison | Liga 2 | Info | 0.13 Info | 0.27 Info | 0.15 [-1.16..1.45] nicht unterscheidbar | 0.33 Info
+Vereine mit Strafe unter dem Mindeststandard | Liga 2 | Info | 0.02 Info | 0.02 Info | 0.00 [-0.20..0.20] nicht unterscheidbar | 0.02 Info
+Ausbildungsentschädigung (neuer Verein in dieser Liga) | Liga 2 | Info | 85.65 Info | 85.66 Info | 0.01 [-64.49..64.51] nicht unterscheidbar | 94.89 Info
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) | Liga 2 | Info | 0.58 Info | 0.60 Info | 0.02 [-0.03..0.07] nicht unterscheidbar | 0.60 Info
+Ausbildungsentschädigung (neuer Verein in dieser Liga) | Liga 3 | Info | 52.35 Info | 48.96 Info | -3.40 [-18.81..12.01] nicht unterscheidbar | 53.67 Info
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1) | Liga 3 | Info | 0.21 Info | 0.20 Info | -0.01 [-0.08..0.06] nicht unterscheidbar | 0.21 Info
+Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison | Liga 1 | Info | 0.05 Info | 0.09 Info | 0.05 [-0.22..0.31] nicht unterscheidbar | 0.07 Info
+Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison | Liga 2 | Info | 0.05 Info | 0.14 Info | 0.09 [-0.22..0.40] nicht unterscheidbar | 0.13 Info

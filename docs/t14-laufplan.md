@@ -45,12 +45,16 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | – | – | **eingeschoben (Matthias 19.12.2026):** A-69 Vereinslogos als Daten im Import (Schema-Feld `crest`, `crestImage()`), `check:full --umbau` | keine Rechnung | Minuten | – |
 | **L11a/b** | 4 | a: Welt 8 × 10 · b: Varianten Spreizung (2–3 × 4 × 4), Einstellrunde | | je ≈ 1 h | 4 (Vorschau auf 5–7) |
 | **H4**, **Q** | | Freigabe 4; **Deploy 2** | | ≈ 1 h | |
-| **L12a/b** | 5 | a: Welt 8 × 10 · b: Strategie-Lauf 3 × 8, Rahmen +15 %, Einstellrunde; Cloud: Wertansatz der KI am Standbild | | je ≈ 1 h | 5 |
-| **H5**, **Q** | | Freigabe 5 | | ≈ 1 h | |
-| **L13a/b/c** | 6 | a: Welt mit P-23 8 × 15 · b: ohne P-23 8 × 15 (T-15) · c: Einstellrunde 8 × 10 | | je ≈ 1 h 15, c ≈ 50 min | 6, Vorschau 7 |
-| **H6**, **Q** | | Freigabe 6; P23.ON abbauen (A-56, reiner Umbau) | | ≈ 1 h | |
-| **L14a/b/c** | 7 | a: Welt 8 × 15 · b, c: Ursachen der Drift (3 × 4 × 15, auf zwei Läufe), danach Einstellrunde | | je ≈ 1 h 15 | 7 |
-| **H7**, **Q** | | Freigabe 7 (Q hier mit 8 × 15); **Deploy 3** | | ≈ 1 h | |
+| – | 5 | **Fahrplan ab 27.12.2026 (Matthias), gilt für alle T-14-Chats:** | | | |
+| **K22-B** | 5 | K-22 fertig bauen (Sammelbau 3: Schulden L81, L82, B-51, ggf. O-124), Wirkungsprüfung, Bestätigungslauf, `check:full` (`docs/k22-auftrag-deploy.md`) | 4 × 12 (Welten 2026–2029) | ≈ 1 h | 5 |
+| **R-K22** | 5 | Review-Chat prüft K-22 (neutral, liest nur); Befunde anpassen | keine Rechnung | – | 5 |
+| **H-K22** | | **Deploy K-22** (vorher `release/vX`). Verschiebungen gegen Schicht 4 gehen bewusst offen online (Entscheidung Matthias, Klärung in H5-R) | | | |
+| – | 5 | Fehlende Themen von Schicht 5 sammeln (Abdeckungsliste: nicht abgedeckt, rot, offen) und bauen | je nach Thema | – | 5 |
+| **H5-R** | 4, 5 | Regression gegen Schicht 4 ansehen und justieren; Wiedervorlage der neun vorläufig akzeptierten Werte spätestens vor dem Endlauf (`k22-werte-entscheidungen.md`); Matthias entscheidet je Zeile: neue Basis oder zurück | aus vorhandenen Läufen, Einstellrunden nach Bedarf | – | 4, 5 |
+| – | 5 | **Abnahme planen:** alle Prüfungen der Abnahme durchsehen (Zielzeilen Abdeckungsliste und `analyse.ts`, Dauerprüfungen: behalten, anpassen, streichen); Basen Schicht 2 und 3 nachziehen (A-89); Gegenprüfung durch zweiten Chat, „Nicht geprüft“; Laufumfang und Budget festlegen | keine Rechnung (Basen ggf. ein Lauf) | – | 5 |
+| **L12** | 5 | **Abnahmelauf Schicht 5** mit voller Abdeckungsliste und Regression gegen alle Basen darunter | festlegen in der Planung (Richtwert 8 × 11) | ≈ 1 h | 5 |
+| **H5** | | Freigabe 5, Basis einfrieren (`docs/t14-daten/basen/`) | | | |
+| – | 6, 7 | **Schicht 6 und 7 neu planen** (nach K-22; vor Schicht 6 vollständige Code-Analyse, Testkonzept Schicht 6); Läufe L13, L14 und Haltepunkte H6, H7 werden dabei neu festgelegt | keine Rechnung | – | 6, 7 |
 | – | 9 | parallel ab P-23: Bildschirmfotos, Befundliste, Korrekturen | keine Rechnung | – | 9 |
 | – | 10 | Matthias spielt Saison und Sommer | keine Rechnung | – | 10 |
 | – | 11 | neutraler Prüf-Chat Architektur; Korrekturen als reiner Umbau | `check:full --umbau` | Minuten | 11 |

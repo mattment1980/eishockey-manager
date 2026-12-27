@@ -1,0 +1,182 @@
+diff --git a/packages/core/src/club/marketAi.ts b/packages/core/src/club/marketAi.ts
+index 73092e65..941badf9 100644
+--- a/packages/core/src/club/marketAi.ts
++++ b/packages/core/src/club/marketAi.ts
+@@ -38,6 +38,9 @@ import { replaceLeavers } from './leavers.ts';
+ import { spendLate } from './surplus.ts';
+ import { finalBids, planRound } from './planMarket.ts';
+ import { settleSwaps } from './endContract.ts';
++import { firstYearYouth } from './squadPlan.ts';
++import { refreshLineup } from '../market/index.ts';
++import { talentStars } from '../base/index.ts';
+ import { expectedFrameNext, payrollOf } from '../finance/index.ts';
+ 
+ /**
+@@ -313,6 +316,28 @@ export function checkContractPromises(world: World): World {
+   return w;
+ }
+ 
++/** Probe A-100: Jugendspieler im ersten Jahr gehen kostenlos, sobald ein Stärkerer da ist; unteres Drittel verlässt das Spiel */
++function settleYouth(world: World): World {
++  let w = world;
++  if ((globalThis as any).ZZM !== 3) return w;
++  for (const c of world.clubs) {
++    if (!c.matchplan || c.controller.type !== 'ai') continue;
++    const kids = firstYearYouth(w, c.id);
++    for (const g of ['F', 'D', 'G'] as const) {
++      let n = w.players.filter((p) => contractedTo(p, c.id) && !p.loan && group(p.position) === g).length;
++      for (const k of kids.filter((p) => group(p.position) === g).sort((a, b) => overall(a) - overall(b))) {
++        if (n <= AI_MONEY.CUT_KEEP[g]) break;
++        const gone = overall(k) < 85 && talentStars(k.hidden.potential) < 5;
++        w = refreshLineup({ ...w, players: w.players.map((p) => (p.id === k.id ? { ...p, contract: null } : p)) }, c.id);
++        if (gone) w = { ...w, players: w.players.filter((p) => p.id !== k.id) };
++        probe({ kind: 'zzswap', club: c.id, option: g, chosen: gone, value: overall(k) / 10, ref: k.id, reason: w.date });
++        n--;
++      }
++    }
++  }
++  return w;
++}
++
+ /** Markt-Fortschritt bis zum neuen Datum (aufgerufen nach jedem Spieltag). */
+ export function marketTick(world: World, prevDate: string): World {
+   world = leadPoints(world, (id) => { const p = payrollOf(world, id); return p.players + p.perks + p.staff; });
+@@ -320,7 +345,7 @@ export function marketTick(world: World, prevDate: string): World {
+   // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
+   if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
+   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
+-  return settleSwaps(decide(w));
++  return settleYouth(settleSwaps(decide(w)));
+ }
+ 
+ /**
+@@ -332,7 +357,7 @@ export function marketDay(world: World, prevDate: string): World {
+   let w = spendLate(world, planPoints(world));
+   if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiCostCuts(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))))));
+   if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
+-  return settleSwaps(decide(w));
++  return settleYouth(settleSwaps(decide(w)));
+ }
+ 
+ /** Vereinslose mit offenem Angebot: sofort entscheiden lassen (z. B. im Sommer ohne Spieltage). */
+diff --git a/packages/core/src/club/planMarket.ts b/packages/core/src/club/planMarket.ts
+index 98fd4a7e..e70b9226 100644
+--- a/packages/core/src/club/planMarket.ts
++++ b/packages/core/src/club/planMarket.ts
+@@ -21,7 +21,7 @@ import { aiPerceived } from '../people/index.ts';
+ import { payrollFor } from './restructuring.ts';
+ import { type Alternative, type Supply, costElsewhere, maxBid } from './bid.ts';
+ import { candidateValue } from './candidate.ts';
+-import { bonusCost, signedFor } from './squadPlan.ts';
++import { bonusCost, firstYearYouth, signedFor } from './squadPlan.ts';
+ import { successRoom } from '../finance/index.ts';
+ import { endContractFee, feesOf } from './endContract.ts';
+ import { forSuccess, offerable, raiseOffer, standardTerms, startOf } from './terms.ts';
+@@ -54,12 +54,15 @@ function standing(w: World, club: Club, forSeason: number) {
+   const rating = new Map(have.map((x) => [x.p.id, overall(x.p) / 10]));
+   const best = plan.phase > 1 && k22Market() ? marketSupply(w, forSeason, new Set(have.map((x) => x.p.id)))
+     : leagueBest(w, w.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).map((c) => c.id));
+-  const placed = assignSlots(emptySlots(w, club, plan.strength), have).slots;
++  const M = forSeason === w.season || w.date >= `${forSeason}-${SP.MUST_FROM}` ? (globalThis as any).ZZM ?? 0 : 0;
+   const toSwap = outs.filter((s) => !s.in).map((s) => byId.get(s.out)!);
+-  const at = (save: boolean) => markSwaps(balanceSlots(w, placed, plan.strength, (id) => rating.get(id) ?? 0, best, save).slots, toSwap);
++  const cap = (M & 2) && (club.lead!.stage >= 1 || club.finances.frozen);
++  const trim = (xs: PlanSlot[]) => { if (!cap) return xs; const n: any = { F: 13, D: 8, G: 2 }; for (const x of xs) if (x.playerId) n[slotGroup(x.line)]--; const open = xs.filter((x) => !x.playerId).sort((a, b) => b.q - a.q); const drop = new Set(open.filter((x) => n[slotGroup(x.line)]-- <= 0).map((x) => x.id)); return xs.filter((x) => !drop.has(x.id)); };
++  const at = (save: boolean, k = 0) => { const pl = trim(assignSlots(emptySlots(w, club, plan.strength - k), have).slots); return markSwaps(balanceSlots(w, pl, plan.strength - k, (id) => rating.get(id) ?? 0, best, save).slots, toSwap); };
+   let slots = at(false);
+   const openFrom = (xs: PlanSlot[]) => slotCost(xs.filter((s) => !s.playerId), 'from');
+   if (openFrom(slots) > left) slots = at(true);
++  if (M & 1) for (let k = SP.WEAKER_STEP; k <= SP.WEAKER_MAX && openFrom(slots) > left; k += SP.WEAKER_STEP) slots = at(true, k);
+   return { have, offers, left, slots, openFrom: openFrom(slots), longLeft: plan.players - plan.oneYear - have.reduce((t, x) => t + (x.long ? x.salary : 0), 0) };
+ }
+ 
+@@ -266,7 +269,9 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
+     const need = youngNeed(s.have.map((x) => x.p), rules.young, level, forSeason, nation);
+     const yValue = rules.young && need.open > 0 ? slotValue(w, club, level, playerIndex(w)) : 0;
+     const years = (p: Player) => contractYears(w, p, clubId, gd);
+-    const cands = all.filter((x) => x.cost <= limitFor(x.p, x.seen));
++    // Probe A-100: Ist die Gruppe mit Jugendspielern besetzt, muss der Neue stärker sein als der schwächste von ihnen
++    const kids = inSeason ? firstYearYouth(w, clubId).filter((p) => group(p.position) === g).map(overall) : [];
++    const cands = all.filter((x) => x.cost <= limitFor(x.p, x.seen) && (!kids.length || x.seen > Math.min(...kids)));
+     // Solange noch Zeit ist, wartet der Verein auf einen Spieler, der zum Platz passt; in Phase III und bei Pflichtplätzen ab Juli nimmt er den besten bezahlbaren
+     // Ersatz für einen Spieler unter Vertrag muss dazu klar stärker sein als er
+     const old = slot.out ? aiPerceived(w, clubId, playerIndex(w).get(slot.out)!) + AI_MONEY.UPGRADE_MARGIN : 0;
+diff --git a/packages/core/src/club/squadPlan.ts b/packages/core/src/club/squadPlan.ts
+index 9eefb91a..54e3acfd 100644
+--- a/packages/core/src/club/squadPlan.ts
++++ b/packages/core/src/club/squadPlan.ts
+@@ -18,10 +18,13 @@ export const bonusCost = (world: World, clubId: string, bonus: Terms['bonus']):
+ /**
+  * Verträge, die in der geplanten Saison laufen, mit Gehalt und erwarteter Final- und Meisterprämie – nach feststehendem Auf- oder Abstieg nur, wer laut Klausel bleibt, mit dem dann gültigen Gehalt
+  */
++/** Probe A-100 */
++export const firstYearYouth = (w: World, clubId: string): Player[] => { const Y: Set<string> | undefined = (globalThis as any).ZZY; return (globalThis as any).ZZM === 3 && Y?.size && w.date < `${w.season + 1}-01-31` ? w.players.filter((p) => Y.has(p.id) && p.contract?.clubId === clubId && p.contract.untilSeason === w.season + 1) : []; };
+ export function signedFor(world: World, clubId: string, season: number): { p: Player; salary: number }[] {
+   const out: { p: Player; salary: number }[] = [];
++  const kids = new Set(season === world.season ? firstYearYouth(world, clubId).map((p) => p.id) : []);
+   for (const p of world.players) {
+-    if (p.youth) continue;
++    if (p.youth || kids.has(p.id)) continue;
+     const c = season === world.season ? p.contract : nextSeasonContract(world, p);
+     if (c?.clubId === clubId && c.untilSeason >= season) out.push({ p, salary: c.salary + bonusCost(world, clubId, c.bonus) });
+   }
+diff --git a/packages/data/src/transition.ts b/packages/data/src/transition.ts
+index a1ebbdfe..12d43c68 100644
+--- a/packages/data/src/transition.ts
++++ b/packages/data/src/transition.ts
+@@ -12,9 +12,23 @@ import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
+ import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
+ import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
+ const P09B3 = () => true;
+-import { updateClub, updatePlayer, addNews, probe } from '@ehm/core';
++import { updateClub, updatePlayer, addNews, probe, offerUtility } from '@ehm/core';
++import { reservation } from '../../core/src/market/index.ts';
+ 
+ const group = posGroup;
++/** PROBE A-99 (nicht einchecken) */
++const TESTV = process.env.ZZ ?? '1';
++const ZZY: Set<string> = ((globalThis as any).ZZY ??= new Set<string>());
++const CURVE = [16, 11, 7, 4, 3, 1, -1, -1, -3, -4, -5, -6, -7, -8, -9, -10, -11, -12, -14, -15];
++function emergencyQuality(w: World, clubId: string, g: string, age: string, drawn: number): number {
++  const c = clubOf(w, clubId)!, s = c.academy.strength.u20;
++  const own = contractSquadOf(w, clubId).filter((p) => p.contract!.salary === YOUTH.SALARY && ageOn(p.birthDate, age) <= 20 && (group(p.position) === 'G') === (g === 'G')).length;
++  let q = 78 + drawn;
++  if (TESTV !== '1') { const base = s ? (g === 'G' ? s.g : (s.off + s.def) / 2) : 68; q = g === 'G' ? base - 10 * own : base + (CURVE[Math.min(own, CURVE.length - 1)]!); }
++  probe({ kind: 'zzyouth', club: clubId, option: g, chosen: true, value: q, data: { own } });
++  return q;
++}
++
+ const isImport = (p: Player) => !p.nationalities.includes('DE');
+ 
+ /**
+@@ -417,15 +431,17 @@ function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): W
+         const affordable = pool.filter((p) => marketSalary(w, p) <= limit).sort((a, b) => overall(b) - overall(a))
+           // mit Nebenleistungen nach den Standardbedingungen
+           .filter((p) => { const t = standardTerms(w, p, club, 1); return (byPlan ? t.salary : contractCost(t)) <= perSlot; });
++        if (TESTV === '3') { const all = affordable.length; const yes = affordable.filter((p) => offerUtility(w, p, club.id, standardTerms(w, p, club, 1), next) >= reservation(w, p)); probe({ kind: 'zzask', club: club.id, option: g, chosen: yes.length > 0, value: yes.length, data: { all } }); affordable.splice(0, affordable.length, ...yes); }
+         // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen
+         const free = affordable;
+         if (stage === 'post' && !free.length) break; // Mindestbesetzung steht schon – ohne Bezahlbares bleibt der Platz frei
+-        if (isHuman || !free.length) {
++        if (isHuman || !free.length || TESTV === '4') {
+           // Nachwuchsspieler hochziehen, damit eine Aufstellung möglich bleibt (KI, wenn der Markt nichts Bezahlbares hat) – zum Fördervertrag
+           const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
+-          const p = gen.generatePlayer({ position: pos, quality: 78 + rng.normal(0, 5), age: rng.int(18, 20), nationality: 'DE', clubId: club.id, role: 'prospect' });
++          const p = gen.generatePlayer({ position: pos, quality: isHuman ? 78 + rng.normal(0, 5) : emergencyQuality(w, club.id, g, date, rng.normal(0, 5)), age: rng.int(18, 20), nationality: 'DE', clubId: club.id, role: 'prospect' });
+           // P-08 (Ausgabenmanagement): eigener Nachwuchs zum Fördervertrag, nicht zum Marktpreis
+           p.contract = makeContract({ clubId: club.id, salary: YOUTH.SALARY, untilSeason: next + 1, role: 'prospect' });
++          if (!isHuman) ZZY.add(p.id);
+           w = { ...w, players: [...w.players, p] };
+           if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${pos}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true, topic: 'summer' });
+         } else {
+@@ -551,8 +567,9 @@ function shedToFrame(t: Transition, w0: World): World {
+       if (pick.replace) {
+         const g = group(pick.p.position);
+         const pos: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
+-        const y = gen.generatePlayer({ position: pos, quality: 78 + rng.normal(0, 5), age: rng.int(18, 20), nationality: 'DE', clubId: club0.id, role: 'prospect' });
++        const y = gen.generatePlayer({ position: pos, quality: emergencyQuality(w, club0.id, g, date, rng.normal(0, 5)), age: rng.int(18, 20), nationality: 'DE', clubId: club0.id, role: 'prospect' });
+         y.contract = makeContract({ clubId: club0.id, salary: YOUTH.SALARY, untilSeason: next + 1, role: 'prospect' });
++        ZZY.add(y.id);
+         w = { ...w, players: [...w.players, y] };
+       }
+       w = addNews(w, { date, kind: 'info', mine: false, topic: 'market.league', text: `${club0.name} löst aus Kostengründen den Vertrag mit ${pick.p.firstName} ${pick.p.lastName} auf.` });
