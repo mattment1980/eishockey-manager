@@ -17,21 +17,21 @@ Stand: K-22 online. Grundlage: Lauf S5-L6 (4 Welten × 15 Saisons), Backlog, `t1
 
 **Erledigt 27.12.2026:** einzeln gegen Messung und Entscheidung geprüft und geschlossen: O-27, O-58, O-80, O-90, O-92, O-98, O-114, O-118, O-119, O-120, O-121 (Begründung je Zeile im Backlog). Offen geblieben und verschärft: O-93, O-117.
 
-## Schritt 2 – Vier Themen, einzeln mit Matthias
+## Schritt 2 – Drei Themen, einzeln mit Matthias
 
-Je Thema: Ursache am Code und an den Rohdaten von S5-L6, dann Optionen, dann Entscheidung. Gebaut wird erst, wenn alle vier entschieden sind.
+Je Thema: Ursache am Code und an den Rohdaten von S5-L6, dann Optionen, dann Entscheidung. Gebaut wird erst, wenn alle drei und die Liste aus Schritt 3 entschieden sind.
 
 | Nr. | Thema | Lage | Erster Schritt |
 |---|---|---|---|
 | 1 | **Tore und Punkte Liga 1** (O-128, O-83) | 50+ Punkte 15,6 (Ziel 3–10), 20+ Tore 24 (12–19), Top 10 63 Punkte (47–57) | Torhüter: Kaufen Vereine wegen des Preises × 1,6 schwächere, oder plant der Platzplan zu wenig? Danach Eiszeit der Reihen und Kaderverteilung |
 | 2 | **Bestand der Welt** (O-132, O-99, O-130) | letzte Saison ÷ Saison 3 (Ziel 0,9–1,1): Stärke 9–10 1,13 · 11–12 0,85 · ab 13 1,22; ein 5-Sterne-Talent verschwunden | Zu- und Abgänge je Stärke aus den Rohdaten; Abgangswege am Code |
 | 3 | **Geld in Liga 3, Vorstand ohne Mäzen** (O-122, O-131, A-122, A-132) | 58 % der Vereine mit Verlust (Ziel ≤ 50), Absteiger im ersten Jahr zu 25 % in Sparstufe 2 (≤ 20) | Neulinge und Absteiger getrennt rechnen; entscheiden, was in Schicht 6 gehört |
-| 4 | **Staff-Markt** (O-91, O-93) | Manager kann in Liga 2/3 Spitzentrainer holen; freie Cheftrainer werden mehr (23 → 92 in 14 Saisons, S5-L6) | Ursachen bekannt (C3, C4); Optionen vorlegen |
 
 Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 zuerst, weil es die meisten roten Werte trägt.
 
 ## Schritt 3 – Kleine Funde gebündelt (eine Liste, eine Entscheidung)
 
+- **Cheftrainer und Staff-Markt** (Matthias 27.12.2026, vorher Thema 4): O-93 freie Cheftrainer werden mehr (23 → 92 in 14 Saisons, S5-L6; Ursache C3), O-91 Manager kann in Liga 2/3 Spitzentrainer holen (Ursache C4). Optionen kurz vorlegen; vor dem Einstelllauf bauen, damit S5-L7 es mitmisst
 - **Geldplan:** O-102, O-103, O-105, O-108, O-109, O-110, O-111, O-113
 - **Reste aus dem Review:** A-131, A-133, A-134, B-58
 - **Ansehen, dann entscheiden:** O-33 (drei Reihen gegen Platzhalter), O-47 (vereinslose U23, Stärke 9–11: 2,4 je Welt, Richtwert 2), A-92 (Preis bei Stärke 10)
@@ -41,13 +41,13 @@ Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 z
 
 1. Abdeckungsliste ergänzen, Wirkungstabelle (Wert → Stelle → Folge → Kennzahl), Freigabe durch Matthias
 2. Bauen auf einem neuen Zweig, Bereichstests
-3. **Einstelllauf S5-L7**, 4 Welten × 15 Saisons wie S5-L6. Ziel: Wirken die Änderungen aus Schritt 2, ohne anderes zu verschieben? Vergleich mit S5-L6. Vorher fragen
+3. **Einstelllauf S5-L7**, 4 Welten × 15 Saisons wie S5-L6. Ziel: Wirken die Änderungen aus Schritt 2 und 3, ohne anderes zu verschieben? Vergleich mit S5-L6. Vorher fragen
 
 Ändert Thema 1 nur Torhüter oder Eiszeit, geht eine Vorprobe im Spiel-Labor (Minuten) dem Welt-Lauf voraus.
 
 ## Schritt 4b – Krisen, zum Schluss (Matthias 27.12.2026)
 
-O-117: Gekippte Vereine ohne neue Krise in der Folgesaison 54 / 59 / 46 % (S5-L6, Ziel ab 70; Freigabe Schicht 3 77 / 77 / 64). Kommt nach den vier Themen, weil Geld, Kader und Trainer darauf wirken.
+O-117: Gekippte Vereine ohne neue Krise in der Folgesaison 54 / 59 / 46 % (S5-L6, Ziel ab 70; Freigabe Schicht 3 77 / 77 / 64). Kommt nach den drei Themen und den kleinen Funden, weil Geld, Kader und Trainer darauf wirken.
 
 1. In S5-L7 mit ansehen: Hat es sich durch die anderen Änderungen gebessert? Dazu Euphorie und Moral aus `schicht3.md`
 2. Wenn weiter rot: Ursache klären, Optionen vorlegen, Matthias entscheidet
