@@ -97,13 +97,13 @@ describe('Jugendspieler im ersten Vertragsjahr ersetzen (A-100)', () => {
 describe('Platzplan nach dem Restgeld (A-100)', () => {
   /** Vereine mit knappem Geld: nur 4 % über den Verträgen und Angeboten für die neue Saison */
   const tight = (date: string, edit: (c: Club) => Club = (c) => c) => {
-    const w = summer('phase2'), next = w.season + 1, out: { open: number; n: number }[] = [];
+    const w = summer('phase2'), next = w.season + 1, out: { open: number; n: number; free: number }[] = [];
     for (const c0 of w.clubs.filter((c) => c.plan?.season === next && c.controller.type === 'ai').slice(0, 12)) {
       const signed = signedFor(w, c0.id, next).reduce((t, x) => t + x.salary, 0), money = Math.round(1.04 * signed);
       const x = { ...editClub(w, c0.id, (c) => edit({ ...c, plan: { ...c.plan!, players: money, oneYear: 0 }, lead: { ...c.lead!, stage: 0 }, finances: { ...c.finances, frozen: false } })), date, market: { ...w.market, offers: [] } };
       const { slots } = clubOf(planRound(x, c0.id, next), c0.id)!.plan!;
       // `n` = geplante Plätze insgesamt: Offen ist ein Platz auch dann nicht mehr, wenn der Verein gerade für ihn bietet
-      out.push({ open: slotCost(slots.filter((s) => !s.playerId), 'from'), n: slots.length });
+      out.push({ open: slotCost(slots.filter((s) => !s.playerId), 'from'), n: slots.length, free: slots.filter((s) => !s.playerId).length });
     }
     return out;
   };
@@ -112,7 +112,8 @@ describe('Platzplan nach dem Restgeld (A-100)', () => {
     const sum = (xs: { open: number }[]) => xs.reduce((t, x) => t + x.open, 0);
     june.forEach((x, i) => expect(july[i].open).toBeLessThanOrEqual(x.open));
     expect(sum(july)).toBeLessThan(0.8 * sum(june));
-    july.forEach((x, i) => expect(saving[i].n).toBeLessThan(x.n));
+    // Wer schon alle Plätze mit unterschriebenen Spielern besetzt hat, kann nicht weniger planen
+    july.forEach((x, i) => expect(saving[i].n).toBeLessThan(x.free ? x.n : x.n + 1));
     // Mindestbesetzung 23; mehr nur, wo schon mehr Spieler einer Gruppe unterschrieben haben
     expect(saving.filter((x) => x.n === 23).length).toBeGreaterThanOrEqual(10);
   });
