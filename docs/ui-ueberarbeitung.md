@@ -2,7 +2,7 @@
 
 Stand: 27.12.2026 · Entwürfe, noch kein Code · Backlog **I-74** (Prio A, vor R1)
 
-Entwürfe: Claude-Artefakt „Pro Hockey Manager – UI-Entwürfe“ (https://claude.ai/artifact/U5aUvg2tStuKtW2Swz3GrK, privat bei Matthias). Seiten: Runde 1 (vier Richtungen), Runde 2 (Mischung), Runde 3 (Spielbarkeit, zum Anklicken). Zahlen darin sind Beispielwerte.
+Entwürfe: Claude-Artefakt „Pro Hockey Manager – UI-Entwürfe“ (https://claude.ai/artifact/U5aUvg2tStuKtW2Swz3GrK, privat bei Matthias). Seiten: Runde 1 (vier Richtungen), Runde 2 (Mischung), Runde 3 (Spielbarkeit, zum Anklicken), Runde 4 (Alltag: Woche, Training, Taktik, zum Anklicken). Zahlen darin sind Beispielwerte.
 
 ## Entscheidungen Matthias (27.12.2026)
 
@@ -12,6 +12,7 @@ Entwürfe: Claude-Artefakt „Pro Hockey Manager – UI-Entwürfe“ (https://cl
 | U2 | Richtung: Mischung aus „Flutlicht“ und „Stadionheft“ („sieht ganz gut aus“, noch keine Baufreigabe) |
 | U3 | Es muss als Spiel gut bedienbar bleiben: gute Klickflächen, einfache Klickpfade, Seiten nicht zu voll |
 | U4 | Menü mit fünf Punkten: **Zentrale, Mannschaft, Reihen, Verein, Liga**. Das Spiel startet über den Hauptknopf. Folge: Training liegt einen Klick tiefer als heute |
+| U5 | Vor der Entscheidung über den Umbauweg werden erst Woche, Training und Taktik gezeichnet |
 
 ## Gestaltung (Vorschlag aus den Entwürfen)
 
@@ -42,7 +43,16 @@ Gezählt im Browser am Spielstart, 1440 × 900 und 390 × 844. Zu klein heißt h
 
 ## Gezeichnet
 
-Zentrale, Kader, Spieltag, Finanzen, Reihen (mit Tausch und Belastungsstufe voll/dosiert/Pause/geschützt), Transfermarkt (mit Angebot), Marktfilter, Ereignis; am Handy Zentrale, Kader, Reihen, Ereignis.
+Zentrale, Kader, Spieltag, Finanzen, Reihen (mit Tausch und Belastungsstufe voll/dosiert/Pause/geschützt), Transfermarkt (mit Angebot), Marktfilter, Ereignis; am Handy Zentrale, Kader, Reihen, Ereignis. Dazu Woche, Training (Woche und Saison), Taktik, Überzahl, Unterzahl; am Handy Woche, Training, Taktik.
+
+## Vorschläge aus Runde 4 (noch nicht entschieden)
+
+- **Woche = Zentrale an spielfreien Tagen.** Am Spieltag zeigt die Zentrale den Gegner, sonst die sieben Tage. Kein eigener Menüpunkt.
+- **Hauptknopf:** „Weiter bis Mittwoch“, am Spieltag „Zum Spiel“. Ein Pfeil daneben enthält „Nur einen Tag“, „5 Spieltage“, „Bis Hauptrundenende“.
+- **Tag antippen** öffnet daneben Termin, Training oder Spieltagsaktion.
+- **Training:** Einheit antippen und ändern, daraus wird der eigene Plan (heute vorher „Selbst planen“). „Diese Woche“ und „Ganze Saison“ (Phasen, Rotation, Diagnostik, Kurzlager) sind getrennt.
+- **Taktik auf der Eisfläche:** jede Einstellung liegt in dem Drittel, in dem sie wirkt; Tempo und Härte darunter.
+- **Formation bei den Einheiten:** Über- und Unterzahlformation stehen bei den Spielern unter Reihen, nicht mehr unter Taktik › Special Teams.
 
 ## Leitplanken beim Bau
 
@@ -52,6 +62,7 @@ Zentrale, Kader, Spieltag, Finanzen, Reihen (mit Tausch und Belastungsstufe voll
 ## Offen
 
 - Marktfilter: Liga oder Verein wählen (heute Ligenbaum, dort auch Liga scouten) und weitere Filter (Talent, Vertrag, Schusshand, Nationalität, Kenntnisstand, Fähigkeiten, Charakterzüge, Suchauftrag speichern).
-- Reihen: Überzahl, Unterzahl, Taktik; Ausländer- und U23-Zähler.
-- Noch ohne Entwurf: Training, Kabine, Nachwuchs, Staff, Liga, Stadion & Gelände, Sponsoren, Vertragsfenster, Woche, Sommerpause.
+- Reihen: Ausländer- und U23-Zähler; Matchups und Coaching-Regeln (heute unter Taktik); Hinweis 6-gegen-5.
+- Woche: nächste Woche vorplanen, Pressefragen, Live oder Sofort, Entscheidung durch den Co-Trainer, übrige Spiele des Tages.
+- Noch ohne Entwurf: Kabine, Nachwuchs, Staff, Liga, Stadion & Gelände, Sponsoren, Vertragsfenster, Sommerpause.
 - Umbauweg (Optionen A/B/C in I-74) und Zeitpunkt.
