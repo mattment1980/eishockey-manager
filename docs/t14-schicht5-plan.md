@@ -2,6 +2,19 @@
 
 Stand: K-22 online. Grundlage: Lauf S5-L6 (4 Welten × 15 Saisons), Backlog, `t14-laufplan.md` ab H-K22. Werte als Liga 1 / 2 / 3, alle 15 Saisons. Für diesen Plan wurde nichts gerechnet und kein Code geprüft; Ursachen stehen nur da, wo sie schon belegt sind.
 
+## Gilt seit 27.12.2026, 22:56 (Matthias): eine Liste, ein Lauf
+
+Ersetzt Schritt 2 bis 4b und das Laufbudget unten. Gebaut wird nur, was man beim Spielen merkt.
+
+| | Kennungen | Stand |
+|---|---|---|
+| Bauen | A-136, A-137, O-93, O-91, A-122, O-108 bis O-111, A-131, A-133, A-134, B-58, O-130 | gebaut auf `t14-s5`, nicht online |
+| Schicht 6 | O-122, O-131 (Geld in Liga 3) | verschoben |
+| Schicht 7 | O-132, O-99 (Bestand der Spieler) | verschoben |
+| Akzeptiert | O-102, O-103, O-105, O-113, O-47, A-92, A-132 | geschlossen |
+
+**Ein Lauf S5-L7**, 4 Welten × 12 Saisons, Laptop, rund 1 h, vorher fragen. Er prüft die Wirkung der Liste, ist Abnahme und Grundlage für die Krisen (O-117). Ein zweiter Lauf nur, wenn etwas Spürbares kippt. Danach Schritt 5 (ohne L12).
+
 **Ziel:** Schicht 5 mit höchstens zwei Welt-Läufen auf dem Laptop abschließen.
 
 ## Schritt 1 – Abhaken, was gemessen und im Ziel ist (keine Rechnung)
