@@ -45,6 +45,12 @@ export interface LabOptions {
   onSeasonClosed?: (w: World, season: number) => void;
 }
 
+/** Mäzene, die zwischen zwei Ständen ausgestiegen sind: nach einer Bitte in der Saison oder am Saisonwechsel (B-54) */
+export function patronExits(before: World, after: World): Set<string> {
+  const gone = new Set(before.clubs.filter((c) => c.backer?.gone).map((c) => c.id));
+  return new Set(after.clubs.filter((c) => c.profile === 'patron' && c.backer.gone && !gone.has(c.id)).map((c) => c.id));
+}
+
 export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabRun, done: number, seconds: number) => void, opts: LabOptions = {}): LabRun {
   let w: World = opts.start ?? generateWorld(seed);
   if (opts.setup && !opts.start) w = opts.setup(w);
@@ -95,7 +101,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const k18Games: Record<number, { games: number; three: number; contract: number; up: number; temp: number; empty: number }> = {};
     for (const lv of levels) k18Games[lv] = { games: 0, three: 0, contract: 0, up: 0, temp: 0, empty: 0 };
     const frozenIds = new Set<string>();
-    const patronGone0 = new Set(w.clubs.filter((c) => c.backer?.gone).map((c) => c.id));
+    const start = w;
     const levelAtStart = new Map(w.clubs.map((c) => [c.id, c.matchplan ? levelOfClub(w, c.id) : 0]));
     // Kondition, Frische, Rotation, Verletzte, Geld
     const loadStats = loadCollector(levels);
@@ -240,7 +246,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           lead: c.lead ? { planEnd: c.lead.planEnd, lower: c.lead.lower, upper: c.lead.upper, path: c.lead.path, stage: c.lead.stage, oneOff: c.lead.oneOff, goal: c.seasonGoal } : null,
           // P-06: Transfersperre in der Saison, Jugend unter dem Mindestbetrag (keine neuen Talente), Mäzen
           frozen: frozenIds.has(c.id), youthLow: CONFIG.COSTS.YOUTH_GATE && ((c.lead ? c.lead.stage >= 3 : c.finances.balance < 0) || belowYouthLicence(w, c, w.season)), revenue: revenueOf(c),
-          patron: c.profile === 'patron' ? { wealth: patronWealth(c), grant: c.backer.grant, asks: (c.backer.asks ?? []).filter((a) => a.date >= `${seasonNo}-08-01`).length, gone: !!c.backer.gone && !patronGone0.has(c.id) } : null });
+          patron: c.profile === 'patron' ? { wealth: patronWealth(c), grant: c.backer.grant, asks: (c.backer.asks ?? []).filter((a) => a.date >= `${seasonNo}-08-01`).length, gone: false } : null });
       }
       const g = L[lv];
       const fs = g.fit.sort((x, y) => x - y);
@@ -366,6 +372,9 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const outside = Object.entries(t10Out.money).filter(([, m]) => Math.abs(m._ausserhalb ?? 0) > 100 * (m._vereine ?? 1)).map(([lv, m]) => `Liga ${lv}: ${Math.round(m._ausserhalb)} €`);
       if (outside.length) t10Out.checks.push(`Saison ${seasonNo}: Kontostand ohne Buchung verändert (${outside.join(', ')})`);
     }
+    // Ausstiege in der Saison und am Saisonwechsel danach (B-54)
+    const quit = patronExits(start, w);
+    for (const c of clubsOut as { id: string; patron: { gone: boolean } | null }[]) if (c.patron) c.patron.gone = quit.has(c.id);
     out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), money: money.closed(w, seasonNo), ...(squads ? { squads: squads.take(seasonNo) } : {}), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
     if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1, attendance);
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));

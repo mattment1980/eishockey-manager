@@ -648,4 +648,11 @@ describe('K-22 Kennzahlen zu Personal und Abstiegsgefahr (A-94)', () => {
     expect(run(low, false)).toEqual({ n: 3, bad: 3, post: 3 });
     expect(run(top, false)).toBeUndefined();
   });
+
+  it('Mäzen steigt aus: zählt auch den Ausstieg am Saisonwechsel, frühere nicht noch einmal (B-54)', () => {
+    const world = aiSeason(), [a, b, c] = world.clubs.filter((x) => x.profile === 'patron' && x.matchplan).map((x) => x.id);
+    const before: World = { ...world, clubs: world.clubs.map((x) => (x.id === a ? { ...x, boardConfidence: 0, backer: { ...x.backer, mood: 10, gone: false } } : x.id === b ? { ...x, backer: { ...x.backer, gone: true } } : x.id === c ? { ...x, boardConfidence: 80, backer: { ...x.backer, mood: 80, gone: false } } : x)) };
+    const quit = LAB.patronExits(before, seasonTransition(before));
+    expect([quit.has(a), quit.has(b), quit.has(c)]).toEqual([true, false, false]);
+  });
 });
