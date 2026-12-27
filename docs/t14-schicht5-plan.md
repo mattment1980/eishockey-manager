@@ -33,7 +33,8 @@ Reihenfolge: Thema 1 und 2 hängen zusammen (mehr Stars, mehr Punkte). Thema 1 z
 
 | Kennung | Was | Thema |
 |---|---|---|
-| A-136 | Ersatztorhüter der KI nach Grund einsetzen (Frische, Abstand zum Ersten, Spieldichte) statt fest jedes vierte Spiel; Zahl aus der Logik nach `config/` | 1 |
+| A-136 | Zahl für den Ersatztorhüter nach `config/`, Verhalten bleibt: gebaut (`t14-s5`) | 1, abgeschlossen |
+| A-137 | KI-Stil 2-1-2 mit normalem Forecheck: gebaut (`t14-s5`) | 1, abgeschlossen |
 
 ## Schritt 3 – Kleine Funde gebündelt (eine Liste, eine Entscheidung)
 
@@ -71,7 +72,7 @@ O-117: Gekippte Vereine ohne neue Krise in der Folgesaison 54 / 59 / 46 % (S5-L6
 ## Schritt 6 – Danach
 
 - Schalter abbauen, reiner Umbau: `K22` (A-93), `LEAGUE_T14` (A-85), Markt aufräumen (A-86)
-- Testsuite beschleunigen (A-96)
+- **Direkt nach Schicht 5 (Matthias 27.12.2026):** Ziele ausdünnen auf zwei bis drei Größen je Mechanik (A-138) und Testsuite beschleunigen (A-96)
 - A-46 (Förderspieler zählen bei beiden Vereinen), A-88 („im Ausland“ statt „vereinslos“), I-73 (Entwicklung im Ausland, Entscheidung)
 
 ## Nicht in Schicht 5
