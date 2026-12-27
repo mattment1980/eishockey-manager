@@ -109,6 +109,7 @@ Grundlagen: `ki-ueberarbeitung-bestand.md` (Ist) · `ki-ueberarbeitung-ueberlegu
 | L78 | **Verfallene Vorverträge** (Matthias, ergänzt L28): Gilt ein Vorvertrag nach dem Abstieg nicht mehr, endet er mit der Saisonbilanz, nicht erst am 1. August. Der Spieler ist sofort auf dem Markt, auch für den Absteiger | 27.12.2026 |
 | L79 | **Zuschauerzahl aus der Vorsaison** (Matthias, ergänzt L67, L71): Vereine lernen die Zahl der Zuschauer selbst, nicht nur den Erlös; danach planen sie Zuschauerbonus, Ordner und Personal | 27.12.2026 |
 | L80 | **Logen in der Betreiberhalle** (Matthias): Der Betreiber behält die Hälfte der Miete | 27.12.2026 |
+| L81 | **Staff passt sich dem Budget an** (Matthias, ergänzt L69; entschieden, **noch nicht gebaut**, A-116): Reicht das Geld für das Ziel nicht, ersetzt die KI auch auslaufende Verträge von Cheftrainer, Torwarttrainer, Arzt, Physio, Athletiktrainer, Co-Trainer und Scout, wenn ihre Forderung über dem liegt, was zum Personalbudget des neuen Plans passt (`staffQualityFor` mit `plan.frame`, nicht mit dem alten Rahmen). Reihenfolge: sparsam planen, Zusatzstellen streichen und Staff anpassen, erst dann das Ziel senken. Findet sich niemand Passendes, bleibt der alte. Plan und Saisonwechsel nutzen dieselbe Liste. Verein des Managers unberührt | 27.12.2026 |
 
 ## Schritt 1 – Preise aus Verhandlungen
 
