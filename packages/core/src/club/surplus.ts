@@ -65,9 +65,9 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   // Freigegeben wurden sie über der Rücklage des neuen Plans, also bleibt auch die unberührt
   const floor = () => (fees > 0 ? Math.max(L.lower, plan.money.reserve) : L.lower);
   let orders = late ? (plan.invest?.items ?? []).filter((x) => x.venue).length : 0;
-  const add = (pot: string, key: string, cost: number, years: number | null, venue = false) => {
+  const add = (pot: string, key: string, cost: number, years: number | null, venue = false, cash = false) => {
     const old = inv.items.find((x) => x.pot === pot && x.key === key);
-    if (old) old.cost += Math.round(cost); else inv.items.push({ ...(venue ? { venue } : {}), pot, key, cost: Math.round(cost), years: years === null || !Number.isFinite(years) ? null : Math.round(years * 10) / 10 });
+    if (old) old.cost += Math.round(cost); else inv.items.push({ ...(venue ? { venue } : {}), ...(cash ? { cash } : {}), pot, key, cost: Math.round(cost), years: years === null || !Number.isFinite(years) ? null : Math.round(years * 10) / 10 });
   };
 
   /** Bau bezahlen: bar, wenn Überschuss und Konto reichen, sonst Kredit mit der Rate aus dem Überschuss */
@@ -82,7 +82,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
     probe({ kind: 'venue', club: clubId, option: o.key, chosen: !r.error, cost: o.cost, reason: r.error ?? `${situation}: ${f}` });
     if (r.error) return;
     w = r.world; orders++; money -= cost;
-    add(pot, o.key, cost, years, true);
+    add(pot, o.key, cost, years, true, f === 'cash');
   };
   // Abstiegskampf: erst die Reserve bis zur Untergrenze
   const free = situation === 'survive' ? Math.max(0, total - Math.max(0, L.lower - start.finances.balance)) : total;
@@ -136,7 +136,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   const before = clubOf(w, clubId)!.finances.balance;
   w = aiGroundsClub(w, clubId, money);
   const prestige = before - clubOf(w, clubId)!.finances.balance;
-  if (prestige > 0) add('prestige', 'grounds', prestige, null);
+  if (prestige > 0) add('prestige', 'grounds', prestige, null, false, true);
   inv.rest = Math.round(Math.max(0, money - prestige));
   probe({ kind: 'surplus', club: clubId, option: late ? 'August' : 'Mai', chosen: true, value: inv.squad, cost: Math.round(total), reason: situation, data: { season: plan.season, want: Math.round(free * share.SQUAD), rest: inv.rest, gross } });
   // Mai und August zusammen: Der Plan zeigt, was der Sommer gebracht hat

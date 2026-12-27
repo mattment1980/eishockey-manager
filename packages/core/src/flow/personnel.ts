@@ -7,7 +7,7 @@ import { INPUT_MSG, type Refused, isNum, refuseInput } from '../base/index.ts';
 import type { Matchplan, World } from '@ehm/schema';
 import { BOARD_T14, COACH_FIRE } from '../config/board.ts';
 import { COACH_CHANGE } from '../config/market.ts';
-import { coachSkill, leagueCoachSkill } from '../club/index.ts';
+import { coachSkill, leagueCoachSkill } from '../people/index.ts';
 import { EVT } from '../config/events.ts';
 
 import { clubOf, daysBetween, fixturesOfClub, p12On, squadOf, staffOfClub, updateClub } from '../base/index.ts';

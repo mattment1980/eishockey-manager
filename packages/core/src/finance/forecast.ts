@@ -214,7 +214,7 @@ export const debtRate = (club: Club, balance: number): number => (balance < 0 ? 
 export function restructureTargetPlanned(world: World, club0: Club): number {
   const club = withStartPrices(world, club0);
   const inc = expectedIncome(world, club), bal = club.finances.balance;
-  const rate = Math.max(0, -bal - patronRelief(world, club, bal, world.season + 1, inc.backer)) * DEBT.CARRY_SHARE;
+  const rate = debtRate(club, bal + patronRelief(world, club, bal, world.season + 1, inc.backer));
   return (inc.total - expectedOtherCosts(world, club) - rate) / (1 + COSTS.SOCIAL);
 }
 

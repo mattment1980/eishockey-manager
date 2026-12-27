@@ -326,7 +326,8 @@ function applyLeagueMoves(t: Transition, w0: World): World {
       matchplan: toRegional.has(c.id) ? null : c.matchplan, controller: toRegional.has(c.id) ? { type: 'ai' as const } : c.controller,
       // Ligaklausel je Vertrag (P-06): Anpassung ans Liganiveau, Ende mit dem Ligawechsel oder fester Betrag
       sponsors: toRegional.has(c.id) ? { ...c.sponsors, deals: [], offers: [] } : { ...c.sponsors, deals: dealsAfterMove(w, c.sponsors.deals, c.leagueId, lg.league.get(c.id) ?? c.leagueId, next), offers: [] } } : c)),
-    staff: w.staff.map((s) => (s.contract && toRegional.has(s.contract.clubId) ? { ...s, contract: null } : s)),
+    // Der Staff geht mit in die Regionalliga; Neulinge bringen ihren eigenen mit (O-93)
+    staff: w.staff.filter((s) => !(s.contract && toRegional.has(s.contract.clubId))),
   };
   // P-09 E21: KI legt nach einem Abstieg Räume über der Lizenzauflage still, nach einem Aufstieg öffnet sie sie wieder
   for (const m of lg.moves) if (!toRegional.has(m.clubId)) w = aiRoomsOnLeagueChange(w, m.clubId, levelOf(m.to), m.kind === 'down');
@@ -549,7 +550,7 @@ function shedToFrame(t: Transition, w0: World): World {
         .map((p) => {
           const replace = count(group(p.position)) <= AI_MONEY.CUT_KEEP[group(p.position)];
           const saving = restCost(w, p) - (forced ? forcedReleaseFee(w, p) : releaseFee(w, p)) - (replace ? YOUTH.SALARY : 0);
-          return { p, replace, saving, value: overall(p) - p.contract!.salary / (4000 * pf) };
+          return { p, replace, saving, value: overall(p) - p.contract!.salary / (AI_MONEY.VALUE_EURO * pf) };
         })
         .filter((x) => x.saving > 0 && x.p.contract!.salary > YOUTH.SALARY * 1.5)
         .sort((a, b) => a.value - b.value)[0];

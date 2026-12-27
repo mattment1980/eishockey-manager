@@ -7,34 +7,20 @@ import type { Club, Staff, World } from '@ehm/schema';
 import { COACH_FIRE } from '../config/board.ts';
 import { COACH_CHANGE } from '../config/market.ts';
 import { PLAN } from '../config/economy.ts';
-import { addNews, compOf, daysBetween, hash01, hitChance, isHuman, levelOfClub, p12On, staffOfClub, toDisplay, updateClub } from '../base/index.ts';
+import { addNews, compOf, daysBetween, hash01, hitChance, isHuman, p12On, staffOfClub, toDisplay, updateClub } from '../base/index.ts';
 import { regularTable } from '../competition/index.ts';
-import { askingSalary, directorOf, hireStaff, recentCoachChanges, releaseStaff, severance } from '../people/index.ts';
+import { askingSalary, coachRefuses, coachSkill, directorOf, hireStaff, recentCoachChanges, releaseStaff, severance } from '../people/index.ts';
 import { calmOf } from '../team/index.ts';
 import { eventCtx } from '../effects/index.ts';
 
 /** Wie es zum Wechsel kam: Krise (P-12 b7), Saisonziel verfehlt, Sommer (E3.53) */
 type CoachWay = 'krise' | 'ziel' | 'sommer';
 
-/** Können eines Trainers als Schnitt der Trainerwerte, Anzeige 1–20 */
-export function coachSkill(s: Staff): number {
-  const r = s.ratings;
-  return toDisplay((r.tactics + r.motivation + r.discipline + r.development) / 4);
-}
-
 /** Zugang zum Wechsel: KI-Verein mit Spielbetrieb, Eskalationsstufe, Abstand zum letzten Wechsel */
 function mayChange(club: Club, date: string): boolean {
   const F = COACH_FIRE;
   if (isHuman(club) || !club.matchplan || (club.lead?.stage ?? 0) > F.MAX_STAGE) return false;
   return !(club.events.coaching.since && daysBetween(club.events.coaching.since, date) < F.GAP_WEEKS * 7);
-}
-
-/** Schnitt des Könnens der Cheftrainer auf der Ligastufe eines Vereins, ohne ihn selbst (E3.55); ohne Vergleich das Können `own` */
-export function leagueCoachSkill(w: World, clubId: string, own: number): number {
-  const lv = levelOfClub(w, clubId);
-  const level = new Set(w.clubs.filter((c) => c.id !== clubId && c.matchplan && levelOfClub(w, c.id) === lv).map((c) => c.id));
-  const xs = w.staff.filter((s) => s.role === 'headCoach' && s.contract && level.has(s.contract.clubId)).map(coachSkill);
-  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : own;
 }
 
 /** Freie Cheftrainer derselben Klasse, die der Verein bezahlen kann (Gehaltsfaktor als Trainerschleuder, Abfindung des alten) – der beste zuerst */
@@ -46,7 +32,7 @@ export function coachCandidates(w: World, club: Club, date: string): Staff[] {
   const factor = COACH_CHANGE.SALARY[Math.min(fired, COACH_CHANGE.SALARY.length) - 1];
   const cash = club.finances.balance - severance(w, old);
   return w.staff
-    .filter((s) => !s.contract && s.role === 'headCoach')
+    .filter((s) => !s.contract && s.role === 'headCoach' && !coachRefuses(w, club.id, s))
     .filter((s) => { const k = coachSkill(s); return k >= skill - F.BELOW && k <= skill + F.ABOVE && askingSalary(s) * factor <= cash; })
     .sort((a, b) => coachSkill(b) - coachSkill(a));
 }

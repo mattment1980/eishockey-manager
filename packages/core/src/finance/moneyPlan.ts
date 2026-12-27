@@ -46,9 +46,9 @@ export function coverGap(m: MoneyPlan, gap: number): MoneyPlan {
 
 /**
  * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
- * vorbei ist), `before` = Kontostand vor dem Ausgleich durch den Mäzen: davon rechnet die Tilgungsrate (A-124), `next` = Plan für die kommende Saison (Personal verlängert zur Forderung). `world` enthält die Ligen der geplanten Saison.
+ * vorbei ist), `before` = Kontostand vor dem Ausgleich durch den Mäzen: davon rechnet die Tilgungsrate (A-124), `built` = in diesem Sommer schon bar vom Konto verbaut, `next` = Plan für die kommende Saison (Personal verlängert zur Forderung). `world` enthält die Ligen der geplanten Saison.
  */
-export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean; before?: number; backer?: number; dropStaff?: boolean; fitStaff?: boolean }): MoneyPlan {
+export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: number; open: number; next: boolean; before?: number; built?: number; backer?: number; dropStaff?: boolean; fitStaff?: boolean }): MoneyPlan {
   const club = withStartPrices(world, club0);
   const raw0 = expectedIncome(world, club, goal);
   // K-22 L21: Zuschuss des Mäzens nach Bedarf – die Abstimmung (`club/clubPlan.ts`) gibt ihn vor
@@ -82,12 +82,16 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const all = staffOfClub(world, club.id), staff = all.filter((s) => !cut.has(s));
   const bal = o.balance - o.open;
   const carry = debtRate(club, (o.before ?? o.balance) - o.open);
-  const build = bal >= 0 && bal < st.lower ? (st.lower - bal) * LEAD.BUILD_RATE : 0;
-  const withdrawal = bal > st.upper ? (bal - st.upper) / LEAD.ONE_OFF_YEARS : 0;
+  // In der laufenden Saison gilt der Korridor der Sommerplanung: ein Wert für Plan und Vereinsführung (O-109)
+  const lane = !o.next && club0.lead?.season === world.season ? club0.lead : st;
+  // Bar bezahlte Bauten sind vom Konto schon weg, gehören aber zum Geld dieser Saison: Einmalgeld wie ohne sie, davon ab, was verbaut ist (O-110)
+  const built = o.built ?? 0, full = bal + built;
+  const build = full >= 0 && full < lane.lower ? (lane.lower - full) * LEAD.BUILD_RATE : 0;
+  const oneOff = full > lane.upper ? (full - lane.upper) / LEAD.ONE_OFF_YEARS : 0, withdrawal = Math.max(0, oneOff - built), prepaid = built - Math.min(built, oneOff);
   const wages = (x: number) => x / (1 + COSTS.SOCIAL);
   const risky = riskyIn - success;
   // Übersteigen die Erfolgsprämien die riskanten Einnahmen, mindert der Rest das feste Budget
-  const fixed = safe + expected - points - other - carry - build + Math.min(0, risky);
+  const fixed = safe + expected - points - other - prepaid - carry - build + Math.min(0, risky);
   // Personalbudget des neuen Plans (Spieler und Staff): Danach richtet sich, welchen Staff sich der Verein leisten kann (L81)
   const personnel = Math.max(0, wages(fixed)) + wages(Math.max(0, risky) + withdrawal);
   const fit = new Set(o.fitStaff && o.next ? oversizedStaff(world, club.id, world.season + 1, personnel) : []), fitQ = staffQualityAt(personnel);
@@ -104,9 +108,9 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const r = Math.round;
   return {
     money: {
-      safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other), reserve: r(st.lower), build: r(build),
+      safe: r(safe), expected: r(expected), risky: r(riskyIn), bonuses: r(points + success), otherCosts: r(other + prepaid), reserve: r(lane.lower), build: r(build),
       withdrawal: r(withdrawal), carry: r(carry), staffCore: r(staffCore), staffExtra: r(staffExtra), backer: r(backer), inSeason: r(inSeason),
     },
-    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffCut: r(staffCut), staffFit: fit.size ? r(personnel) : 0, cover: r(accountCover(bal, { build, withdrawal, reserve: st.lower })),
+    players: r(players), oneYear: r(Math.min(players, oneYear)), perks, staffCut: r(staffCut), staffFit: fit.size ? r(personnel) : 0, cover: r(accountCover(bal, { build, withdrawal, reserve: lane.lower })),
   };
 }

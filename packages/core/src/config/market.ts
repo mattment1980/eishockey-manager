@@ -384,6 +384,8 @@ export const COACH_CHANGE = {
   BOOST: [6, 3, -2, -4],
   CLOSE: 60,
   FIRE: 1.5,
+  /** Ein freier Cheftrainer sagt ab, wenn sein Können (Anzeige 1–20) so viel über dem Schnitt der Cheftrainer dieser Ligastufe liegt. Spanne 2–6 (O-91) */
+  REFUSE_ABOVE: 4,
   SEE_WEEKS: 6, SEE_PENALTY: 20,
   /** Wechsel in der Krise (Vorstandsvertrauen unter CRISIS): Vorstand/Fans werten das als Handeln; zweiter Wechsel in einer Saison: Chaos */
   CRISIS: 40, ACT_BOARD: 3, ACT_FANS: 2, CHAOS_BOARD: -3,

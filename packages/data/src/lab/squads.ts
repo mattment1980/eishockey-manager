@@ -6,7 +6,7 @@
 import type { Club, Player, World } from '@ehm/schema';
 import {
   CONFIG, PROBE, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, finalPlaceOf, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
-  firstYearYouth, overall, patronGrant, placeOf, planStrength, playerIndex, contractSquadOf, posGroup, rulesOf, seasonAge, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
+  firstYearYouth, overall, patronGrant, placeOf, planStrength, playerIndex, contractSquadOf, posGroup, rulesOf, seasonAge, loanedPay, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
 } from '@ehm/core';
 
 const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
@@ -117,6 +117,8 @@ function exitKind(before: World, after: World, p: Player, abroad: ReadonlySet<st
   if (p.youth) return 'Jugend aussortiert';
   if (p.contract?.youth === after.season && after.season === before.season) return 'Jugendspieler ersetzt';
   if (p.contract && !clubOf(after, p.contract.clubId)?.matchplan) return 'Regionalliga';
+  // Ausstiegsklausel: wechselt mit laufendem Vertrag in eine stärkere Liga (`transition.ts settleContracts`)
+  if (p.contract?.clauses.exit && after.season > before.season && p.contract.untilSeason > before.season) return 'Ausstiegsklausel';
   const age = ageOn(p.birthDate, after.date);
   return seasonAge(p, before.season) <= CONFIG.TALENT_EXIT.MAX_AGE ? 'Talent hört auf' : age >= CONFIG.BASE_PRICE.RETIRE_AGE ? 'Karriereende' : 'übrige';
 }
@@ -169,7 +171,7 @@ export function squadCollector(w0: World) {
   function shot(w: World, c: Club, S: ReturnType<typeof needsIn>): Shot {
     const p = c.plan!, items: Tally = {}, signed = signedFor(w, c.id, p.season), ids = new Set(signed.map((x) => x.p.id));
     for (const i of p.invest?.items ?? []) add(items, i.pot, i.cost);
-    return { goal: GOALS.indexOf(p.goal), need: p.need ?? p.strength, strength: p.strength, real: r2(planStrength(p.slots, (id) => overall(playerIndex(w).get(id)!) / 10)), players: p.players, oneYear: p.oneYear, signed: signed.reduce((t, x) => t + x.salary, 0), slots: p.slots.filter((s) => s.playerId && ids.has(s.playerId)).length,
+    return { goal: GOALS.indexOf(p.goal), need: p.need ?? p.strength, strength: p.strength, real: r2(planStrength(p.slots, (id) => overall(playerIndex(w).get(id)!) / 10)), players: p.players, oneYear: p.oneYear, signed: signed.reduce((t, x) => t + x.salary, loanedPay(w, c.id, p.season)), slots: p.slots.filter((s) => s.playerId && ids.has(s.playerId)).length,
       swaps: p.swaps.length, items, rest: p.spare, situation: p.invest?.situation ?? null, announcedNeed: p.announced ? S(c.id, p.announced) : null,
       backer: p.money.backer, backerMax: c.profile === 'patron' ? patronGrant(w, c) : 0, wish: GOALS.indexOf(p.wish) };
   }

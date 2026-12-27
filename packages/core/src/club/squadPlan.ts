@@ -6,7 +6,7 @@
 import type { Club, PlanSlot, Player, Terms, World } from '@ehm/schema';
 import { AI_MONEY, COSTS } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, homeNation, k22Market, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
+import { clubOf, contractedTo, homeNation, k22Market, loanSalaryShare, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
 import { assignSlots, balanceSlots, emptySlots, leagueBest, marketSupply, markSwaps, slotCost } from '../lead/index.ts';
 import { successBonusValue, youngNeed } from '../market/index.ts';
 import { endContractFee } from './endContract.ts';
@@ -26,10 +26,16 @@ export function signedFor(world: World, clubId: string, season: number): { p: Pl
   for (const p of world.players) {
     if (p.youth || open.has(p.id)) continue;
     const c = season === world.season ? p.contract : nextSeasonContract(world, p);
+    // Förderlizenz in der laufenden Saison (O-111): Der Platz gehört dem Verein, für den er spielt, das Gehalt teilen sich beide
+    if (season === world.season && p.loan && p.contract) { if (p.loan.clubId === clubId) out.push({ p, salary: Math.round(p.contract.salary * loanSalaryShare(p, clubId)) }); continue; }
     if (c?.clubId === clubId && c.untilSeason >= season) out.push({ p, salary: c.salary + bonusCost(world, clubId, c.bonus) });
   }
   return out;
 }
+
+/** Gehaltsanteile für abgegebene Förderspieler: kosten Geld, belegen aber keinen Platz (O-111) */
+export const loanedPay = (world: World, clubId: string, season: number): number =>
+  season !== world.season ? 0 : world.players.reduce((t, p) => t + (p.loan && contractedTo(p, clubId) ? Math.round(p.contract.salary * loanSalaryShare(p, clubId)) : 0), 0);
 
 /** Vorgabe der Vereinsführung: nötige Stärke, sparsam planen (offene Plätze nicht stärker als nötig), Höchstbetrag für Abfindungen */
 export interface SquadOrder { strength: number; save: boolean; severance: number }
@@ -43,7 +49,7 @@ export interface SquadReport { slots: PlanSlot[]; extra: number; reach: boolean;
 export function squadPlanner(world0: World, world: World, club: Club, season: number, leagueIds: string[], real: boolean): (o: SquadOrder) => SquadReport {
   const best = real ? marketSupply(world0, season) : leagueBest(world, leagueIds);
   // mit `world0`: Dort steht noch die alte Liga, sonst griffe keine Klausel
-  const signed = signedFor(world0, club.id, season);
+  const signed = signedFor(world0, club.id, season), away = loanedPay(world0, club.id, season);
   const rating = new Map(signed.map((x) => [x.p.id, overall(x.p) / 10]));
   // Austausch (L30, L36): nur zum Saisonende; ein Tausch lohnt sich, wenn der stärkste Spieler, der noch zum Platz passt (Soll + RANGE), klar besser ist
   const maySwap = k22Market() && season > world0.season, byId = playerIndex(world0), rules = rulesOfFor(world0, club.id, season), gain = AI_MONEY.UPGRADE_MARGIN / 10 - SP.RANGE;
@@ -54,7 +60,7 @@ export function squadPlanner(world0: World, world: World, club: Club, season: nu
     let squad = signed, left = severance;
     const run = () => {
       const a = assignSlots(empty, squad);
-      return { extra: a.extra, base: a.slots, ...balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save) };
+      return { extra: a.extra + away, base: a.slots, ...balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save) };
     };
     let r = run();
     // Austauschen, bis die Stärke erreichbar ist und kein offener Platz weit über seine Reihe hinaus muss
