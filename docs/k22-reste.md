@@ -5,7 +5,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 **Ablauf:** Liste füllen → Punkte einzeln mit Matthias entscheiden → gemeinsam bauen → ein Lauf → Freigabe.
 
-**Was gehört hinein (Vorschlag, Matthias entscheidet):** nur Fehler, die K-22 verursacht oder die die Freigabe verhindern. Alles Übrige geht nach Schicht 5 oder in ein eigenes Paket, wie im Deploy-Auftrag festgelegt.
+**Regel (Matthias 27.12.2026):** Hinein kommt nur, was K-22 selbst verursacht oder die Freigabe verhindert. Alles Übrige geht nach Schicht 5 oder in ein eigenes Paket. Ziel: K-22 sauber abschließen.
 
 ## 1 Entschieden, noch zu bauen
 
@@ -15,21 +15,15 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 ## 2 Matthias entscheidet
 
-| Kennung | Frage | Quelle |
+*(zurzeit nichts)*
+
+## 3 Mit S5-L4 prüfen, dann schließen
+
+| Kennung | Was | Auf die Liste nur, wenn |
 |---|---|---|
-| B-50 | Catering-Planung: Lernfaktor zu hoch, weil Pre-Playoffs und Playdowns nur auf einer Seite zählen | Prüfberichte |
-| O-122 | Liga 3 zu knapp bei Kasse? Zahlen nach S5-L4 neu | S5-L2 |
-
-## 3 Mit S5-L4 ansehen, danach schließen oder nach 2
-
-| Kennung | Was |
-|---|---|
-| O-120 | tiefe Saisons, Abstürze in Liga 3, Ausstiege der Mäzene |
-| O-124 | Quote der Sponsorenboni |
-| O-125 | gesperrte Vereine, die nur mit Jugendspielern auffüllen |
-| O-110 | bar bezahlte Bauten fehlen im August nicht im Budget (gleiche Stelle wie B-52) |
-| O-109, O-111, O-113 | zwei Rechnungen der Untergrenze; verliehene Spieler im Platzplan; Mannschaftsprämie im erwarteten Konto |
-| O-118, O-119, O-99 | Nachwuchs hin und her; keine Dynastie; zu viel Mittelmaß |
+| O-120 | tiefe Saisons, Abstürze in Liga 3, Ausstiege der Mäzene | A-115 oder A-116 schaden oder nicht wirken |
+| O-124 | Quote der Sponsorenboni | A-117 nicht wirkt |
+| O-125 | gesperrte Vereine, die nur mit Jugendspielern auffüllen | der Absturz durch A-100 bleibt |
 
 ## 4 Funde aus dem Lauf S5-L4
 
@@ -49,4 +43,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 ## Nicht mehr in K-22
 
-P-32 Topscorer · P-33 Aufsteiger mit O-123 · A-96, A-97 Testsuite · I-71, I-72 Ideen
+- **Schicht 5:** O-122 (Liga 3 knapp bei Kasse), O-99, O-118, O-119 sowie die kleinen Funde O-109, O-110, O-111, O-113
+- **Eigene Pakete:** P-32 Topscorer, P-33 Aufsteiger mit O-123
+- **Später:** A-96, A-97 Testsuite, I-71, I-72 Ideen
+- **Schon behoben auf `k22-ki`:** B-50 (Catering-Planung zählt nur noch die Hauptrunde)
