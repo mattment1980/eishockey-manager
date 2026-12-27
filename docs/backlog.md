@@ -2,7 +2,7 @@
 
 > **Automatisch erzeugt** aus `docs/backlog.csv` mit `node docs/backlog.mjs` (2026-12-27). Nicht von Hand ändern – Änderungen nur in der CSV. Wer gerade woran arbeitet: `docs/arbeitsstand.md`.
 
-Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-34, K-23, I-75, B-55, A-124, O-130, T-17.
+Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio A = für R1 nötig, B = für R1 schön, C = später, „?“ = Vorschlag, noch nicht bestätigt. Nächste freie Kennungen: R-4, P-34, K-23, I-75, B-55, A-125, O-130, T-17.
 
 ## Releases
 
@@ -279,6 +279,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
   - **A-119** Prüfregel Etats und Spielergehälter, reichster zu ärmstem Verein: je Staffel statt über beide Staffeln der Liga 3 (`kmBudgetGap`, `kmSalaryGap`), Ziele 3,5 und 4 bleiben; dazu Info-Zeile der Spielergehälter ohne Neulinge · S · A? ▶ — Gebaut auf `k22-ki`, nicht online; in S5-L5 gemessen (docs/t14-daten/S5-L5/auswertung.md), wartet auf Testchat, Freigabe und Deploy *(Claude)*
   - **A-120** Prüfregeln ältere rote Werte: Zuspitzen ohne vom Co-Trainer gebremste Wochen messen (`loadPeak`); Personalkosten-Anteil Liga 3 Ziel 45–55 % (`personnel`); Auslastung Liga 1 Ziel 86–94 % (`fill`) · S · A? ▶ — Gebaut auf `k22-ki`, nicht online; in S5-L5 gemessen (docs/t14-daten/S5-L5/auswertung.md), wartet auf Testchat, Freigabe und Deploy *(Claude)*
   - **O-124** Vereine planen weiter zu wenig Sponsorenboni ein (0,88 / 0,85 / 0,83), obwohl sie die Zuschauerzahl jetzt lernen (A-105) · S · A? ▶ — S5-L5: 0,96 / 0,93 / 0,95, im Ziel. Mit der Freigabe von K-22 schließen *(Claude)*
+  - **A-124** Mäzen gleicht ein Minus aus, der Verein tilgt trotzdem weiter: Die Tilgungsrate (34 %, `DEBT.CARRY_SHARE`) rechnet vom Minus vor dem Ausgleich · S · A? — Entschieden (Matthias 27.12., Testchat F1); Bau-Chat: Wirkungstabelle, bauen, im nächsten gemeinsamen Lauf messen. Stellen, die zusammenpassen müssen: `moneyPlan` (carry), `seasonEndDebt` (finances.carry), `planLead` (path, planEnd), `expectedFrameNext`, `restructureTargetPlanned`. Erwartet 1,5 bis 3,5 % weniger Spielerbudget im Ausgleichsjahr; über mehrere Jahre nicht geprüft *(Claude)*
   - **O-128** Tore und Punkte in Liga 1 zu hoch: 50+ Punkte 16,3 (Ziel 3–10), 20+ Tore 23,6 (12–19), Spiele mit 10+ Toren 12 %, Fangquote 89,6 %; in Schicht 4 im Ziel · M? · A? — Nicht akzeptiert (Matthias 27.12.): Testchat klärt die Ursache (Verdacht: Kaderbildung), danach entscheidet Matthias *(Claude)*
   - **B-49** Abfindung bei Aufhebung rechnet mit dem durch Gehaltsverzicht gekürzten Gehalt, obwohl sie die Saisons danach abgilt: Erst Verzicht, dann Aufhebung ist zu billig (auch für Manager) · S · B? ▶ — Gebaut auf `k22-ki` (a9719838, 27.12.2026), Tests grün, nicht online. Im Lauf S5-L3 messen, danach Freigabe durch Matthias *(Claude)*
   - **B-50** Catering-Planung zählt Pre-Playoff- und Playdown-Heimspiele beim Ist mit, beim Vergleichswert nicht: Der Lernfaktor wird zu hoch (Testsaison Liga 2: 1,13 statt 1,02, im Mittel 29 T€ zu viel geplant) · S · B? ✓ — Behoben auf `k22-ki` (`learnPlanUplift`, nur Hauptrunde); erledigt nach Deploy *(Claude)*

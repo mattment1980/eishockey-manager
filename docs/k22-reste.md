@@ -9,11 +9,15 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 ## 1 Entschieden, noch zu bauen
 
-*(zurzeit nichts; A-114 bis A-120 und B-51 bis B-53 sind gebaut und in S5-L5 gemessen)*
+| Kennung | Was |
+|---|---|
+| A-124 | Nach dem Mäzen-Ausgleich tilgt der Verein weiter ein Drittel des ursprünglichen Minus selbst (Matthias 27.12.2026, Testbericht F1) |
+
+*(A-114 bis A-120 und B-51 bis B-53 sind gebaut und in S5-L5 gemessen)*
 
 ## 2 Matthias entscheidet
 
-*(zurzeit nichts)*
+Aus dem Testbericht, einzeln: F2 (KI bittet den Mäzen, obwohl er danach aussteigt), F3 (offene Plätze wegen Budget, 72,8 %), dazu die Empfehlungen zu O-128, O-127, O-129 und O-122.
 
 ## 3 Mit S5-L5 geprüft
 
@@ -34,7 +38,7 @@ Auswertung: `t14-daten/S5-L5/auswertung.md`.
 
 ## 5 Funde des unabhängigen Testchats
 
-*(offen; Auftrag: `k22-testauftrag-was-fehlt.md`)*
+Bericht liegt vor: `k22-testbericht-was-fehlt.md` (kein Freigabe-Stopp). F1 entschieden → A-124; F2 und F3 offen (Abschnitt 2).
 
 Mitgegeben, weil Matthias die Werte nicht akzeptiert (`k22-werte-entscheidungen.md`): O-128 Tore und Punkte in Liga 1, O-127 Schere in Liga 1, O-129 schwache Kader in Liga 2, O-122 Verlust in Liga 3.
 
