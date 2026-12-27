@@ -8,10 +8,10 @@ Für den Bau-Chat K-22. Ziel: K-22 zügig online bringen, mit sauberem Stand und
 2. **Wirkungsprüfung** für Sammelbau 3 (Tabelle Wert → Stelle → Folge → Kennzahl).
 3. **Ein Bestätigungslauf** auf denselben vier Welten wie S5-L3 (2026–2029 × 12 Saisons), Vergleich mit S5-L3 und Regressionsdatei gegen Schicht 4. Vorher Matthias fragen (Laptop, `laptop-rechnen.md`).
 4. **`pnpm check:full`** grün, danach `--save` als neue Basis.
-5. **Review-Chat** prüft K-22 (Fahrplan Testkonzept, Schritt 2); Befunde anpassen.
+5. **Review-Chat** prüft K-22 (Fahrplan in `docs/t14-laufplan.md`, Schritt 2); Befunde anpassen.
 6. **Regression:** Die Verschiebungen gegen Schicht 4 (Tabelle unten, mit den Zahlen aus dem Bestätigungslauf aktualisiert) gehen bewusst offen online; Klärung und Justierung erst nach den fehlenden Schicht-5-Themen (Fahrplan Schritt 6, Matthias 27.12.2026).
 7. **Rücksprungzweig** `release/vX` auf den Stand von `main` davor, dann Merge `k22-ki` → `main` erst auf Matthias’ „Deploy“. CHANGELOG mit Paket-Kennung, Backlog, `uebergabe.md`.
-8. **Danach:** Fahrplan im Testkonzept ab Schritt 4 (fehlende Schicht-5-Themen, Regression, Abnahme). K22-Schalter erst nach der Freigabe von Schicht 5 abbauen.
+8. **Danach:** Fahrplan in `docs/t14-laufplan.md` ab Schritt 4 (fehlende Schicht-5-Themen, Regression, Abnahme). K22-Schalter erst nach der Freigabe von Schicht 5 abbauen.
 
 ## Entscheidungsvorlage: Regression gegen Schicht 4 (Stand S5-L3)
 

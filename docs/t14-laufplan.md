@@ -45,6 +45,7 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | – | – | **eingeschoben (Matthias 19.12.2026):** A-69 Vereinslogos als Daten im Import (Schema-Feld `crest`, `crestImage()`), `check:full --umbau` | keine Rechnung | Minuten | – |
 | **L11a/b** | 4 | a: Welt 8 × 10 · b: Varianten Spreizung (2–3 × 4 × 4), Einstellrunde | | je ≈ 1 h | 4 (Vorschau auf 5–7) |
 | **H4**, **Q** | | Freigabe 4; **Deploy 2** | | ≈ 1 h | |
+| – | 5–7 | **ab 27.12.2026 ersetzt durch den Fahrplan unten (Zeilen L12 bis H7 nur noch Stand vorher)** | | | |
 | **L12a/b** | 5 | a: Welt 8 × 10 · b: Strategie-Lauf 3 × 8, Rahmen +15 %, Einstellrunde; Cloud: Wertansatz der KI am Standbild | | je ≈ 1 h | 5 |
 | **H5**, **Q** | | Freigabe 5 | | ≈ 1 h | |
 | **L13a/b/c** | 6 | a: Welt mit P-23 8 × 15 · b: ohne P-23 8 × 15 (T-15) · c: Einstellrunde 8 × 10 | | je ≈ 1 h 15, c ≈ 50 min | 6, Vorschau 7 |
@@ -56,6 +57,26 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | – | 11 | neutraler Prüf-Chat Architektur; Korrekturen als reiner Umbau | `check:full --umbau` | Minuten | 11 |
 | **L15** | Abschluss | **langer Lauf** 16 × 25, alle Messfühler | 400 WS | ≈ 4 h 20 (über Nacht; einzige Ausnahme von der 2-Stunden-Grenze) | alle |
 | **H-Ende** | | Freigabe, neue Grundlage `baseline/r1`, **Deploy R-1** | | | |
+
+### Fahrplan ab 27.12.2026 (Matthias) – gilt für alle T-14-Chats; ersetzt in der Tabelle oben die Zeilen L12 bis H7
+
+Stand: Schicht 1, 2, 8 (Teil 1), 3, 4 freigegeben und online, 9 erledigt. Schicht 5 läuft über K-22. Reihenfolge ab jetzt:
+
+1. **K-22 fertig bauen** (Bau-Chat K-22, `docs/k22-auftrag-deploy.md`).
+2. **Review-Chat** prüft K-22 (neutral, liest nur).
+3. **Befunde anpassen**, dann **K-22 deployen** (auf Matthias’ „Deploy“, vorher `release/vX`). Die Verschiebungen gegen Schicht 4 gehen bewusst offen online (Entscheidung Matthias zur Regressionsregel: „verschoben, Klärung in Schritt 6“).
+4. **Schicht 5: fehlende Themen sammeln** – was die Abdeckungsliste Schicht 5 noch nicht abdeckt oder was rot/offen ist.
+5. **Diese Themen bauen.**
+6. **Regression gegen Schicht 4 ansehen und justieren**, wo nötig (`regression.md` des letzten Laufs; Matthias entscheidet je Zeile: neue Basis oder zurück).
+7. **Abnahme Schicht 5 planen:**
+   - alle Prüfungen der Abnahme durchsehen (Zielzeilen der Abdeckungsliste und von `analyse.ts`, Dauerprüfungen): jede behalten, anpassen oder streichen – einige sind nicht mehr sinnvoll (Matthias);
+   - Basen für Schicht 2 und 3 nachziehen (A-89), damit die Regression alle Schichten darunter abdeckt;
+   - Gegenprüfung der Abdeckungsliste durch einen zweiten Chat („Was fehlt?“), Abschnitt „Nicht geprüft“;
+   - Laufumfang und Laufbudget festlegen.
+8. **Abnahmelauf Schicht 5**, Bericht, Freigabe durch Matthias, Basis einfrieren (`docs/t14-daten/basen/`).
+9. **Schicht 6 und 7 neu planen** (nach K-22; vor Schicht 6 vollständige Code-Analyse, siehe Testkonzept Schicht 6).
+
+Danach wie geplant: 6 → 7 → 10 → 11 → Abschluss R-1.
 
 **Nacht 1 vorbereitet (17.12.2026, Runde-Chat):** Werkzeug `scripts/t12/varianten-t14.ts` (Zweig `t14-runde` a469412), Wert nur bei einer Position geändert, Stufen ×0,9 · ×1,1 · ±1 Streuung · ÷2 · ×2 · Rand 1 · Rand 200, neutraler Zustand, Liga 1 Spieltag 39, 4 Welten, 10.000 Spiele je Variante (Plätze 20.000). Streuung je Wert und Position aus den Labor-Mannschaften von L1 (`scripts/t12/t14-streuung.json`, typisch ≈ 20 Punkte). Teile: **L2a** Sturm 152 Varianten (≈ 1 h 50) · **L2b** Torhüter 80 (≈ 1 h) · **L3a** Abwehr 152 (≈ 1 h 50) · **L3b** Plätze und Spezialisten 28 (≈ 35 min); zusammen ≈ 5 h 15, je Teil Zeitgrenze 115 min. Laptop `hm-t14s2-a469412`, Startdatei `_t14-nacht1.bat`, Log `t14-nacht1.log`, Ergebnisse `t14-nacht1/phase3-*-neutral/`.
 
