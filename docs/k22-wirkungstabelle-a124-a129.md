@@ -1,6 +1,6 @@
 # K-22: Wirkungstabelle A-124 bis A-129 vor dem Bau (27.12.2026)
 
-Am Code von `k22-ki` (200f1197) gelesen, nichts gebaut, kein Lauf. Größenordnungen von A-124 aus gestellten Fällen in einer Kopie: acht Mäzenvereine der Startwelt 2026, Minus 2 % und 5 % vom Umsatz, nur die Sommerplanung. Vergleich im Lauf: direkter Vorgänger S5-L5, gleiche Welten. Werte aus S5-L5 als Liga 1 / 2 / 3. **Wartet auf Matthias’ Ja.**
+Am Code von `k22-ki` (200f1197) gelesen, nichts gebaut, kein Lauf. Größenordnungen von A-124 aus gestellten Fällen in einer Kopie: acht Mäzenvereine der Startwelt 2026, Minus 2 % und 5 % vom Umsatz, nur die Sommerplanung. Vergleich im Lauf: direkter Vorgänger S5-L5, gleiche Welten. Werte aus S5-L5 als Liga 1 / 2 / 3. **Freigegeben (Matthias 27.12.2026) mit E1 und E2 in der Fassung unten; gebaut auf `k22-ki`.**
 
 ## A-124: Der Verein tilgt nach dem Mäzen-Ausgleich weiter ein Drittel selbst (Spielwirkung)
 
@@ -10,7 +10,7 @@ Am Code von `k22-ki` (200f1197) gelesen, nichts gebaut, kein Lauf. Größenordnu
 | dieselbe Rate in den Büchern | `finance/forecast.ts seasonEndDebt` (`finances.carry`) → `flow/economy.ts planLead` | vorläufiger Etat und Plan passen zusammen | Konto gegen Finanzplan (Median) |
 | Tilgungspfad und erwartetes Konto | `planLead` (`path`, `planEnd`); `path` liest nur die Finanzseite | Konto soll im Plan um die Rate über 0 enden | Mäzenvereine tief im Minus 5,7 / 6,8 / 9,6 % |
 | Vorschau auf die nächste Saison | `forecast.ts expectedFrameNext` → Vorverträge ab November (`club/marketAi.ts`) | Mäzenvereine auf dem Weg ins Minus binden weniger Gehalt | Vereine über 105 % des Spielerbudgets |
-| Sanierungsziel | `forecast.ts restructureTargetPlanned` | Gehälter müssen im Sanierungsfall um die ganze Rate tiefer | Sanierungsfälle je Saison 0,02 |
+| Sanierungsziel und Sanierungsprüfung | `forecast.ts restructureTargetPlanned`, `data/summerFlow.ts` | **bleiben unverändert** (E2), rechnen weiter mit dem Minus nach dem Ausgleich | Sanierungsfälle je Saison 0,02 |
 | `finances.carry > 0` sperrt Bauten | `club/venueAi.ts fundingFor`, auch über `club/surplus.ts` | **Nebenfolge:** Mäzenverein baut bis zum nächsten Saisonwechsel nicht, wie heute schon jeder andere Verein, der tilgt (95 Ausgleiche in S5-L5) | Bauten der Mäzenvereine, neue Zeile ohne Ziel |
 | Zuschuss fürs Ziel (L31) steigt mit der Rate | `planClub` (`missing`) | **Nebenfolge:** Zahlt der Mäzen auch fürs Ziel, trägt er die Rate mit; selten (4 von 377) | Mäzenvereine mit Zuschuss |
 | Meldung und Etatkürzung beim Manager | `seasonEndDebt`, Finanzseite | gilt auch für ihn; Text neu, sonst „im Minus (0 €)“ | Nicht geprüft im Labor: Test und Browser |
@@ -20,7 +20,9 @@ Am Code von `k22-ki` (200f1197) gelesen, nichts gebaut, kein Lauf. Größenordnu
 | | Lage | Empfehlung |
 |---|---|---|
 | E1 Gesparte Rate | `planEnd` steigt um die Rate. Alles über der Untergrenze ist in der Saison frei (`loadAi`, `campAi`, `troubleRelease`, `requestRoom`); bei Mäzenvereinen liegt sie oft bei 0. In zwei von 16 Fällen gab der Verein dadurch 40 T€ mehr für Diagnostik und Lager aus | Frei ist nur, was über Untergrenze **und** Tilgungspfad liegt. Keine neue Zahl. Andere Vereine: keine Änderung, ihr Pfad liegt unter 0 |
-| E2 Sanierungsprüfung | `data/summerFlow.ts` prüft, ob der Verein die Rate schafft, rechnet aber mit dem Minus **nach** dem Ausgleich. Das Sanierungsziel rechnete dann mit der ganzen Rate | Prüfung mitziehen. Trade-off: etwas mehr Sanierungsfälle möglich (S5-L5: einer im ganzen Lauf) |
+| E2 Sanierungsprüfung (überholt, siehe unten) | `data/summerFlow.ts` prüft, ob der Verein die Rate schafft, rechnet aber mit dem Minus **nach** dem Ausgleich. Das Sanierungsziel rechnete dann mit der ganzen Rate | Prüfung mitziehen. Trade-off: etwas mehr Sanierungsfälle möglich (S5-L5: einer im ganzen Lauf) |
+
+**Entschieden (Matthias 27.12.2026):** E1 gebaut. E2 anders als zuerst empfohlen: Prüfung **und** Sanierungsziel bleiben beim Minus nach dem Ausgleich. Sonst drohte einem Verein der Zwangsabstieg, obwohl er keine Schulden mehr hat. Preis: Hat ein Verein schon zu viele teure Verträge, erzwingt niemand die volle Rate. Weicht vom Backlog ab (dort stand `restructureTargetPlanned` in der Liste).
 
 ## A-125: KI bittet den Mäzen nur, soweit er bleibt (Spielwirkung)
 
@@ -44,7 +46,7 @@ Der Fingerabdruck des Spiels muss durch diese vier gleich bleiben.
 | A-128 | `squadValues.ts`, `analyse.ts` | `ksWeak` entfällt, neuer Schlüssel, damit niemand alte und neue Werte vergleicht | 30 / 9 / 12 %, Liga 1 rot |
 | A-129 | `money.ts`, `analyse.ts` | `kmSurplus` Liga 3 ab Saison 7, Ziel −0,5 bis 2; Saison 2–6 eigene Zeile. Läufe unter sieben Saisons zeigen dort „–“ | −0,1 % ab 2032, −1,7 % davor |
 
-A-127 bis A-129 lassen sich nach dem Bau an den Rohdaten von S5-L5 nachrechnen; stimmen die Zahlen nicht mit der Spalte rechts überein, ist die Kennzahl falsch gebaut. Mitgezogen: Abdeckungsliste Schicht 5 (A7, A11, K11, E1), `docs/simlab.md`, Tests.
+**Nachgerechnet an den Rohdaten von S5-L5 (27.12.2026), alles stimmt:** Etats +3,0 / −10,1 / −3,4 %, Gehälter −2,5 / −20,8 / −10,8 % (Liga 3 = Mittel der Staffeln), abgehängt 29,5 / 9,1 / 12,5 %, Überschuss Liga 3 −0,12 % ab Saison 7 und −1,66 % davor. Vergleichswerte der neuen Zeilen: Mäzenvereine mit Bau im Sommer 20 / 16 / 11 %; Sparstufe 2 aller Mäzenvereine −1,7 / −2,9 / −3,9 Punkte gegen die übrigen. Mitgezogen: Abdeckungsliste Schicht 5 (A7, A11, K11, E1), `docs/simlab.md`, Tests.
 
 ## Nicht geprüft
 
