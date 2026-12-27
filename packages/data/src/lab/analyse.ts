@@ -1071,8 +1071,8 @@ export function leagueReport(stands: { key: string; runs: Run[] }[]): { md: stri
         const t = T.find((x) => x.key === key)!;
         const on = (lv: number) => !t.only || t.only.includes(lv);
         const vals = LV.map((lv) => ziele.find((r) => r[1] === t.label && r[3] === `Liga ${lv}`)?.[4]);
-        const solls = LV.map((lv) => (on(lv) ? sollText(targetRange(key, lv)) : '–'));
-        md.push(`| ${id} | ${t.label}${t.unit && t.unit !== '%' ? ` (${t.unit})` : ''} | ${solls.every((x) => x === solls[0]) ? solls[0] : solls.join(' / ')} | ${LV.map((lv, i) => (on(lv) && typeof vals[i] === 'number' ? `${zFmt(vals[i] as number, t.unit)} ${zAmpel(vals[i] as number, targetRange(key, lv))}` : '–')).join(' | ')} | |`);
+        const solls = LV.map((lv) => (!on(lv) ? '–' : isFree(t, lv) ? 'ohne Ziel' : sollText(targetRange(key, lv))));
+        md.push(`| ${id} | ${t.label}${t.unit && t.unit !== '%' ? ` (${t.unit})` : ''} | ${solls.every((x) => x === solls[0]) ? solls[0] : solls.join(' / ')} | ${LV.map((lv, i) => (on(lv) && typeof vals[i] === 'number' ? `${zFmt(vals[i] as number, t.unit)} ${isFree(t, lv) ? '' : zAmpel(vals[i] as number, targetRange(key, lv))}` : '–')).join(' | ')} | |`);
       }
       md.push('');
     }
