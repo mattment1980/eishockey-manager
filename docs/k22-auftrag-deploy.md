@@ -8,9 +8,10 @@ Für den Bau-Chat K-22. Ziel: K-22 zügig online bringen, mit sauberem Stand und
 2. **Wirkungsprüfung** für Sammelbau 3 (Tabelle Wert → Stelle → Folge → Kennzahl).
 3. **Ein Bestätigungslauf** auf denselben vier Welten wie S5-L3 (2026–2029 × 12 Saisons), Vergleich mit S5-L3 und Regressionsdatei gegen Schicht 4. Vorher Matthias fragen (Laptop, `laptop-rechnen.md`).
 4. **`pnpm check:full`** grün, danach `--save` als neue Basis.
-5. **Entscheidungsvorlage für Matthias** (unten, mit den Zahlen aus dem Bestätigungslauf aktualisiert): je verschobener Zeile „neue Basis“ oder „zurück“; Vorschlag des Chats mit Ursache, soweit bekannt.
-6. **Rücksprungzweig** `release/vX` auf den Stand von `main` davor, dann Merge `k22-ki` → `main` erst auf Matthias’ „Deploy“. CHANGELOG mit Paket-Kennung, Backlog, `uebergabe.md`.
-7. **Danach (Runde-Chat):** Schicht 5 wieder aufnehmen, Freigabelauf S5 „Bestätigung“ (8 Welten × 11 Saisons) auf `main` mit der vollen Abdeckungsliste; als erste Frage die Verschiebungen unten, die Matthias auf „neue Basis, Ursache klären“ gesetzt hat. K22-Schalter erst nach der Freigabe von Schicht 5 abbauen.
+5. **Review-Chat** prüft K-22 (Fahrplan Testkonzept, Schritt 2); Befunde anpassen.
+6. **Regression:** Die Verschiebungen gegen Schicht 4 (Tabelle unten, mit den Zahlen aus dem Bestätigungslauf aktualisiert) gehen bewusst offen online; Klärung und Justierung erst nach den fehlenden Schicht-5-Themen (Fahrplan Schritt 6, Matthias 27.12.2026).
+7. **Rücksprungzweig** `release/vX` auf den Stand von `main` davor, dann Merge `k22-ki` → `main` erst auf Matthias’ „Deploy“. CHANGELOG mit Paket-Kennung, Backlog, `uebergabe.md`.
+8. **Danach:** Fahrplan im Testkonzept ab Schritt 4 (fehlende Schicht-5-Themen, Regression, Abnahme). K22-Schalter erst nach der Freigabe von Schicht 5 abbauen.
 
 ## Entscheidungsvorlage: Regression gegen Schicht 4 (Stand S5-L3)
 
@@ -56,7 +57,7 @@ Basis `t14-s4-l2`, Welten 2026–2029, erste 11 Saisons: **142 von 385 Zeilen ve
 | Finanzen | Vereine mit Verlust in der Saison (Anteil) | Liga 2 | 42,53 (grün) | 51,95 (gelb) | 9,42 (5,16 bis 13,68) | höchstens 50 | Ampel, Wert |
 | Finanzen | Mäzen steigt aus, pro Welt (je 10 Saisons) | alle Ligen | 0,45 (grün) | 1,59 (gelb) | 1,14 (-1,85 bis 4,12) | höchstens 1 | Ampel |
 
-## Vorschlag zur Entscheidung (Matthias entscheidet)
+## Vorschlag zur späteren Justierung (Fahrplan Schritt 6, Matthias entscheidet)
 
 - **Spiel und Spielstatistik** (Tore, 10+-Tore-Spiele, Torhüterwechsel, Fangquote, Scorer, Schussquote, Überzahl): neue Basis für den Deploy, Ursache als erste Frage im Freigabelauf von Schicht 5 (Kaderbildung, Torhüter).
 - **Playoffs und Ausgeglichenheit** (Hauptrunden-Erster wird Meister, Überraschungen, Schlusslicht, Top 4 gegen Bottom 4): wie oben; breite Intervalle, Bestätigungslauf abwarten.

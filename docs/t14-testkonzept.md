@@ -17,6 +17,26 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 6. Abbruchregel
 7. Einsortieren
 
+## Fahrplan ab 27.12.2026 (Matthias) – gilt für alle T-14-Chats
+
+Stand: Schicht 1, 2, 8 (Teil 1), 3, 4 freigegeben und online, 9 erledigt. Schicht 5 läuft über K-22. Reihenfolge ab jetzt:
+
+1. **K-22 fertig bauen** (Bau-Chat K-22, `docs/k22-auftrag-deploy.md`).
+2. **Review-Chat** prüft K-22 (neutral, liest nur).
+3. **Befunde anpassen**, dann **K-22 deployen** (auf Matthias’ „Deploy“, vorher `release/vX`). Die Verschiebungen gegen Schicht 4 gehen bewusst offen online (Entscheidung Matthias zur Regressionsregel: „verschoben, Klärung in Schritt 6“).
+4. **Schicht 5: fehlende Themen sammeln** – was die Abdeckungsliste Schicht 5 noch nicht abdeckt oder was rot/offen ist.
+5. **Diese Themen bauen.**
+6. **Regression gegen Schicht 4 ansehen und justieren**, wo nötig (`regression.md` des letzten Laufs; Matthias entscheidet je Zeile: neue Basis oder zurück).
+7. **Abnahme Schicht 5 planen:**
+   - alle Prüfungen der Abnahme durchsehen (Zielzeilen der Abdeckungsliste und von `analyse.ts`, Dauerprüfungen): jede behalten, anpassen oder streichen – einige sind nicht mehr sinnvoll (Matthias);
+   - Basen für Schicht 2 und 3 nachziehen (A-89), damit die Regression alle Schichten darunter abdeckt;
+   - Gegenprüfung der Abdeckungsliste durch einen zweiten Chat („Was fehlt?“), Abschnitt „Nicht geprüft“;
+   - Laufumfang und Laufbudget festlegen.
+8. **Abnahmelauf Schicht 5**, Bericht, Freigabe durch Matthias, Basis einfrieren (`docs/t14-daten/basen/`).
+9. **Schicht 6 und 7 neu planen** (nach K-22; vor Schicht 6 vollständige Code-Analyse, siehe dort).
+
+Danach wie geplant: 6 → 7 → 10 → 11 → Abschluss R-1.
+
 ## Abgleich mit dem Stand nach P-27 und P-23 (16.12.2026, 23:50)
 
 **Online:** P-27 (`release/v1.49`) und die P-23-Kachelbilder (`release/v1.50`). Teil A ist vollständig erledigt. Neue Basis: `check:full --save`, Würfeltabelle neu geeicht.
@@ -819,7 +839,7 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 
 ---
 
-## Schicht 5 – Kader und Markt (pausiert seit 23.12.2026)
+## Schicht 5 – Kader und Markt (läuft über K-22; Ablauf siehe „Fahrplan ab 27.12.2026“ oben)
 
 **Pausiert** (Matthias 23.12.2026): Die Logiken von Budget, Kader und Markt werden erst neu gebaut (K-22, `docs/ki-ueberarbeitung-leitfaden.md`). Danach wird die Abdeckungsliste angepasst und hier geprüft.
 
