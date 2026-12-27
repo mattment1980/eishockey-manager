@@ -13,9 +13,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 ## 2 Matthias entscheidet
 
-| Kennung | Frage | Empfehlung |
-|---|---|---|
-| A-121 | Prüfregel Zusatzpersonal rot, obwohl die Summe stimmt | Abweichung am Umsatz messen (über 1 %, höchstens 5 % der Vereine) |
+*(zurzeit nichts)*
 
 ## 3 Mit S5-L5 geprüft
 
@@ -30,7 +28,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 Auswertung: `t14-daten/S5-L5/auswertung.md`.
 
 - B-53: ungültige Moral nach Trainerwechsel ohne Entlassung (Lauf S5-L4 deshalb wertlos), behoben
-- A-121: siehe Abschnitt 2
+- A-121: Prüfregel Zusatzpersonal misst jetzt am Umsatz (Matthias 27.12.), gebaut (`01e98341`, nur Labor)
 - B-54: Kennzahl „Mäzen steigt aus“ übersieht Ausstiege am Saisonwechsel, behoben (`b50e0648`, nur Labor)
 - O-127: Etats in Liga 1 gehen über die Jahre auseinander, Abstand noch im Ziel → Schicht 5
 

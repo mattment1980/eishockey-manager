@@ -34,6 +34,8 @@ Nach dem Ausgleich enden 68 % wieder im Minus. Geprüft: kein Rechenfehler, der 
 
 ## Neu rot
 
+**Nachtrag (27.12.):** Die Regel fürs Zusatzpersonal misst jetzt am Umsatz (A-121, Matthias, `01e98341`): 0,2 / 0,5 / 1,4 %, grün. Damit sind es 14 rote Zeilen statt 16 (S5-L3 weiter 19). Die Dateien hier zeigen noch die alte Regel.
+
 - **Zusatzpersonal weicht über 10 % vom Plan ab:** Liga 2 4,2 → 8,8 %, Liga 3 4,9 → 13,7 % (Ziel ≤ 5). Messung: Der Plan rechnet mit dem üblichen Gehalt der Stelle, die eingestellte Person ist etwas besser oder schlechter. Seit A-116 wird mehr eingestellt. Die Summe stimmt (bezahlt ÷ geplant 1,00–1,01), eine Abweichung macht bei ersetztem Staff rund 8 T€ in Liga 3 aus. Über 1 % vom Umsatz: 0,2 / 0,5 / 1,4 %, wie in S5-L3 (0,2 / 0,6 / 1,4 %).
 - **Etats Liga 1 gehen im Lauf der Jahre auseinander:** ohne Neulinge −1 → +21 % (Ziel ≤ 10), Spielergehälter −12 → +15 %. In allen vier Welten steigend (+11 bis +27 %). Der Abstand selbst bleibt im Ziel (3,1-fach, Ziel ≤ 3,5). Ursache offen.
 - **Ausreißer-Serie Liga 1** 4 → 6 von 44 Saisons (Ziel ≤ 10 %): Zufall möglich.
