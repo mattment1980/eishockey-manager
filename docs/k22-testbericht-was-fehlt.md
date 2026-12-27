@@ -143,7 +143,9 @@ Meine Liste entstand vor dem Lesen von Leitfaden, Wirkungstabelle und Prüfberic
 | Sponsorenboni ganz herausrechnen | +18 % | Erfolg würde sich nicht mehr lohnen | gerechnet | – |
 | so lassen | +21 % | Abstand 3,1-fach, Ziel höchstens 3,5 | – | – |
 
-**Empfehlung: so lassen, Kennzahl anpassen.** Der Abstand ist im Ziel. Trade-off: Der Reichste wächst rund 0,5 Mio. € im Jahr. Hielte das an, wäre 3,5 in etwa zehn Jahren erreicht; der lange Lauf am Ende von T-14 muss das zeigen.
+**Entschieden (Matthias 27.12.2026, A-127): Platz 2–5 gegen 9–13 nach Geld messen,** alle Vereine der Liga. Liga 1: 1,75 → 1,80, also +3 % (Welten 0, +5, 0, +6), Gehälter −2,5 %; Liga 2 und 3 schrumpfen. Der Reichste (+18 %) und der Ärmste (−4 %) laufen allein auseinander; darüber wacht die Grenze von 3,5.
+
+**Ursprüngliche Empfehlung: so lassen, Kennzahl erst ab dem vierten Jahr.** Der Abstand ist im Ziel. Trade-off: Der Reichste wächst rund 0,5 Mio. € im Jahr. Hielte das an, wäre 3,5 in etwa zehn Jahren erreicht; der lange Lauf am Ende von T-14 muss das zeigen.
 
 ### 3. Schwache Kader in Liga 2 (O-129)
 
@@ -158,7 +160,11 @@ Meine Liste entstand vor dem Lesen von Leitfaden, Wirkungstabelle und Prüfberic
 | Freies Geld (8 % des Budgets) ganz ausgeben | bestenfalls 1,30 → 0,9 | teurere Verträge, weniger Polster | Überschlag | M |
 | so lassen | 1,30 | – | – | – |
 
-**Empfehlung: Messung anpassen, Spiel so lassen.** Löst K-22 nicht aus, soweit messbar.
+**Löst K-22 das aus? Nein, soweit messbar.** Schicht-4-Code auf denselben vier Welten, Saison 2–4, gleich gerechnet (Stärke der ersten Spielwoche): 1,33 Vereine, S5-L5 1,42. Ab 0,3 Punkten Abstand 0,50 gegen 0,17.
+
+**Aufteilung der 57 Fälle:** 42 liegen weniger als 0,3 Punkte unter der Marke, davon steigen 29 % ab. 15 liegen weiter darunter, davon steigen 53 % ab; 11 der 15 sind Aufsteiger.
+
+**Empfehlung: Messung anpassen, Spiel so lassen.**
 
 ### 4. Verlust in Liga 3 (O-122)
 
