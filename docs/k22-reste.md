@@ -1,6 +1,6 @@
 # K-22: Restliste bis zur Freigabe
 
-Sammelt alles, was vor der Freigabe von K-22 noch zu tun oder zu entscheiden ist (Matthias 27.12.2026). Drei Quellen: eigene Funde, Lauf S5-L4, unabhängiger Testchat.
+Sammelt alles, was vor der Freigabe von K-22 noch zu tun oder zu entscheiden ist (Matthias 27.12.2026). Drei Quellen: eigene Funde, Lauf S5-L5, unabhängiger Testchat.
 Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfolge. Neuer Fund: erst Backlog-Kennung, dann eine Zeile hier.
 
 **Ablauf:** Liste füllen → Punkte einzeln mit Matthias entscheiden → gemeinsam bauen → ein Lauf → Freigabe.
@@ -11,13 +11,13 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 | Kennung | Was | Quelle |
 |---|---|---|
-| B-52 | Beim Verteilen des Überschusses die neuen Abfindungen mitzählen (`club/surplus.ts build`); danach Test `k22-ebenen` grün | Sammelbau 3, Matthias 27.12. |
+| – | B-52 und B-53 sind gebaut (`c8464ce5`) und werden in S5-L5 gemessen | |
 
 ## 2 Matthias entscheidet
 
 *(zurzeit nichts)*
 
-## 3 Mit S5-L4 prüfen, dann schließen
+## 3 Mit S5-L5 prüfen, dann schließen
 
 | Kennung | Was | Auf die Liste nur, wenn |
 |---|---|---|
@@ -25,9 +25,10 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 | O-124 | Quote der Sponsorenboni | A-117 nicht wirkt |
 | O-125 | gesperrte Vereine, die nur mit Jugendspielern auffüllen | der Absturz durch A-100 bleibt |
 
-## 4 Funde aus dem Lauf S5-L4
+## 4 Funde aus dem Lauf S5-L5
 
-*(offen, Lauf seit 27.12., 10:35)*
+- B-53: ungültige Moral nach Trainerwechsel ohne Entlassung (Lauf S5-L4 deshalb wertlos), behoben
+- *(Auswertung von S5-L5 offen)*
 
 ## 5 Funde des unabhängigen Testchats
 
@@ -37,7 +38,7 @@ Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfo
 
 - Im Browser ansehen: Fenster bei verfallenen Vorverträgen, Knopf „Ohne Abfindung ersetzen“, Meldung „Mäzen gleicht das Minus aus“.
 - Manager-Verein durchspielen, auch mit Mäzen und Konto im Minus.
-- Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle mit den Zahlen aus S5-L4 erneuern (S5-L3: 142 von 385 Zeilen verschoben, 33 mit schlechterer Ampel). Die Verschiebungen gehen bewusst offen online, Klärung nach Schicht 5.
+- Regressionsprüfung gegen die Basis der Schicht 4 (A-89): Tabelle mit den Zahlen aus S5-L5 erneuern (S5-L3: 142 von 385 Zeilen verschoben, 33 mit schlechterer Ampel). Die Verschiebungen gehen bewusst offen online, Klärung nach Schicht 5.
 - Volle Testsuite grün, `simlab eichen`, Fingerabdruck-Basis neu.
 - Auftrag für den Deploy: `k22-auftrag-deploy.md`. Er gilt weiter („Weg B“, Matthias 27.12.). Schalter und A-93 erst nach der Freigabe von Schicht 5.
 
