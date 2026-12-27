@@ -164,7 +164,21 @@ Meine Liste entstand vor dem Lesen von Leitfaden, Wirkungstabelle und Prüfberic
 
 **Aufteilung der 57 Fälle:** 42 liegen weniger als 0,3 Punkte unter der Marke, davon steigen 29 % ab. 15 liegen weiter darunter, davon steigen 53 % ab; 11 der 15 sind Aufsteiger.
 
-**Empfehlung: Messung anpassen, Spiel so lassen.**
+**Ursprüngliche Empfehlung: Messung anpassen (ab 0,3 Punkten Abstand), Spiel so lassen.**
+
+**Entschieden (Matthias 27.12.2026, A-128): ein Maß für total abgehängte Vereine.** Abgehängt ist, wessen Kader im September mindestens 1,0 Stärkepunkte unter dem Schnitt der fünf schwächsten anderen Vereine der Staffel liegt. Ziel: höchstens 25 % der Saisons (gesetzt, kein DEL-Wert). S5-L5 ohne Saison 1, alle Ligen:
+
+| Rückstand | Fälle | am Ende Letzter | Punkte je Spiel | unter 0,7 Punkten |
+|---|---|---|---|---|
+| 0,2–0,4 | 115 | 17 % | 1,17 | 3 % |
+| 0,4–0,6 | 86 | 33 % | 1,07 | 6 % |
+| 0,6–0,8 | 43 | 49 % | 1,01 | 5 % |
+| 0,8–1,0 | 25 | 40 % | 0,95 | 20 % |
+| ab 1,0 | 29 | 59 % | 0,82 | 34 % |
+
+- **Heute:** Liga 1 13 von 44 Saisons (30 %; 14 Vereine, davon 10 Aufsteiger), Liga 2 4 von 44 (9 %), Liga 3 11 von 88 Staffelsaisons (12 %). Liga 1 ist rot; das gehört zu O-126 (Schicht 6).
+- **K-22 nicht als Auslöser erkennbar:** Saison 2–4 in Liga 1 mit Schicht-4-Code 2 von 12, S5-L5 3 von 12 (kleine Fallzahl).
+- **Grenze des Maßes:** Es sieht nur den Kader. Von 16 Vereinen in Liga 1 unter 0,7 Punkten je Spiel waren 7 nach dem Kader abgehängt. Darum bleibt der Wächter „Schlusslicht ab 0,7 Punkten je Spiel“.
 
 ### 4. Verlust in Liga 3 (O-122)
 
