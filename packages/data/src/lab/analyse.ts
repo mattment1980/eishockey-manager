@@ -109,7 +109,7 @@ export const T: Target[] = [
   { key: 'kmActPlan', label: 'Sponsorenaktionen: geplant ÷ gebucht', unit: '×', lo: 0.9, hi: 1.1, group: 'Budget und Geld', note: 'L66' },
   { key: 'kmSeason', label: 'Bezahlte Anträge und Kurz-Trainingslager vom Umsatz', unit: '%', lo: 0, hi: 3, group: 'Budget und Geld', note: 'K33 b, L68' },
   { key: 'kmSeasonPlan', label: 'Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt', unit: '×', lo: 0.8, hi: 1.2, group: 'Budget und Geld', note: 'L68; nur Vereine mit geplanter Rücklage' },
-  { key: 'kmStaff', label: 'Vereine, deren Zusatzpersonal am 1. August über 10 % vom Plan abweicht', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'K54 a, L17, L69' },
+  { key: 'kmStaff', label: 'Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht', unit: '%', lo: 0, hi: 5, group: 'Budget und Geld', note: 'A-121 (bisher K54 a), L17, L69' },
   { key: 'kmStaffSum', label: 'Zusatzpersonal: bezahlt ÷ geplant', unit: '×', lo: 0.95, hi: 1.05, group: 'Budget und Geld', note: 'K54 b, L69' },
   { key: 'kmFines', label: 'Strafen vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'nicht im Finanzplan (L60)' },
   { key: 'kmFees', label: 'Abfindungen und Beraterhonorare vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'nicht im Finanzplan (L60)' },

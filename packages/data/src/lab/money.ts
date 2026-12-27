@@ -195,8 +195,8 @@ export function richAndMiddle(rows: MoneyRow[]): { rich: MoneyRow[]; middle: Mon
   const s = byRevenue(rows);
   return { rich: s.slice(0, 4), middle: s.slice(4, -4), poor: s.slice(-4) };
 }
-/** Zusatzpersonal gilt als getroffen, wenn es höchstens so viel vom Plan abweicht (Forderungen ändern sich bis zum 1. August leicht) */
-const STAFF_OFF = 0.1;
+/** Zusatzpersonal gilt als getroffen, wenn es höchstens um diesen Anteil am Umsatz vom Plan abweicht: Neue verdienen je nach Können etwas mehr oder weniger als das übliche Gehalt im Plan (A-121) */
+const STAFF_OFF = 0.01;
 /** gezählte Saisons (ohne die erste, wie in den anderen Schichten) */
 const counted = (r: Run) => r.data.slice(r.data.length > 1 ? 1 : 0);
 
@@ -249,7 +249,7 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmSurplus: (100 * rows.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rows.reduce((t, r) => t + r.revenue, 0)),
     kmBonus: cost((r) => r.ist.bonus), kmFees: cost((r) => r.ist.fees), kmCamp: cost((r) => r.extra?.camp ?? 0), kmFines: cost((r) => r.extra?.fines ?? 0),
     kmPoPlan: planned((r) => r.exp?.po, (r) => r.src.playoffs), kmActPlan: planned((r) => r.exp?.act, (r) => r.extra?.act),
-    kmStaff: share(staffed, (r) => Math.abs(r.staffExtra![1] - r.staffExtra![0]) > STAFF_OFF * Math.max(1, r.staffExtra![0])), kmStaffSum: pctOf(sumOf(staffed, 1), sumOf(staffed, 0)),
+    kmStaff: share(staffed, (r) => Math.abs(r.staffExtra![1] - r.staffExtra![0]) > STAFF_OFF * r.revenue), kmStaffSum: pctOf(sumOf(staffed, 1), sumOf(staffed, 0)),
     kmSeasonPlan: planned((r) => (r.extra?.season === undefined ? undefined : r.exp?.season || undefined), (r) => r.extra?.season), kmSeason: cost((r) => -(r.extra?.season ?? 0)),
     kmBalance: quantile(rows.map((r) => (100 * r.end) / Math.max(1, r.revenue)), 0.5),
     kmRichSurplus: (100 * rich.reduce((t, r) => t + total(r.ist), 0)) / Math.max(1, rich.reduce((t, r) => t + r.revenue, 0)),

@@ -616,17 +616,20 @@ describe('K-22 Kennzahlen zu Personal und Abstiegsgefahr (A-94)', () => {
 
   it('Zusatzpersonal: 31. Juli laut Plan gegen 1. August bezahlt; ein Plan, der zu wenig vorsieht, fällt auf', () => {
     const w = aiSeason(), planned = planClubs(w, 2, w.season + 1), next = seasonTransition(planned), id = planned.clubs.find((c) => c.matchplan && c.plan!.money.staffExtra > 50_000)!.id;
+    // Umsatz 1 Mio. €: Ab 10.000 € Abweichung gilt das Personal als nicht getroffen (A-121)
     const measure = (before: World) => {
       const c = LAB.moneyCollector();
       c.step(before, next); c.end(next);
-      const rows = c.closed({ ...next, clubs: next.clubs.map((x) => ({ ...x, finances: { ...x.finances, history: [...x.finances.history, { season: next.season, budget: 1, salaryBudget: 1, balance: 1, items: { tickets: 1 }, details: {} }] } })) } as World, next.season);
+      const rows = c.closed({ ...next, clubs: next.clubs.map((x) => ({ ...x, finances: { ...x.finances, history: [...x.finances.history, { season: next.season, budget: 1, salaryBudget: 1, balance: 1, items: { tickets: 1_000_000 }, details: {} }] } })) } as World, next.season);
       return { rows, v: LAB.moneyMeasures([{ data: [{ season: 0, clubs: [], leagues: [], money: [] }, { season: next.season, clubs: [], leagues: [], money: rows }] }] as never, rows[0].lv).v };
     };
     const good = measure(planned);
     expect(good.rows.every((r) => r.staffExtra)).toBe(true);
     expect(good.v.kmStaff).toBe(0);
     expect(good.v.kmStaffSum).toBeCloseTo(1, 2);
-    const wrong = measure({ ...planned, clubs: planned.clubs.map((c) => (c.id === id ? { ...c, plan: { ...c.plan!, money: { ...c.plan!.money, staffExtra: 0 } } } : c)) });
+    const off = (less: number) => measure({ ...planned, clubs: planned.clubs.map((c) => (c.id === id ? { ...c, plan: { ...c.plan!, money: { ...c.plan!.money, staffExtra: c.plan!.money.staffExtra - less } } } : c)) });
+    expect(off(8_000).v.kmStaff).toBe(0);
+    const wrong = off(12_000);
     expect(wrong.v.kmStaff).toBeCloseTo(100 / wrong.rows.length, 5);
     expect(wrong.v.kmStaffSum).toBeGreaterThan(1);
   });
