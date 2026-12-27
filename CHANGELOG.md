@@ -9,6 +9,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - **Mäzen gleicht ein Minus aus** (A-115, L82): einmal am 1. August, höchstens sein Höchstbetrag, kostet Stimmung wie eine Bitte (`payRelief`, `patronRelief`, `patronRoom`; `club.backer.relief`).
   - **Mäzen-Fehler** (B-51): Vorschau, Vorplanung und Sanierungsprüfung rechnen mit dem geplanten Zuschuss und dem Ausgleich statt mit dem Höchstbetrag.
   - **Geldplan folgt dem Endziel auch nach oben** (A-117, L75): zusätzliches Geld nur für Einjahresverträge.
+  - **A-123:** Ziele angepasst (nur Messung): müde Aufgestellte L3 5 → 8 %, Tore der Verteidiger L2/L3 bis 16 → 17,5 %, Überzahl-Gelegenheiten bis 3,3 → 3,5, viele Verletzte L3 12 → 13 %, Torjäger L3 ab 35 → 33, Überzahlquote L3 ab 19 → 18 %, Fangquote L3 ab 90,2 → 90 %, Fitness L2 ab 68 → 67,5, Frische L3 ab 88 → 87,5 %.
   - **A-121:** Prüfregel Zusatzpersonal misst die Abweichung am Umsatz (über 1 %) statt am Plan (über 10 %).
   - **B-54:** Kennzahl „Mäzen steigt aus“ zählt auch Ausstiege am Saisonwechsel (`patronExits`, nur Labor).
   - **B-52:** Bauten aus dem Überschuss brauchen die gerade freigegebenen Abfindungen nicht mehr auf; die Rücklage des neuen Plans bleibt unberührt (`surplus.ts build`).

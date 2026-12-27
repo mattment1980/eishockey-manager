@@ -60,7 +60,7 @@ export const T: Target[] = [
   { key: 'ga6', label: 'Torhüter mit 6+ Gegentoren', unit: '%', lo: 4, hi: 10, group: 'Spiel' },
   { key: 'pulled', label: 'Torhüterwechsel', unit: '%', lo: 6, hi: 12, group: 'Spiel', note: 'DEL 6–10 % (Untergrenze), DEL2 9–11 % (E-B1)' },
   // O-08 (07.12.2026): echte DEL 2020/21–2024/25 Ligaschnitt 90,2–91,0 % je Saison (Torhüter mit mehr als 10 Spielen 90,7 %)
-  { key: 'svPct', label: 'Fangquote der Torhüter (Ligaschnitt)', unit: '%', lo: 90.2, hi: 91, group: 'Spiel' },
+  { key: 'svPct', label: 'Fangquote der Torhüter (Ligaschnitt)', unit: '%', lo: 90.2, hi: 91, group: 'Spiel', byLv: { 3: [90, 91] }, note: 'Liga 3 bisher ab 90,2 (A-123, Matthias 27.12.2026)' },
   // 60–63 → 64–66 (Matthias 07.12.2026): mit K-08 vorerst eingefroren, im Spiel beobachten; schwächere Teams haben die Taktik
   { key: 'p1', label: 'Siegchance bei +1 Stärkepunkt', unit: '%', lo: 64, hi: 66, group: 'Ausgeglichenheit' },
   // 75–80 → 78–84 (Matthias 02.12.2026): geschätzter Wert; maßgeblich ist „Top 4 gegen Bottom 4“, das an der echten DEL geprüft ist
@@ -198,14 +198,14 @@ export const T: Target[] = [
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 12, hi: 30, group: 'Fitness und Verletzungen', note: 'Richtwert, nicht abgestimmt' },
   // Kondition, Frische und Belastung (P-25)
   // Ziel je Liga (Matthias 16.12.2026): Das Grundniveau der Kondition folgt der Ausdauer, tiefere Ligen liegen deshalb niedriger – kein Ausgleich
-  { key: 'loadFit', label: 'P-25 Fitness am Spieltag (Kondition × Frische)', unit: '', lo: 65, hi: 76, group: 'Fitness und Verletzungen', byLv: { 1: [72, 76], 2: [68, 72], 3: [65, 69] } },
-  { key: 'loadFresh', label: 'P-25 Frische am Spieltag (Ø)', unit: '%', lo: 88, hi: 93, group: 'Fitness und Verletzungen', note: 'Richtwert aus den Lagen der Bauanleitung (2 Spiele je Woche 88–92)' },
+  { key: 'loadFit', label: 'P-25 Fitness am Spieltag (Kondition × Frische)', unit: '', lo: 65, hi: 76, group: 'Fitness und Verletzungen', byLv: { 1: [72, 76], 2: [67.5, 72], 3: [65, 69] }, note: 'Liga 2 bisher ab 68 (A-123, Matthias 27.12.2026)' },
+  { key: 'loadFresh', label: 'P-25 Frische am Spieltag (Ø)', unit: '%', lo: 88, hi: 93, group: 'Fitness und Verletzungen', byLv: { 3: [87.5, 93] }, note: 'Richtwert aus den Lagen der Bauanleitung (2 Spiele je Woche 88–92); Liga 3 bisher ab 88 (A-123, Matthias 27.12.2026)' },
   { key: 'loadPeak', label: 'P-25 Zuspitzen: Frische über dem Saisonschnitt', unit: 'Pkt', lo: 2, hi: 4, group: 'Fitness und Verletzungen', note: 'Matthias 16.12.2026 statt 97–99 % absolut; ohne vom Co-Trainer gebremste Wochen (A-120)' },
-  { key: 'loadLow', label: 'P-25 Aufgestellte mit Frische im roten Bereich', unit: '%', lo: 0, hi: 5, group: 'Fitness und Verletzungen', note: 'Richtwert' },
+  { key: 'loadLow', label: 'P-25 Aufgestellte mit Frische im roten Bereich', unit: '%', lo: 0, hi: 5, group: 'Fitness und Verletzungen', byLv: { 3: [0, 8] }, note: 'Richtwert; Liga 3 bisher höchstens 5 (A-123, Matthias 27.12.2026)' },
   // je Liga wie die Fitness am Spieltag (T-14 E3.11, Matthias 19.12.2026)
   { key: 'loadCondMar', label: 'P-25 Kondition im März', unit: '', lo: 70, hi: 79, group: 'Fitness und Verletzungen', byLv: { 1: [75, 79], 2: [72, 76], 3: [70, 74] } },
   { key: 'loadInjNow', label: 'P-25 Verletzte je Team gleichzeitig', unit: '', lo: 1, hi: 2, group: 'Fitness und Verletzungen' },
-  { key: 'loadFour', label: 'P-25 Spieltage mit vier und mehr Verletzten', unit: '%', lo: 0, hi: 12, group: 'Fitness und Verletzungen', note: '„selten“ – Richtwert; 10 → 12 mit spürbarer Belastung (E3.32), Folge für den Spieler: Spiele mit Platzhaltern bleiben selten' },
+  { key: 'loadFour', label: 'P-25 Spieltage mit vier und mehr Verletzten', unit: '%', lo: 0, hi: 12, group: 'Fitness und Verletzungen', byLv: { 3: [0, 13] }, note: '„selten“ – Richtwert; Liga 3 bisher höchstens 12 (A-123, Matthias 27.12.2026); 10 → 12 mit spürbarer Belastung (E3.32), Folge für den Spieler: Spiele mit Platzhaltern bleiben selten' },
   // kein Mindestwert (Matthias 16.12.2026): P-25 ist keine Geldsenke, Ausgaben folgen aus Entscheidungen mit Nutzen
   { key: 'loadMoney', label: 'P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein', unit: 'T€', lo: 0, hi: 350, group: 'Fitness und Verletzungen', note: 'nur Obergrenze' },
   // Ziele je Liga (W-14, Entscheidung Matthias 02.12.2026): ≈ 82 / 78 / 72 %
@@ -217,16 +217,16 @@ export const T: Target[] = [
   { key: 'stBlocks', label: 'Geblockte Schüsse je Team und Spiel', unit: '', lo: 9, hi: 10.5, group: 'Spielstatistik', note: 'DEL, auch Liga 2/3 (E-B4)' },
   { key: 'stShPct', label: 'Schussquote', unit: '%', lo: 9, hi: 10.5, group: 'Spielstatistik', byLv: { 1: [9.5, 10.5] } },
   { key: 'stMinors', label: 'Kleine Strafen je Team und Spiel', unit: '', lo: 3.6, hi: 4.0, group: 'Spielstatistik', byLv: { 1: [3.4, 4.0] } },
-  { key: 'stPpOpp', label: 'Überzahl-Gelegenheiten je Team und Spiel', unit: '', lo: 3.1, hi: 3.3, group: 'Spielstatistik', byLv: { 1: [2.8, 3.3] } },
-  { key: 'stPpPct', label: 'Überzahlquote (Liga)', unit: '%', lo: 19, hi: 22, group: 'Spielstatistik', byLv: { 1: [18, 22] } },
+  { key: 'stPpOpp', label: 'Überzahl-Gelegenheiten je Team und Spiel', unit: '', lo: 3.1, hi: 3.5, group: 'Spielstatistik', byLv: { 1: [2.8, 3.5] }, note: 'bisher bis 3,3 (A-123, Matthias 27.12.2026)' },
+  { key: 'stPpPct', label: 'Überzahlquote (Liga)', unit: '%', lo: 19, hi: 22, group: 'Spielstatistik', byLv: { 1: [18, 22], 3: [18, 22] }, note: 'Liga 3 bisher ab 19 (A-123, Matthias 27.12.2026)' },
   { key: 'stPpShare', label: 'Anteil Überzahltore an allen Toren', unit: '%', lo: 20, hi: 23, group: 'Spielstatistik', note: 'DEL 20,4–21,5 %, DEL2 20,6–23,1 % (E-B4)' },
   { key: 'stApg', label: 'Vorlagen je Tor', unit: '', lo: 1.65, hi: 1.75, group: 'Spielstatistik', byLv: { 1: [1.65, 1.8] } },
-  { key: 'stDShare', label: 'Anteil der Tore von Verteidigern', unit: '%', lo: 14, hi: 16, group: 'Spielstatistik', byLv: { 1: [15, 19] } },
+  { key: 'stDShare', label: 'Anteil der Tore von Verteidigern', unit: '%', lo: 14, hi: 17.5, group: 'Spielstatistik', byLv: { 1: [15, 19] }, note: 'Liga 2 und 3 bisher bis 16 (A-123, Matthias 27.12.2026)' },
   { key: 'stTop', label: 'Topscorer, Punkte (52 Spiele)', unit: '', lo: 65, hi: 80, group: 'Spielstatistik', byLv: { 1: [55, 75] } },
   { key: 'stTop10', label: 'Ø Punkte der Top 10 (52 Spiele)', unit: '', lo: 57, hi: 64, group: 'Spielstatistik', byLv: { 1: [47, 57] } },
   { key: 'stP50', label: 'Spieler mit 50+ Punkten (14 Teams)', unit: '', lo: 8, hi: 19, group: 'Spielstatistik', byLv: { 1: [3, 10] } },
   { key: 'stP40', label: 'Spieler mit 40+ Punkten (14 Teams)', unit: '', lo: 28, hi: 33, group: 'Spielstatistik', byLv: { 1: [20, 30] } },
-  { key: 'stTopG', label: 'Torjäger, Tore (52 Spiele)', unit: '', lo: 35, hi: 38, group: 'Spielstatistik', byLv: { 1: [27, 37] } },
+  { key: 'stTopG', label: 'Torjäger, Tore (52 Spiele)', unit: '', lo: 35, hi: 38, group: 'Spielstatistik', byLv: { 1: [27, 37], 3: [33, 38] }, note: 'Liga 3 bisher ab 35 (A-123, Matthias 27.12.2026)' },
   { key: 'stG20', label: 'Spieler mit 20+ Toren (14 Teams)', unit: '', lo: 18, hi: 22, group: 'Spielstatistik', byLv: { 1: [12, 19] } },
   { key: 'stBestD', label: 'Bester Verteidiger, Punkte (52 Spiele)', unit: '', lo: 44, hi: 56, group: 'Spielstatistik', byLv: { 1: [45, 50] } },
   { key: 'stSo', label: 'Spiele mit Penaltyschießen', unit: '%', lo: 7, hi: 10, group: 'Spielstatistik', byLv: { 1: [6, 11] } },
