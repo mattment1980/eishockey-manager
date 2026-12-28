@@ -38,7 +38,7 @@ Sparstufe 2+ 6,8 / 7,7 / **11,1 %** (≤ 10); Sparstufe 1+ 39,2 / 39,4 / 40,7 (�
 - Liga 3: 17,0 und 7,4 %, innerhalb der beiden früheren Läufe.
 Etwa zwei von sechs Werten liegen auch durch Zufall über beiden Läufen; hier sind es vier.
 
-**Nachgeprüft:** Lange Phasen gehören Spitzenvereinen (Platz im Schnitt 3,3–4,0, Vertrauen 86–89, Fans 71–72). In S5-L5 und S5-L6 ist das Muster gleich; es ist kein neuer Mechanismus.
+**Nachgeprüft:** Lange Phasen gehören Spitzenvereinen (Platz im Schnitt 3,3–4,0, Vertrauen 86–89, Fans 71–72). In S5-L5 und S5-L6 ist das Muster gleich; es ist kein neuer Mechanismus. Entschieden (Matthias 28.12.2026): so lassen.
 
 ## Tore und Schüsse (A-137)
 

@@ -489,3 +489,19 @@ Liegt eine Liga in S5-L7 über beiden Läufen, wird sie Matthias einzeln vorgele
 **Extremwerte (Matthias 28.12.2026):** Der Lauf legt mit `--detail` je Saison und Liga zu jedem Zahlenwert von Verein, Spieler und Staff Durchschnitt, Quartile, kleinsten und größten Wert mit Kennung ab (`lab/extremes.ts`, Feld `extrem`, Stand nach dem letzten Spiel und nach der Sommerpause), dazu die Einzelwerte je Spiel, Woche und Spieler. Gelesen wird: Läuft ein größter oder kleinster Wert über die Saisons davon, auch wenn der Durchschnitt steht? Ohne Ziele; S5-L5 und S5-L6 haben das Feld nicht, dort lassen sich nur die Rohdaten vergleichen. Ziele für Extremwerte folgen nach Schicht 5 (A-139, A-140).
 
 **Beim Lesen beachten:** Anträge vom Umsatz nicht mit S5-L6 vergleichen, die Zählung ist neu (O-108). Aufträge erfüllt: rund 50 % zeigen nur, dass der Auftrag leichter ist (S5-L6 hätte ihn in 46 bis 51 % der Fälle erfüllt); eine Wirkung auf das Vertrauen zeigt erst A42.
+
+## A-142 Trainerkarussell: Wirkungstabelle (28.12.2026, nach S5-L7)
+
+| Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| `COACH_CHANGE.SALARY` 1 / 1 / 1,1 / 1,2 / 1,3 (vorher 1 / 1,2 / 1,6 / 2,3 / 4) | `staff.ts hireStaff` (KI und Manager) | neuer Trainer kostet nach Entlassungen kaum mehr | Personal vom Umsatz; höchstes Trainergehalt (Extremwerte) |
+| dasselbe | `staff.ts severance` (rechnet vom Gehalt) | nächste Abfindung kleiner | Abfindung und Mehrgehalt je Wechsel |
+| dasselbe | `coachChange.ts coachCandidates` | mehr Trainer bezahlbar, KI könnte öfter wechseln | Wechsel je Weg, Anteil dritter und späterer Wechsel |
+| `COACH_CHANGE.CREDIT_CHANGES` 2 (neu) | `coachChange.ts coachCandidates` (Krise, Ziel, Sommer) | ab dem dritten Wechsel in drei Jahren nur mit eigenem Geld | dieselben, dazu O-117, Sparstufen, Konto im Minus Liga 3 |
+
+**Überschlag aus S5-L7:** 114 der 292 Sommerwechsel in den Saisons 2–12 waren der dritte oder ein späterer in drei Jahren; grob 99 davon hatten nicht genug eigenes Geld und entfielen.
+**Nicht betroffen:** Moral (`BOOST`), Vertrauen (`TRUST`), Absagen (`REFUSE_ABOVE`).
+**Nicht geprüft:** der Manager-Verein im Lauf (nur Test); ob Vereine mit Geld weiter zu oft wechseln, zeigt erst der Lauf.
+
+**Laufumfang (Vorschlag):** 4 Welten × 8 Saisons statt 12. In S5-L7 war das Karussell nach 8 Saisons schon klar zu sehen (Sommerwechsel 148 gegen 47 und 42), die Krisen-Quote lag bei 56 % (12 Saisons: 56 %). Vergleich: S5-L5, S5-L6 und S5-L7 auf 8 Saisons gekürzt: 77 / 61 / 56 %.
+**Lesart vorab, auf 8 Saisons:** Sommerwechsel und Vereine mit drei und mehr Wechseln deutlich unter S5-L7 = Karussell gebremst. Krisen-Quote grob ±9: ab 70 % Ziel erreicht; 61–69 % etwa wie ohne die Änderungen, Matthias entscheidet; unter 61 % Ursache nicht behoben. Langsame Entwicklungen (Konten Liga 2) lassen sich mit 8 Saisons nur bis dahin vergleichen.
