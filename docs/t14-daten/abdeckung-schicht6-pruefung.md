@@ -231,6 +231,7 @@ Das spricht in Liga 3 klar für den Umbau aus E2, in Liga 1 und 2 nur zum Teil. 
 
 - **Entschieden (Matthias 28.12.2026), eigene Festlegung:** Dauermeister = in 10 Saisons mindestens 3 × Meister und 3 × im Halbfinale; dazu eine Referenzrechnung mit einem gedachten Verein, der 10 × Meister war. Eingetragen in `abdeckung-schicht6.md` (A31, E6).
 - **Nachgezählt in S5-L8:** 3 Vereine erfüllen das mit drei *weiteren* Halbfinals (Bausumme 2,55 / 3,55 / 4,05 Mio. €), 6 Vereine, wenn Titel als Halbfinale mitzählen. Referenz, überschlägig aus den Formeln (günstigster Bauweg, 65–85 % Siege): 8–16 Mio. € nach 10 Saisons, je nachdem ob der Verein den freien Rückstand von 10 Punkten ausnutzt.
+- **Entschieden (Matthias 28.12.2026), 5b:** 8–16 Mio. € gelten für die Referenz, für den Dauermeister im Lauf 4–8 Mio. €.
 
 ### Entscheidung 6 – Neue Preisgrenze und KI-Playoffs (E7)
 - **Situation:** Höhere Preise sollen sich bei großem Andrang lohnen (`STEEP` 15 → 4).
