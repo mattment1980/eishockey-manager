@@ -214,6 +214,7 @@ Das spricht in Liga 3 klar für den Umbau aus E2, in Liga 1 und 2 nur zum Teil. 
 - **Complication:** Sechs Schuldner aus Liga 3 verschwanden in die Regionalliga. Ohne sie 73 %, mit ihnen 52 %. In Liga 1 gibt es nur drei Fälle.
 - **Solution:** (a) weglassen · (b) als „nicht geschafft“ zählen · (c) getrennt zeigen.
 - **Recommendation: (b),** eine Quote über alle Ligen, die Zahl der Abgänger daneben. Heute 57 %, also knapp unter dem Ziel. Trade-off: Auch ein rein sportlicher Abstieg zählt dann als Misserfolg.
+- **Entschieden (Matthias 28.12.2026): (b).** Eingetragen in `abdeckung-schicht6.md` (A17, E4).
 
 ### Entscheidung 4 – Absteiger bauen für die alte Liga (B-60)
 - **Situation:** Im Mai erfüllt die KI die Auflagen ihrer bisherigen Liga auf Kredit.
