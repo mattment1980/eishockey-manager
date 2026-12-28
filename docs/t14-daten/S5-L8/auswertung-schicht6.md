@@ -152,6 +152,7 @@ Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert is
 | # | Frage | Empfehlung |
 |---|---|---|
 | S1 | **E2 – Sparstufe 1 umbauen?** Bedingung erfüllt, Wirkung klein, Risiko erhöht | schmal bauen: planmäßiger Aufbau gilt nicht als Stufe 1, Ausgaben über den Plan hinaus bleiben gesperrt |
+|  | **Entschieden (Matthias 28.12.2026): nein, Stufe 1 bleibt wie heute.** Wer ein kleines Polster hat, soll erst sparen und dann angreifen; eine kleine Fehlkalkulation reicht sonst für den Absturz. Weiter beobachten (A12, A16). Beispiel Herne 2031: Mit vollem Spielerbudget und denselben Einnahmen rund −170 statt +122 T€ | – |
 | S2 | **O-139 – erwarteten Kontostand bereinigen?** | ja, zusammen mit S1; die Finanznote wird dadurch etwas besser |
 | S3 | **Medizin** ist mit festen 30,6 T€ geplant und passt nicht (Ist ÷ Plan 0,62 / 1,10 / 1,37); die Pauschale (0,8 %) reicht (berichtigt, Abschnitt 6) | Medizin realistisch planen, Pauschale bei 0,8 % lassen |
 | S4 | **Tribünen:** Regel aus E3 auch für „Win now“? | ja |
