@@ -1,6 +1,8 @@
 # T-14 Schicht 6, Schritt 1 – Code-Analyse der Wirtschaft
 
-Stand 28.12.2026, Code `main` (`6ca47acc`). **Nur gelesen, nichts gerechnet:** keine Simulation, kein Test, kein Code geändert. Messwerte stammen aus dem Abschlusslauf der Schicht 5 (`S5-L8/ziele.csv`), Überschläge sind als solche gekennzeichnet.
+> **Berichtigt am 28.12.2026, abends:** Die erste Fassung nannte alte Ziele. Seit A-140 gelten Verlust 40–57 %, Auslastung 86–95 / 78–90 / 70–83 %, Einnahmen Top 4 gegen Bottom 4 höchstens 2,5 und Absteiger in Stufe 2+ höchstens 25 %. **Verluste und Auslastung sind damit in allen Ligen grün.** Dazu Zahlen aus dem Entscheidungsprotokoll von S5-L8 (4.5) und O-48 berichtigt.
+
+Stand 28.12.2026, Code `main` (`6ca47acc`). **Nur gelesen, nichts gerechnet:** keine Simulation, kein Test, kein Code geändert. Messwerte stammen aus dem Abschlusslauf der Schicht 5 (`S5-L8/ziele.csv`, Ziele aus `basen/schicht5.csv`), Überschläge sind als solche gekennzeichnet.
 
 - **Je Stellschraube:** `wirtschaft-stellschrauben.csv` (821 Zeilen: Datei, Objekt, Schlüssel, Status, Lesestellen, Hinweis). Lesestellen über den TypeScript-Compiler gesucht, ohne `config/`, Labor und Tests. „neu“ und „Wert geändert“ aus dem Vergleich mit `release/v1.58` (Stand vor K-22), enthält also auch Schicht 5.
 - **Grenze des Verzeichnisses:** Es zeigt, *ob* ein Wert gelesen wird. Ob die Lesestelle im Spiel erreicht wird, ist von Hand geprüft – für die KI-Entscheidungen, nicht für jede der 675 Zeilen mit „wirkt“.
@@ -9,8 +11,8 @@ Stand 28.12.2026, Code `main` (`6ca47acc`). **Nur gelesen, nichts gerechnet:** k
 
 1. **Rund die Hälfte der Vereine macht Verlust, weil der Plan das so vorsieht.** Er zielt auf Ergebnis 0. Wer über der Obergrenze liegt, gibt geplant ein Drittel davon aus. Das ist Bauart, kein Fehler. Ob es so bleiben soll, ist eine Frage der Designziele (Schritt 3).
 2. **Sparstufe 1 ist in Liga 3 weitgehend das normale Aufbaujahr.** Wer die Saison spürbar unter seiner Untergrenze beginnt, landet in Stufe 1 und bleibt meist die ganze Saison darin.
-3. **Vereine mit Ziel Klassenerhalt bauen aus dem Überschuss nie eine Tribüne**, auch bei 96–99 % Auslastung. Das trifft vor allem Aufsteiger in Liga 1 (O-123, O-126).
-4. **Volle Hallen lösen kaum höhere Preise aus.** Zwischen 70 und 100 % erwarteter Nachfrage ändert die KI den Preis nicht (L2 86 %, L3 80 %).
+3. **Vereine mit Ziel Klassenerhalt oder in einer Sparstufe bauen aus dem Überschuss nie eine Tribüne**, auch bei 96–99 % Auslastung. Das trifft im Mai rund 54 % aller Vereine, am stärksten Aufsteiger in Liga 1 (O-123, O-126).
+4. **Volle Hallen lösen kaum höhere Preise aus.** Zwischen 70 und 100 % erwarteter Nachfrage ändert die KI den Preis nicht. Mit den neuen Zielen ist die Auslastung trotzdem im Band.
 5. **Eine Stelle ändert das Konto ohne Buchung:** das Startpolster der Neulinge. Die Dauerprüfung kann es nicht sehen.
 6. **59 von 821 Stellschrauben bewirken nichts** (12 davon sind reine Beschreibung). Darunter `CALC.PLAYOFF_REACH`, das Frage 10 im Testkonzept noch einstellen wollte: Die Frage entfällt.
 
@@ -152,7 +154,7 @@ Alt, aber jetzt tragend: `LEAD.BUILD_RATE` und `DEBT.CARRY_SHARE` (je 34 %), `LE
 ### 4.1 Verluste: 55 / 54 / 55 % der Vereine
 - *Code:* Alle erwarteten Einnahmen werden verplant. Überschuss plant nur, wer unter der Untergrenze liegt oder Schulden hat. Dazu streuen Tabelle, Playoffs und Zuschauer um den Plan: Die eine Hälfte landet darüber, die andere darunter.
 - *Code:* Wer über der Obergrenze liegt, plant sogar einen Verlust.
-- *Folge:* „Höchstens 50 % Verlust“ und „Überschuss über 0“ gehen nur, wenn der Plan absichtlich etwas übrig lässt. Das widerspräche L61 (kein Sparziel).
+- *Folge:* Mit dem neuen Ziel (40–57 %) ist das in Ordnung. Deutlich weniger Verluste gingen nur, wenn der Plan absichtlich etwas übrig lässt. Das widerspräche L61 (kein Sparziel).
 
 ### 4.2 Liga 3 startet im Minus (O-122, O-67)
 - *Code:* Stufe 1 gilt, sobald das erwartete Konto unter der Untergrenze endet, beim Einstieg **ohne Toleranz**. Aufgebaut werden aber nur 34 % der Lücke. Wer deutlich darunter beginnt, kann sie in einer Saison nicht schließen.
@@ -166,31 +168,32 @@ Alt, aber jetzt tragend: `LEAD.BUILD_RATE` und `DEBT.CARRY_SHARE` (je 34 %), `LE
 ### 4.3 Überschuss Liga 3 (−0,1 %)
 - *Code:* Folge von 4.1. Ab Saison 7 ist die Zeile grün (−0,06 %). Zinsen und Abfindungen drücken leicht, nicht genutztes Spielerbudget (rund 5 %) hebt leicht.
 
-### 4.4 Auslastung zu hoch (L2 86 %, L3 80 %)
+### 4.4 Auslastung (L2 87 %, L3 80 %; mit den neuen Zielen grün)
 - *Code:* Die KI erhöht erst ab 100 % erwarteter Nachfrage und senkt erst unter 70 %. Dazwischen passiert nichts. Eine zu 86 % gefüllte Halle ist für sie in Ordnung.
 - *Code:* Der Preis ist am üblichen Preis gedeckelt: fanfreundlich × 1,0, ausgewogen × 1,1, gewinnorientiert × 1,18. Fanfreundlich sind vor allem Ausbildungsvereine und viele Konzernvereine.
 - *Code:* Die Startwelt füllt 76 / 72 / 66 %, danach steigt die Nachfrage. Hallen in Liga 2 und 3 wachsen kaum mit.
-- *Offen:* Das Ziel 74–82 / 68–76 hat keinen Vergleichswert. Zuerst entscheiden, ob es gelten soll.
+- Kein Handlungsbedarf aus der Auslastung selbst. Ob die KI Preise zu träge anpasst, bleibt eine Zeile der Abdeckungsliste (A37).
 
 ### 4.5 Aufsteiger in Liga 1 (O-123, O-126)
 - *Code:* Mit Saisonziel Klassenerhalt gilt die Lage „survive“ (`surplus.ts:36`): Halle 0, Nachwuchs 0. Auch der Rest nach dem Kader geht nicht an die Halle (`surplus.ts:122`).
 - *Code:* Was der Kader nicht braucht, geht stattdessen in **Reisen und Ausrüstung, dann in Prestigebauten** (`surplus.ts:129–137`). Die ausverkaufte Tribüne steht in dieser Reihenfolge gar nicht.
 - *Code:* Lizenzauflagen baut er trotzdem, auf Kredit. Eine Betreiberhalle wächst von selbst.
 - *Code:* Sponsoren und Medien steigen in zwei Stufen (35 / 70 %).
+- *Gemessen* (S5-L8, Entscheidungsprotokoll): Im Mai sind 29 von 53 Vereinen je Welt in dieser Lage (Ziel Klassenerhalt oder Stufe 1+). Kein einziger ihrer Bauten steht im Protokoll. Je Welt und Saison entstehen 1,3 Tribünenblöcke, aber 9,1 Raumausbauten.
 - *Folge:* Ein Kreislauf. Kleine Halle → wenig Einnahmen → Ziel Klassenerhalt → kein Ausbau. Das ist der wahrscheinlichste Haupthebel. Die Größe ist nicht gemessen.
 
 ### 4.6 Absteiger in Liga 3 (O-131)
 - *Code:* Einnahmen fallen sofort, Kosten später. Kreditraten und Hallengröße bleiben, Räume kosten stillgelegt weiter, Personal mit laufendem Vertrag behält sein Gehalt (L81 ersetzt nur auslaufende Kernrollen). Nach oben wird der Sprung gestreckt, nach unten nicht.
 - *Code:* Dazu bleibt die Stufe-1-Regel aus 4.2.
 
-### 4.7 Top 4 gegen Bottom 4 in Liga 1 (2,58 zu 1, Ziel höchstens 2,3)
+### 4.7 Top 4 gegen Bottom 4 in Liga 1 (2,58 zu 1, Ziel höchstens 2,5)
 - *Code und S5-L8:* Den Abstand tragen Zuschauer, Catering und Playoffs, nicht mehr die Sponsoren (`SPREAD` 0,5). Hallengröße × Preis × Playoff-Spiele verstärken sich gegenseitig. Die Aufsteiger aus 4.5 ziehen das untere Ende herunter.
 
 ### 4.8 Einsortierte Punkte
 
 | Punkt | Befund |
 |---|---|
-| **O-48** Flattern 1↔2 | Der Abstand ist fest (2 % vom Umsatz). Der schlechte Fall (`seasonRisk` × Restsaison) schrumpft dagegen monatlich, und die Hochrechnung springt mit jedem Heimspiel. Seit K-22 nicht mehr gezählt: Kennzahl fehlt |
+| **O-48** Flattern 1↔2 | Der Abstand ist fest (2 % vom Umsatz). Der schlechte Fall (`seasonRisk` × Restsaison) schrumpft dagegen monatlich, und die Hochrechnung springt mit jedem Heimspiel. Die Wechsel stehen in den Rohdaten von S5-L8, eine Zielzeile fehlt |
 | **O-32** Neulinge | Einmaliges Startpolster genau auf der Untergrenze, danach keine Hilfe. Schon ein kleiner Verlust führt in Stufe 1 |
 | **O-63, T-15** P-23 | `P23.ON` schaltet Bau, Unterhalt, Verfall und Vertrauensabzug ab. Halle und Nachwuchs hängen an `K22`, nicht daran. Ohne P-23 bleibt der Prestige-Topf auf dem Konto. Der Vergleich ist sauber |
 | **O-34** K-18 | Aus dem Code nicht zu klären, nur über Läufe |
