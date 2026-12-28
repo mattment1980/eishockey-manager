@@ -71,8 +71,8 @@ Gesetzt wird er in `flow/economy.ts:91` und mitgezogen in `club/clubPlan.ts:242`
 |---|---|---|
 | `surplus.ts:86–88` Aufteilung | lohnende Tribüne vor der Aufteilung, bei Klassenerhalt und „Win now“; der Rest wird wie bisher verteilt | A20, A21, A4 |
 | `surplus.ts:86` Klassenerhalt | Reserve bis zur Untergrenze bleibt zuerst | A12, A15 |
-| `venueAi.ts:30–39` Kreditgrenze der KI | **steht heute auf 4 % ohne Akademie, nicht auf 8 %** (Frage W2) | A25, A71 |
-| `venueAi.ts:185` Rückzahlung | **rechnet mit voll verkauftem Neubau** (Frage W1) | A21, Ertrag je Tribüne (neu) |
+| `venueAi.ts:30–39` Kreditgrenze der KI | **steht heute auf 4 % ohne Akademie, nicht auf 8 %** (W2) | A25, A71 |
+| `venueAi.ts:185` Rückzahlung | **rechnet mit voll verkauftem Neubau** (W1) | A21, Ertrag je Tribüne (neu) |
 | mehr Plätze | Auslastung sinkt, Tickets und Catering steigen, Unterhalt steigt | A35, A41, A53 |
 | mehr Rate im Etat | im Folgejahr weniger Spielerbudget; nach einem Abstieg bleibt die Rate | A17, A60, A71 |
 | Spitzenteams nehmen mehr ein | Schere kann aufgehen | A42, A43, Top 4 gegen Bottom 4 |
@@ -93,7 +93,7 @@ Gesetzt wird er in `flow/economy.ts:91` und mitgezogen in `club/clubPlan.ts:242`
 | Stelle | Folge | Kennzahl |
 |---|---|---|
 | Endgültiges Ziel: höchstens das, was `strengthForGoal` zur echten Stärke hergibt | niedrigeres Ziel für sparende Vereine | Ziel erreicht je Stufe (neu), `ksGoalDown` (Ziel höchstens 30 %) |
-| `goalRank.ts:48–52` Vertrauen | **ein gesenktes Ziel kostet heute 3 Vertrauen je Stufe** (Frage W3) | `lgTrust`, `zCoach` |
+| `goalRank.ts:48–52` Vertrauen | **ein gesenktes Ziel kostet heute 3 Vertrauen je Stufe** (W3) | `lgTrust`, `zCoach` |
 | `club/clubPlan.ts:259` Geldplan der KI | weniger Playoff-Geld und Boni eingeplant, Spielerbudget sinkt | A4, A9, A73 |
 | `finance/forecast.ts`, `marketing` Sponsorenfaktor | am niedrigeren Ziel gemessen: Erfolg zahlt sich eher aus | A44 |
 | `lead/trust.ts`, `board/board.ts` Bewertung | weniger verfehlte Ziele, weniger Trainerwechsel | Ziel erreicht, `zCoach` |
@@ -149,13 +149,13 @@ Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in je
 | E3 + S7 | mehr Plätze senken die Auslastung; deshalb entscheidet erst der Lauf über die Fanbasis |
 | S4 + E7 | beide helfen den Starken: Schere (A42), Top 4 gegen Bottom 4 (heute 80 %, Grenze) |
 
-## 5 Offene Fragen
+## 5 Entscheidungen (Matthias 28.12.2026)
 
-| # | Frage | Empfehlung |
+| # | Frage | Entschieden |
 |---|---|---|
-| W1 | Rückzahlung einer Tribüne mit den wirklich abgewiesenen Fans rechnen? | ja |
-| W2 | Kreditgrenze der KI für freiwillige Bauten: heute 4 % ohne Akademie, E3 sagt 8 % mit Akademie | 4 % lassen, zusätzlich 8 % mit Akademie |
-| W3 | Kostet ein wegen der Sparstufe gesenktes Ziel Vertrauen? | nein, bei der KI und beim Manager gleich |
+| W1 | Rückzahlung einer Tribüne | mit den wirklich abgewiesenen Fans rechnen, nicht mit voll verkauftem Neubau (gilt auch für E3 und S4) |
+| W2 | Kreditgrenze der KI für freiwillige Bauten | Halle bleibt bei 4 % vom Umsatz, dazu neu höchstens 8 % für Halle und Akademie zusammen; Manager 8 %, künftig ebenfalls mit Akademie (genauer als E3) |
+| W3 | Ziel sinkt wegen der Sparstufe | kein Abzug beim Vertrauen, KI und Manager gleich |
 
 **Von mir festgelegt, wenn du nichts anderes sagst:**
 - Abstiegs-Check aus E3 in Liga 3: Darunter gibt es keine gespielte Liga, dort gelten 2 % vom eigenen Umsatz (rund 50 T€ im Jahr, reicht für einen Block).
