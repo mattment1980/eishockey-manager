@@ -1,12 +1,12 @@
 # T-14 Schicht 6 – Abdeckungsliste „Wirtschaft“ (Fassung 2, 28.12.2026, nach der Gegenprüfung)
 
-Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.csv`) und den Finanzseiten der Oberfläche gelesen. **Noch nichts gerechnet.** Die Ziele hat Matthias am 28.12.2026 entschieden (Abschnitt E). Die Gegenprüfung (`abdeckung-schicht6-pruefung.md`) ist eingearbeitet: neue Zeilen A69–A77 und B29–B33, Korrekturen am Messweg, Abschnitt H. Ziele mit **N** muss Matthias noch bestätigen.
+Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.csv`) und den Finanzseiten der Oberfläche gelesen. **Noch nichts gerechnet.** Die Ziele hat Matthias am 28.12.2026 entschieden (Abschnitt E). Die Gegenprüfung (`abdeckung-schicht6-pruefung.md`) ist eingearbeitet: neue Zeilen A69–A77 und B29–B33, Korrekturen am Messweg, Abschnitt H.
 
 **Aufbau:** A Mechanismen · B Zahlen, die der Spieler sieht · **C Regression** · D nicht in dieser Schicht · E Entscheidungen · F fehlende Messfühler · G Vollständigkeit · H Zusammen lesen
 
 **Lesart**
 - **Heute:** Lauf S5-L8 (4 Welten × 12 Saisons, Liga 1 / 2 / 3), aus der eingefrorenen Basis `basen/schicht5.csv`; „–“ = nicht ausgewertet.
-- **Ziel:** **E** = entschieden (A-140 oder Abschnitt E) · **V** = Vorschlag von Claude, von Matthias als **Startwert** übernommen (E8), nach den Rohdaten anpassbar · **N** = neuer Vorschlag aus der Gegenprüfung, noch nicht bestätigt · **genau** = Regel, muss immer stimmen · **o. Z.** = ohne Ziel, nur beobachten (E10).
+- **Ziel:** **E** = entschieden (A-140 oder Abschnitt E) · **V** = Vorschlag von Claude, von Matthias als **Startwert** übernommen (E8), nach den Rohdaten anpassbar · **genau** = Regel, muss immer stimmen · **o. Z.** = ohne Ziel, nur beobachten (E10).
 - **Messung:** **B** = steht im Bericht · **R** = aus den Rohdaten von S5-L8 ableitbar, kein neuer Lauf · **F** = neuer Messfühler nötig · **T** = Test am Code · **S** = Standbild oder `simlab strategie`.
 - **W** = steht auch in der Standard-Überwachung und damit in der Regression (Teil C).
 - **Vereine ohne Abschlussbilanz** (94 Vereinssaisons in Liga 3: Regionalliga, Insolvenz) in jeder Geldzeile getrennt ausweisen, nie still weglassen. Ihr Stand stammt vom letzten Spieltag.
@@ -31,8 +31,8 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A7 | Aufbau unter der Untergrenze | `BUILD_RATE` | erreichter ÷ geplanter Aufbau (Median); Saisons in Folge darunter (Ø) | V mind. 0,5; höchstens 3 | –; 2,5 (alle Ligen) | R; B |
 | A8 | Tilgung | `DEBT.CARRY_SHARE`, `CARRY_MAX`, `INTEREST_YEAR` | erreichte ÷ geplante Tilgung (Median) | V mind. 0,5 | rund 0,4 (S5-L3) | R |
 | A9 | Plan gegen Ergebnis | `EVT.PLAN_SHARE`, `CALC.PLAN_TICKETS`, `IN_SEASON_SEASONS`, `BUDGET_PLAN.FREE_SLOT_EXPECT` | Konto gegen Finanzplan: Median; schwächstes Zehntel | V ±3 %; mind. −12 % | 0,1 / 0,3 / 0,0; −6,3 / −6,6 / −7,6 | B |
-| A73 | **Einnahmen nach der Hauptrunde** (nach der Gegenprüfung) | `finance/postseason.ts`, `DEMAND.PLAYOFF_STAGE` | geplant ÷ gebucht | **N 0,9–1,1** | 0,99 / 1,08 / 1,03 | B |
-| A74 | **Pauschale für Unvorhergesehenes** (nach der Gegenprüfung) | `EVT.PLAN_SHARE` (0,8 %), `expectedMedical` (feste 1,2 Verletzte) | Strafen, Abfindungen, Ausgaben aus Ereignissen und Medizin über Plan ÷ Pauschale | **N 0,8–1,2** | überschlägig 1,2 / 1,5 / 1,8; Strafen, Abfindungen und Ereignisse allein 1,0 / 1,2 / 0,95 % vom Umsatz | R |
+| A73 | **Einnahmen nach der Hauptrunde** (nach der Gegenprüfung) | `finance/postseason.ts`, `DEMAND.PLAYOFF_STAGE` | geplant ÷ gebucht | **E 0,9–1,1** (E13) | 0,99 / 1,08 / 1,03 | B |
+| A74 | **Pauschale für Unvorhergesehenes** (nach der Gegenprüfung) | `EVT.PLAN_SHARE` (0,8 %), `expectedMedical` (feste 1,2 Verletzte) | Strafen, Abfindungen, Ausgaben aus Ereignissen und Medizin über Plan ÷ Pauschale | **E 0,8–1,2** (E13) | überschlägig 1,2 / 1,5 / 1,8; Strafen, Abfindungen und Ereignisse allein 1,0 / 1,2 / 0,95 % vom Umsatz | R |
 | A10 | erwarteter Kontostand der Vereinsführung (O-139) | `flow/economy.ts`, `clubPlan.ts` | Konto minus `planEnd` (Median, vom Umsatz); erst um Spielerprämien und Saisonrücklage bereinigen (O-139) | V ±1 % | – | R |
 | A11 | Kreditlinie und Transfersperre | `DEBT.CREDIT_LINE` | Vereine mit Sperre in der Saison | V höchstens 10 % | 0 / 2,4 / 2,3 | B |
 
@@ -42,7 +42,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 |---|---|---|---|---|---|---|
 | A12 | Stufe 1 (Aufbaujahr, O-122) | Untergrenze, `BUILD_RATE`, `HYSTERESIS` | Vereinsmonate in Stufe 1+; dazu Vereinssaisons in langer Stufe 1 (mindestens sechs Monate, nie Stufe 2), die am Saisonende höchstens 2 % vom Umsatz schlechter stehen als `planEnd`, gegen denselben Anteil aller Vereine der Liga | V höchstens 25 / 35 / 40 %, nach dem Umbau aus E2 neu festlegen; Anteil o. Z. | 15,3 / 25,7 / 37,4; lange Stufe 1 49 / 51 / 65 %, alle 65 / 66 / 66 % (S5-L8, vor O-139) | B; R, nur am Saisonende |
 | A13 | Stufe 2+ (O-34) | wie A12 | Vereinsmonate in Stufe 2+ **W** | E höchstens 5 / 8 / 10 % | 2,0 / 5,5 / 8,0 | B |
-| A14 | **Flattern** (O-48) | `HYSTERESIS` | Vereinssaisons mit 5 und mehr Wechseln zwischen Stufe 1 und 2 | **N höchstens 1 %** (vorher V 3 %) | 0 von 2.376 (früher 11 % in Liga 3) | R |
+| A14 | **Flattern** (O-48) | `HYSTERESIS` | Vereinssaisons mit 5 und mehr Wechseln zwischen Stufe 1 und 2 | **E höchstens 1 %** (E13; vorher V 3 %) | 0 von 2.376 (früher 11 % in Liga 3) | R |
 | A15 | Konto im Minus | alle in A-I | Vereine im Minus am Saisonende **W**; Abgänger getrennt | E höchstens 15 % | 12,2 / 17,4 / 17,1; Abgänger 34,9 %, übrige Liga 3 15,7 % | B |
 | A16 | Minus führt in die Krise (O-122, E3.57) | `TRUST_ENTER_STAGE2`, `DEBT.TRUST_*` | kippende Vereine: im Minus gestartet gegen die übrigen | o. Z.; Richtung muss kleiner werden | 42 gegen 7 % | R |
 | A17 | tief im Minus (O-120) | wie A8 | Vereine, die drei Jahre nach einem tiefen Minus (−8 % vom Umsatz) wieder heraus sind, **eine Quote über alle Ligen**; wer in die Regionalliga verschwunden ist, zählt als nicht geschafft, Zahl daneben; je Liga nur zur Info; länger als zwei Saisons darunter, je Welt | **E mind. 60 %** (E4); V höchstens 2 | 57 % (21 von 37, davon 6 verschwunden; S5-L8); 2 | R; B |
@@ -169,7 +169,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | B21 | Geschäftsstelle | Kosten der Stufen, Risiko der Sicherheit, Verbandsurteil | genau, T | A29, A54 |
 | B22 | Gelände | Prestige, Erwartung, Unterhalt, Renovierung | genau, T; Höhe A31–A33 | A31 |
 | B23 | Geldgeber | Zuschuss, Höhe der Bitte, Stimmung, Warnung „die letzte Bitte“ | genau, T | A48, A49 |
-| B24 | Vorstand | Finanznote (`BOARD.FINANCE`, `BOARD_WEIGHTS`), Vertrauen, Ziel-Pakete, Nachverhandeln | **N** gute Finanznote nie bei Konto im Minus (vorher: nie unter der Untergrenze, widerspricht E2); Note nicht gespeichert, aus den Rohdaten nachrechnen; **R** | A10 |
+| B24 | Vorstand | Finanznote (`BOARD.FINANCE`, `BOARD_WEIGHTS`), Vertrauen, Ziel-Pakete, Nachverhandeln | **E** (E13) gute Finanznote nie bei Konto im Minus (vorher: nie unter der Untergrenze, widerspricht E2); Note nicht gespeichert, aus den Rohdaten nachrechnen; **R** | A10 |
 | B25 | Übersicht | Finanzlage im Stimmungsbarometer, Gehälter vom Etat | genau, T | A4 |
 | B26 | Nachwuchs | Nachwuchsförderung: Sterne, Auszahlung, Abgabe | genau, T | A50 |
 | B27 | Sommer | Sanierungsauflage: Ziel und Folgen | genau, T | A19 |
@@ -291,6 +291,7 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 | E10 | **Zeilen ohne Ziel – bestätigt (Matthias 28.12.2026)** | alle |
 | E11 | **Regression – entschieden (Matthias 28.12.2026):** Schicht 5 maßgeblich, Schicht 4 nur Gegenprobe; Regeln aus C6 | C |
 | E12 | **Pflichtbauten der Absteiger – entschieden (Matthias 28.12.2026, B-60):** Wer absteigt, prüft im Mai die Lizenzauflagen der kommenden Liga; für alle anderen Vereine ändert sich nichts. Umbau zusammen mit den übrigen Änderungen der Schicht 6 | A69, A25, A60 |
+| E13 | **Vorschläge aus der Gegenprüfung – entschieden (Matthias 28.12.2026):** Flattern höchstens 1 %; Einnahmen nach der Hauptrunde geplant ÷ gebucht 0,9–1,1; Pauschale für Unvorhergesehenes 0,8–1,2 (ob sie steigt, erst nach der Auswertung); Finanznote nie gut bei Konto im Minus; E2 und O-139 in einem Schritt bauen | A14, A73, A74, B24, A10, A12 |
 
 ## F Fehlende Messfühler
 
@@ -330,7 +331,7 @@ Nur im Labor, kein Spielcode. Alle zusammen vor dem ersten Lauf bauen, damit ein
 
 | Zusammen | Was passiert | Zeilen |
 |---|---|---|
-| **E2 + O-139** | gegenläufig: `planEnd` niedriger bringt mehr Vereine in Stufe 1, E2 holt sie heraus. **Vorschlag: in einem Schritt bauen** (N) | A10, A12, A13, B24, Jobgefahr |
+| **E2 + O-139** | gegenläufig: `planEnd` niedriger bringt mehr Vereine in Stufe 1, E2 holt sie heraus. **in einem Schritt bauen** (E13) | A10, A12, A13, B24, Jobgefahr |
 | E2 allein | an Stufe 1 hängen auch Ersatz für Abgänge, Anträge, Lager, Teamabende, Rücklage, Betriebsstufen, Akademie, Prestige | A7, A15, A20, A56, A57, Kabine, Fitness |
 | E2 + E3 | mehr Ausgaben und mehr feste Raten bei dünnem Polster | A13, A15, A17, A25, A60 |
 | E1 + E3 | Plan zielt auf 0, jede Rate kürzt sofort das Spielerbudget | A59, Aufsteiger hält die Klasse, abgehängter Verein |
