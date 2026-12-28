@@ -225,6 +225,11 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
   if (m) { writeExtra(name, 'k22-geld', m); console.log(`\nSchicht 5: Budget und Geld in sim-ergebnisse/${name}/k22-geld.html`); }
   if (k) { writeExtra(name, 'k22', k.md); writeFileSync(join(outDir, 'k22-preise.csv'), k.csv); console.log(`\nSchicht 5: Preiskurven in sim-ergebnisse/${name}/k22.html`); }
 }
+// T-14 Schicht 6: Überschuss nach Lage, Tribünen, Kredite, Vereinsgelände
+{
+  const e = LAB.economyReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))], LAB.T);
+  if (e) { writeFileSync(join(outDir, 'schicht6.md'), e.md); console.log(`\nSchicht 6: Einzeltabellen der Wirtschaft in sim-ergebnisse/${name}/schicht6.md`); }
+}
 // P-23: Vereinsgelände (nur mit Schalter P23.ON)
 {
   const p23 = LAB.groundsReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);

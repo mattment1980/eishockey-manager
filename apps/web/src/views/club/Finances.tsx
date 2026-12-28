@@ -5,7 +5,7 @@ import { useStore } from '../../store.tsx';
 import { euro } from '../../labels.ts';
 import { BackerCard } from './Backers.tsx';
 import { BudgetRow } from '../../components/BudgetRow.tsx';
-import { boardCharacter, patienceLabel, riskLabel, TASK_LABEL, goalName, licenceCheck, levelOfClub, LICENCE, calcSpread } from '@ehm/core';
+import { BACKER, CONFIG, boardCharacter, patienceLabel, riskLabel, TASK_LABEL, goalName, licenceCheck, levelOfClub, LICENCE, calcSpread } from '@ehm/core';
 
 /** P-09 E10 (E49): Notausgang in der Notlage – Verträge auflösen, verhandelt oder erzwungen */
 function EmergencyExit() {
@@ -300,6 +300,8 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
   const [draft, setDraft] = useState<PlanAssumptions>(ov.assumptions);
   const preview = useMemo(() => (club && !ov.fixed ? seasonCalc(world, club.id, draft) : null), [world, club, draft, ov.fixed]);
   if (!club) return null;
+  // Aufsteiger und Ausbildungsvereine haben einen geduldigen Vorstand: Schulden kosten weniger Vertrauen
+  const trust = (v: number) => v * (club.profile === 'development' || club.profile === 'promoted' ? BACKER.TOLERANT : 1);
   const change = (k: Key, v: string) => { const a = { ...draft, [k]: v } as PlanAssumptions; setDraft(a); setSeasonPlan(a, false); };
   const label = (c: string) => (c === 'reserve' ? 'Transferreserve' : CATEGORY_LABEL[c as LedgerCategory]);
   const isIncome = (c: string) => INCOME.includes(c as LedgerCategory);
@@ -366,12 +368,12 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
       <details className="calc-rules small">
         <summary>Was passiert bei Schulden?</summary>
         <ol>
-          <li><b>Konto im Minus:</b> {Math.round(DEBT.INTEREST_YEAR * 100)} % Zinsen pro Jahr (monatlich) und jeden Monat −{DEBT.TRUST_NEGATIVE} % Vorstandsvertrauen.</li>
-          <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{DEBT.TRUST_BELOW_LINE} % Vertrauen pro Monat.</li>
+          <li><b>Konto im Minus:</b> {Math.round(DEBT.INTEREST_YEAR * 100)} % Zinsen pro Jahr (monatlich) und jeden Monat −{trust(DEBT.TRUST_NEGATIVE)} % Vorstandsvertrauen, solange der Verein seinen Tilgungspfad verfehlt.</li>
+          <li><b>Unter der Kreditlinie</b> (−{euro(ov.creditLine)}): Transfersperre für neue Spieler, −{trust(DEBT.TRUST_BELOW_LINE)} % Vertrauen pro Monat.</li>
           {(
             <>
               <li><b>Saisonende im Minus:</b> Die Schulden werden über etwa drei Saisons getilgt – der Etat der nächsten Saison sinkt um {Math.round(DEBT.CARRY_SHARE * 100)} % der Schulden (Tilgungspfad), auch wenn ein Mäzen das Minus ausgleicht. Wer auf dem Pfad bleibt, ist für den Vorstand in keiner Krise; die Finanznote ist höchstens „schwach“.</li>
-              <li><b>Krise</b> (der schlechte Fall reißt das Polster): Gehaltsverzicht und Notprogramm sind möglich. <b>Notlage</b> (Hochrechnung unter der Kreditlinie, Konto im Minus): Vertragsauflösungen gegen Abfindung.</li>
+              <li><b>Krise</b> (der schlechte Fall reißt das Polster): einmalig −{CONFIG.LEAD.TRUST_ENTER_STAGE2} % Vertrauen, die monatlichen Abzüge fallen dafür weg. Gehaltsverzicht und Notprogramm sind möglich. <b>Notlage</b> (Hochrechnung unter der Kreditlinie, Konto im Minus): Vertragsauflösungen gegen Abfindung.</li>
               <li><b>Saisonbilanz (Mai) im Minus und nicht einmal die Tilgungsrate in Sicht</b> (mit den bestehenden Verträgen): Sanierungsfall. Die Gehälter der neuen Saison müssen bis zum Saisonwechsel deutlich sinken. Gelingt das nicht: Zwangsabstieg, in der untersten Profiliga Insolvenz (Game Over).</li>
             </>
           )}

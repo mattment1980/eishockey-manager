@@ -14,16 +14,18 @@ export { INPUT_MSG, type Refused, fitsSchema, isDay, isInt, isNum, isOneOf, isRe
 export { ensureJerseyNumbers } from './jersey.ts';
 export { estimate, estimateRelSd, hitChance, knowledgeSd } from './knowledge.ts';
 export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
+export { plannedEnd, seasonReserve } from './plannedEnd.ts';
 export {
   type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,
   contractAfterMove, seasonClosed, endsWithSeason, firstYearYouth, nextSeasonContract, waiverEnded, movesKey, rosterCount, importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
-  levelOfClub, levels, nextLeagueOf, payFactorOf, ROUND_NAMES, goalName, isRelegated, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
+  levelOfClub, levels, playedLevel, nextLeagueOf, payFactorOf, ROUND_NAMES, goalName, isRelegated, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
   setComp, toggleImportRelease,
 } from './leagues.ts';
 export {
   CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory, book, bookExpense, bookRevenue, moneyScale, revenueOf,
   splitAmount, subLabel, sumDetails,
 } from './ledger.ts';
+export { academyRates, buildRates, loanRates } from './loans.ts';
 export { loanPartnerThisSeason, loanSalaryShare, partnerShare, seasonClubOf } from './loanStats.ts';
 export { hasPatron, humanClub, humanClubIds, isHuman } from './managers.ts';
 export { PERK_COST, PERK_LABEL, PROMISE_LABEL, ROLE_LABEL, contractCost, group, isImportDE, perkCost, roleIdx } from './marketLabels.ts';

@@ -4,7 +4,7 @@
  */
 import type { Club, Player } from '@ehm/schema';
 import { EVT } from '../config/events.ts';
-import { boardCharacter, clamp, revenueOf } from '../base/index.ts';
+import { boardCharacter, clamp, plannedEnd, revenueOf } from '../base/index.ts';
 
 /** Faktor der Forderung: Erwartung nach Saisonziel × Wortführer (Ego, Ehrgeiz) */
 export function bonusFactor(club: Club, leader?: Player, g: Club['seasonGoal'] = club.seasonGoal): number {
@@ -35,7 +35,7 @@ export function bonusPayout(club: Club, season: number, rounds: string[], champi
  */
 export function bonusStance(club: Club): 0 | 1 | 2 {
   const L = club.lead;
-  const i = !L ? 2 : L.stage >= 2 ? 0 : L.stage === 1 || L.planEnd < L.lower ? 1 : 2;
+  const i = !L ? 2 : L.stage >= 2 ? 0 : L.stage === 1 || plannedEnd(club) < L.lower ? 1 : 2;
   const risk = boardCharacter(club).risk;
   return clamp(i + (risk === 'bold' ? 1 : risk === 'careful' ? -1 : 0), 0, 2) as 0 | 1 | 2;
 }

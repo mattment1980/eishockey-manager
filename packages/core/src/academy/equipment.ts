@@ -100,7 +100,7 @@ export function raiseToStandard(world: World, club: Club, level: number, instant
     if (instant) c = withAc(c, { center: t.center });
     else if (!c.academy.builds.some((b) => b.kind === 'center')) {
       const w = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) };
-      const r = c.academy.dormant?.center ? reopenAcademy(w, c.id, 'center') : orderBuild(w, c.id, 'center');
+      const r = c.academy.dormant?.center ? reopenAcademy(w, c.id, 'center') : orderBuild(w, c.id, 'center', true);
       if (!r.error) c = clubOf(r.world, c.id)!;
     }
   }

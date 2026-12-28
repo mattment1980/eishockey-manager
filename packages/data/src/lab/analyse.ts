@@ -4,6 +4,8 @@
  */
 import type { MarketSeason } from './k22.ts';
 import { moneyMeasures, type MoneyRow } from './money.ts';
+import type { EcoRow } from './economy.ts';
+import { economyMeasures } from './economyValues.ts';
 import type { SquadSeason } from './squads.ts';
 import { groupDrift, squadMeasures, squadWorldRows, stockChange } from './squadValues.ts';
 import { PER_WORLD, judge, worstWorld } from './verdict.ts';
@@ -16,7 +18,7 @@ import { longPhases, shareLasting, type LongPhase, type StateLg } from './state.
 import { STAT_INFO, type StatLg } from './stats.ts';
 export type Lg = { /** Heimspiele [alle, mit abgewiesenen Fans ab 5 % der Plätze] */ turned?: [number, number]; /** Ø Alter der Vertragsspieler am 1. September */ ageAvg?: number; lv: number; games: number; goals: number; ge10: number; ot: number; one: number; big?: number; home: number; pulled: number; ga6: number; injuries: number; teams: number; fitAvg: number; pairs: [number, number][]; favN?: number; favW?: number; favOt?: number; favOtW?: number; ppgTop: number; ppgBottom: number; strengthAvg: number; strengthTop: number; strengthBottom: number; champions: string[]; income: number; expense: number; personnel: number; balanceAvg: number; neg: number; budgetUse: number; gSa?: number; gGa?: number; load?: LoadLg; streak?: StreakLg; grounds?: GroundsLg; stats?: StatLg; state?: StateLg; liga?: LeagueLg };
 export type Cl = { id: string; lv: number; rank: number; of: number; ppg: number; balance: number; result: number; income: number; strength: number | null; budget: number; youth: string; strat: string | null; champion: boolean; restructuring: boolean; bestRank?: number; trustAfter?: number; lead?: { goal?: string } | null } & Partial<ClubLeague>;
-export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number>; market?: MarketSeason; money?: MoneyRow[]; squads?: SquadSeason; /** höchstes Jahresgehalt eines Cheftrainers am Saisonende (€) */ coachPayMax?: number };
+export type Season = { season: number; leagues: Lg[]; clubs: Cl[]; priceIndex: Record<string, number>; restructuring: number; events: string[]; moves: [number, number, number, number][]; faStart: { ge11: number; ge9: number }; levelAfter: Record<string, number>; market?: MarketSeason; money?: MoneyRow[]; economy?: EcoRow[]; venueOrders?: { id: string; lv: number; key: string; cost: number; funding: string }[]; squads?: SquadSeason; /** höchstes Jahresgehalt eines Cheftrainers am Saisonende (€) */ coachPayMax?: number };
 export type Run = { mode: string; seed: number; seasons: number; strategies: Record<string, string>; names: Record<string, string>; data: Season[] };
 
 export const csv = (rows: (string | number | null)[][]) => rows.map((r) => r.map((v) => (v === null ? '' : typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(3)) : `"${String(v).replace(/"/g, '""')}"`)).join(',')).join('\n') + '\n';
@@ -114,7 +116,7 @@ export const T: Target[] = [
   { key: 'kmStrLow', label: 'Kaderstärke im September minus Plan (schwächstes Zehntel)', unit: 'Pkt', lo: -1, hi: 999, group: 'Budget und Geld', note: 'K6' },
   { key: 'kmPlanMed', label: 'Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)', unit: '%', lo: -3, hi: 3, group: 'Budget und Geld', note: 'K12, E1' },
   { key: 'kmPlanLow', label: 'Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)', unit: '%', lo: -12, hi: 999, group: 'Budget und Geld', note: 'K12' },
-  { key: 'kmSurplus', label: 'Überschuss vom Umsatz (Liga 3 ab Saison 7)', unit: '%', lo: 0, hi: 2, group: 'Budget und Geld', byLv: { 3: [-0.5, 2] }, note: 'E1, L61: kein Sparziel über der Untergrenze; ohne Zuschüsse im Umsatz; Liga 3 bis Saison 6 eigene Zeile (A-129, Matthias 27.12.2026)' },
+  { key: 'kmSurplus', label: 'Überschuss vom Umsatz (Liga 3 ab Saison 7)', unit: '%', lo: -0.5, hi: 2, group: 'Budget und Geld', note: 'A1, L61: kein Sparziel über der Untergrenze; ohne Zuschüsse im Umsatz; −0,5 bis 2 in allen Ligen (Schicht 6 E1, Matthias 28.12.2026); Liga 3 bis Saison 6 eigene Zeile (A-129)' },
   { key: 'kmSurplusEarly', label: 'Überschuss vom Umsatz, Saison 2 bis 6', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', only: [3], note: 'A-129; die Vereine bauen zu volle Startkonten ab' },
   { key: 'kmBonus', label: 'Prämien vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'L60, L62' },
   { key: 'kmCamp', label: 'Trainingslager vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'L60' },
@@ -149,6 +151,68 @@ export const T: Target[] = [
   { key: 'kmRichTrend', label: 'Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons', unit: 'Pkt', lo: -100, hi: 0, group: 'Budget und Geld', note: 'K35 d; braucht 8 Saisons' },
   { key: 'kmIncomeGrow', label: 'Einnahmen der Liga, letzte Saison gegen Saison 3', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'Entscheidung 2: gemeinsames Wachstum' },
   { key: 'kmPlayersGrow', label: 'Spielerbudget der Liga, letzte Saison gegen Saison 3', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'Entscheidung 2: gemeinsames Wachstum' },
+// T-14 Schicht 6 „Wirtschaft“ (Abdeckungsliste, E1–E13, S1–S8, W1–W3; Matthias 28.12.2026). Zeilen „alle Ligen“ stehen bei Liga 1
+  { key: 'keResMed', label: 'Ergebnis der Vereine vom Umsatz (Median)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A1' },
+  { key: 'keResLow', label: 'Ergebnis der Vereine vom Umsatz (schwächstes Zehntel)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A1' },
+  { key: 'keLossPlan', label: 'Vereine mit Verlust, deren Plan schon einen Verlust vorsah', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A3' },
+  { key: 'keLower', label: 'Untergrenze des Kontos vom Umsatz (Median)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A5' },
+  { key: 'kePlanEnd', label: 'Konto am Saisonende gegen erwarteten Kontostand der Vereinsführung (Median, vom Umsatz)', unit: '%', lo: -1, hi: 1, group: 'Wirtschaft', mech: 'Ergebnis und Konto', note: 'A10, O-139, S2' },
+  { key: 'keKept', label: 'Vereine, die den erwarteten Kontostand erreichen (gute Finanznote)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A10, B24' },
+  { key: 'keUnplanned', label: 'Unvorhergesehenes (Strafen, Abfindungen, Ereignisse, Medizin über Plan) ÷ Pauschale', unit: '×', lo: 0.8, hi: 1.2, group: 'Wirtschaft', mech: 'Ergebnis und Konto', note: 'A74, E13' },
+  { key: 'keUnplannedShare', label: 'Unvorhergesehenes vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A74' },
+  { key: 'keMedical', label: 'Medizin: gebucht ÷ geplant', unit: '×', lo: 0.8, hi: 1.25, group: 'Wirtschaft', note: 'S3' },
+  { key: 'keGateUp', label: 'Tickets und Catering der Hauptrunde gegen Plan: Aufsteiger', unit: '%', lo: -3, hi: 3, group: 'Wirtschaft', mech: 'Zuschauer', note: 'S5' },
+  { key: 'keGateDown', label: 'Tickets und Catering der Hauptrunde gegen Plan: Absteiger', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'S5' },
+  { key: 'keGateRest', label: 'Tickets und Catering der Hauptrunde gegen Plan: wer in der Liga blieb', unit: '%', lo: -3, hi: 3, group: 'Wirtschaft', note: 'S5' },
+  { key: 'keJan', label: 'Hochrechnung im Januar: Fehler am Saisonende (Median, vom Umsatz)', unit: '%', lo: 0, hi: 3, group: 'Wirtschaft', note: 'B2' },
+  { key: 'keJanIn', label: 'Saisonende liegt in der Spanne des Geschäftsführers vom Januar', unit: '%', lo: 70, hi: 100, group: 'Wirtschaft', note: 'B3' },
+  { key: 'keFansPlan', label: 'Zuschauer je Heimspiel gegen Erwartung (Median)', unit: '%', lo: -5, hi: 5, group: 'Wirtschaft', note: 'B13' },
+  { key: 'keBuild', label: 'Aufbau des Polsters: erreicht ÷ geplant (alle Ligen, geplant ab 1 % vom Umsatz)', unit: '×', lo: 0.5, hi: 999, group: 'Wirtschaft', only: [1], note: 'A7' },
+  { key: 'keDebt', label: 'Tilgung: erreicht ÷ geplant (Median, alle Ligen)', unit: '×', lo: 0.5, hi: 999, group: 'Wirtschaft', only: [1], note: 'A8' },
+  { key: 'keOut', label: 'Drei Jahre nach einem tiefen Minus wieder heraus (alle Ligen)', unit: '%', lo: 60, hi: 100, group: 'Wirtschaft', mech: 'Sparstufen', only: [1], note: 'A17, E4' },
+  { key: 'keFlap', label: 'Vereine mit fünf und mehr Wechseln zwischen Sparstufe 1 und 2', unit: '%', lo: 0, hi: 1, group: 'Wirtschaft', mech: 'Sparstufen', note: 'A14, E13' },
+  { key: 'keGoalSave', label: 'Saisonziel erreicht: Vereine in Sparstufe am 1. September', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'S8' },
+  { key: 'keGoalFree', label: 'Saisonziel erreicht: Vereine ohne Sparstufe', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'S8' },
+  { key: 'keGoalHigh', label: 'Vereine in Sparstufe mit Ziel Halbfinale oder Titel', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'S8' },
+  { key: 'keTitles', label: 'Vereine mit Ziel Titel je Saison', unit: '', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'S8' },
+  { key: 'keWaiver', label: 'Gehaltsverzicht: Fälle je Saison', unit: '', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A18' },
+  { key: 'keRescue', label: 'Notprogramm: Fälle je Saison', unit: '', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A18' },
+  { key: 'keDormant', label: 'Stillgelegte Stufen je Verein am Saisonende', unit: '', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A27' },
+  { key: 'keStandSurvive', label: 'Halle zwei Saisons oft ausverkauft, binnen drei Jahren Tribüne: Ziel Klassenerhalt oder Sparstufe (alle Ligen)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [1], note: 'A21, E3' },
+  { key: 'keStandBuild', label: 'Halle zwei Saisons oft ausverkauft, binnen drei Jahren Tribüne: Aufbau (alle Ligen)', unit: '%', lo: 50, hi: 100, group: 'Wirtschaft', only: [1], note: 'A21' },
+  { key: 'keStandWin', label: 'Halle zwei Saisons oft ausverkauft, binnen drei Jahren Tribüne: „Win now“ (alle Ligen)', unit: '%', lo: 50, hi: 100, group: 'Wirtschaft', mech: 'Bauen', only: [1], note: 'A21, S4' },
+  { key: 'keYield', label: 'Tribünen: Mehreinnahme ÷ Kreditrate (Median, alle Ligen)', unit: '×', lo: 1, hi: 999, group: 'Wirtschaft', mech: 'Bauen', only: [1], note: 'A24, W1' },
+  { key: 'keYieldBad', label: 'Tribünen, die ihre Rate nicht einspielen (alle Ligen)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [1], note: 'A24, W1' },
+  { key: 'keLoanBad', label: 'Neue Baukredite über der Grenze (Halle 4 %, mit Akademie 8 %, Abstiegs-Check 2 %)', unit: '', lo: 0, hi: 0, group: 'Wirtschaft', mech: REGEL, note: 'A25, E3, W2' },
+  { key: 'keLicBad', label: 'Absteiger bauen im Mai für die alte Liga', unit: '', lo: 0, hi: 0, group: 'Wirtschaft', mech: REGEL, note: 'A69, B-60' },
+  { key: 'keRatesMax', label: 'Raten von Halle und Akademie vom Umsatz (höchster Wert)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A71' },
+  { key: 'keRates8', label: 'Vereine mit Raten über 8 % vom Umsatz', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A71' },
+  { key: 'keOpRent', label: 'Mietaufschlag des Betreibers vom Umsatz (Median)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [1], note: 'A72' },
+  { key: 'keGroundsQF', label: 'Vereinsgelände: Bausumme nach zwölf Saisons, Viertelfinalist (Median)', unit: 'Mio. €', lo: 0.5, hi: 2, group: 'Wirtschaft', only: [1], note: 'A31, S6' },
+  { key: 'keGroundsDyn', label: 'Vereinsgelände: Bausumme nach zwölf Saisons, Dauermeister (Median)', unit: 'Mio. €', lo: 2.5, hi: 8, group: 'Wirtschaft', only: [1], note: 'A31, S6' },
+  { key: 'kePrice', label: 'Ticketpreis gegen den üblichen Preis (Median)', unit: '×', lo: 0.9, hi: 1.15, group: 'Wirtschaft', note: 'A37' },
+  { key: 'kePriceUp', label: 'Vereine, die im Sommer die Ticketpreise erhöhen', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A37' },
+  { key: 'kePriceDown', label: 'Vereine, die im Sommer die Ticketpreise senken', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A37' },
+  { key: 'keFans', label: 'Fanbasis: Änderung über den Lauf', unit: 'Pkt', lo: -5, hi: 5, group: 'Wirtschaft', mech: 'Zuschauer', note: 'A39, S7' },
+  { key: 'keSlots', label: 'Leere Werbeflächen am 1. September', unit: '%', lo: 0, hi: 5, group: 'Wirtschaft', note: 'A46' },
+  { key: 'keQuits', label: 'Sponsoren, die in der Saison aussteigen, je Verein', unit: '', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A46' },
+  { key: 'kePoGap', label: 'Einnahmen nach der Hauptrunde: vier Umsatzstärkste zu vier Schwächsten', unit: 'zu 1', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [1], note: 'A70' },
+  { key: 'keFundGap', label: 'Nachwuchsförderung nach Abzug der Abgabe: vier Umsatzstärkste minus vier Schwächste', unit: 'T€', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A75' },
+  { key: 'keGap', label: 'Kaderstärke: vier Umsatzstärkste minus vier Schwächste', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'S6; heute 1,7' },
+  { key: 'keGapTrend', label: 'Kaderstärke, vier Umsatzstärkste minus vier Schwächste: Änderung über den Lauf', unit: 'Pkt', lo: -0.3, hi: 0.3, group: 'Wirtschaft', note: 'S6; Richtwert' },
+  { key: 'keFixed', label: 'Feste Kosten vom Umsatz (ohne Personal, Bau, Nachwuchs)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A53' },
+  { key: 'keSever', label: 'Abfindungen und Beraterhonorare für Spieler und Staff vom Umsatz', unit: '%', lo: 0, hi: 0.5, group: 'Wirtschaft', note: 'A55, O-95' },
+  { key: 'keEvents', label: 'Saldo der Ereignisse vom Umsatz (Median)', unit: '%', lo: -0.5, hi: 0.5, group: 'Wirtschaft', note: 'A57' },
+  { key: 'keEventsLow', label: 'Saldo der Ereignisse vom Umsatz (schwächstes Zehntel)', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A57' },
+  { key: 'keSanction', label: 'Teilsperren und Geisterspiele je Saison', unit: '', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A77' },
+  { key: 'keUpYear', label: 'Aufsteiger: Ergebnis im ersten Jahr vom Umsatz', unit: '%', lo: -5, hi: 999, group: 'Wirtschaft', note: 'A59' },
+  { key: 'keYear1', label: 'Umsatz des Aufsteigers im ersten Jahr gegen den Ligaschnitt', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [1], note: 'A47' },
+  { key: 'keYear4', label: 'Umsatz des Aufsteigers im vierten Jahr gegen den Ligaschnitt', unit: '%', lo: 65, hi: 999, group: 'Wirtschaft', mech: 'Schere arm und reich', only: [1], note: 'A47, E3' },
+  { key: 'keNew', label: 'Neulinge in den ersten drei Jahren in Sparstufe 2 oder höher', unit: '%', lo: 0, hi: 20, group: 'Wirtschaft', mech: 'Sparstufen', only: [3], note: 'A62, E5' },
+  { key: 'keCapital', label: 'Startkapital je Neuling', unit: 'T€', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [3], note: 'A62, B-59' },
+  { key: 'keGone', label: 'Konten der Vereine, die die Liga verlassen, je Saison', unit: 'T€', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [3], note: 'A65' },
+  { key: 'keGoneDebt', label: 'Offene Bauraten der Vereine, die die Liga verlassen, je Saison', unit: 'T€', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [3], note: 'A65' },
+  { key: 'kePoor', label: 'Ergebnis der drei umsatzschwächsten Vereine vom Umsatz (Median)', unit: '%', lo: -3, hi: 999, group: 'Wirtschaft', only: [3], note: 'A63' },
   // T-14 Schicht 5, Blöcke Markt, Kader, Verein (Abdeckungsliste; Bänder E1–E13, Matthias 24.12.2026)
   { key: 'ksRoster', label: 'Spieler je Verein am 1. September', unit: '', lo: 24, hi: 28, group: 'Kader und Markt', only: [1], note: 'A12; DEL, nur Liga 1 (E4)' },
   { key: 'ksNew', label: 'Neuzugänge je Verein und Sommer', unit: '', lo: 6, hi: 10, group: 'Kader und Markt', only: [1], note: 'A15; DEL, nur Liga 1 (E4)' },
@@ -451,7 +515,7 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
     set('p1', lv, c.p1); set('p3', lv, c.p3);
     for (const [k, v] of Object.entries({ ...leagueValues(basis, lv), ...clubValues(basis, lv) })) set(k, lv, v);
     for (const [k, f] of Object.entries(STATE_VALUES)) set(k, lv, f(basis, lv));
-    for (const f of [moneyMeasures, squadMeasures]) {
+    for (const f of [moneyMeasures, squadMeasures, economyMeasures]) {
       const m = f(basis, lv), per = basis.map((r) => f([r], lv).v);
       for (const [k, v] of Object.entries(m.v)) { set(k, lv, v); more.set(`${k}|${lv}`, { n: m.n[k], ...(PER_WORLD.includes(k) ? { worlds: per.map((x) => x[k] ?? NaN) } : {}) }); }
     }

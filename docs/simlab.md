@@ -141,7 +141,8 @@ pnpm simlab strategie --liste
 | `nur-gehaelter` | Nachwuchs, Halle, Geschäftsstelle und Personal auf dem Minimum; was das spart, erhöht den Gehaltsrahmen |
 | `plus-nachwuchs`, `plus-stadion`, `plus-geschaeftsstelle`, `plus-personal` | wie `nur-gehaelter`, aber eine Investition wie die KI |
 | `kontrolle` | alles wie die KI |
-| `sparfuchs`, `all-in`, `nachwuchs-hoch` | die Strategien des früheren Langzeit-Tests: Gehaltsrahmen × 0,7, × 1,3, Nachwuchs immer auf der höchsten Stufe |
+| `sparfuchs`, `all-in` | die Strategien des früheren Langzeit-Tests: Gehaltsrahmen × 0,7 und × 1,3 |
+| `alles-kader`, `alles-halle`, `nachwuchs-hoch` | der ganze Überschuss in einen Topf, sonst wie die KI (T-14 Schicht 6, E9) |
 
 Eine eigene Strategie ist ein JSON mit `name` und beliebigen dieser Felder; was fehlt, entscheidet die KI:
 

@@ -26,6 +26,11 @@ export function leagueOfClub(world: World, clubId: string): League {
 
 /** Ligastufe eines Vereins (1 = höchste) */
 export const levelOfClub = (world: World, clubId: string) => leagueOfClub(world, clubId).level;
+/** Ligaebene, auf der der Verein in einer abgeschlossenen Saison gespielt hat; null = nicht im Archiv (neuer Verein, neue Welt) */
+export function playedLevel(world: World, clubId: string, season: number): number | null {
+  const a = world.archive.find((x) => x.season === season && x.table.some((r) => r.clubId === clubId));
+  return a ? leagueById(world, a.leagueId)?.level ?? null : null;
+}
 
 /** Ligen nach Stufe sortiert (bei Staffeln Nord vor Süd) */
 export const leaguesByLevel = (world: World): League[] =>

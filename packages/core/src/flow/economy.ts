@@ -1,7 +1,7 @@
 import { bonusPayout, teamBonusCost } from '../effects/index.ts';
 import { policyOf } from '../base/index.ts';
 import { diagnosticsCost, diagnosticsLevel, plannedCampCost, shortCampCost } from '../training/index.ts';
-import { compOf, levelOfClub } from '../base/index.ts';
+import { compOf, levelOfClub, playedLevel } from '../base/index.ts';
 import { decayNews, groundsMonth, logeIncome } from '../arena/index.ts';
 import { p23On } from '../base/index.ts';
 import type { World, Club, Fixture, News, Player } from '@ehm/schema';
@@ -18,7 +18,6 @@ import { estimate, k22Plan } from '../base/index.ts';
 import { aiInvest, applyFrame, planClubs, plansToGoal } from '../club/index.ts';
 import { holderShare } from '../lead/index.ts';
 import { replanGuide } from '../club/index.ts';
-import { successBonusValue } from '../market/index.ts';
 import { leadLog } from '../lead/index.ts';
 import { E, PLAN, DEBT, MARKET_VALUE, BACKER, BOOKS, INVEST, AI_MONEY } from '../config/economy.ts';
 import { sampleYouthWork } from '../academy/index.ts';
@@ -40,7 +39,7 @@ import { ROOMS } from '../config/venue.ts';
 import { updateClub, clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { newStadiumSeason } from '../club/index.ts';
 import { leaguesOfLevel, levels } from '../base/index.ts';
-import { debtRate, seasonEndDebt } from '../finance/index.ts';
+import { debtRate, playerBonuses, seasonEndDebt } from '../finance/index.ts';
 import { createCompetition, postseasonReached, prepareNextDay } from '../competition/index.ts';
 
 export { E, DEBT, MARKET_VALUE, BACKER, INVEST, AI_MONEY };
@@ -82,13 +81,11 @@ function planLead(world: World, c: Club, cp: Club, inc0: ReturnType<typeof expec
   // Tilgungspfad: Konto nach dem Ausgleich durch den Mäzen plus die Rate vom Minus davor (A-124)
   const relief = c.backer.relief?.season === world.season ? c.backer.relief.amount : 0, before = c.finances.balance - relief;
   const path = !newcomer && before < 0 ? Math.round(balance + debtRate(c, before)) : null;
-  // P-09 F5: erwartete Final- und Meisterprämien gehören in den erwarteten Fall (die Playoff-Erlöse dazu stehen in `inc.total`);
-  // Punkt- und Playoff-Prämien stehen hier wie bisher nicht
-  // K-22 L62: Bei der KI stecken sie schon im Spielerbudget (Preis des Platzes)
-  const successBonus = !isHuman(c) && k22Plan() ? 0 : world.players.reduce((t, p) => t + (contractedTo(p, c.id) ? successBonusValue(world, c.id, { final: p.contract.bonus.final, title: p.contract.bonus.title }, 1) : 0), 0);
+  // Prämien der Spieler gehören in den erwarteten Fall (P-09 F5, O-139; die Playoff-Erlöse dazu stehen in `inc.total`)
+  const bonus = playerBonuses(world, c);
   // K-22 L60: Mannschaftsprämie und Sommerlager wie im Finanzplan
   const extra = goal ? teamBonusCost(c, goal, roundChance(world, c, goal)) + plannedCampCost(c, goal) : 0;
-  const planEnd = Math.round(balance + inc.total - budget - successBonus - extra);
+  const planEnd = Math.round(balance + inc.total - budget - bonus.points - bonus.success - extra);
   const prev = c.lead;
   return {
     budget, lower: st.lower, newcomer,
@@ -120,11 +117,13 @@ export function beginSeasonFinances(world: World): World {
     if (!playing(c0)) return c0;
     // K-13 1e: aus der Vorsaison lernen, bevor die Spielberichte gelöscht werden
     // P-09 E26: Ticketpreise einmal je Saison nach der Prognose festlegen (KI, delegierender Manager)
-    let c = newStadiumSeason(world, c0, places.get(c0.id) ?? 99);
+    const last = playedLevel(world, c0.id, world.season - 1);
+    let c = newStadiumSeason(world, c0, places.get(c0.id) ?? 99, last !== null && last !== levelOfClub(world, c0.id));
     // Abschlussbilanz der abgelaufenen Saison sichern, bevor das Monatsbuch geleert wird (W-09)
     const history = closingBalance(c);
     // K-22 L82: Der Mäzen gleicht ein Minus aus, bevor geplant wird – erste Buchung im Monatsbuch der neuen Saison
-    const opened = payRelief(world, { ...c, finances: { ...c.finances, ledger: [] } }), ledger = opened.finances.ledger;
+    const opened = payRelief(world, { ...c, finances: { ...c.finances, ledger: [] } });
+    let ledger = opened.finances.ledger;
     c = { ...c, backer: opened.backer, finances: { ...c.finances, balance: opened.finances.balance } };
     const rank = best!.get(c.id) ?? 99;
     const goal: Club['seasonGoal'] = boardGoal(c0, rank);
@@ -135,7 +134,12 @@ export function beginSeasonFinances(world: World): World {
     const inc = expectedIncome(world, cp, goal);
     // P-09 Baustein 2: Rahmen aus sicheren Einnahmen (E25), Vorsicht nur im Stresstest (E7), Korridor steuert Aufbau und Einmalgeld (E8)
     const lead = planLead(world, c, cp, inc, goal);
-    if (lead.newcomer) c = { ...c, finances: { ...c.finances, balance: Math.max(c.finances.balance, lead.lower) } };
+    // Startkapital eines neuen Vereins: füllt das Konto bis zur Untergrenze (B-59)
+    if (lead.newcomer && c.finances.balance < lead.lower) {
+      const x = book({ ...c, finances: { ...c.finances, ledger } }, monthKey(world.date), 'startCapital', Math.ceil(lead.lower - c.finances.balance));
+      ledger = x.finances.ledger;
+      c = { ...c, finances: { ...c.finances, balance: x.finances.balance } };
+    }
     // P-09 Baustein 6: Investitionswahl der Vereinsführung (Betriebsstufen) – Einmalgeld zuerst in Investitionen, der Rest bleibt im Rahmen (E40b)
     if (c.controller.type === 'ai') {
       const withLead = { ...c, lead: lead.state };

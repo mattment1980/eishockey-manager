@@ -11,13 +11,13 @@ import { STAFF_ROLE_LABEL } from '../people/index.ts';
 import { medicalCostFactor, awayBelowMin } from '../base/index.ts';
 import { ROOMS } from '../config/venue.ts';
 import type { Club, World } from '@ehm/schema';
-import { COSTS, E } from '../config/economy.ts';
+import { CALC, COSTS, E } from '../config/economy.ts';
 import { levelOfClub } from '../base/index.ts';
 import { dealOf } from '../marketing/index.ts';
 import { toDisplay } from '../base/index.ts';
 import { clubOf, playClubId, contractSquadOf, squadOf, contractedTo } from '../base/index.ts';
 import { academyCost } from '../academy/index.ts';
-import { groundsUpkeep, isDerby, loanRates, venueUpkeep } from '../arena/index.ts';
+import { groundsUpkeep, isDerby, venueUpkeep } from '../arena/index.ts';
 import { EQUIPMENT } from '../config/business.ts';
 import { licenceFine } from '../arena/index.ts';
 import { standardPenalty } from '../academy/index.ts';
@@ -26,7 +26,7 @@ import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPe
 import { equipmentCostT } from '../business/index.ts';
 import { loanSalaryShare } from '../base/index.ts';
 import { fixturesOfClub, k22Income, p23On } from '../base/index.ts';
-import { injuryStatus } from '../base/index.ts';
+import { injuryStatus, loanRates } from '../base/index.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
 export const socialOf = (payroll: number) => payroll * COSTS.SOCIAL;
@@ -80,13 +80,22 @@ export const marketingPerSeason = (world: World, club: Club) => marketingCost(wo
 /** Medizin & Reha im Monat: verletzte Spieler, guter Physio spart */
 export function medicalMonth(world: World, club: Club): number {
   const injured = world.players.filter((p) => playClubId(p) === club.id && injuryStatus(p, world.date) === 'injured').length;
-  const physio = world.staff.find((s) => contractedTo(s, club.id) && s.role === 'physio');
-  const skill = physio ? toDisplay(physio.ratings.medical) : 0;
-  return injured * COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE) * medicalCostFactor(club);
+  return injured * medicalPerInjured(world, club);
 }
 
-/** Erwartete Medizinkosten je Saison (≈ 1,2 Verletzte im Schnitt) */
-export const expectedMedical = () => 1.2 * COSTS.MEDICAL_PER_INJURED * 12 * (1 - 0.5 * COSTS.PHYSIO_SAVE);
+/** Medizinkosten je Verletztem und Monat: Physio und Medizinraum des Vereins */
+function medicalPerInjured(world: World, club: Club): number {
+  const physio = world.staff.find((s) => contractedTo(s, club.id) && s.role === 'physio');
+  const skill = physio ? toDisplay(physio.ratings.medical) : 0;
+  return COSTS.MEDICAL_PER_INJURED * (1 - (skill / 20) * COSTS.PHYSIO_SAVE) * medicalCostFactor(club);
+}
+
+/** Erwartete Medizinkosten je Saison: übliche Zahl Verletzter zu den Kosten des Vereins, dazu die Reha-Klinik aus den eigenen Büchern der letzten Saisons (T-14 S3) */
+export function expectedMedical(world: World, club: Club): number {
+  const books = (club.finances.history ?? []).slice(-CALC.IN_SEASON_SEASONS);
+  const clinic = books.reduce((t, h) => t - (h.details?.medical?.clinic ?? 0), 0) / Math.max(1, books.length);
+  return COSTS.EXPECTED_INJURED * 12 * medicalPerInjured(world, club) + clinic;
+}
 
 /** Feste Monatskosten (ohne Gehälter/Sozialabgaben und Spielkosten): Nachwuchs, Ausrüstung, Lizenz, Geschäftsstelle, Marketing */
 export function fixedMonth(world: World, club: Club): { youth: number; equipment: number; license: number; office: number; marketing: number; sales: number; fancare: number; mediaTeam: number; rent: number; venue: number; build: number; grounds: number } {

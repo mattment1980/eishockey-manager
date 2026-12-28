@@ -12,7 +12,7 @@
 import type { Club, ClubPlan, World } from '@ehm/schema';
 import { CALC, COSTS } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
-import { contractedTo, estimate, fixturesOfClub, isHuman, perkCost, policyOf, posGroup, staffOfClub } from '../base/index.ts';
+import { contractedTo, estimate, fixturesOfClub, isHuman, k22Plan, perkCost, policyOf, posGroup, staffOfClub } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary, droppableStaff, oversizedStaff, staffQualityAt, staffQualityFor, staffSalary, wantedStaff } from '../people/index.ts';
@@ -30,6 +30,22 @@ import { academyCost, academyCostBuilt } from '../academy/index.ts';
  * `cover` = was der Verein höchstens vom Konto nehmen kann, wenn das Geld für kein Ziel reicht (L59), in Euro: die geplante Rücklage und alles über der Untergrenze
  */
 export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear: number; perks: number; staffCut: number; staffFit: number; cover: number }
+
+/**
+ * Erwartete Prämien aus den heutigen Spielerverträgen: Punkte und Erfolg nach Chance. Final- und Meisterprämien der KI zählen am Platz des Spielers
+ * (`signedFor`), beim Manager hier: Sein Budget entsteht ohne Platzplan. Gilt für den Finanzplan und den erwarteten Kontostand (O-139)
+ */
+export function playerBonuses(world: World, club: Club): { points: number; success: number } {
+  const games = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular').length, inSlots = !isHuman(club) && k22Plan();
+  let points = 0, success = 0;
+  for (const p of world.players) {
+    if (!contractedTo(p, club.id)) continue;
+    const b = p.contract.bonus;
+    points += b.perPoint * CALC.PPG[posGroup(p.position)] * games;
+    success += successBonusValue(world, club.id, inSlots ? { playoffs: b.playoffs } : b, 1);
+  }
+  return { points, success };
+}
 
 /** Was das Konto höchstens tragen kann, wenn im Plan Geld fehlt (L59, L54): was der Verein zurücklegen wollte, und alles über der Untergrenze, das nicht schon verplant ist */
 export const accountCover = (balance: number, m: { build: number; withdrawal: number; reserve: number }): number =>
@@ -61,16 +77,8 @@ export function moneyPlan(world: World, club0: Club, goal: Goal, o: { balance: n
   const safe = inc.sponsors - inc.sponsorUpside - free + inc.media + inc.backer + inc.rental + inc.mediaOwn + inc.youthFund;
   const expected = matchday + free + sure;
   // Prämien der heutigen Verträge als Maßstab: Punkte sicher, Erfolg nach Chance
-  const games = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular').length;
-  let points = 0, success = 0;
-  for (const p of world.players) {
-    if (!contractedTo(p, club.id)) continue;
-    const b = p.contract.bonus;
-    points += b.perPoint * CALC.PPG[posGroup(p.position)] * games;
-    // Final- und Meisterprämien der KI zählen am Platz des Spielers (`signedFor`), beim Manager hier: Sein Budget entsteht ohne Platzplan
-    success += successBonusValue(world, club.id, isHuman(club) ? b : { playoffs: b.playoffs }, 1);
-  }
-  success += teamBonusCost(club, goal, roundChance(world, club, goal));
+  const bonus = playerBonuses(world, club), points = bonus.points;
+  const success = bonus.success + teamBonusCost(club, goal, roundChance(world, club, goal));
   const riskyIn = inc.playoffs - sure + inc.sponsorUpside;
   // Nachwuchsbauten, die in der geplanten Saison fertig werden, kosten ab dann Betrieb (L54)
   const ends = `${world.season + (o.next ? 2 : 1)}-07-31`;

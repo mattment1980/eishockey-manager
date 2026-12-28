@@ -15,7 +15,8 @@ import { venueOptions, orderVenueBuild, annuity, operatorAnswer, aiUpgradeFacili
 import { seasonCalc, defaultAssumptions } from '../finance/index.ts';
 import { SPORT_ROOMS } from '../config/venue.ts';
 import { venueShortfalls } from '../arena/index.ts';
-import { loanRates, venueRental } from '../arena/index.ts';
+import { pricesOf, venueRental } from '../arena/index.ts';
+import { buildRates, leaguesOfLevel, loanRates, nextLeagueOf } from '../base/index.ts';
 import { OPERATOR } from '../config/business.ts';
 import { arenaPerGame } from '../finance/index.ts';
 import { isHuman } from '../base/index.ts';
@@ -35,8 +36,24 @@ export function fundingFor(world: World, club: Club, o: VenueOption): Funding | 
   // Maßstab Umsatz (P-06), nicht der Etat
   const rev = revenueOf(club);
   if (f.balance - o.cost >= rev * A.RESERVE) return 'cash';
-  const limit = (o.group === 'arena' ? V.LOAN_MAX_ARENA : A.LOAN_SHARE) * rev;
-  return loanRates(club.venue, world.season) + annuity(o.cost, o.years) <= limit ? 'loan' : null;
+  return loanAllowed(world, club, o) ? 'loan' : null;
+}
+
+/** Trägt der Verein die Rate? Halle höchstens `LOAN_SHARE`, mit Akademie `LOAN_MAX_SHARE` vom Umsatz (T-14 W2); Kauf und Neubau eigene Grenze */
+export function loanAllowed(world: World, club: Club, o: VenueOption): boolean {
+  const rev = revenueOf(club), hall = loanRates(club.venue, world.season), rate = annuity(o.cost, o.years);
+  if (o.group === 'arena') return hall + rate <= V.LOAN_MAX_ARENA * rev;
+  return hall + rate <= A.LOAN_SHARE * rev && buildRates(club, world.season) + rate <= V.LOAN_MAX_SHARE * rev;
+}
+
+export const isStand = (o: VenueOption) => o.key.startsWith('block:');
+
+/** Abstiegs-Check (T-14 E3): Die Tribünenkredite müssen auch in der Liga darunter tragbar sein; ohne gespielte Liga darunter zählt der eigene Umsatz */
+export function standLoanSafe(world: World, club: Club, o: VenueOption): boolean {
+  const below = new Set(leaguesOfLevel(world, nextLeagueOf(world, club.id).level + 1).map((l) => l.id));
+  const revs = world.clubs.filter((c) => c.matchplan && below.has(c.leagueId)).map(revenueOf);
+  const rev = revs.length ? revs.reduce((t, x) => t + x, 0) / revs.length : revenueOf(club);
+  return loanRates(club.venue, world.season, 'stand') + annuity(o.cost, o.years) <= A.STAND_LOAN_DOWN * rev;
 }
 
 /** Was die KI diesen Sommer bauen will (Reihenfolge = Priorität) */
@@ -141,7 +158,8 @@ export function aiVenueSummer(world: World): World {
   // Lizenzauflagen (S-02b): KI erfüllt fehlende Mindeststufen ihrer Liga jeden Sommer (per Kredit bzw. über den Betreiber)
   for (const c of world.clubs) {
     if (c.controller.type !== 'ai' || !c.matchplan) continue;
-    for (const s of venueShortfalls(c, levelOfClub(world, c.id))) {
+    // Absteiger erfüllen die Auflagen der kommenden Liga, nicht die der alten (B-60); Aufsteiger rüsten beim Ligawechsel nach
+    for (const s of venueShortfalls(c, Math.max(levelOfClub(world, c.id), nextLeagueOf(world, c.id).level))) {
       w = s.key === 'comfort' ? aiUpgradeComfort(w, c.id, s.need) : aiUpgradeFacility(w, c.id, s.key, s.need);
     }
   }
@@ -181,6 +199,12 @@ function venuePays(world: World, club: Club, o: VenueOption, funding: Funding): 
 
 export const isSportRoom = (o: VenueOption) => o.key.startsWith('facility:') && SPORT_ROOMS.includes(o.key.split(':')[1]);
 
+/** Fans je Heimspiel der Hauptrunde, die keinen Platz bekamen und auf `seats` neue Plätze passen: höchstens der Überhang des Bereichs `stand` (null = alle Bereiche) */
+export function missedFans(club: Club, stand: Stand | null, seats: number): number {
+  const games = club.stadium.games.filter((g) => !g.playoffs);
+  return games.reduce((t, g) => t + Math.min(seats, g.turnedAway, stand ? Math.max(0, g.demand[stand] - g.attendance[stand]) : Infinity), 0) / Math.max(1, games.length);
+}
+
 /** Jahre, bis ein Bau seine Kosten eingespielt hat (Schätzung des Geschäftsführers); Infinity = nie */
 export function venuePayback(world: World, club: Club, o: VenueOption): number {
   const homes = club.stadium.games.filter((g) => !g.playoffs).length || 26;
@@ -191,6 +215,9 @@ export function venuePayback(world: World, club: Club, o: VenueOption): number {
     const net = estimate(world, club.id, 'income', `bau:${o.key}`, calc(venueAfter(club, o)) - calc(club));
     return net > 0 ? o.cost / net : Infinity;
   }
-  const net = estimate(world, club.id, 'income', `bau:${o.key}`, o.seats * homes * price * 0.9) - o.cost * V.UPKEEP_SHARE;
+  // Neue Plätze verkaufen sich nur an Fans, die bisher draußen bleiben – je Bereich, zu dessen Preis (T-14 W1)
+  const stand = isStand(o) ? (o.key.split(':')[4] as Stand) : null;
+  const sold = isStand(o) || o.key.startsWith('newArena:') ? missedFans(club, stand, o.seats) : o.seats;
+  const net = estimate(world, club.id, 'income', `bau:${o.key}`, sold * homes * (stand ? pricesOf(club)[stand] : price) * 0.9) - o.cost * V.UPKEEP_SHARE;
   return net > 0 ? o.cost / net : Infinity;
 }

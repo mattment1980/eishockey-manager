@@ -158,7 +158,7 @@ function Prices({ club }: { club: Club }) {
         </div>
       )}
       <div className="st-row small">
-        <span data-tip="Aufschlag in den Playoffs. Bis 25 % akzeptieren die Fans ohne Nachfrageverlust.">Playoff-Aufschlag</span>
+        <span data-tip={`Aufschlag in den Playoffs. Bis ${Math.round(ST.ACCEPT_PLAYOFF * 100)} % akzeptieren die Fans ohne Nachfrageverlust.`}>Playoff-Aufschlag</span>
         <div className="segmented small-seg">
           {[0, 0.1, 0.25, 0.4].map((v) => <button key={v} className={club.stadium.playoffSurcharge === v ? 'on' : ''} disabled={locked} onClick={() => setStadium({ playoffSurcharge: v })}>{Math.round(v * 100)} %</button>)}
         </div>

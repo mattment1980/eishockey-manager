@@ -28,6 +28,7 @@ export function seasonPriceStep(world: World, club: Club): Club {
   return STANDS.some((s) => next[s] !== cur[s]) ? changePrices(club, next) : club;
 }
 
-/** Halle und Zuschauerprognose der neuen Saison: aus der Vorsaison lernen, dann die Preise festlegen; `place` = erwarteter Rang in der (neuen) Liga */
-export const newStadiumSeason = (world: World, club: Club, place: number): Club =>
-  beginSeasonStadium(seasonPriceStep(world, learnPlanUplift(club, expectedSport(world, club, place))));
+/** Halle und Zuschauerprognose der neuen Saison: aus der Vorsaison lernen, dann die Preise festlegen; `place` = erwarteter Rang in der (neuen) Liga,
+ * `moved` = der Verein spielt auf einer anderen Ligaebene als zuletzt */
+export const newStadiumSeason = (world: World, club: Club, place: number, moved: boolean): Club =>
+  beginSeasonStadium(seasonPriceStep(world, learnPlanUplift(club, expectedSport(world, club, place), moved)));

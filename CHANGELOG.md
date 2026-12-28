@@ -4,6 +4,18 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 28.12.2026 **T-14 Schicht 6, Umbau Wirtschaft** (Zweig `t14-runde`, nicht online, noch nicht simuliert; Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md`):
+  - **Erwarteter Kontostand** (O-139, S2): Punkt- und Playoff-Prämien stehen in `lead.planEnd` (`playerBonuses`); Finanznote, Aufbaujahr und Mannschaftsprämie rechnen ohne die noch nicht ausgegebene Rücklage (`plannedEnd`), Lager und Anträge bezahlen weiter daraus
+  - **Medizin im Etat** (S3): nach eigenem Physio und eigenen Räumen, Reha-Klinik aus den eigenen Büchern; vorher fest 30,6 T€; neu `COSTS.EXPECTED_INJURED` 1,2
+  - **Zuschauerplan nach Ligawechsel** (S5): nur der erwartete Platz zählt, nicht die Siege in der alten Liga (`learnPlanUplift`, `moved`)
+  - **Startkapital** neuer Vereine wird gebucht (B-59, `startCapital`), zählt nicht zu Umsatz und Saisonergebnis
+  - **Tribünen** (E3, S4, W1): bei Klassenerhalt und „Win now“ vor dem zusätzlichen Kadergeld; Rückzahlung nur mit Fans, die draußen bleiben, zum Preis ihres Bereichs; Abstiegs-Check `AI_VENUE.STAND_LOAN_DOWN` 0,02
+  - **Kreditgrenzen** (W2): Raten von Halle und Akademie zusammen höchstens 8 %, auch für neue Akademie-Bauten und den Manager; KI Halle weiter 4 %, jetzt auch dann, wenn das Geld bar da wäre und sie trotzdem Kredit nimmt
+  - **Absteiger** erfüllen im Mai die Lizenzauflagen der kommenden Liga (B-60)
+  - **Saisonziel in der Sparstufe** (A-148, S8, W3): höchstens das Ziel, das zum Rang der Kaderstärke passt; diese Senkung kostet kein Vertrauen
+  - **Ticketpreis** (A-146, E7): `PRICE_PAIN.STEEP` 15 → 4; bester Sitzplatzpreis bei 3,75 Interessenten je Platz 40 statt 35 € (üblich 25)
+  - **Texte** (B-61): Playoff-Aufschlag 15 statt 25 %, Vertrauensabzug bei Schulden
+  - **Messung** (F1–F12, A-147): neue Fühler `lab/economy.ts`, 61 Zeilen `ke…` mit Zielen, Bericht `schicht6.md`; Strategien `alles-kader`, `alles-halle`, `nachwuchs-hoch` (E9)
 - 28.12.2026 **Testsuite neu geordnet** (A-96, A-97; reiner Umbau, Fingerabdruck gleich; Deploy Matthias 28.12.2026, Rücksprung `release/v1.60`): Ordner je Bereich statt Dateien nach Paket, neuer Befehl `pnpm check:nah` (alle schnellen Tests, langsame nur aus den geänderten Bereichen, rund 70 s statt 14 min), Testwelten werden nur bei geändertem Spielcode neu gerechnet, drei tote übersprungene Tests gelöscht. Aufbau, Befehle und alte Dateinamen: `docs/tests.md`
 - 28.12.2026 **Ziele der überwachten Größen** (A-138, A-140; nur Labor, Spiel unverändert; Deploy Matthias 28.12.2026, Rücksprung `release/v1.60`): Ampel nur noch für 77 überwachte Größen je Mechanik (`MECHANIKEN`, Feld `mech` in `T`) und die festen Regeln, alles andere „ohne Ziel (Richtwert …)“. Neuer Bericht `monitor.md`, Spalte `mechanik` in `ziele.csv`. Zustand, Welt und Sparstufen stehen als Zielzeilen in `T` und damit in der Regressionsprüfung (A-89, Basis Schicht 5 neu erzeugt, alte Werte gleich). Gelb heißt jetzt überall: höchstens ein Viertel der Zielspanne (mindestens 5 % der Obergrenze) daneben. Neue Messfühler: abgewiesene Fans, Ø Alter, höchstes Trainergehalt, Bauausgaben, höchster Geländeunterhalt
 - 28.12.2026 **Würfeltabelle des Labors neu geeicht** (A-143, nur Labor): Stand nach A-137, +1 Stärkepunkt 63,6 / 64,2 / 65,3 %; Untergrenze klarer Siege im Test 0,30 → 0,25

@@ -53,11 +53,19 @@ describe('K-13 1b Preise und Kundschaft', () => {
 
   it('Schmerzgrenze: bis +10 % normal, über +20 % laufen die Fans weg', () => {
     expect(priceDemandFactor(20, 22, 1)).toBeGreaterThan(0.88);
-    expect(priceDemandFactor(20, 26, 1)).toBeLessThan(0.55);
-    expect(priceDemandFactor(20, 30, 1)).toBeLessThan(0.15);
+    expect(priceDemandFactor(20, 26, 1)).toBeLessThan(0.65);
+    expect(priceDemandFactor(20, 30, 1)).toBeLessThan(0.35);
+    expect(priceDemandFactor(20, 40, 1)).toBeLessThan(0.05);
     // Erlös: +30 % bringt weniger als der übliche Preis (Halle nicht voll)
     expect(26 * priceDemandFactor(20, 26, 1)).toBeLessThan(20 * priceDemandFactor(20, 20, 1));
     expect(withPrices(1).id).toBe(c.id);
+  });
+
+  it('Der beste Preis steigt mit dem Andrang: 4.000 Plätze und 15.000 Interessenten tragen 40 statt 25 € (T-14 E7)', () => {
+    const best = (rush: number) => Array.from({ length: 126 }, (_, i) => 100 + i).reduce((b, p) => { const v = Math.min(1, rush * priceDemandFactor(1, p / 100, ST.ELASTICITY.seated)) * p; return v > b.v ? { p, v } : b; }, { p: 0, v: 0 }).p / 100;
+    expect(25 * best(15 / 4)).toBeCloseTo(40, 0);
+    expect(best(1)).toBeLessThan(1.15);
+    expect(best(1.5)).toBeLessThan(best(2));
   });
 
   it('B-06: mehr Business-Plätze erzeugen keine Business-Nachfrage aus dem Nichts', () => {

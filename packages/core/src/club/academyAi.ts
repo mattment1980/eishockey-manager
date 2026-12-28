@@ -10,7 +10,7 @@ import { accountCover } from '../finance/index.ts';
 import { planGap, planGross } from './clubPlan.ts';
 
 /** Jährliche Kosten, bis zu denen sich der Ausbau des Nachwuchses für den Verein lohnt: Kostenziel, mit Überschuss bis AI_SURPLUS_MAX davon */
-export const youthCeiling = (club: Club, surplus: boolean) => youthTarget(club) * (surplus ? A.AI_SURPLUS_MAX : 1);
+export const youthCeiling = (club: Club, surplus: boolean) => (policyOf(club).youth === 'high' ? Infinity : youthTarget(club) * (surplus ? A.AI_SURPLUS_MAX : 1));
 
 /** Was ein Ausbau von `from` nach `to` kostet: Jahreskosten, wenn alles fertig ist (Rate, Betrieb, Übungsleiter), plus einmalige Gebühren (L54) */
 export const academySpend = (from: Club, to: Club, season: number): number =>

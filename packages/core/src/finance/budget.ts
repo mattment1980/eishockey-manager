@@ -138,7 +138,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     // Reisen (S-02b): echte Entfernung je Auswärtsspiel im Spielplan, Playoffs mit dem Mittel der Liga
     travel: -(fx.filter((f) => f.away === clubId).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0) + poHome * travelPerGame(world, clubId) + camp),
     equipment: -fm.equipment * months.length,
-    medical: -expectedMedical() * share,
+    medical: -expectedMedical(world, club) * share,
     // P-08: erwartete Kosten der Ereignisse (Reparaturen, Strafen …) nach Größe des Vereins
     admin: -revenueOf(club) * EVT.PLAN_SHARE * share,
     license: -(fm.license * months.length + (homes + poHome) * refereePerGame(world, clubId) + (fundDue ? club.youthFund!.levy : 0)),

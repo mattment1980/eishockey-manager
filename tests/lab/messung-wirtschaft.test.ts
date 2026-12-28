@@ -1,0 +1,69 @@
+/** T-14 Schicht 6: Messfühler der Wirtschaft (`economy.ts`) und ihre Auswertung (`economyValues.ts`) */
+import { describe, expect, it } from 'vitest';
+import type { Club, World } from '@ehm/schema';
+import { LAB } from '@ehm/data';
+import { CONFIG, levelOfClub, orderVenueBuild, revenueOf, venueOptions } from '@ehm/core';
+import { startWorld } from '../fixtures.ts';
+
+const w: World = startWorld(2026), id = w.clubs.find((c) => c.matchplan && levelOfClub(w, c.id) === 1 && c.venue.ownership !== 'operator')!.id;
+const edit = (x: World, f: (c: Club) => Club, date = x.date): World => ({ ...x, date, clubs: x.clubs.map((c) => (c.id === id ? f(c) : c)) });
+
+describe('Messfühler', () => {
+  it('neue Kredite nach Art mit Raten vom Umsatz, Stufenwechsel und Teilsperren', () => {
+    const eco = LAB.economyCollector(), o = venueOptions(w.clubs.find((c) => c.id === id)!).find((x) => !x.blocked && x.key.startsWith('block:'))!;
+    const a = edit(w, (c) => c, `${w.season}-09-02`);
+    eco.step(w, a);
+    const b = orderVenueBuild(a, id, o.key, 'loan');
+    expect(b.error).toBeUndefined();
+    eco.step(a, b.world);
+    const at = (stage: number) => (c: Club) => ({ ...c, lead: { ...c.lead!, stage } });
+    let x = edit(b.world, at(1));
+    for (const s of [2, 1, 2]) { const y = edit(x, at(s)); eco.step(x, y); x = y; }
+    const y = edit(x, (c) => ({ ...c, business: { ...c.business, sanction: 'block' as const } }));
+    eco.step(x, y); eco.end(y);
+    const r = eco.closed({ ...y, season: w.season + 1 }, w.season).find((e) => e.id === id)!;
+    expect(r.loans.map((l) => l.kind)).toEqual(['stand']);
+    expect(r.loans[0].hall).toBeCloseTo(r.rates[0] / revenueOf(y.clubs.find((c) => c.id === id)!), 6);
+    expect([r.flap, r.sanctions.block, r.sep!.slots[1]]).toEqual([3, 1, 9]);
+    expect(r.sep!.gate).toBeGreaterThan(0);
+  });
+});
+
+describe('Auswertung', () => {
+  const book = { gate: 1000, fines: 4, release: 2, severance: 1, admin: 1, medical: 10, clinic: 0, capital: 0, playoffs: 0, fund: 0, fixed: 200, grounds: 0, revenue: 1000 };
+  const sep = { stage: 0, goal: 'survival', price: 1, step: 0, slots: [0, 9], gate: 1000, fans: 100, medical: 10, build: 0, planEnd: 0, lower: 0 };
+  /** eine Welt mit `n` Saisons, ein Verein je Eintrag in `of` */
+  const run = (n: number, of: { id: string; lv?: number; e?: (i: number) => object; b?: (i: number) => object; m?: (i: number) => object; c?: (i: number) => object }[], orders: object[][] = []) => ({ seed: 1, names: {}, data: Array.from({ length: n }, (_, i) => ({
+    season: 2026 + i, leagues: [], venueOrders: orders[i] ?? [],
+    clubs: of.map((x) => ({ id: x.id, lv: x.lv ?? 1, strength: 10, ...x.c?.(i) })),
+    economy: of.map((x) => ({ id: x.id, lv: x.lv ?? 1, prev: x.lv ?? 1, sep, jan: null, quits: 0, loans: [], rates: [0, 0], debt: 0, flap: 0, sanctions: { block: 0, ghost: 0 }, waiver: 0, rescue: 0, dormant: 0, came: 100, ...x.e?.(i), book: { ...book, ...x.b?.(i) } })),
+    money: of.map((x) => ({ id: x.id, lv: x.lv ?? 1, start: 0, end: 0, revenue: 1000, planEnd: 0, lower: 0, plan: null, open: 0, ...x.m?.(i) })) })) }) as never;
+
+  it('Unvorhergesehenes: Strafen, Abfindungen, Ereignisse und Medizin über Plan gegen die Pauschale (A74)', () => {
+    const v = LAB.economyMeasures([run(2, [{ id: 'a', b: () => ({ medical: 14 }) }])], 1).v;
+    expect(v.keUnplanned).toBeCloseTo((4 + 2 + 1 + 1 + 4) / (1000 * CONFIG.EVT.PLAN_SHARE), 6);
+    expect(v.keMedical).toBeCloseTo(1.4, 6);
+  });
+  it('tiefes Minus: nach drei Jahren heraus; wer verschwunden ist, zählt als nicht geschafft (A17)', () => {
+    const deep = (out: boolean) => ({ m: (i: number) => ({ end: i === 0 ? -200 : out && i >= 2 ? 0 : -200 }) });
+    expect(LAB.economyMeasures([run(5, [{ id: 'a', ...deep(true) }, { id: 'b', ...deep(false) }])], 1).v.keOut).toBe(50);
+  });
+  it('Tribüne: Mehreinnahme über dem Ligatrend gegen die Rate (A24)', () => {
+    const gate = (i: number) => ({ gate: i === 0 ? 1000 : 1500 }), order = { id: 'a', lv: 1, key: 'block:N:lower:1:seated', cost: 1000, funding: 'loan' };
+    const y = LAB.standYields([run(3, [{ id: 'a', b: gate }, { id: 'b' }, { id: 'c' }, { id: 'd' }], [[order]])]);
+    // Trend der Liga 4500 ÷ 4000, danach 1
+    expect(y[0].gain).toBeCloseTo(375, 6);
+    expect(y[0].ratio).toBeCloseTo(375 / ((1000 * 0.05) / (1 - 1.05 ** -15)), 6);
+  });
+  it('Kreditregel: Tribüne bei Klassenerhalt über dem Abstiegs-Check fällt auf, Lizenzauflagen nicht (A25)', () => {
+    const l = { label: 'x', perYear: 1, hall: 0.03, all: 0.03, down: 0.03, goal: 'survival', stage: 0, wrong: 0 }, bad = (x: object) => LAB.economyMeasures([run(2, [{ id: 'a', e: () => ({ loans: [{ ...l, ...x }] }) }])], 1).v.keLoanBad;
+    expect([bad({ kind: 'stand' }), bad({ kind: 'stand', goal: 'title' }), bad({ kind: 'licence', hall: 0.2 }), bad({ kind: 'hall', hall: 0.05 }), bad({ kind: 'academy', label: 'rink', all: 0.09 })]).toEqual([1, 0, 0, 1, 1]);
+  });
+  it('jede Zeile hat ein Ziel oder „ohne Ziel“, der Bericht zeigt alle', () => {
+    const r = run(3, [{ id: 'a' }, { id: 'b', lv: 2 }, { id: 'c', lv: 3 }]), have = new Set([1, 2, 3].flatMap((lv) => Object.keys(LAB.economyMeasures([r], lv).v))), rows = LAB.T.filter((t) => t.key.startsWith('ke'));
+    expect(rows.map((t) => t.key).sort()).toEqual([...have].sort());
+    for (const t of rows) expect(t.free || t.hi >= t.lo, t.key).toBe(true);
+    const md = LAB.economyReport([{ key: 'Basis', runs: [r] }], LAB.T)!.md;
+    for (const t of rows) expect(md).toContain(t.label);
+  });
+});

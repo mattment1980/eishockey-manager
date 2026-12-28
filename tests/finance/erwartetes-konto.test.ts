@@ -1,0 +1,66 @@
+/** Planung der Vereinsführung (T-14 Schicht 6): erwarteter Kontostand, Medizin im Etat, Startkapital neuer Vereine */
+import { describe, expect, it } from 'vitest';
+import type { Club, World } from '@ehm/schema';
+import { CONFIG, beginSeasonFinances, bookRevenue, expectedMedical, newcomerLead, plannedEnd, revenueOf, seasonReserve, seasonReview, stageOf } from '@ehm/core';
+import { startWorld } from '../fixtures.ts';
+
+const w: World = startWorld(2026);
+const ai = w.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead?.stage === 0 && c.plan)!;
+const put = (c: Club, x: World = w): World => ({ ...x, clubs: x.clubs.map((y) => (y.id === c.id ? c : y)) });
+const withReserve = (inSeason: number, requests: number, planEnd: number): Club => ({
+  ...ai, plan: { ...ai.plan!, season: w.season, money: { ...ai.plan!.money, inSeason } },
+  lead: { ...ai.lead!, season: w.season, planEnd, requests, lower: 500_000, floor: 0, seasonRisk: 0, path: null, stage: 0 },
+});
+
+describe('erwarteter Kontostand (O-139)', () => {
+  it('passt zum Finanzplan: Anfangsstand plus Aufbau und Tilgung minus Einmalgeld', () => {
+    const off = w.clubs.filter((c) => c.matchplan && c.lead && c.plan?.season === c.lead.season).map((c) => {
+      const m = c.plan!.money, booked = c.finances.ledger.flatMap((l) => Object.values(l.items)).reduce((t, v) => t + v, 0);
+      return (plannedEnd(c) - (c.finances.balance - booked + m.build + m.carry - m.withdrawal)) / revenueOf(c);
+    }).sort((a, b) => a - b);
+    expect(off.length).toBeGreaterThan(40);
+    expect(Math.abs(off[off.length >> 1])).toBeLessThan(0.006);
+  });
+
+  it('Rücklage zählt nicht als Geld am Saisonende; was aus ihr bezahlt ist, wird nicht zweimal abgezogen', () => {
+    expect(seasonReserve(withReserve(80_000, 0, 600_000))).toBe(80_000);
+    expect(plannedEnd(withReserve(80_000, 0, 600_000))).toBe(520_000);
+    expect(plannedEnd(withReserve(80_000, 50_000, 550_000))).toBe(520_000);
+    expect(plannedEnd(withReserve(80_000, 100_000, 500_000))).toBe(500_000);
+  });
+
+  it('Aufbaujahr: ohne Rücklage gerechnet, unabhängig von Anträgen', () => {
+    const at = (reserve: number, requests: number) => { const c = withReserve(reserve, requests, 520_000 - requests), x = { ...c, finances: { ...c.finances, balance: 1e6 } }; return stageOf(put(x), x, 1e6); };
+    expect(at(0, 0)).toBe(0);
+    const much = 20_000 + Math.ceil(CONFIG.LEAD.HYSTERESIS * revenueOf(ai)) + 1_000;
+    expect(at(much, 0)).toBe(1);
+    expect(at(much, 50_000)).toBe(1);
+  });
+});
+
+describe('Medizin im Etat (S3)', () => {
+  it('besserer Physio und bessere Räume senken den Ansatz, die Klinik kommt aus den eigenen Büchern', () => {
+    const physio = (v: number): World => ({ ...w, staff: w.staff.map((s) => (s.role === 'physio' && s.contract?.clubId === ai.id ? { ...s, ratings: { ...s.ratings, medical: v } } : s)) });
+    expect(expectedMedical(physio(180), ai)).toBeLessThan(expectedMedical(physio(40), ai));
+    const room = (medical: number): Club => ({ ...ai, venue: { ...ai.venue, facilities: { ...ai.venue.facilities, medical } } });
+    expect(expectedMedical(w, room(3))).toBeLessThan(expectedMedical(w, room(0)));
+    const h = (clinic: number) => ({ season: 2025, budget: 1, salaryBudget: 1, balance: 0, items: { medical: -clinic }, details: { medical: { clinic: -clinic } } });
+    const books = { ...ai, finances: { ...ai.finances, history: [h(0), h(9_000)] } };
+    expect(expectedMedical(w, books) - expectedMedical(w, { ...ai, finances: { ...ai.finances, history: [] } })).toBeCloseTo(4_500, 6);
+  });
+});
+
+describe('Startkapital neuer Vereine (B-59)', () => {
+  it('wird gebucht, füllt bis zur Untergrenze und zählt weder als Umsatz noch als Saisonergebnis', () => {
+    const c0: Club = { ...ai, finances: { ...ai.finances, balance: 0, history: [], ledger: [] }, lead: newcomerLead(w.season) };
+    const next = beginSeasonFinances(put(c0)), c = next.clubs.find((x) => x.id === ai.id)!;
+    const booked = c.finances.ledger.reduce((t, m) => t + (m.items.startCapital ?? 0), 0);
+    expect(booked).toBeGreaterThan(0);
+    expect(c.finances.balance).toBeGreaterThanOrEqual(c.lead!.lower);
+    expect(Math.round(c.finances.balance)).toBe(Math.round(c.finances.ledger.flatMap((m) => Object.values(m.items)).reduce((t, v) => t + v, 0)));
+    expect(bookRevenue({ tickets: 5, startCapital: 9 })).toBe(5);
+    const note = (x: World) => seasonReview(x, ai.id).report.lines.find((l) => l.label === 'Finanzen')!.note;
+    const without = { ...c, finances: { ...c.finances, ledger: c.finances.ledger.map((m) => { const { startCapital: _, ...items } = m.items; return { ...m, items }; }) } };
+    expect(note(next)).toBe(note(put(without, next)));
+  });
+});

@@ -55,6 +55,8 @@ export const COSTS = {
   EQUIP_PER_PLAYER: 2_500, EQUIP_SALARY_SHARE: 0.025,
   /** Medizin & Reha je verletztem Spieler und Monat; guter Physio spart bis zu PHYSIO_SAVE (Wert 20) */
   MEDICAL_PER_INJURED: 2_500, PHYSIO_SAVE: 0.3,
+  /** Verletzte im Schnitt über das Jahr, mit denen der Etat rechnet. Spanne 0,8–1,5 */
+  EXPECTED_INJURED: 1.2,
   /**
    * Liga-Lizenzgebühr (Lizenz, Verband, Liga) je Saison – feste Beträge je Ligaebene; Schiedsrichter je Heimspiel.
    * P-06 (Matthias 07.12.2026): die frühere Ligaumlage (2 / 1 / 0,5 % der Einnahmen) ist hier als fester Betrag enthalten

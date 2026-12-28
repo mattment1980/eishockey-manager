@@ -37,9 +37,6 @@ export function venueUpkeep(club: Club): { facilities: number; building: number;
   return { facilities, building, total: facilities + building };
 }
 
-/** Kreditraten der Halle in einer Saison */
-export const loanRates = (v: ClubVenue, season: number) => v.loans.filter((l) => l.fromSeason <= season && l.untilSeason >= season).reduce((t, l) => t + l.perYear, 0);
-
 /** Eigene Halle: Einnahmen aus Fremdveranstaltungen je Saison */
 export const venueRental = (club: Club) => (club.venue.ownership === 'own' ? seatsAll(club.venue) * V.RENTAL_PER_SEAT * V.RENTAL_COMFORT[club.venue.comfort] : 0);
 

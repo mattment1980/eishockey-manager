@@ -9,7 +9,7 @@ import { VENUE as V } from '../../config/venue.ts';
 import { OPERATOR } from '../../config/business.ts';
 import { addDays } from '../../base/index.ts';
 import { updateClub, clubOf } from '../../base/index.ts';
-import { book, revenueOf } from '../../base/index.ts';
+import { book, buildRates, loanRates, revenueOf } from '../../base/index.ts';
 import { monthKey } from '../../base/index.ts';
 import { isHuman } from '../../base/index.ts';
 import { addNews, myNews } from '../../base/index.ts';
@@ -18,7 +18,6 @@ import {
   SIDES, TIERS, KIND_LABEL, FACILITY_LABEL, LEVEL_LABEL, COMFORT_LABEL,
   isLong, blockLabel, newBlockSeats, buildAt, syncArena, pinCity, newArenaBlocks, totalSeats,
 } from './layout.ts';
-import { loanRates } from './money.ts';
 import { venueShortfalls } from './requirements.ts';
 import { levelOfClub } from '../../base/index.ts';
 import { addSiteNotice } from './siteNotice.ts';
@@ -181,13 +180,15 @@ export function orderVenueBuild(world: World, clubId: string, key: string, fundi
   const rate = annuity(o.cost, o.years);
   if (funding === 'cash' && club.finances.balance < o.cost) return { world, error: 'Nicht genug Geld auf dem Konto' };
   const limit = o.group === 'arena' ? V.LOAN_MAX_ARENA : V.LOAN_MAX_SHARE;
-  if (funding === 'loan' && loanRates(club.venue, world.season) + rate > revenueOf(club) * limit)
-    return { world, error: `Der Vorstand lehnt ab: Kreditraten über ${Math.round(limit * 100)} % des Umsatzes` };
+  // Hallenkauf und Neubau zählen nur gegen die Raten der Halle, alle übrigen Bauten zusammen mit der Akademie (T-14 W2)
+  const rates = o.group === 'arena' ? loanRates(club.venue, world.season) : buildRates(club, world.season);
+  if (funding === 'loan' && rates + rate > revenueOf(club) * limit)
+    return { world, error: `Der Vorstand lehnt ab: Kreditraten${o.group === 'arena' ? '' : ' von Halle und Akademie'} über ${Math.round(limit * 100)} % des Umsatzes` };
   const ready = addDays(world.date, o.weeks * 7);
   let w = updateClub(world, clubId, (c) => {
     let x: Club = { ...c, venue: { ...c.venue, builds: [...c.venue.builds, { key, label: o.label, to: o.to, start: world.date, ready, cost: o.cost, funding, delayDays: 0, events: 0 }] } };
     if (funding === 'cash') x = book(x, monthKey(world.date), 'build', -o.cost, 'cash');
-    else x = { ...x, venue: { ...x.venue, loans: [...x.venue.loans, { label: o.label, perYear: rate, fromSeason: world.season, untilSeason: world.season + o.years - 1 }] } };
+    else x = { ...x, venue: { ...x.venue, loans: [...x.venue.loans, { label: o.label, perYear: rate, fromSeason: world.season, untilSeason: world.season + o.years - 1, kind: key.startsWith('block:') ? 'stand' : 'hall' }] } };
     return syncArena(x);
   });
   if (o.weeks === 0) w = finishVenueBuilds(w, world.date);
@@ -284,7 +285,7 @@ export function aiUpgradeFacility(world: World, clubId: string, f: Facility, to:
     let cost = 0;
     for (let lv = c.venue.facilities[f] + 1; lv <= to; lv++) cost += V.FACILITY_COST[f][lv - 1] * share;
     const label = `${FACILITY_LABEL[f]}: Stufe ${to} (Lizenzauflage)`;
-    const loans = [...c.venue.loans, { label, perYear: annuity(cost, V.LOAN.YEARS.small), fromSeason: world.season, untilSeason: world.season + V.LOAN.YEARS.small - 1 }];
+    const loans = [...c.venue.loans, { label, perYear: annuity(cost, V.LOAN.YEARS.small), fromSeason: world.season, untilSeason: world.season + V.LOAN.YEARS.small - 1, kind: 'licence' as const }];
     const extra = f === 'vip' ? V.VIP_SEATS.slice(c.venue.facilities[f], to).reduce((t, x) => t + x, 0) : 0;
     return syncArena({ ...c, venue: { ...c.venue, facilities: { ...c.venue.facilities, [f]: to }, businessSeats: c.venue.businessSeats + extra, loans } });
   });
@@ -303,7 +304,7 @@ export function aiUpgradeComfort(world: World, clubId: string, to: number): Worl
     const label = `Komfort Stufe ${to} (Lizenzauflage)`;
     if (c.venue.ownership === 'operator') return { ...c, venue: { ...c.venue, comfort: to, operatorRent: (c.venue.operatorRent ?? 0) + Math.round(total * OPERATOR.RENT_SHARE) } };
     const cost = total * (c.venue.ownership === 'city' ? 1 - V.CITY_SHARE : 1);
-    const loans = [...c.venue.loans, { label, perYear: annuity(cost, V.LOAN.YEARS.small), fromSeason: world.season, untilSeason: world.season + V.LOAN.YEARS.small - 1 }];
+    const loans = [...c.venue.loans, { label, perYear: annuity(cost, V.LOAN.YEARS.small), fromSeason: world.season, untilSeason: world.season + V.LOAN.YEARS.small - 1, kind: 'licence' as const }];
     return { ...c, venue: { ...c.venue, comfort: to, loans } };
   });
 }

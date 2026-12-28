@@ -1,6 +1,7 @@
 /**
  * Verwendung des Überschusses (K-22 L16, L17, L44): im Sommer nach dem Plan der Phase II, und was danach noch dazukommt Mitte August (L53, `spendLate`). Der Mindestkader für das Planziel ist dann bezahlt; was
  * darüber hinaus da ist, teilt die Vereinsführung nach der Lage in feste Anteile auf (`SURPLUS_SHARE`).
+ *  - bei Klassenerhalt und „Win now“ zuerst eine lohnende Tribüne
  *  - Halle und Geschäftsstelle: was sich innerhalb der Geduld zurückzahlt, schnellste Rückzahlung zuerst, danach Sporträume
  *  - Nachwuchs: Ausbauschritte, bis das Niveau zum Verein passt
  *  - Kader: sein Anteil und alles, was die anderen Töpfe nicht lohnend ausgeben – daraus holt die Kaderplanung das Maximum (`liftPlan`, L45)
@@ -19,7 +20,7 @@ import { liftPlan, planGross } from './clubPlan.ts';
 import { academySpend, academySteps, youthCeiling } from './academyAi.ts';
 import { aiGroundsClub } from './groundsAi.ts';
 import { investBase, officeSteps, raiseOffice } from './leadInvest.ts';
-import { aiVenueWishes, fundingFor, isSportRoom, venuePayback } from './venueAi.ts';
+import { aiVenueWishes, fundingFor, isSportRoom, isStand, loanAllowed, standLoanSafe, venuePayback } from './venueAi.ts';
 
 const meanAge = (w: World, clubId: string) => {
   const xs = contractSquadOf(w, clubId).map((p) => ageOn(p.birthDate, w.date));
@@ -75,7 +76,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
     if (orders >= AI_VENUE.MAX_ORDERS) return;
     const club = clubOf(w, clubId)!;
     const byRule = fundingFor(w, club, o);
-    const f: Funding | null = o.operatorOnly ? byRule : o.cost <= money && club.finances.balance - fees - o.cost >= floor() ? 'cash' : byRule === null ? null : 'loan';
+    const f: Funding | null = o.operatorOnly ? byRule : o.cost <= money && club.finances.balance - fees - o.cost >= floor() ? 'cash' : byRule === null || !loanAllowed(w, club, o) || (situation === 'survive' && isStand(o) && !standLoanSafe(w, club, o)) ? null : 'loan';
     const cost = f === 'operator' ? 0 : f === 'cash' ? o.cost : annuity(o.cost, o.years);
     if (!f || cost > money) return;
     const r = orderVenueBuild(w, clubId, o.key, f);
@@ -85,8 +86,15 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
     add(pot, o.key, cost, years, true, f === 'cash');
   };
   // Abstiegskampf: erst die Reserve bis zur Untergrenze
-  const free = situation === 'survive' ? Math.max(0, total - Math.max(0, L.lower - start.finances.balance)) : total;
-  const share = SURPLUS_SHARE[situation];
+  const reserved = situation === 'survive' ? Math.max(0, total - Math.max(0, L.lower - start.finances.balance)) : total;
+  // Strategie (Simulationsumgebung): alles in einen Topf
+  const only = policyOf(start).surplus, share = only ? { SQUAD: +(only === 'squad'), INVEST: +(only === 'invest'), YOUTH: +(only === 'youth') } : SURPLUS_SHARE[situation];
+  // Eine Tribüne für Fans, die keinen Platz bekommen, geht auch im Abstiegskampf und bei hohen Zielen dem zusätzlichen Kadergeld vor (T-14 E3, S4);
+  // in den übrigen Lagen baut der Topf für die Halle
+  const standFirst = !only && (situation === 'survive' || situation === 'winNow');
+  money = reserved;
+  if (standFirst) for (const o of paying) if (o.venue && isStand(o.venue)) build('invest', o.venue, o.years);
+  const free = money;
   let kader = late ? free : free * share.SQUAD;
   /** Halle, Geschäftsstelle und Sporträume aus `money`; was schon bestellt ist, kommt nicht noch einmal dran */
   const invest = () => {

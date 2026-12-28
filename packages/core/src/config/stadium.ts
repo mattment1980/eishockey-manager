@@ -241,8 +241,11 @@ export const PRICE_PAIN = {
   UPSET: 0.1, PAIN: 0.2,
   /** Faktor auf die Preisempfindlichkeit bei d = PAIN. Spanne 1,2–2,5 */
   MID: 1.6,
-  /** Zuwachs des Faktors je Prozentpunkt über PAIN (× 100). Spanne 5–30 */
-  STEEP: 15,
+  /**
+   * Zuwachs des Faktors je Prozentpunkt über PAIN (× 100). 4: Bei großem Andrang lohnen sich deutlich höhere Preise (4.000 Plätze, 15.000 Interessenten:
+   * Sitzplatz 40 statt 25 €), ohne Andrang nicht (T-14 E7; vorher 15). Spanne 3–30
+   */
+  STEEP: 4,
   /** Fanstimmung je Heimspiel je 10 Punkte über UPSET (Ärger über zu teure Karten). Spanne 0–1 */
   MOOD_PER_10: 0.3,
   /** Üblicher Preis je Ligaebene (Faktor; Unterschied in der Realität klein, Matthias 08.12.2026). Test mit 1,1/1/0,9 verschob Geld von Liga 3 nach Liga 1 (Sitz/Business wenig preisempfindlich) – daher neutral */

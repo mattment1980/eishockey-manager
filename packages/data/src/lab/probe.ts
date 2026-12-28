@@ -29,13 +29,14 @@ export interface T10Season {
 /** Protokoll für eine neue Saison leeren und einschalten */
 export function probeStart(): void { PROBE.on = true; PROBE.log = []; }
 
-export function probeDecisions(w: World): Pick<T10Season, 'decisions' | 'raw'> {
+/** `level` = Ligaebene der Saison: Nach dem Sommer spielt ein Auf- oder Absteiger schon woanders (A-147) */
+export function probeDecisions(w: World, level: (id: string) => number = (id) => (clubOf(w, id) ? levelOfClub(w, id) : 0)): Pick<T10Season, 'decisions' | 'raw'> {
   const decisions: Record<string, number> = {};
   const raw: T10Season['raw'] = [];
   for (const e of PROBE.log) {
     const k = `${e.kind}|${e.option}|${e.chosen ? 'ja' : 'nein'}|${e.reason ?? ''}`;
     decisions[k] = (decisions[k] ?? 0) + 1;
-    if (RAW.has(e.kind)) raw.push({ ...e, lv: clubOf(w, e.club) ? levelOfClub(w, e.club) : 0 });
+    if (RAW.has(e.kind)) raw.push({ ...e, lv: level(e.club) });
   }
   PROBE.log = [];
   return { decisions, raw };
@@ -224,8 +225,9 @@ export function t10Report(base: { seed: number; data: unknown[] }[], variants: {
   const clubsPer: Record<string, number> = {};
   for (const s of all) {
     for (const [key, n] of Object.entries(s.t.usage)) usage[key] = (usage[key] ?? 0) + n;
-    for (const lv of [1, 2, 3]) clubsPer[`L${lv}`] = (clubsPer[`L${lv}`] ?? 0) + (s.t.money[lv]?._vereine ?? 0);
   }
+  // Alle Vereine mit Spielbetrieb, auch die ohne Abschlussbilanz (A-147): jeder steht genau einmal unter `policy`
+  for (const [key, n] of Object.entries(usage)) if (key.slice(2).startsWith(' policy=')) clubsPer[key.slice(0, 2)] = (clubsPer[key.slice(0, 2)] ?? 0) + n;
   md.push('## Nutzung je Option (Anteil der Vereine × Saisons; Verträge: Anzahl je Welt und Saison)', '', '| Option | Anteil |', '|---|---|');
   for (const key of Object.keys(usage).sort()) {
     const lv = key.slice(0, 2);

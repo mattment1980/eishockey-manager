@@ -4,7 +4,7 @@
  * Spieltag und Oberfläche genutzt. Spieler erzeugt `data/academy.ts`; Nachwuchsligen `youthLeague.ts`.
  * Konzept: Projekt `jugendarbeit.md`, Stellschrauben `config/youth.ts`.
  */
-import { revenueOf } from '../base/index.ts';
+import { academyRates, buildRates, revenueOf } from '../base/index.ts';
 import type { BasisTeam, LeagueTeam, Club, ClubAcademy, EquipmentLevel, Housing, Player, Staff, TeamStrength, World, YouthBreadth, YouthFocus, YouthTeam } from '@ehm/schema';
 import { Rng } from '../base/index.ts';
 import { AcademyBuildSchema, EquipmentLevelSchema, HousingSchema, YouthBreadthSchema, YouthFocusSchema } from '@ehm/schema';
@@ -181,7 +181,7 @@ export function academyCost(club: Club, season: number): AcademyCost {
   const housing = A.HOUSING_COST[ac.housing];
   const center = A.CENTER_COST[ac.center] ?? 0;
   const equipment = A.EQUIPMENT_COST[ac.equipment];
-  const loans = ac.loans.filter((l) => l.untilSeason >= season).reduce((t, l) => t + l.perYear, 0);
+  const loans = academyRates(club, season);
   const helpers = ac.helpers * A.HELPER_COST;
   // P-09 E21: stillgelegte Stufen kosten MOTHBALL.UPKEEP ihres Betriebs (Eisflächen nur der Unterhalt, ohne Basis-Teams)
   const d = ac.dormant, hBase = Math.max(HOUSING.indexOf(ac.housing), 1);
@@ -231,14 +231,19 @@ export function buildReady(date: string): string {
   return ready;
 }
 
-/** Bau in Auftrag geben (Eingabe): Rate ab der Saison der Fertigstellung, LOAN_YEARS Jahre */
-export function orderBuild(world: World, clubId: string, kind: BuildKind): { world: World; error?: string } {
+/**
+ * Bau in Auftrag geben (Eingabe): Rate ab der Saison der Fertigstellung, LOAN_YEARS Jahre. Alle Raten von Halle und Akademie zusammen höchstens
+ * `VENUE.LOAN_MAX_SHARE` vom Umsatz (T-14 W2); `licence` = Auflage der Liga, dafür gilt die Grenze nicht
+ */
+export function orderBuild(world: World, clubId: string, kind: BuildKind, licence = false): { world: World; error?: string } {
   if (!isOneOf(kind, AcademyBuildSchema.shape.kind.options)) return refuseInput(world);
   const club = clubOf(world, clubId);
   if (!club) return { world, error: 'Verein fehlt' };
   const next = nextBuild(club, kind);
   if (!next) return { world, error: 'Kein weiterer Ausbau möglich' };
   if (club.finances.frozen) return { world, error: 'Transfersperre – erst das Konto sanieren' };
+  if (!licence && buildRates(club, world.season) + loanPerYear(next.cost) > revenueOf(club) * VENUE.LOAN_MAX_SHARE)
+    return { world, error: `Der Vorstand lehnt ab: Kreditraten von Halle und Akademie über ${Math.round(VENUE.LOAN_MAX_SHARE * 100)} % des Umsatzes` };
   const ready = buildReady(world.date);
   const startSeason = Number(ready.slice(0, 4));
   return {

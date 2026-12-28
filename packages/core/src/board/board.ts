@@ -7,7 +7,7 @@ import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
 import { fmtK } from '../base/index.ts';
 import { BOARD_WEIGHTS, BOARD, BOARD_T14, boardSummerOn } from '../config/board.ts';
-import { revenueOf } from '../base/index.ts';
+import { plannedEnd, revenueOf } from '../base/index.ts';
 import { DEBT, MARKET_VALUE } from '../config/economy.ts';
 import { LEAGUE_T14 } from '../config/season.ts';
 import { initialClaims, leadReview, prestigeQuote, TASK_LABEL } from '../lead/index.ts';
@@ -90,15 +90,17 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
 
   // Finanzen (P-06, Matthias 07.12.2026): Saisonergebnis gegen den Plan – Etat eingehalten = gut, übertroffen = sehr gut;
   // die Abweichung wird am Umsatz gemessen (reale Daten), nicht am Etat
-  const result = club.finances.ledger.reduce((s, m) => s + Object.values(m.items).reduce((x, y) => x + y, 0), 0);
+  // Startkapital eines neuen Vereins ist keine Leistung der Saison (B-59)
+  const items = club.finances.ledger.flatMap((m) => Object.entries(m.items)).filter(([k]) => k !== 'startCapital').map(([, v]) => v);
+  const result = items.reduce((x, y) => x + y, 0);
   const planResult = (club.finances.incomePlan ?? 0) - club.finances.budget;
-  const income = club.finances.ledger.reduce((s, m) => s + Object.values(m.items).reduce((x, y) => x + (y > 0 ? y : 0), 0), 0);
+  const income = items.reduce((x, y) => x + Math.max(0, y), 0);
   const r = (result - planResult) / Math.max(1, income || revenueOf(club));
   const F = BOARD.FINANCE;
   const payRatio = frameUse(world, club);
   // P-09 E37/E45b: Maßstab ist der erwartete Fall der Vereinsführung einschließlich bewilligter Anträge; Einhalten ist das Beste
   const leadPlan = club.lead && club.lead.season === world.season;
-  const rl = leadPlan ? (club.finances.balance - club.lead!.planEnd) / Math.max(1, income || revenueOf(club)) : r;
+  const rl = leadPlan ? (club.finances.balance - plannedEnd(club)) / Math.max(1, income || revenueOf(club)) : r;
   let finance = clampG((leadPlan ? (rl >= F.KEPT ? 1 : rl >= F.OK ? 0 : rl >= F.POOR ? -1 : -2) : r >= F.GREAT ? 2 : r >= F.KEPT ? 1 : r >= F.OK ? 0 : r >= F.POOR ? -1 : -2) - (payRatio > 1.05 ? 1 : 0));
   // Konto im Minus: die Finanznote ist gedeckelt (DEBT, Stufen 3/4); tief im Minus = mehr als FINANCE.DEEP des Umsatzes
   const bal = club.finances.balance;

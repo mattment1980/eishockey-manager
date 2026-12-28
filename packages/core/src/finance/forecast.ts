@@ -267,7 +267,7 @@ export function expectedOtherCosts(world: World, club: Club): number {
   const g = expectedHomeGame(world, club);
   void aways;
   // Reisen (S-02b): echte Entfernungen der Auswärtsspiele im Spielplan
-  return homes * homeGameCosts(world, club, g.fans, g.tickets) + derbyHomes(world, club, homes) * derbyExtra(club, g.fans) + expectedTravel(world, club) + 12 * fixedMonthTotal(fixedMonth(world, club)) + expectedMedical() + revenueOf(club) * EVT.PLAN_SHARE;
+  return homes * homeGameCosts(world, club, g.fans, g.tickets) + derbyHomes(world, club, homes) * derbyExtra(club, g.fans) + expectedTravel(world, club) + 12 * fixedMonthTotal(fixedMonth(world, club)) + expectedMedical(world, club) + revenueOf(club) * EVT.PLAN_SHARE;
 }
 
 export interface ForecastMonth { month: string; income: number; expense: number; balance: number; actual: boolean }
@@ -296,7 +296,7 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   const fm = fixedMonth(world, club);
   const monthly = {
     inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0) + venueRental(club) + logeIncome(world, club).total + mediaOwnIncome(world, club)) / 12 + shopM,
-    exp: (pay.players + pay.perks + pay.staff + socialOf(pay.players + pay.staff) + expectedMedical()) / 12 + fixedMonthTotal(fm),
+    exp: (pay.players + pay.perks + pay.staff + socialOf(pay.players + pay.staff) + expectedMedical(world, club)) / 12 + fixedMonthTotal(fm),
   };
   const startMonth = out.length && out[out.length - 1].month >= current ? nextMonth(out[out.length - 1].month) : current;
   balance = running;

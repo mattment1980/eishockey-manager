@@ -10,7 +10,7 @@
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { BACKER, COSTS } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
-import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
+import { clubOf, k22Income, k22Market, k22Plan, hasPatron, levelOfClub, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
 import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
 import { loanedPay, maxSquad, signedFor, squadPlanner } from './squadPlan.ts';
@@ -41,7 +41,7 @@ function planView(world0: World, clubId: string, phase: number, season: number, 
   if (next && phase > 1) {
     const view = world, lid = clubOf(view, clubId)!.leagueId;
     const place = (ranks ?? goalRanks(view, view.clubs.filter((c) => c.matchplan && c.leagueId === lid), GOAL_WEIGHTS.PLAN)).get(clubId) ?? 99;
-    world = updateClub(view, clubId, (c) => newStadiumSeason(view, c, place));
+    world = updateClub(view, clubId, (c) => newStadiumSeason(view, c, place, levelOfClub(view, clubId) !== levelOfClub(world0, clubId)));
   }
   const club = clubOf(world, clubId)!;
   const league = world.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId);

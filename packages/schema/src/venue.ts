@@ -58,6 +58,8 @@ export const VenueLoanSchema = z.object({
   perYear: z.number().int().nonnegative(),
   fromSeason: z.number().int(),
   untilSeason: z.number().int(),
+  /** Art des Baus: Tribüne, übrige Halle, Lizenzauflage (Grenzen der Kreditraten, T-14 E3); fehlt bei Krediten aus älteren Spielständen */
+  kind: z.enum(['stand', 'hall', 'licence']).optional(),
 });
 export type VenueLoan = z.infer<typeof VenueLoanSchema>;
 

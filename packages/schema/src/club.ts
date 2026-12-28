@@ -70,7 +70,7 @@ export type ClubBacker = z.infer<typeof ClubBackerSchema>;
  * Im normalen Spiel hat kein Verein eine Strategie.
  */
 export const AiPolicySchema = z.object({
-  /** Nachwuchs: `min` = Akademie auf das Nötigste, kein Ausbau, Stufe „sparsam“; `high` = Investitionsstufe immer „kräftig“ */
+  /** Nachwuchs: `min` = Akademie auf das Nötigste, kein Ausbau, Stufe „sparsam“; `high` = Ausbau ohne Obergrenze, solange Geld da ist */
   /** 'standard' (K-18): Akademie genau auf dem Mindeststandard der Liga */
   youth: z.enum(['min', 'high', 'standard']).optional(),
   /** Halle: `none` = keine Bauwünsche (Lizenzauflagen der Liga werden weiter erfüllt) */
@@ -81,6 +81,8 @@ export const AiPolicySchema = z.object({
   staff: z.enum(['min']).optional(),
   /** Faktor auf den Gehaltsrahmen der Saisonplanung (1 = wie geplant) */
   salary: z.number().min(0.3).max(2).optional(),
+  /** Überschuss ganz in einen Topf statt nach Lage (`SURPLUS_SHARE`): Kader, Halle und Geschäftsstelle, Nachwuchs (T-14 S6, E9) */
+  surplus: z.enum(['squad', 'invest', 'youth']).optional(),
 });
 export type AiPolicy = z.infer<typeof AiPolicySchema>;
 

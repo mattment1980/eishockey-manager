@@ -37,3 +37,18 @@ describe('K-22 verfehltes Planziel kostet Vertrauen (L35)', () => {
     for (const x of [run('survival'), run()]) for (const c of x.clubs.filter((y) => y.matchplan)) expect(c.boardConfidence).toBe(50);
   });
 });
+
+describe('Ziel in der Sparstufe (T-14 S8)', () => {
+  const w0 = startWorld(2026), level = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
+  /** Verein mit dem schwächsten Kader seiner Liga, aber viel Geld und hohem Anspruch */
+  const lid = w0.leagues.find((l) => l.level === 3)!.id, mates = w0.clubs.filter((c) => c.matchplan && c.leagueId === lid);
+  const squad = goalRanks(w0, mates, only('SQUAD')), weak = [...mates].sort((a, b) => squad.get(a.id)! - squad.get(b.id)!)[5];
+  const run = (stage: number) => finalGoals({ ...w0, clubs: w0.clubs.map((c) => (c.matchplan && c.lead ? {
+    ...c, boardConfidence: 50, lead: { ...c.lead, goalFinal: false, goalShift: 0, stage: c.id === weak.id ? stage : 0, ...(c.id === weak.id ? { claim: 1 } : {}) },
+    plan: { ...c.plan!, season: w0.season, announced: 'title', ...(c.id === weak.id ? { players: 1e9 } : {}) } } : c)) }).clubs.find((c) => c.id === weak.id)!;
+  it('sinkt auf das, was der Kader hergibt, und die Senkung kostet kein Vertrauen', () => {
+    const free = run(0), saving = run(1);
+    expect(level.indexOf(saving.seasonGoal!)).toBeLessThan(level.indexOf(free.seasonGoal!));
+    expect(saving.boardConfidence).toBe(free.boardConfidence);
+  });
+});

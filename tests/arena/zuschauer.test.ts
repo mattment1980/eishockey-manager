@@ -11,17 +11,22 @@ const played = (last: number) => {
   const g = { playoffs: false, catering: 0, attendance: { standing: 0, seated: 0, business: 0 } } as Club['stadium']['games'][number];
   return { ...stadium({ games: [g, g], planGames: 2, sportDemand: 2 * last, planDemand: 50_000 }), finances: { ...c.finances, ledger: [{ month: '2026-09', items: { tickets: 50_000 } }] as unknown as Club['finances']['ledger'] } };
 };
-const sport = (last: number, expected?: number) => learnPlanUplift(played(last), expected).stadium.planSport;
+const sport = (last: number, expected?: number, moved = false) => learnPlanUplift(played(last), expected, moved).stadium.planSport;
 
 describe('Erwarteter Erfolg', () => {
   it('rechnet mit der Mitte zwischen Vorjahr und erwartetem Platz', () => {
     expect(CONFIG.ST.PLAN_SPORT_SHARE).toBe(0.5);
-    // Aufsteiger: +12 % im Vorjahr, −8 % erwartet → +2 %; 1,02 ÷ 1,12
+    // +12 % im Vorjahr, −8 % erwartet → +2 %; 1,02 ÷ 1,12
     expect(sport(0.12, -0.08)).toBeCloseTo(0.911, 3);
-    // Absteiger umgekehrt: 1,02 ÷ 0,92
+    // umgekehrt: 1,02 ÷ 0,92
     expect(sport(-0.08, 0.12)).toBeCloseTo(1.109, 3);
     expect(sport(0.05, 0.05)).toBe(1);
     expect(sport(0.12)).toBe(1);
+  });
+  it('nach einem Wechsel der Ligaebene zählt allein der erwartete Platz (T-14 S5)', () => {
+    // Aufsteiger: 0,92 ÷ 1,12; Absteiger: 1,12 ÷ 0,92
+    expect(sport(0.12, -0.08, true)).toBeCloseTo(0.821, 3);
+    expect(sport(-0.08, 0.12, true)).toBeCloseTo(1.217, 3);
   });
   it('wirkt auf die Prognose, aber nicht auf den Vergleichswert, aus dem der Verein lernt', () => {
     // große Halle: jede Nachfrage passt hinein

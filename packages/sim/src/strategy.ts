@@ -72,7 +72,10 @@ export const STRATEGIES: Record<string, Strategy> = {
   // die drei Strategien des früheren Langzeit-Tests (Stufe 2)
   sparfuchs: { text: 'Gehaltsrahmen × 0,7, sonst wie die KI', policy: { salary: 0.7 } },
   'all-in': { text: 'Gehaltsrahmen × 1,3, sonst wie die KI', policy: { salary: 1.3 } },
-  'nachwuchs-hoch': { text: 'Nachwuchs immer auf der höchsten Investitionsstufe, sonst wie die KI', policy: { youth: 'high' } },
+  // T-14 Schicht 6 (E9): der ganze Überschuss in einen Topf, sonst wie die KI
+  'alles-kader': { text: 'Überschuss ganz in den Kader, kein Hallenausbau, sonst wie die KI', policy: { surplus: 'squad', venue: 'none' } },
+  'alles-halle': { text: 'Überschuss ganz in Halle und Geschäftsstelle, sonst wie die KI', policy: { surplus: 'invest' } },
+  'nachwuchs-hoch': { text: 'Überschuss ganz in den Nachwuchs, Ausbau ohne Obergrenze, sonst wie die KI', policy: { youth: 'high', surplus: 'youth' } },
 };
 
 export type Wealth = 'arm' | 'mittel' | 'reich';

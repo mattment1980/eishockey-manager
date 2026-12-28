@@ -295,6 +295,8 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 
 ## F Fehlende Messfühler
 
+> **Gebaut (28.12.2026, `t14-runde`):** `lab/economy.ts`, `lab/economyValues.ts`, 61 Zeilen `ke…` in `analyse.ts`; jede steht mit Ziel oder „ohne Ziel“ in `schicht6.md`. A7 zählt nur geplanten Aufbau ab 1 % vom Umsatz (alle Ligen). F9: Strategien `alles-kader`, `alles-halle`, `nachwuchs-hoch`. **Nicht gebaut:** Zahl der Geldmeldungen (B28), im Labor gibt es keinen Manager-Verein; geschätzte gegen wirkliche Rückzahlzeit (zweite Hälfte von A24).
+
 Nur im Labor, kein Spielcode. Alle zusammen vor dem ersten Lauf bauen, damit ein Lauf alles misst. F4 (Abfindungen) entfällt, die Monatsbücher von S5-L8 trennen sie schon.
 
 | # | Messfühler | Zeilen |

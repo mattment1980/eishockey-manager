@@ -35,7 +35,7 @@ import { ROOMS } from '../config/venue.ts';
 import { levelOfClub, seasonClosed } from '../base/index.ts';
 import { trustResetMonth } from '../lead/index.ts';
 import { leadLog } from '../lead/index.ts';
-import { probe } from '../base/index.ts';
+import { probe, seasonReserve } from '../base/index.ts';
 
 /** Anteil der Saison, der noch aussteht (August = ganze Saison, Juli = nichts) */
 export function seasonLeft(date: string): number {
@@ -63,7 +63,7 @@ export function stageOf(world: World, club: Club, expectedEnd = seasonOutlook(wo
  * B-13: Der Saisonplan (vor Anträgen) endet unter der Untergrenze – der Verein baut sein Polster in Raten auf oder tilgt Schulden.
  * Toleranz wie beim Ausstieg (`LEAD.HYSTERESIS`), damit Rundungen des Etats (10 T€) einen Plan genau auf der Untergrenze nicht kippen.
  */
-const buildYear = (club: Club) => !!club.lead && club.lead.planEnd + club.lead.requests < club.lead.lower - LEAD.HYSTERESIS * revenueOf(club);
+const buildYear = (club: Club) => !!club.lead && club.lead.planEnd + club.lead.requests - seasonReserve(club) < club.lead.lower - LEAD.HYSTERESIS * revenueOf(club);
 
 /** Notausgang: einen Vertrag auflösen – verhandelt (Spieler stimmt zu oder nicht) bzw. erzwungen; Abfindung und Glaubwürdigkeit */
 export function emergencyRelease(world: World, clubId: string, playerId: string, forced = false): { world: World; error?: string; agreed?: boolean } {

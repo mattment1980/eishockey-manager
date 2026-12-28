@@ -21,7 +21,7 @@ export {
   SIDES, SIDE_LABEL, TIERS, blockLabel, buildAt, closedShare, ensureVenue, layoutBlocks, openSeats, totalSeats,
 } from './venue/layout.ts';
 export { logeIncome } from './venue/loges.ts';
-export { loanRates, venueRental, venueUpkeep } from './venue/money.ts';
+export { venueRental, venueUpkeep } from './venue/money.ts';
 export {
   type MothballKey, activeLevel, aiRoomsOnLeagueChange, dormantLevels, mothballKeys, mothballVenue, reopenFee, reopenVenue,
 } from './venue/mothball.ts';

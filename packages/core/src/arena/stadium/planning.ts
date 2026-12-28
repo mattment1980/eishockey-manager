@@ -37,10 +37,11 @@ export const planCatering = (club: Club) => club.stadium.planCatering ?? 1;
  * Der rechnerische Erlös ist der der Planung ohne Faktor; der Faktor ist damit nicht selbstbezüglich (kein Aufschaukeln) und
  * fängt alles ein, was die Rechnung nicht kennt: Ausweichen auf andere Bereiche, Dauerkarten, Freikarten, Spieltagseinflüsse.
  * `expected` = Wirkung des erwarteten Erfolgs der neuen Saison (`expectedSport`): Im Faktor steckt der Erfolg der Vorsaison, die Prognose rechnet
- * mit der Mitte zwischen beiden (`PLAN_SPORT_SHARE`, L71). Ohne Angabe: gleicher Erfolg wie im Vorjahr.
+ * mit der Mitte zwischen beiden (`PLAN_SPORT_SHARE`, L71). Nach einem Wechsel der Ligaebene (`moved`) zählt allein der erwartete Rang: Siege in einer
+ * anderen Liga sagen nichts über die neue (T-14 S5). Die Euphorie eines Aufstiegs steckt in Fanbasis und Ligaebene. Ohne Angabe: gleicher Erfolg wie im Vorjahr.
  * Vor dem Löschen der Spielberichte aufrufen.
  */
-export function learnPlanUplift(club: Club, expected?: number): Club {
+export function learnPlanUplift(club: Club, expected?: number, moved = false): Club {
   // Nur die Hauptrunde, wie im Vergleichswert: Pre-Playoffs und Playdowns stehen in den Spielberichten dahinter (B-50)
   const n = club.stadium.planGames, games = club.stadium.games.filter((g) => !g.playoffs).slice(0, n);
   if (!games.length || !(club.stadium.planDemand > 0)) return club;
@@ -53,7 +54,7 @@ export function learnPlanUplift(club: Club, expected?: number): Club {
   // Zuschauer ebenso (A-105): Der Ticketerlös verrät sie nicht, Dauerkarten und Freikarten füllen Plätze für weniger Geld
   const came = games.reduce((t, g) => t + sumOf(g.attendance), 0);
   const planFans = club.stadium.planFansDemand > 0 && came > 0 ? Math.round((came / club.stadium.planFansDemand) * 1000) / 1000 : club.stadium.planFans;
-  const last = club.stadium.sportDemand / n, next = last + ((expected ?? last) - last) * ST.PLAN_SPORT_SHARE;
+  const last = club.stadium.sportDemand / n, next = last + ((expected ?? last) - last) * (moved ? 1 : ST.PLAN_SPORT_SHARE);
   const planSport = Math.round(((1 + next) / (1 + last)) * 1000) / 1000;
   return { ...club, stadium: { ...club.stadium, planUplift: Math.round((season / club.stadium.planDemand) * 1000) / 1000, planCatering, planFans, planSport, planWant: map((s) => Math.round((club.stadium.demandSum[s] / n) * 1000) / 1000) } };
 }

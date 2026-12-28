@@ -4,7 +4,7 @@
  * Zerlegung (K52 c): Überschuss = geplanter Überschuss + Abweichung je Posten – geht je Verein genau auf (`split`, `off`).
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, CORE_STAFF_ROLES, FIT_ROLES, hasPatron, actionShare, clubOf, estimate, expectedIncome, expectedPostRounds, frameUse, levelOfClub, playerIndex, postPlan, loanedPay, signedFor, sponsorAnnual, staffOfClub, teamStrength, toDisplay1 } from '@ehm/core';
+import { CONFIG, CORE_STAFF_ROLES, FIT_ROLES, hasPatron, actionShare, clubOf, estimate, expectedIncome, expectedPostRounds, frameUse, levelOfClub, playerIndex, plannedEnd, postPlan, loanedPay, signedFor, sponsorAnnual, staffOfClub, teamStrength, toDisplay1 } from '@ehm/core';
 import type { Run, Season } from './analyse.ts';
 import type { Measures } from './verdict.ts';
 
@@ -137,7 +137,7 @@ export function moneyCollector() {
           useSep: p ? use(w, c) : null, strGap: p ? toDisplay1(teamStrength(c.matchplan!, byId)) - p.strength : null,
           lowered: p?.announced ? GOALS.indexOf(p.goal) < GOALS.indexOf(p.announced) : null,
           // Die Rücklage für die Saison (L68) wird noch ausgegeben: erwartet wird das Konto danach
-          planEnd: c.lead ? c.lead.planEnd - (p?.money.inSeason ?? 0) : null, lower: c.lead?.lower ?? null, upper: c.lead?.upper ?? null, plan: planSplit(w, c),
+          planEnd: c.lead ? plannedEnd(c) : null, lower: c.lead?.lower ?? null, upper: c.lead?.upper ?? null, plan: planSplit(w, c),
           exp: p ? { po: postPlan(w, c, expectedPostRounds(w, c, p.goal)).tickets, act: sponsorAnnual(c, w.season) * actionShare(c), season: p.money.inSeason ?? 0 } : null,
         });
       }
@@ -159,14 +159,16 @@ export function moneyCollector() {
         if (Number(s) !== season) continue;
         end.delete(k);
         const hist = clubOf(w, id)?.finances.history ?? [], i = hist.findIndex((h) => h.season === season), last = stand.get(k)!;
-        const open = i < 0, h = open ? last.h : hist[i];
+        const open = i < 0, h0 = open ? last.h : hist[i];
+        // Startkapital eines neuen Vereins (B-59) zählt zum Konto am Anfang, nicht zu Umsatz oder Ergebnis
+        const { startCapital: capital = 0, ...items } = h0.items, h = { ...h0, items };
         stand.delete(k);
         const total = sum(h.items), prev = open ? last.prev : hist[i - 1], x = sep.get(k);
         out.push({
           id, ...e, useJul: jul.get(k) ?? null, staffExtra: staff.get(k) ?? null, ...(august.has(k) ? { august: august.get(k)! } : {}), ...(x ?? { useSep: null, strGap: null, lowered: null, planEnd: null, lower: null, upper: null, plan: null }),
-          ist: split(h), src: sources(h), extra: { camp: h.details?.travel?.camp ?? 0, fines: h.items.fines ?? 0, act: h.details?.sponsors?.event ?? 0, season: h.inSeason }, start: prev?.season === season - 1 ? prev.balance : h.balance - total, end: h.balance,
+          ist: split(h), src: sources(h), extra: { camp: h.details?.travel?.camp ?? 0, fines: h.items.fines ?? 0, act: h.details?.sponsors?.event ?? 0, season: h.inSeason }, start: prev?.season === season - 1 ? prev.balance + capital : h.balance - total, end: h.balance,
           revenue: Object.entries(h.items).reduce((t, [c, v]) => t + (v > 0 && c !== 'subsidy' ? v : 0), 0), budget: h.budget, salaries: -(h.items.salaries ?? 0), build: -(h.items.build ?? 0) - (h.items.grounds ?? 0),
-          off: prev?.season === season - 1 ? h.balance - prev.balance - total : 0, open: open ? 1 : 0,
+          off: prev?.season === season - 1 ? h.balance - prev.balance - capital - total : 0, open: open ? 1 : 0,
         });
         jul.delete(k); sep.delete(k); staff.delete(k); august.delete(k);
       }
