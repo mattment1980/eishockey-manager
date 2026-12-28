@@ -161,7 +161,14 @@ Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in je
 - Abstiegs-Check aus E3 in Liga 3: Darunter gibt es keine gespielte Liga, dort gelten 2 % vom eigenen Umsatz (rund 50 T€ im Jahr, reicht für einen Block).
 - A7 wird mit einem geplanten Aufbau von mindestens 1 % vom Umsatz gemessen, alle Ligen zusammen: heute 0,70 (128 Fälle), Ziel mindestens 0,5.
 
-## 6 Nicht geprüft
+## 6 Abweichungen beim Bau (28.12.2026)
+
+- **S8:** Das Ziel in der Sparstufe richtet sich nach dem **Rang** der Kaderstärke in der Liga (`bestRanks`), nicht nach `strengthForGoal`. Dort zählt das Mittel einer Ranggruppe; jeder zweite Verein der Gruppe wäre sonst grundlos eine Stufe gefallen.
+- **W1:** Die Abgewiesenen reichen meist, um einen Block zu füllen. Die teuren Blöcke (858 T€) sind **Stehplätze** im Oberrang; bisher rechnete der Verein sie mit dem Durchschnittspreis aller Plätze. Jetzt zählt der Andrang je Bereich und dessen Preis.
+- **Kreditgrenze:** Nahm die KI trotz vollem Konto einen Kredit, wurde die 4-%-Grenze nicht geprüft. Jetzt immer.
+- **`nachwuchs-hoch`:** Die Strategie hatte seit K-22 keine Wirkung mehr; sie steckt jetzt den ganzen Überschuss in den Nachwuchs.
+
+## 7 Nicht geprüft
 
 - Sponsorenaktionen der Aufsteiger: Ursache vermutet, nicht belegt.
 - Überschläge zu S5 und S3 sind gerechnet, nicht gemessen.
