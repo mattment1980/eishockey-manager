@@ -913,6 +913,7 @@ Entscheidungen:
 
 **Wird nach K-22 neu aufgesetzt** (Matthias 25.12.2026). K-22 ersetzt große Teile der Wirtschaftslogik der KI; die Fragen, Kennzahlen und Stellschrauben unten sind Stand vor K-22 und gelten nur noch als Ausgangspunkt.
 
+- **Designziele statt DEL (Matthias 28.12.2026):** DEL- und DEL2-Werte zur Wirtschaft sind kaum belastbar; keine neue Recherche. Die Ziele legt Matthias als Designziele fest, vorhandene Werte (`t14-daten/etats-del.md`) nur als grobe Orientierung. Startprompt: `docs/t14-schicht6-startprompt.md`.
 - **Vor Schicht 6: vollständige Code-Analyse** aller für die Wirtschaft relevanten Stellen (Einnahmen, Kosten, Plan und Überschuss-Töpfe der KI, Bauen, Zuschauer und Ticketpreise, Lizenz, Eskalation, Sanierung und Insolvenz, P-23). Ergebnis je Stellschraube: wirkt / ohne Wirkung mit K-22 / neu; dazu Wirkungstabelle (Wert → Stelle → Folge → Kennzahl) und Geldfluss (wo Geld entsteht oder verschwindet). Erst danach die Abdeckungsliste, DEL-Bänder und Gegenprüfung wie in Schicht 5.
 - **Erster Befund am Code (`k22-ki`, nur die Schaltstellen gelesen):**
   - *Entfällt mit K-22:* Einmalgeld (`lead.oneOff`), Winter-Aufstockung (`businessSurplus`), Sponsorenerfolg über `MARKET_VALUE.SUCCESS` (ersetzt durch `GOAL_STEP`/`GOAL_MAX`), alte Baulogik der KI für Halle und Geschäftsstelle (`venueAi`) und für P-23 (`groundsAi`); gebaut wird aus den Überschuss-Töpfen (`SURPLUS_SHARE`).
