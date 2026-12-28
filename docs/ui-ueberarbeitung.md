@@ -71,3 +71,14 @@ Zentrale, Kader, Spieltag, Finanzen, Reihen (mit Tausch und Belastungsstufe voll
 
 - **Zeitpunkt:** Die UI-Überarbeitung wird erst nach den Testläufen endgültig angegangen.
 - **Einfärben wie bei der Meisterfeier (P-31) mitdenken:** Bilder mit grüner Signalfarbe, `scripts/feier-bilder.py` trennt Bild und Maske, `Scene` legt die Vereinsfarbe nur auf Trikots, Schals und Fahnen (Typ S; Zweig `i63-meisterfeier`, noch nicht auf `main`). Vorschlag Claude: Typ S für große Szenen, ganzes Foto einfärben für Farbblöcke mit Porträts. Zu beachten: Bilder müssen neu erzeugt werden, je Szene rund 80–95 KB Maske zusätzlich, Gelb wirkt in den Schatten leicht oliv.
+
+## Runde 5 – vier neue Richtungen zur Inspiration (28.12.2026, nichts entschieden)
+
+Wunsch Matthias: Die bisherige Richtung geht schon in die richtige Richtung, er möchte sich aber weiter inspirieren lassen; so aufgeräumt und cool wie bisher. Angesehen: Venezia FC, SailGP, Formel 1, ZSC Lions, Frölunda, Unrivaled, Kings League (die letzten drei teilweise vom Cookie-Fenster verdeckt). Gezeichnet je Zentrale, Mannschaft und Handy-Zentrale, alle mit Menü A und Grün als Hauptfarbe (so steht Rosenheim in `del2.ts`).
+
+| Idee | Kern | Vorbild | Nachteil |
+|---|---|---|---|
+| 1 Panorama | großes Foto, Kleidung in Vereinsfarbe (Typ S), Spieler als Porträtkarten | Venezia FC, ZSC Lions | braucht viele gute Bilder; weniger Werte auf einen Blick |
+| 2 Bahnen | jeder Tag und jeder Spieler ist eine senkrechte Bahn, Antippen klappt sie auf | SailGP (Kalender) | senkrechte Schrift; große Listen (Markt) brauchen eine andere Form |
+| 3 Eisfläche | die Seite ist das Spielfeld, Blaue Linien teilen sie | eigene Idee | rund statt eckig; Vereinsfarbe tritt zurück |
+| 4 Trikot | Rückennummer, Namenszug und Streifen als Bedienflächen | eigene Idee | sehr kräftig, auf langen Seiten sparsam einsetzen |
