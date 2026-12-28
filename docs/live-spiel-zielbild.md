@@ -9,6 +9,7 @@ Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 | Nr. | Was stört | Wie es sein sollte | Wichtigkeit | Stand |
 |---|---|---|---|---|
 | L1 | Szenen wirken „komisch“: stark aneinandergestückelt, Bewegungen der Spieler auf dem Eis wirken zufällig | ganzer Angriff, abwechslungsreiche Szenen | von ihm als erster Punkt genannt, Prototyp vorgezogen | Weg B entschieden, Prototyp liegt zur Beurteilung vor |
+| L2 | (Vorschlag Claude) ruhige Phasen zwischen den Szenen zeigen nur Zone und Scheibe | offen; Matthias ist von „Ausschnitten“ „so richtig überzeugt nicht“, will es sich ansehen | offen | Prototyp mit drei Fassungen liegt vor |
 
 ## L1 – Ursache (Code und 30 Spiele, 303 Szenen mit Schuss; ohne Strafszenen)
 
@@ -52,6 +53,10 @@ Die 45 % sind auf der tatsächlich gefahrenen Bahn gemessen, die 59 % oben an de
 **Erfunden ist** nur, was die Engine nicht kennt: der Weg der Scheibe zwischen den Szenen und die genauen Orte.
 
 **Noch offen am Prototyp:** Strafszenen; Reihenwechsel während des Angriffs (gezeigt wird die Reihe beim Schuss, Szenen eines schon gewechselten Spielers entfallen); Sätze passen nicht immer genau zur Bewegung (z. B. „dann wieder nach außen“); Höchstlänge; Tempo Langsam/Schnell; Einbau ins Live-Spiel.
+
+## L2 – Ruhige Phasen (Prototyp, nichts entschieden)
+
+Drei Fassungen derselben Spielminuten (`scripts/i75-ablauf.ts`, Zweig `i75-live`): **Ausschnitte** (Uhr läuft schnell, auf dem Eis Teile echter Angriffe in 1,5-fachem Tempo, Banner erst beim Abschluss), **Zeitsprung** (Uhr springt in 1,4 s zur nächsten Szene), **Heute**. Ein echter Zeitraffer scheidet aus: Bei 40 Spielsekunden je Sekunde wechselt der Scheibenbesitz gut dreimal je Sekunde (im Mittel alle 12 Spielsekunden). Zwischen zwei Szenen liegen im Median 129 Spielsekunden, also gut 3 s Bildschirmzeit (30 Spiele).
 
 ## Beobachtungen von Claude (noch nicht von Matthias bewertet)
 
