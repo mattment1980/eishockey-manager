@@ -106,3 +106,37 @@ In andere Blöcke: Sponsoren, Mäzen, Sparstufen, Anträge, Kontountergrenze →
 - Dauerhaft gelb oder rot, Ziel oder Spiel ändern: Vereine mit Verlust, Einnahmen Top 4 gegen Bottom 4 Liga 1, Auslastung Liga 2 und 3, Scorer Liga 1.
 - Zu grob für 4 Welten: Überzahl-Gelegenheiten, Euphorie ab 60 Wochen je Liga, Schlusslicht, Hauptrunden-Erster wird Meister, Aufsteiger hält die Klasse.
 - Extremwerte mit eigenem Ziel vorschlagen (z. B. längste Krise, höchstes Trainergehalt).
+
+# Ziele (A-140, Matthias 28.12.2026)
+
+Grundlage je Größe: echte DEL-/DEL2-Werte (`t14-daten/statistik-del.md`, `saison-del.md`, Abgleich 2.247 Spiele) und die Läufe S4-L2 bis S5-L8. Liga 3 ohne eigene Oberliga-Daten: Ziel wie Liga 2. „Extrem“ = zusätzliches Ziel für einen Extremwert.
+
+## Ziele Block 1 – Spiel
+
+| Größe | Ziel (alle Ligen) | bisher | S5-L8 (L1/L2/L3) |
+|---|---|---|---|
+| Tore je Spiel | 5,7–6,3 | 5,7–6,4 | 6,16 / 6,07 / 5,93 |
+| Spiele mit 3+ Toren Unterschied | 32–39 % | 33–39 | 33,4 / 32,4 / 32,2 |
+| Spiele mit 10+ Toren | höchstens 10 % | gleich | 10,0 / 9,0 / 8,2 |
+| Schüsse aufs Tor je Team | 27–31 | 28–30 / 30–32 | 27,8 / 27,5 / 28,5 |
+| Fangquote | 89–91 % | 90,2–91 (L3 ab 90) | 89,3 / 89,4 / 90,0 |
+| Überzahl-Gelegenheiten je Team | 2,8–3,6 | 2,8–3,5 / 3,1–3,5 | 3,38 / 3,48 / 3,57 |
+| Überzahlquote | 18–22 % | L2 19–22 | 19,1 / 18,8 / 18,3 |
+| Ø Punkte der Top 10 | 52–64 | 47–57 / 57–64 | 62,2 / 60,6 / 54,9 |
+| Toranteil der Verteidiger | 14–19 % | 15–19 / 14–17,5 | 16,1 / 15,1 / 16,8 |
+| Siegchance bei +1 | 63–67 % | 64–66 | 64,5 / 64,5 / 63,5 |
+| Siegchance bei +3 | 84–88 % | 85–88 | 85,7 / 85,8 / 84,0 |
+| Heimsiege | 54–60 % | L1 55–60 | 56,4 / 56,4 / 55,9 |
+| Eiszeit Stürmer Top 3 | 21–24 min | 20–22 / 22–24 | 22,8 / 23,3 / 23,2 |
+| Eiszeit Verteidiger Top 3 | 24–27 min | 24–26 / 24–28 | 25,9 / 26,0 / 25,9 |
+| Spiele mit Platzhaltern je Team (52 Spiele) | höchstens 2 | ohne | 1,14 / 1,47 / 1,91 |
+| Taktik (Labor): größter Vorteil gegen eine andere | höchstens 60 % Siegchance | 58 | 59 (`L2b/kreuz5.md`) |
+| Taktik (Labor): Taktiken ohne Konter (überall ab 50 %) | keine | gleich | – |
+| **Extrem:** Punkte des besten Scorers | 60–80 | 55–75 / 65–80 | 78,1 / 74,0 / 69,0 |
+
+## Ziele Block 2 – Zustand (läuft)
+
+| Größe | Ziel | bisher | S5-L8 (L1/L2/L3) |
+|---|---|---|---|
+| Kippende Vereine je Saison (14 Vereine) | 0,5–2,5 | 1–2 | 0,73 / 1,59 / 2,18 |
+| Nach einer Krise keine oder höchstens halb so schwere (alle Ligen) | mindestens 70 % (rot, bis Schicht 6 es löst) | gleich | 58,1 |
