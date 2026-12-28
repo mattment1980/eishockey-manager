@@ -9,7 +9,7 @@ import { rnd, type Pt } from '../rinkShow.ts';
 
 export const DT = 1 / 60;
 /** Tempo in Einheiten je Sekunde (28 ≈ 8,4 m/s) und Beschleunigung */
-const SKATE = { free: 26, back: 28, holder: 24, acc: 46 };
+const SKATE = { free: 26, back: 28, holder: 25, acc: 46, /** Seitenkraft in der Kurve: je schneller, desto weiter der Bogen */ turn: 62, /** Puckführer ohne festes Ziel */ cruise: 19 };
 const PASS_V = 78, SHOT_V = 135;
 /** Mittelpunkte zweier Spieler kommen sich nie näher (Spielerpunkt hat Radius 3,2) */
 const BODY = 6.3;
@@ -26,8 +26,10 @@ export interface Skater {
   /** geglättetes Ziel und Blickrichtung */
   tx: number; ty: number; hx: number; hy: number;
   slowUntil: number;
+  /** geglättete Beschleunigung und Kurvenlage */
+  ax?: number; ay?: number; bend?: number;
 }
-interface Order { p: Pt; v: number; through?: boolean }
+interface Order { p: Pt; v: number; through?: boolean; /** bleibt am Ziel (Zweikampf, Ausholen) */ stay?: boolean }
 
 export const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
@@ -48,8 +50,8 @@ export class Ice {
   t = 0;
   puck: Pt = [100, 42.5];
   holder: string | null = null;
-  /** gespielte Scheibe */
-  private fly: { to: Pt; v: number; slow: boolean } | null = null;
+  /** gespielte Scheibe; `slow` > 0: läuft aus (größer = bremst später) */
+  private fly: { to: Pt; v: number; slow: number } | null = null;
   private blend = 0;
   private blendFrom: Pt = [0, 0];
   private orders = new Map<string, Order>();
@@ -88,7 +90,9 @@ export class Ice {
   def(): Skater[] { return this.men.filter((m) => !m.att && !m.goalie); }
   goalie(): Skater | undefined { return this.men.find((m) => !m.att && m.goalie); }
 
-  order(id: string, p: Pt, v = SKATE.holder, through = false) { this.orders.set(id, { p: onIce(p), v, through }); }
+  order(id: string, p: Pt, v = SKATE.holder, through = false, stay = false) { this.orders.set(id, { p: onIce(p), v, through, stay }); }
+  /** ohne festes Ziel: der Puckführer zieht im Bogen in den freien Raum */
+  cruise(id: string) { this.orders.delete(id); }
   free(id: string) { this.orders.delete(id); }
   freeAll() { this.orders.clear(); }
   slow(id: string | undefined | null, s: number) { const m = this.man(id); if (m) m.slowUntil = this.t + s; }
@@ -97,7 +101,7 @@ export class Ice {
     this.holder = id; this.fly = null;
     this.blend = 1; this.blendFrom = [...this.puck];
   }
-  shoot(to: Pt, v = SHOT_V, slow = false) { this.holder = null; this.fly = { to, v, slow }; }
+  shoot(to: Pt, v = SHOT_V, slow = 0) { this.holder = null; this.fly = { to, v, slow }; }
   get flying(): boolean { return this.fly !== null; }
 
   /** freier Passweg: kleinster Abstand eines Gegners zur Linie */
@@ -126,6 +130,22 @@ export class Ice {
   static passSpeed = PASS_V;
 
   // ------------------------------------------------------------------ Aufgaben
+
+  /** Weg des Puckführers ohne festes Ziel: unter mehreren Bögen der mit dem meisten Platz; die Kurvenlage ändert sich nur allmählich */
+  private roam(m: Skater): Pt {
+    let best = 0, bs = -1e9;
+    const a0 = Math.atan2(m.vy || m.hy, m.vx || m.hx);
+    for (let k = -4; k <= 4; k++) {
+      const a = a0 + k * 0.42;
+      const p: Pt = [m.x + Math.cos(a) * 17, m.y + Math.sin(a) * 17], q = onIce(p, 7);
+      let s = -dist(p, q) * 2.2 - Math.abs(k * 0.42 - (m.bend ?? 0)) * 5;
+      for (const d of this.def()) s -= Math.max(0, 15 - Math.hypot(d.x + d.vx * 0.3 - p[0], d.y + d.vy * 0.3 - p[1])) * 0.9;
+      if (this.inZone) { s -= Math.max(0, 136 - p[0]) * 2.5; if (p[0] > 178 && Math.abs(p[1] - 42.5) < 13) s -= 14; } else s += Math.cos(a) * 11;
+      if (s > bs) { bs = s; best = k * 0.42; }
+    }
+    m.bend = (m.bend ?? 0) + (best - (m.bend ?? 0)) * (1 - Math.exp(-DT / 0.22));
+    return [m.x + Math.cos(a0 + m.bend) * 13, m.y + Math.sin(a0 + m.bend) * 13];
+  }
 
   private wantAtt(m: Skater): Pt {
     const [px, py] = this.puck, s = this.side, i = m.slot;
@@ -210,7 +230,7 @@ export class Ice {
     // Mann-Deckung zwischen Gegner und Tor: nah vor dem Tor, abgesunken gegen die Blaue und auf der scheibenfernen Seite
     const d = Math.max(1, dist([man.x, man.y], NET));
     const away = clamp(Math.abs(man.y - py) / 60, 0, 1);
-    const gap = clamp(5.5 + 0.2 * (d - 12) + away * 6, 6.6, 19);
+    const gap = clamp(5.5 + 0.2 * (d - 12) + away * 6, 7.4, 19);
     let x = man.x + (NET[0] - man.x) / d * gap, y = man.y + (NET[1] - man.y) / d * gap;
     if (man.x > 184) { x = 181; y = 42.5 + clamp(man.y - 42.5, -9, 9); }
     return [Math.min(184, x), y];
@@ -231,6 +251,9 @@ export class Ice {
       if (d >= BODY) continue;
       const wa = a.goalie ? 0.05 : a.id === this.holder ? 0.3 : 1, wb = b.goalie ? 0.05 : b.id === this.holder ? 0.3 : 1;
       const f = (BODY - d) / d * 0.35 / (wa + wb);
+      // Schwung aufeinander zu wird mit abgebaut, sonst drücken beide jedes Bild neu gegeneinander und zittern
+      const vn = ((b.vx - a.vx) * dx + (b.vy - a.vy) * dy) / d;
+      if (vn < 0 && r === 0) { const j = vn * 0.5 / (wa + wb) / d; a.vx += dx * j * wa; a.vy += dy * j * wa; b.vx -= dx * j * wb; b.vy -= dy * j * wb; }
       a.x -= dx * f * wa; a.y -= dy * f * wa; b.x += dx * f * wb; b.y += dy * f * wb;
     }
   }
@@ -248,7 +271,7 @@ export class Ice {
       this.puck = onIce([st[0] + (this.blendFrom[0] - st[0]) * k, st[1] + (this.blendFrom[1] - st[1]) * k], 1.2);
     } else if (this.fly) {
       const f = this.fly, dx = f.to[0] - this.puck[0], dy = f.to[1] - this.puck[1], l = Math.hypot(dx, dy);
-      const v = f.slow ? clamp(l * 1.7 + 10, 10, f.v) : f.v;
+      const v = f.slow ? clamp(l * f.slow + 10, 10, f.v) : f.v;
       if (l <= v * DT) { this.puck = [...f.to]; this.fly = null; } else this.puck = [this.puck[0] + dx / l * v * DT, this.puck[1] + dy / l * v * DT];
     }
     if (this.puck[0] > 125.5) this.inZone = true;
@@ -258,20 +281,24 @@ export class Ice {
     this.assign();
 
     for (const m of this.men) {
-      const o = this.orders.get(m.id);
+      let o = this.orders.get(m.id);
       let p: Pt, vm: number, thr = false;
-      if (o) { p = o.p; vm = o.v; thr = !!o.through; }
+      const own = m.id === this.holder && m.att && !this.over;
+      // Ziel erreicht: nicht anhalten, sondern weiterziehen
+      if (own && o && !o.stay && dist([m.x, m.y], o.p) < 7) { this.orders.delete(m.id); o = undefined; }
+      if (own && !o) { p = this.roam(m); vm = SKATE.cruise; thr = true; }
+      else if (o) { p = o.p; vm = o.v; thr = !!o.through; }
       else if (m.goalie) { p = this.wantGoalie(m); vm = 13; }
       else { p = m.att ? this.wantAtt(m) : this.wantDef(m); vm = m.att ? SKATE.free : SKATE.back; }
       // Angreifer ohne Scheibe warten an der blauen Linie
       if (m.att && !this.inZone && m.id !== this.holder && p[0] > 122) p = [122, p[1]];
       if (this.over && !o && !m.goalie) { p = [m.x + m.vx * 0.5, m.y + m.vy * 0.5]; vm = 9; }
       p = onIce(p);
-      const tau = o ? 0.05 : m.goalie ? 0.08 : m.id === this.presser ? 0.12 : 0.3;
+      const tau = own && !o ? 0.03 : o ? 0.1 : m.goalie ? 0.08 : m.id === this.presser ? 0.12 : 0.3;
       const kt = 1 - Math.exp(-DT / tau);
       m.tx += (p[0] - m.tx) * kt; m.ty += (p[1] - m.ty) * kt;
       // Wer an seinem Platz ist, bleibt in leichter Bewegung
-      const n = m.goalie || o ? 0 : 1.1, ph = rnd(m.slot + (m.att ? 1 : 9), this.seed % 97) * 6.28;
+      const n = m.goalie || o || own ? 0 : 1.6, ph = rnd(m.slot + (m.att ? 1 : 9), this.seed % 97) * 6.28;
       const gx = m.tx + Math.sin(this.t * 1.5 + ph) * n, gy = m.ty + Math.cos(this.t * 1.15 + ph * 1.7) * n;
       const dx = gx - m.x, dy = gy - m.y, l = Math.hypot(dx, dy);
       if (m.slowUntil > this.t) vm *= 0.35;
@@ -281,12 +308,26 @@ export class Ice {
       if (!m.goalie) for (const q of this.men) {
         if (q === m) continue;
         const ex = m.x - q.x, ey = m.y - q.y, e = Math.hypot(ex, ey) || 0.01;
-        const R = q.att === m.att ? 13 : 8.5;
+        const R = q.att === m.att ? 13 : 7;
         if (e < R && !(o && q.att !== m.att)) { const f = (R - e) / R * (o ? 7 : 15); wx += ex / e * f; wy += ey / e * f; }
       }
-      const ax = wx - m.vx, ay = wy - m.vy, al = Math.hypot(ax, ay), am = SKATE.acc * (m.goalie ? 1.6 : 1) * DT;
-      const ka = al > am ? am / al : 1;
-      m.vx += ax * ka; m.vy += ay * ka;
+      // Bögen statt Knicke: Richtung ändert sich höchstens so schnell, wie es die Seitenkraft zulässt; dabei wird er etwas langsamer
+      const sp = Math.hypot(m.vx, m.vy), wl = Math.hypot(wx, wy);
+      if (!m.goalie && sp > 5 && wl > 2) {
+        const a = Math.atan2(m.vy, m.vx);
+        let da = Math.atan2(wy, wx) - a;
+        if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+        if (Math.abs(da) < 2.3) {
+          const lim = SKATE.turn / sp * 0.12, turn = clamp(da, -lim, lim), v2 = wl * Math.max(0.5, Math.cos(da / 2));
+          wx = Math.cos(a + turn) * v2; wy = Math.sin(a + turn) * v2;
+        }
+      }
+      let ax = (wx - m.vx) / 0.12, ay = (wy - m.vy) / 0.12;
+      const al = Math.hypot(ax, ay), am = (SKATE.acc + 24) * (m.goalie ? 1.4 : 1);
+      if (al > am) { ax *= am / al; ay *= am / al; }
+      const ks = 1 - Math.exp(-DT / 0.07);
+      m.ax = (m.ax ?? 0) + (ax - (m.ax ?? 0)) * ks; m.ay = (m.ay ?? 0) + (ay - (m.ay ?? 0)) * ks;
+      m.vx += m.ax * DT; m.vy += m.ay * DT;
       m.x += m.vx * DT; m.y += m.vy * DT;
     }
     this.separate(2);

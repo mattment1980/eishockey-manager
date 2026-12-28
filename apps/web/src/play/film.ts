@@ -57,13 +57,13 @@ class Director {
   private y(half: number, off: number) { return NETY + half * off; }
 
   *wait(s: number): Go { const end = this.ice.t + s; while (this.ice.t < end) yield; }
-  /** Scheibenführer oder Läufer fährt durch die Punkte; der letzte wird angefahren, die übrigen durchlaufen */
-  *skate(id: string, pts: Pt[], v?: number, near = 5): Go {
+  /** Scheibenführer oder Läufer fährt durch die Punkte, ohne an einem anzuhalten */
+  *skate(id: string, pts: Pt[], v?: number, near = 8): Go {
     for (let i = 0; i < pts.length; i++) {
       const last = i === pts.length - 1, p = onIce(pts[i]);
-      this.ice.order(id, p, v, !last);
+      this.ice.order(id, p, v, true);
       const end = this.ice.t + dist(this.ice.pos(id), p) / 13 + 0.7;
-      while (dist(this.ice.pos(id), p) > (last ? near : 7) && this.ice.t < end) yield;
+      while (dist(this.ice.pos(id), p) > (last ? near : 9) && this.ice.t < end) yield;
     }
   }
   /** freie Stelle in einem Bereich: kurzer Weg, freie Passbahn, nicht zu nah am Gegner – unter guten Stellen entscheidet der Zufall */
@@ -83,13 +83,13 @@ class Director {
     const ice = this.ice, from = ice.holder;
     if (!from || from === to) { yield* this.skate(to, [at]); return; }
     ice.order(to, at, 27);
-    if (o.glide) ice.order(from, o.glide, 13);
-    else { const m = ice.man(from)!; ice.order(from, [m.x + clamp(m.vx, -9, 9) * 0.7 + 2, m.y + clamp(m.vy, -9, 9) * 0.7], 11); }
+    // der Passgeber bleibt in Bewegung und zieht in den freien Raum, bis die Bahn offen ist
+    if (o.glide) ice.order(from, o.glide, 16, true); else ice.cruise(from);
     const t0 = ice.t, max = t0 + (o.patience ?? 1.5);
     while (ice.t < max) {
       const d = dist(ice.pos(to), at);
       const aim = ice.ahead(to, Ice.passTime(dist(ice.puck, at)));
-      if (ice.t - t0 > 0.25 && d < (o.close ?? 13) && ice.lane(ice.puck, aim) > 4.6) break;
+      if (ice.t - t0 > 0.2 && d < (o.close ?? 13) && ice.lane(ice.puck, aim) > 4.6) break;
       yield;
     }
     let aim: Pt = at;
@@ -110,10 +110,10 @@ class Director {
     this.ice.presser = opp && this.ice.man(opp) ? opp : this.guard(holder);
   }
   /** Scheibe frei (Einwurf, Abpraller): läuft aus und wird vom Spieler geholt */
-  *chase(id: string, to: Pt, opp?: string, v = 95): Go {
+  *chase(id: string, to: Pt, opp?: string, v = 95, glide = 1.7): Go {
     const ice = this.ice;
     ice.freeAll();
-    ice.shoot(onIce(to, 2.4), v, true);
+    ice.shoot(onIce(to, 2.4), v, glide);
     const end = ice.t + 4;
     while (ice.t < end) {
       ice.order(id, ice.puck, 28, true);
@@ -295,7 +295,7 @@ class Director {
     this.say(this.voice.dump(h));
     const half = ice.pos(c)[1] < NETY ? -1 : 1;
     // der Jäger hat schon Schwung, wenn die Scheibe die Linie überquert
-    yield* this.chase(c, [this.span(180, 188), this.y(half, this.span(24, 31))], act.opp, 100);
+    yield* this.chase(c, [this.span(180, 188), this.y(half, this.span(24, 31))], act.opp, 90, 1.05);
     this.press(act.opp, c);
     this.say(this.voice.scene(act));
     if (!act.clear) yield* this.battle(c, act.opp, 0.6);
@@ -307,7 +307,7 @@ class Director {
     let i = 0;
     while (ice.t < end) {
       const k = Math.sin((ice.t - end + s) * 5) * 4 * dir;
-      ice.order(c, [p[0] + k, p[1] + (p[1] < NETY ? -1 : 1) * 1.5], 9);
+      ice.order(c, [p[0] + k, p[1] + (p[1] < NETY ? -1 : 1) * 1.5], 13, false, true);
       if (opp && ice.man(opp)) { const q = ice.pos(c); ice.order(opp, [q[0] + 2 - k * 0.4, q[1] + (q[1] < NETY ? 5.5 : -5.5)], 14); }
       i++;
       yield;
@@ -358,7 +358,7 @@ class Director {
       yield* get([130, 135], dy as [number, number], 34);
       this.say(this.voice.scene(act));
       const y = ice.pos(c)[1], to = clamp(y + (y < NETY ? 1 : -1) * this.span(9, 20), 18, 67);
-      yield* this.skate(c, [[this.span(131, 138), to]], clear ? 22 : 18);
+      yield* this.skate(c, [[this.span(131, 138), to]], clear ? 23 : 20);
       if (clear) { ice.slow(act.opp, 0.7); yield* this.skate(c, [[this.span(140, 147), to + (NETY - to) * 0.2]], 21); }
       return;
     }
@@ -366,8 +366,8 @@ class Director {
       const h = this.half;
       yield* get([166, 180], rng(h, 8, 22), 20);
       this.say(this.voice.scene(act));
-      yield* this.skate(c, [[this.span(173, 178), this.y(h, 11)], [this.span(178, 181), this.y(h, this.span(3, 7))]], clear ? 23 : 17, 4);
-      if (!clear) yield* this.wait(0.35);
+      yield* this.skate(c, [[this.span(173, 178), this.y(h, 11)], [this.span(178, 181), this.y(h, this.span(3, 7))]], clear ? 23 : 19, 5);
+      if (!clear) yield* this.wait(0.2);
       else ice.slow(act.opp, 0.7);
       return;
     }
@@ -375,7 +375,7 @@ class Director {
     const deep = this.r < 0.4;
     yield* get(deep ? [176, 187] : [152, 170], rng(half, act.art === 'quer' ? 15 : 18, act.art === 'quer' ? 27 : 32));
     this.say(this.voice.scene(act));
-    if (!clear) yield* this.skate(c, [[clamp(ice.pos(c)[0] + this.span(-6, 8), 146, 186), ice.pos(c)[1]]], 14);
+    if (!clear) yield* this.skate(c, [[clamp(ice.pos(c)[0] + this.span(-6, 8), 146, 186), ice.pos(c)[1]]], 18);
     else ice.slow(act.opp, 0.6);
     if (next?.k === 'schuss') return; // der Schuss-Akt spielt den Pass auf den Schützen
     const want = this.needs(next), h = this.half;
@@ -411,9 +411,9 @@ class Director {
       this.shooter = { t: ice.t, i: ice.men.indexOf(s) };
       const direct = ice.holder !== S;
       if (direct) yield* this.pass(S, at, { patience: 1.7, close: 7 });
-      else { this.press(undefined, S); if (prev?.art !== 'torraum') yield* this.skate(S, [at], 23, 4); }
+      else { this.press(undefined, S); if (prev?.art !== 'torraum') yield* this.skate(S, [at], 23, 6); }
       // Ausholen
-      ice.order(S, [ice.pos(S)[0] + 2.5, ice.pos(S)[1]], 9);
+      { const m = ice.man(S)!; ice.order(S, [m.x + clamp(m.vx, -14, 14) * 0.35 + 3, m.y + clamp(m.vy, -14, 14) * 0.35 + (NETY - m.y) * 0.06], 15, false, true); }
       this.say(this.voice.shot(n), true);
       yield* this.wait(direct ? 0.22 : 0.34);
     }
@@ -430,7 +430,7 @@ class Director {
       ice.shoot(p); while (ice.flying && dist(ice.puck, [B.x, B.y]) > 3.4) yield;
       this.say(this.voice.end(n), true);
       ice.free(B.id);
-      ice.shoot(onIce([p[0] - this.span(4, 14), p[1] + corner * this.span(14, 26)], 2.4), 55, true);
+      ice.shoot(onIce([p[0] - this.span(4, 14), p[1] + corner * this.span(14, 26)], 2.4), 55, 1.7);
       yield* this.wait(0.9);
       return;
     }
@@ -453,7 +453,7 @@ class Director {
       while (ice.flying) yield;
       this.say(this.voice.end(n), true);
       if (next?.k === 'schuss' && next.rebound) {
-        ice.shoot([this.span(174, 180), NETY + corner * this.span(4, 11)], 45, true);
+        ice.shoot([this.span(174, 180), NETY + corner * this.span(4, 11)], 45, 1.7);
         if (g) ice.order(g.id, [185.8, stop[1]], 8);
         return;
       }
@@ -468,7 +468,7 @@ class Director {
     ice.shoot([198.2, NETY + corner * this.span(6, 13)]);
     while (ice.flying) yield;
     this.say(this.voice.end(n), true);
-    ice.shoot(onIce([this.span(180, 190), NETY + corner * this.span(24, 31)], 2.4), 60, true);
+    ice.shoot(onIce([this.span(180, 190), NETY + corner * this.span(24, 31)], 2.4), 60, 1.7);
     if (g) ice.free(g.id);
     yield* this.wait(1);
   }
