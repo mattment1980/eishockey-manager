@@ -17,7 +17,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
-| A1 | Plan zielt auf Ergebnis 0 | `K22`, `LEAD.BUILD_RATE`, `ONE_OFF_YEARS` | Überschuss vom Umsatz (Liga 3 ab Saison 7) | V −0,5 bis 2 % in allen Ligen | −0,15 / 0,09 / −0,06 | B |
+| A1 | Plan zielt auf Ergebnis 0 | `K22`, `LEAD.BUILD_RATE`, `ONE_OFF_YEARS` | Überschuss vom Umsatz (Liga 3 ab Saison 7) | **E −0,5 bis 2 %** in allen Ligen (E1) | −0,15 / 0,09 / −0,06 | B |
 | A2 | wie A1 | wie A1 | Vereine mit Verlust **W** | E 40–57 % | 54,6 / 54,2 / 55,3 | B |
 | A3 | geplanter Verlust | `ONE_OFF_YEARS` | Verlustvereine, deren Plan schon einen Verlust vorsah | o. Z.; trennt Bauart von Pech | – | R |
 | A4 | Spielerbudget wird ausgegeben | Finanzplan, Platzplan | Nutzung am 1. September **W** | E 92–100 % | 95,1 / 95,8 / 95,1 | B |
@@ -33,7 +33,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
-| A12 | Stufe 1 (Aufbaujahr, O-122) | Untergrenze, `BUILD_RATE`, `HYSTERESIS` | Vereinsmonate in Stufe 1+ | V höchstens 25 / 35 / 40 % | 15,3 / 25,7 / 37,4 | B |
+| A12 | Stufe 1 (Aufbaujahr, O-122) | Untergrenze, `BUILD_RATE`, `HYSTERESIS` | Vereinsmonate in Stufe 1+; dazu Anteil, der dabei genau nach Plan läuft (±1 % vom Umsatz) | V höchstens 25 / 35 / 40 %, nach dem Umbau aus E2 neu festlegen; Anteil o. Z. | 15,3 / 25,7 / 37,4; – | B; R |
 | A13 | Stufe 2+ (O-34) | wie A12 | Vereinsmonate in Stufe 2+ **W** | E höchstens 5 / 8 / 10 % | 2,0 / 5,5 / 8,0 | B |
 | A14 | **Flattern** (O-48) | `HYSTERESIS` | Vereinssaisons mit 5 und mehr Wechseln zwischen Stufe 1 und 2 | V höchstens 3 % | – (früher 11 % in Liga 3) | R |
 | A15 | Konto im Minus | alle in A-I | Vereine im Minus am Saisonende **W** | E höchstens 15 % | 12,2 / 17,4 / 17,1 | B |
@@ -254,8 +254,8 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 
 | # | Frage | Zeilen |
 |---|---|---|
-| E1 | Überschuss: Soll der Plan weiter auf 0 zielen? Verlust und Auslastung sind mit den neuen Zielen grün, es gibt also keinen Zwang zur Änderung | A1, A3, A66 |
-| E2 | Was ist Sparstufe 1: normales Aufbaujahr oder Warnzeichen? | A12, A14 |
+| E1 | **Finanzplan – entschieden (Matthias 28.12.2026):** Der Plan zielt weiter auf Ergebnis 0, kein Sparziel (bestätigt L61) | A1, A3, A66 |
+| E2 | **Sparstufe 1 – entschieden (Matthias 28.12.2026):** Sie ist ein Warnzeichen und gilt nur, wenn der Verein schlechter läuft als sein Plan. Wer sein Polster planmäßig aufbaut, füllt den Kader normal. Bedingungen: Umbau nur, wenn die Rohdaten zeigen, dass viele Vereine in Stufe 1 nach Plan laufen; Geld über dem Plan füllt zuerst das Polster; unter der Untergrenze wird nicht gebaut. Beobachten: Vereine im Minus (A15), in Liga 2 und 3 schon gelb | A12, A14 |
 | E3 | **Tribünen und Aufsteiger – entschieden (Matthias 28.12.2026).** Vereine mit Ziel Klassenerhalt bauen eine Tribüne, wenn die Halle oft ausverkauft ist und sich der Bau innerhalb der Geduld des Vorstands zurückzahlt. Kredit nur mit Abstiegs-Check: alle Raten zusammen höchstens 2 % vom Umsatz, den der Verein nach einem Abstieg hätte (Startwert); gilt nur für Ziel Klassenerhalt. In einer Sparstufe wird nicht gebaut. Hallenwachstum der Aufsteiger ohne Ziel (Vorsicht vor Krediten). Umsatz des Aufsteigers im **vierten** Jahr mindestens 65 % vom Ligaschnitt. Gebaut wird die Regel erst nach der Auswertung der Rohdaten (Schritt 5) | A21, A22, A47 |
 | E4 | Schuldner und schwächste Vereine: Wie schnell sollen sie wieder gesund sein? | A7, A8, A17, A63 |
 | E5 | Absteiger und Neulinge: Was ist „fairer Start“? | A60, A61, A62 |
