@@ -193,6 +193,7 @@ Die Anteile in `t10.md` teilen durch Vereine **mit** Abschlussbilanz. In Liga 3 
 - **Complication:** Die Pflichtbauten für die Lizenz füllen diese Grenze fast allein. Nur 3 von 26 Aufsteigern könnten im zweiten Jahr einen Block bauen. Die Regel stünde im Code und bewirkte fast nichts.
 - **Solution:** (a) so lassen · (b) 2 % nur für **Tribünenkredite**, Pflichtbauten zählen nicht mit; die bestehende Grenze von 8 % für alle Raten bleibt und schließt künftig die Akademie ein · (c) alle Raten, aber höhere Grenze (etwa 4 %).
 - **Recommendation: (b).** Pflichtbauten kann der Verein nicht vermeiden, Tribünen schon. „Umsatz nach einem Abstieg“ = Durchschnitt der Liga darunter. *Beispiel:* 5,45 Mio. € → 109 T€ im Jahr, also zwei Blöcke. Trade-off: Mit den Pflichtbauten trägt ein Absteiger dann bis rund 4 % Raten.
+- **Entschieden (Matthias 28.12.2026): (b).** Eingetragen in `abdeckung-schicht6.md` (A25, E3).
 
 ### Entscheidung 2 – Wann gilt „läuft nach Plan“ (E2)
 - **Situation:** Sparstufe 1 wird nur umgebaut, wenn die Rohdaten zeigen, dass viele Vereine dabei nach Plan laufen.
