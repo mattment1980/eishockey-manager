@@ -11,7 +11,7 @@ Du übernimmst im Projekt Pro Hockey Manager den Block **„Tests und Messgröß
 
 ## Stand
 
-- **Schicht 5 online seit 28.12.2026** (`main` 705ebdcd, Rücksprung `release/v1.59`), ohne zweite Gegenprüfung und ohne Abnahmelauf abgenommen.
+- **Schicht 5 online seit 28.12.2026** (`main` f6b9e180, Rücksprung `release/v1.59`), ohne zweite Gegenprüfung und ohne Abnahmelauf abgenommen.
 - **Letzte Messung:** S5-L8, 4 Welten × 12 Saisons, Code 5a1d0237. Basis `docs/t14-daten/basen/schicht5.csv` (706 Zeilen); Krisen, Euphorie und Moral stehen nur in `S5-L8/schicht3.json`, die Regressionsprüfung liest sie noch nicht (A-89).
 - **Rohdaten auf dem Laptop** (`C:\Users\regis\Documents\phm`): `hm-s5-5a1d0237/sim-ergebnisse/s5-l8` (dazu `s5-l8.tgz`) und `hm-s5-8c97f843/sim-ergebnisse/s5-l7`, mit Einzelwerten je Spiel, Woche und Spieler und dem Feld `extrem` (Extremwerte je Saison). **Neue Kennzahlen zuerst damit rechnen, statt neu zu simulieren.**
 
