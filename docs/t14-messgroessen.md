@@ -13,8 +13,8 @@ Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in
 | Block | Mechaniken | Stand |
 |---|---|---|
 | 1 Spiel | Tore und Ergebnisse · Schüsse und Torhüter · Strafen und Überzahl · Scorer · Stärke und Siegchance · Taktik · Aufstellung und Spielzeiten (ergänzt von Matthias) | **entschieden** (15 Größen, dazu 2 für Taktik im Labor) |
-| 2 Zustand | Ruhe im Verein · Moral und Form · Kabine · Fitness · Verletzungen | Vorschlag liegt Matthias vor |
-| 3 Saison | Ausgeglichenheit · Playoffs und Meister · Auf-/Abstieg mit Auflagen · Saisonziel und Vorstand · Startwelt | offen |
+| 2 Zustand | Ruhe im Verein · Moral und Form · Kabine · Fitness · Verletzungen | **entschieden** (13 Größen) |
+| 3 Saison | Ausgeglichenheit · Playoffs und Meister · Auf-/Abstieg mit Auflagen · Saisonziel und Vorstand · Startwelt | Vorschlag liegt Matthias vor |
 | 4 Kader und Markt | Kaderplanung · Preise · Gebote und Abschlüsse · Trainer und Personal · Nachwuchs und U23 | offen |
 | 5 Geld | Ergebnis und Konto · Sparstufen und Insolvenz · Schere arm/reich · Zuschauer · Sponsoren und Mäzen · Bauen | offen |
 | 6 Langzeit | Stärke-Drift · Spielerbestand · Dynastien | offen |
@@ -37,14 +37,28 @@ Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in
 
 **Lücke:** Ob die KI ihre Besten aufstellt, misst keine Kennzahl. Als Test prüfen statt mit einer Ampel (zu A-141/A-97).
 
-## Block 2 – Zustand (Vorschlag Claude 28.12.2026, noch nicht entschieden)
+## Block 2 – Zustand (Matthias 28.12.2026)
 
 | Mechanik | Überwachen (Ampel) | Info |
 |---|---|---|
-| Ruhe im Verein | Kippende Vereine je Liga und Saison · nach einer Krise keine neue oder höchstens halb so schwere (alle Ligen) · Euphorie-Phasen ab 40 Spielwochen | Krisenrisiko gut gebauter Vereine, Krisen ab 40/60 Wochen, Zahl der Euphorie-Phasen, Euphorie ab 60 Wochen |
-| Moral und Form | Vereine mit Moral-Hochphase (≥ 75 über 8 Spiele) · Team-Spieltage mit Top-Zustand (≥ +0,6) | Moral und Form zum Saisonstart, Drift von beiden |
+| Ruhe im Verein | Kippende Vereine je Liga und Saison · nach einer Krise keine neue oder höchstens halb so schwere (alle Ligen) · Euphorie-Phasen ab **60 Spielwochen, höchstens 10 %** (Matthias; vorher ab 40 höchstens 10 %, ab 60 höchstens 5 %) | Krisenrisiko gut gebauter Vereine, Krisen ab 40/60 Wochen, Zahl der Euphorie-Phasen, Euphorie ab 40 Wochen |
+| Moral und Form | Vereine mit Moral-Hochphase (≥ 75 über 8 Spiele) · Team-Spieltage mit Top-Zustand (≥ +0,6) · Drift der Moral · Drift der Form zum Saisonstart (beide von Matthias ergänzt) | Moral und Form zum Saisonstart (Höhe) |
 | Kabine | Feindschaften je Verein · Vereins-Saisons mit zwei Lagern | beste Freunde, extreme Stimmung, Median der Stimmung, Anlässe, Fanlieblinge, Unruhestifter |
 | Fitness | Fitness am Spieltag · Aufgestellte mit Frische im roten Bereich | Frische, Zuspitzen, Kondition im März, Geld für Diagnostik/Kurzlager/Klinik, Vielspieler und deren Frische |
 | Verletzungen | Verletzungen je Team und Saison · Spieltage mit vier und mehr Verletzten | Verletzte gleichzeitig |
 
-**Gegenprobe** (7 Läufe S4-L2, S5-L2, S5-L3, S5-L5 bis L8; heutige Zielzeilen aus `schicht3.md`): Die Zeilen, die Info würden, waren 24-mal rot (Euphorie ab 60 Wochen 18, Zuspitzen 6); jedes Mal war eine behaltene Größe derselben Mechanik in derselben Liga gelb oder rot.
+**Zur Euphorie:** Matthias schrieb „60 Tage“; gelesen als 60 Spielwochen, weil die Kennzahl in Spielwochen zählt. S5-L6 bis L8 (L1/L2/L3): 10,5/7,0/8,0 · 17,0/7,3/7,4 · 10,1/9,6/10,7 %. Je Liga und Lauf nur etwa 160 bis 330 Phasen: In A-140 prüfen, ob alle Ligen zusammen gezählt werden.
+
+**Gegenprobe zum ersten Vorschlag mit Euphorie ab 40 Wochen** (7 Läufe S4-L2, S5-L2, S5-L3, S5-L5 bis L8; heutige Zielzeilen aus `schicht3.md`): Die Zeilen, die Info würden, waren 24-mal rot (Euphorie ab 60 Wochen 18, Zuspitzen 6); jedes Mal war eine behaltene Größe derselben Mechanik in derselben Liga gelb oder rot.
+
+## Block 3 – Saison (Vorschlag Claude 28.12.2026, noch nicht entschieden)
+
+| Mechanik | Überwachen (Ampel) | Info |
+|---|---|---|
+| Ausgeglichenheit | Top 4 gegen Bottom 4 · Saisons mit Schlusslicht ab 0,7 Punkten je Spiel · Saisons mit Ausreißer-Serie | Punkte je Spiel Erster minus Letzter, längste Niederlagenserie (Ø), Anteil Verlängerung Top 4 gegen Bottom 4 |
+| Playoffs und Meister | Serien, die der schlechter Platzierte gewinnt · Hauptrunden-Erster wird Meister | Pre-Playoffs; verschiedene Meister → Block 6 Dynastien |
+| Auf-/Abstieg mit Auflagen | Aufsteiger hält die Klasse · Neulinge aus der Regionalliga: Punkte je Spiel | Meister ohne Lizenz, Strafen Halle, Strafen Akademie |
+| Saisonziel und Vorstand | Vereine, die ihr Ziel erreichen · Vereine in Jobgefahr | Saisonziel unter dem Planziel, Vertrauensabzug (Ø), Vereine mit 6+ Punkten Abzug (aus „Kader und Markt“) |
+| Startwelt (nur bewerten, wenn sich die Startwelt ändert) | schwächster Verein, schlechteste Welt · Gehaltsrahmen reichster zu ärmstem Verein | schwächster Verein (Ø), derselbe Verein wird Letzter |
+
+**Gegenprobe** (8 Läufe S4-L2 bis S5-L8): Die Zeilen, die Info würden, waren 4-mal rot. Pre-Playoffs (1) durch die Playoff-Serien abgedeckt. **Nicht abgedeckt:** „derselbe Verein wird Letzter“ in Liga 3 (3-mal, 75 % = 3 von 4 Welten; Schritte von 25 Punkten, mit 4 Welten nicht auflösbar; inhaltlich O-131). Das Schlusslicht in Liga 1 war 5-mal rot, ohne dass eine andere Größe rot war; deshalb bleibt es.
