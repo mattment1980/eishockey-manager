@@ -36,6 +36,8 @@ export type SquadRow = {
   prev: number;
   /** Auftrag des Vorstands: 1 erfüllt, 0 verfehlt; fehlt = keiner */
   task?: 0 | 1;
+  /** Trainerwechsel im Sommer nach dieser Saison: Abfindung, Mehrgehalt im Jahr, Konto davor (€) */
+  coachSummer?: { fee: number; raise: number; balance: number };
   wish: number | null; goal: number | null; announced: number | null; final: number | null;
   may: Shot | null; sep: Shot | null;
   /** Kader am 1. September */
@@ -302,6 +304,8 @@ export function squadCollector(w0: World) {
       } else if (e.kind === 'trust') row(w.season, e.club).trust = -e.value!;
       // Auftrag des Vorstands: erfüllt oder verfehlt (O-117)
       else if (e.kind === 'task') row(w.season, e.club).task = e.chosen ? 1 : 0;
+      // Trainerwechsel im Sommer: Abfindung, Mehrgehalt, Konto davor (O-117)
+      else if (e.kind === 'coachSummer') row(w.season, e.club).coachSummer = { fee: e.cost!, raise: e.value!, balance: e.data!.balance };
       else if (e.kind === 'importCut') { const cut = row(w.season, e.club).importCut; cut[0]++; cut[1] += toDisplay1(e.value!); }
       else if (e.kind === 'release' && e.option === 'Aufhebung' && e.chosen) {
         const r = row(w.season + 1, e.club).release; r.n++; r.gain += e.value!; r.fee += e.cost!; world.releases++;

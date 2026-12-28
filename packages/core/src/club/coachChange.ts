@@ -7,7 +7,7 @@ import type { Club, Staff, World } from '@ehm/schema';
 import { COACH_FIRE } from '../config/board.ts';
 import { COACH_CHANGE } from '../config/market.ts';
 import { PLAN } from '../config/economy.ts';
-import { addNews, compOf, daysBetween, hash01, hitChance, isHuman, p12On, staffOfClub, toDisplay, updateClub } from '../base/index.ts';
+import { addNews, compOf, daysBetween, hash01, hitChance, isHuman, p12On, probe, staffOfClub, toDisplay, updateClub } from '../base/index.ts';
 import { regularTable } from '../competition/index.ts';
 import { askingSalary, coachRefuses, coachSkill, directorOf, hireStaff, recentCoachChanges, releaseStaff, severance } from '../people/index.ts';
 import { creditLineOf } from '../lead/index.ts';
@@ -57,6 +57,11 @@ function replaceCoach(w: World, club: Club, date: string, way: CoachWay): World 
   if (!old || !pick) return null;
   const hired = hireStaff(releaseStaff(w, old.id), club.id, pick.id);
   if (hired.error) return null;
+  // Nur Protokoll: Abfindung, Mehrgehalt im Jahr und Konto vor dem Wechsel (O-117)
+  if (way === 'sommer') {
+    const now = staffOfClub(hired.world, club.id).find((s) => s.id === pick.id);
+    probe({ kind: 'coachSummer', club: club.id, option: pick.id, chosen: true, cost: severance(w, old), value: (now?.contract?.salary ?? 0) - (old.contract?.salary ?? 0), data: { balance: club.finances.balance } });
+  }
   // Weg des Wechsels merken (nur die neuen Wege, E3.53)
   const next = way === 'krise' ? hired.world : updateClub(hired.world, club.id, (c) => ({ ...c, events: { ...c.events, done: [...c.events.done, { id: 'trainerWechsel', date, option: way }].slice(-200) } }));
   return addNews(next, { date, text: `${club.name} trennt sich von Trainer ${old.firstName} ${old.lastName}. Nachfolger wird ${pick.firstName} ${pick.lastName}.`, kind: 'info', mine: false, topic: 'staff' });

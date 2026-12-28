@@ -1,8 +1,8 @@
 /** T-14 Schicht 5: Staff am Ligawechsel, Absage der Spitzentrainer, Vorstand ohne Mäzen, Anträge und bar bezahlte Bauten im Geldplan */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { seasonTransition } from '@ehm/data';
-import { CONFIG, boardCharacter, clubOf, closeMonth, coachCandidates, coachRefuses, coachSkill, askingSalary, creditLine, initialClaims, leadReview, severance, taskMet, hireStaff, levelOfClub, moneyPlan, releaseStaff, settleRequests } from '@ehm/core';
+import { LAB, seasonTransition } from '@ehm/data';
+import { CONFIG, PROBE, aiCoachSummer, boardCharacter, clubOf, closeMonth, coachCandidates, coachRefuses, coachSkill, askingSalary, creditLine, initialClaims, leadReview, severance, taskMet, hireStaff, levelOfClub, moneyPlan, releaseStaff, settleRequests } from '@ehm/core';
 import { startWorld } from './fixtures.ts';
 
 const base = startWorld(2026);
@@ -95,5 +95,32 @@ describe('Schicht 5: Krisen (O-117)', () => {
     const off = conf(null);
     expect(conf(-1e9) - off).toBeGreaterThanOrEqual(CONFIG.DEBT.TRUST_NEGATIVE * 0.5);
     expect(conf(0)).toBe(off);
+  });
+});
+
+describe('Schicht 5: Messzeilen (O-117)', () => {
+  const calm = (load: number) => Array.from({ length: 10 }, () => -40 - load / 10);
+  const season = (clubs: Record<string, number>) => ({ leagues: [{ lv: 3, state: { calm: {
+    kipp: Object.entries(clubs).filter(([, x]) => x > 0).map(([id]) => [id, 0, 10]), weeks: Object.fromEntries(Object.entries(clubs).map(([id, x]) => [id, calm(x)])) } } }] });
+
+  it('Erholung, schwere Krisen und Absteiger in die Regionalliga; die erste und die letzte Saison zählen nicht', () => {
+    const data = [season({ a: 900 }), season({ a: 400, b: 400, c: 400, d: 100, e: 500 }), season({ a: 0, b: 200, c: 300, d: 60 })];
+    const x = LAB.crisisAfter([{ data }] as never);
+    // a keine neue, b halb so schwer, c wieder schwer, d über der Hälfte, e abgestiegen
+    expect(x).toEqual({ n: 4, ok: 2, heavy: 3, again: 1, gone: 1, goneHeavy: 1 });
+    expect(LAB.crisisAfter([{ data }] as never, 1).n).toBe(0);
+  });
+
+  it('Das Protokoll der Trainerwechsel im Sommer ändert die Welt nicht', () => {
+    const w = { ...base, clubs: base.clubs.map((x) => (x.matchplan ? { ...x, boardConfidence: 5 } : x)) }, date = `${base.season + 1}-05-30`;
+    const off = aiCoachSummer(w, date);
+    PROBE.on = true; PROBE.log = [];
+    const on = aiCoachSummer(w, date), log = PROBE.log;
+    PROBE.on = false; PROBE.log = [];
+    expect(on).toEqual(off);
+    const changed = playing.filter((x) => { const head = (v: World) => v.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === x.id)?.id; return head(on) !== head(w); });
+    expect(changed.length).toBeGreaterThan(0);
+    expect(log.map((e) => e.club).sort()).toEqual(changed.map((x) => x.id).sort());
+    for (const e of log) expect(clubOf(w, e.club)!.finances.balance).toBe(e.data!.balance);
   });
 });
