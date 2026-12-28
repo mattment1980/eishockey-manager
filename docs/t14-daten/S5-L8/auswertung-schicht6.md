@@ -160,6 +160,7 @@ Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert is
 | S4 | **Tribünen:** Regel aus E3 auch für „Win now“? | ja |
 |  | **Entschieden (Matthias 28.12.2026):** Die Tribünen-Regel aus E3 gilt auch für „Win now“ (oft ausverkauft + Rückzahlung innerhalb der Geduld → vor dem zusätzlichen Kadergeld; nicht in Sparstufe; alle Baukredite höchstens 8 % vom Umsatz). Im nächsten Lauf die Schere Arm/Reich mitprüfen | – |
 | S5 | **Aufsteiger planen zu hoch** | nach einem Ligawechsel allein mit der neuen Erwartung rechnen |
+|  | **Entschieden (Matthias 28.12.2026):** nach einem Ligawechsel zählt für die Zuschauerplanung nur der erwartete Platz in der neuen Liga (Auf- und Absteiger). **Die Aufstiegseuphorie gehört in den Plan:** Die Nachfrage steigt nach dem Aufstieg um 8 % (Liga 1) bzw. 16 % (Liga 2), die Hauptrunde bringt 4.193 → 4.348 bzw. 2.832 → 3.068 Zuschauer je Spiel; der Rückgang der Einnahmen kommt von den fehlenden Playoffs. Prüfgröße beim Umbau: Plan trifft die Hauptrunden-Einnahmen der Aufsteiger auf ±3 %. Fehlende Sponsorenaktionen getrennt klären | – |
 | S6 | **Prestige-Bauten** bleiben weit unter dem Ziel | erst Ursache klären: Erwartung, Toleranz oder Geld |
 | S7 | **Fanbasis steigt immer weiter** | in Schicht 6 die Ursache klären, Langzeit in Schicht 7 prüfen |
 
