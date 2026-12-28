@@ -10,3 +10,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 |---|---|---|---|---|---|
 | Chat Meisterfeier | Oberfläche | P-31 (I-63) | Fragen geklärt, Bilderliste fertig; Umfärbe-Test mit 3 Probebildern bestanden; Fenster und Folien bauen; Pakete 57–60 erzeugt Matthias (kein Code in `core`/`data`/`schema`) | `i63-meisterfeier` | 23.12.2026, 09:35 |
 | Chat Schicht 6 Umbau | Spiellogik | T-14 | Schicht 6: Umbau S2–S5, S8, E3, E7, B-59–B-61, dann Messfühler und Ziele (kein Lauf) | `t14-runde` | 28.12.2026, 21:40 |
+| Chat Live-Spiel | Oberfläche | I-75 | Schritt 1: sammeln, was am Live-Spiel nicht gefällt; danach Zielbild und Prototyp (experimentell, nur Darstellung, kein Merge) | `i75-live` | 28.12.2026, 22:20 |
