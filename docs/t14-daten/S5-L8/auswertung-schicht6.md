@@ -147,7 +147,7 @@ Woher die Vereinsmonate in Stufe 1+ kommen:
 
 Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert ist grün, das Ende des Laufs nicht mehr. Bei 20 Saisons wäre die Zeile voraussichtlich in mehreren Ligen rot.
 
-## 4 Entscheidungen für Matthias
+## 4 Entscheidungen (S1–S8 alle getroffen, Matthias 28.12.2026)
 
 | # | Frage | Empfehlung |
 |---|---|---|
@@ -165,6 +165,8 @@ Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert is
 |  | **Entschieden (Matthias 28.12.2026):** nichts umbauen, Ziele anpassen: Bausumme nach zwölf Saisons Viertelfinalist 0,5–2, Dauermeister 2,5–8 Mio. € (vorher 2–5 / 4–8), Referenzrechnung 8–16 bleibt, T-15 bleibt. Grund: Das Konto der vier Reichsten wächst nicht mehr (3,5 → 3,7 Mio. €, seit 2031 leicht fallend). Im nächsten Lauf Abstand Top 4 gegen Bottom 4 in Liga 1 gezielt mitmessen (Stärke 1,71 → 1,81; Siege 80 %; Etat rund 2,2–2,5 : 1); wächst er, Hebel vorlegen, zuerst die Nachwuchsförderung (A75) | – |
 | S7 | **Fanbasis steigt immer weiter** | in Schicht 6 die Ursache klären, Langzeit in Schicht 7 prüfen |
 |  | **Entschieden (Matthias 28.12.2026):** jetzt nichts ändern; im nächsten Lauf nach Tribünen (E3, S4) und Preisregel (E7) messen. Liegt die Auslastung dann in einer Liga weiter über dem Ziel, wird der Rückzug zum Grundniveau gestärkt (`FAN_POTENTIAL.PULL`). Schicht 7 prüft 20 Saisons. Ursache: Die Vereine starten unter ihrem Gleichgewicht; das Wachstum endet in Liga 1 bei rund 95 %, in Liga 2 bei rund 70 % des Spielraums über dem Grundniveau | – |
+| S8 | **Hohes Ziel trotz Sparstufe 1** (neu, aus S1; Liga 3: 57 von 118 sparenden Vereinen mit Ziel Halbfinale oder Titel, Stärke 0,37 unter dem Bedarf, Ziel erreicht 46 statt 60 %) | Ziel folgt dem echten Kader |
+|  | **Entschieden (Matthias 28.12.2026):** In Stufe 1 gilt im August das höchste Ziel, das zur tatsächlichen Stärke passt (vorhandene Regel für `tight` in `clubPlan.ts` nutzen); keine feste Grenze | – |
 
 Ohne eigenen Eingriff: O-131 (beobachten, mit 8 Welten neu messen), O-48, O-95, O-32 (alle drei grün).
 
