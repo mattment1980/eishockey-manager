@@ -7,6 +7,8 @@ Stand 28.12.2026, Code `main` (`6ca47acc`). **Nur gelesen, nichts gerechnet:** k
 - **Je Stellschraube:** `wirtschaft-stellschrauben.csv` (821 Zeilen: Datei, Objekt, Schlüssel, Status, Lesestellen, Hinweis). Lesestellen über den TypeScript-Compiler gesucht, ohne `config/`, Labor und Tests. „neu“ und „Wert geändert“ aus dem Vergleich mit `release/v1.58` (Stand vor K-22), enthält also auch Schicht 5.
 - **Grenze des Verzeichnisses:** Es zeigt, *ob* ein Wert gelesen wird. Ob die Lesestelle im Spiel erreicht wird, ist von Hand geprüft – für die KI-Entscheidungen, nicht für jede der 675 Zeilen mit „wirkt“.
 
+> **Rohdaten ausgewertet (28.12.2026, `S5-L8/auswertung-schicht6.md`):** Punkt 2 unten trifft so nicht zu – nur 21 % der Stufe-1-Monate in Liga 3 sind planmäßiger Aufbau. Der Fehler in `planEnd` beträgt rund 1 % vom Umsatz, nicht 2–3 %. Die Pauschale (0,8 %) reicht mit Ereignissen und Medizin nur in Liga 1.
+
 ## 0 Das Wichtigste
 
 1. **Rund die Hälfte der Vereine macht Verlust, weil der Plan das so vorsieht.** Er zielt auf Ergebnis 0. Wer über der Obergrenze liegt, gibt geplant ein Drittel davon aus. Das ist Bauart, kein Fehler. Ob es so bleiben soll, ist eine Frage der Designziele (Schritt 3).

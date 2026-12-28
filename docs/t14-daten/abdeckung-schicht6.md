@@ -1,6 +1,6 @@
 # T-14 Schicht 6 – Abdeckungsliste „Wirtschaft“ (Fassung 2, 28.12.2026, nach der Gegenprüfung)
 
-Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.csv`) und den Finanzseiten der Oberfläche gelesen. **Noch nichts gerechnet.** Die Ziele hat Matthias am 28.12.2026 entschieden (Abschnitt E). Die Gegenprüfung (`abdeckung-schicht6-pruefung.md`) ist eingearbeitet: neue Zeilen A69–A77 und B29–B33, Korrekturen am Messweg, Abschnitt H.
+Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.csv`) und den Finanzseiten der Oberfläche gelesen. **Noch nichts gerechnet.** Die Ziele hat Matthias am 28.12.2026 entschieden (Abschnitt E). Die Gegenprüfung (`abdeckung-schicht6-pruefung.md`) ist eingearbeitet: neue Zeilen A69–A77 und B29–B33, Korrekturen am Messweg, Abschnitt H. **Rohdaten S5-L8 ausgewertet:** `S5-L8/auswertung-schicht6.md`; offen sind dort die Entscheidungen S1–S7.
 
 **Aufbau:** A Mechanismen · B Zahlen, die der Spieler sieht · **C Regression** · D nicht in dieser Schicht · E Entscheidungen · F fehlende Messfühler · G Vollständigkeit · H Zusammen lesen
 
