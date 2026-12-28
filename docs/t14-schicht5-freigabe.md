@@ -1,6 +1,6 @@
-# T-14 Schicht 5 – Freigabevorlage (Entwurf, 28.12.2026)
+# T-14 Schicht 5 – Freigabe (28.12.2026)
 
-Stand `t14-s5` 5a1d0237, gemessen in S5-L8 (4 Welten × 12 Saisons, `t14-daten/S5-L8/`). Noch nicht freigegeben, nicht online.
+Stand `t14-s5` 5a1d0237, gemessen in S5-L8 (4 Welten × 12 Saisons, `t14-daten/S5-L8/`). **Freigegeben von Matthias am 28.12.2026, 12:53.** Noch nicht online, wartet auf „Deploy“.
 
 ## Entschieden
 
@@ -9,9 +9,9 @@ Stand `t14-s5` 5a1d0237, gemessen in S5-L8 (4 Welten × 12 Saisons, `t14-daten/S
 - **Scorer Liga 1 (Matthias 27.12.2026):** Rest nach A-137 akzeptiert.
 - **Auslastung, Aufsteiger** → Schicht 6; **Bestand der Spieler** → Schicht 7.
 
-## Offen: verschobene Werte (27 Zeilen mit schlechterer Ampel gegen Schicht 4)
+## Verschobene Werte (27 Zeilen mit schlechterer Ampel gegen Schicht 4): mit der Abnahme neue Basis
 
-| Gruppe | Zeilen | S5-L8 | Vorschlag |
+| Gruppe | Zeilen | S5-L8 | Einordnung |
 |---|---|---|---|
 | Tore, Scorer, Torhüter, Schüsse, Überzahl L2, Bullys | 16 | siehe `regression.md` | schon entschieden oder Folge von A-137: neue Basis |
 | Vereine mit Verlust L1 / L2 (L3 55 %) | 2 | 54 / 54 %, Ziel bis 50 | neue Basis, Schicht 6 |
@@ -23,10 +23,16 @@ Stand `t14-s5` 5a1d0237, gemessen in S5-L8 (4 Welten × 12 Saisons, `t14-daten/S
 
 Wiedervorlage aus K-22: Ausreißer-Serie L1 wieder grün (4,5 %), Pre-Playoffs L1 im Ziel, Schere der Etats grün (4,9 %, O-127). Moral-Phasen ab 75 in Liga 3 weiter rot (0,65, Ziel 2–3; Liga 2 1,84), Schlusslicht L1 weiter gelb (66 %).
 
-## Offen: Abnahmelauf und Gegenprüfung
+## Abnahmelauf und Gegenprüfung: entfallen
 
-Der Plan sieht einen Abnahmelauf mit 8 Welten × 11 Saisons und eine Gegenprüfung („Was fehlt?“) durch einen Chat vor, der nicht kalibriert hat. Die Prüfung vom 28.12. lag vor S5-L7 und kennt A-142 nicht.
+Matthias nimmt Schicht 5 ohne zweite Gegenprüfung ab (28.12.2026). Damit entfällt auch der Abnahmelauf L12; Basis ist S5-L8 (`t14-daten/basen/schicht5.csv`, 4 Welten × 12 Saisons, gröber als mit 8 Welten; Zustand und Krisen in `t14-daten/S5-L8/schicht3.json`).
+
+## Wie es weitergeht (Matthias 28.12.2026)
+
+1. Tests und Messgrößen überarbeiten: A-138, A-140, A-139, A-141, A-96
+2. Danach Schicht 6 „Wirtschaft“; dort die offenen Themen dieser Schicht lösen: Start im Minus und Krisen (O-122, O-131, Prüfpunkt A-124), Verluste, Auslastung, Aufsteiger (O-126)
 
 ## Nicht geprüft
 
+Gegenprüfung von A-142 durch einen zweiten Chat; 
 Teile von O-117 und A-142 einzeln; Spur A-124; Manager-Verein im Lauf (nur Tests); Regression der Zeilen aus `schicht3.md` nur von Hand verglichen (A-89); Mäzenausstieg und Sanierung (A-122, A-133) nur durch Tests abgesichert.
