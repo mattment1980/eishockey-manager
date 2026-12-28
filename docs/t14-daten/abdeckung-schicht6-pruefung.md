@@ -207,6 +207,7 @@ Die Anteile in `t10.md` teilen durch Vereine **mit** Abschlussbilanz. In Liga 3 
 | 2 %: lange Stufe 1 / alle | 49 / 65 % | 51 / 66 % | 65 / 66 % |
 
 Das spricht in Liga 3 klar für den Umbau aus E2, in Liga 1 und 2 nur zum Teil. Trade-off: Ein Verein knapp unter Plan gilt dann noch als gesund; davor schützt Stufe 2. Die Zahlen gelten vor der Bereinigung von `planEnd` (O-139), danach steigen sie.
+- **Entschieden (Matthias 28.12.2026): (c).** Eingetragen in `abdeckung-schicht6.md` (A12, E2).
 
 ### Entscheidung 3 – Schuldner, die absteigen (E4, A17)
 - **Situation:** 60 % der tief verschuldeten Vereine sollen nach drei Jahren wieder heraus sein, in allen Ligen.
