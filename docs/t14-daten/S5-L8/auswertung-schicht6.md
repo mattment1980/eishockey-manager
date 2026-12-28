@@ -158,6 +158,7 @@ Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert is
 | S3 | **Medizin** ist mit festen 30,6 T€ geplant und passt nicht (Ist ÷ Plan 0,62 / 1,10 / 1,37); die Pauschale (0,8 %) reicht (berichtigt, Abschnitt 6) | Medizin realistisch planen, Pauschale bei 0,8 % lassen |
 |  | **Entschieden (Matthias 28.12.2026):** Medizin im Etat nach dem eigenen Verein planen (gleiche Formel wie die Buchung: eigener Physio, eigene Medizinräume, dazu ein kleiner Betrag für die Reha-Klinik); Pauschale bleibt 0,8 %; die 2.500 € je Verletztem bleiben in allen Ligen gleich | – |
 | S4 | **Tribünen:** Regel aus E3 auch für „Win now“? | ja |
+|  | **Entschieden (Matthias 28.12.2026):** Die Tribünen-Regel aus E3 gilt auch für „Win now“ (oft ausverkauft + Rückzahlung innerhalb der Geduld → vor dem zusätzlichen Kadergeld; nicht in Sparstufe; alle Baukredite höchstens 8 % vom Umsatz). Im nächsten Lauf die Schere Arm/Reich mitprüfen | – |
 | S5 | **Aufsteiger planen zu hoch** | nach einem Ligawechsel allein mit der neuen Erwartung rechnen |
 | S6 | **Prestige-Bauten** bleiben weit unter dem Ziel | erst Ursache klären: Erwartung, Toleranz oder Geld |
 | S7 | **Fanbasis steigt immer weiter** | in Schicht 6 die Ursache klären, Langzeit in Schicht 7 prüfen |
