@@ -174,3 +174,11 @@ Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in je
 - Überschläge zu S5 und S3 sind gerechnet, nicht gemessen.
 - Wie viele Tribünen mit den neuen Regeln dazukommen, zeigt erst der Lauf.
 - Tribünen: kleine Fallzahlen je Preisklasse. Gebaut wird nach vollen Jahren, ein Teil des Ertrags kann Zufall sein.
+
+## 8 Nachtrag S3b: Pauschale 0,8 → 1,0 % (28.12.2026)
+
+| Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| `EVT.PLAN_SHARE` | `finance/forecast.ts` (erwartete übrige Kosten) | Rahmen der Vereinsführung um 0,2 % vom Umsatz kleiner, erwarteter Kontostand etwas niedriger | `kePlanEnd`, Gehälter vom Umsatz |
+| | `finance/budget.ts` (Verwaltung im Etat) | Zeile im Finanzplan des Managers höher | keine eigene, nur Anzeige |
+| | `lab/economyValues.ts` | Nenner der Messgröße | `keUnplanned` |
