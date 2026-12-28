@@ -484,4 +484,6 @@ Trainerwechsel im Sommer je Welt und Saison (Liga 1 / 2 / 3): S5-L5 0,36 / 0,45 
 
 Liegt eine Liga in S5-L7 über beiden Läufen, wird sie Matthias einzeln vorgelegt, mit der Angabe, ob der Abstand größer ist als der Zufall: Bei sechs Werten liegen auch ohne Änderung im Schnitt rund zwei über beiden Läufen.
 
+**Vergleich mit Schicht 3 (vor K-22):** `S4-l2/schicht3.md` (8 Welten, 11 Saisons, am 28.12. vom Laptop geholt) schließt für die Zeilen aus Schicht 3 die Lücke der Basis Schicht 4 (A-89). Liga 1 / 2 / 3: kippende Vereine 0,71 / 1,02 / 1,62; ohne neue Krise in der Folgesaison 69 / 76 / 51 %; Euphorie ab 40 Wochen 22,2 / 13,8 / 12,9 %, ab 60 Wochen 10,2 / 4,8 / 7,1 %. Die Schwere der Krise lässt sich dort nicht nachrechnen, die Wochenwerte fehlen.
+
 **Beim Lesen beachten:** Anträge vom Umsatz nicht mit S5-L6 vergleichen, die Zählung ist neu (O-108). Aufträge erfüllt: rund 50 % zeigen nur, dass der Auftrag leichter ist (S5-L6 hätte ihn in 46 bis 51 % der Fälle erfüllt); eine Wirkung auf das Vertrauen zeigt erst A42.
