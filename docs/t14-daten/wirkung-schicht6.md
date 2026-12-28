@@ -1,0 +1,169 @@
+# T-14 Schicht 6 – Wirkungstabelle vor dem Umbau
+
+Stand 28.12.2026, Code `main` 2fc61066. **Kein Code geändert, kein Lauf.** Pfade ab `packages/core/src`. Kennzahlen: `abdeckung-schicht6.md`; „neu“ = noch als Messfühler zu bauen.
+
+## 1 Übersicht
+
+| Umbau | Was sich ändert | Reihenfolge |
+|---|---|---|
+| S2 | erwarteter Kontostand ohne eingeplante Prämien und Rücklage | 1 |
+| S3 | Medizin nach eigenem Physio und eigenen Räumen, Klinik aus den eigenen Büchern | 1 |
+| S5 | Zuschauerplan nach Ligawechsel nur aus dem erwarteten Platz | 1 |
+| B-59 | Startkapital der Neulinge wird gebucht | 1 |
+| E3 + S4 | lohnende Tribüne vor dem Aufteilen des Überschusses | 2 |
+| B-60 | Absteiger prüfen im Mai die Auflagen der kommenden Liga | 2 |
+| S8 | Endgültiges Ziel folgt in Sparstufe dem echten Kader | 3 |
+| E7 (A-146) | `PRICE_PAIN.STEEP` 15 → 4 | 3 |
+| B-61 | zwei Texte | 3 |
+
+## 2 Wert → Stelle → Folge → Kennzahl
+
+### S2 – Erwarteter Kontostand (`lead.planEnd`)
+
+Gesetzt wird er in `flow/economy.ts:91` und mitgezogen in `club/clubPlan.ts:242` und `:272`, `club/loadAi.ts:48`, `club/marketAi.ts:256`, `club/requests.ts:17`.
+
+| Stelle, die ihn liest | Folge im Spiel | Kennzahl |
+|---|---|---|
+| `board/board.ts:101` Finanznote | „gut“ bei 55–60 statt rund 50 % der Vereine; mehr Vertrauen, etwas weniger Trainerwechsel | A10, B24, `lgTrust`, `zCoach` |
+| `club/leadEscalation.ts:66` Aufbaujahr | etwas mehr Vereine in Stufe 1 (6 → 7, 15 → 18, 24 → 26 %) | A12 (Liga 3 heute 37, Ziel höchstens 40), A13 |
+| `effects/teamBonus.ts:38` Mannschaftsprämie | öfter Gegenangebot statt voller Prämie | A56 |
+| `club/loadAi.ts:15` Kurzlager, Diagnostik | **Falle:** Die Rücklage ist genau das Geld dafür. Zöge man sie hier ab, gäbe es keine Lager mehr | A56, Fitness (Regression) |
+| `club/campAi.ts:14` Sommerlager | zieht die Rücklage schon selbst ab; nicht doppelt abziehen | A56 |
+| `club/troubleRelease.ts:38` Unruhestifter | weniger Spielraum für Auflösungen, wenn abgezogen | A18 |
+| `data/lab/money.ts:140` | zieht die Rücklage im Labor ab; muss mitgezogen werden | A10 |
+
+**Bauart:** Prämien je Punkt und Playoff-Prämien gehen direkt in `planEnd` ein. Die Rücklage bleibt darin; ein Helfer rechnet den erwarteten Kontostand ohne den noch nicht ausgegebenen Teil. Ihn nutzen Finanznote, Aufbaujahr und Mannschaftsprämie, die übrigen Stellen lesen weiter das Geld samt Rücklage. Ein bezahlter Antrag verbraucht dann erst die Rücklage und senkt die Erwartung nicht ein zweites Mal.
+
+### S3 – Medizin (`expectedMedical`, `finance/costs.ts:89`)
+
+| Stelle | Folge | Kennzahl |
+|---|---|---|
+| `finance/forecast.ts:270` übrige Kosten → Finanzplan, Stresstest | Liga 3 rund 10 T€ weniger für Spieler, Liga 1 etwas mehr | A74, A4, A9 |
+| `finance/forecast.ts:299` Hochrechnung je Monat | Hochrechnung des Managers genauer | B2 |
+| `finance/budget.ts:141` Saisonplan in der Anzeige | Zeile „Medizin“ je Verein verschieden | B2, Test |
+
+**Bauart:** gleiche Faktoren wie `medicalMonth` (Physio, `medicalCostFactor`); die Reha-Klinik aus den eigenen Büchern der letzten Saisons, wie bei `actionShare`. Keine neue Zahl nötig. Überschlag ohne Klinik 26 / 31 / 35 T€ gegen gebucht 17 / 28 / 35. Liga 1 plant also weiter etwas zu vorsichtig (0,06 % vom Umsatz).
+
+### S5 – Zuschauerplan nach Ligawechsel (`learnPlanUplift`, `arena/stadium/planning.ts:56`)
+
+| Stelle | Folge | Kennzahl |
+|---|---|---|
+| `planning.ts:85` erwartetes Heimspiel → Etat, Spielerbudget, Zuschauerbonus der Sponsoren | Aufsteiger planen niedriger und haben weniger Geld für Spieler; Absteiger umgekehrt | A59 (Klasse gehalten 65,9 %, Ziel 50–80), A60, A9 je Gruppe (neu) |
+| `planning.ts:111` Playoff-Heimspiele | niedrigerer Ansatz bei Aufsteigern | A73 |
+| `club/stadiumPricing.ts:25` Ticketpreis der KI | Aufsteiger erhöhen seltener, Absteiger öfter die Preise. Das ändert die **echten** Einnahmen, nicht nur den Plan | A37 nach Gruppe (neu) |
+| `club/clubPlan.ts:38` Plan im Mai und am 1. August | beide Rechnungen müssen dieselbe Regel nutzen, sonst springt der Etat | Test |
+
+**Bauart:** `PLAN_SPORT_SHARE` gilt nur ohne Ligawechsel, sonst zählt der erwartete Platz ganz. Überschlag: Die Erwartung eines aufgestiegenen Meisters sinkt um rund 11 %, er liegt heute 7–9 % zu hoch. **Er könnte danach leicht zu niedrig liegen.** Die Euphorie steckt in der Fanbasis und der Ligaebene; ob das reicht, zeigt die Prüfgröße ±3 % der Hauptrunde (neu).
+**Nicht enthalten:** Sponsorenaktionen. `actionShare` nimmt den Anteil aus den Büchern der alten Liga und rechnet ihn auf die größeren Verträge hoch. Das passt zum Befund (−1,2 % vom Umsatz), Ursache noch nicht belegt.
+
+### B-59 – Startkapital (`flow/economy.ts:138`)
+
+| Stelle | Folge | Kennzahl |
+|---|---|---|
+| neue Buchungsart in `base/ledger.ts` (Typ, Beschriftung, Hinweis) | erscheint in den Büchern | A64 |
+| `bookRevenue` (`ledger.ts:11`) | darf **nicht** als Umsatz zählen, sonst steigen Kreditlinie und Kreditgrenze | A62, A64 |
+| `board/board.ts:93–97` Saisonergebnis und Einnahmen | Neuling hätte sonst ein zu gutes Ergebnis | Test |
+| `data/lab/money.ts:78`, `:168` | aus Ergebnis und Umsatz herausnehmen, sonst steigt A1 in Liga 3 ohne Grund | A1, A66 |
+
+### E3 + S4 – Tribünen zuerst (`club/surplus.ts`, `club/venueAi.ts`)
+
+| Stelle | Folge | Kennzahl |
+|---|---|---|
+| `surplus.ts:86–88` Aufteilung | lohnende Tribüne vor der Aufteilung, bei Klassenerhalt und „Win now“; der Rest wird wie bisher verteilt | A20, A21, A4 |
+| `surplus.ts:86` Klassenerhalt | Reserve bis zur Untergrenze bleibt zuerst | A12, A15 |
+| `venueAi.ts:30–39` Kreditgrenze der KI | **steht heute auf 4 % ohne Akademie, nicht auf 8 %** (W2) | A25, A71 |
+| `venueAi.ts:185` Rückzahlung | **rechnet mit voll verkauftem Neubau** (W1) | A21, Ertrag je Tribüne (neu) |
+| mehr Plätze | Auslastung sinkt, Tickets und Catering steigen, Unterhalt steigt | A35, A41, A53 |
+| mehr Rate im Etat | im Folgejahr weniger Spielerbudget; nach einem Abstieg bleibt die Rate | A17, A60, A71 |
+| Spitzenteams nehmen mehr ein | Schere kann aufgehen | A42, A43, Top 4 gegen Bottom 4 |
+| weniger Rest | noch weniger Geld für das Vereinsgelände | A31, A33 |
+
+„Dynastie“ hat ebenfalls 0 % für die Halle, ist aber nicht beschlossen (18 Vereinssaisons, ein Fall mit voller Halle): bleibt, wie es ist.
+
+### B-60 – Lizenzauflagen (`club/venueAi.ts:144`)
+
+| Stelle | Folge | Kennzahl |
+|---|---|---|
+| Ligaebene über `nextLeagueOf`, nur bei Absteigern | keine Kredite mehr für Auflagen der alten Liga (Median 75 T€ im Jahr) | A69, A60 |
+| `arena/venue/mothball.ts:98` Räume beim Abstieg | legt überzählige Stufen still; weniger davon da | A27 |
+| `lead/prestige.ts:22` Grundausstattung | Prestige sinkt etwas, wenn der Verein wieder aufsteigt | A33 |
+
+### S8 – Ziel in Sparstufe (`lead/goalRank.ts:37`, Ende August)
+
+| Stelle | Folge | Kennzahl |
+|---|---|---|
+| Endgültiges Ziel: höchstens das, was `strengthForGoal` zur echten Stärke hergibt | niedrigeres Ziel für sparende Vereine | Ziel erreicht je Stufe (neu), `ksGoalDown` (Ziel höchstens 30 %) |
+| `goalRank.ts:48–52` Vertrauen | **ein gesenktes Ziel kostet heute 3 Vertrauen je Stufe** (W3) | `lgTrust`, `zCoach` |
+| `club/clubPlan.ts:259` Geldplan der KI | weniger Playoff-Geld und Boni eingeplant, Spielerbudget sinkt | A4, A9, A73 |
+| `finance/forecast.ts`, `marketing` Sponsorenfaktor | am niedrigeren Ziel gemessen: Erfolg zahlt sich eher aus | A44 |
+| `lead/trust.ts`, `board/board.ts` Bewertung | weniger verfehlte Ziele, weniger Trainerwechsel | Ziel erreicht, `zCoach` |
+| `club/campAi.ts`, `loadAi.ts` Lager nach Ziel | weniger Lager bei sparenden Vereinen | A56 |
+| Zahl der Titelkandidaten je Liga | war bisher fest, sinkt nun um die herabgestuften | neu, nur zählen |
+
+Gilt für KI und Manager gleich.
+
+### E7 – Ticketpreis (`PRICE_PAIN.STEEP` 15 → 4, `arena/stadium/prices.ts:41`)
+
+Bester Aufschlag auf den üblichen Preis, gerechnet mit der Formel des Spiels:
+
+| Interessenten je Platz | 1 | 1,5 | 2 | 3 | 3,75 |
+|---|---|---|---|---|---|
+| Sitzplatz heute | 10 % | 23 % | 29 % | 35 % | 39 % |
+| Sitzplatz neu | 10 % | 27 % | 39 % | 52 % | **59 %** |
+| Stehplatz neu | 0 % | 22 % | 32 % | 43 % | 49 % |
+
+Das Leitbild (4.000 Plätze, 15.000 Interessenten) ergibt damit genau 40 statt 25 €. Ohne großen Andrang ändert sich nichts.
+
+| Stelle | Folge | Kennzahl |
+|---|---|---|
+| `demand.ts:164`, `seasonTickets.ts:29`, `planning.ts:79` | wirkt erst ab 20 % Aufschlag. KI-Preise enden bei 18 %, in der Hauptrunde ändert sich für die KI nichts | A37, A38 |
+| `planning.ts:114`, `demand.ts:164` Playoffs | nur Vereine am Preisdeckel von 118 %: Aufschlag effektiv 28 %, Besuch zu diesem Preis Sitz 48 → 65 %, Steh 43 → 56 % | A70, A42 |
+| Topspiel-Zuschlag 20 % | effektiv 9 %, keine Änderung | A76 |
+| Playoff-Aufschlag 40 % (Manager) | effektiv 22 %, lohnt sich etwas eher | A76 |
+| Fanstimmung bei teuren Karten (`UPSET`) | unverändert, bremst weiter | A38 |
+
+### B-61 – Texte
+
+`Stadium.tsx:161` (25 → 15 %) und der Schuldentext in `Finances.tsx:370`. Kein Einfluss auf das Spiel.
+
+## 3 Neu nachgerechnet: Ertrag der Tribünen
+
+32 selbst bezahlte Blöcke mit zwei Folgesaisons in derselben Liga, um den Ligatrend bereinigt: im Median das **3,2-Fache** der Rate (Auswertung 3,6), 7 lohnen sich nicht. **Es hängt am Preis:**
+
+| Baukosten | Fälle | Ertrag je Rate (Median) | lohnt sich nicht |
+|---|---|---|---|
+| 396 T€ | 4 | 5,5 | 1 |
+| 450 T€ | 12 | 7,0 | 0 |
+| 634 T€ | 7 | 2,6 | 1 |
+| 858 T€ | 9 | **0,9** | 5 |
+
+Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in jedem Spiel zu 90 % des Preises verkauft ist. Wie viele Fans wirklich vor der Tür standen, zählt nicht.
+
+## 4 Wechselwirkungen
+
+| Zusammen | Achten auf |
+|---|---|
+| S2 + S8 | beide senken den Druck auf Trainer: Trainerwechsel und Vertrauen gemeinsam lesen |
+| S3 + S5 + Raten | alle drei kürzen das Spielerbudget der Aufsteiger: Klasse gehalten (A59) und Schlusslicht Liga 1 |
+| E3 + E7 | Tribüne senkt den Andrang und damit den lohnenden Preis |
+| E3 + S7 | mehr Plätze senken die Auslastung; deshalb entscheidet erst der Lauf über die Fanbasis |
+| S4 + E7 | beide helfen den Starken: Schere (A42), Top 4 gegen Bottom 4 (heute 80 %, Grenze) |
+
+## 5 Entscheidungen (Matthias 28.12.2026)
+
+| # | Frage | Entschieden |
+|---|---|---|
+| W1 | Rückzahlung einer Tribüne | mit den wirklich abgewiesenen Fans rechnen, nicht mit voll verkauftem Neubau (gilt auch für E3 und S4) |
+| W2 | Kreditgrenze der KI für freiwillige Bauten | Halle bleibt bei 4 % vom Umsatz, dazu neu höchstens 8 % für Halle und Akademie zusammen; Manager 8 %, künftig ebenfalls mit Akademie (genauer als E3) |
+| W3 | Ziel sinkt wegen der Sparstufe | kein Abzug beim Vertrauen, KI und Manager gleich |
+
+**Von mir festgelegt, wenn du nichts anderes sagst:**
+- Abstiegs-Check aus E3 in Liga 3: Darunter gibt es keine gespielte Liga, dort gelten 2 % vom eigenen Umsatz (rund 50 T€ im Jahr, reicht für einen Block).
+- A7 wird mit einem geplanten Aufbau von mindestens 1 % vom Umsatz gemessen, alle Ligen zusammen: heute 0,70 (128 Fälle), Ziel mindestens 0,5.
+
+## 6 Nicht geprüft
+
+- Sponsorenaktionen der Aufsteiger: Ursache vermutet, nicht belegt.
+- Überschläge zu S5 und S3 sind gerechnet, nicht gemessen.
+- Wie viele Tribünen mit den neuen Regeln dazukommen, zeigt erst der Lauf.
+- Tribünen: kleine Fallzahlen je Preisklasse. Gebaut wird nach vollen Jahren, ein Teil des Ertrags kann Zufall sein.
