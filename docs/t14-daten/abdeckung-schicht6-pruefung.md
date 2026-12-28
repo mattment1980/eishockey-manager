@@ -221,6 +221,7 @@ Das spricht in Liga 3 klar für den Umbau aus E2, in Liga 1 und 2 nur zum Teil. 
 - **Complication:** Der Abstieg steht da schon fest. 10 von 14 direkten Absteigern aus Liga 1 zahlten danach mehr, im Median 75 T€ im Jahr, acht Jahre lang.
 - **Solution:** (a) lassen · (b) Auflagen der **kommenden** Liga prüfen · (c) Pflichtbauten erst im August.
 - **Recommendation: (b),** in den Umbauten der Schicht 6. Kleiner Eingriff, klare Ursache. Trade-off: Aufsteiger würden dann schon im Mai bauen, obwohl sie ein Jahr Frist haben. Deshalb gilt: Nur Absteiger wechseln den Maßstab.
+- **Entschieden (Matthias 28.12.2026): (b).** Eingetragen in `abdeckung-schicht6.md` (A69, E12).
 
 ### Entscheidung 5 – Wer ist „Dauermeister“ (E6, A31)
 - **Situation:** Ziel ist eine Bausumme von 8–16 Mio. € nach zwölf Saisons.

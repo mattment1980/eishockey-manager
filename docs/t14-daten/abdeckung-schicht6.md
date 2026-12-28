@@ -55,6 +55,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A26 | Eigentum, Betreiber, Neubau | `BUY_*`, `BUY_MARGIN`, `NEW_*`, `OPERATOR.*` | Übernahmen und Neubauten je Welt | o. Z.; 0 melden (tote Regel) | 0 | B |
 | A27 | Räume, Komfort, Stilllegung | `ROOM_ORDER`, `ROOM_CAP`, `COMFORT_FILL`, `MOTHBALL`, `ROOMS.*` | Verteilung der Stufen je Liga; stillgelegte Räume nach Abstieg | o. Z. | Verteilung in `t10.md` | B / F |
 | A28 | Lizenzauflagen der Halle | `LICENCE_ROOMS`, `LICENCE_COMFORT`, `LICENCE_FINE`, `AWAY_*` | Vereine mit Strafe je Liga und Saison | V höchstens 2 | 0 / 0 / – | B |
+| A69 | **Pflichtbau beim Absteiger** (B-60, nach der Gegenprüfung) | `ROOMS.LICENCE_ROOMS`, `LICENCE_COMFORT`, `VENUE.LOAN` | neue Kreditraten eines Absteigers im Mai für Auflagen, die in der kommenden Liga nicht gelten | genau: 0 | 10 von 14 direkten Absteigern aus Liga 1 mit höheren Raten, Median +75 T€ im Jahr | F; T |
 | A29 | Geschäftsstelle und Läden | `DEGRESSIVE.*`, `INVEST`, `SALES`, `MARKETING`, `FANCARE`, `ADMIN`, `MEDIA_TEAM`, `SHOPS`, `AI_BUSINESS`, `GM_AMP` | Verteilung der Stufen je Liga: häufigste Stufe | V höchstens 85 % (sonst keine echte Entscheidung) | L1: Fanbetreuung hoch 94 %, Vertrieb hoch 90 % | B |
 | A30 | Nachwuchs aus dem Überschuss | `ACADEMY.AI_SURPLUS_MAX`, `AI_CUT_FROM`, `COSTS.YOUTH_*` | Ausbau und Kürzung binnen zwei Jahren **W**; Ausgaben vom Umsatz | E höchstens 0,5; o. Z. | 0,05 / 0,14 / 0,36; rund 6 / 8 / 8 % | B |
 
@@ -265,6 +266,7 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 | E9 | **Einseitige Strategien – entschieden (Matthias 28.12.2026):** alles in den Kader, alles in die Halle, massiv in die Jugend (vor allem in Liga 2 und 3). „Nur sparen“ wird nicht getestet. Größe des Laufs im Laufplan | A68 |
 | E10 | **Zeilen ohne Ziel – bestätigt (Matthias 28.12.2026)** | alle |
 | E11 | **Regression – entschieden (Matthias 28.12.2026):** Schicht 5 maßgeblich, Schicht 4 nur Gegenprobe; Regeln aus C6 | C |
+| E12 | **Pflichtbauten der Absteiger – entschieden (Matthias 28.12.2026, B-60):** Wer absteigt, prüft im Mai die Lizenzauflagen der kommenden Liga; für alle anderen Vereine ändert sich nichts. Umbau zusammen mit den übrigen Änderungen der Schicht 6 | A69, A25, A60 |
 
 ## F Fehlende Messfühler
 
