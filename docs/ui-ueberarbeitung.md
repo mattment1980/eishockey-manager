@@ -82,3 +82,15 @@ Wunsch Matthias: Die bisherige Richtung geht schon in die richtige Richtung, er 
 | 2 Bahnen | jeder Tag und jeder Spieler ist eine senkrechte Bahn, Antippen klappt sie auf | SailGP (Kalender) | senkrechte Schrift; große Listen (Markt) brauchen eine andere Form |
 | 3 Eisfläche | die Seite ist das Spielfeld, Blaue Linien teilen sie | eigene Idee | rund statt eckig; Vereinsfarbe tritt zurück |
 | 4 Trikot | Rückennummer, Namenszug und Streifen als Bedienflächen | eigene Idee | sehr kräftig, auf langen Seiten sparsam einsetzen |
+
+## Runde 6 – „Alltag plus“ (28.12.2026)
+
+**Stand Matthias:** „Alltag“ (Runde 4) gefällt ihm bisher am besten, mit Elementen aus Panorama und Bahnen. Mouseover-Menüs findet er für die Rechner-Fassung gut (gesehen bei der NFL, die Seite sonst nicht). Noch keine Baufreigabe.
+
+Gezeichnet: Zentrale, offenes Menü, Woche, Mannschaft; am Handy Zentrale und Woche.
+
+- **Grundgerüst Alltag:** Schriften, schwarze Kopfleiste, Gelb für Aktionen, Einzelheiten rechts.
+- **Aus Panorama:** Fanfoto mit Kleidung in Vereinsfarbe (Typ S) im Seitenkopf, abgedunkelt.
+- **Aus Bahnen:** die Woche; der angetippte Tag klappt auf. Am Handy liegen die Bahnen waagrecht.
+- **Bühne:** freigestellte Figur vor großer Zahl. Die vorhandenen Porträts ließen sich automatisch freistellen (14 von 14 brauchbar), das ginge mit den echten Spielergesichtern. Für die große Figur der Zentrale fehlt ein Bestand; im Entwurf stammt sie aus `feier/kabine-01`.
+- **Mouseover-Menüs, nur am Rechner:** Hauptpunkt bleibt anklickbar, Unterpunkte sind einen Klick entfernt, orange Hinweise zeigen, wo etwas offen ist. Öffnet auch per Tastatur. Am Handy und Tablet gibt es kein Darüberfahren; dort bleiben die Unterpunkte auf der Seite, deshalb darf nichts nur im Menü stehen.
