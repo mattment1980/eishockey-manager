@@ -101,6 +101,9 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     const k18Games: Record<number, { games: number; three: number; contract: number; up: number; temp: number; empty: number }> = {};
     for (const lv of levels) k18Games[lv] = { games: 0, three: 0, contract: 0, up: 0, temp: 0, empty: 0 };
     const frozenIds = new Set<string>();
+    // Ø Alter der Vertragsspieler zum Saisonstart (A-140)
+    const ages: Record<number, number> = {};
+    for (const lv of levels) ages[lv] = meanAge(w, clubsOf(w, lv));
     const start = w;
     const levelAtStart = new Map(w.clubs.map((c) => [c.id, c.matchplan ? levelOfClub(w, c.id) : 0]));
     // Kondition, Frische, Rotation, Verletzte, Geld
@@ -194,6 +197,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     }
 
     // Saisonende: Tabellen, Meister, Finanzen
+    const coachPayMax = Math.max(0, ...w.staff.filter((s) => s.role === 'headCoach' && s.contract).map((s) => s.contract!.salary));
     const leagues: unknown[] = [];
     const clubsOut: unknown[] = [];
     detail?.end(w);
@@ -279,7 +283,7 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
       const worldStr = w.players.reduce((t, p) => t + toDisplay1(overall(p)), 0) / Math.max(1, w.players.length);
       leagues.push({
         liga: ligaOut.league,
-        gSa, gGa, sal9, worldStr, load: loadOut[lv], state: stateOut[lv], streak: streaks.end(cs.map((c) => c.id)), stats: stats.end(lv),
+        gSa, gGa, sal9, worldStr, ageAvg: ages[lv], turned: turnedAway(cs), load: loadOut[lv], state: stateOut[lv], streak: streaks.end(cs.map((c) => c.id)), stats: stats.end(lv),
         // P-23: nur mit Schalter (ohne Schalter gibt es nichts zu messen)
         ...(CONFIG.P23.ON ? { grounds: groundsStats(cs) } : {}),
         lv, games: g.games, goals: g.goals, ge10: g.ge10, ot: g.ot, one: g.one, big: g.big, home: g.home, pulled: g.pulled, ga6: g.ga6, injuries: g.inj, teams: cs.length,
@@ -377,13 +381,25 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
     // Ausstiege in der Saison und am Saisonwechsel danach (B-54)
     const quit = patronExits(start, w);
     for (const c of clubsOut as { id: string; patron: { gone: boolean; early?: boolean } | null }[]) if (c.patron) { c.patron.gone = quit.has(c.id); c.patron.early = quitEarly.has(c.id); }
-    out.data.push({ season: seasonNo, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), money: money.closed(w, seasonNo), ...(squads ? { squads: squads.take(seasonNo) } : {}), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
+    out.data.push({ season: seasonNo, coachPayMax, leagues, clubs: clubsOut, venueOrders, priceIndex, restructuring: restr, events, moves, faStart, levelAfter, market: market.take(), money: money.closed(w, seasonNo), ...(squads ? { squads: squads.take(seasonNo) } : {}), k18: { start: k18Start, games: k18Games, after: k18After, s2: k18S2 }, ...(t10Out ? { t10: t10Out } : {}) });
     if (opts.snapshotAfter?.includes(s + 1)) opts.onSnapshot?.(w, s + 1, attendance);
     onSeason?.(out as unknown as LabRun, s + 1, Math.round((Date.now() - t0) / 1000));
   }
   PROBE.on = false;
   return out as unknown as LabRun;
 
+}
+
+/** Ø Alter der Vertragsspieler, in Bruchteilen eines Jahres */
+export function meanAge(w: World, cs: World['clubs']): number {
+  const ages = cs.flatMap((c) => contractSquadOf(w, c.id)).map((p) => (Date.parse(w.date) - Date.parse(p.birthDate)) / 31557600000);
+  return ages.reduce((t, a) => t + a, 0) / Math.max(1, ages.length);
+}
+
+/** Heimspiele der Saison: [alle, mit abgewiesenen Fans ab 5 % der Plätze] */
+export function turnedAway(cs: World['clubs']): [number, number] {
+  const gs = cs.flatMap((c) => c.stadium.games.map((g) => g.turnedAway >= 0.05 * c.arena.capacity));
+  return [gs.length, gs.filter((x) => x).length];
 }
 
 /** Zuschauer einer Saison je Verein (Heimspiele der Hauptrunde und Playoffs): Schnitt je Platzart, Auslastung, Abgewiesene */

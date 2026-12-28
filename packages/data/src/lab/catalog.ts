@@ -1,6 +1,6 @@
 /**
  * Ausgewählte Stellschrauben für das Entwickler-Labor (X-12), nach Themen. Spanne = sinnvoller Prüfbereich, nicht Grenze der Logik.
- * Neue Stellschraube: Eintrag ergänzen (Pfad wie in `params.ts`); der Test `tests/stellschrauben.test.ts` prüft, dass jeder Pfad eine Zahl ist.
+ * Neue Stellschraube: Eintrag ergänzen (Pfad wie in `params.ts`); der Test `tests/lab/stellschrauben.test.ts` prüft, dass jeder Pfad eine Zahl ist.
  */
 export interface LabParam { path: string; label: string; text: string; min: number; max: number; step: number; group: string }
 

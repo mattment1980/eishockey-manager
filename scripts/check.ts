@@ -1,10 +1,13 @@
 /**
- * Prüfroutinen (Entscheidung Matthias 29.11.2026: eine volle, eine für Parameter).
+ * Prüfroutinen (Entscheidung Matthias 29.11.2026: eine volle, eine für Parameter; „nah“ seit 28.12.2026, A-97).
  *
+ *   pnpm check:nah [Ordner oder Datei …] [--seit <Stand>]   beim Bauen, nach jedem Schritt
+ *       Typecheck ‖ alle schnellen Tests und die langsamen aus den Bereichen der geänderten Dateien (scripts/test-auswahl.ts).
+ *       Mit Angabe (z. B. `market`, `lead/planziel`) nur die langsamen von dort. Ersetzt check:full vor dem Merge nicht.
  *   pnpm check:params [bereich …]   reine Parameteränderung (≈ 1 Min.)
  *       Typecheck → Tests des Bereichs ‖ Kennzahlen vorher/nachher (scripts/kennzahlen.ts), parallel.
  *       Kein Fingerabdruck (eine gewollte Änderung verändert ihn ohnehin).
- *   pnpm check:full [--umbau] [--frisch]   Funktionen und Umbauten (≈ 2,5–3 Min. auf 2 Kernen, Messung 11.12.2026)
+ *   pnpm check:full [--umbau] [--frisch]   Funktionen und Umbauten (≈ 18 Min. auf 2 Kernen, Messung 28.12.2026)
  *       Typecheck ‖ alle Tests → Fingerabdruck ki (mit Kennzahlen an derselben Welt) ‖ Fingerabdruck manager.
  *       --umbau: Fingerabdruck muss gleich der gespeicherten Basis sein (reiner Umbau), sonst Fehler.
  *       Zwischenspeicher: Ein vollständig grüner Lauf wird unter einem Hash über alle Dateien außer Doku gemerkt
@@ -18,32 +21,33 @@ import { spawn, execSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { KENNZAHLEN_TRENNER } from './kennzahlen-trenner.ts';
+import { changedFiles, select, testFolders } from './test-auswahl.ts';
 
 /** Bereich (= Datei in packages/core/src/config/) → zugehörige Testdateien; extra = zusätzliche Prüfung */
 const AREAS: Record<string, { tests: string[]; extra?: string }> = {
-  engine: { tests: ['engine', 'season'], extra: 'pnpm simlab spiel liga1 (liga2, liga3) · nach Engine-Änderung pnpm simlab eichen' },
-  development: { tests: ['development', 'leagues'], extra: 'pnpm simlab --welten 3 --saisons 10 --spiele wuerfel' },
-  condition: { tests: ['team', 'training'] },
-  playerState: { tests: ['zustand', 'engine', 'team'], extra: 'Messung gesammelt nach docs/p22-testprotokoll.md' },
-  training: { tests: ['training', 'team'] },
-  load: { tests: ['belastung', 'zustand', 'training', 'team'] },
-  camp: { tests: ['summer', 'belastung'] },
-  chemistry: { tests: ['team'] },
-  injuries: { tests: ['injuries', 'shortage'] },
-  market: { tests: ['market'] },
-  scouting: { tests: ['team', 'season'] },
-  stadium: { tests: ['stadium', 'eventKatalog'] },
-  venue: { tests: ['venue', 'stadium', 'budget'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
-  business: { tests: ['business', 'stadium', 'budget', 'feed'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
-  events: { tests: ['eventKatalog', 'events', 'news'], extra: 'npx tsx scripts/event-check.ts [id …] [--sim]' },
-  sponsors: { tests: ['stadium', 'market'] },
-  economy: { tests: ['stadium', 'season', 'budget'] },
-  board: { tests: ['summer', 'team'] },
-  season: { tests: ['summer', 'eventKatalog', 'matchInfo'] },
-  leagues: { tests: ['leagues'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
-  young: { tests: ['u23', 'k18', 'k18stufe2', 'einsatzverein', 'shortage', 'market', 'summer'], extra: 'pnpm simlab --welten 3 --saisons 6 --spiele wuerfel' },
-  commentary: { tests: ['commentary'], extra: 'npx tsx scripts/commentary-check.ts 10' },
-  grades: { tests: ['grades', 'magazine'], extra: 'npx tsx scripts/noten-check.ts 2' },
+  engine: { tests: ['engine/engine', 'season/season'], extra: 'pnpm simlab spiel liga1 (liga2, liga3) · nach Engine-Änderung pnpm simlab eichen' },
+  development: { tests: ['training/development', 'season/leagues'], extra: 'pnpm simlab --welten 3 --saisons 10 --spiele wuerfel' },
+  condition: { tests: ['team/team', 'training/training'] },
+  playerState: { tests: ['engine/zustand', 'engine/engine', 'team/team'], extra: 'Messung gesammelt nach docs/p22-testprotokoll.md' },
+  training: { tests: ['training/training', 'team/team'] },
+  load: { tests: ['training/belastung', 'engine/zustand', 'training/training', 'team/team'] },
+  camp: { tests: ['season/summer', 'training/belastung'] },
+  chemistry: { tests: ['team/team'] },
+  injuries: { tests: ['training/injuries', 'lineup/personalnot'] },
+  market: { tests: ['market/market'] },
+  scouting: { tests: ['team/team', 'season/season'] },
+  stadium: { tests: ['arena/stadium', 'effects/eventKatalog'] },
+  venue: { tests: ['arena/venue', 'arena/stadium', 'finance/budget'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
+  business: { tests: ['business/business', 'arena/stadium', 'finance/budget', 'media/feed'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
+  events: { tests: ['effects/eventKatalog', 'effects/events', 'media/news'], extra: 'npx tsx scripts/event-check.ts [id …] [--sim]' },
+  sponsors: { tests: ['arena/stadium', 'market/market'] },
+  economy: { tests: ['arena/stadium', 'season/season', 'finance/budget'] },
+  board: { tests: ['season/summer', 'team/team'] },
+  season: { tests: ['season/summer', 'effects/eventKatalog', 'media/matchInfo'] },
+  leagues: { tests: ['season/leagues'], extra: 'pnpm simlab --welten 3 --saisons 4 --spiele wuerfel' },
+  young: { tests: ['lineup/u23', 'market/u23-kaderplanung', 'youth/foerderlizenz', 'struktur/einsatzverein', 'lineup/personalnot', 'market/market', 'season/summer'], extra: 'pnpm simlab --welten 3 --saisons 6 --spiele wuerfel' },
+  commentary: { tests: ['media/commentary'], extra: 'npx tsx scripts/commentary-check.ts 10' },
+  grades: { tests: ['media/grades', 'media/magazine'], extra: 'npx tsx scripts/noten-check.ts 2' },
 };
 
 const FP_BASE = new URL('./fingerprint-basis.txt', import.meta.url);
@@ -93,7 +97,23 @@ function rememberRun(key: string, fpKi: string, fpMan: string): void {
   writeFileSync(CACHE, JSON.stringify({ key, date: new Date().toLocaleString('de-DE'), fpKi, fpMan } satisfies CachedRun));
 }
 
-if (mode === 'params') {
+if (mode === 'nah') {
+  const since = args.includes('--seit') ? args[args.indexOf('--seit') + 1] : undefined, given = args.slice(1).filter((a, i, xs) => !a.startsWith('--') && xs[i - 1] !== '--seit');
+  let targets: string[], all = false;
+  if (given.length) {
+    targets = given.map((g) => g.replace(/^tests\//, '').replace(/\/$/, '')).map((g) => (existsSync(new URL(`../tests/${g}.test.ts`, import.meta.url)) ? `${g}.test.ts` : g));
+    const unknown = targets.filter((t) => !existsSync(new URL(`../tests/${t}`, import.meta.url)));
+    if (unknown.length) { console.log(`Unbekannt: ${unknown.join(', ')}. Ordner: ${testFolders().join(', ')}`); process.exit(1); }
+  } else {
+    const c = changedFiles(since);
+    ({ targets, all } = select(c.files));
+    console.log(`\n${c.files.length} geänderte Dateien (gegen ${c.against})`);
+  }
+  console.log(`Langsame Tests: ${all ? 'alle (Grundlagen geändert)' : targets.join(', ') || 'keine'}`);
+  if (!all) process.env.EHM_LANGSAM = targets.join(',');
+  await parallel([{ label: 'Typecheck', cmd: 'pnpm -s typecheck' }, { label: 'Tests', cmd: 'pnpm -s vitest run' }]);
+  console.log('\nVor dem Merge weiterhin: pnpm check:full (reiner Umbau: --umbau).');
+} else if (mode === 'params') {
   const areas = args.slice(1).filter((a) => !a.startsWith('--'));
   const unknown = areas.filter((a) => !AREAS[a]);
   if (unknown.length) { console.log(`Unbekannter Bereich: ${unknown.join(', ')}. Bekannt: ${Object.keys(AREAS).join(', ')}`); process.exit(1); }
@@ -150,6 +170,6 @@ if (mode === 'params') {
     else console.log('Würfeltabelle der Simulationsumgebung passt zum Stand der Engine.');
   } catch { console.log('Hinweis: keine Würfeltabelle gefunden (pnpm simlab eichen).'); }
 } else {
-  console.log('Aufruf: pnpm check:params [bereich …] [--save]  |  pnpm check:full [--umbau] [--save] [--frisch]');
+  console.log('Aufruf: pnpm check:nah [Ordner …] [--seit <Stand>]  |  pnpm check:params [bereich …] [--save]  |  pnpm check:full [--umbau] [--save] [--frisch]');
   console.log(`Bereiche: ${Object.keys(AREAS).join(', ')}`);
 }

@@ -1,6 +1,6 @@
 /**
  * Stellschrauben: Magazin „Eiszeit“ (L-02, magazine/). Rein darstellend – keine Wirkung auf Werte.
- * Prüfen nach Änderung: npx vitest run tests/magazine.test.ts und npx tsx scripts/magazin-check.ts (Wiederholungen je Saison).
+ * Prüfen nach Änderung: npx vitest run tests/media/magazine.test.ts und npx tsx scripts/magazin-check.ts (Wiederholungen je Saison).
  */
 export const MAGAZINE_CFG = {
   /** Monate mit Monatsausgabe (Saison September bis April); Rest der Saison deckt die Playoff-/Abschlussausgabe ab */

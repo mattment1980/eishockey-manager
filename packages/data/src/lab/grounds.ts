@@ -14,6 +14,8 @@ export interface GroundsLg {
   overTol: number; trustLoss: number;
   /** Vereine mit mindestens einem Bauwerk; Bausumme und Unterhalt (eingeschaltet) */
   built: number; valueSum: number; valueMax: number; upkeepSum: number; upkeepMax: number;
+  /** höchster Unterhalt, Anteil am Gehaltsrahmen des Vereins */
+  upkeepShare: number;
   statues: number; legends: number;
   /** drei Vereine mit der höchsten Erwartung: Kennung, Erwartung, Prestige, Bausumme */
   top: [string, number, number, number][];
@@ -22,7 +24,7 @@ export interface GroundsLg {
 /** Kennzahlen einer Liga am Saisonende */
 export function groundsStats(clubs: Club[]): GroundsLg {
   const G = CONFIG.GROUNDS;
-  const out: GroundsLg = { clubs: clubs.length, claimSum: 0, claimMax: 0, prestigeSum: 0, overTol: 0, trustLoss: 0, built: 0, valueSum: 0, valueMax: 0, upkeepSum: 0, upkeepMax: 0, statues: 0, legends: 0, top: [] };
+  const out: GroundsLg = { clubs: clubs.length, claimSum: 0, claimMax: 0, prestigeSum: 0, overTol: 0, trustLoss: 0, built: 0, valueSum: 0, valueMax: 0, upkeepSum: 0, upkeepMax: 0, upkeepShare: 0, statues: 0, legends: 0, top: [] };
   const rows: [string, number, number, number][] = [];
   for (const c of clubs) {
     const claim = prestigeClaimOf(c), have = clubPrestige(c), u = groundsUpkeep(c);
@@ -32,7 +34,7 @@ export function groundsStats(clubs: Club[]): GroundsLg {
     if (years) out.trustLoss += G.TRUST_PER_YEAR * Math.min(years, G.TRUST_MAX_YEARS);
     if (u.value) out.built++;
     out.valueSum += u.value; out.valueMax = Math.max(out.valueMax, u.value);
-    out.upkeepSum += u.total; out.upkeepMax = Math.max(out.upkeepMax, u.total);
+    out.upkeepSum += u.total; out.upkeepMax = Math.max(out.upkeepMax, u.total); out.upkeepShare = Math.max(out.upkeepShare, u.total / Math.max(1, c.finances.salaryBudget));
     out.statues += c.grounds?.statues.length ?? 0; out.legends += c.hall?.legends.length ?? 0;
     rows.push([c.id, Math.round(claim * 10) / 10, Math.round(have * 10) / 10, Math.round(u.value)]);
   }

@@ -21,4 +21,4 @@ Rein darstellend: der Feed ändert keine Werte. Konzept und Bilderliste mit Prom
 
 `core/src/content/feed/`: `format.ts` (Vokabular, Platzhalter), `posts.ts` (Posts in Gruppen je Absender und Anlass; neue ans Ende einer Gruppe oder als neue Gruppe), `handles.ts` (Vornamen, Eishockey-Wörter, freie Elemente, Muster). Bilder `images/feed/` (Pakete 19/20), Zuordnung `FILES` in `web/src/images.ts`; fehlt eine Datei, bleibt das Bild weg.
 
-Prüfen: `npx vitest run tests/feed.test.ts`.
+Prüfen: `npx vitest run tests/media/feed.test.ts`.

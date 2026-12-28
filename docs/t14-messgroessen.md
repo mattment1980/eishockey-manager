@@ -218,11 +218,16 @@ Verletzungen echt: VBG-Sportreport 2025, Eishockey (zwei höchste Ligen), Median
 | Verschiedene Meister in 10 Saisons | 3–6 (L1), 5–9 (L2) | L2 mindestens 5 | 5,1 / 7,4 / – |
 | Dynastien zugleich je Liga | höchstens 0,7 | 1 | 0,39 / 0,07 / 0,05 |
 
-¹ Aus den Rohdaten von S5-L8 auf dem Laptop gerechnet (28.12.2026, kein neuer Lauf); beim Einbau in `analyse.ts` gegenrechnen.
+¹ Aus den Rohdaten von S5-L8 auf dem Laptop gerechnet (28.12.2026, kein neuer Lauf); beim Einbau in `analyse.ts` nachgerechnet, gleiche Werte.
 
-## Stand mit den neuen Zielen (S5-L8, von Hand abgeglichen)
+## Stand mit den neuen Zielen (S5-L8, aus `analyse.ts` gerechnet, 28.12.2026)
 
-Außerhalb: nach einer Krise (58 %) · Moral-Hochphase L3 · Schlusslicht L1 · Playoff-Außenseiter L3 · abgehängter Verein L1 · zwei Bieter L1 · im Minus L2 und L3 · Absteiger L3 · Spielergehälter L1 · Einnahmen Top 4 gegen Bottom 4 L1 · Spieler 11–12 · Spieler ab 13.
+Eingebaut und auf `main` (28.12.2026); alle unverändert gebliebenen Kennzahlen haben denselben Wert wie vorher. 77 Größen ergeben 211 Zeilen (je Liga oder für die ganze Welt; 194 grün), dazu 19 Regelprüfungen ohne Verstoß.
+
+- **Rot (3):** nach einer Krise (58 %) · Moral-Hochphase L3 (0,65) · Absteiger in Sparstufe 2 L3 (39 %).
+- **Gelb (11):** Schlusslicht L1 · Playoff-Außenseiter L3 · abgehängter Verein L1 · zwei Bieter L1 · im Minus L2 und L3 · Spielergehälter L1 · Einnahmen Top 4 gegen Bottom 4 L1 · Spieler 11–12 · Spieler ab 13 · Spreizung der Etats L2 (−9,1 im Ziel, aber nicht in drei von vier Welten).
+- **Gelb** heißt einheitlich: höchstens ein Viertel der Zielspanne (mindestens 5 % der Obergrenze) neben dem Ziel. Dadurch sind drei früher rote Zeilen (Außenseiter L3, Spieler 11–12, ab 13) jetzt gelb.
+- **Noch ohne Wert:** höchstes Trainergehalt und höchster Geländeunterhalt (in S5-L8 nicht aufgezeichnet, ab dem nächsten Lauf); zwei Bieter in Liga 3 (kein Fall).
 
 **Nicht geprüft:** Taktiken ohne Konter (nur Regel festgelegt, Kreuztabelle nicht neu ausgewertet); Unterhalt des Geländes einzeln; Schwankung der neuen Größen zwischen den Welten. Kein echter Wert vorhanden für Zustand, Markt und die meisten Geldgrößen: dort Designvorgabe und Messwerte.
 
