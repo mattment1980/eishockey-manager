@@ -8,6 +8,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - **Erwarteter Kontostand** (O-139, S2): Punkt- und Playoff-Prämien stehen in `lead.planEnd` (`playerBonuses`); Finanznote, Aufbaujahr und Mannschaftsprämie rechnen ohne die noch nicht ausgegebene Rücklage (`plannedEnd`), Lager und Anträge bezahlen weiter daraus
   - **Medizin im Etat** (S3): nach eigenem Physio und eigenen Räumen, Reha-Klinik aus den eigenen Büchern; vorher fest 30,6 T€; neu `COSTS.EXPECTED_INJURED` 1,2
   - **Pauschale für Unvorhergesehenes** (S3b, O-141): `EVT.PLAN_SHARE` 0,008 → 0,01; Kosten ÷ Pauschale rechnerisch 1,02 / 1,45 / 1,22 → 0,82 / 1,16 / 0,98
+  - **Punktprämien nach Ligawechsel** (O-104): Auf- und Absteiger planen im Mai mit der Spielzahl der neuen Liga statt mit 0 Spielen (`regularGames`)
   - **Zuschauerplan nach Ligawechsel** (S5): nur der erwartete Platz zählt, nicht die Siege in der alten Liga (`learnPlanUplift`, `moved`)
   - **Startkapital** neuer Vereine wird gebucht (B-59, `startCapital`), zählt nicht zu Umsatz und Saisonergebnis
   - **Tribünen** (E3, S4, W1): bei Klassenerhalt und „Win now“ vor dem zusätzlichen Kadergeld; Rückzahlung nur mit Fans, die draußen bleiben, zum Preis ihres Bereichs; Abstiegs-Check `AI_VENUE.STAND_LOAN_DOWN` 0,02

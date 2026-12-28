@@ -1,7 +1,7 @@
 /** Planung der Vereinsführung (T-14 Schicht 6): erwarteter Kontostand, Medizin im Etat, Startkapital neuer Vereine */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, beginSeasonFinances, bookRevenue, expectedMedical, newcomerLead, plannedEnd, revenueOf, seasonReserve, seasonReview, stageOf } from '@ehm/core';
+import { CONFIG, beginSeasonFinances, bookRevenue, clubOf, expectedMedical, newcomerLead, moneyPlan, plannedEnd, revenueOf, seasonReserve, seasonReview, stageOf } from '@ehm/core';
 import { startWorld } from '../fixtures.ts';
 
 const w: World = startWorld(2026);
@@ -10,6 +10,16 @@ const put = (c: Club, x: World = w): World => ({ ...x, clubs: x.clubs.map((y) =>
 const withReserve = (inSeason: number, requests: number, planEnd: number): Club => ({
   ...ai, plan: { ...ai.plan!, season: w.season, money: { ...ai.plan!.money, inSeason } },
   lead: { ...ai.lead!, season: w.season, planEnd, requests, lower: 500_000, floor: 0, seasonRisk: 0, path: null, stage: 0 },
+});
+
+describe('Punktprämien der Auf- und Absteiger (O-104)', () => {
+  it('ohne eigenen Spielplan zählen so viele Spiele wie bei einem Verein der neuen Liga', () => {
+    const moved = w.clubs.find((c) => c.matchplan && c.leagueId !== ai.leagueId && w.players.some((p) => p.contract?.clubId === c.id && p.contract.bonus.perPoint > 0))!;
+    const there = put({ ...moved, leagueId: ai.leagueId }), c = clubOf(there, moved.id)!;
+    const none: World = { ...there, players: there.players.map((p) => (p.contract?.clubId === c.id ? { ...p, contract: { ...p.contract, bonus: { ...p.contract.bonus, perPoint: 0 } } } : p)) };
+    const bonuses = (x: World) => moneyPlan(x, c, 'survival', { balance: 0, open: 0, next: false }).money.bonuses;
+    expect(bonuses(there)).toBeGreaterThan(bonuses(none));
+  });
 });
 
 describe('erwarteter Kontostand (O-139)', () => {

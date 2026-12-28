@@ -66,18 +66,21 @@ export function baseFill(club: Club): number {
   return 0.5 + 0.4 * (club.fanBase / 100);
 }
 
-function homeGames(world: World, clubId: string): number {
-  const own = fixturesOfClub(world, clubId).filter((f) => f.stage === 'regular' && f.home === clubId).length;
+/** Spiele der Hauptrunde eines Vereins, wahlweise nur die Heimspiele */
+export function regularGames(world: World, clubId: string, homeOnly = false): number {
+  const count = (id: string) => fixturesOfClub(world, id).filter((f) => f.stage === 'regular' && (!homeOnly || f.home === id)).length;
+  const own = count(clubId);
   if (own || !SQUAD.FRAME_FOR_MIN) return own;
   // E3.50: Auf- und Absteiger haben im Saisonwechsel noch keine Spiele in der neuen Liga – so viele wie ein Verein, der dort schon spielt
   const league = clubOf(world, clubId)?.leagueId;
   for (const c of world.clubs) {
     if (c.leagueId !== league || c.id === clubId) continue;
-    const n = fixturesOfClub(world, c.id).filter((f) => f.stage === 'regular' && f.home === c.id).length;
+    const n = count(c.id);
     if (n) return n;
   }
   return 0;
 }
+const homeGames = (world: World, clubId: string): number => regularGames(world, clubId, true);
 
 /**
  * Anteil der Sponsorentermine und -aktionen am Grundbetrag (K-22 L66): aus den eigenen Büchern der letzten Saisons, wie bei Zuschauern und Catering.
