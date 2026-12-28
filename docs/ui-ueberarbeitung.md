@@ -104,3 +104,7 @@ Wunsch Matthias: die Startseite aus „Alltag“ (Runde 4, gelber Kopf, „Diese
 - „Weiter bis Mittwoch“ fährt den Spieltag von selbst auf, vergangene Tage werden blass.
 - Der dunkle Kasten rechts entfällt, „Offen“ und „Neues“ stehen darunter. Folge: am Rechner etwas mehr Seitenhöhe.
 - Handy: gleiche Bahnen, waagrecht untereinander.
+
+**Rückmeldung Matthias (28.12.2026):** „Ist eine gute Grundlage.“ Runde 7 ist damit der Ausgangspunkt für die weitere Arbeit; noch keine Baufreigabe, weiter erst nach den Testläufen.
+
+**Offen:** Startseite am Spieltag – große Bühne mit Spieler (Runde 6, Vorschlag Claude) oder dieselbe gelbe Seite mit Bahnen.
