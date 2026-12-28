@@ -47,11 +47,11 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
 | A20 | Töpfe je Lage | `SURPLUS_SHARE`, `stance` | Überschuss vom Umsatz je Lage; Verteilung auf Kader / Halle / Geschäftsstelle / Nachwuchs / Reisen / Prestige / Rest | o. Z. | – | F |
-| A21 | **Tribünen, wenn die Halle voll ist** (O-123) | `AI_VENUE.SOLDOUT_SHARE`, `SURPLUS_SHARE.survive` | Vereine mit zwei Saisons in Folge meist ausverkaufter Halle, die binnen drei Jahren ausbauen – je Lage getrennt | V mind. 50 % in jeder Lage | –; rund 54 % aller Vereine sind im Mai in der Lage „survive“ (Ziel Klassenerhalt oder Stufe 1+), dort steht kein einziger Bau im Protokoll. Je Welt und Saison 1,3 Tribünenblöcke gegen 9,1 Raumausbauten | R |
-| A22 | **Aufsteiger wächst** (O-123, O-126) | wie A21, `PROMOTION.PHASE` | Plätze eines Aufsteigers in Liga 1 nach sechs Saisons gegen die Ankunft | V mind. +15 % | +3 % (S5-L2) | R |
+| A21 | **Tribünen, wenn die Halle voll ist** (O-123) | `AI_VENUE.SOLDOUT_SHARE`, `SURPLUS_SHARE.survive` | Vereine mit zwei Saisons in Folge meist ausverkaufter Halle, die binnen drei Jahren ausbauen – je Lage getrennt | V mind. 50 % in jeder Lage; für Ziel Klassenerhalt gilt E3 (rentabel, tragbar) | –; rund 54 % aller Vereine sind im Mai in der Lage „survive“ (Ziel Klassenerhalt oder Stufe 1+), dort steht kein einziger Bau im Protokoll. Je Welt und Saison 1,3 Tribünenblöcke gegen 9,1 Raumausbauten | R |
+| A22 | **Aufsteiger wächst** (O-123, O-126) | wie A21, `PROMOTION.PHASE` | Plätze eines Aufsteigers in Liga 1 nach sechs Saisons gegen die Ankunft | o. Z., beobachten (E3, Matthias 28.12.2026) | +3 % (S5-L2) | R |
 | A23 | Bauausgaben | `VENUE.*_PER_SEAT`, `*_COST`, `CITY_SHARE` | Bauausgaben vom Umsatz **W** | E 1–4 / 0,5–3 / 0,2–2 % | 1,7 / 0,9 / 0,3 | B |
 | A24 | Bauen lohnt sich (Rest O-35) | `VENUE.*`, `ROOMS.*`, `stance` | Mehreinnahmen der zwei Saisons nach dem Bau gegen Rate und Unterhalt, Tribünen (Median) | V mind. 1,0 | – | R |
-| A25 | Kredite | `LOAN`, `LOAN_SHARE`, `LOAN_MAX_SHARE`, `LOAN_MAX_ARENA`, `AI_VENUE.RESERVE` | höchste Kreditrate vom Umsatz | genau: höchstens 8 % (Halle 25 %) | – | R |
+| A25 | Kredite | `LOAN`, `LOAN_SHARE`, `LOAN_MAX_SHARE`, `LOAN_MAX_ARENA`, `AI_VENUE.RESERVE` | höchste Kreditrate vom Umsatz; bei Ziel Klassenerhalt dazu alle Raten vom Umsatz nach einem Abstieg | genau: höchstens 8 % (Halle 25 %); mit E3 höchstens 2 % | – | R |
 | A26 | Eigentum, Betreiber, Neubau | `BUY_*`, `BUY_MARGIN`, `NEW_*`, `OPERATOR.*` | Übernahmen und Neubauten je Welt | o. Z.; 0 melden (tote Regel) | 0 | B |
 | A27 | Räume, Komfort, Stilllegung | `ROOM_ORDER`, `ROOM_CAP`, `COMFORT_FILL`, `MOTHBALL`, `ROOMS.*` | Verteilung der Stufen je Liga; stillgelegte Räume nach Abstieg | o. Z. | Verteilung in `t10.md` | B / F |
 | A28 | Lizenzauflagen der Halle | `LICENCE_ROOMS`, `LICENCE_COMFORT`, `LICENCE_FINE`, `AWAY_*` | Vereine mit Strafe je Liga und Saison | V höchstens 2 | 0 / 0 / – | B |
@@ -88,7 +88,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A44 | Erfolg und Sponsorengeld | `GOAL_STEP`, `GOAL_MAX` | Sponsorenfaktor aus dem Saisonziel (Ø) | V 0,97–1,03 | 1,00 / 0,99 / 0,99 | B |
 | A45 | Boni und Aktionen im Plan | `SPONSOR_ACTIONS`, `FINE.*_CHANCE` | geplant ÷ gebucht: Boni **W**, Aktionen | E 0,9–1,1; V gleich | 0,98 / 0,97 / 0,97; 1,09 / 0,97 / 0,93 | B |
 | A46 | Verhandlung, Treue, Ausstiege | `SPON.*`, `SPON_LOYALTY.*`, `SPONSOR_WORK.*`, `MARKET_VALUE.STAIN*` | leere Flächen am 1. September; Ausstiege in der Saison je Verein | V höchstens 5 % der Flächen; o. Z. | – | F |
-| A47 | **Ligawechsel** (O-126) | `PROMOTION.PHASE`, `SPON.CLAUSE_*` | Umsatz des Aufsteigers gegen den Ligaschnitt: Jahr 1 und 3 | V mind. 55 und 65 % | 53 % (S5-L3) | R |
+| A47 | **Ligawechsel** (O-126) | `PROMOTION.PHASE`, `SPON.CLAUSE_*` | Umsatz des Aufsteigers gegen den Ligaschnitt im vierten Jahr (wer sich so lange hält); Jahr 1 zur Info | **E mind. 65 %** (E3) | 53 % (S5-L3) | R |
 | A48 | Mäzen | `BACKER.*` | Ausstiege **W**; Minus ausgeglichen; Bitten je Saison | E 0,2–1,5; o. Z. | 0,63; 22 / 22 / 24 %; unter 0,1 | B |
 | A49 | Konzernzuschuss, Spendenaufruf | `CORP_*`, `DONATION_*` | Fälle je Liga und Saison | o. Z.; 0 melden | – | F |
 | A50 | Medien und Nachwuchsförderung | `E.MEDIA_PER_CLUB`, `YOUTH_FUND` | Topf je Liga: Einzahlung = Auszahlung | genau | – | T |
@@ -256,7 +256,7 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 |---|---|---|
 | E1 | Überschuss: Soll der Plan weiter auf 0 zielen? Verlust und Auslastung sind mit den neuen Zielen grün, es gibt also keinen Zwang zur Änderung | A1, A3, A66 |
 | E2 | Was ist Sparstufe 1: normales Aufbaujahr oder Warnzeichen? | A12, A14 |
-| E3 | Sollen Vereine mit Ziel Klassenerhalt Tribünen bauen, und wie schnell soll ein Aufsteiger wachsen? | A21, A22, A47 |
+| E3 | **Tribünen und Aufsteiger – entschieden (Matthias 28.12.2026).** Vereine mit Ziel Klassenerhalt bauen eine Tribüne, wenn die Halle oft ausverkauft ist und sich der Bau innerhalb der Geduld des Vorstands zurückzahlt. Kredit nur mit Abstiegs-Check: alle Raten zusammen höchstens 2 % vom Umsatz, den der Verein nach einem Abstieg hätte (Startwert); gilt nur für Ziel Klassenerhalt. In einer Sparstufe wird nicht gebaut. Hallenwachstum der Aufsteiger ohne Ziel (Vorsicht vor Krediten). Umsatz des Aufsteigers im **vierten** Jahr mindestens 65 % vom Ligaschnitt. Gebaut wird die Regel erst nach der Auswertung der Rohdaten (Schritt 5) | A21, A22, A47 |
 | E4 | Schuldner und schwächste Vereine: Wie schnell sollen sie wieder gesund sein? | A7, A8, A17, A63 |
 | E5 | Absteiger und Neulinge: Was ist „fairer Start“? | A60, A61, A62 |
 | E6 | P-23: Bausummen und Vertrauensabzug, Vergleich T-15 | A31–A34 |
