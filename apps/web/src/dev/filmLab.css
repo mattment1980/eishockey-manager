@@ -14,3 +14,9 @@
 .fl-pair h2 { font-family: var(--cond); font-size: 1.4rem; margin: 0 0 6px; }
 .fl-pair small { font: 400 0.9rem Inter, sans-serif; color: var(--muted); margin-left: 6px; }
 .fl .live-rink .rink { max-height: none; }
+.fl .fl-note { margin: 12px 0 0; color: var(--text); min-height: 2.8em; }
+.fl-one { max-width: 1000px; }
+.fl-score { display: flex; align-items: baseline; gap: 12px; font-family: var(--cond); font-size: 1.4rem; padding-left: 8px; }
+.fl-score strong { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.fl-score em { font-style: normal; font-size: 1.2rem; color: var(--ice); font-variant-numeric: tabular-nums; min-width: 8.5em; }
+.fl-jump { font-family: var(--cond); font-weight: 800; font-size: 26px; fill: #16223a; }
