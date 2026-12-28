@@ -8,8 +8,11 @@ Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 
 | Nr. | Was stört | Wie es sein sollte | Wichtigkeit | Stand |
 |---|---|---|---|---|
-| L1 | Szenen wirken „komisch“: stark aneinandergestückelt, Bewegungen der Spieler auf dem Eis wirken zufällig | ganzer Angriff, abwechslungsreiche Szenen | von ihm als erster Punkt genannt, Prototyp vorgezogen | Weg B entschieden, Prototyp liegt zur Beurteilung vor |
-| L2 | (Vorschlag Claude) ruhige Phasen zwischen den Szenen zeigen nur Zone und Scheibe | offen; Matthias ist von „Ausschnitten“ „so richtig überzeugt nicht“, will es sich ansehen | offen | Prototyp mit drei Fassungen liegt vor |
+| L1 | Szenen wirken „komisch“: stark aneinandergestückelt, Bewegungen der Spieler auf dem Eis wirken zufällig | ganzer Angriff, abwechslungsreiche Szenen | von ihm als erster Punkt genannt, Prototyp vorgezogen | Weg B entschieden; Bewegungen passen als Grundlage (Matthias 28.12.2026) |
+| L2 | (Vorschlag Claude) ruhige Phasen zwischen den Szenen zeigen nur Zone und Scheibe | bleibt wie heute | – | entschieden 28.12.2026: keine Ausschnitte, kein Zeitsprung |
+| L3 | Torschütze nur als Name im Bild | Einblendung mit Foto | – | Prototyp mit drei Fassungen liegt vor |
+| L4 | Ticker zu nüchtern | „etwas spektakulärer“ | – | als Nächstes |
+| L5 | Aufbau der Seite: Laufband, Vereinskopf und Menü nehmen dem Eis den Platz | offen | – | danach |
 
 ## L1 – Ursache (Code und 30 Spiele, 303 Szenen mit Schuss; ohne Strafszenen)
 
@@ -54,15 +57,25 @@ Die 45 % sind auf der tatsächlich gefahrenen Bahn gemessen, die 59 % oben an de
 
 **Noch offen am Prototyp:** Strafszenen; Reihenwechsel während des Angriffs (gezeigt wird die Reihe beim Schuss, Szenen eines schon gewechselten Spielers entfallen); Sätze passen nicht immer genau zur Bewegung (z. B. „dann wieder nach außen“); Höchstlänge; Tempo Langsam/Schnell; Einbau ins Live-Spiel.
 
-## L2 – Ruhige Phasen (Prototyp, nichts entschieden)
+## L2 – Ruhige Phasen: bleibt wie heute (Matthias 28.12.2026)
 
-Drei Fassungen derselben Spielminuten (`scripts/i75-ablauf.ts`, Zweig `i75-live`): **Ausschnitte** (Uhr läuft schnell, auf dem Eis Teile echter Angriffe in 1,5-fachem Tempo, Banner erst beim Abschluss), **Zeitsprung** (Uhr springt in 1,4 s zur nächsten Szene), **Heute**. Ein echter Zeitraffer scheidet aus: Bei 40 Spielsekunden je Sekunde wechselt der Scheibenbesitz gut dreimal je Sekunde (im Mittel alle 12 Spielsekunden). Zwischen zwei Szenen liegen im Median 129 Spielsekunden, also gut 3 s Bildschirmzeit (30 Spiele).
+Zwischen den Szenen zeigt die Eisfläche weiter nur Zone und Scheibe. Drei Fassungen lagen als Prototyp vor: **Ausschnitte** echter Angriffe bei schnell laufender Uhr verworfen, weil die Uhr nicht zum Bild passt; **Zeitsprung** zur nächsten Szene nicht gewählt. Ein echter Zeitraffer scheidet aus: Bei 40 Spielsekunden je Sekunde wechselt der Scheibenbesitz gut dreimal je Sekunde. Der Prototyp ist aus dem Zweig entfernt.
+
+**Folge für den Einbau:** Der Übergang vom Grundbild (Zone, Scheibe) in die neue Szene muss passen. Die neue Szene beginnt oft am anderen Ende des Eises als der Abschluss, die Uhr muss deshalb beim Beginn des Angriffs anhalten, nicht erst kurz vor dem Schuss.
+
+## L3 – Torschütze mit Foto (Prototyp, nichts entschieden)
+
+Drei Fassungen auf echte Tore (`scripts/i75-torschuetze.ts`, Zweig `i75-live`, Baustein `components/ScorerCard.tsx`): **Bauchbinde** (Streifen unten), **Karte** (großes Foto neben dem Jubel), **Ganzes Bild**. Ablauf: 1,5 s „TOOOR!“, dann 4 s Schütze mit Foto, Rückennummer, Saisontor und Vorlagen. Alle Angaben sind vorhanden, neue Engine-Daten braucht es nicht. Beim Einbau springt die Anzeigetafel im Moment des Tores um.
+
+## L4 – Ticker, Bestand (30 Spiele)
+
+48 Zeilen je Spiel, davon 14,5 Check- und Verlaufszeilen (`info`), 6,6 Strafen, 6,4 Tore, 6,2 Trainer, 5,1 Paraden. Rund 1,5 Zeilen je Spiel sind Technik („Regel … greift“). Alle Zeilen sehen gleich groß aus, nur Tore sind hinterlegt.
 
 ## Beobachtungen von Claude (noch nicht von Matthias bewertet)
 
 Ein Spiel Duisburg – Bonn 3:1, Tempo Normal, 1366 × 850, ohne Ton, 214 s.
 
-- Knapp die Hälfte der Zeit ohne Spieler auf dem Eis; längste Strecke ohne Szene rund 40 s (etwa 25 Spielminuten).
+- (entschieden, siehe L2) Knapp die Hälfte der Zeit ohne Spieler auf dem Eis; längste Strecke ohne Szene rund 40 s (etwa 25 Spielminuten).
 - Bei Schüssen liegen Punkte übereinander, der Schütze ist schwer zu erkennen.
 - Beim Tor zeigt die Eisfläche schon 0:1, die Anzeigetafel noch 0:0; Schütze nur als Name, ohne Porträt.
 - Ticker mischt Kommentar und Technikzeilen („Regel ‚Torhüter raus‘ greift“); derselbe Moment dreimal.
