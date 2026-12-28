@@ -38,7 +38,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A14 | **Flattern** (O-48) | `HYSTERESIS` | Vereinssaisons mit 5 und mehr Wechseln zwischen Stufe 1 und 2 | V höchstens 3 % | – (früher 11 % in Liga 3) | R |
 | A15 | Konto im Minus | alle in A-I | Vereine im Minus am Saisonende **W** | E höchstens 15 % | 12,2 / 17,4 / 17,1 | B |
 | A16 | Minus führt in die Krise (O-122, E3.57) | `TRUST_ENTER_STAGE2`, `DEBT.TRUST_*` | kippende Vereine: im Minus gestartet gegen die übrigen | o. Z.; Richtung muss kleiner werden | 42 gegen 7 % | R |
-| A17 | tief im Minus (O-120) | wie A8 | Vereine länger als zwei Saisons unter −8 % vom Umsatz, je Welt | V höchstens 2 | 2 | B |
+| A17 | tief im Minus (O-120) | wie A8 | Vereine, die drei Jahre nach einem tiefen Minus (−8 % vom Umsatz) wieder heraus sind; länger als zwei Saisons darunter, je Welt | **E mind. 60 %** (E4); V höchstens 2 | rund 70 / 70 / 44 % (S5-L3); 2 | R; B |
 | A18 | Gehaltsverzicht, Notprogramm, Auflösungen | `AI_MONEY.WAIVER_*`, `SHED_MAX`, `LEAD.RELEASE_*`, `CRED_*` | Fälle je Liga und Saison | o. Z.; 0 melden (tote Regel) | – | R / F |
 | A19 | Sanierung, Zwangsabstieg, Insolvenz | `restructuring.ts`, `DEBT.TRUST_FORCED_DOWN`, `ACCEPT_*` | Insolvenzen und Zwangsabstiege je Welt und 10 Saisons (Regelprüfung) | E je höchstens 1 | 0,21 und 0,21 | B |
 
@@ -112,15 +112,15 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A58 | Aufstiegslizenz | `LICENCE.*` | Saisons, in denen der Meister ohne Lizenz nicht aufsteigt | V höchstens 20 %; 0 melden | – / 9 / 11 % | B |
 | A59 | Aufsteiger übersteht das erste Jahr | A21, A22, A47 | hält die Klasse **W**; Ergebnis im ersten Jahr vom Umsatz | E 50–80 / 65–95 %; V mind. −5 % | 65,9 / 79,5; – | B; R |
 | A60 | **Absteiger** (O-131) | `MOTHBALL`, `RELEGATION_*`, L81 | Absteiger in Stufe 2+ im ersten Jahr **W** | E höchstens 25 % | – / 13,6 / **38,6** | B |
-| A61 | **Nachwuchsspieler im Kader** (O-89) | Personalbudget, `YOUTH_FILL` | Verträge zum Mindestgehalt je Verein am 1. September; Absteiger getrennt | V höchstens 4 / 6 / 10; Absteiger höchstens 12 | Probe 22.12.: 2,2 / 4,7 / 11,5; Absteiger 17,4 | R |
-| A62 | **Neulinge** (O-32) | `newcomerLead`, `NEWCOMER_FIT_SHARE` | in den ersten drei Jahren: Anteil in Stufe 2+; Insolvenzen | V höchstens 20 %; keine | – | R |
+| A61 | **Nachwuchsspieler im Kader** (O-89) | Personalbudget, `YOUTH_FILL` | Verträge zum Mindestgehalt je Verein am 1. September; Absteiger getrennt | Absteiger **o. Z.** (E5, Matthias 28.12.2026); übrige V o. Z. | Probe 22.12.: 2,2 / 4,7 / 11,5; Absteiger 17,4 | R |
+| A62 | **Neulinge** (O-32) | `newcomerLead`, `NEWCOMER_FIT_SHARE` | in den ersten drei Jahren: Anteil in Stufe 2+; Insolvenzen | **E höchstens 20 %; keine** (E5) | – | R |
 | A63 | schwächste Vereine der Liga 3 (O-67) | feste Kosten, A5 | Ergebnis der drei ärmsten Vereine vom Umsatz | V mind. −3 % | – | R |
 
 ### A-IX Geldfluss und Grundregeln
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
-| A64 | jede Bewegung wird gebucht (B-59) | `ledger.ts` | Geld ohne Buchung – **auch im ersten Jahr eines Neulings** | genau 0 | 0, Neulinge nicht erfasst | F |
+| A64 | jede Bewegung wird gebucht (B-59) | `ledger.ts` | Geld ohne Buchung – **auch im ersten Jahr eines Neulings**; Startgeld wird als „Startkapital“ gebucht (E5) | genau 0 | 0, Neulinge nicht erfasst | F |
 | A65 | verschwindendes Geld | Abgang in die Regionalliga | Konto und Schulden der Abgänger je Saison | o. Z., ausweisen | 94 Vereinssaisons ohne Bilanz | F |
 | A66 | Geldmenge | alle | Zuwachs aller Konten vom Umsatz | V ±1 % | −0,13 / 0,07 / −0,55 | B |
 | A67 | Umverteilung zwischen Vereinen | `YOUTH_FUND`, `POACH.FEE`, Ausbildungsentschädigung, Förderlizenz | Summe über alle Vereine | genau 0 | – | T |
@@ -257,8 +257,8 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 | E1 | **Finanzplan – entschieden (Matthias 28.12.2026):** Der Plan zielt weiter auf Ergebnis 0, kein Sparziel (bestätigt L61) | A1, A3, A66 |
 | E2 | **Sparstufe 1 – entschieden (Matthias 28.12.2026):** Sie ist ein Warnzeichen und gilt nur, wenn der Verein schlechter läuft als sein Plan. Wer sein Polster planmäßig aufbaut, füllt den Kader normal. Bedingungen: Umbau nur, wenn die Rohdaten zeigen, dass viele Vereine in Stufe 1 nach Plan laufen; Geld über dem Plan füllt zuerst das Polster; unter der Untergrenze wird nicht gebaut. Beobachten: Vereine im Minus (A15), in Liga 2 und 3 schon gelb | A12, A14 |
 | E3 | **Tribünen und Aufsteiger – entschieden (Matthias 28.12.2026).** Vereine mit Ziel Klassenerhalt bauen eine Tribüne, wenn die Halle oft ausverkauft ist und sich der Bau innerhalb der Geduld des Vorstands zurückzahlt. Kredit nur mit Abstiegs-Check: alle Raten zusammen höchstens 2 % vom Umsatz, den der Verein nach einem Abstieg hätte (Startwert); gilt nur für Ziel Klassenerhalt. In einer Sparstufe wird nicht gebaut. Hallenwachstum der Aufsteiger ohne Ziel (Vorsicht vor Krediten). Umsatz des Aufsteigers im **vierten** Jahr mindestens 65 % vom Ligaschnitt. Gebaut wird die Regel erst nach der Auswertung der Rohdaten (Schritt 5) | A21, A22, A47 |
-| E4 | Schuldner und schwächste Vereine: Wie schnell sollen sie wieder gesund sein? | A7, A8, A17, A63 |
-| E5 | Absteiger und Neulinge: Was ist „fairer Start“? | A60, A61, A62 |
+| E4 | **Schuldner – entschieden (Matthias 28.12.2026):** Mindestens 60 % sind drei Jahre nach einem tiefen Minus (mehr als 8 % vom Umsatz) wieder heraus, in allen Ligen. Offen: A7, A8, A63 (mit E8 bestätigen) | A7, A8, A17, A63 |
+| E5 | **Absteiger und Neulinge – entschieden (Matthias 28.12.2026):** Nachwuchsspieler im Kader der Absteiger ohne Ziel, nur beobachten. Neulinge in den ersten drei Jahren: höchstens 20 % in Stufe 2 oder höher, keine Insolvenz. Ihr Startgeld wird als „Startkapital“ gebucht, Betrag unverändert (B-59) | A60, A61, A62 |
 | E6 | P-23: Bausummen und Vertrauensabzug, Vergleich T-15 | A31–A34 |
 | E7 | Preise und Zuschauer: Spanne der KI-Preise, Grenze für den Manager | A37–A39, B15, B16 |
 | E8 | Sponsoren und Kosten: übrige Vorschläge gesammelt | A44–A57 |
