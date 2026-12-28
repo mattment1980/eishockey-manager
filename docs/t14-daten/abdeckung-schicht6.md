@@ -1,12 +1,12 @@
 # T-14 Schicht 6 – Abdeckungsliste „Wirtschaft“ (Fassung 1, 28.12.2026)
 
-Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.csv`) und den Finanzseiten der Oberfläche gelesen. **Noch nichts gerechnet.** Alle Ziele mit „V“ sind Vorschläge; Matthias entscheidet sie in Schritt 3, danach folgt die Gegenprüfung durch einen zweiten Chat („Was fehlt?“).
+Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.csv`) und den Finanzseiten der Oberfläche gelesen. **Noch nichts gerechnet.** Alle Ziele hat Matthias am 28.12.2026 entschieden (Abschnitt E); als Nächstes folgt die Gegenprüfung durch einen zweiten Chat („Was fehlt?“, `docs/t14-abdeckung-pruefauftrag-schicht6.md`).
 
 **Aufbau:** A Mechanismen · B Zahlen, die der Spieler sieht · **C Regression** · D nicht in dieser Schicht · E Entscheidungen · F fehlende Messfühler · G Vollständigkeit
 
 **Lesart**
 - **Heute:** Lauf S5-L8 (4 Welten × 12 Saisons, Liga 1 / 2 / 3), aus der eingefrorenen Basis `basen/schicht5.csv`; „–“ = nicht ausgewertet.
-- **Ziel:** **E** = entschieden (A-140, 28.12.2026) · **V** = Vorschlag · **genau** = Regel, muss immer stimmen · **o. Z.** = Vorschlag „ohne Ziel“, nur beobachten.
+- **Ziel:** **E** = entschieden (A-140 oder Abschnitt E) · **V** = Vorschlag von Claude, von Matthias als **Startwert** übernommen (E8), nach den Rohdaten anpassbar · **genau** = Regel, muss immer stimmen · **o. Z.** = ohne Ziel, nur beobachten (E10).
 - **Messung:** **B** = steht im Bericht · **R** = aus den Rohdaten von S5-L8 ableitbar, kein neuer Lauf · **F** = neuer Messfühler nötig · **T** = Test am Code · **S** = Standbild oder `simlab strategie`.
 - **W** = steht auch in der Standard-Überwachung und damit in der Regression (Teil C).
 - DEL-Werte dienen nur als grobe Orientierung (Matthias 28.12.2026).
@@ -17,7 +17,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
-| A1 | Plan zielt auf Ergebnis 0 | `K22`, `LEAD.BUILD_RATE`, `ONE_OFF_YEARS` | Überschuss vom Umsatz (Liga 3 ab Saison 7) | V −0,5 bis 2 % in allen Ligen | −0,15 / 0,09 / −0,06 | B |
+| A1 | Plan zielt auf Ergebnis 0 | `K22`, `LEAD.BUILD_RATE`, `ONE_OFF_YEARS` | Überschuss vom Umsatz (Liga 3 ab Saison 7) | **E −0,5 bis 2 %** in allen Ligen (E1) | −0,15 / 0,09 / −0,06 | B |
 | A2 | wie A1 | wie A1 | Vereine mit Verlust **W** | E 40–57 % | 54,6 / 54,2 / 55,3 | B |
 | A3 | geplanter Verlust | `ONE_OFF_YEARS` | Verlustvereine, deren Plan schon einen Verlust vorsah | o. Z.; trennt Bauart von Pech | – | R |
 | A4 | Spielerbudget wird ausgegeben | Finanzplan, Platzplan | Nutzung am 1. September **W** | E 92–100 % | 95,1 / 95,8 / 95,1 | B |
@@ -33,12 +33,12 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
-| A12 | Stufe 1 (Aufbaujahr, O-122) | Untergrenze, `BUILD_RATE`, `HYSTERESIS` | Vereinsmonate in Stufe 1+ | V höchstens 25 / 35 / 40 % | 15,3 / 25,7 / 37,4 | B |
+| A12 | Stufe 1 (Aufbaujahr, O-122) | Untergrenze, `BUILD_RATE`, `HYSTERESIS` | Vereinsmonate in Stufe 1+; dazu Anteil, der dabei genau nach Plan läuft (±1 % vom Umsatz) | V höchstens 25 / 35 / 40 %, nach dem Umbau aus E2 neu festlegen; Anteil o. Z. | 15,3 / 25,7 / 37,4; – | B; R |
 | A13 | Stufe 2+ (O-34) | wie A12 | Vereinsmonate in Stufe 2+ **W** | E höchstens 5 / 8 / 10 % | 2,0 / 5,5 / 8,0 | B |
 | A14 | **Flattern** (O-48) | `HYSTERESIS` | Vereinssaisons mit 5 und mehr Wechseln zwischen Stufe 1 und 2 | V höchstens 3 % | – (früher 11 % in Liga 3) | R |
 | A15 | Konto im Minus | alle in A-I | Vereine im Minus am Saisonende **W** | E höchstens 15 % | 12,2 / 17,4 / 17,1 | B |
 | A16 | Minus führt in die Krise (O-122, E3.57) | `TRUST_ENTER_STAGE2`, `DEBT.TRUST_*` | kippende Vereine: im Minus gestartet gegen die übrigen | o. Z.; Richtung muss kleiner werden | 42 gegen 7 % | R |
-| A17 | tief im Minus (O-120) | wie A8 | Vereine länger als zwei Saisons unter −8 % vom Umsatz, je Welt | V höchstens 2 | 2 | B |
+| A17 | tief im Minus (O-120) | wie A8 | Vereine, die drei Jahre nach einem tiefen Minus (−8 % vom Umsatz) wieder heraus sind; länger als zwei Saisons darunter, je Welt | **E mind. 60 %** (E4); V höchstens 2 | rund 70 / 70 / 44 % (S5-L3); 2 | R; B |
 | A18 | Gehaltsverzicht, Notprogramm, Auflösungen | `AI_MONEY.WAIVER_*`, `SHED_MAX`, `LEAD.RELEASE_*`, `CRED_*` | Fälle je Liga und Saison | o. Z.; 0 melden (tote Regel) | – | R / F |
 | A19 | Sanierung, Zwangsabstieg, Insolvenz | `restructuring.ts`, `DEBT.TRUST_FORCED_DOWN`, `ACCEPT_*` | Insolvenzen und Zwangsabstiege je Welt und 10 Saisons (Regelprüfung) | E je höchstens 1 | 0,21 und 0,21 | B |
 
@@ -47,11 +47,11 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
 | A20 | Töpfe je Lage | `SURPLUS_SHARE`, `stance` | Überschuss vom Umsatz je Lage; Verteilung auf Kader / Halle / Geschäftsstelle / Nachwuchs / Reisen / Prestige / Rest | o. Z. | – | F |
-| A21 | **Tribünen, wenn die Halle voll ist** (O-123) | `AI_VENUE.SOLDOUT_SHARE`, `SURPLUS_SHARE.survive` | Vereine mit zwei Saisons in Folge meist ausverkaufter Halle, die binnen drei Jahren ausbauen – je Lage getrennt | V mind. 50 % in jeder Lage | –; rund 54 % aller Vereine sind im Mai in der Lage „survive“ (Ziel Klassenerhalt oder Stufe 1+), dort steht kein einziger Bau im Protokoll. Je Welt und Saison 1,3 Tribünenblöcke gegen 9,1 Raumausbauten | R |
-| A22 | **Aufsteiger wächst** (O-123, O-126) | wie A21, `PROMOTION.PHASE` | Plätze eines Aufsteigers in Liga 1 nach sechs Saisons gegen die Ankunft | V mind. +15 % | +3 % (S5-L2) | R |
+| A21 | **Tribünen, wenn die Halle voll ist** (O-123) | `AI_VENUE.SOLDOUT_SHARE`, `SURPLUS_SHARE.survive` | Vereine mit zwei Saisons in Folge meist ausverkaufter Halle, die binnen drei Jahren ausbauen – je Lage getrennt | V mind. 50 % in jeder Lage; für Ziel Klassenerhalt gilt E3 (rentabel, tragbar) | –; rund 54 % aller Vereine sind im Mai in der Lage „survive“ (Ziel Klassenerhalt oder Stufe 1+), dort steht kein einziger Bau im Protokoll. Je Welt und Saison 1,3 Tribünenblöcke gegen 9,1 Raumausbauten | R |
+| A22 | **Aufsteiger wächst** (O-123, O-126) | wie A21, `PROMOTION.PHASE` | Plätze eines Aufsteigers in Liga 1 nach sechs Saisons gegen die Ankunft | o. Z., beobachten (E3, Matthias 28.12.2026) | +3 % (S5-L2) | R |
 | A23 | Bauausgaben | `VENUE.*_PER_SEAT`, `*_COST`, `CITY_SHARE` | Bauausgaben vom Umsatz **W** | E 1–4 / 0,5–3 / 0,2–2 % | 1,7 / 0,9 / 0,3 | B |
 | A24 | Bauen lohnt sich (Rest O-35) | `VENUE.*`, `ROOMS.*`, `stance` | Mehreinnahmen der zwei Saisons nach dem Bau gegen Rate und Unterhalt, Tribünen (Median) | V mind. 1,0 | – | R |
-| A25 | Kredite | `LOAN`, `LOAN_SHARE`, `LOAN_MAX_SHARE`, `LOAN_MAX_ARENA`, `AI_VENUE.RESERVE` | höchste Kreditrate vom Umsatz | genau: höchstens 8 % (Halle 25 %) | – | R |
+| A25 | Kredite | `LOAN`, `LOAN_SHARE`, `LOAN_MAX_SHARE`, `LOAN_MAX_ARENA`, `AI_VENUE.RESERVE` | höchste Kreditrate vom Umsatz; bei Ziel Klassenerhalt dazu alle Raten vom Umsatz nach einem Abstieg | genau: höchstens 8 % (Halle 25 %); mit E3 höchstens 2 % | – | R |
 | A26 | Eigentum, Betreiber, Neubau | `BUY_*`, `BUY_MARGIN`, `NEW_*`, `OPERATOR.*` | Übernahmen und Neubauten je Welt | o. Z.; 0 melden (tote Regel) | 0 | B |
 | A27 | Räume, Komfort, Stilllegung | `ROOM_ORDER`, `ROOM_CAP`, `COMFORT_FILL`, `MOTHBALL`, `ROOMS.*` | Verteilung der Stufen je Liga; stillgelegte Räume nach Abstieg | o. Z. | Verteilung in `t10.md` | B / F |
 | A28 | Lizenzauflagen der Halle | `LICENCE_ROOMS`, `LICENCE_COMFORT`, `LICENCE_FINE`, `AWAY_*` | Vereine mit Strafe je Liga und Saison | V höchstens 2 | 0 / 0 / – | B |
@@ -62,7 +62,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
-| A31 | Bauen (O-63) | `POINT_PRICE`, `STATUE_*`, `CLAIM_*`, `SEASON_*`, `AI_MAX_ORDERS`, `AI_VENUE.SPARE` | Bausumme nach 12 Saisons: Viertelfinalist / Dauermeister | V 2–5 / 8–16 Mio. € (Konzept 3 / 15) | – | R |
+| A31 | Bauen (O-63) | `POINT_PRICE`, `STATUE_*`, `CLAIM_*`, `SEASON_*`, `AI_MAX_ORDERS`, `AI_VENUE.SPARE` | Bausumme nach 12 Saisons: Viertelfinalist / Dauermeister | **E 2–5 / 8–16 Mio. €** (E6; Konzept 3 / 15) | – | R |
 | A32 | Unterhalt und Verfall | `UPKEEP_SHARE`, `DECAY*`, `RENOVATE_*` | höchster Unterhalt vom Gehaltsrahmen **W** | E höchstens 15 % | – (erst im nächsten Lauf) | B |
 | A33 | Vertrauensabzug | `TRUST_TOL`, `TRUST_PER_YEAR`, `TRUST_MAX_YEARS` | Abzug je Verein und Saison | V Liga 2 und 3: 0; Liga 1 höchstens 1,5 | – | R |
 | A34 | **Mit gegen ohne P-23** (T-15) | `P23.ON` | Konto der vier Reichsten, Insolvenzen, Stufe 2+ | V Konto oben niedriger als ohne, Insolvenzen gleich | – | Variantenlauf |
@@ -74,7 +74,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A35 | Nachfrage | `CATCHMENT`, `DEMAND`, `CROWD`, `ST.WEEKDAY`, `DAY_SWING` | Auslastung **W** | E 86–95 / 78–90 / 70–83 % | 91,9 / 86,6 / 80,0 | B |
 | A36 | volle Hallen | wie A35, Ausbau | Heimspiele mit abgewiesenen Fans **W** | E höchstens 40 / 33 / 20 % | 34,2 / 26,6 / 12,1 | B |
 | A37 | Preise der KI | `PRICE_SEASON`, `ST.REF_PRICE`, `PROFILE_PRICE`, `aiPriceStrategy` | Ticketpreis gegen den üblichen Preis (Median, Spanne); Anteil Erhöhung / Senkung / unverändert je Saison | V 0,9–1,15; Schritte o. Z. | – | F |
-| A38 | Preisgrenze | `ELASTICITY`, `PRICE_PAIN`, `ACCEPT_*`, `FANS.PRICE` | einträglichster Preis gegen den üblichen Preis (Sonde 4 aus Schicht 1) | V 0,9–1,3: weder Verschenken noch Wucher lohnt sich | – | S |
+| A38 | Preisgrenze | `ELASTICITY`, `PRICE_PAIN`, `ACCEPT_*`, `FANS.PRICE` | einträglichster Preis gegen den üblichen Preis **je Andrang** (Nachfrage zum üblichen Preis ÷ Plätze; Sonde 4 aus Schicht 1), einmal ohne und einmal mit Fanstimmung über eine Saison | **E** (E7): Andrang 1: 0,9–1,1 · Andrang 2: 1,2–1,45 · Andrang 3,75: 1,45–1,7; doppelter Preis lohnt sich nie | Formel ohne Stimmung, Sitz / Steh: 1,0 / 1,0 · 1,29 / 1,26 · 1,39 / 1,34 | S |
 | A39 | Fanbasis über die Jahre | `FAN_POTENTIAL`, `FANS`, `STADIUM_TRAITS` | Änderung der Fanbasis je Liga über den Lauf; Spanne in der Liga | V ±5 Punkte; Spanne o. Z. | – | R |
 | A40 | Dauerkarten | `ST.ST_*`, `PLAN_UPLIFT` | Anteil an den Ticketerlösen | o. Z. | – | R |
 | A41 | Catering und Fanshop | `ST.SPEND`, `LEVEL`, `LEASE_*`, `SHOP_*`, `ROOMS.KIOSK_*` | Erlös je Zuschauer; Anteil Eigenbetrieb und Pacht | o. Z. | Catering 1.937 / 708 / 365 T€ | R |
@@ -88,7 +88,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A44 | Erfolg und Sponsorengeld | `GOAL_STEP`, `GOAL_MAX` | Sponsorenfaktor aus dem Saisonziel (Ø) | V 0,97–1,03 | 1,00 / 0,99 / 0,99 | B |
 | A45 | Boni und Aktionen im Plan | `SPONSOR_ACTIONS`, `FINE.*_CHANCE` | geplant ÷ gebucht: Boni **W**, Aktionen | E 0,9–1,1; V gleich | 0,98 / 0,97 / 0,97; 1,09 / 0,97 / 0,93 | B |
 | A46 | Verhandlung, Treue, Ausstiege | `SPON.*`, `SPON_LOYALTY.*`, `SPONSOR_WORK.*`, `MARKET_VALUE.STAIN*` | leere Flächen am 1. September; Ausstiege in der Saison je Verein | V höchstens 5 % der Flächen; o. Z. | – | F |
-| A47 | **Ligawechsel** (O-126) | `PROMOTION.PHASE`, `SPON.CLAUSE_*` | Umsatz des Aufsteigers gegen den Ligaschnitt: Jahr 1 und 3 | V mind. 55 und 65 % | 53 % (S5-L3) | R |
+| A47 | **Ligawechsel** (O-126) | `PROMOTION.PHASE`, `SPON.CLAUSE_*` | Umsatz des Aufsteigers gegen den Ligaschnitt im vierten Jahr (wer sich so lange hält); Jahr 1 zur Info | **E mind. 65 %** (E3) | 53 % (S5-L3) | R |
 | A48 | Mäzen | `BACKER.*` | Ausstiege **W**; Minus ausgeglichen; Bitten je Saison | E 0,2–1,5; o. Z. | 0,63; 22 / 22 / 24 %; unter 0,1 | B |
 | A49 | Konzernzuschuss, Spendenaufruf | `CORP_*`, `DONATION_*` | Fälle je Liga und Saison | o. Z.; 0 melden | – | F |
 | A50 | Medien und Nachwuchsförderung | `E.MEDIA_PER_CLUB`, `YOUTH_FUND` | Topf je Liga: Einzahlung = Auszahlung | genau | – | T |
@@ -112,19 +112,19 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A58 | Aufstiegslizenz | `LICENCE.*` | Saisons, in denen der Meister ohne Lizenz nicht aufsteigt | V höchstens 20 %; 0 melden | – / 9 / 11 % | B |
 | A59 | Aufsteiger übersteht das erste Jahr | A21, A22, A47 | hält die Klasse **W**; Ergebnis im ersten Jahr vom Umsatz | E 50–80 / 65–95 %; V mind. −5 % | 65,9 / 79,5; – | B; R |
 | A60 | **Absteiger** (O-131) | `MOTHBALL`, `RELEGATION_*`, L81 | Absteiger in Stufe 2+ im ersten Jahr **W** | E höchstens 25 % | – / 13,6 / **38,6** | B |
-| A61 | **Nachwuchsspieler im Kader** (O-89) | Personalbudget, `YOUTH_FILL` | Verträge zum Mindestgehalt je Verein am 1. September; Absteiger getrennt | V höchstens 4 / 6 / 10; Absteiger höchstens 12 | Probe 22.12.: 2,2 / 4,7 / 11,5; Absteiger 17,4 | R |
-| A62 | **Neulinge** (O-32) | `newcomerLead`, `NEWCOMER_FIT_SHARE` | in den ersten drei Jahren: Anteil in Stufe 2+; Insolvenzen | V höchstens 20 %; keine | – | R |
+| A61 | **Nachwuchsspieler im Kader** (O-89) | Personalbudget, `YOUTH_FILL` | Verträge zum Mindestgehalt je Verein am 1. September; Absteiger getrennt | Absteiger **o. Z.** (E5, Matthias 28.12.2026); übrige V o. Z. | Probe 22.12.: 2,2 / 4,7 / 11,5; Absteiger 17,4 | R |
+| A62 | **Neulinge** (O-32) | `newcomerLead`, `NEWCOMER_FIT_SHARE` | in den ersten drei Jahren: Anteil in Stufe 2+; Insolvenzen | **E höchstens 20 %; keine** (E5) | – | R |
 | A63 | schwächste Vereine der Liga 3 (O-67) | feste Kosten, A5 | Ergebnis der drei ärmsten Vereine vom Umsatz | V mind. −3 % | – | R |
 
 ### A-IX Geldfluss und Grundregeln
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
-| A64 | jede Bewegung wird gebucht (B-59) | `ledger.ts` | Geld ohne Buchung – **auch im ersten Jahr eines Neulings** | genau 0 | 0, Neulinge nicht erfasst | F |
+| A64 | jede Bewegung wird gebucht (B-59) | `ledger.ts` | Geld ohne Buchung – **auch im ersten Jahr eines Neulings**; Startgeld wird als „Startkapital“ gebucht (E5) | genau 0 | 0, Neulinge nicht erfasst | F |
 | A65 | verschwindendes Geld | Abgang in die Regionalliga | Konto und Schulden der Abgänger je Saison | o. Z., ausweisen | 94 Vereinssaisons ohne Bilanz | F |
 | A66 | Geldmenge | alle | Zuwachs aller Konten vom Umsatz | V ±1 % | −0,13 / 0,07 / −0,55 | B |
 | A67 | Umverteilung zwischen Vereinen | `YOUTH_FUND`, `POACH.FEE`, Ausbildungsentschädigung, Förderlizenz | Summe über alle Vereine | genau 0 | – | T |
-| A68 | **keine einseitige Strategie gewinnt** | alle | Extremstrategien gegen Normalspiel nach acht Saisons: nur Kader, nur Halle, nur Sparen | V keine gewinnt mehr als +10 % Punkte bei gesundem Konto | – | S |
+| A68 | **keine einseitige Strategie gewinnt** | alle | Extremstrategien gegen Normalspiel (E9): alles in den Kader · alles in die Halle · massiv in die Jugend (vor allem Liga 2 und 3). Kader und Halle acht Saisons, Jugend mindestens zwölf, weil Talente Jahre bis zu den Profis brauchen | V keine bringt mehr als +10 % Punkte bei gesundem Konto; Jugend darf sich in Liga 2 und 3 lohnen, aber nicht als einzige sinnvolle Wahl | – | S; Strategien fehlen im Labor (F9) |
 
 ## B Zahlen, die der Spieler sieht
 
@@ -250,21 +250,21 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 | `SITE` (Baustellen-Ereignisse), `GROUNDS.SHOW_*` | reine Inhalte |
 | 59 Stellschrauben ohne Wirkung | A-144, Abbau am Ende der Schicht |
 
-## E Entscheidungen für Matthias (Schritt 3)
+## E Entscheidungen (Schritt 3, alle am 28.12.2026)
 
 | # | Frage | Zeilen |
 |---|---|---|
-| E1 | Überschuss: Soll der Plan weiter auf 0 zielen? Verlust und Auslastung sind mit den neuen Zielen grün, es gibt also keinen Zwang zur Änderung | A1, A3, A66 |
-| E2 | Was ist Sparstufe 1: normales Aufbaujahr oder Warnzeichen? | A12, A14 |
-| E3 | Sollen Vereine mit Ziel Klassenerhalt Tribünen bauen, und wie schnell soll ein Aufsteiger wachsen? | A21, A22, A47 |
-| E4 | Schuldner und schwächste Vereine: Wie schnell sollen sie wieder gesund sein? | A7, A8, A17, A63 |
-| E5 | Absteiger und Neulinge: Was ist „fairer Start“? | A60, A61, A62 |
-| E6 | P-23: Bausummen und Vertrauensabzug, Vergleich T-15 | A31–A34 |
-| E7 | Preise und Zuschauer: Spanne der KI-Preise, Grenze für den Manager | A37–A39, B15, B16 |
-| E8 | Sponsoren und Kosten: übrige Vorschläge gesammelt | A44–A57 |
-| E9 | Einseitige Strategien: Umfang der Probe | A68 |
-| E10 | Alle Zeilen „o. Z.“ gesammelt bestätigen | alle |
-| E11 | Regression: Schicht 5 maßgeblich, Schicht 4 nur Gegenprobe; Regeln aus C6 | C |
+| E1 | **Finanzplan – entschieden (Matthias 28.12.2026):** Der Plan zielt weiter auf Ergebnis 0, kein Sparziel (bestätigt L61) | A1, A3, A66 |
+| E2 | **Sparstufe 1 – entschieden (Matthias 28.12.2026):** Sie ist ein Warnzeichen und gilt nur, wenn der Verein schlechter läuft als sein Plan. Wer sein Polster planmäßig aufbaut, füllt den Kader normal. Bedingungen: Umbau nur, wenn die Rohdaten zeigen, dass viele Vereine in Stufe 1 nach Plan laufen; Geld über dem Plan füllt zuerst das Polster; unter der Untergrenze wird nicht gebaut. Beobachten: Vereine im Minus (A15), in Liga 2 und 3 schon gelb | A12, A14 |
+| E3 | **Tribünen und Aufsteiger – entschieden (Matthias 28.12.2026).** Vereine mit Ziel Klassenerhalt bauen eine Tribüne, wenn die Halle oft ausverkauft ist und sich der Bau innerhalb der Geduld des Vorstands zurückzahlt. Kredit nur mit Abstiegs-Check: alle Raten zusammen höchstens 2 % vom Umsatz, den der Verein nach einem Abstieg hätte (Startwert); gilt nur für Ziel Klassenerhalt. In einer Sparstufe wird nicht gebaut. Hallenwachstum der Aufsteiger ohne Ziel (Vorsicht vor Krediten). Umsatz des Aufsteigers im **vierten** Jahr mindestens 65 % vom Ligaschnitt. Gebaut wird die Regel erst nach der Auswertung der Rohdaten (Schritt 5) | A21, A22, A47 |
+| E4 | **Schuldner – entschieden (Matthias 28.12.2026):** Mindestens 60 % sind drei Jahre nach einem tiefen Minus (mehr als 8 % vom Umsatz) wieder heraus, in allen Ligen. Offen: A7, A8, A63 (mit E8 bestätigen) | A7, A8, A17, A63 |
+| E5 | **Absteiger und Neulinge – entschieden (Matthias 28.12.2026):** Nachwuchsspieler im Kader der Absteiger ohne Ziel, nur beobachten. Neulinge in den ersten drei Jahren: höchstens 20 % in Stufe 2 oder höher, keine Insolvenz. Ihr Startgeld wird als „Startkapital“ gebucht, Betrag unverändert (B-59) | A60, A61, A62 |
+| E6 | **P-23 – entschieden (Matthias 28.12.2026):** Bausumme nach zwölf Saisons Viertelfinalist 2–5, Dauermeister 8–16 Mio. €. Der Vergleichslauf mit und ohne P-23 (T-15) wird auf jeden Fall gerechnet und gehört in den Laufplan | A31–A34 |
+| E7 | **Ticketpreis des Managers – entschieden (Matthias 28.12.2026):** kein festes Band, der beste Preis steigt mit dem Andrang. Leitbild: 4.000 Plätze bei 15.000 Interessenten in Liga 1 – 40 € für den Sitzplatz (üblich 25 €) sollen aufgehen; deutlich höhere Preise kosten massiv Zuschauer. Umsetzung: `PRICE_PAIN.STEEP` 15 → rund 4 (Startwert, liegt unter der bisherigen Spanne 5–30), mit den übrigen Änderungen der Schicht. Die Preisgrenze der KI (100–118 %) bleibt, erst beobachten: Sonst könnte die Schere in Liga 1 weiter aufgehen | A37–A39, B15, B16 |
+| E8 | **Übrige Zielvorschläge – entschieden (Matthias 28.12.2026):** alle „V“ in A und B als Startwerte übernommen | A44–A57 |
+| E9 | **Einseitige Strategien – entschieden (Matthias 28.12.2026):** alles in den Kader, alles in die Halle, massiv in die Jugend (vor allem in Liga 2 und 3). „Nur sparen“ wird nicht getestet. Größe des Laufs im Laufplan | A68 |
+| E10 | **Zeilen ohne Ziel – bestätigt (Matthias 28.12.2026)** | alle |
+| E11 | **Regression – entschieden (Matthias 28.12.2026):** Schicht 5 maßgeblich, Schicht 4 nur Gegenprobe; Regeln aus C6 | C |
 
 ## F Fehlende Messfühler
 
@@ -280,6 +280,7 @@ Nur im Labor, kein Spielcode. Alle zusammen vor dem ersten Lauf bauen, damit ein
 | F6 | Hochrechnung im Januar und Spanne des Geschäftsführers gegen das Ergebnis | B2, B3 |
 | F7 | Konzernzuschuss, Spenden, Notprogramm, stillgelegte Räume zählen | A18, A27, A49 |
 | F8 | erwartete Zuschauer je Heimspiel, Zahl der Geldmeldungen | B13, B28 |
+| F9 | drei Strategien im Labor: Kader, Halle, Jugend auf Maximum. Vorhanden sind bisher nur Sparvarianten (Jugend `min`/`standard`, kein Ausbau, Büro und Personal `min`) und der Faktor auf das Spielerbudget | A68 |
 
 **Ohne neuen Lauf auswertbar** (Rohdaten S5-L8 auf dem Laptop): alle Zeilen mit **R**. Das ist Schritt 5.
 
@@ -293,4 +294,5 @@ Nur im Labor, kein Spielcode. Alle zusammen vor dem ersten Lauf bauen, damit ein
 - Die Finanzseiten sind im Code gelesen, nicht im Browser angesehen.
 - Handy-Ansicht (O-133) und Texte der Hilfe gehören zu Schicht 9.
 - Ob die Rohdaten auf dem Laptop für jede R-Zeile vollständig sind, zeigt Schritt 5.
-- Die Ziele „V“ sind Vorschläge nach heutigem Wert und Spielgefühl, nicht aus echten Zahlen abgeleitet.
+- Die Ziele „V“ sind Startwerte nach heutigem Wert und Spielgefühl, nicht aus echten Zahlen abgeleitet.
+- Die Ziele stehen noch nicht in `data/lab/analyse.ts`. Sie kommen nach der Gegenprüfung zusammen mit den Messfühlern auf `t14-runde`.
