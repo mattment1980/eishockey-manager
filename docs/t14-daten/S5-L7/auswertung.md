@@ -14,6 +14,8 @@ Stand `t14-s5` 8c97f843, Welten 2026–2029 × 12 Saisons, Laptop, Ende Code 0. 
 
 Unter 61 % heißt nach der festen Lesart: schlechter als vorher. Zufall allein (±7) erklärt den Abstand zu S5-L6 knapp, den zu S5-L5 nicht.
 
+**Nachtrag 28.12.2026 (S5-L8): Das Karussell war nicht die Hauptursache.** Ohne es bleibt die Quote bei 58 %.
+
 **Kette:** Seit Teil b (Kreditlinie zählt beim Trainerwechsel) dürfen auch Vereine im Minus wechseln. Die Sperre von 20 Wochen lässt zwei Wechsel im Jahr zu (Oktober und Mai). Ab dem zweiten Wechsel in drei Jahren verlangt der Neue 1,2-, 1,6-, 2,3- und 4-faches Gehalt; die nächste Abfindung rechnet auf dieses Gehalt.
 
 | Wechsel in den drei Jahren davor | S5-L5: Vereinsjahre / davon gekippt | S5-L7 |
