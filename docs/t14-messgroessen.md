@@ -1,6 +1,6 @@
 # T-14 Messgrößen – Mechaniken und Größen zum Überwachen (A-138)
 
-Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in A-140, die Umsetzung in `data/lab/analyse.ts` danach.
+Stand 28.12.2026: alle sechs Blöcke mit Matthias entschieden, 77 Größen mit Ampel, dazu 2 für Taktik im Labor. Zielwerte folgen in A-140, die Umsetzung in `data/lab/analyse.ts` danach.
 
 ## Regeln
 
@@ -16,8 +16,8 @@ Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in
 | 2 Zustand | Ruhe im Verein · Moral und Form · Kabine · Fitness · Verletzungen | **entschieden** (13 Größen) |
 | 3 Saison | Ausgeglichenheit · Playoffs und Meister · Auf-/Abstieg mit Auflagen · Saisonziel und Vorstand · Startwelt | **entschieden** (11 Größen) |
 | 4 Kader und Markt | Kaderplanung · Preise · Gebote und Abschlüsse · Trainer und Personal · Nachwuchs und U23 | **entschieden** (14 Größen) |
-| 5 Geld | Ergebnis und Konto · Sparstufen und Insolvenz · Schere arm/reich · Zuschauer · Sponsoren und Mäzen · Bauen | Vorschlag liegt Matthias vor |
-| 6 Langzeit | Stärke-Drift · Spielerbestand · Dynastien | Vorschlag liegt Matthias vor |
+| 5 Geld | Ergebnis und Konto · Sparstufen und Insolvenz · Schere arm/reich · Zuschauer · Sponsoren und Mäzen · Bauen | **entschieden** (17 Größen) |
+| 6 Langzeit | Stärke-Drift · Spielerbestand · Dynastien | **entschieden** (7 Größen) |
 
 ## Block 1 – Spiel (Matthias 28.12.2026)
 
@@ -77,18 +77,18 @@ In andere Blöcke: Sponsoren, Mäzen, Sparstufen, Anträge, Kontountergrenze →
 
 **Gegenprobe** (7 Läufe S5-L1 bis L3, S5-L5 bis L8; S4-L2 kennt die Zeilen noch nicht): Die Zeilen, die Info würden, waren 13-mal rot, davon 3-mal nicht abgedeckt: Gerüst Liga 1 in S5-L2 (78 %, nach dem heutigen Ziel ab 70 grün), Tabellenplatz gegen Budgetrang Liga 1 in S5-L3, Torhüter je € in S5-L1 (nur 1 Welt × 5 Saisons).
 
-## Block 5 – Geld (Vorschlag Claude 28.12.2026, noch nicht entschieden; Budgetnutzung von Matthias gesetzt)
+## Block 5 – Geld (Matthias 28.12.2026; Budgetnutzung und Top 4 gegen Bottom 4 von ihm ergänzt)
 
 | Mechanik | Überwachen (Ampel) | Info |
 |---|---|---|
 | Ergebnis und Konto (vier Größen) | Spielerbudget genutzt am 1. September · Konto der vier Reichsten vom Umsatz · dessen Änderung über fünf Saisons · Vereine mit Verlust | Jahresüberschuss, Konto (Median), Konto gegen Finanzplan, Geld der ganzen Liga, reich und erfolglos, Personalkosten-Anteil, Gehaltsrahmen, alle Zeilen „geplant ÷ gebucht“ |
 | Sparstufen und Insolvenz | Vereinsmonate in Sparstufe 2+ · Vereine mit Konto im Minus am Saisonende · Absteiger in Sparstufe 2+ im ersten Jahr (O-131) | Sparstufe 1+, Kontountergrenze, Sanierung, Transfersperre, Vereine ohne neue Talente; Insolvenzen und Zwangsabstiege → Regelprüfungen (melden sich über 1 je Welt und 10 Saisons) |
-| Schere arm/reich | Etat reichster zu ärmstem Verein · Spielergehälter reichster zu ärmstem Verein · Spreizung der Etats über die Jahre | Spreizung der Gehälter, Einnahmen |
+| Schere arm/reich (vier Größen) | Etat reichster zu ärmstem Verein · Spielergehälter reichster zu ärmstem Verein · Einnahmen Top 4 gegen Bottom 4 (`kmScissors`, bisher nur Liga 1, künftig alle Ligen, Liga 3 je Staffel) · Spreizung der Etats über die Jahre | Spreizung der Gehälter, Einnahmen des reichsten Vereins |
 | Zuschauer | Auslastung · Heimspiele mit abgewiesenen Fans (neu, Feld `abgewiesen` in den Rohdaten) | – |
 | Sponsoren und Mäzen | Sponsorenboni geplant ÷ gebucht · Mäzen steigt aus | Sponsorenfaktor, Mäzenvereine in Sparstufe 2 |
 | Bauen | Bauausgaben vom Umsatz (neu) · höchster Unterhalt des Geländes gegen den Gehaltsrahmen (neu, `lab/grounds.ts`; Konzept K-19: höchstens 10 %) | Prestige, Rückstand, Vertrauensabzug, Statuen, Legenden |
 
-## Block 6 – Langzeit (Vorschlag Claude 28.12.2026, noch nicht entschieden)
+## Block 6 – Langzeit (Matthias 28.12.2026)
 
 | Mechanik | Überwachen (Ampel) | Info |
 |---|---|---|
@@ -97,3 +97,12 @@ In andere Blöcke: Sponsoren, Mäzen, Sparstufen, Anträge, Kontountergrenze →
 | Dynastien | verschiedene Meister in 10 Saisons · Dynastien zugleich | – |
 
 **Gegenprobe Block 5 und 6** (S4-L2 bis S5-L8, soweit die Zeile vorhanden war): Von den heutigen Zielzeilen, die Info würden, wäre nur „unter der Kontountergrenze: Saisons in Folge“ (S5-L3, 2,56 bei höchstens 2) im selben Bereich ganz ohne Hinweis geblieben; dazu Zeilen mit altem Ziel oder alter Definition (S4-L2 vor K-22, S5-L1 bis L5). Einschränkung: „Vereine mit Verlust“ ist seit S5-L1 in allen Ligen durchgehend gelb und deckt damit rechnerisch alles in seiner Mechanik ab. Deshalb bleibt die Änderung des Kontos der vier Reichsten als eigene Ampel (Liga 2 rot in S5-L3 und S5-L8, während die Höhe grün war).
+
+**Top 4 gegen Bottom 4:** an den Einnahmen (ohne Zuschüsse) gemessen, nicht am Etat, weil sie die strukturelle Stärke eines Vereins zeigen und die Zeile dafür schon besteht. Liga 1 zuletzt 2,58, Ziel höchstens 2,3 (gelb in allen Läufen S5-L1 bis L8).
+
+## Offen für A-140 (Ziele)
+
+- Neue Ziele nötig: Platzhalter-Spiele, Trainerwechsel, höchstes Trainergehalt, Eigengewächse, Pflichtplätze, abgewiesene Fans, Bauausgaben, Unterhalt, Ø Alter, Einnahmen Top 4 gegen Bottom 4 in Liga 2 und 3.
+- Dauerhaft gelb oder rot, Ziel oder Spiel ändern: Vereine mit Verlust, Einnahmen Top 4 gegen Bottom 4 Liga 1, Auslastung Liga 2 und 3, Scorer Liga 1.
+- Zu grob für 4 Welten: Überzahl-Gelegenheiten, Euphorie ab 60 Wochen je Liga, Schlusslicht, Hauptrunden-Erster wird Meister, Aufsteiger hält die Klasse.
+- Extremwerte mit eigenem Ziel vorschlagen (z. B. längste Krise, höchstes Trainergehalt).
