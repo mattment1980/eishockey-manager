@@ -134,9 +134,57 @@ Grundlage je Größe: echte DEL-/DEL2-Werte (`t14-daten/statistik-del.md`, `sais
 | Taktik (Labor): Taktiken ohne Konter (überall ab 50 %) | keine | gleich | – |
 | **Extrem:** Punkte des besten Scorers | 60–80 | 55–75 / 65–80 | 78,1 / 74,0 / 69,0 |
 
-## Ziele Block 2 – Zustand (läuft)
+## Ziele Block 2 – Zustand
 
 | Größe | Ziel | bisher | S5-L8 (L1/L2/L3) |
 |---|---|---|---|
 | Kippende Vereine je Saison (14 Vereine) | 0,5–2,5 | 1–2 | 0,73 / 1,59 / 2,18 |
 | Nach einer Krise keine oder höchstens halb so schwere (alle Ligen) | mindestens 70 % (rot, bis Schicht 6 es löst) | gleich | 58,1 |
+| Euphorie ab 60 Spielwochen, **alle Ligen zusammen** | höchstens 12 % | 5 % je Liga | 10,2 (je Liga 10,1 / 9,6 / 10,7) |
+| **Extrem:** Krisen ab 60 Spielwochen (längste Krise zusätzlich anzeigen) | höchstens 5 % | gleich | 0 / 1,4 / 3,5 |
+| Vereine mit Moral-Hochphase | 1,5–3,5 | 2–3 | 3,18 / 1,84 / 0,65 (L3 rot) |
+| Spieltage mit Top-Zustand (≥ +0,6) | 2–10 % | höchstens 10 | 6,3 / 3,7 / 2,4 |
+| Drift der Moral zum Saisonstart | ±3 Punkte | gleich | +1,3 / +1,2 / +1,9 |
+| Drift der Form zum Saisonstart | ±1 Punkt | ±3 | +0,35 / −0,02 / +0,04 |
+| Feindschaften je Verein | 1–2 | gleich | 1,2 / 1,4 / 1,65 |
+| Vereins-Saisons mit zwei Lagern | 5–20 % | 7–21 | 8,6 / 10,1 / 8,7 |
+| Fitness am Spieltag | 70–75 / 66–71 / 63–68 | 72–76 / 67,5–72 / 65–69 | 72,3 / 67,7 / 65,0 |
+| Frische im roten Bereich | höchstens 8 % | 5 / 5 / 8 | 2,0 / 5,8 / 7,8 |
+| Verletzungen je Team und Saison | 18–30 | 12–30 | 20,1 / 24,3 / 24,7 |
+| Spieltage mit 4+ Verletzten | höchstens 13 % | 12 / 12 / 13 | 4,1 / 9,9 / 11,8 |
+
+Verletzungen echt: VBG-Sportreport 2025, Eishockey (zwei höchste Ligen), Median je Team 40 (2021/22, Spanne 23–98) und 43 (2022/23, 18–86). Offen zu prüfen: ob unsere Zählung wie angenommen nur Verletzungen mit Ausfall enthält.
+
+## Ziele Block 3 – Saison
+
+| Größe | Ziel | bisher | S5-L8 (L1/L2/L3) |
+|---|---|---|---|
+| Top 4 gewinnen gegen Bottom 4 | 67–82 % | 70–80 / 66–80 | 80,3 / 77,3 / 72,5 |
+| Saisons mit Schlusslicht ab 0,7 Punkten je Spiel | mindestens 70 % | gleich | 65,9 / 81,8 / 80,7 |
+| **Extrem:** Saisons mit Rekord-Niederlagenserie (über 17 / 22 / 22) | höchstens 10 % | gleich | 4,5 / 0 / 1,1 |
+| Playoff-Serien, die der schlechter Platzierte gewinnt | 22–38 % | 20–35 | 37,3 / 34,7 / 39,2 |
+| Hauptrunden-Erster wird Meister | 20–55 % | 30–60 / 10–40 / 30–60 | 31,8 / 36,4 / 36,4 |
+| Aufsteiger hält die Klasse | 50–80 % (L1), 65–95 % (L2) | L2 70–95 | 65,9 / 79,5 / – |
+| Neulinge in Liga 3: Punkte je Spiel | 0,8–1,5 | mindestens 0,7 | 1,17 |
+| Vereine erreichen ihr Saisonziel | 45–65 % | 40–60 | 59,3 / 59,1 / 55,9 |
+| Vereine in Jobgefahr | 10–27 % | 10–25 | 14,6 / 20,9 / 24,3 |
+| Startwelt: schwächster Verein, schlechteste Welt (unter dem Schnitt) | höchstens 1,5 Punkte | 2 | 1,26 / 1,22 / 1,14 |
+| Startwelt: Gehaltsrahmen reichster zu ärmstem Verein | höchstens 3 : 1 | 3,5 | 2,7 / 2,6 / 2,8 |
+
+## Ziele Block 4 – Kader und Markt
+
+| Größe | Ziel | bisher | S5-L8 (L1/L2/L3) |
+|---|---|---|---|
+| Vereine über 105 % des Spielerbudgets | höchstens 5 % | gleich | 1,1 / 3,2 / 4,5 |
+| Belegte Kaderplätze am 1. September | mindestens 94 % | 97 | 98,5 / 97,6 / 94,8 |
+| Saisons mit abgehängtem Verein | höchstens 25 % | gleich | 29,5 / 25,0 / 11,4 |
+| Preis Stärke 9 gegen Spielerbudget | 0,85–1,2 | 0,8–1,25 | 1,01 / 0,99 / 1,10 |
+| Preisabstand der Spielergruppen | höchstens 1,5 | gleich | 1,29 (Welt) |
+| Punkte für 15 % mehr Spielerbudget | 3–8 | mindestens 3 | 5,4 / 5,1 / 3,2 |
+| Zusagen über dem doppelten Marktpreis | höchstens 1,5 % | 1 | 1,18 / 0,46 / 0,36 |
+| Neuzugänge ab Stärke 12 mit zwei Bietern | mindestens 50 % | gleich | 49,1 / 53,9 / – |
+| Spieler ab Stärke 9 nach einem Jahr ohne Verein zurück (Welt) | höchstens 25 | 20 | 23,8 |
+| Trainerwechsel je Liga und Saison (Krise + Ziel + Sommer) | 1,5–5 | ohne | 2,1 / 2,9 / 3,0 |
+| **Extrem:** höchstes Trainergehalt | höchstens 600 T€ | ohne | 351 |
+| Eigengewächse unter den 18 Feldspielern | 1–3 | ohne | 1,5 / 2,0 / 1,2 |
+| U23-Pflichtplätze leer oder mit Platzhalter (L1, L2) | höchstens 2 % | ohne | 0,05 / 0,65 |
