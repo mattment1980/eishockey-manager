@@ -12,14 +12,10 @@ interface Props {
   elapsed: () => number;
   title: string;
   goal?: { scorer: string; score: string };
-  /** Ausschnitt des Films in Sekunden: am Anfang und Ende werden die Spieler weich ein- und ausgeblendet */
-  cut?: [number, number];
-  /** Banner erst ab dieser Sekunde (`null` = nie) */
-  bannerAt?: number | null;
 }
 
 /** Eisfläche für einen durchgehenden Spielzug (I-75, Prototyp) – gleiche Bausteine und Farben wie `LiveRink` */
-export function FilmRink({ film, colors, byId, elapsed, title, goal, cut, bannerAt = 0 }: Props) {
+export function FilmRink({ film, colors, byId, elapsed, title, goal }: Props) {
   const [, redraw] = useState(0);
   const raf = useRef(0);
   useEffect(() => {
@@ -35,11 +31,10 @@ export function FilmRink({ film, colors, byId, elapsed, title, goal, cut, banner
   // Spur der gespielten Scheibe (Pass und Schuss)
   const trail = A.holder < 0 ? film.frames.slice(Math.max(0, i - 7), i + 1).filter((x) => x.holder < 0).map((x) => x.puck) : [];
   const scored = film.goalAt !== null && t >= film.goalAt;
-  const lines = film.lines.filter((l) => l.t <= t && l.t >= (cut?.[0] ?? 0) - 1.5).slice(-3);
+  const lines = film.lines.filter((l) => l.t <= t).slice(-3);
   const shot = film.shooter && t >= film.shooter.t && !scored ? film.shooter.i : -1;
   const label = shot >= 0 ? shot : A.holder >= 0 && film.players[A.holder].side === film.side ? A.holder : -1;
-  const fade = Math.max(0, Math.min(1, (t - (cut?.[0] ?? 0)) / 0.35, cut && cut[1] < film.seconds ? (cut[1] - t) / 0.35 : 1));
-  const banner = bannerAt !== null && t >= bannerAt;
+  const fade = Math.min(1, t / 0.35);
   return (
     <figure className="live-rink in-scene">
       <svg viewBox="-4 -13 208 102" className="rink" role="img" aria-label="Eisfläche">
@@ -60,9 +55,9 @@ export function FilmRink({ film, colors, byId, elapsed, title, goal, cut, banner
             </g>
           );
         })}
-        <circle opacity={fade} cx={puck[0]} cy={puck[1]} r="1.25" fill="#0b1220" stroke="#fff" strokeWidth="0.4" />
+        <circle cx={puck[0]} cy={puck[1]} r="1.25" fill="#0b1220" stroke="#fff" strokeWidth="0.4" />
         {label >= 0 && <text x={mix(A.p[label * 4], B.p[label * 4])} y={Math.max(4, mix(A.p[label * 4 + 1], B.p[label * 4 + 1]) - 6.5)} className="lr-name" textAnchor="middle">{byId.get(film.players[label].id)?.lastName ?? ''}</text>}
-        {scored && goal ? <GoalShow side={film.side} color={colors[film.side]} scorer={goal.scorer} score={goal.score} /> : banner && (
+        {scored && goal ? <GoalShow side={film.side} color={colors[film.side]} scorer={goal.scorer} score={goal.score} /> : (
           <g className="lr-goal">
             <polygon points="46,-12 154,-12 150,-1 42,-1" fill={colors[film.side]} />
             <text x="100" y="-4.2" textAnchor="middle" className="lr-banner" style={{ fill: inkOn(colors[film.side]) }}>{title}</text>
