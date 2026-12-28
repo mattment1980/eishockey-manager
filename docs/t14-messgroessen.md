@@ -7,6 +7,7 @@ Stand 28.12.2026: alle sechs Blöcke mit Matthias entschieden, 77 Größen mit A
 - Je Mechanik zwei bis drei Größen mit Ampel.
 - Alle übrigen Kennzahlen bleiben als **Info** ohne Ziel und Ampel erhalten (Matthias 28.12.2026, gilt für alle Blöcke).
 - Reine Regelprüfungen („0 Verstöße“) getrennt führen, sie melden sich nur bei einem Verstoß (Vorschlag Claude).
+- **Zwei Ebenen (Matthias 28.12.2026):** Die Größen mit Ampel hier sind die **Standard-Überwachung**: Sie laufen bei jedem Lauf mit, melden, wenn irgendwo etwas verrutscht, und sind die Grundlage der Regressionsprüfung gegen die eingefrorenen Basen. Die **Abnahme einer Schicht** geht weiter: Sie prüft nach der Abdeckungsliste der Schicht (Projektanweisung D) jeden Mechanismus mit Stellschrauben und jede Zahl, die der Spieler sieht – mit DEL-Band oder ausdrücklich „ohne Ziel“ –, dazu Diagnose- und Variantenläufe, Wirkungstabelle, „Nicht geprüft“ und Gegenprüfung. Info-Zeilen bekommen dabei in ihrer Schicht vorübergehend ein Ziel. Nach der Freigabe wachen wieder nur die Größen hier.
 
 ## Mechaniken
 

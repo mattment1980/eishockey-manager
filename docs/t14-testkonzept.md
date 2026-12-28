@@ -89,6 +89,8 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
 
 ## Prüfen und Kalibrieren je Schicht (Projektanweisung D, Matthias 19.12.2026)
 
+- **Abnahme gegen Standard-Überwachung (Matthias 28.12.2026):** Die Abnahme einer Schicht prüft nach ihrer Abdeckungsliste und damit deutlich mehr als die Standard-Überwachung (`docs/t14-messgroessen.md`, je Mechanik zwei bis drei Größen mit Ampel). Die Standard-Überwachung läuft bei jedem Lauf mit und ist die Grundlage der Regressionsprüfung; nach der Freigabe einer Schicht wacht nur noch sie über deren Werte.
+
 Gilt für Schicht 2 (nachgezogen) und **Pflicht vor den Schichten 3–7** und jedem Paket mit Kalibrierung.
 
 1. **Abdeckungsliste vor dem ersten Lauf** (`docs/t14-daten/abdeckung-schichtN.md`, Vorbild `abdeckung-schicht2.md`): jede Zeile ein Mechanismus mit Stellschrauben (jede Gruppe in `config/`) oder eine Zahl, die der Spieler sieht. Jede Zeile hat eine Kennzahl mit DEL-/DEL2-Band oder Matthias' Entscheidung „ohne Ziel“. Ohne vollständige Liste wird nicht gerechnet.
