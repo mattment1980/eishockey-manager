@@ -913,6 +913,7 @@ Entscheidungen:
 
 **Wird nach K-22 neu aufgesetzt** (Matthias 25.12.2026). K-22 ersetzt große Teile der Wirtschaftslogik der KI; die Fragen, Kennzahlen und Stellschrauben unten sind Stand vor K-22 und gelten nur noch als Ausgangspunkt.
 
+- **Aus dem Aufräumen des Backlogs (Matthias 28.12.2026):** A-33, O-139, O-141, A-90, O-104, A-91, O-135 – bei jedem zuerst prüfen, ob er nach K-22 und der Code-Analyse noch Sinn macht, sonst schließen. Für „Nicht geprüft“ vormerken: Ausstieg des Mäzens und Sanierung kommen in den Läufen kaum vor und sind nur durch Tests abgesichert (O-134).
 - **Designziele statt DEL (Matthias 28.12.2026):** DEL- und DEL2-Werte zur Wirtschaft sind kaum belastbar; keine neue Recherche. Die Ziele legt Matthias als Designziele fest, vorhandene Werte (`t14-daten/etats-del.md`) nur als grobe Orientierung. Startprompt: `docs/t14-schicht6-startprompt.md`.
 - **Vor Schicht 6: vollständige Code-Analyse** aller für die Wirtschaft relevanten Stellen (Einnahmen, Kosten, Plan und Überschuss-Töpfe der KI, Bauen, Zuschauer und Ticketpreise, Lizenz, Eskalation, Sanierung und Insolvenz, P-23). Ergebnis je Stellschraube: wirkt / ohne Wirkung mit K-22 / neu; dazu Wirkungstabelle (Wert → Stelle → Folge → Kennzahl) und Geldfluss (wo Geld entsteht oder verschwindet). Erst danach die Abdeckungsliste, DEL-Bänder und Gegenprüfung wie in Schicht 5.
 - **Erster Befund am Code (`k22-ki`, nur die Schaltstellen gelesen):**
@@ -1121,16 +1122,13 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
 - **Grenzen:** Spielspaß beurteilt nur Matthias. Wenige Karrieren sind Einzelfälle, keine Statistik. Die Bedienung wird nur stichprobenartig im Browser geprüft.
 - **Rechenzeit:** offen, nach der Probesaison schätzen. Vor jedem Lauf fragen.
 
+### 10 Einsortiert
+
+- O-107 (Verdacht Schlupfloch Manager beim Mäzen; mit einem Manager-Verein prüfen, T-16; Matthias 28.12.2026).
+
 ---
 
-## Schicht 11 – Architektur und Struktur (geplant, ganz am Ende)
-
-- **Neutraler Prüf-Chat** nach dem Muster der Architektur-Reviews 1–5.
-- **Prüfliste:**
-  - Architekturtest ohne Ausnahmen, Bereiche und Importrichtung;
-  - Zahlen nur in `config/`, Inhalte als Daten, Befehlsliste;
-  - Schalter abgebaut (P12, P23; `AST_VIS`-Rest);
-  - toter Code (`stellschrauben-inventur`);
+e (`stellschrauben-inventur`);
   - Leitplanken App/Multiplayer/Länder;
   - `aufbau.md` und `parameter.md` aktuell;
   - Laufzeit von `check:full` und einer Saison (O-49).
