@@ -1,6 +1,6 @@
 # Live-Spiel überarbeiten (I-75) – Sammelliste und Zielbild
 
-Stand: 28.12.2026 · Schritt 1 (sammeln) läuft · Auftrag: `docs/live-spiel-startprompt.md` · Konzept: `docs/live-spiel.md`
+Stand: 28.12.2026 · Schritt 1 (sammeln) läuft, Szenen-Prototyp auf Wunsch von Matthias vorgezogen · Auftrag: `docs/live-spiel-startprompt.md` · Konzept: `docs/live-spiel.md`
 
 Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 
@@ -8,7 +8,7 @@ Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 
 | Nr. | Was stört | Wie es sein sollte | Wichtigkeit | Stand |
 |---|---|---|---|---|
-| L1 | Szenen wirken „komisch“: stark aneinandergestückelt, Bewegungen der Spieler auf dem Eis wirken zufällig | offen | offen (von ihm als erster Punkt genannt) | Ursache geklärt, Lösungsweg offen |
+| L1 | Szenen wirken „komisch“: stark aneinandergestückelt, Bewegungen der Spieler auf dem Eis wirken zufällig | ganzer Angriff, abwechslungsreiche Szenen | von ihm als erster Punkt genannt, Prototyp vorgezogen | Weg B entschieden, Prototyp liegt zur Beurteilung vor |
 
 ## L1 – Ursache (Code und 30 Spiele, 303 Szenen mit Schuss; ohne Strafszenen)
 
@@ -18,6 +18,29 @@ Einmalige Messung mit einem Spielstand der Liga 1, nur Darstellung (`buildScenes
 2. **Nähte passen nicht:** Beginnt eine neue Szene im Angriffsdrittel, wechselt die Scheibe in 60 % der Fälle zu einem anderen Spieler, ohne dass der Text es sagt. Im ersten Bild des neuen Stücks legt sie im Mittel (Median) 7,6 m zurück. Grund: Die Engine nennt je Szene nur den Handelnden, nicht, wie die Scheibe zu ihm kam.
 3. **Zufällig:** Alle Spieler ohne Rolle bekommen je Schlüsselbild den nächsten freien Formationsplatz (`Choreo.formation`), ohne Gedächtnis und ohne festen Gegenspieler. In 59 % der Fälle, in denen ein Spieler ohne Scheibe zweimal nacheinander läuft, kehrt er dabei die Richtung um (Winkel über 90°), rund 12-mal je Szene.
 4. **Mehr Varianten helfen nicht:** In 303 Szenen kamen 167 verschiedene Abläufe vor, 112 davon nur einmal. Fertige Gesamtszenen lassen sich also nicht auf Vorrat zeichnen.
+
+## L1 – Entscheidung und Prototyp
+
+**Entscheidung Matthias (28.12.2026):** Weg B, der Spielzug kommt aus einem Guss (verworfen: A heutige Mini-Spielzüge glätten; C ohne laufende Spieler). Der Prototyp wird vorgezogen, die übrigen Punkte folgen danach.
+
+**Prototyp** (Zweig `i75-live`, `apps/web/src/play/`, nicht im Spiel eingebaut):
+
+- `attack.ts` liest aus dem Szenenprotokoll den ganzen Angriff vor dem Schuss: Aufbau, Forecheck-Gewinn, Konter, freie Scheibe oder Bully, dann Eintritt oder Einwurf, Szenen im Drittel, Schuss.
+- `ice.ts` bewegt alle durchgehend mit Schwung. Jeder hat eine Aufgabe: Bahn, Platz vor dem Tor, fester Gegenspieler (Zuordnung wie `K08_COVER`), Viereck in Unterzahl. Niemand steht auf einem anderen.
+- `film.ts` ist die Regie, `voice.ts` liefert die Sätze (Katalog, dazu neue für Aufbau, Eintritt und Einwurf), `cast.ts` die Besetzung.
+- Vergleichsseite alt gegen neu: `npx tsx scripts/i75-vergleich.ts <spielstand.json> <ziel.html>`. Test: `tests/web/spielzug.test.ts`.
+
+| Messung (30 Spiele, gleiche Rechnung, Schuss-Szenen) | heute | Prototyp |
+|---|---|---|
+| Kehrtwenden von Spielern ohne Scheibe (Anteil der Folgewege) | 45 % | 15 % |
+| Bilder, in denen Spieler übereinanderliegen | 67 % | 0 % |
+| Länge einer Szene im Mittel | 10,1 s | 11,5 s (1 bis 24 s) |
+
+Die 45 % sind auf der tatsächlich gefahrenen Bahn gemessen, die 59 % oben an den Schlüsselbildern. Der Auswahlkreis ist fast gleich (303 bzw. 295 Szenen).
+
+**Erfunden ist** nur, was die Engine nicht kennt: der Weg der Scheibe zwischen den Szenen und die genauen Orte.
+
+**Noch offen am Prototyp:** Strafszenen; Reihenwechsel während des Angriffs (gezeigt wird die Reihe beim Schuss, Szenen eines schon gewechselten Spielers entfallen); Sätze passen nicht immer genau zur Bewegung (z. B. „dann wieder nach außen“); Höchstlänge; Tempo Langsam/Schnell; Einbau ins Live-Spiel.
 
 ## Beobachtungen von Claude (noch nicht von Matthias bewertet)
 
