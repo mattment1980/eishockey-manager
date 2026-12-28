@@ -11,7 +11,7 @@ Stand 28.12.2026. Ausgewertet: alle R-Zeilen aus `abdeckung-schicht6.md` (Fassun
 5. **Fanbasis und Auslastung steigen jedes Jahr weiter.** Der Mittelwert über den Lauf verdeckt das: In Liga 3 liegt die Auslastung seit Saison 10 über dem Ziel.
 6. **Tribünen lohnen sich** (Median 3,6-fach). E3 ist damit bestätigt.
 7. **Prestige-Bauten sind als Geldsenke zu schwach:** Viertelfinalisten bauen 0,6 statt 2–5 Mio. €.
-8. **Berichtigt (Abschnitt 6): Die Pauschale für Unvorhergesehenes reicht in allen drei Ligen. Zu knapp geplant ist die Medizin in Liga 3.**
+8. **Die Pauschale für Unvorhergesehenes reicht nur in Liga 1.** In Liga 3 liegt das an der Medizin, in Liga 2 an Abfindungen und Ereignissen (Abschnitt 6).
 
 ## 1 Zeilen mit Ziel
 
@@ -38,7 +38,7 @@ Stand 28.12.2026. Ausgewertet: alle R-Zeilen aus `abdeckung-schicht6.md` (Fassun
 | A63 | Ergebnis der drei ärmsten Vereine in Liga 3, Median | −2,9 % (86); ohne Bilanz −5,2 % (46, Stand letzter Spieltag) | mind. −3 | 🟢 knapp |
 | A69 | Pflichtbau des Absteigers | 10 von 14 mit höheren Raten | 0 | 🔴 (B-60) |
 | A73 | Einnahmen nach der Hauptrunde, geplant ÷ gebucht | 0,99 / 1,08 / 1,03 | 0,9–1,1 | 🟢🟢🟢 |
-| A74 | Unvorhergesehenes ÷ Pauschale (Strafen und Verwaltung; Medizin ist eigens geplant) | **0,86 / 1,07 / 0,90** (berichtigt, Abschnitt 6; vorher 1,07 / 1,70 / 1,86) | 0,8–1,2 | 🟢🟢🟢 |
+| A74 | Unvorhergesehenes ÷ Pauschale | **1,07 / 1,70 / 1,86**; nachgerechnet 1,00 / 1,59 / 1,79 | 0,8–1,2 | 🟢🔴🔴 |
 | B24 | gute Finanznote bei Konto im Minus | 0 Fälle | nie | 🟢 |
 
 A7 ist in Liga 1 und 2 kaum steuerbar: Der geplante Aufbau beträgt wenige Prozent vom Umsatz, die Ergebnisse streuen um ±7 %.
@@ -155,7 +155,7 @@ Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert is
 |  | **Entschieden (Matthias 28.12.2026): nein, Stufe 1 bleibt wie heute.** Wer ein kleines Polster hat, soll erst sparen und dann angreifen; eine kleine Fehlkalkulation reicht sonst für den Absturz. Weiter beobachten (A12, A16). Beispiel Herne 2031: Mit vollem Spielerbudget und denselben Einnahmen rund −170 statt +122 T€ | – |
 | S2 | **O-139 – erwarteten Kontostand bereinigen?** | ja, zusammen mit S1; die Finanznote wird dadurch etwas besser |
 |  | **Entschieden (Matthias 28.12.2026):** überall bereinigen (Spielerprämien und Saisonrücklage aus `planEnd`). Folge: etwas mehr Vereine im Aufbaujahr und damit in Stufe 1 (6 → 7, 15 → 18, 24 → 26 %); A12 in Liga 3 im nächsten Lauf eng prüfen (heute 37, Ziel höchstens 40 %) | – |
-| S3 | **Medizin** ist mit festen 30,6 T€ geplant und passt nicht (Ist ÷ Plan 0,62 / 1,10 / 1,37); die Pauschale (0,8 %) reicht (berichtigt, Abschnitt 6) | Medizin realistisch planen, Pauschale bei 0,8 % lassen |
+| S3 | **Medizin** ist mit festen 30,6 T€ geplant und passt nicht (Ist ÷ Plan 0,62 / 1,10 / 1,37); **Pauschale** (0,8 %) reicht in Liga 2 nicht (Abschnitt 6) | Medizin realistisch planen; Pauschale: Entscheidung S3b offen |
 |  | **Entschieden (Matthias 28.12.2026):** Medizin im Etat nach dem eigenen Verein planen (gleiche Formel wie die Buchung: eigener Physio, eigene Medizinräume, dazu ein kleiner Betrag für die Reha-Klinik); Pauschale bleibt 0,8 %; die 2.500 € je Verletztem bleiben in allen Ligen gleich | – |
 | S4 | **Tribünen:** Regel aus E3 auch für „Win now“? | ja |
 |  | **Entschieden (Matthias 28.12.2026):** Die Tribünen-Regel aus E3 gilt auch für „Win now“ (oft ausverkauft + Rückzahlung innerhalb der Geduld → vor dem zusätzlichen Kadergeld; nicht in Sparstufe; alle Baukredite höchstens 8 % vom Umsatz). Im nächsten Lauf die Schere Arm/Reich mitprüfen | – |
@@ -202,7 +202,7 @@ Dieselben Rohdaten, eigene Skripte (`werkzeug/schicht6/`, Pfade der Arbeitsumgeb
 
 **Abweichend:**
 
-- **A74 (Folge für S3):** Strafen und Verwaltung kosten 0,69 / 0,85 / 0,73 % vom Umsatz, geplant sind 0,8 %. Das passt. Die Medizin steht eigens im Plan, fest mit 30,6 T€ je Verein; gebucht werden 19 / 34 / 42 T€. In Liga 3 fehlen damit 0,46 % vom Umsatz, davon 0,27 % für Reha-Klinik. Wie die alten Werte zustande kamen, ist nicht geklärt.
+- **A74 (Folge für S3), zweimal berichtigt:** Die erste Fassung dieser Gegenrechnung ließ die **Abfindungen** weg und kam auf „reicht in allen Ligen“. Das war falsch. Mit Abfindungen für Spieler und Staff kostet Unvorhergesehenes 0,87 / 1,21 / 0,97 % vom Umsatz (ohne Medizin), geplant sind 0,8 %. Die Medizin steht eigens im Plan, fest mit 30,6 T€ je Verein; gebucht werden 19 / 34 / 42 T€. Mit der neuen Medizinplanung (S3) bleiben rechnerisch **1,02 / 1,45 / 1,22** der Pauschale. **S3b, offen:** `EVT.PLAN_SHARE` 0,8 → 1,0 % ergäbe rund 0,8 / 1,2 / 1,0.
 - **Aufbaujahr erreicht Stufe 2:** 54 / 40 / 26 % statt 44 / 48 / 37 % (andere Abgrenzung, 228 statt 184 Fälle). Die Aussage bleibt: deutlich gefährdeter als die übrigen (3–6 %).
 - **Tribünen (A21):** Aufbau 15 von 45, Klassenerhalt 14 von 76, „Win now“ 2 von 19. Andere Fallzahlen, gleiches Bild.
 - **A7 (Aufbau gegen Plan):** hängt stark an der Definition und schwankt bei kleinen Lücken; nicht belastbar. Vor dem nächsten Lauf eine Mindestlücke festlegen.
