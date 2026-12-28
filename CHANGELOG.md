@@ -10,6 +10,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - **Pauschale für Unvorhergesehenes** (S3b, O-141): `EVT.PLAN_SHARE` 0,008 → 0,01; Kosten ÷ Pauschale rechnerisch 1,02 / 1,45 / 1,22 → 0,82 / 1,16 / 0,98
   - **Punktprämien nach Ligawechsel** (O-104): Auf- und Absteiger planen im Mai mit der Spielzahl der neuen Liga statt mit 0 Spielen (`regularGames`); wirkt nur beim Manager, die KI vereinbart keine Punktprämien
   - **Sparstufe am 1. August** (O-131): mit dem neuen Finanzplan neu bestimmt (`reviewStages`), vorher galt den August über die der alten Saison
+  - **Dauerkarten in der Hochrechnung** (B-62): zählen nach dem Verkauf nicht mehr zusätzlich je Heimspiel (`gateToCome`); Anfang September waren es 13 / 17 / 18 % vom Umsatz zu viel. Sparstufen unverändert
   - **Kurz-Trainingslager** (A-90): Preis nach Vereinsgröße wie beim Sommerlager, 10 T€ je Tag bei 4 Mio. € Umsatz; vorher fest (P-25 F34)
   - **Zuschauerplan nach Ligawechsel** (S5): nur der erwartete Platz zählt, nicht die Siege in der alten Liga (`learnPlanUplift`, `moved`)
   - **Startkapital** neuer Vereine wird gebucht (B-59, `startCapital`), zählt nicht zu Umsatz und Saisonergebnis

@@ -197,3 +197,18 @@ Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in je
 | `regularGames` | `finance/moneyPlan.ts` | Auf- und Absteiger des Managers planen im Mai Punktprämien; die KI vereinbart keine | keine (nur Test) |
 
 **Nicht geprüft:** Der Kaderplan vom 1. August entsteht noch mit der alten Stufe; erst der Plan Mitte August kennt die neue. Vereine, deren neuer Plan nicht trägt, stehen einen Monat früher in Stufe 1; in Liga 3 liegt der Anteil schon bei 37 % (Ziel höchstens 40).
+
+## 10 Nachtrag B-62: Dauerkarten in der Hochrechnung (Matthias 28.12.2026)
+
+**Fehler:** Nach dem Verkauf im August stand das Geld auf dem Konto, `seasonCalc` (Rest der Saison) und `liquidityForecast` rechneten dieselben Plätze noch einmal je Heimspiel. Belege aus S5-L8: Hochrechnung minus Plan Anfang September 12,9 / 17,1 / 17,9 % vom Umsatz, berichtigt 0,5 / 1,2 / 0,7 %; am Saisonende liegen die Vereine im Median 0,1–0,3 % über Plan. Der Finanzplan war nie betroffen.
+
+| Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|
+| `stageOf` (Sparstufen) | Warnung schon im Herbst; Anfang September stünden 2 / 9 / 34 Vereine in Stufe 2 (von 56 / 56 / 104, vier Endwelten), heute 0 / 1 / 1 | `ksStage2`, `ksDownStage`, Stufe 1+ |
+| Eintritt in Stufe 2 | früher: 5 Vertrauen, Ruhe, stillgelegte Räume, Bitte an Mäzen | Vertrauen, Ruhe, Krisen (`schicht3.md`) |
+| `requestRoom` | weniger Nachverpflichtungen im Herbst (bisher 0,7–0,9 % vom Umsatz) | Bezahlte Anträge |
+| Vorplanung im Oktober (`accountAt` Phase 1, `expectedFrameNext`) | vorsichtiger | Etats, Kaderstärke, Marktzeilen der Schicht 5 |
+| Finanzen des Managers (Hochrechnung, Liquidität) | richtige Zahl | nur Test |
+| Labor: Hochrechnung im Januar | Messgröße war mitverfälscht | Zeile der Januar-Hochrechnung |
+
+**Entschieden:** Die Warnstufen bleiben unverändert. Eine Regel „Krise nur bei Abweichung vom Plan“ wurde verworfen: Von den 34 Vereinen in Liga 3 haben 20 ein Konto im Minus, und 67 % solcher Vereine beenden die Saison auch im Minus. Erwartung für Lauf 1: Stufe 2 in Liga 3 über dem Ziel (10 %), dann an der Ursache arbeiten.

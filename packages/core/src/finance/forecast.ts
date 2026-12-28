@@ -82,6 +82,12 @@ export function regularGames(world: World, clubId: string, homeOnly = false): nu
 }
 const homeGames = (world: World, clubId: string): number => regularGames(world, clubId, true);
 
+/** Ticketerlös, der je Heimspiel noch kommt: `tickets` zählt alle Plätze, verkaufte Dauerkarten der Saison sind aber schon bezahlt (B-62) */
+export function gateToCome(world: World, club: Club, tickets: number): number {
+  const st = club.stadium.seasonTickets, homes = homeGames(world, club.id);
+  return st.holders && st.season === world.season && homes ? Math.max(0, tickets - st.revenue / homes) : tickets;
+}
+
 /**
  * Anteil der Sponsorentermine und -aktionen am Grundbetrag (K-22 L66): aus den eigenen Büchern der letzten Saisons, wie bei Zuschauern und Catering.
  * Ohne abgeschlossene Saison der Startwert.
@@ -295,6 +301,7 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   // Plan ab aktuellem Monat
   const pay = payrollOf(world, clubId);
   const game = expectedHomeGame(world, club);
+  const gate = gateToCome(world, club, game.tickets);
   const shopM = expectedShopSeason(world, club) / 12;
   const fm = fixedMonth(world, club);
   const monthly = {
@@ -306,9 +313,9 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
   for (const m of monthsBetween(startMonth, end)) {
     const homes = fx.filter((f) => !f.result && f.home === clubId && monthKey(f.date) === m).length;
     const aways = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).length;
-    const inc = monthly.inc + homes * (game.tickets + game.catering);
+    const inc = monthly.inc + homes * (gate + game.catering);
     const awayCost = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0);
-    const exp = -monthly.exp - homes * homeGameCosts(world, club, game.fans, game.tickets) - derbyHomes(world, club, homes) * derbyExtra(club, game.fans) - (aways ? awayCost : 0);
+    const exp = -monthly.exp - homes * homeGameCosts(world, club, game.fans, gate) - derbyHomes(world, club, homes) * derbyExtra(club, game.fans) - (aways ? awayCost : 0);
     balance += inc + exp;
     out.push({ month: m, income: inc, expense: exp, balance, actual: false });
   }

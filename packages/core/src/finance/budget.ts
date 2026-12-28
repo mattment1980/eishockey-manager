@@ -26,7 +26,7 @@ import { isHuman } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { bonusPayout, teamBonusCost } from '../effects/index.ts';
 import { campWindow, plannedCampCost } from '../training/index.ts';
-import { payrollOf, creditLine, sponsorExtras } from './forecast.ts';
+import { payrollOf, creditLine, gateToCome, sponsorExtras } from './forecast.ts';
 import { assumedPostRounds, expectedPostRounds, postPlan, roundChance } from './postseason.ts';
 
 export type PlanAssumptions = Pick<SeasonPlan, 'attendance' | 'playoffs' | 'bonus' | 'reserve'>;
@@ -79,6 +79,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const share = months.length / 12;
   const att = CALC.ATTENDANCE[a.attendance];
   const g = expectedHomeGame(world, club), derbies = derbyHomes(world, club, homes);
+  // Hochrechnung: nur was am Spieltag noch bezahlt wird; der Plan der Saison zählt Dauerkarten mit
+  const gate = mode === 'rest' ? gateToCome(world, club, g.tickets * att) : g.tickets * att;
   const pay = payrollOf(world, clubId);
   // Fanshop nach Saisonverlauf der Monate (wie shopMonth, ohne Tabellen- und Stimmungseinfluss)
   const sh = ST.SHOP[club.stadium.shop];
@@ -114,7 +116,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const fm = fixedMonth(world, club);
   const sponsorBase = sponsorAnnual(club, world.season);
   const lines: CalcResult['lines'] = {
-    tickets: homes * g.tickets * att,
+    tickets: homes * gate,
     // Heimspiele nach der Hauptrunde: Tageskarten, Dauerkarten gelten weiter (K-22 L65)
     playoffs: po * post.tickets * att,
     catering: (homes * g.cateringIncome + po * post.cateringIncome) * att,
@@ -134,7 +136,7 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
     gameday: -((homes - derbies) * gamedayCost(g.fans * att, false, club) + derbies * gamedayCost(g.fans * att, true, club) + po * post.gameday),
     security: -((homes - derbies) * securityCost(club, g.fans * att, false) + derbies * securityCost(club, g.fans * att, true) + po * post.security),
     matchday: -((homes * g.cateringCosts + po * post.cateringCosts) * att + shopCost),
-    fees: -(ticketFee(homes * g.tickets * att) + po * post.fees * att),
+    fees: -(ticketFee(homes * gate) + po * post.fees * att),
     // Reisen (S-02b): echte Entfernung je Auswärtsspiel im Spielplan, Playoffs mit dem Mittel der Liga
     travel: -(fx.filter((f) => f.away === clubId).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0) + poHome * travelPerGame(world, clubId) + camp),
     equipment: -fm.equipment * months.length,

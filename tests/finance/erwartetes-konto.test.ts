@@ -1,7 +1,7 @@
 /** Planung der Vereinsführung (T-14 Schicht 6): erwarteter Kontostand, Medizin im Etat, Startkapital neuer Vereine */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, beginSeasonFinances, bookRevenue, clubOf, expectedMedical, newcomerLead, moneyPlan, plannedEnd, revenueOf, reviewStages, seasonReserve, seasonReview, stageOf } from '@ehm/core';
+import { CONFIG, beginSeasonFinances, bookRevenue, clubOf, expectedMedical, liquidityForecast, newcomerLead, moneyPlan, plannedEnd, revenueOf, reviewStages, seasonOutlook, seasonReserve, sellSeasonTickets, seasonReview, stageOf } from '@ehm/core';
 import { startWorld, summer } from '../fixtures.ts';
 
 const w: World = startWorld(2026);
@@ -87,5 +87,18 @@ describe('Sparstufe beim Saisonwechsel (O-131)', () => {
     expect(clubOf(reviewStages(put(rich)), ai.id)!.lead!.stage).toBe(0);
     const old = put({ ...rich, lead: { ...rich.lead!, season: w.season - 1 } });
     expect(clubOf(reviewStages({ ...old, date: `${w.season}-08-01` }), ai.id)!.lead!.stage).toBe(2);
+  });
+});
+
+describe('Dauerkarten in der Hochrechnung (B-62)', () => {
+  it('der Verkauf verschiebt nur Geld nach vorn: Hochrechnung und Liquiditätsplan ändern sich kaum', () => {
+    const sold = sellSeasonTickets(w), clubs = w.clubs.filter((c) => c.matchplan);
+    const jump = clubs.map((c) => (seasonOutlook(sold, clubOf(sold, c.id)!) - seasonOutlook(w, c)) / revenueOf(c));
+    const paid = clubs.map((c) => clubOf(sold, c.id)!.stadium.seasonTickets.revenue / revenueOf(c));
+    const mid = (x: number[]) => [...x].sort((a, b) => a - b)[x.length >> 1];
+    expect(mid(paid)).toBeGreaterThan(0.08);
+    expect(Math.abs(mid(jump))).toBeLessThan(0.01);
+    const c = clubs[0], end = (x: World) => liquidityForecast(x, c.id).at(-1)!.balance;
+    expect(Math.abs(end(sold) - end(w)) / revenueOf(c)).toBeLessThan(0.02);
   });
 });
