@@ -10,4 +10,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 |---|---|---|---|---|---|
 | Chat Meisterfeier | Oberfläche | P-31 (I-63) | Fragen geklärt, Bilderliste fertig; Umfärbe-Test mit 3 Probebildern bestanden; Fenster und Folien bauen; Pakete 57–60 erzeugt Matthias (kein Code in `core`/`data`/`schema`) | `i63-meisterfeier` | 23.12.2026, 09:35 |
 | Runde-Chat T-14 | pausiert (Matthias 23.12.2026, bis K-22 fertig ist) | T-14 (Schicht 5) | Kader und Markt: Schritt 1 Abdeckungsliste, dazu Geldfluss-Analyse und Monatsbuch der KI-Vereine (A-87, Code nur auf dem Zweig, noch kein Lauf) | `t14-runde` | 23.12.2026, 12:35 |
-| Chat Messgrößen | Messung und Tests (kein Spielcode) | A-138, A-140, A-96, A-97 | Ziele eingebaut und geprüft, warten auf „Deploy“; Testsuite: Bestandsaufnahme fertig, Vorschlag bei Matthias | `a140-messgroessen` | 28.12.2026, 13:45 |
+| Chat Messgrößen | Messung und Tests (kein Spielcode) | A-138, A-140, A-96, A-97 | Ziele und neue Testordnung gebaut und geprüft, warten auf „Deploy“; danach A-139 Excel | `a140-messgroessen` | 28.12.2026, 13:45 |
