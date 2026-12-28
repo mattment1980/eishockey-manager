@@ -913,6 +913,7 @@ Entscheidungen:
 
 **Wird nach K-22 neu aufgesetzt** (Matthias 25.12.2026). K-22 ersetzt große Teile der Wirtschaftslogik der KI; die Fragen, Kennzahlen und Stellschrauben unten sind Stand vor K-22 und gelten nur noch als Ausgangspunkt.
 
+- **Aus dem Aufräumen des Backlogs (Matthias 28.12.2026):** A-33, O-139, O-141, A-90, O-104, A-91, O-135 – bei jedem zuerst prüfen, ob er nach K-22 und der Code-Analyse noch Sinn macht, sonst schließen. Für „Nicht geprüft“ vormerken: Ausstieg des Mäzens und Sanierung kommen in den Läufen kaum vor und sind nur durch Tests abgesichert (O-134).
 - **Designziele statt DEL (Matthias 28.12.2026):** DEL- und DEL2-Werte zur Wirtschaft sind kaum belastbar; keine neue Recherche. Die Ziele legt Matthias als Designziele fest, vorhandene Werte (`t14-daten/etats-del.md`) nur als grobe Orientierung. Startprompt: `docs/t14-schicht6-startprompt.md`.
 - **Vor Schicht 6: vollständige Code-Analyse** aller für die Wirtschaft relevanten Stellen (Einnahmen, Kosten, Plan und Überschuss-Töpfe der KI, Bauen, Zuschauer und Ticketpreise, Lizenz, Eskalation, Sanierung und Insolvenz, P-23). Ergebnis je Stellschraube: wirkt / ohne Wirkung mit K-22 / neu; dazu Wirkungstabelle (Wert → Stelle → Folge → Kennzahl) und Geldfluss (wo Geld entsteht oder verschwindet). Erst danach die Abdeckungsliste, DEL-Bänder und Gegenprüfung wie in Schicht 5.
 - **Erster Befund am Code (`k22-ki`, nur die Schaltstellen gelesen):**
@@ -1048,7 +1049,8 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 - O-31 (T-09), O-66;
 - Wirkung von O-62 über Jahre (Luft bis zum Potenzial vorher nach `config/`);
 - T-07 (Teile Jugend, Stadion);
-- O-63 (Legenden).
+- O-63 (Legenden);
+- aus dem Aufräumen des Backlogs (Matthias 28.12.2026): O-85 (Ligen rücken zusammen), I-44 (KI baut die Akademie nach Ertrag; erst prüfen, ob sich die Akademie lohnt), I-73 (im Ausland geparkte, vereinslose Spieler entwickeln sich normal), A-46 (Förderspieler-Statistik bei beiden Vereinen), O-33 (drei Reihen gegen Platzhalter).
 
 ---
 
@@ -1120,6 +1122,10 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
 - **Grenzen:** Spielspaß beurteilt nur Matthias. Wenige Karrieren sind Einzelfälle, keine Statistik. Die Bedienung wird nur stichprobenartig im Browser geprüft.
 - **Rechenzeit:** offen, nach der Probesaison schätzen. Vor jedem Lauf fragen.
 
+### 10 Einsortiert
+
+- O-107 (Verdacht Schlupfloch Manager beim Mäzen; mit einem Manager-Verein prüfen, T-16; Matthias 28.12.2026).
+
 ---
 
 ## Schicht 11 – Architektur und Struktur (geplant, ganz am Ende)
@@ -1135,7 +1141,7 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
   - Laufzeit von `check:full` und einer Saison (O-49).
   - **Testsuite aufräumen (A-97, Matthias 25.12.2026):** jeden Test einordnen (behalten, in die Bereichsdatei verschieben, zusammenlegen, umschreiben, löschen); Dateien nach Paket (`p09`, `k18`, `b13`, `t10`, `z5` …) in die 21 Bereiche umordnen; Tests auf abgelösten Code (K-22, Schalter-Abbau) mit einem Abdeckungslauf finden; übersprungene Migrations-Tests löschen.
 - **Korrekturen nur als reiner Umbau** mit gleichem Fingerabdruck (`check:full --umbau`), damit die Kalibrierung gültig bleibt.
-- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49, A-55 (falls nicht in P-24 erledigt), A-97.
+- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49, A-55 (falls nicht in P-24 erledigt), A-97; Reste aus P-10: A-08 (feste Zahlen), A-38, A-41, A-51, A-68 (Aussetzer Torhüter), A-53 (Schalter P12.ON); aus Schicht 8: A-70 (Anzeige-Gewichte nachziehen), O-96 (Schwellen Topform/Formtief), B-34 (Torhüterstärke in der Anzeige).
 
 ---
 
