@@ -66,3 +66,8 @@ Zentrale, Kader, Spieltag, Finanzen, Reihen (mit Tausch und Belastungsstufe voll
 - Woche: nächste Woche vorplanen, Pressefragen, Live oder Sofort, Entscheidung durch den Co-Trainer, übrige Spiele des Tages.
 - Noch ohne Entwurf: Kabine, Nachwuchs, Staff, Liga, Stadion & Gelände, Sponsoren, Vertragsfenster, Sommerpause.
 - Umbauweg (Optionen A/B/C in I-74) und Zeitpunkt.
+
+## Vorgemerkt (Matthias 28.12.2026)
+
+- **Zeitpunkt:** Die UI-Überarbeitung wird erst nach den Testläufen endgültig angegangen.
+- **Einfärben wie bei der Meisterfeier (P-31) mitdenken:** Bilder mit grüner Signalfarbe, `scripts/feier-bilder.py` trennt Bild und Maske, `Scene` legt die Vereinsfarbe nur auf Trikots, Schals und Fahnen (Typ S; Zweig `i63-meisterfeier`, noch nicht auf `main`). Vorschlag Claude: Typ S für große Szenen, ganzes Foto einfärben für Farbblöcke mit Porträts. Zu beachten: Bilder müssen neu erzeugt werden, je Szene rund 80–95 KB Maske zusätzlich, Gelb wirkt in den Schatten leicht oliv.
