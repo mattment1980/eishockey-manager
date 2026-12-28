@@ -229,6 +229,9 @@ Das spricht in Liga 3 klar für den Umbau aus E2, in Liga 1 und 2 nur zum Teil. 
 - **Solution:** (a) ab vier Titeln in zwölf Saisons · (b) gestelltes Standbild mit einem Verein, der jedes Jahr gewinnt · (c) beides.
 - **Recommendation: (c).** Das Standbild prüft das Konzept (15 Mio. €) genau, die Welten zeigen, was wirklich vorkommt. Trade-off: ein zusätzliches Standbild, dafür kein zusätzlicher Lauf.
 
+- **Entschieden (Matthias 28.12.2026), eigene Festlegung:** Dauermeister = in 10 Saisons mindestens 3 × Meister und 3 × im Halbfinale; dazu eine Referenzrechnung mit einem gedachten Verein, der 10 × Meister war. Eingetragen in `abdeckung-schicht6.md` (A31, E6).
+- **Nachgezählt in S5-L8:** 3 Vereine erfüllen das mit drei *weiteren* Halbfinals (Bausumme 2,55 / 3,55 / 4,05 Mio. €), 6 Vereine, wenn Titel als Halbfinale mitzählen. Referenz, überschlägig aus den Formeln (günstigster Bauweg, 65–85 % Siege): 8–16 Mio. € nach 10 Saisons, je nachdem ob der Verein den freien Rückstand von 10 Punkten ausnutzt.
+
 ### Entscheidung 6 – Neue Preisgrenze und KI-Playoffs (E7)
 - **Situation:** Höhere Preise sollen sich bei großem Andrang lohnen (`STEEP` 15 → 4).
 - **Complication:** Alle KI-Vereine nehmen 25 % Playoff-Zuschlag, akzeptiert sind 15 %. Gewinnorientierte Vereine verdienen durch die Änderung in den Playoffs mehr. Das kann die Schere in Liga 1 öffnen (heute 2,58, Ziel 2,5).
