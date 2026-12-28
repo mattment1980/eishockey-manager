@@ -522,14 +522,10 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect([long(0), long(99_999_999)]).toEqual([0, 1]);
   });
 
-  it('Sparstufen je Liga gegen feste Höchstwerte, der Stand ohne K-22 steht nur im Hinweis (Matthias 25.12.2026)', () => {
-    const runs = (ge1: number, ge2: number) => [runsOf(3, { edit: (r) => ({ ...r, months: { n: 100, ge1, ge2 } }) })];
-    const row = (own: LAB.Run[], ref: LAB.Run[] | undefined, from: number) => LAB.stageRows(own, ref).find((r) => String(r[1]).includes(`Sparstufe ${from} `) && r[3] === 'Liga 1')!;
-    expect(row(runs(25, 3), runs(20, 3), 1).slice(4, 8)).toEqual([25, 'höchstens 25', 'grün', 'K33 c, E13; ohne K-22 20 %']);
-    expect(row(runs(28, 3), runs(60, 0), 1)[6]).toBe('rot');
-    expect(row(runs(20, 5), undefined, 2).slice(4, 8)).toEqual([5, 'höchstens 5', 'grün', 'K13; ohne K-22 –']);
-    expect(row(runs(20, 6), undefined, 2)[6]).toBe('rot');
-    expect(LAB.stageRows(runs(1, 1)).map((r) => r[5])).toEqual([25, 35, 40, 5, 10, 10].map((x) => `höchstens ${x}`));
+  it('Sparstufen je Liga: Stufe 2 mit Höchstwert, Stufe 1 nur Information (A-140)', () => {
+    const at = (ge1: number, ge2: number) => LAB.squadMeasures([runsOf(3, { edit: (r) => ({ ...r, months: { n: 100, ge1, ge2 } }) })], 1).v;
+    expect([at(28, 3).ksStage1, at(28, 3).ksStage2]).toEqual([28, 3]);
+    expect([LAB.watched('ksStage1'), LAB.watched('ksStage2'), LAB.targetRange('ksStage2', 2)]).toEqual([false, true, [0, 8]]);
   });
 
   it('Untergrenze: Saisons in Folge je Verein, von Hand gezählt', () => {
@@ -537,7 +533,7 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     const low: Record<string, number[]> = { a: [1, 1, 1, 0, 1], b: [0, 1, 1, 1, 0], c: [0, 0, 0, 0, 0] };
     const run = runsOf(5, { money: (i) => Object.keys(low).map((id) => money(id, { lower: 50, end: low[id][i] ? 49 : 50 })) });
     expect(LAB.lowerSpells([run]).sort()).toEqual([1, 2, 3]);
-    expect(world([run], 'Unter der Kontountergrenze').slice(4, 7)).toEqual([2, 'höchstens 2', 'zu wenige Fälle']);
+    expect(world([run], 'Unter der Kontountergrenze').slice(4, 7)).toEqual([2, 'ohne Ziel (Richtwert höchstens 2)', 'Info']);
   });
 
   it('Rücklage zählt nur bei Vereinen, die eine geplant haben', () => {
@@ -593,14 +589,15 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     // Gemessen wird gegen Saison 3: der Übergang aus der Startwelt (40 → 100) zählt nicht
     const run = (last: number) => runsOf(4, { world: (i) => ({ bands: { '9–10': i === 3 ? last : i === 2 ? 100 : 40 } }) });
     expect(LAB.stockChange(runsOf(3, { world: () => ({ bands: { '9–10': 100 } }) }), 'bands', '9–10')).toBeNaN();
-    expect(world([run(160), run(60), run(80)], 'Spieler der Stärke 9–10').slice(4, 10)).toMatchObject([1, '0.9 bis 1.1', 'gelb', 'K4', null, 1.6]);
-    expect(world([run(105), run(100), run(95), run(80)], 'Spieler der Stärke 9–10')[6]).toBe('grün');
+    expect(world([run(160), run(60), run(80)], 'Spieler der Stärke 9–10').slice(4, 10)).toMatchObject([1, 'ohne Ziel (Richtwert 0.9 bis 1.1)', 'Info', 'K4', null, 1.6]);
+    expect(LAB.judge(1, 0.9, 1.1, 0.05, { worlds: [1.6, 0.6, 0.8] })).toBe('gelb');
+    expect(LAB.judge(0.95, 0.9, 1.1, 0.05, { worlds: [1.05, 1, 0.95, 0.8] })).toBe('grün');
     expect(LAB.judge(50, 0, 100, 1, { n: 19 })).toBe('zu wenige Fälle');
     expect(LAB.judge(50, 0, 100, 1, { n: 20 })).toBe('grün');
     expect(LAB.judge(NaN, 0, 100, 1)).toBe('keine Daten');
     for (const k of LAB.PER_WORLD) expect(LAB.T.some((t) => t.key === k), k).toBe(true);
     const rows = LAB.stufe1([runsOf(3, { extra: (i) => ({ leagues: [1, 2, 3].map((lv) => ({ lv, games: 1, teams: 14, pairs: [], champions: [`c${i % 3}`] })), events: [], priceIndex: {}, faStart: {} }) })]).ziele, head = rows[0];
-    expect(head.slice(8)).toEqual(['faelle', 'schlechteste_welt']);
+    expect(head.slice(8)).toEqual(['faelle', 'schlechteste_welt', 'mechanik']);
     expect(rows.find((r) => r[1] === 'Neuzugänge je Verein und Sommer')![8]).toBe(28);
   });
 

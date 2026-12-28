@@ -7,7 +7,7 @@ import { CONFIG } from '@ehm/core';
 const { PLAN, MORALE } = CONFIG;
 import { LAB } from '@ehm/data';
 import { regularTable, levelOfClub, reviewLicences, seasonReview } from '@ehm/core';
-import { aiSeason } from './fixtures.ts';
+import { aiSeason, startWorld } from './fixtures.ts';
 import { checkOverrides, configHash, fnv, interval, paired, tQuantile, TARGETS } from '@ehm/sim';
 
 describe('Stellschrauben überschreiben (streng)', () => {
@@ -131,12 +131,26 @@ describe('Zielwerte', () => {
     }
   });
 
-  it('Jahresüberschuss ist Zielkennzahl mit 0 bis 2 % (L61); klare Siege und Ein-Tor-Spiele sind erfasst', () => {
-    const r = TARGETS.find((t) => t.key === 'result')!;
-    expect([r.lo, r.hi]).toEqual([0, 2]);
+  it('klare Siege und Ein-Tor-Spiele sind erfasst', () => {
     expect(TARGETS.some((t) => t.key === 'big')).toBe(true);
     expect(TARGETS.some((t) => t.key === 'one')).toBe(true);
-    expect(TARGETS.find((t) => t.key === 'loss')!.hi).toBe(50);
+  });
+
+  it('Messfühler: abgewiesene Fans ab 5 % der Plätze, Alter in Bruchteilen, Unterhalt des Geländes gegen den Gehaltsrahmen (A-140)', () => {
+    const w = startWorld(2026), c = w.clubs.find((x) => x.matchplan)!, at = (share: number) => ({ turnedAway: share * c.arena.capacity }) as (typeof c.stadium.games)[number];
+    expect(LAB.turnedAway([{ ...c, stadium: { ...c.stadium, games: [at(0), at(0.04), at(0.06), at(0.5)] } }])).toEqual([4, 2]);
+    const p = w.players.find((x) => x.contract?.clubId === c.id)!, one = { ...w, date: '2026-09-01', players: [{ ...p, birthDate: '2000-03-01' }] };
+    expect(LAB.meanAge(one, [c])).toBeCloseTo(26.5, 1);
+    expect(LAB.groundsStats([c]).upkeepShare).toBeGreaterThanOrEqual(0);
+  });
+
+  it('jede überwachte Mechanik hat zwei bis vier Größen, jede Größe eine bekannte Mechanik; nur sie bekommen eine Ampel (A-138)', () => {
+    const mechs = LAB.MECHANIKEN.flatMap((b) => b.mechs), of = (m: string) => TARGETS.filter((t) => t.mech === m).length;
+    expect(new Set(mechs).size).toBe(mechs.length);
+    for (const m of mechs) { expect(of(m), m).toBeGreaterThanOrEqual(2); expect(of(m), m).toBeLessThanOrEqual(4); }
+    for (const t of TARGETS) if (t.mech && t.mech !== LAB.REGEL) expect(mechs, t.key).toContain(t.mech);
+    const none = LAB.stufe1([]).ziele.slice(1);
+    for (const r of none) if (!r[10]) expect(['Info', 'keine Daten'], String(r[1])).toContain(r[6]);
   });
 });
 
@@ -193,7 +207,6 @@ describe('Standbilder: Zuschauer der Vorsaison (A-45a)', () => {
 describe('Statistik-Bericht (T-14 D1)', () => {
   it('zählt Hauptrundenspiele, rechnet Kennzahlen und hält die Summenregeln', async () => {
     const { playDay, levelOfClub } = await import('@ehm/core');
-    const { startWorld } = await import('./fixtures.ts');
     let w = startWorld(41);
     const sc = LAB.statCollector([1, 2, 3]);
     for (let d = 0, played = 0; d < 60 && played < 3; d++) {
@@ -284,10 +297,7 @@ describe('T-14 Schicht 4: Messfühler Saison und Liga', () => {
     expect(value([r], 'promoSurvive', 2)).toBeCloseTo(200 / 3, 6);
   });
 
-  it('verschiedene Meister nur mit zehn gezählten Saisons, derselbe Letzte erst ab vier Welten', () => {
-    expect(value([run(10)], 'champs', 1)).toBeNull();
-    expect(value([run(11)], 'champs', 1)).toBe(4);
-    expect(value([run(11)], 'champs', 2)).toBeUndefined();
+  it('derselbe Letzte erst ab vier Welten', () => {
     expect(value([run(2)], 'lgStartLast', 1)).toBeNull();
     expect(value([1, 2, 3, 4].map((s) => run(2, s)), 'lgStartLast', 1)).toBe(100);
   });

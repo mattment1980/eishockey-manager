@@ -36,7 +36,7 @@ describe('Regressionsprüfung', () => {
     clubs: [1, 2, 3].map((lv) => ({ id: `c${lv}`, lv, rank: 1, of: 14, ppg: 1, strength: 12, champion: false, lid: `L${lv}`, place: 1, post: 0, goalOk: true })),
     money: Array.from({ length: 14 }, (_, k) => ({
     id: `c${k}`, lv: 1, useJul: null, useSep: [80 + world * 3 + i, 100], strGap: world * 0.05 - i * 0.04 + plus, lowered: false, planEnd: 100, lower: 0, upper: 900, frameEnd: 1, plan: null, ist: split, src: {},
-    start: 0, end: 100 + world * 20 + i * 7, revenue: 1000 + 10 * k, budget: 100 + k, salaries: 50 + k, off: 0, open: 0,
+    start: 0, end: 100 + world * 20 + i * 7 + Math.floor(plus) * 1000, revenue: 1000 + 10 * k, budget: 100 + k, salaries: 50 + k, off: 0, open: 0,
   })) })) }) as unknown as LAB.Run;
   const folder = (seasons: number, plus = 0) => {
     const dir = mkdtempSync(join(tmpdir(), 'regr-'));
@@ -61,7 +61,7 @@ describe('Regressionsprüfung', () => {
   });
 
   it('eine schlechtere Ampel wird gemeldet, eine bessere nicht als Rückschritt', () => {
-    expect(reported(folder(4, 1))['Kaderstärke im September minus Plan (Ø)']).toBe('Ampel, Wert');
+    expect(reported(folder(4, 1))['Konto der vier Reichsten vom Umsatz (Median), ab Saison 3']).toBe('Ampel, Wert');
     const better = mkdtempSync(join(tmpdir(), 'basen-'));
     writeBase(folder(4, 1), '9', [2026, 2027, 2028, 2029], better);
     expect(regression(folder(4), better)!.md.some((l) => / \| Ampel/.test(l))).toBe(false);
