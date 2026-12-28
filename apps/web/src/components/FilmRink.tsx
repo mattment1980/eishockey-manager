@@ -57,7 +57,7 @@ export function FilmRink({ film, colors, byId, elapsed, title, goal }: Props) {
         })}
         <circle cx={puck[0]} cy={puck[1]} r="1.25" fill="#0b1220" stroke="#fff" strokeWidth="0.4" />
         {label >= 0 && <text x={mix(A.p[label * 4], B.p[label * 4])} y={Math.max(4, mix(A.p[label * 4 + 1], B.p[label * 4 + 1]) - 6.5)} className="lr-name" textAnchor="middle">{byId.get(film.players[label].id)?.lastName ?? ''}</text>}
-        {scored && goal ? <GoalShow side={film.side} color={colors[film.side]} scorer={goal.scorer} score={goal.score} /> : (
+        {scored && goal ? <GoalShow side={film.side} color={colors[film.side]} scorer={goal.scorer} score={goal.score} /> : !scored && (
           <g className="lr-goal">
             <polygon points="46,-12 154,-12 150,-1 42,-1" fill={colors[film.side]} />
             <text x="100" y="-4.2" textAnchor="middle" className="lr-banner" style={{ fill: inkOn(colors[film.side]) }}>{title}</text>
