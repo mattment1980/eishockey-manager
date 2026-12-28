@@ -1,0 +1,126 @@
+geprüft 3857 auffällig 424
+ohne Zeitangaben, Saisonende 124
+4.58 Verein L1 shortCamps# Ø3.634→12.18 min1.333→2.083 Med3.75→11.75 q35.25→17.42 max6→22
+4.5 Verein L2 venue.licenceUntil Ø2026→2030 min2026→2026 Med2026→2030 q32026→2033 max2028→2036
+4.0 Verein L3 venue.licenceUntil Ø2026→2029 min2026→2026 Med2026→2026 q32026→2033 max2028→2036
+4.0 Verein L1 venue.licenceUntil Ø2026→2028 min2026→2026 Med2026→2026 q32026→2028 max2028→2036
+3.26 Verein L2 shortCamps# Ø3.517→9.601 min1.167→1.917 Med3.667→9.75 q34.583→13.75 max5.833→18.83
+3.0 Verein L1 venue.blocks[].loges Ø0.00665→0.1017 min0→0 Med0→0 q30→0 max1→4
+2.49 Verein L3 events.coaching.changes# Ø0.4455→1.952 min0→0 Med0→0.5833 q30.5→3.167 max2.917→10.17
+2.25 Verein L2 events.rules# Ø0.05357→0.25 min0→0 Med0→0 q30→0.5833 max0.3333→1.083
+2.24 Verein L2 finances.carry Ø7143→33330 min0→0 Med0→0 q30→19170 max76670→248300
+2.24 Verein L2 events.coaching.changes# Ø0.4167→2.417 min0→0 Med0.08333→1.667 q30.4167→3.5 max2.833→9.167
+2.19 Ausland player.injuries# Ø0.9094→3.369 min0→0 Med0.6667→2.083 q31.417→5.083 max5.167→16.5
+2.14 Verein L3 shortCamps# Ø2.724→5.825 min1→1 Med2.583→4.75 q33.833→6.833 max5.833→16.17
+1.95 Verein L1 events.coaching.changes# Ø0.3036→0.9226 min0→0 Med0→0.25 q30.3333→1.083 max1.833→5.417
+1.74 Verein L2 venue.loans# Ø1.345→4.542 min0→0.25 Med0.8333→4.833 q32.333→6.417 max4.583→10.92
+1.69 Verein L2 events.done# Ø162→200 min132→200 Med163.2→200 q3173.6→200 max188.3→200
+1.54 Verein L1 venue.loans# Ø1.375→4.202 min0→0.5833 Med1→3.5 q32→6.25 max4.583→10.42
+1.4 Verein L1 events.done# Ø164.2→200 min130.5→200 Med166.8→200 q3176.7→200 max194.2→200
+1.4 Spieler frei injuries# Ø1.36→3.739 min0→0 Med0.6667→1.25 q32.167→6.583 max6.5→15.58
+1.37 Verein L2 academy.loans# Ø0.375→1.244 min0→0 Med0.1667→1 q30.75→2.083 max1.583→3.167
+1.27 Verein L1 sponsors.deals[].bonuses[].threshold Ø0.8646→0.9457 min0.7908→0.8475 Med0.8675→0.9658 q30.9067→0.97 max0.9508→0.97
+1.1 Verein L2 sponsors.deals[].bonuses[].threshold Ø0.8266→0.92 min0.7258→0.77 Med0.8325→0.9567 q30.8633→0.97 max0.9375→0.97
+1.08 Spieler L2 injuries# Ø2.681→7.233 min0→0 Med2.083→6.583 q34→11.17 max10.5→20
+1.08 Verein L1 academy.loans# Ø0.369→1.196 min0→0 Med0→1.333 q30.5→2 max1.917→3.083
+1.07 Verein L2 backer.mood Ø59.09→52.9 min42.53→17.04 Med60→60 q360→60 max66.25→70.25
+1.05 Spieler L1 injuries# Ø2.414→6.255 min0→0 Med2→5.167 q33.667→9.417 max9.75→20
+1.03 Verein L3 backer.mood Ø57.93→48.19 min33.46→0 Med60→60 q360→60 max66→68.58
+0.97 Verein L1 venue.operatorRent Ø126300→264400 min0→0 Med0→0 q3276600→548900 max563400→1.108e+06
+0.94 Verein L2 stadium.planWant.seated Ø1.035→1.126 min0.9306→0.9404 Med1.032→1.13 q31.088→1.196 max1.173→1.328
+0.89 Verein L1 venue.facilities.gym Ø2.024→2.53 min1.167→1.75 Med2→3 q32→3 max2.583→3
+0.87 Verein L3 sponsors.deals[].bonuses[].threshold Ø0.7752→0.8708 min0.6317→0.6717 Med0.78→0.9042 q30.8025→0.9592 max0.9067→0.97
+0.82 Welt market.offers[].terms.bonus.final Ø69230→98760 min14500→17330 Med52250→65330 q374080→97080 max384000→686800
+0.8 Spieler L3 injuries# Ø2.728→6.34 min0→0 Med2.583→5.167 q34→9.5 max11.25→20
+0.78 Ausland player.condition.freshness Ø99.99→100 min99.85→99.97 Med100→100 q3100→100 max100→100
+0.78 Verein L2 stadium.demandSum.seated Ø27.34→29.56 min24.38→24.36 Med27.36→29.79 q328.58→31.57 max31.54→35.11
+0.77 Verein L1 venue.facilities.medical Ø2.143→2.577 min1.5→1.833 Med2→3 q32.25→3 max2.917→3
+0.74 Verein L3 venue.loans# Ø0.5224→1.112 min0→0 Med0→0.25 q30.75→1.917 max2.917→5.083
+0.73 Verein L1 stadium.planWant.standing Ø1.201→1.277 min1.071→1.111 Med1.211→1.285 q31.251→1.356 max1.332→1.455
+0.73 Verein L2 venue.comfort Ø1.137→1.429 min1→1 Med1→1.333 q31.083→2 max2→2
+0.71 Verein L1 stadium.planWant.seated Ø1.129→1.217 min0.9793→1.025 Med1.143→1.237 q31.19→1.3 max1.29→1.389
+0.7 Staff headCoach frei psyche.malleability Ø19.75→11.08 min10→10 Med10→10 q323.25→10 max65.08→26.25
+0.7 Verein L2 familiarity.forecheckIntensity:aggressive Ø90.08→93.31 min85.34→89.57 Med90.12→93.06 q391.84→95.38 max96.81→98.38
+0.69 Verein L3 familiarity.breakout:carry Ø95.24→95.13 min91.45→87.07 Med95.42→96.01 q396.41→96.92 max97.83→98.09
+0.67 Verein L3 stadium.planWant.seated Ø1.007→1.042 min0.9072→0.9078 Med1.004→1.017 q31.045→1.094 max1.134→1.287
+0.64 Verein L1 venue.facilities.homeLocker Ø2.22→2.607 min1.5→1.833 Med2→3 q32.417→3 max3→3
+0.62 Verein L3 venue.loans[].perYear Ø9693→9730 min4642→4642 Med7736→7195 q39283→9128 max29430→44910
+0.6 Verein L1 stadium.prices.seated Ø26.43→28.66 min20.92→22.42 Med26.54→29.38 q328.67→30.75 max30.29→32.29
+0.57 Verein L2 stadium.planWant.standing Ø1.146→1.206 min1.015→1.058 Med1.158→1.212 q31.202→1.27 max1.278→1.368
+0.57 Verein L1 stadium.planWant.business Ø1.207→1.285 min1.047→1.086 Med1.212→1.301 q31.265→1.38 max1.388→1.494
+0.56 Verein L3 academy.reputation Ø5.989→6.966 min4.457→4.761 Med5.865→6.989 q36.539→7.718 max8.784→9.911
+0.56 Verein L1 stadium.prices.standing Ø17.17→18.54 min13.62→15.04 Med17.54→18.92 q318.75→19.54 max19.71→21.08
+0.56 Verein L3 youthWork.imports Ø36.41→28.1 min10.92→2 Med36.92→29.83 q348→40 max48→48
+0.55 Staff psychologist psyche.malleability Ø26.54→14.89 min10→10 Med18.83→10.5 q336.5→14.42 max62.75→45.17
+0.55 Verein L3 events.done# Ø148.9→181.7 min45.08→46.08 Med158.1→200 q3171.8→200 max193.8→200
+0.54 Spieler L3 contract.waiver.amount Ø3681→4856 min1292→958.3 Med2833→3833 q34208→6417 max12670→18790
+0.54 Verein L2 stadium.prices.standing Ø15.72→16.96 min12.88→13.33 Med16→17.58 q317.21→18.42 max18.62→20.33
+0.54 Verein L3 stadium.demandSum.seated Ø24.44→25.26 min19.96→19.86 Med24.69→25.05 q326.26→27.23 max28.99→33.82
+0.53 Verein L2 fanBase Ø54.32→63.31 min34.35→42.24 Med54.52→65.53 q363→71.14 max77.07→80.92
+0.52 Spieler L1 contract.clauses.relegationCut Ø0.1314→0.1941 min0→0 Med0.1083→0.2 q30.2333→0.3 max0.3→0.3
+0.52 Verein L2 stadium.planWant.business Ø1.11→1.17 min0.9715→0.9917 Med1.113→1.175 q31.182→1.244 max1.26→1.354
+0.52 Staff equipmentManager frei psyche.malleability Ø20.72→12.67 min10.25→10 Med16→10 q323.92→10.42 max49→42.08
+0.52 Verein L2 business.incidents# Ø1.345→2.208 min0→0.9167 Med1.167→1.833 q31.833→2.917 max4.167→5.083
+0.51 Verein L1 plan.money.otherCosts Ø4.261e+06→4.916e+06 min2.856e+06→2.709e+06 Med4.048e+06→5.016e+06 q35.226e+06→6.302e+06 max6.039e+06→7.678e+06
+0.51 Verein L3 lead.asked# Ø0.2544→0.5428 min0→0 Med0→0.4167 q30.3333→0.8333 max1.417→1.917
+0.5 Verein L2 stadium.demandSum.standing Ø30.13→31.49 min26.54→27.42 Med30.4→31.74 q331.71→33.28 max33.32→36.37
+0.5 Verein L1 academy.tiers.* Ø1.283→1.402 min1→1 Med1→1 q31.5→1.833 max2.333→3
+0.5 Spieler frei number Ø29.49→45.56 min4→4.083 Med22.17→51.5 q339.25→67.5 max84.58→86.67
+0.49 Verein L1 stadium.planCatering Ø1.121→1.144 min1.007→0.9966 Med1.136→1.099 q31.194→1.273 max1.284→1.419
+0.49 Verein L2 plan.money.otherCosts Ø1.735e+06→1.968e+06 min1.209e+06→1.303e+06 Med1.691e+06→1.878e+06 q32.045e+06→2.328e+06 max2.409e+06→2.969e+06
+0.47 Verein L2 stadium.planDemand Ø1.752e+06→2.053e+06 min1.019e+06→1.245e+06 Med1.795e+06→2.103e+06 q32.081e+06→2.317e+06 max2.6e+06→3.025e+06
+0.47 Verein L2 familiarity.entry:dump Ø93.37→95.75 min85.69→90.83 Med94.97→96.99 q397.39→97.9 max98.5→98.68
+0.46 Verein L1 familiarity.tempo:slow Ø91.24→93.34 min86.48→89.48 Med91.04→93.23 q393.52→95.22 max97.82→98.13
+0.45 Staff manager frei ratings.development Ø31.18→30.7 min16.67→3.25 Med32.42→30.83 q335.92→37.25 max46.17→55.67
+0.45 Verein L3 lead.approved Ø2596→6112 min0→0 Med0→0 q3333.3→4375 max35170→50950
+0.45 Verein L2 familiarity.tempo:slow Ø90.88→93.21 min85.38→89.35 Med90.45→93.06 q393.33→95.38 max98.41→97.71
+0.45 Verein L1 stadium.planFans Ø1.118→1.154 min0.9906→1.009 Med1.132→1.149 q31.166→1.249 max1.23→1.337
+0.44 Staff equipmentManager frei psyche.professionalism Ø110.9→114.5 min67.42→49.5 Med116.4→116.8 q3123.1→130.5 max144.6→178.2
+0.43 Verein L1 stadium.prices.business Ø65.74→69.99 min51.79→56.58 Med65.92→71.83 q371.58→75.42 max76.29→80.42
+0.43 Verein L2 academy.center Ø0.8155→1.19 min0→0 Med1→1 q31.167→2 max2.167→3
+0.43 Verein L2 stadium.prices.seated Ø24.1→25.72 min19.5→19.75 Med24.92→26.08 q326.25→28.12 max28.96→31.62
+0.43 Verein L1 stadium.demandSum.seated Ø29.97→31.52 min25.49→26.4 Med30.36→32.03 q331.78→33.71 max34.63→36.38
+0.43 Verein L3 lead.oneOff Ø32150→18600 min0→0 Med2838→251.1 q339010→22360 max239200→137500
+0.42 Verein L1 familiarity.forecheckIntensity:aggressive Ø91.16→93.18 min86.08→89.01 Med91.14→92.77 q393.57→94.91 max98.02→98.2
+0.41 Verein L1 finances.ticketPrice Ø23.76→25.63 min17.7→19.24 Med23.87→25.35 q327.27→29.16 max29.14→30.69
+0.41 Staff sponsorManager frei ratings.discipline Ø31.18→30.06 min16.17→4.5 Med31.75→30.75 q335.92→37.33 max44.92→49.25
+0.4 Staff manager frei ratings.scouting Ø29.87→30.07 min18.5→8.5 Med29.33→30.42 q334.25→37.08 max43.25→49.75
+0.4 Verein L3 arena.seats.seated Ø1125→1094 min752.5→737.9 Med1130→983.5 q31276→1221 max1733→2128
+0.4 Spieler L1 contract.perks.housing Ø0.4325→0.3736 min0→0 Med0→0 q31→1 max1.667→1
+0.4 Spieler L3 contract.perks.car Ø0.5181→0.4724 min0→0 Med0.5833→0.08333 q31→1 max1.667→1
+0.4 Spieler L2 contract.perks.flights Ø0.2098→0.1896 min0→0 Med0→0 q30→0 max1.667→1
+0.4 Spieler L1 contract.perks.flights Ø0.4313→0.3736 min0→0 Med0→0 q31→1 max1.667→1
+0.4 Spieler L2 contract.perks.housing Ø0.2098→0.1896 min0→0 Med0→0 q30→0 max1.667→1
+0.4 Spieler L1 contract.perks.car Ø0.664→0.5653 min0→0 Med1→1 q31→1 max1.667→1
+0.4 Spieler L3 contract.perks.housing Ø0.1381→0.09519 min0→0 Med0→0 q30→0 max1.667→1
+0.4 Spieler L2 contract.perks.car Ø0.5297→0.4638 min0→0 Med0.5833→0.1667 q31→1 max1.667→1
+0.4 Spieler L3 contract.perks.flights Ø0.1383→0.09519 min0→0 Med0→0 q30→0 max1.667→1
+0.4 Staff equipmentManager frei ratings.scouting Ø29.47→29.36 min12.5→6.75 Med31.25→29.75 q336.08→36.33 max42.67→54.67
+0.39 Verein L1 stadium.demandSum.standing Ø31.74→32.96 min27.77→28.7 Med32.12→33.24 q333.28→35.05 max35.61→37.39
+0.39 Staff equipmentManager frei psyche.composure Ø110.6→112.4 min75.42→47 Med112.8→113.6 q3119.2→127.2 max149→169.4
+0.38 Verein L2 plan.money.expected Ø2.35e+06→2.711e+06 min1.297e+06→1.468e+06 Med2.458e+06→2.777e+06 q32.888e+06→3.187e+06 max3.665e+06→4.269e+06
+0.38 Verein L2 stadium.prices.business Ø60.14→63.78 min47.79→47 Med62→65.75 q365.75→70.75 max71.79→78.5
+0.38 Verein L1 sponsors.deals[].bonuses[].amount Ø126000→144300 min10920→10000 Med100400→115300 q3145300→173000 max649200→890700
+0.38 Verein L3 plan.money.carry Ø21660→35420 min0→0 Med0→3008 q327950→50800 max153900→211800
+0.38 Staff equipmentManager frei psyche.sociability Ø94.2→96.96 min64.25→39.5 Med98.17→97.33 q3103.2→108.8 max130.2→152.9
+0.36 Verein L3 events.playoffBonus.factor Ø0.6419→0.4524 min0→0 Med0.6475→0.4993 q31.042→0.732 max1.301→1.266
+0.36 Staff equipmentManager frei psyche.ambition Ø97.59→99.93 min64.83→40.5 Med99.67→99.83 q3110.9→115.4 max132.4→155.7
+0.35 Verein L2 arena.seats.standing Ø2404→2493 min1681→1516 Med2163→2429 q32982→2910 max3696→4412
+0.35 Verein L2 finances.budget Ø4.498e+06→4.999e+06 min2.858e+06→2.839e+06 Med4.66e+06→5.24e+06 q35.368e+06→5.886e+06 max6.387e+06→7.242e+06
+0.35 Verein L2 familiarity.* Ø92.1→93.94 min85.34→89.22 Med91.5→93.53 q396.51→97.17 max98.54→98.79
+0.35 Verein L2 plan.players Ø1.7e+06→1.942e+06 min914500→858000 Med1.801e+06→2.071e+06 q32.158e+06→2.402e+06 max2.667e+06→2.971e+06
+0.34 Verein L2 familiarity.physicality:normal Ø97.16→97.66 min95.04→96.19 Med97.31→97.85 q398.15→98.47 max98.65→98.8
+0.34 Verein L2 stadium.demandSum.business Ø29.42→30.53 min25.56→25.71 Med29.63→31.01 q331.2→32.68 max33.68→35.84
+0.33 Verein L2 familiarity.tempo:high Ø91.98→93.66 min85.83→89.33 Med91.66→93.77 q396→95.79 max98.35→98.41
+0.33 Verein L2 finances.ticketPrice Ø21.12→22.62 min16.72→17.3 Med21.1→22.78 q323.28→24.41 max27.97→29.15
+0.33 Verein L2 youthWork.degree Ø4.158→5.463 min0.02891→1.013 Med4.076→4.902 q35.832→7.812 max9.878→11.4
+0.33 Verein L3 stadium.planUplift Ø1.027→0.9957 min0.9158→0.9096 Med1.024→0.9934 q31.069→1.029 max1.155→1.126
+0.33 Verein L2 familiarity.pp:umbrella Ø97.68→98.06 min95.83→96.68 Med97.93→98.26 q398.42→98.53 max98.69→98.83
+0.33 Verein L2 familiarity.pk:box Ø97.68→98.06 min95.83→96.68 Med97.93→98.26 q398.42→98.53 max98.69→98.83
+0.33 Verein L2 finances.incomePlan Ø4.56e+06→5.055e+06 min2.853e+06→2.842e+06 Med4.665e+06→5.286e+06 q35.511e+06→6.014e+06 max6.617e+06→7.309e+06
+0.32 Verein L1 familiarity.entry:dump Ø94.02→95.57 min86.65→90 Med95.52→96.81 q397.26→97.83 max98.58→98.61
+0.32 Verein L2 stadium.planFansDemand Ø83010→90720 min58730→65690 Med83750→91290 q396880→101300 max118900→123000
+0.32 Spieler L2 contract.clauses.relegationCut Ø0.1119→0.1504 min0→0 Med0.075→0.175 q30.2167→0.2417 max0.3→0.3
+0.32 Staff headCoach frei ratings.scouting Ø51.78→65.69 min14.75→13.58 Med40.67→62.25 q368.83→93 max125.1→139
+0.31 Verein L3 lead.guide.hedge Ø1.372→1.619 min0→0 Med1.833→2 q32→2 max2→2
+0.3 Verein L1 venue.comfort Ø2.173→2.405 min1→1.417 Med2→2.5 q32.5→3 max2.917→3
