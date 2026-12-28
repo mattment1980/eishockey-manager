@@ -33,7 +33,7 @@ interface Props {
 }
 
 /** Schriftfarbe auf einer Vereinsfarbe */
-function inkOn(hex: string): string {
+export function inkOn(hex: string): string {
   const n = parseInt(hex.slice(1), 16);
   const l = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
   return l > 0.6 ? '#0b1220' : '#fff';
@@ -271,7 +271,7 @@ export function LiveRink({ result, now, sides, colors, byId, run, caption }: Pro
 }
 
 /** Tor-Show: Torlampe, Netz und Halle blinken, Ringe vom Tor aus, großes „TOOOR!“ mit Schütze und Spielstand */
-function GoalShow({ side, color, scorer, score }: { side: Side; color: string; scorer: string; score: string }) {
+export function GoalShow({ side, color, scorer, score }: { side: Side; color: string; scorer: string; score: string }) {
   const gx = GOAL_X[side];
   const lampX = side === 0 ? 196.5 : 3.5;
   const ink = inkOn(color);

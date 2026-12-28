@@ -1,0 +1,16 @@
+.fl { max-width: 1500px; margin: 0 auto; padding: 20px 16px 48px; }
+.fl h1 { font-family: var(--cond); font-weight: 800; font-size: 2.2rem; line-height: 1.05; margin: 0 0 4px; }
+.fl > p { margin: 0 0 16px; color: var(--muted); font-size: 1rem; }
+.fl button { font: 700 1.05rem var(--cond); color: var(--text); background: var(--panel-2); border: 1px solid var(--line); min-height: 44px; padding: 6px 16px; cursor: pointer; }
+.fl button:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.fl button[aria-pressed='true'] { border-color: var(--ice); box-shadow: inset 0 -3px 0 var(--ice); }
+.fl button.fl-main { background: var(--ice); color: var(--ice-ink); border-color: var(--ice); }
+.fl-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.fl-tabs button { text-align: left; display: flex; flex-direction: column; }
+.fl-tabs span { font: 400 0.87rem Inter, sans-serif; color: var(--muted); }
+.fl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.fl-bar span { color: var(--muted); margin-left: 4px; }
+.fl-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 16px; }
+.fl-pair h2 { font-family: var(--cond); font-size: 1.4rem; margin: 0 0 6px; }
+.fl-pair small { font: 400 0.9rem Inter, sans-serif; color: var(--muted); margin-left: 6px; }
+.fl .live-rink .rink { max-height: none; }
