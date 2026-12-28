@@ -1,6 +1,6 @@
 # T-14 Messgrößen – Mechaniken und Größen zum Überwachen (A-138)
 
-Stand 28.12.2026: alle sechs Blöcke mit Matthias entschieden, 77 Größen mit Ampel, dazu 2 für Taktik im Labor. Zielwerte folgen in A-140, die Umsetzung in `data/lab/analyse.ts` danach.
+Stand 28.12.2026: alle sechs Blöcke mit Matthias entschieden, 77 Größen mit Ampel, dazu 2 für Taktik im Labor. Die Zielwerte (A-140) sind ebenfalls entschieden, siehe unten; Umsetzung in `data/lab/analyse.ts` steht aus.
 
 ## Regeln
 
@@ -100,13 +100,6 @@ In andere Blöcke: Sponsoren, Mäzen, Sparstufen, Anträge, Kontountergrenze →
 
 **Top 4 gegen Bottom 4:** an den Einnahmen (ohne Zuschüsse) gemessen, nicht am Etat, weil sie die strukturelle Stärke eines Vereins zeigen und die Zeile dafür schon besteht. Liga 1 zuletzt 2,58, Ziel höchstens 2,3 (gelb in allen Läufen S5-L1 bis L8).
 
-## Offen für A-140 (Ziele)
-
-- Neue Ziele nötig: Platzhalter-Spiele, Trainerwechsel, höchstes Trainergehalt, Eigengewächse, Pflichtplätze, abgewiesene Fans, Bauausgaben, Unterhalt, Ø Alter, Einnahmen Top 4 gegen Bottom 4 in Liga 2 und 3.
-- Dauerhaft gelb oder rot, Ziel oder Spiel ändern: Vereine mit Verlust, Einnahmen Top 4 gegen Bottom 4 Liga 1, Auslastung Liga 2 und 3, Scorer Liga 1.
-- Zu grob für 4 Welten: Überzahl-Gelegenheiten, Euphorie ab 60 Wochen je Liga, Schlusslicht, Hauptrunden-Erster wird Meister, Aufsteiger hält die Klasse.
-- Extremwerte mit eigenem Ziel vorschlagen (z. B. längste Krise, höchstes Trainergehalt).
-
 # Ziele (A-140, Matthias 28.12.2026)
 
 Grundlage je Größe: echte DEL-/DEL2-Werte (`t14-daten/statistik-del.md`, `saison-del.md`, Abgleich 2.247 Spiele) und die Läufe S4-L2 bis S5-L8. Liga 3 ohne eigene Oberliga-Daten: Ziel wie Liga 2. „Extrem“ = zusätzliches Ziel für einen Extremwert.
@@ -153,7 +146,7 @@ Grundlage je Größe: echte DEL-/DEL2-Werte (`t14-daten/statistik-del.md`, `sais
 | Verletzungen je Team und Saison | 18–30 | 12–30 | 20,1 / 24,3 / 24,7 |
 | Spieltage mit 4+ Verletzten | höchstens 13 % | 12 / 12 / 13 | 4,1 / 9,9 / 11,8 |
 
-Verletzungen echt: VBG-Sportreport 2025, Eishockey (zwei höchste Ligen), Median je Team 40 (2021/22, Spanne 23–98) und 43 (2022/23, 18–86). Offen zu prüfen: ob unsere Zählung wie angenommen nur Verletzungen mit Ausfall enthält.
+Verletzungen echt: VBG-Sportreport 2025, Eishockey (zwei höchste Ligen), Median je Team 40 (2021/22, Spanne 23–98) und 43 (2022/23, 18–86). Dort zählen alle gemeldeten Verletzungen; wir zählen neue Einträge `player.injury`, also Verletzungen mit Ausfall (`lab/run.ts`).
 
 ## Ziele Block 3 – Saison
 
@@ -188,3 +181,48 @@ Verletzungen echt: VBG-Sportreport 2025, Eishockey (zwei höchste Ligen), Median
 | **Extrem:** höchstes Trainergehalt | höchstens 600 T€ | ohne | 351 |
 | Eigengewächse unter den 18 Feldspielern | 1–3 | ohne | 1,5 / 2,0 / 1,2 |
 | U23-Pflichtplätze leer oder mit Platzhalter (L1, L2) | höchstens 2 % | ohne | 0,05 / 0,65 |
+| Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren | höchstens 0,5 je Liga und Saison | 1 | 0,05 / 0,14 / 0,36 |
+
+## Ziele Block 5 – Geld
+
+| Größe | Ziel | bisher | S5-L8 (L1/L2/L3) |
+|---|---|---|---|
+| Spielerbudget genutzt am 1. September | 92–100 % | 90–100 | 95,1 / 95,8 / 95,1 |
+| Konto der vier Reichsten vom Umsatz | 5–20 % | gleich | 19,6 / 13,1 / 9,5 |
+| Dessen Änderung über den **ganzen Lauf** (Mittel Saison 2–4 gegen letzte drei) | langfristig ±0, grün bis ±10 Punkte | höchstens 0 über fünf Saisons | −3,8 / −2,8 / −9,8 ¹ |
+| Vereine mit Verlust in der Saison | 40–57 % | höchstens 50 | 54,6 / 54,2 / 55,3 |
+| Vereinsmonate in Sparstufe 2+ | höchstens 5 / 8 / 10 % | 5 / 10 / 10 | 2,0 / 5,5 / 8,0 |
+| Vereine im Minus am Saisonende | höchstens 15 % | 20 | 12,2 / 17,4 / 17,1 |
+| Absteiger in Sparstufe 2+ im ersten Jahr | höchstens 25 % | 20 | – / 13,6 / 38,6 |
+| Etat reichster zu ärmstem Verein | höchstens 3,5 | gleich | 3,28 / 2,48 / 2,37 |
+| Spielergehälter reichster zu ärmstem Verein | höchstens 4 | gleich | 4,09 / 3,12 / 3,78 |
+| Einnahmen Top 4 gegen Bottom 4 (Liga 3 je Staffel) | höchstens 2,5 | 2,3 (nur L1) | 2,58 / 2,02 ¹ / 2,01 ¹ |
+| Spreizung der Etats über den Lauf | ±10 % | höchstens +10 | +4,9 / −9,1 / −0,1 |
+| Auslastung der Heimspiele | 86–95 / 78–90 / 70–83 % | 86–94 / 74–82 / 68–76 | 91,9 / 86,6 / 80,0 |
+| Heimspiele mit abgewiesenen Fans (ab 5 % der Plätze) | höchstens 40 / 33 / 20 % | neu | 34 / 27 / 12 ¹ |
+| Sponsorenboni geplant ÷ gebucht | 0,9–1,1 | gleich | 0,98 / 0,97 / 0,97 |
+| Mäzen steigt aus (je Welt, 10 Saisons) | 0,2–1,5 | höchstens 1 | 0,63 |
+| Bauausgaben vom Umsatz (Buchungen `build` + `grounds`, mit Kreditraten und Unterhalt) | 1–4 / 0,5–3 / 0,2–2 % | neu | 1,7 / 0,9 / 0,4 ¹ |
+| Höchster Unterhalt des Geländes vom Gehaltsrahmen des Vereins | höchstens 15 % (Konzept K-19: 10) | neu | noch nicht einzeln gemessen; Bau + Unterhalt höchstens 20 % ¹ |
+
+## Ziele Block 6 – Langzeit
+
+| Größe | Ziel | bisher | S5-L8 |
+|---|---|---|---|
+| Stärke-Drift je Liga | ±0,3 | ±0,5 | −0,10 / +0,02 / −0,01 |
+| Stärke-Drift der Welt | ±0,3 | ±0,2 | +0,24 |
+| Spieler der Stärke 11–12 (letzte Saison ÷ Saison 3) | 0,85–1,15 | 0,9–1,1 | 0,83 |
+| Spieler ab Stärke 13 | 0,85–1,15 | 0,9–1,1 | 1,19 |
+| Ø Alter der Vertragsspieler | 26,5–28,5 | 25,5–28,5 (`check:full`) | 27,6 / 27,3 / 27,5 ¹ |
+| Verschiedene Meister in 10 Saisons | 3–6 (L1), 5–9 (L2) | L2 mindestens 5 | 5,1 / 7,4 / – |
+| Dynastien zugleich je Liga | höchstens 0,7 | 1 | 0,39 / 0,07 / 0,05 |
+
+¹ Aus den Rohdaten von S5-L8 auf dem Laptop gerechnet (28.12.2026, kein neuer Lauf); beim Einbau in `analyse.ts` gegenrechnen.
+
+## Stand mit den neuen Zielen (S5-L8, von Hand abgeglichen)
+
+Außerhalb: nach einer Krise (58 %) · Moral-Hochphase L3 · Schlusslicht L1 · Playoff-Außenseiter L3 · abgehängter Verein L1 · zwei Bieter L1 · im Minus L2 und L3 · Absteiger L3 · Spielergehälter L1 · Einnahmen Top 4 gegen Bottom 4 L1 · Spieler 11–12 · Spieler ab 13.
+
+**Nicht geprüft:** Taktiken ohne Konter (nur Regel festgelegt, Kreuztabelle nicht neu ausgewertet); Unterhalt des Geländes einzeln; Schwankung der neuen Größen zwischen den Welten. Kein echter Wert vorhanden für Zustand, Markt und die meisten Geldgrößen: dort Designvorgabe und Messwerte.
+
+**Zusätzliche Quellen (28.12.2026):** VBG-Sportreport 2025 (Verletzungen); sport1.de, September 2025 (Auslastung DEL über 90 %); hessenschau.de, sport1.de (Trainerwechsel DEL 2025/26: Frankfurt, Dresden, Köln); eishockeynews.de (Amtsantritte Sommer 2025: Iserlohn, München).
