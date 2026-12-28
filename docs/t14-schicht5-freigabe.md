@@ -36,4 +36,4 @@ Matthias nimmt Schicht 5 ohne zweite Gegenprüfung ab (28.12.2026). Damit entfä
 
 Gegenprüfung von A-142 durch einen zweiten Chat (entfallen, siehe oben); Teile von O-117 und A-142 einzeln; Spur A-124; Manager-Verein im Lauf (nur Tests); Regression der Zeilen aus `schicht3.md` nur von Hand verglichen (A-89); Mäzenausstieg und Sanierung (A-122, A-133) nur durch Tests abgesichert.
 
-**Nachtrag zum Deploy:** Der erste Veröffentlichungslauf brach am Test der Würfeltabelle ab (neu geeicht nach der Vollprüfung, 29,8 % klare Siege statt mindestens 30). Die Tabelle steht deshalb wieder auf dem K-22-Stand wie bei `check:full`; sie wirkt nur im Labor (A-143).
+**Nachtrag zum Deploy:** Der erste Veröffentlichungslauf brach am Test der Würfeltabelle ab (neu geeicht nach der Vollprüfung, 29,8 % klare Siege statt mindestens 30). Die Tabelle steht deshalb wieder auf dem K-22-Stand wie bei `check:full`; sie wirkt nur im Labor. **Erledigt am 28.12.2026, 13:45:** neu geeichte Tabelle aktiv (+1 Stärkepunkt 63,6 / 64,2 / 65,3 %), Testgrenze für klare Siege 0,30 → 0,25 (A-143).

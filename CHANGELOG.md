@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 28.12.2026 **Würfeltabelle des Labors neu geeicht** (A-143, nur Labor): Stand nach A-137, +1 Stärkepunkt 63,6 / 64,2 / 65,3 %; Untergrenze klarer Siege im Test 0,30 → 0,25
 - 27.12.2026 **T-14 Schicht 5 online** (Deploy Matthias 28.12.2026, Rücksprung `release/v1.59`; gemessen in S5-L8, `docs/t14-schicht5-freigabe.md`):
   - **Staff** (O-93): Steigt ein Verein in die Regionalliga ab, geht sein Staff mit. Zu teure Kernrollen besetzt die KI zuerst vom Markt, erst danach mit einem neuen Trainer (`ensureStaff`)
   - **Spitzentrainer sagen ab** (O-91): Freie Cheftrainer mit mehr als `COACH_CHANGE.REFUSE_ABOVE` (4) Punkten über dem Schnitt der Liga unterschreiben nicht, bei KI und Manager; der Knopf nennt den Grund

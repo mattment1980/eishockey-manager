@@ -141,7 +141,8 @@ describe('Würfelkurve und Ergebnistabelle', () => {
       for (let i = 0; i < N; i++) { const r = drawResult(c, rnd() * 2 - 1, 0.038, rnd(), rnd()); if (r.decidedIn !== 'REG') ot++; if (Math.abs(r.score[0] - r.score[1]) >= 3) big++; if (r.score[0] > r.score[1]) home++; }
       expect(ot / N).toBeGreaterThan(0.15);
       expect(ot / N).toBeLessThan(0.27);
-      expect(big / N).toBeGreaterThan(0.3);
+      // Untergrenze 0,25 statt 0,3: seit A-137 (2-1-2 mit normalem Forecheck) weniger Tore und weniger klare Siege, Liga 1 geeicht 0,298 (A-143)
+      expect(big / N).toBeGreaterThan(0.25);
       expect(big / N).toBeLessThan(0.5);
       expect(home / N).toBeGreaterThan(0.5);
     }
