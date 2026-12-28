@@ -5,14 +5,14 @@ import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { lockerMarket } from '../base/index.ts';
 import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
-import { compOfLeague, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
+import { clubsKey, compOfLeague, movesKey, nextLeagueOf, nextSeasonContract, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
 import { aboveLeagueCap } from '../training/index.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from '../base/index.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET, PREFS, PERK_VALUE, OUTLOOK } from '../config/market.ts';
 import { FINE } from '../config/lead.ts';
-import { abroadPrice, askingOf, familyOf, priceAt } from './segments.ts';
+import { abroadPrice, askingOf, familyOf, priceAt, priceQ } from './segments.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { calmOf, hasTrait } from '../team/index.ts';
 import { MARKET_TRAITS, BOND, CALM_OFFER, BEST_FRIEND_OFFER } from '../config/market.ts';
@@ -80,27 +80,27 @@ export function youngPrice(seg: number, segPot: number | null): number {
  * Potenzial, Ausländer mindestens zum Auslandspreis. Solange noch keine Marktpreise gebildet sind: Tabelle (Startwerte).
  */
 export function marketPrice(world: World, p: Player): number {
-  const q = toDisplay(overall(p));
+  const q = priceQ(overall(p));
   const seg = priceAt(world.market.salaryPrices ?? {}, q, familyOf(world, p));
   if (seg === null) return salaryAt(world, p, fitPayFactor(world, p));
   const age = marketAge(p.birthDate, world.date);
-  let s = age <= YOUNG.AGE_U23 ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, toDisplay(p.hidden.potential)), familyOf(world, p))) : seg;
+  let s = age <= YOUNG.AGE_U23 ? youngPrice(seg, priceAt(world.market.salaryPrices ?? {}, Math.max(q, priceQ(p.hidden.potential)), familyOf(world, p))) : seg;
   if (isImportDE(p)) s = Math.max(s, abroadPrice(world, q));
   return Math.round(Math.max(SALARY.MIN, s) / SALARY.ROUND) * SALARY.ROUND;
 }
 
 /**
  * Startpreis eines Segments aus der Tabelle (P-08): Inländer nach SALARY (Stärke, Alter der Gruppe, Gehaltsniveau nach Stärke),
- * Ausländer zum Auslandspreis (Außenoption). `q` = Anzeige-Stärke der Bandmitte.
+ * Ausländer zum Auslandspreis (Außenoption), Torhüter mit `SALARY.GOALIE`. `q` = Anzeige-Stärke der Bandmitte.
  */
-export function tablePrice(world: World, q: number, imp: boolean, age: number): number {
+export function tablePrice(world: World, q: number, imp: boolean, age: number, goalie = false): number {
   const ov = q * 10;
   const f = payFactorAt(world.leagues.filter((l) => l.playable).map((l) => l.payFactor ?? 1), ov);
-  if (imp && world.market.abroadAnchor) return Math.max(SALARY.MIN, abroadPrice(world, q));
+  if (imp && world.market.abroadAnchor) return Math.max(SALARY.MIN, abroadPrice(world, q) * (goalie ? SALARY.GOALIE : 1));
   const S = SALARY;
   let s = imp ? S.IMPORT_BASE + (ov - S.IMPORT_REF) * S.IMPORT_PER_POINT : S.LOCAL_BASE + (ov - S.LOCAL_REF) * S.LOCAL_PER_POINT;
   s *= age < 21 ? S.AGE_U21 : age < 24 ? S.AGE_U24 : age >= 35 ? S.AGE_35 : age >= 33 ? S.AGE_33 : 1;
-  return Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f);
+  return Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f * (goalie ? S.GOALIE : 1));
 }
 
 /** Knappheitsmarkt: Stärkeband eines Spielers (nur Spitze), sonst null */
@@ -116,7 +116,7 @@ export function salaryOn(date: string, p: Player, f: number): number {
   let s = isImportDE(p) ? S.IMPORT_BASE + (q - S.IMPORT_REF) * S.IMPORT_PER_POINT : S.LOCAL_BASE + (q - S.LOCAL_REF) * S.LOCAL_PER_POINT;
   if (age < 24) s += Math.max(0, p.hidden.potential - q) * S.POTENTIAL_PER_POINT;
   s *= age < 21 ? S.AGE_U21 : age < 24 ? S.AGE_U24 : age >= 35 ? S.AGE_35 : age >= 33 ? S.AGE_33 : 1;
-  return Math.round(Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f) / S.ROUND) * S.ROUND;
+  return Math.round(Math.max(S.MIN * Math.min(1, f), Math.min(S.MAX, s) * f * (p.position === 'G' ? S.GOALIE : 1)) / S.ROUND) * S.ROUND;
 }
 
 /** Rolle, die der Spieler aufgrund seiner Stärke erwartet (Vergleich mit der Liga) */
@@ -182,14 +182,19 @@ export function perceivedPerks(world: World, p: Player, perks: Perks): number {
 }
 
 const rankCache = new WeakMap<Club[], string[]>();
+/** Letzter Rang je Vereinsliste ohne Planänderungen, mit allem, wovon die bestmögliche Aufstellung sonst abhängt */
+const rankLast = new WeakMap<Club[], { of: unknown[]; rank: string[] }>();
 export function strengthRanking(world: World): string[] {
   let r = rankCache.get(world.clubs);
   if (!r) {
+    const key = clubsKey(world), last = rankLast.get(key), of = [world.players, world.staff, world.leagues, world.competitions, world.season, world.date];
+    if (last && last.of.every((x, i) => x === of[i])) { rankCache.set(world.clubs, last.rank); return last.rank; }
     const byId = new Map(world.players.map((x) => [x.id, x]));
     // P-09 E42: Rang aus der bestmöglichen Aufstellung (die eingestellte ist steuerbar)
     const str = new Map(world.clubs.filter((c) => c.matchplan).map((c) => [c.id, bestStrength(world, c.id, byId)]));
     r = world.clubs.filter((c) => c.matchplan).sort((a, b) => str.get(b.id)! - str.get(a.id)!).map((c) => c.id);
     rankCache.set(world.clubs, r);
+    rankLast.set(key, { of, rank: r });
   }
   return r;
 }
@@ -206,14 +211,14 @@ const NO_ROSTER: { id: string; ov: number }[] = [];
 function rosterOverall(world: World, clubId: string, forSeason: number, g: string): { id: string; ov: number }[] {
   let bySeason = rosterCache.get(world.players);
   if (!bySeason) { bySeason = new Map(); rosterCache.set(world.players, bySeason); }
-  const sKey = `${world.season}:${forSeason}`;
+  const sKey = `${world.season}:${forSeason}:${movesKey(world)}`;
   let m = bySeason.get(sKey);
   if (!m) {
     m = new Map();
     const add = (id: string, pg: string, x: Player, ov: number) => { const k = `${id}:${pg}`; const l = m!.get(k); if (l) l.push({ id: x.id, ov }); else m!.set(k, [{ id: x.id, ov }]); };
     for (const x of world.players) {
-      const cur = x.contract && (forSeason === world.season || x.contract.untilSeason >= forSeason) ? x.contract.clubId : null;
-      const next = x.nextContract && x.nextContract.clubId !== cur ? x.nextContract.clubId : null;
+      const now = forSeason === world.season, cur = (now ? x.contract : nextSeasonContract(world, x))?.clubId ?? null;
+      const next = now && x.nextContract && x.nextContract.clubId !== cur ? x.nextContract.clubId : null;
       if (!cur && !next) continue;
       const pg = group(x.position), ov = overall(x);
       if (cur) add(cur, pg, x, ov);
@@ -238,11 +243,12 @@ function actualRoleIn(world: World, p: Player, clubId: string, forSeason: number
  * Grundlage für Klauseln (Abstiegsklausel, Gehalt bei Auf-/Abstieg, Ligavertrag).
  */
 export function leagueOutlook(world: World, clubId: string): { level: number; up: number; down: number } {
-  const league = leagueOfClub(world, clubId);
+  // steht der Auf- oder Abstieg fest, zählt die neue Liga
+  const league = nextLeagueOf(world, clubId);
   const playable = world.leagues.filter((l) => l.playable).map((l) => l.level);
   const canUp = playable.some((l) => l < league.level);
   const canDown = world.leagues.some((l) => l.level > league.level);
-  const same = new Set(world.clubs.filter((c) => c.leagueId === league.id).map((c) => c.id));
+  const same = new Set(world.clubs.filter((c) => nextLeagueOf(world, c.id).id === league.id).map((c) => c.id));
   const ranked = strengthRanking(world).filter((id) => same.has(id));
   const pos = ranked.length > 1 ? ranked.indexOf(clubId) / (ranked.length - 1) : 0.5; // 0 = stärkster
   return {

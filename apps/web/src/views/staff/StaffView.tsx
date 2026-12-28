@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Staff, StaffRole } from '@ehm/schema';
 import {
   REGIONS, REGION_LABEL, regionOf, toDisplay, ageOn, type Region, STAFF_ROLE_LABEL as ROLE_LABEL, ROLE_LIMIT, ROLE_MAIN,
-  askingSalary, severance, medicalFactors, rehabCapacity, rehabUsed, coachSkill, leagueCoachSkill,
+  askingSalary, severance, medicalFactors, rehabCapacity, rehabUsed, coachRefuses, coachSkill, leagueCoachSkill,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { Avatar } from '../../components/Avatar.tsx';
@@ -189,7 +189,7 @@ function StaffMarket() {
                   {s.traits.map((t) => ` · ${TRAIT_LABEL[t.id].name}`).join('')}
                 </div>
               </div>
-              <button className="btn small primary" disabled={full} onClick={() => hireStaff(s.id, seasons)}>Einstellen · {euro(askingSalary(s))} / Jahr</button>
+              <button className="btn small primary" disabled={full || coachRefuses(world, club.id, s)} data-tip={coachRefuses(world, club.id, s) ? 'Sagt ab – er will in einer stärkeren Liga arbeiten' : undefined} onClick={() => hireStaff(s.id, seasons)}>Einstellen · {euro(askingSalary(s))} / Jahr</button>
             </li>
           ))}
         </ul>

@@ -6,7 +6,8 @@ import { daysBetween, hash01 } from '../base/index.ts';
 import { overall, toDisplay, talentStars } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { S, DIRECTOR, SIGHT } from '../config/scouting.ts';
-import { staffOfClub, clubOf, contractedTo, playsFor } from '../base/index.ts';
+import { LOYAL } from '../config/k22.ts';
+import { staffOfClub, clubOf, contractedTo, k22Market, playsFor, stance } from '../base/index.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).
@@ -224,7 +225,7 @@ export function formatView(v: AttrView): string {
 /**
  * Wahrgenommene Stärke eines fremden Spielers aus Sicht eines KI-Vereins (Z-4, Matthias 04.12.2026):
  * echte Stärke × (1 + Fehler), Fehler bis ± Kenntnis-Streuung × 1,7 (je Verein, Spieler und Saison fest, um 0 gehäuft);
- * Scouts und Sportdirektor verkleinern ihn (P-09 E16). Eigene Spieler kennt der Verein genau.
+ * Scouts und Sportdirektor verkleinern ihn (P-09 E16). Davon zieht der Verein je nach Risikofreude einen Teil als Vorsicht ab (A-112). Eigene Spieler kennt der Verein genau.
  */
 export function aiPerceived(world: World, clubId: string, p: Player): number {
   const ov = overall(p);
@@ -233,7 +234,9 @@ export function aiPerceived(world: World, clubId: string, p: Player): number {
   const blur = knowledgeSd(world, clubId, 'player') * 1.7;
   const k = `${world.seed}:ki-blick:${world.season}:${clubId}:${p.id}`;
   const u = (hash01(`${k}:a`) + hash01(`${k}:b`) + hash01(`${k}:c`)) / 1.5 - 1; // −1 … 1, um 0 gehäuft
-  return ov * (1 + u * blur);
+  // Vorsicht (A-112): Der Verein weiß, dass er unter vielen eher die Überschätzten herausgreift
+  const club = k22Market() ? clubOf(world, clubId) : undefined;
+  return ov * (1 + (u - (club ? LOYAL.CAUTION[stance(club).risk] : 0)) * blur);
 }
 
 /** P-09 E13/E16: Potenzial, wie ein Verein es sieht – eigene Spieler und Talente exakt, fremde unscharf nach Scouts und Sportdirektor */

@@ -83,6 +83,16 @@ export function actionBlocked(world: World, club: Club, fixture: Fixture, def: A
 const isFirstHome = (world: World, club: Club, fixture: Fixture) =>
   fixture.stage === 'regular' && !fixturesOfClub(world, club.id).some((f) => f.home === club.id && f.stage === 'regular' && f.day < fixture.day);
 
+/** Derby: Einer der beiden nennt den anderen als Rivalen */
+export const isDerby = (a: Club, b: Club): boolean => a.rivals.includes(b.id) || b.rivals.includes(a.id);
+
+/** Sport zieht Zuschauer an oder kostet welche; treue Fans dämpfen schlechte Phasen */
+const soft = (club: Club, pct: number) => (pct < 0 ? pct * (1 - fanCushion(club)) : pct);
+/** Zu- oder Abschlag für den Tabellenplatz in einer Liga mit `n` Vereinen */
+export const tableDemand = (club: Club, place: number, n: number): number => soft(club, ((n / 2 + 0.5 - place) / n) * DEMAND.TABLE);
+/** Zu- oder Abschlag für den Anteil gewonnener Spiele */
+export const formDemand = (club: Club, won: number): number => soft(club, (won - 0.5) * DEMAND.FORM);
+
 /**
  * Nachfrage, Zuschauer, Stimmung und Heimvorteil eines Heimspiels (deterministisch).
  * Ohne `gameDay` ist es die Erwartung vorab (ohne Tagesschwankung) – so zeigt die Planung kein Vorwissen.
@@ -99,14 +109,11 @@ export function homeGameForecast(world: World, fixture: Fixture, opts: { place?:
   const factors: Factor[] = [];
   const add = (key: string, label: string, pct: number) => { if (Math.abs(pct) >= X.FACTOR_MIN) factors.push({ key, label, pct }); };
   const playoffs = fixture.stage === 'playoffs';
-  const derby = home.rivals.includes(away.id) || away.rivals.includes(home.id);
+  const derby = isDerby(home, away);
   const top = derby || playoffs || (oppPlace !== null && oppPlace <= X.TOP_OPP_PLACE);
-  // Sport (treue Fans dämpfen schlechte Phasen)
-  const cushion = fanCushion(home);
-  const soft = (pct: number) => (pct < 0 ? pct * (1 - cushion) : pct);
-  if (place) add('table', `Tabellenplatz ${place}`, soft(((n / 2 + 0.5 - place) / n) * D.TABLE));
+  if (place) add('table', `Tabellenplatz ${place}`, tableDemand(home, place, n));
   const form = lastResults(comp, home.id, X.FORM_GAMES);
-  if (form.length >= X.FORM_MIN) add('form', 'Form (letzte 5)', soft((form.filter((r) => r.code === 'S' || r.code === 'SnV').length / form.length - 0.5) * D.FORM));
+  if (form.length >= X.FORM_MIN) add('form', 'Form (letzte 5)', formDemand(home, form.filter((r) => r.code === 'S' || r.code === 'SnV').length / form.length));
   add('opponent', `Gegner ${away.shortName}`, (away.fanBase / 100) * D.OPP_FANS - D.OPP_BASE + (oppPlace ? ((n / 2 + 0.5 - oppPlace) / n) * D.OPP_TABLE : 0));
   if (derby) add('derby', 'Derby', D.DERBY);
   if (playoffs) {

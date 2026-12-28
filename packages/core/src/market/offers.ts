@@ -1,12 +1,13 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
-import { INPUT_MSG, fitsSchema } from '../base/index.ts';
+import { INPUT_MSG, PROBE, fitsSchema, probe } from '../base/index.ts';
 import { TermsSchema } from '@ehm/schema';
-import { playerIndex, clubOf, squadOf, contractedTo } from '../base/index.ts';
+import { playerIndex, clubOf, firstYearYouth, group, contractSquadOf, nextLeagueOf, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
-import { compOf, rulesOf, rulesOfFor } from '../base/index.ts';
+import { compOf, endsWithSeason, movesKey, nextSeasonContract, rulesOf, rulesOfFor } from '../base/index.ts';
 import { planningStart } from './window.ts';
-import { addDays, daysBetween, formatDate, hash01 } from '../base/index.ts';
+import { DECISION } from '../config/market.ts';
+import { addDays, daysBetween, formatDate, hash01, k22Market, mondayOf } from '../base/index.ts';
 import { autoMatchplan } from '../lineup/index.ts';
 import { coverPlan } from '../training/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
@@ -17,8 +18,8 @@ import { coachGrid, leagueDemand, overall, toDisplay } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from '../base/index.ts';
-import { recordDeal, recordOffer } from './stats.ts';
-import { offerUtility, preferences, strengthRanking, marketSalary } from './valuation.ts';
+import { dealValue, recordDeal, recordOffer } from './stats.ts';
+import { offerUtility, preferences, strengthRanking, marketPrice, marketSalary, utilityParts } from './valuation.ts';
 import { updateClub } from '../base/index.ts';
 import { fitFace } from '../base/index.ts';
 import { SQUAD } from '../config/lead.ts';
@@ -45,12 +46,14 @@ export function availability(world: World, p: Player, clubId: string, fromNext =
   if (p.youth) return { ok: false, reason: 'Jugendspieler – nicht auf dem Markt' };
   if (p.nextContract) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
   if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
+  const final = world.market.finals[p.id];
+  if (final && !final.clubs.includes(clubId)) return { ok: false, reason: 'verhandelt vor seiner Entscheidung nur noch mit den besten Angeboten' };
   if (!p.contract) {
     const comp = compOf(world, clubId);
     const immediate = !fromNext && !!comp && !comp.finished && world.date <= comp.transferDeadline;
     return { ok: true, forSeason: immediate ? season : season + 1, immediate };
   }
-  if (p.contract.untilSeason > season) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
+  if (!endsWithSeason(world, p)) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
   // K-18 3f: Erstverhandlungsrecht – im letzten Vertragsjahr verhandelt bis zum Stichtag nur der Ausbildungsverein mit seinem Eigengewächs
   const first = firstTalkUntil(world, p);
   if (first && !contractedTo(p, clubId)) return { ok: false, reason: `Erstverhandlungsrecht des Ausbildungsvereins bis ${formatDate(first)}` };
@@ -60,7 +63,7 @@ export function availability(world: World, p: Player, clubId: string, fromNext =
 
 /** Spieler, um die gerade geboten werden kann (aus Sicht eines Vereins) */
 export function marketPlayers(world: World, clubId: string): Player[] {
-  return world.players.filter((p) => !contractedTo(p, clubId) || p.contract.untilSeason <= world.season)
+  return world.players.filter((p) => !contractedTo(p, clubId) || endsWithSeason(world, p))
     .filter((p) => availability(world, p, clubId).ok);
 }
 
@@ -84,7 +87,7 @@ const countCache = new WeakMap<Player[], Map<string, Map<string, [number, number
 function rosterCounts(world: World, clubId: string, forSeason: number): [number, number] {
   let bySeason = countCache.get(world.players);
   if (!bySeason) { bySeason = new Map(); countCache.set(world.players, bySeason); }
-  const key = `${world.season}:${forSeason}`;
+  const key = `${world.season}:${forSeason}:${movesKey(world)}`;
   let m = bySeason.get(key);
   if (!m) {
     m = new Map();
@@ -93,9 +96,8 @@ function rosterCounts(world: World, clubId: string, forSeason: number): [number,
       if (p.youth?.upUntil) continue;
       const imp = isImportDE(p);
       if (forSeason === world.season) { if (p.contract && !p.loan) add(p.contract.clubId, imp); continue; }
-      const cur = p.contract && p.contract.untilSeason >= forSeason ? p.contract.clubId : null;
-      if (cur) add(cur, imp);
-      if (p.nextContract && p.nextContract.clubId !== cur) add(p.nextContract.clubId, imp);
+      const next = nextSeasonContract(world, p);
+      if (next) add(next.clubId, imp);
     }
     bySeason.set(key, m);
   }
@@ -138,7 +140,12 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   let market: Market = { ...wm, offers: [...wm.offers], decideBy: { ...wm.decideBy }, patience: { ...wm.patience }, blocked: [...wm.blocked] };
   const u = offerUtility(world, p, clubId, terms, av.forSeason);
   const patience = market.patience[key] ?? 3;
-  if (!market.decideBy[p.id]) market.decideBy[p.id] = decisionDateFor(world, p);
+  // Neue Frist auch, wenn die alte ohne ein offenes Angebot verstrichen ist oder vor der nächsten Marktrunde endet
+  if (!wm.offers.some((o) => o.playerId === p.id && o.status === 'open')) {
+    const old = market.decideBy[p.id];
+    if (!old || old <= world.date) market.decideBy[p.id] = decisionDateFor(world, p);
+    else if (k22Market()) market.decideBy[p.id] = withRound(world, old);
+  }
 
   const pr = preferences(world, p);
   const exp = marketSalary(world, p);
@@ -173,7 +180,7 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   let w: World = { ...world, market: recordOffer(world, market, p) };
 
   // Vereinslose entscheiden bei klar gutem Angebot sofort
-  if (av.immediate && u >= 0.15 && u >= bestOtherUtility(w, p, clubId) + 0.1) {
+  if (av.immediate && !world.market.finals[p.id] && u >= 0.15 && u >= bestOtherUtility(w, p, clubId) + 0.1) {
     w = sign(w, offer);
     return { world: w, response: { kind: 'accepted', text: `${p.firstName} ${p.lastName} sagt zu und unterschreibt sofort!` } };
   }
@@ -204,19 +211,32 @@ export interface MarketInfo {
   topClub: boolean;
   myOffer: Offer | null;
   decideBy: string | null;
+  /** letzte Runde läuft: neue Vereine kommen nicht mehr dazu */
+  final: boolean;
   tendency: Tendency;
 }
-export interface Tendency { code: 'none' | 'leading' | 'close' | 'behind'; text: string }
+/** Stand eines Angebots im Vergleich zum besten anderen (K-22 L50), vom besten zum schlechtesten */
+export const STAGES = ['clear', 'leading', 'close', 'behind', 'far'] as const;
+export type Stage = (typeof STAGES)[number];
+export interface Tendency { code: 'none' | Stage; text: string }
+
+const STAGE_TEXT: Record<Stage, string> = {
+  clear: 'Euer Angebot liegt klar vorne.', leading: 'Euer Angebot liegt vorne.', close: 'Es ist knapp – ein anderer Verein ist dicht dran.',
+  behind: 'Ein anderer Verein liegt vorne. Nachbessern?', far: 'Ein anderer Verein liegt klar vorne. Nachbessern?',
+};
+export const stageText = (code: Tendency['code']): string => (code === 'none' ? '' : STAGE_TEXT[code]);
+/** Liegt das Angebot hinten? */
+export const trails = (code: Tendency['code']): boolean => code === 'behind' || code === 'far';
 
 export function tendency(world: World, p: Player, clubId: string): Tendency {
   const mine = world.market.offers.find((o) => o.playerId === p.id && o.clubId === clubId && o.status === 'open');
   if (!mine) return { code: 'none', text: '' };
   const u = offerUtility(world, p, clubId, mine.terms, mine.forSeason);
   const other = bestOtherUtility(world, p, clubId);
-  if (other === -Infinity) return { code: 'leading', text: 'Bisher liegt nur euer Angebot vor.' };
-  if (u >= other + 0.08) return { code: 'leading', text: 'Euer Angebot liegt vorne.' };
-  if (u >= other - 0.08) return { code: 'close', text: 'Es ist eng – ein anderer Verein ist dicht dran.' };
-  return { code: 'behind', text: 'Ein anderer Verein liegt vorne. Nachbessern?' };
+  if (other === -Infinity) return { code: 'clear', text: 'Bisher liegt nur euer Angebot vor.' };
+  const lead = u - other, D = DECISION;
+  const code: Stage = lead >= D.CLEAR_LEAD ? 'clear' : lead >= D.AHEAD ? 'leading' : lead >= -D.AHEAD ? 'close' : lead >= -D.CLEAR_LEAD ? 'behind' : 'far';
+  return { code, text: stageText(code) };
 }
 
 export function marketInfo(world: World, p: Player, clubId: string): MarketInfo {
@@ -227,21 +247,57 @@ export function marketInfo(world: World, p: Player, clubId: string): MarketInfo 
     topClub: open.some((o) => o.clubId !== clubId && strong.includes(o.clubId)),
     myOffer: open.find((o) => o.clubId === clubId) ?? null,
     decideBy: world.market.decideBy[p.id] ?? null,
+    final: !!world.market.finals[p.id],
     tendency: tendency(world, p, clubId),
   };
 }
 
+/** Letzter Tag vor dem Saisonwechsel, an dem offene Angebote verfallen */
+const lastDay = (world: World): string => addDays(`${world.season + 1}-08-01`, -1);
+
+/**
+ * Frist so, dass nach dem ersten Angebot noch mindestens eine Marktrunde kommt (K-22 L49, Prüfbericht 2 Fund 3): Sonst begänne die letzte Runde im selben
+ * Augenblick, und kein anderer Verein käme zum Zug. Nur in der letzten Woche vor dem Saisonwechsel reicht die Zeit dafür nicht.
+ */
+function withRound(world: World, by: string): string {
+  const first = addDays(mondayOf(world.date), 8), end = lastDay(world);
+  return by >= first ? by : first <= end ? first : end > world.date ? end : by;
+}
+
+/** Neue Frist, wenn am Stichtag kein Angebot überzeugt: `DECISION.AGAIN` Tage später, aber immer noch vor dem Saisonwechsel (L33) */
+export function nextDecision(world: World): string {
+  const by = addDays(world.date, DECISION.AGAIN), latest = `${world.season + 1}-${DECISION.LATEST}`, end = lastDay(world);
+  return by <= latest || world.date >= end ? by : world.date < latest ? latest : end;
+}
+
+/** Bis wann sich der Spieler entscheidet – immer vor dem Saisonwechsel, an dem offene Angebote verfallen (L33) */
 export function decisionDateFor(world: World, p: Player): string {
-  const h = hash01(`frist:${p.id}:${world.season}`);
-  if (!p.contract) return addDays(world.date, 7 + Math.round(h * 14));
+  const D = DECISION, h = hash01(`frist:${p.id}:${world.season}`);
+  const latest = `${world.season + 1}-${D.LATEST}`;
   const strength = toDisplay(overall(p));
-  // Topspieler entscheiden früher
-  const base = strength >= 13 ? 20 : strength >= 11 ? 45 : 75;
-  const start = world.date > planningStart(world.season) ? world.date : planningStart(world.season);
-  return addDays(start, base + Math.round(h * 40));
+  const start = !p.contract || world.date > planningStart(world.season) ? world.date : planningStart(world.season);
+  const base = p.contract ? D.DAYS[strength >= 13 ? 0 : strength >= 11 ? 1 : 2] : D.FREE, spread = p.contract ? D.SPREAD : D.FREE_SPREAD;
+  const days = base + Math.round(h * spread);
+  const room = Math.max(1, daysBetween(start, latest)), longest = p.contract ? Math.max(...D.DAYS) + D.SPREAD : D.FREE + D.FREE_SPREAD;
+  const by = addDays(start, room >= longest ? days : Math.max(1, Math.round((days * room) / longest)));
+  return k22Market() ? withRound(world, by) : by;
 }
 
 const withoutLoan = (p: Player): Player => { if (!p.loan) return p; const { loan: _l, ...rest } = p; return rest as Player; };
+
+/** Mess-Code (T-14 S5): Abschluss mit Zahl der Bieter, Preis gegen Basispreis und dem Grund, der gegen das zweitbeste Angebot den Ausschlag gab */
+function probeDeal(world: World, p: Player, offer: Offer): void {
+  const t = offer.terms, base = Math.max(1, marketPrice(world, p));
+  const rivals = world.market.offers.filter((o) => o.playerId === p.id && o.status === 'open' && o.clubId !== offer.clubId);
+  const second = rivals.map((o) => ({ o, u: offerUtility(world, p, o.clubId, o.terms, o.forSeason) })).sort((a, b) => b.u - a.u)[0]?.o;
+  let reason: string | undefined;
+  if (second) {
+    const mine = utilityParts(world, p, offer.clubId, t, offer.forSeason), other = utilityParts(world, p, second.clubId, second.terms, second.forSeason);
+    reason = (Object.keys(mine) as (keyof typeof mine)[]).sort((a, b) => mine[b] - other[b] - (mine[a] - other[a]))[0];
+  }
+  probe({ kind: 'deal', club: offer.clubId, option: contractedTo(p, offer.clubId) ? 'Verlängerung' : 'Neuzugang', chosen: true, value: dealValue(world, p, offer.clubId, t) / base, cost: t.salary, reason, ref: p.id,
+    data: { bidders: 1 + new Set(rivals.map((o) => o.clubId)).size, all: new Set([offer.clubId, ...world.market.offers.filter((o) => o.playerId === p.id && o.forSeason === offer.forSeason).map((o) => o.clubId)]).size, years: t.years, season: offer.forSeason, final: world.market.finals[p.id] ? 1 : 0, ask: world.market.asking[p.id] ?? 1 } });
+}
 
 /** Vertrag schließen */
 export function sign(world: World, offer: Offer): World {
@@ -252,9 +308,13 @@ export function sign(world: World, offer: Offer): World {
     perks: t.perks, bonus: t.bonus, clauses: t.clauses,
     promises: t.promises.map((type) => ({ type, status: 'ok' as const, strikes: 0 })),
     fromSeason: offer.forSeason,
+    ...(nextLeagueOf(world, offer.clubId).id !== clubOf(world, offer.clubId)?.leagueId ? { moveKnown: world.season } : {}),
   });
   const immediate = offer.forSeason === world.season;
   const fromClub = p.contract?.clubId;
+  // Kommt ein Vereinsloser für einen Jugendspieler im ersten Vertragsjahr? Dann darf der Jugendspieler kostenlos gehen (`club/replaceYouth.ts`)
+  if (immediate && !fromClub && contractSquadOf(world, offer.clubId).some((x) => firstYearYouth(world, x) && group(x.position) === group(p.position) && overall(x) < overall(p))) contract.frees = true;
+  if (PROBE.on) probeDeal(world, p, offer);
   // K-18 Stufe 2 (5a): Ausbildungsentschädigung beim ersten Wechsel weg vom Ausbildungsverein
   const due = feeDue(world, p, offer.clubId, offer.forSeason);
   // G-08: kein doppeltes Gesicht im neuen Kader
@@ -263,10 +323,11 @@ export function sign(world: World, offer: Offer): World {
   const players = world.players.map((x) => (x.id !== p.id ? x : immediate ? { ...withoutLoan(pf), contract, nextContract: null } : { ...pf, nextContract: contract }));
   let market: Market = {
     // P-08: Abschluss im Verhältnis zum Marktpreis mitschreiben, Forderung des Vereinslosen zurücksetzen
-    ...recordDeal(world, world.market, p, t.salary),
+    ...recordDeal(world, world.market, p, t.salary, dealValue(world, p, offer.clubId, t)),
     offers: world.market.offers.map((o) => (o.playerId !== p.id || o.status !== 'open' ? o : o.id === offer.id ? { ...o, status: 'accepted' as const } : { ...o, status: 'rejected' as const })),
     // Kopie: die Welt davor darf sich nicht ändern (Sprunglänge, Multiplayer)
     decideBy: Object.fromEntries(Object.entries(world.market.decideBy).filter(([k]) => k !== p.id)),
+    finals: Object.fromEntries(Object.entries(world.market.finals).filter(([k]) => k !== p.id)),
   };
   const club = clubOf(world, offer.clubId)!;
   const human = [...humanClubIds(world)];

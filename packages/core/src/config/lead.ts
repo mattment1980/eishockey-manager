@@ -71,12 +71,14 @@ export const LEAD = {
   // ── Saisonziel (E35, E42) ──────────────────────────────────────────────────
   /** Monat, mit dessen Abschluss das endgültige Ziel feststeht (Deadline Day 31.08.) */
   GOAL_MONTH: '08',
+  /** K-22 L35: Vertrauen je Stufe, die das endgültige Ziel unter dem Planziel vom Saisonende liegt (so viel wie ein knapp verfehltes Saisonziel). Spanne 2–6 */
+  PLAN_MISS: 3,
 
   // ── Vertrauen, Anspruch, Aufträge (Baustein 4: E4, E6, E31, E33, E34, E37, E44) ─────────────────────────────
   /** Auftrag des Vorstands, wenn das Vertrauen nach der Saisonbilanz unter dieser Schwelle liegt (über dem Ultimatum 35); erfüllt +, verfehlt − */
   TASK_BELOW: 45, TASK_WIN: 12, TASK_LOSS: 6,
   /** Auftrag „Eigengewächse“: so viele eigene Talente in der Aufstellung; „Fanbasis“: so viele Punkte mehr; „Ausbau“: Halle im Schnitt so voll */
-  TASK_HOMEGROWN: 2, TASK_FANBASE: 2, TASK_STADIUM_FILL: 0.95,
+  TASK_HOMEGROWN: 2, TASK_FANBASE: 1, TASK_STADIUM_FILL: 0.95,
   /** Zurücksetzer (E31, E33): Vertrauen so viele Monate in Folge unter der Schwelle → Wechsel an der Vereinsspitze, Vertrauen auf RESET_TO */
   RESET_BELOW: 30, RESET_MONTHS: 12, RESET_TO: 50,
   /** Planungsnote (E4): Planung mehr als PLAN_TOL Plätze der Pyramide unter dem Anspruch kostet je Jahr in Folge PLAN_PER_YEAR (höchstens PLAN_MAX_YEARS Jahre) */
@@ -103,6 +105,8 @@ export const FINE = {
    */
   TITLE_CHANCE: [0.3, 0.19, 0.12, 0.09, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.02, 0.01] as number[],
   FINAL_CHANCE: [0.46, 0.36, 0.24, 0.21, 0.18, 0.14, 0.11, 0.09, 0.08, 0.05, 0.05, 0.02, 0.01] as number[],
+  /** Hauptrunde unter den ersten sechs nach Stärkerang, gemessen in Liga 1 und 2 (S5-geld, 176 Saisons) und geglättet; Summe 6 */
+  TOP6_CHANCE: [0.9, 0.8, 0.75, 0.65, 0.6, 0.55, 0.5, 0.4, 0.3, 0.25, 0.15, 0.1, 0.05, 0.05] as number[],
   /**
    * Chance, die Playoffs zu erreichen (erste Runde nach den Pre-Playoffs; Playdowns zählen nicht), nach Stärkerang in der Liga. Bewertet die
    * Playoff-Prämie für den Spieler (× BONUS_RISK). Gemessen in Lauf S4-L1 (alle Ligen nah beieinander, weil überall 8 Vereine je Liga bzw.
@@ -122,6 +126,9 @@ export const KNOWLEDGE: Record<KnowledgeArea, { SD: number; CUT: number; roles: 
   strength: { SD: 0.03, CUT: 0.7, roles: ['headCoach'], rating: 'tactics' },
 };
 
+/** Fenster der Planungspunkte in Tagen (Herbst ab 01.10., Winter ab 05.01., Vorplanung ab 15.10.); mit K-22 beginnt Phase I des Plans ab PLAN_FROM, gezogen über PLAN_DAYS */
+export const LEAD_DATES = { AUTUMN_DAYS: 45, WINTER_DAYS: 40, PRE_DAYS: 50, PLAN_FROM: '10-01', PLAN_DAYS: 31 };
+
 /**
  * Instrumente der Leitlinien (E12, E28, E40f): Werte je Stufe der Leitlinie (Listen: Stufe 0 · 1 · 2), vorläufig, Eichung nach der
  * Gesamtmessung (E50). Genutzt in `lead/squad.ts`, `club/marketAi.ts` (Bieten, Verträge, Anträge), `market/offers.ts` (Ersatzlizenz B-12).
@@ -132,7 +139,7 @@ export const SQUAD = {
   PAY_FACTOR: [0, 0.5, 1] as number[], // × SALARY_MARKET.BID_MAX
   RAISES: [1, 2, 3] as number[],
   /** Absicherung: höchster Anteil eines Einzelvertrags am Rahmen je Stufe (fest · normal · flexibel) */
-  MAX_CONTRACT: [0.15, 0.12, 0.1] as number[],
+  MAX_CONTRACT: [0.2, 0.175, 0.15] as number[],
   /**
    * Vorplanung (E3.45 A): Anteil des geschätzten Rahmens der nächsten Saison, den die KI vor dem Sommer bindet, je Stufe der Absicherung
    * (fest · normal · flexibel); der Rest wird im Sommer mit dem echten Rahmen vergeben. 1 = kein Puffer. Spanne 0,75–1
@@ -154,11 +161,13 @@ export const SQUAD = {
   /** Klauseln „Gehalt bei Auf-/Abstieg“ gelten auch für Verträge, die vor dem Saisonwechsel für die neue Saison geschlossen wurden (E3.45 B); false = nur für laufende */
   LEVEL_PAY_NEXT: true,
   /** Kaderbreite: Zuschlag auf das Soll (F, D) je Stufe; Mindestbesetzung bei Stufe 0 */
-  DEPTH_EXTRA: [0, 0, 1] as number[],
+  DEPTH_EXTRA: 1,
   /** Antrag „sportliche Chance“: Platz höchstens so weit vom Zielplatz der nächsten Stufe; Kandidat mindestens so viel besser als der Schwächste */
   REQUEST_REACH: 2, REQUEST_MARGIN: 1.5,
   /** Antrag „Ersatz“: Stammspieler (Top-N der Gruppe nach Stärke) fällt mindestens so viele Tage aus */
   REQUEST_STARTERS: { F: 9, D: 4, G: 1 } as Record<'F' | 'D' | 'G', number>, REQUEST_OUT_DAYS: 30,
+  /** Ersatz für einen Abgang in der Saison (K-22 L57): höchstens so viele Anzeige-Punkte schwächer, so viele Anfragen je Woche. Spanne 1–2,5 / 1–5 */
+  REPLACE_WITHIN: 1.5, REPLACE_TRIES: 3,
   /** Eiszeit für Junge (E28): Vorsprung bei der Aufstellung für Spieler bis YOUNG_AGE je Stufe des Zeithorizonts (Auswahlwert-Punkte) */
   YOUNG_AGE: 22, YOUNG_BONUS: [0, 4, 10] as number[],
 };

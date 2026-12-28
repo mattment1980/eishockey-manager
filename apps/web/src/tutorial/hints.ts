@@ -1,11 +1,11 @@
 /**
  * Hinweise beim ersten Auftreten (T-12, Paket 3): Der Co-Trainer meldet sich einmal, wenn etwas zum ersten Mal passiert.
  * Bedingung `when` liest nur den Spielstand; „schon gesehen“ steht in den Ansichts-Einstellungen (persistence.ts).
- * `page` startet auf Wunsch die passende Seiten-Tour (Kennung aus pages.ts; tests/tutorial.test.ts prüft sie).
+ * `page` startet auf Wunsch die passende Seiten-Tour (Kennung aus pages.ts; tests/web/tutorial.test.ts prüft sie).
  * Ton locker, keine Engine-Zahlen.
  */
 import type { Club, World } from '@ehm/schema';
-import { planningStart, injuryStatus, payrollOf, youthPlayers, levelOfClub, compOf, regularTable, rosterOf, offseasonPhase } from '@ehm/core';
+import { endsWithSeason, planningStart, injuryStatus, payrollOf, youthPlayers, levelOfClub, compOf, regularTable, rosterOf, offseasonPhase } from '@ehm/core';
 
 export interface FirstHint {
   id: string;
@@ -60,7 +60,7 @@ export const FIRST_HINTS: FirstHint[] = [
     id: 'expiring', title: 'Verträge laufen aus',
     text: 'Ab jetzt dürfen alle Vereine mit Spielern verhandeln, deren Vertrag im Sommer endet – auch mit deinen. Wen du halten willst, verlängerst du am besten bald im Kader-Planer.',
     page: 'roster.planner',
-    when: (w, c, ph) => ph === null && w.date >= planningStart(w.season) && mine(w, c).some((p) => p.contract!.untilSeason <= w.season && !p.nextContract),
+    when: (w, c, ph) => ph === null && w.date >= planningStart(w.season) && mine(w, c).some((p) => endsWithSeason(w, p) && !p.nextContract),
   },
   {
     id: 'sponsorOffer', title: 'Ein Sponsor klopft an',

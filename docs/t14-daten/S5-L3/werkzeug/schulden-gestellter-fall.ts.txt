@@ -1,0 +1,31 @@
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { planClub, planGap } from '../packages/core/src/club/clubPlan.ts';
+import { patronGrant } from '../packages/core/src/lead/backers.ts';
+import { DEBT, COSTS } from '../packages/core/src/config/economy.ts';
+import { revenueOf, hasPatron } from '../packages/core/src/base/index.ts';
+import { boardCharacter } from '../packages/core/src/base/index.ts';
+const G = globalThis as any, O = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
+const out: Record<string, number[][]> = {};
+const push = (k: string, r: number[]) => (out[k] ??= []).push(r);
+for (const y of [2026, 2027, 2028, 2029]) {
+  const j = JSON.parse(gunzipSync(readFileSync(`/tmp/l3/detail/Basis-welt-${y}-endwelt.json.gz`)).toString()), w0 = j.world ?? j;
+  for (const c0 of w0.clubs) {
+    if (!c0.matchplan || !c0.plan || c0.controller.type !== 'ai') continue;
+    const rev = revenueOf(c0), bal = Math.round(Number(process.argv[2] ?? -0.1) * rev), type = c0.profile === 'patron' ? (hasPatron(c0) ? 'Mäzen da' : 'Mäzen weg') : c0.profile;
+    const set = (f: any) => ({ ...w0, clubs: w0.clubs.map((c: any) => (c.id === c0.id ? f({ ...c, lead: { ...c.lead, stage: 1 }, finances: { ...c.finances, balance: bal, ledger: [] } }) : c)) });
+    const w = set((c: any) => c), c = w.clubs.find((x: any) => x.id === c0.id);
+    const run = (ww: any, z: any, share = 0.34) => { G.ZZ = z; const s = DEBT.CARRY_SHARE; (DEBT as any).CARRY_SHARE = share; try { return planClub(ww, c0.id, 2, w0.season + 1); } finally { G.ZZ = {}; (DEBT as any).CARRY_SHARE = s; } };
+    let base, vs: [string, any][];
+    try {
+      base = run(w, {});
+      const rel = Math.min(-bal, Math.max(0, patronGrant(w, c) - base.money.backer));
+      vs = [['ist', base], ['tilg50', run(w, {}, 0.5)], ['reserve', run(w, { reserve: true })]];
+      if (hasPatron(c)) vs.push(['maezen', run(w, { relief: rel })]);
+      if (type === 'Mäzen weg') for (const risk of ['mid', 'careful']) { G.ZG = risk; vs.push([`weg ${risk}`, run(w, {})], [`weg ${risk}+reserve`, run(w, { reserve: true })]); G.ZG = null; }
+    } catch (e) { console.log('Fehler', c0.id, String(e).slice(0, 100)); continue; }
+    for (const [k, p] of vs) push(`${type}|${k}`, [100 * (p.money.carry + p.money.build) / rev, 100 * p.money.reserve / rev, 100 * (p.players - base.players) / Math.max(1, base.players), p.strength - base.strength, O.indexOf(p.goal) - O.indexOf(base.goal), 100 * p.money.backer / rev, planGap(p) > 0 ? 1 : 0]);
+  }
+}
+console.log('Fall gestellt: Konto −10 % vom Umsatz, Stufe 1 | Rückzahlung+Rücklage %Ums, Untergrenze %Ums, Spielerbudget Δ%, Planstärke Δ, Ziel Δ Stufen, Zuschuss %Ums, Lücke im Plan');
+for (const [k, r] of Object.entries(out)) console.log(k.padEnd(34), 'n', r.length, r[0].map((_, i) => (r.reduce((t, x) => t + x[i], 0) / r.length).toFixed(2)).join('  '));

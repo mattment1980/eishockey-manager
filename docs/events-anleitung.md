@@ -188,7 +188,7 @@ Mit Zufall: mehrere Ergebnisse untereinander, das erste passende gilt – z. B. 
 
 ## 5. Prüfen (macht Claude)
 
-1. `pnpm check:params events` (Spieltagsaktionen: `stadium`, Trainingslager/Gespräche: `season`) – Typecheck, Katalog-Prüfung (`tests/eventKatalog.test.ts`: Bild vorhanden, Platzhalter bekannt, Standardantwort gültig, letztes Ergebnis ohne Bedingung, Wirkungen auf Betroffene nur mit Betroffenen), Tests des Bereichs, Kennzahlen (Fanstimmung, Geld, Zuschauer).
+1. `pnpm check:params events` (Spieltagsaktionen: `stadium`, Trainingslager/Gespräche: `season`) – Typecheck, Katalog-Prüfung (`tests/effects/eventKatalog.test.ts`: Bild vorhanden, Platzhalter bekannt, Standardantwort gültig, letztes Ergebnis ohne Bedingung, Wirkungen auf Betroffene nur mit Betroffenen), Tests des Bereichs, Kennzahlen (Fanstimmung, Geld, Zuschauer).
 2. Bei neuen Events zusätzlich `npx tsx scripts/event-check.ts <id> --sim` – Wirkung und Häufigkeit.
 3. Neue Meldungen an den Manager bekommen eine Art (`topic`) aus dem Katalog `NEWS_TOPIC` (`core/config/news.ts`) – sie entscheidet, ob die Meldung im Info-Fenster „Neues aus dem Verein“ erscheint. Neue Art: Matthias fragen (Fenster ja/nein). Ausgänge von Terminen und Ereignissen laufen automatisch als Art `event` (Fenster ja).
 4. Eine Zeile im `CHANGELOG.md`.

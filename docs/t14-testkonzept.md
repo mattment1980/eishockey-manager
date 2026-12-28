@@ -1,6 +1,6 @@
 # T-14 Testkonzept – Test- und Kalibrierrunde für das ganze Spiel
 
-Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für Schicht** · Laufplan folgt in `docs/t14-laufplan.md`.
+Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für Schicht** · Laufplan und Fahrplan in `docs/t14-laufplan.md`.
 
 **Ziel:** eine Runde für das ganze Spiel. Danach gilt: „Jetzt ist es fertig“ – spielfähige Version R-1. Jede Schicht wird einmal geprüft, eingestellt und eingefroren, von unten nach oben.
 
@@ -77,11 +77,19 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
   - Ampel aller Kennzahlen gegen den Stand vor der Schicht;
   - kurzer Bericht, was sich in welchen Schichten verschoben hat;
   - erst dann die nächste Schicht.
+- **Regressionsprüfung (Matthias 25.12.2026):**
+  - Jede freigegebene Schicht hat eine **eingefrorene Kennzahlen-Basis** (`docs/t14-daten/basen/schichtN.csv`, die `ziele.csv` ihres Abschlusslaufs).
+  - Vor jeder Freigabe und vor jedem Paket mit Spielwirkung wird auf denselben Welten gegen **alle Basen der darunterliegenden Schichten** verglichen; Bericht nach Schichten gegliedert.
+  - „Verschoben“ heißt: Ampel schlechter oder Wert außerhalb der Messungenauigkeit gegenüber der Basis – auch wenn die Zeile noch im Band liegt.
+  - Verschiebt sich eine untere Schicht, entscheidet Matthias: neue Basis oder zurück.
+  - Nachholen (A-89): Nach Schicht 3 und 4 lief kein Wechselwirkungs-Check; die Regressionsprüfung gegen die Freigabe von Schicht 4 ersetzt sie und ist Pflicht **vor dem Merge von K-22**.
 - **Jeder Testschritt höchstens 2 Stunden Rechenzeit** auf dem Laptop, damit Ursachen schnell getestet werden können. Größere Messungen werden geteilt.
 - **Ein langer Lauf erst ganz am Ende** (Abschluss, siehe `docs/t14-laufplan.md`).
 - **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11; Schicht 9 läuft daneben.
 
 ## Prüfen und Kalibrieren je Schicht (Projektanweisung D, Matthias 19.12.2026)
+
+- **Abnahme gegen Standard-Überwachung (Matthias 28.12.2026):** Die Abnahme einer Schicht prüft nach ihrer Abdeckungsliste und damit deutlich mehr als die Standard-Überwachung (`docs/t14-messgroessen.md`, je Mechanik zwei bis drei Größen mit Ampel). Die Standard-Überwachung läuft bei jedem Lauf mit und ist die Grundlage der Regressionsprüfung; nach der Freigabe einer Schicht wacht nur noch sie über deren Werte.
 
 Gilt für Schicht 2 (nachgezogen) und **Pflicht vor den Schichten 3–7** und jedem Paket mit Kalibrierung.
 
@@ -813,9 +821,11 @@ Abdeckungsliste (22.12.2026, alle Zeilen entschieden, Gegenprüfung offen; erset
 
 ---
 
-## Schicht 5 – Kader und Markt (läuft seit 23.12.2026)
+## Schicht 5 – Kader und Markt (läuft über K-22; Ablauf: `docs/t14-laufplan.md`, Tabelle „Reihenfolge“ ab K22-B)
 
-Abdeckungsliste (Entwurf, Entscheidungen E1–E12 offen; ersetzt nach der Gegenprüfung die Richtwerte in Abschnitt 2): `docs/t14-daten/abdeckung-schicht5.md`.
+**Pausiert** (Matthias 23.12.2026): Die Logiken von Budget, Kader und Markt werden erst neu gebaut (K-22, `docs/ki-ueberarbeitung-leitfaden.md`). Danach wird die Abdeckungsliste angepasst und hier geprüft.
+
+Abdeckungsliste (Fassung 2 nach K-22, 24.12.2026, Entscheidungen E1–E13 offen; ersetzt nach der Gegenprüfung die Richtwerte in Abschnitt 2): `docs/t14-daten/abdeckung-schicht5.md`.
 
 Entscheidungen:
 
@@ -900,6 +910,17 @@ Entscheidungen:
 ---
 
 ## Schicht 6 – Wirtschaft (geplant)
+
+**Wird nach K-22 neu aufgesetzt** (Matthias 25.12.2026). K-22 ersetzt große Teile der Wirtschaftslogik der KI; die Fragen, Kennzahlen und Stellschrauben unten sind Stand vor K-22 und gelten nur noch als Ausgangspunkt.
+
+- **Designziele statt DEL (Matthias 28.12.2026):** DEL- und DEL2-Werte zur Wirtschaft sind kaum belastbar; keine neue Recherche. Die Ziele legt Matthias als Designziele fest, vorhandene Werte (`t14-daten/etats-del.md`) nur als grobe Orientierung. Startprompt: `docs/t14-schicht6-startprompt.md`.
+- **Vor Schicht 6: vollständige Code-Analyse** aller für die Wirtschaft relevanten Stellen (Einnahmen, Kosten, Plan und Überschuss-Töpfe der KI, Bauen, Zuschauer und Ticketpreise, Lizenz, Eskalation, Sanierung und Insolvenz, P-23). Ergebnis je Stellschraube: wirkt / ohne Wirkung mit K-22 / neu; dazu Wirkungstabelle (Wert → Stelle → Folge → Kennzahl) und Geldfluss (wo Geld entsteht oder verschwindet). Erst danach die Abdeckungsliste, DEL-Bänder und Gegenprüfung wie in Schicht 5.
+- **Erster Befund am Code (`k22-ki`, nur die Schaltstellen gelesen):**
+  - *Entfällt mit K-22:* Einmalgeld (`lead.oneOff`), Winter-Aufstockung (`businessSurplus`), Sponsorenerfolg über `MARKET_VALUE.SUCCESS` (ersetzt durch `GOAL_STEP`/`GOAL_MAX`), alte Baulogik der KI für Halle und Geschäftsstelle (`venueAi`) und für P-23 (`groundsAi`); gebaut wird aus den Überschuss-Töpfen (`SURPLUS_SHARE`).
+  - *Neu und wirtschaftlich wirksam, in Schicht 5 nur gemessen:* Überschuss-Töpfe, Sponsorenspreizung 0,5, Mäzen nach Bedarf, Reserve aus dem Stresstest, `ONE_OFF_YEARS`, `BUILD_RATE`, Dynastie.
+  - *Unverändert:* Zuschauer und Ticketpreise (nur die Planung rechnet anders), Kosten, Lizenz und Strafen, Eskalation (`HYSTERESIS`), Sanierung und Insolvenz, Preise, Unterhalt und Erwartung von P-23 (`grounds.ts`).
+- **P-23 und T-15 neu denken:** Was die Vereine bauen, hängt jetzt am Prestige-Topf; für den Vergleich mit gegen ohne P-23 klären, welcher Schalter was abschaltet.
+- **Was Schicht 5 schon misst** (Überschuss, Verlust, Minus, Krisen am Geld, Spreizung, Finanzplan; Abdeckungsliste Schicht 5 A47, K12, K13, K18, K23, A7), wird in Schicht 6 nur nachgeprüft (Regressionsprüfung) und hier eingestellt; die Stellschrauben dafür sind Schicht 6 vorbehalten (Abdeckungsliste Schicht 5, Abschnitt D).
 
 **Pflicht am Ende dieser Schicht:** Schalter der Schicht 3 abbauen (A-78, E3.68, Matthias 22.12.2026).
 
@@ -1084,7 +1105,20 @@ Keine. CSS-Änderungen mit Bildschirmfotos vorher/nachher (`CLAUDE.md`).
   - Gibt es zu viele Meldungen?
   - Macht es Spaß?
 - **Eindrücke** als O-Einträge. Claude ordnet jeden Eintrag einer Schicht zu. Ein Rücksprung nur, wenn die Ursache eindeutig in einer freigegebenen Schicht liegt.
-- Rechenzeit: keine.
+- Rechenzeit: keine (nur der Teil, den Matthias spielt).
+
+### Claude spielt als Manager (T-16, Matthias 24.12.2026)
+
+Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein von Liga 3 in Liga 1 führen. Die Einzelheiten unten sind ein **Vorschlag** und werden zu Beginn der Schicht mit Matthias geklärt.
+
+- **Ablauf:** Claude bekommt an festen Punkten einen Lagebericht (Kader, Geld, Tabelle, Markt, Ruhe) und entscheidet über die Befehlsliste (`runCommand`). Danach rechnet das Spiel bis zum nächsten Entscheidungspunkt.
+- **Zwei Rollen:** „normaler Manager“ (sieht nur, was die Oberfläche zeigt, nutzt kein Wissen aus Code und Formeln) und „Experte“ (sucht gezielt Lücken).
+- **Fragen:** Ist der Weg von Liga 3 in Liga 1 machbar, und wie lange dauert er? Lässt sich die KI aushebeln? Welche Entscheidungen sind egal oder immer gleich?
+- **Vergleich:** derselbe Verein in derselben Welt, geführt von der KI.
+- **Ergebnis je Karriere:** Manager-Tagebuch (Absicht, Folge, Auffälligkeiten) sowie Startwert, Code-Stand und Befehle zum Nachspielen. Befunde als O- oder B-Einträge.
+- **Reihenfolge:** erst eine Probesaison in Liga 3 (reichen Lagebericht und Befehle?), dann ganze Karrieren. Vor dem langen Endlauf, weil Befunde noch Werte ändern können.
+- **Grenzen:** Spielspaß beurteilt nur Matthias. Wenige Karrieren sind Einzelfälle, keine Statistik. Die Bedienung wird nur stichprobenartig im Browser geprüft.
+- **Rechenzeit:** offen, nach der Probesaison schätzen. Vor jedem Lauf fragen.
 
 ---
 
@@ -1099,8 +1133,9 @@ Keine. CSS-Änderungen mit Bildschirmfotos vorher/nachher (`CLAUDE.md`).
   - Leitplanken App/Multiplayer/Länder;
   - `aufbau.md` und `parameter.md` aktuell;
   - Laufzeit von `check:full` und einer Saison (O-49).
+  - **Testsuite aufräumen (A-97, Matthias 25.12.2026):** jeden Test einordnen (behalten, in die Bereichsdatei verschieben, zusammenlegen, umschreiben, löschen); Dateien nach Paket (`p09`, `k18`, `b13`, `t10`, `z5` …) in die 21 Bereiche umordnen; Tests auf abgelösten Code (K-22, Schalter-Abbau) mit einem Abdeckungslauf finden; übersprungene Migrations-Tests löschen.
 - **Korrekturen nur als reiner Umbau** mit gleichem Fingerabdruck (`check:full --umbau`), damit die Kalibrierung gültig bleibt.
-- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49, A-55 (falls nicht in P-24 erledigt).
+- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49, A-55 (falls nicht in P-24 erledigt), A-97.
 
 ---
 

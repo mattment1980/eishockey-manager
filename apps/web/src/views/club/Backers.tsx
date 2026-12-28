@@ -10,6 +10,7 @@ export function BackerCard() {
   if (!club) return null;
   const opts = backerOptions(world, club);
   const b = club.backer;
+  const relief = b.relief?.season === world.season ? b.relief.amount : 0;
   const tolerant = club.profile === 'development' || club.profile === 'promoted';
   return (
     <section className="card backers" data-tour="backers">
@@ -17,7 +18,8 @@ export function BackerCard() {
       {club.profile === 'patron' && (
         <p className="small">
           {hasPatron(club)
-            ? <>Der Mäzen – ein <b>{patronWealthLabel(club)}</b> – ist <b>{patronMoodLabel(b.mood)}</b> und gibt in dieser Saison <b>{euro(b.grant)}</b> dazu (steckt schon im Etat). Seine Laune folgt dem Vertrauen des Vorstands; fällt sie unter {BACKER.PATRON_QUIT_BELOW}, steigt er aus.</>
+            ? <>Der Mäzen – ein <b>{patronWealthLabel(club)}</b> – ist <b>{patronMoodLabel(b.mood)}</b> {relief > 0 && <>und hat zu Saisonbeginn <b>{euro(relief)}</b> gegeben, um euer Minus auszugleichen{b.grant > 0 ? <>. Dazu kommen in dieser Saison <b>{euro(b.grant)}</b> (stecken schon im Etat).</> : '.'}</>}
+              {!relief && (b.grant > 0 ? <>und gibt in dieser Saison <b>{euro(b.grant)}</b> dazu (steckt schon im Etat).</> : <>und gibt in dieser Saison nichts dazu.</>)} Fürs Saisonziel springt er erst ein, wenn es sonst deutlich sinken müsste. Seine Laune folgt dem Vertrauen des Vorstands; fällt sie unter {BACKER.PATRON_QUIT_BELOW}, steigt er aus.{b.mood < BACKER.PATRON_QUIT_BELOW && <> <b>Jede weitere Bitte wäre jetzt die letzte.</b></>}</>
             : <>Der Mäzen hat sich zurückgezogen – es gibt keinen festen Zuschuss mehr.</>}
         </p>
       )}

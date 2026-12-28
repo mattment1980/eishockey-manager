@@ -16,7 +16,7 @@ import { addDays, formatMonth, hash01, monthKey, nextMonth } from '../../base/in
 import { seasonPreview } from '../preview.ts';
 import { captainOf } from '../../lineup/index.ts';
 import { overall } from '../../base/index.ts';
-import { updateClub, clubOf, playClubId, squadOf, contractedTo } from '../../base/index.ts';
+import { updateClub, clubOf, playClubId, squadOf, contractedTo, endsWithSeason } from '../../base/index.ts';
 import { fmtNum } from '../../base/index.ts';
 import { MAGAZINE_BLOCKS, COLUMNISTS, COLUMN_NAMES, PORTRAITS } from '../../content/magazine/index.ts';
 import { monthFacts, nextGames, gradesBetween, expectedPpg, streaksOf, clubGames, pointsFor, type Facts, type TeamMonth, type PlayerMonth } from './facts.ts';
@@ -507,7 +507,7 @@ function buildInterview(world: World, club: Club, f: Facts, team: MagazineStar[]
     if (isCoach && pClub.id !== club.id) topics.push('gegner');
     else if (next[0]?.derby && pClub.id === club.id) topics.push('derby');
     else if (v.verletzter && pClub.id === club.id) topics.push('verletzung');
-    else if (!isCoach && (person as Player).contract && (person as Player).contract!.untilSeason <= f.comp.year && pClub.id === club.id) topics.push('vertrag');
+    else if (!isCoach && (person as Player).contract && ((person as Player).contract!.untilSeason <= f.comp.year || endsWithSeason(world, person as Player)) && pClub.id === club.id) topics.push('vertrag');
     else if (isCoach) topics.push('schwach');
     topics.push(final || (Number(f.to.slice(5, 7)) >= 2 && Number(f.to.slice(5, 7)) <= 4 && pt.place <= Math.ceil(f.n * 0.7)) ? 'playoffs' : 'ausblick');
     const ctx: Ctx = { ...base, mine: pClub.id === club.id, place: pt.place, streak: pt.streak, losing: pt.losing, top3: pt.place <= 3, bottom3: pt.place > f.n - 3 };

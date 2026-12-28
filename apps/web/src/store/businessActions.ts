@@ -16,6 +16,10 @@ export interface BusinessActions {
   buildStatue: (legendId: string) => void;
   /** P-09 E10: Notausgang – Vertrag in der Notlage auflösen (verhandelt bzw. erzwungen) */
   emergencyRelease: (playerId: string, forced?: boolean) => void;
+  /** K-22 L26: Aufhebungsvertrag zum Saisonende, Abfindung sofort */
+  endContract: (playerId: string) => void;
+  /** A-100: Jugendspieler im ersten Vertragsjahr ohne Abfindung gehen lassen, wenn ein Stärkerer vom Markt da ist */
+  replaceYouth: (playerId: string) => void;
   /** P-09 E11/K-12: Krisenschritte des Managers (Stufe ab 2) – Gehaltsverzicht erbitten, Notprogramm im Betrieb */
   crisisWaiver: () => void;
   savingsProgram: () => void;
@@ -51,6 +55,8 @@ export const businessActions = (act: Act): BusinessActions => {
     renovateGrounds: cmd('renovateGrounds'),
     buildStatue: cmd('buildStatue'),
     emergencyRelease: cmd('emergencyRelease'),
+    endContract: cmd('endContract'),
+    replaceYouth: cmd('replaceYouth'),
     crisisWaiver: cmd('crisisWaiver'),
     savingsProgram: cmd('savingsProgram'),
     setSeasonPlan: cmd('setSeasonPlan'),

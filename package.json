@@ -8,10 +8,12 @@
     "dev": "pnpm --filter @ehm/web dev",
     "build": "pnpm --filter @ehm/web build",
     "fingerprint": "tsx scripts/fingerprint.ts",
+    "check:nah": "tsx scripts/check.ts nah",
     "check:params": "tsx scripts/check.ts params",
     "check:full": "tsx scripts/check.ts full",
     "kennzahlen": "tsx scripts/kennzahlen.ts",
-    "simlab": "tsx scripts/simlab.ts"
+    "simlab": "tsx scripts/simlab.ts",
+    "regression": "tsx scripts/regression.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

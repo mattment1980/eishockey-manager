@@ -16,7 +16,9 @@ export const riskLabel = (r: Risk) => RISK_LABEL[r];
 
 /** fester Charakter des Vorstands (Typ + Eigenart) */
 export function boardCharacter(club: Club): Character {
-  const base = CHARACTER[club.profile] ?? CHARACTER.tradition;
+  const own = CHARACTER[club.profile] ?? CHARACTER.tradition;
+  // Ohne den Mäzen fehlt das Geld im Rücken: Der Vorstand wägt ab, statt zu wagen (A-122)
+  const base = club.profile === 'patron' && club.backer.gone && own.risk === 'bold' ? { ...own, risk: 'mid' as const } : own;
   const e1 = hash01(`charakter-geduld:${club.id}`) * 2 - 1, e2 = hash01(`charakter-risiko:${club.id}`) * 2 - 1;
   const patience = Math.max(1, base.patience + e1 * LEAD.EIGEN_PATIENCE);
   const floorShare = Math.min(1, Math.max(0, LEAD.RISK_FLOOR[base.risk] + e2 * LEAD.EIGEN_FLOOR));

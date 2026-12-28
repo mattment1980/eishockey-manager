@@ -138,6 +138,12 @@ export const AI_MONEY = {
    * Jetzt auch während der Saison (nur Vereinslose) und beim Saisonwechsel. Spanne 0,02–0,1
    */
   UPGRADE_FROM_ROOM: 0.04, UPGRADE_MARGIN: 10,
+  /** Auswahl unter Kandidaten: So viel Jahresgehalt (€ mal Gehaltsniveau der Liga) wiegt einen internen Stärkepunkt auf. Niedriger = sparsamer. Spanne 2.500–6.000 */
+  VALUE_EURO: 4000,
+  /** Zufall in der Auswahl (interne Punkte, volle Breite): Vereine bewerten denselben Spieler verschieden. Spanne 0–10 */
+  VALUE_NOISE: 6,
+  /** Laden in der Stadt baut die KI erst ab dieser Fanbasis (0–100). Spanne 45–65 */
+  CITY_SHOP_FANS: 55,
   /** Aufrüsten nur bis zu dieser Kadergröße (Liga-Höchstgrenze maxRoster gilt zusätzlich). Spanne 25–28 */
   ROSTER_CAP: 27,
   /**
@@ -213,6 +219,10 @@ export const CALC = {
    * Pre-Playoffs 1,00, Viertelfinale 1,04, Halbfinale 1,09, Titel 1,12). Spanne je Wert ±0,05
    */
   SPONSOR_EXTRA_BY_GOAL: { survival: 0.1, prePlayoffs: 0.15, quarterfinal: 0.19, semifinal: 0.25, title: 0.29 } as Record<string, number>,
+  /** Einnahmen aus Sponsorenterminen und Aktionen als Anteil am Grundbetrag, solange der Verein keine abgeschlossene Saison in den Büchern hat; danach Schnitt der letzten SPONSOR_ACTIONS_SEASONS Saisons (K-22 L23, L66). Spanne 0,05–0,15 / 1–5 */
+  SPONSOR_ACTIONS: 0.1, SPONSOR_ACTIONS_SEASONS: 3,
+  /** Rücklage für Anträge und Kurz-Trainingslager: Schnitt so vieler letzter Saisons (K-22 L68). Spanne 1–5 */
+  IN_SEASON_SEASONS: 3,
   /** Vorschlag der Playoff-Annahme nach Saisonziel des Vorstands */
   PLAYOFFS_BY_GOAL: { title: 'semifinal', semifinal: 'quarterfinal', quarterfinal: 'quarterfinal', prePlayoffs: 'prePlayoffs', survival: 'none' } as const,
   /** Erwartete Scorerpunkte je Spiel (Prämien-Schätzung) nach Positionsgruppe */
@@ -229,8 +239,8 @@ export const MARKET_VALUE = {
   LEAGUE_BASE: { 1: 4_400_000, 2: 1_600_000, 3: 520_000, 4: 120_000 } as Record<number, number>,
   /** Standort je Einwohnerklasse (A > 500.000 … E < 40.000) */
   CITY: { A: 1.35, B: 1.15, C: 1.0, D: 0.87, E: 0.76 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
-  /** Spreizung der Standorte: 1 = wie CITY, 0 = alle gleich, 1,5 = stärker. Spanne 0–2 (Wunsch Matthias: leicht änderbar) */
-  SPREAD: 1,
+  /** Spreizung der Standorte bei den Sponsoren: 1 = wie CITY, 0 = alle gleich. 0,5 (K-22 L20): Bei den Zuschauern zählt der Standort weiter voll. Spanne 0–2 */
+  SPREAD: 0.5,
   /** Vereinstyp (Tradition höher, Entscheidung Matthias) */
   TYPE: { tradition: 1.12, corporate: 1.08, patron: 1.0, development: 0.92, promoted: 0.88 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /** Fanbasis: Faktor = 1 + (Fanbasis − 50) × FANS (Fanbasis 0–100) */
@@ -238,6 +248,8 @@ export const MARKET_VALUE = {
   /** Erfolg der letzten Saisons (neueste zuerst), Gewicht je Saison; Faktor = 1 + (Ø-Platzierung relativ − 0,5) × SUCCESS */
   SUCCESS_WEIGHTS: [0.5, 0.3, 0.2],
   SUCCESS: 0.35,
+  /** Erfolg am Saisonziel gemessen (K-22 L22): Wirkung je Stufe über oder unter dem Ziel (gewichtet mit SUCCESS_WEIGHTS), höchstens. Spanne 0,02–0,07 / 0,1–0,25 */
+  GOAL_STEP: 0.045, GOAL_MAX: 0.18,
   /**
    * Anzeige nur qualitativ (Entscheidung Matthias 30.11.2026: Marktwert nicht offen zeigen):
    * Stufe nach Marktwert ÷ Ligabasis, Untergrenzen von „sehr hoch“ bis „niedrig“ (darunter „sehr niedrig“).
@@ -256,6 +268,8 @@ export const MARKET_VALUE = {
  * Mäzen „spürbar“ (Entscheidung Matthias): fester Zuschuss 10–15 %, Bitte einmal je Saison, Ausstieg unter Stimmung 20.
  */
 export const BACKER = {
+  /** Kleinster Schritt eines Zuschusses des Mäzens in € */
+  STEP: 10_000,
   /**
    * Mäzen mit eigenem Vermögen (P-06, Matthias 07.12.2026): Stufe je Verein fest (Anteil der Vereine je Stufe), daraus in € je Einheit
    * Etatfaktor der Liga (Liga 1 = 2,6, Liga 2 = 1, Liga 3 = 0,45): fester Zuschuss je Saison (GRANT × (0,75 + Stimmung/200)) und
@@ -267,7 +281,7 @@ export const BACKER = {
     multimillionaire: { label: 'Multimillionär', share: 0.4, GRANT: 500_000, CAP: 350_000 },
     billionaire: { label: 'Milliardär', share: 0.2, GRANT: 900_000, CAP: 800_000 },
   },
-  /** Bitte an den Mäzen: Anteil der Obergrenze ohne großen Ärger; Stimmungskosten innerhalb (Grund + je Anteil an der Schwelle), Ablehnung darüber */
+  /** Bitte an den Mäzen (Stimmungskosten auch, wenn er zu Saisonbeginn ein Minus ausgleicht, L82; Anteil dann am Höchstbetrag): Anteil der Obergrenze ohne großen Ärger; Stimmungskosten innerhalb (Grund + je Anteil an der Schwelle), Ablehnung darüber */
   PATRON_FREE: 0.5, PATRON_ASK_BASE: 3, PATRON_ASK_COST: 9, PATRON_ASK_REFUSE: 15,
   /** Mäzen-Stimmung: je Saison nach Ziel (±), Rückkehr zur Mitte, Ausstieg darunter */
   PATRON_MOOD_GOAL: 10, PATRON_MOOD_DRIFT: 0.2, PATRON_QUIT_BELOW: 20, PATRON_START: 60, PATRON_TRUST_MID: 60,

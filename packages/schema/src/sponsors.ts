@@ -45,6 +45,8 @@ export const SponsorDealSchema = z.object({
   loyalty: z.number().default(30),
   /** Partner seit (Startjahr der ersten Saison) */
   since: z.number().int().optional(),
+  /** Dieser Vertrag gilt ab dieser Saison; im Sommer geschlossene sind schon für die neue Liga bemessen */
+  from: z.number().int().optional(),
 });
 export type SponsorDeal = z.infer<typeof SponsorDealSchema>;
 

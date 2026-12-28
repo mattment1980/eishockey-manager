@@ -1,7 +1,7 @@
 import { clubOf, contractedTo, contractSquadOf } from '../base/index.ts';
 import type { World, Player, PhaseReport, TestDay } from '@ehm/schema';
 import { summerOf } from '../base/index.ts';
-import { rulesOf } from '../base/index.ts';
+import { endsWithSeason, nextSeasonContract, rulesOf } from '../base/index.ts';
 import { overall, ageOn } from '../base/index.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { isImport } from '../base/index.ts';
@@ -45,12 +45,12 @@ function sponsorLine(w: World, clubId: string, season: number, prevSum?: number)
 }
 
 const nextSeasonRoster = (w: World, clubId: string) =>
-  w.players.filter((p) => (p.nextContract ? p.nextContract.clubId === clubId : contractedTo(p, clubId) && p.contract.untilSeason > w.season));
+  w.players.filter((p) => nextSeasonContract(w, p)?.clubId === clubId);
 
 /** Vertragsgespräche: Stand der eigenen auslaufenden Verträge */
 export function talksReport(w: World, clubId: string): PhaseReport {
   const own = contractSquadOf(w, clubId);
-  const expiring = own.filter((p) => p.contract!.untilSeason <= w.season);
+  const expiring = own.filter((p) => endsWithSeason(w, p));
   const extended = expiring.filter((p) => p.nextContract?.clubId === clubId);
   const leaving = expiring.filter((p) => p.nextContract && p.nextContract.clubId !== clubId);
   const open = expiring.filter((p) => !p.nextContract).sort((a, b) => overall(b) - overall(a));
@@ -79,7 +79,7 @@ export function transferReport(w: World, clubId: string): PhaseReport {
   const byId = new Map(w.clubs.map((c) => [c.id, c]));
   const arriving = w.players.filter((p) => p.nextContract?.clubId === clubId && !contractedTo(p, clubId)).sort((a, b) => overall(b) - overall(a));
   const leaving = w.players.filter((p) => contractedTo(p, clubId) && p.nextContract && p.nextContract.clubId !== clubId).sort((a, b) => overall(b) - overall(a));
-  const open = w.players.filter((p) => contractedTo(p, clubId) && !p.nextContract && p.contract.untilSeason <= w.season).sort((a, b) => overall(b) - overall(a));
+  const open = w.players.filter((p) => contractedTo(p, clubId) && !p.nextContract && endsWithSeason(w, p)).sort((a, b) => overall(b) - overall(a));
   const moves = w.players
     .filter((p) => p.nextContract && p.nextContract.clubId !== clubId && p.nextContract.clubId !== p.contract?.clubId)
     .sort((a, b) => overall(b) - overall(a))

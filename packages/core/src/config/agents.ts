@@ -10,8 +10,8 @@ export const AGENTS = {
   GEM_TIER: { gem: 0.15, solid: 0.7, flop: 0.15 },
   /** Stärke (intern, 10 = 1 Anzeigepunkt) relativ zum Schnitt der eigenen Liga: von–bis je Qualität; Schnäppchen = echter Knaller */
   GEM_QUALITY: { gem: [30, 45], solid: [-5, 8], flop: [-28, -16] } as Record<'gem' | 'solid' | 'flop', [number, number]>,
-  /** Forderung des Beraters × Marktgehalt nach echter Stärke (er preist alle gleich an: Schnäppchen günstig, Flop teuer) */
-  GEM_ASK: { gem: 0.75, solid: 1.15, flop: 1.7 } as Record<'gem' | 'solid' | 'flop', number>,
+  /** Forderung des Beraters × Marktgehalt nach echter Stärke (er preist alle gleich an: Schnäppchen günstig, Flop teuer). Blind zugreifen soll im Mittel nicht besser sein als der Markt; prüfen mit scripts/t14/geheimtipps.ts (O-101) */
+  GEM_ASK: { gem: 0.85, solid: 1.25, flop: 1.7 } as Record<'gem' | 'solid' | 'flop', number>,
   /** Alter der Geheimtipps von–bis */
   GEM_AGE: [21, 28] as [number, number],
   /** Kenntnisstand der eigenen Scouts beim Anruf (Punkte 0–400): Grundwert + Qualität der Scouts (0–1) × Zuschlag → Stufe 1–2 */

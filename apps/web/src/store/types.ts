@@ -16,7 +16,7 @@ export interface SaveGame {
 
 /**
  * Eingabe aus der Liste aller Eingaben (`core/flow/commandList.ts`) als Aktion: `cmd('setTicketPrices')` ergibt eine Funktion mit den
- * Angaben dieser Eingabe. Der Store ruft Eingaben nur so auf, nie die Funktion aus `core` direkt (Test `tests/eingaben.test.ts`).
+ * Angaben dieser Eingabe. Der Store ruft Eingaben nur so auf, nie die Funktion aus `core` direkt (Test `tests/flow/eingaben.test.ts`).
  */
 export const commander = (act: Act) => <K extends CommandName>(name: K) => (...args: CommandArgs<K>): void => act((w, clubId) => {
   const r = runCommand(w, clubId, name, ...args);

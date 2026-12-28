@@ -113,6 +113,8 @@ export const OPERATOR = {
   FILL: 0.88, BUSINESS_FILL: 0.9, MIN_GAMES: 5,
   /** Dauer-Ausverkauf: Anteil ausverkaufter Heimspiele, ab dem der Betreiber im Sommer von selbst einen Block baut */
   AUTO_SOLDOUT: 0.5,
+  /** Anteil der Logenmiete, den der Betreiber behält: Er baut die Logen auf eigene Kosten, ohne Anteil kosteten sie den Verein fast nichts (A-103). Spanne 0,3–0,7 */
+  LOGE_SHARE: 0.5,
 };
 
 /**

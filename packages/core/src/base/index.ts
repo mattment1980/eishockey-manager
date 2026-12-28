@@ -9,19 +9,19 @@ export type {
 } from './engineTypes.ts';
 export { dedupeRosterFaces, fitFace } from './faceFit.ts';
 export { FACES, LEGACY_FACES, dedupeFaces, faceOf, freeFace, newFace } from './faces.ts';
-export { fmtK, fmtNum, r1, seasonLabel } from './format.ts';
+export { fmtK, fmtNum, r1, round10k, seasonLabel } from './format.ts';
 export { INPUT_MSG, type Refused, fitsSchema, isDay, isInt, isNum, isOneOf, isRecord, refuseInput } from './input.ts';
 export { ensureJerseyNumbers } from './jersey.ts';
 export { estimate, estimateRelSd, hitChance, knowledgeSd } from './knowledge.ts';
 export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
 export {
   type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,
-  importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
+  contractAfterMove, seasonClosed, endsWithSeason, firstYearYouth, nextSeasonContract, waiverEnded, movesKey, rosterCount, importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
   levelOfClub, levels, nextLeagueOf, payFactorOf, ROUND_NAMES, goalName, isRelegated, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
   setComp, toggleImportRelease,
 } from './leagues.ts';
 export {
-  CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory, book, bookExpense, moneyScale, revenueOf,
+  CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, INCOME, type LedgerCategory, book, bookExpense, bookRevenue, moneyScale, revenueOf,
   splitAmount, subLabel, sumDetails,
 } from './ledger.ts';
 export { loanPartnerThisSeason, loanSalaryShare, partnerShare, seasonClubOf } from './loanStats.ts';
@@ -44,8 +44,8 @@ export {
   dropsOutNext, marketAge, seasonAge, seasonOfDate, threeLinesCost, youngClass,
 } from './u23.ts';
 export {
-  clubOf, contractSquadOf, contractedTo, mergeTable, playClubId, playerIndex, playsFor, rosterCount, rosterOf, squadOf,
-  staffOfClub, updateClub, updatePlayer,
+  clubOf, contractSquadOf, contractedTo, mergeTable, playClubId, playerIndex, playsFor, rosterOf, squadOf,
+  clubsKey, staffOfClub, updateClub, updatePlan, updatePlayer,
 } from './update.ts';
 export {
   ATHLETIC_ATTRS, amplified, athleticsGain, awayBelowMin, awayEdge, awayMin, cateringLevelOf, comfortImage, kioskAllows,
@@ -55,4 +55,5 @@ export {
 export { gameDatesInWeek, gamesInWeek, mondayOf, terminCostsUnit, trainingDays, unitsDropped, weekDays } from './week.ts';
 export { p12On } from './p12.ts';
 export { p23On } from './p23.ts';
+export { k22Income, k22Market, k22Plan, k22Prices } from './k22.ts';
 export { fillVars } from './fillVars.ts';

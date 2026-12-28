@@ -26,7 +26,7 @@ export function acceptOffer(world: World, clubId: string, offerId: string): Worl
   const deal: SponsorDeal = {
     id: o.id.replace(/^so-/, 'sd-'), slot: o.slot, name: o.name, type: o.type, base: o.base, bonuses: o.bonuses,
     termine: o.termine, termineDone: 0, untilSeason: from + o.years - 1, satisfaction: 65, relegationExit: o.relegationExit, leagueClause: o.leagueClause ?? 'none',
-    loyalty: o.loyalty ?? SPON_LOYALTY.START, since: o.since ?? from,
+    loyalty: o.loyalty ?? SPON_LOYALTY.START, since: o.since ?? from, from,
   };
   const w = setClub(world, clubId, (c) => ({
     ...c,

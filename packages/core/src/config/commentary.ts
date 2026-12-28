@@ -1,5 +1,5 @@
 /**
- * Stellschrauben des Kommentars (reine Darstellung, keine Wirkung aufs Spiel). Prüfen: pnpm vitest run tests/commentary.test.ts.
+ * Stellschrauben des Kommentars (reine Darstellung, keine Wirkung aufs Spiel). Prüfen: pnpm vitest run tests/media/commentary.test.ts.
  */
 export const COMMENTARY = {
   /** Abgefälscht: Schuss von der Linie, vorher eine gewonnene Torraum-Szene derselben Seite (Spanne 0–1; Matthias 06.12.2026) */

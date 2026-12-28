@@ -2,7 +2,7 @@
 import { z } from 'zod';
 
 /** Version des Spielstand-Formats. Bei Änderungen erhöhen und Migration ergänzen. */
-export const SCHEMA_VERSION = 43;
+export const SCHEMA_VERSION = 45;
 
 /** Interne Attributskala 1–200 (Anzeige 1–20). */
 export const Rating = z.number().int().min(1).max(200);
@@ -173,6 +173,12 @@ export const ContractSchema = z.object({
   promises: z.array(PromiseSchema).default([]),
   /** Saison (Startjahr), ab der dieser Vertrag gilt */
   fromSeason: z.number().int().optional(),
+  /** Saison, deren Auf- oder Abstieg bei der Unterschrift schon feststand: Er löst Abstiegs- und Gehaltsklauseln dieses Vertrags nicht mehr aus (L58) */
+  moveKnown: z.number().int().optional(),
+  /** Fördervertrag: Saison, in der er beginnt. In dieser Saison darf der Verein den Spieler kostenlos ersetzen (A-100) */
+  youth: z.number().int().optional(),
+  /** Vom Markt gekommen, als ein Jugendspieler im ersten Vertragsjahr seinen Platz hatte: Der Verein darf für ihn einen schwächeren kostenlos gehen lassen (A-100) */
+  frees: z.boolean().optional(),
   /** Gehaltsverzicht (P-08): bis zum Ende dieser Saison um `amount` gekürzt, danach wieder voll */
   waiver: z.object({ season: z.number().int(), amount: z.number().int() }).optional(),
 });

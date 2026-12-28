@@ -7,6 +7,9 @@ import { monthKey } from './calendar.ts';
 import { updateClub } from './update.ts';
 import { EVT } from '../config/events.ts';
 
+/** Umsatz einer Bilanz: selbst erwirtschaftete Einnahmen ohne Zuschüsse */
+export const bookRevenue = (items: Record<string, number>): number => Object.entries(items).reduce((t, [k, v]) => t + (v > 0 && k !== 'subsidy' ? v : 0), 0);
+
 /**
  * Umsatz eines Vereins (P-06, Grundsatz „Entscheidungen auf realen Daten“): Einnahmen der letzten Abschlussbilanz ohne Zuschüsse.
  * Ohne Vorsaison (neue Welt) die geplanten Einnahmen der laufenden Saison. Maßstab für Kreditlinie, Schuldentiefe,
@@ -16,7 +19,7 @@ export function revenueOf(club: Club): number {
   const h = club.finances.history?.at(-1);
   if (h) {
     // Umsatz = selbst erwirtschaftete Einnahmen; Zuschüsse (Mäzen, Konzern, Spenden) zählen nicht dazu
-    const r = Object.entries(h.items).reduce((t, [k, v]) => t + (v > 0 && k !== 'subsidy' ? v : 0), 0);
+    const r = bookRevenue(h.items);
     if (r > 0) return r;
   }
   return Math.max(1, club.finances.incomePlan ?? 0);
@@ -139,7 +142,7 @@ export const SUB_LABEL: Record<string, string> = {
   standing: 'Stehplätze', seated: 'Sitzplätze', business: 'VIP-Plätze', seasonStanding: 'Dauerkarten Stehplatz', seasonSeated: 'Dauerkarten Sitzplatz', seasonBusiness: 'Dauerkarten VIP',
   event: 'Ereignisse und Aktionen', kiosk: 'Kioske', vip: 'VIP-Bereich', lease: 'Grundpacht', test: 'Testspiele', away: 'Auswärtsspiele', camp: 'Trainingslager',
   rent: 'Mietaufschlag Betreiber', referee: 'Schiedsrichter', fee: 'Lizenzgebühr', awayRoom: 'Strafe Gästekabine', licence: 'Strafe Lizenzauflagen',
-  grant: 'fester Mäzen-Zuschuss', patron: 'Bitten an den Mäzen', corporate: 'Konzernzuschuss', donation: 'Spendenaufruf', board: 'Zuschuss des Vorstands',
+  grant: 'fester Mäzen-Zuschuss', patron: 'Bitten an den Mäzen', relief: 'Mäzen gleicht Minus aus', corporate: 'Konzernzuschuss', donation: 'Spendenaufruf', board: 'Zuschuss des Vorstands',
   bonus: 'Boni', catering: 'Catering-Wareneinsatz', shop: 'Fanshop-Wareneinsatz und Läden',
   basis: 'Basis-Teams U9–U15', teams: 'U17 / U20', helpers: 'Übungsleiter', rinks: 'weitere Eisflächen', housing: 'Wohnraum', center: 'Leistungszentrum',
   equipment: 'Ausrüstung Nachwuchs', loans: 'Kreditraten', poach: 'Abwerbung / Ausbildungsentschädigung', trainFee: 'Ausbildungsentschädigung (Vertragsspieler bis U23)', importLevy: 'Abgabe je Ausländer (Nachwuchsförderung)', cash: 'Bauten aus Eigenmitteln', site: 'Baustelle',

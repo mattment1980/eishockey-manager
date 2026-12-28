@@ -7,7 +7,7 @@ import { INPUT_MSG, type Refused, isNum, refuseInput } from '../base/index.ts';
 import type { Matchplan, World } from '@ehm/schema';
 import { BOARD_T14, COACH_FIRE } from '../config/board.ts';
 import { COACH_CHANGE } from '../config/market.ts';
-import { coachSkill, leagueCoachSkill } from '../club/index.ts';
+import { coachSkill, leagueCoachSkill } from '../people/index.ts';
 import { EVT } from '../config/events.ts';
 
 import { clubOf, daysBetween, fixturesOfClub, p12On, squadOf, staffOfClub, updateClub } from '../base/index.ts';
@@ -55,6 +55,8 @@ export function newCoachWeek(world: World, clubId: string, date: string): World 
   const club = clubOf(world, clubId);
   const co = club?.events.coaching;
   if (!club || !co?.since || !co.changes.length) return world;
+  // Nur nach einer Entlassung: Lief der alte Vertrag aus (K-22 L81), ist es kein neuer Besen, auch wenn der Verein früher einmal jemanden entlassen hat
+  if (daysBetween(co.changes.at(-1)!, co.since) > COACH_CHANGE.SUMMER_DAYS) return world;
   // E3.53: Wechsel im Sommer – wirkt in der ersten Woche der Saison, solange unter dem neuen Trainer noch kein Spiel war
   const summer = COACH_FIRE.SUMMER && daysBetween(co.since, date) < COACH_CHANGE.SUMMER_DAYS && !fixturesOfClub(world, clubId).some((f) => f.result && f.date >= co.since!);
   if (daysBetween(co.since, date) > 7 && !summer) return world;

@@ -10,9 +10,16 @@ import { marketValue } from '../marketValue.ts';
 export const activeDeals = (club: Club, season: number) => club.sponsors.deals.filter((d) => d.untilSeason >= season);
 export const dealOf = (club: Club, slot: SponsorSlot, season: number) => activeDeals(club, season).find((d) => d.slot === slot);
 
+/** Ein Vertrag je Fläche: Im Sommer laufen der alte und der schon unterschriebene neue nebeneinander – es zählt der, der länger läuft */
+export function dealPerSlot(club: Club, season: number): Club['sponsors']['deals'] {
+  const best = new Map<SponsorSlot, Club['sponsors']['deals'][number]>();
+  for (const d of activeDeals(club, season)) { const o = best.get(d.slot); if (!o || d.untilSeason > o.untilSeason) best.set(d.slot, d); }
+  return [...best.values()];
+}
+
 /** Grundbeträge pro Saison; der Business-Club schwankt mit der Sponsorenstimmung */
 export function sponsorAnnual(club: Club, season: number): number {
-  const deals = activeDeals(club, season);
+  const deals = dealPerSlot(club, season);
   if (!club.sponsors.deals.length) return club.finances.sponsorIncome;
   return deals.reduce((s, d) => s + d.base * (d.slot === 'business' ? 0.8 + club.mood.sponsors / 250 : 1), 0);
 }

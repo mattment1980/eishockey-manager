@@ -1,4 +1,5 @@
 import { COND } from '../config/condition.ts';
+import { LOAD } from '../config/load.ts';
 import { clubOf, squadOf, contractedTo } from '../base/index.ts';
 import { freshOf, withFresh } from '../base/index.ts';
 import { loanDay, trackLoans } from '../youth/index.ts';
@@ -53,7 +54,7 @@ import { prepareNextDay, needed } from '../competition/index.ts';
 import { addDays } from '../base/index.ts';
 import { mondayOf } from '../base/index.ts';
 import { ensureJerseyNumbers } from '../base/index.ts';
-import { haltCount } from './decisions.ts';
+import { newDecision } from './decisions.ts';
 import { THREE_STARS } from '../config/season.ts';
 import { EMPTY_SUMMER } from '../base/index.ts';
 import { coachGrid, isAvailable } from '../base/index.ts';
@@ -77,7 +78,7 @@ export function planFor(world: World, club: Club, fixture: Fixture): Matchplan {
   const plan = club.matchplan!;
   if (club.controller.type !== 'ai' || fixture.stage !== 'regular') return plan;
   const played = fixturesOfClub(world, club.id).filter((f) => f.result && f.stage === 'regular').length;
-  if (played % 4 === 3) return { ...plan, goalies: [plan.goalies[1], plan.goalies[0]] };
+  if (LOAD.BACKUP_EVERY > 0 && played % LOAD.BACKUP_EVERY === LOAD.BACKUP_EVERY - 1) return { ...plan, goalies: [plan.goalies[1], plan.goalies[0]] };
   return plan;
 }
 
@@ -272,7 +273,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
 // + `finishDay` (Spiele des Tages, Markt, Erholung). `world.date` ist der zuletzt abgeschlossene Tag,
 // `world.prepared` der Tag, dessen Tagesbeginn schon gelaufen ist (z. B. für die Aufstellungs-Rückfrage vor dem Anpfiff).
 // Grundsatz: Die Sprunglänge ändert nichts – 30 Tage am Stück ergeben exakt dasselbe wie 30 einzelne Schritte
-// (Zufall hängt am Datum bzw. an Spiel-IDs, nie an der Zahl der Aufrufe; Test `tests/day.test.ts`).
+// (Zufall hängt am Datum bzw. an Spiel-IDs, nie an der Zahl der Aufrufe; Test `tests/flow/day.test.ts`).
 
 /** Spielstände vor Z-1: Der Spieltag war schon „vorbereitet“ (Training, Termine, Monate bis zum Anpfiff gelaufen) –
  *  dann springt das Datum ohne erneute Tagesläufe bis zum Vortag, damit nichts doppelt gerechnet wird. */
@@ -523,10 +524,10 @@ export function advanceToNextEvent(world: World, clubId: string, onDay?: (w: Wor
       onDay?.(w);
       break;
     }
-    const before = haltCount(w, clubId);
+    const before = w;
     w = advanceDay(w).world;
     onDay?.(w);
-    if (haltCount(w, clubId) > before) break;
+    if (newDecision(before, w, clubId)) break;
   }
   return w;
 }

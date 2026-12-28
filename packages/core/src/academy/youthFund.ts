@@ -37,10 +37,9 @@ function standardCost(level: number): number {
  * zum Bedarf) und Stufe der Nachwuchsligen, gewogen mit ihren laufenden Kosten; 0 = Mindeststandard der Liga, 1 = Maßstab der Liga
  * (`FULL_REF` × Vollausbau). Stillgelegte Stufen zählen nicht.
  */
-export function academyDegree(world: World, club: Club): number {
+export function academyDegree(world: World, club: Club, lv = levelOfClub(world, club.id)): number {
   const ac = club.academy;
   const cost = setupCost(ac.rinks, ac.center, HOUSING.indexOf(ac.housing), EQUIP.indexOf(ac.equipment as typeof EQUIP[number]), Math.min(ac.helpers, helpersFor(ac.rinks)), ac.tiers.u17, ac.tiers.u20);
-  const lv = levelOfClub(world, club.id);
   const lo = standardCost(lv);
   const hi = Math.max(lo + 1, maxCost() * (YF.FULL_REF[lv] ?? 1));
   return Math.max(0, Math.min(1, (cost - lo) / (hi - lo)));

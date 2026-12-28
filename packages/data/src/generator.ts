@@ -1,11 +1,11 @@
-import { policyOf, aiMoneyTight, CONFIG, coupleToPsyche, p12On, startCondition, PSYCH_STAFF, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
+import { EXTRA_ROLES, wantedStaff, policyOf, aiMoneyTight, CONFIG, coupleToPsyche, p12On, startCondition, strengthRanking, contractedTo, contractSquadOf, rollPsyche, initialTraits, initBonds, rollEnvironment } from '@ehm/core';
 import { ensureAcademy } from './academyYear.ts';
 import {
   SCHEMA_VERSION, SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES,
   type World, type Player, type Position, type Staff, type Club, type Trait, type TraitId,
   type SkaterAttribute, type GoalieAttribute, type StaffRole, type Manager, type League,
 } from '@ehm/schema';
-import { YOUNG, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_POOL, STAFF_QUALITY, staffQualityFor, SALARY, salaryOn, strengthPayFactor, SPONSOR_WORK, AI_BUSINESS, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, DIRECTOR, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
+import { YOUNG, youngNeed, afterSigning, youngClass, lineupOptions, rulesOf, homeNation, overall, initSalaryPrices, askingSalary, ROLE_MAIN, STAFF_POOL, STAFF_QUALITY, FIT_ROLES, staffQualityAt, staffQualityFor, SALARY, salaryOn, strengthPayFactor, beginSeasonFinances, hash01, Rng, clamp, autoMatchplan, beginSeason, seedChemistry, seedFamiliarity, seedDevRef, staffSalary, ensureSponsors, ensureStadium, perkCost, startFanBase, cityClassOf, CATCHMENT, ST, newFace, dedupeFaces, levelOfClub, profileSkater, profileGoalie, ensureJerseyNumbers } from '@ehm/core';
 import { DEFAULT_TACTICS, EMPTY_MARKET, makeContract, TrainingSchema, ClubBackerSchema, ClubAcademySchema, ClubEventsSchema, ClubSponsorsSchema, ClubStadiumSchema, ClubVenueSchema, ClubBusinessSchema, ClubMagazineSchema, type Tactics } from '@ehm/schema';
 import { NAMES, IMPORT_ORIGINS } from './names.ts';
 import { COUNTRY_DE, CLUBS_DEL2_MODEL, BUDGET_BY_PROFILE, type ClubTemplate } from './del2.ts';
@@ -46,14 +46,18 @@ const STAFF_TRAITS: TraitId[] = ['disziplinfanatiker', 'spielerversteher', 'moti
 
 const r200 = (v: number) => clamp(Math.round(v), 1, 200);
 
-/** Spielstile der KI-Trainer, damit sich die Gegner unterschiedlich anfühlen. */
+/**
+ * Spielstile der KI-Trainer, damit sich die Gegner unterschiedlich anfühlen. Kein Stil gewinnt gegen das gemischte Feld klar, jeder verliert gegen
+ * mindestens einen anderen; einer nimmt Tempo heraus, sonst fallen in allen Ligen zu viele Tore (A-102); 2-1-2 presst aus demselben Grund mit normaler Intensität (A-137). Bei Änderungen im Labor Siegchancen und Tore
+ * prüfen: `scripts/t12/kette.ts phase4-t14s --neutral` (O-114)
+ */
 const TACTIC_STYLES: (() => Tactics)[] = [
-  () => ({ ...DEFAULT_TACTICS }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: '2-1-2', forecheckIntensity: 'aggressive', tempo: 'high', entry: 'controlled' }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: '1-3-1', forecheckIntensity: 'passive', gap: 'loose', tempo: 'slow', breakout: 'boards' }),
+  () => ({ ...DEFAULT_TACTICS, breakout: 'd2d', entry: 'controlled', offensiveZone: 'netFront' }),
+  () => ({ ...DEFAULT_TACTICS, forecheck: '2-1-2', tempo: 'high', entry: 'controlled', breakout: 'carry', offensiveZone: 'point' }),
+  () => ({ ...DEFAULT_TACTICS, forecheck: '1-3-1', forecheckIntensity: 'passive', gap: 'loose', breakout: 'carry', defensiveZone: 'swarm' }),
   () => ({ ...DEFAULT_TACTICS, physicality: 'hard', entry: 'dump', offensiveZone: 'netFront', forecheckIntensity: 'aggressive' }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: 'leftWingLock', offensiveZone: 'point', defensiveZone: 'swarm' }),
-  () => ({ ...DEFAULT_TACTICS, breakout: 'stretch', offensiveZone: 'slot', gap: 'tight', tempo: 'high' }),
+  () => ({ ...DEFAULT_TACTICS, forecheck: 'leftWingLock', entry: 'dump', offensiveZone: 'slot', defensiveZone: 'swarm', tempo: 'slow' }),
+  () => ({ ...DEFAULT_TACTICS, breakout: 'stretch', entry: 'dump', offensiveZone: 'slot', gap: 'tight', tempo: 'high' }),
 ];
 
 /** Faktor für die Stärkeunterschiede zwischen den Vereinen (1 = Vorlagenwerte) */
@@ -115,6 +119,7 @@ export class WorldGenerator {
     players.push(...this.freeAgents(this.opts.freeAgents ?? (this.opts.singleLeague ? 60 : 150)));
 
     const base: World = {
+      abroad: [],
       schemaVersion: SCHEMA_VERSION,
       id: `world-${this.opts.seed}`,
       name: 'Testwelt',
@@ -175,10 +180,11 @@ export class WorldGenerator {
       nickname: tpl.nickname,
       colors: { primary: tpl.colors[0], secondary: tpl.colors[1] },
       profile: tpl.profile,
+      goalRecord: [],
       environment: rollEnvironment(tpl.profile, clubId),
       arena: { name: `Eisarena ${tpl.city}`, capacity: tpl.capacity },
       location: { cityClass: tpl.cityClass ?? null, factor: null },
-      finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, incomePlan: 0, ledger: [], history: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null, rescue: null },
+      finances: { budget, balance: Math.round(budget * this.rng.float(0.08, 0.22)), ticketPrice: 20, sponsorIncome: 0, mediaIncome: 0, salaryBudget: 0, staffBudget: 0, incomePlan: 0, ledger: [], history: [], attendance: [], plan: null, frozen: false, carry: 0, restructuring: null, rescue: null },
       seasonGoal: null,
       // W-14: Fanbasis aus Stadtgröße (Einzugsgebiet), Hallengröße und Liga – so, dass die Halle zu Beginn passend gefüllt ist
       fanBase: clamp(Math.round(startFanBase(tpl.capacity, tpl.cityClass ?? cityClassOf({ location: { cityClass: null, factor: null }, arena: { capacity: tpl.capacity } } as never), league.level, ST.PLAN_UPLIFT) + this.rng.normal(0, CATCHMENT.START_SD)), 10, 100),
@@ -468,10 +474,11 @@ export function generateWorld(seed: number, opts: Omit<GenerateOptions, 'seed'> 
   // Etat der ersten Saison neu planen, wenn Staff (Sponsorenmanager) und Sponsorenverträge stehen – sonst plant der Vorstand
   // mit leeren Flächen und ohne Sponsorenarbeit, und die erste Saison endet deutlich im Plus
   // W-12 (01.12.2026): zweimal anpassen – die Neuplanung nach dem ersten Durchgang senkt den Rahmen um 6–13 %
-  const once = fitClubsToMoney(beginSeasonFinances(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate())))));
+  const once = fitClubsToMoney(beginSeasonFinances(initSalaryPrices(ensureSponsors(ensureAcademy(ensureStaff(new WorldGenerator({ seed, ...opts }).generate()))))));
+  // K-22: Jede Planung braucht Startpreise, nach dem Anpassen der Gehälter neu (Kaderplan, Bedarf des Mäzens)
   // P-08: Gehaltsmarkt – Startpreise je Segment aus der Tabelle, Auslandspreis der Ausländer
   // P-12 a8: Bindung und Zugehörigkeit zum Start (nur mit P-12)
-  return initBonds(startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(once))))));
+  return initBonds(startClauses(initSalaryPrices(ensureJerseyNumbers(startYoungTarget(fitClubsToMoney(initSalaryPrices(once)))))));
 }
 
 /**
@@ -600,43 +607,40 @@ export const MARKET_ROLES: StaffRole[] = ['headCoach', 'assistantCoach', 'goalie
  * Jeder Verein bekommt (falls nötig) Arzt, Physiotherapeut und Athletiktrainer passend zu seinem Etat,
  * auf dem Markt stehen je Rolle einige vereinslose Kandidaten. Eigener Zufall, damit die übrige Welt unverändert bleibt.
  */
-export function ensureStaff(world: World): World {
+export function ensureStaff(world: World, extras = true, before: Staff[] = []): World {
   const has = (clubId: string, role: StaffRole) => world.staff.some((x) => contractedTo(x, clubId) && x.role === role);
   // Menschlicher Verein: nur auffüllen, wenn die Abteilung ganz fehlt (alte Spielstände) – bewusst freie Stellen bleiben frei
   const missingClubs = world.clubs.filter((c) => (c.controller.type === 'human' ? MEDICAL_ROLES.every((r) => !has(c.id, r)) : MEDICAL_ROLES.some((r) => !has(c.id, r))));
-  // Sponsorenmanager (D3): ein fester Teil der KI-Vereine hat einen (deterministisch je Verein); der Mensch entscheidet selbst
   // Strategie „Personal auf dem Minimum“ (Simulationsumgebung): keine Zusatzstellen
   // P-08: auch bei knapper Kasse keine Zusatzstellen (aiMoneyTight) – nicht beim Weltaufbau, da steht der Rahmen noch nicht
-  const lean = (c: World['clubs'][number]) => policyOf(c).staff === 'min' || (c.finances.history.length > 0 && aiMoneyTight(world, c));
-  const wantsSpm = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sponsorManager') && hash01(`${world.seed}:spm:${c.id}`) < SPONSOR_WORK.AI_SHARE;
-  const spmClubs = world.clubs.filter(wantsSpm);
-  // Zeugwart (S-02b): ein fester Teil der KI-Vereine hat einen; der Mensch entscheidet selbst
-  const wantsKeeper = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'equipmentManager') && hash01(`${world.seed}:zeugwart:${c.id}`) < AI_BUSINESS.KEEPER_SHARE;
-  const keeperClubs = world.clubs.filter(wantsKeeper);
-  const wantsGm = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'manager') && hash01(`${world.seed}:gf:${c.id}`) < AI_BUSINESS.GM_SHARE;
-  const gmClubs = world.clubs.filter(wantsGm);
-  // Sportdirektor (Z-4): Anteil der KI-Vereine je Liga-Stufe (1. Liga alle); der Mensch entscheidet selbst
-  const wantsSd = (c: World['clubs'][number]) => !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'sportsDirector') && hash01(`${world.seed}:sd:${c.id}`) < (DIRECTOR.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
-  const sdClubs = world.clubs.filter(wantsSd);
-  // P-12 b7: Psychologe – Anteil der KI-Vereine je Liga-Stufe (nur mit P-12)
-  const wantsPsy = (c: World['clubs'][number]) => p12On() && !lean(c) && c.controller.type === 'ai' && !!c.matchplan && !has(c.id, 'psychologist') && hash01(`${world.seed}:psy:${c.id}`) < (PSYCH_STAFF.AI_SHARE[levelOfClub(world, c.id)] ?? 0);
-  const psyClubs = world.clubs.filter(wantsPsy);
+  // `extras` = false beim Laden: Zusatzstellen besetzt ein Verein nur im Sommer, sonst käme gestrichenes Personal zurück (L69)
+  const lean = (c: World['clubs'][number]) => !extras || policyOf(c).staff === 'min' || (c.finances.history.length > 0 && aiMoneyTight(world, c));
+  // Zusatzstellen (Sponsorenmanager, Geschäftsführer, Zeugwart, Sportdirektor, Psychologe): dieselbe Liste, mit der der Finanzplan rechnet (L69)
+  // Kernrollen, deren zu teurer Vertrag zum Saisonwechsel nicht verlängert wurde (`before` = Staff davor): neu besetzt, passend zum Personalbudget des Plans (K-22 L81)
+  const held = new Set(before.flatMap((s) => (s.contract ? [`${s.contract.clubId}:${s.role}`] : [])));
+  const fitRoles = world.clubs.flatMap((c) => (extras && c.controller.type === 'ai' && c.plan?.season === world.season && c.plan.staffFit ? FIT_ROLES.filter((role) => held.has(`${c.id}:${role}`) && !has(c.id, role)).map((role) => ({ c, role, q: staffQualityAt(c.plan!.staffFit!) })) : []));
+  const refit = new Set(fitRoles.map((x) => `${x.c.id}:${x.role}`));
+  const extraRoles = world.clubs.flatMap((c) => (lean(c) ? [] : wantedStaff(world, c.id).map((role) => ({ c, role }))));
   const roles = p12On() ? [...MARKET_ROLES, 'psychologist' as StaffRole] : MARKET_ROLES;
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = roles.some((r) => free(r) < STAFF_POOL.PER_ROLE) || free('headCoach') < STAFF_POOL.HEAD_COACHES;
-  if (!missingClubs.length && !poolMissing && !spmClubs.length && !keeperClubs.length && !gmClubs.length && !sdClubs.length && !psyClubs.length) return world;
-  const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
+  if (!missingClubs.length && !poolMissing && !extraRoles.length && !fitRoles.length) return world;
+  const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.season}${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const added: Staff[] = [];
+  // Zu teure Kernrollen besetzt der Verein zuerst vom Markt: der Beste, der ins Personalbudget passt und nicht klar schwächer ist (O-93)
+  const hired = new Map<string, Staff>();
   // Qualität nach Gehaltsrahmen (was sich der Verein leisten kann, P-06), Gehalt nach Können (staffMember)
   for (const c of missingClubs) {
     const q = staffQualityFor(c);
-    for (const r of MEDICAL_ROLES) if (!has(c.id, r)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
+    for (const r of MEDICAL_ROLES) if (!has(c.id, r) && !refit.has(`${c.id}:${r}`)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
   }
-  for (const c of spmClubs) added.push(gen.staffMember('sponsorManager', c.id, staffQualityFor(c), world.season + 1));
-  for (const c of gmClubs) added.push(gen.staffMember('manager', c.id, staffQualityFor(c), world.season + 1));
-  for (const c of keeperClubs) added.push(gen.staffMember('equipmentManager', c.id, staffQualityFor(c), world.season + 1));
-  for (const c of sdClubs) added.push(gen.staffMember('sportsDirector', c.id, staffQualityFor(c), world.season + 1));
-  for (const c of psyClubs) added.push(gen.staffMember('psychologist', c.id, staffQualityFor(c), world.season + 1));
+  for (const x of fitRoles) {
+    const from = staffSalary(x.role, x.q - STAFF_QUALITY.SPREAD), to = staffSalary(x.role, x.q);
+    const s = world.staff.filter((y) => !y.contract && y.role === x.role && !hired.has(y.id) && askingSalary(y) >= from && askingSalary(y) <= to).sort((a, b) => askingSalary(b) - askingSalary(a) || (a.id < b.id ? -1 : 1))[0];
+    if (s) hired.set(s.id, { ...s, contract: makeContract({ clubId: x.c.id, salary: askingSalary(s), untilSeason: world.season + 1, role: 'regular' }) });
+    else added.push(gen.staffMember(x.role, x.c.id, x.q, world.season + 1));
+  }
+  for (const role of EXTRA_ROLES) for (const x of extraRoles) if (x.role === role) added.push(gen.staffMember(role, x.c.id, staffQualityFor(x.c), world.season + 1));
   for (const r of roles) {
     const n = STAFF_POOL.PER_ROLE - free(r);
     for (let i = 0; i < n; i++) added.push(gen.staffMember(r, null, STAFF_POOL.BASE + i * STAFF_POOL.STEP, world.season));
@@ -644,7 +648,10 @@ export function ensureStaff(world: World): World {
   // E3.55: weitere freie Cheftrainer, gleichmäßig über alle Klassen; zuletzt, damit der übrige Staff gleich bleibt
   const more = STAFF_POOL.HEAD_COACHES - Math.max(free('headCoach'), STAFF_POOL.PER_ROLE), [lo, hi] = STAFF_POOL.HEAD_RANGE;
   for (let i = 0; i < more; i++) added.push(gen.staffMember('headCoach', null, lo + ((hi - lo) * (i + 0.5)) / more, world.season));
-  return { ...world, staff: [...world.staff, ...added] };
+  // Ein neuer Cheftrainer beginnt seine Amtszeit (wie bei `hireStaff`)
+  const coached = new Set(fitRoles.filter((x) => x.role === 'headCoach').map((x) => x.c.id));
+  const clubs = !coached.size ? world.clubs : world.clubs.map((c) => (coached.has(c.id) ? { ...c, events: { ...c.events, coaching: { ...c.events.coaching, since: world.date } } } : c));
+  return { ...world, clubs, staff: [...world.staff.map((s) => hired.get(s.id) ?? s), ...added] };
 }
 
 /**

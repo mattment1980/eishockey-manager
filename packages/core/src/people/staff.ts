@@ -3,7 +3,7 @@ import { INPUT_MSG, type Refused, isInt, isNum, refuseInput } from '../base/inde
 import { summerOf, setSummer } from '../base/index.ts';
 import { makeContract } from '@ehm/schema';
 import { toDisplay } from '../base/index.ts';
-import { staffOfClub, contractedTo } from '../base/index.ts';
+import { clubOf, staffOfClub, contractedTo } from '../base/index.ts';
 import { bookExpense } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { fmtNum } from '../base/index.ts';
@@ -11,7 +11,11 @@ import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
 import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY, SALARY_POWER_ROLE } from '../config/market.ts';
-import { loanSalaryShare } from '../base/index.ts';
+import { hash01, k22Plan, levelOfClub, levels, loanSalaryShare, policyOf } from '../base/index.ts';
+import { PSYCH_STAFF } from '../config/market.ts';
+import { SPONSOR_WORK } from '../config/sponsors.ts';
+import { AI_BUSINESS } from '../config/business.ts';
+import { DIRECTOR } from '../config/scouting.ts';
 
 /**
  * Staff-Markt: vereinslose Trainer, Scouts und die medizinische Abteilung einstellen und entlassen.
@@ -51,9 +55,11 @@ export const askingSalary = (s: Staff) => staffSalary(s.role, s.ratings[ROLE_MAI
  * (dem Teil der Planung, aus dem Gehälter bezahlt werden), nicht mehr nach dem Etat; das Gehalt folgt dann der Qualität (askingSalary).
  * Ohne Gehaltsrahmen (vor der ersten Saisonplanung) Grundqualität.
  */
-export function staffQualityFor(club: Club): number {
+export const staffQualityFor = (club: Club): number => staffQualityAt(club.finances.salaryBudget);
+
+/** Dieselbe Rechnung für ein beliebiges Personalbudget, z. B. das des neuen Plans (K-22 L81) */
+export function staffQualityAt(frame: number): number {
   const Q = STAFF_QUALITY;
-  const frame = club.finances.salaryBudget;
   if (!frame) return Q.BASE;
   return Math.max(Q.MIN, Math.min(Q.MAX, Q.BASE + Q.PER_DOUBLING * Math.log2(Math.max(0.2, frame / Q.FRAME_REF))));
 }
@@ -66,6 +72,24 @@ export function staffLevel(world: World, clubId: string, role: StaffRole): numbe
 }
 
 
+/** Können eines Trainers als Schnitt der Trainerwerte, Anzeige 1–20 */
+export function coachSkill(s: Staff): number {
+  const r = s.ratings;
+  return toDisplay((r.tactics + r.motivation + r.discipline + r.development) / 4);
+}
+
+/** Schnitt des Könnens der Cheftrainer auf der Ligastufe eines Vereins, ohne ihn selbst (E3.55); ohne Vergleich das Können `own` */
+export function leagueCoachSkill(w: World, clubId: string, own: number): number {
+  const lv = levelOfClub(w, clubId);
+  const level = new Set(w.clubs.filter((c) => c.id !== clubId && c.matchplan && levelOfClub(w, c.id) === lv).map((c) => c.id));
+  const xs = w.staff.filter((s) => s.role === 'headCoach' && s.contract && level.has(s.contract.clubId)).map(coachSkill);
+  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : own;
+}
+
+/** Sagt ein freier Cheftrainer dem Verein ab? Ja, wenn er klar besser ist als die Trainer der Liga – unter seiner Klasse arbeitet er nicht; über der obersten Liga gibt es keine stärkere (O-91) */
+export const coachRefuses = (world: World, clubId: string, s: Staff): boolean =>
+  s.role === 'headCoach' && levelOfClub(world, clubId) > levels(world)[0] && coachSkill(s) > leagueCoachSkill(world, clubId, coachSkill(s)) + COACH_CHANGE.REFUSE_ABOVE;
+
 /** Einstellen: Vertrag über `seasons` Saisons zur Gehaltsforderung */
 export function hireStaff(world: World, clubId: string, staffId: string, seasons = 2): { world: World; error?: string } {
   if (!isInt(seasons, 1, 3)) return refuseInput(world, INPUT_MSG.number);
@@ -73,6 +97,7 @@ export function hireStaff(world: World, clubId: string, staffId: string, seasons
   if (!s || s.contract) return { world, error: 'nicht mehr verfügbar' };
   const count = world.staff.filter((x) => contractedTo(x, clubId) && x.role === s.role).length;
   if (count >= ROLE_LIMIT[s.role]) return { world, error: `höchstens ${ROLE_LIMIT[s.role]} ${STAFF_ROLE_LABEL[s.role]} – erst jemanden entlassen` };
+  if (coachRefuses(world, clubId, s)) return { world, error: `${s.firstName} ${s.lastName} sagt ab – er will in einer stärkeren Liga arbeiten` };
   // P-12 b5b: Ruf als Trainerschleuder – Gehaltsfaktor nach Zahl der Entlassungen in den letzten COACH_CHANGE.YEARS Jahren
   const club = world.clubs.find((c) => c.id === clubId);
   const head = p12On() && s.role === 'headCoach' && club;
@@ -161,31 +186,77 @@ export const CORE_STAFF_ROLES: StaffRole[] = ['headCoach', 'goalieCoach', 'docto
  */
 export function aiMoneyTight(world: World, club: Club): boolean {
   if (club.controller.type !== 'ai') return false;
+  // K-22 L17: Der Plan der kommenden Saison sagt, ob Geld für zusätzliches Personal da ist
+  if (k22Plan() && club.plan) {
+    return club.plan.money.staffExtra === 0 || !!club.plan.staffCut || club.finances.balance < 0;
+  }
   // Gehalt mit Anteil (K-18 Stufe 2): abgegebene halb, aufgenommene Förderspieler halb
   const players = world.players.reduce((t, p) => t + (p.loan && p.contract ? Math.round(p.contract.salary * loanSalaryShare(p, club.id)) + (contractedTo(p, club.id) ? contractCost(p.contract) - p.contract.salary : 0) : contractedTo(p, club.id) ? contractCost(p.contract!) : 0), 0);
   const staff = world.staff.reduce((t, s) => t + (contractedTo(s, club.id) ? s.contract.salary : 0), 0);
   return players + staff > club.finances.salaryBudget || club.finances.balance < 0;
 }
 
+/** Rollen, auf die ein KI-Verein bei knappem Geld ganz verzichtet; Co-Trainer, Scout und Psychologe behält er (L69) */
+const SPARE_ROLES: StaffRole[] = ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager'];
+
+/**
+ * Wen ein KI-Verein zum Beginn von `season` nicht verlängert, wenn sein Geld nicht reicht: auslaufende Verträge der `SPARE_ROLES` und zweite Besetzungen
+ * (die günstigere Person je Rolle bleibt). Einzige Stelle für Finanzplan und Saisonwechsel (L69). Beim Manager niemand: Dort entscheidet er selbst.
+ */
+export function droppableStaff(world: World, clubId: string, season: number): Staff[] {
+  if (clubOf(world, clubId)?.controller.type !== 'ai') return [];
+  const seen = new Set<StaffRole>();
+  return [...staffOfClub(world, clubId)].sort((a, b) => a.contract!.salary - b.contract!.salary).filter((s) => {
+    const extra = !CORE_STAFF_ROLES.includes(s.role) && (seen.has(s.role) || SPARE_ROLES.includes(s.role));
+    seen.add(s.role);
+    return extra && s.contract!.untilSeason < season;
+  });
+}
+
+/** Rollen, die ein KI-Verein immer besetzt hält, aber zum Budget passend neu besetzen kann (L81) */
+export const FIT_ROLES: StaffRole[] = [...CORE_STAFF_ROLES, 'assistantCoach', 'scout'];
+
+/**
+ * Wessen Vertrag ein KI-Verein zum Beginn von `season` nicht verlängert, weil die Forderung über dem liegt, was zum Personalbudget `frame` passt (L81).
+ * Einzige Stelle für Finanzplan und Saisonwechsel; die Stelle wird mit jemandem besetzt, der zum Budget passt. Beim Manager niemand.
+ */
+export function oversizedStaff(world: World, clubId: string, season: number, frame: number): Staff[] {
+  if (clubOf(world, clubId)?.controller.type !== 'ai' || frame <= 0) return [];
+  const q = staffQualityAt(frame), gone = new Set(droppableStaff(world, clubId, season));
+  return staffOfClub(world, clubId).filter((s) => FIT_ROLES.includes(s.role) && !gone.has(s) && s.contract!.untilSeason < season && askingSalary(s) > staffSalary(s.role, q));
+}
+
+/** Zusatzstellen, die der Saisonwechsel bei KI-Vereinen besetzt; die Reihenfolge ist Teil des Spielverhaltens (gemeinsamer Zufall) */
+export const EXTRA_ROLES = ['sponsorManager', 'manager', 'equipmentManager', 'sportsDirector', 'psychologist'] as const;
+
+/**
+ * Zusatzstellen, die ein KI-Verein haben will, aber nicht besetzt hat: ein fester Teil der Vereine je Rolle (deterministisch je Verein), Sportdirektor und
+ * Psychologe nach Ligaebene. Einzige Stelle für Finanzplan und Saisonwechsel (L69): Der Plan bezahlt genau die Stellen, die der Saisonwechsel dann besetzt.
+ * `world` = Welt mit den Ligen der geplanten Saison. Ob das Geld reicht, entscheiden Plan und `aiMoneyTight`. Beim Manager keine: Dort entscheidet er selbst.
+ */
+export function wantedStaff(world: World, clubId: string): StaffRole[] {
+  const c = clubOf(world, clubId);
+  if (c?.controller.type !== 'ai' || !c.matchplan || policyOf(c).staff === 'min') return [];
+  const lv = levelOfClub(world, clubId), has = new Set(staffOfClub(world, clubId).map((s) => s.role));
+  const share: Record<(typeof EXTRA_ROLES)[number], [string, number]> = {
+    sponsorManager: ['spm', SPONSOR_WORK.AI_SHARE], manager: ['gf', AI_BUSINESS.GM_SHARE], equipmentManager: ['zeugwart', AI_BUSINESS.KEEPER_SHARE],
+    sportsDirector: ['sd', DIRECTOR.AI_SHARE[lv] ?? 0], psychologist: ['psy', p12On() ? PSYCH_STAFF.AI_SHARE[lv] ?? 0 : 0],
+  };
+  return EXTRA_ROLES.filter((r) => !has.has(r) && hash01(`${world.seed}:${share[r][0]}:${clubId}`) < share[r][1]);
+}
+
 /**
  * Saisonwechsel: Auslaufende Staff-Verträge.
  * - Manager-Verein: „nicht verlängern“ → die Person geht auf den Staff-Markt; ohne Entscheidung verlängert der Vorstand um ein Jahr zur Forderung.
- * - KI-Vereine: laufen ein Jahr weiter; bei knapper Kasse nur Kernrollen und je weiterer Rolle die erste Person (P-08).
+ * - KI-Vereine: laufen ein Jahr weiter; bei knapper Kasse nur Kernrollen und je weiterer Rolle die erste Person (P-08), zu teure Kernrollen werden ersetzt (L81).
  */
 export function extendStaffContracts(world: World, nextSeason: number): World {
   const leave = new Set(world.clubs.flatMap((c) => c.summer?.staffLeave ?? []));
   // P-08: bei knapper Kasse gehen Zusatzstellen und zweite Besetzungen (die günstigere Person je Rolle bleibt)
   const tight = new Set(world.clubs.filter((c) => aiMoneyTight(world, c)).map((c) => c.id));
-  const dropAi = new Set<string>();
-  for (const id of tight) {
-    const mine = world.staff.filter((s) => contractedTo(s, id)).sort((a, b) => a.contract!.salary - b.contract!.salary);
-    const seen = new Set<StaffRole>();
-    for (const s of mine) {
-      const extra = !CORE_STAFF_ROLES.includes(s.role) && (seen.has(s.role) || ['sportsDirector', 'manager', 'sponsorManager', 'equipmentManager'].includes(s.role));
-      seen.add(s.role);
-      if (extra && s.contract!.untilSeason < nextSeason) dropAi.add(s.id);
-    }
-  }
+  const dropAi = new Set([...tight].flatMap((id) => droppableStaff(world, id, nextSeason).map((s) => s.id)));
+  // K-22 L81: zu teure Kernrollen, die der Plan passend zum Budget neu besetzt (`ensureStaff`)
+  for (const c of world.clubs) if (c.plan?.season === nextSeason && c.plan.staffFit) for (const s of oversizedStaff(world, c.id, nextSeason, c.plan.staffFit)) dropAi.add(s.id);
   const humanIds = new Set(world.clubs.filter((c) => c.controller.type === 'human').map((c) => c.id));
   let w = world;
   const notes: string[] = [];

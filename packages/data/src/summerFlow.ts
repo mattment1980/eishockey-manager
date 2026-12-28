@@ -1,10 +1,10 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, haltCount, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, newDecision, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, k22Plan, planClubs, reviewOffers, spendSurplus } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
   OFFSEASON_PHASES, stepConditioning, phaseDate, marketAdvance, daysBetween, trainingCamp, vacation, buildTestDay, releaseRemainingYouth, resetDevRef,
-  applySeasonReviews, aiCoachSummer, boardNewSeason, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
+  applySeasonReviews, dynastyReview, aiCoachSummer, boardNewSeason, runTraining, healInjuries, sponsorSummer, sponsorKickoff, clearTrainingLog, recoverFitness, talksReport, transferReport, summerReport, kickoffReport, trainingReport,
   openExitTalks, coachTalks, applyTalkMorale, playDueTests,
   applyAwardsMorale, countFanVote, openBoardMeeting, boardDefaults, applyBoardMeeting, checkUltimatum, checkDropOut, mediaDefaults, sellSeasonTickets, startCamp, campDefaults,
   applyEffects, eventCtx, coachPlans, runCombine, snapshotRosters, buildYouthLeagues,
@@ -12,8 +12,9 @@ import {
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
 import { gemDay } from './agents.ts';
+import { dropVoided } from '@ehm/core';
 import { aiCoopRound, coopSeasonChange, aiAssignLoans, endLoansAtSeasonEnd } from '@ehm/core';
-import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, restructureTargetPlanned, payrollFor, DEBT, revenueOf } from '@ehm/core';
+import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, startBalance, expectedIncome, restructureTargetPlanned, payrollFor, debtRate } from '@ehm/core';
 
 // ---------------------------------------------------------------- Sommerpause in Tagen (Z-2)
 //
@@ -194,13 +195,15 @@ function offseasonDayCore(world: World): World {
 /** Frist der Kadereinteilung U17/U20 in der laufenden (neuen) Saison */
 export const youthDeadline = (world: World) => `${world.season}-${SUMMER.YOUTH_DEADLINE}`;
 
-/** Zur nächsten Phase der Sommerpause (Tag für Tag bis zum Meilenstein); nach der letzten beginnt die Saison. */
-export function advanceOffseason(world: World): World {
+/** Zur nächsten Phase der Sommerpause (Tag für Tag bis zum Meilenstein); nach der letzten beginnt die Saison. `onDay` = nur mitlesen (Messung) */
+export function advanceOffseason(world: World, onDay?: (before: World, after: World) => void): World {
   const cur = offseasonPhase(world);
   if (cur === null) return world;
   let w = world;
   for (let i = 0; i < 200; i++) {
+    const before = w;
     w = offseasonDay(w);
+    onDay?.(before, w);
     if (offseasonPhase(w) !== cur) break;
   }
   return w;
@@ -219,7 +222,7 @@ function runTrainingWithCamp(world: World, date: string): World {
 export function advanceSummerToNext(world: World, clubId: string): World {
   const cur = offseasonPhase(world);
   if (cur === null) return world;
-  let w = world;
+  let w = world, before = world;
   for (let i = 0; i < 200; i++) {
     const next = addDays(w.date, 1);
     if (i > 0 && summerOf(w, clubId).tests.some((t) => !t.result && t.date === next && !inCamp(w, clubId, t.date))) break;
@@ -227,9 +230,10 @@ export function advanceSummerToNext(world: World, clubId: string): World {
     if (i > 0 && summerOf(w, clubId).camp.start === next && !summerOf(w, clubId).camp.events.length) break;
     // Meldung des Sportdirektors (Z-4): am Tag der Meldung anhalten
     // Z-4/Z-5: neue offene Entscheidung (Sportdirektor, Baustelle, Berater) → anhalten
-    if (i > 0 && haltCount(w, clubId) > haltCount(world, clubId)) break;
+    if (i > 0 && newDecision(before, w, clubId)) break;
     // Frist der Kadereinteilung Nachwuchs: am Vortag anhalten
     if (i > 0 && OFFSEASON_PHASES[cur].newSeason && next === youthDeadline(w)) break;
+    before = w;
     w = offseasonDay(w);
     if (offseasonPhase(w) !== cur) break;
     // Z-6: an einem Sommer-Termin anhalten (dort öffnet sein Fenster)
@@ -275,6 +279,8 @@ function runMilestone(world: World): World {
     return o;
   };
   if (!ph.newSeason) {
+    // Auf- und Abstieg stehen fest: verfallene Vorverträge lösen, bevor der Markt weiterläuft (A-113)
+    if (ph.id === 'review') w = dropVoided(w);
     w = healInjuries(marketAdvance(w, Math.max(0, daysBetween(w.date, target))), target);
     // Halle (S-02a): Baustellen, die bis zu dieser Phase fertig sind
     w = finishVenueBuilds(w, target);
@@ -292,15 +298,19 @@ function runMilestone(world: World): World {
       // Saisonbilanz: Der Vorstand bewertet alle Vereine und passt das Vertrauen an
       const { world: rated, reviews } = applySeasonReviews(w);
       // E3.53: KI-Vorstände trennen sich nach der Bilanz von ihrem Cheftrainer
-      w = aiCoachSummer(rated, target);
+      // Dynastie (K-22 L46): ausrufen, fortführen oder beenden – vor Ultimatum und Plan
+      w = aiCoachSummer(dynastyReview(rated), target);
       // P-23: KI baut auf dem Gelände nach der Saisonbilanz (frische Erwartung) und nach den Hallenbauten – Prestige zuletzt (V19)
       w = aiGroundsSummer(w);
       // Schulden-Stufe 4 (P-06): Sanierungsauflage, wenn das Konto im Minus ist und die neue Saison mit den bestehenden Verträgen keine Erholung bringt
       const ws = w;
       // P-09 E41: Nach einem Minusjahr ist der Tilgungspfad das Ziel – Sanierungsfall (Stufe 4) erst, wenn der Verein mit den bestehenden
       // Verträgen nicht einmal die Tilgungsrate schafft (vorher: zurück über 0 in einer Saison)
-      const goal = (c: World['clubs'][number]) => (c.finances.balance < 0)
-        ? c.finances.balance + Math.min(-c.finances.balance * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) : 0;
+      // Ein Minus zählt nach dem Ausgleich durch den Mäzen (K-22 L82)
+      const goal = (c: World['clubs'][number]) => {
+        const bal = startBalance(ws, c, expectedIncome(ws, c).backer);
+        return bal < 0 ? bal + debtRate(c, bal) : 0;
+      };
       w = openRestructuring(w, oldSeason + 1, (c) => nextSeasonOutlook(ws, c, payrollFor(ws, c.id, oldSeason + 1)) < goal(c), (c) => restructureTargetPlanned(ws, c));
       if (human) {
         const r = reviews.get(human.id);
@@ -326,6 +336,10 @@ function runMilestone(world: World): World {
         const conf = clubOf(w, human.id)!.boardConfidence;
         if (r) reports.review = { ...r.report, notes: [...r.report.notes.map((n) => n.startsWith('Vertrauen des Vorstands') ? n.replace(/→ \d+ %/, `→ ${conf} %`) : n), ...notes] };
       }
+      // K-22 Phase II: Plan für die kommende Saison mit der neuen Liga und dem echten Kontostand
+      // Der Plan legt auch fest, wen der Verein ersetzen will (L30); danach wird der Überschuss verwendet
+      // Vorher schließt die KI ihre Sponsorenverträge ab: Auf- und Absteiger verlieren viele auf einmal und wüssten sonst erst am 1. August, was sie ausgeben können
+      if (k22Plan()) w = reviewOffers(spendSurplus(planClubs(sponsorSummer(w, 'ai'), 2, oldSeason + 1)), oldSeason + 1);
       // K-18 Stufe 2: Kooperationen für die kommende Saison (Auf-/Abstieg steht fest) – vor der Übernahme aus dem Jahrgang
       w = aiCoopRound(w);
       return done(w, undefined, () => reports.review ?? null);
@@ -338,8 +352,9 @@ function runMilestone(world: World): World {
       const rev = developSummerStep(w, oldSeason + 1, 'review', target);
       w = rev.world;
       for (const c of w.clubs) if (isHuman(c)) w = setSummer(w, c.id, (x) => ({ ...x, review: buildTestDay(before, w, rev.report, c.id, 'review') }));
-      // Sponsoren: Angebote für auslaufende und freie Flächen
-      w = sponsorSummer(w);
+      // Sponsoren: Angebote für auslaufende und freie Flächen; die KI hat mit dem Kaderplan schon abgeschlossen
+      if (!k22Plan()) w = sponsorSummer(w, 'ai');
+      w = sponsorSummer(w, 'human');
       // Saison-Exit-Gespräche für den Verein des Managers
       if (human) w = openExitTalks(w, human.id);
       // KI im Sanierungsfall: kostenlose Vertragsauflösungen anbieten

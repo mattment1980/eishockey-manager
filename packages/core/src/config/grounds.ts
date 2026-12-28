@@ -2,7 +2,7 @@
  * Stellschrauben Vereinsprestige und Vereinsgelände (P-23, Konzept `docs/p23-vereinsprestige.md`, Entscheidungen V1–V28 und B1–B10).
  * Startwerte vom 15./16.12.2026, Eichung in T-14. Keine Wirkung auf die Spielmechanik: Die Werte steuern nur Geld (Bausumme, Unterhalt)
  * und Vertrauen der Vereinsführung. Genutzt in: core/arena/grounds/*, core/lead/prestige.ts, core/season/hall.ts, core/club/groundsAi.ts.
- * Prüfen: pnpm vitest run tests/grounds.test.ts; Wirkung über viele Saisons nur im Messlauf (Schritt 8).
+ * Prüfen: pnpm vitest run tests/arena/grounds.test.ts; Wirkung über viele Saisons nur im Messlauf (Schritt 8).
  */
 
 export const GROUNDS = {

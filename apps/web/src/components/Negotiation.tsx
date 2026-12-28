@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Player, Terms, Perks, PromiseType, Contract } from '@ehm/schema';
 import {
   perceivedDemand, homegrownDiscount, expectedRole, offerUtility, perkCost, availability, marketInfo, formatDate, ageOn,
-  PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, levelOfClub, relegationDanger, feeFor, clubOf, p12On, playerPriorities, offerReasons, BOND_LABEL } from '@ehm/core';
+  PERK_COST, PERK_LABEL, ROLE_LABEL, PROMISE_LABEL, type OfferResponse, leagueOutlook, leaguesOfLevel, nextLeagueOf, relegationDanger, feeFor, clubOf, p12On, playerPriorities, offerReasons, BOND_LABEL } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { euro } from '../labels.ts';
@@ -62,9 +62,10 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   const promiseOptions: PromiseType[] = g === 'G' ? ['starter', 'playoffs'] : g === 'D' ? ['top4D', 'pp1', 'playoffs'] : ['top6F', 'pp1', 'playoffs'];
   const own = player.contract?.clubId === club.id;
   const outlook = leagueOutlook(world, club.id);
-  // Abstiegsgefahr (ab Februar auf den letzten Plätzen): Ligavertrag empfehlen (W-03)
+  // Abstiegsgefahr (ab November auf den letzten Plätzen): Ligavertrag empfehlen (W-03)
   const danger = relegationDanger(world, club.id);
-  const myLevel = levelOfClub(world, club.id);
+  // nach dem letzten Spieltag zählt die Liga der nächsten Saison
+  const myLevel = nextLeagueOf(world, club.id).level;
   // Ligavertrag: eigene Liga oder eine Stufe höher (nur bei Aufstieg gültig)
   const leagueChoices = [myLevel - 1, myLevel].filter((lv) => world.leagues.some((l) => l.level === lv && l.playable))
     .map((lv) => ({ level: lv, name: leagueName(leaguesOfLevel(world, lv)) }));
@@ -84,6 +85,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
               <span>Erwartete Rolle: <b>{ROLE_LABEL[expectedRole(world, player)]}</b></span>
               {info && <span>Interessenten: <b>{info.interested}</b>{info.topClub ? ' (darunter ein Topclub)' : ''}{info.decideBy ? ` · Entscheidung bis ${formatDate(info.decideBy)}` : ''}</span>}
               {info?.tendency.text && <span>{info.tendency.text}</span>}
+              {info?.final && <span data-tip="Er verhandelt nur noch mit den besten Angeboten. Was die anderen zuletzt bieten, erfährt niemand vor seiner Entscheidung."><b>Letzte Runde</b></span>}
               {p12On() && own && player.bond && <span data-tip="Wie verbunden er sich dem Verein fühlt – Zeit im Verein, Freunde, Trainer, gehaltene Versprechen. Verbundene Spieler verlängern lieber und günstiger.">Bindung an den Verein: <b>{BOND_LABEL(player.bond.value)}</b></span>}
             </div>
             {p12On() && <Priorities list={playerPriorities(world, club.id, player)} name={player.lastName} />}

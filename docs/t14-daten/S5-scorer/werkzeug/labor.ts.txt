@@ -1,0 +1,31 @@
+// Spiel-Labor A-136 / 2-1-2: Endwelten S5-L5, jede Liga (Staffel) jeder gegen jeden, gepaarte Startwerte
+import { readFileSync, writeFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+import { simulateMatch, matchInputFor, homeGameForecast, compOf } from '@ehm/core';
+const [,, w0, rounds0, out] = process.argv; const w = Number(w0), R = Number(rounds0);
+const W = JSON.parse(gunzipSync(readFileSync(`/home/claude/s5l5/detail/Basis-welt-${w}-endwelt.json.gz`)).toString());
+const VAR: any = { basis: { agg: true, every: 4 }, stil: { agg: false, every: 4 }, stilTW10: { agg: false, every: 10 }, stilTW3: { agg: false, every: 3 } };
+const res: any = {};
+for (const [name, v] of Object.entries(VAR) as any) {
+  const per: any = {}; const t0 = Date.now();
+  for (const level of [1, 2, 3]) {
+    const lids = W.leagues.filter((l: any) => l.level === level).map((l: any) => l.id);
+    const clubs = W.clubs.filter((c: any) => c.matchplan && lids.includes(c.leagueId));
+    const T = clubs.map((c: any) => { const comp = compOf(W, c.id)!; const f: any = comp.fixtures.find((x: any) => x.home === c.id && !x.result) ?? comp.fixtures.find((x: any) => x.home === c.id);
+      const edge = homeGameForecast(W, f, { gameDay: true } as any).homeEdge; const inp = matchInputFor(W, f, edge); const h: any = inp.home; const [g1, g2] = c.matchplan.goalies;
+      const tac = { ...h.plan.tactics }; const is212 = tac.forecheck === '2-1-2'; if (is212 && !v.agg) tac.forecheckIntensity = 'normal';
+      const key = `${tac.forecheck}/${is212 ? '' : tac.forecheckIntensity}/${tac.breakout}/${tac.tempo}`;
+      const mk = (a: string, b: string) => ({ ...h, plan: { ...h.plan, tactics: tac, goalies: [a, b] } });
+      return { id: c.id, lid: c.leagueId, key, fmt: inp.format, edge, one: mk(g1, g2), two: g2 ? mk(g2, g1) : mk(g1, g1) }; });
+    const S: any = per[level] = { n: 0, goals: 0, big: 0, sh: 0, pp: 0, clubs: {}, pts: {} };
+    const cnt: any = {};
+    for (let r = 0; r < R; r++) for (const a of T) for (const b of T) { if (a === b || a.lid !== b.lid) continue;
+      const turn = (t: any) => { cnt[t.id] = (cnt[t.id] ?? -1) + 1; return cnt[t.id] % v.every === v.every - 1 ? t.two : t.one; };
+      const m = simulateMatch({ home: { ...turn(a), }, away: turn(b), seed: `lab-${w}-${level}-${r}-${a.id}-${b.id}`, phase: 'regular', format: a.fmt, homeEdge: a.edge } as any);
+      const g = m.score[0] + m.score[1]; S.n++; S.goals += g; if (g >= 10) S.big++; S.sh += m.teamStats[0].shotsOnGoal + m.teamStats[1].shotsOnGoal; S.pp += m.teamStats[0].powerPlays + m.teamStats[1].powerPlays;
+      [[a, 0], [b, 1]].forEach(([t, i]: any) => { const c = S.clubs[t.id] ??= { key: t.key, n: 0, w: 0, f: 0, a: 0 }; c.n++; c.f += m.score[i]; c.a += m.score[1 - i]; if (m.score[i] > m.score[1 - i]) c.w++; });
+      for (const p of m.playerStats) { const x = S.pts[`${Math.floor(r / 2)}:${p.playerId}`] ??= [0, 0, 0]; x[0] += p.goals; x[1] += p.assists; if (p.toi > 0) x[2]++; } }
+    S.teams = T.length;
+  }
+  res[name] = per; console.error(w, name, Math.round((Date.now() - t0) / 1000), 's');
+  writeFileSync(out, JSON.stringify(res));
+}

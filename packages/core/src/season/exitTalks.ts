@@ -2,7 +2,7 @@ import { clubOf, contractedTo, staffOfClub } from '../base/index.ts';
 import { EVENT_TRAITS } from '../config/events.ts';
 import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
 import { setSummer, summerClubOfTalk, summerOf } from '../base/index.ts';
-import { compOf, humanComp } from '../base/index.ts';
+import { compOf, endsWithSeason, humanComp } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { hasTrait } from '../team/index.ts';
 import { MORALE } from '../config/chemistry.ts';
@@ -50,7 +50,7 @@ function checkTalk(t: TalkCond, c: TalkCtx): boolean {
   if (t.position && !t.position.includes(c.p.position)) return false;
   if (t.gpAtLeast !== undefined && !(c.s.gp >= t.gpAtLeast)) return false;
   if (t.hasSvp && !c.s.svp) return false;
-  if (t.contractEnds && !(!c.p.contract || c.p.contract.untilSeason <= c.world.season)) return false;
+  if (t.contractEnds && !(!c.p.contract || endsWithSeason(c.world, c.p))) return false;
   if (t.verdict && c.rev?.verdict !== t.verdict) return false;
   if (t.hasGrade && (c.rev?.grade ?? null) === null) return false;
   if (t.any && !t.any.some((x) => checkTalk(x, c))) return false;
@@ -205,7 +205,7 @@ export function talkTopic(world: World, p: Player): string {
   const club = clubOf(world, p.contract?.clubId)!;
   const c = ctxOf(world, club, p);
   const role = p.contract!.role;
-  if (p.contract!.untilSeason <= world.season && !p.nextContract) return 'future';
+  if (endsWithSeason(world, p) && !p.nextContract) return 'future';
   if (c.age <= 31 && aboveLeagueCap(world, p)) return 'higher';
   if (c.age >= 33) return 'veteran';
   if (p.condition.morale < 35) return 'unhappy';

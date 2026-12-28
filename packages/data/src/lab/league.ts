@@ -4,7 +4,7 @@
  * Zielwerte stehen in `analyse.ts` (`T`, Schlüssel `lg…`), Bänder und Tabellen baut `leagueReport` dort.
  */
 import type { World } from '@ehm/schema';
-import { CONFIG, awayMin, compOfLeague, levelOfClub, licenceCheck, licenceFine, postseasonReached, regularTableOf, seasonReview } from '@ehm/core';
+import { CONFIG, awayMin, clubOf, compOfLeague, levelOfClub, licenceCheck, licenceFine, playerIndex, postseasonReached, regularTableOf, seasonReview, teamStrength } from '@ehm/core';
 
 /** Warum ein Verein keine Aufstiegslizenz bekam (dieselbe Reihenfolge wie in `reviewLicences`) */
 export type LicenceReason = 'balance' | 'away' | 'payroll';
@@ -15,8 +15,8 @@ export type GroupLg = {
   /** längste Niederlagenserie eines Vereins in der Hauptrunde; jede Niederlage zählt, auch nach Verlängerung */
   streak: number; streakClub: string;
 };
-/** Serie: Phase, Platz des besser und des schlechter Platzierten in der eigenen Staffel, 1 = der schlechter Platzierte gewinnt */
-export type SeriesLg = ['prePlayoffs' | 'playoffs' | 'playdowns', number, number, 0 | 1];
+/** Serie: Phase, Platz des besser und des schlechter Platzierten in der eigenen Staffel, 1 = der schlechter Platzierte gewinnt, 1 = das stärkere Team verliert (fehlt bei gleicher Stärke) */
+export type SeriesLg = ['prePlayoffs' | 'playoffs' | 'playdowns', number, number, 0 | 1, (0 | 1)?];
 export type LeagueLg = {
   groups: GroupLg[]; series: SeriesLg[];
   /** Meister war Erster der Hauptrunde (seiner Staffel) */
@@ -31,6 +31,9 @@ export type LeagueLg = {
 };
 /** Zusatz je Verein und Saison; `post` = 0 nichts, 1 Playoffs, 2 Finale, 3 Meister; `goalOk` = Saisonziel mindestens erreicht */
 export type ClubLeague = { lid: string; place: number; post: 0 | 1 | 2 | 3; goalOk: boolean };
+
+/** 1 = das stärkere Team verliert; leer bei gleicher Stärke (A-118) */
+export const upset = (high: number, low: number, highWon: boolean): [] | [0 | 1] => (Number.isFinite(high - low) && high !== low ? [(high > low) === highWon ? 0 : 1] : []);
 
 /** Längste Niederlagenserie je Verein in der Hauptrunde einer Staffel */
 function longestLosing(games: { home: string; away: string; score: [number, number] }[]): [string, number] {
@@ -81,13 +84,13 @@ export function leagueCollector() {
           clubs.set(r.clubId, { lid, place: i + 1, post: p.champion ? 3 : p.final ? 2 : p.playoffs ? 1 : 0, goalOk: seasonReview(w, r.clubId).grades.sport >= 0 });
         });
       }
-      const series: SeriesLg[] = [];
+      const series: SeriesLg[] = [], byId = playerIndex(w), str = (id: string) => { const m = clubOf(w, id)?.matchplan; return m ? teamStrength(m, byId) : NaN; };
       for (const s of comp?.series ?? []) {
         const h = clubs.get(s.high)?.place, l = clubs.get(s.low)?.place;
         // gleicher Platz in Nord und Süd: niemand ist schlechter platziert
         if (!s.winner || !h || !l || h === l || s.stage === 'regular') continue;
         const under = h > l ? s.high : s.low;
-        series.push([s.stage, Math.min(h, l), Math.max(h, l), s.winner === under ? 1 : 0]);
+        series.push([s.stage, Math.min(h, l), Math.max(h, l), s.winner === under ? 1 : 0, ...upset(str(s.high), str(s.low), s.winner === s.high)]);
       }
       const champ = comp?.champion ?? '';
       const up = comp && lv > 1 && comp.promoted !== null;

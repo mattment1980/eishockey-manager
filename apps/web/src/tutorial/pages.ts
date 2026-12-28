@@ -1,7 +1,7 @@
 /**
  * Seiten-Touren (T-12): je Unterseite eine kurze Erklärung, gestartet über „?“ im Seitenkopf.
  * Dieselben Texte stehen im Handbuch (HelpSheet). Ziele über `data-tour` (fehlt eins, steht der Hinweis in der Mitte);
- * `page-banner` ist der Seitenkopf jeder Seite. Test: tests/tutorial.test.ts prüft, dass jedes Ziel im Code steht.
+ * `page-banner` ist der Seitenkopf jeder Seite. Test: tests/web/tutorial.test.ts prüft, dass jedes Ziel im Code steht.
  * Ton: locker, Du-Form, keine Zahlen aus der Spielberechnung (Entscheidung Matthias 01.12.2026).
  */
 import type { Tab } from '../App.tsx';
@@ -53,7 +53,7 @@ export const PAGE_GUIDES: PageGuide[] = [
       { target: 'fin-crisis', title: 'In der Krise', text: 'Sieht der Vorstand den Verein in der Krise, kannst du die Mannschaft um Gehaltsverzicht bitten und ein Notprogramm in der Geschäftsstelle starten. Beides bringt sofort Luft, kostet aber Stimmung.' },
       { target: 'fin-exit', title: 'Notausgang', text: 'Nur in echter Not – Konto im Minus und die Hochrechnung tief im Keller – darfst du Verträge während der Saison auflösen. Verhandelt zahlst du eine Abfindung, wenn der Spieler mitmacht; erzwungen wird es teurer und Spieler meiden dich danach eine Weile.' },
       { target: 'fin-liquidity', title: 'Liquidität', text: 'Der Verlauf deines Kontos über die Saison, gestrichelt die Prognose. So siehst du früh, ob es in einem Monat eng wird – etwa im Sommer, wenn keine Heimspiele Geld bringen.' },
-      { target: 'fin-payroll', title: 'Gehaltsetat', text: 'Gehälter, Nebenleistungen und Staff gegen deinen Gehaltsrahmen. Überziehst du ihn, verliert der Vorstand jeden Monat Vertrauen – und wer aufsteigen will, darf ihn höchstens um 5 % überziehen und muss die Saison im Plus beenden (Aufstiegslizenz).' },
+      { target: 'fin-payroll', title: 'Gehaltsetat', text: 'Ein Budget für Spieler (mit Nebenleistungen) und eines für den Staff, zusammen dein Gehaltsrahmen. Der Vorstand achtet auf die Summe: Überziehst du sie, verliert der Vorstand jeden Monat Vertrauen – und wer aufsteigen will, darf ihn höchstens um 5 % überziehen und muss die Saison im Plus beenden (Aufstiegslizenz).' },
       { target: 'fin-ledger', title: 'Einnahmen und Ausgaben', text: 'Jede Position einzeln: Tickets, Sponsoren, Medien, Gehälter, Reisen und so weiter. Gut, um herauszufinden, wo das Geld wirklich hingeht.' },
       { title: 'Wenn es eng wird', text: 'Rutscht das Konto ins Minus, kosten Zinsen und Vertrauen. Unter der Kreditlinie gibt es eine Transfersperre, und ein Minus zum Saisonende kürzt den nächsten Etat. Tief im Minus wird es ein Sanierungsfall. Also: lieber früh sparen als spät retten.' },
     ],
@@ -164,11 +164,11 @@ export const PAGE_GUIDES: PageGuide[] = [
     id: 'roster.planner', tab: 'roster', sub: 'planner', group: 'Kader', title: 'Kaderplaner',
     steps: [
       { target: 'page-banner', title: 'Kaderplaner', text: 'Der Blick auf die nächste Saison: Wer bleibt, wer geht, wer kommt, und was das kostet.' },
-      { target: 'pl-summary', title: 'Kader nächste Saison', text: 'So viele Spieler hast du für die nächste Saison sicher, wie viele Ausländerlizenzen belegt sind und welche Kosten schon gebunden sind.' },
+      { target: 'pl-summary', title: 'Kader nächste Saison', text: 'So viele Spieler hast du für die nächste Saison sicher, wie viele Ausländerlizenzen belegt sind und wie viel von den Budgets für Spieler und Staff schon gebunden ist. Ab Oktober siehst du die voraussichtlichen Budgets der nächsten Saison.' },
       { target: 'searches', title: 'Suchaufträge', text: 'Mit einem Sportdirektor (Staff › Markt) gibst du Suchaufträge auf: Position, Herkunft, Höchstalter, Mindeststärke, bis zu zwei Mindestwerte, Höchstgehalt. Er sucht jede Woche, schickt die Scouts los und meldet sich, sobald ein Treffer gut gescoutet ist – auch im Sommer. Im Markt kannst du die aktuelle Filterung als Suchauftrag speichern.' },
       { target: 'pl-expiring', title: 'Vertrag läuft aus', text: 'Hier entscheidest du, wen du verlängern willst. Ab November kann jeder Verein um deine Spieler mit auslaufendem Vertrag werben – rechtzeitig handeln lohnt sich.' },
       { target: 'pl-new', title: 'Neuzugänge und Abgänge', text: 'Wer schon für die nächste Saison unterschrieben hat und wer dich verlässt.' },
-      { target: 'pl-contracted', title: 'Unter Vertrag', text: 'Alle mit laufendem Vertrag. Achte auf lange, teure Verträge älterer Spieler – die werden schnell zur Last.' },
+      { target: 'pl-contracted', title: 'Unter Vertrag', text: 'Alle mit laufendem Vertrag. Achte auf lange, teure Verträge älterer Spieler – die werden schnell zur Last. Im Spielerprofil kannst du einen Vertrag gegen Abfindung zum Saisonende aufheben.' },
     ],
   },
   {

@@ -64,7 +64,7 @@ Der gesamte Spielzustand ist ein Objekt `World`: Datum und Saison, Ligen und Wet
 
 - **Unveränderlich im Gebrauch:** Logik ändert die Welt nicht an Ort und Stelle, sondern gibt eine neue zurück. Helfer in `core/base/update.ts` (`updateClub`, `updatePlayer`) erledigen das für einen Verein bzw. Spieler; Nachschlagen über `clubOf`, `rosterOf`, `playerIndex`, `staffOfClub`.
 - **Manager-Zustand je Verein:** alles, was zu einem Manager gehört, steht am `Club` (bzw. nach `clubId`), nie als Einzelwert an der Welt – Voraussetzung für Multiplayer. Bekannte Altlasten: `World.offseason`, `World.fired`, Nachrichten mit `mine`.
-- **Vertragsverein und Einsatzverein** sind verschieden (Förderlizenz): Helfer `contractedTo`, `playClubId`, `squadOf`, `contractClubId` in `update.ts`, Wächter `tests/einsatzverein.test.ts`.
+- **Vertragsverein und Einsatzverein** sind verschieden (Förderlizenz): Helfer `contractedTo`, `playClubId`, `squadOf`, `contractClubId` in `update.ts`, Wächter `tests/struktur/einsatzverein.test.ts`.
 
 ### 3.2 Version und Spielstände
 
@@ -80,7 +80,7 @@ Der gesamte Spielzustand ist ein Objekt `World`: Datum und Saison, Ligen und Wet
 
 - **Reine Funktionen** `(world, …) => World` bzw. `{ world, error }`. Kein `window`, `document`, `localStorage` in `core`.
 - **Zufall nur über `Rng`** (sfc32, mit Startwert, `base/rng.ts`) bzw. über `hash01` aus festen Schlüsseln. Gleicher Startwert ⇒ gleiches Spiel.
-- **Auf Modulebene nur Deklarationen:** keine Anweisungen beim Laden, keine kopierten Config-Werte (`const { X } = PLAN` würde Overrides im Labor wirkungslos machen; Test `tests/sim.test.ts`).
+- **Auf Modulebene nur Deklarationen:** keine Anweisungen beim Laden, keine kopierten Config-Werte (`const { X } = PLAN` würde Overrides im Labor wirkungslos machen; Test `tests/lab/sim.test.ts`).
 - **Keine neuen globalen Zustände.** Einzige bekannte Ausnahme ist das Mess-Protokoll `base/labProbe.ts` (im Spiel aus, Kapselung offen: A-44).
 
 ### 4.2 Das Schichtenmodell: 21 Bereiche
@@ -185,7 +185,7 @@ Jede Handlung des Managers ist eine **Eingabe**: ein Name plus Angaben.
 
 - **Form:** `(world, clubId, …Angaben) => World` bzw. `{ world, error }`, als Funktion im fachlichen Bereich (kleine Eingaben in `flow/commands.ts`).
 - **Liste aller Eingaben:** `core/flow/commandList.ts` (`COMMANDS`, rund 90 Einträge). Aufruf nur über `runCommand(world, clubId, name, …Angaben)` → `{ world, error?, reply }`. Die Liste ergänzt eine einheitliche Form, die Prüfung, dass Spieler/Staff/Gespräch zum handelnden Verein gehören (`ownsPlayer`, `ownsStaff`), und eine einheitliche Fehlermeldung.
-- **Oberfläche:** Der Store ruft Eingaben nur über `cmd('name')` auf, nie eine Eingabe-Funktion direkt (Test `tests/eingaben.test.ts`).
+- **Oberfläche:** Der Store ruft Eingaben nur über `cmd('name')` auf, nie eine Eingabe-Funktion direkt (Test `tests/flow/eingaben.test.ts`).
 - **Warum so:** Eine Eingabe ist damit übertragbar, protokollierbar und für mehrere Manager gleich – die Grundlage für Multiplayer und Wiederholung.
 
 ---
@@ -235,14 +235,15 @@ Werkzeuge, um Balancing zu messen statt zu raten (`pnpm simlab`, Doku `docs/siml
 | Baustein | Was er sichert |
 |---|---|
 | Typprüfung (`strict`, `noUnusedLocals`) | Typfehler und tote Importe/Variablen fallen sofort auf |
-| Tests (Vitest, eine Datei je Bereich, ≈ 520 Tests) | Regeln und Abläufe; gespielte Saisons kommen aus vorgerechneten Testwelten (`tests/fixtures.ts`: `aiSeason`, `human60`, `humanSeason`, `startWorld`), nicht aus eigener Simulation je Test |
+| Tests (Vitest, ein Ordner je Bereich, 1044 Tests, `docs/tests.md`) | Regeln und Abläufe; gespielte Saisons kommen aus vorgerechneten Testwelten (`tests/fixtures.ts`: `aiSeason`, `human60`, `humanSeason`, `startWorld`), nicht aus eigener Simulation je Test |
 | Architekturtest | Schichten, Importregeln, keine Kreise, schlanke öffentliche Schnittstelle (Abschnitt 4.3) |
 | Fingerabdruck (`scripts/fingerprint.ts`) | Hash über Einzelspiel, Saison, Sommerpause, Folgesaison – je für eine KI- und eine Manager-Welt (7 Teile); bei reinen Umbauten muss er gleich `scripts/fingerprint-basis.txt` bleiben |
 | Kennzahlen (`scripts/kennzahlen.ts`, Startwert 4242) | Wirtschafts- und Sportkennzahlen vorher/nachher mit Zielbereichen |
 
-**Zwei Prüfroutinen:**
+**Drei Prüfroutinen:**
+- Beim Bauen nach jedem Schritt: `pnpm check:nah` (alle schnellen Tests, langsame nur aus den geänderten Bereichen).
 - Reine Parameteränderung: `pnpm check:params <bereich>` (Typprüfung, Tests des Bereichs, Kennzahlen vorher/nachher); gewollte Wirkung mit `--save` als neue Basis.
-- Funktionen und Umbauten: beim Bauen nur Bereichstests; `pnpm check:full` einmal vor dem Merge; reine Umbauten mit `--umbau` (Fingerabdruck muss gleich bleiben). Unveränderter Stand kommt aus dem Zwischenspeicher, `--frisch` rechnet neu (kalt ≈ 3 Min. im Container mit 2 Kernen).
+- Funktionen und Umbauten: `pnpm check:full` einmal vor dem Merge; reine Umbauten mit `--umbau` (Fingerabdruck muss gleich bleiben). Unveränderter Stand kommt aus dem Zwischenspeicher, `--frisch` rechnet neu (kalt ≈ 3 Min. im Container mit 2 Kernen).
 - Engine-Änderungen zusätzlich `pnpm simlab spiel liga1|liga2|liga3` und `pnpm simlab eichen`.
 
 ---

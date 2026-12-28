@@ -75,11 +75,11 @@ export type Offer = z.infer<typeof OfferSchema>;
  */
 export const NEWS_TOPICS = [
   'injury', 'injury.back', 'lineup.cover', 'event',
-  'market.bid', 'market.decision', 'market.promise', 'market.raise.threat', 'market.raise', 'market.pending', 'market.scarcity', 'market.league', 'market.window',
-  'finance.crisis', 'finance.restructuring', 'finance.licence', 'backer.exit', 'backer.reply', 'stadium.incident', 'stadium.build', 'office.mishap', 'security.incident', 'security.sanction',
+  'market.bid', 'market.decision', 'market.promise', 'market.raise.threat', 'market.raise', 'market.pending', 'market.scarcity', 'market.league', 'market.window', 'market.final', 'market.final.warn',
+  'finance.crisis', 'finance.restructuring', 'finance.licence', 'backer.exit', 'backer.reply', 'backer.relief', 'stadium.incident', 'stadium.build', 'office.mishap', 'security.incident', 'security.sanction',
   'sponsor.exit', 'sponsor.deal', 'staff', 'director', 'summer', 'youth', 'youth.big', 'other', 'calm.warning',
   'load.week', 'load.low', 'load.physio',
-  'prestige', 'prestige.note', 'hall',
+  'prestige', 'prestige.note', 'hall', 'board.dynasty',
 ] as const;
 export const NewsTopicSchema = z.enum(NEWS_TOPICS);
 export type NewsTopic = z.infer<typeof NewsTopicSchema>;
@@ -99,6 +99,11 @@ export const MarketSchema = z.object({
   offers: z.array(OfferSchema),
   /** Entscheidungsfrist je Spieler (ISO-Datum) */
   decideBy: z.record(z.string()),
+  /**
+   * Letzte Runde je Spieler (K-22 L49): Beginn, zugelassene Vereine, verdeckte letzte Gebote der KI je Verein (null = steigt aus). Die Gebote gelten erst
+   * am Stichtag (`decideBy`)
+   */
+  finals: z.record(z.object({ from: z.string(), clubs: z.array(z.string()), bids: z.record(z.object({ salary: z.number().int().nonnegative(), years: z.number().int().min(1).max(3) }).nullable()) })).default({}),
   /** Geduld je Spieler und Verein ("spieler:verein") */
   patience: z.record(z.number()),
   /** Gespräche abgebrochen ("spieler:verein") */
@@ -126,11 +131,14 @@ export const MarketSchema = z.object({
   asking: z.record(z.number()).default({}),
   /** Auslandspreis der Ausländer: Schnittpunkt mit dem deutschen Marktpreis (Anzeige-Stärke, Jahresgehalt), beim ersten Preisbilden fest */
   abroadAnchor: z.object({ q: z.number(), salary: z.number() }).nullable().default(null),
-  /** Abschlüsse der letzten 12 Monate (Monat, Positionsgruppe, Anzeige-Stärke) – Maßstab „hat noch einen Markt“ (Hebel 2a) */
-  recentDeals: z.array(z.object({ m: z.string(), g: z.string(), q: z.number() })).default([]),
+  /**
+   * Abschlüsse der letzten 12 Monate (Monat, Positionsgruppe, Anzeige-Stärke) – Maßstab „hat noch einen Markt“ (Hebel 2a). Dazu Familie `f` und
+   * der Basispreis `v`, den das Ergebnis der Verhandlung bedeutet (ohne Rabatte und Potenzial); `x` = ohne Angebot gegangen, kein Abschluss (K-22)
+   */
+  recentDeals: z.array(z.object({ m: z.string(), g: z.string(), q: z.number(), f: z.string().optional(), v: z.number().optional(), x: z.boolean().optional() })).default([]),
 });
 export type Market = z.infer<typeof MarketSchema>;
-export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {}, priceIndex: {}, scarcity: {}, scarcityWindow: '', salaryPrices: {}, salaryStats: {}, priceMonth: '', asking: {}, abroadAnchor: null, recentDeals: [] };
+export const EMPTY_MARKET: Market = { offers: [], decideBy: {}, finals: {}, patience: {}, blocked: [], news: [], lastAiRun: '1900-01-01', credibility: {}, priceIndex: {}, scarcity: {}, scarcityWindow: '', salaryPrices: {}, salaryStats: {}, priceMonth: '', asking: {}, abroadAnchor: null, recentDeals: [] };
 
 /**
  * Z-5: Berater-Anruf. `gem` = ausländischer Geheimtipp (nur im Sommer; Tryout oder Vertrag), `free` = deutscher Vereinsloser.

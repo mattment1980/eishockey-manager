@@ -6,7 +6,7 @@ import { ACADEMY as A } from '../config/youth.ts';
 import { type Club, HousingSchema, type TeamStrength, type World, type YouthTeam } from '@ehm/schema';
 import { Rng, clubOf } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
-import { academyCost, academyIndices, helpersNeeded, orderBuild, reopenAcademy, teamDevFactor, youthTarget } from './academy.ts';
+import { academyCost, academyIndices, helpersNeeded, mothballAcademy, orderBuild, reopenAcademy, setHousing, teamDevFactor, youthTarget } from './academy.ts';
 
 export const HOUSING = HousingSchema.options;
 
@@ -50,6 +50,24 @@ export function trimToTarget(club: Club, season: number): Club {
   for (const step of steps) {
     while (academyCost(c, season).total > youthTarget(c) * 1.1) { const n = step(c); if (!n) break; c = n; }
   }
+  return c;
+}
+
+/**
+ * Im Nachwuchs sparen, bis `gap` € je Saison erreicht sind (K-22 L54): Ausrüstung eine Stufe runter, dann höchstens eine Baustufe stilllegen –
+ * Leistungszentrum, Internat, zuletzt Eisfläche –, nie unter den Mindeststandard der Ligaebene `level`. Stillgelegtes bleibt gebaut.
+ */
+export function saveOnAcademy(world: World, clubId: string, season: number, gap: number, level: number): Club {
+  const start = clubOf(world, clubId)!, before = academyCost(start, season).total, need = YOUNG.STANDARD_TABLE[level];
+  const saved = (c: Club) => before - academyCost(c, season).total;
+  const eq = start.academy.equipment;
+  const c = eq === 'basic' ? start : withAc(start, { equipment: eq === 'top' ? 'good' : 'basic' });
+  if (saved(c) >= gap) return c;
+  const w: World = { ...world, clubs: world.clubs.map((x) => (x.id === clubId ? c : x)) };
+  const ac = c.academy, home = HOUSING.indexOf(ac.housing), free = (kind: string) => !ac.builds.some((b) => b.kind === kind);
+  if (ac.center > (need?.center ?? 0) && free('center')) return clubOf(mothballAcademy(w, clubId, 'center').world, clubId)!;
+  if (home >= 2 && home - 1 >= (need ? HOUSING.indexOf(need.housing) : 0) && free('housing')) return clubOf(setHousing(w, clubId, HOUSING[home - 1]), clubId)!;
+  if (ac.rinks > 1 && free('rink')) return clubOf(mothballAcademy(w, clubId, 'rink').world, clubId)!;
   return c;
 }
 

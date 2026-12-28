@@ -59,7 +59,7 @@ Konzept `docs/zustand-im-spiel.md`, Test `docs/p22-rueckmeldung-lauf4.md`, Werte
   - **Dichte:** 15 / 12 / 17 Tickerzeilen je Drittel (40 Spiele, Ziel 12–18 inkl. Zeitlupen); Paraden im Ticker erst ab xG 0,18, Druckphasen nur noch aus dem Momentum; in der Kette nur Szenen, die den Angriff weitergebracht haben.
   - **neue Tickerzeilen:** Strafe je Art mit Gefoultem, Powerplay-Beginn, Auszeit mit Anlass, Trainer-Umstellung, Torhüter raus/zurück, Momentum 50/80 (höchstens 4 je Spiel), harte Checks, Bully in den Schlussminuten, Drittelfazit, 3 gegen 3.
 - **Texte:** `commentary/catalogK08.ts` (aus `docs/kommentar-neu.md`, 99 Schlüssel), Ergänzungen werden in `catalog.ts` angehängt.
-- **Live-Ansicht:** `web/scenes.ts` zeigt die Zeitlupe (Szenen ab xG 0,18, Tore, Strafen); Bewegung aus der Spielzug-Galerie `web/choreo/` (Katalog, Bauer, Laufwege; Prüfung `tests/zeitlupe.test.ts`); Druckmeter aus dem Engine-Momentum (I-31); Rückennummern auf den Punkten (I-32).
+- **Live-Ansicht:** `web/scenes.ts` zeigt die Zeitlupe (Szenen ab xG 0,18, Tore, Strafen); Bewegung aus der Spielzug-Galerie `web/choreo/` (Katalog, Bauer, Laufwege; Prüfung `tests/web/zeitlupe.test.ts`); Druckmeter aus dem Engine-Momentum (I-31); Rückennummern auf den Punkten (I-32).
 
 ## Rückennummern (I-32)
 
@@ -68,7 +68,7 @@ Konzept `docs/zustand-im-spiel.md`, Test `docs/p22-rueckmeldung-lauf4.md`, Werte
 ## Prüfen
 
 - `pnpm tsx scripts/k08-check.ts <liga> <spiele je Paarung> ['{"K":…}'] [--profil] [--welten …]`: Liga-Kennzahlen wie `scout.py` (Tore, Ein-Tor-Spiele, 3+, 10+, Verlängerung, Überzahl, Heim, Stärkewirkung p1/p3, Bullys, Blocks …).
-- `tests/vertrag.test.ts`: Vertragstest für beide Engines (Tore = Spielstand, Summen, Eiszeiten, Zeit läuft vorwärts, Drittelergebnisse, Szenenprotokoll, Zeitlupe ohne offene Platzhalter).
+- `tests/engine/matchresult.test.ts`: Vertragstest für beide Engines (Tore = Spielstand, Summen, Eiszeiten, Zeit läuft vorwärts, Drittelergebnisse, Szenenprotokoll, Zeitlupe ohne offene Platzhalter).
 
 ## Messwerte
 

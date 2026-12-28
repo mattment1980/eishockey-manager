@@ -1,0 +1,386 @@
+"bereich","kennzahl","liga","wert","ziel","ampel","saisons","quelle","welt_2026","welt_2027","welt_2028","welt_2029"
+"Spiel","Tore pro Spiel","Liga 1",5.774732620320855,"5.7 bis 6.4","grün",11,"t14-s4-l2",5.714093658973784,5.631005338078292,5.931026835218452,5.822033898305085
+"Spiel","Tore pro Spiel","Liga 2",6.114331550802139,"5.7 bis 6.4","grün",11,"t14-s4-l2",5.541032783372616,6.1385735703576785,6.186220136518771,6.590248075278016
+"Spiel","Tore pro Spiel","Liga 3",5.864658518589805,"5.7 bis 6.4","grün",11,"t14-s4-l2",5.813637528838759,5.949293966623877,5.969110484491156,5.726314436302867
+"Spiel","Spiele mit 10+ Toren","Liga 1",7.720588235294118,"höchstens 10","grün",11,"t14-s4-l2",7.483755321532602,6.116548042704626,8.91550232867598,8.363068688670829
+"Spiel","Spiele mit 10+ Toren","Liga 2",10.385026737967914,"höchstens 10","gelb",11,"t14-s4-l2",6.363831154917506,10.559006211180124,11.049488054607508,13.558597091531222
+"Spiel","Spiele mit 10+ Toren","Liga 3",8.06467135020691,"höchstens 10","grün",11,"t14-s4-l2",7.715970264034863,8.767650834403081,9.04896180466547,6.723229206838925
+"Spiel","Spiele mit Verlängerung","Liga 1",22.58801247771836,"20 bis 25","grün",11,"t14-s4-l2",22.13757562177907,22.998220640569397,21.867376358394324,23.349687778768956
+"Spiel","Spiele mit Verlängerung","Liga 2",21.22994652406417,"20 bis 25","grün",11,"t14-s4-l2",23.591172059138632,20.475476547440564,21.97098976109215,18.88366124893071
+"Spiel","Spiele mit Verlängerung","Liga 3",21.926025727392293,"18 bis 25","grün",11,"t14-s4-l2",22.60958728531146,21.553273427471115,21.91745706229172,21.622316493122508
+"Spiel","Heimsiege","Liga 1",55.83778966131907,"55 bis 60","grün",11,"t14-s4-l2",55.119874523862876,56.02758007117438,55.28942115768463,56.91347011596788
+"Spiel","Heimsiege","Liga 2",56.32620320855615,"54 bis 60","grün",11,"t14-s4-l2",55.81744161131348,57.01434996787321,57.529863481228666,54.94011976047904
+"Spiel","Heimsiege","Liga 3",55.54165463702563,"54 bis 60","grün",11,"t14-s4-l2",54.99871827736478,55.571245186136075,55.87028966931556,55.72695719244119
+"Spiel","Spiele mit einem Tor Unterschied","Liga 1",46.952985739750446,"41 bis 47","grün",11,"t14-s4-l2",47.90499663903204,48.754448398576514,45.265025504546465,45.896520963425516
+"Spiel","Spiele mit einem Tor Unterschied","Liga 2",45.68449197860963,"41 bis 47","grün",11,"t14-s4-l2",48.703664023998286,45.3416149068323,47.05631399317406,41.638152266894785
+"Spiel","Spiele mit einem Tor Unterschied","Liga 3",45.51053796554711,"41 bis 47","grün",11,"t14-s4-l2",46.3086388105614,44.775353016688065,45.25762624967957,45.6999614346317
+"Spiel","Spiele mit 3+ Toren Unterschied","Liga 1",31.433823529411764,"33 bis 39","gelb",11,"t14-s4-l2",30.181492269773695,30.093416370106763,32.202262142381905,33.25156110615522
+"Spiel","Spiele mit 3+ Toren Unterschied","Liga 2",32.45989304812834,"33 bis 39","gelb",11,"t14-s4-l2",29.290764945361044,33.454701220818166,30.994027303754265,36.09923011120616
+"Spiel","Spiele mit 3+ Toren Unterschied","Liga 3",32.351714624835594,"33 bis 39","gelb",11,"t14-s4-l2",31.389387336580363,32.708600770218226,32.97872340425532,32.330633757552384
+"Spiel","Torhüter mit 6+ Gegentoren","Liga 1",6.0661764705882355,"4 bis 10","grün",11,"t14-s4-l2",6.072148778848308,4.959964412811388,6.3428698159237085,6.891168599464764
+"Spiel","Torhüter mit 6+ Gegentoren","Liga 2",7.737967914438503,"4 bis 10","grün",11,"t14-s4-l2",5.228197985858153,7.66759477404155,8.169795221843003,9.880239520958083
+"Spiel","Torhüter mit 6+ Gegentoren","Liga 3",6.6435697558784845,"4 bis 10","grün",11,"t14-s4-l2",6.729043834914124,6.893453145057767,7.0110228146629066,5.939066718087158
+"Spiel","Torhüterwechsel","Liga 1",9.074197860962567,"6 bis 12","grün",11,"t14-s4-l2",8.514452162222721,8.029359430604982,9.935684187181193,9.812667261373774
+"Spiel","Torhüterwechsel","Liga 2",11.636363636363637,"6 bis 12","grün",11,"t14-s4-l2",8.227983715448897,11.672735061040909,11.540102389078498,15.098374679213002
+"Spiel","Torhüterwechsel","Liga 3",9.861097744843294,"6 bis 12","grün",11,"t14-s4-l2",9.44629582158421,10.474967907573813,10.510125608818251,9.011441059262117
+"Spiel","Fangquote der Torhüter (Ligaschnitt)","Liga 1",90.51416869781923,"90.2 bis 91","grün",11,"t14-s4-l2",90.70242754131239,90.34633677958153,90.39307398816088,90.60718889944361
+"Spiel","Fangquote der Torhüter (Ligaschnitt)","Liga 2",90.0693533746234,"90.2 bis 91","gelb",11,"t14-s4-l2",90.52718138598557,90.05848691407894,90.02537020860413,89.70970695228759
+"Spiel","Fangquote der Torhüter (Ligaschnitt)","Liga 3",90.38589609511013,"90.2 bis 91","grün",11,"t14-s4-l2",90.59383410814779,90.4124803499419,90.15716788364885,90.37513485114728
+"Ausgeglichenheit","Siegchance bei +1 Stärkepunkt","Liga 1",61.87793600230133,"64 bis 66","gelb",11,"t14-s4-l2",61.20105290984743,60.456989296365336,63.53451168137588,62.533320803780455
+"Ausgeglichenheit","Siegchance bei +1 Stärkepunkt","Liga 2",63.53502129441752,"64 bis 66","gelb",11,"t14-s4-l2",63.53220823086491,62.824963773644164,64.0669666481248,63.60845465227245
+"Ausgeglichenheit","Siegchance bei +1 Stärkepunkt","Liga 3",66.00134087760267,"64 bis 66","gelb",11,"t14-s4-l2",66.47422702972612,64.88506984080081,66.24562979514317,66.39560351535704
+"Ausgeglichenheit","Siegchance bei +3 Stärkepunkten","Liga 1",81.0476811171368,"85 bis 88","gelb",11,"t14-s4-l2",79.6945819439937,78.13634595417095,84.09951094106954,82.29907096231949
+"Ausgeglichenheit","Siegchance bei +3 Stärkepunkten","Liga 2",84.10039334113443,"85 bis 88","gelb",11,"t14-s4-l2",84.09552206365886,82.83737252467276,85.0027353160142,84.2271838715118
+"Ausgeglichenheit","Siegchance bei +3 Stärkepunkten","Liga 3",87.9749687754353,"85 bis 88","grün",11,"t14-s4-l2",88.63007434896956,86.31819359925098,88.3168037664854,88.52304506324704
+"Ausgeglichenheit","Top 4 gewinnen gegen Bottom 4 (Hauptrunde)","Liga 1",77.1484375,"70 bis 80","grün",11,"t14-s4-l2",74.53125,77.1875,80.625,76.25
+"Ausgeglichenheit","Top 4 gewinnen gegen Bottom 4 (Hauptrunde)","Liga 2",75.8984375,"66 bis 80","grün",11,"t14-s4-l2",74.375,79.21875,74.6875,75.3125
+"Ausgeglichenheit","Top 4 gewinnen gegen Bottom 4 (Hauptrunde)","Liga 3",75.80078125,"66 bis 80","grün",11,"t14-s4-l2",74.765625,76.640625,74.453125,77.34375
+"Ausgeglichenheit","Top 4 gegen Bottom 4: Anteil Verlängerung","Liga 1",19.2578125,"13 bis 23","grün",11,"t14-s4-l2",18.28125,21.40625,19.53125,17.8125
+"Ausgeglichenheit","Top 4 gegen Bottom 4: Anteil Verlängerung","Liga 2",19.0625,"13 bis 25","grün",11,"t14-s4-l2",20.3125,17.8125,20.78125,17.34375
+"Ausgeglichenheit","Top 4 gegen Bottom 4: Anteil Verlängerung","Liga 3",18.96484375,"13 bis 25","grün",11,"t14-s4-l2",21.640625,18.125,19.765625,16.328125
+"Ausgeglichenheit","Verschiedene Meister in 10 Saisons","Liga 1",5.25,"3 bis 6","grün",11,"t14-s4-l2",6,7,4,4
+"Ausgeglichenheit","Punkte/Spiel: Erster minus Letzter","Liga 1",1.2846153846153847,"1 bis 1.5","grün",11,"t14-s4-l2",1.269230769230769,1.151923076923077,1.3711538461538462,1.3461538461538463
+"Ausgeglichenheit","Punkte/Spiel: Erster minus Letzter","Liga 2",1.212980769230769,"0.8 bis 1.6","grün",11,"t14-s4-l2",1.1923076923076923,1.2211538461538463,1.2423076923076923,1.196153846153846
+"Ausgeglichenheit","Punkte/Spiel: Erster minus Letzter","Liga 3",1.2979239510489509,"0.8 bis 1.6","grün",11,"t14-s4-l2",1.3330419580419581,1.3333916083916086,1.1999125874125876,1.3253496503496502
+"Ausgeglichenheit","Saisons mit Schlusslicht ab 0,7 Punkten je Spiel","Liga 1",72.5,"70 bis 100","grün",11,"t14-s4-l2",70,90,60,70
+"Ausgeglichenheit","Saisons mit Schlusslicht ab 0,7 Punkten je Spiel","Liga 2",87.5,"70 bis 100","grün",11,"t14-s4-l2",100,80,80,90
+"Ausgeglichenheit","Saisons mit Schlusslicht ab 0,7 Punkten je Spiel","Liga 3",76.25,"70 bis 100","grün",11,"t14-s4-l2",65,70,85,85
+"Ausgeglichenheit","Längste Niederlagenserie der Liga je Saison (Ø)","Liga 1",11.775,"9 bis 13","grün",11,"t14-s4-l2",12.5,11.3,12.2,11.1
+"Ausgeglichenheit","Längste Niederlagenserie der Liga je Saison (Ø)","Liga 2",10.375,"8 bis 13","grün",11,"t14-s4-l2",9,10.8,11.5,10.2
+"Ausgeglichenheit","Längste Niederlagenserie der Liga je Saison (Ø)","Liga 3",11.2875,"8 bis 13","grün",11,"t14-s4-l2",12.35,10.85,10.5,11.45
+"Ausgeglichenheit","Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)","Liga 1",2.5,"höchstens 10","grün",11,"t14-s4-l2",0,0,10,0
+"Ausgeglichenheit","Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)","Liga 2",0,"höchstens 10","grün",11,"t14-s4-l2",0,0,0,0
+"Ausgeglichenheit","Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)","Liga 3",0,"höchstens 10","grün",11,"t14-s4-l2",0,0,0,0
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)","Liga 1",1.4464285714285712,"höchstens 1.5","grün",11,"t14-s4-l2",1.5285714285714285,1.5428571428571445,1.2785714285714285,1.4357142857142833
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)","Liga 2",1.1428571428571428,"höchstens 1.5","grün",11,"t14-s4-l2",1.1571428571428584,1.0500000000000007,1.2928571428571427,1.0714285714285694
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)","Liga 3",0.9613095238095236,"höchstens 1.5","grün",11,"t14-s4-l2",1.0071428571428576,1.0172619047619054,0.9755952380952366,0.8452380952380949
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)","Liga 1",1.5428571428571445,"höchstens 2","grün",11,"t14-s4-l2",1.5285714285714285,1.5428571428571445,1.2785714285714285,1.4357142857142833
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)","Liga 2",1.2928571428571427,"höchstens 2","grün",11,"t14-s4-l2",1.1571428571428584,1.0500000000000007,1.2928571428571427,1.0714285714285694
+"Ausgeglichenheit","Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)","Liga 3",1.1583333333333323,"höchstens 2","grün",11,"t14-s4-l2",1.0500000000000007,1.0928571428571425,1.1583333333333323,0.9071428571428566
+"Ausgeglichenheit","Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein","Liga 1",3.2552848420042935,"1 bis 3.5","grün",11,"t14-s4-l2",3.4012738853503186,3.1335311572700295,2.7942708333333335,3.6920634920634923
+"Ausgeglichenheit","Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein","Liga 2",3.0083446267995164,"1 bis 3.5","grün",11,"t14-s4-l2",3.22,2.658536585365854,3.436893203883495,2.717948717948718
+"Ausgeglichenheit","Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein","Liga 3",3.244477987148021,"1 bis 3.5","grün",11,"t14-s4-l2",3.3462954440865165,3.203301886792453,3.631041890440387,2.7972727272727274
+"Ausgeglichenheit","Startwelt: Welten, in denen derselbe Verein Letzter wird","Liga 1",50,"höchstens 50","grün",11,"t14-s4-l2",,,,
+"Ausgeglichenheit","Startwelt: Welten, in denen derselbe Verein Letzter wird","Liga 2",25,"höchstens 50","grün",11,"t14-s4-l2",,,,
+"Ausgeglichenheit","Startwelt: Welten, in denen derselbe Verein Letzter wird","Liga 3",50,"höchstens 50","grün",11,"t14-s4-l2",,,,
+"Playoffs","Playoff-Serien, die der schlechter Platzierte gewinnt","Liga 1",31.428571428571427,"20 bis 30","gelb",11,"t14-s4-l2",37.142857142857146,30,32.857142857142854,25.714285714285715
+"Playoffs","Playoff-Serien, die der schlechter Platzierte gewinnt","Liga 2",36.785714285714285,"22 bis 34","gelb",11,"t14-s4-l2",40,40,37.142857142857146,30
+"Playoffs","Playoff-Serien, die der schlechter Platzierte gewinnt","Liga 3",32.92894280762565,"22 bis 34","grün",11,"t14-s4-l2",37.76223776223776,32.87671232876713,31.25,29.86111111111111
+"Playoffs","Pre-Playoffs, die der schlechter Platzierte gewinnt","Liga 1",46.25,"40 bis 60","grün",11,"t14-s4-l2",55,40,45,45
+"Playoffs","Pre-Playoffs, die der schlechter Platzierte gewinnt","Liga 2",40,"40 bis 60","grün",11,"t14-s4-l2",40,40,35,45
+"Playoffs","Pre-Playoffs, die der schlechter Platzierte gewinnt","Liga 3",34.375,"40 bis 60","rot",11,"t14-s4-l2",30,40,32.5,35
+"Playoffs","Hauptrunden-Erster wird Meister","Liga 1",45,"30 bis 60","grün",11,"t14-s4-l2",40,50,40,50
+"Playoffs","Hauptrunden-Erster wird Meister","Liga 2",35,"10 bis 40","grün",11,"t14-s4-l2",30,30,30,50
+"Playoffs","Hauptrunden-Erster wird Meister","Liga 3",62.5,"30 bis 60","gelb",11,"t14-s4-l2",80,40,60,70
+"Auf- und Abstieg","Aufsteiger hält die Klasse","Liga 1",60,"60 bis 80","grün",11,"t14-s4-l2",40,70,40,90
+"Auf- und Abstieg","Aufsteiger hält die Klasse","Liga 2",85,"80 bis 95","grün",11,"t14-s4-l2",100,70,100,70
+"Auf- und Abstieg","Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr","Liga 3",0.960839160839161,"0.7 bis 3","grün",11,"t14-s4-l2",0.8953671328671329,0.8757867132867133,1.1388986013986013,0.9333041958041959
+"Auf- und Abstieg","Saisons, in denen der Meister ohne Lizenz nicht aufsteigt","Liga 2",12.5,"höchstens 20","grün",11,"t14-s4-l2",10,0,20,20
+"Auf- und Abstieg","Saisons, in denen der Meister ohne Lizenz nicht aufsteigt","Liga 3",2.5,"höchstens 20","grün",11,"t14-s4-l2",0,0,10,0
+"Auf- und Abstieg","Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison","Liga 1",0,"höchstens 2","grün",11,"t14-s4-l2",0,0,0,0
+"Auf- und Abstieg","Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison","Liga 2",0,"höchstens 2","grün",11,"t14-s4-l2",0,0,0,0
+"Auf- und Abstieg","Vereine mit Strafe für den Akademie-Standard je Liga und Saison","Liga 1",0.05,"höchstens 2","grün",11,"t14-s4-l2",0.1,0,0.1,0
+"Auf- und Abstieg","Vereine mit Strafe für den Akademie-Standard je Liga und Saison","Liga 2",0.1,"höchstens 2","grün",11,"t14-s4-l2",0.2,0.1,0,0.1
+"Vorstand","Vereine, die ihr Saisonziel erreichen","Liga 1",56.42857142857143,"40 bis 60","grün",11,"t14-s4-l2",54.285714285714285,57.142857142857146,53.57142857142857,60.714285714285715
+"Vorstand","Vereine, die ihr Saisonziel erreichen","Liga 2",58.75,"40 bis 60","grün",11,"t14-s4-l2",57.142857142857146,61.42857142857143,59.285714285714285,57.142857142857146
+"Vorstand","Vereine, die ihr Saisonziel erreichen","Liga 3",58.17307692307692,"40 bis 60","grün",11,"t14-s4-l2",58.84615384615385,57.69230769230769,57.30769230769231,58.84615384615385
+"Vorstand","Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)","Liga 1",14.107142857142858,"10 bis 25","grün",11,"t14-s4-l2",15.714285714285714,12.857142857142858,15.714285714285714,12.142857142857142
+"Vorstand","Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)","Liga 2",26.428571428571427,"10 bis 25","gelb",11,"t14-s4-l2",22.857142857142858,27.857142857142858,26.428571428571427,28.571428571428573
+"Vorstand","Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)","Liga 3",30.96153846153846,"10 bis 25","rot",11,"t14-s4-l2",28.846153846153847,34.61538461538461,27.307692307692307,33.07692307692308
+"Liga-Gefüge","Stärke-Drift über die Saisons (letzte minus erste)","Liga 1",0.11607142857142883,"-0.5 bis 0.5","grün",11,"t14-s4-l2",0.1999999999999993,0.0357142857142847,0.15714285714285658,0.07142857142857473
+"Liga-Gefüge","Stärke-Drift über die Saisons (letzte minus erste)","Liga 2",0.7624999999999993,"-0.5 bis 0.5","gelb",11,"t14-s4-l2",0.7571428571428562,0.721428571428568,0.8428571428571434,0.7285714285714295
+"Liga-Gefüge","Stärke-Drift über die Saisons (letzte minus erste)","Liga 3",0.8894230769230766,"-0.5 bis 0.5","gelb",11,"t14-s4-l2",0.9230769230769234,0.9346153846153857,0.9423076923076916,0.7576923076923059
+"Liga-Gefüge","Durchschnittsstärke der Liga","Liga 1",12.451136363636367,"Info","Info",11,"t14-s4-l2",12.456493506493507,12.382467532467532,12.496103896103897,12.46948051948052
+"Liga-Gefüge","Durchschnittsstärke der Liga","Liga 2",10.532954545454546,"Info","Info",11,"t14-s4-l2",10.443506493506494,10.594155844155845,10.50974025974026,10.584415584415583
+"Liga-Gefüge","Durchschnittsstärke der Liga","Liga 3",9.05332167832168,"Info","Info",11,"t14-s4-l2",9.033916083916086,9.056293706293708,9.076573426573425,9.046503496503497
+"Fitness und Verletzungen","Verletzungen pro Team und Saison","Liga 1",20.056818181818176,"12 bis 30","grün",11,"t14-s4-l2",19.824675324675326,20.227272727272727,19.98701298701299,20.18831168831169
+"Fitness und Verletzungen","Verletzungen pro Team und Saison","Liga 2",23.7288961038961,"12 bis 30","grün",11,"t14-s4-l2",23.870129870129873,23.5,23.78571428571429,23.75974025974026
+"Fitness und Verletzungen","Verletzungen pro Team und Saison","Liga 3",24.031468531468533,"12 bis 30","grün",11,"t14-s4-l2",24.517482517482517,23.524475524475523,23.867132867132867,24.216783216783213
+"Fitness und Verletzungen","P-25 Fitness am Spieltag (Kondition × Frische)","Liga 1",72.66781714358663,"72 bis 76","grün",11,"t14-s4-l2",72.70652454377978,72.58066262467882,72.69244842420112,72.6919101733942
+"Fitness und Verletzungen","P-25 Fitness am Spieltag (Kondition × Frische)","Liga 2",68.34177307300956,"68 bis 72","grün",11,"t14-s4-l2",68.18049555418665,68.60143513493244,68.22244268860217,68.3631034526781
+"Fitness und Verletzungen","P-25 Fitness am Spieltag (Kondition × Frische)","Liga 3",66.28365175026822,"65 bis 69","grün",11,"t14-s4-l2",66.26357203722681,66.26668128016695,66.30919531569538,66.29516621045268
+"Fitness und Verletzungen","P-25 Frische am Spieltag (Ø)","Liga 1",91.02918012849074,"88 bis 93","grün",11,"t14-s4-l2",91.11549343988843,91.01652209371287,91.0472444000887,90.93779797303995
+"Fitness und Verletzungen","P-25 Frische am Spieltag (Ø)","Liga 2",88.8571547831254,"88 bis 93","grün",11,"t14-s4-l2",88.8104736566437,89.0125699055234,88.72668870875995,88.87936448531511
+"Fitness und Verletzungen","P-25 Frische am Spieltag (Ø)","Liga 3",88.10999689902577,"88 bis 93","grün",11,"t14-s4-l2",88.12528340311597,88.07548495221786,88.10110940214753,88.13813972090088
+"Fitness und Verletzungen","P-25 Zuspitzen: Frische über dem Saisonschnitt","Liga 1",2.142209560910487,"2 bis 4","grün",11,"t14-s4-l2",2.2031689908707506,2.224942699568828,2.0922151022095647,2.054487290947449
+"Fitness und Verletzungen","P-25 Zuspitzen: Frische über dem Saisonschnitt","Liga 2",0.26396605449906474,"2 bis 4","rot",11,"t14-s4-l2",0.2954688242988084,0.19932122803442098,0.266927578334645,0.29135095061776894
+"Fitness und Verletzungen","P-25 Zuspitzen: Frische über dem Saisonschnitt","Liga 3",0.2634774650179281,"2 bis 4","rot",11,"t14-s4-l2",0.235114956579352,0.13332119435419543,0.28147790887111057,0.4071771663835193
+"Fitness und Verletzungen","P-25 Aufgestellte mit Frische im roten Bereich","Liga 1",1.795993018419489,"höchstens 5","grün",11,"t14-s4-l2",1.8684492244877635,1.7966587584025306,1.7588280229664128,1.7605808306075925
+"Fitness und Verletzungen","P-25 Aufgestellte mit Frische im roten Bereich","Liga 2",5.1445335710041595,"höchstens 5","gelb",11,"t14-s4-l2",5.3335476037425895,4.701815758787273,5.486229616989003,5.055365459557076
+"Fitness und Verletzungen","P-25 Aufgestellte mit Frische im roten Bereich","Liga 3",6.5898373592532,"höchstens 5","rot",11,"t14-s4-l2",6.60122760545729,6.413849664812438,6.666737873479734,6.677522103669423
+"Fitness und Verletzungen","P-25 Kondition im März","Liga 1",76.9827574277574,"75 bis 79","grün",11,"t14-s4-l2",76.95005698005696,76.9560592185592,76.99286121286124,77.0320522995523
+"Fitness und Verletzungen","P-25 Kondition im März","Liga 2",74.10113425925927,"72 bis 76","grün",11,"t14-s4-l2",73.96658221408222,74.27206450956456,74.07724562474564,74.08864468864468
+"Fitness und Verletzungen","P-25 Kondition im März","Liga 3",72.19085722819595,"70 bis 74","grün",11,"t14-s4-l2",72.13190501792111,72.2094964157706,72.17057048984468,72.25145698924732
+"Fitness und Verletzungen","P-25 Verletzte je Team gleichzeitig","Liga 1",1.236850837896134,"1 bis 2","grün",11,"t14-s4-l2",1.2067275747508306,1.2620152469340404,1.2074239417989419,1.2713952713952714
+"Fitness und Verletzungen","P-25 Verletzte je Team gleichzeitig","Liga 2",1.6385432221669156,"1 bis 2","grün",11,"t14-s4-l2",1.6367109634551495,1.5977792509115014,1.6370701058201058,1.6828171828171827
+"Fitness und Verletzungen","P-25 Verletzte je Team gleichzeitig","Liga 3",1.717222817832574,"1 bis 2","grün",11,"t14-s4-l2",1.7206618962432916,1.7178297340710333,1.6879451566951567,1.742648377263762
+"Fitness und Verletzungen","P-25 Spieltage mit vier und mehr Verletzten","Liga 1",4.745312759250042,"höchstens 12","grün",11,"t14-s4-l2",4.642857142857143,5.170699370235333,4.332010582010582,4.836829836829837
+"Fitness und Verletzungen","P-25 Spieltage mit vier und mehr Verletzten","Liga 2",9.37448149991704,"höchstens 12","grün",11,"t14-s4-l2",8.895348837209303,8.692409678488564,9.763558201058201,10.148185148185147
+"Fitness und Verletzungen","P-25 Spieltage mit vier und mehr Verletzten","Liga 3",10.65956401322255,"höchstens 12","grün",11,"t14-s4-l2",11.059928443649374,10.672853828306264,9.918091168091168,10.991572530034068
+"Fitness und Verletzungen","P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein","Liga 1",39.88392857142857,"höchstens 350","grün",11,"t14-s4-l2",40.0422077922078,40.21103896103896,39.29545454545455,39.98701298701299
+"Fitness und Verletzungen","P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein","Liga 2",41.484577922077925,"höchstens 350","grün",11,"t14-s4-l2",41.86363636363636,42.47077922077922,39.53896103896104,42.064935064935064
+"Fitness und Verletzungen","P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein","Liga 3",40.07954545454545,"höchstens 350","grün",11,"t14-s4-l2",40.04370629370629,39.68181818181819,40.3986013986014,40.19405594405595
+"Spielstatistik","Schussversuche je Team und Spiel","Liga 1",51.84225149850149,"50 bis 54","grün",11,"t14-s4-l2",51.675574425574425,49.01635864135864,52.737262737262746,53.939810189810196
+"Spielstatistik","Schussversuche je Team und Spiel","Liga 2",52.09056568431569,"50 bis 54","grün",11,"t14-s4-l2",49.22777222777223,52.37312687312688,52.19592907092906,54.565434565434565
+"Spielstatistik","Schussversuche je Team und Spiel","Liga 3",51.73105457440648,"50 bis 54","grün",11,"t14-s4-l2",52.35849739432542,53.36645917776491,50.844310943833236,50.354950781702364
+"Spielstatistik","Schüsse aufs Tor je Team und Spiel","Liga 1",29.240821678321666,"28 bis 30","grün",11,"t14-s4-l2",29.534840159840154,28.11126373626374,29.70841658341659,29.608766233766236
+"Spielstatistik","Schüsse aufs Tor je Team und Spiel","Liga 2",29.694430569430565,"30 bis 32","gelb",11,"t14-s4-l2",27.93156843156843,29.851398601398603,30.016733266733265,30.978021978021978
+"Spielstatistik","Schüsse aufs Tor je Team und Spiel","Liga 3",29.316842790966994,"30 bis 32","gelb",11,"t14-s4-l2",29.728647944412277,29.84315286624204,29.15170816444702,28.543862188766642
+"Spielstatistik","Anteil aufs Tor an den Schussversuchen","Liga 1",56.434417153219485,"53 bis 57","grün",11,"t14-s4-l2",57.15787490985267,57.3536915910436,56.338654878411155,54.88744723357051
+"Spielstatistik","Anteil aufs Tor an den Schussversuchen","Liga 2",57.0050571342723,"53 bis 57","gelb",11,"t14-s4-l2",56.73447382636962,57.0021012880733,57.51619606859355,56.76745735405268
+"Spielstatistik","Anteil aufs Tor an den Schussversuchen","Liga 3",56.680646942800884,"53 bis 57","grün",11,"t14-s4-l2",56.78015423984525,55.921751180083156,57.3341643848321,56.68651796644303
+"Spielstatistik","Geblockte Schüsse je Team und Spiel","Liga 1",9.593593906093908,"9 bis 10.5","grün",11,"t14-s4-l2",9.019355644355644,8.362262737262737,9.815434565434565,11.177322677322678
+"Spielstatistik","Geblockte Schüsse je Team und Spiel","Liga 2",8.812094155844157,"9 bis 10.5","gelb",11,"t14-s4-l2",8.63424075924076,8.826673326673326,8.562937062937062,9.224525474525475
+"Spielstatistik","Geblockte Schüsse je Team und Spiel","Liga 3",8.810636218876667,"9 bis 10.5","gelb",11,"t14-s4-l2",8.975173711638682,9.688621887666473,8.060943833236827,8.51780544296468
+"Spielstatistik","Schussquote","Liga 1",9.911727878876698,"9.5 bis 10.5","grün",11,"t14-s4-l2",9.712985210021886,10.068119403318377,10.02770531733688,9.83810158482966
+"Spielstatistik","Schussquote","Liga 2",10.345686599761107,"9 bis 10.5","grün",11,"t14-s4-l2",9.888895992857346,10.394188218385313,10.378812751748889,10.720849436052884
+"Spielstatistik","Schussquote","Liga 3",10.036258868572837,"9 bis 10.5","grün",11,"t14-s4-l2",9.797361566158921,10.035793589867954,10.262041510453583,10.049838807810891
+"Spielstatistik","Kleine Strafen je Team und Spiel","Liga 1",3.0212287712287718,"3.4 bis 4","gelb",11,"t14-s4-l2",3.2174075924075924,3.396853146853147,2.8430319680319682,2.6276223776223775
+"Spielstatistik","Kleine Strafen je Team und Spiel","Liga 2",3.1547514985014975,"3.6 bis 4","gelb",11,"t14-s4-l2",3.2325174825174825,2.99975024975025,3.2009240759240756,3.185814185814186
+"Spielstatistik","Kleine Strafen je Team und Spiel","Liga 3",3.299562101910828,"3.6 bis 4","gelb",11,"t14-s4-l2",3.399247249565721,2.984438332368269,3.27497104806022,3.539591777649102
+"Spielstatistik","Überzahl-Gelegenheiten je Team und Spiel","Liga 1",2.9958479020979025,"2.8 bis 3.3","grün",11,"t14-s4-l2",3.185814185814186,3.364885114885114,2.8166833166833167,2.616008991008991
+"Spielstatistik","Überzahl-Gelegenheiten je Team und Spiel","Liga 2",3.123657592407592,"3.1 bis 3.3","grün",11,"t14-s4-l2",3.200674325674325,2.9692807192807193,3.166583416583417,3.1580919080919085
+"Spielstatistik","Überzahl-Gelegenheiten je Team und Spiel","Liga 3",3.2694701795020262,"3.1 bis 3.3","grün",11,"t14-s4-l2",3.367906774753908,2.9572235089751016,3.2454400694846557,3.507310364794441
+"Spielstatistik","Überzahlquote (Liga)","Liga 1",18.9242855324874,"18 bis 22","grün",11,"t14-s4-l2",19.07305106649935,18.699333357973106,19.479656219338775,18.445101486138363
+"Spielstatistik","Überzahlquote (Liga)","Liga 2",20.240471704958427,"19 bis 22","grün",11,"t14-s4-l2",18.324436337009526,20.579941981727536,20.882616863707142,21.17489163738952
+"Spielstatistik","Überzahlquote (Liga)","Liga 3",19.148695314504536,"19 bis 22","grün",11,"t14-s4-l2",19.08712435737218,19.238062620527476,19.632096153928877,18.63749812618963
+"Spielstatistik","Anteil Überzahltore an allen Toren","Liga 1",19.593978120345447,"20 bis 23","gelb",11,"t14-s4-l2",21.176726654241477,22.195811611926835,18.438277114171314,16.565097101042156
+"Spielstatistik","Anteil Überzahltore an allen Toren","Liga 2",20.584844224779317,"20 bis 23","grün",11,"t14-s4-l2",21.20607236332155,19.71504114569639,21.27399532557087,20.144268064528454
+"Spielstatistik","Anteil Überzahltore an allen Toren","Liga 3",21.291145955522545,"20 bis 23","grün",11,"t14-s4-l2",22.07546665849526,19.006534463396893,21.30742144281912,22.775161257378876
+"Spielstatistik","Vorlagen je Tor","Liga 1",1.597340702170353,"1.65 bis 1.8","gelb",11,"t14-s4-l2",1.5912068037228393,1.6025484478407976,1.5946984422731583,1.600909114844616
+"Spielstatistik","Vorlagen je Tor","Liga 2",1.6024470365615644,"1.65 bis 1.75","gelb",11,"t14-s4-l2",1.5928379570680091,1.6028808039919111,1.5955070432028238,1.6185623419835153
+"Spielstatistik","Vorlagen je Tor","Liga 3",1.6073355088681587,"1.65 bis 1.75","gelb",11,"t14-s4-l2",1.6010795539021876,1.6075308656000322,1.6132283000592373,1.6075033159111785
+"Spielstatistik","Anteil der Tore von Verteidigern","Liga 1",16.814049477847465,"15 bis 19","grün",11,"t14-s4-l2",15.32221364102935,15.572506656337843,16.546222091963166,19.815255522059488
+"Spielstatistik","Anteil der Tore von Verteidigern","Liga 2",15.125928471698973,"14 bis 16","grün",11,"t14-s4-l2",15.574295998979341,15.561727979199134,13.488447867691649,15.879242040925782
+"Spielstatistik","Anteil der Tore von Verteidigern","Liga 3",15.756881151619043,"14 bis 16","grün",11,"t14-s4-l2",15.6841320835999,17.294707196007817,14.366633216588559,15.6820521102799
+"Spielstatistik","Topscorer, Punkte (52 Spiele)","Liga 1",72.04545454545455,"55 bis 75","grün",11,"t14-s4-l2",74.54545454545455,67.27272727272727,74.45454545454545,71.9090909090909
+"Spielstatistik","Topscorer, Punkte (52 Spiele)","Liga 2",78.5909090909091,"65 bis 80","grün",11,"t14-s4-l2",71.63636363636364,79.9090909090909,83.36363636363636,79.45454545454545
+"Spielstatistik","Topscorer, Punkte (52 Spiele)","Liga 3",75.9659090909091,"65 bis 80","grün",11,"t14-s4-l2",74.8595041322314,70.33057851239668,77.46694214876032,81.20661157024794
+"Spielstatistik","Ø Punkte der Top 10 (52 Spiele)","Liga 1",56.765909090909076,"47 bis 57","grün",11,"t14-s4-l2",57.76363636363636,56.32727272727273,58.12727272727273,54.84545454545455
+"Spielstatistik","Ø Punkte der Top 10 (52 Spiele)","Liga 2",61.79772727272727,"57 bis 64","grün",11,"t14-s4-l2",56.01818181818181,61.23636363636364,65.15454545454544,64.78181818181818
+"Spielstatistik","Ø Punkte der Top 10 (52 Spiele)","Liga 3",56.25444214876033,"57 bis 64","gelb",11,"t14-s4-l2",54.98884297520661,55.19380165289256,58.315702479338846,56.51942148760331
+"Spielstatistik","Spieler mit 50+ Punkten (14 Teams)","Liga 1",9.75,"3 bis 10","grün",11,"t14-s4-l2",9.818181818181818,10.727272727272727,10.636363636363637,7.818181818181818
+"Spielstatistik","Spieler mit 50+ Punkten (14 Teams)","Liga 2",13.113636363636363,"8 bis 19","grün",11,"t14-s4-l2",7.545454545454546,14,13.636363636363637,17.272727272727273
+"Spielstatistik","Spieler mit 50+ Punkten (14 Teams)","Liga 3",8.293560606060607,"8 bis 19","grün",11,"t14-s4-l2",7.583333333333334,7.628787878787878,10.507575757575758,7.454545454545454
+"Spielstatistik","Spieler mit 40+ Punkten (14 Teams)","Liga 1",25.727272727272727,"20 bis 30","grün",11,"t14-s4-l2",25.363636363636363,26.545454545454547,27,24
+"Spielstatistik","Spieler mit 40+ Punkten (14 Teams)","Liga 2",29.022727272727273,"28 bis 33","grün",11,"t14-s4-l2",20.90909090909091,28.454545454545453,29.545454545454547,37.18181818181818
+"Spielstatistik","Spieler mit 40+ Punkten (14 Teams)","Liga 3",21.78409090909091,"28 bis 33","rot",11,"t14-s4-l2",20.28030303030303,20.88636363636364,25.795454545454547,20.17424242424243
+"Spielstatistik","Torjäger, Tore (52 Spiele)","Liga 1",32.93181818181818,"27 bis 37","grün",11,"t14-s4-l2",33.81818181818182,31,35.27272727272727,31.636363636363637
+"Spielstatistik","Torjäger, Tore (52 Spiele)","Liga 2",38.95454545454545,"35 bis 38","gelb",11,"t14-s4-l2",37.90909090909091,38.45454545454545,40.09090909090909,39.36363636363637
+"Spielstatistik","Torjäger, Tore (52 Spiele)","Liga 3",36.00206611570248,"35 bis 38","grün",11,"t14-s4-l2",35.79338842975207,34.264462809917354,36.34710743801652,37.603305785123965
+"Spielstatistik","Spieler mit 20+ Toren (14 Teams)","Liga 1",17.272727272727273,"12 bis 19","grün",11,"t14-s4-l2",17.90909090909091,18.545454545454547,17.636363636363637,15
+"Spielstatistik","Spieler mit 20+ Toren (14 Teams)","Liga 2",20.772727272727273,"18 bis 22","grün",11,"t14-s4-l2",15,20.454545454545453,22.636363636363637,25
+"Spielstatistik","Spieler mit 20+ Toren (14 Teams)","Liga 3",15.926136363636369,"18 bis 22","rot",11,"t14-s4-l2",14.21969696969697,14.65151515151515,19.28030303030303,15.553030303030305
+"Spielstatistik","Bester Verteidiger, Punkte (52 Spiele)","Liga 1",48.90909090909091,"45 bis 50","grün",11,"t14-s4-l2",48.09090909090909,44.09090909090909,51.18181818181818,52.27272727272727
+"Spielstatistik","Bester Verteidiger, Punkte (52 Spiele)","Liga 2",46.65909090909091,"44 bis 56","grün",11,"t14-s4-l2",48.36363636363637,47.27272727272727,42.27272727272727,48.72727272727273
+"Spielstatistik","Bester Verteidiger, Punkte (52 Spiele)","Liga 3",45.99173553719009,"44 bis 56","grün",11,"t14-s4-l2",43.60330578512398,48.561983471074385,45.049586776859506,46.752066115702476
+"Spielstatistik","Spiele mit Penaltyschießen","Liga 1",10.377122877122877,"6 bis 11","grün",11,"t14-s4-l2",10.164835164835166,10.464535464535466,9.94005994005994,10.939060939060939
+"Spielstatistik","Spiele mit Penaltyschießen","Liga 2",9.453046953046952,"7 bis 10","grün",11,"t14-s4-l2",10.539460539460539,8.816183816183816,10.08991008991009,8.366633366633366
+"Spielstatistik","Spiele mit Penaltyschießen","Liga 3",10.104226983207877,"7 bis 10","gelb",11,"t14-s4-l2",10.162130862767805,9.930515344528082,10.01737116386798,10.306890561667633
+"Spielstatistik","Bullys je Spiel","Liga 1",57.72889610389609,"57 bis 60","grün",11,"t14-s4-l2",58.1928071928072,55.91683316683316,58.43906093906094,58.36688311688312
+"Spielstatistik","Bullys je Spiel","Liga 2",59.795829170829194,"57 bis 60","grün",11,"t14-s4-l2",55.15759240759241,60.40709290709292,59.94630369630368,63.672327672327675
+"Spielstatistik","Bullys je Spiel","Liga 3",58.746489577301666,"57 bis 60","grün",11,"t14-s4-l2",58.9122756224667,60.03257093225247,59.02229299363057,57.01881876085699
+"Spielstatistik","Zu-null-Spiele (Anteil Torhüter-Spiele)","Liga 1",6.680819180819179,"5 bis 6","rot",11,"t14-s4-l2",6.818181818181818,6.768231768231769,6.268731268731269,6.868131868131868
+"Spielstatistik","Zu-null-Spiele (Anteil Torhüter-Spiele)","Liga 2",5.625624375624377,"5 bis 7","grün",11,"t14-s4-l2",7.167832167832166,5.482017982017982,5.294705294705294,4.557942057942058
+"Spielstatistik","Zu-null-Spiele (Anteil Torhüter-Spiele)","Liga 3",6.325998841922409,"5 bis 7","grün",11,"t14-s4-l2",6.644470179502028,5.8338158656629995,6.152287203242616,6.673422119281991
+"Spielstatistik","Eiszeit Stürmer, Ø der Top 3 (min)","Liga 1",22.658250842091466,"20 bis 22","gelb",11,"t14-s4-l2",22.979408373201004,22.889973191175162,22.45512151935553,22.30850028463416
+"Spielstatistik","Eiszeit Stürmer, Ø der Top 3 (min)","Liga 2",22.938478850247844,"22 bis 24","grün",11,"t14-s4-l2",23.01857986828972,22.674511706312853,22.940733590313364,23.120090236075455
+"Spielstatistik","Eiszeit Stürmer, Ø der Top 3 (min)","Liga 3",22.96519100566094,"22 bis 24","grün",11,"t14-s4-l2",22.935323578628743,22.73995305572503,23.031247642628852,23.15423974566112
+"Spielstatistik","Eiszeit Stürmer, Median ab 40 Spielen (min)","Liga 1",15.049481560142022,"ohne Ziel (DEL 17–18)","Info",11,"t14-s4-l2",15.104194707470457,14.978501113468598,15.067434368780658,15.047796050848378
+"Spielstatistik","Eiszeit Stürmer, Median ab 40 Spielen (min)","Liga 2",15.116125102630594,"ohne Ziel (DEL 17–18)","Info",11,"t14-s4-l2",15.052578318767264,15.15743981185596,15.169487629371844,15.084994650527312
+"Spielstatistik","Eiszeit Stürmer, Median ab 40 Spielen (min)","Liga 3",15.100125501676313,"ohne Ziel (DEL 17–18)","Info",11,"t14-s4-l2",15.096094660145628,15.072332468118923,15.122880057342833,15.109194821097857
+"Spielstatistik","Eiszeit Verteidiger, Ø der Top 3 (min)","Liga 1",25.74396663346968,"24 bis 26","grün",11,"t14-s4-l2",26.03539157773164,25.904630471752128,25.6050523583262,25.43079212606874
+"Spielstatistik","Eiszeit Verteidiger, Ø der Top 3 (min)","Liga 2",25.85947540747534,"24 bis 28","grün",11,"t14-s4-l2",26.230995600453184,25.649049726899396,25.727993055934608,25.8298632466142
+"Spielstatistik","Eiszeit Verteidiger, Ø der Top 3 (min)","Liga 3",25.890667405731957,"24 bis 28","grün",11,"t14-s4-l2",26.032217102354988,25.558367735044325,25.803656876544757,26.16842790898377
+"Spielstatistik","Eiszeit Verteidiger, Median ab 40 Spielen (min)","Liga 1",21.230045337330118,"ohne Ziel (DEL 18.5–19.5)","Info",11,"t14-s4-l2",21.228846122701786,21.438382514971803,21.233198002942682,21.0197547087042
+"Spielstatistik","Eiszeit Verteidiger, Median ab 40 Spielen (min)","Liga 2",20.702715555895196,"ohne Ziel (DEL 18.5–19.5)","Info",11,"t14-s4-l2",20.694911580561403,20.708032196319845,20.65258778950112,20.75533065719841
+"Spielstatistik","Eiszeit Verteidiger, Median ab 40 Spielen (min)","Liga 3",20.569424378651323,"ohne Ziel (DEL 18.5–19.5)","Info",11,"t14-s4-l2",20.491460469325673,20.5928454303819,20.589860434895282,20.603531180002427
+"Zuschauer","Auslastung der Heimspiele","Liga 1",90.26917286185639,"78 bis 86","gelb",11,"t14-s4-l2",89.62959679713258,90.23834270789328,90.97262154455295,90.23613039784675
+"Zuschauer","Auslastung der Heimspiele","Liga 2",84.34319609670808,"74 bis 82","gelb",11,"t14-s4-l2",84.7559012557852,85.51246528991011,84.14494195330859,82.9594758878282
+"Zuschauer","Auslastung der Heimspiele","Liga 3",76.54228983893802,"68 bis 76","gelb",11,"t14-s4-l2",76.30855067431158,77.09693585086299,75.22470320310988,77.53896962746737
+"Finanzen","Jahresüberschuss in % vom Umsatz","Liga 1",4.743501907943652,"0 bis 2","rot",11,"t14-s4-l2",4.395793388146511,4.856073104933149,5.2386541306641154,4.47479604366931
+"Finanzen","Jahresüberschuss in % vom Umsatz","Liga 2",2.100666885158932,"0 bis 2","gelb",11,"t14-s4-l2",2.821259614541768,1.7001456104098127,1.2049769303096194,2.6476207328179666
+"Finanzen","Jahresüberschuss in % vom Umsatz","Liga 3",1.191790174323907,"0 bis 2","grün",11,"t14-s4-l2",1.5799356806921458,0.8846267796430561,1.7142179571052132,0.5816891366245107
+"Finanzen","Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)","Liga 1",58.99630510381247,"55 bis 65","grün",11,"t14-s4-l2",58.81090422791152,58.67646399802936,59.288490495883465,59.2025535475916
+"Finanzen","Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)","Liga 2",53.24186709800039,"55 bis 65","gelb",11,"t14-s4-l2",51.986741080976614,54.09779136078085,52.63408698952755,54.19954208401668
+"Finanzen","Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)","Liga 3",46.41094022950586,"55 bis 65","rot",11,"t14-s4-l2",46.20889700050945,46.17720902195599,46.655067859592805,46.61452139059698
+"Finanzen","Gehaltsrahmen ausgeschöpft","Liga 1",74.62401721809708,"90 bis 100","rot",11,"t14-s4-l2",74.36463606923354,74.77640346437553,73.4647126722735,75.89031666650581
+"Finanzen","Gehaltsrahmen ausgeschöpft","Liga 2",83.50937390174914,"90 bis 100","rot",11,"t14-s4-l2",81.63346189892223,83.38547584671913,85.76699568712644,83.25156217422885
+"Finanzen","Gehaltsrahmen ausgeschöpft","Liga 3",80.61573729426034,"90 bis 100","rot",11,"t14-s4-l2",79.97729765936019,80.58271012740683,78.19049405570907,83.71244733456538
+"Finanzen","Vereine mit Verlust in der Saison (Anteil)","Liga 1",38.96103896103896,"höchstens 50","grün",11,"t14-s4-l2",44.15584415584416,39.61038961038961,37.66233766233766,34.41558441558441
+"Finanzen","Vereine mit Verlust in der Saison (Anteil)","Liga 2",42.532467532467535,"höchstens 50","grün",11,"t14-s4-l2",42.857142857142854,39.61038961038961,44.8051948051948,42.857142857142854
+"Finanzen","Vereine mit Verlust in der Saison (Anteil)","Liga 3",51.48601398601399,"höchstens 50","gelb",11,"t14-s4-l2",47.9020979020979,54.89510489510489,50.6993006993007,52.44755244755245
+"Finanzen","Vereine mit Kontostand im Minus (Anteil)","Liga 1",1.1363636363636365,"höchstens 25","grün",11,"t14-s4-l2",1.948051948051948,0.6493506493506493,1.2987012987012987,0.6493506493506493
+"Finanzen","Vereine mit Kontostand im Minus (Anteil)","Liga 2",2.5974025974025974,"höchstens 25","grün",11,"t14-s4-l2",3.2467532467532467,0.6493506493506493,3.2467532467532467,3.2467532467532467
+"Finanzen","Vereine mit Kontostand im Minus (Anteil)","Liga 3",8.741258741258742,"höchstens 25","grün",11,"t14-s4-l2",11.538461538461538,9.090909090909092,8.391608391608392,5.944055944055944
+"Finanzen","Sanierungsfälle pro Sommer (Ø / max.)","alle Ligen",0,"höchstens 3","grün",11,"t14-s4-l2",0,0,0,0
+"Finanzen","Insolvenzen pro Welt (je 10 Saisons)","alle Ligen",0,"höchstens 1","grün",11,"t14-s4-l2",0,0,0,0
+"Markt","Ø Gehalt bei Stärke 8,5–9,5 (T€)","Liga 1",17.542803340517832,"Info","Info",11,"t14-s4-l2",17.189247965311793,17.08092387135008,17.952432881379703,17.94860864402977
+"Markt","Ø Gehalt bei Stärke 8,5–9,5 (T€)","Liga 2",19.1194496790768,"Info","Info",11,"t14-s4-l2",19.346302276623693,18.987439414366467,19.218068523289855,18.925988502027185
+"Markt","Ø Gehalt bei Stärke 8,5–9,5 (T€)","Liga 3",17.948843986278547,"Info","Info",11,"t14-s4-l2",18.453334411154852,17.90027673544405,17.87454964397796,17.56721515453734
+"Liga-Gefüge","Weltschnitt der Stärke: letzte minus erste Saison","alle Ligen",0.6402583104970416,"−0,2 bis 0,2","rot",11,"t14-s4-l2",0.6624223823166489,0.6655110289746045,0.6967650264132121,0.5363348042837011
+"Markt","Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer","alle Ligen",4.090909090909091,"höchstens 1","Info",11,"t14-s4-l2",3.1818181818181817,3.3636363636363638,4,5.818181818181818
+"Spieler","Vereinslose ab Stärke 11 zum Saisonstart","alle Ligen",9.045454545454545,"Info","Info",11,"t14-s4-l2",8.272727272727273,10.090909090909092,8.909090909090908,8.909090909090908
+"Spielstatistik (Info)","Checks je Team und Spiel","Liga 1",15.935501998002003,"ohne Ziel","Info",11,"t14-s4-l2",17.846778221778223,18.088411588411592,15.267482517482517,12.539335664335665
+"Spielstatistik (Info)","xG je Team und Spiel","Liga 1",2.8899814369536156,"ohne Ziel","Info",11,"t14-s4-l2",2.9007562575187364,2.8111400049645527,2.9393106460671636,2.908718839264009
+"Spielstatistik (Info)","Puckverluste je Team und Spiel","Liga 1",40.20832292707292,"ohne Ziel","Info",11,"t14-s4-l2",40.0275974025974,37.31793206793206,40.972777222777225,42.51498501498502
+"Spielstatistik (Info)","Puckgewinne je Team und Spiel","Liga 1",40.20832292707292,"ohne Ziel","Info",11,"t14-s4-l2",40.0275974025974,37.31793206793206,40.972777222777225,42.51498501498502
+"Spielstatistik (Info)","Breakout sauber","Liga 1",44.256860499938234,"ohne Ziel","Info",11,"t14-s4-l2",42.84883179348413,43.800463252745075,44.45704992207992,45.92109703144377
+"Spielstatistik (Info)","Kontrollierte Eintritte je Team und Spiel","Liga 1",40.83235514485514,"ohne Ziel","Info",11,"t14-s4-l2",37.791583416583414,34.49375624375625,45.173201798201795,45.87087912087912
+"Spielstatistik (Info)","Kontrollierte Eintritte erfolgreich","Liga 1",46.55863269039389,"ohne Ziel","Info",11,"t14-s4-l2",49.20444895699359,49.33180096279928,46.16928090580601,41.52899993597669
+"Spielstatistik (Info)","Dump-ins je Team und Spiel","Liga 1",36.47421328671328,"ohne Ziel","Info",11,"t14-s4-l2",36.07904595404596,38.369005994005995,33.67544955044955,37.77335164835165
+"Spielstatistik (Info)","Dump-ins zurückerobert","Liga 1",59.6193962942579,"ohne Ziel","Info",11,"t14-s4-l2",59.71559717042701,57.3620233833909,60.18672752769653,61.213237095517165
+"Spielstatistik (Info)","Zeit in der Angriffszone je Team (min)","Liga 1",12.049690166604192,"ohne Ziel","Info",11,"t14-s4-l2",12.361760270978989,12.37712027555775,12.10957963911085,11.35030048076919
+"Spielstatistik (Info)","Anteil Tore 1. Drittel","Liga 1",30.224338739080817,"ohne Ziel","Info",11,"t14-s4-l2",30.394421169013608,30.32614533190233,30.247451246899526,29.929337208507743
+"Spielstatistik (Info)","Anteil Tore 2. Drittel","Liga 1",30.64934971610916,"ohne Ziel","Info",11,"t14-s4-l2",30.597096271111766,30.38085406560126,31.056331627444102,30.563116900279496
+"Spielstatistik (Info)","Anteil Tore 3. Drittel","Liga 1",36.99909006260979,"ohne Ziel","Info",11,"t14-s4-l2",36.94274022929314,37.013241024772746,36.70375644401369,37.33662255235958
+"Spielstatistik (Info)","Anteil Tore Verlängerung","Liga 1",2.1272214822002513,"ohne Ziel","Info",11,"t14-s4-l2",2.065742330581483,2.279759577723664,1.9924606816426744,2.1709233388531852
+"Spielstatistik (Info)","Tore ins leere Tor je Spiel","Liga 1",0.2764735264735264,"ohne Ziel","Info",11,"t14-s4-l2",0.27097902097902093,0.26173826173826176,0.27747252747252743,0.2957042957042957
+"Spielstatistik (Info)","Große Strafen je Team und Spiel","Liga 1",0.05603771228771226,"ohne Ziel","Info",11,"t14-s4-l2",0.057067932067932065,0.06243756243756245,0.05232267732267733,0.05232267732267732
+"Spielstatistik (Info)","Unterzahltore je Team und Spiel","Liga 1",0.09421828171828177,"ohne Ziel","Info",11,"t14-s4-l2",0.09652847152847151,0.1053946053946054,0.08828671328671328,0.08666333666333666
+"Spielstatistik (Info)","Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)","Liga 1",12.105896523293238,"ohne Ziel","Info",11,"t14-s4-l2",13.269442022410978,10.621738356998645,11.995521363058636,12.536884350704698
+"Spielstatistik (Info)","Trefferquote im Penaltyschießen","Liga 1",35.203263561932715,"ohne Ziel","Info",11,"t14-s4-l2",35.57979011580543,35.26508779658831,35.84047369164411,34.12770264369301
+"Spielstatistik (Info)","Auszeiten je Spiel","Liga 1",0.6231268731268732,"ohne Ziel","Info",11,"t14-s4-l2",0.6043956043956044,0.5981518481518481,0.6520979020979021,0.6378621378621379
+"Spielstatistik (Info)","Anteil Tore 1. Reihe (5 gegen 5)","Liga 1",36.91767747402026,"ohne Ziel","Info",11,"t14-s4-l2",37.111043616903665,36.67646690973985,37.419651742982815,36.46354762645468
+"Spielstatistik (Info)","Anteil Tore 2. Reihe","Liga 1",29.35693308705478,"ohne Ziel","Info",11,"t14-s4-l2",29.71338261100085,29.411392554289026,29.400166223762355,28.902790959166875
+"Spielstatistik (Info)","Anteil Tore 3. Reihe","Liga 1",20.650550211196663,"ohne Ziel","Info",11,"t14-s4-l2",20.765987694430994,20.83553626986162,20.327337145420515,20.67333973507351
+"Spielstatistik (Info)","Anteil Tore 4. Reihe","Liga 1",13.074839227728308,"ohne Ziel","Info",11,"t14-s4-l2",12.409586077664498,13.0766042661095,12.852844887834312,13.96032167930493
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft dasselbe Team binnen 2 min","Liga 1",8.625550513104972,"ohne Ziel","Info",11,"t14-s4-l2",8.465950957050223,8.366207893988271,8.726315083504723,8.943728117876676
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft der Gegner binnen 2 min","Liga 1",8.795604969487032,"ohne Ziel","Info",11,"t14-s4-l2",8.6020602880415,8.548713691514582,9.004037940964038,9.027607957428009
+"Spielstatistik (Info)","Momentum: Erwartung aus der Torrate (2 min)","Liga 1",9.210227386054157,"ohne Ziel","Info",11,"t14-s4-l2",9.120661091291101,9.00783361259803,9.453432454006458,9.258982386321039
+"Spielstatistik (Info)","Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)","Liga 1",0,"0 Verstöße","grün",11,"t14-s4-l2",0,0,0,0
+"Spielstatistik (Info)","Checks je Team und Spiel","Liga 2",15.541396103896103,"ohne Ziel","Info",11,"t14-s4-l2",16.413711288711287,14.595904095904098,16.51173826173826,14.644230769230772
+"Spielstatistik (Info)","xG je Team und Spiel","Liga 2",3.0665684288979524,"ohne Ziel","Info",11,"t14-s4-l2",2.7582869086123196,3.089259650166882,3.1033791945147837,3.315347962297824
+"Spielstatistik (Info)","Puckverluste je Team und Spiel","Liga 2",42.2031093906094,"ohne Ziel","Info",11,"t14-s4-l2",38.029720279720294,43.86126373626373,41.138861138861145,45.78259240759241
+"Spielstatistik (Info)","Puckgewinne je Team und Spiel","Liga 2",42.2031093906094,"ohne Ziel","Info",11,"t14-s4-l2",38.029720279720294,43.86126373626373,41.138861138861145,45.78259240759241
+"Spielstatistik (Info)","Breakout sauber","Liga 2",44.9453924351195,"ohne Ziel","Info",11,"t14-s4-l2",46.22354846553387,44.937772306313654,43.83312652101388,44.787122447616575
+"Spielstatistik (Info)","Kontrollierte Eintritte je Team und Spiel","Liga 2",45.47952047952048,"ohne Ziel","Info",11,"t14-s4-l2",40.27072927072927,48.180944055944046,45.839660339660334,47.626748251748246
+"Spielstatistik (Info)","Kontrollierte Eintritte erfolgreich","Liga 2",46.91847241199664,"ohne Ziel","Info",11,"t14-s4-l2",44.97466855594719,46.16804406314847,48.89145738467214,47.63971964421876
+"Spielstatistik (Info)","Dump-ins je Team und Spiel","Liga 2",34.12066058941059,"ohne Ziel","Info",11,"t14-s4-l2",34.585789210789216,33.779095904095904,31.95192307692308,36.16583416583416
+"Spielstatistik (Info)","Dump-ins zurückerobert","Liga 2",57.710838213019386,"ohne Ziel","Info",11,"t14-s4-l2",61.83563160018344,56.45808611661712,56.71688146095847,55.83275367431849
+"Spielstatistik (Info)","Zeit in der Angriffszone je Team (min)","Liga 2",11.943495996191256,"ohne Ziel","Info",11,"t14-s4-l2",12.431735139860093,11.703780282217725,12.298888351232053,11.339580211455154
+"Spielstatistik (Info)","Anteil Tore 1. Drittel","Liga 2",30.56455592233668,"ohne Ziel","Info",11,"t14-s4-l2",29.617759656641418,31.140891648100013,30.65088724030647,30.848685144298805
+"Spielstatistik (Info)","Anteil Tore 2. Drittel","Liga 2",30.725167894797224,"ohne Ziel","Info",11,"t14-s4-l2",30.698948377707733,30.439891781260233,30.62575996537021,31.136071454850697
+"Spielstatistik (Info)","Anteil Tore 3. Drittel","Liga 2",36.735156021542764,"ohne Ziel","Info",11,"t14-s4-l2",37.227373450483924,36.51902462936672,36.7527926687696,36.44143333755084
+"Spielstatistik (Info)","Anteil Tore Verlängerung","Liga 2",1.9751201613233356,"ohne Ziel","Info",11,"t14-s4-l2",2.4559185151669265,1.900191941273048,1.970560125553713,1.5738100632996586
+"Spielstatistik (Info)","Tore ins leere Tor je Spiel","Liga 2",0.28302947052947064,"ohne Ziel","Info",11,"t14-s4-l2",0.2602397602397602,0.3001998001998002,0.2722277722277723,0.29945054945054944
+"Spielstatistik (Info)","Große Strafen je Team und Spiel","Liga 2",0.05603771228771228,"ohne Ziel","Info",11,"t14-s4-l2",0.05956543456543457,0.052572427572427576,0.05631868131868131,0.055694305694305696
+"Spielstatistik (Info)","Unterzahltore je Team und Spiel","Liga 2",0.10261613386613387,"ohne Ziel","Info",11,"t14-s4-l2",0.10252247752247752,0.09577922077922078,0.1058941058941059,0.10626873126873125
+"Spielstatistik (Info)","Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)","Liga 2",12.82716152354807,"ohne Ziel","Info",11,"t14-s4-l2",11.469136331320245,12.576308677693264,13.990137620345342,13.273063464833415
+"Spielstatistik (Info)","Trefferquote im Penaltyschießen","Liga 2",35.790958143586934,"ohne Ziel","Info",11,"t14-s4-l2",35.84747456605586,33.71057086204102,36.99301839826176,36.61276874798907
+"Spielstatistik (Info)","Auszeiten je Spiel","Liga 2",0.6727022977022976,"ohne Ziel","Info",11,"t14-s4-l2",0.5721778221778222,0.6750749250749252,0.6935564435564436,0.75
+"Spielstatistik (Info)","Anteil Tore 1. Reihe (5 gegen 5)","Liga 2",37.26661535678238,"ohne Ziel","Info",11,"t14-s4-l2",36.721428289858444,36.90609417688916,37.674625971736056,37.76431298864588
+"Spielstatistik (Info)","Anteil Tore 2. Reihe","Liga 2",29.027536408357005,"ohne Ziel","Info",11,"t14-s4-l2",29.076515800863366,28.81816099142437,29.510312747323805,28.705156093816466
+"Spielstatistik (Info)","Anteil Tore 3. Reihe","Liga 2",20.55549574234246,"ohne Ziel","Info",11,"t14-s4-l2",21.09549695362928,20.96231377838131,19.785636518163074,20.378535719196158
+"Spielstatistik (Info)","Anteil Tore 4. Reihe","Liga 2",13.150352492518154,"ohne Ziel","Info",11,"t14-s4-l2",13.106558955648909,13.313431053305154,13.029424762777058,13.15199519834149
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft dasselbe Team binnen 2 min","Liga 2",9.089240833127839,"ohne Ziel","Info",11,"t14-s4-l2",8.247455542808936,9.128016504002714,9.20464375539364,9.776847530306059
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft der Gegner binnen 2 min","Liga 2",8.955087142328047,"ohne Ziel","Info",11,"t14-s4-l2",7.9523709974670735,9.37131312659504,9.046932074353817,9.44973237089625
+"Spielstatistik (Info)","Momentum: Erwartung aus der Torrate (2 min)","Liga 2",9.743016187944608,"ohne Ziel","Info",11,"t14-s4-l2",8.798514593534442,9.826155549841424,9.86542859362488,10.48196601477768
+"Spielstatistik (Info)","Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)","Liga 2",0,"0 Verstöße","grün",11,"t14-s4-l2",0,0,0,0
+"Spielstatistik (Info)","Checks je Team und Spiel","Liga 3",16.006170382165603,"ohne Ziel","Info",11,"t14-s4-l2",17.213882455124494,13.714027214823396,15.740662999420959,17.35610885929357
+"Spielstatistik (Info)","xG je Team und Spiel","Liga 3",2.9444790747967975,"ohne Ziel","Info",11,"t14-s4-l2",2.900372044107806,3.0072830443086627,2.9971604038079493,2.8731008069627775
+"Spielstatistik (Info)","Puckverluste je Team und Spiel","Liga 3",40.375886653155774,"ohne Ziel","Info",11,"t14-s4-l2",39.44998552403011,42.91307180081065,40.67783729009843,38.46265199768384
+"Spielstatistik (Info)","Puckgewinne je Team und Spiel","Liga 3",40.375886653155774,"ohne Ziel","Info",11,"t14-s4-l2",39.44998552403011,42.91307180081065,40.67783729009843,38.46265199768384
+"Spielstatistik (Info)","Breakout sauber","Liga 3",44.85598536708124,"ohne Ziel","Info",11,"t14-s4-l2",43.597175896281016,45.640955108382826,45.71312680037323,44.472683663287924
+"Spielstatistik (Info)","Kontrollierte Eintritte je Team und Spiel","Liga 3",42.873226693688466,"ohne Ziel","Info",11,"t14-s4-l2",41.91596699478865,48.813332368268675,44.71815286624203,36.04545454545454
+"Spielstatistik (Info)","Kontrollierte Eintritte erfolgreich","Liga 3",47.66095567626337,"ohne Ziel","Info",11,"t14-s4-l2",49.1841590346262,45.616732860221255,48.19501017745628,47.64792063274978
+"Spielstatistik (Info)","Dump-ins je Team und Spiel","Liga 3",34.71929284887087,"ohne Ziel","Info",11,"t14-s4-l2",33.19361609727852,34.31825419803127,33.89461493920093,37.47068616097278
+"Spielstatistik (Info)","Dump-ins zurückerobert","Liga 3",58.32617976841735,"ohne Ziel","Info",11,"t14-s4-l2",58.24790289665073,57.59696100549363,57.48251005771803,59.97734511380697
+"Spielstatistik (Info)","Zeit in der Angriffszone je Team (min)","Liga 3",12.137022677511546,"ohne Ziel","Info",11,"t14-s4-l2",12.457887563935502,11.632539839075429,12.141075202663535,12.31658810437171
+"Spielstatistik (Info)","Anteil Tore 1. Drittel","Liga 3",30.702487823355344,"ohne Ziel","Info",11,"t14-s4-l2",30.848478824059438,31.070188357515484,30.366049642673843,30.525234469172634
+"Spielstatistik (Info)","Anteil Tore 2. Drittel","Liga 3",30.703530891046466,"ohne Ziel","Info",11,"t14-s4-l2",30.923734510823035,30.401839001012274,30.964692895482088,30.523857156868477
+"Spielstatistik (Info)","Anteil Tore 3. Drittel","Liga 3",36.58026608037534,"ohne Ziel","Info",11,"t14-s4-l2",36.06428812329339,36.62167886044214,36.68110005226836,36.95399728549747
+"Spielstatistik (Info)","Anteil Tore Verlängerung","Liga 3",2.013715205222846,"ohne Ziel","Info",11,"t14-s4-l2",2.1634985418241497,1.9062937810301102,1.9881574095757137,1.9969110884614123
+"Spielstatistik (Info)","Tore ins leere Tor je Spiel","Liga 3",0.27240156340474814,"ohne Ziel","Info",11,"t14-s4-l2",0.2555008685581934,0.2954545454545454,0.27055587724377533,0.26809496236247826
+"Spielstatistik (Info)","Große Strafen je Team und Spiel","Liga 3",0.058229588882455115,"ohne Ziel","Info",11,"t14-s4-l2",0.06108859293572669,0.051100173711638684,0.062174290677475395,0.05855529820497973
+"Spielstatistik (Info)","Unterzahltore je Team und Spiel","Liga 3",0.099992762015055,"ohne Ziel","Info",11,"t14-s4-l2",0.10422698320787495,0.09510712217718588,0.09735089751013316,0.10328604516502607
+"Spielstatistik (Info)","Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)","Liga 3",12.67379010260857,"ohne Ziel","Info",11,"t14-s4-l2",12.978671965216558,12.113324966752106,13.293576563925065,12.309586914540548
+"Spielstatistik (Info)","Trefferquote im Penaltyschießen","Liga 3",35.613874631456646,"ohne Ziel","Info",11,"t14-s4-l2",35.616918620099426,35.25634189659118,35.46788454396283,36.11435346517318
+"Spielstatistik (Info)","Auszeiten je Spiel","Liga 3",0.638354082223509,"ohne Ziel","Info",11,"t14-s4-l2",0.6391140706427332,0.6477996525767226,0.6498262883613202,0.61667631731326
+"Spielstatistik (Info)","Anteil Tore 1. Reihe (5 gegen 5)","Liga 3",35.975944238595595,"ohne Ziel","Info",11,"t14-s4-l2",35.687611350638356,35.721456888205815,36.455736798268944,36.03897191726933
+"Spielstatistik (Info)","Anteil Tore 2. Reihe","Liga 3",29.06648315856063,"ohne Ziel","Info",11,"t14-s4-l2",29.049292482553813,29.390522129383932,28.771230731179877,29.05488729112488
+"Spielstatistik (Info)","Anteil Tore 3. Reihe","Liga 3",21.040992288752,"ohne Ziel","Info",11,"t14-s4-l2",21.382548917554036,20.738926372911877,20.805038221197513,21.237455643344585
+"Spielstatistik (Info)","Anteil Tore 4. Reihe","Liga 3",13.916580314091767,"ohne Ziel","Info",11,"t14-s4-l2",13.880547249253796,14.149094609498377,13.967994249353676,13.668685148261204
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft dasselbe Team binnen 2 min","Liga 3",8.848216322396583,"ohne Ziel","Info",11,"t14-s4-l2",8.902633017166009,9.18348220555071,8.987479211808823,8.319270855060791
+"Spielstatistik (Info)","Momentum: nach einem Tor trifft der Gegner binnen 2 min","Liga 3",8.555346895210386,"ohne Ziel","Info",11,"t14-s4-l2",8.158066329862287,9.09092325833413,8.848041510871345,8.124356481773772
+"Spielstatistik (Info)","Momentum: Erwartung aus der Torrate (2 min)","Liga 3",9.340246625275125,"ohne Ziel","Info",11,"t14-s4-l2",9.251380277231847,9.50049346131997,9.488354395178083,9.120758367370582
+"Spielstatistik (Info)","Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)","Liga 3",0,"0 Verstöße","grün",11,"t14-s4-l2",0,0,0,0
+"Finanzen","Zwangsabstiege pro Welt (je 10 Saisons)","alle Ligen",0,"höchstens 1","grün",11,"t14-s4-l2",0,0,0,0
+"Finanzen","Mäzen steigt aus, pro Welt (je 10 Saisons)","alle Ligen",0.45454545454545453,"höchstens 1","grün",11,"t14-s4-l2",0,0.9090909090909091,0,0.9090909090909091
+"Finanzen","Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)","Liga 1",0.17857142857142858,"höchstens 10","grün",11,"t14-s4-l2",0.7142857142857143,0,0,0
+"Finanzen","Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)","Liga 1",0.35714285714285715,"höchstens 10","grün",11,"t14-s4-l2",0.7142857142857143,0,0.7142857142857143,0
+"Finanzen","Kontostand Saisonende in % vom Umsatz (Median)","Liga 1",28.28885679683337,"5 bis 20","rot",11,"t14-s4-l2",32.16754345452043,26.412304644901862,29.34664824026883,24.583332247921874
+"Finanzen","Mäzen: Bitten je Mäzen-Verein und Saison","Liga 1",0.022556390977443608,"Info","Info",11,"t14-s4-l2",0.0967741935483871,0,0,0
+"Finanzen","Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)","Liga 2",0,"höchstens 10","grün",11,"t14-s4-l2",0,0,0,0
+"Finanzen","Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)","Liga 2",2.142857142857143,"höchstens 10","grün",11,"t14-s4-l2",4.285714285714286,1.4285714285714286,0,2.857142857142857
+"Finanzen","Kontostand Saisonende in % vom Umsatz (Median)","Liga 2",20.021180439184228,"5 bis 20","gelb",11,"t14-s4-l2",22.832384342235773,23.745096311990117,17.41133652117583,18.90443060989189
+"Finanzen","Mäzen: Bitten je Mäzen-Verein und Saison","Liga 2",0,"Info","Info",11,"t14-s4-l2",0,0,0,0
+"Finanzen","Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)","Liga 3",0,"höchstens 10","grün",11,"t14-s4-l2",0,0,0,0
+"Finanzen","Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)","Liga 3",3.076923076923077,"höchstens 10","grün",11,"t14-s4-l2",2.3076923076923075,1.9230769230769231,4.230769230769231,3.8461538461538463
+"Finanzen","Kontostand Saisonende in % vom Umsatz (Median)","Liga 3",10.523962473816818,"5 bis 20","grün",11,"t14-s4-l2",10.34628785245261,10.369191176470588,11.23293835593964,10.20626181730689
+"Finanzen","Mäzen: Bitten je Mäzen-Verein und Saison","Liga 3",0.06542056074766354,"Info","Info",11,"t14-s4-l2",0.02564102564102564,0.09090909090909091,0,0.26666666666666666
+"K-18 Jugend","Regel bindet (Anteil Vereine zum Saisonstart)","Liga 1",47.24025974025974,"Info","Info",11,"t14-s4-l2",46.753246753246756,44.8051948051948,56.493506493506494,40.90909090909091
+"K-18 Jugend","Stärkekosten der Regel (Vereine, bei denen sie bindet)","Liga 1",0.08934707903780073,"Info","Info",11,"t14-s4-l2",0.0902777777777778,0.08840579710144937,0.10000000000000012,0.07460317460317456
+"K-18 Jugend","Pflichtplätze: Spieler mit Vertrag","Liga 1",99.45965016526164,"Info","Info",11,"t14-s4-l2",99.62655911569199,99.1991991991992,99.39747902265923,99.61715730002973
+"K-18 Jugend","Pflichtplätze: Hochgezogene","Liga 1",0,"Info","Info",11,"t14-s4-l2",0,0,0,0
+"K-18 Jugend","Pflichtplätze: Platzhalter","Liga 1",0.5403498347383667,"Info","Info",11,"t14-s4-l2",0.37344088430801403,0.8008008008008008,0.6025209773407755,0.38284269997026465
+"K-18 Jugend","Pflichtplätze: leer","Liga 1",0,"Info","Info",11,"t14-s4-l2",0,0,0,0
+"K-18 Jugend","Spiele mit drei Reihen wegen leerer Pflichtplätze","Liga 1",0,"Info","Info",11,"t14-s4-l2",0,0,0,0
+"K-18 Jugend","Vereine unter dem Mindeststandard (Saisonstart)","Liga 1",1.2987012987012987,"Info","Info",11,"t14-s4-l2",1.2987012987012987,0.6493506493506493,2.5974025974025974,0.6493506493506493
+"K-18 Jugend","Junge Deutsche (U23) im Kader je Verein","Liga 1",5.212662337662338,"Info","Info",11,"t14-s4-l2",5.253246753246753,5.3441558441558445,4.909090909090909,5.3441558441558445
+"K-18 Jugend","Regel bindet (Anteil Vereine zum Saisonstart)","Liga 2",56.33116883116883,"Info","Info",11,"t14-s4-l2",46.753246753246756,61.688311688311686,60.38961038961039,56.493506493506494
+"K-18 Jugend","Stärkekosten der Regel (Vereine, bei denen sie bindet)","Liga 2",0.08097982708933718,"Info","Info",11,"t14-s4-l2",0.07083333333333325,0.08842105263157896,0.08387096774193557,0.07816091954022994
+"K-18 Jugend","Pflichtplätze: Spieler mit Vertrag","Liga 2",98.58980305408876,"Info","Info",11,"t14-s4-l2",99.08499535349203,97.79944986246562,98.70448802363242,98.76979032948225
+"K-18 Jugend","Pflichtplätze: Hochgezogene","Liga 2",0,"Info","Info",11,"t14-s4-l2",0,0,0,0
+"K-18 Jugend","Pflichtplätze: Platzhalter","Liga 2",1.3887897816469246,"Info","Info",11,"t14-s4-l2",0.8292229608978483,2.2005501375343837,1.2955119763675838,1.2302096705177579
+"K-18 Jugend","Pflichtplätze: leer","Liga 2",0.02140716426430712,"Info","Info",11,"t14-s4-l2",0.08578168561012224,0,0,0
+"K-18 Jugend","Spiele mit drei Reihen wegen leerer Pflichtplätze","Liga 2",0.06417112299465241,"Info","Info",11,"t14-s4-l2",0.257124491107778,0,0,0
+"K-18 Jugend","Vereine unter dem Mindeststandard (Saisonstart)","Liga 2",1.4610389610389611,"Info","Info",11,"t14-s4-l2",2.5974025974025974,0.6493506493506493,0,2.5974025974025974
+"K-18 Jugend","Junge Deutsche (U23) im Kader je Verein","Liga 2",6.722402597402597,"Info","Info",11,"t14-s4-l2",7.116883116883117,6.584415584415584,6.675324675324675,6.512987012987013
+"K-18 Jugend","Stärke der Platzhalter (U20 der Akademie minus Abstand)","Liga 1",7.044312324663987,"Info","Info",11,"t14-s4-l2",7.068161713736282,7.0342403054602585,7.06672803380914,7.008119245650269
+"K-18 Jugend","Eigengewächse unter den 18 Feldspielern","Liga 1",0.6282467532467533,"Info","Info",11,"t14-s4-l2",0.577922077922078,0.6753246753246753,0.6558441558441559,0.6038961038961039
+"K-18 Jugend","Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)","Liga 1",2.658766233766234,"Info","Info",11,"t14-s4-l2",2.6285714285714286,2.9129870129870135,2.6038961038961044,2.48961038961039
+"K-18 Jugend","Übernahmen aus der eigenen Jugend je Verein und Sommer","Liga 1",0.8344155844155844,"Info","Info",11,"t14-s4-l2",0.8766233766233766,0.7922077922077922,0.8116883116883117,0.8571428571428571
+"K-18 Jugend","Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein","Liga 1",30.434782608695652,"Info","Info",11,"t14-s4-l2",23.25581395348837,38.888888888888886,25,32.55813953488372
+"K-18 Jugend","Vereine in Eskalationsstufe 2 oder höher zum Saisonende","Liga 1",0.06818181818181818,"Info","Info",11,"t14-s4-l2",0.2727272727272727,0,0,0
+"K-18 Jugend","Stärke der Platzhalter (U20 der Akademie minus Abstand)","Liga 2",6.143465980380598,"Info","Info",11,"t14-s4-l2",6.036967575603187,6.164329178567506,6.176407164939552,6.196160002412137
+"K-18 Jugend","Eigengewächse unter den 18 Feldspielern","Liga 2",0.8262987012987013,"Info","Info",11,"t14-s4-l2",0.7402597402597403,0.8441558441558441,0.935064935064935,0.7857142857142857
+"K-18 Jugend","Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)","Liga 2",3.587987012987013,"Info","Info",11,"t14-s4-l2",3.1857142857142864,3.529870129870131,4.314285714285715,3.3220779220779226
+"K-18 Jugend","Übernahmen aus der eigenen Jugend je Verein und Sommer","Liga 2",0.8961038961038961,"Info","Info",11,"t14-s4-l2",0.8701298701298701,0.8636363636363636,0.9285714285714286,0.922077922077922
+"K-18 Jugend","Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein","Liga 2",20.77294685990338,"Info","Info",11,"t14-s4-l2",16.363636363636363,27.906976744186046,17.54385964912281,23.076923076923077
+"K-18 Jugend","Vereine in Eskalationsstufe 2 oder höher zum Saisonende","Liga 2",0.11363636363636363,"Info","Info",11,"t14-s4-l2",0.18181818181818182,0,0.18181818181818182,0.09090909090909091
+"K-18 Jugend","Stärke der Platzhalter (U20 der Akademie minus Abstand)","Liga 3",5.661675863998231,"Info","Info",11,"t14-s4-l2",5.68296263001642,5.66536817450507,5.6349804809324,5.663392170539036
+"K-18 Jugend","Eigengewächse unter den 18 Feldspielern","Liga 3",0.5445804195804196,"Info","Info",11,"t14-s4-l2",0.6118881118881119,0.4370629370629371,0.48951048951048953,0.6398601398601399
+"K-18 Jugend","Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)","Liga 3",2.606468531468532,"Info","Info",11,"t14-s4-l2",3.0349650349650354,2.04965034965035,2.2993006993006997,3.0419580419580425
+"K-18 Jugend","Übernahmen aus der eigenen Jugend je Verein und Sommer","Liga 3",0.493006993006993,"Info","Info",11,"t14-s4-l2",0.48951048951048953,0.5,0.4755244755244755,0.506993006993007
+"K-18 Jugend","Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein","Liga 3",16.715542521994134,"Info","Info",11,"t14-s4-l2",18.88888888888889,18.91891891891892,12.658227848101266,16.3265306122449
+"K-18 Jugend","Vereine in Eskalationsstufe 2 oder höher zum Saisonende","Liga 3",2.5681818181818183,"Info","Info",11,"t14-s4-l2",3.6363636363636362,1.8181818181818181,2.727272727272727,2.090909090909091
+"K-18 Jugend","Liga 3: Kadergröße","Liga 3",25.965034965034967,"Info","Info",11,"t14-s4-l2",25.937062937062937,26.024475524475523,26.034965034965033,25.863636363636363
+"K-18 Jugend","Liga 3: Anteil Deutscher im Kader","Liga 3",88.68904327406088,"Info","Info",11,"t14-s4-l2",88.38161580855619,88.27866576586449,88.59684990321595,89.49904161860685
+"K-18 Jugend","Deutsche U23-Feldspieler ab Stärke 11 in der Welt","alle Ligen",18.25,"Info","Info",11,"t14-s4-l2",17.272727272727273,19.454545454545453,16.454545454545453,19.818181818181817
+"K-18 Jugend","Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre","alle Ligen",114.05656849619639,"Info","Info",11,"t14-s4-l2",117.79610737488495,112.162778014549,117.59971704109479,109.04733047417871
+"K-18 Jugend","Vereinslose deutsche U23: Stärke unter 9","alle Ligen",176.20454545454547,"Info","Info",11,"t14-s4-l2",176.63636363636363,175.72727272727272,173.9090909090909,178.54545454545453
+"K-18 Jugend","Vereinslose deutsche U23: Stärke 9 bis unter 11","alle Ligen",3.7045454545454546,"Info","Info",11,"t14-s4-l2",4.454545454545454,3.4545454545454546,4.636363636363637,2.272727272727273
+"K-18 Jugend","Vereinslose deutsche U23: Stärke ab 11","alle Ligen",0.20454545454545456,"Info","Info",11,"t14-s4-l2",0.2727272727272727,0.09090909090909091,0.09090909090909091,0.36363636363636365
+"K-18 Jugend","Vereinslose deutsche U21 (Stau nach Alter)","alle Ligen",154.11363636363637,"Info","Info",11,"t14-s4-l2",155.36363636363637,156.1818181818182,150.45454545454547,154.45454545454547
+"K-18 Jugend","Vereinslose deutsche U22/U23 (Stau nach Alter)","alle Ligen",26,"Info","Info",11,"t14-s4-l2",26,23.09090909090909,28.181818181818183,26.727272727272727
+"K-18 Jugend","Spieler in der Welt","alle Ligen",1746.2727272727273,"Info","Info",11,"t14-s4-l2",1746.090909090909,1749.4545454545455,1747.090909090909,1742.4545454545455
+"K-18 Jugend","Übernommene mit 20/21: noch unter Vertrag","alle Ligen",85.82949308755761,"Info","Info",11,"t14-s4-l2",84.27672955974842,85.99508599508599,87.05882352941177,86.18266978922716
+"K-18 Jugend","Kooperationen je Saison (abgebender Verein)","Liga 1",5.363636363636363,"Info","Info",11,"t14-s4-l2",5.454545454545454,5.454545454545454,5.181818181818182,5.363636363636363
+"K-18 Jugend","Förderspieler geschickt gegen zugesagt","Liga 1",91.05058365758755,"Info","Info",11,"t14-s4-l2",100,81.81818181818181,80.32786885245902,101.53846153846153
+"K-18 Jugend","Rückrufe je Saison","Liga 1",2.75,"Info","Info",11,"t14-s4-l2",2.909090909090909,2.8181818181818183,2,3.272727272727273
+"K-18 Jugend","Gebrochene Eiszeit-Zusagen je Saison","Liga 1",0.7954545454545454,"Info","Info",11,"t14-s4-l2",1.0909090909090908,0.2727272727272727,0.5454545454545454,1.2727272727272727
+"K-18 Jugend","Vereine mit Strafe unter dem Mindeststandard","Liga 1",0.045454545454545456,"Info","Info",11,"t14-s4-l2",0.09090909090909091,0,0.09090909090909091,0
+"K-18 Jugend","Ausbildungsentschädigung (neuer Verein in dieser Liga)","Liga 1",139.11363636363635,"Info","Info",11,"t14-s4-l2",168.0909090909091,132.22727272727275,117.4090909090909,138.72727272727275
+"K-18 Jugend","Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)","Liga 1",0.6769392112349362,"Info","Info",11,"t14-s4-l2",0.6895029454949521,0.6652407635566266,0.669418273404207,0.6835948624839593
+"K-18 Jugend","Kooperationen je Saison (abgebender Verein)","Liga 2",1.0227272727272727,"Info","Info",11,"t14-s4-l2",0.6363636363636364,1.3636363636363635,1.0909090909090908,1
+"K-18 Jugend","Förderspieler geschickt gegen zugesagt","Liga 2",47.82608695652174,"Info","Info",11,"t14-s4-l2",42.857142857142854,56.25,83.33333333333333,0
+"K-18 Jugend","Rückrufe je Saison","Liga 2",0.3409090909090909,"Info","Info",11,"t14-s4-l2",0.18181818181818182,0.8181818181818182,0.36363636363636365,0
+"K-18 Jugend","Gebrochene Eiszeit-Zusagen je Saison","Liga 2",0.4772727272727273,"Info","Info",11,"t14-s4-l2",0.5454545454545454,0.9090909090909091,0.45454545454545453,0
+"K-18 Jugend","Vereine mit Strafe unter dem Mindeststandard","Liga 2",0.09090909090909091,"Info","Info",11,"t14-s4-l2",0.18181818181818182,0.09090909090909091,0,0.09090909090909091
+"K-18 Jugend","Ausbildungsentschädigung (neuer Verein in dieser Liga)","Liga 2",53.534090909090914,"Info","Info",11,"t14-s4-l2",53.45454545454545,64.72727272727273,39.72727272727273,56.22727272727273
+"K-18 Jugend","Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)","Liga 2",0.5335815446383433,"Info","Info",11,"t14-s4-l2",0.5611920577229095,0.5247782399276638,0.4829523002967028,0.5654035806060973
+"K-18 Jugend","Ausbildungsentschädigung (neuer Verein in dieser Liga)","Liga 3",44.63636363636364,"Info","Info",11,"t14-s4-l2",44.45454545454545,43.090909090909086,54.27272727272727,36.72727272727273
+"K-18 Jugend","Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)","Liga 3",0.12501052046166225,"Info","Info",11,"t14-s4-l2",0.1256941509313969,0.12349256770439987,0.12353845092758772,0.12731691228326453
+"K-18 Jugend","Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison","Liga 1",0.275,"Info","Info",11,"t14-s4-l2",0.4,0.2,0.3,0.2
+"K-18 Jugend","Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison","Liga 2",0.275,"Info","Info",11,"t14-s4-l2",0.4,0.1,0,0.6

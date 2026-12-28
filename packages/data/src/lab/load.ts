@@ -60,7 +60,8 @@ export function loadCollector(levels: number[]) {
         if (!c?.matchplan) continue;
         const squad = squadOf(before, id), byId = new Map(squad.map((p) => [p.id, p]));
         const ath = tier(staffLevel(before, id, 'athleticsCoach')), co = tier(staffLevel(before, id, 'assistantCoach'));
-        const peak = c.training.week?.phase === 'peak';
+        // Bremst der Co-Trainer ein müdes Team, gilt die Woche als „Zuspitzen“, ohne dass es geplant war (A-120)
+        const peak = c.training.week?.phase === 'peak' && !c.training.week.braked;
         for (const pid of [...c.matchplan.forwardLines.flat(), ...c.matchplan.defensePairs.flat()]) {
           const p = byId.get(pid);
           if (!p) continue;

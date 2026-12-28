@@ -1,7 +1,7 @@
 /**
  * Schwere Zufallsereignisse (T-14 E3.49): selten, dafür spürbar – fünf schlechte und fünf gute, in jedem Bereich gleich viel (Fitness, Vorstand × 2,
  * Fans, Kabine und Moral). Keine direkten Geldwirkungen (Matthias 21.12.2026). Beträge gelten wie geschrieben (`GRADES_T14.SCALE.severe`).
- * Eine gute Antwort halbiert den Schaden, macht daraus aber keinen Gewinn. Die Balance prüft `tests/events.test.ts`.
+ * Eine gute Antwort halbiert den Schaden, macht daraus aber keinen Gewinn. Die Balance prüft `tests/effects/events.test.ts`.
  * Format: core/src/effects/eventFormat.ts. Neue Einträge ans Ende.
  */
 import type { RandomSpec } from '../../effects/eventFormat.ts';

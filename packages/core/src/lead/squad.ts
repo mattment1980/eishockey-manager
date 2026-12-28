@@ -15,19 +15,21 @@ import type { Club, Player, World } from '@ehm/schema';
 import { planningStart } from '../market/index.ts';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
-import { hash01, addDays, daysBetween } from '../base/index.ts';
+import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, k22Market, k22Plan, playerIndex, updateClub } from '../base/index.ts';
+import { LOYAL } from '../config/k22.ts';
 import { stance } from '../base/index.ts';
 import { overall } from '../base/index.ts';
-import { SQUAD } from '../config/lead.ts';
+import { DYNASTY } from '../config/k22.ts';
+import { LEAD, LEAD_DATES, SQUAD } from '../config/lead.ts';
+import { planFloor } from './stress.ts';
 
-export type GuideKey = 'horizon' | 'pay' | 'hedge' | 'depth';
+export type GuideKey = 'horizon' | 'pay' | 'hedge';
 export type Guide = Record<GuideKey, number>;
 
 export const GUIDE_LABEL: Record<GuideKey, [string, string, string]> = {
   horizon: ['jetzt', 'ausgewogen', 'Zukunft'],
-  pay: ['Marktpreis', 'etwas darüber', 'deutlich darüber'],
+  pay: ['nüchtern', 'mit Augenmaß', 'hitzig'],
   hedge: ['fest', 'normal', 'flexibel'],
-  depth: ['Mindestbesetzung', 'Soll', 'mit Reserve'],
 };
 
 /** Planungstermine einer Saison (E14) – gezogen je Verein, Abstiegsgefährdete prüfen im Winter spät */
@@ -35,12 +37,10 @@ export function planDates(club: Club, season: number, survival: boolean): NonNul
   const r = (k: string) => hash01(`plan:${k}:${club.id}:${season}`);
   const autumn = addDays(`${season}-10-01`, Math.floor(r('herbst') * LEAD_DATES.AUTUMN_DAYS));
   const winter = addDays(`${season + 1}-01-05`, Math.floor((survival ? 0.6 + r('winter') * 0.4 : r('winter') * 0.7) * LEAD_DATES.WINTER_DAYS));
-  const pre = addDays(`${season}-10-15`, Math.floor(r('vor') * LEAD_DATES.PRE_DAYS));
+  // K-22: Phase I im Oktober, je Verein gezogen
+  const pre = k22Plan() ? addDays(`${season}-${LEAD_DATES.PLAN_FROM}`, Math.floor(r('vor') * LEAD_DATES.PLAN_DAYS)) : addDays(`${season}-10-15`, Math.floor(r('vor') * LEAD_DATES.PRE_DAYS));
   return { autumn, winter, pre };
 }
-
-/** Fenster der Planungspunkte in Tagen (Herbst ab 01.10., Winter ab 05.01., Vorplanung ab 15.10.) */
-export const LEAD_DATES = { AUTUMN_DAYS: 45, WINTER_DAYS: 40, PRE_DAYS: 50 };
 
 /** Hat die Vorplanung der nächsten Saison begonnen? (E14; alt: fest ab 1. November) */
 export function prePlanning(world: World, club: Club): boolean {
@@ -62,28 +62,39 @@ export function deriveGuide(club: Club, x: { free: number; sportTask: boolean; s
   const useTrust = true;
   // Zeithorizont: Grundstufe aus der Geduld; Druck (niedriges Vertrauen, sportlicher Auftrag) Richtung „jetzt“, hohes Vertrauen Richtung „Zukunft“
   let horizon = st.patience <= 3 ? 0 : st.patience <= 6 ? 1 : 2;
-  if (useTrust && (trust < 45 || x.sportTask)) horizon = Math.max(0, horizon - 1);
+  if (useTrust && (trust < LEAD.TASK_BELOW || x.sportTask)) horizon = Math.max(0, horizon - 1);
   else if (useTrust && trust >= 70) horizon = Math.min(2, horizon + 1);
-  // Zahlungsbereitschaft: Rahmen knapp oder Eskalation = Marktpreis; freier Rahmen oder Einmalgeld = höher; dazu Auftrag oder Druck = höchste
+  // Bietertyp (L41); ohne K-22 die alte Zahlungsbereitschaft: Rahmen knapp oder Eskalation = Marktpreis, freier Rahmen oder Einmalgeld = höher
   let pay = L.stage >= 1 || x.free < 0.05 ? 0 : x.free >= 0.1 || L.oneOff > 0 ? 1 : 0;
-  if (pay >= 1 && useTrust && (x.sportTask || trust < 45)) pay = 2;
+  if (pay >= 1 && useTrust && (x.sportTask || trust < LEAD.TASK_BELOW)) pay = 2;
   // Absicherung: Grundstufe aus der Risikofreude (vorsichtig = flexibel); Klassenerhalt oder Konto nahe der Untergrenze → flexibler
   let hedge = st.risk === 'careful' ? 2 : st.risk === 'mid' ? 1 : 0;
   if (x.survival || club.finances.balance < L.lower) hedge = Math.min(2, hedge + 1);
-  // Kaderbreite: Eskalation = Mindestbesetzung, Einmalgeld = mit Reserve, sonst Soll (ohne Trägheit, E40b)
-  const depth = L.stage >= 1 ? 0 : L.oneOff > 0 ? 2 : 1;
   // Ab Stufe 1 schiebt das Vertrauen nicht Richtung mehr Ausgaben (E40c)
   if (L.stage >= 1) pay = 0;
-  return { horizon: step(cur.horizon, horizon), pay: step(cur.pay, pay), hedge: step(cur.hedge, hedge), depth };
+  return { horizon: step(cur.horizon, horizon), pay: k22Market() ? bidderOf(club) : step(cur.pay, pay), hedge: step(cur.hedge, hedge) };
+}
+
+/**
+ * Bietertyp (K-22 L41, Matthias): 0 nüchtern, 1 normal, 2 hitzig – aus der Risikofreude des Vorstands. Unter Druck (wenig Vertrauen) eine Stufe höher
+ * (Panikkäufe), ab Eskalationsstufe 1 ist jeder nüchtern. Welchen Anteil des Mehrwerts er bietet: `SLOT_PLAN.BID_SHARE` (L47).
+ */
+export function bidderOf(club: Club): number {
+  if ((club.lead?.stage ?? 0) >= 1 || club.finances.frozen) return 0;
+  // In einer Dynastie steht der Stil fest (L46)
+  const fixed = club.dynasty ? DYNASTY.BID[club.profile] : undefined;
+  if (fixed !== undefined) return fixed;
+  const risk = stance(club).risk;
+  return Math.min(2, (risk === 'bold' ? 2 : risk === 'mid' ? 1 : 0) + (club.boardConfidence < LEAD.TASK_BELOW ? 1 : 0));
 }
 
 /** Bietfaktor auf den Marktpreis nach Zahlungsbereitschaft (E12); Verlängerung eigener Leistungsträger eine Stufe höher (E40f) */
 export const payFactor = (g: Guide, ownKey = false) => 1 + SALARY_MARKET.BID_MAX * SQUAD.PAY_FACTOR[Math.min(2, g.pay + (ownKey ? 1 : 0))];
 
-/** Zielgröße je Gruppe nach Kaderbreite */
-export function squadTarget(g: Guide): Record<'F' | 'D' | 'G', number> {
-  if (g.depth === 0) return { ...AI_MONEY.CUT_KEEP };
-  const x = SQUAD.DEPTH_EXTRA[g.depth];
+/** Zielgröße je Gruppe: Eskalation = Mindestbesetzung, mit Einmalgeld etwas Reserve, sonst Soll (mit K-22 gilt stattdessen der Platzplan) */
+export function squadTarget(lead: Pick<NonNullable<Club['lead']>, 'stage' | 'oneOff'>): Record<'F' | 'D' | 'G', number> {
+  if (lead.stage >= 1) return { ...AI_MONEY.CUT_KEEP };
+  const x = lead.oneOff > 0 ? SQUAD.DEPTH_EXTRA : 0;
   // B-12: Soll höchstens bis zur Obergrenze je Positionsgruppe (GROUP_MAX)
   const within = (k: 'F' | 'D' | 'G', v: number) => Math.min(AI_MONEY.GROUP_MAX[k], Math.max(AI_MONEY.CUT_KEEP[k], v));
   return { F: within('F', TARGET.F + x), D: within('D', TARGET.D + x), G: within('G', TARGET.G) };
@@ -96,6 +107,14 @@ export const groupRoom = (g: 'F' | 'D' | 'G', have: number) => Math.max(0, AI_MO
 export function contractYears(world: World, p: Player, clubId: string, g: Guide): number {
   const age = marketAge(p.birthDate, world.date);
   const coin = hash01(`jahre:${p.id}:${clubId}`);
+  if (k22Market()) {
+    const some = coin < LOYAL.TWO_SHARE ? 2 : 1;
+    if (age > LOYAL.OLD_UNTIL) return 1;
+    if (age >= LOYAL.OLD_FROM) return g.hedge === 0 ? 2 : g.hedge === 1 ? some : 1;
+    if (g.hedge === 2) return age <= 23 && g.horizon === 2 ? 2 : some;
+    if (age <= 23 && g.horizon === 2) return g.hedge === 0 ? 3 : 2;
+    return g.horizon === 0 ? some : 2;
+  }
   if (g.hedge === 2) return age <= 23 && g.horizon === 2 ? 2 : 1;
   if (age >= 31) return 1;
   if (g.horizon === 2 && age <= 23) return g.hedge === 0 ? 3 : 2;
@@ -131,6 +150,33 @@ export function longOut(world: World, roster: Player[], group: (p: Player) => 'F
   return out;
 }
 
-/** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) */
-export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - club.lead.lower) : 0);
+/** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) oder den Tilgungspfad */
+export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - planFloor(club.lead)) : 0);
 
+// ── Abgänge in der Saison (K-22 L57) ───────────────────────────────────────
+
+/** Stammspieler einer Gruppe: die Stärksten nach `SQUAD.REQUEST_STARTERS` */
+export const starters = (world: World, clubId: string, g: 'F' | 'D' | 'G'): Player[] =>
+  world.players.filter((p) => contractedTo(p, clubId) && !p.loan && group(p.position) === g).sort((a, b) => overall(b) - overall(a)).slice(0, SQUAD.REQUEST_STARTERS[g]);
+
+/** Abgang eines Stammspielers festhalten; vor dem Ende seines Vertrags aufrufen */
+export function noteLeaver(world: World, clubId: string, p: Player): World {
+  const g = group(p.position), comp = compOf(world, clubId);
+  if (!comp || comp.finished || !p.contract || !starters(world, clubId, g).some((x) => x.id === p.id)) return world;
+  const x = { date: world.date, group: g, q: overall(p), cost: contractCost(p.contract) };
+  return updateClub(world, clubId, (c) => (c.lead ? { ...c, lead: { ...c.lead, left: [...(c.lead.left ?? []), x] } } : c));
+}
+
+/** Abgänge, die noch keinen Ersatz haben: Jede Verpflichtung der Gruppe seit dem Abgang zählt für einen */
+export function openLeavers(world: World, club: Club): NonNullable<NonNullable<Club['lead']>['left']> {
+  const left = club.lead?.left ?? [];
+  if (!left.length) return [];
+  const idx = playerIndex(world);
+  const signed = world.market.offers.filter((o) => o.clubId === club.id && o.forSeason === world.season && (o.status === 'accepted' || o.status === 'open'))
+    .map((o) => ({ date: o.date, g: group(idx.get(o.playerId)?.position ?? 'C') }));
+  return left.filter((x) => {
+    const k = signed.findIndex((s) => s.g === x.group && s.date >= x.date);
+    if (k >= 0) signed.splice(k, 1);
+    return k < 0;
+  });
+}
