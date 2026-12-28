@@ -38,6 +38,17 @@ Einmalige Messung mit einem Spielstand der Liga 1, nur Darstellung (`buildScenes
 
 Die 45 % sind auf der tatsächlich gefahrenen Bahn gemessen, die 59 % oben an den Schlüsselbildern. Der Auswahlkreis ist fast gleich (303 bzw. 295 Szenen).
 
+**Rückmeldung Matthias (28.12.2026):** „sieht schon viel besser aus“; Spieler mit Puck stehen noch zu viel, Bewegungen könnten runder sein. Darauf Runde 2: Der Puckführer rollt nicht mehr an Zielpunkten aus, sondern zieht in den freien Raum, bis die Passbahn offen ist; Kurven nach Tempo begrenzt (Bögen); kein Zittern mehr im Zweikampf.
+
+| Messung (295 Szenen) | Runde 1 | Runde 2 |
+|---|---|---|
+| Puckführer steht fast (unter 2,4 m/s) | 33 % der Zeit | 5 % |
+| Tempo des Puckführers im Mittel | 14 km/h | 21 km/h |
+| Stillstand über 0,7 s je Szene | 1,2-mal | nie |
+| Knicke in den Laufwegen | 0,37 % | 0,28 % |
+| Kehrtwenden ohne Scheibe | 15 % | 18 % |
+| Länge im Mittel / höchstens | 11,5 s / 24 s | 10,8 s / 22 s |
+
 **Erfunden ist** nur, was die Engine nicht kennt: der Weg der Scheibe zwischen den Szenen und die genauen Orte.
 
 **Noch offen am Prototyp:** Strafszenen; Reihenwechsel während des Angriffs (gezeigt wird die Reihe beim Schuss, Szenen eines schon gewechselten Spielers entfallen); Sätze passen nicht immer genau zur Bewegung (z. B. „dann wieder nach außen“); Höchstlänge; Tempo Langsam/Schnell; Einbau ins Live-Spiel.
