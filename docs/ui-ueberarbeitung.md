@@ -94,3 +94,13 @@ Gezeichnet: Zentrale, offenes Menü, Woche, Mannschaft; am Handy Zentrale und Wo
 - **Aus Bahnen:** die Woche; der angetippte Tag klappt auf. Am Handy liegen die Bahnen waagrecht.
 - **Bühne:** freigestellte Figur vor großer Zahl. Die vorhandenen Porträts ließen sich automatisch freistellen (14 von 14 brauchbar), das ginge mit den echten Spielergesichtern. Für die große Figur der Zentrale fehlt ein Bestand; im Entwurf stammt sie aus `feier/kabine-01`.
 - **Mouseover-Menüs, nur am Rechner:** Hauptpunkt bleibt anklickbar, Unterpunkte sind einen Klick entfernt, orange Hinweise zeigen, wo etwas offen ist. Öffnet auch per Tastatur. Am Handy und Tablet gibt es kein Darüberfahren; dort bleiben die Unterpunkte auf der Seite, deshalb darf nichts nur im Menü stehen.
+
+## Runde 7 – Startseite „Alltag mit Bahnen“ (28.12.2026)
+
+Wunsch Matthias: die Startseite aus „Alltag“ (Runde 4, gelber Kopf, „Diese Woche“, „Offen“, „Neues“) mit den Bahnen verbinden; ein Klick auf einen Tag fährt ihn auf und zeigt Informationen oder Optionen.
+
+- Alle sieben Tage starten geschlossen; Spieltage in der Farbe des Gegners, Balken zeigen die Härte des Trainings.
+- Aufgefahren zeigt der Tag: Spiel (Gegner, Reihen prüfen, bei Heimspielen die Spieltagsaktion), Training (ändern, durch Termin ersetzen) oder freier Tag (Termin planen). Immer nur ein Tag ist offen; Kreuz schließt.
+- „Weiter bis Mittwoch“ fährt den Spieltag von selbst auf, vergangene Tage werden blass.
+- Der dunkle Kasten rechts entfällt, „Offen“ und „Neues“ stehen darunter. Folge: am Rechner etwas mehr Seitenhöhe.
+- Handy: gleiche Bahnen, waagrecht untereinander.
