@@ -114,7 +114,9 @@ export const COMMANDS = {
   setStaffLeave: ownStaff(setStaffLeave),
   chooseCaptain, toggleImportRelease, readAwayPost,
   // ── Nachwuchs
-  orderBuild, setHousing, setEquipment, setHelpers, reopenAcademy,
+  // ohne die Ausnahme für Auflagen der Liga, die gilt nur für den automatischen Bau
+  orderBuild: (w: World, clubId: string, kind: Parameters<typeof orderBuild>[2]) => orderBuild(w, clubId, kind),
+  setHousing, setEquipment, setHelpers, reopenAcademy,
   mothballAcademy: (w: World, clubId: string, kind: 'rink' | 'center') => { const r = mothballAcademy(w, clubId, kind); return r.error ? r : { ...r, world: leadLog(r.world, clubId, 'stilllegung', 'Teil der Akademie stillgelegt') }; },
   tempUp: ownPlayer(tempUp),
   // O-68: zurück in die Akademie → Aufstellung nachziehen (Ersatz oder Meldung „kein Ersatz“)

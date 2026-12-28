@@ -49,6 +49,7 @@ describe('Ziel in der Sparstufe (T-14 S8)', () => {
   it('sinkt auf das, was der Kader hergibt, und die Senkung kostet kein Vertrauen', () => {
     const free = run(0), saving = run(1);
     expect(level.indexOf(saving.seasonGoal!)).toBeLessThan(level.indexOf(free.seasonGoal!));
-    expect(saving.boardConfidence).toBe(free.boardConfidence);
+    expect(free.boardConfidence).toBe(50 - 3 * (4 - level.indexOf(free.seasonGoal!)));
+    expect(saving.boardConfidence).toBe(50);
   });
 });
