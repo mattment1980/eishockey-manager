@@ -10,6 +10,9 @@ Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 |---|---|---|---|---|
 | L1 | Szenen wirken „komisch“: stark aneinandergestückelt, Bewegungen der Spieler auf dem Eis wirken zufällig | ganzer Angriff, abwechslungsreiche Szenen | von ihm als erster Punkt genannt, Prototyp vorgezogen | Weg B entschieden; Bewegungen passen als Grundlage (Matthias 28.12.2026) |
 | L2 | (Vorschlag Claude) ruhige Phasen zwischen den Szenen zeigen nur Zone und Scheibe | bleibt wie heute | – | entschieden 28.12.2026: keine Ausschnitte, kein Zeitsprung |
+| L3 | Torschütze nur als Name im Bild | Einblendung mit Foto | – | Prototyp mit drei Fassungen liegt vor |
+| L4 | Ticker zu nüchtern | „etwas spektakulärer“ | – | als Nächstes |
+| L5 | Aufbau der Seite: Laufband, Vereinskopf und Menü nehmen dem Eis den Platz | offen | – | danach |
 
 ## L1 – Ursache (Code und 30 Spiele, 303 Szenen mit Schuss; ohne Strafszenen)
 
@@ -59,6 +62,14 @@ Die 45 % sind auf der tatsächlich gefahrenen Bahn gemessen, die 59 % oben an de
 Zwischen den Szenen zeigt die Eisfläche weiter nur Zone und Scheibe. Drei Fassungen lagen als Prototyp vor: **Ausschnitte** echter Angriffe bei schnell laufender Uhr verworfen, weil die Uhr nicht zum Bild passt; **Zeitsprung** zur nächsten Szene nicht gewählt. Ein echter Zeitraffer scheidet aus: Bei 40 Spielsekunden je Sekunde wechselt der Scheibenbesitz gut dreimal je Sekunde. Der Prototyp ist aus dem Zweig entfernt.
 
 **Folge für den Einbau:** Der Übergang vom Grundbild (Zone, Scheibe) in die neue Szene muss passen. Die neue Szene beginnt oft am anderen Ende des Eises als der Abschluss, die Uhr muss deshalb beim Beginn des Angriffs anhalten, nicht erst kurz vor dem Schuss.
+
+## L3 – Torschütze mit Foto (Prototyp, nichts entschieden)
+
+Drei Fassungen auf echte Tore (`scripts/i75-torschuetze.ts`, Zweig `i75-live`, Baustein `components/ScorerCard.tsx`): **Bauchbinde** (Streifen unten), **Karte** (großes Foto neben dem Jubel), **Ganzes Bild**. Ablauf: 1,5 s „TOOOR!“, dann 4 s Schütze mit Foto, Rückennummer, Saisontor und Vorlagen. Alle Angaben sind vorhanden, neue Engine-Daten braucht es nicht. Beim Einbau springt die Anzeigetafel im Moment des Tores um.
+
+## L4 – Ticker, Bestand (30 Spiele)
+
+48 Zeilen je Spiel, davon 14,5 Check- und Verlaufszeilen (`info`), 6,6 Strafen, 6,4 Tore, 6,2 Trainer, 5,1 Paraden. Rund 1,5 Zeilen je Spiel sind Technik („Regel … greift“). Alle Zeilen sehen gleich groß aus, nur Tore sind hinterlegt.
 
 ## Beobachtungen von Claude (noch nicht von Matthias bewertet)
 
