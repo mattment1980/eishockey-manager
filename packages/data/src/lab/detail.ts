@@ -9,6 +9,8 @@ import {
   squadOf, staffOfClub, teamStrength, toDisplay1, type simulateMatch,
 } from '@ehm/core';
 
+import { extremes, type Extremes } from './extremes.ts';
+
 type Res = ReturnType<typeof simulateMatch>;
 type Cell = string | number | null;
 
@@ -29,6 +31,8 @@ export const DETAIL_COLS = {
 export type DetailSeason = { saison: number } & Record<keyof typeof DETAIL_COLS, Cell[][]> & {
   /** Geld je Verein: Posten der zwölf Monate aus der Abschlussbilanz, Etat, Rahmen, Kontostand */
   geld: Record<string, unknown>;
+  /** Verteilung aller Zahlenwerte mit kleinstem und größtem Wert: nach dem letzten Spiel und nach der Sommerpause */
+  extrem: { saisonende?: Extremes; sommer?: Extremes };
 };
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -40,7 +44,7 @@ const dressedOf = (w: World, byId: Map<string, Player>, id: string) => {
 const avg = <T>(xs: T[], f: (x: T) => number) => (xs.length ? r1(xs.reduce((t, x) => t + f(x), 0) / xs.length) : null);
 
 export function detailCollector(w0: World) {
-  const out: DetailSeason = { saison: w0.season, spiel: [], woche: [], spielerstand: [], spieler: [], heimspiel: [], geld: {} };
+  const out: DetailSeason = { saison: w0.season, spiel: [], woche: [], spielerstand: [], spieler: [], heimspiel: [], geld: {}, extrem: {} };
   const start = new Map(w0.players.map((p) => [p.id, r1(toDisplay1(overall(p)))]));
   let lastWeek = '', weeks = 0;
   return {
@@ -82,6 +86,7 @@ export function detailCollector(w0: World) {
     },
     /** nach dem letzten Spiel, vor der Sommerpause */
     end(w: World): void {
+      out.extrem.saisonende = extremes(w);
       const reg = Object.assign({}, ...w.competitions.map((c) => c.stats.regular)), post = Object.assign({}, ...w.competitions.map((c) => c.stats.post));
       for (const p of w.players) {
         const s = reg[p.id], q = post[p.id];
@@ -96,6 +101,7 @@ export function detailCollector(w0: World) {
     },
     /** nach der Sommerpause: die Abschlussbilanz der Saison steht */
     closed(w: World): DetailSeason {
+      out.extrem.sommer = extremes(w);
       for (const c of w.clubs) {
         const h = c.finances.history.find((x) => x.season === out.saison);
         if (h) out.geld[c.id] = { etat: h.budget, rahmen: h.salaryBudget, konto: h.balance, posten: h.items, monate: h.months?.map((m) => [m.month, m.items, m.details ?? {}]) };

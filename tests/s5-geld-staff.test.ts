@@ -123,4 +123,13 @@ describe('Schicht 5: Messzeilen (O-117)', () => {
     expect(log.map((e) => e.club).sort()).toEqual(changed.map((x) => x.id).sort());
     for (const e of log) expect(clubOf(w, e.club)!.finances.balance).toBe(e.data!.balance);
   });
+
+  it('Extremwerte: kleinster und größter Wert mit Kennung, die Welt bleibt unverändert', () => {
+    const rich = playing[0], w = put(base, rich.id, (x) => ({ ...x, finances: { ...x.finances, balance: 9e9 } })), copy = structuredClone(w);
+    const e = LAB.extremes(w), xs = e[`Verein L${levelOfClub(w, rich.id)}`]['finances.balance'];
+    expect(w).toEqual(copy);
+    expect([xs[6], xs[8]]).toEqual([9e9, rich.id]);
+    expect(xs[2]).toBeLessThanOrEqual(xs[4]);
+    expect(Object.keys(e)).toEqual(expect.arrayContaining(['Verein L3', 'Spieler L1', 'Spieler frei', 'Welt', 'Staff headCoach', 'Staff headCoach frei']));
+  });
 });
