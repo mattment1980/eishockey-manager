@@ -1135,7 +1135,7 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
   - Laufzeit von `check:full` und einer Saison (O-49).
   - **Testsuite aufräumen (A-97, Matthias 25.12.2026):** jeden Test einordnen (behalten, in die Bereichsdatei verschieben, zusammenlegen, umschreiben, löschen); Dateien nach Paket (`p09`, `k18`, `b13`, `t10`, `z5` …) in die 21 Bereiche umordnen; Tests auf abgelösten Code (K-22, Schalter-Abbau) mit einem Abdeckungslauf finden; übersprungene Migrations-Tests löschen.
 - **Korrekturen nur als reiner Umbau** mit gleichem Fingerabdruck (`check:full --umbau`), damit die Kalibrierung gültig bleibt.
-- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49, A-55 (falls nicht in P-24 erledigt), A-97; aus Schicht 8: A-70 (Anzeige-Gewichte nachziehen), O-96 (Schwellen Topform/Formtief), B-34 (Torhüterstärke in der Anzeige).
+- **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49, A-55 (falls nicht in P-24 erledigt), A-97; Reste aus P-10: A-08 (feste Zahlen), A-38, A-41, A-51; aus Schicht 8: A-70 (Anzeige-Gewichte nachziehen), O-96 (Schwellen Topform/Formtief), B-34 (Torhüterstärke in der Anzeige).
 
 ---
 
