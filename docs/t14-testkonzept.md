@@ -1128,7 +1128,14 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
 
 ---
 
-e (`stellschrauben-inventur`);
+## Schicht 11 – Architektur und Struktur (geplant, ganz am Ende)
+
+- **Neutraler Prüf-Chat** nach dem Muster der Architektur-Reviews 1–5.
+- **Prüfliste:**
+  - Architekturtest ohne Ausnahmen, Bereiche und Importrichtung;
+  - Zahlen nur in `config/`, Inhalte als Daten, Befehlsliste;
+  - Schalter abgebaut (P12, P23; `AST_VIS`-Rest);
+  - toter Code (`stellschrauben-inventur`);
   - Leitplanken App/Multiplayer/Länder;
   - `aufbau.md` und `parameter.md` aktuell;
   - Laufzeit von `check:full` und einer Saison (O-49).
