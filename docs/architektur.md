@@ -235,14 +235,15 @@ Werkzeuge, um Balancing zu messen statt zu raten (`pnpm simlab`, Doku `docs/siml
 | Baustein | Was er sichert |
 |---|---|
 | Typprüfung (`strict`, `noUnusedLocals`) | Typfehler und tote Importe/Variablen fallen sofort auf |
-| Tests (Vitest, eine Datei je Bereich, ≈ 520 Tests) | Regeln und Abläufe; gespielte Saisons kommen aus vorgerechneten Testwelten (`tests/fixtures.ts`: `aiSeason`, `human60`, `humanSeason`, `startWorld`), nicht aus eigener Simulation je Test |
+| Tests (Vitest, ein Ordner je Bereich, 1044 Tests, `docs/tests.md`) | Regeln und Abläufe; gespielte Saisons kommen aus vorgerechneten Testwelten (`tests/fixtures.ts`: `aiSeason`, `human60`, `humanSeason`, `startWorld`), nicht aus eigener Simulation je Test |
 | Architekturtest | Schichten, Importregeln, keine Kreise, schlanke öffentliche Schnittstelle (Abschnitt 4.3) |
 | Fingerabdruck (`scripts/fingerprint.ts`) | Hash über Einzelspiel, Saison, Sommerpause, Folgesaison – je für eine KI- und eine Manager-Welt (7 Teile); bei reinen Umbauten muss er gleich `scripts/fingerprint-basis.txt` bleiben |
 | Kennzahlen (`scripts/kennzahlen.ts`, Startwert 4242) | Wirtschafts- und Sportkennzahlen vorher/nachher mit Zielbereichen |
 
-**Zwei Prüfroutinen:**
+**Drei Prüfroutinen:**
+- Beim Bauen nach jedem Schritt: `pnpm check:nah` (alle schnellen Tests, langsame nur aus den geänderten Bereichen).
 - Reine Parameteränderung: `pnpm check:params <bereich>` (Typprüfung, Tests des Bereichs, Kennzahlen vorher/nachher); gewollte Wirkung mit `--save` als neue Basis.
-- Funktionen und Umbauten: beim Bauen nur Bereichstests; `pnpm check:full` einmal vor dem Merge; reine Umbauten mit `--umbau` (Fingerabdruck muss gleich bleiben). Unveränderter Stand kommt aus dem Zwischenspeicher, `--frisch` rechnet neu (kalt ≈ 3 Min. im Container mit 2 Kernen).
+- Funktionen und Umbauten: `pnpm check:full` einmal vor dem Merge; reine Umbauten mit `--umbau` (Fingerabdruck muss gleich bleiben). Unveränderter Stand kommt aus dem Zwischenspeicher, `--frisch` rechnet neu (kalt ≈ 3 Min. im Container mit 2 Kernen).
 - Engine-Änderungen zusätzlich `pnpm simlab spiel liga1|liga2|liga3` und `pnpm simlab eichen`.
 
 ---

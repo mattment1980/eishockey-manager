@@ -7,7 +7,7 @@
  *   pnpm check:params [bereich …]   reine Parameteränderung (≈ 1 Min.)
  *       Typecheck → Tests des Bereichs ‖ Kennzahlen vorher/nachher (scripts/kennzahlen.ts), parallel.
  *       Kein Fingerabdruck (eine gewollte Änderung verändert ihn ohnehin).
- *   pnpm check:full [--umbau] [--frisch]   Funktionen und Umbauten (@FULL@)
+ *   pnpm check:full [--umbau] [--frisch]   Funktionen und Umbauten (≈ 18 Min. auf 2 Kernen, Messung 28.12.2026)
  *       Typecheck ‖ alle Tests → Fingerabdruck ki (mit Kennzahlen an derselben Welt) ‖ Fingerabdruck manager.
  *       --umbau: Fingerabdruck muss gleich der gespeicherten Basis sein (reiner Umbau), sonst Fehler.
  *       Zwischenspeicher: Ein vollständig grüner Lauf wird unter einem Hash über alle Dateien außer Doku gemerkt

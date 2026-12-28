@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 28.12.2026 **Testsuite neu geordnet** (A-96, A-97; reiner Umbau, Fingerabdruck gleich; Zweig `a140-messgroessen`): Ordner je Bereich statt Dateien nach Paket, neuer Befehl `pnpm check:nah` (alle schnellen Tests, langsame nur aus den geänderten Bereichen, rund 70 s statt 14 min), Testwelten werden nur bei geändertem Spielcode neu gerechnet, drei tote übersprungene Tests gelöscht. Aufbau, Befehle und alte Dateinamen: `docs/tests.md`
 - 28.12.2026 **Ziele der überwachten Größen** (A-138, A-140; nur Labor, Spiel unverändert; Zweig `a140-messgroessen`): Ampel nur noch für 77 überwachte Größen je Mechanik (`MECHANIKEN`, Feld `mech` in `T`) und die festen Regeln, alles andere „ohne Ziel (Richtwert …)“. Neuer Bericht `monitor.md`, Spalte `mechanik` in `ziele.csv`. Zustand, Welt und Sparstufen stehen als Zielzeilen in `T` und damit in der Regressionsprüfung (A-89, Basis Schicht 5 neu erzeugt, alte Werte gleich). Gelb heißt jetzt überall: höchstens ein Viertel der Zielspanne (mindestens 5 % der Obergrenze) daneben. Neue Messfühler: abgewiesene Fans, Ø Alter, höchstes Trainergehalt, Bauausgaben, höchster Geländeunterhalt
 - 28.12.2026 **Würfeltabelle des Labors neu geeicht** (A-143, nur Labor): Stand nach A-137, +1 Stärkepunkt 63,6 / 64,2 / 65,3 %; Untergrenze klarer Siege im Test 0,30 → 0,25
 - 27.12.2026 **T-14 Schicht 5 online** (Deploy Matthias 28.12.2026, Rücksprung `release/v1.59`; gemessen in S5-L8, `docs/t14-schicht5-freigabe.md`):

@@ -28,7 +28,16 @@ Ohne Angabe nimmt `check:nah` die noch nicht eingecheckten Dateien, sonst alles 
 
 ## Messung
 
-@MESS@
+28.12.2026, Cloud-Arbeitsbereich mit 2 Kernen, 1044 Tests; die Zeiten schwanken dort um rund ein Viertel.
+
+| Lauf | Dauer |
+|---|---|
+| `check:nah`, keine langsamen Tests (905 Tests) | rund 70 s |
+| `check:nah market` | rund 2 min |
+| alle Tests, alles neu gerechnet | rund 15 min (vor dem Umbau rund 14 min, gleiche Größenordnung) |
+| `check:full --umbau --frisch` | rund 18 min |
+
+139 langsame Tests brauchen über 90 % der Rechenzeit. Der größte Einzelposten ist die gespielte Saison aller Ligen (`leagueSeason`), sie lief früher schon beim Laden von `leagues.test.ts`. Ganze Reihe kürzen hieße langsame Tests verkleinern: offen (A-96).
 
 ## Alte Dateinamen
 
