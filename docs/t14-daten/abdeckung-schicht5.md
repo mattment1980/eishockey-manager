@@ -504,4 +504,6 @@ Liegt eine Liga in S5-L7 über beiden Läufen, wird sie Matthias einzeln vorgele
 **Nicht geprüft:** der Manager-Verein im Lauf (nur Test); ob Vereine mit Geld weiter zu oft wechseln, zeigt erst der Lauf.
 
 **Laufumfang (Vorschlag):** 4 Welten × 8 Saisons statt 12. In S5-L7 war das Karussell nach 8 Saisons schon klar zu sehen (Sommerwechsel 148 gegen 47 und 42), die Krisen-Quote lag bei 56 % (12 Saisons: 56 %). Vergleich: S5-L5, S5-L6 und S5-L7 auf 8 Saisons gekürzt: 77 / 61 / 56 %.
-**Lesart vorab, auf 8 Saisons:** Sommerwechsel und Vereine mit drei und mehr Wechseln deutlich unter S5-L7 = Karussell gebremst. Krisen-Quote grob ±9: ab 70 % Ziel erreicht; 61–69 % etwa wie ohne die Änderungen, Matthias entscheidet; unter 61 % Ursache nicht behoben. Langsame Entwicklungen (Konten Liga 2) lassen sich mit 8 Saisons nur bis dahin vergleichen.
+**Entschieden (Matthias 28.12.2026, 11:32):** 4 Welten × 12 Saisons, Vergleich also mit den vollen Werten 72,7 / 63,3 / 56,2 %. Die Lesart bleibt, Messungenauigkeit der Quote dann etwa ±7.
+
+**Lesart vorab (für 8 Saisons geschrieben):** Sommerwechsel und Vereine mit drei und mehr Wechseln deutlich unter S5-L7 = Karussell gebremst. Krisen-Quote grob ±9: ab 70 % Ziel erreicht; 61–69 % etwa wie ohne die Änderungen, Matthias entscheidet; unter 61 % Ursache nicht behoben. Langsame Entwicklungen (Konten Liga 2) lassen sich mit 8 Saisons nur bis dahin vergleichen.
