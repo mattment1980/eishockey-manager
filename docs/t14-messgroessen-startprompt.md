@@ -23,6 +23,7 @@ Du übernimmst im Projekt Pro Hockey Manager den Block **„Tests und Messgröß
 | 2 | A-140 | Ziele dazu neu festlegen, auch für Extremwerte, wo das sinnvoll ist; DEL- und DEL2-Werte vorher recherchieren |
 | 3 | A-139 | Ergebnis je Lauf als Excel-Datei, eine Zeile je Test (Aufbau im Backlog entschieden) |
 | 4 | A-141, A-89 | Testumgebung aufräumen, alle Zeilen in eine Regressionsprüfung |
+| – | A-143 | Würfeltabelle eichen und Testgrenze neu begründen (steht noch auf dem K-22-Stand) |
 | 5 | A-96 | Tests beschleunigen (`check:full` zuletzt 18 Minuten in der Cloud) |
 
 Die Reihenfolge ist ein Vorschlag; Matthias entscheidet Block für Block.
