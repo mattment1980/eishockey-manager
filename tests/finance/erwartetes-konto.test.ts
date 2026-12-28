@@ -98,7 +98,9 @@ describe('Dauerkarten in der Hochrechnung (B-62)', () => {
     const mid = (x: number[]) => [...x].sort((a, b) => a - b)[x.length >> 1];
     expect(mid(paid)).toBeGreaterThan(0.08);
     expect(Math.abs(mid(jump))).toBeLessThan(0.01);
-    const c = clubs[0], end = (x: World) => liquidityForecast(x, c.id).at(-1)!.balance;
-    expect(Math.abs(end(sold) - end(w)) / revenueOf(c)).toBeLessThan(0.02);
+    // Liquiditätsplan: ohne Kenntnis des Verkaufs stünde der Erlös doppelt darin
+    const c = clubOf(sold, clubs[0].id)!, end = (x: World) => liquidityForecast(x, c.id).at(-1)!.balance;
+    const blind = { ...sold, clubs: sold.clubs.map((x) => (x.id === c.id ? { ...x, stadium: { ...x.stadium, seasonTickets: { ...x.stadium.seasonTickets, season: 0 } } } : x)) };
+    expect((end(blind) - end(sold)) / c.stadium.seasonTickets.revenue).toBeCloseTo(1, 1);
   });
 });
