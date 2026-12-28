@@ -38,6 +38,8 @@ Sparstufe 2+ 6,8 / 7,7 / **11,1 %** (≤ 10); Sparstufe 1+ 39,2 / 39,4 / 40,7 (�
 - Liga 3: 17,0 und 7,4 %, innerhalb der beiden früheren Läufe.
 Etwa zwei von sechs Werten liegen auch durch Zufall über beiden Läufen; hier sind es vier.
 
+**Nachgeprüft:** Lange Phasen gehören Spitzenvereinen (Platz im Schnitt 3,3–4,0, Vertrauen 86–89, Fans 71–72). In S5-L5 und S5-L6 ist das Muster gleich; es ist kein neuer Mechanismus.
+
 ## Tore und Schüsse (A-137)
 
 Tore je Spiel 6,17 / 6,13 / 5,88 (S5-L6 6,28 / 6,26 / 6,16). Spieler mit 50+ Punkten Liga 1 14,2 (15,6). Dafür weniger Schüsse aufs Tor: 28,0 / 27,5 / 28,3 (29,2 / 29,1 / 29,4; Ziel L2 und L3 30–32, neu rot) und Schussquote L1, L2 knapp rot (11,1 / 11,2; Ziel bis 10,5).
@@ -48,8 +50,8 @@ Tore je Spiel 6,17 / 6,13 / 5,88 (S5-L6 6,28 / 6,26 / 6,16). Spieler mit 50+ Pun
 
 **Läuft davon:** Gehalt des teuersten Cheftrainers 260 → 948 T€ (Saison 4), danach 680 bis 800 T€; der Durchschnitt steigt nur 88 → 100 T€.
 **Beobachten:**
-- Konto Liga 2 im Schnitt 615 → 353 T€, in den letzten Saisons weiter fallend (S5-L5 641 → 507). Liga 3 356 → 123 T€, seit Saison 8 etwa stabil.
-- Mäzenstimmung Liga 3 60 → 47, kleinster Wert 0 ab Saison 5; unter 20 am Ende 16 Vereine (S5-L5 8).
+- Konto Liga 2 im Schnitt 615 → 353 T€, in den letzten Saisons weiter fallend (S5-L5 641 → 507). Liga 3 356 → 123 T€, seit Saison 8 etwa stabil. Nachgeprüft: Liga 2 gibt in Saison 10–12 1,5 Prozentpunkte vom Umsatz mehr für Personal aus als in S5-L5 (9,2 statt 7,7 %, rund 85 T€ je Verein und Jahr); passt zum Trainerkarussell.
+- ~~Mäzenstimmung Liga 3 60 → 47~~ **Fehlalarm (nachgeprüft 28.12.):** 15 der 20 Vereine unter 20 haben gar keinen Mäzen, 4 weitere keinen mehr; der Wert wirkt dort nicht. Von 34 aktiven Mäzenen am Ende liegt einer unter 20. Ausgestiegen sind am Ende 4 (S5-L5 6).
 - Prämienschwelle der Sponsoren Liga 1 0,78 → 0,95, stößt an ihre Obergrenze 0,97.
 - Fanbasis Liga 2 53 → 63 (S5-L5 am Ende 62, also nicht neu).
 **Unauffällig:** Spielergehälter (Höchstwerte ohne Trend), Konten nach oben, Kredite (Raten am Ende 0,5–1,7 % vom Budget, wie S5-L5), Pachten und Preise flachen ab. Listen, die nur länger werden (Verletzungen, Kurzlager), sind kein Spielwert.
