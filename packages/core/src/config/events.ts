@@ -13,8 +13,8 @@ export const EVT = {
    * begrenzt MONEY_MIN–MONEY_MAX (vorher fester Betrag: in Liga 3 1,6 % des Umsatzes, in Liga 1 0,2 %). Spanne REF 2–6 Mio.
    */
   MONEY_REF: 4_000_000, MONEY_MIN: 0.3, MONEY_MAX: 3,
-  /** Erwartete Nettokosten der Ereignisse je Saison als Anteil am Umsatz – fließen in die Planung (Etat, Saisonkalkulation). Spanne 0–0,02 */
-  PLAN_SHARE: 0.008,
+  /** Unvorhergesehenes je Saison (Strafen, Abfindungen, Ereignisse) als Anteil am Umsatz – fließt in die Planung (Etat, Saisonkalkulation). Spanne 0–0,02 (T-14 S3b) */
+  PLAN_SHARE: 0.01,
   /** Abstand zwischen Zufallsereignissen in Tagen (frühestens / spätestens) */
   MIN_GAP: 12,
   MAX_GAP: 24,

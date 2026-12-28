@@ -94,7 +94,7 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 
 - **Saisonziel** nach Kaderstärke in der Liga.
 - **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Spiele nach der Hauptrunde nach Chance je Runde und Ligaformat, netto nach allen Kosten (`finance/postseason.ts`, K-22 L65); Mäzen-Zuschuss.
-- **Erwartete übrige Kosten** enthalten die Ereigniskosten (`EVT.PLAN_SHARE` 0,8 % des Umsatzes); Ereignisbeträge wachsen mit dem Umsatz (`EVT.MONEY_REF`).
+- **Erwartete übrige Kosten** enthalten Unvorhergesehenes: Strafen, Abfindungen und Ereignisse (`EVT.PLAN_SHARE` 1,0 % des Umsatzes); Ereignisbeträge wachsen mit dem Umsatz (`EVT.MONEY_REF`).
 - **Startwelt:** Der Etat der ersten Saison wird geplant, wenn Staff und Sponsorenverträge stehen (`generateWorld`) – vorher endete die erste Saison deutlich im Plus (Liga 1 +770 T€ → jetzt +460 T€).
 - **Etat = erwartete Einnahmen × (1 − Ziel)** (`BUDGET_PLAN.TARGET` 0, bei dünnem Polster `RESERVE_TARGET`) − Tilgungsrate der Schulden (`DEBT.CARRY_SHARE` 34 % des Minus je Saison, P-08). Überschuss der Vorjahre (`SURPLUS_SHARE`) vorerst aus: Die Regel hat bis P-08 wegen eines Fehlers im Saisonwechsel nie gewirkt; Entscheidung mit dem Thema Einnahmen Liga 1/2.
 - **Gehaltsrahmen** = Etat − Verwaltung (mind. 12 %) − Halle − Reisen, höchstens 72 % des Etats.
