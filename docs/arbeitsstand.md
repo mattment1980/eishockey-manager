@@ -10,4 +10,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 |---|---|---|---|---|---|
 | Chat Meisterfeier | Oberfläche | P-31 (I-63) | Fragen geklärt, Bilderliste fertig; Umfärbe-Test mit 3 Probebildern bestanden; Fenster und Folien bauen; Pakete 57–60 erzeugt Matthias (kein Code in `core`/`data`/`schema`) | `i63-meisterfeier` | 23.12.2026, 09:35 |
 | Runde-Chat T-14 | pausiert (Matthias 23.12.2026, bis K-22 fertig ist) | T-14 (Schicht 5) | Kader und Markt: Schritt 1 Abdeckungsliste, dazu Geldfluss-Analyse und Monatsbuch der KI-Vereine (A-87, Code nur auf dem Zweig, noch kein Lauf) | `t14-runde` | 23.12.2026, 12:35 |
-| Chat K-22 / Schicht 5 | Spiellogik | T-14 (Schicht 5) | Punkte 1–5 der Gegenprüfung (`docs/t14-daten/S5-L7-pruefung.md`) gebaut, Prüfungen laufen; danach Lauf S5-L7 nach Ja von Matthias | `t14-s5` | 28.12.2026, 09:15 |
+| Chat K-22 / Schicht 5 | Spiellogik | T-14 (Schicht 5) | Punkte 1–5 der Gegenprüfung (`docs/t14-daten/S5-L7-pruefung.md`) gebaut, `check:full --umbau` grün (788835c3); Lauf S5-L7 wartet auf Ja von Matthias | `t14-s5` | 28.12.2026, 09:15 |
