@@ -207,8 +207,8 @@ describe('„Weiter“ hält bei jeder neuen Entscheidung (B-56)', () => {
    * Sonntag vor der Marktrunde, zwei eigene Spieler mit Stichtag in der neuen Woche: Für A bieten nur Rivalen (Warnung, endet am Montag), für B auch
    * der eigene Verein (letzte Runde ab Montag). Die Anzahl offener Entscheidungen bleibt bei eins.
    */
-  const scene = (w0: World, me: string, monday: string): { w: World; b: string } => {
-    const forSeason = w0.season + 1, own = w0.players.filter((p) => p.contract?.clubId === me && !p.youth && !p.loan && p.position !== 'G').slice(0, 2);
+  const scene = (w0: World, me: string, monday: string, second = 1): { w: World; b: string } => {
+    const forSeason = w0.season + 1, own = w0.players.filter((p) => p.contract?.clubId === me && !p.youth && !p.loan && p.position !== 'G').filter((_, i) => i === 0 || i === second);
     // die reichsten Rivalen: Sie können ihr Gebot halten
     const rivals = w0.clubs.filter((c) => c.matchplan && c.id !== me).sort((x, y) => (y.plan?.spare ?? 0) - (x.plan?.spare ?? 0) || y.finances.salaryBudget - x.finances.salaryBudget).slice(0, 2).map((c) => c.id), sunday = addDays(monday, -1);
     const offer = (playerId: string, clubId: string): Offer => ({ id: `${playerId}-${clubId}`, playerId, clubId, forSeason, date: sunday, status: 'open', raises: 0,
@@ -235,7 +235,10 @@ describe('„Weiter“ hält bei jeder neuen Entscheidung (B-56)', () => {
     const w0 = summer('0710'), me = w0.clubs.find((c) => c.matchplan)!.id, start = `${w0.season + 1}-07-12`;
     expect(mondayOf(start)).toBe(start);
     const human: World = { ...w0, clubs: w0.clubs.map((c) => (c.id === me ? { ...c, controller: { ...c.controller, type: 'human' } as typeof c.controller } : c)) };
-    const { w } = scene(human, me, start), x = advanceSummerToNext(w, me);
+    // B muss in den Kaderplan der Rivalen passen, sonst ziehen sie am Montag zurück und es gibt keine letzte Runde
+    const held = (n: number) => { const { w, b } = scene(human, me, start, n), y = offseasonDay(w); return y.market.offers.some((o) => o.playerId === b && o.clubId !== me && o.status === 'open') && !!y.market.finals[b]; };
+    const n = Array.from({ length: 15 }, (_, i) => i + 1).find(held)!;
+    const { w } = scene(human, me, start, n), x = advanceSummerToNext(w, me);
     expect(kinds(w, me)).toEqual(['finalWarn']);
     expect(x.date).toBe(start);
     expect(kinds(x, me)).toEqual(['final']);

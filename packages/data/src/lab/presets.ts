@@ -8,6 +8,10 @@
 export interface Variante { text: string; params: Record<string, unknown>; fest?: string[] }
 
 export const VARIANTEN: Record<string, Variante> = {
+  'ohne-p23': {
+    text: 'Ohne Vereinsprestige und Vereinsgelände (T-15; Schalter wird danach abgebaut, A-56)',
+    params: { 'P23.ON': false },
+  },
   'aufsteiger-hart': {
     text: 'Aufsteiger bekommen im 1./2. Jahr nur 25 / 60 % des Einnahmensprungs (heute 35 / 70 %)',
     params: { 'PROMOTION.PHASE': [0.25, 0.6] },
