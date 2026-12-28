@@ -1,6 +1,6 @@
 # T-14 Schicht 5 – Freigabe (28.12.2026)
 
-Stand `t14-s5` 5a1d0237, gemessen in S5-L8 (4 Welten × 12 Saisons, `t14-daten/S5-L8/`). **Freigegeben von Matthias am 28.12.2026, 12:53.** Noch nicht online, wartet auf „Deploy“.
+Stand `t14-s5` 5a1d0237, gemessen in S5-L8 (4 Welten × 12 Saisons, `t14-daten/S5-L8/`). **Freigegeben von Matthias am 28.12.2026, 12:53.** **Online seit 28.12.2026** (`main` 705ebdcd, Rücksprung `release/v1.59`).
 
 ## Entschieden
 

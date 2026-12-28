@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 27.12.2026 **T-14 Schicht 5, Sammelbau** (Zweig `t14-s5`, nicht online, noch nicht simuliert):
+- 27.12.2026 **T-14 Schicht 5 online** (Deploy Matthias 28.12.2026, Rücksprung `release/v1.59`; gemessen in S5-L8, `docs/t14-schicht5-freigabe.md`):
   - **Staff** (O-93): Steigt ein Verein in die Regionalliga ab, geht sein Staff mit. Zu teure Kernrollen besetzt die KI zuerst vom Markt, erst danach mit einem neuen Trainer (`ensureStaff`)
   - **Spitzentrainer sagen ab** (O-91): Freie Cheftrainer mit mehr als `COACH_CHANGE.REFUSE_ABOVE` (4) Punkten über dem Schnitt der Liga unterschreiben nicht, bei KI und Manager; der Knopf nennt den Grund
   - **Nach der Gegenprüfung** (28.12.2026, `docs/t14-daten/S5-L7-pruefung.md`): In der obersten Liga sagt kein Trainer ab (O-91). Nur Messung: Krisen je Liga mit Fallzahl, Krisenvereine mit Abstieg in die Regionalliga, Trainerwechsel im Sommer mit Abfindung, Mehrgehalt und Konto (O-117); Fingerabdruck dabei unverändert

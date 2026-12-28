@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 27.12.2026 · online bis K-22 KI-Überarbeitung (27.12., Rücksprung `release/v1.58`) · `SCHEMA_VERSION` 45 · Rücksprünge im `CHANGELOG.md`
+Stand: 28.12.2026 · online bis T-14 Schicht 5 (28.12., Rücksprung `release/v1.59`) · `SCHEMA_VERSION` 45 · Rücksprünge im `CHANGELOG.md`
 
 ## Projekt
 
@@ -14,8 +14,8 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
 - **P-12 Ruhe im Verein online** (14.12., `release/v1.42`); Schalter `P12.ON` bleibt bis nach T-12 Phase 7 (A-53).
-- **P-23 online** (16.12., `release/v1.48`); Schalter `P23.ON` bis zum Vergleich in T-14 (A-56). **P-27 Vorarbeit T-14 online** (16.12., `release/v1.49`); als Nächstes Kachelbilder P-23 (Zweig `p23-kacheln`), dann **T-14** (`docs/t14-testkonzept.md`; Werkzeuge in `docs/simlab.md`). **T-14 Schicht 2 online** (v1.55). **T-14 Schicht 3 online** (22.12., v1.56). **T-14 Schicht 4 online** (23.12., Rücksprung v1.57); als Nächstes Schicht 5 „Kader und Markt“ (`docs/t14-testkonzept.md`).
-- **K-22 KI-Überarbeitung online** (27.12.): Regeln `docs/ki-ueberarbeitung-leitfaden.md`, Karte `docs/aufbau.md`. Als Nächstes eine gespielte Saison, dann **T-14 Schicht 5** nach `docs/t14-laufplan.md` (ab Zeile H-K22). Schalter `K22` bleiben bis zur Freigabe von Schicht 5.
+- **P-23 online** (16.12., `release/v1.48`); Schalter `P23.ON` bis zum Vergleich in T-14 (A-56). **P-27 Vorarbeit T-14 online** (16.12., `release/v1.49`); als Nächstes Kachelbilder P-23 (Zweig `p23-kacheln`), dann **T-14** (`docs/t14-testkonzept.md`; Werkzeuge in `docs/simlab.md`). **T-14 Schicht 2 online** (v1.55). **T-14 Schicht 3 online** (22.12., v1.56). **T-14 Schicht 4 online** (23.12., Rücksprung v1.57).
+- **T-14 Schicht 5 online** (28.12.): Freigabe `docs/t14-schicht5-freigabe.md`. **Als Nächstes Tests und Messgrößen überarbeiten** (`docs/t14-messgroessen-startprompt.md`), danach Schicht 6. K-22 online seit 27.12. (`docs/ki-ueberarbeitung-leitfaden.md`), Schalter `K22` abbauen (A-93).
 - Keine Migrationen während der Entwicklung (`CLAUDE.md`).
 
 ## Wegweiser
