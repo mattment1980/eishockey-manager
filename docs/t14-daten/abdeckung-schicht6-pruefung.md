@@ -238,6 +238,7 @@ Das spricht in Liga 3 klar für den Umbau aus E2, in Liga 1 und 2 nur zum Teil. 
 - **Complication:** Alle KI-Vereine nehmen 25 % Playoff-Zuschlag, akzeptiert sind 15 %. Gewinnorientierte Vereine verdienen durch die Änderung in den Playoffs mehr. Das kann die Schere in Liga 1 öffnen (heute 2,58, Ziel 2,5).
 - **Solution:** (a) hinnehmen und messen · (b) KI-Zuschlag auf 15 % senken · (c) akzeptierten Zuschlag auf 25 % heben, dann stimmt auch der Text im Spiel.
 - **Recommendation: (a),** mit eigener Zeile für die Playoff-Einnahmen Top 4 gegen Bottom 4; (b), falls die Schere steigt. Trade-off: Der Effekt zeigt sich erst im Lauf.
+- **Entschieden (Matthias 28.12.2026): (a).** Eingetragen in `abdeckung-schicht6.md` (A70, E7).
 
 ---
 
