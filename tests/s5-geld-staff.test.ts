@@ -87,6 +87,19 @@ describe('Schicht 5: Krisen (O-117)', () => {
     expect(list(need - line - 1000).map((s) => s.id)).not.toContain('zwilling');
   });
 
+  it('Ab dem dritten Wechsel in drei Jahren zählt nur noch das Konto, der Aufschlag bleibt klein (A-142)', () => {
+    const old = base.staff.find((s) => s.role === 'headCoach' && s.contract?.clubId === c.id)!, twin = { ...old, id: 'zwilling', contract: null };
+    const day = (n: number) => new Date(Date.parse(base.date) - n * 86_400_000).toISOString().slice(0, 10);
+    const list = (changes: string[], balance: number) => coachCandidates({ ...base, staff: [...base.staff, twin] },
+      { ...c, finances: { ...c.finances, balance }, events: { ...c.events, coaching: { ...c.events.coaching, changes } } }, base.date).some((s) => s.id === 'zwilling');
+    const fee = severance(base, old), pay = old.contract!.salary, need = (n: number) => fee + Math.max(0, askingSalary(twin) * CONFIG.COACH_CHANGE.SALARY[n - 1]! - pay);
+    expect(list([day(300)], need(2) - creditLine(c) + 1000)).toBe(true);
+    expect(list([day(300), day(200)], need(3) - 1000)).toBe(false);
+    expect(list([day(300), day(200)], need(3) + 1000)).toBe(true);
+    expect(list([day(1200), day(200)], need(2) - creditLine(c) + 1000)).toBe(true);
+    expect(Math.max(...CONFIG.COACH_CHANGE.SALARY)).toBeLessThanOrEqual(1.3);
+  });
+
   it('Im Minus kostet jeder Monat Vertrauen, auf dem Tilgungspfad nicht (E41)', () => {
     const conf = (path: number | null) => {
       const w = put(base, c.id, (x) => ({ ...x, boardConfidence: 60, finances: { ...x.finances, balance: -50_000_000 }, lead: { ...x.lead!, stage: 1, path } }));

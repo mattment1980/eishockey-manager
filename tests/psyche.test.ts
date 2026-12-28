@@ -439,7 +439,7 @@ describe('Grundeigenschaften (P-12)', () => {
     const twice = { ...w1, clubs: w1.clubs.map((c) => (c.id === club.id ? { ...c, events: { ...c.events, coaching: { ...c.events.coaching, changes: ['2025-01-01', '2026-01-01', w1.date] } } } : c)) };
     const a = COMMANDS.hireStaff(w1, club.id, free.id).world.staff.find((s) => s.id === free.id)!.contract!.salary;
     const b = COMMANDS.hireStaff(twice, club.id, free.id).world.staff.find((s) => s.id === free.id)!.contract!.salary;
-    expect(b).toBeGreaterThan(a * 1.4);
+    expect(b / a).toBeCloseTo(CONFIG.COACH_CHANGE.SALARY[2]! / CONFIG.COACH_CHANGE.SALARY[0]!, 1);
   });
 
   it('Pressekonferenz (b5c): drei Fragen nach Lage, Antwort wirkt, offene beantwortet der Co-Trainer', () => {

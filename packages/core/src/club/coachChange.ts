@@ -26,7 +26,8 @@ function mayChange(club: Club, date: string): boolean {
 
 /**
  * Freie Cheftrainer derselben Klasse, die der Verein bezahlen kann – der beste zuerst. Der Wechsel kostet die Abfindung und das Mehrgehalt (Gehaltsfaktor als
- * Trainerschleuder), das alte Gehalt fällt weg; das Konto darf dabei bis zur Kreditlinie gehen, sonst könnte ein Verein im Minus nie wechseln (O-117)
+ * Trainerschleuder), das alte Gehalt fällt weg; das Konto darf dabei bis zur Kreditlinie gehen, sonst könnte ein Verein im Minus nie wechseln (O-117).
+ * Wer in drei Jahren schon `CREDIT_CHANGES` Trainer entlassen hat, bekommt dafür keinen Kredit mehr und braucht das Geld auf dem Konto (A-142)
  */
 export function coachCandidates(w: World, club: Club, date: string): Staff[] {
   const F = COACH_FIRE, old = staffOfClub(w, club.id).find((s) => s.role === 'headCoach');
@@ -34,7 +35,8 @@ export function coachCandidates(w: World, club: Club, date: string): Staff[] {
   const skill = coachSkill(old);
   const fired = recentCoachChanges(club, date) + 1;
   const factor = COACH_CHANGE.SALARY[Math.min(fired, COACH_CHANGE.SALARY.length) - 1];
-  const cash = club.finances.balance + creditLineOf(club) - severance(w, old), pay = old.contract!.salary;
+  const credit = fired <= COACH_CHANGE.CREDIT_CHANGES ? creditLineOf(club) : 0;
+  const cash = club.finances.balance + credit - severance(w, old), pay = old.contract!.salary;
   return w.staff
     .filter((s) => !s.contract && s.role === 'headCoach' && !coachRefuses(w, club.id, s))
     .filter((s) => { const k = coachSkill(s); return k >= skill - F.BELOW && k <= skill + F.ABOVE && Math.max(0, askingSalary(s) * factor - pay) <= cash; })
