@@ -34,5 +34,4 @@ Matthias nimmt Schicht 5 ohne zweite Gegenprüfung ab (28.12.2026). Damit entfä
 
 ## Nicht geprüft
 
-Gegenprüfung von A-142 durch einen zweiten Chat; 
-Teile von O-117 und A-142 einzeln; Spur A-124; Manager-Verein im Lauf (nur Tests); Regression der Zeilen aus `schicht3.md` nur von Hand verglichen (A-89); Mäzenausstieg und Sanierung (A-122, A-133) nur durch Tests abgesichert.
+Gegenprüfung von A-142 durch einen zweiten Chat (entfallen, siehe oben); Teile von O-117 und A-142 einzeln; Spur A-124; Manager-Verein im Lauf (nur Tests); Regression der Zeilen aus `schicht3.md` nur von Hand verglichen (A-89); Mäzenausstieg und Sanierung (A-122, A-133) nur durch Tests abgesichert.
