@@ -156,6 +156,7 @@ Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert is
 | S2 | **O-139 – erwarteten Kontostand bereinigen?** | ja, zusammen mit S1; die Finanznote wird dadurch etwas besser |
 |  | **Entschieden (Matthias 28.12.2026):** überall bereinigen (Spielerprämien und Saisonrücklage aus `planEnd`). Folge: etwas mehr Vereine im Aufbaujahr und damit in Stufe 1 (6 → 7, 15 → 18, 24 → 26 %); A12 in Liga 3 im nächsten Lauf eng prüfen (heute 37, Ziel höchstens 40 %) | – |
 | S3 | **Medizin** ist mit festen 30,6 T€ geplant und passt nicht (Ist ÷ Plan 0,62 / 1,10 / 1,37); die Pauschale (0,8 %) reicht (berichtigt, Abschnitt 6) | Medizin realistisch planen, Pauschale bei 0,8 % lassen |
+|  | **Entschieden (Matthias 28.12.2026):** Medizin im Etat nach dem eigenen Verein planen (gleiche Formel wie die Buchung: eigener Physio, eigene Medizinräume, dazu ein kleiner Betrag für die Reha-Klinik); Pauschale bleibt 0,8 %; die 2.500 € je Verletztem bleiben in allen Ligen gleich | – |
 | S4 | **Tribünen:** Regel aus E3 auch für „Win now“? | ja |
 | S5 | **Aufsteiger planen zu hoch** | nach einem Ligawechsel allein mit der neuen Erwartung rechnen |
 | S6 | **Prestige-Bauten** bleiben weit unter dem Ziel | erst Ursache klären: Erwartung, Toleranz oder Geld |
