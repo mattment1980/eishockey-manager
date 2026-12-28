@@ -11,7 +11,7 @@ Stand 28.12.2026. Ausgewertet: alle R-Zeilen aus `abdeckung-schicht6.md` (Fassun
 5. **Fanbasis und Auslastung steigen jedes Jahr weiter.** Der Mittelwert über den Lauf verdeckt das: In Liga 3 liegt die Auslastung seit Saison 10 über dem Ziel.
 6. **Tribünen lohnen sich** (Median 3,6-fach). E3 ist damit bestätigt.
 7. **Prestige-Bauten sind als Geldsenke zu schwach:** Viertelfinalisten bauen 0,6 statt 2–5 Mio. €.
-8. **Die Pauschale für Unvorhergesehenes reicht nur in Liga 1.**
+8. **Berichtigt (Abschnitt 6): Die Pauschale für Unvorhergesehenes reicht in allen drei Ligen. Zu knapp geplant ist die Medizin in Liga 3.**
 
 ## 1 Zeilen mit Ziel
 
@@ -38,7 +38,7 @@ Stand 28.12.2026. Ausgewertet: alle R-Zeilen aus `abdeckung-schicht6.md` (Fassun
 | A63 | Ergebnis der drei ärmsten Vereine in Liga 3, Median | −2,9 % (86); ohne Bilanz −5,2 % (46, Stand letzter Spieltag) | mind. −3 | 🟢 knapp |
 | A69 | Pflichtbau des Absteigers | 10 von 14 mit höheren Raten | 0 | 🔴 (B-60) |
 | A73 | Einnahmen nach der Hauptrunde, geplant ÷ gebucht | 0,99 / 1,08 / 1,03 | 0,9–1,1 | 🟢🟢🟢 |
-| A74 | Unvorhergesehenes ÷ Pauschale | **1,07 / 1,70 / 1,86** | 0,8–1,2 | 🟢🔴🔴 |
+| A74 | Unvorhergesehenes ÷ Pauschale (Strafen und Verwaltung; Medizin ist eigens geplant) | **0,86 / 1,07 / 0,90** (berichtigt, Abschnitt 6; vorher 1,07 / 1,70 / 1,86) | 0,8–1,2 | 🟢🟢🟢 |
 | B24 | gute Finanznote bei Konto im Minus | 0 Fälle | nie | 🟢 |
 
 A7 ist in Liga 1 und 2 kaum steuerbar: Der geplante Aufbau beträgt wenige Prozent vom Umsatz, die Ergebnisse streuen um ±7 %.
@@ -153,7 +153,7 @@ Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert is
 |---|---|---|
 | S1 | **E2 – Sparstufe 1 umbauen?** Bedingung erfüllt, Wirkung klein, Risiko erhöht | schmal bauen: planmäßiger Aufbau gilt nicht als Stufe 1, Ausgaben über den Plan hinaus bleiben gesperrt |
 | S2 | **O-139 – erwarteten Kontostand bereinigen?** | ja, zusammen mit S1; die Finanznote wird dadurch etwas besser |
-| S3 | **Pauschale für Unvorhergesehenes** (0,8 %) reicht in Liga 2 und 3 nicht | Medizin je Liga realistisch planen, Pauschale auf rund 1,2 % |
+| S3 | **Medizin** ist mit festen 30,6 T€ geplant und passt nicht (Ist ÷ Plan 0,62 / 1,10 / 1,37); die Pauschale (0,8 %) reicht (berichtigt, Abschnitt 6) | Medizin realistisch planen, Pauschale bei 0,8 % lassen |
 | S4 | **Tribünen:** Regel aus E3 auch für „Win now“? | ja |
 | S5 | **Aufsteiger planen zu hoch** | nach einem Ligawechsel allein mit der neuen Erwartung rechnen |
 | S6 | **Prestige-Bauten** bleiben weit unter dem Ziel | erst Ursache klären: Erwartung, Toleranz oder Geld |
@@ -171,3 +171,35 @@ Ohne eigenen Eingriff: O-131 (beobachten, mit 8 Welten neu messen), O-48, O-95, 
 - **A8, A16, A17** hängen an wenigen Vereinen, die mehrfach vorkommen; die Fälle sind nicht unabhängig.
 - **Verein des Managers** kommt im Lauf nicht vor.
 - Die Auswertungsskripte sind nicht abgelegt; die Definitionen stehen in den Tabellen und in `abdeckung-schicht6.md`.
+
+## 6 Gegenrechnung (zweiter Chat, 28.12.2026)
+
+Dieselben Rohdaten, eigene Skripte (`werkzeug/schicht6/`, Pfade der Arbeitsumgebung), kein Lauf.
+
+**Bestätigt** (gleich oder kleine Abweichung):
+
+| Thema | Auswertung | nachgerechnet |
+|---|---|---|
+| Vereinsmonate in Stufe 1+ | 15,3 / 25,7 / 37,4 | 15,3 / 25,7 / 37,4 |
+| davon planmäßiger Aufbau | 9 / 9 / 21 % | 8 / 10 / 20 % |
+| Aufbaujahr nach Plan gegen übrige | 71 gegen 70 % | 71 gegen 71 % |
+| Aufsteiger Liga 1: Zuschauer, Sponsoren; geplant / erreicht | −292, −160 T€; −2,1 / −5,2 % | gleich |
+| Absteiger Liga 3 in Stufe 2+ nach Startkonto | 8/10, 5/9, 1/21 | gleich |
+| Umsatz der Aufsteiger, Jahr 1–5 | 49 / 55 / 60 / 69 / 72 % | gleich |
+| Schuldner nach drei Jahren heraus (A17) | 57 % (21/37) | 56 % (22/39) |
+| Finanznote „gut“, bereinigt | 60 / 59 / 58 % | 56 / 58 / 55 % |
+| Bausumme Viertelfinalist | 0,6 Mio. € (17) | 0,6 Mio. € (17) |
+| Fanbasis und Auslastung je Saison | Tabelle 3.6 | gleich |
+
+**Abweichend:**
+
+- **A74 (Folge für S3):** Strafen und Verwaltung kosten 0,69 / 0,85 / 0,73 % vom Umsatz, geplant sind 0,8 %. Das passt. Die Medizin steht eigens im Plan, fest mit 30,6 T€ je Verein; gebucht werden 19 / 34 / 42 T€. In Liga 3 fehlen damit 0,46 % vom Umsatz, davon 0,27 % für Reha-Klinik. Wie die alten Werte zustande kamen, ist nicht geklärt.
+- **Aufbaujahr erreicht Stufe 2:** 54 / 40 / 26 % statt 44 / 48 / 37 % (andere Abgrenzung, 228 statt 184 Fälle). Die Aussage bleibt: deutlich gefährdeter als die übrigen (3–6 %).
+- **Tribünen (A21):** Aufbau 15 von 45, Klassenerhalt 14 von 76, „Win now“ 2 von 19. Andere Fallzahlen, gleiches Bild.
+- **A7 (Aufbau gegen Plan):** hängt stark an der Definition und schwankt bei kleinen Lücken; nicht belastbar. Vor dem nächsten Lauf eine Mindestlücke festlegen.
+
+**Neu, Ursache zu S6:** Bei 13 von 17 Viertelfinalisten liegt das Prestige höchstens 10 Punkte unter der Erwartung (Toleranz). Die Erwartung selbst liegt nur bei 33–58 und die Grundausstattung zählt schon 25–29. Selbst voll erfüllte Erwartung kostet meist nur 1 bis 2 Mio. €. Bei den übrigen vier (Rückstand 15–29) fehlt freies Geld: Gelände kommt nach Kader, Halle und Nachwuchs und braucht 12 % vom Umsatz auf dem Konto (innerhalb der Toleranz 15 %).
+
+**Neu, Ursache zu S7:** Die Startwelt liegt unter dem Gleichgewicht. Nach zwölf Saisons steht die Fanbasis in Liga 1 bei 71 (Grundniveau 58, Potenzial 78), in Liga 2 bei 61 (50 / 70). Der Zuwachs je Saison lässt in Liga 2 nach (0,77 → 0,26), in Liga 1 kaum (0,61 → 0,49), in Liga 3 nicht (0,72 → 0,85). Volle Hallen wachsen um 1,2–1,9 Punkte je Saison, unter 80 % Auslastung sind es −0,4 bis +0,3.
+
+**Nicht nachgerechnet:** Ertrag der Tribünen (3,6-Fache), Kippen aus dem Minus (40 gegen 6 %), A75, Schere in Liga 1, Tabelle „Abweichungen“ in 3.2.

@@ -9,3 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Chat Meisterfeier | Oberfläche | P-31 (I-63) | Fragen geklärt, Bilderliste fertig; Umfärbe-Test mit 3 Probebildern bestanden; Fenster und Folien bauen; Pakete 57–60 erzeugt Matthias (kein Code in `core`/`data`/`schema`) | `i63-meisterfeier` | 23.12.2026, 09:35 |
+| Chat Schicht 6 Entscheidungen | Doku | T-14 | Schicht 6: Gegenrechnung S5-L8 fertig, S1–S7 einzeln mit Matthias entscheiden (kein Code, kein Lauf) | `main` | 28.12.2026, 21:30 |
