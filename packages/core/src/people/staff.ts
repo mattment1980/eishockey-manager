@@ -11,7 +11,7 @@ import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
 import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY, SALARY_POWER_ROLE } from '../config/market.ts';
-import { hash01, k22Plan, levelOfClub, loanSalaryShare, policyOf } from '../base/index.ts';
+import { hash01, k22Plan, levelOfClub, levels, loanSalaryShare, policyOf } from '../base/index.ts';
 import { PSYCH_STAFF } from '../config/market.ts';
 import { SPONSOR_WORK } from '../config/sponsors.ts';
 import { AI_BUSINESS } from '../config/business.ts';
@@ -86,9 +86,9 @@ export function leagueCoachSkill(w: World, clubId: string, own: number): number 
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : own;
 }
 
-/** Sagt ein freier Cheftrainer dem Verein ab? Ja, wenn er klar besser ist als die Trainer der Liga – unter seiner Klasse arbeitet er nicht (O-91) */
+/** Sagt ein freier Cheftrainer dem Verein ab? Ja, wenn er klar besser ist als die Trainer der Liga – unter seiner Klasse arbeitet er nicht; über der obersten Liga gibt es keine stärkere (O-91) */
 export const coachRefuses = (world: World, clubId: string, s: Staff): boolean =>
-  s.role === 'headCoach' && coachSkill(s) > leagueCoachSkill(world, clubId, coachSkill(s)) + COACH_CHANGE.REFUSE_ABOVE;
+  s.role === 'headCoach' && levelOfClub(world, clubId) > levels(world)[0] && coachSkill(s) > leagueCoachSkill(world, clubId, coachSkill(s)) + COACH_CHANGE.REFUSE_ABOVE;
 
 /** Einstellen: Vertrag über `seasons` Saisons zur Gehaltsforderung */
 export function hireStaff(world: World, clubId: string, staffId: string, seasons = 2): { world: World; error?: string } {

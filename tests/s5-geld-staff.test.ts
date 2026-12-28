@@ -33,6 +33,14 @@ describe('Schicht 5: Staff', () => {
     expect(offer(3)).toMatchObject({ refuses: true, error: expect.stringContaining('sagt ab') });
     expect(offer(1)).toEqual({ refuses: false, error: undefined });
   });
+
+  it('In der obersten Liga sagt keiner ab, auch nicht mit Können 16 (Startwelt 2027)', () => {
+    const w = startWorld(2027), first = w.clubs.filter((x) => x.matchplan && levelOfClub(w, x.id) === 1);
+    const top = w.staff.filter((s) => s.role === 'headCoach' && !s.contract && coachSkill(s) >= 16);
+    expect(top.length).toBeGreaterThan(0);
+    for (const s of top) for (const x of first) expect(coachRefuses(w, x.id, s), x.name).toBe(false);
+    expect(coachRefuses(w, w.clubs.find((x) => x.matchplan && levelOfClub(w, x.id) === 2)!.id, top[0])).toBe(true);
+  });
 });
 
 describe('Schicht 5: Geld', () => {
