@@ -51,6 +51,8 @@ nennen und als solche kennzeichnen. Für jede Zeile ohne Vorbild einen begründe
 
 ### Offen aus Schicht 5 (Freigabe 28.12.2026)
 
+**Achtung, alte Ziele in dieser Liste:** Seit A-140 gelten Verlust 40–57 %, Auslastung 78–90 / 70–83 % (L2 / L3) und Top 4 gegen Bottom 4 höchstens 2,5. Verluste und Auslastung sind damit grün; maßgeblich ist `docs/t14-daten/abdeckung-schicht6.md`.
+
 - **Start im Minus und Krisen Liga 3** (O-122, O-131): rund 55 % der Vereine mit Verlust, Absteiger im ersten Jahr oft in
   Sparstufe 2. Erster Prüfpunkt: A-124 (`planFloor`).
 - **Vereine mit Verlust** Liga 1 / 2 je 54 % (Ziel bis 50), **Überschuss Liga 3** −0,1 % (Ziel ab 0).
