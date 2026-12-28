@@ -19,7 +19,7 @@
  * Ist ein Platzhalter in der Lage nicht belegt (z. B. {zuschauer} bei Auswärtsspielen), wird der Post nicht gewählt.
  *
  * Bilder: Schlüssel unter apps/web/public/images/feed/ ohne Endung (z. B. 'fans-jubel'); mehrere = Pool.
- * Prüfen: npx vitest run tests/feed.test.ts (Platzhalter, Bedingungen, Bilder, Abdeckung je Absender und Anlass).
+ * Prüfen: npx vitest run tests/media/feed.test.ts (Platzhalter, Bedingungen, Bilder, Abdeckung je Absender und Anlass).
  */
 import type { FeedSender, FeedTone, TraitId } from '@ehm/schema';
 

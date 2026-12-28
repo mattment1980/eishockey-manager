@@ -7,6 +7,9 @@ import {
 } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { startWorld } from '../fixtures.ts';
+import { langsamIn } from '../langsam.ts';
+
+const langsam = langsamIn(import.meta.url);
 
 let undo: (() => void)[] = [];
 const params = (p: Record<string, unknown>) => undo.push(LAB.applyParams(p as never));
@@ -99,7 +102,7 @@ describe('Trainerwechsel', () => {
     params({ 'COACH_FIRE.DIRECTOR': false }); expect(share(null)).toBe(1);
   });
 
-  it('20 freie Cheftrainer über alle Klassen, der übrige Staff bleibt gleich', () => {
+  langsam('20 freie Cheftrainer über alle Klassen, der übrige Staff bleibt gleich', () => {
     const free = (w: World) => w.staff.filter((s) => s.role === 'headCoach' && !s.contract);
     const many = startWorld(2031, { singleLeague: true });
     params({ 'STAFF_POOL.HEAD_COACHES': 4 }); // wie vor E3.55

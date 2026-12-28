@@ -138,7 +138,7 @@ describe('Gehaltsmarkt (P-08), ohne K-22', () => {
     expect(next[up]).toBeGreaterThan(prices[up]);
     expect(next[far]).toBe(prices[far]);
   });
-  it('Vereinslose ohne Angebot senken die Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland; mit Angebot nicht', () => {
+  langsam('Vereinslose ohne Angebot senken die Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland; mit Angebot nicht', () => {
     let w = startWorld(2031);
     w = { ...w, clubs: w.clubs.map((c, i) => (i === 0 ? { ...c, controller: { type: 'human' as const } } : c)) };
     const free = w.players.filter((p) => !p.contract && !p.nextContract && !p.youth && !p.tryout && ageOn(p.birthDate, w.date) >= 22);
@@ -208,7 +208,7 @@ describe('Vertragsauflösung (S-17)', () => {
     const r = releasePlayer(w, club.id, p.id);
     expect(r.players.find((x) => x.id === p.id)!.contract).toBeNull();
     expect(r.clubs.find((c) => c.id === club.id)!.finances.balance).toBe(club.finances.balance - fee);
-    // Notbremse in der Krise: seit P-09 über die Eskalation (Notausgang ab Stufe 3) – Tests in p09.test.ts
+    // Notbremse in der Krise: seit P-09 über die Eskalation (Notausgang ab Stufe 3) – Tests in lead/vereinsfuehrung.test.ts
   });
 
 });

@@ -77,7 +77,7 @@ export function rosterOf(world: Pick<World, 'players'>, clubId: string | null | 
 
 /**
  * Vertragsverein eines Spielers oder Staff (E1, Architektur-Review 5): Gehalt, Vertrag, Markt, Kadergrenze, Sommer, Buchungen.
- * In `core` und `data` nie `x.contract?.clubId === …` direkt vergleichen (Wächter `tests/einsatzverein.test.ts`), sondern über diese
+ * In `core` und `data` nie `x.contract?.clubId === …` direkt vergleichen (Wächter `tests/struktur/einsatzverein.test.ts`), sondern über diese
  * Helfer – der Name sagt, welcher Verein gemeint ist: `contractedTo`/`contractClubId`/`contractSquadOf` (Vertrag) oder
  * `playsFor`/`playClubId`/`squadOf` (Einsatz).
  */
@@ -91,7 +91,7 @@ export function contractedTo<T extends { contract: { clubId: string } | null }>(
  * Einsatzverein eines Spielers (K-18 Stufe 2, B18): der Verein, für den er gerade aufläuft und bei dem er trainiert – mit
  * Förderlizenz der Partner, sonst der Vertragsverein. **Jede Stelle wählt bewusst:** `p.contract.clubId` / `rosterOf` = Vertragsverein
  * (Gehalt, Vertrag, Markt, Kadergrenze, Sommer), `playClubId` / `squadOf` = Einsatzverein (Aufstellung, Spieltag, Training, Zustand,
- * Verletzung, Chemie, Erzählung). Übersicht je Datei: `tests/einsatzverein.test.ts`.
+ * Verletzung, Chemie, Erzählung). Übersicht je Datei: `tests/struktur/einsatzverein.test.ts`.
  */
 export const playClubId = (p: Pick<Player, 'contract' | 'loan'>): string | undefined => (p.contract ? p.loan?.clubId ?? p.contract.clubId : undefined);
 

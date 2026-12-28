@@ -1,7 +1,7 @@
 /**
  * Hinweise beim ersten Auftreten (T-12, Paket 3): Der Co-Trainer meldet sich einmal, wenn etwas zum ersten Mal passiert.
  * Bedingung `when` liest nur den Spielstand; „schon gesehen“ steht in den Ansichts-Einstellungen (persistence.ts).
- * `page` startet auf Wunsch die passende Seiten-Tour (Kennung aus pages.ts; tests/tutorial.test.ts prüft sie).
+ * `page` startet auf Wunsch die passende Seiten-Tour (Kennung aus pages.ts; tests/web/tutorial.test.ts prüft sie).
  * Ton locker, keine Engine-Zahlen.
  */
 import type { Club, World } from '@ehm/schema';

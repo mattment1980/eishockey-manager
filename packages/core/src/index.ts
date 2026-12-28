@@ -1,7 +1,7 @@
 /**
  * @ehm/core – öffentliche Namen der Spiellogik: genau das, was außerhalb von core genutzt wird (data, sim, Oberfläche, Tests, Skripte).
  * Je Bereich ein benannter Export aus dessen index.ts; Stellschrauben als CONFIG und einzelne Namen aus config/, Daten aus content/.
- * Wächter: tests/architektur.test.ts (kein öffentlicher Name ohne Nutzer außerhalb, kein tiefer Import). (P-10 C)
+ * Wächter: tests/struktur/architektur.test.ts (kein öffentlicher Name ohne Nutzer außerhalb, kein tiefer Import). (P-10 C)
  */
 export {
   CATEGORY_HINT, CATEGORY_LABEL, EXPENSE, FACES, INCOME, LEGACY_FACES, type LedgerCategory, MIN_STAFF_ROLES,

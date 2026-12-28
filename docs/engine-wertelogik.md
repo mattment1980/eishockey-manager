@@ -223,7 +223,7 @@ Nach gewonnener Pass-Szene (Querpass, Pass in den Slot, Pass an die blaue Linie)
 
 ## Rechenweg (gebaut, P-29 Schritte 1–5)
 
-**Ort:** Tabelle `core/src/config/duels.ts` (`DUEL_TABLE`, `GOALIE_TABLE`, `GOALIE_HELP`, Regler `DUELS`), Rechenweg `core/src/engine/k08/duel.ts`. Bei eingeschaltetem Schalter `P29` liest die Engine Spielwerte nur dort (Test in `tests/engine.test.ts`); Ausnahmen sind die eigenen Aufgaben Ausdauer (Tank) und Disziplin (Strafen).
+**Ort:** Tabelle `core/src/config/duels.ts` (`DUEL_TABLE`, `GOALIE_TABLE`, `GOALIE_HELP`, Regler `DUELS`), Rechenweg `core/src/engine/k08/duel.ts`. Bei eingeschaltetem Schalter `P29` liest die Engine Spielwerte nur dort (Test in `tests/engine/engine.test.ts`); Ausnahmen sind die eigenen Aufgaben Ausdauer (Tank) und Disziplin (Strafen).
 
 ```
 effektiver Wert  = Σ Gewicht × Primärwert + Σ m × (Modifikator − 140)

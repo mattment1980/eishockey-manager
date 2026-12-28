@@ -1,5 +1,5 @@
 /**
- * Regeln für den Aufbau von packages/core (P-10 Block C, Architekturtest). Hilfsdatei für tests/architektur.test.ts.
+ * Regeln für den Aufbau von packages/core (P-10 Block C, Architekturtest). Hilfsdatei für tests/struktur/architektur.test.ts.
  *
  * core/src besteht aus 21 Bereichen (oberster Ordner), dazu config/, content/ und index.ts. Ein Bereich importiert nur aus
  * Bereichen, die in BEREICHE weiter vorn stehen, und das nur über deren index.ts. Geprüft wird auf Ursprungsebene: jeder

@@ -273,7 +273,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
 // + `finishDay` (Spiele des Tages, Markt, Erholung). `world.date` ist der zuletzt abgeschlossene Tag,
 // `world.prepared` der Tag, dessen Tagesbeginn schon gelaufen ist (z. B. für die Aufstellungs-Rückfrage vor dem Anpfiff).
 // Grundsatz: Die Sprunglänge ändert nichts – 30 Tage am Stück ergeben exakt dasselbe wie 30 einzelne Schritte
-// (Zufall hängt am Datum bzw. an Spiel-IDs, nie an der Zahl der Aufrufe; Test `tests/day.test.ts`).
+// (Zufall hängt am Datum bzw. an Spiel-IDs, nie an der Zahl der Aufrufe; Test `tests/flow/day.test.ts`).
 
 /** Spielstände vor Z-1: Der Spieltag war schon „vorbereitet“ (Training, Termine, Monate bis zum Anpfiff gelaufen) –
  *  dann springt das Datum ohne erneute Tagesläufe bis zum Vortag, damit nichts doppelt gerechnet wird. */

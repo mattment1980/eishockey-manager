@@ -6,6 +6,9 @@ import type { Club, World } from '@ehm/schema';
 import { moneyReport } from '../../scripts/simlab-k22.ts';
 import { squadReport } from '../../scripts/simlab-k22-markt.ts';
 import { aiSeason, human60, startWorld } from '../fixtures.ts';
+import { langsamIn } from '../langsam.ts';
+
+const langsam = langsamIn(import.meta.url);
 
 const sum = (o: Record<string, number>) => Object.values(o).reduce((t, v) => t + v, 0);
 type Details = NonNullable<Club['finances']['ledger'][number]['details']>;
@@ -622,7 +625,7 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
 });
 
 describe('K-22 Vergleichsstand k22-aus (Prüfbericht 4, Fund 5)', () => {
-  it('setzt jeden Stellwert, den K-22 geändert hat, auf den Stand davor und danach wieder zurück', () => {
+  langsam('setzt jeden Stellwert, den K-22 geändert hat, auf den Stand davor und danach wieder zurück', () => {
     // Werte vor K-22 (dd3b14bd)
     const old: Record<string, unknown> = {
       'K22.PRICES': false, 'K22.PLAN': false, 'K22.INCOME': false, 'K22.MARKET': false, 'MARKET_VALUE.SPREAD': 1, 'SQUAD.MAX_CONTRACT': [0.15, 0.12, 0.1],

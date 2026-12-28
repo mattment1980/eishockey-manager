@@ -241,7 +241,7 @@ Die Zielkennzahl „Jahresüberschuss in % vom Umsatz“ des Welt-Laufs (`result
 
 - **Ein Worker rechnet genau eine Variante.** Die Stellschrauben werden gesetzt, bevor die Welt erzeugt wird, und nie zurückgenommen (`packages/sim/src/overrides.ts`). Der Weltgenerator hängt selbst an Stellschrauben; eine Welt aus der Basis darf deshalb nie für eine Variante weiterverwendet werden.
 - **Strenge Prüfung** (`packages/data/src/lab/params.ts`): Der ganze Pfad muss existieren, der Wert muss dieselbe Form haben (Zahl, Liste gleicher Länge, Objekt mit denselben Schlüsseln). Tippfehler brechen ab, bevor ein Worker startet.
-- **`core` kopiert keine Config-Werte auf Modulebene** (`const { X } = CONFIGOBJEKT;`), sonst wirkt ein Override dort nicht. Test in `tests/sim.test.ts`.
+- **`core` kopiert keine Config-Werte auf Modulebene** (`const { X } = CONFIGOBJEKT;`), sonst wirkt ein Override dort nicht. Test in `tests/lab/sim.test.ts`.
 - **Die unabhängige Einheit ist die Welt.** Vereine und Saisons einer Welt hängen zusammen. Verglichen wird gepaart je Startwert, mit t-Intervall über die Unterschiede (`packages/sim/src/stats.ts`). Unter 8 Welten sind die Intervalle für Entscheidungen zu breit.
 - **Zielkennzahlen vorab.** Für die Kennzahlen aus `--ziel` gilt die 95-%-Schwelle, für alle übrigen 99 %, weil viele Kennzahlen gleichzeitig verglichen werden.
 - **Drei Urteile:** „echt und relevant“, „echt, aber klein“, „nicht unterscheidbar“. Relevant heißt: mindestens so groß wie der kleinste Unterschied, ab dem gehandelt wird (`mde` am Zielwert, sonst ein Fünftel der Zielspanne). Die Spalte „sichtbar ab“ nennt, welchen Unterschied der Lauf überhaupt hätte zeigen können.

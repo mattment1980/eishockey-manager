@@ -82,5 +82,5 @@ describe('Entwicklungsgrenze je Liga', () => {
   });
 });
 
-// Nachwuchsjahrgang: seit S-01 über die Akademie – Tests in tests/academy.test.ts
+// Nachwuchsjahrgang: seit S-01 über die Akademie – Tests in tests/academy/academy.test.ts
 

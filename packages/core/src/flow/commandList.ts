@@ -3,7 +3,7 @@
  *
  * Jede Eingabe hat dieselbe Form: `(world, clubId, …Angaben)`, aufgerufen über `runCommand(world, clubId, name, …Angaben)`
  * mit dem Ergebnis `{ world, error?, reply }`. Die Oberfläche (Store) ruft nur noch `runCommand` auf – keine Eingabe-Funktion
- * direkt (Test `tests/eingaben.test.ts`). Damit ist eine Eingabe ein Name plus Angaben: übertragbar, protokollierbar,
+ * direkt (Test `tests/flow/eingaben.test.ts`). Damit ist eine Eingabe ein Name plus Angaben: übertragbar, protokollierbar,
  * und die Grundlage für mehrere Manager.
  *
  * Die Regeln selbst bleiben beim jeweiligen Teilsystem in `core` (hier steht keine Spiellogik). Diese Liste ergänzt nur:

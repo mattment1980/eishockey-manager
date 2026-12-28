@@ -1,5 +1,5 @@
 /**
- * Außenwirkung von packages/core (P-10 Block C, Schritt 7). Hilfsdatei für tests/architektur.test.ts.
+ * Außenwirkung von packages/core (P-10 Block C, Schritt 7). Hilfsdatei für tests/struktur/architektur.test.ts.
  *
  * - `oeffentlicheNamen()`: was `@ehm/core` (core/src/index.ts) exportiert.
  * - `aussenGenutzt()`: welche dieser Namen außerhalb von core genutzt werden (data, sim, Oberfläche, Tests, Skripte):

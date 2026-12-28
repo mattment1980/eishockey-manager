@@ -1,7 +1,7 @@
 /**
  * Seiten-Touren (T-12): je Unterseite eine kurze Erklärung, gestartet über „?“ im Seitenkopf.
  * Dieselben Texte stehen im Handbuch (HelpSheet). Ziele über `data-tour` (fehlt eins, steht der Hinweis in der Mitte);
- * `page-banner` ist der Seitenkopf jeder Seite. Test: tests/tutorial.test.ts prüft, dass jedes Ziel im Code steht.
+ * `page-banner` ist der Seitenkopf jeder Seite. Test: tests/web/tutorial.test.ts prüft, dass jedes Ziel im Code steht.
  * Ton: locker, Du-Form, keine Zahlen aus der Spielberechnung (Entscheidung Matthias 01.12.2026).
  */
 import type { Tab } from '../App.tsx';
