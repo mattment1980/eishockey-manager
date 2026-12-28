@@ -24,7 +24,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 | A3 | Geld bleibt liegen | wie A1, `AI_MONEY.RESERVE` | Kontostand Saisonende, Median vom Umsatz | 5–20 % | Design | 27 / 20 / 10 % | B |
 | A4 | Reiche gegen arme Vereine | wie A1 | Nutzung des Spielerbudgets: vier Reichste; dazu N10 | ab 85 % ab Saison 3 (vier Reichste, K38) | Design, E1 entschieden | alter Rahmen Liga 1 Rang 1 / 2 / 3 / 14: 55 / 62 / 69 / 91 % (S4-L1) | F |
 | A5 | Reich und erfolglos | wie A1 | Vereine mit Konto über 30 % vom Umsatz ohne Playoffs in 2 Saisons | ≤ 5 % | Design | – | R |
-| A6 | Rahmen kauft Stärke (O-27) | `SALARY.*` (Startpreise), `SALARY_MARKET`, A8–A10 | Rahmen +15 % → Stärke, aus dem Hauptlauf (Steigung Budget gegen Stärke je Liga, je Welt und Saison); gepaart nur, wenn darunter | ≥ +0,3 in allen drei Ligen | Design, E2 entschieden | +0,02 bis +0,29 (alt) | F; bei Bedarf `simlab verein` |
+| A6 | Rahmen kauft Stärke (O-27) | `SALARY.*` (Startpreise), `SALARY_MARKET`, A8–A10 | Rahmen +15 % → Stärke, aus dem Hauptlauf (Steigung Budget gegen Stärke je Liga, je Welt und Saison); gepaart nur, wenn darunter | seit A-107: +15 % Budget ≥ 3 Punkte auf 52 Spiele; Stärke nur zeigen | Design, E2 entschieden | +0,02 bis +0,29 (alt) | F; bei Bedarf `simlab verein` |
 | A7 | Finanzielle Spreizung über die Jahre (O-98) | A1, Preisgelder (Schicht 6) | Etat und Spielergehälter reichster ÷ ärmster je Liga und Saison; Verlauf: Platz 2–5 gegen die letzten fünf vor dem Letzten, je Staffel (A-127) | Etat ≤ 3,5; Gehälter ≤ 4; letzte Saison höchstens +10 % gegen Saison 3 | Design, E3 entschieden | Start 3,2 / 3,2 / 3,5; Verlauf – | R |
 
 ### A-II Kaderplanung der KI
@@ -49,7 +49,7 @@ C1, C2, C5, C6 durch K-22 überholt · E1 und E5 mit neuen Vorschlägen.
 |---|---|---|---|---|---|---|---|
 | A19 | Gehaltsniveau je Rolle | `SALARY.*`, `ANCHORS`, `TOP_SLOPE`, `LO_FACTOR`, `MID_CURVE` | Gehalt Spitze / Stamm / Ergänzung je Liga | Liga 1: ohne Ziel, immer melden; Stand nach 10–12 Saisons entscheidet (K53); Liga 2, 3 ohne Ziel (E4) (Quellen dünn) | DEL (Schätzung) | – | R |
 | A20 | Preisverlauf über die Jahre | `BASE_PRICE.YEAR_SHARE`, `FULL_DEALS`, `WIDEN_MAX` (K1); mit K-22 **ohne Wirkung:** `STEP_MAX`, `SENS`, `DEAL_PULL`, `SMOOTH` | Preis je Stärkeband (9, 11, 13), für deutsche Stürmer, Verteidiger, Torhüter und ausländische Stürmer, letzte Saison ÷ Saison 3, geteilt durch dieselbe Änderung des Spielerbudgets je Liga, beide vom selben 1. September | 0,8–1,25 | Design, E7 entschieden | alte Preisformel, nur 8,5–9,5: 31 → 14 / 31 → 15 / 29 → 14 T€ | F |
-| A21 | Torhüter (O-80) | `SALARY_MARKET` je Positionsgruppe, Auswahlwert der KI | Wirkung je € aus Basispreisen (Forderung, nicht bezahltes Gehalt), Torhüter ÷ Stürmer | ≤ 1,5× ab Saison 3 | Design, E8 entschieden | 1,5–2,3× (19.12.) | S (`t14-preis.ts`) |
+| A21 | Torhüter (O-80) | `SALARY_MARKET` je Positionsgruppe, Auswahlwert der KI | Wirkung je € aus Basispreisen (Forderung, nicht bezahltes Gehalt), Torhüter ÷ Stürmer | ≤ 2,0× ab Saison 3 (A-110) | Design, E8 entschieden | 1,5–2,3× (19.12.) | S (`t14-preis.ts`) |
 | A22 | Junge Deutsche | `POTENTIAL_EXP`, U23-Regel | Gehalt junger Deutscher (Stärke 10–12) ÷ beste Jahre | ohne Ziel (V), melden über 130 % | ohne Ziel (V) | 117 % | B |
 | A23 | Ausländer | `ABROAD_TOP_SHARE`, `ABROAD_SLOPE`, `STRONG_IMPORTS`, `importSlots` 11/6/4 | Ausländer je Kader und je Aufgebot; Gehalt gegen Deutsche gleicher Stärke | Liga 1: nie über 11 im Kader, 9 je Spiel, sonst ohne Ziel; Liga 2, 3 ohne Ziel (E4); nie über dem Limit | DEL + genau | Liga 3: 11 % Ausländer im Kader | R, T |
 | A24 | Vereinslose | `BASE_PRICE.FLOOR`, `LEAVE_MONTHS`, `YOUNG.LEAVE_AGE` (K3) | Vereinslose ab Stärke 11 zum Saisonstart | ohne Ziel, Verlauf über die Jahre zeigen; Aufhebungsverträge erhöhen die Zahl | ohne Ziel (E9) | 14,3 je Welt | B |
@@ -414,3 +414,29 @@ Im Vergleichsstand `k22-aus` fehlen alle Zeilen, die den Kaderplan brauchen (Bud
 **Neue oder geänderte Ziele (Matthias 25./26.12.2026):** Sparstufen fest statt gegen `k22-aus`, Zeit unter der Untergrenze ≤ 2 Saisons, Rücklage 0,8–1,2, Aussetzer ab Stärke 9 ≤ 20 je Saison. **Ohne Ziel, nur gemessen:** Sanierungsfälle und Vereine tief im Minus (O-120), Torhüter (O-116), Stimmung (O-117).
 
 **Nicht geprüft:** Manager-Verein, Laden von Spielständen (B-47), Oberfläche, KI-Stile in Liga 2 und 3 im Labor, alte Left-Wing-Lock-Kombination eines Managers gegen die neuen Stile, leere Werbeflächen der Aufsteiger, übrige Abfindungen in der Saison nach einem Gehaltsverzicht, O-112, O-113, O-115 (Vereinstreue, danach). `k22-aus` enthält die neuen Spielstile und den richtigen Gehaltsverzicht, ist also nicht ganz der Stand aus S5-L2a.
+
+## S5-L7: Wirkungstabelle und Vorbereitung (27.12.2026, `t14-s5`)
+
+**Ziel:** Wirken die Änderungen seit S5-L6, ohne anderes zu verschieben? Der Lauf ist zugleich Abnahme der Schicht 5 und schließt O-117. **Umfang:** 4 Welten × 12 Saisons, Laptop, rund 1 h; Vergleich mit S5-L6 auf denselben Welten, dort auf die ersten 12 Saisons gekürzt. Ein zweiter Lauf nur, wenn etwas Spürbares kippt.
+
+| Geändert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Staff geht mit in die Regionalliga (O-93) | `transition.ts applyLeagueMoves` | weniger freier Staff | Freie Cheftrainer: erste / letzte Saison (A46) |
+| Zu teure Kernrollen zuerst vom Markt (O-93) | `generator.ts ensureStaff` | weniger neue Personen, Können und Gehalt der Vereine | A46; Können des Cheftrainers; bezahltes ÷ geplantes Personal |
+| Spitzentrainer sagen ab (O-91) | `coachRefuses`, `COACH_CHANGE.REFUSE_ABOVE` 4 | KI und Manager holen unten keine Spitzentrainer | keine eigene Zeile (KI wählte sie schon vorher nicht), nur Test |
+| Vorstand ohne Mäzen „abwägend“ (A-122) | `boardCharacter` → Boden, Leitlinien | nach dem Ausstieg etwas weniger Spielerbudget, weniger Risiko | Sparstufe 2 und Konto der Mäzenvereine; keine Zeile nur für ausgestiegene |
+| Abgelehnte Anträge geben Geld frei (O-108) | `club/requests.ts` | mehr Geld für weitere Anträge | Anträge je Verein; Konto gegen Finanzplan |
+| Bar bezahlte Bauten zählen im August (O-110) | `surplus.ts`, `clubPlan.ts`, `moneyPlan.ts` | reiche Vereine planen vorsichtiger | Spielerbudget der vier Reichsten; Konto gegen Finanzplan |
+| Förderspieler belegen den Platz, wo sie spielen (O-111) | `squadPlan.ts`, `planMarket.ts` | Verleiher kaufen eher nach, Aufnehmer weniger | Kadergröße, Budgetnutzung; keine eigene Zeile |
+| Eine Reserve für Plan und Vereinsführung (O-109) | `moneyPlan` | kleine Verschiebung im Budget ab August | Budgetnutzung, Sparstufen, Vereine unter der Untergrenze |
+| Eine Formel für die Tilgung (A-133) | `forecast.ts`, `summerFlow.ts` | Sanierungsziel milder bei hohen Schulden | Sanierungsfälle |
+| Wert je Euro aus `config/` (A-134) | `transition.ts shedToFrame` | keine, solange der Wert 4000 ist | – |
+| 2-1-2 mit normalem Forecheck (A-137) | `TACTIC_STYLES` | weniger Tore | Tore je Spiel, Spieler mit 50+ Punkten und 20+ Toren |
+| Aufträge nach Lage (O-117) | `trust.ts chooseTask`, `taskMet`, `LEAD.TASK_FANBASE` 1; `leadPoints.ts SPORT_TASKS` | mehr Vertrauen nach schlechten Jahren; Leitlinien folgen dem sportlichen Auftrag | Aufträge erfüllt (A44); Vertrauen (A42); Euphorie |
+| Trainerwechsel kostet Abfindung und Mehrgehalt (O-117) | `coachChange.ts coachCandidates` | mehr Wechsel, auch im Minus, bis zur Kreditlinie | Trainerwechsel je Weg (A45); Vereine im Minus; Sparstufen Liga 3 |
+| Kein Abzug auf dem Tilgungspfad (O-117, E41) | `economy.ts closeMonth` | etwas mehr Vertrauen im Frühjahr | Vertrauen (A42) |
+| Messung: Ausstiegsklausel getrennt (O-130) | `lab/squads.ts exitKind` | keine | 5-Sterne-Talente verschwunden (Soll 0) |
+
+**Neues Ziel (Matthias 27.12.2026, O-117):** Gekippte Vereine haben danach keine neue oder eine höchstens halb so schwere Krise: ab 70 %, alle Ligen zusammen (S5-L5 und S5-L6 67 %). Schwere = Punkte unter −40, über alle Spielwochen summiert. Ersetzt „ohne neue Krise ab 70 %“ (E3.56). Schwere Krise danach wieder schwer: ohne Ziel (38 %).
+
+**Nicht geprüft im Lauf:** Manager-Verein (Absage der Trainer, neuer Auftrag, Texte), Oberfläche, Abfindungen im Sommer, B-58 und A-131 (nur Anzeige).

@@ -49,6 +49,7 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | **K22-B** | 5 | K-22 fertig bauen (Sammelbau 3: Schulden L81, L82, B-51, ggf. O-124), Wirkungsprüfung, Bestätigungslauf, `check:full` (`docs/k22-auftrag-deploy.md`) | 4 × 12 (Welten 2026–2029) | ≈ 1 h | 5 |
 | **R-K22** | 5 | Review-Chat prüft K-22 (neutral, liest nur); Befunde anpassen | keine Rechnung | – | 5 |
 | **H-K22** | | **Deploy K-22** (vorher `release/vX`). Verschiebungen gegen Schicht 4 gehen bewusst offen online (Entscheidung Matthias, Klärung in H5-R) | | | |
+| – | 5 | **Plan für den Rest von Schicht 5** (Vorschlag 27.12.2026): `docs/t14-schicht5-plan.md` | | – | 5 |
 | – | 5 | Fehlende Themen von Schicht 5 sammeln (Abdeckungsliste: nicht abgedeckt, rot, offen) und bauen | je nach Thema | – | 5 |
 | **H5-R** | 4, 5 | Regression gegen Schicht 4 ansehen und justieren; Wiedervorlage der neun vorläufig akzeptierten Werte spätestens vor dem Endlauf (`k22-werte-entscheidungen.md`); Matthias entscheidet je Zeile: neue Basis oder zurück | aus vorhandenen Läufen, Einstellrunden nach Bedarf | – | 4, 5 |
 | – | 5 | **Abnahme planen:** alle Prüfungen der Abnahme durchsehen (Zielzeilen Abdeckungsliste und `analyse.ts`, Dauerprüfungen: behalten, anpassen, streichen); Basen Schicht 2 und 3 nachziehen (A-89); Gegenprüfung durch zweiten Chat, „Nicht geprüft“; Laufumfang und Budget festlegen | keine Rechnung (Basen ggf. ein Lauf) | – | 5 |

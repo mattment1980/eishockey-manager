@@ -1,5 +1,7 @@
 # K-22: Restliste bis zur Freigabe
 
+**Online seit 27.12.2026** (Rücksprung `release/v1.58`). Die 18 Werte sind entschieden (`k22-werte-entscheidungen.md`), `check:full` auf dem zusammengeführten Stand war grün. Offen bleibt die gespielte Saison mit echten Entscheidungen; der Rest unten ist Verlauf.
+
 Sammelt alles, was vor der Freigabe von K-22 noch zu tun oder zu entscheiden ist (Matthias 27.12.2026). Drei Quellen: eigene Funde, Lauf S5-L5, unabhängiger Testchat.
 Einzelheiten und Status stehen im Backlog (`backlog.csv`), hier nur die Reihenfolge. Neuer Fund: erst Backlog-Kennung, dann eine Zeile hier.
 

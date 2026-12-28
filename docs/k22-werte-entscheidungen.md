@@ -50,3 +50,5 @@ Auftrag: `k22-testauftrag-was-fehlt.md`, Teil 4.
 | Spiele mit 10+ Toren, Liga 3 | 8,1 → 10,4 % (15 Saisons 10,2) | höchstens 10 | Schicht 5, mit O-128 |
 | Siegchance bei +3 Stärke, Liga 3 | 88,0 → 88,6 % (15 Saisons 87,6, grün) | 85–88 | akzeptiert |
 | Pre-Playoffs, Sieg des schlechter Platzierten, Liga 1 | 46 → 39 % | 40–60 | vorläufig akzeptiert, im nächsten Lauf ansehen |
+
+**Lücke in dieser Vorlage (gefunden 27.12.2026 nach dem Deploy):** Die 18 Werte stammen aus der Regressionsprüfung, und die enthält die Zeilen aus `schicht3.md` nicht. Nicht vorgelegt wurden deshalb: gekippte Vereine ohne neue Krise in Liga 1 und 2 (S5-L6: 54 und 59 %, Ziel ab 70; bei der Freigabe von Schicht 3 je 77 %). Offen als O-117, Klärung in Schicht 5.
