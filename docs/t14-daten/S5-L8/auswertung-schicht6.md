@@ -162,6 +162,7 @@ Die Fanbasis steigt in allen vier Welten und allen drei Ligen. Der Mittelwert is
 | S5 | **Aufsteiger planen zu hoch** | nach einem Ligawechsel allein mit der neuen Erwartung rechnen |
 |  | **Entschieden (Matthias 28.12.2026):** nach einem Ligawechsel zählt für die Zuschauerplanung nur der erwartete Platz in der neuen Liga (Auf- und Absteiger). **Die Aufstiegseuphorie gehört in den Plan:** Die Nachfrage steigt nach dem Aufstieg um 8 % (Liga 1) bzw. 16 % (Liga 2), die Hauptrunde bringt 4.193 → 4.348 bzw. 2.832 → 3.068 Zuschauer je Spiel; der Rückgang der Einnahmen kommt von den fehlenden Playoffs. Prüfgröße beim Umbau: Plan trifft die Hauptrunden-Einnahmen der Aufsteiger auf ±3 %. Fehlende Sponsorenaktionen getrennt klären | – |
 | S6 | **Prestige-Bauten** bleiben weit unter dem Ziel | erst Ursache klären: Erwartung, Toleranz oder Geld |
+|  | **Entschieden (Matthias 28.12.2026):** nichts umbauen, Ziele anpassen: Bausumme nach zwölf Saisons Viertelfinalist 0,5–2, Dauermeister 2,5–8 Mio. € (vorher 2–5 / 4–8), Referenzrechnung 8–16 bleibt, T-15 bleibt. Grund: Das Konto der vier Reichsten wächst nicht mehr (3,5 → 3,7 Mio. €, seit 2031 leicht fallend). Im nächsten Lauf Abstand Top 4 gegen Bottom 4 in Liga 1 gezielt mitmessen (Stärke 1,71 → 1,81; Siege 80 %; Etat rund 2,2–2,5 : 1); wächst er, Hebel vorlegen, zuerst die Nachwuchsförderung (A75) | – |
 | S7 | **Fanbasis steigt immer weiter** | in Schicht 6 die Ursache klären, Langzeit in Schicht 7 prüfen |
 
 Ohne eigenen Eingriff: O-131 (beobachten, mit 8 Welten neu messen), O-48, O-95, O-32 (alle drei grün).
