@@ -62,7 +62,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 
 | # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
 |---|---|---|---|---|---|---|
-| A31 | Bauen (O-63) | `POINT_PRICE`, `STATUE_*`, `CLAIM_*`, `SEASON_*`, `AI_MAX_ORDERS`, `AI_VENUE.SPARE` | Bausumme nach 12 Saisons: Viertelfinalist / Dauermeister | V 2–5 / 8–16 Mio. € (Konzept 3 / 15) | – | R |
+| A31 | Bauen (O-63) | `POINT_PRICE`, `STATUE_*`, `CLAIM_*`, `SEASON_*`, `AI_MAX_ORDERS`, `AI_VENUE.SPARE` | Bausumme nach 12 Saisons: Viertelfinalist / Dauermeister | **E 2–5 / 8–16 Mio. €** (E6; Konzept 3 / 15) | – | R |
 | A32 | Unterhalt und Verfall | `UPKEEP_SHARE`, `DECAY*`, `RENOVATE_*` | höchster Unterhalt vom Gehaltsrahmen **W** | E höchstens 15 % | – (erst im nächsten Lauf) | B |
 | A33 | Vertrauensabzug | `TRUST_TOL`, `TRUST_PER_YEAR`, `TRUST_MAX_YEARS` | Abzug je Verein und Saison | V Liga 2 und 3: 0; Liga 1 höchstens 1,5 | – | R |
 | A34 | **Mit gegen ohne P-23** (T-15) | `P23.ON` | Konto der vier Reichsten, Insolvenzen, Stufe 2+ | V Konto oben niedriger als ohne, Insolvenzen gleich | – | Variantenlauf |
@@ -74,7 +74,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A35 | Nachfrage | `CATCHMENT`, `DEMAND`, `CROWD`, `ST.WEEKDAY`, `DAY_SWING` | Auslastung **W** | E 86–95 / 78–90 / 70–83 % | 91,9 / 86,6 / 80,0 | B |
 | A36 | volle Hallen | wie A35, Ausbau | Heimspiele mit abgewiesenen Fans **W** | E höchstens 40 / 33 / 20 % | 34,2 / 26,6 / 12,1 | B |
 | A37 | Preise der KI | `PRICE_SEASON`, `ST.REF_PRICE`, `PROFILE_PRICE`, `aiPriceStrategy` | Ticketpreis gegen den üblichen Preis (Median, Spanne); Anteil Erhöhung / Senkung / unverändert je Saison | V 0,9–1,15; Schritte o. Z. | – | F |
-| A38 | Preisgrenze | `ELASTICITY`, `PRICE_PAIN`, `ACCEPT_*`, `FANS.PRICE` | einträglichster Preis gegen den üblichen Preis (Sonde 4 aus Schicht 1) | V 0,9–1,3: weder Verschenken noch Wucher lohnt sich | – | S |
+| A38 | Preisgrenze | `ELASTICITY`, `PRICE_PAIN`, `ACCEPT_*`, `FANS.PRICE` | einträglichster Preis gegen den üblichen Preis **je Andrang** (Nachfrage zum üblichen Preis ÷ Plätze; Sonde 4 aus Schicht 1), einmal ohne und einmal mit Fanstimmung über eine Saison | **E** (E7): Andrang 1: 0,9–1,1 · Andrang 2: 1,2–1,45 · Andrang 3,75: 1,45–1,7; doppelter Preis lohnt sich nie | Formel ohne Stimmung, Sitz / Steh: 1,0 / 1,0 · 1,29 / 1,26 · 1,39 / 1,34 | S |
 | A39 | Fanbasis über die Jahre | `FAN_POTENTIAL`, `FANS`, `STADIUM_TRAITS` | Änderung der Fanbasis je Liga über den Lauf; Spanne in der Liga | V ±5 Punkte; Spanne o. Z. | – | R |
 | A40 | Dauerkarten | `ST.ST_*`, `PLAN_UPLIFT` | Anteil an den Ticketerlösen | o. Z. | – | R |
 | A41 | Catering und Fanshop | `ST.SPEND`, `LEVEL`, `LEASE_*`, `SHOP_*`, `ROOMS.KIOSK_*` | Erlös je Zuschauer; Anteil Eigenbetrieb und Pacht | o. Z. | Catering 1.937 / 708 / 365 T€ | R |
@@ -259,8 +259,8 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 | E3 | **Tribünen und Aufsteiger – entschieden (Matthias 28.12.2026).** Vereine mit Ziel Klassenerhalt bauen eine Tribüne, wenn die Halle oft ausverkauft ist und sich der Bau innerhalb der Geduld des Vorstands zurückzahlt. Kredit nur mit Abstiegs-Check: alle Raten zusammen höchstens 2 % vom Umsatz, den der Verein nach einem Abstieg hätte (Startwert); gilt nur für Ziel Klassenerhalt. In einer Sparstufe wird nicht gebaut. Hallenwachstum der Aufsteiger ohne Ziel (Vorsicht vor Krediten). Umsatz des Aufsteigers im **vierten** Jahr mindestens 65 % vom Ligaschnitt. Gebaut wird die Regel erst nach der Auswertung der Rohdaten (Schritt 5) | A21, A22, A47 |
 | E4 | **Schuldner – entschieden (Matthias 28.12.2026):** Mindestens 60 % sind drei Jahre nach einem tiefen Minus (mehr als 8 % vom Umsatz) wieder heraus, in allen Ligen. Offen: A7, A8, A63 (mit E8 bestätigen) | A7, A8, A17, A63 |
 | E5 | **Absteiger und Neulinge – entschieden (Matthias 28.12.2026):** Nachwuchsspieler im Kader der Absteiger ohne Ziel, nur beobachten. Neulinge in den ersten drei Jahren: höchstens 20 % in Stufe 2 oder höher, keine Insolvenz. Ihr Startgeld wird als „Startkapital“ gebucht, Betrag unverändert (B-59) | A60, A61, A62 |
-| E6 | P-23: Bausummen und Vertrauensabzug, Vergleich T-15 | A31–A34 |
-| E7 | Preise und Zuschauer: Spanne der KI-Preise, Grenze für den Manager | A37–A39, B15, B16 |
+| E6 | **P-23 – entschieden (Matthias 28.12.2026):** Bausumme nach zwölf Saisons Viertelfinalist 2–5, Dauermeister 8–16 Mio. €. Der Vergleichslauf mit und ohne P-23 (T-15) wird auf jeden Fall gerechnet und gehört in den Laufplan | A31–A34 |
+| E7 | **Ticketpreis des Managers – entschieden (Matthias 28.12.2026):** kein festes Band, der beste Preis steigt mit dem Andrang. Leitbild: 4.000 Plätze bei 15.000 Interessenten in Liga 1 – 40 € für den Sitzplatz (üblich 25 €) sollen aufgehen; deutlich höhere Preise kosten massiv Zuschauer. Umsetzung: `PRICE_PAIN.STEEP` 15 → rund 4 (Startwert, liegt unter der bisherigen Spanne 5–30), mit den übrigen Änderungen der Schicht. Die Preisgrenze der KI (100–118 %) bleibt, erst beobachten: Sonst könnte die Schere in Liga 1 weiter aufgehen | A37–A39, B15, B16 |
 | E8 | Sponsoren und Kosten: übrige Vorschläge gesammelt | A44–A57 |
 | E9 | Einseitige Strategien: Umfang der Probe | A68 |
 | E10 | Alle Zeilen „o. Z.“ gesammelt bestätigen | alle |
