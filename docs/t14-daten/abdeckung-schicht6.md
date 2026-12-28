@@ -1,12 +1,12 @@
 # T-14 Schicht 6 – Abdeckungsliste „Wirtschaft“ (Fassung 1, 28.12.2026)
 
-Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.csv`) und den Finanzseiten der Oberfläche gelesen. **Noch nichts gerechnet.** Alle Ziele mit „V“ sind Vorschläge; Matthias entscheidet sie in Schritt 3, danach folgt die Gegenprüfung durch einen zweiten Chat („Was fehlt?“).
+Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.csv`) und den Finanzseiten der Oberfläche gelesen. **Noch nichts gerechnet.** Alle Ziele hat Matthias am 28.12.2026 entschieden (Abschnitt E); als Nächstes folgt die Gegenprüfung durch einen zweiten Chat („Was fehlt?“, `docs/t14-abdeckung-pruefauftrag-schicht6.md`).
 
 **Aufbau:** A Mechanismen · B Zahlen, die der Spieler sieht · **C Regression** · D nicht in dieser Schicht · E Entscheidungen · F fehlende Messfühler · G Vollständigkeit
 
 **Lesart**
 - **Heute:** Lauf S5-L8 (4 Welten × 12 Saisons, Liga 1 / 2 / 3), aus der eingefrorenen Basis `basen/schicht5.csv`; „–“ = nicht ausgewertet.
-- **Ziel:** **E** = entschieden (A-140, 28.12.2026) · **V** = Vorschlag · **genau** = Regel, muss immer stimmen · **o. Z.** = Vorschlag „ohne Ziel“, nur beobachten.
+- **Ziel:** **E** = entschieden (A-140 oder Abschnitt E) · **V** = Vorschlag von Claude, von Matthias als **Startwert** übernommen (E8), nach den Rohdaten anpassbar · **genau** = Regel, muss immer stimmen · **o. Z.** = ohne Ziel, nur beobachten (E10).
 - **Messung:** **B** = steht im Bericht · **R** = aus den Rohdaten von S5-L8 ableitbar, kein neuer Lauf · **F** = neuer Messfühler nötig · **T** = Test am Code · **S** = Standbild oder `simlab strategie`.
 - **W** = steht auch in der Standard-Überwachung und damit in der Regression (Teil C).
 - DEL-Werte dienen nur als grobe Orientierung (Matthias 28.12.2026).
@@ -124,7 +124,7 @@ Aus der Code-Analyse (`wirtschaft-codeanalyse.md`, `wirtschaft-stellschrauben.cs
 | A65 | verschwindendes Geld | Abgang in die Regionalliga | Konto und Schulden der Abgänger je Saison | o. Z., ausweisen | 94 Vereinssaisons ohne Bilanz | F |
 | A66 | Geldmenge | alle | Zuwachs aller Konten vom Umsatz | V ±1 % | −0,13 / 0,07 / −0,55 | B |
 | A67 | Umverteilung zwischen Vereinen | `YOUTH_FUND`, `POACH.FEE`, Ausbildungsentschädigung, Förderlizenz | Summe über alle Vereine | genau 0 | – | T |
-| A68 | **keine einseitige Strategie gewinnt** | alle | Extremstrategien gegen Normalspiel nach acht Saisons: nur Kader, nur Halle, nur Sparen | V keine gewinnt mehr als +10 % Punkte bei gesundem Konto | – | S |
+| A68 | **keine einseitige Strategie gewinnt** | alle | Extremstrategien gegen Normalspiel (E9): alles in den Kader · alles in die Halle · massiv in die Jugend (vor allem Liga 2 und 3). Kader und Halle acht Saisons, Jugend mindestens zwölf, weil Talente Jahre bis zu den Profis brauchen | V keine bringt mehr als +10 % Punkte bei gesundem Konto; Jugend darf sich in Liga 2 und 3 lohnen, aber nicht als einzige sinnvolle Wahl | – | S; Strategien fehlen im Labor (F9) |
 
 ## B Zahlen, die der Spieler sieht
 
@@ -250,7 +250,7 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 | `SITE` (Baustellen-Ereignisse), `GROUNDS.SHOW_*` | reine Inhalte |
 | 59 Stellschrauben ohne Wirkung | A-144, Abbau am Ende der Schicht |
 
-## E Entscheidungen für Matthias (Schritt 3)
+## E Entscheidungen (Schritt 3, alle am 28.12.2026)
 
 | # | Frage | Zeilen |
 |---|---|---|
@@ -261,10 +261,10 @@ Laufen in jedem Lauf, Ziel ist immer „kein Verstoß“. Für diese Schicht wic
 | E5 | **Absteiger und Neulinge – entschieden (Matthias 28.12.2026):** Nachwuchsspieler im Kader der Absteiger ohne Ziel, nur beobachten. Neulinge in den ersten drei Jahren: höchstens 20 % in Stufe 2 oder höher, keine Insolvenz. Ihr Startgeld wird als „Startkapital“ gebucht, Betrag unverändert (B-59) | A60, A61, A62 |
 | E6 | **P-23 – entschieden (Matthias 28.12.2026):** Bausumme nach zwölf Saisons Viertelfinalist 2–5, Dauermeister 8–16 Mio. €. Der Vergleichslauf mit und ohne P-23 (T-15) wird auf jeden Fall gerechnet und gehört in den Laufplan | A31–A34 |
 | E7 | **Ticketpreis des Managers – entschieden (Matthias 28.12.2026):** kein festes Band, der beste Preis steigt mit dem Andrang. Leitbild: 4.000 Plätze bei 15.000 Interessenten in Liga 1 – 40 € für den Sitzplatz (üblich 25 €) sollen aufgehen; deutlich höhere Preise kosten massiv Zuschauer. Umsetzung: `PRICE_PAIN.STEEP` 15 → rund 4 (Startwert, liegt unter der bisherigen Spanne 5–30), mit den übrigen Änderungen der Schicht. Die Preisgrenze der KI (100–118 %) bleibt, erst beobachten: Sonst könnte die Schere in Liga 1 weiter aufgehen | A37–A39, B15, B16 |
-| E8 | Sponsoren und Kosten: übrige Vorschläge gesammelt | A44–A57 |
-| E9 | Einseitige Strategien: Umfang der Probe | A68 |
-| E10 | Alle Zeilen „o. Z.“ gesammelt bestätigen | alle |
-| E11 | Regression: Schicht 5 maßgeblich, Schicht 4 nur Gegenprobe; Regeln aus C6 | C |
+| E8 | **Übrige Zielvorschläge – entschieden (Matthias 28.12.2026):** alle „V“ in A und B als Startwerte übernommen | A44–A57 |
+| E9 | **Einseitige Strategien – entschieden (Matthias 28.12.2026):** alles in den Kader, alles in die Halle, massiv in die Jugend (vor allem in Liga 2 und 3). „Nur sparen“ wird nicht getestet. Größe des Laufs im Laufplan | A68 |
+| E10 | **Zeilen ohne Ziel – bestätigt (Matthias 28.12.2026)** | alle |
+| E11 | **Regression – entschieden (Matthias 28.12.2026):** Schicht 5 maßgeblich, Schicht 4 nur Gegenprobe; Regeln aus C6 | C |
 
 ## F Fehlende Messfühler
 
@@ -280,6 +280,7 @@ Nur im Labor, kein Spielcode. Alle zusammen vor dem ersten Lauf bauen, damit ein
 | F6 | Hochrechnung im Januar und Spanne des Geschäftsführers gegen das Ergebnis | B2, B3 |
 | F7 | Konzernzuschuss, Spenden, Notprogramm, stillgelegte Räume zählen | A18, A27, A49 |
 | F8 | erwartete Zuschauer je Heimspiel, Zahl der Geldmeldungen | B13, B28 |
+| F9 | drei Strategien im Labor: Kader, Halle, Jugend auf Maximum. Vorhanden sind bisher nur Sparvarianten (Jugend `min`/`standard`, kein Ausbau, Büro und Personal `min`) und der Faktor auf das Spielerbudget | A68 |
 
 **Ohne neuen Lauf auswertbar** (Rohdaten S5-L8 auf dem Laptop): alle Zeilen mit **R**. Das ist Schritt 5.
 
@@ -293,4 +294,5 @@ Nur im Labor, kein Spielcode. Alle zusammen vor dem ersten Lauf bauen, damit ein
 - Die Finanzseiten sind im Code gelesen, nicht im Browser angesehen.
 - Handy-Ansicht (O-133) und Texte der Hilfe gehören zu Schicht 9.
 - Ob die Rohdaten auf dem Laptop für jede R-Zeile vollständig sind, zeigt Schritt 5.
-- Die Ziele „V“ sind Vorschläge nach heutigem Wert und Spielgefühl, nicht aus echten Zahlen abgeleitet.
+- Die Ziele „V“ sind Startwerte nach heutigem Wert und Spielgefühl, nicht aus echten Zahlen abgeleitet.
+- Die Ziele stehen noch nicht in `data/lab/analyse.ts`. Sie kommen nach der Gegenprüfung zusammen mit den Messfühlern auf `t14-runde`.
