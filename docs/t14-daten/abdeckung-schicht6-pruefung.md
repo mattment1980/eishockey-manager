@@ -10,6 +10,8 @@ Stand 28.12.2026, Prüf-Chat (hat an Schicht 6 nicht mitgearbeitet). Geprüft: `
 
 **Gute Nachricht zum Messweg:** S5-L8 lief mit `--detail`. Es gibt Monatsbücher je Verein mit Kostenarten, Wochenstände, alle Heimspiele und vier Endwelten. Mehrere F-Zeilen sind deshalb schon ohne neuen Messfühler messbar (Abschnitt 3).
 
+**Eingearbeitet (28.12.2026):** Alle Funde stehen in `abdeckung-schicht6.md`, Fassung 2. Neue Zielvorschläge sind dort mit „N“ markiert.
+
 ---
 
 ## 1 Funde, schwer (vor Schritt 5 klären)
