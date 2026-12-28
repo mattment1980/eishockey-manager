@@ -238,8 +238,8 @@ export const SHORT_CAMPS: { id: ShortCamp['kind']; label: string; text: string }
 
 /** Stärke eines Kurz-Trainingslagers: wie das Sommerlager nach Dauer, als Anteil der Woche */
 export const shortCampStrength = (days: number) => (campStrength(days) * days) / 7;
-/** Preis eines Kurz-Trainingslagers (fest je Tag) */
-export const shortCampCost = (days: number) => LOAD.SHORT_CAMP.COST_PER_DAY * days;
+/** Preis eines Kurz-Trainingslagers: je Tag, nach der Größe des Vereins wie beim Sommerlager (A-90) */
+export const shortCampCost = (days: number, club: Club) => Math.round((LOAD.SHORT_CAMP.COST_PER_DAY * days * moneyScale(club)) / CAMP.COST_STEP) * CAMP.COST_STEP;
 
 /** Grund, warum ein Kurz-Trainingslager in diesem Zeitraum nicht geht (null = möglich): nur in einer Pause, höchstens zwei je Saison */
 export function shortCampBlocked(world: World, clubId: string, start: string, days: number): string | null {
@@ -305,7 +305,7 @@ export function shortCampDay(world: World, date: string): World {
         if (isHuman(c0)) w = addNews(w, myNews(date, `Kurz-Trainingslager: ${p.firstName} ${p.lastName} verletzt sich.`, 'injury'));
       }
     }
-    w = bookExpense(w, c0.id, 'travel', shortCampCost(camp.days), 'camp');
+    w = bookExpense(w, c0.id, 'travel', shortCampCost(camp.days, c0), 'camp');
     w = updateClub(w, c0.id, (c) => ({ ...c, shortCamps: (c.shortCamps ?? []).map((x) => (x === camp || (x.start === camp.start && x.season === camp.season) ? { ...x, done: true } : x)) }));
   }
   return w;

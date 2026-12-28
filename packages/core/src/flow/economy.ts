@@ -212,7 +212,7 @@ function closingBalance(c: Club): Club['finances']['history'] {
   for (const m of f.ledger) for (const [k, v] of Object.entries(m.items)) items[k] = (items[k] ?? 0) + v;
   const details = sumDetails(f.ledger);
   // Anträge und Kurz-Trainingslager dieser Saison: Grundlage der Rücklage im nächsten Plan (K-22 L68)
-  const camps = (c.shortCamps ?? []).filter((x) => x.season === season && x.done).reduce((t, x) => t + shortCampCost(x.days), 0);
+  const camps = (c.shortCamps ?? []).filter((x) => x.season === season && x.done).reduce((t, x) => t + shortCampCost(x.days, c), 0);
   const inSeason = Math.round((c.lead?.season === season ? c.lead.askedPaid ?? 0 : 0) + camps);
   const entry = { season, budget: f.budget, salaryBudget: f.salaryBudget, balance: f.balance, items, inSeason, ...(Object.keys(details).length ? { details } : {}), months: f.ledger };
   const all = [...old.filter((h) => h.season !== season), entry].sort((a, b) => a.season - b.season);

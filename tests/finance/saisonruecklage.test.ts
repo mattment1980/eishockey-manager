@@ -1,7 +1,7 @@
 /** Rücklage für Anträge und Kurz-Trainingslager (K-22 L68): lernen aus den Büchern, planen, in der Saison ausgeben können */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, aiCampChoice, beginSeasonFinances, closeMonth, contractedTo, inSeasonCost, loadBudgetFor, moneyPlan, planClubs, revenueOf } from '@ehm/core';
+import { CONFIG, aiCampChoice, beginSeasonFinances, closeMonth, contractedTo, inSeasonCost, loadBudgetFor, moneyPlan, planClubs, revenueOf, shortCampCost } from '@ehm/core';
 import { human60, startWorld } from '../fixtures.ts';
 
 const w: World = startWorld(2026), ai = w.clubs.find((c) => c.matchplan && c.lead && c.lead.stage === 0)!;
@@ -46,7 +46,7 @@ describe('Rücklage für die Saison (L68)', () => {
     const paid = 2 * 10_000 * (1 + CONFIG.COSTS.SOCIAL);
     expect(x.clubs.find((y) => y.id === c.id)!.lead!.askedPaid).toBeCloseTo(paid, 6);
     const next = beginSeasonFinances({ ...x, season: w0.season + 1, date: `${w0.season + 1}-08-01` }).clubs.find((y) => y.id === c.id)!;
-    expect(next.finances.history.at(-1)!.inSeason).toBe(Math.round(paid + 4 * CONFIG.LOAD.SHORT_CAMP.COST_PER_DAY));
+    expect(next.finances.history.at(-1)!.inSeason).toBe(Math.round(paid + shortCampCost(4, c)));
     expect(next.lead!.askedPaid).toBeUndefined();
   });
 });

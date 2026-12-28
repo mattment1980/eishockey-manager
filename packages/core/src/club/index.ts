@@ -10,7 +10,7 @@ export {
   activeSearches, addSearch, directorReports, directorWeek, markReportsSeen, matchesSearch, moveSearch, openReports,
   removeSearch, scoutingRound, uncoveredNeeds, updateSearch,
 } from './director.ts';
-export { emergencyRelease, forcedReleaseFee, relegationRelease, stageOf, summerSwapRelease } from './leadEscalation.ts';
+export { emergencyRelease, forcedReleaseFee, relegationRelease, reviewStages, stageOf, summerSwapRelease } from './leadEscalation.ts';
 export { endContract, endContractFee } from './endContract.ts';
 export { settledValue } from './settled.ts';
 export { aiInvest, investAdviceAll } from './leadInvest.ts';

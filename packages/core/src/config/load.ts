@@ -102,7 +102,7 @@ export const LOAD = {
    */
   DIAGNOSTICS_COST: [25000, 60000, 120000],
   /**
-   * Kurz-Trainingslager in der Saison: Preis je Tag (fest), Dauer MIN–MAX Tage, höchstens PER_SEASON je Saison, nur in einer Pause
+   * Kurz-Trainingslager in der Saison: Preis je Tag bei 4 Mio. € Umsatz, sonst nach Größe des Vereins (`moneyScale`, A-90), Dauer MIN–MAX Tage, höchstens PER_SEASON je Saison, nur in einer Pause
    * von mindestens FREE_DAYS spielfreien Tagen in Folge. Stärke = Stärke des Sommerlagers nach Dauer × Tage / 7. (P-25 F25, F34)
    */
   SHORT_CAMP: { COST_PER_DAY: 10000, MIN_DAYS: 2, MAX_DAYS: 4, PER_SEASON: 2, FREE_DAYS: 4 },

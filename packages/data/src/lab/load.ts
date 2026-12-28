@@ -109,7 +109,7 @@ export function loadCollector(levels: number[]) {
         if (!c.matchplan || !lv || !S[lv]) continue;
         const m = S[lv].money, level = c.diagnostics ?? 0;
         const diag = diagnosticsCost(level);
-        const camps = (c.shortCamps ?? []).filter((x) => x.season === w.season && x.done).reduce((t, x) => t + shortCampCost(x.days), 0);
+        const camps = (c.shortCamps ?? []).filter((x) => x.season === w.season && x.done).reduce((t, x) => t + shortCampCost(x.days, c), 0);
         const clinic = c.loadMoney?.season === w.season ? c.loadMoney.clinic : 0;
         m.clubs++; m.diag += diag; m.camps += camps; m.clinic += clinic; m.max = Math.max(m.max, diag + camps + clinic); m.levels[level] = (m.levels[level] ?? 0) + 1;
       }

@@ -1,6 +1,6 @@
 /** Tests: Fitness und Belastung (P-25, Konzept docs/p25-fitness-belastung.md) – Kondition, Frische und die Fitness als Rechengröße */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, addDays, aiClinic, aiLoadWeek, coachPlan, individualFor, loadBudgetFor, teamFundLeft, applyEffects, eventCtx, diagnosticsCost, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength, freshnessOutlook, conditionRisk, daysBetween, isAvailable, matchReady, medicalRound, noteRotation, loadWeekNews, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
+import { CONFIG, moneyScale, addDays, aiClinic, aiLoadWeek, coachPlan, individualFor, loadBudgetFor, teamFundLeft, applyEffects, eventCtx, diagnosticsCost, shortCampBlocked, shortCampCost, shortCampDay, shortCampStrength, freshnessOutlook, conditionRisk, daysBetween, isAvailable, matchReady, medicalRound, noteRotation, loadWeekNews, rehabCapacity, rehabExtension, rehabStopDate, rehabUsed, coachLoadPlan, conditionFlags, conditioningBase, conditioningPace, conditioningTarget, effectiveRating, fitnessLabel, fitnessOf, mondayOf, phaseIntensities, plannedPhase, rotatePlan, rotationOf, squadOf, recoverFitness, refFitness, runCommand, startCondition, stateFactor, stateOf, stepConditioning, weekEffect, weekPhase, withFitness } from '@ehm/core';
 import type { Club, LoadLevel, Player, TrainingIntensity, TrainingUnit, World } from '@ehm/schema';
 import { LAB } from '@ehm/data';
 import { startWorld } from '../fixtures.ts';
@@ -446,12 +446,13 @@ describe('Geld und Ereignisse (P-25 Schritt 5)', () => {
   const clubOf0 = (w: World) => w.clubs.find((c) => c.id === club0.id)!;
   const S = L.SHORT_CAMP;
 
-  it('Kurz-Trainingslager: nur in einer Pause, 2–4 Tage, höchstens zwei je Saison, fester Preis', () => {
+  it('Kurz-Trainingslager: nur in einer Pause, 2–4 Tage, höchstens zwei je Saison, Preis nach Vereinsgröße', () => {
     expect(shortCampBlocked(w0, club0.id, start, 3)).toBeNull();
     expect(shortCampBlocked(w0, club0.id, start, 5)).toBeTruthy();
     expect(shortCampBlocked(w0, club0.id, addDays(gapFrom, -1), 2)).toBeTruthy(); // Spiel im Zeitraum
     expect(shortCampBlocked(base0, club0.id, addDays(mineDates[20], 1), 2)).toBeTruthy(); // keine Pause
-    expect(shortCampCost(3)).toBe(3 * S.COST_PER_DAY);
+    // Preis nach der Größe des Vereins (A-90): wie beim Sommerlager
+    expect(shortCampCost(3, club0)).toBeCloseTo(3 * S.COST_PER_DAY * moneyScale(club0), -3);
     const one = runCommand(w0, club0.id, 'bookShortCamp', 'regen', start, 2);
     expect(one.error).toBeUndefined();
     const two = runCommand(one.world, club0.id, 'bookShortCamp', 'team', addDays(start, 3), 2);
@@ -466,7 +467,7 @@ describe('Geld und Ereignisse (P-25 Schritt 5)', () => {
     const avg = (w: World, k: 'freshness' | 'morale') => mine(w).reduce((s, p) => s + p.condition[k], 0) / mine(w).length;
     const regen = shortCampDay(runCommand(worn, club0.id, 'bookShortCamp', 'regen', start, 4).world, start);
     expect(avg(regen, 'freshness') - 80).toBeCloseTo(CONFIG.SHORT_CAMP_VALUES.regen.fitness * shortCampStrength(4), 1);
-    expect(clubOf0(worn).finances.balance - clubOf0(regen).finances.balance).toBe(4 * S.COST_PER_DAY);
+    expect(clubOf0(worn).finances.balance - clubOf0(regen).finances.balance).toBe(shortCampCost(4, club0));
     expect(clubOf0(regen).shortCamps![0].done).toBe(true);
     expect(shortCampDay(regen, start)).toBe(regen); // wirkt nur einmal
     const team = shortCampDay(runCommand(worn, club0.id, 'bookShortCamp', 'team', start, 4).world, start);
@@ -523,7 +524,7 @@ describe('KI (P-25 Schritt 6)', () => {
 
   it('Etat: Diagnostik und Kurz-Trainingslager nach Saisonziel, nur mit Polster und ohne Eskalation', () => {
     const club = (goal: Club['seasonGoal'], planEnd: number, stage = 0) => ({ ...ai, seasonGoal: goal, lead: lead(planEnd, stage) });
-    const camp = L.SHORT_CAMP.COST_PER_DAY * L.AI_CAMP_DAYS;
+    const camp = shortCampCost(L.AI_CAMP_DAYS, ai);
     // Vorgabe: KI ohne Diagnostik, nur Kurz-Trainingslager
     expect(loadBudgetFor(club('title', 1_000_000))).toEqual({ diagnostics: 0, camps: 2, cost: 2 * camp });
     expect(loadBudgetFor(club('quarterfinal', 1_000_000))).toEqual({ diagnostics: 0, camps: 1, cost: camp });

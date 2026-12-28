@@ -182,3 +182,18 @@ Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in je
 | `EVT.PLAN_SHARE` | `finance/forecast.ts` (erwartete übrige Kosten) | Rahmen der Vereinsführung um 0,2 % vom Umsatz kleiner, erwarteter Kontostand etwas niedriger | `kePlanEnd`, Gehälter vom Umsatz |
 | | `finance/budget.ts` (Verwaltung im Etat) | Zeile im Finanzplan des Managers höher | keine eigene, nur Anzeige |
 | | `lab/economyValues.ts` | Nenner der Messgröße | `keUnplanned` |
+
+## 9 Nachtrag vor Lauf 1 (Matthias 28.12.2026): Sparstufe im August, Kurz-Trainingslager, Punktprämien
+
+**Anlass O-131:** 14 von 40 Absteigern in Liga 3 waren im ersten Jahr in Stufe 2 oder höher (S5-L8). Bei 6 davon war es nur der August, mit der Stufe aus dem Abstiegsjahr; alle 6 standen dort schon in Stufe 2. Ohne sie 8 von 40 = 20 % (Ziel seit A-140 höchstens 25 %). In allen Ligen: 44 von 68 Vereinssaisons mit genau einem Monat Stufe 2+ hatten sie schon im Vorjahr. Die übrigen Absteiger bringen ein leeres Konto mit: Abstiegsjahr im Median −2,5 % vom Umsatz statt geplant +0,2 %, vor allem weil Sponsorenboni ausbleiben.
+
+| Regel oder Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Stufe am 1. August aus dem neuen Plan | `club/leadEscalation.ts` (`reviewStages`), Aufruf `data/transition.ts` | Käufe, Anträge, Investitionen, Nachwuchs, Teamkasse und Lager richten sich schon im August nach der neuen Lage | `ksDownStage`, `ksStage2`, Stufe 1+ |
+| | `leadMonth` am 1. August | keine Bewertung mehr mit dem abgelaufenen Plan; Vertrauensabzug für Stufe 2 höchstens einmal | Vertrauen: nur Beobachtung |
+| | `shedToFrame` (Notlage) | Auflösungen am Saisonbeginn nach der neuen Stufe | Insolvenzen, Auflösungen |
+| | `finalGoals` (S8) | Ziel Ende August mit der Stufe des neuen Plans | Ziel erreicht |
+| `shortCampCost` nach Vereinsgröße | `training/camp.ts`, `club/loadAi.ts`, `flow/economy.ts`, `lab/load.ts`, `LoadCard.tsx` | kleine Vereine zahlen weniger und buchen eher ein Lager, große zahlen mehr | „Bezahlte Anträge und Kurz-Trainingslager“, P-25 Geld, Fitness Liga 3 |
+| `regularGames` | `finance/moneyPlan.ts` | Auf- und Absteiger des Managers planen im Mai Punktprämien; die KI vereinbart keine | keine (nur Test) |
+
+**Nicht geprüft:** Der Kaderplan vom 1. August entsteht noch mit der alten Stufe; erst der Plan Mitte August kennt die neue. Vereine, deren neuer Plan nicht trägt, stehen einen Monat früher in Stufe 1; in Liga 3 liegt der Anteil schon bei 37 % (Ziel höchstens 40).

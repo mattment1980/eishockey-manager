@@ -1,8 +1,8 @@
 /** Planung der Vereinsführung (T-14 Schicht 6): erwarteter Kontostand, Medizin im Etat, Startkapital neuer Vereine */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, beginSeasonFinances, bookRevenue, clubOf, expectedMedical, newcomerLead, moneyPlan, plannedEnd, revenueOf, seasonReserve, seasonReview, stageOf } from '@ehm/core';
-import { startWorld } from '../fixtures.ts';
+import { CONFIG, beginSeasonFinances, bookRevenue, clubOf, expectedMedical, newcomerLead, moneyPlan, plannedEnd, revenueOf, reviewStages, seasonReserve, seasonReview, stageOf } from '@ehm/core';
+import { startWorld, summer } from '../fixtures.ts';
 
 const w: World = startWorld(2026);
 const ai = w.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead?.stage === 0 && c.plan)!;
@@ -14,11 +14,10 @@ const withReserve = (inSeason: number, requests: number, planEnd: number): Club 
 
 describe('Punktprämien der Auf- und Absteiger (O-104)', () => {
   it('ohne eigenen Spielplan zählen so viele Spiele wie bei einem Verein der neuen Liga', () => {
-    const moved = w.clubs.find((c) => c.matchplan && c.leagueId !== ai.leagueId && w.players.some((p) => p.contract?.clubId === c.id && p.contract.bonus.perPoint > 0))!;
-    const there = put({ ...moved, leagueId: ai.leagueId }), c = clubOf(there, moved.id)!;
-    const none: World = { ...there, players: there.players.map((p) => (p.contract?.clubId === c.id ? { ...p, contract: { ...p.contract, bonus: { ...p.contract.bonus, perPoint: 0 } } } : p)) };
+    const moved = w.clubs.find((c) => c.matchplan && c.leagueId !== ai.leagueId)!, there = put({ ...moved, leagueId: ai.leagueId }), c = clubOf(there, moved.id)!;
+    const at = (perPoint: number): World => ({ ...there, players: there.players.map((p) => (p.contract?.clubId === c.id ? { ...p, contract: { ...p.contract, bonus: { ...p.contract.bonus, perPoint } } } : p)) });
     const bonuses = (x: World) => moneyPlan(x, c, 'survival', { balance: 0, open: 0, next: false }).money.bonuses;
-    expect(bonuses(there)).toBeGreaterThan(bonuses(none));
+    expect(bonuses(at(100))).toBeGreaterThan(bonuses(at(0)));
   });
 });
 
@@ -72,5 +71,21 @@ describe('Startkapital neuer Vereine (B-59)', () => {
     const note = (x: World) => seasonReview(x, ai.id).report.lines.find((l) => l.label === 'Finanzen')!.note;
     const without = { ...c, finances: { ...c.finances, ledger: c.finances.ledger.map((m) => { const { startCapital: _, ...items } = m.items; return { ...m, items }; }) } };
     expect(note(next)).toBe(note(put(without, next)));
+  });
+});
+
+describe('Sparstufe beim Saisonwechsel (O-131)', () => {
+  it('gehört am 1. August zum neuen Finanzplan, nicht zu dem der alten Saison', () => {
+    const now = summer('0801'), clubs = now.clubs.filter((c) => c.matchplan && c.lead);
+    expect(now.date.slice(5)).toBe('08-01');
+    expect(clubs.length).toBeGreaterThan(5);
+    for (const c of clubs) { expect(c.lead!.season).toBe(now.season); expect(stageOf(now, c), c.id).toBe(c.lead!.stage); }
+  });
+
+  it('eine Krise der alten Saison endet, wenn der neue Plan trägt; mit dem alten Plan wird im August nicht mehr gerechnet', () => {
+    const rich: Club = { ...ai, finances: { ...ai.finances, balance: 5e6 }, lead: { ...ai.lead!, season: w.season, planEnd: 5e6, lower: 0, floor: 0, stage: 2 } };
+    expect(clubOf(reviewStages(put(rich)), ai.id)!.lead!.stage).toBe(0);
+    const old = put({ ...rich, lead: { ...rich.lead!, season: w.season - 1 } });
+    expect(clubOf(reviewStages({ ...old, date: `${w.season}-08-01` }), ai.id)!.lead!.stage).toBe(2);
   });
 });

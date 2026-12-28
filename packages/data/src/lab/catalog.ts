@@ -332,7 +332,7 @@ export const LAB_PARAMS: LabParam[] = [
   P('Fitness und Belastung (P-25)', 'LOAD.DIAGNOSTICS_COST.0', 'Leistungsdiagnostik: Preis Stufe 1 je Saison', 0, 300000, 5000, 'P-25 F17: Vorausschau 1 Woche'),
   P('Fitness und Belastung (P-25)', 'LOAD.DIAGNOSTICS_COST.1', 'Leistungsdiagnostik: Preis Stufe 2 je Saison', 0, 300000, 5000, 'P-25 F17: Vorausschau 2 Wochen'),
   P('Fitness und Belastung (P-25)', 'LOAD.DIAGNOSTICS_COST.2', 'Leistungsdiagnostik: Preis Stufe 3 je Saison', 0, 300000, 5000, 'P-25 F17: Vorausschau 3 Wochen'),
-  P('Fitness und Belastung (P-25)', 'LOAD.SHORT_CAMP.COST_PER_DAY', 'Kurz-Trainingslager: Preis je Tag', 0, 30000, 1000, 'P-25 F34: fest, nicht nach Vereinsgröße'),
+  P('Fitness und Belastung (P-25)', 'LOAD.SHORT_CAMP.COST_PER_DAY', 'Kurz-Trainingslager: Preis je Tag', 0, 30000, 1000, 'bei 4 Mio. € Umsatz, sonst nach Vereinsgröße (A-90)'),
   P('Fitness und Belastung (P-25)', 'LOAD.SHORT_CAMP.PER_SEASON', 'Kurz-Trainingslager: höchstens je Saison', 0, 4, 1, 'P-25 F25'),
   P('Fitness und Belastung (P-25)', 'LOAD.SHORT_CAMP.FREE_DAYS', 'Kurz-Trainingslager: Pause mindestens (spielfreie Tage)', 3, 10, 1, 'P-25 F25'),
   P('Fitness und Belastung (P-25)', 'LOAD.EVENT_FRESH', 'Ereignisse: Faktor auf Fitness-Beträge (Frische)', 1, 1.6, 0.05, 'P-25 F14'),

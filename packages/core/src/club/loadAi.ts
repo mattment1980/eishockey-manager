@@ -19,7 +19,7 @@ export function loadBudgetFor(club: Club): { diagnostics: number; camps: number;
   const goal = club.seasonGoal ?? 'survival';
   let left = room(club), diagnostics = 0, camps = 0;
   for (let level = LOAD.AI_DIAGNOSTICS[goal] ?? 0; level >= 1; level--) if (diagnosticsCost(level) <= left) { diagnostics = level; left -= diagnosticsCost(level); break; }
-  const camp = shortCampCost(LOAD.AI_CAMP_DAYS);
+  const camp = shortCampCost(LOAD.AI_CAMP_DAYS, club);
   while (camps < (LOAD.AI_CAMPS[goal] ?? 0) && camp <= left) { camps++; left -= camp; }
   return { diagnostics, camps, cost: room(club) - left };
 }

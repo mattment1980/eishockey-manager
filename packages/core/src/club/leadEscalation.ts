@@ -145,16 +145,18 @@ function aiMothballCrisis(world: World, club: Club): World {
   return w;
 }
 
+/** Der Finanzplan gehört zur abgelaufenen Saison: am 1. August, bevor der Saisonwechsel den neuen legt */
+const planOver = (world: World, club: Club): boolean => world.date >= `${club.lead!.season + 1}-08-01`;
+
 /**
- * Monatlich (vor den Sparmaßnahmen der KI): Stufe je Verein neu bestimmen; Eintritt in Stufe 2 kostet Vertrauen (E31 Punkt 5, Baustein 4);
- * KI-Maßnahmen je Stufe; Glaubwürdigkeit erholt sich langsam.
+ * Stufe je Verein neu bestimmen, monatlich und am 1. August mit dem neuen Finanzplan (O-131): Eintritt in Stufe 2 kostet Vertrauen (E31 Punkt 5,
+ * Baustein 4), dazu die KI-Maßnahmen je Stufe
  */
-export function leadMonth(world: World): World {
-  
-  let w = trustResetMonth(world);
+export function reviewStages(world: World): World {
+  let w = world;
   const news: News[] = [];
   for (const c0 of world.clubs) {
-    if (!c0.matchplan || !c0.lead) continue;
+    if (!c0.matchplan || !c0.lead || planOver(w, c0)) continue;
     const club = clubOf(w, c0.id)!;
     const stage = stageOf(w, club);
     const prev = club.lead!.stage;
@@ -176,10 +178,15 @@ export function leadMonth(world: World): World {
       if (stage >= 3) w = aiEmergency(w, club.id);
     }
   }
+  return addNews(w, news);
+}
+
+/** Monatlich, vor den Sparmaßnahmen der KI: Vorstandswechsel, Stufen, Glaubwürdigkeit */
+export function leadMonth(world: World): World {
+  const w = reviewStages(trustResetMonth(world));
   // Glaubwürdigkeit erholt sich über die Jahre (E10)
   const cred = Object.fromEntries(Object.entries(w.market.credibility).map(([k, v]) => [k, v < UTILITY.CREDIBILITY_START ? Math.min(UTILITY.CREDIBILITY_START, v + LEAD.CRED_RECOVER) : v]));
-  w = { ...w, market: { ...w.market, credibility: cred } };
-  return addNews(w, news);
+  return { ...w, market: { ...w.market, credibility: cred } };
 }
 
 const STAGE_TEXT: Record<number, string> = {
