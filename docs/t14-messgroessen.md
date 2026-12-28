@@ -14,8 +14,8 @@ Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in
 |---|---|---|
 | 1 Spiel | Tore und Ergebnisse · Schüsse und Torhüter · Strafen und Überzahl · Scorer · Stärke und Siegchance · Taktik · Aufstellung und Spielzeiten (ergänzt von Matthias) | **entschieden** (15 Größen, dazu 2 für Taktik im Labor) |
 | 2 Zustand | Ruhe im Verein · Moral und Form · Kabine · Fitness · Verletzungen | **entschieden** (13 Größen) |
-| 3 Saison | Ausgeglichenheit · Playoffs und Meister · Auf-/Abstieg mit Auflagen · Saisonziel und Vorstand · Startwelt | Vorschlag liegt Matthias vor |
-| 4 Kader und Markt | Kaderplanung · Preise · Gebote und Abschlüsse · Trainer und Personal · Nachwuchs und U23 | offen |
+| 3 Saison | Ausgeglichenheit · Playoffs und Meister · Auf-/Abstieg mit Auflagen · Saisonziel und Vorstand · Startwelt | **entschieden** (11 Größen) |
+| 4 Kader und Markt | Kaderplanung · Preise · Gebote und Abschlüsse · Trainer und Personal · Nachwuchs und U23 | Vorschlag liegt Matthias vor |
 | 5 Geld | Ergebnis und Konto · Sparstufen und Insolvenz · Schere arm/reich · Zuschauer · Sponsoren und Mäzen · Bauen | offen |
 | 6 Langzeit | Stärke-Drift · Spielerbestand · Dynastien | offen |
 
@@ -47,11 +47,11 @@ Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in
 | Fitness | Fitness am Spieltag · Aufgestellte mit Frische im roten Bereich | Frische, Zuspitzen, Kondition im März, Geld für Diagnostik/Kurzlager/Klinik, Vielspieler und deren Frische |
 | Verletzungen | Verletzungen je Team und Saison · Spieltage mit vier und mehr Verletzten | Verletzte gleichzeitig |
 
-**Zur Euphorie:** Matthias schrieb „60 Tage“; gelesen als 60 Spielwochen, weil die Kennzahl in Spielwochen zählt. S5-L6 bis L8 (L1/L2/L3): 10,5/7,0/8,0 · 17,0/7,3/7,4 · 10,1/9,6/10,7 %. Je Liga und Lauf nur etwa 160 bis 330 Phasen: In A-140 prüfen, ob alle Ligen zusammen gezählt werden.
+**Zur Euphorie:** 60 Spielwochen von Matthias bestätigt. S5-L6 bis L8 (L1/L2/L3): 10,5/7,0/8,0 · 17,0/7,3/7,4 · 10,1/9,6/10,7 %. Je Liga und Lauf nur etwa 160 bis 330 Phasen: In A-140 prüfen, ob alle Ligen zusammen gezählt werden.
 
 **Gegenprobe zum ersten Vorschlag mit Euphorie ab 40 Wochen** (7 Läufe S4-L2, S5-L2, S5-L3, S5-L5 bis L8; heutige Zielzeilen aus `schicht3.md`): Die Zeilen, die Info würden, waren 24-mal rot (Euphorie ab 60 Wochen 18, Zuspitzen 6); jedes Mal war eine behaltene Größe derselben Mechanik in derselben Liga gelb oder rot.
 
-## Block 3 – Saison (Vorschlag Claude 28.12.2026, noch nicht entschieden)
+## Block 3 – Saison (Matthias 28.12.2026)
 
 | Mechanik | Überwachen (Ampel) | Info |
 |---|---|---|
@@ -62,3 +62,17 @@ Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in
 | Startwelt (nur bewerten, wenn sich die Startwelt ändert) | schwächster Verein, schlechteste Welt · Gehaltsrahmen reichster zu ärmstem Verein | schwächster Verein (Ø), derselbe Verein wird Letzter |
 
 **Gegenprobe** (8 Läufe S4-L2 bis S5-L8): Die Zeilen, die Info würden, waren 4-mal rot. Pre-Playoffs (1) durch die Playoff-Serien abgedeckt. **Nicht abgedeckt:** „derselbe Verein wird Letzter“ in Liga 3 (3-mal, 75 % = 3 von 4 Welten; Schritte von 25 Punkten, mit 4 Welten nicht auflösbar). Das Schlusslicht in Liga 1 war 5-mal rot, ohne dass eine andere Größe der Mechanik rot war (2-mal waren alle grün); deshalb bleibt es.
+
+## Block 4 – Kader und Markt (Vorschlag Claude 28.12.2026, noch nicht entschieden)
+
+| Mechanik | Überwachen (Ampel) | Info |
+|---|---|---|
+| Kaderplanung | Vereine über 105 % des Spielerbudgets am 1. September · belegte Plätze am 1. September · Saisons mit abgehängtem Verein | Budgetnutzung (3 Zeilen), 105 % des Gehaltsrahmens, Ziel gesenkt, Kaderstärke gegen Plan, Kadergröße, Gerüst, Tabellenplatz gegen Budgetrang, Austausche, Auf-/Absteiger-Kader, Geld ohne Verwendung, zugeteilte Spieler |
+| Preise | Preis Stärke 9 gegen Spielerbudget · Preisabstand der Spielergruppen (Stärke 11) · Punkte für 15 % mehr Spielerbudget | übrige Preiszeilen je Stärke und Position, Abschluss ÷ Basispreis, Abschlüsse unter 80 %, Torhüter je € |
+| Gebote und Abschlüsse | Zusagen über dem doppelten Marktpreis · Neuzugänge ab Stärke 12 mit mindestens zwei Bietern · Spieler ab Stärke 9, die nach einer Saison ohne Verein zurückkommen | Neuzugänge je Verein, Zusagen 25 % über Marktpreis, Verträge über 20 % des Budgets, verfallene Gebote, Stichtage ohne Zusage, Abschlüsse je Gebot |
+| Trainer und Personal | Trainerwechsel je Liga und Saison (bisher ohne Ziel) · höchstes Trainergehalt (neu als Zielzeile, heute nur in den Extremwerten) | Gründe der Wechsel, Abfindungen |
+| Nachwuchs und U23 | Eigengewächse unter den 18 Feldspielern (bisher Info) · Pflichtplätze leer oder mit Platzhalter (bisher Info) · Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren | übrige Zeilen „K-18 Jugend“ |
+
+In andere Blöcke: Sponsoren, Mäzen, Sparstufen, Anträge, Kontountergrenze → 5; Dynastien, Meister, Spielerbestand, Wechsel in tiefere Ligen → 6. Zeilen „0 Verstöße“ → Regelprüfungen.
+
+**Gegenprobe** (7 Läufe S5-L1 bis L3, S5-L5 bis L8; S4-L2 kennt die Zeilen noch nicht): Die Zeilen, die Info würden, waren 13-mal rot, davon 3-mal nicht abgedeckt: Gerüst Liga 1 in S5-L2 (78 %, nach dem heutigen Ziel ab 70 grün), Tabellenplatz gegen Budgetrang Liga 1 in S5-L3, Torhüter je € in S5-L1 (nur 1 Welt × 5 Saisons).
