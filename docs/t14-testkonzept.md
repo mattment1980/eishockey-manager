@@ -1048,7 +1048,8 @@ Danach **P23.ON abbauen (A-56)** als reiner Umbau, Fingerabdruck gleich. `check:
 - O-31 (T-09), O-66;
 - Wirkung von O-62 über Jahre (Luft bis zum Potenzial vorher nach `config/`);
 - T-07 (Teile Jugend, Stadion);
-- O-63 (Legenden).
+- O-63 (Legenden);
+- aus dem Aufräumen des Backlogs (Matthias 28.12.2026): O-85 (Ligen rücken zusammen), I-44 (KI baut die Akademie nach Ertrag; erst prüfen, ob sich die Akademie lohnt), I-73 (im Ausland geparkte, vereinslose Spieler entwickeln sich normal).
 
 ---
 
