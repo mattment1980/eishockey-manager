@@ -19,7 +19,7 @@ Zeichen: ▶ in Bearbeitung · ✓ Phase erledigt · ⏸ blockiert durch · Prio
 ### Next
 
 - **P-15** Spielerlebnis und Entertainment: Konzept K-17, Live-Spiel überarbeiten (I-75), Sound-Paket 2 · L · A — R-1 Schritt 3, zusammen mit P-31 (Matthias 28.12.2026): Triage und Konzept-Runde · bisher: Triage und Konzept-Runde mit Matthias vor dem Start (Hierarchie 09.12.2026) *(Claude)*
-  - **I-75** Live-Spiel überarbeiten: gefällt Matthias noch nicht (Darstellung und Erlebnis im Live-Spiel); was genau stört, zu Beginn von P-15 sammeln · ? · A — Zu Beginn von P-15 mit Matthias sammeln, was am Live-Spiel nicht gefällt *(Matthias)*
+  - **I-75** Live-Spiel überarbeiten: gefällt Matthias noch nicht (Darstellung und Erlebnis im Live-Spiel); was genau stört, zu Beginn von P-15 sammeln · ? · A — Vorgezogen und experimentell (Matthias 28.12.2026): Live-Spiel-Chat, Startprompt docs/live-spiel-startprompt.md, Zweig i75-live; Ziel Zielbild und Prototyp zur Übergabe an P-15 · bisher: Zu Beginn von P-15 mit Matthias sammeln, was am Live-Spiel nicht gefällt *(Matthias)*
   - **K-17** Spielerlebnis und Entertainment-Faktor: Gerüchte (#RinkMouse), Stimmung im Live-Ticker, Magazin, Momentum-Sound, Verletzungen und große Strafen im Spiel · L · B — Konzept-Runde mit Matthias (Wunsch 09.12.2026) *(Claude)*
     - **I-08** Zuschauer und Stimmung im Live-Ticker (dabei LiveMatch zerlegen) · M · B — bei Paketplanung nach T-08 einordnen *(Matthias)*
     - **I-30** Große Strafen im Spiel: 5-Minuten-Strafen, Spieldauer-Disziplinarstrafen (5 + Spieldauer), Sperren für Folgespiele; zusammen mit Verletzungen im Spiel · B — bei Gelegenheit mit Verletzungen im Spiel als Konzept angehen (nach K-08) *(Matthias)*
