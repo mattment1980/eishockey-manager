@@ -12,8 +12,8 @@ Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in
 
 | Block | Mechaniken | Stand |
 |---|---|---|
-| 1 Spiel | Tore und Ergebnisse · Schüsse und Torhüter · Strafen und Überzahl · Scorer · Stärke und Siegchance · Taktik · Aufstellung und Spielzeiten (ergänzt von Matthias) | entschieden bis auf die Größen für Aufstellung und Spielzeiten |
-| 2 Zustand | Ruhe im Verein · Moral und Form · Kabine · Fitness · Verletzungen | offen |
+| 1 Spiel | Tore und Ergebnisse · Schüsse und Torhüter · Strafen und Überzahl · Scorer · Stärke und Siegchance · Taktik · Aufstellung und Spielzeiten (ergänzt von Matthias) | **entschieden** (15 Größen, dazu 2 für Taktik im Labor) |
+| 2 Zustand | Ruhe im Verein · Moral und Form · Kabine · Fitness · Verletzungen | Vorschlag liegt Matthias vor |
 | 3 Saison | Ausgeglichenheit · Playoffs und Meister · Auf-/Abstieg mit Auflagen · Saisonziel und Vorstand · Startwelt | offen |
 | 4 Kader und Markt | Kaderplanung · Preise · Gebote und Abschlüsse · Trainer und Personal · Nachwuchs und U23 | offen |
 | 5 Geld | Ergebnis und Konto · Sparstufen und Insolvenz · Schere arm/reich · Zuschauer · Sponsoren und Mäzen · Bauen | offen |
@@ -29,8 +29,22 @@ Stand 28.12.2026, in Arbeit (Block für Block mit Matthias). Zielwerte folgen in
 | Scorer | Ø Punkte der Top 10 · Anteil der Tore von Verteidigern | Topscorer, 50+/40+ Punkte, Torjäger, 20+ Tore, bester Verteidiger, Vorlagen je Tor |
 | Stärke und Siegchance | Siegchance bei +1 · bei +3 Stärkepunkten · Heimsiege | – |
 | Taktik (nur Spiel-Labor, nach Engine-Änderungen) | größter Vorteil einer Taktik gegen eine andere · Taktiken ohne Konter (E2.17) | – |
-| Aufstellung und Spielzeiten – **Größen offen, Vorschlag Claude** | Eiszeit Stürmer Ø Top 3 · Eiszeit Verteidiger Ø Top 3 · Spiele mit Platzhaltern wegen Personalmangels (bisher ohne Ziel, `schicht3.md` A34) | Eiszeit-Mediane (ohne Ziel, E2.39), Tore je Reihe |
+| Aufstellung und Spielzeiten | Eiszeit Stürmer Ø Top 3 · Eiszeit Verteidiger Ø Top 3 · Spiele mit Platzhaltern wegen Personalmangels (bisher ohne Ziel, `schicht3.md` A34) | Eiszeit-Mediane (ohne Ziel, E2.39), Tore je Reihe |
 
 **Gegenprobe** (8 Läufe S4-L2, S5-L1 bis L3, S5-L5 bis L8, noch ohne „10+ Tore“ und Eiszeit): Die Zeilen, die Info werden, waren 48-mal rot; jedes Mal war in derselben Liga mindestens eine behaltene Größe derselben Mechanik gelb oder rot. Doppelte Messung, Zusammenhang über die Läufe und Ligen: Schussquote/Fangquote −1,0, kleine Strafen/Überzahl-Gelegenheiten 1,0, Top 10/50+ Punkte 0,98, Tore/10+ Tore 0,99.
 
 **Für A-140 vormerken:** Bei 4 Welten schwanken die Überzahl-Gelegenheiten stärker als das halbe Band (Liga 1 ± 0,39 bei Band 2,8–3,5): Band oder Umfang anpassen. Der Ersatztorhüter der KI spielt fest jedes vierte Hauptrundenspiel (`LOAD.BACKUP_EVERY`), braucht also keine eigene Größe.
+
+**Lücke:** Ob die KI ihre Besten aufstellt, misst keine Kennzahl. Als Test prüfen statt mit einer Ampel (zu A-141/A-97).
+
+## Block 2 – Zustand (Vorschlag Claude 28.12.2026, noch nicht entschieden)
+
+| Mechanik | Überwachen (Ampel) | Info |
+|---|---|---|
+| Ruhe im Verein | Kippende Vereine je Liga und Saison · nach einer Krise keine neue oder höchstens halb so schwere (alle Ligen) · Euphorie-Phasen ab 40 Spielwochen | Krisenrisiko gut gebauter Vereine, Krisen ab 40/60 Wochen, Zahl der Euphorie-Phasen, Euphorie ab 60 Wochen |
+| Moral und Form | Vereine mit Moral-Hochphase (≥ 75 über 8 Spiele) · Team-Spieltage mit Top-Zustand (≥ +0,6) | Moral und Form zum Saisonstart, Drift von beiden |
+| Kabine | Feindschaften je Verein · Vereins-Saisons mit zwei Lagern | beste Freunde, extreme Stimmung, Median der Stimmung, Anlässe, Fanlieblinge, Unruhestifter |
+| Fitness | Fitness am Spieltag · Aufgestellte mit Frische im roten Bereich | Frische, Zuspitzen, Kondition im März, Geld für Diagnostik/Kurzlager/Klinik, Vielspieler und deren Frische |
+| Verletzungen | Verletzungen je Team und Saison · Spieltage mit vier und mehr Verletzten | Verletzte gleichzeitig |
+
+**Gegenprobe** (7 Läufe S4-L2, S5-L2, S5-L3, S5-L5 bis L8; heutige Zielzeilen aus `schicht3.md`): Die Zeilen, die Info würden, waren 24-mal rot (Euphorie ab 60 Wochen 18, Zuspitzen 6); jedes Mal war eine behaltene Größe derselben Mechanik in derselben Liga gelb oder rot.
