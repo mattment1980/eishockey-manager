@@ -29,7 +29,7 @@ export {
 export {
   type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
   CORE_STAFF_ROLES, aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, wantedStaff, EXTRA_ROLES, formatView,
-  characterStage, coupleToPsyche, hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, psycheView, type PsycheSeen, playerTraitIds, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
+  characterStage, coachRefuses, coachSkill, leagueCoachSkill, coupleToPsyche, hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, psycheView, type PsycheSeen, playerTraitIds, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
   severance, sponsorWork, staffDemand, staffLevel, staffQualityAt, staffQualityFor, FIT_ROLES, staffSalary, toggleScoutLeague, traitScore, updateScouting, newImport,
 } from './people/index.ts';
 export {
@@ -96,7 +96,8 @@ export {
   submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue, leaveMarket,
 } from './market/index.ts';
 export { emptySlots, leagueStrengths, lineTargets, marketSupply, slotCost, strengthForGoal } from './lead/index.ts';
-export { bonusCost, forSuccess, nextLeagueWorld, replaceLeavers, signedFor } from './club/index.ts';
+export { bonusCost, forSuccess, loanedPay, nextLeagueWorld, replaceLeavers, signedFor, settleRequests,
+} from './club/index.ts';
 export { openLeavers, starters } from './lead/index.ts';
 export { academySpend, academySteps, youthCeiling } from './club/index.ts';
 export { academyCostBuilt, saveOnAcademy } from './academy/index.ts';
@@ -131,7 +132,7 @@ export { placeOf } from './arena/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,
   defaultAssumptions, equipmentPerSeason, expectedFrameNext, expectedIncome, expectedOtherCosts, fixedMonth,
-  liquidityForecast, nextSeasonOutlook, startBalance, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, accountCover, coverGap, moneyPlan, roundChance, successRoom, actionShare, inSeasonCost, assumedPostRounds, expectedPostRounds, postPlan,
+  debtRate, liquidityForecast, nextSeasonOutlook, startBalance, payrollOf, frameUse, restructureTargetPlanned, seasonCalc, seasonEndDebt, setSeasonPlan, accountCover, coverGap, moneyPlan, roundChance, successRoom, actionShare, inSeasonCost, assumedPostRounds, expectedPostRounds, postPlan,
 } from './finance/index.ts';
 export {
   GOALS, applyBoardMeeting, applySeasonReviews, boardNewSeason, boardAfterGames, boardDefaults, boardPackages, checkDropOut, checkUltimatum,
@@ -162,7 +163,7 @@ export {
   type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure, aiVenueSummer, aiGroundsClub, aiGroundsSummer, aiVenueWishes, answerAgent, askWaiver, calcSpread, settledValue, checkContractPromises, directorReports, directorWeek, replaceYouth, endContract, endContractFee, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay, marketTrendWords, matchesSearch, restCost, moveSearch, offerTermination, openAgentCalls, openReports, openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease, removeSearch, reserveOf, restructureFailures, restructureStatus, scoutingRound, seasonPriceStep, stageOf, standardTerms, summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
   aiClinic, aiLoadWeek, loadBudgetFor, aiCampChoice, aiSummerCamps,
 } from './club/index.ts';
-export { aiCoachChanges, aiCoachSummer, aiReleaseTroublemakers, coachCandidates, coachCase, coachSkill, leagueCoachSkill, troubleCheck } from './club/index.ts';
+export { aiCoachChanges, aiCoachSummer, aiReleaseTroublemakers, coachCandidates, coachCase, troubleCheck } from './club/index.ts';
 export {
   type BusinessPatch, COMMANDS, COMMAND_NAMES, type CommandArgs, type CommandName, type MatchPlayer, NOT_YOURS,
   type StadiumPatch, advanceDay, advanceDays, advanceToNextEvent, beginSeason, beginSeasonFinances, closeMonth,

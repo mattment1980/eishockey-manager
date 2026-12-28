@@ -206,7 +206,8 @@ describe('„Weiter“ hält bei jeder neuen Entscheidung (B-56)', () => {
    */
   const scene = (w0: World, me: string, monday: string): { w: World; b: string } => {
     const forSeason = w0.season + 1, own = w0.players.filter((p) => p.contract?.clubId === me && !p.youth && !p.loan && p.position !== 'G').slice(0, 2);
-    const rivals = w0.clubs.filter((c) => c.matchplan && c.id !== me).slice(0, 2).map((c) => c.id), sunday = addDays(monday, -1);
+    // die reichsten Rivalen: Sie können ihr Gebot halten
+    const rivals = w0.clubs.filter((c) => c.matchplan && c.id !== me).sort((x, y) => (y.plan?.spare ?? 0) - (x.plan?.spare ?? 0) || y.finances.salaryBudget - x.finances.salaryBudget).slice(0, 2).map((c) => c.id), sunday = addDays(monday, -1);
     const offer = (playerId: string, clubId: string): Offer => ({ id: `${playerId}-${clubId}`, playerId, clubId, forSeason, date: sunday, status: 'open', raises: 0,
       terms: { salary: 200_000, years: 1, role: 'regular', perks: { housing: 0, car: 0, flights: 0, family: 0, extras: 0 }, bonus: { perPoint: 0, playoffs: 0 }, clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 }, promises: [] } as unknown as Offer['terms'] });
     const [a, b] = own.map((p) => p.id), due = addDays(monday, 3);

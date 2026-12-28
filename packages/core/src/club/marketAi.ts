@@ -23,6 +23,7 @@ import { seasonOutlook } from '../finance/index.ts';
 import { salaryMarketMonth } from '../market/index.ts';
 import { aiRescueMonth, reserveOf } from './rescue.ts';
 import { payrollFor } from './restructuring.ts';
+import { settleRequests } from './requests.ts';
 import { aiCostCuts } from './marketRelease.ts';
 import { aiSurplusSpend } from './businessSurplus.ts';
 import { mondayOf } from '../base/index.ts';
@@ -100,6 +101,7 @@ function aiRound(world: World): World {
     let forSeason = nextSeasonPhase ? season + 1 : season;
     // K-22: Der Kaderplan füllt den Kader; in der laufenden Saison bleiben danach nur Mindestbesetzung und Anträge
     const planned = k22Plan() && club.plan?.season === forSeason;
+    w = settleRequests(w, club.id);
     if (planned) {
       w = planRound(w, club.id, forSeason);
       if (forSeason > season) {

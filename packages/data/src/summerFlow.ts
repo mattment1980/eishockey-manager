@@ -14,7 +14,7 @@ import { youthIntake } from './youth.ts';
 import { gemDay } from './agents.ts';
 import { dropVoided } from '@ehm/core';
 import { aiCoopRound, coopSeasonChange, aiAssignLoans, endLoansAtSeasonEnd } from '@ehm/core';
-import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, startBalance, expectedIncome, restructureTargetPlanned, payrollFor, DEBT, revenueOf } from '@ehm/core';
+import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, startBalance, expectedIncome, restructureTargetPlanned, payrollFor, debtRate } from '@ehm/core';
 
 // ---------------------------------------------------------------- Sommerpause in Tagen (Z-2)
 //
@@ -309,7 +309,7 @@ function runMilestone(world: World): World {
       // Ein Minus zählt nach dem Ausgleich durch den Mäzen (K-22 L82)
       const goal = (c: World['clubs'][number]) => {
         const bal = startBalance(ws, c, expectedIncome(ws, c).backer);
-        return bal < 0 ? bal + Math.min(-bal * DEBT.CARRY_SHARE, revenueOf(c) * DEBT.CARRY_MAX) : 0;
+        return bal < 0 ? bal + debtRate(c, bal) : 0;
       };
       w = openRestructuring(w, oldSeason + 1, (c) => nextSeasonOutlook(ws, c, payrollFor(ws, c.id, oldSeason + 1)) < goal(c), (c) => restructureTargetPlanned(ws, c));
       if (human) {

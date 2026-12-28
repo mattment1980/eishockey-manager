@@ -505,7 +505,8 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     const own = w.players.find((p) => contractedTo(p, A) && !p.youth)!, lent = { ...w, players: w.players.map((p) => (p.id === own.id ? { ...p, loan: { clubId: ids[1], since: w.date } } : p)) } as World;
     logged(() => { PROBE.log.push({ kind: 'trust', club: A, option: 'title', chosen: true, value: -2 }); c.step(lent, day(lent, `${S}-09-01`)); });
     const r = c.take(S).clubs.find((x) => x.id === A)!, before = first.clubs.find((x) => x.id === A)!;
-    expect(r.sep!.slots).toBe(before.sep!.slots - (free >= 0 ? 0 : 1));
+    // Ein verliehener Spieler belegt keinen Platz (O-111)
+    expect(r.sep!.slots).toBe(before.sep!.slots - (free >= 0 ? 1 : 2));
     expect([r.squad!.n, r.squad!.loaned]).toEqual([before.squad!.n - 1, 1]);
     expect(r.trust).toBe(2);
     // A6: Budgets wachsen 10 % je Jahr, die Stärke hängt nur am Rang – die Steigung bleibt

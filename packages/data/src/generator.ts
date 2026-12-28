@@ -48,12 +48,12 @@ const r200 = (v: number) => clamp(Math.round(v), 1, 200);
 
 /**
  * Spielstile der KI-Trainer, damit sich die Gegner unterschiedlich anfühlen. Kein Stil gewinnt gegen das gemischte Feld klar, jeder verliert gegen
- * mindestens einen anderen; einer nimmt Tempo heraus, sonst fallen in allen Ligen zu viele Tore (A-102). Bei Änderungen im Labor Siegchancen und Tore
+ * mindestens einen anderen; einer nimmt Tempo heraus, sonst fallen in allen Ligen zu viele Tore (A-102); 2-1-2 presst aus demselben Grund mit normaler Intensität (A-137). Bei Änderungen im Labor Siegchancen und Tore
  * prüfen: `scripts/t12/kette.ts phase4-t14s --neutral` (O-114)
  */
 const TACTIC_STYLES: (() => Tactics)[] = [
   () => ({ ...DEFAULT_TACTICS, breakout: 'd2d', entry: 'controlled', offensiveZone: 'netFront' }),
-  () => ({ ...DEFAULT_TACTICS, forecheck: '2-1-2', forecheckIntensity: 'aggressive', tempo: 'high', entry: 'controlled', breakout: 'carry', offensiveZone: 'point' }),
+  () => ({ ...DEFAULT_TACTICS, forecheck: '2-1-2', tempo: 'high', entry: 'controlled', breakout: 'carry', offensiveZone: 'point' }),
   () => ({ ...DEFAULT_TACTICS, forecheck: '1-3-1', forecheckIntensity: 'passive', gap: 'loose', breakout: 'carry', defensiveZone: 'swarm' }),
   () => ({ ...DEFAULT_TACTICS, physicality: 'hard', entry: 'dump', offensiveZone: 'netFront', forecheckIntensity: 'aggressive' }),
   () => ({ ...DEFAULT_TACTICS, forecheck: 'leftWingLock', entry: 'dump', offensiveZone: 'slot', defensiveZone: 'swarm', tempo: 'slow' }),
@@ -625,14 +625,21 @@ export function ensureStaff(world: World, extras = true, before: Staff[] = []): 
   const free = (role: StaffRole) => world.staff.filter((x) => !x.contract && x.role === role).length;
   const poolMissing = roles.some((r) => free(r) < STAFF_POOL.PER_ROLE) || free('headCoach') < STAFF_POOL.HEAD_COACHES;
   if (!missingClubs.length && !poolMissing && !extraRoles.length && !fitRoles.length) return world;
-  const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
+  const gen = new WorldGenerator({ seed: world.seed + world.staff.length * 31 + world.season, season: world.season, idPrefix: `x${world.season}${world.staff.length.toString(36)}-`, takenNames: namesInUse(world) });
   const added: Staff[] = [];
+  // Zu teure Kernrollen besetzt der Verein zuerst vom Markt: der Beste, der ins Personalbudget passt und nicht klar schwächer ist (O-93)
+  const hired = new Map<string, Staff>();
   // Qualität nach Gehaltsrahmen (was sich der Verein leisten kann, P-06), Gehalt nach Können (staffMember)
   for (const c of missingClubs) {
     const q = staffQualityFor(c);
     for (const r of MEDICAL_ROLES) if (!has(c.id, r) && !refit.has(`${c.id}:${r}`)) added.push(gen.staffMember(r, c.id, q, world.season + 1));
   }
-  for (const x of fitRoles) added.push(gen.staffMember(x.role, x.c.id, x.q, world.season + 1));
+  for (const x of fitRoles) {
+    const from = staffSalary(x.role, x.q - STAFF_QUALITY.SPREAD), to = staffSalary(x.role, x.q);
+    const s = world.staff.filter((y) => !y.contract && y.role === x.role && !hired.has(y.id) && askingSalary(y) >= from && askingSalary(y) <= to).sort((a, b) => askingSalary(b) - askingSalary(a) || (a.id < b.id ? -1 : 1))[0];
+    if (s) hired.set(s.id, { ...s, contract: makeContract({ clubId: x.c.id, salary: askingSalary(s), untilSeason: world.season + 1, role: 'regular' }) });
+    else added.push(gen.staffMember(x.role, x.c.id, x.q, world.season + 1));
+  }
   for (const role of EXTRA_ROLES) for (const x of extraRoles) if (x.role === role) added.push(gen.staffMember(role, x.c.id, staffQualityFor(x.c), world.season + 1));
   for (const r of roles) {
     const n = STAFF_POOL.PER_ROLE - free(r);
@@ -644,7 +651,7 @@ export function ensureStaff(world: World, extras = true, before: Staff[] = []): 
   // Ein neuer Cheftrainer beginnt seine Amtszeit (wie bei `hireStaff`)
   const coached = new Set(fitRoles.filter((x) => x.role === 'headCoach').map((x) => x.c.id));
   const clubs = !coached.size ? world.clubs : world.clubs.map((c) => (coached.has(c.id) ? { ...c, events: { ...c.events, coaching: { ...c.events.coaching, since: world.date } } } : c));
-  return { ...world, clubs, staff: [...world.staff, ...added] };
+  return { ...world, clubs, staff: [...world.staff.map((s) => hired.get(s.id) ?? s), ...added] };
 }
 
 /**

@@ -11,7 +11,7 @@ import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
 import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY, SALARY_POWER_ROLE } from '../config/market.ts';
-import { hash01, k22Plan, levelOfClub, loanSalaryShare, policyOf } from '../base/index.ts';
+import { hash01, k22Plan, levelOfClub, levels, loanSalaryShare, policyOf } from '../base/index.ts';
 import { PSYCH_STAFF } from '../config/market.ts';
 import { SPONSOR_WORK } from '../config/sponsors.ts';
 import { AI_BUSINESS } from '../config/business.ts';
@@ -72,6 +72,24 @@ export function staffLevel(world: World, clubId: string, role: StaffRole): numbe
 }
 
 
+/** Können eines Trainers als Schnitt der Trainerwerte, Anzeige 1–20 */
+export function coachSkill(s: Staff): number {
+  const r = s.ratings;
+  return toDisplay((r.tactics + r.motivation + r.discipline + r.development) / 4);
+}
+
+/** Schnitt des Könnens der Cheftrainer auf der Ligastufe eines Vereins, ohne ihn selbst (E3.55); ohne Vergleich das Können `own` */
+export function leagueCoachSkill(w: World, clubId: string, own: number): number {
+  const lv = levelOfClub(w, clubId);
+  const level = new Set(w.clubs.filter((c) => c.id !== clubId && c.matchplan && levelOfClub(w, c.id) === lv).map((c) => c.id));
+  const xs = w.staff.filter((s) => s.role === 'headCoach' && s.contract && level.has(s.contract.clubId)).map(coachSkill);
+  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : own;
+}
+
+/** Sagt ein freier Cheftrainer dem Verein ab? Ja, wenn er klar besser ist als die Trainer der Liga – unter seiner Klasse arbeitet er nicht; über der obersten Liga gibt es keine stärkere (O-91) */
+export const coachRefuses = (world: World, clubId: string, s: Staff): boolean =>
+  s.role === 'headCoach' && levelOfClub(world, clubId) > levels(world)[0] && coachSkill(s) > leagueCoachSkill(world, clubId, coachSkill(s)) + COACH_CHANGE.REFUSE_ABOVE;
+
 /** Einstellen: Vertrag über `seasons` Saisons zur Gehaltsforderung */
 export function hireStaff(world: World, clubId: string, staffId: string, seasons = 2): { world: World; error?: string } {
   if (!isInt(seasons, 1, 3)) return refuseInput(world, INPUT_MSG.number);
@@ -79,6 +97,7 @@ export function hireStaff(world: World, clubId: string, staffId: string, seasons
   if (!s || s.contract) return { world, error: 'nicht mehr verfügbar' };
   const count = world.staff.filter((x) => contractedTo(x, clubId) && x.role === s.role).length;
   if (count >= ROLE_LIMIT[s.role]) return { world, error: `höchstens ${ROLE_LIMIT[s.role]} ${STAFF_ROLE_LABEL[s.role]} – erst jemanden entlassen` };
+  if (coachRefuses(world, clubId, s)) return { world, error: `${s.firstName} ${s.lastName} sagt ab – er will in einer stärkeren Liga arbeiten` };
   // P-12 b5b: Ruf als Trainerschleuder – Gehaltsfaktor nach Zahl der Entlassungen in den letzten COACH_CHANGE.YEARS Jahren
   const club = world.clubs.find((c) => c.id === clubId);
   const head = p12On() && s.role === 'headCoach' && club;

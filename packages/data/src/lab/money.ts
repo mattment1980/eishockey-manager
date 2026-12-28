@@ -4,7 +4,7 @@
  * Zerlegung (K52 c): Überschuss = geplanter Überschuss + Abweichung je Posten – geht je Verein genau auf (`split`, `off`).
  */
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, CORE_STAFF_ROLES, FIT_ROLES, hasPatron, actionShare, clubOf, estimate, expectedIncome, expectedPostRounds, frameUse, levelOfClub, playerIndex, postPlan, signedFor, sponsorAnnual, staffOfClub, teamStrength, toDisplay1 } from '@ehm/core';
+import { CONFIG, CORE_STAFF_ROLES, FIT_ROLES, hasPatron, actionShare, clubOf, estimate, expectedIncome, expectedPostRounds, frameUse, levelOfClub, playerIndex, postPlan, loanedPay, signedFor, sponsorAnnual, staffOfClub, teamStrength, toDisplay1 } from '@ehm/core';
 import type { Run, Season } from './analyse.ts';
 import type { Measures } from './verdict.ts';
 
@@ -101,7 +101,7 @@ export function planSplit(w: World, c: Club): MoneySplit | null {
   };
 }
 
-const use = (w: World, c: Club): Used | null => (c.plan && c.plan.players > 0 ? [signedFor(w, c.id, c.plan.season).reduce((t, x) => t + x.salary, 0), c.plan.players] : null);
+const use = (w: World, c: Club): Used | null => (c.plan && c.plan.players > 0 ? [signedFor(w, c.id, c.plan.season).reduce((t, x) => t + x.salary, loanedPay(w, c.id, c.plan.season)), c.plan.players] : null);
 
 /** Kernrollen, die der Verein vor dem Saisonwechsel besetzt hatte und danach nicht */
 const vacated = (before: World, w: World, id: string): number => { const now = new Set(staffOfClub(w, id).map((s) => s.role)); return FIT_ROLES.filter((r) => !now.has(r) && staffOfClub(before, id).some((s) => s.role === r)).length; };

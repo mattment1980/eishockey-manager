@@ -13,7 +13,7 @@ import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
 import { clubOf, k22Income, k22Market, k22Plan, hasPatron, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
 import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
-import { maxSquad, signedFor, squadPlanner } from './squadPlan.ts';
+import { loanedPay, maxSquad, signedFor, squadPlanner } from './squadPlan.ts';
 import { newStadiumSeason } from './stadiumPricing.ts';
 import { coverGap, moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
 import { FIT_ROLES, droppableStaff, wantedStaff } from '../people/index.ts';
@@ -102,6 +102,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   // Die Zielsuche misst am stärksten Spieler der Liga: Ob ein Ziel zum Verein passt, hängt nicht daran, wer gerade frei ist
   const squad = squadPlanner(world0, world, club, season, mates, false);
   const { balance, open, relief, before } = startCash(world, club, phase, next);
+  const built = next || club.plan?.season !== season ? 0 : (club.plan.invest?.items ?? []).reduce((t, x) => t + (x.cash ? x.cost : 0), 0);
   // Wunschziel aus Anspruch, Geld und Kader (L34), in einer Dynastie der Titel (L46)
   const wish = boardGoal(club, (ranks ?? goalRanks(world, league, GOAL_WEIGHTS.PLAN)).get(clubId) ?? 99);
   // Höchstbetrag des Mäzens für das Ziel: was der Ausgleich des Kontos übrig lässt (L82)
@@ -109,7 +110,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   let backer = 0;
   const draft = (goal: Goal, strength: number, save = false, drop = false, fitStaff = false): Draft => {
     const dropStaff = drop || broke;
-    const m = moneyPlan(world, club, goal, { balance, open, before, next, dropStaff, fitStaff, ...(k22Income() ? { backer } : {}) });
+    const m = moneyPlan(world, club, goal, { balance, open, before, built, next, dropStaff, fitStaff, ...(k22Income() ? { backer } : {}) });
     return { goal, strength, m, dropStaff, fitStaff, ...squad({ strength, save, severance: Math.max(0, balance - open - m.money.reserve) }) };
   };
   const at = (g: Goal, save = false, drop = false, buffer = 0) => draft(g, strengthForGoal(S, g) + buffer, save, drop, drop);
@@ -263,7 +264,7 @@ export function plansToGoal(world: World, before: World): World {
     if (c.controller.type !== 'ai' || !p || p.season !== world.season || !c.seasonGoal || c.seasonGoal === p.goal) return c;
     const up = ORDER.indexOf(c.seasonGoal) > ORDER.indexOf(p.goal);
     const cash = startCash(world, c, 3, false), at = (goal: Goal) => moneyPlan(world, c, goal, { ...cash, next: false, backer: p.money.backer });
-    const now = at(c.seasonGoal), signed = signedFor(world, c.id, p.season).reduce((t, x) => t + x.salary, 0);
+    const now = at(c.seasonGoal), signed = signedFor(world, c.id, p.season).reduce((t, x) => t + x.salary, loanedPay(world, c.id, p.season));
     const diff = at(p.goal).players - now.players, less = up ? Math.min(0, diff) : Math.max(0, Math.min(diff, p.players - signed));
     const { safe, expected, risky, bonuses } = now.money;
     const was = at(earlier.get(c.id) ?? c.seasonGoal).money, sum = (m: typeof was) => m.safe + m.expected + m.risky;

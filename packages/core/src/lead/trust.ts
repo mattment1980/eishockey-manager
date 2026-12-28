@@ -11,14 +11,14 @@ import { fanBaseline } from '../arena/index.ts';
 import { boardCharacter } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
 import { contractedTo } from '../base/index.ts';
-import { levelOfClub, p23On } from '../base/index.ts';
+import { levelOfClub, p23On, probe } from '../base/index.ts';
 import { prestigeReview } from './prestige.ts';
 
 type Goal = NonNullable<Club['seasonGoal']>;
 const GOAL_LEVEL: Record<Goal, number> = { title: 4, semifinal: 3, quarterfinal: 2, prePlayoffs: 1, survival: 0 };
 
 export const TASK_LABEL: Record<string, string> = {
-  playoffs: 'die Playoffs erreichen', survival: 'den Klassenerhalt sichern', goalUp: 'eine Stufe über dem Saisonziel landen',
+  playoffs: 'die Playoffs erreichen', survival: 'den Klassenerhalt sichern', goal: 'das Saisonziel erreichen', goalUp: 'eine Stufe über dem Saisonziel landen',
   homegrown: 'zwei Eigengewächse fest in die Mannschaft einbauen', stadium: 'den Ausbau der Halle finanzieren', fanbase: 'die Fanbasis steigern',
 };
 
@@ -35,10 +35,14 @@ export function initialClaims(world: World): Map<string, number> {
   return new Map(list.map((x, i) => [x.id, i + 1]));
 }
 
-/** Auftrag des Vorstands nach Charakter und Lage (E6, E34, E44) */
-export function chooseTask(world: World, club: Club): string | null {
+/**
+ * Auftrag des Vorstands nach Charakter und Lage (E6, E34, E44); `level` = erreichte Stufe der abgelaufenen Saison. Wer sparen muss (Eskalationsstufe
+ * ab 1) oder sein Ziel verfehlt hat, soll das nächste Saisonziel erreichen – für Ausbau, Fanbasis oder eine Stufe mehr fehlen Geld und Form (O-117)
+ */
+export function chooseTask(world: World, club: Club, level: number): string | null {
   const ch = boardCharacter(club);
   const goal = (club.seasonGoal ?? 'survival') as Goal;
+  if ((club.lead?.stage ?? 0) >= 1 || level < GOAL_LEVEL[goal]) return ch.patience > 6 && hash01(`auftrag:${club.id}:${world.season}`) < 0.5 ? 'homegrown' : 'goal';
   const fill = club.finances.attendance.length ? club.finances.attendance.reduce((t, x) => t + x, 0) / club.finances.attendance.length / Math.max(1, club.arena.capacity) : 0;
   const options: string[] = [];
   if (ch.patience <= 3) options.push(goal === 'survival' ? 'playoffs' : 'goalUp', 'goalUp');
@@ -65,6 +69,7 @@ export function taskMet(world: World, club: Club, level: number): boolean {
   switch (t.id) {
     case 'playoffs': return level >= 1;
     case 'survival': return level >= 0;
+    case 'goal': return level >= GOAL_LEVEL[goal];
     case 'goalUp': return level >= GOAL_LEVEL[goal] + 1;
     case 'homegrown': return world.players.filter((p) => contractedTo(p, club.id) && p.youthClub === club.id && dressed.has(p.id)).length >= LEAD.TASK_HOMEGROWN;
     case 'stadium': return club.arena.capacity > t.base || club.venue.builds.some((b) => /^(block|upper|newArena)/.test(b.key));
@@ -97,6 +102,7 @@ export function leadReview(world: World, club: Club, level: number, placeInLeagu
   if (L.task && L.task.season === world.season) {
     const met = taskMet(world, club, level);
     delta += met ? LEAD.TASK_WIN : -LEAD.TASK_LOSS;
+    probe({ kind: 'task', club: club.id, option: L.task.id, chosen: met });
     lines.push({ label: 'Auftrag', text: `Auftrag „${TASK_LABEL[L.task.id] ?? L.task.id}“ ${met ? 'erfüllt' : 'verfehlt'} (Vertrauen ${met ? '+' + LEAD.TASK_WIN : '−' + LEAD.TASK_LOSS})`, tone: met ? 'good' : 'bad' });
   }
   // P-23: Ansehen – Erwartung an das Vereinsgelände fortschreiben, Rückstand kostet Vertrauen (ruht wie die Planungsnote)
@@ -110,7 +116,7 @@ export function leadReview(world: World, club: Club, level: number, placeInLeagu
   const newClaim = claim + (actual - claim) * LEAD.CLAIM_ADAPT;
   // neuer Auftrag, wenn das Vertrauen unter der Schwelle liegt
   const after = confidenceAfter + delta;
-  const id = after < LEAD.TASK_BELOW ? chooseTask(world, club) : null;
+  const id = after < LEAD.TASK_BELOW ? chooseTask(world, club, level) : null;
   const task = id ? { id, season: world.season + 1, base: taskBase(club, id) } : null;
   if (task) lines.push({ label: 'Auftrag', text: `Neuer Auftrag für die nächste Saison: ${TASK_LABEL[task.id]}.`, tone: 'mixed' });
   return { delta, lines, lead: { ...L, claim: Math.round(newClaim * 10) / 10, gapYears, task, ...(pr ? { prestigeClaim: pr.claim, prestigeYears: pr.years, prestigeWarned: pr.warned } : {}) } };

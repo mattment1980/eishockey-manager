@@ -19,3 +19,4 @@ export * from './squads.ts';
 export * from './squadValues.ts';
 export * from './verdict.ts';
 export * from './detail.ts';
+export { extremes } from './extremes.ts';

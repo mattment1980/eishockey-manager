@@ -21,7 +21,7 @@ import { aiPerceived } from '../people/index.ts';
 import { payrollFor } from './restructuring.ts';
 import { type Alternative, type Supply, costElsewhere, maxBid } from './bid.ts';
 import { candidateValue } from './candidate.ts';
-import { bonusCost, signedFor } from './squadPlan.ts';
+import { bonusCost, loanedPay, signedFor } from './squadPlan.ts';
 import { fillers } from './replaceYouth.ts';
 import { settledValue } from './settled.ts';
 import { successRoom } from '../finance/index.ts';
@@ -58,7 +58,7 @@ function standing(w: World, club: Club, forSeason: number) {
   ];
   // Sagt der umworbene Ersatz ab, bleibt der alte Spieler: das höhere der beiden Gehälter ist gebunden
   const payOf = (p: Player) => (forSeason > w.season ? nextSeasonContract(w, p) ?? p.contract : p.contract)!.salary;
-  const spent = have.reduce((t, x) => t + x.salary, 0)
+  const spent = loanedPay(w, club.id, forSeason) + have.reduce((t, x) => t + x.salary, 0)
     + outs.reduce((t, s) => t + (s.in ? Math.max(0, payOf(byId.get(s.out)!) - (have.find((x) => x.p.id === s.in)?.salary ?? 0)) : 0), 0);
   let left = plan.players - spent;
   // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
