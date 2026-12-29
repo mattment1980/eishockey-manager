@@ -192,7 +192,7 @@ Verletzungen echt: VBG-Sportreport 2025, Eishockey (zwei höchste Ligen), Median
 | Konto der vier Reichsten vom Umsatz | 5–20 % | gleich | 19,6 / 13,1 / 9,5 |
 | Dessen Änderung über den **ganzen Lauf** (Mittel Saison 2–4 gegen letzte drei) | langfristig ±0, grün bis ±10 Punkte | höchstens 0 über fünf Saisons | −3,8 / −2,8 / −9,8 ¹ |
 | Vereine mit Verlust in der Saison | 40–57 % | höchstens 50 | 54,6 / 54,2 / 55,3 |
-| Vereinsmonate in Sparstufe 2+ | höchstens 5 / 8 / 10 % | 5 / 10 / 10 | 2,0 / 5,5 / 8,0 |
+| Vereinsmonate in Sparstufe 2+ | nur beobachten seit 29.12.2026, Richtwert 5 / 8 / 10 % | 5 / 10 / 10 | 2,0 / 5,5 / 8,0 |
 | Vereine im Minus am Saisonende | höchstens 15 % | 20 | 12,2 / 17,4 / 17,1 |
 | Absteiger in Sparstufe 2+ im ersten Jahr | höchstens 25 % | 20 | – / 13,6 / 38,6 |
 | Etat reichster zu ärmstem Verein | höchstens 3,5 | gleich | 3,28 / 2,48 / 2,37 |
