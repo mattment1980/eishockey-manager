@@ -54,6 +54,14 @@ describe('Auswertung', () => {
     expect(v.keDebtFree).toBe(50);
     expect([v.keDownDebt, v.keDownFree]).toEqual([0, 0]);
   });
+  it('durchgereicht: hoch verschuldet aus der höheren Liga bis zum Verschwinden (O-131)', () => {
+    const debt = () => ({ end: -100 }), r = run(4, [{ id: 'a', m: debt }, { id: 'b' }, { id: 'c', m: debt }]) as unknown as { data: { clubs: { id: string; lv: number }[]; money: { id: string; lv: number }[]; economy: { id: string }[] }[] };
+    // a und b steigen von Liga 2 ab und fehlen in der letzten Saison, c bleibt
+    r.data.forEach((s, i) => { for (const x of [...s.clubs, ...s.money]) x.lv = i ? 3 : 2; if (i === 3) for (const k of ['clubs', 'money', 'economy'] as const) (s[k] as { id: string }[]) = (s[k] as { id: string }[]).filter((x) => x.id === 'c'); });
+    const { v, n } = LAB.economyMeasures([r as never], 3);
+    expect([v.keFallen, n.keFallen]).toEqual([1, 2]);
+    expect(v.keGoneCalm).toBeCloseTo(100 * 2 / 6, 6);
+  });
   it('Tribüne: Mehreinnahme über dem Ligatrend gegen die Rate (A24)', () => {
     const gate = (i: number) => ({ gate: i === 0 ? 1000 : 1500 }), order = { id: 'a', lv: 1, key: 'block:N:lower:1:seated', cost: 1000, funding: 'loan' };
     const y = LAB.standYields([run(3, [{ id: 'a', b: gate }, { id: 'b' }, { id: 'c' }, { id: 'd' }], [[order]])]);

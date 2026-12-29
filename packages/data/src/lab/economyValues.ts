@@ -19,6 +19,8 @@ const BUILD_MIN = 0.01;
 const DEEP = 0.08, OFTEN_FULL = 0.5, QF_SEASONS = 8, QF_TITLES = 1, DYN_TITLES = 3, DYN_MORE = 3;
 /** Krise das ganze Jahr: so viele Monate in Sparstufe 2 oder höher */
 const CRISIS_MONTHS = 11;
+/** Durchgereicht: Schulden ab diesem Anteil am Umsatz zählen als hoch, in so vielen Saisons */
+const HIGH_DEBT = 0.05, HIGH_DEBT_SEASONS = 2;
 
 type ClubEnd = Season['clubs'][number] & { fans?: number; post?: number; ppg?: number; venue?: { own: string; seats: number; soldOut: number; opRent?: number; pays?: 0 | 1 } | null; biz?: { opRent?: number; items?: Record<string, number> } | null };
 /** Verein in einer Saison mit allem, was die Fühler hergeben */
@@ -171,6 +173,12 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   const played = closed.filter((x) => x.c.ppg !== undefined && x.c.strength), mx = mean(played.map((x) => x.c.strength!)), my = mean(played.map((x) => x.c.ppg!));
   const slope = sum(played, (x) => (x.c.strength! - mx) * (x.c.ppg! - my)) / Math.max(1e-9, sum(played, (x) => (x.c.strength! - mx) ** 2)), after = played.filter((x) => months(at(x, -1)) >= CRISIS_MONTHS);
   set('keCrisisPts', mean(after.map((x) => x.c.ppg! - my - slope * (x.c.strength! - mx))), after.length);
+
+  // Wer aus der letzten Liga absteigt, fehlt in der nächsten Saison. Die letzte Saison des Laufs zeigt das nicht mehr
+  const later = mine.filter((x) => x.i + 1 < runs[x.run].data.length), leaves = (x: EcoCase) => !at(x, 1);
+  quota('keGoneCrisis', later.filter((x) => months(x) >= CRISIS_MONTHS), leaves); quota('keGoneCalm', later.filter((x) => !months(x)), leaves);
+  const career = (x: EcoCase) => all.filter((y) => y.run === x.run && y.id === x.id), fallen = later.filter((x) => leaves(x) && career(x).some((y) => y.lv < lv));
+  set('keFallen', fallen.filter((x) => career(x).filter((y) => y.m.end < -HIGH_DEBT * rev(y)).length >= HIGH_DEBT_SEASONS).length, fallen.length);
 
   // --- über alle Ligen
   if (lv !== 1) return { v, n };

@@ -7,6 +7,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 - 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, nicht online; gemessen in S6-L1N, `docs/t14-daten/S6-L1N/auswertung.md`: Januar-Spanne 53 / 88 / 83 → 85 / 93 / 88 %; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
   - **Tilgungsregel und Nachwuchs in der Krise** (A-149): gebaut, gemessen und wieder ausgebaut (Matthias 29.12.2026). Dauerkrise unverändert (71 → 71 ganze Krisenjahre), Zusatztilgung nur in 61 von 232 Fällen; das Spiel rechnet wieder wie vor dem Umbau
   - **Spanne des Geschäftsführers** (B-65): Erfolgsboni der Sponsoren und Erfolgsprämien der Spieler zählen mit; reine Anzeige
+  - **Beobachten statt Ziel** (O-131): Monate in Sparstufe 2 und Absteiger in Sparstufe 2 ohne Ampel; neue Zeilen `keGoneCrisis`, `keGoneCalm` (Abstieg aus Liga 3 mit und ohne Krise) und `keFallen` (hoch verschuldet durchgereicht). Nur Messung
   - **Labor** (A-151): Tribünen nur, wenn sie sich lohnen; Zuschauergeld ohne Catering nach der Hauptrunde; neue Zeilen zu Schulden und Krise
 - 28.12.2026 **T-14 Schicht 6, Umbau Wirtschaft** (Zweig `t14-runde`, nicht online, noch nicht simuliert; Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md`):
   - **Erwarteter Kontostand** (O-139, S2): Punkt- und Playoff-Prämien stehen in `lead.planEnd` (`playerBonuses`); Finanznote, Aufbaujahr und Mannschaftsprämie rechnen ohne die noch nicht ausgegebene Rücklage (`plannedEnd`), Lager und Anträge bezahlen weiter daraus
