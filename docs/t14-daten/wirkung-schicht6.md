@@ -212,3 +212,39 @@ Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in je
 | Labor: Hochrechnung im Januar | Messgröße war mitverfälscht | Zeile der Januar-Hochrechnung |
 
 **Entschieden:** Die Warnstufen bleiben unverändert. Eine Regel „Krise nur bei Abweichung vom Plan“ wurde verworfen: Von den 34 Vereinen in Liga 3 haben 20 ein Konto im Minus, und 67 % solcher Vereine beenden die Saison auch im Minus. Erwartung für Lauf 1: Stufe 2 in Liga 3 über dem Ziel (10 %), dann an der Ursache arbeiten.
+
+## 11 Tilgungsregel und Nachwuchs in der Krise (A-149)
+
+Gebaut, in S6-L1N gemessen und am 29.12.2026 wieder ausgebaut (Matthias): keine Wirkung auf die Dauerkrise. Einzelheiten `docs/t14-daten/S6-L1N/auswertung.md`.
+
+## 12 Vertrauen in der Finanzkrise (A-152, 29.12.2026)
+
+Eine Krise reicht vom ersten Eintritt in Sparstufe 2, bis der Verein in keiner Sparstufe mehr ist. Sie kostet einmal 5 Punkte Vertrauen und gibt sie am Ende zurück.
+
+| Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Vertrauen (`boardConfidence`) | `reviewStages` | S6-L1: 224 statt 418 Abzüge, 154-mal zurück; mehr Vertrauen bei Vereinen mit langer Krise | Vereine in Jobgefahr |
+| Führungslage, Ruhe | `leadershipMood` (Vertrauen zählt 30 %) | weniger Druck auf Moral und Kabine | kippende Vereine, Krisen-Phasen, Moral-Phasen (Schicht 3) |
+| Haltung des Vorstands | `stance` | geduldiger und weniger risikofreudig bei mehr Vertrauen | Saisonziele, Untergrenze des Kontos |
+| Bietverhalten, Auftrag | `bidderOf`, `leadReview` (Schwelle `TASK_BELOW`) | etwas seltener Panikkäufe und neue Aufträge | Gehälter über Marktpreis |
+| Trainerwechsel, Wechsel an der Vereinsspitze | `coachChange`, `trustResetMonth` | etwas seltener | Trainerwechsel je Saison |
+| `lead.crisis` | `reviewStages` setzt und löscht; `beginSeasonFinances` übernimmt es in die neue Saison; neue Vereine starten ohne | – | – |
+| Meldungen | „Krisensitzung“ nur noch einmal je Krise, „Entwarnung“ beim Austritt auch über Stufe 1; der Manager bekommt sie als Nachricht | – | Test |
+
+**Nicht geprüft:** Liegt zwischen Abzug und Rückgabe ein Sommer, ist der Abzug schon teilweise verblasst (`SUMMER_PULL`); der Verein steht danach leicht besser da als ohne Krise. Die Wirkung auf Schicht 3 misst Lauf 2.
+
+## 13 Tribünen tragen sich selbst (A-150 Schritt 1, 29.12.2026)
+
+Die Rate einer lohnenden Tribüne kommt aus den neuen Plätzen, nicht mehr aus dem Überschuss. Unverändert: Rückzahlung innerhalb der Geduld des Vorstands, Kreditgrenze 4 % (mit Akademie 8 %), Abstiegs-Check, kein Bau in einer Sparstufe oder mit Konto im Minus.
+
+| Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Kosten der Tribüne im Überschuss | `spendClub` | mehr Vereine bauen; höchstens 74 statt 29 von 93 lohnenden Fällen (S6-L1) | gebaute Tribünen, Auslastung, Schulden der Halle |
+| Reihenfolge | `spendClub` | Tribüne in jeder Lage vor Räumen und Kadergeld; auf Kredit mindert sie beides im selben Sommer nicht | Verwendung des Überschusses |
+| Interesse der kommenden Liga | `missedFans` in `venuePayback` | Absteiger rechnen mit den Fans, die in der neuen Liga kommen; Aufsteiger unverändert | Absteiger in Sparstufe 2 |
+| `venuePayback` | Labor (`lab/run.ts`) | Zahl der lohnenden Fälle bei Absteigern kleiner | Zeile der lohnenden Tribünen |
+| Größere Halle im Finanzplan | `expectedHomeGame`, `sponsorExtras` | Im ersten Jahr plant der Verein vorsichtiger als nötig: im Schnitt 151 / 12 / 4 T€ weniger Spielerbudget, in Liga 1 vor allem, weil er mit der größeren Halle den Zuschauerbonus der Sponsoren nicht mehr einplant (O-143) | Schere, Spielerbudget |
+
+**Überschlag an 51 Fällen aus vier Endwelten von S6-L1:** Ertrag je Jahr 224 / 171 / 138 T€, Rate 67 / 43 / 43 T€ (Liga 1 / 2 / 3).
+
+**Nicht geprüft:** wie viele Tribünen wirklich dazukommen und was das mit der Schere zwischen großen und kleinen Vereinen macht (Lauf 2).
