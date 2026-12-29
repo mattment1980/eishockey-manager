@@ -301,7 +301,7 @@ Beobachtungen hängen am Test, der sie misst. Reine Parameter-Kalibrierung geht 
 
 - **T-15** Vergleich der Wirtschaft mit und ohne P-23 (Schalter P23.ON): Kontostände, Gehaltsrahmen, Nutzung des Rahmens und Ergebnis je Liga über viele Saisons · S? · A? — T-14 Schicht 6 (docs/t14-testkonzept.md) · bisher: Teil von T-14 Schicht 6/7 (Wunsch Matthias 16.12.2026): gleiche Welten einmal mit P23.ON und einmal ohne rechnen (Variante über die Stellschraube P23.ON), Unterschied in der Wirtschaft ausweisen; danach Schalter abbauen (A-56) *(Claude)*
 
-- **T-16** Claude spielt als Manager: Karrieren über die Befehlsliste, z. B. von Liga 3 in Liga 1, in zwei Rollen (normaler Manager, Experte), mit Tagebuch und Vergleich gegen die KI im selben Verein · M? · A? — T-14 Schicht 10 (docs/t14-testkonzept.md): Einzelheiten zu Beginn der Schicht mit Matthias klären, dann Probesaison in Liga 3; vor dem langen Endlauf *(Claude)*
+- **T-16** Claude spielt als Manager: Karrieren über die Befehlsliste, z. B. von Liga 3 in Liga 1, in zwei Rollen (normaler Manager, Experte), mit Tagebuch und Vergleich gegen die KI im selben Verein · M? · A? — Strategie-Entwurf docs/t16-strategie.md (Matthias 30.12.2026: Oberliga in 20 Jahren an die Spitze); in der Probesaison Annahmen prüfen · bisher: T-14 Schicht 10 (docs/t14-testkonzept.md): Einzelheiten zu Beginn der Schicht mit Matthias klären, dann Probesaison in Liga 3; vor dem langen Endlauf *(Claude)*
 
 - **T-17** Testrunde R-1 vor der Freigabe: Affentest (scripts/affentest.ts), KI als Spieltester (Karrieren über die Befehlsliste, vgl. T-16), Matthias spielt selbst; Befunde nach P-24 · M? · A — Nach R-1 Schritt 5: R-1 sichern, dann Testrunde planen (Matthias 28.12.2026) *(Matthias)*
 

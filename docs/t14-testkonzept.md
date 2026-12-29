@@ -1124,6 +1124,7 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
 
 ### 10 Einsortiert
 
+- T-16 Strategie-Entwurf: `docs/t16-strategie.md` (Oberliga in 20 Jahren an die Spitze; vier Rollen).
 - O-107 (Verdacht Schlupfloch Manager beim Mäzen; mit einem Manager-Verein prüfen, T-16; Matthias 28.12.2026).
 
 ---
