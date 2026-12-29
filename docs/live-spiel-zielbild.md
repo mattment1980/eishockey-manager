@@ -13,7 +13,7 @@ Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 | L3 | Torschütze nur als Name im Bild | Einblendung mit Foto | – | entschieden 28.12.2026: Ganzes Bild („super“); für Gegentore noch offen (Vorschlag Bauchbinde) |
 | L4 | Ticker zu nüchtern | zwei getrennte Kanäle: Szenenkommentar unter dem Eis „interessanter“, Ticker rechts rein faktenbasiert, ohne Kommentar zum Spielverlauf | – | Aufteilung entschieden 29.12.2026, Prototyp liegt vor |
 | L5 | Aufbau der Seite: Laufband, Vereinskopf und Menü nehmen dem Eis den Platz | offen | – | als Nächstes |
-| L6 | Szenen zeigen die taktische Formation nicht | offen | – | machbar, Entscheidung offen |
+| L6 | Szenen zeigen die taktische Formation nicht | Formation beider Mannschaften in den Szenen erkennbar | – | Prototyp freigegeben 29.12.2026, liegt vor |
 
 ## L1 – Ursache (Code und 30 Spiele, 303 Szenen mit Schuss; ohne Strafszenen)
 
@@ -64,9 +64,15 @@ Zwischen den Szenen zeigt die Eisfläche weiter nur Zone und Scheibe. Drei Fassu
 
 **Folge für den Einbau:** Der Übergang vom Grundbild (Zone, Scheibe) in die neue Szene muss passen. Die neue Szene beginnt oft am anderen Ende des Eises als der Abschluss, die Uhr muss deshalb beim Beginn des Angriffs anhalten, nicht erst kurz vor dem Schuss.
 
-## L6 – Taktische Formation in den Szenen (Frage Matthias 29.12.2026, nicht entschieden)
+## L6 – Taktische Formation in den Szenen
 
-Machbar: Der Matchplan beider Mannschaften liegt zu jedem Spiel vor (Forecheck, Aufbau, Defensiv- und Offensivzone, Gap, Über- und Unterzahlformation). Der Prototyp nutzt ihn noch nicht: Alle decken Mann gegen Mann, Unterzahl steht immer im Viereck. Umstellungen durch Coaching-Regeln stehen nur als Text im Ticker; dafür bräuchte es einen Eintrag im Szenenprotokoll ohne Wirkung aufs Ergebnis. Vorschlag: zuerst Forecheck, Defensivzone, Über- und Unterzahl.
+**Matthias (29.12.2026):** „formation – ja, bau einen prototypen“.
+
+**Prototyp** (`play/systems.ts`, Vergleichsseite `scripts/i75-formation.ts`, Zweig `i75-live`): Die Szenen lesen den Matchplan beider Mannschaften. Umgesetzt sind Forecheck (1-2-2, 2-1-2, Left Wing Lock, 1-3-1, dazu Intensität), Defensivzone (Mann, Zone, Swarm), Gap in der neutralen Zone, Überzahl (Umbrella, Overload, Spread) und Unterzahl (Box, Diamond, aggressiv). Umstellungen des Trainers beim Forecheck kommen aus dem Szenenprotokoll.
+
+**Regeln:** Nur Darstellung, keine Wirkung aufs Ergebnis. Handelnder, Gegenspieler und Szene der Engine gehen vor; der genannte Gegenspieler greift an, die übrigen halten die Formation. In Überzahl nimmt jeder die Scheibe an seinem Platz an.
+
+**Noch offen:** Offensivzone (Kreisen, Blaue, Slot, vor dem Tor) und Tempo; Wechsel durch Coaching-Regeln („Brechstange“) brauchen einen Eintrag im Szenenprotokoll ohne Wirkung aufs Ergebnis (Engine-Datei, erst nach T-14); Überzahl fünf gegen drei und drei gegen drei nutzen noch die allgemeine Aufstellung.
 
 ## L3 – Torschütze mit Foto (Ganzes Bild entschieden)
 
