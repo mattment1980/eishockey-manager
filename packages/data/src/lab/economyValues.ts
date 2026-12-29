@@ -160,7 +160,6 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   // --- Schulden und Krise (A-149): Abstieg, Entschuldung, Leistung gegen den Kader
   const owing = closed.filter((x) => x.m.start < 0), noDebt = closed.filter((x) => x.m.start >= 0), fell = (x: EcoCase) => at(x, 1)!.lv > lv, kept = (xs: EcoCase[]) => xs.filter((x) => at(x, 1));
   quota('keDownDebt', kept(owing), fell); quota('keDownFree', kept(noDebt), fell);
-  set('kePaydown', mean(owing.map((x) => (x.e.sep?.paydown ?? 0) / 1000)), owing.length);
   const starts = owing.filter((x) => (at(x, -1)?.m.start ?? 0) >= 0 && x.i + 2 < runs[x.run].data.length);
   quota('keDebtFree', starts, (x) => [0, 1, 2].some((d) => (at(x, d)?.m.end ?? -1) >= 0));
   const months = (x: EcoCase | undefined) => (x ? runs[x.run].data[x.i].squads?.clubs.find((c) => c.id === x.id)?.months.ge2 ?? 0 : 0);

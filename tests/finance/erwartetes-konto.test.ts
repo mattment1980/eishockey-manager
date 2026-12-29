@@ -25,7 +25,7 @@ describe('erwarteter Kontostand (O-139)', () => {
   it('passt zum Finanzplan: Anfangsstand plus Aufbau und Tilgung minus Einmalgeld', () => {
     const off = w.clubs.filter((c) => c.matchplan && c.lead && c.plan?.season === c.lead.season).map((c) => {
       const m = c.plan!.money, booked = c.finances.ledger.flatMap((l) => Object.values(l.items)).reduce((t, v) => t + v, 0);
-      return (plannedEnd(c) - (c.finances.balance - booked + m.build + m.carry + (m.paydown ?? 0) - m.withdrawal)) / revenueOf(c);
+      return (plannedEnd(c) - (c.finances.balance - booked + m.build + m.carry - m.withdrawal)) / revenueOf(c);
     }).sort((a, b) => a - b);
     expect(off.length).toBeGreaterThan(40);
     expect(Math.abs(off[off.length >> 1])).toBeLessThan(0.006);

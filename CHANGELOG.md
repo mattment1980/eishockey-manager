@@ -4,11 +4,10 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, nicht online; gemessen in S6-L1N, `docs/t14-daten/S6-L1N/auswertung.md`: Dauerkrise unverändert, tiefe Schulden tendenziell seltener, Januar-Spanne 53 / 88 / 83 → 85 / 93 / 88 %; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
-  - **Tilgungsregel** (A-149): KI-Vereine mit Schulden tilgen über die Pflichtrate hinaus aus dem Geld über einem Schutzkader auf Pre-Playoff-Niveau (`DEBT.GUARD_GOAL`); Anteil = Schulden nach der Pflichtrate ÷ Kreditlinie (`paydownOf`, `payDebt`). Laufende Verträge sind geschützt, der Mäzen zahlt dafür nicht, das Vertrauen misst nur die Pflichtrate, in der Saison ist das Geld tabu (`planFloor`). Beim Manager nur Empfehlung in den Finanzen
-  - **Nachwuchs in der Krise** (A-149): ab Sparstufe 2 (`ACADEMY.AI_FIT_STAGE`) in einem Sommer bis zum Kostenziel stillgelegt (`fitAcademy`), auch wenn die Stufe erst am 1. August feststeht (`fitAcademies`)
+- 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, nicht online; gemessen in S6-L1N, `docs/t14-daten/S6-L1N/auswertung.md`: Januar-Spanne 53 / 88 / 83 → 85 / 93 / 88 %; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
+  - **Tilgungsregel und Nachwuchs in der Krise** (A-149): gebaut, gemessen und wieder ausgebaut (Matthias 29.12.2026). Dauerkrise unverändert (71 → 71 ganze Krisenjahre), Zusatztilgung nur in 61 von 232 Fällen; das Spiel rechnet wieder wie vor dem Umbau
   - **Spanne des Geschäftsführers** (B-65): Erfolgsboni der Sponsoren und Erfolgsprämien der Spieler zählen mit; reine Anzeige
-  - **Labor** (A-151, A-149): Tribünen nur, wenn sie sich lohnen; Zuschauergeld ohne Catering nach der Hauptrunde; neue Zeilen zu Schulden und Krise
+  - **Labor** (A-151): Tribünen nur, wenn sie sich lohnen; Zuschauergeld ohne Catering nach der Hauptrunde; neue Zeilen zu Schulden und Krise
 - 28.12.2026 **T-14 Schicht 6, Umbau Wirtschaft** (Zweig `t14-runde`, nicht online, noch nicht simuliert; Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md`):
   - **Erwarteter Kontostand** (O-139, S2): Punkt- und Playoff-Prämien stehen in `lead.planEnd` (`playerBonuses`); Finanznote, Aufbaujahr und Mannschaftsprämie rechnen ohne die noch nicht ausgegebene Rücklage (`plannedEnd`), Lager und Anträge bezahlen weiter daraus
   - **Medizin im Etat** (S3): nach eigenem Physio und eigenen Räumen, Reha-Klinik aus den eigenen Büchern; vorher fest 30,6 T€; neu `COSTS.EXPECTED_INJURED` 1,2

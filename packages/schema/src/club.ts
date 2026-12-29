@@ -138,8 +138,6 @@ export const ClubPlanSchema = z.object({
   money: z.object({
     safe: z.number(), expected: z.number(), risky: z.number(), bonuses: z.number(), otherCosts: z.number(),
     reserve: z.number(), build: z.number(), withdrawal: z.number(), carry: z.number(),
-    /** Zusatztilgung über die Pflichtrate `carry` hinaus (A-149): bei der KI schon vom Spielerbudget ab, beim Manager nur Empfehlung */
-    paydown: z.number().optional(),
     staffCore: z.number(), staffExtra: z.number(),
     /** Zuschuss des Mäzens: nur, was bis zum Wunschziel fehlt (K-22 L21) */
     backer: z.number(),
@@ -179,8 +177,6 @@ export const ClubLeadSchema = z.object({
   seasonRisk: z.number(), structRisk: z.number(),
   /** E41: Tilgungspfad – Ziel-Kontostand zum Saisonende nach einem Minusjahr (null = kein Pfad) */
   path: z.number().nullable().default(null),
-  /** Zusatztilgung dieser Saison laut Plan (A-149): in der Saison tabu, das Vertrauen misst nur `path` */
-  paydown: z.number().optional(),
   /** erwarteter Kontostand zum Saisonende laut Plan (inkl. bewilligter Anträge, E37) */
   planEnd: z.number(),
   /** Einmalgeld dieser Saison (Konto über der Obergrenze, verteilt über mehrere Saisons, E8) */

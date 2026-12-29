@@ -172,7 +172,6 @@ export const T: Target[] = [
   { key: 'keOut', label: 'Drei Jahre nach einem tiefen Minus wieder heraus (alle Ligen)', unit: '%', lo: 60, hi: 100, group: 'Wirtschaft', only: [1], note: 'A17, E4' },
   { key: 'keDownDebt', label: 'Abstieg: Vereine mit Schulden zu Saisonbeginn', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A-149' },
   { key: 'keDownFree', label: 'Abstieg: Vereine ohne Schulden', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A-149' },
-  { key: 'kePaydown', label: 'Zusatztilgung je Verein mit Schulden', unit: 'T€', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A-149' },
   { key: 'keDebtFree', label: 'Neue Schulden sind nach drei Saisons getilgt', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A-149' },
   { key: 'keCrisis', label: 'Vereine, die das ganze Jahr in Sparstufe 2 oder höher sind', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A-149' },
   { key: 'keYouthCrisis', label: 'Nachwuchs vom Umsatz: ganzes Jahr in Sparstufe 2 oder höher', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A-149' },

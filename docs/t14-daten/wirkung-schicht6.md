@@ -213,18 +213,6 @@ Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in je
 
 **Entschieden:** Die Warnstufen bleiben unverändert. Eine Regel „Krise nur bei Abweichung vom Plan“ wurde verworfen: Von den 34 Vereinen in Liga 3 haben 20 ein Konto im Minus, und 67 % solcher Vereine beenden die Saison auch im Minus. Erwartung für Lauf 1: Stufe 2 in Liga 3 über dem Ziel (10 %), dann an der Ursache arbeiten.
 
-## 11 Tilgungsregel und Nachwuchs in der Krise (A-149, 29.12.2026)
+## 11 Tilgungsregel und Nachwuchs in der Krise (A-149)
 
-| Wert | Stelle | Folge im Spiel | Kennzahl |
-|---|---|---|---|
-| Spielerbudget (`plan.players`, `oneYear`, `frame`) | `planClub` in allen Phasen, `applyFrame`, `plansToGoal` | weniger Geld für neue Verträge | Spielerkosten, `keCrisisPts` |
-| Saisonziel | Zielsuche in `planClub` | niedrigeres Ziel, weniger geplante Playoffs | `keGoalSave`, `keGoalHigh` |
-| `lead.planEnd` | `applyFrame`, `fitAcademies` | erwarteter Kontostand steigt, Sparstufe endet früher | `kePlanEnd`, `keCrisis`, Stufen-Zeilen |
-| `lead.paydown` | `planFloor` (Anträge, Einsatzprämien, Lager, Auflösungen) | Zusatztilgung wird in der Saison nicht ausgegeben | `kePaydown`, `keDebt` |
-| `lead.path` | unverändert | Vertrauen misst nur die Pflichtrate | – |
-| Schulden | Konto am Saisonende | sinken schneller | `keDebtFree`, `keOut` |
-| Zuschuss des Mäzens | Rechnung vor der Zusatztilgung | unverändert | Zuschüsse |
-| Akademie | `aiAcademy`, `fitAcademies` | weniger Kosten, weniger Talente | `keYouthCrisis`, `keDormant`, Zeilen Nachwuchs |
-| Abstieg | schwächerer Kader | Risiko | `keDownDebt` gegen `keDownFree` |
-
-**Nicht geprüft:** Steigt das Ziel nach dem Deadline Day, geht das zusätzlich erwartete Geld ganz in den Kader (wie bisher).
+Gebaut, in S6-L1N gemessen und am 29.12.2026 wieder ausgebaut (Matthias): keine Wirkung auf die Dauerkrise. Einzelheiten `docs/t14-daten/S6-L1N/auswertung.md`.

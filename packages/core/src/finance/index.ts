@@ -3,7 +3,7 @@ export {
   ASSUMPTION_LABEL, type CalcResult, DEFAULT_ASSUMPTIONS, type PlanAssumptions, budgetOverview, defaultAssumptions,
   seasonCalc, seasonOutlook, setSeasonPlan,
 } from './budget.ts';
-export { type MoneyPlan, accountCover, coverGap, moneyPlan, payDebt, paydownOf, playerBonuses } from './moneyPlan.ts';
+export { type MoneyPlan, accountCover, coverGap, moneyPlan, playerBonuses } from './moneyPlan.ts';
 export {
   arenaPerGame, costSplits, equipmentPerSeason, expectedMedical, fixedMonth, gamedayCost, medicalMonth, refereePerGame, securityCost,
   socialOf, ticketFee, travelPerGame,

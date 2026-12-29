@@ -320,7 +320,6 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
         <div className="alert">
           {ov.frozen && <div><b>Transfersperre:</b> Das Konto liegt unter der Kreditlinie (−{euro(ov.creditLine)}). Neue Spieler können erst wieder verpflichtet werden, wenn es darüber liegt.</div>}
           {ov.carry > 0 && <div><b>Etatkürzung:</b> Wegen des Fehlbetrags der Vorsaison ist der Etat um {euro(ov.carry)} gekürzt.</div>}
-          {ov.carry > 0 && ov.paydown > 0 && <div><b>Empfehlung des Vorstands:</b> Tilge zusätzlich etwa {euro(ov.paydown)}. So viel bleibt übrig, wenn der Kader für die Pre-Playoffs reichen soll. Du entscheidest.</div>}
         </div>
       )}
       {!ov.fixed && (

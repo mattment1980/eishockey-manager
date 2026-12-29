@@ -108,8 +108,6 @@ export const ACADEMY = {
   AI_UP: 0.85, AI_DOWN: 1.3,
   /** Lücke im Plan (€ je Saison), ab der die KI im Nachwuchs spart (K-22 L54). Spanne 0–20.000 */
   AI_CUT_FROM: 5_000,
-  /** Ab dieser Sparstufe legt die KI im Sommer alles still, was über Kostenziel und Mindeststandard der Liga liegt (A-149). Spanne 1–4 (4 = praktisch aus) */
-  AI_FIT_STAGE: 2,
   /**
    * S-02b (Matthias 03.12.2026): KI steckt Überschuss in die Akademie – liegt der Kontostand über AI_SURPLUS_FROM × Etat, steigt ihr Kostenziel
    * um AI_SURPLUS_PER × (Anteil darüber), höchstens × AI_SURPLUS_MAX. Spanne FROM 0,1–0,3, MAX 1–2,5

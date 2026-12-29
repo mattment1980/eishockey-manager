@@ -12,7 +12,7 @@ import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
 import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
 const P09B3 = () => true;
-import { updateClub, updatePlayer, addNews, probe, reviewStages, fitAcademies } from '@ehm/core';
+import { updateClub, updatePlayer, addNews, probe, reviewStages } from '@ehm/core';
 
 const group = posGroup;
 
@@ -508,8 +508,8 @@ function startNewSeason(t: Transition, w: World): World {
   // Luft zum Rahmen (`SALARY.NEWCOMER_FIT_SHARE`) – ein einzelner Durchgang landete bei 108–113 % des Rahmens
   const fitted0 = !newClubs.size ? started : fitClubsToMoney(fitClubsToMoney(started, newClubs, CONFIG.SALARY.NEWCOMER_FIT_SHARE), newClubs, CONFIG.SALARY.NEWCOMER_FIT_SHARE);
   // P-08 (Matthias 07.12.2026, Ausgabenmanagement unten): mit dem Rahmen der neuen Saison das Personal anpassen
-  // Die Sparstufe gehört zum neuen Finanzplan, nicht zu dem der alten Saison (O-131); wer damit in der Krise ist, passt gleich den Nachwuchs an (A-149)
-  const fitted = fillRosters(t, shedToFrame(t, fitAcademies(reviewStages(fitted0))), 'post');
+  // Die Sparstufe gehört zum neuen Finanzplan, nicht zu dem der alten Saison (O-131)
+  const fitted = fillRosters(t, shedToFrame(t, reviewStages(fitted0)), 'post');
   // P-08: Gehälter entstehen monatlich auf dem Gehaltsmarkt (market/pricing.ts) – kein Preis-Index je Liga, kein Knappheitsfenster mehr
   // G-08: keine doppelten Gesichter im selben Kader (Neue passen sich an)
   void human;
