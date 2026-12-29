@@ -40,9 +40,9 @@ export type EcoRow = {
   waiver: 0 | 1; rescue: 0 | 1;
   /** stillgelegte Stufen am Saisonende */
   dormant: number;
-  /** Zuschauer je Heimspiel der Hauptrunde */
-  came: number | null;
-  /** aus der Abschlussbilanz; null = keine (Abgänger) */
+  /** Zuschauer je Heimspiel der Hauptrunde; Catering der Spiele danach (steht im Buch beim übrigen Catering, im Plan der Hauptrunde nicht) */
+  came: number | null; postCatering: number;
+  /** aus der Abschlussbilanz; null = keine (Abgänger); `gate` = Tickets und Catering der Hauptrunde */
   book: { gate: number; fines: number; release: number; severance: number; admin: number; medical: number; clinic: number; capital: number; playoffs: number; fund: number; fixed: number; grounds: number; revenue: number } | null;
 };
 
@@ -50,7 +50,7 @@ const FIXED = ['arena', 'gameday', 'security', 'fees', 'travel', 'equipment', 'l
 const sum = (xs: number[]) => xs.reduce((t, x) => t + x, 0);
 const mean = (xs: number[]) => (xs.length ? sum(xs) / xs.length : NaN);
 const empty = (id: string, lv: number, prev: number | null): EcoRow => ({
-  id, lv, prev, sep: null, jan: null, quits: 0, loans: [], rates: [0, 0], debt: 0, flap: 0, sanctions: { block: 0, ghost: 0 }, waiver: 0, rescue: 0, dormant: 0, came: null, book: null,
+  id, lv, prev, sep: null, jan: null, quits: 0, loans: [], rates: [0, 0], debt: 0, flap: 0, sanctions: { block: 0, ghost: 0 }, waiver: 0, rescue: 0, dormant: 0, came: null, postCatering: 0, book: null,
 });
 
 /** Ticketpreis gegen den üblichen Preis, gewichtet nach Plätzen */
@@ -131,6 +131,7 @@ export function economyCollector() {
         r.rates = [loanRates(c.venue, w.season), buildRates(c, w.season)];
         r.debt = sum([...c.venue.loans, ...c.academy.loans].map((l) => l.perYear * Math.max(0, l.untilSeason - w.season)));
         r.dormant = (d ? sum(Object.values(d).filter((x): x is number => typeof x === 'number')) : 0) + (c.academy.dormant ? sum(Object.values(c.academy.dormant).filter((x): x is number => typeof x === 'number')) : 0);
+        r.postCatering = sum(c.stadium.games.filter((g) => g.playoffs).map((g) => g.catering));
         r.came = games.length ? mean(games.map((g) => sum(STANDS.map((s) => g.attendance[s])))) : null;
       }
     },
@@ -146,7 +147,7 @@ export function economyCollector() {
         if (h) {
           const i = (c: string) => h.items[c] ?? 0, d = (c: string, x: string) => h.details?.[c]?.[x] ?? 0;
           r.book = {
-            gate: i('tickets') + i('catering'), fines: -i('fines'), release: -d('salaries', 'release'), severance: -d('staff', 'severance'), admin: -i('admin'), medical: -i('medical'), clinic: -d('medical', 'clinic'), capital: i('startCapital'),
+            gate: i('tickets') + i('catering') - r.postCatering, fines: -i('fines'), release: -d('salaries', 'release'), severance: -d('staff', 'severance'), admin: -i('admin'), medical: -i('medical'), clinic: -d('medical', 'clinic'), capital: i('startCapital'),
             playoffs: i('playoffs'), fund: i('youthFund') + d('license', 'importLevy'), fixed: -sum(FIXED.map(i)), grounds: -d('grounds', 'build'), revenue: bookRevenue(h.items),
           };
         }
