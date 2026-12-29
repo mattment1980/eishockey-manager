@@ -1,8 +1,45 @@
 # Live-Spiel überarbeiten (I-75) – Sammelliste und Zielbild
 
-Stand: 28.12.2026 · Schritt 1 (sammeln) läuft, Szenen-Prototyp auf Wunsch von Matthias vorgezogen · Auftrag: `docs/live-spiel-startprompt.md` · Konzept: `docs/live-spiel.md`
+Stand: 30.12.2026 · Prototyp von Matthias als Ausgangspunkt für den Einbau in die neue Oberfläche bestätigt, Übergabe an P-15 siehe unten · Auftrag: `docs/live-spiel-startprompt.md` · Konzept: `docs/live-spiel.md`
 
 Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
+
+## Übergabe an P-15 (30.12.2026)
+
+**Matthias (30.12.2026):** „Finde das bis jetzt erstmal super. Werden das dann als Aufsatzpunkt für den Einbau in die neue UI nehmen.“ Der Prototyp ist damit die Grundlage, noch keine Baufreigabe. Reihenfolge laut Fahrplan: T-14, dann P-16 (neue Oberfläche, I-74), dann P-15.
+
+**Zweig `i75-live`:** nur Oberfläche, Skripte und ein Test; nichts in `core`, `data` oder `schema`. Nicht im Spiel eingebaut, nicht auf `main`.
+
+| Baustein | Dateien | Stand |
+|---|---|---|
+| Spielzug aus einem Guss (L1) | `play/attack.ts`, `ice.ts`, `film.ts`, `cast.ts`, `components/FilmRink.tsx` | Grundlage |
+| Formationen (L6) | `play/systems.ts` | Grundlage |
+| Torschütze „Ganzes Bild“ (L3) | `components/ScorerCard.tsx` | entschieden; die Fassungen Bauchbinde und Karte beim Einbau entfernen, soweit nicht für Gegentore gebraucht |
+| Szenenkommentar (L4) | `play/radio.ts` | Grundlage; Sätze in den Kommentar-Katalog, `voice.ts` entfällt |
+| Faktenticker (L4) | `play/facts.ts`, `components/FactFeed.tsx` | Grundlage |
+
+**Ansehen:** Vergleichsseiten neu bauen mit `npx tsx scripts/i75-<vergleich, torschuetze, kommentar oder formation>.ts <spielstand.json> <ziel.html>`. `i75-formation.ts` und `i75-kommentar.ts` greifen auf feste Zeitpunkte eines bestimmten Spielstands zu; mit einem anderen Spielstand oder geänderter Engine dort neue Zeitpunkte eintragen.
+
+**Offene Entscheidungen für Matthias:**
+
+1. Aufbau der Seite (L5). Vorschlag Claude: Menü und Vereinskopf während des Spiels ausblenden, damit das Eis größer wird; Nachteil: andere Seiten nur über einen Knopf.
+2. Gegentore: ganzes Bild oder schmaler Streifen. Vorschlag Claude: Streifen.
+3. Ob die Kommentarzeile auch zwischen den Szenen etwas erzählt.
+
+**Beim Einbau zu tun:**
+
+- Uhr hält beim Beginn des Angriffs an, nicht erst kurz vor dem Schuss; Übergang vom Grundbild in die Szene.
+- Anzeigetafel springt im Moment des Tores um.
+- Tempo Langsam und Schnell, Höchstlänge einer Szene (heute bis 22 s), Strafszenen, Reihenwechsel im Angriff, drei gegen drei und fünf gegen drei.
+- Mehr Sätze (heute 3 bis 6 je Situation), sonst wiederholt es sich über eine Saison.
+- Einstellung „Formation einzeichnen“, Standard aus.
+- Optik der Bausteine an die neue Oberfläche anpassen; Szenen und Regie (`play/`) hängen nicht daran.
+- Heutige Bausteine ablösen und entfernen: `choreo/` und Teile von `rinkShow.ts`, dazu Werkzeuge `dev/*Lab*` und `scripts/i75-*`.
+- Handy prüfen: Rechenzeit einer Szene ist dort nicht gemessen.
+
+**Wunsch an die Engine** (nach T-14, ohne Wirkung aufs Ergebnis): Umstellungen durch Coaching-Regeln ins Szenenprotokoll schreiben (I-76).
+
+**Geprüft:** Typecheck; `tests/web/spielzug.test.ts` (alle Schüsse aus drei Spielen, reihum alle Systeme) und `tests/struktur`. **Nicht geprüft:** `pnpm check:nah` und `check:full`, Geschwindigkeit am Handy, Zusammenspiel mit Ton, Tempo und Vorspulen.
 
 ## Punkte von Matthias
 
@@ -11,9 +48,9 @@ Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 | L1 | Szenen wirken „komisch“: stark aneinandergestückelt, Bewegungen der Spieler auf dem Eis wirken zufällig | ganzer Angriff, abwechslungsreiche Szenen | von ihm als erster Punkt genannt, Prototyp vorgezogen | Weg B entschieden; Bewegungen passen als Grundlage (Matthias 28.12.2026) |
 | L2 | (Vorschlag Claude) ruhige Phasen zwischen den Szenen zeigen nur Zone und Scheibe | bleibt wie heute | – | entschieden 28.12.2026: keine Ausschnitte, kein Zeitsprung |
 | L3 | Torschütze nur als Name im Bild | Einblendung mit Foto | – | entschieden 28.12.2026: Ganzes Bild („super“); für Gegentore noch offen (Vorschlag Bauchbinde) |
-| L4 | Ticker zu nüchtern | zwei getrennte Kanäle: Szenenkommentar unter dem Eis „interessanter“, Ticker rechts rein faktenbasiert, ohne Kommentar zum Spielverlauf | – | Aufteilung entschieden 29.12.2026, Prototyp liegt vor |
-| L5 | Aufbau der Seite: Laufband, Vereinskopf und Menü nehmen dem Eis den Platz | offen | – | als Nächstes |
-| L6 | Szenen zeigen die taktische Formation nicht | Formation beider Mannschaften in den Szenen erkennbar | – | bestätigt 30.12.2026; Angriffsdrittel ergänzt, Rückmeldung offen |
+| L4 | Ticker zu nüchtern | zwei getrennte Kanäle: Szenenkommentar unter dem Eis „interessanter“, Ticker rechts rein faktenbasiert, ohne Kommentar zum Spielverlauf | – | Aufteilung entschieden 29.12.2026, Prototyp ist Grundlage für den Einbau |
+| L5 | Aufbau der Seite: Laufband, Vereinskopf und Menü nehmen dem Eis den Platz | offen | – | mit der neuen Oberfläche entscheiden (P-16/P-15) |
+| L6 | Szenen zeigen die taktische Formation nicht | Formation beider Mannschaften in den Szenen erkennbar | – | bestätigt 30.12.2026; Grundlage für den Einbau |
 
 ## L1 – Ursache (Code und 30 Spiele, 303 Szenen mit Schuss; ohne Strafszenen)
 
