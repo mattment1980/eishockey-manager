@@ -13,7 +13,7 @@ Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 | L3 | Torschütze nur als Name im Bild | Einblendung mit Foto | – | entschieden 28.12.2026: Ganzes Bild („super“); für Gegentore noch offen (Vorschlag Bauchbinde) |
 | L4 | Ticker zu nüchtern | zwei getrennte Kanäle: Szenenkommentar unter dem Eis „interessanter“, Ticker rechts rein faktenbasiert, ohne Kommentar zum Spielverlauf | – | Aufteilung entschieden 29.12.2026, Prototyp liegt vor |
 | L5 | Aufbau der Seite: Laufband, Vereinskopf und Menü nehmen dem Eis den Platz | offen | – | als Nächstes |
-| L6 | Szenen zeigen die taktische Formation nicht | Formation beider Mannschaften in den Szenen erkennbar | – | Prototyp freigegeben 29.12.2026, liegt vor |
+| L6 | Szenen zeigen die taktische Formation nicht | Formation beider Mannschaften in den Szenen erkennbar | – | bestätigt 30.12.2026; Angriffsdrittel ergänzt, Rückmeldung offen |
 
 ## L1 – Ursache (Code und 30 Spiele, 303 Szenen mit Schuss; ohne Strafszenen)
 
@@ -72,7 +72,11 @@ Zwischen den Szenen zeigt die Eisfläche weiter nur Zone und Scheibe. Drei Fassu
 
 **Regeln:** Nur Darstellung, keine Wirkung aufs Ergebnis. Handelnder, Gegenspieler und Szene der Engine gehen vor; der genannte Gegenspieler greift an, die übrigen halten die Formation. In Überzahl nimmt jeder die Scheibe an seinem Platz an.
 
-**Noch offen:** Offensivzone (Kreisen, Blaue, Slot, vor dem Tor) und Tempo; Wechsel durch Coaching-Regeln („Brechstange“) brauchen einen Eintrag im Szenenprotokoll ohne Wirkung aufs Ergebnis (Engine-Datei, erst nach T-14); Überzahl fünf gegen drei und drei gegen drei nutzen noch die allgemeine Aufstellung.
+**Angriffsdrittel (30.12.2026):** Cycle, Blaue Linie, Slot-Spiel und Netzfront, jeweils fünf gegen fünf. Eigene Taktik je Sturmreihe (`lineTactics`) wird berücksichtigt. Da die Engine je System andere Szenen hervorbringt, zeigt die Vergleichsseite hier je System einen eigenen Angriff.
+
+**Entscheidungen Matthias (30.12.2026):** Systeme sind gut genug erkennbar. Die eingezeichneten Linien kommen nicht ins normale Spielbild, höchstens als Option in den Einstellungen (Standard: aus).
+
+**Noch offen:** Tempo; Wechsel durch Coaching-Regeln („Brechstange“) brauchen einen Eintrag im Szenenprotokoll ohne Wirkung aufs Ergebnis (Engine-Datei, erst nach T-14); fünf gegen drei und drei gegen drei nutzen noch die allgemeine Aufstellung.
 
 ## L3 – Torschütze mit Foto (Ganzes Bild entschieden)
 
