@@ -17,8 +17,10 @@ const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
 const BUILD_MIN = 0.01;
 /** tiefes Minus (A17): Anteil am Umsatz; Halle meist ausverkauft (A21); viele Playoffs (A31) */
 const DEEP = 0.08, OFTEN_FULL = 0.5, QF_SEASONS = 8, QF_TITLES = 1, DYN_TITLES = 3, DYN_MORE = 3;
+/** Krise das ganze Jahr: so viele Monate in Sparstufe 2 oder höher */
+const CRISIS_MONTHS = 11;
 
-type ClubEnd = Season['clubs'][number] & { fans?: number; post?: number; venue?: { own: string; seats: number; soldOut: number; opRent?: number } | null; biz?: { opRent?: number } | null };
+type ClubEnd = Season['clubs'][number] & { fans?: number; post?: number; ppg?: number; venue?: { own: string; seats: number; soldOut: number; opRent?: number; pays?: 0 | 1 } | null; biz?: { opRent?: number; items?: Record<string, number> } | null };
 /** Verein in einer Saison mit allem, was die Fühler hergeben */
 export type EcoCase = { run: number; i: number; id: string; lv: number; e: EcoRow; m: MoneyRow; c: ClubEnd; situation: string | null };
 const key = (run: number, i: number, id: string) => `${run}|${i}|${id}`;
@@ -155,6 +157,22 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   const last3 = [...new Set(closed.map((x) => `${x.run}|${x.i}`))].flatMap((k) => closed.filter((x) => `${x.run}|${x.i}` === k).sort((a, b) => a.m.revenue - b.m.revenue).slice(0, 3));
   set('kePoor', med(last3.map(result)));
 
+  // --- Schulden und Krise (A-149): Abstieg, Entschuldung, Leistung gegen den Kader
+  const owing = closed.filter((x) => x.m.start < 0), noDebt = closed.filter((x) => x.m.start >= 0), fell = (x: EcoCase) => at(x, 1)!.lv > lv, kept = (xs: EcoCase[]) => xs.filter((x) => at(x, 1));
+  quota('keDownDebt', kept(owing), fell); quota('keDownFree', kept(noDebt), fell);
+  set('kePaydown', mean(owing.map((x) => (x.e.sep?.paydown ?? 0) / 1000)), owing.length);
+  const starts = owing.filter((x) => (at(x, -1)?.m.start ?? 0) >= 0 && x.i + 2 < runs[x.run].data.length);
+  quota('keDebtFree', starts, (x) => [0, 1, 2].some((d) => (at(x, d)?.m.end ?? -1) >= 0));
+  const months = (x: EcoCase | undefined) => (x ? runs[x.run].data[x.i].squads?.clubs.find((c) => c.id === x.id)?.months.ge2 ?? 0 : 0);
+  const stuck = closed.filter((x) => months(x) >= CRISIS_MONTHS);
+  set('keCrisis', pct(stuck.length, closed.length), stuck.length);
+  const youth = (xs: EcoCase[]) => pct(sum(xs, (x) => -(x.c.biz?.items?.youth ?? 0)), sum(xs, rev));
+  set('keYouthCrisis', youth(stuck), stuck.length); set('keYouthRest', youth(closed.filter((x) => !months(x))));
+  // Punkte je Spiel über dem, was die Kaderstärke in dieser Liga im Mittel bringt; Krise im Vorjahr, damit nicht das Ergebnis selbst auswählt
+  const played = closed.filter((x) => x.c.ppg !== undefined && x.c.strength), mx = mean(played.map((x) => x.c.strength!)), my = mean(played.map((x) => x.c.ppg!));
+  const slope = sum(played, (x) => (x.c.strength! - mx) * (x.c.ppg! - my)) / Math.max(1e-9, sum(played, (x) => (x.c.strength! - mx) ** 2)), after = played.filter((x) => months(at(x, -1)) >= CRISIS_MONTHS);
+  set('keCrisisPts', mean(after.map((x) => x.c.ppg! - my - slope * (x.c.strength! - mx))), after.length);
+
   // --- über alle Ligen
   if (lv !== 1) return { v, n };
   const every = seen.filter((x) => !x.m.open && x.e.book);
@@ -166,7 +184,7 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   const deep = (x: EcoCase | undefined) => !!x && x.m.end < -DEEP * rev(x), falls = all.filter((x) => deep(x) && !deep(at(x, -1)) && x.i + 3 < runs[x.run].data.length);
   quota('keOut', falls, (x) => { const y = at(x, 3); return !!y && !y.m.open && !deep(y); });
   const built = new Set(ordersOf(runs).filter((o) => o.key.startsWith('block:')).map((o) => key(o.run, o.i, o.id)));
-  const full = all.filter((x) => x.i > 0 && x.i + 3 < runs[x.run].data.length && x.c.venue && x.c.venue.own !== 'operator' && x.c.venue.soldOut >= OFTEN_FULL && (at(x, -1)?.c.venue?.soldOut ?? 0) >= OFTEN_FULL);
+  const full = all.filter((x) => x.i > 0 && x.i + 3 < runs[x.run].data.length && x.c.venue && x.c.venue.own !== 'operator' && x.c.venue.soldOut >= OFTEN_FULL && (at(x, -1)?.c.venue?.soldOut ?? 0) >= OFTEN_FULL && x.c.venue.pays !== 0);
   for (const [k, s] of [['keStandSurvive', 'survive'], ['keStandBuild', 'build'], ['keStandWin', 'winNow']] as const) quota(k, full.filter((x) => x.situation === s), (x) => [0, 1, 2].some((d) => built.has(key(x.run, x.i + d, x.id))));
   const y = standYields(runs);
   set('keYield', med(y.map((x) => x.ratio)), y.length); quota('keYieldBad', y, (x) => x.ratio < 1);

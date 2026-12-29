@@ -22,7 +22,7 @@ import { economyCollector } from './economy.ts';
 import { squadCollector } from './squads.ts';
 import { marketCollector } from './k22.ts';
 import { detailCollector, type DetailSeason } from './detail.ts';
-import { simulateMatch, strengthRanking } from '@ehm/core';
+import { simulateMatch, stance, strengthRanking, venueOptions, venuePayback } from '@ehm/core';
 import type { Run as LabRun } from './analyse.ts';
 
 /** Zusätze der Simulationsumgebung: gewürfelte Spielergebnisse (`play`) und Eingriff in die Startwelt (`setup`, z. B. Vereinsstrategien) */
@@ -240,6 +240,8 @@ export function simulateLab(seed: number, seasons: number, onSeason?: (run: LabR
           fill: gm.length ? gm.reduce((t, x) => t + tot(x), 0) / gm.length / cap : 0,
           soldOut: gm.length ? gm.filter((x) => x.turnedAway >= Math.max(80, cap * 0.03)).length / gm.length : 0,
           turned: gm.length ? gm.reduce((t, x) => t + x.turnedAway, 0) / gm.length : 0,
+          // Lohnt sich eine Tribüne innerhalb der Geduld des Vorstands (A-151)?
+          pays: venueOptions(c).some((o) => !o.blocked && o.key.startsWith('block:') && venuePayback(w, c, o) <= stance(c).patience) ? 1 : 0,
         } : null;
         // Betrieb (S-02b): Stufen, Posten der Geschäftsstelle, Vorfälle, Mietaufschlag des Betreibers
         const items: Record<string, number> = {};

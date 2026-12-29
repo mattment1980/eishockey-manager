@@ -48,6 +48,12 @@ describe('Auswertung', () => {
     const deep = (out: boolean) => ({ m: (i: number) => ({ end: i === 0 ? -200 : out && i >= 2 ? 0 : -200 }) });
     expect(LAB.economyMeasures([run(5, [{ id: 'a', ...deep(true) }, { id: 'b', ...deep(false) }])], 1).v.keOut).toBe(50);
   });
+  it('Schulden: getilgt nach drei Jahren, Abstieg mit und ohne Schulden (A-149)', () => {
+    const m = (end: number[]) => (i: number) => ({ start: i ? end[i - 1] : 0, end: end[i] }), quick = m([0, -100, -50, 0, 0, 0]), slow = m([0, -100, -90, -80, -70, -60]);
+    const r = [run(6, [{ id: 'a', m: quick }, { id: 'b', m: slow }, { id: 'c' }])], v = LAB.economyMeasures(r, 1).v;
+    expect(v.keDebtFree).toBe(50);
+    expect([v.keDownDebt, v.keDownFree]).toEqual([0, 0]);
+  });
   it('Tribüne: Mehreinnahme über dem Ligatrend gegen die Rate (A24)', () => {
     const gate = (i: number) => ({ gate: i === 0 ? 1000 : 1500 }), order = { id: 'a', lv: 1, key: 'block:N:lower:1:seated', cost: 1000, funding: 'loan' };
     const y = LAB.standYields([run(3, [{ id: 'a', b: gate }, { id: 'b' }, { id: 'c' }, { id: 'd' }], [[order]])]);

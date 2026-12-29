@@ -347,7 +347,7 @@ function SeasonCalc({ ov }: { ov: ReturnType<typeof budgetOverview> }) {
       </div>
       {(() => {
         const sp = calcSpread(world, club.id, preview ?? seasonCalc(world, club.id, draft));
-        return <p className="small muted" data-tour="fin-spread" data-tip="Unsicher sind nur die Zuschauer und die Playoffs – alles andere steht in Verträgen. Ein guter Geschäftsführer schätzt die Zuschauer genauer.">Unsicher sind Zuschauer und Playoffs: Das Ergebnis liegt nach Einschätzung des Geschäftsführers etwa zwischen <b>{SIGNED(sp.low)}</b> und <b>{SIGNED(sp.high)}</b>.</p>;
+        return <p className="small muted" data-tour="fin-spread" data-tip="Unsicher sind nur die Zuschauer und was am sportlichen Erfolg hängt: Playoff-Heimspiele, Erfolgsboni der Sponsoren und Prämien der Spieler. Alles andere steht in Verträgen. Ein guter Geschäftsführer schätzt die Zuschauer genauer.">Unsicher sind Zuschauer, Playoffs und Erfolgsboni: Das Ergebnis liegt nach Einschätzung des Geschäftsführers etwa zwischen <b>{SIGNED(sp.low)}</b> und <b>{SIGNED(sp.high)}</b>.</p>;
       })()}
       {club && <BoardView />}
       {club && <CrisisSteps />}

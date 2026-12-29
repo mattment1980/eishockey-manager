@@ -26,6 +26,8 @@ export type EcoRow = {
     slots: [number, number];
     /** geplant: Tickets und Catering der Hauptrunde, Zuschauer je Heimspiel, Medizin; Aufbau des Polsters; erwarteter Kontostand */
     gate: number; fans: number; medical: number; build: number; planEnd: number | null; lower: number | null;
+    /** Zusatztilgung laut Plan (A-149); Schulden zu Beginn stehen in `money.start` */
+    paydown: number;
   } | null;
   /** Hochrechnung Mitte Januar mit der Spanne des Geschäftsführers */
   jan: { mid: number; low: number; high: number } | null;
@@ -84,7 +86,7 @@ export function economyCollector() {
       r.sep = {
         stage: c.lead?.stage ?? 0, goal: c.seasonGoal, price: priceLevel(w, c), step: old?.season === w.season - 1 ? (Math.sign(Math.round((price - old.price) * 100)) as -1 | 0 | 1) : null,
         slots: [Object.keys(SLOT).filter((s) => !taken.has(s as never)).length, Object.keys(SLOT).length],
-        gate: homes * (x.tickets + x.cateringIncome), fans: x.fans, medical: expectedMedical(w, c), build: c.plan?.season === w.season ? c.plan.money.build : 0, planEnd: c.lead ? plannedEnd(c) : null, lower: c.lead?.lower ?? null,
+        gate: homes * (x.tickets + x.cateringIncome), fans: x.fans, medical: expectedMedical(w, c), build: c.plan?.season === w.season ? c.plan.money.build : 0, planEnd: c.lead ? plannedEnd(c) : null, lower: c.lead?.lower ?? null, paydown: c.lead?.paydown ?? 0,
       };
     }
   };

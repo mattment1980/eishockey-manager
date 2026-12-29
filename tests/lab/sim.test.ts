@@ -368,7 +368,7 @@ describe('T-14 Schicht 4: Regeln (E4.11, E4.16)', () => {
     expect(up(table)[0]).toBe(comp.champion);
     expect(up([second, table.find((id) => id !== comp.champion && id !== second)!])[0]).toBe(second);
     const third = table.find((id) => id !== comp.champion && id !== second)!;
-    const [promoted, denied] = up([third, table[6]]);
+    const [promoted, denied] = up([third, table.filter((id) => ![comp.champion, second, third].includes(id))[3]]);
     expect(promoted).toBe(third);
     expect(denied).toEqual([comp.champion, second]);
     expect(up(comp.down.length ? comp.down : [])[0]).toBe('');

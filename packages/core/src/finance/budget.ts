@@ -52,6 +52,8 @@ export interface CalcResult {
   income: number;
   expense: number;
   result: number;
+  /** Erwartete Erfolgsboni der Sponsoren minus Erfolgsprämien der Spieler, solange der Erfolg noch offen ist: hängt wie die Playoffs am Abschneiden (B-65) */
+  swing: number;
   /** A-25: Planwerte je Kostenart (nur wo sich der Plan aufteilen lässt) */
   details: Partial<Record<LedgerCategory, Record<string, number>>>;
 }
@@ -96,32 +98,34 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   // B-13 (B1): Ist für den Verein nach der Hauptrunde nichts mehr offen, gelten die tatsächlich erreichten Runden (wie bei der Auszahlung)
   const done = over ? postseasonReached(world, clubId) : null;
   const inPlayoffs = done ? done.playoffs : a.playoffs === 'quarterfinal' || a.playoffs === 'semifinal' || a.playoffs === 'final';
-  let bonus = 0;
+  let bonus = 0, prizes = 0;
   if (!closed) for (const p of world.players) {
     if (!contractedTo(p, clubId)) continue;
     const b = p.contract.bonus;
     // Playoff-Prämie folgt hier dem Plan (Annahme `playoffs`), Final- und Meisterprämie der erwarteten Chance
     const success = done ? (done.final ? b.final ?? 0 : 0) + (done.champion ? b.title ?? 0 : 0) : successBonusValue(world, clubId, { final: b.final, title: b.title }, 1);
     bonus += b.perPoint * CALC.PPG[posGroup(p.position)] * games + (inPlayoffs ? b.playoffs : 0) + success;
+    prizes += (inPlayoffs ? b.playoffs : 0) + success;
   }
   // K-22 L60: Prämie der Mannschaft – erreichte Runden, sonst mit der Chance je Runde
   if (!closed && club.seasonGoal) {
     const rounds = compOf(world, clubId)?.series.filter((s) => s.high === clubId || s.low === clubId).map((s) => s.roundName) ?? [];
-    bonus += done ? bonusPayout(club, world.season, ['Viertelfinale', 'Halbfinale', 'Finale'].filter((r) => rounds.includes(r)), done.champion)
+    const team = done ? bonusPayout(club, world.season, ['Viertelfinale', 'Halbfinale', 'Finale'].filter((r) => rounds.includes(r)), done.champion)
       : teamBonusCost(club, club.seasonGoal, roundChance(world, club, club.seasonGoal), world.season);
+    bonus += team; prizes += team;
   }
   bonus *= CALC.BONUS[a.bonus];
   // K-22 L60: Sommerlager nach dem Saisonziel, solange es noch bevorsteht
   const camp = mode === 'season' || (!closed && world.date < campWindow(world.season).to && !club.finances.ledger.some((m) => m.details?.travel?.camp)) ? plannedCampCost(club, club.seasonGoal) : 0;
   const fm = fixedMonth(world, club);
-  const sponsorBase = sponsorAnnual(club, world.season);
+  const sponsorBase = sponsorAnnual(club, world.season), extras = sponsorExtras(world, club, sponsorBase, club.seasonGoal);
   const lines: CalcResult['lines'] = {
     tickets: homes * gate,
     // Heimspiele nach der Hauptrunde: Tageskarten, Dauerkarten gelten weiter (K-22 L65)
     playoffs: po * post.tickets * att,
     catering: (homes * g.cateringIncome + po * post.cateringIncome) * att,
     merch: shopRev,
-    sponsors: (sponsorBase + sponsorExtras(world, club, sponsorBase, club.seasonGoal).extra) * share,
+    sponsors: (sponsorBase + extras.extra) * share,
     media: club.finances.mediaIncome * share,
     // O-36: Nachwuchsförderung der Liga – einmal zum Saisonstart gebucht (Restsaison nur, solange noch nicht gebucht)
     youthFund: fundDue ? club.youthFund!.payout : 0,
@@ -193,7 +197,8 @@ export function seasonCalc(world: World, clubId: string, a: PlanAssumptions, mod
   const reserve = mode === 'season' ? -Math.round((club.finances.budget * CALC.RESERVE[a.reserve]) / 10_000) * 10_000 : 0;
   const income = INCOME.reduce((t, k) => t + (lines[k] ?? 0), 0);
   const expense = EXPENSE.reduce((t, k) => t + (lines[k] ?? 0), 0) + reserve;
-  return { lines, reserve, income, expense, result: income + expense, details: out };
+  const swing = closed || done ? 0 : extras.upside - prizes * CALC.BONUS[a.bonus];
+  return { lines, reserve, income, expense, result: income + expense, swing, details: out };
 }
 
 /** Annahmen ändern oder festschreiben (Eingabe des Managers, `fix` speichert die Planwerte) */

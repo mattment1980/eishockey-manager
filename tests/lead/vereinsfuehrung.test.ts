@@ -441,6 +441,10 @@ describe('Baustein 7: Oberfläche Wissen, Krisenschritte, Vereinsleben', () => {
     const sp = core.calcSpread(world, ai.id, calc);
     expect(sp.low).toBeLessThan(sp.mid);
     expect(sp.high).toBeGreaterThan(sp.mid);
+    // Erfolgsboni der Sponsoren hängen wie die Playoffs am Abschneiden (B-65)
+    const more = core.calcSpread(world, ai.id, { ...calc, swing: calc.swing + 100_000 }), po = (calc.lines.playoffs ?? 0) + calc.swing;
+    if (po >= 0) expect(more.high - sp.high).toBeCloseTo(100_000, 0);
+    else expect(more.high).toBeGreaterThanOrEqual(sp.high);
   });
 
   it('Gehaltsverzicht und Notprogramm für den Manager erst in der Krise', () => {

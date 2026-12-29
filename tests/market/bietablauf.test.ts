@@ -207,14 +207,14 @@ describe('„Weiter“ hält bei jeder neuen Entscheidung (B-56)', () => {
    * Sonntag vor der Marktrunde, zwei eigene Spieler mit Stichtag in der neuen Woche: Für A bieten nur Rivalen (Warnung, endet am Montag), für B auch
    * der eigene Verein (letzte Runde ab Montag). Die Anzahl offener Entscheidungen bleibt bei eins.
    */
-  const scene = (w0: World, me: string, monday: string, second = 1): { w: World; b: string } => {
+  const scene = (w0: World, me: string, monday: string, second = 1): { w: World; a: string; b: string } => {
     const forSeason = w0.season + 1, own = w0.players.filter((p) => p.contract?.clubId === me && !p.youth && !p.loan && p.position !== 'G').filter((_, i) => i === 0 || i === second);
     // die reichsten Rivalen: Sie können ihr Gebot halten
     const rivals = w0.clubs.filter((c) => c.matchplan && c.id !== me).sort((x, y) => (y.plan?.spare ?? 0) - (x.plan?.spare ?? 0) || y.finances.salaryBudget - x.finances.salaryBudget).slice(0, 2).map((c) => c.id), sunday = addDays(monday, -1);
     const offer = (playerId: string, clubId: string): Offer => ({ id: `${playerId}-${clubId}`, playerId, clubId, forSeason, date: sunday, status: 'open', raises: 0,
       terms: { salary: 200_000, years: 1, role: 'regular', perks: { housing: 0, car: 0, flights: 0, family: 0, extras: 0 }, bonus: { perPoint: 0, playoffs: 0 }, clauses: { exit: false, relegation: false, league: null, promotionRaise: 0, relegationCut: 0 }, promises: [] } as unknown as Offer['terms'] });
     const [a, b] = own.map((p) => p.id), due = addDays(monday, 3);
-    return { b, w: { ...w0, date: sunday, players: w0.players.map((p) => (p.id === a || p.id === b ? { ...p, nextContract: null, contract: { ...p.contract!, untilSeason: w0.season } } : p)),
+    return { a, b, w: { ...w0, date: sunday, players: w0.players.map((p) => (p.id === a || p.id === b ? { ...p, nextContract: null, contract: { ...p.contract!, untilSeason: w0.season } } : p)),
       market: { ...w0.market, lastAiRun: sunday, finals: {}, offers: [...rivals.map((c) => offer(a, c)), offer(b, me), ...rivals.map((c) => offer(b, c))], decideBy: { [a]: due, [b]: due } } } };
   };
   const kinds = (w: World, id: string) => openDecisions(w, id).filter((d) => d.kind === 'final' || d.kind === 'finalWarn').map((d) => d.kind);
@@ -238,10 +238,11 @@ describe('„Weiter“ hält bei jeder neuen Entscheidung (B-56)', () => {
     // B muss in den Kaderplan der Rivalen passen, sonst ziehen sie am Montag zurück und es gibt keine letzte Runde
     const held = (n: number) => { const { w, b } = scene(human, me, start, n), y = offseasonDay(w); return y.market.offers.some((o) => o.playerId === b && o.clubId !== me && o.status === 'open') && !!y.market.finals[b]; };
     const n = Array.from({ length: 15 }, (_, i) => i + 1).find(held)!;
-    const { w } = scene(human, me, start, n), x = advanceSummerToNext(w, me);
+    const { w, a, b } = scene(human, me, start, n), x = advanceSummerToNext(w, me);
     expect(kinds(w, me)).toEqual(['finalWarn']);
     expect(x.date).toBe(start);
-    expect(kinds(x, me)).toEqual(['final']);
+    // nur die beiden Spieler der Szene: Am selben Tag können Vereine auch um andere eigene Spieler bieten
+    expect(openDecisions(x, me).filter((d) => d.kind.startsWith('final') && [a, b].includes(d.key.split(':')[1])).map((d) => d.kind)).toEqual(['final']);
   });
   it('unverändert offene oder nur weggefallene Entscheidungen halten nicht an', () => {
     const w0 = human60(), me = w0.clubs.find((c) => c.controller.type === 'human')!.id, { w } = scene(w0, me, addDays(mondayOf(w0.date), 7));

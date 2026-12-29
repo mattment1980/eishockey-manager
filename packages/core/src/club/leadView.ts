@@ -52,13 +52,14 @@ export function marketTrendWords(world: World, clubId: string): string {
 
 /**
  * Spanne des Jahresergebnisses einer Saisonkalkulation: unsicher sind Zuschauer (Tickets, Catering; Geschäftsführer) und
- * die Playoffs (zwischen keinem Heimspiel und etwa dem Doppelten der Annahme). Alles andere ist vertraglich bekannt.
+ * was am Abschneiden hängt (zwischen nichts und etwa dem Doppelten der Annahme): Playoff-Heimspiele und Erfolgsboni der Sponsoren, abzüglich der
+ * Erfolgsprämien der Spieler (B-65). Alles andere ist vertraglich bekannt.
  */
 export function calcSpread(world: World, clubId: string, calc: CalcResult): Range {
   const l = calc.lines as Record<string, number>;
   const gate = (l.tickets ?? 0) + (l.catering ?? 0);
   const sd = knowledgeSd(world, clubId, 'income');
   const result = Object.values(l).reduce((t, v) => t + v, 0);
-  const po = Math.max(0, l.playoffs ?? 0);
+  const po = Math.max(0, (l.playoffs ?? 0) + calc.swing);
   return { mid: result, low: result - gate * sd * SPREAD - po, high: result + gate * sd * SPREAD + po, sure: false };
 }
