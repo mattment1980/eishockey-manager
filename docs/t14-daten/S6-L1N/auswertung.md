@@ -4,6 +4,8 @@
 
 **Frage:** Wirkt die Tilgungsregel (A-149) auf die Dauerkrise, steigen mehr Vereine mit Schulden ab, bleibt der Rest stabil?
 
+**Entscheidung (Matthias 29.12.2026):** Tilgungsregel und Nachwuchs-Anpassung (A-149) wieder vollständig ausgebaut, weil sie an der Dauerkrise nichts ändern. Januar-Spanne (B-65) und Messkorrekturen bleiben. Bezug für weitere Läufe ist damit S6-L1 (dazu nur die kleine Nachbesserung zu B-59 für neue Vereine).
+
 ## 1 Ergebnis
 
 - **Dauerkrise nicht seltener:** 71 → 71 ganze Krisenjahre (Liga 1/2/3: 4/24/43 → 0/15/56). Unterschied je Welt 0 ± 14. 43 von 61 beobachtbaren Folgejahren sind wieder ganze Krisenjahre (vorher 47 von 62).
