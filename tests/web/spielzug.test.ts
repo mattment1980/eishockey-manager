@@ -17,9 +17,9 @@ describe('Spielzug aus einem Guss', () => {
     const w = humanStart();
     const byId = new Map(w.players.map((p) => [p.id, p]));
     let n = 0;
-    const F = ['1-2-2', '2-1-2', 'leftWingLock', '1-3-1'] as const, Z = ['man', 'zone', 'swarm'] as const, P = ['umbrella', 'overload', 'spread'] as const, K = ['box', 'diamond', 'aggressive'] as const;
+    const F = ['1-2-2', '2-1-2', 'leftWingLock', '1-3-1'] as const, Z = ['man', 'zone', 'swarm'] as const, P = ['umbrella', 'overload', 'spread'] as const, O = ['cycle', 'point', 'slot', 'netFront'] as const, K = ['box', 'diamond', 'aggressive'] as const;
     // reihum alle Systeme
-    const sys = (k: number): System => ({ forecheck: F[k % 4], intensity: 'normal', zone: Z[k % 3], gap: 'medium', pp: P[k % 3], pk: K[k % 3] });
+    const sys = (k: number): System => ({ forecheck: F[k % 4], intensity: 'normal', zone: Z[k % 3], attack: O[k % 4], gap: 'medium', pp: P[k % 3], pk: K[k % 3] });
     for (const f of w.competitions[0].fixtures.slice(0, 3)) {
       const r = simulateMatch({ ...matchInputFor(w, f), keepEvents: true });
       r.scenes!.forEach((s, i) => {

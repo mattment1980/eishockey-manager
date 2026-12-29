@@ -370,6 +370,8 @@ class Director {
     if (act.art === 'torraum') {
       const h = this.half;
       yield* get([166, 180], rng(h, 8, 22), 20);
+      // hat er die Scheibe schon weiter draußen, fährt er erst vors Tor – der Satz passt sonst nicht zum Bild
+      if (ice.pos(c)[0] < 160) yield* this.skate(c, [[166, this.y(h, 14)]], 25);
       this.say(this.voice.scene(act));
       yield* this.skate(c, [[this.span(173, 178), this.y(h, 11)], [this.span(178, 181), this.y(h, this.span(3, 7))]], clear ? 23 : 19, 5);
       if (!clear) yield* this.wait(0.2);

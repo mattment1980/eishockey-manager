@@ -5,25 +5,29 @@
  * Der linke Flügel der verteidigenden Mannschaft steht dabei unten (großes y), der rechte oben.
  */
 import type { MatchResult, Side } from '@ehm/core';
-import type { SpecialTeams, Tactics } from '@ehm/schema';
+import type { Matchplan, SpecialTeams, Tactics } from '@ehm/schema';
 import type { Pt } from '../rinkShow.ts';
 
 export interface System {
-  forecheck: Tactics['forecheck']; intensity: Tactics['forecheckIntensity']; zone: Tactics['defensiveZone']; gap: Tactics['gap'];
+  forecheck: Tactics['forecheck']; intensity: Tactics['forecheckIntensity']; zone: Tactics['defensiveZone']; attack: Tactics['offensiveZone']; gap: Tactics['gap'];
   pp: SpecialTeams['ppFormation']; pk: SpecialTeams['pkFormation'];
 }
 type SceneEntry = NonNullable<MatchResult['scenes']>[number];
 
-/** Matchplan einer Mannschaft zum Zeitpunkt `t`, mit den Umstellungen des Trainers aus dem Szenenprotokoll */
-export function systemAt(plan: { tactics: Tactics; specialTeams?: SpecialTeams }, scenes: SceneEntry[], side: Side, t: number): System {
+/** Matchplan einer Mannschaft zum Zeitpunkt `t`: Taktik der Reihe auf dem Eis (`ice` = Spieler-Kennungen), mit den Umstellungen des Trainers aus dem Szenenprotokoll */
+export function systemAt(plan: Pick<Matchplan, 'tactics' | 'forwardLines' | 'lineTactics' | 'specialTeams'>, scenes: SceneEntry[], side: Side, t: number, ice: string[] = []): System {
   let intensity = plan.tactics.forecheckIntensity;
+  // die Reihe, von der die meisten auf dem Eis stehen
+  const on = plan.forwardLines.map((l) => l.filter((id) => ice.includes(id)).length), k = on.indexOf(Math.max(...on)), line = on[k] >= 2 ? k : -1;
+  let zone = plan.lineTactics?.[line]?.defensiveZone ?? plan.tactics.defensiveZone;
   for (const s of scenes) {
     if (s.t > t) break;
     if (s.kind !== 'umstellung' || s.side !== side) continue;
     if (s.art === 'forecheck_aggressiv') intensity = 'aggressive';
+    if (s.art === 'abwehrform' && line >= 0) zone = (s.neu as System['zone'][] | undefined)?.[line] ?? zone;
     if (s.art === 'forecheck_zurueck') intensity = plan.tactics.forecheckIntensity;
   }
-  return { forecheck: plan.tactics.forecheck, intensity, zone: plan.tactics.defensiveZone, gap: plan.tactics.gap, pp: plan.specialTeams?.ppFormation ?? 'umbrella', pk: plan.specialTeams?.pkFormation ?? 'box' };
+  return { forecheck: plan.tactics.forecheck, intensity, zone, attack: plan.lineTactics?.[line]?.offensiveZone ?? plan.tactics.offensiveZone, gap: plan.tactics.gap, pp: plan.specialTeams?.ppFormation ?? 'umbrella', pk: plan.specialTeams?.pkFormation ?? 'box' };
 }
 
 const MID = 42.5;
@@ -105,4 +109,47 @@ export function powerSpot(sys: System, slot: number, s: number, o: number): Pt {
   if (sys.pp === 'overload') return [[157, MID + o * 27], [168, MID + o * 6], [182, MID + o * 19], [134, MID + o * 13], [147, MID - o * 15]][slot] as Pt;
   if (sys.pp === 'spread') return [[155, MID - 28], [161, MID + s * 3], [181, MID - s * 3], [133, MID], [155, MID + 28]][slot] as Pt;
   return [[145, MID - 27], [173, MID - 9], [179, MID + 8], [132, MID + s * 3], [145, MID + 27]][slot] as Pt;
+}
+
+/** Aufgaben der Stürmer ohne Scheibe im Angriffsdrittel */
+export type Role = 'net' | 'high' | 'weak';
+
+/** Angriffsdrittel fünf gegen fünf: Stürmer nach Aufgabe */
+export function attackSpot(sys: System, role: Role, [px, py]: Pt, s: number): Pt {
+  const h = py < MID ? -1 : 1, low = clamp((px - 150) / 25, 0, 1);
+  switch (sys.attack) {
+    case 'cycle':
+      // Dreieck auf der Seite der Scheibe: kurzer Pfosten, Bande, Anspielstation oben
+      if (role === 'net') return [178, MID + s * 9];
+      if (role === 'weak') return px > 166 ? [160, MID + h * 30] : [184, MID + h * 24];
+      return [mix(158, 153, low), MID + s * 12];
+    case 'point':
+      // Scheibe an die Blaue: einer nimmt dem Torhüter die Sicht, einer lauert daneben, einer hält oben die dritte Anspielstation
+      if (role === 'net') return [181, MID - s * 2];
+      if (role === 'weak') return [172, MID - s * 13];
+      return [143, MID + s * 3];
+    case 'slot':
+      // alle suchen die Mitte: tiefer Slot, hoher Slot, Rückraum am langen Pfosten
+      if (role === 'net') return [172, MID + s * 3];
+      if (role === 'weak') return [167, MID - s * 15];
+      return [158, MID + s * 5];
+    default:
+      // Verkehr: zwei direkt am Torraum, einer für die Abpraller
+      if (role === 'net') return [181, MID + s * 6 + (Math.abs(s) < 0.3 ? 4 : 0)];
+      if (role === 'weak') return [180, MID - s * 5 - (Math.abs(s) < 0.3 ? 4 : 0)];
+      return [165, MID + s * 7];
+  }
+}
+/** Angriffsdrittel fünf gegen fünf: Verteidiger an der Blauen; `q` = −1 oben, 1 unten */
+export function pointSpot(sys: System, q: number, s: number): Pt {
+  const strong = clamp(q * s, 0, 1), weak = clamp(-q * s, 0, 1);
+  switch (sys.attack) {
+    // Bande zumachen, damit die Scheibe tief bleibt
+    case 'cycle': return [mix(131, 139, strong), MID + q * mix(14, 31, strong)];
+    // weit auseinander, Schussbahn suchen
+    case 'point': return [mix(132, 136, weak), MID + q * mix(21, 25, strong)];
+    // der scheibenferne Verteidiger rückt in den Rückraum nach
+    case 'slot': return [mix(131, 147, weak), MID + q * mix(14, 20, strong)];
+    default: return [mix(131, 135, strong), MID + q * mix(12, 22, strong)];
+  }
 }

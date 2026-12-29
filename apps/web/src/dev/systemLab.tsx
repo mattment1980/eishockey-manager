@@ -14,16 +14,18 @@ import { FilmRink } from '../components/FilmRink.tsx';
 const D = JSON.parse(document.getElementById('data')!.textContent!) as any[];
 
 function Side({ d, k, set, now, lines }: { d: any; k: number; set: (k: number) => void; now: () => number; lines: boolean }) {
-  const o = d.options[k];
-  const byId = useMemo(() => new Map<string, any>(d.players.map((p: any) => [p.id, p])), [d]);
+  const o = d.options[k], cast = o.cast ?? d.cast, players = o.players ?? d.players;
+  const byId = useMemo(() => new Map<string, any>(players.map((p: any) => [p.id, p])), [players]);
   // Linien: Riege im Forecheck, sonst Umriss der Formation bzw. Gegenspieler
   const links = (f: any): [number, number][] => {
     const team = d.show === 'att' ? d.side : 1 - d.side, flip = d.side === 1;
     const x = flip ? 200 - f.puck[0] : f.puck[0];
-    const own = d.cast.map((c: any, i: number) => ({ ...c, i })).filter((c: any) => c.side === team && !c.goalie);
-    const at = (slot: number, side = team) => d.cast.findIndex((c: any) => c.slot === slot && c.side === side && !c.goalie);
+    const own = cast.map((c: any, i: number) => ({ ...c, i })).filter((c: any) => c.side === team && !c.goalie);
+    const at = (slot: number, side = team) => cast.findIndex((c: any) => c.slot === slot && c.side === side && !c.goalie);
     if (d.topic === 'forecheck') return x > 122 ? [] : (({ '1-2-2': [[0, 2], [3, 4]], '2-1-2': [[3, 4]], leftWingLock: [[0, 3], [3, 4]], '1-3-1': [[0, 3], [3, 2]] } as any)[o.value]).map(([a, b]: number[]) => [at(a), at(b)]);
     if (x < 128) return [];
+    // Dreieck der Stürmer und das Verteidigerpaar
+    if (d.topic === 'attack') return [[0, 1], [1, 2], [2, 0], [3, 4]].map(([a, b]) => [at(a), at(b)] as [number, number]);
     if (o.value === 'man') return [[4, 0], [1, 1], [3, 2], [2, 3], [0, 4]].map(([a, b]) => [at(a), at(b, 1 - team)] as [number, number]);
     const cx = own.reduce((s: number, c: any) => s + f.p[c.i * 4], 0) / own.length, cy = own.reduce((s: number, c: any) => s + f.p[c.i * 4 + 1], 0) / own.length;
     const ring = own.sort((a: any, b: any) => Math.atan2(f.p[a.i * 4 + 1] - cy, f.p[a.i * 4] - cx) - Math.atan2(f.p[b.i * 4 + 1] - cy, f.p[b.i * 4] - cx));
@@ -53,7 +55,7 @@ function App() {
   return (
     <main className="fl">
       <h1>Formationen in den Szenen</h1>
-      <p>Derselbe echte Angriff, links und rechts gegen ein anderes System. Beide laufen gleichzeitig.</p>
+      <p>{d.topic === 'attack' ? 'Hier hat jedes System seinen eigenen Angriff, weil das Spiel je nach System andere Szenen hervorbringt.' : 'Derselbe echte Angriff, links und rechts mit einem anderen System. Beide laufen gleichzeitig.'}</p>
       <nav className="fl-tabs" aria-label="Thema wählen">{D.map((x, k) => <button key={k} aria-pressed={k === i} onClick={() => { setI(k); setA(0); setB(x.options.length - 1); again(); }}><b>{x.name}</b><span>{x.hint}</span></button>)}</nav>
       <div className="fl-bar">
         <button className="fl-main" onClick={again}>Von vorn</button>

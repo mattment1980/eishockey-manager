@@ -6,7 +6,7 @@
  * Koordinaten in Sicht des Angreifers: Angriff nach rechts, Eis 200 × 85, Tor bei x = 189. Einheiten: 200 = 60 m.
  */
 import { rnd, type Pt } from '../rinkShow.ts';
-import { forecheckSpot, killSpot, powerSpot, zoneSpot, type System } from './systems.ts';
+import { attackSpot, forecheckSpot, killSpot, pointSpot, powerSpot, zoneSpot, type Role, type System } from './systems.ts';
 
 export const DT = 1 / 60;
 /** Tempo in Einheiten je Sekunde (28 ≈ 8,4 m/s) und Beschleunigung */
@@ -64,7 +64,7 @@ export class Ice {
   over = false;
   inZone = false;
   private side = 0; // Seite der Scheibe, geglättet (−1 oben … 1 unten)
-  private roles = new Map<string, 'net' | 'high' | 'weak'>();
+  private roles = new Map<string, Role>();
   private rolesFor = '';
   private k = 0;
   readonly byId = new Map<string, Skater>();
@@ -81,6 +81,8 @@ export class Ice {
     this.box = def.length < 5 && att.length > def.length;
   }
   private box: boolean;
+  /** Angriffssystem gilt fünf gegen fünf (Überzahl hat eigene Formationen) */
+  private get even() { return !!this.sys && this.att().length === 5 && this.def().length === 5; }
   /** Seite, auf der die Überzahl überlädt: einmal beim Eintritt festgelegt */
   private load = 0;
   /** Unterzahl: Reihenfolge hoch → tief, damit jeder seinen Platz behält */
@@ -193,10 +195,16 @@ export class Ice {
       if (i === 1 || i === 5) return [Math.min(line, px + 3), i === 5 ? 55 : 42.5 - s * 7];
       return [Math.max(20, px - 25), i === 3 ? 29 : 56];
     }
+    if (this.even && (i === 3 || i === 4)) {
+      // zieht der andere Verteidiger mit der Scheibe herüber, wechselt dieser auf die freie Seite
+      const q = i === 3 ? -1 : 1, h = this.man(this.holder), over = h?.att && h.slot === (i === 3 ? 4 : 3) && h.x < 155 && (h.y - 42.5) * q > 0;
+      return pointSpot(this.sys!.att, over ? -q : q, s);
+    }
     if (i === 3) return [131 + Math.max(0, s) * 5, clamp(24 + s * 9, 13, 42)];
     if (i === 4) return [131 + Math.max(0, -s) * 5, clamp(61 + s * 9, 43, 72)];
     if (i === 5) return [173, 42.5 + s * 14];
     const r = this.roles.get(m.id) ?? 'high';
+    if (this.even) return attackSpot(this.sys!.att, r, this.puck, s);
     // steht der Scheibenführer selbst vor dem Tor, löst sich der Mitspieler an den langen Pfosten
     if (r === 'net') return px > 170 && Math.abs(py - 42.5) < 16 ? [174, 42.5 - (py < 42.5 ? -1 : 1) * 15] : [180, 42.5 - s * 5];
     if (r === 'weak') return [167, 42.5 - s * 22];
@@ -211,13 +219,13 @@ export class Ice {
     this.rolesFor = key;
     const F = this.att().filter((m) => m.slot < 3);
     const free = F.filter((m) => !busy.has(m.id));
-    const open = new Set<'net' | 'high' | 'weak'>(['net', 'high', 'weak']);
-    const keep = new Map<string, 'net' | 'high' | 'weak'>();
+    const open = new Set<Role>(['net', 'high', 'weak']);
+    const keep = new Map<string, Role>();
     for (const m of free) { const r = this.roles.get(m.id); if (r && open.has(r)) { keep.set(m.id, r); open.delete(r); } }
     // vor dem Tor steht immer jemand, dann der Mann auf der freien Seite
     for (const r of ['net', 'weak', 'high'] as const) {
       if (!open.has(r)) continue;
-      const at: Pt = r === 'net' ? [180, 42.5] : r === 'weak' ? [167, 42.5 - this.side * 22] : [154, 42.5];
+      const at: Pt = this.even ? attackSpot(this.sys!.att, r, this.puck, this.side) : r === 'net' ? [180, 42.5] : r === 'weak' ? [167, 42.5 - this.side * 22] : [154, 42.5];
       const m = free.filter((x) => !keep.has(x.id)).sort((a, b) => dist([a.x, a.y], at) - dist([b.x, b.y], at))[0];
       if (m) { keep.set(m.id, r); open.delete(r); }
     }
