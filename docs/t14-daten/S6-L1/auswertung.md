@@ -88,7 +88,7 @@ P-23 bindet Geld der Reichen und schadet nirgends erkennbar. Bausummen im Ziel: 
 | Zuschauergeld der Bleiber | Messfehler: Ist-Seite mit Catering nach der Hauptrunde; richtig +0,6 / 0,0 / −0,5 % | berichtigt (`lab/economy.ts`) |
 | Januar-Spanne Liga 1 (51 %) | Mitte stimmt; Sponsorenboni (Liga 1 im Schnitt 3,5 % vom Umsatz) und Prämien fehlen in der Spanne | B-65, bauen |
 | Tribünen in „Aufbau“ (37 %) | 141 volle Hallen am Laufende: bei 93 lohnt sich eine Tribüne, 74 davon im Kreditrahmen, 29 würden heute bauen. Ein Drittel baut zu Recht nicht | A-150 kommt am Ende von Schicht 6 (Matthias 29.12.2026), Kennzahl A-151 |
-| Fanbasis Liga 2 (+10,6) | siehe unten | offen |
+| Fanbasis Liga 2 (+10,6) | Liga 1 und 2 pendeln sich ein, Liga 3 steigt weiter, siehe unten | nichts ändern, Zeile ohne Ziel; Wiedervorlage Schicht 7 (O-142) |
 
 **Tribünen, Grenze der Aussage:** Momentaufnahme mit der erwarteten Nachfrage, kein Lauf; Lust des Vorstands nicht eingerechnet.
 
