@@ -72,6 +72,13 @@ describe('Startkapital neuer Vereine (B-59)', () => {
     const without = { ...c, finances: { ...c.finances, ledger: c.finances.ledger.map((m) => { const { startCapital: _, ...items } = m.items; return { ...m, items }; }) } };
     expect(note(next)).toBe(note(put(without, next)));
   });
+
+  it('wird ein neuer Verein am selben Tag noch einmal geplant, bleibt das Startkapital gebucht und es entsteht keine leere Abschlussbilanz', () => {
+    const c0: Club = { ...ai, finances: { ...ai.finances, balance: 0, history: [], ledger: [] }, lead: newcomerLead(w.season) };
+    const once = beginSeasonFinances(put(c0)), twice = clubOf(beginSeasonFinances(once), ai.id)!;
+    expect(twice.finances.history).toEqual([]);
+    expect(twice.finances.ledger.some((m) => (m.items.startCapital ?? 0) > 0)).toBe(true);
+  });
 });
 
 describe('Sparstufe beim Saisonwechsel (O-131)', () => {

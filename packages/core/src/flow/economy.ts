@@ -120,9 +120,10 @@ export function beginSeasonFinances(world: World): World {
     const last = playedLevel(world, c0.id, world.season - 1);
     let c = newStadiumSeason(world, c0, places.get(c0.id) ?? 99, last !== null && last !== levelOfClub(world, c0.id));
     // Abschlussbilanz der abgelaufenen Saison sichern, bevor das Monatsbuch geleert wird (W-09)
-    const history = closingBalance(c);
+    // Neue Vereine werden am 1. August mehrfach geplant: Dann gehört das Monatsbuch (Startkapital) schon zur neuen Saison (B-59)
+    const again = c.finances.ledger.length === 1 && c.finances.ledger[0].month === monthKey(world.date) && !!c.finances.ledger[0].items.startCapital, history = again ? c.finances.history : closingBalance(c);
     // K-22 L82: Der Mäzen gleicht ein Minus aus, bevor geplant wird – erste Buchung im Monatsbuch der neuen Saison
-    const opened = payRelief(world, { ...c, finances: { ...c.finances, ledger: [] } });
+    const opened = payRelief(world, { ...c, finances: { ...c.finances, ledger: again ? c.finances.ledger : [] } });
     let ledger = opened.finances.ledger;
     c = { ...c, backer: opened.backer, finances: { ...c.finances, balance: opened.finances.balance } };
     const rank = best!.get(c.id) ?? 99;
