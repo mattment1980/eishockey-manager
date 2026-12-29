@@ -22,7 +22,7 @@ import { arenaPerGame } from '../finance/index.ts';
 import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { kioskWait } from '../base/index.ts';
-import { SIGNALS } from '../arena/index.ts';
+import { SIGNALS, baseDemandOf } from '../arena/index.ts';
 import { k22Plan, probe } from '../base/index.ts';
 
 const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated + g.attendance.business;
@@ -199,11 +199,18 @@ function venuePays(world: World, club: Club, o: VenueOption, funding: Funding): 
 
 export const isSportRoom = (o: VenueOption) => o.key.startsWith('facility:') && SPORT_ROOMS.includes(o.key.split(':')[1]);
 
-/** Fans je Heimspiel der Hauptrunde, die keinen Platz bekamen und auf `seats` neue Plätze passen: höchstens der Überhang des Bereichs `stand` (null = alle Bereiche) */
-export function missedFans(club: Club, stand: Stand | null, seats: number): number {
-  const games = club.stadium.games.filter((g) => !g.playoffs);
-  return games.reduce((t, g) => t + Math.min(seats, g.turnedAway, stand ? Math.max(0, g.demand[stand] - g.attendance[stand]) : Infinity), 0) / Math.max(1, games.length);
+/**
+ * Fans je Heimspiel der Hauptrunde, die keinen Platz bekamen und auf `seats` neue Plätze passen: höchstens der Überhang des Bereichs `stand` (null = alle Bereiche).
+ * `interest` = Zuschauerinteresse der kommenden Saison gegenüber der gespielten (nach einem Abstieg unter 1)
+ */
+export function missedFans(club: Club, stand: Stand | null, seats: number, interest = 1): number {
+  const games = club.stadium.games.filter((g) => !g.playoffs), fewer = 1 - interest;
+  const left = (g: HomeGameReport) => Math.max(0, g.turnedAway - fewer * (g.demand.standing + g.demand.seated + g.demand.business));
+  return games.reduce((t, g) => t + Math.min(seats, left(g), stand ? Math.max(0, g.demand[stand] * interest - g.attendance[stand]) : Infinity), 0) / Math.max(1, games.length);
 }
+
+/** Interesse der Liga, in der der Verein nächste Saison spielt, gegenüber der heutigen; ein Aufstieg zählt erst, wenn die Fans wirklich da sind */
+const nextInterest = (world: World, club: Club): number => Math.min(1, baseDemandOf(club, nextLeagueOf(world, club.id).level) / Math.max(1, baseDemandOf(club, levelOfClub(world, club.id))));
 
 /** Jahre, bis ein Bau seine Kosten eingespielt hat (Schätzung des Geschäftsführers); Infinity = nie */
 export function venuePayback(world: World, club: Club, o: VenueOption): number {
@@ -217,7 +224,7 @@ export function venuePayback(world: World, club: Club, o: VenueOption): number {
   }
   // Neue Plätze verkaufen sich nur an Fans, die bisher draußen bleiben – je Bereich, zu dessen Preis (T-14 W1)
   const stand = isStand(o) ? (o.key.split(':')[4] as Stand) : null;
-  const sold = isStand(o) || o.key.startsWith('newArena:') ? missedFans(club, stand, o.seats) : o.seats;
+  const sold = isStand(o) || o.key.startsWith('newArena:') ? missedFans(club, stand, o.seats, nextInterest(world, club)) : o.seats;
   const net = estimate(world, club.id, 'income', `bau:${o.key}`, sold * homes * (stand ? pricesOf(club)[stand] : price) * 0.9) - o.cost * V.UPKEEP_SHARE;
   return net > 0 ? o.cost / net : Infinity;
 }

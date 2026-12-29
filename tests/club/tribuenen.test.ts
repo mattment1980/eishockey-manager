@@ -28,6 +28,14 @@ describe('Rückzahlung einer Tribüne (W1)', () => {
     expect(missedFans(games(c, 900), 'standing', 550)).toBe(0);
     expect(missedFans(games(c, 900), null, 550)).toBe(550);
   });
+  it('nach einem Abstieg zählt nur, wer auch in der neuen Liga noch keinen Platz bekäme (A-150)', () => {
+    const x = games(c, 900), all = (x.arena.seats!.standing + x.arena.seats!.seated + x.arena.seats!.business) + 900;
+    expect(missedFans(x, 'seated', 5000, 1)).toBe(900);
+    expect(missedFans(x, 'seated', 5000, 0.95)).toBeCloseTo(Math.min(900 - 0.05 * all, 0.95 * (x.arena.seats!.seated + 900) - x.arena.seats!.seated), 6);
+    expect(missedFans(x, 'seated', 5000, 0.5)).toBe(0);
+    const comp = w.competitions.find((k) => k.leagueId === c.leagueId)!, down = { ...put(games(c, 300)), competitions: w.competitions.map((k) => (k === comp ? { ...k, finished: true, down: [c.id] } : k)) };
+    expect(venuePayback(down, games(c, 300), stand(c))).toBeGreaterThan(venuePayback(put(games(c, 300)), games(c, 300), stand(c)));
+  });
   it('wenige Abgewiesene: längere Rückzahlung; niemand vor der Tür: nie', () => {
     const pay = (out: number) => { const x = games(c, out); return venuePayback(put(x), x, stand(x)); };
     expect(pay(150)).toBeGreaterThan(pay(600));
@@ -78,6 +86,20 @@ describe('Überschuss: Tribüne vor zusätzlichem Kadergeld (E3, S4)', () => {
       expect(yes.every((c) => c.finances.balance >= c.lead!.lower)).toBe(true);
       expect(run(goal, 0).some(built), goal).toBe(false);
     }
+  });
+  it('auch ohne Überschuss: Die Rate trägt die Tribüne selbst; das Kadergeld dieses Sommers bleibt (A-150)', () => {
+    const c = games({ ...withLoans(base, []), profile: 'corporate' }, 900), go = (goal: 'survival' | 'quarterfinal' | 'title', spare: number, patch: Partial<Club> = {}) => {
+      const x: Club = { ...c, dynasty: undefined, finances: { ...c.finances, balance: 600_000 }, lead: { ...c.lead!, stage: 0, lower: 500_000 }, plan: { ...c.plan!, goal, spare, invest: undefined }, ...patch };
+      return { x, after: Array.from({ length: 12 }, (_, i) => spendSurplus({ ...put(x), seed: i + 1 }).clubs.find((y) => y.id === c.id)!) };
+    };
+    for (const goal of ['survival', 'quarterfinal', 'title'] as const) for (const spare of [0, -50_000]) {
+      const { x, after } = go(goal, spare), yes = after.filter(built);
+      expect(yes.length, goal).toBeGreaterThan(4);
+      for (const y of yes) { expect(y.plan!.players).toBe(x.plan!.players); expect(loanRates(y.venue, w.season, 'stand')).toBeGreaterThan(0); }
+    }
+    // volle Kreditgrenze und Konto im Minus halten weiter auf
+    expect(go('title', 0, { venue: withLoans(c, [loan(A.LOAN_SHARE * revenueOf(c), 'hall')]).venue }).after.some(built)).toBe(false);
+    expect(go('title', 0, { finances: { ...c.finances, balance: -1 } }).after.some(built)).toBe(false);
   });
   it('in einer Sparstufe nicht', () => {
     const c = run('title', 900)[0];

@@ -71,13 +71,17 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
     if (old) old.cost += Math.round(cost); else inv.items.push({ ...(venue ? { venue } : {}), ...(cash ? { cash } : {}), pot, key, cost: Math.round(cost), years: years === null || !Number.isFinite(years) ? null : Math.round(years * 10) / 10 });
   };
 
-  /** Bau bezahlen: bar, wenn Überschuss und Konto reichen, sonst Kredit mit der Rate aus dem Überschuss */
+  /**
+   * Bau bezahlen: bar, wenn Überschuss und Konto reichen, sonst Kredit mit der Rate aus dem Überschuss. Eine Tribüne trägt ihre Rate aus dem, was die
+   * neuen Plätze im Jahr einspielen; aus dem Überschuss kommt nur, was daran fehlt (A-150)
+   */
   const build = (pot: string, o: VenueOption, years: number | null) => {
     if (orders >= AI_VENUE.MAX_ORDERS) return;
     const club = clubOf(w, clubId)!;
     const byRule = fundingFor(w, club, o);
     const f: Funding | null = o.operatorOnly ? byRule : o.cost <= money && club.finances.balance - fees - o.cost >= floor() ? 'cash' : byRule === null || !loanAllowed(w, club, o) || (situation === 'survive' && isStand(o) && !standLoanSafe(w, club, o)) ? null : 'loan';
-    const cost = f === 'operator' ? 0 : f === 'cash' ? o.cost : annuity(o.cost, o.years);
+    const earns = isStand(o) && years ? o.cost / years : 0;
+    const cost = f === 'operator' ? 0 : f === 'cash' ? o.cost : Math.max(0, annuity(o.cost, o.years) - earns);
     if (!f || cost > money) return;
     const r = orderVenueBuild(w, clubId, o.key, f);
     probe({ kind: 'venue', club: clubId, option: o.key, chosen: !r.error, cost: o.cost, reason: r.error ?? `${situation}: ${f}` });
@@ -89,12 +93,12 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
   const reserved = situation === 'survive' ? Math.max(0, total - Math.max(0, L.lower - start.finances.balance)) : total;
   // Strategie (Simulationsumgebung): alles in einen Topf
   const only = policyOf(start).surplus, share = only ? { SQUAD: +(only === 'squad'), INVEST: +(only === 'invest'), YOUTH: +(only === 'youth') } : SURPLUS_SHARE[situation];
-  // Eine Tribüne für Fans, die keinen Platz bekommen, geht auch im Abstiegskampf und bei hohen Zielen dem zusätzlichen Kadergeld vor (T-14 E3, S4);
-  // in den übrigen Lagen baut der Topf für die Halle
-  const standFirst = !only && (situation === 'survive' || situation === 'winNow');
-  money = reserved;
-  if (standFirst) for (const o of paying) if (o.venue && isStand(o.venue)) build('invest', o.venue, o.years);
-  const free = money;
+  // Eine Tribüne für Fans, die keinen Platz bekommen, kommt in jeder Lage zuerst, auch ohne Überschuss (A-150). Bar bezahlt wird sie im Abstiegskampf
+  // und bei hohen Zielen aus allem, was da ist (T-14 E3, S4), sonst aus dem Topf für die Halle
+  const pot = !only && (situation === 'survive' || situation === 'winNow') ? reserved : reserved * share.INVEST;
+  money = pot;
+  for (const o of paying) if (o.venue && isStand(o.venue)) build('invest', o.venue, o.years);
+  const free = reserved - (pot - money);
   let kader = late ? free : free * share.SQUAD;
   /** Halle, Geschäftsstelle und Sporträume aus `money`; was schon bestellt ist, kommt nicht noch einmal dran */
   const invest = () => {
