@@ -71,6 +71,21 @@ export function saveOnAcademy(world: World, clubId: string, season: number, gap:
   return c;
 }
 
+/**
+ * Betrieb an die Liga anpassen (A-149): in einem Sommer so viele Stufen stilllegen wie nötig, bis die Jahreskosten das Kostenziel des Vereins treffen –
+ * Reihenfolge und Mindeststandard wie `saveOnAcademy`. Laufende Raten und stillgelegte Stufen kosten weiter.
+ */
+export function fitAcademy(world: World, clubId: string, season: number, level: number): Club {
+  let w = world;
+  for (;;) {
+    const c = clubOf(w, clubId)!, cost = academyCost(c, season).total, over = cost - youthTarget(c);
+    if (over <= 0) return c;
+    const next = saveOnAcademy(w, clubId, season, over, level);
+    if (academyCost(next, season).total >= cost) return c;
+    w = { ...w, clubs: w.clubs.map((x) => (x.id === clubId ? next : x)) };
+  }
+}
+
 /** K-18 1k: Untergrenze beim Abbau – was vorher den Mindeststandard erfüllte, fällt nicht darunter */
 export function keepStandard(before: Club, after: Club, level: number): Club {
   const t = YOUNG.STANDARD_TABLE[level];

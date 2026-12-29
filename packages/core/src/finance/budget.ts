@@ -229,6 +229,8 @@ export interface BudgetOverview {
   frozen: boolean;
   /** Etatkürzung (positiv) bzw. Reinvestition (negativ) aus der Vorsaison */
   carry: number;
+  /** Zusatztilgung, die der Vorstand dem Manager empfiehlt (A-149) */
+  paydown: number;
 }
 
 /** Plan, Ist und Hochrechnung je Kategorie (Anzeige Finanzen › Kalkulation, KI-Vorsicht) */
@@ -262,7 +264,7 @@ export function budgetOverview(world: World, clubId: string): BudgetOverview {
     endBalance: club.finances.balance - actual + projection,
     creditLine: creditLine(club),
     frozen: club.finances.frozen,
-    carry: club.finances.carry,
+    carry: club.finances.carry, paydown: club.plan?.season === world.season ? club.plan.money.paydown ?? 0 : 0,
   };
 }
 

@@ -61,6 +61,21 @@ export function coverGap(m: MoneyPlan, gap: number): MoneyPlan {
 }
 
 /**
+ * Zusatztilgung (A-149): Was nach der Pflichtrate über den Schutzkader `keep` (Gehälter samt laufender Verträge) hinausgeht, teilt der Verein auf Schulden
+ * und Kader auf – Anteil der Schulden = Schulden nach der Pflichtrate ÷ Kreditlinie, höchstens alles und nie mehr als die Schulden. Zuerst schrumpft das
+ * Geld für Einjahresverträge: Bleiben die Playoffs aus, fehlt es an der Zusatztilgung, nicht am Kader. Betrag in Euro
+ */
+export function paydownOf(m: MoneyPlan, o: { debt: number; line: number; keep: number }): number {
+  const left = Math.max(0, o.debt - m.money.carry), room = Math.max(0, m.players - o.keep) * (1 + m.perks) * (1 + COSTS.SOCIAL);
+  return Math.floor(Math.min(left, room * Math.min(1, left / Math.max(1, o.line))));
+}
+export function payDebt(m: MoneyPlan, sum: number): MoneyPlan {
+  if (sum <= 0) return m;
+  const less = Math.floor(sum / ((1 + m.perks) * (1 + COSTS.SOCIAL)));
+  return { ...m, players: m.players - less, oneYear: Math.max(0, m.oneYear - less), money: { ...m.money, paydown: sum } };
+}
+
+/**
  * `balance` = Kontostand zu Beginn der geplanten Saison (Schätzung), `open` = Betrag, um den er noch schlechter ausfallen kann (0, wenn die Saison
  * vorbei ist), `before` = Kontostand vor dem Ausgleich durch den Mäzen: davon rechnet die Tilgungsrate (A-124), `built` = in diesem Sommer schon bar vom Konto verbaut, `next` = Plan für die kommende Saison (Personal verlängert zur Forderung). `world` enthält die Ligen der geplanten Saison.
  */

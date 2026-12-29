@@ -1,8 +1,8 @@
 /** KI-Entscheidung zur Akademie: ausbauen, halten oder zurückfahren (`aiAcademy`, `aiAcademyWants`). */
-import { HOUSING, UPGRADES, aiStrength, keepStandard, raiseToStandard, saveOnAcademy, trimToTarget, withAc } from '../academy/index.ts';
+import { HOUSING, UPGRADES, aiStrength, fitAcademy, keepStandard, raiseToStandard, saveOnAcademy, trimToTarget, withAc } from '../academy/index.ts';
 import { ACADEMY as A } from '../config/youth.ts';
 import type { Club, World } from '@ehm/schema';
-import { PROBE, Rng, boardCharacter, clubOf, k22Plan, nextLeagueOf, policyOf, probe, revenueOf } from '../base/index.ts';
+import { PROBE, Rng, boardCharacter, clubOf, k22Plan, levelOfClub, nextLeagueOf, policyOf, probe, revenueOf } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { academyAtStandard, academyCost, academyCostBuilt, academyDormant, helpersNeeded, nextBuild, orderBuild, reopenAcademy, trimAcademyToMin, youthTarget } from '../academy/index.ts';
 import { academyYield } from '../youth/index.ts';
@@ -51,6 +51,24 @@ export function academySteps(world: World, club: Club, season: number, money: nu
   return c;
 }
 
+/**
+ * Nach dem Saisonwechsel (A-149): Die Sparstufe steht erst mit dem neuen Finanzplan fest, der Jahrgang war schon vorher dran. Wer am 1. August in der Krise
+ * ist – vor allem Absteiger –, passt den Nachwuchs sofort an; Etat und erwarteter Kontostand ziehen mit, den Kaderplan rechnet der Verein Mitte August neu.
+ */
+export function fitAcademies(world: World): World {
+  let w = world;
+  for (const { id } of world.clubs) {
+    const c = clubOf(w, id)!;
+    if (c.controller.type !== 'ai' || !c.matchplan || !c.lead || c.lead.stage < A.AI_FIT_STAGE || !c.plan || policyOf(c).youth) continue;
+    const next = fitAcademy(w, id, w.season, levelOfClub(w, id)), saved = Math.round(academyCost(c, w.season).total - academyCost(next, w.season).total);
+    if (saved <= 0) continue;
+    const plan = c.plan.season === w.season ? { plan: { ...c.plan, youthCut: (c.plan.youthCut ?? 0) + saved } } : {};
+    const done = { ...next, ...plan, finances: { ...next.finances, budget: next.finances.budget - saved }, lead: { ...c.lead, planEnd: c.lead.planEnd + saved } };
+    w = { ...w, clubs: w.clubs.map((x) => (x.id === id ? done : x)) };
+  }
+  return w;
+}
+
 // ── KI ─────────────────────────────────────────────────────────────────────
 
 /** KI: Ausbau, wenn Geld da ist und die Kosten unter dem bisherigen Jugendbudget liegen; Abbau bei Geldnot; neue Teamstärken */
@@ -74,6 +92,14 @@ export function aiAcademy(world: World, club: Club, season: number, rng: Rng): W
   } else if (policyOf(c).youth === 'min') {
     // Strategie „Nachwuchs auf dem Minimum“ (Simulationsumgebung): Betrieb auf das Nötigste, kein Ausbau
     c = trimAcademyToMin(c);
+  } else if (plan && policyOf(c).youth !== 'high' && (c.lead?.stage ?? 0) >= A.AI_FIT_STAGE) {
+    // In der Krise passt der Verein den Nachwuchs im selben Sommer an die Liga an (A-149); fehlt danach noch Geld, spart er weiter
+    const level = nextLeagueOf(world, c.id).level, at = { ...world, clubs: world.clubs.map((x) => (x.id === c.id ? c : x)) };
+    c = fitAcademy(at, c.id, season, level);
+    const rest = short - (cost - academyCost(c, season).total);
+    if (rest > A.AI_CUT_FROM) c = saveOnAcademy({ ...at, clubs: at.clubs.map((x) => (x.id === c.id ? c : x)) }, c.id, season, rest, level);
+    const youthCut = cost - academyCost(c, season).total;
+    if (youthCut > 0) c = { ...c, plan: { ...plan, youthCut: Math.round(youthCut) } };
   } else if (plan && short > A.AI_CUT_FROM) {
     // Im Plan fehlt mehr, als der Verzicht auf den Ausbau bringt (L54): nur so viel sparen, wie fehlt, stilllegen statt streichen
     c = saveOnAcademy(world, c.id, season, short, nextLeagueOf(world, c.id).level);

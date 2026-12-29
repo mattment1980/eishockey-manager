@@ -114,6 +114,12 @@ export const DEBT = {
   CARRY_SHARE: 0.34,
   /** Etat sinkt höchstens um diesen Anteil am Umsatz der Vorsaison (P-06) */
   CARRY_MAX: 0.25,
+  /**
+   * Schutzkader der Zusatztilgung (A-149, Matthias 29.12.2026): Über die Pflichtrate hinaus tilgt die KI nur aus Geld, das ein Kader für dieses Ziel in der
+   * eigenen Liga nicht braucht. Eine Stufe über Klassenerhalt als Puffer für die schlechte Moral in der Krise. Höher = mehr Geld im Kader, langsamere
+   * Entschuldung. Werte: survival, prePlayoffs, quarterfinal
+   */
+  GUARD_GOAL: 'prePlayoffs' as 'survival' | 'prePlayoffs' | 'quarterfinal',
   /** Sanierungsziel: Gehälter der neuen Saison um (Minus in % des Umsatzes der Vorsaison × Faktor) unter den Gehaltsrahmen, mindestens/höchstens */
   CUT_PER_DEBT: 1, CUT_MIN: 0.1, CUT_MAX: 0.35,
   /** Bereitschaft zur kostenlosen Auflösung: Grundwert + Faktor × (Marktgehalt / aktuelles Gehalt − 1); Alter ab 31 −, Spanne 0,05–0,95 */

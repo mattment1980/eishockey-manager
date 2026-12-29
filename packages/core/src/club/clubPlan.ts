@@ -4,20 +4,21 @@
  *  2. Geldplan zum Ziel, Platzplan zur nötigen Stärke, laufende Verträge anrechnen
  *  3. Trägt das Geld kein Ziel: Lücke vom Konto decken, soweit es über der Untergrenze liegt; Ziel nach der wirklichen Stärke (L59)
  *     Können die offenen Plätze die nötige Stärke nicht mehr herstellen oder reicht das Geld nicht für alle „von“-Werte: erst offene Plätze schwächer planen, soweit der Bestand das trägt, dann zusätzliches Personal streichen und Staff zum Budget passend besetzen (L81), dann das Ziel um eine Stufe senken
+ *     Mit Schulden geht dabei ein Teil des Geldes über dem Schutzkader zusätzlich in die Tilgung (A-149)
  *  4. Übriges Geld nach Lage aufteilen (`surplus.ts`, L44) und aus dem Kaderanteil das Maximum an Stärke holen (L45); das Ziel steigt dadurch nicht
  * Reine Rechnung; ausgeführt wird der Plan am Markt und bei den Investitionen.
  */
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
-import { BACKER, COSTS } from '../config/economy.ts';
+import { BACKER, COSTS, DEBT } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
 import { clubOf, k22Income, k22Market, k22Plan, hasPatron, levelOfClub, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
 import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
 import { loanedPay, maxSquad, signedFor, squadPlanner } from './squadPlan.ts';
 import { newStadiumSeason } from './stadiumPricing.ts';
-import { coverGap, moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
+import { coverGap, moneyPlan, payDebt, paydownOf, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
 import { FIT_ROLES, droppableStaff, wantedStaff } from '../people/index.ts';
-import { type Goal, bidderOf, boardGoal, goalRanks, leagueStrengths, patronRelief, patronRoom, planStrength, prePlanning, slotCost, strengthForGoal } from '../lead/index.ts';
+import { type Goal, bidderOf, boardGoal, creditLineOf, goalRanks, leagueStrengths, patronRelief, patronRoom, planStrength, prePlanning, slotCost, strengthForGoal } from '../lead/index.ts';
 
 /** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt), samt Folgen für die Sponsorenverträge der Auf- und Absteiger; sonst unverändert */
 export function nextLeagueWorld(world: World): World {
@@ -108,9 +109,15 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   // Höchstbetrag des Mäzens für das Ziel: was der Ausgleich des Kontos übrig lässt (L82)
   const max = !k22Income() ? 0 : Math.max(0, patronRoom(world, club, season) - (club.backer.relief?.season === season ? 0 : relief));
   let backer = 0;
+  // Zusatztilgung (A-149): erst wenn feststeht, dass der Mäzen nichts zuschießt – er soll keine Lücke füllen, die der Verein durch Tilgen selbst schafft.
+  // Der Schutzkader enthält die laufenden Verträge (`squadPlanner`): Getilgt wird nur aus Geld, das noch niemandem versprochen ist
+  const debt = Math.max(0, open - balance);
+  let keep: number | null = null;
+  const paydown = (m: MoneyPlan) => (keep === null ? 0 : paydownOf(m, { debt, line: creditLineOf(club), keep }));
   const draft = (goal: Goal, strength: number, save = false, drop = false, fitStaff = false): Draft => {
     const dropStaff = drop || broke;
-    const m = moneyPlan(world, club, goal, { balance, open, before, built, next, dropStaff, fitStaff, ...(k22Income() ? { backer } : {}) });
+    const all = moneyPlan(world, club, goal, { balance, open, before, built, next, dropStaff, fitStaff, ...(k22Income() ? { backer } : {}) });
+    const m = club.controller.type === 'ai' ? payDebt(all, paydown(all)) : all;
     return { goal, strength, m, dropStaff, fitStaff, ...squad({ strength, save, severance: Math.max(0, balance - open - m.money.reserve) }) };
   };
   const at = (g: Goal, save = false, drop = false, buffer = 0) => draft(g, strengthForGoal(S, g) + buffer, save, drop, drop);
@@ -142,6 +149,10 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
       if (k > target) above = need;
       else if (Math.min(need, above) <= max) { backer = Math.min(need, above); break; }
     }
+  }
+  if (debt > 0 && !backer) {
+    const guard = squad({ strength: strengthForGoal(S, DEBT.GUARD_GOAL), save: false, severance: 0 });
+    keep = slotCost(guard.slots, 'mid') + guard.extra;
   }
   // Ziel suchen (L10): vom Wunschziel abwärts bis zum ersten, das Markt und Geld hergeben. Passt keins, gilt das mit der kleinsten Lücke: Laufende
   // Verträge werden durch ein niedrigeres Ziel nicht billiger, nur die erwarteten Einnahmen sinken – die Lücke bleibt dann offen im Plan stehen (L32)
@@ -188,8 +199,10 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   // Deckt das Konto die Lücke, gilt mindestens das so bezahlte Ziel: Fehlt dann ein Spieler am Markt, bleibt es (L52)
   const byId = playerIndex(world0), real = tight ? planStrength(d.slots, (id) => overall(byId.get(id)!) / 10) + SP.REACH_TOLERANCE : 0;
   const goal = tight ? ORDER.slice(0, ORDER.indexOf(wish) + 1).reverse().find((g) => g === covered || strengthForGoal(S, g) <= real) ?? 'survival' : d.goal;
+  // Dem Manager empfiehlt der Vorstand die Zusatztilgung nur
+  const money = club.controller.type === 'ai' ? d.m.money : { ...d.m.money, ...(paydown(d.m) > 0 ? { paydown: paydown(d.m) } : {}) };
   return {
-    season, phase, date: world.date, wish, goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,
+    season, phase, date: world.date, wish, goal, strength: Math.round(d.strength * 10) / 10, money, players: d.m.players, oneYear: d.m.oneYear,
     frame: Math.round(d.m.players * (1 + d.m.perks) + d.m.money.staffCore + d.m.money.staffExtra),
     slots: d.slots, swaps: phase === 2 ? d.out.map((p) => ({ out: p.id, in: null })) : [], severance: 0, spare: Math.round(d.m.players - d.extra - slotCost(d.slots, 'mid')),
     ...(d.m.staffCut ? { staffCut: d.m.staffCut } : {}), ...(d.m.staffFit ? { staffFit: d.m.staffFit } : {}),
@@ -239,7 +252,7 @@ export function applyFrame(c: Club): Club {
     ...c,
     backer: { ...c.backer, grant },
     finances: { ...c.finances, incomePlan: c.finances.incomePlan - less, budget: c.finances.budget + more, salaryBudget: frame, staffBudget: Math.min(frame, Math.round(money.staffCore + money.staffExtra)) },
-    ...(c.lead ? { lead: { ...c.lead, planEnd: c.lead.planEnd - more - less } } : {}),
+    ...(c.lead ? { lead: { ...c.lead, planEnd: c.lead.planEnd - more - less, paydown: c.controller.type === 'ai' ? money.paydown ?? 0 : 0 } } : {}),
   };
 }
 
@@ -265,14 +278,16 @@ export function plansToGoal(world: World, before: World): World {
     const up = ORDER.indexOf(c.seasonGoal) > ORDER.indexOf(p.goal);
     const cash = startCash(world, c, 3, false), at = (goal: Goal) => moneyPlan(world, c, goal, { ...cash, next: false, backer: p.money.backer });
     const now = at(c.seasonGoal), signed = signedFor(world, c.id, p.season).reduce((t, x) => t + x.salary, loanedPay(world, c.id, p.season));
-    const diff = at(p.goal).players - now.players, less = up ? Math.min(0, diff) : Math.max(0, Math.min(diff, p.players - signed));
+    const diff = at(p.goal).players - now.players, gross = planGross(p);
+    // Sinken die Einnahmen, schrumpft zuerst die Zusatztilgung (A-149), dann das Spielerbudget
+    const extra = p.money.paydown ?? 0, spared = up ? 0 : Math.min(extra, Math.max(0, diff) * gross), less = up ? Math.min(0, diff) : Math.max(0, Math.min(diff - spared / gross, p.players - signed));
     const { safe, expected, risky, bonuses } = now.money;
     const was = at(earlier.get(c.id) ?? c.seasonGoal).money, sum = (m: typeof was) => m.safe + m.expected + m.risky;
     const lost = sum(was) - sum(now.money), income = up ? Math.min(0, lost) : Math.max(0, lost), net = income - (was.bonuses - bonuses), end = up ? Math.min(0, net) : Math.max(0, net);
     const booked = { ...c, finances: { ...c.finances, incomePlan: c.finances.incomePlan - round10k(income) }, ...(c.lead ? { lead: { ...c.lead, planEnd: Math.round(c.lead.planEnd - end) } } : {}) };
     return applyFrame({ ...booked, plan: {
       ...p, goal: c.seasonGoal, players: p.players - less, oneYear: Math.max(0, p.oneYear - less), spare: p.spare - less, frame: Math.max(0, Math.round(p.frame - less * (1 + now.perks))),
-      money: { ...p.money, safe, expected, risky, bonuses },
+      money: { ...p.money, safe, expected, risky, bonuses, ...(extra ? { paydown: Math.round(extra - spared) } : {}) },
     } });
   }) };
 }
