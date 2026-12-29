@@ -193,7 +193,7 @@ export const T: Target[] = [
   { key: 'kePrice', label: 'Ticketpreis gegen den üblichen Preis (Median)', unit: '×', lo: 0.9, hi: 1.15, group: 'Wirtschaft', note: 'A37' },
   { key: 'kePriceUp', label: 'Vereine, die im Sommer die Ticketpreise erhöhen', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A37' },
   { key: 'kePriceDown', label: 'Vereine, die im Sommer die Ticketpreise senken', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A37' },
-  { key: 'keFans', label: 'Fanbasis: Änderung über den Lauf', unit: 'Pkt', lo: -5, hi: 5, group: 'Wirtschaft', note: 'A39, S7' },
+  { key: 'keFans', label: 'Fanbasis: Änderung über den Lauf', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A39, O-142' },
   { key: 'keSlots', label: 'Leere Werbeflächen am 1. September', unit: '%', lo: 0, hi: 5, group: 'Wirtschaft', note: 'A46' },
   { key: 'keQuits', label: 'Sponsoren, die in der Saison aussteigen, je Verein', unit: '', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A46' },
   { key: 'kePoGap', label: 'Einnahmen nach der Hauptrunde: vier Umsatzstärkste zu vier Schwächsten', unit: 'zu 1', lo: 0, hi: 0, free: true, group: 'Wirtschaft', only: [1], note: 'A70' },
