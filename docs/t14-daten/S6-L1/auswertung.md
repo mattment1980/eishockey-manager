@@ -80,3 +80,18 @@ P-23 bindet Geld der Reichen und schadet nirgends erkennbar. Bausummen im Ziel: 
 - Die Nachbesserung zu B-59 ist nach dem Lauf entstanden und nicht mitgemessen; sie betrifft nur neue Vereine am 1. August.
 - Der einzelne Verstoß beim Planziel.
 - Vier Welten: Unterschiede bei seltenen Ereignissen sind nur grob erkennbar.
+
+## 7 Kleinere Auffälligkeiten (29.12.2026)
+
+| Punkt | Befund | Ergebnis |
+|---|---|---|
+| Zuschauergeld der Bleiber | Messfehler: Ist-Seite mit Catering nach der Hauptrunde; richtig +0,6 / 0,0 / −0,5 % | berichtigt (`lab/economy.ts`) |
+| Januar-Spanne Liga 1 (51 %) | Mitte stimmt; Sponsorenboni (Liga 1 im Schnitt 3,5 % vom Umsatz) und Prämien fehlen in der Spanne | B-65, bauen |
+| Tribünen in „Aufbau“ (37 %) | 141 volle Hallen am Laufende: bei 93 lohnt sich eine Tribüne, 74 davon im Kreditrahmen, 29 würden heute bauen. Ein Drittel baut zu Recht nicht | A-150 zurückgestellt, Kennzahl A-151 |
+| Fanbasis Liga 2 (+10,6) | siehe unten | offen |
+
+**Tribünen, Grenze der Aussage:** Momentaufnahme mit der erwarteten Nachfrage, kein Lauf; Lust des Vorstands nicht eingerechnet.
+
+**Etablieren:** 19 von 63 beurteilbaren Aufstiegen nach Liga 1 und 39 von 63 nach Liga 2 halten mindestens vier Saisons. Dass Ausbau die Ursache ist, lässt sich nicht belegen: Bei gleichem Startumsatz und Tabellenplatz bleibt für Räume und Akademie kein Effekt, für Plätze ein Hinweis (9 Vereine).
+
+**Fanbasis:** Vereine, die immer in ihrer Liga blieben: Liga 1 66 → 72 (zuletzt +0,2 je Saison), Liga 2 63 → 65 (seit Saison 6 gleich), Liga 3 46 → 57 (rund +1 je Saison, ohne Nachlassen). Der Schnitt der Liga 2 steigt stärker, weil andere Vereine in der Liga sind. Potenzial im Schnitt 77 / 73 / 69, erreicht 71 / 64 / 53. Umsatz +14 / +11 / +6 % in zehn Saisons, Konten seit Saison 3 stabil.
