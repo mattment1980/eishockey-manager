@@ -15,7 +15,7 @@ import type { Club, News, Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
 import { UTILITY } from '../config/market.ts';
-import { revenueOf, bookExpense } from '../base/index.ts';
+import { revenueOf, bookExpense, clamp } from '../base/index.ts';
 import { clubOf, updateClub, contractedTo, contractSquadOf } from '../base/index.ts';
 import { seasonOutlook } from '../finance/index.ts';
 import { hash01 } from '../base/index.ts';
@@ -149,8 +149,9 @@ function aiMothballCrisis(world: World, club: Club): World {
 const planOver = (world: World, club: Club): boolean => world.date >= `${club.lead!.season + 1}-08-01`;
 
 /**
- * Stufe je Verein neu bestimmen, monatlich und am 1. August mit dem neuen Finanzplan (O-131): Eintritt in Stufe 2 kostet Vertrauen (E31 Punkt 5,
- * Baustein 4), dazu die KI-Maßnahmen je Stufe
+ * Stufe je Verein neu bestimmen, monatlich und am 1. August mit dem neuen Finanzplan (O-131), dazu die KI-Maßnahmen je Stufe. Eine Krise reicht vom
+ * ersten Eintritt in Stufe 2, bis der Verein in keiner Stufe mehr ist: Sie kostet einmal Vertrauen und gibt es am Ende zurück, Pendeln zwischen
+ * Stufe 1 und 2 zählt nicht (A-152)
  */
 export function reviewStages(world: World): World {
   let w = world;
@@ -162,14 +163,16 @@ export function reviewStages(world: World): World {
     const prev = club.lead!.stage;
     if (stage !== prev) {
       probe({ kind: 'stage', club: club.id, option: `${prev}→${stage}`, chosen: true, value: stage });
-      w = updateClub(w, club.id, (c) => ({ ...c, lead: { ...c.lead!, stage, stageSince: w.date.slice(0, 7) },
-        // E31 (5): Wer den Verein in Probleme gebracht hat, verliert beim Eintritt in Stufe 2 Vertrauen (Baustein 4)
-        boardConfidence: (stage >= 2) && prev < 2 ? Math.max(0, c.boardConfidence - LEAD.TRUST_ENTER_STAGE2) : c.boardConfidence }));
+      const { crisis, ...lead } = club.lead!, starts = stage >= 2 && !crisis, ends = stage === 0 && !!crisis;
+      const trust = starts ? -LEAD.TRUST_ENTER_STAGE2 : ends ? LEAD.TRUST_ENTER_STAGE2 : 0;
+      w = updateClub(w, club.id, (c) => ({ ...c, lead: { ...lead, stage, stageSince: w.date.slice(0, 7), ...(starts || (crisis && !ends) ? { crisis: true } : {}) },
+        boardConfidence: clamp(c.boardConfidence + trust, 0, 100) }));
       if (isHuman(club) && stage >= 1 && stage > prev) news.push(myNews(w.date, STAGE_TEXT[stage] ?? '', 'finance.crisis'));
+      if (isHuman(club) && ends) news.push(myNews(w.date, 'Entwarnung: Die Finanzen sind wieder im Plan. Der Vorstand rechnet dir an, dass du den Verein aus der Krise geführt hast.', 'finance.crisis'));
       // Baustein 7: Vereinsleben und Feed des Manager-Vereins
       if (stage === 3 && prev < 3) w = leadLog(w, club.id, 'notlage', 'Finanznot: Der Verein prüft Vertragsauflösungen');
-      else if (stage === 2 && prev < 2) w = leadLog(w, club.id, 'krise', 'Krisensitzung im Vorstand');
-      else if (stage === 0 && prev >= 2) w = leadLog(w, club.id, 'entwarnung', 'Entwarnung: Die Finanzen sind wieder im Plan');
+      else if (stage === 2 && starts) w = leadLog(w, club.id, 'krise', 'Krisensitzung im Vorstand');
+      else if (ends) w = leadLog(w, club.id, 'entwarnung', 'Entwarnung: Die Finanzen sind wieder im Plan');
       // E40f: Die Zeitung meldet eine Eskalation erst ab Stufe 3
       else if (!isHuman(club) && stage === 3 && prev < 3) news.push({ date: w.date, kind: 'info', mine: false, topic: 'other', text: `${club.name} steckt in der Finanznot – der Verein prüft Vertragsauflösungen.` });
     }

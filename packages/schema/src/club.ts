@@ -184,6 +184,8 @@ export const ClubLeadSchema = z.object({
   /** Eskalationsstufe 0–4 (E11, E32), Monat des Eintritts in die aktuelle Stufe */
   stage: z.number().int().min(0).max(4).default(0),
   stageSince: z.string().nullable().default(null),
+  /** Finanzkrise: ab dem ersten Eintritt in Stufe 2, bis der Verein wieder in keiner Stufe ist (A-152); fehlt = keine */
+  crisis: z.boolean().optional(),
   /** Saisonziel: vorläufig (Sommerplanung, nur für den Rahmen) bzw. endgültig nach dem Deadline Day (E35) */
   goalFinal: z.boolean().default(false),
   /** Zielverschiebung aus der Vorstandssitzung des Managers (E45 c: Angriff = endgültiges Ziel + 1) */

@@ -97,6 +97,28 @@ describe('Sparstufe beim Saisonwechsel (O-131)', () => {
   });
 });
 
+describe('Vertrauen in der Finanzkrise (A-152)', () => {
+  const T = CONFIG.LEAD.TRUST_ENTER_STAGE2;
+  /** Verein in Stufe `from`; der Boden (schlechter Fall) und die Untergrenze legen fest, welche Stufe herauskommt */
+  const to = (c: Club, stage: 0 | 1 | 2): Club => ({ ...c, finances: { ...c.finances, balance: 5e6 }, lead: { ...c.lead!, season: w.season, planEnd: 1e9, seasonRisk: 0, lower: stage ? 1e9 : 0, floor: stage === 2 ? 5e8 : -1e9 } });
+  const walk = (path: (0 | 1 | 2)[], start: Club) => path.reduce((c, s) => { const r = clubOf(reviewStages(put(to(c, s))), ai.id)!; expect(r.lead!.stage).toBe(s); return r; }, start);
+  const calm: Club = { ...ai, boardConfidence: 50, lead: { ...ai.lead!, stage: 0, crisis: undefined } };
+  it('kostet einmal je Krise, auch beim Pendeln zwischen Stufe 1 und 2', () => {
+    expect(walk([2], calm).boardConfidence).toBe(50 - T);
+    expect(walk([1, 2, 1, 2, 1], calm).boardConfidence).toBe(50 - T);
+  });
+  it('gibt es ganz ohne Sparstufe zurück; die nächste Krise kostet wieder', () => {
+    const over = walk([2, 1, 2, 0], calm);
+    expect([over.boardConfidence, over.lead!.crisis]).toEqual([50, undefined]);
+    expect(walk([2], over).boardConfidence).toBe(50 - T);
+  });
+  it('nur Stufe 1 ändert nichts am Vertrauen', () => { expect(walk([1, 0], calm).boardConfidence).toBe(50); });
+  it('die Krise bleibt über die Saisonplanung gemerkt', () => {
+    const c = walk([2, 1], calm);
+    expect(clubOf(beginSeasonFinances(put(c)), ai.id)!.lead!.crisis).toBe(true);
+  });
+});
+
 describe('Dauerkarten in der Hochrechnung (B-62)', () => {
   it('der Verkauf verschiebt nur Geld nach vorn: Hochrechnung und Liquiditätsplan ändern sich kaum', () => {
     const sold = sellSeasonTickets(w), clubs = w.clubs.filter((c) => c.matchplan);

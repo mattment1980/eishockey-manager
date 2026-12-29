@@ -56,7 +56,10 @@ export const LEAD = {
   SAFE_PLAYOFF_HOMES: 2,
 
   // ── Eskalation (E11, E32, E41) ─────────────────────────────────────────────
-  /** E31 (5), Baustein 4: Vertrauen, das der Eintritt in Stufe 2 kostet (ersetzt die monatlichen Abzüge für Minus und Kreditlinie, E40d/E45d) */
+  /**
+   * Vertrauen, das eine Finanzkrise kostet: einmal beim ersten Eintritt in Stufe 2, zurück gibt es denselben Betrag, wenn der Verein wieder in keiner
+   * Stufe ist (A-152). Ersetzt die monatlichen Abzüge für Minus und Kreditlinie (E40d/E45d). Spanne 0–10
+   */
   TRUST_ENTER_STAGE2: 5,
   /** Abstand zwischen Ein- und Ausstieg einer Stufe: Anteil am Umsatz */
   HYSTERESIS: 0.02,

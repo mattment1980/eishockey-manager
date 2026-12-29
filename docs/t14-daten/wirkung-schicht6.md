@@ -216,3 +216,19 @@ Ursache: Die Rückzahlung (`venuePayback`) nimmt an, dass jeder neue Platz in je
 ## 11 Tilgungsregel und Nachwuchs in der Krise (A-149)
 
 Gebaut, in S6-L1N gemessen und am 29.12.2026 wieder ausgebaut (Matthias): keine Wirkung auf die Dauerkrise. Einzelheiten `docs/t14-daten/S6-L1N/auswertung.md`.
+
+## 12 Vertrauen in der Finanzkrise (A-152, 29.12.2026)
+
+Eine Krise reicht vom ersten Eintritt in Sparstufe 2, bis der Verein in keiner Sparstufe mehr ist. Sie kostet einmal 5 Punkte Vertrauen und gibt sie am Ende zurück.
+
+| Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Vertrauen (`boardConfidence`) | `reviewStages` | S6-L1: 224 statt 418 Abzüge, 154-mal zurück; mehr Vertrauen bei Vereinen mit langer Krise | Vereine in Jobgefahr |
+| Führungslage, Ruhe | `leadershipMood` (Vertrauen zählt 30 %) | weniger Druck auf Moral und Kabine | kippende Vereine, Krisen-Phasen, Moral-Phasen (Schicht 3) |
+| Haltung des Vorstands | `stance` | geduldiger und weniger risikofreudig bei mehr Vertrauen | Saisonziele, Untergrenze des Kontos |
+| Bietverhalten, Auftrag | `bidderOf`, `leadReview` (Schwelle `TASK_BELOW`) | etwas seltener Panikkäufe und neue Aufträge | Gehälter über Marktpreis |
+| Trainerwechsel, Wechsel an der Vereinsspitze | `coachChange`, `trustResetMonth` | etwas seltener | Trainerwechsel je Saison |
+| `lead.crisis` | `reviewStages` setzt und löscht; `beginSeasonFinances` übernimmt es in die neue Saison; neue Vereine starten ohne | – | – |
+| Meldungen | „Krisensitzung“ nur noch einmal je Krise, „Entwarnung“ beim Austritt auch über Stufe 1; der Manager bekommt sie als Nachricht | – | Test |
+
+**Nicht geprüft:** Liegt zwischen Abzug und Rückgabe ein Sommer, ist der Abzug schon teilweise verblasst (`SUMMER_PULL`); der Verein steht danach leicht besser da als ohne Krise. Die Wirkung auf Schicht 3 misst Lauf 2.
