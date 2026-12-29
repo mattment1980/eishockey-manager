@@ -460,7 +460,7 @@ class Director {
       // festgehalten: das Spiel läuft aus
       if (g) ice.free(g.id);
       ice.over = true;
-      yield* this.wait(1.3);
+      yield* this.wait(2.4);
       return;
     }
     // vorbei: hinter dem Tor an die Bande

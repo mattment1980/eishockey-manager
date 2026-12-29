@@ -27,7 +27,7 @@
 .sc-card .sc-no { display: none; }
 .sc-card .sc-score { position: absolute; top: 10px; left: 22px; z-index: 1; font-size: 3.2rem; line-height: 1; background: var(--club); padding: 2px 12px; }
 /* Ganzes Bild */
-.sc-full { inset: 0 0 7.6rem; align-items: stretch; animation: sc-wipe 0.45s cubic-bezier(.7, 0, .2, 1) both; }
+.sc-full { inset: 0 0 var(--sc-bottom, 7.6rem); align-items: stretch; animation: sc-wipe 0.45s cubic-bezier(.7, 0, .2, 1) both; }
 .sc-full img { width: 44%; height: 100%; clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); animation: sc-left 0.6s cubic-bezier(.2, .9, .3, 1) 0.15s both; }
 .sc-full .sc-text { flex: 1; padding: 0 20px 0 6px; animation: sc-right 0.5s cubic-bezier(.2, .9, .3, 1) 0.25s both; }
 .sc-full small { font-size: 1.3rem; } .sc-full strong { font-size: clamp(2rem, 7vw, 5rem); } .sc-full strong span { display: block; font-weight: 700; font-size: 0.45em; }
@@ -40,7 +40,7 @@
 @media (max-width: 600px) {
   .sc-bar { right: 0; height: 76px; bottom: 8.6rem; } .sc-bar img { width: 76px; height: 76px; } .sc-bar .sc-text { padding: 4px 10px; } .sc-bar strong { font-size: 1.35rem; } .sc-bar em { font-size: 0.95rem; } .sc-bar .sc-text > span { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sc-bar .sc-score { font-size: 2rem; padding-right: 32px; }
   .sc-card { width: 62%; bottom: 8.6rem; } .sc-card small { display: none; } .sc-card strong { font-size: 1.5rem; } .sc-card em { font-size: 0.95rem; margin-top: 2px; } .sc-card .sc-text { padding: 0 34px 8px 12px; } .sc-card .sc-text > span { font-size: 0.76rem; } .sc-card .sc-score { font-size: 1.8rem; left: 10px; top: 6px; }
-  .sc-full { bottom: 8.6rem; } .sc-full small { font-size: 0.9rem; } .sc-full strong { font-size: 1.7rem; } .sc-full em { font-size: 1rem; margin-top: 4px; } .sc-full .sc-text > span { font-size: 0.8rem; } .sc-full .sc-score { font-size: 1.8rem; right: 10px; top: 6px; } .sc-full .sc-text { padding-right: 10px; }
+  .sc-full { bottom: var(--sc-bottom, 8.6rem); } .sc-full small { font-size: 0.9rem; } .sc-full strong { font-size: 1.7rem; } .sc-full em { font-size: 1rem; margin-top: 4px; } .sc-full .sc-text > span { font-size: 0.8rem; } .sc-full .sc-score { font-size: 1.8rem; right: 10px; top: 6px; } .sc-full .sc-text { padding-right: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .sc, .sc * { animation: none !important; } }
 .sc-flip .sc-card { left: auto; right: 0; clip-path: polygon(40px 0, 100% 0, 100% 100%, 0 100%); animation-name: sc-right; }
