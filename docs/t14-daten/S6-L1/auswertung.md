@@ -23,7 +23,7 @@
 
 Gelb: Konto der vier Reichsten Liga 1 21,4 % (≤ 20), Gehälter Liga 1 4,17 (≤ 4), Einnahmen Top 4 zu Bottom 4 Liga 1 2,56 (≤ 2,5), Neuzugänge mit zwei Bietern Liga 1 48,8 % (≥ 50), Playoff-Überraschungen Liga 3 39,0 % (≤ 38), gekippte Vereine ohne neue Krise 63,9 % (≥ 70), Spieler ab Stärke 13 1,20 (≤ 1,15).
 
-Nur in `schicht6.md`, rot: Zuschauergeld gegen Plan bei Vereinen, die in der Liga blieben (+5,3 / +4,8 %, Ziel ±3; die Vereine planen zu vorsichtig), Januar-Spanne des Geschäftsführers Liga 1 (52,8 %, Ziel ≥ 70; daneben gleich oft darunter wie darüber, die Spanne ist zu eng), Tribüne in Lage „Aufbau“ (36,5 %, Ziel ≥ 50), Fanbasis Liga 2 (+10,6, Ziel ±5).
+Nur in `schicht6.md`, rot: Zuschauergeld gegen Plan bei Vereinen, die in der Liga blieben (+5,3 / +4,8 %, Ziel ±3) – **Messfehler, berichtigt 29.12.:** Die Ist-Seite enthielt das Catering der Spiele nach der Hauptrunde; ohne dieses +0,6 / 0,0 / −0,5 %, also grün, Januar-Spanne des Geschäftsführers Liga 1 (52,8 %, Ziel ≥ 70; daneben gleich oft darunter wie darüber, die Spanne ist zu eng), Tribüne in Lage „Aufbau“ (36,5 %, Ziel ≥ 50), Fanbasis Liga 2 (+10,6, Ziel ±5).
 
 ## 3 Absteiger in Liga 3 (O-131)
 
