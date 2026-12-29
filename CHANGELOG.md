@@ -4,7 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, nicht online, noch nicht simuliert; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
+- 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, nicht online; gemessen in S6-L1N, `docs/t14-daten/S6-L1N/auswertung.md`: Dauerkrise unverändert, tiefe Schulden tendenziell seltener, Januar-Spanne 53 / 88 / 83 → 85 / 93 / 88 %; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
   - **Tilgungsregel** (A-149): KI-Vereine mit Schulden tilgen über die Pflichtrate hinaus aus dem Geld über einem Schutzkader auf Pre-Playoff-Niveau (`DEBT.GUARD_GOAL`); Anteil = Schulden nach der Pflichtrate ÷ Kreditlinie (`paydownOf`, `payDebt`). Laufende Verträge sind geschützt, der Mäzen zahlt dafür nicht, das Vertrauen misst nur die Pflichtrate, in der Saison ist das Geld tabu (`planFloor`). Beim Manager nur Empfehlung in den Finanzen
   - **Nachwuchs in der Krise** (A-149): ab Sparstufe 2 (`ACADEMY.AI_FIT_STAGE`) in einem Sommer bis zum Kostenziel stillgelegt (`fitAcademy`), auch wenn die Stufe erst am 1. August feststeht (`fitAcademies`)
   - **Spanne des Geschäftsführers** (B-65): Erfolgsboni der Sponsoren und Erfolgsprämien der Spieler zählen mit; reine Anzeige
