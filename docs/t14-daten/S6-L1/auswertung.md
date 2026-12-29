@@ -29,10 +29,34 @@ Nur in `schicht6.md`, rot: Zuschauergeld gegen Plan bei Vereinen, die in der Lig
 
 Beide Stände zusammen: **30 von 86 = 35 %** (Ziel ≤ 25). Mindestens drei Monate: 21 von 86 = 24 %.
 
-- **7 von 86 (8 %)** stehen das ganze Jahr in Stufe 2, fast alle schon im ganzen Abstiegsjahr. Sie kommen mit −2 bis −31 % vom Umsatz an. Das ist die Abwärtsspirale: Schulden in Liga 2 → sparen → absteigen.
-- **Die übrigen 23** haben ein kleines Polster; die Warnung kommt nach der Berichtigung (B-62) früher. Die meisten beenden das Jahr im Plus.
-- Das Ankunftskonto ist besser als in S5-L8 (Median 7,8 statt 3,6 % vom Umsatz, nur Basis).
+- **9 mit 1–2 Monaten, 13 mit 3–10 Monaten:** Von 11 beobachtbaren der zweiten Gruppe sind 9 im Folgejahr ohne Krise.
+- **8 (9 %) stehen das ganze Jahr in Stufe 2** (berichtigt, vorher 7). Von 7 beobachtbaren erholt sich keiner. Keine Pleiten.
 - Das Ziel 25 % stammt vom 28.12., also aus der Zeit mit der zu guten Hochrechnung.
+
+### Ursache der Dauerkrise (49 Krisenjahre der 8)
+
+- **Geplant wird passend zum Ziel, das Ziel wird verfehlt.** Gesunde Vereine nehmen mit demselben Ziel etwa die geplanten Playoff-Einnahmen ein (Ausnahme Ziel Titel in Liga 2 und 3: etwas zu hoch). Die 8: 6,6 % vom Umsatz geplant, 3,3 % erreicht.
+- **Sie spielen unter ihrem Kader.** Nach einem ganzen Krisenjahr holen Vereine in Liga 2 und 3 rund 0,16 Punkte je Spiel weniger, als die Kaderstärke hergibt (gesunde +0,02). Ruhe (−23 statt +25) und Moral (−6) sind schon vor dem ersten Spiel schlecht. Zusammenhang, kein Beweis: Startwerte erklären rund 9 % der Abweichung.
+- **Woher die Unruhe kommt:** verfehltes Saisonziel (monatlich Vertrauen nach Tabellenplatz), Eintritt in Stufe 2 (einmalig 5), Stufe wirkt direkt auf die Führungslage. In Stufe 2 gibt es keinen monatlichen Abzug für Schulden.
+- **Tilgung steht im Plan, wird aber nicht erreicht:** Schulden im Schnitt 514 T€, Rate 175 T€, Plan +121 T€, Ergebnis −42 T€.
+- **Gespartes fließt in den Kader:** Spielerbudget = Einnahmen − Kosten − feste Rate (34 % der Schulden). Sinken die Kosten, steigt nur das Budget.
+- **Größter Kostenblock neben den Spielern ist der Nachwuchs:** in Liga 3 15,2 % vom Umsatz (gesunde 9,4). Gekürzt wird nur bei einer Lücke im Plan (L54), höchstens eine Stufe je Sommer.
+
+### Entscheidung (Matthias 29.12.2026): Tilgungsregel (A-149)
+
+Für alle KI-Vereine mit Schulden, Reihenfolge:
+
+1. Ab Sparstufe 2: Nachwuchs über Kostenziel und Mindeststandard der Liga im selben Sommer stilllegen
+2. Laufende Kosten
+3. Pflichtrate: 34 % der Schulden (wie bisher)
+4. Schutzkader: Spielergeld für einen Kader auf Pre-Playoff-Niveau der eigenen Liga; für die Zusatztilgung tabu
+5. Rest: Anteil *Schulden nach der Pflichtrate ÷ Kreditlinie* (höchstens 100 %) in die Tilgung, der Rest in den Kader; nie mehr als die Schulden
+
+- Reicht das Geld nach der Pflichtrate nicht für den Schutzkader, bleibt der Kader darunter; die Pflichtrate geht vor.
+- Pre-Playoff-Niveau statt Klassenerhalt, weil die schlechte Moral rund 2–3 Ränge kostet. Wenn kaum jemand absteigt: Senken auf Klassenerhalt prüfen.
+- Beim Manager nur als Empfehlung des Vorstands.
+- Nicht gebaut: Notbremse im Winter (Markt hat dann kaum passende Vereinslose) und vorsichtige Playoff-Planung. Beides wieder ansehen, wenn mehr Vereine mit Schulden absteigen.
+- Messen: Abstiegsquote der Vereine mit Schulden, Jahre bis schuldenfrei, Moral, Vertrauen, Punkte gegenüber Kaderstärke.
 
 ## 4 Mit und ohne P-23 (T-15)
 
