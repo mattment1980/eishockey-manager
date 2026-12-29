@@ -6,6 +6,7 @@
  * Koordinaten in Sicht des Angreifers: Angriff nach rechts, Eis 200 × 85, Tor bei x = 189. Einheiten: 200 = 60 m.
  */
 import { rnd, type Pt } from '../rinkShow.ts';
+import { forecheckSpot, killSpot, powerSpot, zoneSpot, type System } from './systems.ts';
 
 export const DT = 1 / 60;
 /** Tempo in Einheiten je Sekunde (28 ≈ 8,4 m/s) und Beschleunigung */
@@ -69,7 +70,7 @@ export class Ice {
   readonly byId = new Map<string, Skater>();
   private cover = new Map<string, string>(); // Verteidiger → Mann
 
-  constructor(readonly men: Skater[], private seed: number, readonly emptyNet: boolean) {
+  constructor(readonly men: Skater[], private seed: number, readonly emptyNet: boolean, private sys: { att: System; def: System } | null = null) {
     for (const m of men) this.byId.set(m.id, m);
     const def = men.filter((m) => !m.att && !m.goalie), att = men.filter((m) => m.att && !m.goalie);
     const left = new Set(def.map((d) => d.id));
@@ -80,6 +81,10 @@ export class Ice {
     this.box = def.length < 5 && att.length > def.length;
   }
   private box: boolean;
+  /** Seite, auf der die Überzahl überlädt: einmal beim Eintritt festgelegt */
+  private load = 0;
+  /** Unterzahl: Reihenfolge hoch → tief, damit jeder seinen Platz behält */
+  private killOrder: string[] = [];
 
   /** fester Pseudo-Zufall 0–1 */
   rand(): number { return rnd(this.seed, ++this.k); }
@@ -147,8 +152,30 @@ export class Ice {
     return [m.x + Math.cos(a0 + m.bend) * 13, m.y + Math.sin(a0 + m.bend) * 13];
   }
 
+  /** Verteidiger an den Platz stellen, den ihr System für die Scheibe vorsieht (Anfangsbild) */
+  arrange() { if (this.sys) for (const m of this.def()) { [m.x, m.y] = onIce(this.wantDef(m)); m.tx = m.x; m.ty = m.y; } }
+  private killRank(m: Skater): number {
+    if (!this.killOrder.length) this.killOrder = this.def().sort((a, b) => (a.slot >= 3 ? 1 : 0) - (b.slot >= 3 ? 1 : 0) || a.y - b.y).map((d) => d.id);
+    return this.killOrder.indexOf(m.id);
+  }
+
+  /** Platz in der Überzahlformation (nur im Drittel), sonst `null` */
+  home(id: string): Pt | null {
+    const m = this.man(id);
+    if (!m || !this.sys || !this.inZone || !this.box || m.slot > 4 || this.att().length !== 5) return null;
+    if (!this.load) this.load = this.puck[1] < 42.5 ? -1 : 1;
+    return powerSpot(this.sys.att, m.slot, this.side, this.load);
+  }
+
   private wantAtt(m: Skater): Pt {
     const [px, py] = this.puck, s = this.side, i = m.slot;
+    if (this.sys && this.inZone && this.box && i < 5 && this.att().length === 5) {
+      if (!this.load) this.load = py < 42.5 ? -1 : 1;
+      // geht ein anderer mit der Scheibe an die Blaue, tauscht der Mann an der Blauen den Platz mit ihm
+      const h = this.man(this.holder);
+      const slot = i === 3 && h?.att && h.slot !== 3 && h.slot < 5 && h.x < 143 ? h.slot : i;
+      return powerSpot(this.sys.att, slot, s, this.load);
+    }
     if (!this.inZone) {
       if (px < 70) {
         // Aufbau: Flügel an der Bande, Center tief durch die Mitte, zweiter Verteidiger als Absicherung
@@ -203,11 +230,21 @@ export class Ice {
     if (m.id === this.presser && target && target.att) {
       // Druck: zwischen Scheibenführer und Tor, auf Tuchfühlung
       const far = !this.inZone && m.slot >= 3;
-      const gap = far ? clamp((this.puck[0] < 105 ? 20 : 11), 7, 20) : 7.2;
+      // im Aufbau stört der erste Mann je nach System auf Tuchfühlung oder nur aus der Distanz
+      const off = this.sys && !this.inZone && px < 62 ? { '1-2-2': 10, '2-1-2': 7.2, leftWingLock: 13, '1-3-1': 22 }[this.sys.def.forecheck] + { aggressive: -5, normal: 0, passive: 6 }[this.sys.def.intensity] : 7.2;
+      const gap = far ? clamp((this.puck[0] < 105 ? 20 : 11), 7, 20) : Math.max(7.2, off);
       const d = Math.max(1, dist([target.x, target.y], NET));
       const lead = 0.18;
       const gx = target.x + target.vx * lead, gy = target.y + target.vy * lead;
       return [gx + (NET[0] - target.x) / d * gap, gy + (NET[1] - target.y) / d * gap];
+    }
+    if (this.sys) {
+      if (this.box) { if (this.inZone) return killSpot(this.sys.def, this.killRank(m), this.def().length, this.puck, s); }
+      else if (!this.inZone) {
+        // Stört ein anderer als der Center, übernimmt der Center dessen Platz
+        const pr = this.man(this.presser), slot = m.slot === 1 && pr && !pr.att && pr.slot < 3 ? pr.slot : m.slot;
+        return forecheckSpot(this.sys.def, slot, this.puck, s);
+      } else if (this.sys.def.zone !== 'man') return zoneSpot(this.sys.def, m.slot, this.puck, s);
     }
     if (!this.inZone) {
       if (m.slot >= 3) {

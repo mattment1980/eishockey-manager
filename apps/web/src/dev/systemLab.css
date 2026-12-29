@@ -1,0 +1,4 @@
+.sy-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.sy-pick button { min-height: 40px; padding: 4px 12px; font-size: 1rem; }
+.fl-pair h2 small { display: block; margin: 2px 0 0; text-transform: none; letter-spacing: 0; font-size: 0.92rem; min-height: 3.1em; line-height: 1.45; }
+.fl-tabs + p { margin: 12px 0 0; }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Player } from '@ehm/schema';
 import { RinkLines } from './Rink.tsx';
 import { GoalShow, inkOn } from './LiveRink.tsx';
-import { FPS, type Film } from '../play/film.ts';
+import { FPS, type Film, type FilmFrame } from '../play/film.ts';
 
 interface Props {
   film: Film;
@@ -12,10 +12,12 @@ interface Props {
   elapsed: () => number;
   title: string;
   goal?: { scorer: string; score: string };
+  /** Linien zwischen Spielern (Index), um eine Formation sichtbar zu machen */
+  links?: (frame: FilmFrame) => [number, number][];
 }
 
 /** Eisfläche für einen durchgehenden Spielzug (I-75, Prototyp) – gleiche Bausteine und Farben wie `LiveRink` */
-export function FilmRink({ film, colors, byId, elapsed, title, goal }: Props) {
+export function FilmRink({ film, colors, byId, elapsed, title, links, goal }: Props) {
   const [, redraw] = useState(0);
   const raf = useRef(0);
   useEffect(() => {
@@ -42,6 +44,7 @@ export function FilmRink({ film, colors, byId, elapsed, title, goal }: Props) {
         <RinkLines />
         {[[31, 20.5], [31, 64.5], [169, 20.5], [169, 64.5], [100, 42.5], [80, 20.5], [80, 64.5], [120, 20.5], [120, 64.5]].map(([cx, cy]) => <circle key={`d${cx}-${cy}`} cx={cx} cy={cy} r="1" fill="#d94848" />)}
         {trail.length > 1 && <polyline points={[...trail, puck].map((p) => p.map((x) => x.toFixed(1)).join()).join(' ')} fill="none" stroke="#0b1220" strokeOpacity="0.28" strokeWidth="1" strokeLinecap="round" />}
+        {links?.(A).map(([a, b]) => <line key={`l${a}-${b}`} x1={mix(A.p[a * 4], B.p[a * 4])} y1={mix(A.p[a * 4 + 1], B.p[a * 4 + 1])} x2={mix(A.p[b * 4], B.p[b * 4])} y2={mix(A.p[b * 4 + 1], B.p[b * 4 + 1])} stroke="#0b1220" strokeOpacity="0.45" strokeWidth="0.9" strokeDasharray="2 1.4" />)}
         {film.players.map((p, n) => {
           const x = mix(A.p[n * 4], B.p[n * 4]), y = mix(A.p[n * 4 + 1], B.p[n * 4 + 1]);
           const hx = A.p[n * 4 + 2], hy = A.p[n * 4 + 3], c = colors[p.side], no = byId.get(p.id)?.number;

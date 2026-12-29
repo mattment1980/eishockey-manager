@@ -6,6 +6,7 @@ import { langsamIn } from '../langsam.ts';
 import { humanStart } from '../fixtures.ts';
 import { castAt } from '../../apps/web/src/play/cast.ts';
 import { makeFilm } from '../../apps/web/src/play/film.ts';
+import type { System } from '../../apps/web/src/play/systems.ts';
 
 const voice = () => ({ name: () => '', scene: () => 's', dump: () => 'e', build: () => 'b', start: () => 'a', shot: () => 'x', end: () => 'y' });
 
@@ -16,12 +17,15 @@ describe('Spielzug aus einem Guss', () => {
     const w = humanStart();
     const byId = new Map(w.players.map((p) => [p.id, p]));
     let n = 0;
+    const F = ['1-2-2', '2-1-2', 'leftWingLock', '1-3-1'] as const, Z = ['man', 'zone', 'swarm'] as const, P = ['umbrella', 'overload', 'spread'] as const, K = ['box', 'diamond', 'aggressive'] as const;
+    // reihum alle Systeme
+    const sys = (k: number): System => ({ forecheck: F[k % 4], intensity: 'normal', zone: Z[k % 3], gap: 'medium', pp: P[k % 3], pk: K[k % 3] });
     for (const f of w.competitions[0].fixtures.slice(0, 3)) {
       const r = simulateMatch({ ...matchInputFor(w, f), keepEvents: true });
       r.scenes!.forEach((s, i) => {
         if (s.kind !== 'schuss') return;
         const cast = castAt(r.replay!, s.t, byId);
-        const film = makeFilm(r.scenes!, i, cast, voice, i + 1), again = makeFilm(r.scenes!, i, cast, voice, i + 1);
+        const film = makeFilm(r.scenes!, i, cast, voice, i + 1, [sys(i), sys(i + 1)]), again = makeFilm(r.scenes!, i, cast, voice, i + 1, [sys(i), sys(i + 1)]);
         n++;
         expect(again.frames.length).toBe(film.frames.length); // fester Zufall
         expect(film.seconds).toBeLessThan(35);

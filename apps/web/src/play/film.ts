@@ -5,6 +5,7 @@
  */
 import type { MatchResult, Side } from '@ehm/core';
 import { rnd, W, type Pt } from '../rinkShow.ts';
+import type { System } from './systems.ts';
 import { attackOf, type Act, type Attack } from './attack.ts';
 import { DT, Ice, clamp, dist, onIce, type Skater, type Slot } from './ice.ts';
 
@@ -68,6 +69,9 @@ class Director {
   }
   /** freie Stelle in einem Bereich: kurzer Weg, freie Passbahn, nicht zu nah am Gegner – unter guten Stellen entscheidet der Zufall */
   private spot(who: string, from: Pt, x: [number, number], y: [number, number], want = 22): Pt {
+    // in Überzahl nimmt jeder die Scheibe an seinem Platz in der Formation an
+    const home = this.ice.home(who);
+    if (home) { x = [home[0] - 5, home[0] + 5]; y = [home[1] - 5, home[1] + 5]; }
     let best: Pt = [x[0], y[0]], bs = -1e9;
     for (let i = 0; i < 14; i++) {
       const p = onIce([this.span(x[0], x[1]), this.span(y[0], y[1])]);
@@ -357,7 +361,8 @@ class Director {
       const dy = m.slot === 3 ? [16, 36] : m.slot === 4 ? [49, 69] : [30, 55];
       yield* get([130, 135], dy as [number, number], 34);
       this.say(this.voice.scene(act));
-      const y = ice.pos(c)[1], to = clamp(y + (y < NETY ? 1 : -1) * this.span(9, 20), 18, 67);
+      const y = ice.pos(c)[1], seat = ice.home(c), to = clamp(y + (y < NETY ? 1 : -1) * (seat ? this.span(4, 8) : this.span(9, 20)), 13, 72);
+      if (seat) { yield* this.skate(c, [[seat[0] - 3, to]], 15); if (clear) ice.slow(act.opp, 0.7); return; }
       yield* this.skate(c, [[this.span(131, 138), to]], clear ? 23 : 20);
       if (clear) { ice.slow(act.opp, 0.7); yield* this.skate(c, [[this.span(140, 147), to + (NETY - to) * 0.2]], 21); }
       return;
@@ -528,7 +533,7 @@ function opening(a: Attack, up: number, cs: Slot | undefined, ls: Slot | undefin
 }
 
 /** Ein Schuss (Eintrag `i` im Szenenprotokoll) als durchgehender Film */
-export function makeFilm(scenes: SceneEntry[], i: number, cast: Cast[], voiceOf: (a: Attack) => Voice, seed: number): Film {
+export function makeFilm(scenes: SceneEntry[], i: number, cast: Cast[], voiceOf: (a: Attack) => Voice, seed: number, systems?: [System, System]): Film {
   const atk = attackOf(scenes, i), side = scenes[i].side;
   const slotOf = (id: string | undefined) => cast.find((c) => c.id === id)?.slot;
   const first = atk.acts[0];
@@ -544,7 +549,7 @@ export function makeFilm(scenes: SceneEntry[], i: number, cast: Cast[], voiceOf:
     const p: Pt = c.goalie ? (att ? [14, NETY] : [185, NETY]) : onIce((att ? s0.att : s0.def)[c.slot] ?? [100, 42]);
     return { ...c, att, x: p[0], y: p[1], vx: 0, vy: 0, tx: p[0], ty: p[1], hx: att ? 1 : -1, hy: 0, slowUntil: 0 } as Skater & { side: Side };
   });
-  const ice = new Ice(men, seed, empty);
+  const ice = new Ice(men, seed, empty, systems ? { att: systems[side], def: systems[1 - side] } : null);
   ice.puck = s0.puck;
   const at = (id: string | undefined, p: Pt) => { const q = ice.man(id); if (q) { [q.x, q.y] = onIce(p); q.tx = q.x; q.ty = q.y; } };
   if (atk.start === 'aufbau' && holderId) { const q = ice.man(holderId); if (q && q.slot === 1) at(holderId, [20, 30]); ice.holder = holderId; if (q) ice.puck = [q.x + 4, q.y]; }
@@ -577,6 +582,7 @@ export function makeFilm(scenes: SceneEntry[], i: number, cast: Cast[], voiceOf:
   } else ice.holder = first?.actor && ice.man(first.actor) ? first.actor : ice.att()[0]?.id ?? null;
   if (s0.puck[0] > 125.5) ice.inZone = true;
 
+  if (atk.start === 'aufbau' || atk.start === 'mitte') ice.arrange();
   ice.separate(40);
   for (const m of men) { [m.x, m.y] = onIce([m.x, m.y]); m.tx = m.x; m.ty = m.y; }
   { const h = ice.man(ice.holder); if (h) ice.puck = [h.x + h.hx * 4 - h.hy * 1.3, h.y + h.hy * 4 + h.hx * 1.3]; }
