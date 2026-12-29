@@ -57,8 +57,9 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | **H5** | | Freigabe 5, Basis einfrieren (`docs/t14-daten/basen/`) | | | |
 | – | 6, 7 | **Schicht 6 und 7 neu planen** (nach K-22; vor Schicht 6 vollständige Code-Analyse, Testkonzept Schicht 6); Läufe L13, L14 und Haltepunkte H6, H7 werden dabei neu festgelegt | keine Rechnung | – | 6, 7 |
 | – | 9 | parallel ab P-23: Bildschirmfotos, Befundliste, Korrekturen | keine Rechnung | – | 9 |
-| – | 10 | Matthias spielt Saison und Sommer | keine Rechnung | – | 10 |
 | – | 11 | neutraler Prüf-Chat Architektur; Korrekturen als reiner Umbau | `check:full --umbau` | Minuten | 11 |
+| – | 10 | Matthias spielt Saison und Sommer | keine Rechnung | – | 10 |
+| – | Abschluss | Nachkontrolle Architektur nach Schicht 10 (Architekturtest, Schalterliste) | `check:full --umbau` | Minuten | 11 |
 | **L15** | Abschluss | **langer Lauf** 16 × 25, alle Messfühler | 400 WS | ≈ 4 h 20 (über Nacht; einzige Ausnahme von der 2-Stunden-Grenze) | alle |
 | **H-Ende** | | Freigabe, neue Grundlage `baseline/r1`, **Deploy R-1** | | | |
 

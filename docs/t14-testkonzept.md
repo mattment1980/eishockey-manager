@@ -85,7 +85,7 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
   - Nachholen (A-89): Nach Schicht 3 und 4 lief kein Wechselwirkungs-Check; die Regressionsprüfung gegen die Freigabe von Schicht 4 ersetzt sie und ist Pflicht **vor dem Merge von K-22**.
 - **Jeder Testschritt höchstens 2 Stunden Rechenzeit** auf dem Laptop, damit Ursachen schnell getestet werden können. Größere Messungen werden geteilt.
 - **Ein langer Lauf erst ganz am Ende** (Abschluss, siehe `docs/t14-laufplan.md`).
-- **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11; Schicht 9 läuft daneben.
+- **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 11 → 10; Schicht 9 läuft daneben. Schicht 11 vor 10, damit das Spielgefühl mit der fertigen Fassung getestet wird (Matthias 30.12.2026); nach Schicht 10 kurze Nachkontrolle Architektur im Abschluss.
 
 ## Prüfen und Kalibrieren je Schicht (Projektanweisung D, Matthias 19.12.2026)
 
@@ -428,7 +428,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 
 Die Marktpreise hängen an der angezeigten Stärke. Deshalb läuft **Schicht 8 Anzeige direkt nach Schicht 2**: Sie braucht nur die Wirkung je Wert aus 2a. Die Nummern bleiben, damit die Verweise im Backlog stimmen.
 
-**Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11. Schicht 9 läuft daneben.
+**Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 11 → 10. Schicht 9 läuft daneben (Matthias 30.12.2026).
 
 ---
 
@@ -1128,7 +1128,9 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
 
 ---
 
-## Schicht 11 – Architektur und Struktur (geplant, ganz am Ende)
+## Schicht 11 – Architektur und Struktur (geplant, nach Schicht 7 und vor Schicht 10, Matthias 30.12.2026)
+
+- **Warum vor 10:** Schicht 10 testet mit der fertigen Fassung – Schalter weg, toter Code weg, Anzeige-Gewichte nachgezogen (A-70, B-34, O-96), sodass die Anzeige beim Probespielen stimmt. Korrekturen aus Schicht 10 werden im Abschluss kurz nachkontrolliert (Architekturtest, Schalterliste, `check:full --umbau` für reine Umbauten).
 
 - **Neutraler Prüf-Chat** nach dem Muster der Architektur-Reviews 1–5.
 - **Prüfliste:**
