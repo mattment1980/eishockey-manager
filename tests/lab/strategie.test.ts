@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { MIN_STAFF_ROLES, expectedOtherCosts, levelOfClub, matchInputFor, playDay, policyOf, prepareMatchday } from '@ehm/core';
 import { LAB } from '@ehm/data';
 import { AiPolicySchema, WorldSchema } from '@ehm/schema';
-import { STRATEGIES, compareStrategies, phases, pickClubs, quickPlayer, quickResult, type Calibration, type Point, type StrategyResult } from '@ehm/sim';
+import { STRATEGIES, climbs, compareStrategies, phases, pickClubs, quickPlayer, quickResult, type Calibration, type Point, type StrategyResult } from '@ehm/sim';
 import { einmal, startWorld } from '../fixtures.ts';
 import { langsamIn } from '../langsam.ts';
 
@@ -112,7 +112,7 @@ describe('Vereinsstrategien', () => {
   it('Auswertung: gepaart je Welt, „vorn ab Saison“ und Abschnitte', () => {
     expect(phases(15).map((p) => [p.from, p.to])).toEqual([[0, 3], [3, 10], [10, 15]]);
     expect(phases(2).length).toBe(1);
-    const pt = (place: number, balance: number): Point => ({ level: 1, out: false, place, ppg: 1.5, strength: 12, margin: 2, balance, income: 1000, frame: 500, fans: 50, fill: 80, budget: 2000 });
+    const pt = (place: number, balance: number): Point => ({ level: 1, out: false, place, ppg: 1.5, strength: 12, margin: 2, balance, income: 1000, frame: 500, fans: 50, fill: 80, budget: 2000, seats: 4000, youth: 200 });
     const res = (name: string, seed: number, places: number[]): StrategyResult => ({ configHash: 'x', seconds: 1, name, seed, wealth: 'mittel', clubs: [{ id: 'a', name: 'A', level: 1, series: places.map((p, i) => pt(p, 100 + i * (name === 'b' ? 10 : 0) + seed)) }] });
     const results = [1, 2, 3].flatMap((seed) => [res('a', seed, [5, 5, 5, 5, 5, 5]), res('b', seed, [7, 6, 5, 4, 3, 2 + seed / 10])]);
     const [t] = compareStrategies(results, 'a', 6);
@@ -122,5 +122,22 @@ describe('Vereinsstrategien', () => {
     expect(b.cells.place[0].vs!.diff).toBeCloseTo(1, 5);
     expect(b.cells.place.at(-1)!.vs!.hi).toBeLessThan(0);
     expect(t.rows.find((r) => r.name === 'a')!.cells.place[0].vs).toBeNull();
+  });
+
+  it('Etablieren: Aufstieg zählt, wenn er vier Saisons hält; kürzere Läufe nur bis zu ihrem Ende', () => {
+    const pt = (level: number, ppg: number, balance: number): Point => ({ level, out: false, place: 14 * level, ppg, strength: 12, margin: 2, balance, income: 1000, frame: 500, fans: 50, fill: 80, budget: 2000, seats: 4000, youth: 200 });
+    const res = (name: string, seed: number, levels: number[], ppg: number): StrategyResult => ({ configHash: 'x', seconds: 1, name, seed, wealth: 'mittel', clubs: [{ id: 'a', name: 'A', level: 2, series: levels.map((l, i) => pt(l, ppg, i ? 1 : -1)) }] });
+    const results = [
+      res('a', 1, [2, 2, 2, 2, 2, 2, 2, 2], 1.5), res('a', 2, [2, 1, 2, 2, 2, 2, 2, 2], 1.5), res('a', 3, [2, 2, 2, 3, 3, 3, 3, 3], 1.5),
+      res('b', 1, [2, 1, 1, 1, 1, 2], 1.65), res('b', 2, [2, 2, 2, 2, 1, 1], 1.65), res('b', 3, [2, 2, 2, 2, 2, 2], 1.65),
+    ];
+    const at = (h: number, name: string) => climbs(results, 'a', h).find((c) => c.name === name);
+    expect(at(8, 'b')).toBeUndefined();
+    expect(at(8, 'a')).toMatchObject({ worlds: 3, up: 1, judged: 1, held: 0, points: null });
+    const b = at(6, 'b')!;
+    expect(b).toMatchObject({ up: 2, judged: 1, held: 1 });
+    expect(b.above).toBeCloseTo((100 * (4 / 6 + 2 / 6)) / 3, 5);
+    expect(b.points!.diff).toBeCloseTo(10, 5);
+    expect(b.minus).toBeCloseTo(100 / 6, 5);
   });
 });

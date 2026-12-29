@@ -102,6 +102,9 @@ export const SERIES = {
   fans: { label: 'Fanbasis', digits: 1, better: 1 },
   fill: { label: 'Auslastung %', digits: 1, better: 1 },
   budget: { label: 'Etat (Tsd.)', digits: 0, better: 1 },
+  // wirkt die Strategie überhaupt? Plätze der Halle und Ausgaben für den Nachwuchs
+  seats: { label: 'Plätze der Halle', digits: 0, better: 1 },
+  youth: { label: 'Nachwuchskosten (Tsd.)', digits: 0, better: 1 },
 } as const;
 export type SeriesKey = keyof typeof SERIES;
 export type Point = Record<SeriesKey, number> & { level: number; out: boolean };
@@ -166,24 +169,82 @@ export function runStrategyJob(job: StrategyJob, onSeason?: (done: number, secon
       return x;
     },
   });
-  type ClubRow = { id: string; lv: number; rank: number; ppg: number; balance: number; result: number; income: number; strength: number | null; fans: number; frame: number; fill: number | null; budget: number };
-  type Season = { leagues: { lv: number; teams: number }[]; clubs: ClubRow[] };
-  const data = (run as unknown as { data: Season[] }).data;
-  const clubs = picked.map((c) => ({
+  const clubs = seriesOf((run as unknown as { data: LabSeason[] }).data, picked);
+  return { configHash: hash, seconds: Math.round((Date.now() - t0) / 100) / 10, name: job.name, seed: job.seed, wealth: job.wealth, clubs };
+}
+
+type ClubRow = { id: string; lv: number; rank: number; ppg: number; balance: number; result: number; income: number; strength: number | null; fans: number; frame: number; fill: number | null; budget: number; venue: { seats: number }; biz: { items: { youth: number } } };
+type LabSeason = { leagues: { lv: number; teams: number }[]; clubs: ClubRow[] };
+
+/** Verlauf je Saison der gewählten Vereine aus den Rohdaten eines Welt-Laufs */
+function seriesOf(data: LabSeason[], picked: { id: string; name: string; level: number }[]): StrategyResult['clubs'] {
+  return picked.map((c) => ({
     ...c,
     series: data.map((s): Point => {
       const all = s.leagues.reduce((t, l) => t + l.teams, 0);
       const row = s.clubs.find((x) => x.id === c.id);
       // nicht mehr in den drei Ligen (Zwangsabstieg in die Regionalliga): letzter Platz, übrige Werte fehlen
-      if (!row) return { level: 4, out: true, place: all + 1, ppg: NaN, strength: NaN, margin: NaN, balance: NaN, income: NaN, frame: NaN, fans: NaN, fill: NaN, budget: NaN };
+      if (!row) return { ...(Object.fromEntries(Object.keys(SERIES).map((k) => [k, NaN])) as Record<SeriesKey, number>), level: 4, out: true, place: all + 1 };
       const above = s.leagues.filter((l) => l.lv < row.lv).reduce((t, l) => t + l.teams, 0);
       return {
         level: row.lv, out: false, place: above + row.rank, ppg: row.ppg, strength: row.strength ?? NaN, margin: row.income > 0 ? (100 * row.result) / row.income : NaN,
         balance: row.balance / 1000, income: row.income / 1000, frame: row.frame / 1000, fans: row.fans, fill: row.fill === null ? NaN : 100 * row.fill, budget: row.budget / 1000,
+        seats: row.venue.seats, youth: -row.biz.items.youth / 1000,
       };
     }),
   }));
-  return { configHash: hash, seconds: Math.round((Date.now() - t0) / 100) / 10, name: job.name, seed: job.seed, wealth: job.wealth, clubs };
+}
+
+/** Bezug aus einem Welt-Lauf ohne Eingriff: die gewählten Vereine derselben Welt (`kontrolle` rechnet dieselbe Welt, ein eigener Lauf entfällt) */
+export const resultFromRun = (run: unknown, like: StrategyResult, name: string): StrategyResult =>
+  ({ configHash: like.configHash, seconds: 0, name, seed: like.seed, wealth: like.wealth, clubs: seriesOf((run as { data: LabSeason[] }).data, like.clubs.map(({ id, name: n, level }) => ({ id, name: n, level }))) });
+
+/** Etabliert = nach dem ersten Aufstieg mindestens so viele Saisons nicht wieder abgestiegen */
+export const HELD_SEASONS = 4;
+export interface Climb {
+  level: number; name: string; worlds: number;
+  /** Welten mit Aufstieg über die Startliga, davon lang genug beobachtet, davon etabliert */
+  up: number; judged: number; held: number;
+  /** Anteil der Saisons über bzw. unter der Startliga (%), Unterschied zum Bezug gepaart je Welt */
+  above: number; below: number; aboveVs: Paired | null;
+  /** Punkte je Spiel gegen den Bezug (%), nur Saisons ab der dritten, in denen beide in derselben Liga spielen */
+  points: Paired | null;
+  /** Anteil der Saisons mit Konto im Minus (%) */
+  minus: number;
+}
+
+/** Aufstieg, Etablieren und Punkte je Strategie und Startliga über die ersten `horizon` Saisons; Strategien mit kürzerem Lauf fehlen */
+export function climbs(results: StrategyResult[], base: string, horizon: number): Climb[] {
+  const names = [...new Set(results.map((r) => r.name))].filter((n) => results.filter((r) => r.name === n).every((r) => r.clubs.every((c) => c.series.length >= horizon)));
+  const pc = (x: number, n: number) => (n ? (100 * x) / n : NaN);
+  return [1, 2, 3].flatMap((level) => names.flatMap((name): Climb[] => {
+    const rows = results.filter((r) => r.name === name).flatMap((r) => {
+      const own = r.clubs.find((c) => c.level === level)?.series.slice(0, horizon);
+      const ref = results.find((x) => x.name === base && x.seed === r.seed && x.wealth === r.wealth)?.clubs.find((c) => c.level === level)?.series.slice(0, horizon);
+      return own ? [{ own, ref }] : [];
+    });
+    if (!rows.length) return [];
+    let up = 0, judged = 0, held = 0;
+    for (const { own } of rows) {
+      const at = own.findIndex((p) => p.level < level);
+      if (at < 0) continue;
+      up++;
+      const after = own.slice(at, at + HELD_SEASONS), lost = after.some((p) => p.level > own[at].level);
+      if (lost || after.length === HELD_SEASONS) { judged++; if (!lost) held++; }
+    }
+    const share = (pts: Point[] | undefined, f: (p: Point) => boolean) => (pts ? pc(pts.filter(f).length, pts.length) : NaN);
+    const points = rows.map(({ own, ref }) => {
+      const same = own.flatMap((p, i) => (i >= 2 && ref?.[i] && !p.out && ref[i].level === p.level ? [[p.ppg, ref[i].ppg]] : []));
+      const b = mean(same.map((x) => x[1]));
+      return same.length ? 100 * (mean(same.map((x) => x[0])) / b - 1) : NaN;
+    });
+    return [{
+      level, name, worlds: rows.length, up, judged, held, above: mean(rows.map((x) => share(x.own, (p) => p.level < level))), below: mean(rows.map((x) => share(x.own, (p) => p.level > level))),
+      aboveVs: name === base ? null : paired(rows.map((x) => share(x.ref, (p) => p.level < level)), rows.map((x) => share(x.own, (p) => p.level < level)), 0, 95),
+      points: name === base ? null : paired(points.map((p) => (Number.isFinite(p) ? 0 : NaN)), points, 0, 95),
+      minus: pc(rows.flatMap((x) => x.own).filter((p) => p.balance < 0).length, rows.flatMap((x) => x.own).filter((p) => !p.out).length),
+    }];
+  }));
 }
 
 /** Abschnitte der Laufzeit: Anfang (Saison 1–3), Mitte, Ende (letztes Drittel) */
@@ -228,8 +289,10 @@ export function compareStrategies(results: StrategyResult[], base: string, seaso
       }
       const aheadOf = (k: SeriesKey) => {
         const d = perSeason[k].map((x) => x * SERIES[k].better);
-        let first: number | null = null;
-        for (let i = seasons - 1; i >= 0 && d[i] > 0; i--) first = i + 1;
+        let first: number | null = null, end = seasons - 1;
+        // kürzerer Lauf als der Bezug: nur die gerechneten Saisons
+        while (end >= 0 && !Number.isFinite(d[end])) end--;
+        for (let i = end; i >= 0 && d[i] > 0; i--) first = i + 1;
         return first;
       };
       const out = seeds.filter((s) => get(name, s)?.series.some((p) => p.out)).length;

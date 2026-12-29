@@ -157,10 +157,13 @@ Eine eigene Strategie ist ein JSON mit `name` und beliebigen dieser Felder; was 
 | Option | Standard | Bedeutung |
 |---|---|---|
 | `--basis` | `nur-gehaelter` | Bezugsstrategie |
+| `--bezug-aus` | – | Bezug aus einem fertigen Welt-Lauf derselben Welten (`sim-ergebnisse/<name>`), mit `--basis kontrolle --spiele engine`; spart die eigene Rechnung |
 | `--lage` | `mittel` | welcher Verein je Ligaebene: `arm` (unteres Fünftel nach Etat), `mittel`, `reich` (oberes Fünftel); mehrere mit Komma |
 | `--welten`, `--saisons` | 8, 15 | Umfang |
 | `--spiele` | `wuerfel` | `engine` rechnet jedes Spiel mit der Engine |
 | `--param` | – | Stellschrauben als JSON für alle Läufe |
+
+`alles-kader:8` rechnet diese Strategie nur 8 Saisons. Der Bericht beginnt mit „Punkte, Aufstieg und Etablieren“ (`climbs`): je Laufzeit nur Strategien, die so lange gerechnet sind; etabliert = vier Saisons über der Startliga gehalten.
 
 Ein Lauf je Strategie, Welt und Lage; darin bekommt ein Verein je Ligaebene die Strategie (die Ligen hängen nur über Markt und Auf-/Abstieg zusammen). Sechs Strategien × acht Welten × 15 Saisons sind 720 Saisons, auf acht Kernen etwa eine halbe Stunde. Fertige Läufe liegen je Code-Stand im Zwischenspeicher: Ein abgebrochener oder um eine Strategie erweiterter Lauf rechnet nur das Fehlende.
 

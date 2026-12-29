@@ -15,7 +15,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkOverrides, compareStrategies, parseRule, phases, RULE_METRICS, SERIES, STRATEGIES, type Overrides, type Rule, type SeriesKey, type StrategyJob, type StrategyResult, type Wealth } from '@ehm/sim';
+import { HELD_SEASONS, checkOverrides, climbs, compareStrategies, resultFromRun, parseRule, phases, RULE_METRICS, SERIES, STRATEGIES, type Overrides, type Rule, type SeriesKey, type StrategyJob, type StrategyResult, type Wealth } from '@ehm/sim';
 import { AiPolicySchema } from '@ehm/schema';
 import { chart, writeReport } from './simlab-html.ts';
 import { ROOT, cachedPool, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, sign } from './simlab-lib.ts';
@@ -43,12 +43,20 @@ const lagen = (opt('--lage') ?? 'mittel').split(',').map((x) => x.trim()) as Wea
 const spiele = opt('--spiele') ?? 'wuerfel';
 const name = opt('--name') ?? 'strategie-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 const frisch = flag('--frisch');
+/** Bezug aus einem fertigen Welt-Lauf (`pnpm simlab`) derselben Welten statt eigener Rechnung */
+const bezugAus = opt('--bezug-aus');
 const params = JSON.parse(opt('--param') ?? '{}') as Overrides;
 checkOverrides(params);
 for (const l of lagen) if (!['arm', 'mittel', 'reich'].includes(l)) throw new Error(`--lage: arm, mittel oder reich (nicht ${l})`);
 if (spiele !== 'engine' && spiele !== 'wuerfel') throw new Error('--spiele engine oder wuerfel');
 
-const parse = (x: string) => {
+/** `name:8` rechnet diese Strategie nur 8 Saisons */
+const parse = (y: string) => {
+  const m = /^([a-z-]+):(\d+)$/.exec(y), x = m ? m[1] : y;
+  if (m && Number(m[2]) > saisons) throw new Error(`${y}: höchstens --saisons ${saisons}`);
+  return { ...parseOne(x), seasons: m ? Number(m[2]) : saisons };
+};
+const parseOne = (x: string) => {
   if (STRATEGIES[x]) return { name: x, policy: STRATEGIES[x].policy, rules: STRATEGIES[x].rules };
   const raw = JSON.parse(existsSync(x) ? readFileSync(x, 'utf8') : x) as { name?: string; regeln?: Rule[] };
   const { name: n, regeln, ...rest } = raw;
@@ -63,16 +71,32 @@ const cal = spiele === 'wuerfel' ? loadCalibration() : null;
 const seeds = Array.from({ length: welten }, (_, i) => start + i);
 const commit = commitLabel();
 const codeStand = stand();
-const jobs: StrategyJob[] = lagen.flatMap((wealth) => seeds.flatMap((seed) => list.map((s) => ({ kind: 'strategie' as const, seed, seasons: saisons, name: s.name, policy: s.policy, ...(s.rules?.length ? { rules: s.rules } : {}), wealth, cal: cal as StrategyJob['cal'], params }))));
+if (bezugAus && spiele !== 'engine') throw new Error('--bezug-aus nur mit --spiele engine');
+const bezugDatei = (seed: number) => join(ROOT, 'sim-ergebnisse', bezugAus!, 'laeufe', `basis-${seed}.json`);
+if (bezugAus) {
+  if (Object.keys(list.find((s) => s.name === basis)!.policy).length) throw new Error('--bezug-aus braucht --basis kontrolle');
+  if (Object.keys(params).length) throw new Error('--bezug-aus geht nicht mit --param');
+  for (const s of seeds) if (!existsSync(bezugDatei(s))) throw new Error(`Welt ${s} fehlt im Lauf ${bezugAus}`);
+}
+const gerechnet = bezugAus ? list.filter((s) => s.name !== basis) : list;
+const jobs: StrategyJob[] = lagen.flatMap((wealth) => seeds.flatMap((seed) => gerechnet.map((s) => ({ kind: 'strategie' as const, seed, seasons: s.seasons, name: s.name, policy: s.policy, ...(s.rules?.length ? { rules: s.rules } : {}), wealth, cal: cal as StrategyJob['cal'], params }))));
 const t0 = Date.now();
 console.log(`Strategie-Lauf · ${list.length} Strategien × ${welten} Welten × ${lagen.length} Lage(n) × ${saisons} Saisons = ${jobs.length} Läufe · ${kerne} Worker · Spiele: ${spiele} · Code ${commit}`);
 const results = (await cachedPool<StrategyJob, StrategyResult>('strategie', jobs, kerne, frisch, (j) => `${j.name} · Welt ${j.seed} · ${j.wealth}`)).map((r, i) => ({ ...r, name: jobs[i].name }));
+if (bezugAus) {
+  const eigene = results.slice();
+  for (const wealth of lagen) for (const seed of seeds) {
+    const run = JSON.parse(readFileSync(bezugDatei(seed), 'utf8')) as { data: unknown[] };
+    if (run.data.length < saisons) throw new Error(`Lauf ${bezugAus} hat nur ${run.data.length} Saisons`);
+    results.push(resultFromRun({ ...run, data: run.data.slice(0, saisons) }, eigene.find((r) => r.seed === seed && r.wealth === wealth)!, basis));
+  }
+}
 const sekunden = Math.round((Date.now() - t0) / 1000);
 
 const tables = compareStrategies(results, basis, saisons);
 const ph = phases(saisons);
 const LAGE: Record<Wealth, string> = { arm: 'armer Verein', mittel: 'mittlerer Verein', reich: 'reicher Verein' };
-const shown: SeriesKey[] = ['place', 'strength', 'margin', 'balance', 'income', 'fans'];
+const shown: SeriesKey[] = ['place', 'ppg', 'strength', 'margin', 'balance', 'income', 'fans', 'frame', 'seats', 'youth'];
 const md: string[] = [
   `# Strategie-Lauf ${name}`, '',
   `- ${list.length} Strategien, ${welten} Welten (Startwerte ${seeds[0]}–${seeds.at(-1)}), ${saisons} Saisons, Lage: ${lagen.join(', ')}, Spiele: ${spiele === 'wuerfel' ? 'gewürfelt' : 'Engine'}`,
@@ -81,6 +105,14 @@ const md: string[] = [
   '- Platz in der Pyramide: 1 = Erster der Liga 1; Ligen 2 und 3 zählen dahinter weiter. Kleiner ist besser.', '',
   '## Strategien', '', ...list.map((s) => `- \`${s.name}\`: ${STRATEGIES[s.name]?.text ?? 'eigene Strategie'} \`${JSON.stringify(s.policy)}\`${s.rules?.length ? ' Regeln: `' + JSON.stringify(s.rules) + '`' : ''}`), '',
 ];
+for (const h of [...new Set(list.map((s) => s.seasons))].sort((a, b) => a - b)) {
+  const cs = climbs(results, basis, h);
+  const vs = (p: (typeof cs)[number]['points']) => (!p ? 'Bezug' : !Number.isFinite(p.diff) ? '–' : `${sign(p.diff, 1)} (${Number.isFinite(p.lo) ? `${sign(p.lo, 1)} bis ${sign(p.hi, 1)}` : 'zu wenige Welten'}, n ${p.n})`);
+  md.push(`## Punkte, Aufstieg und Etablieren über ${h} Saisons`, '',
+    `Etabliert = nach dem ersten Aufstieg über die Startliga ${HELD_SEASONS} Saisons gehalten; beurteilbar sind nur Aufstiege, die lang genug zurückliegen oder schon verloren sind. Punkte: nur Saisons ab der dritten, in denen Verein und Bezug in derselben Liga spielen.`, '',
+    '| Startliga | Strategie | Punkte je Spiel % | Aufstieg (Welten) | etabliert | Saisons über der Startliga % | gegen Bezug | darunter % | Saisons im Minus % |', '|---|---|---|---|---|---|---|---|---|',
+    ...cs.map((c) => `| ${c.level} | \`${c.name}\` | ${vs(c.points)} | ${c.up} von ${c.worlds} | ${c.held} von ${c.judged} | ${fmt(c.above, 0)} | ${vs(c.aboveVs)} | ${fmt(c.below, 0)} | ${fmt(c.minus, 0)} |`), '');
+}
 for (const t of tables) {
   md.push(`## ${LAGE[t.wealth]}, Start in Liga ${t.level}`, '', `Vereine: ${t.clubs.join(', ')}`, '');
   const xs = Array.from({ length: saisons }, (_, i) => String(i + 1));
@@ -120,5 +152,5 @@ if (welten < 8) { const h = `Hinweis: Mit ${welten} Welt(en) sind die Intervalle
 const outDir = join(ROOT, 'sim-ergebnisse', name);
 mkdirSync(outDir, { recursive: true });
 const html = writeReport(name, 'Strategien', md, { commit, summary: `${list.length} Strategien × ${welten} Welten × ${saisons} Saisons, Lage ${lagen.join(', ')}` });
-writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({ name, commit, codeStand, seeds, saisons, lagen, spiele, basis, strategien: list, params, sekunden, tabellen: tables, laeufe: results }));
+writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({ name, commit, codeStand, seeds, saisons, lagen, spiele, basis, bezugAus, strategien: list, params, sekunden, tabellen: tables, laeufe: results }));
 console.log(`\nDashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md · Rohdaten: sim-ergebnisse/${name}/ergebnis.json (${sekunden} s)`);
