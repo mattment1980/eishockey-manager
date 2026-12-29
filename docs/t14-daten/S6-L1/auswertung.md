@@ -44,6 +44,8 @@ Beide Stände zusammen: **30 von 86 = 35 %** (Ziel ≤ 25). Mindestens drei Mona
 
 ### Entscheidung (Matthias 29.12.2026): Tilgungsregel (A-149)
 
+**Überholt:** gemessen in S6-L1N, ohne Wirkung, am 29.12.2026 wieder ausgebaut.
+
 Für alle KI-Vereine mit Schulden, Reihenfolge:
 
 1. Ab Sparstufe 2: Nachwuchs über Kostenziel und Mindeststandard der Liga im selben Sommer stilllegen
