@@ -11,8 +11,9 @@ Matthias spielt seine Spiele meistens live auf Normal oder Langsam (28.12.2026).
 | L1 | Szenen wirken „komisch“: stark aneinandergestückelt, Bewegungen der Spieler auf dem Eis wirken zufällig | ganzer Angriff, abwechslungsreiche Szenen | von ihm als erster Punkt genannt, Prototyp vorgezogen | Weg B entschieden; Bewegungen passen als Grundlage (Matthias 28.12.2026) |
 | L2 | (Vorschlag Claude) ruhige Phasen zwischen den Szenen zeigen nur Zone und Scheibe | bleibt wie heute | – | entschieden 28.12.2026: keine Ausschnitte, kein Zeitsprung |
 | L3 | Torschütze nur als Name im Bild | Einblendung mit Foto | – | entschieden 28.12.2026: Ganzes Bild („super“); für Gegentore noch offen (Vorschlag Bauchbinde) |
-| L4 | Ticker zu nüchtern | „etwas spektakulärer“ | – | Prototyp liegt vor |
+| L4 | Ticker zu nüchtern | zwei getrennte Kanäle: Szenenkommentar unter dem Eis „interessanter“, Ticker rechts rein faktenbasiert, ohne Kommentar zum Spielverlauf | – | Aufteilung entschieden 29.12.2026, Prototyp liegt vor |
 | L5 | Aufbau der Seite: Laufband, Vereinskopf und Menü nehmen dem Eis den Platz | offen | – | als Nächstes |
+| L6 | Szenen zeigen die taktische Formation nicht | offen | – | machbar, Entscheidung offen |
 
 ## L1 – Ursache (Code und 30 Spiele, 303 Szenen mit Schuss; ohne Strafszenen)
 
@@ -63,6 +64,10 @@ Zwischen den Szenen zeigt die Eisfläche weiter nur Zone und Scheibe. Drei Fassu
 
 **Folge für den Einbau:** Der Übergang vom Grundbild (Zone, Scheibe) in die neue Szene muss passen. Die neue Szene beginnt oft am anderen Ende des Eises als der Abschluss, die Uhr muss deshalb beim Beginn des Angriffs anhalten, nicht erst kurz vor dem Schuss.
 
+## L6 – Taktische Formation in den Szenen (Frage Matthias 29.12.2026, nicht entschieden)
+
+Machbar: Der Matchplan beider Mannschaften liegt zu jedem Spiel vor (Forecheck, Aufbau, Defensiv- und Offensivzone, Gap, Über- und Unterzahlformation). Der Prototyp nutzt ihn noch nicht: Alle decken Mann gegen Mann, Unterzahl steht immer im Viereck. Umstellungen durch Coaching-Regeln stehen nur als Text im Ticker; dafür bräuchte es einen Eintrag im Szenenprotokoll ohne Wirkung aufs Ergebnis. Vorschlag: zuerst Forecheck, Defensivzone, Über- und Unterzahl.
+
 ## L3 – Torschütze mit Foto (Ganzes Bild entschieden)
 
 Drei Fassungen auf echte Tore (`scripts/i75-torschuetze.ts`, Zweig `i75-live`, Baustein `components/ScorerCard.tsx`): **Bauchbinde** (Streifen unten), **Karte** (großes Foto neben dem Jubel), **Ganzes Bild**. Ablauf: 1,5 s „TOOOR!“, dann 4 s Schütze mit Foto, Rückennummer, Saisontor und Vorlagen. Alle Angaben sind vorhanden, neue Engine-Daten braucht es nicht. Beim Einbau springt die Anzeigetafel im Moment des Tores um.
@@ -71,7 +76,15 @@ Drei Fassungen auf echte Tore (`scripts/i75-torschuetze.ts`, Zweig `i75-live`, B
 
 48 Zeilen je Spiel, davon 14,5 Check- und Verlaufszeilen (`info`), 6,6 Strafen, 6,4 Tore, 6,2 Trainer, 5,1 Paraden. Rund 1,5 Zeilen je Spiel sind Technik („Regel … greift“). Alle Zeilen sehen gleich groß aus, nur Tore sind hinterlegt.
 
-**Prototyp** (`scripts/i75-ticker.ts`, Zweig `i75-live`, `play/headline.ts` und `components/TickerFeed.tsx`): gleiche Sätze, dazu Rangordnung und Schlagzeilen aus Fakten des Spiels (Ausgleich, Spiel gedreht, wiederholtes Duell Torhüter gegen Schütze, Schlussphase). Tore als Block in Vereinsfarbe mit Foto und Spielstand, Paraden mit Torhüterfoto, Strafen gelb, Routine klein und grau. Technikzeilen stehen nur noch im Reiter „Coaching“, doppelte Trainerzeilen entfallen. Dabei gefunden: B-63.
+**Entscheidung Matthias (29.12.2026):** Rechts wird nur festgehalten, was passiert ist. Erzählt wird im Szenenkommentar unter dem Eis; der soll interessanter werden. Der erste Prototyp (Ticker mit Schlagzeilen) ist damit verworfen.
+
+**Prototyp** (`scripts/i75-kommentar.ts`, Zweig `i75-live`):
+
+- **Faktenticker** (`play/facts.ts`, `components/FactFeed.tsx`): Tore mit Vorlagen, Saisontor und Spielstärke, Strafen, Torhüter vom Eis, Auszeiten, Drittelstände mit Schüssen, Penaltys, Endstand. Quelle sind nur Ereignisse und Szenenprotokoll.
+- **Szenenkommentar** (`play/radio.ts`) in drei Schichten: was gerade passiert (ohne Richtungsangaben, damit Satz und Bewegung nie widersprechen) · Wissen zum Moment (Saisontore, wiederholtes Duell mit dem Torhüter, Restzeit, Druckphase; alles belegt) · Nachspiel (Halle, Bedeutung). Über das Spiel kommt jeder Satz so selten wie möglich wieder.
+- Szenen mit Parade laufen 1 s länger, damit der Nachsatz lesbar ist.
+
+**Folgen beim Einbau:** Die Sätze gehören in den Kommentar-Katalog. Mit dem Faktenticker entfallen rechts Stimmungs-, Druck- und Trainerzeilen; B-63 erledigt sich dadurch. Zu klären: ob die Kommentarzeile unter dem Eis auch zwischen den Szenen etwas erzählt.
 
 ## Beobachtungen von Claude (noch nicht von Matthias bewertet)
 
