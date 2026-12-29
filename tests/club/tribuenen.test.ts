@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
 import {
-  CONFIG, aiVenueSummer, buildRates, levelOfClub, loanAllowed, loanRates, missedFans, orderBuild, orderVenueBuild, revenueOf, spendSurplus, standLoanSafe, venueOptions, venuePayback, venueShortfalls,
+  CONFIG, Rng, aiVenueSummer, aiVenueWishes, buildRates, levelOfClub, loanAllowed, loanRates, missedFans, orderBuild, orderVenueBuild, revenueOf, spendSurplus, standLoanSafe, venueOptions, venuePayback, venueShortfalls,
 } from '@ehm/core';
 import { startWorld } from '../fixtures.ts';
 
@@ -40,6 +40,30 @@ describe('Rückzahlung einer Tribüne (W1)', () => {
     const pay = (out: number) => { const x = games(c, out); return venuePayback(put(x), x, stand(x)); };
     expect(pay(150)).toBeGreaterThan(pay(600));
     expect(pay(0)).toBe(Infinity);
+  });
+});
+
+describe('Platzart der Tribüne (A-150)', () => {
+  const c = inLevel(1, (x) => !!stand(x) && !!stand(x, 'standing'));
+  /** Fans vor der Tür für Steh- und Sitzplätze */
+  const outside = (standing: number, seated: number): Club => {
+    const s = c.arena.seats!, x = games(c, standing + seated);
+    return { ...x, stadium: { ...x.stadium, games: x.stadium.games.map((g) => ({ ...g, demand: { ...s, standing: s.standing + standing, seated: s.seated + seated } })) } };
+  };
+  const kinds = (x: Club): string[] => Array.from({ length: 20 }, (_, i) => aiVenueWishes(put(x), x, new Rng(`p${i}`)).find((o) => o.key.startsWith('block:'))?.key.split(':')[4]).filter((k): k is string => !!k);
+  it('gebaut wird, was sich schneller bezahlt macht, auch wenn für die andere Platzart mehr Fans draußen bleiben', () => {
+    const cases: [number, number][] = [[600, 550], [600, 60], [60, 600], [500, 400]], seen = new Set<string>();
+    for (const [st, se] of cases) {
+      const x = outside(st, se), years = (k: string) => venuePayback(put(x), x, stand(x, k)), got = kinds(x);
+      expect(got.length).toBeGreaterThan(0);
+      for (const k of got) { expect(k).toBe(years('seated') < years('standing') ? 'seated' : 'standing'); seen.add(k); }
+    }
+    expect(seen.size).toBe(2);
+    expect(new Set(kinds(outside(600, 550)))).toEqual(new Set(['seated']));
+  });
+  it('nur eine Platzart gefragt: genau diese', () => {
+    expect(new Set(kinds(outside(600, 0)))).toEqual(new Set(['standing']));
+    expect(new Set(kinds(outside(0, 600)))).toEqual(new Set(['seated']));
   });
 });
 

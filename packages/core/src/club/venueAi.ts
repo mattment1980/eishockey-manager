@@ -66,7 +66,7 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
   const wishes: VenueOption[] = [];
   const soldOut = games.filter((g) => g.turnedAway >= Math.max(SIGNALS.TURNED_MIN, cap * SIGNALS.TURNED_SHARE)).length / games.length;
   const fill = games.reduce((t, g) => t + total(g), 0) / games.length / cap;
-  // 1. Tribünen: Bereich mit dem größten Überhang
+  // 1. Tribünen: Business-Ebene, wenn dort der größte Überhang ist, sonst Steh- oder Sitzplätze
   // P-09 E18/E46 (Baustein 6): Lust auf Ausbau nach der Geduld des Vorstands statt nach Vereinstyp
   const appetite = club.lead ? Math.min(0.95, stance(club).patience / 8) : A.APPETITE[club.profile] ?? 0.5;
   if (soldOut >= A.SOLDOUT_SHARE && rng.chance(appetite)) {
@@ -76,9 +76,12 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
       const vip = opts.find((o) => o.key === 'facility:vip') ?? opts.find((o) => o.key.startsWith('loges:'));
       if (vip) wishes.push(vip);
     } else {
-      const blocks = opts.filter((o) => o.key.startsWith('block:') && o.key.endsWith(`:${stand}`))
-        .sort((a, b) => (a.key.includes(':lower:') ? 0 : 1) - (b.key.includes(':lower:') ? 0 : 1) || a.cost - b.cost);
-      if (blocks[0]) wishes.push(blocks[0]);
+      // Steh- oder Sitzplätze: was sich schneller bezahlt macht (A-150); je Platzart der günstigste Block, Unterrang zuerst
+      const block = (s: Stand) => opts.filter((o) => o.key.startsWith('block:') && o.key.endsWith(`:${s}`))
+        .sort((a, b) => (a.key.includes(':lower:') ? 0 : 1) - (b.key.includes(':lower:') ? 0 : 1) || a.cost - b.cost)[0];
+      const best = ([stand, stand === 'standing' ? 'seated' : 'standing'] as Stand[]).flatMap((s) => block(s) ?? []).map((o) => ({ o, years: venuePayback(world, club, o) }))
+        .filter((x) => Number.isFinite(x.years) || x.o.key.endsWith(`:${stand}`)).reduce<{ o: VenueOption; years: number } | null>((m, x) => (m && m.years <= x.years ? m : x), null);
+      if (best) wishes.push(best.o);
       // Neubau, wenn kein Platz mehr ist und die Halle fast immer voll
       else if (soldOut >= A.NEW_SOLDOUT && club.finances.balance > revenueOf(club) * A.NEW_BALANCE && rng.chance(A.NEW_CHANCE)) {
         const next = opts.filter((o) => o.key.startsWith('newArena:') && o.seats > 0).sort((a, b) => a.seats - b.seats)[0];

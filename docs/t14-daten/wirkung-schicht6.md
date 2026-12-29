@@ -248,3 +248,16 @@ Die Rate einer lohnenden Tribüne kommt aus den neuen Plätzen, nicht mehr aus d
 **Überschlag an 51 Fällen aus vier Endwelten von S6-L1:** Ertrag je Jahr 224 / 171 / 138 T€, Rate 67 / 43 / 43 T€ (Liga 1 / 2 / 3).
 
 **Nicht geprüft:** wie viele Tribünen wirklich dazukommen und was das mit der Schere zwischen großen und kleinen Vereinen macht (Lauf 2).
+
+## 14 Platzart der Tribüne (A-150 Schritt 2, 29.12.2026)
+
+Die KI baut Steh- oder Sitzplätze, je nachdem, was sich schneller bezahlt macht (vorher: Platzart mit den meisten Fans draußen). Je Platzart zählt der günstigste freie Block. Die Business-Ebene bleibt wie bisher: VIP oder Logen, wenn dort der Überhang am größten ist.
+
+| Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| Platzart | `aiVenueWishes` | mehr Sitz-, weniger Stehplätze; Rückzahlung im Schnitt 2,7 statt 3,2 Jahre in 68 von 104 Fällen | gebaute Tribünen, Zuschauereinnahmen |
+| Zahl der lohnenden Fälle | `aiVenueWishes`, Prüfung in `spendClub` | 114 statt 104 von 155 vollen Hallen (Endwelten S6-L1 und S6-L1N) | gebaute Tribünen |
+| Neubau | `aiVenueWishes` | nur, wenn keine Tribüne der gefragten Art frei ist und auch die andere nichts einspielt; etwas seltener | – |
+| Stimmung | Stehplatzanteil | weniger neue Stehplätze, etwas weniger Stimmung möglich | nicht geprüft |
+
+**Nicht geprüft:** Stimmung und Verhältnis von Steh- zu Sitzplätzen über viele Saisons. Der Finanzplan im ersten Jahr nach dem Bau bleibt so (O-143, Matthias 29.12.2026).
