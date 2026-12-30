@@ -5,7 +5,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 ## Laufende Änderungen
 
 - 30.12.2026 **Online: T-14 Schicht 6 „Wirtschaft“** (Freigabe und Deploy Matthias 30.12.2026; Rücksprung `release/v1.61` = Stand davor; `SCHEMA_VERSION` 45 unverändert, Spielstände laufen weiter). Freigabe `docs/t14-schicht6-freigabe.md`, Einzelheiten in den drei folgenden Einträgen
-- 30.12.2026 **T-14 Schicht 6, Funde der Gegenprüfung** (A-153; Zweig `t14-runde`, nicht online; Entscheidungen `docs/t14-schicht6-funde.md`):
+- 30.12.2026 **T-14 Schicht 6, Funde der Gegenprüfung** (A-153; Zweig `t14-runde`, online seit 30.12.2026; Entscheidungen `docs/t14-schicht6-funde.md`):
   - **Vertrauen in der Finanzkrise** (A-152, F6): Bis zum Ende der Krise keine monatlichen Abzüge für Minus und Kreditlinie, auch nicht zurück in Sparstufe 1. Noch nicht simuliert
   - **Texte und Anzeige**: „Entwarnung“ ohne Lob an den Manager (F5); Akademie zeigt vor dem Klick, warum der Vorstand einen Bau ablehnt (F19)
   - **Test**: zehn Titel in Folge verlangen 8 bis 16 Mio. € auf dem Vereinsgelände, gerechnet 13,1 bis 15,8 (F10)
