@@ -1143,6 +1143,7 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
   - `aufbau.md` und `parameter.md` aktuell;
   - Laufzeit von `check:full` und einer Saison (O-49).
   - **Testsuite aufräumen (A-97, Matthias 25.12.2026):** jeden Test einordnen (behalten, in die Bereichsdatei verschieben, zusammenlegen, umschreiben, löschen); Dateien nach Paket (`p09`, `k18`, `b13`, `t10`, `z5` …) in die 21 Bereiche umordnen; Tests auf abgelösten Code (K-22, Schalter-Abbau) mit einem Abdeckungslauf finden; übersprungene Migrations-Tests löschen.
+  - **Simulationsberichte zusammenlegen (A-154) und Labor-Code neu ordnen (A-155)** (Matthias 30.12.2026): erst die rund 15 Einzelberichte unter `details/` zu einem, dann `data/lab` und `scripts/simlab*.ts` je Bereich an einen Ort; Kennzahlen eines vorhandenen Laufs vorher und nachher gleich.
 - **Korrekturen nur als reiner Umbau** mit gleichem Fingerabdruck (`check:full --umbau`), damit die Kalibrierung gültig bleibt.
 - **Einsortiert:** A-44, A-06 (Umzug `data/lab` nach `packages/sim`), O-49, A-55 (falls nicht in P-24 erledigt), A-97; Reste aus P-10: A-08 (feste Zahlen), A-38, A-41, A-51, A-68 (Aussetzer Torhüter), A-53 (Schalter P12.ON); aus Schicht 8: A-70 (Anzeige-Gewichte nachziehen), O-96 (Schwellen Topform/Formtief), B-34 (Torhüterstärke in der Anzeige).
 
