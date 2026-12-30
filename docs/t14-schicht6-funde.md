@@ -15,7 +15,7 @@ Arbeitsliste für den Chat „Schicht 6 Umbau“ und Matthias, Stand 30.12.2026.
 
 | Nr. | Fund | Art | Nachprüfung | Entscheidung |
 |---|---|---|---|---|
-| F1 | Absteiger in Liga 2: Krise mehr als doppelt so häufig | vor Freigabe | **bestätigt**, Deutung teilweise: 14 von 44 (S5-L8 6 von 44), 10 Welten 33 von 110. Anstieg schon in S6-L1 (25 %) | offen |
+| F1 | Absteiger in Liga 2: Krise mehr als doppelt so häufig | vor Freigabe | **bestätigt**, Deutung teilweise: 14 von 44 (S5-L8 6 von 44), 10 Welten 33 von 110. Anstieg schon in S6-L1 (25 %) | **A** (Matthias 30.12.2026): annehmen, in der Vorlage nennen, in Schicht 7 beobachten |
 | F2 | 85 weitere Verschiebungen gegen Schicht 5 nicht genannt | vor Freigabe | **teilweise**: 85 Zeilen stimmt; 8 gewollt (Kurzlager), 55 Geld/Kader/Vorstand, 22 Sport. Siegchance +3 Liga 3 **widerlegt**: S5-L8 war der Ausreißer | offen |
 | F3 | Tribüne gebaut, dann abgestiegen: misst niemand | vor Freigabe | **bestätigt** (misst niemand), praktisch harmlos: 4 Fälle, Rate 0,5–1,3 % vom Umsatz | offen |
 | F4 | Ertrag der Tribünen doppelt gezählt | vor Freigabe | **bestätigt**: 57 statt 43 Fälle mit Folgebau; ohne sie Median 3,8, je Verein gerechnet 4,0 | offen |
