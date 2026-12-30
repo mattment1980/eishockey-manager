@@ -138,7 +138,7 @@ export const ROOMS = {
  * KI-Ausbau (S-02a, Regeln abgenickt von Matthias 03.12.2026): einmal je Sommer (Saisonbilanz) nach Vereinstyp.
  * Ausverkauft mit vielen Abgewiesenen → Block (Bereich mit dem größten Überhang), Schlangen → Kioske, Geld übrig → Räume in fester
  * Reihenfolge (Medizin/Kraftraum → Heimkabine → VIP → Komfort → Presse), Kredit nur klein und nicht im Minus, Neubau sehr selten.
- * Prüfen: npx tsx scripts/stadion-langzeit.ts (Stadion-Kennzahlen über viele Saisons).
+ * Prüfen: pnpm simlab (Stadion-Kennzahlen über viele Saisons).
  */
 export const AI_VENUE = {
   /** Lust auf eine Tribüne je Sommer = Geduld des Vorstands ÷ PATIENCE_FULL, höchstens 95 % (P-09 E18). Spanne 6–12 */

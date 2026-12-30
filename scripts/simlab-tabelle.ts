@@ -26,22 +26,22 @@ const HILFE: [string, string][] = [
   ['Alle Ligen', 'Verteilung der Saisonwerte: je Liga, Saison und Welt ein Wert. Steht in Spalte G „Werte je Welt“, braucht der Test den ganzen Lauf und hat nur einen Wert je Liga und Welt.'],
   ['Grün, gelb, rot', 'Grün: im Ziel. Gelb: knapp daneben, oder der Mittelwert stimmt, aber zu viele einzelne Welten liegen außerhalb. Rot: deutlich daneben. Das Urteil einer Zeile ist die schlechteste Bewertung der Ligen.'],
   ['Gezählte Saisons', 'Die meisten Tests zählen ab Saison 2, weil sich die Startwelt erst einspielt. Spieltests, Belastung und GE-02, GE-12 zählen alle Saisons, GE-03 und KM-08 ab Saison 3, SA-10 und SA-11 nur Saison 1.'],
-  ['Regelprüfungen', 'Feste Regeln, die nie verletzt sein dürfen (zum Beispiel Kredite über der Grenze). Sie stehen über der Tabelle und melden sich nur bei einem Verstoß.'],
-  ['Quelle', 'Rohdaten des Laufs. Die Ergebnisse sind dieselben wie in ziele.csv und monitor.md. Die Werte sind fest eingetragen, die Datei wird je Lauf neu erzeugt.'],
+  ['Regelprüfungen', 'Feste Regeln, die nie verletzt sein dürfen (zum Beispiel Kredite über der Grenze). Sie stehen über der Tabelle und melden sich nur bei einem Verstoß. Die Dauerprüfungen daneben suchen Fehler im Spielstand (zum Beispiel doppelte Spieler oder ein Verein ohne Torhüter).'],
+  ['Quelle', 'Rohdaten des Laufs. Die Ergebnisse sind dieselben wie in details/ziele.csv und details/monitor.md. Die Werte sind fest eingetragen, die Datei wird je Lauf neu erzeugt.'],
 ];
 
 /** Tabellenblätter einer Testtabelle */
-export function sheets(t: LAB.TestTable, name: string, stand: string): Sheet[] {
+export function sheets(t: LAB.TestTable, name: string, stand: string, dauer: string[] = []): Sheet[] {
   const LIGA = ['Ziel', 'Ergebnis', 'Ø', 'oberes Quartil', 'bester', 'schlechtester'], ALLE = ['Schnitt', 'oberes Quartil', 'bester', 'schlechtester'];
   const head = ['ID', 'Bereich', 'Test', 'Was wird geprüft?', 'Rechenweg', 'Einheit', 'Vereinswert (Spalten Ø bis schlechtester)', 'Bewertung', 'Begründung', ...LIGA, ...LIGA, ...LIGA, ...ALLE];
   const widths = [8, 15, 30, 32, 38, 13, 26, 13, 40, ...[1, 2, 3].flatMap(() => [16, 10, 9, 10, 9, 14]), 10, 10, 9, 14], EDGE = [7, 9, 15, 21, 27];
   const groups: [number, number, string][] = [[0, 6, 'Test'], [7, 8, 'Urteil'], ...[0, 1, 2].map((k): [number, number, string] => [9 + 6 * k, 14 + 6 * k, `Liga ${k + 1}: Ergebnis, danach Werte je Verein und Saison`]), [27, 30, 'Alle Ligen (Werte je Saison)']];
   const n = (a: string) => t.rows.filter((r) => r.urteil === a).length;
-  const rules = t.regeln.length ? `Regelprüfung verletzt: ${t.regeln.map((r) => `${r.regel} (${r.liga}: ${LAB.zahl(r.wert)})`).join('; ')}` : 'Regelprüfungen ohne Befund.';
+  const rules = t.regeln.length ? `Regelprüfung verletzt: ${t.regeln.map((r) => `${r.regel} (${r.liga}: ${LAB.zahl(r.wert)})`).join('; ')}` : 'Regelprüfungen ohne Befund.', checks = dauer.length ? `${dauer.length} Dauerprüfung(en) verletzt: ${dauer.slice(0, 3).join('; ')}${dauer.length > 3 ? ' … (alle in details/t10.md)' : ''}` : 'Dauerprüfungen ohne Befund.', broken = t.regeln.length > 0 || dauer.length > 0;
   const rows: Sheet['rows'] = [
     { cells: [{ v: `Testergebnisse Lauf ${name}`, s: TITLE }], height: 22 },
     { cells: [{ v: `${t.welten} ${t.welten === 1 ? 'Welt' : 'Welten'} mit je ${t.saisons} Saisons, ${stand}. ${t.rows.length} Tests: ${n('grün')} grün, ${n('gelb')} gelb, ${n('rot')} rot, ${n('nur beobachten')} nur beobachtet${n('keine Daten') ? `, ${n('keine Daten')} ohne Daten` : ''}. Erklärung im Blatt „Lesehilfe“.`, s: { color: '555555' } }] },
-    { cells: [{ v: rules, s: { color: t.regeln.length ? 'B3261E' : '555555', bold: t.regeln.length > 0 } }] },
+    { cells: [{ v: `${rules} ${checks}`, s: { color: broken ? 'B3261E' : '555555', bold: broken } }] },
     { cells: head.map((_, i): Cell => ({ v: groups.find((g) => g[0] === i)?.[2], s: { bold: true, color: NAVY, fill: PALE, align: 'center' } })) },
     { cells: head.map((v, i) => ({ v, s: { ...HEAD, align: i > 8 ? 'center' : 'left' } })), height: 32 },
   ];
@@ -77,7 +77,7 @@ export function writeTable(outDir: string, name: string, runs: LAB.Run[], stand:
   const t = LAB.testTable(runs, ziele);
   if (!t) return null;
   const file = `testergebnisse-${name}.xlsx`;
-  writeFileSync(join(outDir, file), xlsx(sheets(t, name, stand)));
+  writeFileSync(join(outDir, file), xlsx(sheets(t, name, stand, LAB.t10Report(runs, []).checks)));
   return file;
 }
 

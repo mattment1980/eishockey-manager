@@ -1,6 +1,6 @@
 /**
  * Auswertung des Langzeit-Tests (X-12): Zielwerte, Ampel, Kennzahlen je Liga – ohne Dateizugriff.
- * Genutzt von `scripts/langzeit-report.ts`, `scripts/labor.ts` und dem Entwickler-Labor im Browser.
+ * Genutzt von `pnpm simlab` (`scripts/simlab*.ts`).
  */
 import type { MarketSeason } from './k22.ts';
 import { moneyMeasures, type MoneyRow } from './money.ts';

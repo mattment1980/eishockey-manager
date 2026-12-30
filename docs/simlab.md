@@ -8,9 +8,11 @@ Werkzeug für das Balancing: Welten über viele Saisons parallel rechnen, eine V
 
 Jeder Lauf schreibt nach `sim-ergebnisse/<name>/`:
 
+- **Pflichtlektüre** (A-141, Matthias 30.12.2026): `testergebnisse-<name>.xlsx` und `regression.md`, bei Varianten dazu `bericht.md`. Die Einzelberichte (`monitor`, `t10`, `p25`, `schicht3/4/6`, `p23`, `k22…`, `ziele.csv`, `verlauf.csv`, `sommer.csv`) liegen zum Nachschlagen unter `details/`.
 - `dashboard.html` – der Bericht zum Ansehen im Browser: Diagramme (Wert gegen Zielbereich, Abweichungen, Verläufe je Saison, Tornado) und darunter alle Tabellen. Eine Datei ohne fremde Quellen, hell und dunkel, mit Werten beim Überfahren.
 - `bericht.md` – derselbe Bericht als Text, `ergebnis.json` – alle Zahlen und Rohdaten.
-- Welt-Läufe zusätzlich `ziele.csv`, `verlauf.csv`, `sommer.csv` (die Tabellen des früheren Langzeit-Tests) und `laeufe/basis-<startwert>.json` (Eingabe für `scripts/betrieb-report.ts` und `scripts/stadion-report.ts`).
+- Welt-Läufe zusätzlich `details/ziele.csv`, `details/verlauf.csv`, `details/sommer.csv` und `laeufe/basis-<startwert>.json` (Rohdaten je Welt).
+- Einmal-Skripte früherer Pakete (`p12-…`, `p22-goalie`, `p25-rauchtest`, `k08-check`, `betrieb-report`, `t12/varianten2…4n` u. a.) sind seit A-141 gelöscht; ältere Dokumente nennen sie noch, sie stehen in der Git-Geschichte (Stand `release/v1.62`).
 
 `sim-ergebnisse/index.html` listet alle Läufe, neueste zuerst. Der Ordner steht in `.gitignore`.
 
@@ -230,11 +232,10 @@ Die Zielkennzahl „Jahresüberschuss in % vom Umsatz“ des Welt-Laufs (`result
 | Früher | Jetzt |
 |---|---|
 | `npx tsx scripts/labor.ts <variante> --profil schnell\|mittel\|voll` | `pnpm simlab <variante> --welten 3 --saisons 6` (sichten) bzw. `--welten 8 --saisons 15` (bestätigen) |
-| `scripts/langzeit-check.ts basis` + `langzeit-report.ts` (ziele.csv, verlauf.csv, sommer.csv) | `pnpm simlab --name <name>` – die drei Tabellen liegen im Ergebnisordner |
+| `scripts/langzeit-check.ts basis` + `langzeit-report.ts` (ziele.csv, verlauf.csv, sommer.csv) | `pnpm simlab --name <name>` – die drei Tabellen liegen unter `details/` |
 | `langzeit-check.ts strategie` (Sparfuchs, All-in, Nachwuchs, Kontrolle) | `pnpm simlab strategie sparfuchs all-in nachwuchs-hoch kontrolle --basis kontrolle` (derselbe Verein je Strategie statt vier Vereine je Liga) |
 | `scripts/labor-serie.ts` (zwei Vereine n-mal, Stufen eines Parameters) | `pnpm simlab spiel liga1\|spiegel1 '<variante>'` |
 | Entwickler-Labor im Hauptmenü | entfällt; Dashboard im Ergebnisordner |
-| `betrieb-report.ts`, `stadion-report.ts` mit `/tmp/langzeit` | dieselben Skripte mit `sim-ergebnisse/<name>/laeufe` |
 | `econ-check` (Auslastung, Gehaltsrahmen je Liga) | Welt-Lauf: Zielkennzahlen „Auslastung der Heimspiele“ und „Gehaltsrahmen ausgeschöpft“ je Liga |
 | `wirtschaft-check`, `playoff-check` (Ergebnis, Sanierungsfälle, Wert der Play-offs) | Welt-Lauf (Ergebnis, Verlustvereine, Sanierung) und `pnpm simlab verein plan` (Plan gegen Ist nach Tabellenplatz) |
 | `league-check` (Stärke und Entwicklung je Liga) | Welt-Lauf: Stärke-Drift, Stärke je Liga, Aufsteiger halten die Klasse |
@@ -294,7 +295,7 @@ Der Kern von `packages/sim` kommt ohne Node-APIs aus, damit ein Start im Browser
 - **Je Lauf zusätzlich** `t10.md` / `t10.json`: Dauerprüfungen (doppelte Spieler, Verträge bei unbekannten Vereinen, abgelaufene Verträge, NaN, ungültige Förderlizenzen, Aufstellung mit fremden Spielern, Ausländergrenze, Verein ohne Torhüter/Vertragsspieler, Kontostand ohne Buchung), Geldfluss je Liga und Buchungsart (je Verein und Saison), Nutzung je Option, Entscheidungen der KI.
 - **T-14 Schicht 4** `schicht4.md`: Tabelle, Playoffs, Startwelt, Auf-/Abstieg, Auflagen und Saisonziel gegen die Bänder (Messfühler `lab/league.ts`, Ziele `lg…` in `lab/analyse.ts`); ohne Saison 1, Liga 3 je Staffel. „Verschiedene Meister“ braucht 11 Saisons, „derselbe Letzte der Startwelt“ 4 Welten.
 - **Testergebnisse als Excel** (A-139) `testergebnisse-<name>.xlsx`: jeder Welt-Lauf schreibt sie für die Basis. Je überwachter Größe eine Zeile mit Beschreibung, Rechenweg, Ziel, Bewertung und Begründung, je Liga Ergebnis und Verteilung über die Vereine, rechts über die Saisons; Blatt „Extremfälle“ nennt Verein, Welt und Saison. Für einen vorhandenen Lauf: `pnpm simlab tabelle <ordner>` (10 Welten × 12 Saisons ≈ 40 s). Texte und Vereinswerte in `lab/testTable.ts` (`TESTS`); eine neue Zeile mit `mech` in `T` braucht dort einen Eintrag (Test `testtabelle`).
-- **Überwachte Größen** (A-138, A-140) `monitor.md`, `monitor.html`: zuerst lesen. Alle Größen mit Ampel, geordnet nach Block und Mechanik (`MECHANIKEN` in `lab/analyse.ts`), dazu verletzte Regelprüfungen. Eine Zeile in `T` bekommt nur mit `mech` eine Ampel; ohne `mech` ist das Band ein Richtwert („ohne Ziel (Richtwert …)“). `world` = ein Wert für alle Ligen, `extreme` = Ziel für einen Extremwert. Gelb: höchstens ein Viertel der Zielspanne, mindestens 5 % der Obergrenze daneben. Begründung der Ziele: `docs/t14-messgroessen.md`.
+- **Überwachte Größen** (A-138, A-140) `monitor.md`, `monitor.html` (wie alle folgenden Berichte unter `details/`): alle Größen mit Ampel, geordnet nach Block und Mechanik (`MECHANIKEN` in `lab/analyse.ts`), dazu verletzte Regelprüfungen. Eine Zeile in `T` bekommt nur mit `mech` eine Ampel; ohne `mech` ist das Band ein Richtwert („ohne Ziel (Richtwert …)“). `world` = ein Wert für alle Ligen, `extreme` = Ziel für einen Extremwert. Gelb: höchstens ein Viertel der Zielspanne, mindestens 5 % der Obergrenze daneben. Begründung der Ziele: `docs/t14-messgroessen.md`.
 - **T-14 Schicht 5, Urteile** (`lab/verdict.ts`): In `ziele.csv` stehen hinten `faelle`, `schlechteste_welt` und `mechanik`. Unter 20 Fällen heißt die Ampel „zu wenige Fälle“. Verlaufszeilen (`PER_WORLD`, dazu K4 und A18 c) sind nur grün, wenn Mittel und mindestens drei von vier Welten im Band liegen. Zeilen mit `free` haben kein Ziel.
 - **T-14 Schicht 5, Geld** `k22-geld.md`, `k22-geld.html`: Budgetnutzung am 31. Juli und 1. September, Finanzplan gegen Ergebnis, Spreizung, Überschuss und Konto der vier Reichsten nach Mittelherkunft (Messfühler `lab/money.ts`, Ziele `km…` in `lab/analyse.ts`).
 - **T-14 Schicht 5, Markt und Kader** `k22-markt.md`, `k22-markt.html`: zuerst die Punkte, die Matthias immer sehen will (E10, Gehälter, Laufzeiten), dann Zielzeilen je Liga und Welt, danach alles ohne Ziel (Messfühler `lab/squads.ts`, Auswertung `lab/squadValues.ts`, Ziele `ks…` in `lab/analyse.ts`, Bericht `scripts/simlab-k22-markt.ts`). Braucht das Entscheidungsprotokoll (Standard an). Geheimtipps der Berater ohne Lauf: `scripts/t14/geheimtipps.ts`.
@@ -308,7 +309,7 @@ Werkzeug für T-14 Schicht 1–3: Einzelspiele in Spiegel- und Ligaszenarien mit
 - **Rechnen:** `npx tsx scripts/t12/kette.ts phase1 [--probe] [--neutral] [--kerne 8] [--aus t12-ergebnisse] [--nur <Schritt>]`. Fertige Schritte (Ergebnisdatei vorhanden) werden übersprungen; jedes Spiel hat eine Zeitgrenze. Ergebnisse unter `<aus>/phase1[-probe]/`, Mannschaften (Spieltag 0 und 39) unter `<aus>/mannschaften/`. Stand im Protokoll aus `STAND.txt` im Repo-Ordner, falls vorhanden.
 - **Auswerten:** `npx tsx scripts/t12/analyse.ts <aus>/phase1 <Ausgabeordner>` → `auswertung.md` / `.json`.
 - **Probelauf** (`--probe`, 1 Welt, kleine Zahlen): 16.12.2026 nach P-26/P-25 mit 2 Kernen 7 min, davon 3 min die zwei Welt-Läufe von Schritt 4.
-- **Phasen 2–4** (Variantenläufe): Die Variantenlisten erzeugen `varianten2.ts` … `varianten4n.ts` aus dem aktuellen Stand (`scripts/t12/phase*-varianten.json`); die Listen und Ergebnisse vom 14.12. liegen auf dem Zweig `engine-vollpruefung` und gelten nur für den damaligen Stand.
+- **Phasen 2–4** (Variantenläufe): Die Variantenlisten erzeugen `varianten-t14.ts`, `varianten-t14-taktik.ts` und `varianten-t14-kreuz.ts` aus dem aktuellen Stand; die Listen und Ergebnisse vom 14.12. liegen auf dem Zweig `engine-vollpruefung` und gelten nur für den damaligen Stand.
 - Große Läufe auf Matthias' Laptop in einem eigenen Unterordner (Projekt `laptop-rechnen.md`).
 
 ## Affentest (`scripts/affentest.ts`, P-27 V9)
@@ -334,7 +335,7 @@ Werkzeug für T-14 Schicht 1: Ein Manager-Verein ruft je Spieltag (Sommer: je Ta
 
 ## Kondition, Frische und Belastung (P-25)
 
-Der Welt-Lauf schreibt zusätzlich `p25.md`: Fitness, Frische und Kondition am Morgen des Spieltags, Verletzte und ihre Wege, Rotation und Bremse nach Wert des Co-Trainers, Geld nach Posten. Die Tabelle „Niederlagenserien“ darin gilt für alle Stände (O-52). Zielwerte stehen wie immer in `data/lab/analyse.ts` (Schlüssel `load…`); Varianten des Messlaufs in `scripts/p25/`.
+Der Welt-Lauf schreibt zusätzlich `details/p25.md`: Fitness, Frische und Kondition am Morgen des Spieltags, Verletzte und ihre Wege, Rotation und Bremse nach Wert des Co-Trainers, Geld nach Posten. Die Tabelle „Niederlagenserien“ darin gilt für alle Stände (O-52). Zielwerte stehen wie immer in `data/lab/analyse.ts` (Schlüssel `load…`); Varianten des Messlaufs in `scripts/p25/`.
 
 ## Regressionsprüfung (A-89)
 

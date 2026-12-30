@@ -67,7 +67,7 @@ Konzept `docs/zustand-im-spiel.md`, Test `docs/p22-rueckmeldung-lauf4.md`, Werte
 
 ## Prüfen
 
-- `pnpm tsx scripts/k08-check.ts <liga> <spiele je Paarung> ['{"K":…}'] [--profil] [--welten …]`: Liga-Kennzahlen wie `scout.py` (Tore, Ein-Tor-Spiele, 3+, 10+, Verlängerung, Überzahl, Heim, Stärkewirkung p1/p3, Bullys, Blocks …).
+- Liga-Kennzahlen des Einzelspiels: `pnpm simlab spiel liga1` (`liga2`, `liga3`), siehe `docs/simlab.md`.
 - `tests/engine/matchresult.test.ts`: Vertragstest für beide Engines (Tore = Spielstand, Summen, Eiszeiten, Zeit läuft vorwärts, Drittelergebnisse, Szenenprotokoll, Zeitlupe ohne offene Platzhalter).
 
 ## Messwerte

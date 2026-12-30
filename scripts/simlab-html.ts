@@ -228,9 +228,9 @@ export function writeReport(name: string, kind: string, md: string[], info: { co
 
 /** Zusätzlicher Bericht neben dem Hauptbericht: `<file>.md` und `<file>.html` mit Diagrammen */
 export function writeExtra(name: string, file: string, md: string[]): void {
-  const dir = join(ROOT, 'sim-ergebnisse', name);
+  const dir = join(ROOT, 'sim-ergebnisse', name), up = '../'.repeat(file.split('/').length - 1);
   writeFileSync(join(dir, `${file}.md`), md.join('\n') + '\n');
-  writeFileSync(join(dir, `${file}.html`), page((md.find((l) => l.startsWith('# ')) ?? `# ${file}`).slice(2), mdToHtml(md), '<nav><a href="dashboard.html">← Hauptbericht</a></nav>'));
+  writeFileSync(join(dir, `${file}.html`), page((md.find((l) => l.startsWith('# ')) ?? `# ${file}`).slice(2), mdToHtml(md), `<nav><a href="${up}dashboard.html">← Hauptbericht</a></nav>`));
 }
 
 /** Übersicht aller Läufe mit `meta.json`, neueste zuerst */

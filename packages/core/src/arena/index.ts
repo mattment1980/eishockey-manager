@@ -1,6 +1,6 @@
 /** Bereich `arena`: was andere Bereiche und die Außenseite (@ehm/core) brauchen. Importe zwischen Bereichen nur hierüber, innerhalb direkt. (P-10 C) */
 export { ACTIONS, ACTION_HOOKS, actionDef } from './stadium/actions.ts';
-export { baseDemand, baseDemandOf, fanBaseline, startFanBase } from './stadium/catchment.ts';
+export { baseDemandOf, fanBaseline, startFanBase } from './stadium/catchment.ts';
 export { cateringOf, cateringSwitchNow, setCateringMode, shopMonth } from './stadium/catering.ts';
 export { ST, STAND_LABEL, map } from './stadium/constants.ts';
 export { ATMOSPHERE_LABEL, type GameForecast, actionBlocked, actionFor, aiAction, aiCrisisActions, attendanceOutlook, homeGameForecast, isDerby, placeOf } from './stadium/demand.ts';

@@ -214,7 +214,7 @@ export const TRANSFER_WINDOW = {
 /**
  * Gehaltsmarkt (P-08, Konzept und Festlegungen Matthias 07.12.2026, docs/entscheidungen.md): Gehälter entstehen auf einem Markt
  * aus Angebot und Nachfrage je Segment (Stärke in 0,5er Schritten × Positionsgruppe × Inland/Ausland × Alter), monatlich gebildet.
- * Die Tabelle SALARY liefert nur die Startpreise. Prüfen: pnpm check:params market und Langlauf (pnpm simlab, inflation-check).
+ * Die Tabelle SALARY liefert nur die Startpreise. Prüfen: pnpm check:params market und Welt-Lauf (pnpm simlab).
  */
 export const SALARY_MARKET = {
   /** Breite eines Stärkebandes (Anzeige) und Grenzen der Segmente */

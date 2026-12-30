@@ -1,6 +1,6 @@
 /**
- * Fertige Varianten und Laufzeit-Profile für das Parameter-Labor (X-12) – für `scripts/labor.ts` und das Browser-Labor.
- * Aufruf mit Namen: `npx tsx scripts/labor.ts aufsteiger-hart`.
+ * Fertige Varianten und Laufzeit-Profile für das Parameter-Labor (X-12) – für `pnpm simlab`.
+ * Aufruf mit Namen: `pnpm simlab aufsteiger-hart`.
  * Jede Variante überschreibt Stellschrauben aus `core/config` oder `data/leagueSystem` (Pfad = Objekt.Schlüssel…).
  * Neue Variante: Eintrag ergänzen – Beschreibung in einem Satz, was sie prüfen soll.
  */

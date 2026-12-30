@@ -141,7 +141,9 @@ const sekunden = Math.round((Date.now() - t0) / 1000);
 
 const base = results.slice(0, welten);
 const outDir = join(ROOT, 'sim-ergebnisse', name);
-mkdirSync(outDir, { recursive: true });
+/** Oben im Ordner liegt nur die Pflichtlektüre (Excel, Regressionsprüfung, bei Varianten der Bericht); alle Einzelberichte zum Nachschlagen (A-141) */
+const details = join(outDir, 'details');
+mkdirSync(details, { recursive: true });
 const md: string[] = [`# Simulationslauf ${name}`, '', ...(basis ? [`- **Basis dieses Laufs: Variante ${basis.key}**`] : []), `- Welten: ${welten} (Startwerte ${seeds[0]}–${seeds.at(-1)}), Saisons: ${saisons}`, `- Code: ${commit}, Stand ${codeStand}, Config-Prüfsumme der Basis ${base[0].configHash}`, `- Rechenzeit: ${sekunden} s mit ${kerne} Workern`, `- Zielkennzahlen: ${primary.join(', ')}`, ''];
 
 // Basis gegen Zielwerte
@@ -177,14 +179,13 @@ varianten.forEach((v, vi) => {
 if (welten < 8) console.log(`\nHinweis: Mit ${welten} Welt(en) sind die Intervalle sehr breit. Für Entscheidungen mindestens 8 Welten rechnen.`);
 
 const html = writeReport(name, 'Welt-Lauf', md, { commit, summary: `${welten} Welten × ${saisons} Saisons${cal ? ', gewürfelt' : ''}${varianten.length ? ` · ${varianten.map((v) => v.key).join(', ')}` : ''}` });
-// Tabellen wie im früheren Langzeit-Test und Rohdaten je Welt (für `betrieb-report.ts`, `stadion-report.ts`)
+// Tabellen wie im früheren Langzeit-Test und Rohdaten je Welt
 const s1 = LAB.stufe1(base.map((r) => r.run));
-writeFileSync(join(outDir, 'ziele.csv'), LAB.csv(s1.ziele));
-writeExtra(name, 'monitor', ['# Überwachte Größen', '', ...LAB.monitorReport(s1.ziele)]);
-console.log(`\nÜberwachte Größen (Ziele je Mechanik): sim-ergebnisse/${name}/monitor.md`);
-{ const f = writeTable(outDir, name, base.map((r) => r.run), `gerechnet am ${new Date().toISOString().slice(0, 10).split('-').reverse().join('.')}, Stand ${commit}`, s1.ziele); if (f) console.log(`Testergebnisse als Excel: sim-ergebnisse/${name}/${f}`); }
-writeFileSync(join(outDir, 'verlauf.csv'), LAB.csv(s1.verlauf));
-writeFileSync(join(outDir, 'sommer.csv'), LAB.csv(s1.sommer));
+writeFileSync(join(details, 'ziele.csv'), LAB.csv(s1.ziele));
+writeExtra(name, 'details/monitor', ['# Überwachte Größen', '', ...LAB.monitorReport(s1.ziele)]);
+console.log(`\nÜberwachte Größen (Ziele je Mechanik): sim-ergebnisse/${name}/details/monitor.md`);
+writeFileSync(join(details, 'verlauf.csv'), LAB.csv(s1.verlauf));
+writeFileSync(join(details, 'sommer.csv'), LAB.csv(s1.sommer));
 mkdirSync(join(outDir, 'laeufe'), { recursive: true });
 for (const r of base) writeFileSync(join(outDir, 'laeufe', `basis-${r.job.seed}.json`), JSON.stringify(r.run));
 // A-89: gegen die eingefrorenen Kennzahlen der freigegebenen Schichten (gleiche Welten)
@@ -201,42 +202,47 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
 // T-10 Stufe 0: Dauerprüfungen, Geldfluss, Nutzung, Entscheidungen
 {
   const t10 = LAB.t10Report(base.map((r) => r.run), varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) })));
-  writeFileSync(join(outDir, 't10.md'), t10.md);
-  writeFileSync(join(outDir, 't10.json'), JSON.stringify(t10.data));
-  console.log(`\nT-10: ${t10.checks.length ? `✗ ${t10.checks.length} Dauerprüfung(en) verletzt – siehe t10.md` : '✓ Dauerprüfungen ohne Befund'} · Geldfluss, Nutzung, Entscheidungen: sim-ergebnisse/${name}/t10.md`);
+  writeFileSync(join(details, 't10.md'), t10.md);
+  writeFileSync(join(details, 't10.json'), JSON.stringify(t10.data));
+  console.log(`\nT-10: ${t10.checks.length ? `✗ ${t10.checks.length} Dauerprüfung(en) verletzt – siehe details/t10.md` : '✓ Dauerprüfungen ohne Befund'} · Geldfluss, Nutzung, Entscheidungen: sim-ergebnisse/${name}/details/t10.md`);
   for (const c of t10.checks.slice(0, 8)) console.log(`  ✗ ${c}`);
 }
 // Kennzahlen zu Kondition, Frische und Belastung
 {
   const p25 = LAB.loadReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
-  if (p25) { writeFileSync(join(outDir, 'p25.md'), p25.md); console.log(`\nP-25: Kennzahlen je Stand in sim-ergebnisse/${name}/p25.md`); }
+  if (p25) { writeFileSync(join(details, 'p25.md'), p25.md); console.log(`\nP-25: Kennzahlen je Stand in sim-ergebnisse/${name}/details/p25.md`); }
 }
 // T-14 Schicht 3: Ergebnistabellen je Kette (Zustand über die Saison), Varianten gegen die Basis
 {
   const z = LAB.stateReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
-  if (z) { writeFileSync(join(outDir, 'schicht3.md'), z.md); writeFileSync(join(outDir, 'schicht3.json'), JSON.stringify(z.data)); console.log(`\nSchicht 3: Ergebnistabellen je Kette in sim-ergebnisse/${name}/schicht3.md`); }
+  if (z) { writeFileSync(join(details, 'schicht3.md'), z.md); writeFileSync(join(details, 'schicht3.json'), JSON.stringify(z.data)); console.log(`\nSchicht 3: Ergebnistabellen je Kette in sim-ergebnisse/${name}/details/schicht3.md`); }
 }
 // T-14 Schicht 4: Tabelle, Playoffs, Auf- und Abstieg, Auflagen, Saisonziel
 {
   const l = LAB.leagueReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
-  if (l) { writeFileSync(join(outDir, 'schicht4.md'), l.md); console.log(`\nSchicht 4: Saison und Liga in sim-ergebnisse/${name}/schicht4.md`); }
+  if (l) { writeFileSync(join(details, 'schicht4.md'), l.md); console.log(`\nSchicht 4: Saison und Liga in sim-ergebnisse/${name}/details/schicht4.md`); }
 }
 // T-14 Schicht 5: Preisverlauf je Stärkepunkt, Budget und Geld
 {
   const stands = [{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))];
   const k = priceReport(stands), m = moneyReport(stands), q = squadReport(stands);
-  if (q) { writeExtra(name, 'k22-markt', q); console.log(`\nSchicht 5: Markt, Kader und Verein in sim-ergebnisse/${name}/k22-markt.html`); }
-  if (m) { writeExtra(name, 'k22-geld', m); console.log(`\nSchicht 5: Budget und Geld in sim-ergebnisse/${name}/k22-geld.html`); }
-  if (k) { writeExtra(name, 'k22', k.md); writeFileSync(join(outDir, 'k22-preise.csv'), k.csv); console.log(`\nSchicht 5: Preiskurven in sim-ergebnisse/${name}/k22.html`); }
+  if (q) { writeExtra(name, 'details/k22-markt', q); console.log(`\nSchicht 5: Markt, Kader und Verein in sim-ergebnisse/${name}/details/k22-markt.html`); }
+  if (m) { writeExtra(name, 'details/k22-geld', m); console.log(`\nSchicht 5: Budget und Geld in sim-ergebnisse/${name}/details/k22-geld.html`); }
+  if (k) { writeExtra(name, 'details/k22', k.md); writeFileSync(join(details, 'k22-preise.csv'), k.csv); console.log(`\nSchicht 5: Preiskurven in sim-ergebnisse/${name}/details/k22.html`); }
 }
 // T-14 Schicht 6: Überschuss nach Lage, Tribünen, Kredite, Vereinsgelände
 {
   const e = LAB.economyReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))], LAB.T);
-  if (e) { writeFileSync(join(outDir, 'schicht6.md'), e.md); console.log(`\nSchicht 6: Einzeltabellen der Wirtschaft in sim-ergebnisse/${name}/schicht6.md`); }
+  if (e) { writeFileSync(join(details, 'schicht6.md'), e.md); console.log(`\nSchicht 6: Einzeltabellen der Wirtschaft in sim-ergebnisse/${name}/details/schicht6.md`); }
 }
 // P-23: Vereinsgelände
 {
   const p23 = LAB.groundsReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
-  if (p23) { writeFileSync(join(outDir, 'p23.md'), p23.md); console.log(`\nP-23: Kennzahlen je Stand in sim-ergebnisse/${name}/p23.md`); }
+  if (p23) { writeFileSync(join(details, 'p23.md'), p23.md); console.log(`\nP-23: Kennzahlen je Stand in sim-ergebnisse/${name}/details/p23.md`); }
 }
-console.log(`\nDashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md · Tabellen: ziele.csv, verlauf.csv, sommer.csv · Rohdaten: ergebnis.json, laeufe/`);
+// Pflichtlektüre, zuletzt gemeldet
+{
+  const f = writeTable(outDir, name, base.map((r) => r.run), `gerechnet am ${new Date().toISOString().slice(0, 10).split('-').reverse().join('.')}, Stand ${commit}`, s1.ziele);
+  if (f) console.log(`\nZuerst lesen: sim-ergebnisse/${name}/${f} (Testergebnisse), regression.md${varianten.length ? ', bericht.md (Varianten gegen die Basis)' : ''}`);
+}
+console.log(`\nDashboard: ${html} · Bericht: sim-ergebnisse/${name}/bericht.md · Einzelberichte und Tabellen: details/ · Rohdaten: ergebnis.json, laeufe/`);

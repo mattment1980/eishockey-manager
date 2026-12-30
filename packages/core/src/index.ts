@@ -19,7 +19,7 @@ export { bookRevenue, buildRates, loanRates, plannedEnd, playedLevel, seasonRese
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
   toDisplay1, trainingDays, unitsDropped, updateClub, updatePlan, updatePlayer, weekDays, youngClass, hasPatron, p12On,
-  conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness, lockerMorale, leagueDemand, fitnessDemand,
+  conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness, leagueDemand, fitnessDemand,
 } from './base/index.ts';
 export {
   type FormCode, type TeamSeasonStats, fixturesOfDay, lastResults, nextFixtureOf, phasedByLevel, postseasonOver,
@@ -30,7 +30,7 @@ export {
   type AttrView, CATEGORY, type PlayerView, REGIONS, REGION_LABEL, ROLE_MAIN, type Region, STAFF_ROLE_LABEL, aiMoneyTight,
   CORE_STAFF_ROLES, aiPerceived, askingSalary, businessManager, directorOf, expiringStaff, extendStaff, extendStaffContracts, wantedStaff, EXTRA_ROLES, formatView,
   characterStage, coachRefuses, coachSkill, leagueCoachSkill, coupleToPsyche, hireStaff, initScouting, initialTraits, knownOwn, levelOf, playerView, regionOf, psycheView, type PsycheSeen, playerTraitIds, rollPsyche, releaseStaff, scoutsOf, seenPotential, setStaffLeave,
-  severance, sponsorWork, staffDemand, staffLevel, staffQualityAt, staffQualityFor, FIT_ROLES, staffSalary, toggleScoutLeague, traitScore, updateScouting, newImport,
+  severance, sponsorWork, staffDemand, staffLevel, staffQualityAt, staffQualityFor, FIT_ROLES, staffSalary, toggleScoutLeague, traitScore, updateScouting,
 } from './people/index.ts';
 export {
   BIZ_LEVEL_LABEL, CITY_SHOP_LABEL, DEPT_LABEL, KIT_LABEL, MEDIA_LABEL, ONLINE_SHOP_LABEL, TRAVEL_LABEL, adminPerSeason,
@@ -59,7 +59,7 @@ export {
   tacticValueLabel, teamClimate, teamFamiliarity, teamStrength, dayStrength, unitChemistry, updateAfterGames, youngOption,
 } from './lineup/index.ts';
 export {
-  CALM_LABEL, cabinCamps, cabinHubs, cabinMap, type CabinMap, cabinMood, cabinPairs, calmOf, calmTrend, damperOf, relationLabel, relationsSeen, hasTrait, troublemakers, leadershipMood, moraleMiddle, expectedIce, outsidePressure, pairKey, psychFit, psycheRelation, relationOf, streakWear, summerRelations, unclearRoles, updateRelations,
+  CALM_LABEL, cabinCamps, cabinMap, type CabinMap, cabinMood, cabinPairs, calmOf, calmTrend, damperOf, relationLabel, relationsSeen, hasTrait, troublemakers, leadershipMood, moraleMiddle, pairKey, psychFit, psycheRelation, relationOf, streakWear, summerRelations, unclearRoles, updateRelations,
   rollEnvironment, seesRelation,
 } from './team/index.ts';
 export { drainFactor, gameMorale, scoreEffect, simulateMatch, tankStep, traitShift } from './engine/index.ts';
@@ -113,7 +113,7 @@ export {
   ACTIONS, ACTION_HOOKS, ATMOSPHERE_LABEL, COMFORT_HINT, COMFORT_LABEL, FACILITY_HINT, FACILITY_LABEL, type Funding,
   type GameForecast, KIND_LABEL, LEVEL_LABEL, type MothballKey, OWNERSHIP_HINT, OWNERSHIP_LABEL, SIDES, SIDE_LABEL,
   SITE_EVENTS, STAND_LABEL, TIERS, type VenueOption, actionBlocked, actionDef, actionFor, aiRoomsOnLeagueChange,
-  aiUpgradeFacility, annuity, attendanceOutlook, attendanceStats, baseDemand, baseDemandOf, blockLabel, buildAt,
+  aiUpgradeFacility, annuity, attendanceOutlook, attendanceStats, baseDemandOf, blockLabel, buildAt,
   cateringMode, cateringOf, cateringSwitchNow, changePrices, closedShare, dormantLevels, ensureStadium, ensureVenue,
   expectedHomeGame, expectedShopSeason, fanBaseChange, fanBaseline, fansChange, finishVenueBuilds, groundbreakingDate,
   hasGroundbreaking, aiAction, aiCrisisActions, homeGameForecast, layoutBlocks, learnPlanUplift, licenceFine, licenceGrace, logeIncome,
@@ -176,13 +176,12 @@ export { PERSONNEL_FEED_EVENTS, fanGoal, goalMid, planAiTermine, psychAdvice, ro
 export { AGENTS } from './config/agents.ts';
 export { BOARD } from './config/board.ts';
 export { OPERATOR } from './config/business.ts';
-export { CAPTAIN_PICK, MORALE, MORALE_MIDDLE } from './config/chemistry.ts';
+export { CAPTAIN_PICK, MORALE } from './config/chemistry.ts';
 export { DEV, YOUTH } from './config/development.ts';
 export { AI_MONEY, BACKER, DEBT, MARKET_VALUE, PROMOTION } from './config/economy.ts';
 export { EVT } from './config/events.ts';
 export { GRADES } from './config/grades.ts';
 export { INJ } from './config/injuries.ts';
-export { K08 } from './config/k08.ts';
 export { SQUAD } from './config/lead.ts';
 export { FREE_AGENTS, HOMEGROWN_DISCOUNT, PERK_COST, ROLE_LIMIT, SALARY, SALARY_MARKET, STAFF_POOL, STAFF_QUALITY, TARGET, ROSTER_MIN, PROMISE_MORALE } from './config/market.ts';
 export { NEWS_GROUP, NEWS_TOPIC, type NewsGroup } from './config/news.ts';

@@ -16,7 +16,7 @@
 - **Wirkungsprüfung vor jedem Lauf** (Matthias 21.12.2026):
   1. Für jeden geänderten Wert und jede geänderte Regel im Code alle Stellen suchen, die ihn lesen oder setzen; als Tabelle vorlegen: Wert → Stelle → Folge im Spiel → Kennzahl im Bericht.
   2. Jede Folge hat eine Kennzahl oder steht unter „Nicht geprüft“ mit Grund.
-  3. Jeder Variantenlauf legt den Vollvergleich aller Zielzeilen ab (`bericht.md`, `t10.md`, dazu `schicht3.md`/`p25.md` je nach Lauf) – lesen, bevor ein Ergebnis genannt wird.
+  3. Jeder Variantenlauf legt den Vollvergleich aller Zielzeilen ab (`bericht.md`); Pflichtlektüre sind `bericht.md`, die Excel-Datei `testergebnisse-<name>.xlsx` und `regression.md`, Einzelberichte liegen unter `details/` (A-141) – lesen, bevor ein Ergebnis genannt wird.
   4. Vergleich mit dem direkten Vorgängerstand auf denselben Welten, nicht mit einer älteren Messung.
   5. Neue Felder: prüfen, welche anderen Stellen den Wert direkt setzen und ob das Neue dort mitgezogen werden muss.
   6. **Regressionsprüfung** (Matthias 25.12.2026): vor jeder Freigabe einer T-14-Schicht und vor jedem Paket mit Spielwirkung gegen die eingefrorenen Kennzahlen-Basen aller darunterliegenden Schichten vergleichen (`docs/t14-daten/basen/`, gleiche Welten). Ampel schlechter oder Wert außerhalb der Messungenauigkeit = verschoben → Matthias entscheidet: neue Basis oder zurück.

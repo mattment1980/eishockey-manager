@@ -76,4 +76,4 @@ Ausgaben `sales`, `fancare`, `security`, `mediaTeam`, `fines` (Strafen); Einnahm
 
 ## Prüfen
 
-`pnpm check:params business` (Tests `business`, `stadium`, `budget`, `feed`), zusätzlich früheres Skript `econ-check` (heute `pnpm simlab`); Langzeit `pnpm simlab` (erfasst je Verein und Saison `biz`, Auswertung `scripts/betrieb-report.ts sim-ergebnisse/<name>/laeufe`: Stufen, Posten, Vorfälle, Mietaufschlag).
+`pnpm check:params business` (Tests `business`, `stadium`, `budget`, `feed`), zusätzlich früheres Skript `econ-check` (heute `pnpm simlab`); Langzeit `pnpm simlab` (erfasst je Verein und Saison `biz`).
