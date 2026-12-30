@@ -15,26 +15,26 @@ Arbeitsliste für den Chat „Schicht 6 Umbau“ und Matthias, Stand 30.12.2026.
 
 | Nr. | Fund | Art | Nachprüfung | Entscheidung |
 |---|---|---|---|---|
-| F1 | Absteiger in Liga 2: Krise mehr als doppelt so häufig | vor Freigabe | **bestätigt**, Deutung teilweise: 14 von 44 (S5-L8 6 von 44), 10 Welten 33 von 110. Anstieg schon in S6-L1 (25 %) | offen |
-| F2 | 85 weitere Verschiebungen gegen Schicht 5 nicht genannt | vor Freigabe | **teilweise**: 85 Zeilen stimmt; 8 gewollt (Kurzlager), 55 Geld/Kader/Vorstand, 22 Sport. Siegchance +3 Liga 3 **widerlegt**: S5-L8 war der Ausreißer | offen |
-| F3 | Tribüne gebaut, dann abgestiegen: misst niemand | vor Freigabe | **bestätigt** (misst niemand), praktisch harmlos: 4 Fälle, Rate 0,5–1,3 % vom Umsatz | offen |
-| F4 | Ertrag der Tribünen doppelt gezählt | vor Freigabe | **bestätigt**: 57 statt 43 Fälle mit Folgebau; ohne sie Median 3,8, je Verein gerechnet 4,0 | offen |
-| F5 | Vertrauen zurück ohne eigene Leistung | vor Freigabe | **teilweise**: kommt vor, aber 9 von 429 Krisenenden | offen |
-| F6 | Hilfetext zu den monatlichen Abzügen stimmt nicht | vor Freigabe | **bestätigt** am Code, gilt auch für den Abzug unter der Kreditlinie | offen |
-| F7 | Zahl der Krisen, Abzüge und Rückgaben fehlt | vor Freigabe | **bestätigt** (steht in keinem Bericht), aus den Rohdaten nachgeholt: je Saison 4,7 Krisen, 3,6 Enden | offen |
-| F8 | Ticketpreis: Vorsprung des Managers | vor Freigabe | **teilweise**: Rechnung stimmt, doppelter Andrang kommt bei KI-Vereinen nie vor (Höchstwert 1,75) | offen |
-| F9 | Start im Minus führt in die Krise (A16): kein Wert | vor Freigabe | **bestätigt** und nachgeholt: 38,6 gegen 6,7 % (S5-L8 42,4 gegen 7,0) | offen |
-| F10 | Bausumme eines Serienmeisters (A31): Referenz fehlt | vor Freigabe | **bestätigt** und nachgeholt: 13,1–15,8 Mio. € bei 65 % Siegen, im Ziel; bei 75 % Siegen 14,4–18,8 | offen |
-| F11 | Übrige Prüfzeilen ohne Wert | vor Freigabe | **bestätigt**; A22 und Catering aus A41 aus den Rohdaten nachgeholt | offen |
-| F12 | Lücken in der Freigabevorlage | vor Freigabe | **bestätigt**: keiner der Punkte steht in der Vorlage | offen |
-| F13 | Liga 2 rückt zusammen | später | **bestätigt**, aber nicht neu: Gehälter −16,7 % schon in S5-L8. Abstand sinkt von 1,48 auf 1,00 | offen |
+| F1 | Absteiger in Liga 2: Krise mehr als doppelt so häufig | vor Freigabe | **bestätigt**, Deutung teilweise: 14 von 44 (S5-L8 6 von 44), 10 Welten 33 von 110. Anstieg schon in S6-L1 (25 %) | **A** (Matthias 30.12.2026): annehmen, in der Vorlage nennen, in Schicht 7 beobachten |
+| F2 | 85 weitere Verschiebungen gegen Schicht 5 nicht genannt | vor Freigabe | **teilweise**: 85 Zeilen stimmt; 8 gewollt (Kurzlager), 55 Geld/Kader/Vorstand, 22 Sport. Siegchance +3 Liga 3 **widerlegt**: S5-L8 war der Ausreißer | **A** (Matthias 30.12.2026): annehmen, Tabelle in die Vorlage, neue Basis aus S6-L2 mit zehn Welten; Eigengewächse Liga 3 in Schicht 7 beobachten |
+| F3 | Tribüne gebaut, dann abgestiegen: misst niemand | vor Freigabe | **bestätigt** (misst niemand), praktisch harmlos: 4 Fälle, Rate 0,5–1,3 % vom Umsatz | **A** (Matthias 30.12.2026): Beobachtungszeile ohne Ziel im Bericht (Fälle, höchste Rate vom Umsatz, Krisen danach) |
+| F4 | Ertrag der Tribünen doppelt gezählt | vor Freigabe | **bestätigt**: 57 statt 43 Fälle mit Folgebau; ohne sie Median 3,8, je Verein gerechnet 4,0 | **A** (Matthias 30.12.2026): `standYields` je Verein mit allen Raten zusammen, Zeile „brutto“; Texte „rund 4, brutto“ |
+| F5 | Vertrauen zurück ohne eigene Leistung | vor Freigabe | **teilweise**: kommt vor, aber 9 von 429 Krisenenden | **A** (Matthias 30.12.2026): nur Text neutral („… wieder im Plan. Der Vorstand schöpft wieder Vertrauen.“), 5 Punkte bleiben |
+| F6 | Hilfetext zu den monatlichen Abzügen stimmt nicht | vor Freigabe | **bestätigt** am Code, gilt auch für den Abzug unter der Kreditlinie | **B** (Matthias 30.12.2026): in der ganzen Krise keine monatlichen Abzüge, auch nicht in Stufe 1 (`lead.crisis` in `flow/economy.ts`); Test; Wirkung in Schicht 7 ablesen, in der Vorlage unter „Nicht geprüft“ |
+| F7 | Zahl der Krisen, Abzüge und Rückgaben fehlt | vor Freigabe | **bestätigt** (steht in keinem Bericht), aus den Rohdaten nachgeholt: je Saison 4,7 Krisen, 3,6 Enden | **A** (Matthias 30.12.2026): Zeilen je Liga ohne Ziel (neue Krisen, beendete, offen); Zahlen in die Vorlage |
+| F8 | Ticketpreis: Vorsprung des Managers | vor Freigabe | **teilweise**: Rechnung stimmt, doppelter Andrang kommt bei KI-Vereinen nie vor (Höchstwert 1,75) | **A** (Matthias 30.12.2026): „Nicht geprüft“; Schicht 10: Claude als Manager mit kleiner Halle und Höchstpreisen |
+| F9 | Start im Minus führt in die Krise (A16): kein Wert | vor Freigabe | **bestätigt** und nachgeholt: 38,6 gegen 6,7 % (S5-L8 42,4 gegen 7,0) | **A** (Matthias 30.12.2026): Berichtszeile ohne Ziel (Kippen nach Start im Minus gegen übrige); mit „tiefes Minus 56,9 %“ in die Vorlage |
+| F10 | Bausumme eines Serienmeisters (A31): Referenz fehlt | vor Freigabe | **bestätigt** und nachgeholt: 13,1–15,8 Mio. € bei 65 % Siegen, im Ziel; bei 75 % Siegen 14,4–18,8 | **A** (Matthias 30.12.2026): fester Test (zehnmal Meister, 65 % Siege, 8–16 Mio. €); Extremfall 75 % (bis 18,8) in die Vorlage |
+| F11 | Übrige Prüfzeilen ohne Wert | vor Freigabe | **bestätigt**; A22 und Catering aus A41 aus den Rohdaten nachgeholt | **A** (Matthias 30.12.2026): A18, A22, A24b, A41, A45, A49, A61 (7 Zeilen) jetzt ins Labor, Werte aus Schicht 7; A38, A76, B11, B16, B20, B28 nach Schicht 10; alle mit Grund unter „Nicht geprüft“ |
+| F12 | Lücken in der Freigabevorlage | vor Freigabe | **bestätigt**: keiner der Punkte steht in der Vorlage | **A** (Matthias 30.12.2026): alles in die Vorlage; kein neuer Vergleich mit/ohne P-23, T-15 erledigt, A-56 im Aufräumen; Excel (A-139) und A-141 im Aufräumen mit Daten aus S6-L2 |
+| F13 | Liga 2 rückt zusammen | später | **bestätigt**, aber nicht neu: Gehälter −16,7 % schon in S5-L8. Abstand sinkt von 1,48 auf 1,00 | **A** (Matthias 30.12.2026): Schicht 7, Backlog-Eintrag und Vorlage |
 | F14 | Dauermeister bauen immer weniger | später | **widerlegt** („immer weniger“): gleiche vier Welten 3,0 → 3,0 Mio. €. Die Fallzahl war klein (3, 5, 17) | entfällt (widerlegt) |
-| F15 | Vorstand insgesamt milder | später | **teilweise**: Jobgefahr Liga 3 lag schon in S6-L1 bei 19,8 %, also vor A-152; kein weiterer Rückgang | offen |
-| F16 | Sparstufe als Trick für ein leichteres Ziel | später | **nicht prüfbar** ohne gespielten Manager; Regel am Code bestätigt | offen |
-| F17 | Grüne Zeilen, die zu wenig messen | später | **teilweise**: 220 Fälle bestätigt, Wirkung klein (−7,0 gegen −7,5 %); Tilgung ohne Kleinschulden 1,9 statt 2,0, widerlegt; Spanne im Januar 13,7 % vom Umsatz | offen |
+| F15 | Vorstand insgesamt milder | später | **teilweise**: Jobgefahr Liga 3 lag schon in S6-L1 bei 19,8 %, also vor A-152; kein weiterer Rückgang | **A** (Matthias 30.12.2026): Schicht 7 (Jobgefahr, Trainerwechsel mit F6) und Schicht 10 (Manager) |
+| F16 | Sparstufe als Trick für ein leichteres Ziel | später | **nicht prüfbar** ohne gespielten Manager; Regel am Code bestätigt | **A** (Matthias 30.12.2026): Schicht 10, Claude als Manager spielt den Trick (schwacher Kader und Sparstufe Ende August, danach verstärken) |
+| F17 | Grüne Zeilen, die zu wenig messen | später | **teilweise**: 220 Fälle bestätigt, Wirkung klein (−7,0 gegen −7,5 %); Tilgung ohne Kleinschulden 1,9 statt 2,0, widerlegt; Spanne im Januar 13,7 % vom Umsatz | **A** (Matthias 30.12.2026): fünf Messungen jetzt ins Labor (Breite der Spanne, Hochrechnung im September, Tilgung ohne Kleinschulden, Abgänger Liga 3 als eigene Zeile, Sitzplatzanteil), ohne Ziel, ab Schicht 7 |
 | F18 | Neulinge: Krisen halbiert, Ursache unbekannt | später | **widerlegt**: gleiche vier Welten 9,8 %, S5-L8 10,7 %; Weltenauswahl und Zufall | entfällt (widerlegt) |
-| F19 | Akademie: Kreditgrenze ohne Vorwarnung | später | **bestätigt** am Code: „Bauen“ ist nur bei Transfersperre gesperrt | offen |
-| F20 | Neuer Vorstand gibt fremde Punkte zurück | später | **teilweise**: am Code richtig, betrifft aber nur KI-Vereine (der Manager bekommt dort keinen neuen Vorstand) | offen |
+| F19 | Akademie: Kreditgrenze ohne Vorwarnung | später | **bestätigt** am Code: „Bauen“ ist nur bei Transfersperre gesperrt | **A** (Matthias 30.12.2026): Knopf vorab prüfen und Grund zeigen, Muster aus `Venue.tsx` |
+| F20 | Neuer Vorstand gibt fremde Punkte zurück | später | **teilweise**: am Code richtig, betrifft aber nur KI-Vereine (der Manager bekommt dort keinen neuen Vorstand) | **A** (Matthias 30.12.2026): so lassen (5 Fälle in 120 Saisons, nur KI) |
 
 ## Vor der Freigabe klären
 
@@ -126,12 +126,12 @@ Am Code von `t14-runde` und an den Rohdaten von S5-L8, S6-L1, S6-L1N (je 4 Welte
 
 - **F1:** Absteiger Liga 2 mit Monaten in Stufe 2+: S5-L8 6 von 44, S6-L1 11 von 44, S6-L2 14 von 44, zehn Welten 33 von 110. Diese 33: Konto zu Beginn im Median 0,3 % vom Umsatz (übrige 11 %), 15 starten im Minus, 10 enden im Minus, 15 stehen mindestens sechs Monate in der Stufe, keiner steigt weiter ab. 20 stehen schon am 1. September in Stufe 2. Welche Regel den Anstieg auslöst (B-62 oder Stufe am 1. August), ist aus den Läufen nicht zu trennen.
 - **F2:** Bei 762 Zeilen liegen rund 38 zufällig außerhalb. Siegchance bei +3 in Liga 3: S5-L5 86,5, S5-L6 87,6, S5-L7 86,5, **S5-L8 84,0**, S6-L1 86,2, S6-L2 86,9 %. Im Zweig ist am Ordner `engine` nichts geändert.
-- **F3:** 224 Tribünen auf Kredit; Abstieg binnen drei Jahren: 4 Vereine. Einer verschwand in die Regionalliga (Rate 38 T€), die anderen drei zahlen 0,5 / 0,9 / 1,3 % vom Umsatz, keiner im Minus, einer einen Monat in Stufe 2.
+- **F3:** 224 Tribünen auf Kredit; Abstieg binnen drei Jahren: 4 Vereine. Einer verschwand in die Regionalliga (Rate 38 T€), die anderen drei zahlen höchstens 1,4 % vom Umsatz, keiner im Minus, einer einen Monat in Stufe 2.
 - **F4:** 159 Fälle, 57 mit Bau im Folgejahr (Median 7,1), 102 ohne (3,8). Alle Kosten je Verein anteilig: 4,0. Unter 1: 5 Fälle, in beiden Rechnungen.
 - **F5:** 429 Krisenenden, 311 zwischen Saisonende und neuem Plan; in 9 davon glich der Mäzen ein Minus aus.
 - **F7:** 568 Krisen (je Saison Liga 1/2/3: 1,14 / 1,20 / 2,39) und 429 Enden in 120 Saisons.
 - **F8:** Vorsprung des Managers je Sitzplatz ohne Fanstimmung bei Andrang 1,25 / 1,5 / 1,75 / 2 / 3: 1 / 9 / 14 / 18 / 30 %. In den zehn Endwelten haben 5 von 540 Vereinen auf den Sitzplätzen Andrang ab 1,5. Der Verein eines Managers mit kleiner Halle und starkem Team kann darüber liegen.
 - **F9:** kippende Vereine, im Minus gestartet gegen übrige: S5-L8 42,4 / 7,0, S6-L1 44,3 / 6,6, S6-L1N 41,0 / 7,8, S6-L2 38,6 / 6,7, zehn Welten 35,4 / 6,8 %.
 - **F10:** Zehnmal Meister, immer billigster Punkt zuerst, Geld unbegrenzt, zwei Startvereine.
-- **F11:** A22: 17 Aufsteiger, die sechs Saisons in Liga 1 blieben, haben im Median 8 % mehr Plätze. A41: Catering je Besucher rund 9,9 / 6,0 / 3,8 € (Playoffs mitgezählt, deshalb etwas zu hoch).
+- **F11:** A22: 17 Aufsteiger, die sechs Saisons in Liga 1 blieben, haben im Median 8 % mehr Plätze. A41: Catering je Besucher rund 9,9 / 6,0 / 3,8 € (Playoffs mitgezählt, deshalb etwas zu hoch). A18: 78-mal kam ein Verein in die Notlage (Liga 1/2/3: 4 / 18 / 56 in 120 Saisons); wie viele Verträge dort aufgelöst wurden, ist nicht getrennt gespeichert. A49: 165 Vereinssaisons mit Zuschuss ohne Mäzen (25 / 42 / 98), Konzern und Spenden nicht trennbar. Nebenbei: `aiCostCuts` (`club/marketRelease.ts`) ist toter Code (sofortiges `return`) → Aufräumen.
 - **F13:** Stärkeabstand der vier Reichsten zu den vier Ärmsten in Liga 2 je Saison: 1,48 → 1,17 → 1,05 → 1,00.

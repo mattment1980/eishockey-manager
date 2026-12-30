@@ -4,6 +4,39 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.12.2026 **T-14 Schicht 6, Funde der Gegenprüfung** (A-153; Zweig `t14-runde`, nicht online; Entscheidungen `docs/t14-schicht6-funde.md`):
+  - **Vertrauen in der Finanzkrise** (A-152, F6): Bis zum Ende der Krise keine monatlichen Abzüge für Minus und Kreditlinie, auch nicht zurück in Sparstufe 1. Noch nicht simuliert
+  - **Texte und Anzeige**: „Entwarnung“ ohne Lob an den Manager (F5); Akademie zeigt vor dem Klick, warum der Vorstand einen Bau ablehnt (F19)
+  - **Test**: zehn Titel in Folge verlangen 8 bis 16 Mio. € auf dem Vereinsgelände, gerechnet 13,1 bis 15,8 (F10)
+  - **Labor**: Ertrag der Tribünen je Verein statt je Block (4,8 → 4,0, brutto; F4); neue Zeilen ohne Ziel zu Krisen, Kippen nach Start im Minus, Tribüne und Abstieg, Notlage, Aufsteigern, Rückzahlzeit, Catering, Zuschauerbonus, Bitten um Geld, Mindestgehalt, Spanne, Hochrechnung im September, Tilgung, Abgängern und Sitzplätzen (F3, F7, F9, F11, F17). Basis Schicht 6 aus S6-L2 eingefroren (`basen/schicht6.csv`, zehn Welten)
+- 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, nicht online; gemessen in S6-L1N, `docs/t14-daten/S6-L1N/auswertung.md`: Januar-Spanne 53 / 88 / 83 → 85 / 93 / 88 %; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
+  - **Tilgungsregel und Nachwuchs in der Krise** (A-149): gebaut, gemessen und wieder ausgebaut (Matthias 29.12.2026). Dauerkrise unverändert (71 → 71 ganze Krisenjahre), Zusatztilgung nur in 61 von 232 Fällen; das Spiel rechnet wieder wie vor dem Umbau
+  - **Spanne des Geschäftsführers** (B-65): Erfolgsboni der Sponsoren und Erfolgsprämien der Spieler zählen mit; reine Anzeige
+  - **Vertrauen in der Finanzkrise** (A-152): einmal −5 je Krise statt bei jedem Eintritt in Sparstufe 2, +5 zurück, sobald der Verein in keiner Sparstufe mehr ist; dazu die Meldung „Entwarnung“ für den Manager (`lead.crisis`). Noch nicht simuliert
+  - **Tribünen tragen sich selbst** (A-150 Schritt 1): Die KI baut eine lohnende Tribüne auch ohne Überschuss; die Rate kommt aus den neuen Plätzen. Kreditgrenze, Abstiegs-Check und Bauverbot in der Sparstufe bleiben. Absteiger rechnen mit dem Interesse der neuen Liga. Gemessen in S6-L2
+  - **Platzart der Tribüne** (A-150 Schritt 2): Die KI baut Steh- oder Sitzplätze, je nachdem, was sich schneller bezahlt macht; vorher die Platzart mit den meisten Fans draußen. Gemessen in S6-L2
+  - **Strategie-Lauf** (E9, nur Messung): Tabelle „Punkte, Aufstieg und Etablieren“, eigene Laufzeit je Strategie (`name:8`), Bezug aus einem Welt-Lauf (`--bezug-aus`), Plätze und Nachwuchskosten je Saison
+  - **Beobachten statt Ziel** (O-126, nur Messung): Saisons mit abgehängtem Verein ohne Ziel; Hochstimmung in Liga 3 mit eigenem Ziel 0,5 bis 1,5 (vorher 1,5 bis 3,5)
+  - **Beobachten statt Ziel** (O-131): Monate in Sparstufe 2 und Absteiger in Sparstufe 2 ohne Ampel; neue Zeilen `keGoneCrisis`, `keGoneCalm` (Abstieg aus Liga 3 mit und ohne Krise) und `keFallen` (hoch verschuldet durchgereicht). Nur Messung
+  - **Labor** (A-151): Tribünen nur, wenn sie sich lohnen; Zuschauergeld ohne Catering nach der Hauptrunde; neue Zeilen zu Schulden und Krise
+- 28.12.2026 **T-14 Schicht 6, Umbau Wirtschaft** (Zweig `t14-runde`, nicht online, noch nicht simuliert; Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md`):
+  - **Erwarteter Kontostand** (O-139, S2): Punkt- und Playoff-Prämien stehen in `lead.planEnd` (`playerBonuses`); Finanznote, Aufbaujahr und Mannschaftsprämie rechnen ohne die noch nicht ausgegebene Rücklage (`plannedEnd`), Lager und Anträge bezahlen weiter daraus
+  - **Medizin im Etat** (S3): nach eigenem Physio und eigenen Räumen, Reha-Klinik aus den eigenen Büchern; vorher fest 30,6 T€; neu `COSTS.EXPECTED_INJURED` 1,2
+  - **Pauschale für Unvorhergesehenes** (S3b, O-141): `EVT.PLAN_SHARE` 0,008 → 0,01; Kosten ÷ Pauschale rechnerisch 1,02 / 1,45 / 1,22 → 0,82 / 1,16 / 0,98
+  - **Punktprämien nach Ligawechsel** (O-104): Auf- und Absteiger planen im Mai mit der Spielzahl der neuen Liga statt mit 0 Spielen (`regularGames`); wirkt nur beim Manager, die KI vereinbart keine Punktprämien
+  - **Sparstufe am 1. August** (O-131): mit dem neuen Finanzplan neu bestimmt (`reviewStages`), vorher galt den August über die der alten Saison
+  - **Startkapital neuer Vereine** (B-59, Nachbesserung nach S6-L1): Beim zweiten Planen am 1. August entstand eine leere Abschlussbilanz der neuen Saison
+  - **Dauerkarten in der Hochrechnung** (B-62): zählen nach dem Verkauf nicht mehr zusätzlich je Heimspiel (`gateToCome`); Anfang September waren es 13 / 17 / 18 % vom Umsatz zu viel. Sparstufen unverändert
+  - **Kurz-Trainingslager** (A-90): Preis nach Vereinsgröße wie beim Sommerlager, 10 T€ je Tag bei 4 Mio. € Umsatz; vorher fest (P-25 F34)
+  - **Zuschauerplan nach Ligawechsel** (S5): nur der erwartete Platz zählt, nicht die Siege in der alten Liga (`learnPlanUplift`, `moved`)
+  - **Startkapital** neuer Vereine wird gebucht (B-59, `startCapital`), zählt nicht zu Umsatz und Saisonergebnis
+  - **Tribünen** (E3, S4, W1): bei Klassenerhalt und „Win now“ vor dem zusätzlichen Kadergeld; Rückzahlung nur mit Fans, die draußen bleiben, zum Preis ihres Bereichs; Abstiegs-Check `AI_VENUE.STAND_LOAN_DOWN` 0,02
+  - **Kreditgrenzen** (W2): Raten von Halle und Akademie zusammen höchstens 8 %, auch für neue Akademie-Bauten und den Manager; KI Halle weiter 4 %, jetzt auch dann, wenn das Geld bar da wäre und sie trotzdem Kredit nimmt
+  - **Absteiger** erfüllen im Mai die Lizenzauflagen der kommenden Liga (B-60)
+  - **Saisonziel in der Sparstufe** (A-148, S8, W3): höchstens das Ziel, das zum Rang der Kaderstärke passt; diese Senkung kostet kein Vertrauen
+  - **Ticketpreis** (A-146, E7): `PRICE_PAIN.STEEP` 15 → 4; bester Sitzplatzpreis bei 3,75 Interessenten je Platz 40 statt 35 € (üblich 25)
+  - **Texte** (B-61): Playoff-Aufschlag 15 statt 25 %, Vertrauensabzug bei Schulden
+  - **Messung** (F1–F12, A-147): neue Fühler `lab/economy.ts`, 61 Zeilen `ke…` mit Zielen, Bericht `schicht6.md`; Strategien `alles-kader`, `alles-halle`, `nachwuchs-hoch` (E9)
 - 28.12.2026 **Testsuite neu geordnet** (A-96, A-97; reiner Umbau, Fingerabdruck gleich; Deploy Matthias 28.12.2026, Rücksprung `release/v1.60`): Ordner je Bereich statt Dateien nach Paket, neuer Befehl `pnpm check:nah` (alle schnellen Tests, langsame nur aus den geänderten Bereichen, rund 70 s statt 14 min), Testwelten werden nur bei geändertem Spielcode neu gerechnet, drei tote übersprungene Tests gelöscht. Aufbau, Befehle und alte Dateinamen: `docs/tests.md`
 - 28.12.2026 **Ziele der überwachten Größen** (A-138, A-140; nur Labor, Spiel unverändert; Deploy Matthias 28.12.2026, Rücksprung `release/v1.60`): Ampel nur noch für 77 überwachte Größen je Mechanik (`MECHANIKEN`, Feld `mech` in `T`) und die festen Regeln, alles andere „ohne Ziel (Richtwert …)“. Neuer Bericht `monitor.md`, Spalte `mechanik` in `ziele.csv`. Zustand, Welt und Sparstufen stehen als Zielzeilen in `T` und damit in der Regressionsprüfung (A-89, Basis Schicht 5 neu erzeugt, alte Werte gleich). Gelb heißt jetzt überall: höchstens ein Viertel der Zielspanne (mindestens 5 % der Obergrenze) daneben. Neue Messfühler: abgewiesene Fans, Ø Alter, höchstes Trainergehalt, Bauausgaben, höchster Geländeunterhalt
 - 28.12.2026 **Würfeltabelle des Labors neu geeicht** (A-143, nur Labor): Stand nach A-137, +1 Stärkepunkt 63,6 / 64,2 / 65,3 %; Untergrenze klarer Siege im Test 0,30 → 0,25
