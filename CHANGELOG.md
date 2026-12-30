@@ -11,7 +11,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - **Tribünen tragen sich selbst** (A-150 Schritt 1): Die KI baut eine lohnende Tribüne auch ohne Überschuss; die Rate kommt aus den neuen Plätzen. Kreditgrenze, Abstiegs-Check und Bauverbot in der Sparstufe bleiben. Absteiger rechnen mit dem Interesse der neuen Liga. Gemessen in S6-L2
   - **Platzart der Tribüne** (A-150 Schritt 2): Die KI baut Steh- oder Sitzplätze, je nachdem, was sich schneller bezahlt macht; vorher die Platzart mit den meisten Fans draußen. Gemessen in S6-L2
   - **Strategie-Lauf** (E9, nur Messung): Tabelle „Punkte, Aufstieg und Etablieren“, eigene Laufzeit je Strategie (`name:8`), Bezug aus einem Welt-Lauf (`--bezug-aus`), Plätze und Nachwuchskosten je Saison
-  - **Beobachten statt Ziel** (O-126, nur Messung): Saisons mit abgehängtem Verein ohne Ziel
+  - **Beobachten statt Ziel** (O-126, nur Messung): Saisons mit abgehängtem Verein ohne Ziel; Hochstimmung in Liga 3 mit eigenem Ziel 0,5 bis 1,5 (vorher 1,5 bis 3,5)
   - **Beobachten statt Ziel** (O-131): Monate in Sparstufe 2 und Absteiger in Sparstufe 2 ohne Ampel; neue Zeilen `keGoneCrisis`, `keGoneCalm` (Abstieg aus Liga 3 mit und ohne Krise) und `keFallen` (hoch verschuldet durchgereicht). Nur Messung
   - **Labor** (A-151): Tribünen nur, wenn sie sich lohnen; Zuschauergeld ohne Catering nach der Hauptrunde; neue Zeilen zu Schulden und Krise
 - 28.12.2026 **T-14 Schicht 6, Umbau Wirtschaft** (Zweig `t14-runde`, nicht online, noch nicht simuliert; Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md`):

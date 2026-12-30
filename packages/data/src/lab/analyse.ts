@@ -339,7 +339,7 @@ export const T: Target[] = [
   { key: 'zAfter', label: 'Gekippte Vereine, alle Ligen zusammen: danach keine neue oder höchstens halb so schwere Krise', unit: '%', lo: 70, hi: 100, group: 'Zustand', mech: 'Ruhe im Verein', world: true, note: 'O-117; schwankt je Lauf um rund 7 Punkte' },
   { key: 'zEuph60', label: 'Euphorie-Phasen mit mindestens 60 Spielwochen, alle Ligen zusammen', unit: '%', lo: 0, hi: 12, group: 'Zustand', mech: 'Ruhe im Verein', world: true, note: 'je Liga zu wenige Phasen' },
   { key: 'zKipp60', label: 'Krisen-Phasen mit mindestens 60 Spielwochen (über den Sommer gezählt)', unit: '%', lo: 0, hi: 5, group: 'Zustand', mech: 'Ruhe im Verein', extreme: true },
-  { key: 'zHigh', label: `Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams)`, unit: '', lo: 1.5, hi: 3.5, group: 'Zustand', mech: 'Moral und Form' },
+  { key: 'zHigh', label: `Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams)`, unit: '', lo: 1.5, hi: 3.5, byLv: { 3: [0.5, 1.5] }, group: 'Zustand', mech: 'Moral und Form', note: 'Liga 3 eigenes Ziel (Matthias 30.12.2026): rund 70 % ohne ausgebaute Heimkabine' },
   { key: 'zTop', label: 'Team-Spieltage mit Top-Zustand (Tagesstärke ≥ Nennstärke + 0.6, E3.16)', unit: '%', lo: 2, hi: 10, group: 'Zustand', mech: 'Moral und Form' },
   { key: 'zDriftMor', label: 'Drift Ø Moral zum Saisonstart (letzte minus erste gezählte Saison)', unit: 'Pkt', lo: -3, hi: 3, group: 'Zustand', mech: 'Moral und Form' },
   { key: 'zDriftForm', label: 'Drift Ø Form zum Saisonstart (letzte minus erste gezählte Saison)', unit: 'Pkt', lo: -1, hi: 1, group: 'Zustand', mech: 'Moral und Form' },

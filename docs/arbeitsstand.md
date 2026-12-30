@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Chat Meisterfeier | Oberfläche | P-31 (I-63) | Fragen geklärt, Bilderliste fertig; Umfärbe-Test mit 3 Probebildern bestanden; Fenster und Folien bauen; Pakete 57–60 erzeugt Matthias (kein Code in `core`/`data`/`schema`) | `i63-meisterfeier` | 23.12.2026, 09:35 |
-| Chat Schicht 6 Umbau | Spiellogik | T-14 | Schicht 6: Tilgungsregel (A-149) wieder ausgebaut, Vertrauen in der Finanzkrise (A-152) gebaut; Tribünen (A-150) gebaut, Lauf 2 (S6-L2: 10 Welten, Bezug und drei Strategien) ausgewertet, als Nächstes Entscheidungen und Gegenprüfung | `t14-runde` | 30.12.2026, 01:30 |
+| Chat Schicht 6 Umbau | Spiellogik | T-14 | Schicht 6: Tilgungsregel (A-149) wieder ausgebaut, Vertrauen in der Finanzkrise (A-152) gebaut; Tribünen (A-150) gebaut, Lauf 2 (S6-L2: 10 Welten, Bezug und drei Strategien) ausgewertet und entschieden, als Nächstes Gegenprüfung (`t14-pruefauftrag-freigabe-schicht6.md`) und Freigabe | `t14-runde` | 30.12.2026, 06:45 |
