@@ -1,0 +1,27 @@
+import { appendFileSync, writeFileSync } from 'node:fs'; import { LAB } from '@ehm/data';
+import { overall, group, ageOn } from './packages/core/src/base/index.ts'; import { marketSalary } from './packages/core/src/market/index.ts';
+import { topPrice, emptySlots, leagueBest, localPrice } from './packages/core/src/lead/index.ts'; import { costElsewhere, lineupGain } from './packages/core/src/club/bid.ts';
+const [seed,n,tag]=[Number(process.argv[2]),Number(process.argv[3]),process.argv[4]]; const LG=`/tmp/a139/${tag}.jsonl`; writeFileSync(LG,''); let buf:string[]=[];
+const SH=[.8,1,1.2]; const r0=Math.round;
+(globalThis as any).__log=(kind:string,w:any,x:any)=>{
+  const g=group(x.p.position) as any, q=overall(x.p)/10, own=marketSalary(w,x.p);
+  if(kind==='A'){ buf.push(JSON.stringify({k:'A',d:w.date,c:x.club,p:x.p.id,q,own:r0(own),ask:x.ask,pay:x.pay,lim:r0(x.lim),slot:[x.slot.id,x.slot.q,x.slot.to]})); return; }
+  const cur=x.v().bid(x.p,x.seen+x.settled); const top=Math.min(x.room,x.bis>=x.room?x.room:Math.max(x.bis,cur));
+  const me=(x.seen+x.settled)/10; const rival=new Map<string,number>(); for(const o of w.market.offers) if(o.status==='open'&&o.clubId!==x.club) rival.set(o.playerId,Math.max(rival.get(o.playerId)??0,o.terms.salary));
+  const cs=x.cands.filter((c:any)=>c.p.id!==x.p.id);
+  const eq=cs.filter((c:any)=>c.seen/10>=me); const cap1=eq.length?Math.min(...eq.map((c:any)=>c.cost)):null; const cap1c=eq.length?Math.min(...eq.map((c:any)=>Math.max(c.cost,rival.get(c.p.id)??0))):null;
+  const free=eq.filter((c:any)=>!rival.has(c.p.id)).length;
+  let r:any={k:'C',d:w.date,c:x.club,p:x.p.id,pos:x.p.position,g,q,me,age:ageOn(x.p.birthDate,w.date),own:r0(own),pay:x.pay,top:r0(top),cur:cur===Infinity?'inf':r0(cur),bis:x.bis,room:r0(x.room),slot:[x.slot.id,x.slot.q,x.slot.to],nOpen:x.others.length,nC:cs.length,nEq:eq.length,nFree:free,cap1,cap1c,left:r0(x.s.left),fin:w.market.finals[x.p.id]?.clubs??null};
+  if(top>1.5*own||x.pay>1.5*own){
+    r.best=[...cs].sort((a:any,b:any)=>b.seen-a.seen).slice(0,2).map((c:any)=>[c.p.id,overall(c.p)/10,c.seen/10,c.cost]);
+    r.cheapEq=eq.sort((a:any,b:any)=>Math.max(a.cost,rival.get(a.p.id)??0)-Math.max(b.cost,rival.get(b.p.id)??0)).slice(0,4).map((c:any)=>[c.p.id,c.p.position,+(overall(c.p)/10).toFixed(1),+(c.seen/10).toFixed(1),ageOn(c.p.birthDate,w.date),c.cost,rival.get(c.p.id)??0]);
+    // Teil 3: jede Alternative + Preis des Vorsprungs, guenstigster Weg (diese oder naechste Saison)
+    const club=w.clubs.find((c:any)=>c.id===x.club), next=emptySlots(w,club,x.plan.strength), nb=leagueBest(w,w.clubs.filter((c:any)=>c.matchplan&&c.leagueId===club.leagueId).map((c:any)=>c.id)) as any;
+    const mates=[...x.s.have.filter((h:any)=>h.p.id!==x.p.id&&group(h.p.position)===g).map((h:any)=>overall(h.p)/10),...x.others.filter((o:any)=>o.line[0]===g).map((o:any)=>o.q)];
+    let cap3=Infinity; const weak=cs.filter((c:any)=>c.seen/10<me&&c.seen/10>me-3).sort((a:any,b:any)=>b.seen-a.seen);
+    for(const c of weak.slice(0,25)){ const gain=lineupGain(g,mates,me,c.seen/10); const v=c.cost+SH[x.bidder]*(gain>0?costElsewhere(w,next,nb,gain):0); cap3=Math.min(cap3,v); }
+    r.cap3=cap3===Infinity?null:r0(cap3); r.bis2=topPrice(w,Math.min(q,Math.max(x.slot.q,q)),g); 
+  }
+  buf.push(JSON.stringify(r)); if(buf.length>200){appendFileSync(LG,buf.join('\n')+'\n');buf=[];} };
+const t0=Date.now();
+LAB.simulateLab(seed,n,(r:any,done:number)=>{ writeFileSync(`/tmp/a139/${tag}.json`,JSON.stringify(r)); if(buf.length)appendFileSync(LG,buf.join('\n')+'\n'); buf=[]; console.log(done,Math.round((Date.now()-t0)/1000)+'s'); },{ onDetail:()=>{} } as any);

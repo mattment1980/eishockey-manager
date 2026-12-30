@@ -1,0 +1,20 @@
+diff --git a/packages/core/src/club/planMarket.ts b/packages/core/src/club/planMarket.ts
+index d10f9892..b1be7be7 100644
+--- a/packages/core/src/club/planMarket.ts
++++ b/packages/core/src/club/planMarket.ts
+@@ -137,6 +137,7 @@ function marketView(start: World, clubId: string, forSeason: number, now: () =>
+     const room = Math.min(maxContract, o.terms.salary + s.left - s.openFrom);
+     const bis = Math.max(slot.to, topPrice(w, Math.max(q, imp ? slot.q : 0), g, imp));
+     // Eine Final- oder Meisterprämie ist Teil des Preises (L62)
++    (globalThis as any).__log?.('C', w, { club: clubId, plan, bidder, p, pay: o.terms.salary, s, slot, room, bis, cands: candidates(s, g), others: s.slots.filter((x) => !x.playerId && x.id !== slot.id), seen: aiPerceived(w, clubId, p), settled: settledValue(w, clubId, p), v: () => valuer(s, slot, candidates(s, g), room) });
+     return Math.min(room, bis >= room ? room : Math.max(bis, valuer(s, slot, candidates(s, g), room).bid(p, aiPerceived(w, clubId, p) + settledValue(w, clubId, p))) - bonusCost(w, clubId, o.terms.bonus));
+   };
+   return { club, plan, gd, inSeason, rules, maxContract, capped, bidder, failed, candidates, valuer, limitFor, ceiling };
+@@ -311,6 +312,7 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
+     let res = submitOffer(w, pick.p.id, clubId, terms);
+     // Der Berater nennt, was fehlt: Passt das in den Platz, geht der Verein darauf ein
+     const ask = res.response.demand;
++    if (ask !== undefined && ask > terms.salary) (globalThis as any).__log?.('A', w, { club: clubId, p: pick.p, ask, pay: terms.salary, slot, lim: limitFor(pick.p, pick.seen) });
+     if (ask !== undefined && ask > terms.salary && pick.cost + (fair ? price : 0) + ask - terms.salary <= limitFor(pick.p, pick.seen)) res = submitOffer(res.world, pick.p.id, clubId, { ...terms, salary: ask, years: terms.years > 1 && ask > s.longLeft ? 1 : terms.years });
+     const ok = res.response.kind === 'interested' || res.response.kind === 'accepted';
+     probe({ kind: 'offer', club: clubId, option: contractedTo(pick.p, clubId) ? 'Verlängerung' : 'Neuzugang', chosen: ok, cost: pick.cost, reason: `Plan ${slot.line}: ${res.response.kind}`, ref: pick.p.id, slot: slot.id, data: { season: forSeason } });
