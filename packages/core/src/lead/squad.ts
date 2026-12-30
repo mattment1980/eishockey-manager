@@ -58,14 +58,13 @@ export function deriveGuide(club: Club, x: { free: number; sportTask: boolean; s
   const st = stance(club);
   const cur = L.guide;
   const trust = club.boardConfidence;
-  const useTrust = true;
   // Zeithorizont: Grundstufe aus der Geduld; Druck (niedriges Vertrauen, sportlicher Auftrag) Richtung „jetzt“, hohes Vertrauen Richtung „Zukunft“
   let horizon = st.patience <= 3 ? 0 : st.patience <= 6 ? 1 : 2;
-  if (useTrust && (trust < LEAD.TASK_BELOW || x.sportTask)) horizon = Math.max(0, horizon - 1);
-  else if (useTrust && trust >= 70) horizon = Math.min(2, horizon + 1);
+  if (trust < LEAD.TASK_BELOW || x.sportTask) horizon = Math.max(0, horizon - 1);
+  else if (trust >= 70) horizon = Math.min(2, horizon + 1);
   // Bietertyp (L41)
   let pay = L.stage >= 1 || x.free < 0.05 ? 0 : x.free >= 0.1 || L.oneOff > 0 ? 1 : 0;
-  if (pay >= 1 && useTrust && (x.sportTask || trust < LEAD.TASK_BELOW)) pay = 2;
+  if (pay >= 1 && (x.sportTask || trust < LEAD.TASK_BELOW)) pay = 2;
   // Absicherung: Grundstufe aus der Risikofreude (vorsichtig = flexibel); Klassenerhalt oder Konto nahe der Untergrenze → flexibler
   let hedge = st.risk === 'careful' ? 2 : st.risk === 'mid' ? 1 : 0;
   if (x.survival || club.finances.balance < L.lower) hedge = Math.min(2, hedge + 1);

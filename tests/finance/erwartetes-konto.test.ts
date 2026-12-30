@@ -138,3 +138,17 @@ describe('Dauerkarten in der Hochrechnung (B-62)', () => {
     expect((end(blind) - end(sold)) / c.stadium.seasonTickets.revenue).toBeCloseTo(1, 1);
   });
 });
+
+describe('Liquiditätsplan im laufenden Monat (B-64)', () => {
+  it('eine Buchung im laufenden Monat verschiebt den Plan nur um ihren Betrag; ein abgeschlossener Monat wird nicht noch einmal geplant', () => {
+    const c = w.clubs.find((x) => x.matchplan)!, m = w.date.slice(0, 7);
+    const at = (items: Record<string, number>) => liquidityForecast({ ...w, clubs: w.clubs.map((x) => (x.id === c.id
+      ? { ...x, finances: { ...x.finances, balance: 1_000_000, ledger: [...x.finances.ledger.filter((l) => l.month !== m), { month: m, items }] } } : x)) } as typeof w, c.id);
+    const empty = at({}), one = at({ office: -50_000 }), closed = at({ salaries: -50_000 });
+    expect(one.length).toBe(empty.length);
+    // Kontostand gleich, die Buchung steckt schon darin: Das Ende bleibt, der Monat zeigt 50.000 mehr Ausgaben
+    expect(one.at(-1)!.balance).toBeCloseTo(empty.at(-1)!.balance, 0);
+    expect(one.find((x) => x.month === m)!.expense).toBeCloseTo(empty.find((x) => x.month === m)!.expense - 50_000, 0);
+    expect(closed.find((x) => x.month === m)!.expense).toBe(-50_000);
+  });
+});

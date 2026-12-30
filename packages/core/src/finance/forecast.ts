@@ -6,7 +6,7 @@ import { pressMedia } from '../base/index.ts';
 import type { World, Club, News } from '@ehm/schema';
 import { type RoundChance, teamBonusCost } from '../effects/index.ts';
 import { assumedPostRounds, expectedPostRounds, goalChance, postPlan, roundChance } from './postseason.ts';
-import { monthKey, monthsBetween, nextMonth } from '../base/index.ts';
+import { monthKey, monthsBetween } from '../base/index.ts';
 import { perkCost } from '../base/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
 import { withStartPrices, expectedHomeGame, expectedShopSeason } from '../arena/index.ts';
@@ -268,16 +268,19 @@ export function liquidityForecast(world: World, clubId: string): ForecastMonth[]
     inc: (sponsorAnnual(club, world.season) + club.finances.mediaIncome + (hasPatron(club) ? club.backer.grant : 0) + venueRental(club) + logeIncome(world, club).total + mediaOwnIncome(world, club)) / 12 + shopM,
     exp: (pay.players + pay.perks + pay.staff + socialOf(pay.players + pay.staff) + expectedMedical(world, club)) / 12 + fixedMonthTotal(fm),
   };
-  const startMonth = out.length && out[out.length - 1].month >= current ? nextMonth(out[out.length - 1].month) : current;
+  // Gehälter und alles Feste bucht erst der Monatsschluss: Ein Monat ohne Gehälter ist noch offen, sein Rest kommt zu den Buchungen dazu (B-64)
+  const open = (m: string) => !club.finances.ledger.find((x) => x.month === m)?.items.salaries;
   balance = running;
-  for (const m of monthsBetween(startMonth, end)) {
+  for (const m of monthsBetween(current, end).filter(open)) {
     const homes = fx.filter((f) => !f.result && f.home === clubId && monthKey(f.date) === m).length;
     const aways = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).length;
     const inc = monthly.inc + homes * (gate + game.catering);
     const awayCost = fx.filter((f) => !f.result && f.away === clubId && monthKey(f.date) === m).reduce((t, f) => t + travelPerGame(world, clubId, f.home), 0);
     const exp = -monthly.exp - homes * homeGameCosts(world, club, game.fans, gate) - derbyHomes(world, club, homes) * derbyExtra(club, game.fans) - (aways ? awayCost : 0);
     balance += inc + exp;
-    out.push({ month: m, income: inc, expense: exp, balance, actual: false });
+    const booked = out.find((x) => x.month === m);
+    if (booked) Object.assign(booked, { income: booked.income + inc, expense: booked.expense + exp, balance });
+    else out.push({ month: m, income: inc, expense: exp, balance, actual: false });
   }
   return out;
 }
