@@ -136,12 +136,9 @@ export const AI_MONEY = {
   CITY_SHOP_FANS: 55,
   /** Aufrüsten nur bis zu dieser Kadergröße (Liga-Höchstgrenze maxRoster gilt zusätzlich). Spanne 25–28 */
   ROSTER_CAP: 27,
-  /**
-   * Notbremse während der Saison (W-10, 01.12.2026, Idee Matthias): Hochrechnung des Kontostands unter −CUT_FROM × Umsatz (P-06) →
-   * KI löst je Monat bis zu CUT_MAX Verträge auf (schlechtestes Preis-Leistungs-Verhältnis zuerst). Abfindung = RELEASE_FEE × Restkosten.
-   * Mindestbesetzung CUT_KEEP bleibt. Nur September bis Februar. Spanne CUT_FROM 0,02–0,1, RELEASE_FEE 0,3–0,8
-   */
+  /** Abfindung bei einer Auflösung durch den Verein: Anteil der Restkosten. Spanne 0,3–0,8 */
   RELEASE_FEE: 0.5,
+  /** Mindestbesetzung je Positionsgruppe, unter die kein Verein ohne Entscheidung des Managers abgibt (`club/squadMinimum.ts`) */
   CUT_KEEP: { F: 13, D: 8, G: 2 },
   /**
    * Obergrenze je Positionsgruppe der KI (Matthias 11.12.2026, B-12): keine Verpflichtung, Übernahme oder aufgenommene Förderlizenz
@@ -157,7 +154,7 @@ export const AI_MONEY = {
    */
   RESERVE: { corporate: 0.1, patron: 0.1, tradition: 0.1, development: 0.1, promoted: 0.1 } as Record<'corporate' | 'patron' | 'tradition' | 'development' | 'promoted', number>,
   /**
-   * Sanierung während der Saison (P-08): Hochrechnung zum Saisonende unter −RESCUE_FROM × Umsatz → einmal je Saison Notprogramm im Betrieb
+   * Sanierung während der Saison (P-08): ab Sparstufe 2 einmal je Saison Notprogramm im Betrieb
    * (Geschäftsstelle wie im Minus) und Bitte um Gehaltsverzicht: jeder Spieler verzichtet bis Saisonende auf WAIVER_SHARE seines Gehalts,
    * wenn er zustimmt (Chance WAIVER_BASE + Moral/Treue); Zustimmung kostet WAIVER_MORALE, Ablehnung nichts. Spanne WAIVER_SHARE 0,05–0,25
    */
@@ -264,8 +261,4 @@ export const BOOKS = { AI_MONTHS_SEASONS: 3 };
 export const BUDGET_PLAN = {
   /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt. S-02b geprüft: 0,7 erhöht die Fälle tief im Minus in Liga 2/3 – bleibt 0,5 */
   FREE_SLOT_EXPECT: 0.5,
-  /**
-   * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
-   * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1
-   */
 };
