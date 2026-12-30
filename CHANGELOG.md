@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.12.2026 **Testergebnisse als Excel** (A-139, nur Labor, Zweig `t14-runde`): jeder Welt-Lauf schreibt `testergebnisse-<name>.xlsx` mit allen 79 überwachten Größen; vorhandene Läufe über `pnpm simlab tabelle <ordner>` (`lab/testTable.ts`, `scripts/simlab-tabelle.ts`, `scripts/xlsx.ts`)
 - 30.12.2026 **Aufräumen nach T-14 Schicht 6** (online seit 30.12.2026, Rücksprung `release/v1.62`; reiner Umbau, Fingerabdruck an allen sieben Stellen gleich):
   - **Toter Code der Wirtschaft** (A-144): alte Playoff- und Etatplanung, Winter-Aufstockung, alte Marktrunde, monatliche Notbremse (`aiCostCuts`), zweiter Weg beim Hallenbau, Zuschuss des Vorstands; rund 40 Funktionen und alle Stellschrauben ohne Leser
   - **Schalter abgebaut**: Schicht 3 (A-78), Schicht 4 `LEAGUE_T14` (A-85), K-22 (A-93), Vereinsgelände (A-56), dazu die Laborvarianten `k22-aus`, `ohne-p23` und `zurueck-S3-*` und zwei Diagnoseskripte. `P12.ON` bleibt bis Schicht 11 (A-53)

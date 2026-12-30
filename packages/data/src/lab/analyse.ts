@@ -451,7 +451,7 @@ export const VOLLTANK_ZIEL = { lo: 0.35, hi: 0.65, note: 'E3.17: Fitness ÷ Mora
 export const watched = (key: string): boolean => !!T.find((t) => t.key === key)?.mech;
 /** Wie weit neben dem Band noch gelb ist: ein Viertel der Spanne, mindestens 5 % der Obergrenze */
 const nearMiss = (lo: number, hi: number) => Math.max((hi - lo) * 0.25, Math.abs(hi) * 0.05);
-const isFree = (t: Target, lv?: number): boolean => !!t.free || (lv !== undefined && !!t.freeLv?.includes(lv));
+export const isFree = (t: Target, lv?: number): boolean => !!t.free || (lv !== undefined && !!t.freeLv?.includes(lv));
 export function targetRange(key: string, level?: number): [number, number] {
   const t = T.find((x) => x.key === key);
   if (!t) throw new Error(`Zielwert ${key} gibt es nicht`);

@@ -7,6 +7,7 @@
  *   pnpm simlab spiel … | pnpm simlab eichen      Spiel-Labor und Würfeltabelle (siehe `scripts/simlab-spiel.ts`)
  *   pnpm simlab strategie …                       Vereinsstrategien im Vergleich (siehe `scripts/simlab-strategie.ts`)
  *   pnpm simlab verein plan|lauf|tornado …        Vereins-Rechner (siehe `scripts/simlab-verein.ts`)
+ *   pnpm simlab tabelle <ordner>                  Testergebnisse eines vorhandenen Laufs als Excel-Datei (siehe `scripts/simlab-tabelle.ts`)
  *
  * Optionen: --welten 8 · --saisons 15 · --kerne <n> · --ziel result,goals (Zielkennzahlen)
  *           --spiele engine|wuerfel (Standard engine; wuerfel = Ergebnisse aus der Würfeltabelle, rund doppelt so schnell, nur für Wirtschaftsfragen)
@@ -33,12 +34,14 @@ import { chart, writeExtra, writeReport } from './simlab-html.ts';
 import { moneyReport, priceReport } from './simlab-k22.ts';
 import { squadReport } from './simlab-k22-markt.ts';
 import { regression } from './regression.ts';
+import { writeTable } from './simlab-tabelle.ts';
 import { CACHE, ROOT, codeStand as stand, commitLabel, defaultWorkers, fmt, loadCalibration, parseVariant, pool as runPool, runWorker, sign, workerBundle } from './simlab-lib.ts';
 
 // Spiel-Labor und Würfeltabelle haben einen eigenen Befehlsteil
 if (process.argv[2] === 'spiel' || process.argv[2] === 'eichen') { await import('./simlab-spiel.ts'); process.exit(0); }
 if (process.argv[2] === 'strategie') { await import('./simlab-strategie.ts'); process.exit(0); }
 if (process.argv[2] === 'verein') { await import('./simlab-verein.ts'); process.exit(0); }
+if (process.argv[2] === 'tabelle') { await import('./simlab-tabelle.ts'); process.exit(0); }
 
 const args = process.argv.slice(2);
 const opt = (k: string) => { const i = args.indexOf(k); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -179,6 +182,7 @@ const s1 = LAB.stufe1(base.map((r) => r.run));
 writeFileSync(join(outDir, 'ziele.csv'), LAB.csv(s1.ziele));
 writeExtra(name, 'monitor', ['# Überwachte Größen', '', ...LAB.monitorReport(s1.ziele)]);
 console.log(`\nÜberwachte Größen (Ziele je Mechanik): sim-ergebnisse/${name}/monitor.md`);
+{ const f = writeTable(outDir, name, base.map((r) => r.run), `gerechnet am ${new Date().toISOString().slice(0, 10).split('-').reverse().join('.')}, Stand ${commit}`, s1.ziele); if (f) console.log(`Testergebnisse als Excel: sim-ergebnisse/${name}/${f}`); }
 writeFileSync(join(outDir, 'verlauf.csv'), LAB.csv(s1.verlauf));
 writeFileSync(join(outDir, 'sommer.csv'), LAB.csv(s1.sommer));
 mkdirSync(join(outDir, 'laeufe'), { recursive: true });

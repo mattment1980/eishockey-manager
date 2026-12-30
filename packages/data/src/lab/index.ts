@@ -22,3 +22,4 @@ export * from './squadValues.ts';
 export * from './verdict.ts';
 export * from './detail.ts';
 export { extremes } from './extremes.ts';
+export * from './testTable.ts';
