@@ -30,7 +30,7 @@ Arbeitsliste für den Chat „Schicht 6 Umbau“ und Matthias, Stand 30.12.2026.
 | F13 | Liga 2 rückt zusammen | später | **bestätigt**, aber nicht neu: Gehälter −16,7 % schon in S5-L8. Abstand sinkt von 1,48 auf 1,00 | **A** (Matthias 30.12.2026): Schicht 7, Backlog-Eintrag und Vorlage |
 | F14 | Dauermeister bauen immer weniger | später | **widerlegt** („immer weniger“): gleiche vier Welten 3,0 → 3,0 Mio. €. Die Fallzahl war klein (3, 5, 17) | entfällt (widerlegt) |
 | F15 | Vorstand insgesamt milder | später | **teilweise**: Jobgefahr Liga 3 lag schon in S6-L1 bei 19,8 %, also vor A-152; kein weiterer Rückgang | **A** (Matthias 30.12.2026): Schicht 7 (Jobgefahr, Trainerwechsel mit F6) und Schicht 10 (Manager) |
-| F16 | Sparstufe als Trick für ein leichteres Ziel | später | **nicht prüfbar** ohne gespielten Manager; Regel am Code bestätigt | offen |
+| F16 | Sparstufe als Trick für ein leichteres Ziel | später | **nicht prüfbar** ohne gespielten Manager; Regel am Code bestätigt | **A** (Matthias 30.12.2026): Schicht 10, Claude als Manager spielt den Trick (schwacher Kader und Sparstufe Ende August, danach verstärken) |
 | F17 | Grüne Zeilen, die zu wenig messen | später | **teilweise**: 220 Fälle bestätigt, Wirkung klein (−7,0 gegen −7,5 %); Tilgung ohne Kleinschulden 1,9 statt 2,0, widerlegt; Spanne im Januar 13,7 % vom Umsatz | offen |
 | F18 | Neulinge: Krisen halbiert, Ursache unbekannt | später | **widerlegt**: gleiche vier Welten 9,8 %, S5-L8 10,7 %; Weltenauswahl und Zufall | entfällt (widerlegt) |
 | F19 | Akademie: Kreditgrenze ohne Vorwarnung | später | **bestätigt** am Code: „Bauen“ ist nur bei Transfersperre gesperrt | offen |
