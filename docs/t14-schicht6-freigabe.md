@@ -1,6 +1,6 @@
-# T-14 Schicht 6 „Wirtschaft“ – Freigabevorlage (Entwurf 30.12.2026)
+# T-14 Schicht 6 „Wirtschaft“ – Freigabe (30.12.2026)
 
-Stand `t14-runde`, gemessen in S6-L2 (10 Welten × 12 Saisons und drei Strategien, `t14-daten/S6-L2/`). **Noch nicht freigegeben:** Gegenprüfung erledigt, alle 20 Funde nachgeprüft (zwei widerlegt), entschieden und gebaut (`t14-schicht6-funde.md`); offen ist die Freigabe von Matthias. Noch nicht online.
+Stand `t14-runde`, gemessen in S6-L2 (10 Welten × 12 Saisons und drei Strategien, `t14-daten/S6-L2/`). **Freigegeben von Matthias am 30.12.2026,** mit den Vorschlägen zu den gelben Zeilen; online seit 30.12.2026 (Rücksprung `release/v1.61`). Gegenprüfung und Funde: `t14-schicht6-funde.md`.
 
 ## Entschieden (Matthias 29./30.12.2026)
 
@@ -27,7 +27,7 @@ Stand `t14-runde`, gemessen in S6-L2 (10 Welten × 12 Saisons und drei Strategie
 
 ## Ampel in S6-L2
 
-Überwacht: nach den Entscheidungen keine rote Zeile mit Ziel, 10 gelbe. Dazu 6 gelbe nur in `schicht6.md`. Nicht entschieden, Vorschlag je Zeile:
+Überwacht: nach den Entscheidungen keine rote Zeile mit Ziel, 10 gelbe. Dazu 6 gelbe nur in `schicht6.md`. Mit der Freigabe angenommen:
 
 | Zeile | Wert | Ziel | Vorschlag |
 |---|---|---|---|
@@ -81,7 +81,7 @@ Stand `t14-runde`, gemessen in S6-L2 (10 Welten × 12 Saisons und drei Strategie
 
 ## Wie es weitergeht
 
-1. Freigabe von Matthias, Deploy auf „Deploy“
+1. ✓ Freigabe und Deploy (30.12.2026)
 2. Aufräumen (A-144, A-78, A-93, A-145, A-56, B-64), Excel (A-139) und Testumgebung (A-141)
 3. B-66 Positionen im KI-Kader
 4. Schicht 7 „Mehrjahres-Welt“

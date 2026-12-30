@@ -1,6 +1,6 @@
 # Übergabe – Einstieg für jede Sitzung
 
-Stand: 30.12.2026 · online bis Messgrößen und Testsuite (28.12., Rücksprung `release/v1.60`) · `SCHEMA_VERSION` 45 · Rücksprünge im `CHANGELOG.md`
+Stand: 30.12.2026 · online bis T-14 Schicht 6 (30.12., Rücksprung `release/v1.61`) · `SCHEMA_VERSION` 45 · Rücksprünge im `CHANGELOG.md`
 
 ## Projekt
 
@@ -15,7 +15,7 @@ Maßgeblich ist `docs/backlog.csv` (Übersicht `docs/backlog.md`, Regeln in `CLA
 - **Große Läufe auf Matthias' Laptop:** `_simlab.bat` in `C:\Users\regis\Documents\phm` (Projekt `laptop-rechnen.md`)
 - **P-12 Ruhe im Verein online** (14.12., `release/v1.42`); Schalter `P12.ON` bleibt bis nach T-12 Phase 7 (A-53).
 - **P-23 online** (16.12., `release/v1.48`); Schalter `P23.ON` bis zum Vergleich in T-14 (A-56). **P-27 Vorarbeit T-14 online** (16.12., `release/v1.49`); als Nächstes Kachelbilder P-23 (Zweig `p23-kacheln`), dann **T-14** (`docs/t14-testkonzept.md`; Werkzeuge in `docs/simlab.md`). **T-14 Schicht 2 online** (v1.55). **T-14 Schicht 3 online** (22.12., v1.56). **T-14 Schicht 4 online** (23.12., Rücksprung v1.57).
-- **T-14 Schicht 5 online** (28.12.): Freigabe `docs/t14-schicht5-freigabe.md`. Messgrößen (`docs/t14-messgroessen.md`, Bericht `monitor.md`) und Testsuite (`docs/tests.md`, `pnpm check:nah`) neu. **Schicht 6 wartet auf die Freigabe:** Umbau, Abschlusslauf S6-L2 und Gegenprüfung fertig auf `t14-runde` (nicht online), Vorlage `docs/t14-schicht6-freigabe.md`, Funde `docs/t14-schicht6-funde.md`. Danach Deploy, Aufräumen (A-144, A-78, A-93, A-145, A-56, B-64, A-139, A-141), Positionen im KI-Kader (B-66), dann Schicht 7. K-22 online seit 27.12. (`docs/ki-ueberarbeitung-leitfaden.md`), Schalter `K22` abbauen (A-93).
+- **T-14 Schicht 5 online** (28.12.): Freigabe `docs/t14-schicht5-freigabe.md`. Messgrößen (`docs/t14-messgroessen.md`, Bericht `monitor.md`) und Testsuite (`docs/tests.md`, `pnpm check:nah`) neu. **T-14 Schicht 6 online** (30.12., Rücksprung `release/v1.61`): Freigabe `docs/t14-schicht6-freigabe.md`. Als Nächstes Aufräumen (A-144, A-78, A-93, A-145, A-56, B-64, A-139, A-141), Positionen im KI-Kader (B-66), dann Schicht 7. K-22 online seit 27.12. (`docs/ki-ueberarbeitung-leitfaden.md`), Schalter `K22` abbauen (A-93).
 - Keine Migrationen während der Entwicklung (`CLAUDE.md`).
 
 ## Wegweiser

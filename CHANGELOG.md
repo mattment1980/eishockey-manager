@@ -4,12 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.12.2026 **Online: T-14 Schicht 6 „Wirtschaft“** (Freigabe und Deploy Matthias 30.12.2026; Rücksprung `release/v1.61` = Stand davor; `SCHEMA_VERSION` 45 unverändert, Spielstände laufen weiter). Freigabe `docs/t14-schicht6-freigabe.md`, Einzelheiten in den drei folgenden Einträgen
 - 30.12.2026 **T-14 Schicht 6, Funde der Gegenprüfung** (A-153; Zweig `t14-runde`, nicht online; Entscheidungen `docs/t14-schicht6-funde.md`):
   - **Vertrauen in der Finanzkrise** (A-152, F6): Bis zum Ende der Krise keine monatlichen Abzüge für Minus und Kreditlinie, auch nicht zurück in Sparstufe 1. Noch nicht simuliert
   - **Texte und Anzeige**: „Entwarnung“ ohne Lob an den Manager (F5); Akademie zeigt vor dem Klick, warum der Vorstand einen Bau ablehnt (F19)
   - **Test**: zehn Titel in Folge verlangen 8 bis 16 Mio. € auf dem Vereinsgelände, gerechnet 13,1 bis 15,8 (F10)
   - **Labor**: Ertrag der Tribünen je Verein statt je Block (4,8 → 4,0, brutto; F4); neue Zeilen ohne Ziel zu Krisen, Kippen nach Start im Minus, Tribüne und Abstieg, Notlage, Aufsteigern, Rückzahlzeit, Catering, Zuschauerbonus, Bitten um Geld, Mindestgehalt, Spanne, Hochrechnung im September, Tilgung, Abgängern und Sitzplätzen (F3, F7, F9, F11, F17). Basis Schicht 6 aus S6-L2 eingefroren (`basen/schicht6.csv`, zehn Welten)
-- 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, nicht online; gemessen in S6-L1N, `docs/t14-daten/S6-L1N/auswertung.md`: Januar-Spanne 53 / 88 / 83 → 85 / 93 / 88 %; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
+- 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, online seit 30.12.2026; gemessen in S6-L1N, `docs/t14-daten/S6-L1N/auswertung.md`: Januar-Spanne 53 / 88 / 83 → 85 / 93 / 88 %; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
   - **Tilgungsregel und Nachwuchs in der Krise** (A-149): gebaut, gemessen und wieder ausgebaut (Matthias 29.12.2026). Dauerkrise unverändert (71 → 71 ganze Krisenjahre), Zusatztilgung nur in 61 von 232 Fällen; das Spiel rechnet wieder wie vor dem Umbau
   - **Spanne des Geschäftsführers** (B-65): Erfolgsboni der Sponsoren und Erfolgsprämien der Spieler zählen mit; reine Anzeige
   - **Vertrauen in der Finanzkrise** (A-152): einmal −5 je Krise statt bei jedem Eintritt in Sparstufe 2, +5 zurück, sobald der Verein in keiner Sparstufe mehr ist; dazu die Meldung „Entwarnung“ für den Manager (`lead.crisis`). Noch nicht simuliert
@@ -19,7 +20,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - **Beobachten statt Ziel** (O-126, nur Messung): Saisons mit abgehängtem Verein ohne Ziel; Hochstimmung in Liga 3 mit eigenem Ziel 0,5 bis 1,5 (vorher 1,5 bis 3,5)
   - **Beobachten statt Ziel** (O-131): Monate in Sparstufe 2 und Absteiger in Sparstufe 2 ohne Ampel; neue Zeilen `keGoneCrisis`, `keGoneCalm` (Abstieg aus Liga 3 mit und ohne Krise) und `keFallen` (hoch verschuldet durchgereicht). Nur Messung
   - **Labor** (A-151): Tribünen nur, wenn sie sich lohnen; Zuschauergeld ohne Catering nach der Hauptrunde; neue Zeilen zu Schulden und Krise
-- 28.12.2026 **T-14 Schicht 6, Umbau Wirtschaft** (Zweig `t14-runde`, nicht online, noch nicht simuliert; Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md`):
+- 28.12.2026 **T-14 Schicht 6, Umbau Wirtschaft** (Zweig `t14-runde`, online seit 30.12.2026, noch nicht simuliert; Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md`):
   - **Erwarteter Kontostand** (O-139, S2): Punkt- und Playoff-Prämien stehen in `lead.planEnd` (`playerBonuses`); Finanznote, Aufbaujahr und Mannschaftsprämie rechnen ohne die noch nicht ausgegebene Rücklage (`plannedEnd`), Lager und Anträge bezahlen weiter daraus
   - **Medizin im Etat** (S3): nach eigenem Physio und eigenen Räumen, Reha-Klinik aus den eigenen Büchern; vorher fest 30,6 T€; neu `COSTS.EXPECTED_INJURED` 1,2
   - **Pauschale für Unvorhergesehenes** (S3b, O-141): `EVT.PLAN_SHARE` 0,008 → 0,01; Kosten ÷ Pauschale rechnerisch 1,02 / 1,45 / 1,22 → 0,82 / 1,16 / 0,98
