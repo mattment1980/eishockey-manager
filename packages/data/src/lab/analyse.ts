@@ -247,7 +247,7 @@ export const T: Target[] = [
   { key: 'ksSlots', label: 'Belegte Plätze am 1. September (von 25)', unit: '%', lo: 94, hi: 100, group: 'Kader und Markt', mech: 'Kaderplanung', note: 'K7' },
   { key: 'ksCore', label: 'Gerüst der nächsten Saison belegt am letzten Spieltag', unit: '%', lo: 70, hi: 100, group: 'Kader und Markt', note: 'K7, A-106; die Vereine warten bewusst auf fallende Forderungen' },
   { key: 'ksStyle', label: 'Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps', unit: 'Plätze', lo: 0, hi: 1, group: 'Kader und Markt', note: 'K10, K32 d; gegen den üblichen Platz desselben Budgetrangs (A-118)' },
-  { key: 'ksBehind', label: 'Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen)', unit: '%', lo: 0, hi: 25, group: 'Kader und Markt', mech: 'Kaderplanung', note: 'K11, A-128; je Staffel, ohne Saison 1; Ziel gesetzt, kein DEL-Wert' },
+  { key: 'ksBehind', label: 'Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen)', unit: '%', lo: 0, hi: 25, free: true, group: 'Kader und Markt', mech: 'Kaderplanung', note: 'K11, A-128; je Staffel, ohne Saison 1; nur beobachten (Matthias 30.12.2026)' },
   { key: 'ksKids', label: 'Zugeteilte Jugendspieler im Kader am 1. September je Verein', unit: '', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'A-114' },
   { key: 'ksSponsor', label: 'Sponsorenfaktor aus dem Saisonziel (Ø)', unit: '×', lo: 0.97, hi: 1.03, group: 'Kader und Markt', note: 'K15' },
   { key: 'ksBonus', label: 'Sponsorenboni geplant ÷ gebucht', unit: '×', lo: 0.9, hi: 1.1, group: 'Kader und Markt', mech: 'Sponsoren und Mäzen', note: 'K16' },
