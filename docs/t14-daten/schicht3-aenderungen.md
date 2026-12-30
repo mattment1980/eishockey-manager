@@ -2,7 +2,9 @@
 
 Stand 22.12.2026, Zweig `t14-runde`, **nicht online**. Jede Zeile ist eine eigene Änderung mit eigener Kennung und eigenem Commit.
 
-**So nimmst du etwas zurück:** Kennung nennen, zum Beispiel „Nimm S3-19 zurück“. Claude macht `git revert <Commit>`, passt den zugehörigen Test an und trägt es unten ein.
+**Stand 30.12.2026: Die Schalter sind abgebaut (A-78).** Die Laborvarianten `zurueck-S3-…` gibt es nicht mehr, eine einfache Einzelrücknahme auch nicht. Die Liste bleibt als Nachweis; wer etwas ändern will, baut es neu.
+
+**So war es bis dahin gedacht:** Kennung nennen, zum Beispiel „Nimm S3-19 zurück“. Claude macht `git revert <Commit>`, passt den zugehörigen Test an und trägt es unten ein.
 
 **Vorher ausprobieren (ohne Umbau):** Jede Kennung S3-01 bis S3-29 hat eine Laborvariante, die nur diese Änderung ausschaltet: `pnpm simlab zurueck-S3-19 --welten 8 --saisons 8`. Mehrere zusammen: `zurueck-S3-19+zurueck-S3-20`.
 

@@ -4,6 +4,12 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.12.2026 **Aufräumen nach T-14 Schicht 6** (Zweig `t14-runde`, noch nicht online; reiner Umbau, Fingerabdruck an allen sieben Stellen gleich):
+  - **Toter Code der Wirtschaft** (A-144): alte Playoff- und Etatplanung, Winter-Aufstockung, alte Marktrunde, monatliche Notbremse (`aiCostCuts`), zweiter Weg beim Hallenbau, Zuschuss des Vorstands; rund 40 Funktionen und alle Stellschrauben ohne Leser
+  - **Schalter abgebaut**: Schicht 3 (A-78), Schicht 4 `LEAGUE_T14` (A-85), K-22 (A-93), Vereinsgelände (A-56), dazu die Laborvarianten `k22-aus`, `ohne-p23` und `zurueck-S3-*` und zwei Diagnoseskripte. `P12.ON` bleibt bis Schicht 11 (A-53)
+  - **Zwischenspeicher der verfügbaren Spieler** kennt feststehende Auf- und Absteiger (`marketSupply`, Rest von A-93)
+  - **Liquiditätsplan des Managers** (B-64, nur Anzeige): zählt im laufenden Monat mit, was noch aussteht; vorher fehlte der Rest des Monats, sobald etwas gebucht war
+  - **Doku**: `docs/wirtschaft.md` auf den Stand nach K-22 gebracht (A-145), `docs/parameter.md` ohne entfernte Stellschrauben
 - 30.12.2026 **Online: T-14 Schicht 6 „Wirtschaft“** (Freigabe und Deploy Matthias 30.12.2026; Rücksprung `release/v1.61` = Stand davor; `SCHEMA_VERSION` 45 unverändert, Spielstände laufen weiter). Freigabe `docs/t14-schicht6-freigabe.md`, Einzelheiten in den drei folgenden Einträgen
 - 30.12.2026 **T-14 Schicht 6, Funde der Gegenprüfung** (A-153; Zweig `t14-runde`, online seit 30.12.2026; Entscheidungen `docs/t14-schicht6-funde.md`):
   - **Vertrauen in der Finanzkrise** (A-152, F6): Bis zum Ende der Krise keine monatlichen Abzüge für Minus und Kreditlinie, auch nicht zurück in Sparstufe 1. Noch nicht simuliert

@@ -1,11 +1,11 @@
 # Wirtschaft: Einnahmen, Etat, Kalkulation, Schulden
 
-Stand: 30.11.2026 · **Deployment 3 von 3 – alle online** (Wirtschafts-Block vor dem Test abgeschlossen) (Arbeitsplan im Claude-Projekt `arbeitsplan-wirtschaft.md`, Konzept `wirtschaft-marktwert.md`) · Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`
+Stand: 30.12.2026 (nach K-22 und T-14 Schicht 6). Entscheidungen zu Budget, Kader und Markt der KI (L1–L84) stehen in `ki-ueberarbeitung-leitfaden.md`, der Preis eines Spielers dort unter Schritt 1. Stadion und Zuschauer: `stadion.md`, Sponsoren: `sponsoring.md`, Messwerte: `t14-schicht6-freigabe.md`.
 
 ## Wirtschaft auf realen Daten (P-06, Matthias 07.12.2026) – gilt vor älteren Abschnitten
 
 - **Grundsatz:** Der Etat ist nur Planungsgrundlage (darf auf 0 geplant werden); Entscheidungen und Schwellen hängen an realen Daten. Maßstab ist der **Umsatz** `revenueOf(club)` – Einnahmen der letzten Abschlussbilanz ohne Zuschüsse, ohne Vorsaison die geplanten Einnahmen. Keine Hilfsgrößen ohne Rücksprache (`docs/entscheidungen.md`).
-- **Kreditlinie** = Umsatz × `DEBT.CREDIT_LINE` (Typ); Etatkürzung höchstens `CARRY_MAX` × Umsatz; Kreditgrenze beim Hallenbau, KI-Hallenbau, Notbremse, Winter-Überschuss und Marktvorsicht ebenfalls am Umsatz.
+- **Kreditlinie** = Umsatz × `DEBT.CREDIT_LINE` (Typ); Etatkürzung höchstens `CARRY_MAX` × Umsatz; Kreditgrenze beim Hallenbau und KI-Hallenbau ebenfalls am Umsatz.
 - **Sanierungsfall:** Kontostand am Saisonende < 0 **und** Aussicht auf die neue Saison mit den bestehenden Verträgen < 0 (`nextSeasonOutlook`: Kontostand + erwartete Einnahmen − Gehälter × (1 + Sozialabgaben) − übrige Kosten). Tiefe = Minus ÷ Umsatz.
 - **Vorstand, Finanznote:** (Ergebnis − Planergebnis) ÷ Einnahmen; Plan eingehalten = gut, übertroffen = sehr gut (`BOARD.FINANCE`).
 - **Mäzen:** Vermögen je Verein fest (Millionär / Multimillionär / Milliardär, `BACKER.WEALTH`), sichtbar unter Geldgeber. Zuschuss = GRANT × Etatfaktor der Liga × (0,75 + Stimmung/200). Bitte mit freiem Betrag, einmal im Monat; Schwelle = CAP × Liga × `PATRON_FREE` × (0,5 + Stimmung/100); darunter Stimmung −(3 + 9 × Anteil an der Schwelle), darüber oder über dem Jahresbudget (CAP × Liga, rollierend 12 Monate) Stimmung −15 und kein Geld.
@@ -24,35 +24,33 @@ Stand: 30.11.2026 · **Deployment 3 von 3 – alle online** (Wirtschafts-Block v
 6. **Marktwert nur qualitativ** anzeigen (sechs Stufen, Faktoren stärkt/neutral/bremst).
 7. **D3:** drei Fansegmente, nicht an Platzbereiche gekoppelt, **Loyalität getrennt von Stimmung**; Sponsoren mit Loyalität; **Sponsorenmanager als eigene Rolle** neben dem Geschäftsführer; **Mäzen „spürbar“** (fester Zuschuss 10–15 %, Bitte einmal je Saison, Ausstieg unter Stimmung 20); Reiter „Standort“ mit Stadtbildern. Später mit Stadionausbau: Faktor „Stadionerlebnis“.
 
-## Geldflüsse (Ledger-Kategorien, `core/economy.ts`)
+## Geldflüsse (Ledger-Kategorien, `base/ledger.ts`; Buchung `flow/economy.ts`)
 
 | Einnahmen | Ausgaben |
 |---|---|
 | Ticketing, Playoff-Ticketing, Catering (brutto), Fanshop, Sponsoring (Grundbeträge monatlich, Boni am Saisonende), Medien, Zuschüsse | Gehälter Spieler, Nebenleistungen, Prämien, Staff, Halle (je Heimspiel), Stadionbetrieb (Catering-/Shopkosten, Aktionen), Reisen, Verwaltung & Betrieb, **Zinsen** |
 
-Typische Verteilung (Startwelt, Ø je Verein, Saison 1): Liga 1 – Einnahmen ≈ 13,8 Mio. € (Sponsoring 49 %, Tickets 28 %), Personal ≈ 60 %, Verwaltung ≈ 24 %. Liga 3 – Einnahmen ≈ 2,4 Mio. € (Tickets 43 %, Sponsoring 20 %).
+Wann gebucht wird: Spieltage sofort, Gehälter und alles Feste mit dem Monatsschluss (`closeMonth`), Erfolgsboni am Saisonende, Dauerkarten beim Verkauf.
 
-## Marktwert (`core/marketValue.ts`, `MARKET_VALUE`)
+## Marktwert (`marketing/marketValue.ts`, `MARKET_VALUE`)
 
 **Marktwert = Ligabasis × Standort × Vereinstyp × Fanbasis × Erfolg × Image** – das Sponsoring-Potenzial pro Saison; Der Wert bleibt **verborgen** (Entscheidung Matthias): Unter Verein › Sponsoren zeigt die Karte „Ansehen bei Sponsoren“ nur eine von sechs Stufen nach Marktwert ÷ Ligabasis (`MARKET_VALUE.RATING`: ab 1,45 Sehr hoch, 1,2 Hoch, 1,0 Gut, 0,85 Mittel, 0,7 Niedrig, darunter Sehr niedrig) und je Faktor ▲/●/▼ mit kurzem Text (neutral, solange der Faktor weniger als 4 % von 1 abweicht – `FACTOR_NEUTRAL`).
 
 | Baustein | Wert |
 |---|---|
-| Ligabasis | Liga 1: 6,0 Mio. € · Liga 2: 1,6 Mio. € · Liga 3: 430 T€ |
-| Standort | Einwohnerklasse A 1,35 · B 1,15 · C 1,0 · D 0,87 · E 0,76; Spreizung `SPREAD` (1 = wie angegeben); fester Wert je Verein im Editor/CSV möglich; alte Spielstände: Klasse aus der Hallengröße |
+| Ligabasis | Liga 1: 4,4 Mio. € · Liga 2: 1,6 Mio. € · Liga 3: 520 T€ (`LEAGUE_BASE`) |
+| Standort | Einwohnerklasse A 1,35 · B 1,15 · C 1,0 · D 0,87 · E 0,76; bei den Sponsoren zählt der Standort nur halb (`SPREAD` 0,5, L20), bei den Zuschauern voll; fester Wert je Verein im Editor/CSV möglich; alte Spielstände: Klasse aus der Hallengröße |
 | Vereinstyp | Tradition 1,12 · Konzern 1,08 · Mäzen 1,0 · Ausbildung 0,92 · Aufsteiger 0,88 |
 | Fanbasis | 1 + (Fanbasis − 50) × 0,005 + (Treue aller Fans − 50) × 0,003 (`FANS_LOYALTY`) |
-| Erfolg | relative Endplatzierung der letzten 3 Saisons (Gewichte 50/30/20 %), ±17,5 % |
+| Erfolg | gemessen am Saisonziel (L22): Ziel erreicht = 1, je Stufe darüber oder darunter ± 4,5 %, höchstens ± 18 %; letzte 3 Saisons mit 50/30/20 % |
 | Image | 1 (Platz für „Stadionerlebnis“ mit Stadionausbau 12b und Vereinsereignisse) |
 | Sponsorenarbeit | ohne Sponsorenmanager 0,93; mit: 1 + (Vermarktung − 10) × 0,012 (Wert 20 ≈ +12 %) – `SPONSOR_WORK` |
-
-Gemessen (Startwelt): großer/kleiner Standort je Liga Faktor 2,3 (Liga 1: Hamburg 11,3 Mio. €, Tübingen 4,9 Mio. €).
 
 ## Sponsorenangebote
 
 Angebot = **Marktwert** × Anteil der Fläche × Stimmung der Partner (Sponsoren- und Fanstimmung, 0,85–1,15) × Ruf (nach Zwangsabstieg/Insolvenz 2 Saisons × 0,7, `STAIN`) × Zahlungsfreude des Typs × Zufall (0,9–1,1); danach Nachverhandlung und Boni wie bisher (`sponsoring.md`). Sponsoren hängen **nicht mehr am Etat** – damit schaukelt sich nichts mehr auf, und Krisenvereine verlieren nicht automatisch ihre Partner.
 
-### Sponsoren-Loyalität (D3, `SPON_LOYALTY`, `sponsors/season.ts`)
+### Sponsoren-Loyalität (D3, `SPON_LOYALTY`, `marketing/sponsors/season.ts`)
 
 - Jeder Vertrag hat **Loyalität** 0–100 und „Partner seit“. Neue Partner starten bei 20; Startwelt 20–65 je nach Jahren.
 - Am Saisonende: Loyalität ± Tempo des Typs × (Zufriedenheit − 45) × 0,35 (höchstens ±15). Tempo: Mittelstand 1,2 · Brauerei 1 · Autohaus 0,9 · Bank 0,7 · Start-up 0,5 · Konzern 0,3.
@@ -65,7 +63,7 @@ Angebot = **Marktwert** × Anteil der Fläche × Stimmung der Partner (Sponsoren
 - Wirkt als Faktor **Sponsorenarbeit** im Marktwert (siehe oben), hebt die Schmerzgrenze der Partner in Verhandlungen (+0,5 % je Wertpunkt, zusätzlich zum Geschäftsführer) und bringt ab Wert 13 im Sommer ein Angebot mehr je Fläche.
 - KI: 70 % der Vereine haben einen (deterministisch je Verein, `ensureStaff`).
 
-## Fans: drei Segmente (D3, `core/fans.ts`, `FANS`)
+## Fans: drei Segmente (D3, `marketing/fans.ts`, `FANS`)
 
 - **Treue Fans**, **Gelegenheit & Familien**, **Business** – je Anteil an der Fanbasis und **Loyalität** 0–100 (50 neutral). Nicht an Platzbereiche gekoppelt.
 - Startwerte nach Vereinstyp (Tradition: viele, sehr treue Kernfans; Konzern: mehr Business, weniger Treue; Aufsteiger: Gelegenheitsfans wenig gebunden). Alte Spielstände: Startwerte, gespeichert ab dem ersten Saisonwechsel.
@@ -73,7 +71,7 @@ Angebot = **Marktwert** × Anteil der Fläche × Stimmung der Partner (Sponsoren
 - **Wirkung:** Nachfrage je Heimspiel ±6 % (Faktor „Treue der Fans“), negative Sportfaktoren (Tabelle, Form) gedämpft um Anteil × Loyalität der treuen Fans × 0,9, Preisempfindlichkeit (Elastizität × 1 ± 30 %), Dauerkarten ±25 % nach Loyalität der treuen Fans, Marktwert (siehe oben).
 - Die kurzfristige **Fanstimmung** (`mood.fans`) bleibt wie bisher.
 
-## Geldgeber je Vereinstyp (D3, `core/backers.ts`, `BACKER`)
+## Geldgeber je Vereinstyp (D3, `lead/backers.ts`, `BACKER`)
 
 | Vereinstyp | Geldgeber | Regel |
 |---|---|---|
@@ -90,23 +88,40 @@ Anzeige und Knöpfe: Karte „Geldgeber“ unter Verein › Finanzen und › Sta
 
 Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mittelstadt|kleinstadt`, sonst Platzhalter; Liste mit Prompts im Projekt `bilder-standort.md`), Einwohnerklasse, Vereinstyp, Liga, Fanbasis; Ansehen bei Sponsoren; Fansegmente mit Treue; Geldgeber.
 
-## Saisonplanung (Saisonbeginn, `beginSeasonFinances`)
+## Finanzplan eines Vereins (K-22)
 
-- **Saisonziel** nach Kaderstärke in der Liga.
-- **Erwartete Einnahmen** (`expectedIncome`): Sponsoren aus laufenden Verträgen + 15 % erwartete Boni/Nachträge (`CALC.SPONSOR_EXTRA`) + die Hälfte des Marktwerts freier Flächen; Medien; Heimspiele (Tickets, Catering netto) und Fanshop; Spiele nach der Hauptrunde nach Chance je Runde und Ligaformat, netto nach allen Kosten (`finance/postseason.ts`, K-22 L65); Mäzen-Zuschuss.
-- **Erwartete übrige Kosten** enthalten Unvorhergesehenes: Strafen, Abfindungen und Ereignisse (`EVT.PLAN_SHARE` 1,0 % des Umsatzes); Ereignisbeträge wachsen mit dem Umsatz (`EVT.MONEY_REF`).
-- **Startwelt:** Der Etat der ersten Saison wird geplant, wenn Staff und Sponsorenverträge stehen (`generateWorld`) – vorher endete die erste Saison deutlich im Plus (Liga 1 +770 T€ → jetzt +460 T€).
-- **Etat = erwartete Einnahmen × (1 − Ziel)** (`BUDGET_PLAN.TARGET` 0, bei dünnem Polster `RESERVE_TARGET`) − Tilgungsrate der Schulden (`DEBT.CARRY_SHARE` 34 % des Minus je Saison, P-08). Überschuss der Vorjahre (`SURPLUS_SHARE`) vorerst aus: Die Regel hat bis P-08 wegen eines Fehlers im Saisonwechsel nie gewirkt; Entscheidung mit dem Thema Einnahmen Liga 1/2.
-- **Gehaltsrahmen** = Etat − Verwaltung (mind. 12 %) − Halle − Reisen, höchstens 72 % des Etats.
-- **Verwaltung & Betrieb** = Etat − Gehälter − Halle − Reisen, mindestens 12 % des Etats (Geschäftsstelle, Nachwuchs, Spielbetrieb, Umfeld). Weil der Etat aus den Einnahmen kommt, gibt ein Verein ungefähr aus, was er einnimmt.
-- Entfallen (Übergangslösungen aus D1): Sponsoren-Mehrertrag je Liga, Reinvestition, Verwaltungs-Toleranz.
+Einen Etat, der im August festgelegt und dann ausgegeben wird, gibt es bei der KI nicht mehr. Sie plant ab Oktober für die nächste Saison und rechnet im Mai, am 1. August, Mitte August und nach dem endgültigen Saisonziel neu.
 
-## Saisonkalkulation (`core/budget.ts`, Reiter Verein › Finanzen)
+| Schritt | Was passiert | Datei |
+|---|---|---|
+| 1 Ziel | Wunschziel aus Anspruch, Geld und Kader, je Teil der Rang in der Liga (L34) | `lead/goalRank.ts` |
+| 2 Geldplan | Einnahmen in drei Klassen, Kosten, eine Reserve; daraus Budgets für Spieler und Staff | `finance/moneyPlan.ts` |
+| 3 Platzplan | nötige Stärke für das Ziel, je Platz eine Gehaltsspanne „von/bis“ | `club/squadPlan.ts`, `lead/slotPlan.ts` |
+| 4 Abgleich | reicht das Geld nicht: Konto über der Untergrenze, dann schwächere offene Plätze, dann Staff, dann niedrigeres Ziel | `club/clubPlan.ts` |
+| 5 Überschuss | nach Lage in feste Anteile für Kader, Halle/Geschäftsstelle, Nachwuchs (`SURPLUS_SHARE`, L44) | `club/surplus.ts` |
+| 6 Markt | der Plan wird am Markt ausgeführt | `club/planMarket.ts`, `club/marketAi.ts` |
 
-- Annahmen (`CALC`): **Zuschauer** (sehr vorsichtig −15 % … sehr optimistisch +12 %), **Playoffs** (keine … Finale; Vorschlag nach Saisonziel), **Prämien** (sehr niedrig … sehr hoch), **Transferreserve** (0 … 15 % des Etats).
-- Plan je Position aus Spielplan, Verträgen, Sponsoren (+12 % erwartete Boni), Stadionpreisen; Monatswerte anteilig.
-- **Festschreiben** speichert die Planwerte (`Club.finances.plan`); danach je Position Plan, Ist und Hochrechnung (Ist + Rest nach denselben Annahmen) mit Ampel.
-- Gemessen: Plan im Mittel ≈ 0 (Liga 1 −19 T€, Liga 2 +16 T€, Liga 3 +147 T€), Ist leicht darüber – bewusst vorsichtig.
+**Einnahmen im Geldplan**
+- **sicher:** Sponsorenverträge, Medien, Mäzen, Vermietung, eigene Medien, Nachwuchsförderung
+- **erwartet:** Hauptrunde, Fanshop, Hälfte des Marktwerts freier Werbeflächen (`BUDGET_PLAN.FREE_SLOT_EXPECT`), ab Saisonziel Viertelfinale eine kurze Playoff-Runde
+- **riskant:** weitere Playoffs und Erfolgsboni der Sponsoren, jeweils mal ihrer Chance beim Saisonziel und abzüglich der Prämien, die im selben Fall fällig werden. Dieses Geld geht nur in Einjahresverträge.
+
+**Zuschauer** lernt der Verein aus der eigenen Vorsaison (`planUplift`, L67, L71, L79), **Sponsorenaktionen** und **Ausgaben während der Saison** aus den letzten drei Jahren (L66, L68).
+
+**Reserve:** ein einziger Puffer, die Untergrenze aus dem Stresstest je Verein (`lead/stress.ts`, L14, L61). Liegt das Konto darunter, baut der Verein jedes Jahr einen Teil der Lücke auf (`LEAD.BUILD_RATE`); über der Obergrenze gibt er den Rest über mehrere Jahre aus (`LEAD.ONE_OFF_YEARS`).
+
+**Tilgung:** Bei einem Minus zum Saisonende sinkt das Budget um 34 % der Schulden (`DEBT.CARRY_SHARE`), höchstens um 25 % des Umsatzes.
+
+## Playoff-Einnahmen (L65, `finance/postseason.ts`)
+
+- Heimspiel: Nachfrage + `DEMAND.PLAYOFF_STAGE` je Runde, Preis mit Playoff-Zuschlag. Dauerkarten gelten weiter und bringen nichts zusätzlich.
+- Planung: Chance je Runde beim Saisonziel × Heimspiele einer Serie nach dem Format der Liga × Ertrag je Spiel (Tageskarten und Catering abzüglich aller Spielkosten und der eigenen Auswärtsfahrten).
+
+## Saisonkalkulation und Liquiditätsplan des Managers (Verein › Finanzen)
+
+- **Annahmen** (`finance/budget.ts`, `CALC`): Zuschauer (−15 % … +12 %), Playoffs (keine … Finale; Vorschlag nach Saisonziel), Prämien (sehr niedrig … sehr hoch), Transferreserve (0 … 15 % des Etats). Die gewählte Playoff-Runde zählt voll, nicht mit ihrer Chance.
+- **Festschreiben** speichert die Planwerte (`Club.finances.plan`); danach je Position Plan, Ist und Hochrechnung mit Ampel.
+- **Liquiditätsplan** (`liquidityForecast`): gebuchte Monate, danach der Plan bis Juli. Im laufenden Monat kommt zu den Buchungen dazu, was noch aussteht: offene Heimspiele und der Monatsschluss (B-64).
 
 ## Schulden – vier Stufen (`DEBT`)
 
@@ -117,39 +132,23 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 | 3 | Saisonende im Minus | Ausgaben der neuen Saison um den Fehlbetrag gekürzt (höchstens 25 % des Etats); Finanznote der Saisonbilanz höchstens „schwach“ |
 | 4 | Saisonende im Minus und Aussicht auf die neue Saison mit bestehenden Verträgen ebenfalls im Minus (P-06) | **Sanierungsfall** (siehe unten); Finanznote „mangelhaft“ |
 
-### Sanierungsfall (`core/restructuring.ts`)
+### Sanierungsfall (`club/restructuring.ts`)
 
-- **Ziel:** Gehälter der neuen Saison (laufende Verträge, Vorverträge, Staff) unter Gehaltsrahmen × (1 − Kürzung); Kürzung = Tiefe des Minus, 10–35 % (`CUT_*`).
+- **Ziel:** Gehälter der neuen Saison (laufende Verträge, Vorverträge, Staff) unter dem, was der Verein laut Planung zahlen kann (`restructureTargetPlanned`: erwartete Einnahmen − übrige Kosten − Tilgungsrate, mit den Startpreisen der neuen Saison).
 - **Kostenlose Vertragsauflösung** wegen drohender Insolvenz: keine Abfindung. Zusage-Chance = 45 % + 80 % × (Marktgehalt / aktuelles Gehalt − 1) − 8 % je Jahr über 30, begrenzt 5–95 % (`ACCEPT_*`); jeder Spieler wird einmal gefragt; Zusage → sofort vereinslos.
 - Ersatz: Talente (Talenteabend) und günstige Vereinslose. Die KI fragt in Kaderplanung und Sommertraining die im Verhältnis zum Marktwert teuersten Spieler und verpflichtet für die neue Saison nur bis zum Ziel.
 - **Prüfung beim Saisonwechsel** (`data/transition.ts`): Ziel verfehlt → **Zwangsabstieg** eine Liga tiefer (ein sportlicher Aufstieg verfällt); in der untersten Profiliga → **Insolvenz** (Regionalliga, Spielbetrieb abgemeldet). Frei gewordene Plätze: bestplatzierte Vereine der Liga darunter rücken nach, ganz unten neue Vereine aus der Regionalliga.
 - Manager: Zwangsabstieg → bleibt im Amt, Vertrauen höchstens 25 %; Insolvenz → Game Over.
 - Oberfläche: Karte „Sanierungsfall“ in der Sommerpause (Saisonbilanz, Kaderplanung, Sommertraining) mit Fortschritt, Kandidaten, Zusage-Einschätzung; Aufgabe in der Phasen-Checkliste.
 
-## Reserve und Sanierungshebel (P-08, `core/rescue.ts`)
+## Sparen während der Saison
 
-- **Reserve:** 10 % des Umsatzes je Vereinstyp (`AI_MONEY.RESERVE`). Darunter bietet die KI ohne Aufschlag, nur Einjahresverträge, kein Nachwuchs-Mindestbetrag.
-- **Hebel bei drohendem Minus** (Hochrechnung unter −2 % des Umsatzes, `RESCUE_FROM`): Notprogramm der Geschäftsstelle und **Gehaltsverzicht** – einmal je Saison bittet der Verein die Spieler um 15 % bis Saisonende (`WAIVER_SHARE`); Zusage nach Moral, Eigengewächs, Alter (`WAIVER_BASE`), Zusage kostet 4 Moral; zum Saisonwechsel volles Gehalt (`Contract.waiver`). Vorerst nur KI; die Eingabe für den Manager kommt mit der Oberfläche des Gehaltsmarkts.
-- **Sanierungsziel** aus der Planung der neuen Saison (`restructureTargetPlanned`: erwartete Einnahmen − übrige Kosten − Tilgungsrate). Sanierungsfall und -ziel rechnen mit den Startpreisen der neuen Saison (K-13 1f, `withStartPrices`).
-
-## Ausgabenmanagement der KI (P-08, Grundsatz Matthias 07.12.2026)
-
-Probleme einer Liga werden über das Ausgabenverhalten der betroffenen Vereine gelöst, nicht über Planungsregeln für alle Ligen.
-- **Kader in zwei Schritten** (`data/transition.ts fillRosters`): vor dem Saisonstart bis zur Mindestbesetzung (`AI_MONEY.CUT_KEEP` 13/8/2), nach dem Saisonstart mit dem Gehaltsrahmen der **neuen** Saison bis zum Ziel (25) und Restgeld für Verbesserungen. Genau im Rahmen, Nebenleistungen (Wohnung, Auto, Flüge) zählen mit. Ohne Bezahlbares: Nachwuchs zum Fördervertrag (`YOUTH.SALARY`). **In der Saison** (P-27 V1, O-57, `club/squadMinimum.ts`): Abgaben ohne Entscheidung des Managers (KI, Co-Trainer – Freigabe, Unruhestifter, Sanierung, Notausgang) nie unter `CUT_KEEP` (verliehene zählen nicht); fällt ein KI-Verein trotzdem darunter, zieht er Akademiespieler per `tempUp` hoch. **Neulinge aus der Regionalliga** (B-25): Kader bis `CUT_KEEP`, Nebenleistungen nach Marktstandard, Sponsoren-Startverträge und Basis-Teams wie ein Startverein; die Anpassung ans Geld (`fitClubsToMoney`) senkt die Stärke nur, solange es Gehalt spart.
-- **Ohne freien Rahmen** nur bis zur Mindestbesetzung, auch während der Saison.
-- **Abgeben:** Personal über dem Rahmen → Auflösung mit Abfindung (`RELEASE_FEE`), wenn es Geld spart – zu Saisonbeginn (`shedToFrame`, höchstens `SHED_MAX`, Neuzugänge ausgenommen; auf der Mindestbesetzung rückt Nachwuchs nach) und monatlich (`aiCostCuts`).
-- **Staff bei knapper Kasse** (`aiMoneyTight`: Personal über Rahmen oder Konto im Minus): nur Kernrollen (Cheftrainer, Torwarttrainer, Arzt, Physio, Athletik) und je weiterer Rolle die günstigste Person; Sportdirektor, Geschäftsführer, Sponsorenmanager, Zeugwart werden nicht verlängert und nicht neu besetzt.
-
-**Stand P-08 (08.12.2026)**, Finanz-Diagnose 4 Welten × 12 Saisons, Saisons 9–12: Ergebnis Liga 1 / 2 / 3 7,5 / 4,4 / 3,8 %; schwächstes Drittel Liga 3 −2,7 % (Personal 110 % des Rahmens, 22 % starten mit Minus); 5 Insolvenzen in 4 Welten (vorher 14). Polster Liga 1/2 wächst (Median zu Saisonbeginn ~45–55 % des Umsatzes) – nächstes Thema. Messen: `scripts/finanz-diagnose.ts`, `scripts/finanz-vergleich.py`; Maßstab für Minus ist der Saisonbeginn (am Saisonende sind viele Vereine saisonal im Minus).
-
-## KI-Vorsicht am Markt (`AI_MONEY`, `market/ai.ts`)
-
-- Hochgerechnetes Saisonende unter 0 → Gehaltsspielraum um den Fehlbetrag × 1,5 gekürzt (Lücken weiter mit günstigen Spielern füllbar).
-- Kein Aufrüsten bei schlechter Hochrechnung oder Transfersperre; kein Einzelvertrag über 12 % des Gehaltsrahmens.
-- **Rahmen ausgeben** (30.11.2026): Sollkader 25 (14/9/2). Ab 4 % freiem Rahmen rüstet die KI auf (je 5 % mehr ein Spieler, höchstens 5, Kader höchstens 27): in der Kaderplanung für die nächste Saison, während der Saison mit Vereinslosen und beim Saisonwechsel nach dem Auffüllen (`summerUpgrades`). Neuer Spieler mindestens 1,0 besser als der Schwächste seiner Position. Ziel ≈ 95 % Nutzung (`MARKET_PRICE.TARGET` 0,95).
-- Im Sanierungsfall Verpflichtungen für die neue Saison nur bis zum Sanierungsziel.
-- **Vorverträge im erwarteten Rahmen** (K-13 1f, O-26): Wer laut Hochrechnung unter seiner Reserve ins Saisonende geht, bindet ab November für die nächste Saison höchstens den erwarteten Rahmen der nächsten Saison (`expectedFrameNext`: erwartete Einnahmen, Zielergebnis nach Polster, übrige Kosten, Tilgungsrate aus dem hochgerechneten Minus). Gesunde Vereine planen wie bisher mit dem laufenden Rahmen.
-- **Aufsteiger aus der Regionalliga** bekommen dieselbe Akademie-Grundausstattung wie die Vereine der Startwelt (`newcomerAcademy`; vorher Standardwerte mit 178 T€ je Saison, rund ein Viertel ihres Umsatzes).
+- **Sparstufen** der Vereinsführung (0–3) richten sich nach der Hochrechnung des Kontos (`club/leadEscalation.ts`, Doku `ki-vereinsfuehrung.md`).
+- **Ab Stufe 2** (`club/rescue.ts`): Notprogramm der Geschäftsstelle und einmal je Saison die Bitte um **Gehaltsverzicht** – 15 % bis Saisonende (`WAIVER_SHARE`). Jeder Spieler entscheidet nach Moral, Eigengewächs und Alter; Zusage kostet 4 Moral. Der Manager kann beides auch selbst auslösen, ebenfalls erst in der Krise.
+- **Saisonwechsel** (`shedToFrame` in `data/transition.ts`): Passen die Gehälter nicht in den neuen Rahmen, löst die KI bis zu 6 Verträge gegen Abfindung auf, wenn es Geld spart (`SHED_MAX`, `RELEASE_FEE`).
+- **Mindestbesetzung** 13/8/2 (`AI_MONEY.CUT_KEEP`, `club/squadMinimum.ts`): Darunter gibt niemand ohne Entscheidung des Managers Spieler ab. Fehlen am 1. August Spieler, bekommen Jugendspieler einen Vertrag (L72); in der Saison zieht die KI Akademiespieler hoch. Obergrenze je Gruppe 18/10/4 (`GROUP_MAX`).
+- **Staff bei knapper Kasse** (`aiMoneyTight`): nur Kernrollen und je weiterer Rolle die günstigste Person; Sportdirektor, Geschäftsführer, Sponsorenmanager und Zeugwart werden nicht verlängert und nicht neu besetzt.
+- **Neulinge aus der Regionalliga** starten mit Kader, Akademie und Sponsoren wie ein Verein der Startwelt (`newcomerAcademy`, `fitClubsToMoney`).
 
 ## Behobene Altfehler (30.11.2026)
 
@@ -158,65 +157,10 @@ Probleme einer Liga werden über das Ausgabenverhalten der betroffenen Vereine g
 
 ## Gehälter und Kosten (Lieferung 2, 30.11.2026)
 
-Ersetzt die Pauschale „Verwaltung“ und die Gehälter nach Liga (Abschnitt Saisonplanung oben gilt für Etat und Einnahmen weiter).
+Kosten und Startgehälter; wie Preise danach entstehen, steht im Leitfaden zu K-22 (Schritt 1).
 - **Gehaltsrahmen** = (Etat − erwartete übrige Kosten) / (1 + Sozialabgaben); umfasst Spieler und Staff.
-- **Kostenposten** (`core/costs.ts`, `COSTS`): Sozialabgaben/Versicherungen (Anteil der Gehälter – skaliert Liga 1 von selbst), Nachwuchs (je Fan + Profil, × Investition), Spieltag (Grundbetrag + je Zuschauer, Hochrisikospiele teurer), Ticketgebühren, Reisen × Ligadistanz, Ausrüstung (je Spieler + Anteil Gehälter, Ausrüster deckt Teil), Medizin je Verletztem (Physio spart), Lizenz und Schiedsrichter je Liga (einzige Posten fest nach Liga), Geschäftsstelle (Grundbetrag + Anteil), Marketing (Anteil, × Investition). Ereigniskosten unter „Sonstiges“.
-- **Gehalt nach Stärke** (`strengthPayFactor`): unter Anker 1 Oberliga-Niveau × `LO_FACTOR`, bis Anker 2 linear zu Liga-2-Niveau, bis Anker 3 gewölbt zu Liga-1-Niveau, darüber steil weiter bis `TOP_MAX`. Je Niveau ein **Marktpreis-Index** (`world.market.priceIndex`), jeden Sommer aus der Ausnutzung der Gehaltsrahmen der KI-Vereine (freies Geld treibt die Preise).
+- **Kostenposten** (`finance/costs.ts`, `COSTS`): Sozialabgaben/Versicherungen (Anteil der Gehälter – skaliert Liga 1 von selbst), Nachwuchs (je Fan + Profil, × Investition), Spieltag (Grundbetrag + je Zuschauer, Hochrisikospiele teurer), Ticketgebühren, Reisen × Ligadistanz, Ausrüstung (je Spieler + Anteil Gehälter, Ausrüster deckt Teil), Medizin je Verletztem (Physio spart), Lizenz und Schiedsrichter je Liga (einzige Posten fest nach Liga), Geschäftsstelle (Grundbetrag + Anteil), Marketing (Anteil, × Investition). Ereigniskosten unter „Sonstiges“.
+- **Gehalt nach Stärke** (`strengthPayFactor`): unter Anker 1 Oberliga-Niveau × `LO_FACTOR`, bis Anker 2 linear zu Liga-2-Niveau, bis Anker 3 gewölbt zu Liga-1-Niveau, darüber steil weiter bis `TOP_MAX`. Gilt nur als Startpreis; danach folgt der Basispreis den Abschlüssen (`market/basePrice.ts`).
 - **Startwelt** (`fitClubsToMoney`): Staff-Qualität nach Etat, dann Kaderstärke so verschoben, dass der Kader ≈ 95 % des Rahmens kostet; gilt auch für Aufsteiger aus der Regionalliga.
 - **Ligavertrag**: Verträge gelten nur für die Liga (bei Abstieg frei), wenn Liga 1 und Grundfaktor ≥ 1,3 oder Abstiegsgefahr (ab November bis zur Entscheidung, letzte 3; L29). Der Manager sieht in Abstiegsgefahr im Verhandlungsfenster den Hinweis „Ligavertrag empfohlen“.
-- **Investitionen** (`INVEST`): Nachwuchs/Marketing niedrig (×0,65), normal, hoch (×2); KI „hoch“, wenn Rahmen < 95 % genutzt, „niedrig“ bei Minus.
 - **Frust**: Eiszeit unter Erwartung → Moral sinkt; Moral < 35 → Attribute bauen ab.
-
-## Knappheitsmarkt (`market/scarcity.ts`, `SCARCITY`, 30.11.2026)
-
-Konzept Matthias: In der Spitze bestimmen Angebot und Nachfrage den Preis.
-- **Zellen:** Stärkeband (12,5–14 „Spitzen“, ab 14 „Top“) × Positionsgruppe × Deutsch/Import = 12 Zellen.
-- **Angebot:** Spieler der Zelle, die vereinslos sind oder deren Vertrag vor der Saison des Fensters endet (ohne Anschlussvertrag).
-- **Nachfrage:** Vereine mit Spielbetrieb, die weniger als `WANT` Spieler ab dem Band in der Gruppe haben und deren freier Rahmen für die Saison mindestens das übliche Gehalt der Zelle (Median) deckt; Import-Zellen nur mit freier Ausländerlizenz.
-- **Faktor** = 0,25 × ((Nachfrage + 1) / (Angebot + 1) − 1), begrenzt −15 % bis +60 %; wirkt auf `marketSalary` (Forderung, KI-Angebote, Nutzen eines Angebots).
-- **Fenster:** 1. November (Kaderplanung für die nächste Saison) und Saisonwechsel (laufende Saison); dazwischen fest.
-- **Sichtbar** nur über Nachrichten bei Ausschlägen ab +20 % bzw. ab −10 %, höchstens 3 je Fenster.
-
-## Playoff-Einnahmen und Überschuss (W-07, 30.11.2026)
-
-- **Playoff-Heimspiel:** Nachfrage + `DEMAND.PLAYOFF_STAGE` je Runde (W-14; Dauerkarteninhaber kommen ohne Zusatzkarte), Gästefans × `ST.AWAY_PLAYOFF`, Preis nur mit Playoff-Zuschlag (nicht zusätzlich Topspiel), akzeptiert bis `ST.ACCEPT_PLAYOFF`. Ergebnis: Umsatz 1,6–1,9× ein Hauptrundenspiel.
-- **Planung (K-22 L65):** Chance je Runde beim Saisonziel × Heimspiele einer Serie × netto je Spiel. Netto = Tageskarten und Catering, abzüglich Halle, Spieltag, Ordner, Gebühren, Schiedsrichter, Vertrieb und Auswärtsfahrten. Dauerkarten gelten in den Playoffs weiter und bringen nichts zusätzlich.
-- **Überschuss:** Beim Saisonstart fließt `SURPLUS_SHARE` (50 %) des Kontostands über `SURPLUS_RESERVE` (5 % der erwarteten Einnahmen) in den Etat – Gegenstück zur Etatkürzung nach einem Minus. Nicht beim Weltaufbau.
-- Prüfen: früheres Skript `playoff-check` (heute `pnpm simlab`) (geplant gegenüber tatsächlich je Liga, Ergebnis nach Playoff-Heimspielen) und früheres Skript `wirtschaft-check` (heute `pnpm simlab`).
-
-## Messung (früheres Skript `wirtschaft-check` (heute `pnpm simlab`))
-
-**Stand W-07 (30.11.2026)**, 6 Saisons: Ergebnis Liga 1 meist +1 bis +2 % (−1,4 bis +4,3), Liga 2 +0,4 bis +4,3 %, Oberliga +3,5 bis +5,3 % (fließt zur Hälfte zurück in den Etat), Sanierungsfälle 0–2 je Sommer, keine Insolvenz.
-
-**Stand KI-Ausgaben + Knappheitsmarkt (30.11.2026, Zweig `gehaelter`)**, 6 Saisons: Rahmen genutzt 90–100 %; Ergebnis Liga 1 +1,1 bis +3,5 % (ein Ausreißer +6,1 %), Liga 2 −0,8 bis +3,1 % (ein Ausreißer +6,2 %), Liga 3 +2,4 bis +5,0 % (Playoff-Einnahmen weniger Vereine), Sanierungsfälle 0–6 je Sommer.
-
-**Stand Deployment 3**, 6 Saisons:
-
-| | Ergebnis Ø (% der Einnahmen), Saison 1 | Saison 2–6 | Personal | Verwaltung | Vereine im Minus |
-|---|---|---|---|---|---|
-| Liga 1 | +2,9 % | +0,6 bis +3,7 % | 51–54 % | 35–38 % | 1–2 von 14 |
-| Liga 2 | +8,1 % | −0,4 bis +5,7 % | 52–58 % | 23–26 % | 0–3 von 14 |
-| Liga 3 | +9,0 % | +1,7 bis +3,6 % | 40–46 % | 25–29 % | 1–4 von 26 |
-
-Sanierungsfälle 0–8 je Sommer, 1 Insolvenz eines Regionalliga-Aufsteigers in 6 Saisons. Liga 3 stabiler als in D2 (dort −0,1 bis +1,5 %, bis 9 Vereine im Minus). Saison 1 in Liga 2/3 bleibt höher (Startwelt ohne Erfolgshistorie, Zuschauer über Erwartung) – beobachten.
-
-
-**Stand Deployment 2**, 6 Saisons (Saison 1 ohne Erfolgshistorie höher):
-
-| | Ergebnis Ø (% der Einnahmen), Saison 2–6 | Personal | Verwaltung |
-|---|---|---|---|
-| Liga 1 | +0,5 bis +3 % | 54–56 % | 32–34 % |
-| Liga 2 | −1,4 bis +5 % | 54–58 % | 23–25 % |
-| Liga 3 | −0,1 bis +1,5 % | 44–48 % | 23–26 % |
-
-Sanierungsfälle 2–12 je Sommer (meist erfolgreich), 1 Insolvenz eines Regionalliga-Aufsteigers in 6 Saisons. Personal liegt noch unter dem Ziel 55–65 %, weil die Gehälter vom Markt kommen (Kader voll, Spieler verlangen ihren Marktwert) – Verwaltung & Betrieb nimmt den Rest. Mehr Personalanteil hieße höhere Gehälter im Markt (eigenes Thema).
-
-Stand Deployment 1 (zum Vergleich):
-
-| | Ergebnis Ø (% der Einnahmen) | Personal | Verwaltung |
-|---|---|---|---|
-| Liga 1 | −1 bis +3 % | 57–61 % | 24–30 % |
-| Liga 2 | ≈ 5–6 % (Saison 1: 10 %) | 54–60 % | 18–25 % |
-| Liga 3 | ≈ 5–9 % (Saison 1: 15 %) | 44–54 % | 15–23 % |
-
-Sanierungsfälle 0–8 je Sommer, 1 Zwangsabstieg in 6 Saisons, keine Insolvenz. Liga 3 zerfällt in reiche und arme Vereine (bis 11 von 26 im Minus bei Ø +5 %) – wird mit Marktwert und Etat aus Einnahmen (Deployment 2) angegangen.
