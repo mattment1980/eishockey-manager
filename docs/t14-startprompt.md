@@ -14,7 +14,7 @@ Du führst mit mir die Test- und Kalibrierrunde T-14 im Projekt Pro Hockey Manag
 
 ## Arbeitsweise (verbindlich)
 
-- **Schicht für Schicht** in der Reihenfolge des Laufplans: 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 10 → 11; Schicht 9 läuft daneben.
+- **Schicht für Schicht** in der Reihenfolge des Laufplans: 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 11 → 10; Schicht 9 läuft daneben (11 vor 10: Spielgefühl mit der fertigen Fassung testen, Matthias 30.12.2026).
 - **Richtwerte statt fester Kriterien.** Du zeigst mir die Werte je Schicht, kurz und einfach, mit Beispiel. Ich gebe frei, wenn ich zufrieden bin.
 - **Nach jeder Freigabe der Wechselwirkungs-Check Q** (8 × 6, Ampel aller Kennzahlen gegen den Stand vor der Schicht). Bericht: was hat sich wo verschoben. Erst danach die nächste Schicht.
 - **Jeder Lauf höchstens 2 Stunden.** Vor jedem Lauf kurz fragen. Erst prüfen, ob sich etwas aus dem Code oder vorhandenen Läufen ableiten lässt.
