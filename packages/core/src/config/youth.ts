@@ -105,7 +105,7 @@ export const ACADEMY = {
   /** Nachwuchstrainer je Verein (U20, U17, Basis) */
   COACHES: 3,
   /** KI: Jugendkosten-Ziel = Anteil am Etat × Vereinstyp (wie bisher COSTS.YOUTH_*); Ausbau bei Kosten unter UP, Abbau über DOWN */
-  AI_UP: 0.85, AI_DOWN: 1.3,
+  AI_UP: 0.85,
   /** Lücke im Plan (€ je Saison), ab der die KI im Nachwuchs spart (K-22 L54). Spanne 0–20.000 */
   AI_CUT_FROM: 5_000,
   /**

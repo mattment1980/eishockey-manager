@@ -40,7 +40,7 @@ const flows = new Map<string, Record<Src, number>>(); // Schlüssel Verein|Saiso
 const flowLv = new Map<string, number>();
 const snapOf = (c: Club, w: World): Snap => ({ date: w.date, season: w.season, board: c.boardConfidence, coach: c.events.coaching.changes.length, stage: c.lead?.stage ?? 0, corp: c.backer.corp ?? null, done: c.events.done.length, low: c.lead?.lowMonths ?? 0 });
 // Fans und Kabine nach Quelle (T-14 S3 Punkt 5 Schritt 2). Zwischen zwei Spielen eines Vereins: das Spiel dazwischen ist bekannt.
-// Fans (Formel E3.42, nur mit FANS_T14.ON nachgerechnet): Ergebnis gegen Erwartung, Rückpendeln zu 50, Verschiebung der Mitte (Fanbetreuung,
+// Fans (Formel E3.42, nachgerechnet): Ergebnis gegen Erwartung, Rückpendeln zu 50, Verschiebung der Mitte (Fanbetreuung,
 // Lieblinge); Rest nach Anlass: Trainerwechsel, Ereignisse, Heimspiel (volle Halle, Preise), sonst Rest.
 // Kabine: Änderung nach Ausgang des Spiels dazwischen (Sieg, Niederlage regulär, Niederlage n. V./P.); Kaderwechsel und Ereignisse getrennt.
 const FSRC = ['ergebnis', 'daempfer', 'zu50', 'mitte', 'trainer', 'schwer', 'ereignis', 'heimspiel', 'rest'] as const;

@@ -13,7 +13,6 @@
 import { marketAge } from '../base/index.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { planningStart } from '../market/index.ts';
-import { SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, playerIndex, updateClub } from '../base/index.ts';
 import { LOYAL } from '../config/k22.ts';
@@ -64,7 +63,7 @@ export function deriveGuide(club: Club, x: { free: number; sportTask: boolean; s
   let horizon = st.patience <= 3 ? 0 : st.patience <= 6 ? 1 : 2;
   if (useTrust && (trust < LEAD.TASK_BELOW || x.sportTask)) horizon = Math.max(0, horizon - 1);
   else if (useTrust && trust >= 70) horizon = Math.min(2, horizon + 1);
-  // Bietertyp (L41); ohne K-22 die alte Zahlungsbereitschaft: Rahmen knapp oder Eskalation = Marktpreis, freier Rahmen oder Einmalgeld = höher
+  // Bietertyp (L41)
   let pay = L.stage >= 1 || x.free < 0.05 ? 0 : x.free >= 0.1 || L.oneOff > 0 ? 1 : 0;
   if (pay >= 1 && useTrust && (x.sportTask || trust < LEAD.TASK_BELOW)) pay = 2;
   // Absicherung: Grundstufe aus der Risikofreude (vorsichtig = flexibel); Klassenerhalt oder Konto nahe der Untergrenze → flexibler
@@ -87,9 +86,6 @@ export function bidderOf(club: Club): number {
   const risk = stance(club).risk;
   return Math.min(2, (risk === 'bold' ? 2 : risk === 'mid' ? 1 : 0) + (club.boardConfidence < LEAD.TASK_BELOW ? 1 : 0));
 }
-
-/** Bietfaktor auf den Marktpreis nach Zahlungsbereitschaft (E12); Verlängerung eigener Leistungsträger eine Stufe höher (E40f) */
-export const payFactor = (g: Guide, ownKey = false) => 1 + SALARY_MARKET.BID_MAX * SQUAD.PAY_FACTOR[Math.min(2, g.pay + (ownKey ? 1 : 0))];
 
 /** B-12: Wie viele Spieler einer Positionsgruppe die KI noch aufnehmen darf (Obergrenze GROUP_MAX; `have` = Bestand der Gruppe) */
 export const groupRoom = (g: 'F' | 'D' | 'G', have: number) => Math.max(0, AI_MONEY.GROUP_MAX[g] - have);

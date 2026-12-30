@@ -140,8 +140,7 @@ export const EVENT_TRAITS = {
 
 /**
  * T-14 E3.42 Fanstimmung gegen die Erwartung (Matthias 21.12.2026).
- * ON: aus = Fanstimmung wie bisher (feste Beträge je Ergebnis × Erwartungsfaktor, Lieblinge als Plus je Spiel).
- * An: Änderung je Spiel = K × 2 × (Ergebnis − erwartete Siegchance); Ergebnis Sieg 1, Sieg n. V. OT_WIN, Niederlage n. V. OT_LOSS, Niederlage 0;
+ * Änderung je Spiel = K × 2 × (Ergebnis − erwartete Siegchance); Ergebnis Sieg 1, Sieg n. V. OT_WIN, Niederlage n. V. OT_LOSS, Niederlage 0;
  * ab 3 Toren Abstand × BIG. Erwartung aus der Mannschaftsstärke, Heimteam + HOME_EDGE Stärkepunkte (≈ 55 % Heimsiege bei gleich starken Teams).
  * Ein ausgeglichenes Spiel bringt ±K, der Favorit gewinnt wenig und verliert viel – im Mittel gleicht es sich aus.
  * Lieblinge verschieben die Mitte, zu der die Stimmung zurückpendelt: je aufgestelltem Fanliebling FAV_MID, je Medienliebling im Kader MEDIA_MID,
@@ -150,10 +149,9 @@ export const EVENT_TRAITS = {
  * GOAL (E3.54): auch der Tabellenplatz verschiebt die Mitte – PER Punkte je Platz über (+) oder hinter (−) dem Zielplatz des Saisonziels
  * (`PLAN.GOAL_PLACE`), höchstens ± MAX, ab FROM_GAME eigenen Spielen der Hauptrunde. Klassenerhalt ab `COACH_FIRE.GOAL.SURVIVAL_PLACE` zählt mindestens
  * wie `COACH_FIRE.PLACE_BEHIND` Plätze dahinter. PER 0 = aus. Spannen PER 2–5, MAX 10–20, FROM_GAME 5–15.
- * Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8. Im Code nur über `fansT14On()` lesen.
+ * Spannen: K 1–2, HOME_EDGE 0–5, FAV_MID 1–3, MEDIA_MID 1–2, MID_MAX 4–8.
  */
 export const FANS_T14 = {
-  ON: true,
   // Ergebnis gegen die Erwartung
   K: 1.5, OT_WIN: 0.75, OT_LOSS: 0.25, BIG: 1.4, HOME_EDGE: 3,
   // Mitte: Lieblinge
@@ -165,9 +163,9 @@ export const FANS_T14 = {
 };
 
 /**
- * Zufallsereignisse mit Schweregrad (T-14 E3.49, Matthias 21.12.2026). ON aus = Ereignisse wie bisher, keine schweren.
- * An: Einträge mit `grade` wirken mit SCALE[Grad] statt mit `LAGE.STRENGTH`; klein ± 2–3, mittel ± 5–7, schwer ± 15–20 auf einen Wert.
+ * Zufallsereignisse mit Schweregrad (T-14 E3.49, Matthias 21.12.2026).
+ * Einträge mit `grade` wirken mit SCALE[Grad] statt mit `LAGE.STRENGTH`; klein ± 2–3, mittel ± 5–7, schwer ± 15–20 auf einen Wert.
  * SEVERE_PER_MONTH: schwere Ereignisse je Verein und Monat, je zur Hälfte gut und schlecht (0,037 ≈ eines in drei Saisons).
- * In jedem Grad wiegen gute und schlechte gleich viel (Test `events`). Spannen: SCALE 0,5–1,5 · SEVERE_PER_MONTH 0–0,1. Nur über `gradesOn()` lesen.
+ * In jedem Grad wiegen gute und schlechte gleich viel (Test `events`). Spannen: SCALE 0,5–1,5 · SEVERE_PER_MONTH 0–0,1.
  */
-export const GRADES_T14 = { ON: true, SCALE: { small: 0.8, medium: 1, severe: 1 }, SEVERE_PER_MONTH: 0.037 };
+export const GRADES_T14 = { SCALE: { small: 0.8, medium: 1, severe: 1 }, SEVERE_PER_MONTH: 0.037 };

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  squadTarget, groupRoom, AI_MONEY, checkLimits, longInjured, availability, submitOffer, updatePlayer, contractSquadOf, rulesOf, compOf, SQUAD,
+  groupRoom, AI_MONEY, checkLimits, longInjured, availability, submitOffer, updatePlayer, contractSquadOf, rulesOf, compOf, SQUAD,
   addDays, posGroup,
 } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
@@ -31,14 +31,7 @@ function fillTo(w: World, clubId: string, n: number): World {
 }
 
 describe('B-12 Obergrenze je Positionsgruppe (KI)', () => {
-  it('Soll liegt in jeder Lage zwischen Mindestbesetzung und Obergrenze', () => {
-    for (const lead of [{ stage: 1, oneOff: 0 }, { stage: 0, oneOff: 0 }, { stage: 0, oneOff: 1 }]) {
-      const t = squadTarget(lead);
-      for (const g of ['F', 'D', 'G'] as const) {
-        expect(t[g]).toBeGreaterThanOrEqual(AI_MONEY.CUT_KEEP[g]);
-        expect(t[g]).toBeLessThanOrEqual(AI_MONEY.GROUP_MAX[g]);
-      }
-    }
+  it('Mindestbesetzung und Obergrenze je Gruppe', () => {
     expect(AI_MONEY.CUT_KEEP).toEqual({ F: 13, D: 8, G: 2 });
     expect(AI_MONEY.GROUP_MAX).toEqual({ F: 18, D: 10, G: 4 });
     expect(groupRoom('G', 4)).toBe(0);

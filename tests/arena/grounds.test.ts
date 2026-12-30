@@ -1,5 +1,5 @@
 /** P-23 Vereinsgelände: Katalog, Preise, Bauzeit, Schalter (Konzept docs/p23-vereinsprestige.md, Bau docs/p23-bauanleitung.md) */
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   CONFIG, GROUNDS_PLOTS, conditionLabel, decayStage, finishGroundsBuilds, fixedMonth, groundsMonth, groundsOptions, groundsPrestige,
   groundsUpkeep, plotValue, renovateCost, runCommand, statuePrice, stepMonths, stepPrice, basePrestige, clubPrestige, prestigeReview,
@@ -11,7 +11,6 @@ import { aiSeason, humanSeason, startWorld } from '../fixtures.ts';
 
 const G = CONFIG.GROUNDS;
 /** Stellung des Schalters im Code; Tests setzen ihn selbst und stellen ihn danach zurück */
-const P23_DEFAULT = CONFIG.P23.ON;
 const statues = Array.from({ length: G.STATUE_SOCKETS }, (_, n) => statuePrice(n));
 
 describe('P-23 Katalog', () => {
@@ -43,15 +42,12 @@ describe('P-23 Katalog', () => {
     expect(G[art.needs!.level]).toBe(1);
   });
 
-  it('Schalter aus, Schema 43', () => {
-    expect(typeof CONFIG.P23.ON).toBe('boolean');
+  it('Schema 45', () => {
     expect(SCHEMA_VERSION).toBe(45);
   });
 });
 
 describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
-  const on = () => { CONFIG.P23.ON = true; };
-  afterEach(() => { CONFIG.P23.ON = P23_DEFAULT; });
   const club0 = (w: World) => w.clubs.find((c) => c.matchplan)!;
   const rich = (): World => {
     const w: World = JSON.parse(JSON.stringify(base));
@@ -67,13 +63,7 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
     return finishGroundsBuilds(r.world, due);
   };
 
-  it('mit Schalter aus nicht bestellbar', () => {
-    CONFIG.P23.ON = false;
-    expect(cmd(rich(), 'orderGroundsBuild', 'office').error).toBe('Das Vereinsgelände ist noch nicht verfügbar');
-  });
-
   it('Bauschritt: sofort bezahlt (Buchung „Vereinsgelände“), fertig nach der Bauzeit, je Fläche ein Auftrag (V9, V10, B6)', () => {
-    on();
     const w = rich();
     const before = club0(w).finances.balance;
     const r = cmd(w, 'orderGroundsBuild', 'office');
@@ -95,7 +85,6 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
   });
 
   it('Kunstsammlung erst mit Verwaltungsgebäude; ohne Geld gesperrt (B2)', () => {
-    on();
     let w = rich();
     expect(groundsOptions(club0(w)).find((o) => o.key === 'art')!.blocked).toBe('Braucht Verwaltungsgebäude (Stufe 1)');
     w = built(w, 'office');
@@ -104,19 +93,15 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
     expect(cmd(poor, 'orderGroundsBuild', 'art').error).toBe('Nicht genug Geld auf dem Konto');
   });
 
-  it('Unterhalt 12 % der Bausumme in den festen Kosten, nur eingeschaltet (V11)', () => {
-    on();
+  it('Unterhalt 12 % der Bausumme in den festen Kosten (V11)', () => {
     let w = built(built(rich(), 'office'), 'office');
     expect(groundsUpkeep(club0(w))).toEqual({ total: 400_000 * 0.12, value: 400_000 });
     expect(fixedMonth(w, club0(w)).grounds).toBeCloseTo(4_000);
     w = cmd(w, 'setGroundsUpkeep', 'office', false).world;
     expect(fixedMonth(w, club0(w)).grounds).toBe(0);
-    CONFIG.P23.ON = false;
-    expect(fixedMonth(w, club0(w)).grounds).toBe(0);
   });
 
   it('Verfall je 12 Monate ohne Unterhalt bis zur Ruine; die Stufe bleibt; Einschalten hält, heilt nicht (V20, B3)', () => {
-    on();
     let w = built(built(rich(), 'office'), 'office');
     w = cmd(w, 'setGroundsUpkeep', 'office', false).world;
     let c = club0(w);
@@ -142,7 +127,6 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
   });
 
   it('Renovierung: aufgelaufener Unterhalt + 50 %, belegt die Fläche, danach wie gepflegt; vorher kein Ausbau (V21)', () => {
-    on();
     let w = built(rich(), 'office');
     w = cmd(w, 'setGroundsUpkeep', 'office', false).world;
     let c = club0(w);
@@ -161,7 +145,6 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
   });
 
   it('Statue nur ab Museum Stufe 3 und für eine Legende ohne Statue (V16)', () => {
-    on();
     let w = rich();
     const id = club0(w).id;
     const legend = { playerId: 'leg1', firstName: 'A', lastName: 'B', position: 'C' as const, number: 9, face: null, birthDate: '2000-01-01', nationalities: ['DE'], from: 2026, to: 2038, seasons: 13, gp: 600, g: 200, a: 300, pim: 100, w: 0, so: 0, inducted: 2039 };
@@ -179,7 +162,6 @@ describe('P-23 Bauen, Unterhalt, Verfall (Schritt 2)', () => {
 });
 
 describe('P-23 Erwartung, Prestige, Vertrauen (Schritt 3)', () => {
-  afterEach(() => { CONFIG.P23.ON = P23_DEFAULT; });
   const club = (claim: number, years = 0): Club => {
     const c = JSON.parse(JSON.stringify(base.clubs.find((x) => x.matchplan && x.lead)!)) as Club;
     return { ...c, profile: 'tradition', finances: { ...c.finances, restructuring: null }, lead: { ...c.lead!, prestigeClaim: claim, prestigeYears: years } };
@@ -234,13 +216,9 @@ describe('P-23 Erwartung, Prestige, Vertrauen (Schritt 3)', () => {
     expect(r.claim).toBe(81);
   });
 
-  it('Saisonbilanz mit Schalter: Erwartung am Verein, Liga 2 fordert fast nichts; ohne Schalter unverändert', () => {
+  it('Saisonbilanz: Erwartung am Verein, Liga 2 fordert fast nichts', () => {
     const w = aiSeason();
     const champ = w.competitions[0].champion!;
-    CONFIG.P23.ON = false;
-    const off = seasonReview(w, champ, initialClaims(w));
-    expect(off.lead?.prestigeClaim).toBeUndefined();
-    CONFIG.P23.ON = true;
     const r = seasonReview(w, champ, initialClaims(w));
     const lvl = w.leagues.find((l) => l.id === w.clubs.find((c) => c.id === champ)!.leagueId)!.level;
     expect(r.lead!.prestigeClaim).toBeGreaterThan(0);
@@ -300,7 +278,6 @@ describe('P-23 Ruhmeshalle (Schritt 4)', () => {
 });
 
 describe('P-23 KI (Schritt 5)', () => {
-  afterEach(() => { CONFIG.P23.ON = P23_DEFAULT; });
   /** KI-Verein mit Erwartung, Konto und Eskalationsstufe */
   const setup = (claim: number, balance: number, stage = 0) => {
     const w: World = JSON.parse(JSON.stringify(base));
@@ -310,17 +287,12 @@ describe('P-23 KI (Schritt 5)', () => {
   };
   const after = (w: World, id: string) => w.clubs.find((c) => c.id === id)!;
 
-  it('mit Schalter aus und ohne Rückstand passiert nichts', () => {
-    CONFIG.P23.ON = false;
-    const { w, id } = setup(90, 50_000_000);
-    expect(aiGroundsClub(w, id)).toBe(w);
-    CONFIG.P23.ON = true;
+  it('ohne Rückstand passiert nichts', () => {
     const low = setup(0, 50_000_000);
     expect(after(aiGroundsClub(low.w, low.id), low.id).grounds).toBeUndefined();
   });
 
   it('billigster Punkt zuerst, höchstens 3 Schritte, sofort fertig und bezahlt, nie unter die Reserve (V19)', () => {
-    CONFIG.P23.ON = true;
     const { w, id } = setup(90, 50_000_000);
     const before = after(w, id);
     const c = after(aiGroundsClub(w, id), id);
@@ -336,7 +308,6 @@ describe('P-23 KI (Schritt 5)', () => {
   });
 
   it('Serienmeister: zehn Titel in Folge verlangen 8 bis 16 Mio. € (A31, F10)', () => {
-    CONFIG.P23.ON = true;
     const start = startWorld(2026), START = 500_000_000;
     // Punktquote eines Meisters im Mittel, nie Geldnot; gebaut wird je Saison, bis das Prestige die Erwartung erreicht
     const spent = start.clubs.filter((c) => c.matchplan && levelOfClub(start, c.id) === 1).map(({ id }) => {
@@ -354,14 +325,12 @@ describe('P-23 KI (Schritt 5)', () => {
   });
 
   it('Winter: nur aus dem Rest des Überschusses', () => {
-    CONFIG.P23.ON = true;
     const { w, id } = setup(90, 50_000_000);
     const c = after(aiGroundsClub(w, id, 150_000), id);
     expect(PLOT_IDS.filter((p) => c.grounds!.plots[p]!.level > 0).length).toBe(1);
   });
 
   it('Eskalation: ab Stufe 1 nichts Neues, ab Stufe 2 Unterhalt aus, auf Stufe 0 mit Geld wieder an', () => {
-    CONFIG.P23.ON = true;
     const s1 = setup(90, 50_000_000, 1);
     expect(aiGroundsClub(s1.w, s1.id)).toBe(s1.w);
     const built = aiGroundsClub(setup(90, 50_000_000).w, setup(90, 50_000_000).id);
@@ -375,14 +344,12 @@ describe('P-23 KI (Schritt 5)', () => {
   });
 
   it('keine Bauten, solange die Erwartung nicht über der Grundausstattung liegt (Liga 2, Rauchtest)', () => {
-    CONFIG.P23.ON = true;
     const { w, id } = setup(CONFIG.GROUNDS.BASE_POINTS, 50_000_000);
     const poor: World = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, venue: { ...c.venue, facilities: { ...c.venue.facilities, medical: 0, gym: 0, press: 0, homeLocker: 0 }, comfort: 0, builds: [] } } : c)) };
     expect(after(aiGroundsClub(poor, id), id).grounds).toBeUndefined();
   });
 
   it('Manager-Verein bleibt unberührt', () => {
-    CONFIG.P23.ON = true;
     const { w, id } = setup(90, 50_000_000);
     const human: World = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'human' as const } } : c)) };
     expect(aiGroundsClub(human, id)).toBe(human);
@@ -390,7 +357,6 @@ describe('P-23 KI (Schritt 5)', () => {
 });
 
 describe('P-23 Meldungen (Schritt 7)', () => {
-  afterEach(() => { CONFIG.P23.ON = P23_DEFAULT; });
   const human = (balance = 30_000_000): { w: World; id: string } => {
     const w: World = JSON.parse(JSON.stringify(base));
     const c = w.clubs.find((x) => x.matchplan)!;
@@ -400,7 +366,6 @@ describe('P-23 Meldungen (Schritt 7)', () => {
   const finish = (w: World, id: string) => finishGroundsBuilds(w, w.clubs.find((c) => c.id === id)!.grounds!.builds.at(-1)!.due);
 
   it('Bau fertig: Zwischenstufe nur in der Liste, letzte Stufe mit Fenster (V26)', () => {
-    CONFIG.P23.ON = true;
     let { w, id } = human();
     w = finish(runCommand(w, id, 'orderGroundsBuild', 'bus').world, id);
     expect(mine(w, 'prestige.note').map((n) => n.text)).toEqual(['Vereinsgelände: Busdepot – Bus im Vereinsdesign ist fertig.']);
@@ -410,7 +375,6 @@ describe('P-23 Meldungen (Schritt 7)', () => {
   });
 
   it('baufällig: einmal gemeldet, nur an den Manager', () => {
-    CONFIG.P23.ON = true;
     let { w, id } = human();
     w = finish(runCommand(w, id, 'orderGroundsBuild', 'office').world, id);
     w = runCommand(w, id, 'setGroundsUpkeep', 'office', false).world;
@@ -435,7 +399,6 @@ describe('P-23 Meldungen (Schritt 7)', () => {
   });
 
   it('Warnung der Vereinsführung: einmal, mit Zitat, nur beim Manager (V26)', () => {
-    CONFIG.P23.ON = true;
     const w0 = humanSeason();
     const hid = w0.clubs.find((c) => c.controller.type === 'human')!.id;
     const w = { ...w0, clubs: w0.clubs.map((c) => (c.lead ? { ...c, lead: { ...c.lead, prestigeClaim: 95, prestigeYears: 0, prestigeWarned: false } } : c)) };

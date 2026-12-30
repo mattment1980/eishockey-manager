@@ -1,6 +1,6 @@
 // K-13 Einnahmen und Exploit-Prüfungen (Entscheidung Matthias 08.12.2026: Exploit-Prüfungen als feste Tests)
 import { describe, expect, it } from 'vitest';
-import { learnPlanUplift, expectedFrameNext, revenueOf, DEBT, CONFIG, corpTrustCost, BACKER, fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf, AKTIONEN_SPEC } from '@ehm/core';
+import { learnPlanUplift, corpTrustCost, BACKER, fanBaseChange, fanBaseline, FAN_POTENTIAL, ST, marketingFanbase, expectedHomeGame, priceDemandFactor, seatsOf, AKTIONEN_SPEC } from '@ehm/core';
 import { aiSeason } from '../fixtures.ts';
 
 describe('K-13 1a Fanpotenzial', () => {
@@ -111,13 +111,6 @@ describe('K-13 1f Rettungsschirm', () => {
       expect(f).toBeGreaterThan(0.5);
       expect(f).toBeLessThan(2);
     }
-  });
-  it('O-26: Vorverträge im erwarteten Rahmen – Minus zum Saisonende senkt den Rahmen der nächsten Saison (Tilgung)', () => {
-    const c = w.clubs.find((x) => x.matchplan && x.controller.type === 'ai')!;
-    const plus = expectedFrameNext(w, c, revenueOf(c) * 0.3);
-    const minus = expectedFrameNext(w, c, -revenueOf(c) * 0.3);
-    expect(minus).toBeLessThan(plus);
-    expect(plus - minus).toBeGreaterThan(revenueOf(c) * 0.3 * DEBT.CARRY_SHARE / (1 + CONFIG.COSTS.SOCIAL) * 0.9);
   });
   it('Treuer Kern: weit unter dem Grundniveau kostet ein Rückschlag keine Fans mehr', () => {
     const c = w.clubs.find((x) => x.stadium.games.some((g) => !g.playoffs) && x.matchplan)!;

@@ -230,7 +230,7 @@ writeFileSync(join(outDir, 'ergebnis.json'), JSON.stringify({
   const e = LAB.economyReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))], LAB.T);
   if (e) { writeFileSync(join(outDir, 'schicht6.md'), e.md); console.log(`\nSchicht 6: Einzeltabellen der Wirtschaft in sim-ergebnisse/${name}/schicht6.md`); }
 }
-// P-23: Vereinsgelände (nur mit Schalter P23.ON)
+// P-23: Vereinsgelände
 {
   const p23 = LAB.groundsReport([{ key: 'Basis', runs: base.map((r) => r.run) }, ...varianten.map((v, vi) => ({ key: v.key, runs: results.slice(welten * (vi + 1), welten * (vi + 2)).map((r) => r.run) }))]);
   if (p23) { writeFileSync(join(outDir, 'p23.md'), p23.md); console.log(`\nP-23: Kennzahlen je Stand in sim-ergebnisse/${name}/p23.md`); }

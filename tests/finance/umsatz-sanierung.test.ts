@@ -58,17 +58,18 @@ describe('P-06: Sanierungsfall nur bei Minus und negativer Aussicht', () => {
   const w0 = human60();
   const me = w0.clubs.find(isHuman)!;
   const minus = set(w0, me.id, (c) => ({ ...c, finances: { ...c.finances, balance: -2_000_000 } }));
+  const target = (c: World['clubs'][number]) => c.finances.salaryBudget * 0.8;
   it('Minus allein reicht nicht, wenn sich der Verein in der neuen Saison erholt', () => {
-    const w = openRestructuring(minus, w0.season + 1, () => false);
+    const w = openRestructuring(minus, w0.season + 1, () => false, target);
     expect(w.clubs.find((c) => c.id === me.id)!.finances.restructuring).toBeFalsy();
   });
   it('Minus und negative Aussicht: Sanierungsfall', () => {
-    const w = openRestructuring(minus, w0.season + 1, () => true);
+    const w = openRestructuring(minus, w0.season + 1, () => true, target);
     expect(w.clubs.find((c) => c.id === me.id)!.finances.restructuring?.season).toBe(w0.season + 1);
   });
   it('Kontostand im Plus: nie Sanierungsfall', () => {
     const plus = set(w0, me.id, (c) => ({ ...c, finances: { ...c.finances, balance: 100_000 } }));
-    expect(openRestructuring(plus, w0.season + 1, () => true).clubs.find((c) => c.id === me.id)!.finances.restructuring).toBeFalsy();
+    expect(openRestructuring(plus, w0.season + 1, () => true, target).clubs.find((c) => c.id === me.id)!.finances.restructuring).toBeFalsy();
   });
 });
 

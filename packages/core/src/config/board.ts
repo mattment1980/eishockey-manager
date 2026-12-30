@@ -31,11 +31,11 @@ export const BOARD = {
 /**
  * P-12 K-3 Vorstand spürt Pleitenserien (Matthias 14.12.2026): jede Niederlage ab der REL.LOSS_STREAK. in Folge kostet TRUST Vertrauen
  * × Zermürbung der Serie (`streakWear`, wie bei der Reibung). Gilt für KI-Vereine und den Manager. Spanne 0,3–3
- * EXPECT (E3.46): Serien zählen in beide Richtungen und gegen die Erwartung – Niederlage − TRUST × Zermürbung × 2 × eigene Siegchance,
+ * E3.46: Serien zählen in beide Richtungen und gegen die Erwartung – Niederlage − TRUST × Zermürbung × 2 × eigene Siegchance,
  * Sieg + TRUST × Zermürbung × 2 × (1 − Siegchance); nur reguläre Ergebnisse, Siegchance wie bei den Fans (`homeWinChance`).
- * Der Favorit verliert mit einer Pleitenserie viel, der Außenseiter wenig; im Schnitt der Liga ± 0. false = nur Niederlagen, jede gleich.
+ * Der Favorit verliert mit einer Pleitenserie viel, der Außenseiter wenig; im Schnitt der Liga ± 0.
  */
-export const BOARD_STREAK = { TRUST: 1.5, EXPECT: true };
+export const BOARD_STREAK = { TRUST: 1.5 };
 
 /**
  * P-12 b7 Trainerwechsel der KI (Matthias 14.12.2026): nur in der Hauptrunde, frühestens nach MIN_GAMES Spielen, nicht in den letzten
@@ -58,9 +58,6 @@ export const COACH_FIRE = {
   BELOW: 2, ABOVE: 1,
   GOAL: { TRUST: 40, MIN_GAMES: 15, LOSS_STREAK: 2, SURVIVAL_PLACE: 13 },
   SUMMER: true,
-  /** Suche durch den Sportdirektor
-   *  (sonst findet die KI immer den Besten). an/aus */
-  DIRECTOR: true,
 };
 
 /** P-12 b7 Vertragsauflösung eines Unruhestifters durch die KI mitten in der Saison: Kabine unter CABIN und Ruhe unter CALM, ohne Eskalation,
@@ -72,7 +69,7 @@ export const TROUBLE_RELEASE = { CABIN: -10, CALM: -30, GAP_DAYS: 30, ON_WISH: t
 
 /**
  * T-14 E3.43 Neubewertung im Sommer (Matthias 21.12.2026): Zum Start der neuen Saison geht das Vorstandsvertrauen SUMMER_PULL des Wegs
- * zu SUMMER_MID – neue Saison, neue Chance; wer schlecht war, startet weiter unter der Mitte. ON aus = kein Neustart.
- * Spannen: SUMMER_PULL 0,3–0,7, SUMMER_MID 50–65. Im Code nur über `boardSummerOn()` lesen.
+ * zu SUMMER_MID – neue Saison, neue Chance; wer schlecht war, startet weiter unter der Mitte.
+ * Spannen: SUMMER_PULL 0,3–0,7, SUMMER_MID 50–65.
  */
-export const BOARD_T14 = { ON: true, SUMMER_PULL: 0.5, SUMMER_MID: 60 };
+export const BOARD_T14 = { SUMMER_PULL: 0.5, SUMMER_MID: 60 };

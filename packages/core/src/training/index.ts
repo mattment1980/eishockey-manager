@@ -7,7 +7,7 @@ export {
 export { fitnessLabel, formLabel, partyNights, recoverFitness, updateCondition } from './condition.ts';
 export { conditioningPace, conditioningTarget, conditioningView, stepConditioning } from './conditioning.ts';
 export { LOAD_PHASE_LABEL, coachLoadPlan, loadPlanView, phaseIntensities, plannedPhase, resetLoadPlanToCoach, setBrake, setLoadPlan, weekPhase } from './loadPlan.ts';
-export { lineupDefense, winExpectation } from './expectation.ts';
+export { lineupDefense } from './expectation.ts';
 export {
   type DevFactors, aboveLeagueCap, attrChange, buildTestDay, devCapOfClub, devFactors, developMonths, developSummer,
   developSummerPart, developSummerStep, ovrChange, resetDevRef, seedDevRef, summerDrive, talentSpeed,

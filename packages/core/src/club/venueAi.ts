@@ -65,7 +65,7 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
   const fill = games.reduce((t, g) => t + total(g), 0) / games.length / cap;
   // 1. Tribünen: Business-Ebene, wenn dort der größte Überhang ist, sonst Steh- oder Sitzplätze
   // P-09 E18/E46 (Baustein 6): Lust auf Ausbau nach der Geduld des Vorstands statt nach Vereinstyp
-  const appetite = club.lead ? Math.min(0.95, stance(club).patience / 8) : A.APPETITE[club.profile] ?? 0.5;
+  const appetite = Math.min(0.95, stance(club).patience / A.PATIENCE_FULL);
   if (soldOut >= A.SOLDOUT_SHARE && rng.chance(appetite)) {
     const over = (s: Stand) => games.reduce((t, g) => t + Math.max(0, g.demand[s] - g.attendance[s]), 0);
     const stand = (['standing', 'seated', 'business'] as Stand[]).sort((a, b) => over(b) - over(a))[0];

@@ -1,9 +1,7 @@
 import type { ClubProfile, Situation } from '@ehm/schema';
 
-/**
- * Schalter und Stellschrauben für Paket K-22 KI-Überarbeitung (Leitfaden `docs/ki-ueberarbeitung-leitfaden.md`).
- * Aus = Spiel wie vor K-22. Im Code nur über `k22Prices()` lesen; nach dem Deploy werden die Schalter abgebaut.
- */
+/** Stellschrauben für Paket K-22 KI-Überarbeitung (Leitfaden `docs/ki-ueberarbeitung-leitfaden.md`) */
+
 /**
  * Basispreis und Abgang (K-22 Schritt 1). Der Basispreis je Segment (`Market.salaryPrices`) ist die Forderung des Spielers; er folgt langsam
  * den echten Abschlüssen. Prüfen: pnpm check:params market, danach Langlauf in T-14 Schicht 5.

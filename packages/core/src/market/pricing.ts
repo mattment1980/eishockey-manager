@@ -1,11 +1,8 @@
 /**
  * Gehaltsmarkt (P-08, Konzept Matthias 07.12.2026): monatliche Preisbildung je Segment, Forderung der Vereinslosen und Abgang.
- *  - Preis je Segment bewegt sich mit dem Druck aus Angeboten gegen verfügbare Spieler und zieht zu den Abschlüssen –
- *    höchstens STEP_MAX je Monat, nur mit Aktivität (sonst bleibt er); Segmente ohne Aktivität folgen geglättet ihren Nachbarn.
- *  - Stärkere Spieler sind in einer Familie nie billiger als schwächere.
+ *  - Der Basispreis je Segment folgt langsam den echten Abschlüssen (`basePrice.ts`, K-22).
  *  - Vereinslose ohne Angebot senken ihre Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland bzw. in tiefere Ligen.
  *  - Startpreise aus der Tabelle (SALARY), Auslandspreis der Ausländer mit Schnittpunkt bei den obersten 15 % der 1. Liga.
- * Mit K-22 (`k22Prices`) ersetzt der Basispreis aus `basePrice.ts` die Formel aus Druck und Zug.
  * Stellschrauben: config/market.ts SALARY_MARKET.
  */
 import { marketAge } from '../base/index.ts';

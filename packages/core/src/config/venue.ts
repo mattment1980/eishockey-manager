@@ -141,8 +141,8 @@ export const ROOMS = {
  * Prüfen: npx tsx scripts/stadion-langzeit.ts (Stadion-Kennzahlen über viele Saisons).
  */
 export const AI_VENUE = {
-  /** Bereitschaft zu Tribünenbauten je Vereinstyp (Wahrscheinlichkeit, wenn der Bedarf da ist) */
-  APPETITE: { corporate: 0.9, tradition: 0.8, patron: 0.7, development: 0.45, promoted: 0.4 } as Record<string, number>,
+  /** Lust auf eine Tribüne je Sommer = Geduld des Vorstands ÷ PATIENCE_FULL, höchstens 95 % (P-09 E18). Spanne 6–12 */
+  PATIENCE_FULL: 8,
   /** Bedarf: Anteil der Heimspiele mit vielen Abgewiesenen bzw. mit Schlangen an den Kiosken (Vorsaison) */
   SOLDOUT_SHARE: 0.5, QUEUE_SHARE: 0.5,
   /** Höchstens so viele neue Bauaufträge je Sommer */

@@ -1,5 +1,5 @@
 /**
- * Sanierung während der Saison (P-08, Matthias 07.12.2026): Droht ein Verlust (Hochrechnung zum Saisonende unter −RESCUE_FROM × Umsatz),
+ * Sanierung während der Saison (P-08, Matthias 07.12.2026): Ab Sparstufe 2 der Vereinsführung
  * startet ein Verein einmal je Saison
  *  - ein Notprogramm im Betrieb (Geschäftsstelle wie im Minus: Marketing sparsam, keine Läden, kein Medienteam) und
  *  - die Bitte um Gehaltsverzicht: jeder Spieler entscheidet selbst (Moral, Treue zum Verein, Alter); wer zustimmt, verzichtet bis
@@ -10,7 +10,6 @@ import { marketAge } from '../base/index.ts';
 import type { Club, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { MORALE } from '../config/chemistry.ts';
-import { seasonOutlook } from '../finance/index.ts';
 import { revenueOf } from '../base/index.ts';
 import { aiBusinessChoice } from './businessAi.ts';
 import { hash01 } from '../base/index.ts';
@@ -79,7 +78,7 @@ export function aiRescueMonth(world: World): World {
     if (c.controller.type !== 'ai' || !c.matchplan || c.finances.rescue?.season === world.season) continue;
     const club = clubOf(w, c.id)!;
     // P-09 E11: Gehaltsverzicht und Notprogramm gehören zu Eskalationsstufe 2
-    if (club.lead ? club.lead.stage < 2 : seasonOutlook(w, club) >= -revenueOf(club) * AI_MONEY.RESCUE_FROM) continue;
+    if ((club.lead?.stage ?? 0) < 2) continue;
     w = { ...w, clubs: w.clubs.map((x) => (x.id === c.id ? { ...x, business: aiBusinessChoice(x, 'minus') } : x)) };
     w = askWaiver(w, c.id).world;
   }

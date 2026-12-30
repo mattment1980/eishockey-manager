@@ -25,8 +25,8 @@ import { fmtK } from '../base/index.ts';
 import { backerSeason, patronRelief, patronRoom } from '../lead/index.ts';
 import { hasPatron } from '../base/index.ts';
 import { venueRental } from '../arena/index.ts';
-import { derbyExtra, derbyHomes, expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, refereePerGame, socialOf, travelPerGame } from './costs.ts';
-import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from '../business/index.ts';
+import { derbyExtra, derbyHomes, expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, socialOf, travelPerGame } from './costs.ts';
+import { expectedTravel, mediaOwnIncome } from '../business/index.ts';
 import { COSTS } from '../config/economy.ts';
 import { clubOf, contractedTo } from '../base/index.ts';
 
@@ -114,14 +114,10 @@ export function inSeasonCost(club: Club): number {
 
 /**
  * Sponsoreneinnahmen über die Grundbeträge hinaus: `extra` gesamt, `upside` = davon vom sportlichen Ergebnis abhängig.
- * K-22 L23: jeder Bonus der laufenden Verträge mal seiner Chance beim Saisonziel, dazu Termine und Aktionen (`actionShare`); vorher ein fester Aufschlag je Ziel.
+ * K-22 L23: jeder Bonus der laufenden Verträge mal seiner Chance beim Saisonziel, dazu Termine und Aktionen (`actionShare`).
  */
-export function sponsorExtras(world: World, club: Club, base: number, goal: Club['seasonGoal']): { extra: number; upside: number } {
-  if (!goal) {
-    // P-09 F3 (O-29): Sponsorenboni nach Saisonziel; der Anteil über „Pre-Playoffs“ hängt am Playoff-Erfolg
-    const share = goal ? CALC.SPONSOR_EXTRA_BY_GOAL[goal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA;
-    return { extra: base * share, upside: base * Math.max(0, share - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA)) };
-  }
+export function sponsorExtras(world: World, club: Club, base: number, planned: Club['seasonGoal']): { extra: number; upside: number } {
+  const goal = planned ?? 'survival';
   // Der Playoff-Bonus der Sponsoren zahlt ab dem Viertelfinale
   const rc = roundChance(world, club, goal), chance = { playoffs: rc.quarterfinal, semifinal: rc.semifinal, title: rc.title, top6: goalChance(FINE.TOP6_CHANCE, goal) };
   const bonuses = dealPerSlot(club, world.season).flatMap((d) => d.bonuses);
@@ -161,16 +157,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const pt = CALC.PLAN_TICKETS[levelOfClub(world, club.id)] ?? 1;
   const matchday = games * (exp.tickets + exp.catering) * pt + expectedShopSeason(world, club);
   // Spiele nach der Hauptrunde: K-22 L65 nach Ligaformat, Chance je Runde und Tageskarten; `playoffCosts` steckt schon im Nettobetrag
-  let playoffs: number, poGames: number, playoffCosts = 0;
-  if (goal) {
-    const post = postPlan(world, club, expectedPostRounds(world, club, goal));
-    playoffs = Math.max(0, post.net); poGames = post.homes; playoffCosts = post.costs;
-  } else {
-    const po = goal ? CALC.PLAYOFFS_BY_GOAL[goal] : 'none';
-    poGames = CALC.PLAYOFFS[po] * (goal ? CALC.PLAYOFF_REACH[goal] ?? 1 : 1) + (po === 'none' && leagueOfClub(world, club.id).format.playdowns ? CALC.PLAYDOWNS : 0);
-    const poTickets = exp.rawTickets * CALC.PLAYOFF_GAME;
-    playoffs = BUDGET_PLAN.PLAYOFF_CAUTION * poGames * Math.max(0, poTickets + exp.catering * CALC.PLAYOFF_GAME - homeGameCosts(world, club, exp.fans, poTickets, true) + refereePerGame(world, club.id) - salesPerExtraGame(club));
-  }
+  const post = postPlan(world, club, expectedPostRounds(world, club, goal ?? 'survival')), playoffs = Math.max(0, post.net);
   // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
   // K-22 L21: nur, was laut Finanzplan bis zum Wunschziel fehlt, auch bei einem Konto im Minus (B-51); den Ausgleich des Minus rechnet `patronRelief`
   const planned = club.plan ? club.plan.money.backer : Infinity;
@@ -181,12 +168,11 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const mediaOwn = mediaOwnIncome(world, club);
   // P-09: Anteil freier Flächen (schlechter Fall im Stresstest) und Zahl der eingeplanten Playoff-Heimspiele
   const freeSlots = mv * free * (deals.length ? BUDGET_PLAN.FREE_SLOT_EXPECT : 1);
-  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, youthFund, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn + youthFund, freeSlots, playoffHomes: poGames, playoffCosts, sponsorUpside };
+  return { sponsors, media, matchday, playoffs, backer, rental, mediaOwn, youthFund, total: sponsors + media + matchday + playoffs + backer + rental + mediaOwn + youthFund, freeSlots, playoffHomes: post.homes, playoffCosts: post.costs, sponsorUpside };
 }
 
 /**
- * Playoff-Einnahmen, mit denen der Verein fest plant (E25): ab Ziel Viertelfinale zwei Heimspiele. Die Einnahmen enthalten nur Tageskarten; im alten
- * Weg (ohne `k22Income`) steckten die Dauerkarten noch darin und gehen hier ab (E48)
+ * Playoff-Einnahmen, mit denen der Verein fest plant (E25): ab Ziel Viertelfinale zwei Heimspiele. Die Einnahmen enthalten nur Tageskarten
  */
 export function securePlayoffs(club: Club, inc: { playoffs: number; playoffHomes: number }, goal: Club['seasonGoal']): number {
   if (!goal || goal === 'survival' || goal === 'prePlayoffs' || inc.playoffHomes <= 0) return 0;

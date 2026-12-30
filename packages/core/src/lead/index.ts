@@ -7,7 +7,7 @@ export { type Goal, bestRanks, boardGoal, goalOfRank, shiftGoal } from './goal.t
 export { finalGoals, goalRanks } from './goalRank.ts';
 export { LEAD_FEED_EVENTS, leadLog } from './log.ts';
 export {
-  GUIDE_LABEL, type Guide, bidderOf, contractYears, deriveGuide, groupRoom, inReach, longOut, payFactor, planDates, prePlanning,
+  GUIDE_LABEL, type Guide, bidderOf, contractYears, deriveGuide, groupRoom, inReach, longOut, planDates, prePlanning,
   noteLeaver, openLeavers, requestRoom, starters, wantsRelegationClause,
 } from './squad.ts';
 export { creditLineOf, holderShare, newcomerLead, planFloor, stressTest, structuralRisk } from './stress.ts';

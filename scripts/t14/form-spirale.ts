@@ -19,7 +19,7 @@ const forms = (flag('--formen') ?? '50').split(',').map(Number);
 const LIGA = Number(flag('--liga') ?? 1), FIT = Number(flag('--fit') ?? 72);
 const extra = flag('--varianten');
 const N = Number(args[0] ?? 1500), SEED = Number(args[1] ?? 2026);
-const undo = LAB.applyParams(Object.assign({ 'GRADES.REL.ON': true }, ...(extra ? extra.split(',').map((v) => LAB.VARIANTEN[v].params) : [])));
+const undo = LAB.applyParams(Object.assign({}, ...(extra ? extra.split(',').map((v) => LAB.VARIANTEN[v].params) : [])));
 const { COND, GRADES } = CONFIG as unknown as { COND: Record<string, number>; GRADES: { REL: { BASE: number } } };
 
 const w = generateWorld(SEED);

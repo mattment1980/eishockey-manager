@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, boardAfterGames, streakWear, cabinCamps, unclearRoles, overall } from '@ehm/core';
+import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, streakWear, cabinCamps, unclearRoles, overall } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import type { Player } from '@ehm/schema';
 import { LAB } from '@ehm/data';
@@ -280,22 +280,7 @@ describe('Grundeigenschaften (P-12)', () => {
     }
   });
 
-  langsam('Vorstand spürt Pleitenserien (K-3): ab der dritten Pleite in Folge, je länger desto mehr', () => {
-    let w = startWorld(2026, { singleLeague: true });
-    let checked = 0;
-    const undo = LAB.applyParams({ 'BOARD_STREAK.EXPECT': false }); // gegen die Erwartung: Test `ruhe` (E3.46)
-    try { for (let d = 0; d < 40 && checked < 3; d++) {
-      w = playDay(w).world;
-      const last = compOf(w, w.clubs[0].id)!.fixtures.filter((f) => f.result && f.date === w.date);
-      for (const f of last) for (const id of [f.home, f.away]) {
-        const n = eventCtx(w, id, w.date).losingStreak;
-        const before = w.clubs.find((c) => c.id === id)!.boardConfidence;
-        const now = boardAfterGames(w, [f]).clubs.find((c) => c.id === id)!.boardConfidence;
-        if (n < CONFIG.REL.LOSS_STREAK) expect(now).toBe(before);
-        else { expect(Math.abs(before - now - Math.min(before, CONFIG.BOARD_STREAK.TRUST * streakWear(n)))).toBeLessThan(0.051); checked++; }
-      }
-    } } finally { undo(); }
-    expect(checked).toBeGreaterThan(0);
+  it('Zermürbung einer Pleitenserie (K-3): je länger, desto mehr (Wirkung auf den Vorstand: Test `ruhe`, E3.46)', () => {
     expect(streakWear(2)).toBe(1);
     expect(streakWear(10)).toBeGreaterThan(streakWear(5));
   });
@@ -595,6 +580,5 @@ describe('Unklare Rollen (T-14 S3 P4)', () => {
     const weak = new Map(byId); const pb = byId.get(b)!;
     weak.set(b, { ...pb, skater: Object.fromEntries(Object.entries(pb.skater!).map(([k, v]) => [k, Math.max(1, (v as number) - 60)])) as typeof pb.skater });
     expect(unclearRoles(plan, weak).some(([x, y]) => (x === a && y === b) || (x === b && y === a))).toBe(false);
-    expect(CONFIG.REL.ROLE_ON).toBe(true);
   });
 });

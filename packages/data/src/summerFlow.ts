@@ -385,7 +385,7 @@ function runMilestone(world: World): World {
     w = healInjuries(releaseRemainingYouth(expireTempUps(w, '9999-12-31'), target), target);
     // Sponsoren: offene Flächen unterschreibt der Vorstand bzw. der Geschäftsführer
     w = sponsorKickoff(w);
-    // T-14 E3.43: Neubewertung des Vorstands zur neuen Saison (nur mit Schalter)
+    // T-14 E3.43: Neubewertung des Vorstands zur neuen Saison
     w = boardNewSeason(w);
     // K-18 Stufe 2: Förderlizenzen enden vor dem Saisonwechsel (Spieler zählen beim Auffüllen wieder für den Stammverein)
     w = clearTrainingLog(resetDevRef(seasonTransition(endLoansAtSeasonEnd(w))));

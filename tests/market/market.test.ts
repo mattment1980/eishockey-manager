@@ -1,9 +1,9 @@
 import { comp } from '../helpers.ts';
 /** Tests: Markt, Verträge, Saisonwechsel */
-import { afterEach, beforeEach, describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 
 import { generateWorld, seasonTransition } from '@ehm/data';
-import { submitOffer, addDays, advanceDay, successChance, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, nextPrices, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, restCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
+import { submitOffer, addDays, advanceDay, successChance, expectedSalary, expectedRole, availability, playDay as playOne, marketSalary, marketPrice, salaryMarketMonth, priceAt, segKey, segmentOf, BANDS, FAMILIES, SALARY_MARKET, recordDeal, recordOffer, standardTerms, offerUtility, calmOf, CONFIG, playerPriorities, offerReasons, ageOn, releaseFee, releasePlayer, restCost, AI_MONEY, strengthRanking, successBonusValue, postseasonReached, compOf } from '@ehm/core';
 import { NO_PERKS } from '@ehm/schema';
 import { aiSeason, humanSeason, human60, startWorld } from '../fixtures.ts';
 import { langsamIn } from '../langsam.ts';
@@ -109,11 +109,8 @@ describe('Sponsoring', () => {
   });
 });
 
-describe('Gehaltsmarkt (P-08), ohne K-22', () => {
+describe('Gehaltsmarkt (P-08)', () => {
   const fam = 'F:i:b';
-  const on = CONFIG.K22.PRICES;
-  beforeEach(() => { CONFIG.K22.PRICES = false; });
-  afterEach(() => { CONFIG.K22.PRICES = on; });
   it('Startpreise: stärkere nie billiger; Ausländer unten billiger, oben teurer als Deutsche (Auslandspreis)', () => {
     const w = human60();
     const P = w.market.salaryPrices;
@@ -125,18 +122,6 @@ describe('Gehaltsmarkt (P-08), ohne K-22', () => {
     const a = w.market.abroadAnchor!;
     expect(priceAt(P, a.q - 3, 'F:a:b')!).toBeLessThan(priceAt(P, a.q - 3, fam)!);
     expect(priceAt(P, a.q + 1, 'F:a:b')!).toBeGreaterThan(priceAt(P, a.q + 1, fam)!);
-  });
-  it('Monat: viele Angebote bei wenig Angebot heben den Preis höchstens 5 %; ohne Aktivität bleibt er; Nachbarn geglättet', () => {
-    const w0 = human60();
-    const k = segKey(10, fam), up = segKey(10.5, fam), far = segKey(13, fam);
-    // Preisleiter dieser Familie streng steigend (sonst deckelt die Stufe darüber die Glättung)
-    const ladder = Object.fromEntries(BANDS.map((b, i) => [segKey(b, fam), Math.round(40_000 * 1.12 ** i)]));
-    const prices = { ...w0.market.salaryPrices, ...ladder };
-    const w = { ...w0, market: { ...w0.market, salaryPrices: prices, salaryStats: { [k]: { offers: 20, deals: 2, ratio: 2.4 } } } };
-    const next = nextPrices(w);
-    expect(next[k] / prices[k]).toBeCloseTo(1 + SALARY_MARKET.STEP_MAX, 2);
-    expect(next[up]).toBeGreaterThan(prices[up]);
-    expect(next[far]).toBe(prices[far]);
   });
   langsam('Vereinslose ohne Angebot senken die Forderung monatlich bis zum Bodenwert und gehen dann ins Ausland; mit Angebot nicht', () => {
     let w = startWorld(2031);

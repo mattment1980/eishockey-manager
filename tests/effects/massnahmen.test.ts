@@ -69,7 +69,7 @@ describe('Trainerwechsel', () => {
 
   it('Vertrauensvorschuss nach Können gegen die Liga: Schnitt 1/6 des Wegs zu 60, 1 Punkt besser 1/3, höchstens 1/2; zweiter Wechsel die Hälfte, danach nichts – auch nach einem Sommerwechsel', () => {
     const { w, id } = setup();
-    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.ON': false }); // keine anderen Ereignisse in der Woche
+    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.SEVERE_PER_MONTH': 0 }); // keine anderen Ereignisse in der Woche
     const monday = mondayOf(addDays(fixturesOfClub(w, id)[0].date, 7));
     const league = leagueCoachSkill(w, id, 0);
     const after = (above: number, changes: number, since: number) => {
@@ -99,7 +99,6 @@ describe('Trainerwechsel', () => {
     };
     // 45 % Treffer, sonst Zufall unter beiden: 0,45 + 0,55 / 2; bestes Können 0,9 + 0,1 / 2
     expect(share(null)).toBeGreaterThan(0.62); expect(share(null)).toBeLessThan(0.83); expect(share(20)).toBeGreaterThan(0.88);
-    params({ 'COACH_FIRE.DIRECTOR': false }); expect(share(null)).toBe(1);
   });
 
   langsam('20 freie Cheftrainer über alle Klassen, der übrige Staff bleibt gleich', () => {
@@ -114,7 +113,7 @@ describe('Trainerwechsel', () => {
 
   it('neuer Cheftrainer ohne Entlassung (Vertrag lief aus, K-22 L81): kein „Neuer Besen“, auch wenn früher einmal jemand entlassen wurde (Lauf S5-L4: ungültige Moral)', () => {
     const { w, id } = setup();
-    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.ON': false });
+    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.SEVERE_PER_MONTH': 0 });
     const monday = mondayOf(addDays(fixturesOfClub(w, id)[0].date, 7)), since = addDays(monday, -40);
     for (const fired of [400, 800, 1550]) { // Emden: Entlassung im Mai 2027, neuer Trainer im August 2031
       const x = setClub(w, id, (c) => ({ ...c, boardConfidence: 20, events: { ...c.events, week: null, done: [], coaching: { changes: [addDays(monday, -fired)], since, prev: null } } }));
@@ -127,7 +126,7 @@ describe('Trainerwechsel', () => {
 
   it('ein Wechsel aus früheren Jahren wirkt zum Saisonstart nicht noch einmal (Lauf 3: ungültige Moral)', () => {
     const { w, id } = setup();
-    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.ON': false });
+    params({ 'LAGE.RATE': { cabin: 0, lead: 0 }, 'LAGE.NEUTRAL': 0, 'GRADES_T14.SEVERE_PER_MONTH': 0 });
     const monday = mondayOf(addDays(fixturesOfClub(w, id)[0].date, 7));
     for (const ago of [500, 1200]) {
       const since = addDays(monday, -ago);

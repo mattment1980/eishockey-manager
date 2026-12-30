@@ -1,6 +1,6 @@
 /** Tests: Zustand im Spiel (P-22, Konzept docs/zustand-im-spiel.md) – eine Quelle für den Zustand zu Spielbeginn */
 import { describe, it, expect } from 'vitest';
-import { CONFIG, conditionFlags, dayStrength, teamStrength, drainFactor, expectedGame, scoreEffect, goalieShift, updateCondition, winExpectation, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor, withFitness, refFitness, freshOf, fitnessOf } from '@ehm/core';
+import { CONFIG, conditionFlags, dayStrength, teamStrength, drainFactor, scoreEffect, goalieShift, updateCondition, gameMorale, tankStep, traitShift, autoMatchplan, coachGrid, effectiveRating, estimatedRating, lineupOptions, overall, readiness, simulateMatch, stateFactor, withFitness, refFitness, freshOf, fitnessOf } from '@ehm/core';
 import { world, input } from '../helpers.ts';
 import { langsamIn } from '../langsam.ts';
 
@@ -275,25 +275,6 @@ describe('Überlastung nach dem Spiel (P-22 T-3)', () => {
 });
 
 describe('Form gegen Erwartung (P-22 T-4)', () => {
-  const c = world.players.find((p) => p.position === 'C')!;
-  const better = { ...c, skater: Object.fromEntries(Object.entries(c.skater).map(([k, v]) => [k, v * 1.15])) as typeof c.skater };
-  const t = 10;
-
-  it('Erwartung steigt mit Qualität, Eiszeit und Schwäche des Gegners', () => {
-    expect(expectedGame(better, 18, 0, t, 10).points).toBeGreaterThan(expectedGame(c, 18, 0, t, 10).points);
-    expect(expectedGame(c, 22, 0, t, 10).points).toBeGreaterThan(expectedGame(c, 12, 0, t, 10).points);
-    expect(expectedGame(c, 18, 2, t, 10).points).toBeGreaterThan(expectedGame(c, 18, -2, t, 10).points);
-    expect(expectedGame(c, 18, 2, t, 10).xg).toBeGreaterThan(expectedGame(c, 18, -2, t, 10).xg);
-    expect(expectedGame(c, 18, 2, t, 10).plusMinus).toBeGreaterThan(expectedGame(c, 18, -2, t, 10).plusMinus);
-    // T-8: gegen eine starke Abwehr wird weniger erwartet
-    expect(expectedGame(c, 18, 0, t, 12).points).toBeLessThan(expectedGame(c, 18, 0, t, 9).points);
-    expect(expectedGame(c, 18, 0, t, 12).xg).toBeLessThan(expectedGame(c, 18, 0, t, 9).xg);
-  });
-
-  it('Favoritensieg bringt weniger Form als Außenseitersieg', () => {
-    expect(winExpectation(0)).toBeCloseTo(0.5, 10);
-    expect(1 - winExpectation(2)).toBeLessThan(1 - winExpectation(-2));
-  });
 
   it('gleiche Statistik bringt gegen einen schwachen Gegner weniger Form als gegen einen starken (Erwartung, T-4/T-8)', () => {
     const lg = world.clubs.filter((c) => c.matchplan && c.leagueId === world.leagues[0].id);

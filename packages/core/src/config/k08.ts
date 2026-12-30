@@ -144,7 +144,7 @@ export const K08 = {
   /** Unterbrechungen: Icing (Anteil der Befreiungen), Abseits (Einstiege), Scheibe raus (Angriffe). → ~55 Bullys je Spiel.
    *  Eichung 07.12.2026: OFFSIDE 0,09 → 0,06 (mehr kontrollierte Einstiege in den heutigen Welten): Bullys L1/L3 54/57 */
   // PUCK_STOP 0,06 → 0,08: Bullys je Spiel 55,5 → ≈ 59–60 (Ziel 57–60); 0,09 ergab mit E2.44 (mehr Paraden) 60,8 (T-14 E2.41, E2.44)
-  ICING: 0.18, OFFSIDE: 0.06, PUCK_STOP: 0.08, SK_ICING: 0.25,
+  ICING: 0.18, OFFSIDE: 0.06, PUCK_STOP: 0.08,
   /** Bully: Heimvorteil */
   HOME_FO: 0.1,
 
@@ -291,7 +291,6 @@ export const K08 = {
   OT_PICK_NOISE: 10,
   OT_SHOT_FROM: 0.3, OT_CLEAR: 0.8, OT_SWITCH: 0.6,
 };
-export type K08Params = typeof K08;
 
 /** Szenen im Angriffsdrittel: Rolle, Werte Angreifer, Werte Abwehr, Punkte, Risiko. Gewichte je Seite summieren auf 1; Spanne Punkte 0–10, Risiko 0–1 */
 export const K08_SCENES: Record<string, [string, Record<string, number>, Record<string, number>, number, number]> = {

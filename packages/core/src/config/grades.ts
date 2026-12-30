@@ -86,7 +86,6 @@ export const GRADES = {
   /**
    * Note gegen die Erwartung (T-14 S3 P3, Matthias 20.12.2026): Leistungspunkte minus erwartete Leistungspunkte aus den Nennwerten.
    * Eine Note für Anzeige und Form – wer genau das Erwartete leistet, bekommt BASE; die Form ändert sich um (BASE − Note) × `COND.FORM_GRADE_K`.
-   * ON: an/aus (aus = absolute Note, Form nach `FORM_EXP`).
    * Erwartung Feldspieler = Σ Gewicht × Merkmal, Merkmale [1, h, h·q, h·qd, h·gap, h·own, gap]: h = Eiszeit in Stunden; q = Offensivwert − Abwehr
    * der gegnerischen Feldspieler; qd = Abwehrwert − Offensive der gegnerischen Feldspieler; own = Gesamtwert − Stärke der eigenen Mannschaft;
    * gap = Stärke eigene − gegnerische Mannschaft (alles Anzeigepunkte, Nennwerte). Torhüter: Gegentore gegen seinen Nennwert (`xgaNominal`),
@@ -94,7 +93,6 @@ export const GRADES = {
    * Verteilung wie oben (1,0–1,5 ≈ 3 % … 5,0–6,0 ≈ 7 %).
    */
   REL: {
-    ON: true,
     BASE: 3.3,
     /** Eichung 20.12.2026, 1 Welt × 60 Spieltage (≈ 55.000 Noten): Ø Note je Gruppe 3,30, je Liga 3,22–3,41; Verteilung 4,5 / 21 / 45,5 / 21,5 / 7 % */
     F: [-0.114, 2.6763, 0.1611, 0.1442, 0.4076, 0.3727, 0.054],

@@ -95,7 +95,7 @@ describe('Baustein 1: Ticketpreise einmal je Saison (E26, E39)', () => {
   });
 
   it('Obergrenze nach Preishaltung', () => {
-    const cap = CONFIG.PRICE_SEASON.CAP[CONFIG.ST.AI_STRATEGY[ai.profile]];
+    const cap = Math.max(...Object.values(CONFIG.PRICE_SEASON.CAP));
     expect(step(1.3, 1.5).after.seated).toBeLessThanOrEqual(core.roundPrice(ref.seated * cap) + 0.5);
   });
 
@@ -197,9 +197,6 @@ describe('Baustein 1: Betriebsstufen in drei Arten und degressive Form (E47, E19
     expect(cost.high - cost.normal).toBeCloseTo(cost.normal - cost.low, 10);
     expect(sales.high - sales.normal).toBeCloseTo((sales.normal - sales.low) / 2, 10);
   });
-  it('jeder Betriebsbereich hat eine Art (Ertrag, Versicherung, Sport)', () => {
-    for (const k of ['sales', 'marketing', 'fans', 'admin', 'media', 'city', 'online', 'security', 'travel', 'equipment']) expect(CONFIG.STAGE_KIND).toHaveProperty(k);
-  });
 });
 
 describe('Baustein 2: Existenz (Stresstest, Korridor, Eskalation, Saisonziel)', () => {
@@ -253,11 +250,8 @@ describe('Baustein 3: Kaderplanung (Rahmen hart, Leitlinien, Anträge, Planungsz
     for (const k of ['horizon', 'pay', 'hedge'] as const) expect([0, 1, 2]).toContain(ai.lead!.guide[k]);
   });
 
-  it('Instrumente der Leitlinien: Bietfaktor, Laufzeit, Zielgröße', () => {
+  it('Instrumente der Leitlinien: Laufzeit', () => {
     const g = { horizon: 2, pay: 0, hedge: 0};
-    expect(core.payFactor(g)).toBe(1);
-    expect(core.payFactor(g, true)).toBeGreaterThan(1);
-    expect(core.squadTarget({ stage: 1, oneOff: 0 })).toEqual(CONFIG.AI_MONEY.CUT_KEEP);
     const young = played.players.find((p) => core.ageOn(p.birthDate, played.date) <= 21)!;
     expect(core.contractYears(played, young, ai.id, g)).toBe(3);
     expect(core.contractYears(played, young, ai.id, { ...g, hedge: 2 })).toBeLessThanOrEqual(2);

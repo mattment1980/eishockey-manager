@@ -41,11 +41,6 @@ export const REL = {
    */
   LOSS: 0.4, LOSS_TOUCHY: { composure: -1.5, agreeableness: -1.5, selfControl: -1, ego: 1 } as Partial<Record<PsycheKey, number>>,
   LOSS_STREAK: 3, LOSS_STREAK_STEP: 0.3, LOSS_DOUBLE: 25,
-  /**
-   * T-14 (Matthias 21.12.2026): Pleitenserie nur aus Niederlagen nach regulärer Spielzeit – eine Niederlage n. V. oder im Penaltyschießen
-   * (ein Punkt) beendet die Serie. Gilt überall, wo eine Serie zählt (Vorstand, Kabine, Trainerentlassung, Ereignisse). false = jede Niederlage zählt
-   */
-  STREAK_REG_ONLY: true,
   /** je Spiel: Mentor ↔ junger Spieler bis YOUNG_UNTIL (0–1); Seele der Mannschaft ↔ jeder im Kader (0–0,5) */
   MENTOR: 0.3, YOUNG_UNTIL: 23, SOUL: 0.15,
   /** je Spiel und Intrigant: INTRIG_PAIRS zufällige Paare anderer im Kader verlieren INTRIG (0–4); seine Mitspieler auf dem Eis verlieren INTRIG_COACH zum Cheftrainer (0–1) */
@@ -56,10 +51,10 @@ export const REL = {
    * Unklare Rollen erzeugen Konflikte (T-14 S3 P4, Matthias 20.12.2026): je Spiel jedes benachbarte Paar auf gleicher Position in der Aufstellung
    * (C1–C2, C2–C3, C3–C4, ebenso LW, RW, LD, RD; Torhüter 1–2). Liegen beide in der Stärke auf dem Platz (Anzeigepunkte) weniger als ROLE_CLEAR
    * auseinander, ist nicht klar, wer die Nummer vor dem anderen ist: Beziehung − ROLE × (1 − Abstand / ROLE_CLEAR) × (1 + Ehrgeiz/Ego beider,
-   * Gewichte ROLE_TOUCHY, nur der Teil über der Mitte). Gilt in jeder Liga gleich. ROLE_ON: an/aus.
+   * Gewichte ROLE_TOUCHY, nur der Teil über der Mitte). Gilt in jeder Liga gleich.
    * Spannen ROLE_CLEAR 0,2–1 (0,5 → in der Startwelt 26–31 % der Nachbarpaare unklar) · ROLE 0–2 (1,0 → unklares Paar ≈ −14 gegenüber ohne, Matthias 20.12.2026) · Gewichte 0–2
    */
-  ROLE_ON: true, ROLE_CLEAR: 0.5, ROLE: 1, ROLE_TOUCHY: { ego: 1, ambition: 1 } as Partial<Record<PsycheKey, number>>,
+  ROLE_CLEAR: 0.5, ROLE: 1, ROLE_TOUCHY: { ego: 1, ambition: 1 } as Partial<Record<PsycheKey, number>>,
   /**
    * Spieler ↔ Cheftrainer je Spiel: − COACH_TOI je fehlender Minute Eiszeit gegen die Rolle (höchstens COACH_TOI_MAX),
    * − COACH_SCRATCH für Star/Top auf der Tribüne, + COACH_PLAY bei mindestens erwarteter Eiszeit; Spielerversteher halbiert Abzüge (× COACH_SOFT);
@@ -119,4 +114,4 @@ export const TROUBLE = { ENEMIES: 2, BOND_BELOW: 101 };
  * er selbst am besten auskommt. Zum Saisonstart und wenn ein neuer Trainer die Kabine kennt, löst er einen zerstrittenen Kapitän ab; in der Krise
  * (Kabine unter CABIN und Ruhe unter CALM) höchstens einmal je Saison. CABIN −101 = kein Wechsel in der Krise. Spannen POOL 3–8 · CABIN −40–0 · CALM −50–−10
  */
-export const CAPTAIN_AI = { ON: true, POOL: 5, CABIN: -10, CALM: -30, START_GAMES: 3 };
+export const CAPTAIN_AI = { POOL: 5, CABIN: -10, CALM: -30, START_GAMES: 3 };

@@ -24,9 +24,9 @@ export const STATE = {
    * verschieben sich je Spiel um DEMAND_PER_TEMPO × (Tempo − DEMAND_REF_TEMPO); Tempo = Ø Schnelligkeit der aufgestellten Feldspieler
    * beider Mannschaften (Anzeige 1–20). Aufstellung und Anzeige nehmen das Ø-Tempo der eigenen Liga (springt nicht je Gegner).
    * Bezugstempo = Liga 1 der Startwelt (12,2), Steigung aus den P-25-Korridoren je Liga (F40: 74 / 70 / 67 bei Tempo 12,2 / 9,6 / 8,0
-   * ≈ 1,5 Fitnesspunkte je Punkt Tempo). DEMAND_ON false = Bezug fest (bisher). Spannen REF_TEMPO 10–14, PER_TEMPO 0–3
+   * ≈ 1,5 Fitnesspunkte je Punkt Tempo). Spannen REF_TEMPO 10–14, PER_TEMPO 0–3
    */
-  DEMAND_ON: true, DEMAND_REF_TEMPO: 12, DEMAND_PER_TEMPO: 1.5,
+  DEMAND_REF_TEMPO: 12, DEMAND_PER_TEMPO: 1.5,
   /**
    * Zustand in Punkten (T-14 S3 E3.39): > 0 = der Zustand der Feldspieler wirkt als gleicher Zuschlag (Faktor − 1) × ABS_REF auf jeden
    * Spielwert statt als Faktor – Duelle entscheidet die Differenz in Punkten, so wirkt derselbe Zustand in jeder Liga und bei jedem

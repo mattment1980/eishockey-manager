@@ -223,16 +223,6 @@ export const SALARY_MARKET = {
   PRIME_MAX: 30,
   /** Repräsentatives Alter je Gruppe für die Startpreise aus der Tabelle */
   START_AGE: { j: 22, b: 27, a: 33 } as Record<'j' | 'b' | 'a', number>,
-  /** Höchste Preisänderung je Segment und Monat (Festlegung 5 %) */
-  STEP_MAX: 0.05,
-  /** Druck aus Angeboten gegen verfügbare Spieler: SENS × (Angebote − Angebot) / (Angebote + Angebot + 1). Spanne 0,1–0,8 */
-  SENS: 0.3,
-  /** Zug zu den Abschlüssen: DEAL_PULL × (Ø Abschluss / Marktpreis − 1). Spanne 0,2–1 */
-  DEAL_PULL: 0.6,
-  /** Volle Wirkung ab so vielen Angeboten und Abschlüssen im Monat; ohne Aktivität bleibt der Preis (Festlegung). Spanne 2–10 */
-  ACTIVITY_FULL: 4,
-  /** Segmente ohne Aktivität übernehmen diesen Anteil der mittleren Änderung ihrer Nachbarn (Glättung). Spanne 0–1 */
-  SMOOTH: 0.5,
   /**
    * Zuschlag junger Spieler als Vorschuss auf ihr Potenzial (B-13/B-14, Matthias 11.12.2026): Preis = Segmentpreis(Stärke) ×
    * (Segmentpreis(Potenzial) ÷ Segmentpreis(Stärke)) ^ POTENTIAL_EXP – steigt immer mit Stärke und Potenzial; 0 = kein Zuschlag, 1 = Preis des
@@ -247,13 +237,8 @@ export const SALARY_MARKET = {
   ABROAD_TOP_SHARE: 0.15, ABROAD_SLOPE: 0.6,
   /** Startpreis eines Segments aus den Verträgen der Startwelt erst ab so vielen Spielern (sonst Tabelle). Spanne 2–8 */
   START_MIN: 4,
-  /** Vereinslose ohne Angebot: Forderung sinkt je Monat um ASK_DROP bis zum Bodenwert FLOOR × Marktpreis (Festlegung 5 % / 20 %) */
-  ASK_DROP: 0.05, FLOOR: 0.8,
-  /**
-   * Zahlungsbereitschaft der KI: Marktpreis × (1 + BID_MAX × Faktor der Leitlinie „Bezahlung“, `SQUAD.PAY_FACTOR`); vorsichtige
-   * Vereine (negative Hochrechnung, Transfersperre) bieten den Marktpreis. 0 = immer Marktpreis. Spanne 0–0,3 (P-08 Hebel 1)
-   */
-  BID_MAX: 0.2,
+  /** Vereinslose ohne Angebot: Forderung sinkt je Monat um ASK_DROP bis zum Bodenwert (`BASE_PRICE.FLOOR`) (Festlegung 5 %) */
+  ASK_DROP: 0.05,
   /**
    * Hebel 2a: Wer schwächer ist als die untersten EARLY_EXIT_SHARE der Abschlüsse der letzten 12 Monate (je Positionsgruppe), hat keinen Markt
    * und senkt die Forderung um EARLY_EXIT_DROP je Monat (= ASK_DROP schaltet ab). Erst ab EARLY_EXIT_MIN Abschlüssen in der Gruppe

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Club, Fixture, World } from '@ehm/schema';
 import {
-  CONFIG, RANDOM_EVENTS, SCHWERE_SPEC, ZUFALL_SPEC, boardAfterGames, calmOf, damperOf, eventCtx, expectedFrameNext, frameUse, losingStreak, payrollOf, rollLage, standardTerms, updateMoods, winStreak,
+  CONFIG, RANDOM_EVENTS, SCHWERE_SPEC, ZUFALL_SPEC, boardAfterGames, calmOf, damperOf, eventCtx, frameUse, losingStreak, payrollOf, rollLage, standardTerms, updateMoods, winStreak,
   type MatchResult, type OutcomeSpec,
 } from '@ehm/core';
 import { LAB } from '@ehm/data';
@@ -34,17 +34,13 @@ function streakWorld(clubId: string, n: number, won: boolean): { w: World; last:
 const anyClub = () => aiSeason().clubs.find((c) => c.matchplan)!.id;
 
 describe('Serien des Vorstands (E3.46)', () => {
-  it('ohne EXPECT zählt eine Siegesserie nicht, mit EXPECT zählen beide Richtungen gegen die Erwartung', () => {
+  it('beide Richtungen zählen gegen die Erwartung', () => {
     const id = anyClub();
     const at = (n: number, won: boolean) => {
       const { w, last } = streakWorld(id, n, won);
       const start = setClub(w, id, (c) => ({ ...c, boardConfidence: 50 }));
       return boardAfterGames(start, [last]).clubs.find((c) => c.id === id)!.boardConfidence - 50;
     };
-    params({ 'BOARD_STREAK.EXPECT': false });
-    expect(at(3, true)).toBe(0);
-    expect(at(3, false)).toBeLessThan(0);
-    undo!(); undo = null;
     const up = at(3, true), down = at(3, false);
     expect(up).toBeGreaterThan(0);
     expect(down).toBeLessThan(0);
@@ -99,28 +95,9 @@ describe('Gehaltsplanung der KI (E3.45)', () => {
     const c0 = w.clubs.find((c) => c.matchplan && c.lead)!;
     const pay = payrollOf(w, c0.id), sum = pay.players + pay.perks + pay.staff;
     const club = (frame: number, approved: number): Club => ({ ...c0, finances: { ...c0.finances, salaryBudget: frame }, lead: { ...c0.lead!, approved } });
-    params({ 'PLAN.APPROVED_FREE': false });
-    expect(frameUse(w, club(sum / 1.1, sum))).toBeCloseTo(1.1, 5);
-    undo!(); undo = null;
     expect(frameUse(w, club(sum / 1.1, sum))).toBeCloseTo(1, 5);
     expect(frameUse(w, club(sum / 1.1, sum / 22))).toBeCloseTo(1.05, 5);
     expect(frameUse(w, club(sum * 2, sum))).toBeCloseTo(0.5, 5); // unter dem Rahmen ändert die Bewilligung nichts
-  });
-
-  it('Rahmen in der neuen Liga (E3.50): Absteiger rechnen im Saisonwechsel mit den Heimspielen der neuen Liga', () => {
-    const w0 = startWorld(2026);
-    const level = (id: string) => w0.leagues.find((l) => l.id === id)!.level;
-    const c0 = w0.clubs.find((c) => c.matchplan && c.lead && level(c.leagueId) === 1)!;
-    const to = w0.clubs.find((c) => c.matchplan && c.lead && level(c.leagueId) === 2)!.leagueId;
-    const w = { ...w0, clubs: w0.clubs.map((c) => (c.id === c0.id ? { ...c, leagueId: to } : c)) };
-    const next = () => expectedFrameNext(w, w.clubs.find((c) => c.id === c0.id)!, c0.finances.balance);
-    const old = expectedFrameNext(w0, c0, c0.finances.balance);
-    params({ 'SQUAD.FRAME_FOR_MIN': false });
-    const without = next();
-    undo!(); undo = null;
-    expect(next()).toBeGreaterThan(without);
-    expect(next()).toBeLessThan(old);
-    expect(next()).toBeGreaterThan(old * 0.3);
   });
 
   it('Gehalt bei Abstieg: nur mit spielender Liga darunter und nur in Verträgen über den Saisonwechsel', () => {
@@ -193,7 +170,7 @@ describe('Zufallsereignisse mit Schweregrad (E3.49)', () => {
       }
       return { good, bad };
     };
-    params({ 'GRADES_T14.ON': false });
+    params({ 'GRADES_T14.SEVERE_PER_MONTH': 0 });
     expect(count()).toEqual({ good: 0, bad: 0 });
     undo!(); params({ 'GRADES_T14.SEVERE_PER_MONTH': 1 });
     const { good, bad } = count();
@@ -203,13 +180,11 @@ describe('Zufallsereignisse mit Schweregrad (E3.49)', () => {
     expect(good / (good + bad)).toBeLessThan(0.65);
   });
 
-  it('mit Schalter gilt der Grad statt der allgemeinen Schärfe', () => {
+  it('es gilt der Grad statt der allgemeinen Schärfe', () => {
     const w = startWorld(2026), c = w.clubs.find((x) => x.matchplan)!;
     const ctx = eventCtx(w, c.id, w.date), def = RANDOM_EVENTS.find((d) => d.id === 'choreo')!;
     const fans = () => def.options[0].resolve(ctx).effects.find((e) => e.kind === 'fans') as { amount: number };
-    params({ 'LAGE.STRENGTH': 2, 'GRADES_T14.ON': false });
-    expect(fans().amount).toBeCloseTo(10, 5);
-    undo!(); params({ 'LAGE.STRENGTH': 2 });
+    params({ 'LAGE.STRENGTH': 2 });
     expect(fans().amount).toBeCloseTo(5, 5);
   });
 });

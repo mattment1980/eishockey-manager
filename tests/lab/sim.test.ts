@@ -325,12 +325,8 @@ describe('T-14 Schicht 4: Regeln (E4.11, E4.16)', () => {
     const l3 = { ...w, competitions: [{ ...comp, series: comp.series.map((s) => ({ ...s, roundName: NAMES[s.roundName] ?? s.roundName })) }] };
     const grade = () => seasonReview({ ...l3, clubs: l3.clubs.map((c) => (c.id === id ? { ...c, seasonGoal: 'quarterfinal' as const } : c)) }, id).grades.sport;
     expect(grade()).toBe(0);
-    // in den anderen Ligen ändert die Regel nichts, ohne sie zählt das Achtelfinale nicht
-    const undo = LAB.applyParams({ 'LEAGUE_T14.ROUND_LEVEL': false });
-    try {
-      expect(grade()).toBeLessThan(0);
-      expect(seasonReview(w, comp.champion!).grades).toEqual(old.grades);
-    } finally { undo(); }
+    // in den anderen Ligen ändert die Regel nichts
+    expect(seasonReview(w, comp.champion!).grades).toEqual(old.grades);
   });
 
   it('Saisonbilanz: knapp verfehlt kostet weniger als deutlich verfehlt, ein Abstieg immer voll (E4.25)', () => {

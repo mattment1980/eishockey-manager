@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { NEWS_TOPIC, loadBudgetFor, planFloor, requestRoom, aiBackerMonth, backerOptions, beginSeasonFinances, restructureTargetPlanned, seasonEndDebt, expectedFrameNext, expectedIncome, nextSeasonOutlook, levelOfClub, marketValue, patronWealth, planClub, slotCost } from '@ehm/core';
+import { NEWS_TOPIC, loadBudgetFor, planFloor, requestRoom, aiBackerMonth, backerOptions, beginSeasonFinances, restructureTargetPlanned, seasonEndDebt, expectedIncome, nextSeasonOutlook, levelOfClub, marketValue, patronWealth, planClub, slotCost } from '@ehm/core';
 import { aiSeason, startWorld, summer } from '../fixtures.ts';
 import { langsamIn } from '../langsam.ts';
 
@@ -138,9 +138,6 @@ describe('K-22 Mäzen gleicht ein Minus aus (L82, B-51, A-124)', () => {
     expect(expectedIncome(w, own(w)).backer).toBe(100_000);
     // Zuschuss 100.000 und Ausgleich 400.000 oder nur Ausgleich 500.000: zusammen immer der Höchstbetrag
     expect(nextSeasonOutlook(w, own(w), 0)).toBeCloseTo(nextSeasonOutlook(zero, own(zero), 0), 0);
-    // Die Vorschau auf den Rahmen tilgt vom ganzen Minus, ob der Mäzen hilft oder nicht (A-124)
-    const none = set(zero, base.id, (c) => ({ ...c, backer: { ...c.backer, gone: true } }));
-    expect(expectedFrameNext(zero, own(zero), -900_000)).toBeCloseTo(expectedFrameNext(none, own(none), -900_000), 0);
   });
   it('Bücher am 1. August: Etatkürzung vom Minus vor dem Ausgleich, mit Meldung an den Manager', () => {
     const w = seasonEndDebt(set(at(-250_000), base.id, (c) => ({ ...c, controller: { type: 'human', managerName: 'Test' } as Club['controller'] })), w0.season);

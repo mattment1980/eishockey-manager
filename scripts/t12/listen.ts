@@ -23,7 +23,6 @@ for (const c of inv.config) {
 // Gruppen, die nicht im Spiel gelesen werden, aber den Zustand vor dem Spiel oder die Eingabe formen
 const INDIRECT: Record<string, [string, string, string]> = {
   COND: ['Fitness/Form zwischen den Spielen', '6', 'gering'],
-  FORM_EXP: ['Form gegen Erwartung zwischen den Spielen', '6', 'gering'],
   TRAIN: ['Training: Fitness, Eingespieltheit', '6', 'gering'],
   INTENSITY: ['Trainingsintensität', '6', 'gering'],
   COACH_INTENSITIES: ['Trainingsintensität des Trainers', '6', 'gering'],

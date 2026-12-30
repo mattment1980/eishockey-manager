@@ -49,7 +49,7 @@ export const TRAIN = {
   /** Reihenchemie wächst bis zu diesem Wert */
   CHEM_CAP: 88,
   /** Co-Trainer: unter dieser Ø-Fitness eine Stufe leichter; Baustellen ab Eingespieltheit Taktik / Special Teams / Chemie unter … */
-  COACH_FIT_BELOW: 84, COACH_TACTICS_BELOW: 62, COACH_SPECIAL_BELOW: 58, COACH_CHEM_BELOW: 52,
+  COACH_TACTICS_BELOW: 62, COACH_SPECIAL_BELOW: 58, COACH_CHEM_BELOW: 52,
   /** Co-Trainer: höchstens so viele Schwerpunkte aus Baustellen */
   COACH_NEEDS_MAX: 2,
   /** Einzeltraining „Talente“: Luft zum Potenzial (intern) größer als */

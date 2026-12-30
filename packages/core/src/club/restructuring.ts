@@ -7,7 +7,6 @@
 import { marketAge } from '../base/index.ts';
 import type { Club, News, Player, World } from '@ehm/schema';
 import { DEBT } from '../config/economy.ts';
-import { revenueOf } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { marketSalary } from '../market/index.ts';
 import { refreshLineup } from '../market/index.ts';
@@ -37,21 +36,11 @@ export function payrollFor(world: World, clubId: string, season: number): number
 }
 
 /**
- * Sanierungsziel ohne Planung (Rückfall, z. B. Tests): Gehaltsrahmen minus Kürzung je nach Tiefe des Minus. Im Spiel setzt der Ablauf
- * der Sommerpause seit P-08 das Ziel aus der Planung der neuen Saison (data/offseason.ts, `restructureTargetPlanned`).
- */
-export function restructureTarget(club: Club): number {
-  const depth = -club.finances.balance / revenueOf(club);
-  const cut = clamp(depth * DEBT.CUT_PER_DEBT, DEBT.CUT_MIN, DEBT.CUT_MAX);
-  return round10k(club.finances.salaryBudget * (1 - cut));
-}
-
-/**
  * Saisonbilanz: Sanierungsauflage (Saison = neue Saison). P-06 (Matthias 07.12.2026): Sanierungsfall ist, wer im Minus steht und
  * auch mit der Planung der neuen Saison – erwartete Einnahmen gegen die realen Gehälter der bestehenden Verträge – nicht herauskommt.
- * `isCase` liefert der Ablauf der Sommerpause (data/offseason.ts, nextSeasonOutlook); ohne Angabe genügt das Minus.
+ * `isCase` liefert der Ablauf der Sommerpause (data/offseason.ts, nextSeasonOutlook), `targetOf` das Ziel aus der Planung (`restructureTargetPlanned`).
  */
-export function openRestructuring(world: World, newSeason: number, isCase: (c: Club) => boolean = (c) => c.finances.balance < 0, targetOf: (c: Club) => number = restructureTarget): World {
+export function openRestructuring(world: World, newSeason: number, isCase: (c: Club) => boolean, targetOf: (c: Club) => number): World {
   const news: News[] = [];
   const clubs = world.clubs.map((c) => {
     if (!c.matchplan || c.finances.balance >= 0 || !isCase(c)) return c;

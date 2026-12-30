@@ -1,5 +1,5 @@
 /** KI-Entscheidung zur Akademie: ausbauen, halten oder zurückfahren (`aiAcademy`, `aiAcademyWants`). */
-import { HOUSING, UPGRADES, aiStrength, keepStandard, raiseToStandard, saveOnAcademy, trimToTarget, withAc } from '../academy/index.ts';
+import { HOUSING, UPGRADES, aiStrength, keepStandard, raiseToStandard, saveOnAcademy, withAc } from '../academy/index.ts';
 import { ACADEMY as A } from '../config/youth.ts';
 import type { Club, World } from '@ehm/schema';
 import { PROBE, Rng, boardCharacter, clubOf, nextLeagueOf, policyOf, probe, revenueOf } from '../base/index.ts';
@@ -79,20 +79,18 @@ export function aiAcademy(world: World, club: Club, season: number, rng: Rng): W
     c = saveOnAcademy(world, c.id, season, short, nextLeagueOf(world, c.id).level);
     const youthCut = cost - academyCost(c, season).total;
     if (youthCut > 0) c = { ...c, plan: { ...plan, youthCut: Math.round(youthCut) } };
-  } else if (c.lead ? (c.lead.stage >= 2 && boardCharacter(c).patience <= 4) || (!plan && cost > target * A.AI_DOWN) : c.finances.balance < 0 || cost > target * A.AI_DOWN) {
-    // Abbau ohne Bauten: Ausrüstung, Übungsleiter, Gastfamilien – S-02b (Langzeit-Test 03.12.2026): nach einem Abstieg blieb die Akademie
-    // der höheren Liga stehen und fraß bis zur Hälfte des Etats; jetzt wird der Betrieb im selben Sommer bis zum Kostenziel zurückgefahren
-    if (!plan && cost > target * A.AI_DOWN) c = trimToTarget(c, season);
-    else if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
+  } else if ((c.lead?.stage ?? 0) >= 2 && boardCharacter(c).patience <= 4) {
+    // Abbau ohne Bauten: Ausrüstung, Übungsleiter
+    if (c.academy.equipment === 'top') c = withAc(c, { equipment: 'good' });
     else if (c.academy.helpers > helpersNeeded(c) - 2) c = withAc(c, { helpers: Math.max(0, c.academy.helpers - 2) });
     else if (c.academy.equipment === 'good') c = withAc(c, { equipment: 'basic' });
-  } else if (inv ? money > 0 && c.lead?.stage === 0 : c.lead ? c.lead.stage === 0 && aiAcademyWants(c) && cost < target * A.AI_UP : c.finances.balance > 0 && cost < target * A.AI_UP) {
+  } else if (c.lead?.stage === 0 && (inv ? money > 0 : aiAcademyWants(c) && cost < target * A.AI_UP)) {
     c = inv ? academySteps(world, c, season, money + 1, youthCeiling(c, true)) : academyStep(world, c, season, Infinity, target * 1.05) ?? c;
   }
   // K-18 1k: Mindeststandard der Liga als Lizenzauflage – die KI fällt beim Abbau nicht darunter (erst ab Eskalationsstufe
   // STANDARD_AI_BELOW_STAGE) und rüstet fehlende Teile nach (Aufsteiger: schon im Fristjahr, das Leistungszentrum braucht einen Bau)
   const stdLv = nextLeagueOf(world, c.id).level;
-  if (YOUNG.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && policyOf(c).youth !== 'standard' && (c.lead ? c.lead.stage < YOUNG.STANDARD_AI_BELOW_STAGE : c.finances.balance >= 0)) {
+  if (YOUNG.STANDARD_TABLE[stdLv] && policyOf(c).youth !== 'min' && policyOf(c).youth !== 'standard' && (c.lead?.stage ?? 0) < YOUNG.STANDARD_AI_BELOW_STAGE) {
     c = raiseToStandard(world, keepStandard(before, c, stdLv), stdLv);
   }
   if (PROBE.on) {

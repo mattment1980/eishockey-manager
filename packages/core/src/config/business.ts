@@ -13,9 +13,6 @@ type Lv = Record<number, number>;
 /** Geschäftsführer (Staff, Vermarktung 1–20) verstärkt die positiven Wirkungen aller Abteilungen: ohne GF × NONE, sonst BASE + PER × Können */
 export const GM_AMP = { NONE: 0.7, BASE: 0.7, PER: 0.03 };
 
-/** Kostenfaktor je Stufe einer Abteilung (sparsam / normal / stark). Spanne low 0,5–0,8, high 1,4–2 */
-export const OFFICE_COST: L3 = { low: 0.6, normal: 1, high: 1.6 };
-
 export const SALES = {
   /** Kostentreiber Plätze × Heimspiele: € je Platz und Heimspiel (normal) plus Grundbetrag je Saison. Spanne 0,2–0,6 */
   PER_SEAT_GAME: 0.32, BASE: 6_000,
@@ -24,7 +21,6 @@ export const SALES = {
 export const MARKETING = {
   /** Kostentreiber Stadtgröße × Liga: € je Saison (normal) je Ligaebene, × INVEST.MARKETING_CITY (Einwohnerklasse) */
   LEAGUE: { 1: 175_000, 2: 60_000, 3: 20_000, 4: 7_000 } as Lv,
-  SHOP: { low: -0.05, normal: 0, high: 0.08 } as L3,
   /** K-13 1d: Reichweite – Anteil der Kosten, der mit der Fanbasis wächst (Fanbasis ÷ REACH_REF). Spanne 0–1, REF 40–80 */
   REACH_SHARE: 0.5, REACH_REF: 60,
 };
@@ -58,14 +54,8 @@ export const MEDIA_TEAM = {
 export const SHOPS = {
   /** Store in der Innenstadt: Miete je Saison nach Einwohnerklasse × Größe; Umsatzanteil; Fanbasis je Saison */
   CITY_RENT: { A: 60_000, B: 44_000, C: 30_000, D: 22_000, E: 15_000 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
-  CITY_SIZE: { none: 0, small: 1, flagship: 2.4 } as Record<'none' | 'small' | 'flagship', number>,
-  CITY_REV: { none: 0, small: 0.35, flagship: 0.8 } as Record<'none' | 'small' | 'flagship', number>,
-  CITY_FANBASE: { none: 0, small: 0.15, flagship: 0.4 } as Record<'none' | 'small' | 'flagship', number>,
   /** Store: Umsatz zusätzlich nach Einwohnerklasse (Laufkundschaft) */
   CITY_WALKIN: { A: 1.3, B: 1.15, C: 1, D: 0.9, E: 0.8 } as Record<'A' | 'B' | 'C' | 'D' | 'E', number>,
-  /** Online-Shop: feste Kosten je Saison, Umsatzanteil (× Marketing-Wirkung) */
-  ONLINE_FIXED: { none: 0, basic: 12_000, pro: 40_000 } as Record<'none' | 'basic' | 'pro', number>,
-  ONLINE_REV: { none: 0, basic: 0.15, pro: 0.42 } as Record<'none' | 'basic' | 'pro', number>,
 };
 
 export const SECURITY = {
@@ -116,14 +106,6 @@ export const OPERATOR = {
   /** Anteil der Logenmiete, den der Betreiber behält: Er baut die Logen auf eigene Kosten, ohne Anteil kosteten sie den Verein fast nichts (A-103). Spanne 0,3–0,7 */
   LOGE_SHARE: 0.5,
 };
-
-/**
- * Abfluss während der Saison (S-02b): KI gibt eine Hochrechnung über Plan im Winter aus. Prüfmonate, Reserve (KEEP × Umsatz bleibt, P-06),
- * Schwelle (ab FROM × Umsatz über der Reserve), Anteil für den Gehaltsrahmen (Rest als Eigenmittel in die Halle). Spanne FROM 0,01–0,05
- */
-// Geldfluss-Test 03.12.2026: schon ab 3 % über Plan kippen Liga 2/3 ins Minus (Winter-Verträge laufen über mehrere Jahre, Bauten ziehen Unterhalt nach) –
-// deshalb aus (MONTHS leer); zum Vergleich im Labor einschaltbar, z. B. {"SURPLUS_SPEND.MONTHS":[12,2]}
-export const SURPLUS_SPEND = { MONTHS: [] as number[], KEEP: 0.03, FROM: 0.03, SALARY_SHARE: 0 };
 
 /** KI-Entscheidungen zu Saisonbeginn: Grundstufen je Vereinstyp; Überschuss → eine Stufe höher in den ersten Abteilungen, Minus → sparsam */
 export const AI_BUSINESS = {

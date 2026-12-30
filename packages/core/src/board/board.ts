@@ -65,7 +65,7 @@ export function achieved(world: World, clubId: string): { level: number; text: s
 
 const euroK = (v: number) => fmtK(v, true);
 
-/** T-14 E3.43: Neubewertung zum Start der neuen Saison – das Vertrauen geht SUMMER_PULL des Wegs zur Mitte (nur mit Schalter) */
+/** T-14 E3.43: Neubewertung zum Start der neuen Saison – das Vertrauen geht SUMMER_PULL des Wegs zur Mitte */
 export function boardNewSeason(world: World): World {
   return { ...world, clubs: world.clubs.map((c) => ({ ...c, boardConfidence: Math.round(c.boardConfidence + (BOARD_T14.SUMMER_MID - c.boardConfidence) * BOARD_T14.SUMMER_PULL) })) };
 }

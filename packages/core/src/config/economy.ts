@@ -87,8 +87,6 @@ export const PLAN = {
   TRUST_PER_PLACE: 0.5, TRUST_PLACE_MAX: 3,
   /** Gehaltsrahmen überzogen: Abzug je 100 % Überziehung (× Anteil), höchstens */
   TRUST_OVERSPEND: 40, TRUST_OVERSPEND_MAX: 4,
-  /** Von der Vereinsführung in der Saison bewilligte Gehälter zählen nicht als Überziehung (E3.45 C); false = zählen mit */
-  APPROVED_FREE: true,
 };
 
 /**
@@ -114,8 +112,6 @@ export const DEBT = {
   CARRY_SHARE: 0.34,
   /** Etat sinkt höchstens um diesen Anteil am Umsatz der Vorsaison (P-06) */
   CARRY_MAX: 0.25,
-  /** Sanierungsziel: Gehälter der neuen Saison um (Minus in % des Umsatzes der Vorsaison × Faktor) unter den Gehaltsrahmen, mindestens/höchstens */
-  CUT_PER_DEBT: 1, CUT_MIN: 0.1, CUT_MAX: 0.35,
   /** Bereitschaft zur kostenlosen Auflösung: Grundwert + Faktor × (Marktgehalt / aktuelles Gehalt − 1); Alter ab 31 −, Spanne 0,05–0,95 */
   ACCEPT_BASE: 0.45, ACCEPT_MARKET: 0.8, ACCEPT_AGE: 0.08,
   /** Vorstandsvertrauen nach Zwangsabstieg (Manager bleibt im Amt) */
@@ -128,18 +124,10 @@ export const DEBT = {
 
 /** Vorsicht der KI am Transfermarkt (club/marketAi.ts) */
 export const AI_MONEY = {
-  /** Ein einzelner Vertrag darf höchstens diesen Anteil am Gehaltsrahmen kosten. Spanne 0,08–0,2 */
-  MAX_CONTRACT_SHARE: 0.12,
   /** Freier Gehaltsrahmen macht gute Spieler attraktiver: Gehalt zählt bei der Auswahl nur × 1/(1 + ROOM_VALUE × Anteil frei) */
   ROOM_VALUE: 3,
-  /** Aufrüsten: zusätzliche Spieler je UPGRADE_STEP freiem Rahmen über UPGRADE_FROM_ROOM, höchstens */
-  UPGRADES_MAX: 5, UPGRADE_STEP: 0.05,
-  /**
-   * Aufrüsten ab so viel freiem Rahmen; neuer Spieler mindestens so viel besser (intern) als der schwächste der Position.
-   * 0,04 (30.11.2026, vorher 0,1 und nur in der Kaderplanung): KI-Vereine ließen ≈ 10 % des Rahmens liegen (Ergebnisse +4 bis +9 %).
-   * Jetzt auch während der Saison (nur Vereinslose) und beim Saisonwechsel. Spanne 0,02–0,1
-   */
-  UPGRADE_FROM_ROOM: 0.04, UPGRADE_MARGIN: 10,
+  /** Austausch im Kaderplan: der Neue mindestens so viel besser (intern, 10 = 1 Anzeigepunkt; `club/squadPlan.ts`). Spanne 5–20 */
+  UPGRADE_MARGIN: 10,
   /** Auswahl unter Kandidaten: So viel Jahresgehalt (€ mal Gehaltsniveau der Liga) wiegt einen internen Stärkepunkt auf. Niedriger = sparsamer. Spanne 2.500–6.000 */
   VALUE_EURO: 4000,
   /** Zufall in der Auswahl (interne Punkte, volle Breite): Vereine bewerten denselben Spieler verschieden. Spanne 0–10 */
@@ -153,7 +141,7 @@ export const AI_MONEY = {
    * KI löst je Monat bis zu CUT_MAX Verträge auf (schlechtestes Preis-Leistungs-Verhältnis zuerst). Abfindung = RELEASE_FEE × Restkosten.
    * Mindestbesetzung CUT_KEEP bleibt. Nur September bis Februar. Spanne CUT_FROM 0,02–0,1, RELEASE_FEE 0,3–0,8
    */
-  CUT_FROM: 0.04, CUT_MAX: 2, RELEASE_FEE: 0.5,
+  RELEASE_FEE: 0.5,
   CUT_KEEP: { F: 13, D: 8, G: 2 },
   /**
    * Obergrenze je Positionsgruppe der KI (Matthias 11.12.2026, B-12): keine Verpflichtung, Übernahme oder aufgenommene Förderlizenz
@@ -173,36 +161,13 @@ export const AI_MONEY = {
    * (Geschäftsstelle wie im Minus) und Bitte um Gehaltsverzicht: jeder Spieler verzichtet bis Saisonende auf WAIVER_SHARE seines Gehalts,
    * wenn er zustimmt (Chance WAIVER_BASE + Moral/Treue); Zustimmung kostet WAIVER_MORALE, Ablehnung nichts. Spanne WAIVER_SHARE 0,05–0,25
    */
-  RESCUE_FROM: 0.02, WAIVER_SHARE: 0.15, WAIVER_BASE: 0.45, WAIVER_MORALE: 4,
-  /**
-   * Tausch bei vollem Kader (W-13, 01.12.2026): ab SWAP_FROM_ROOM freiem Rahmen verpflichtet die KI auch bei vollem Kader
-   * und löst danach den Schwächsten der Positionsgruppe gegen Abfindung (RELEASE_FEE) auf. Vorher blieb in Liga 1
-   * ≈ 8 % des Rahmens liegen (Kader voll), der Preis-Index stieg. Spanne SWAP_FROM_ROOM 0,03–0,15
-   */
-  SWAP_FROM_ROOM: 0.06,
+  WAIVER_SHARE: 0.15, WAIVER_BASE: 0.45, WAIVER_MORALE: 4,
 };
 
 /** Saisonkalkulation (budget.ts): Annahmen mit je fünf Stufen */
 export const CALC = {
   /** Zuschauer-Annahme: Faktor auf die erwarteten Zuschauer je Heimspiel */
   ATTENDANCE: { veryCautious: 0.85, cautious: 0.93, realistic: 1, optimistic: 1.06, veryOptimistic: 1.12 },
-  /** Playoff-Annahme: erwartete zusätzliche Heimspiele (je Serie gut 2,5) */
-  /** gemessen (Wirtschaft D3+): im Schnitt ≈ 7 Heimspiele nach der Hauptrunde je Verein (Pre-Playoffs, Playoffs, Playdowns) – Werte ≈ 80 % davon */
-  PLAYOFFS: { none: 0, prePlayoffs: 3.5, quarterfinal: 5, semifinal: 7.5, final: 10 },
-  /** zusätzlich bei „keine Playoffs“, wenn die Liga Playdowns spielt (nur dort gibt es für die Schwächsten Heimspiele nach der Hauptrunde) */
-  PLAYDOWNS: 2.5,
-  /**
-   * P-08 (Matthias 07.12.2026): Wahrscheinlichkeit, das Saisonziel nach der Hauptrunde tatsächlich zu erreichen – die Planung der Playoff-
-   * Heimspiele (Etat und Hochrechnung der KI) rechnet nur diesen Anteil ein. Diagnose: Liga 3 plante 287 T€ Playoff-Einnahmen und erzielte 157 T€,
-   * Vereine im unteren Drittel planten 195 T€ und erzielten 49 T€. Spanne je Ziel 0,3–1
-   * P-08 (07.12.2026) aus der Diagnose 4×12 geeicht: Ist ÷ Plan je Ziel (Titel 0,66, Halbfinale 0,76, Viertelfinale 0,66, Pre-Playoffs ≈ 1) – Plan = erwartete Heimspiele nach Kaderrang
-   */
-  PLAYOFF_REACH: { title: 0.63, semifinal: 0.68, quarterfinal: 0.53, prePlayoffs: 0.45, survival: 1 } as Record<string, number>,
-  /**
-   * Ein Heimspiel nach der Hauptrunde bringt so viel Ticket- und Catering-Umsatz wie dieser Faktor × ein normales Heimspiel
-   * (gemessen 1,64–1,85 mit dem früheren Skript `playoff-check`; heute `pnpm simlab verein plan`, W-07 30.11.2026; vorher geplant: nur Tickets × 1,15, ohne Catering und Zusatzkosten). Spanne 1,3–2
-   */
-  PLAYOFF_GAME: 1.4,
   /** Prämien-Annahme: Faktor auf die erwarteten Punkteprämien */
   BONUS: { veryLow: 0.5, low: 0.75, normal: 1, high: 1.3, veryHigh: 1.6 },
   /** Transferreserve als Anteil am Etat */
@@ -214,13 +179,6 @@ export const CALC = {
    */
   // K-13 1e: neutral – die Zuschauerplanung lernt aus der Vorsaison (`ClubStadium.planUplift`)
   PLAN_TICKETS: { 1: 1, 2: 1, 3: 1 } as Record<number, number>,
-  /** Erwartete Sponsorenboni und Angebote für freie Flächen während der Saison (Anteil am Grundbetrag; gemessen 15–40 %). Spanne 0–0,25 */
-  SPONSOR_EXTRA: 0.15,
-  /**
-   * P-09 F3 (O-29): Sponsorenboni nach Saisonziel – gemessen 09.12.2026 (2 Welten × 6 Saisons, Ist ÷ Plan je Ziel: Klassenerhalt 0,96,
-   * Pre-Playoffs 1,00, Viertelfinale 1,04, Halbfinale 1,09, Titel 1,12). Spanne je Wert ±0,05
-   */
-  SPONSOR_EXTRA_BY_GOAL: { survival: 0.1, prePlayoffs: 0.15, quarterfinal: 0.19, semifinal: 0.25, title: 0.29 } as Record<string, number>,
   /** Einnahmen aus Sponsorenterminen und Aktionen als Anteil am Grundbetrag, solange der Verein keine abgeschlossene Saison in den Büchern hat; danach Schnitt der letzten SPONSOR_ACTIONS_SEASONS Saisons (K-22 L23, L66). Spanne 0,05–0,15 / 1–5 */
   SPONSOR_ACTIONS: 0.1, SPONSOR_ACTIONS_SEASONS: 3,
   /** Rücklage für Anträge und Kurz-Trainingslager: Schnitt so vieler letzter Saisons (K-22 L68). Spanne 1–5 */
@@ -247,9 +205,8 @@ export const MARKET_VALUE = {
   TYPE: { tradition: 1.12, corporate: 1.08, patron: 1.0, development: 0.92, promoted: 0.88 } as Record<'tradition' | 'corporate' | 'patron' | 'development' | 'promoted', number>,
   /** Fanbasis: Faktor = 1 + (Fanbasis − 50) × FANS (Fanbasis 0–100) */
   FANS: 0.005,
-  /** Erfolg der letzten Saisons (neueste zuerst), Gewicht je Saison; Faktor = 1 + (Ø-Platzierung relativ − 0,5) × SUCCESS */
+  /** Erfolg der letzten Saisons (neueste zuerst), Gewicht je Saison */
   SUCCESS_WEIGHTS: [0.5, 0.3, 0.2],
-  SUCCESS: 0.35,
   /** Erfolg am Saisonziel gemessen (K-22 L22): Wirkung je Stufe über oder unter dem Ziel (gewichtet mit SUCCESS_WEIGHTS), höchstens. Spanne 0,02–0,07 / 0,1–0,25 */
   GOAL_STEP: 0.045, GOAL_MAX: 0.18,
   /**
@@ -305,19 +262,10 @@ export const BOOKS = { AI_MONTHS_SEASONS: 3 };
 
 /** Etat aus erwarteten Einnahmen (economy.ts beginSeasonFinances) */
 export const BUDGET_PLAN = {
-  /** Zielergebnis als Anteil der erwarteten Einnahmen (Etat = Einnahmen × (1 − Ziel)). Spanne 0–0,05; W-10 (01.12.2026) 0,01 → 0 (Puffer und Notbremse heben den Schnitt) */
-  TARGET: 0,
   /** Freie Sponsorenflächen zu Saisonbeginn: erwarteter Anteil des Marktwerts, der noch hereinkommt. S-02b geprüft: 0,7 erhöht die Fälle tief im Minus in Liga 2/3 – bleibt 0,5 */
   FREE_SLOT_EXPECT: 0.5,
   /**
    * Vorsicht bei Playoff-Einnahmen (W-07): Der Etat rechnet nur diesen Anteil der erwarteten Playoff-Einnahmen ein – wer früh ausscheidet,
    * rutscht nicht gleich ins Minus; was mehr hereinkommt, fließt über SURPLUS_* im Folgejahr in den Etat. Spanne 0,4–1
    */
-  // K-13 1e (K-14 E9): neutral – die Erreichens-Chance ist geeicht (CALC.PLAYOFF_REACH), Vorsicht gehört künftig in den Stresstest
-  PLAYOFF_CAUTION: 1,
-  /**
-   * Puffer bei dünner Kasse (W-10, 01.12.2026): Kontostand unter RESERVE_FROM × erwartete Einnahmen → Zielergebnis RESERVE_TARGET statt TARGET.
-   * Ergebnisse streuen je Saison stark (10 %-Wert ≈ −12 % der Einnahmen); wer kein Polster hat, plant vorsichtiger. Spanne FROM 0–0,2, TARGET 0,02–0,08
-   */
-  RESERVE_FROM: 0.1, RESERVE_TARGET: 0.03,
 };

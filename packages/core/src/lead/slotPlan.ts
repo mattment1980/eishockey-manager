@@ -8,7 +8,7 @@ import { PLAN } from '../config/economy.ts';
 import { SALARY } from '../config/market.ts';
 import { YOUTH } from '../config/development.ts';
 import { DYNASTY, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
-import { endsWithSeason, group, overall, seasonClosed } from '../base/index.ts';
+import { endsWithSeason, group, movesKey, overall, seasonClosed } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { abroadPrice, familyKey, minBasePrice, priceAt } from '../market/index.ts';
 import { type Goal } from './goal.ts';
@@ -112,7 +112,7 @@ const supplyCache = new WeakMap<Player[], Map<string, { id: string; g: 'F' | 'D'
 export function marketSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set()): SlotCeiling {
   let bySeason = supplyCache.get(world.players);
   if (!bySeason) { bySeason = new Map(); supplyCache.set(world.players, bySeason); }
-  const key = `${world.season}:${forSeason}:${seasonClosed(world)}:${world.offseason?.phase ?? ''}`;
+  const key = `${world.season}:${forSeason}:${seasonClosed(world)}:${world.offseason?.phase ?? ''}:${movesKey(world)}`;
   let all = bySeason.get(key);
   if (!all) {
     all = world.players.filter((p) => !p.youth && !p.nextContract && (!p.contract || (forSeason > world.season && endsWithSeason(world, p))))

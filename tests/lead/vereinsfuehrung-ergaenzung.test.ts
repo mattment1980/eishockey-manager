@@ -1,23 +1,13 @@
 /** Tests T-11: Lücken aus der Teststrategie T-10 – P-09 E25, E28, E37/E45b, E45a, E45d */
 import { describe, it, expect } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { expectedFrameNext, expectedIncome, youngOption, seasonReview, closeMonth, structuralRisk, CONFIG } from '@ehm/core';
+import { youngOption, seasonReview, closeMonth, structuralRisk, CONFIG } from '@ehm/core';
 import { world } from '../helpers.ts';
 
 const ai = world.clubs.find((c) => c.matchplan && c.controller.type === 'ai' && c.lead)!;
 const put = (w: World, c: Club): World => ({ ...w, clubs: w.clubs.map((x) => (x.id === c.id ? c : x)) });
 
 describe('T-11: P-09 ohne Test', () => {
-  it('E25: Rahmen nur aus Sicherem – ab Saisonziel Viertelfinale eine Playoff-Runde, weitere Playoff-Einnahmen nicht', () => {
-    const top = { ...ai, seasonGoal: 'title' as const }, low = { ...ai, seasonGoal: 'survival' as const };
-    const bal = ai.lead!.lower;
-    const fTop = expectedFrameNext(world, top, bal), fLow = expectedFrameNext(world, low, bal);
-    const incTop = expectedIncome(world, top, 'title');
-    // der Titelanwärter plant mehr Rahmen, aber nicht die ganzen erwarteten Playoff-Einnahmen
-    expect(fTop).toBeGreaterThan(fLow);
-    expect((fTop - fLow) * (1 + CONFIG.COSTS.SOCIAL)).toBeLessThan(incTop.playoffs + incTop.sponsorUpside + 1);
-  });
-
   it('E28: Eiszeit für Junge nach dem Zeithorizont – „Zukunft“ gibt Vorsprung, „jetzt“ keinen, Manager-Vereine nie', () => {
     const fut = { ...ai, lead: { ...ai.lead!, guide: { ...ai.lead!.guide, horizon: 2 } } };
     const now = { ...ai, lead: { ...ai.lead!, guide: { ...ai.lead!.guide, horizon: 0 } } };

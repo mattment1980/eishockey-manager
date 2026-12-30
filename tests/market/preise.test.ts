@@ -128,20 +128,16 @@ describe('K-22 Markt reguliert sich über Abgänge', () => {
     expect(no.abroad).toHaveLength(1);
     expect(abroadYear({ ...set(0.8), abroad: no.abroad }, y + 2).abroad).toHaveLength(0);
   });
-  langsam('L4: Nachschub füllt nur Lücken (drei Ligen): weniger als früher, noch weniger bei schlechten Abschlüssen, spielfähige Kader', () => {
+  langsam('L4: Nachschub füllt nur Lücken (drei Ligen): weniger bei schlechten Abschlüssen, spielfähige Kader', () => {
     const start = startWorld(2026);
     const known = new Set(start.players.map((p) => p.id));
-    const summer = (on: boolean, k?: number) => {
-      CONFIG.K22.PRICES = on;
-      try {
-        const deals = k === undefined ? [] : Object.entries(start.market.salaryPrices).map(([key, v]) => { const [q, ...f] = key.split(':'); return { m: `${start.season + 1}-06`, g: f[0], q: Number(q) + 0.25, f: f.join(':'), v: v * k }; });
-        return seasonTransition({ ...structuredClone(start), market: { ...structuredClone(start.market), recentDeals: deals } });
-      } finally { CONFIG.K22.PRICES = true; }
+    const summer = (k: number) => {
+      const deals = Object.entries(start.market.salaryPrices).map(([key, v]) => { const [q, ...f] = key.split(':'); return { m: `${start.season + 1}-06`, g: f[0], q: Number(q) + 0.25, f: f.join(':'), v: v * k }; });
+      return seasonTransition({ ...structuredClone(start), market: { ...structuredClone(start.market), recentDeals: deals } });
     };
     const fresh = (w: World) => w.players.filter((p) => !known.has(p.id)).length;
-    const old = summer(false), now = summer(true, 1), low = summer(true, 0.85);
-    console.log('Nachschub alt/neu/schlecht bezahlt', fresh(old), fresh(now), fresh(low), 'frei', [old, now, low].map((w) => w.players.filter((p) => !p.contract && !p.nextContract && !p.youth).length).join('/'));
-    expect(fresh(now)).toBeLessThan(fresh(old));
+    const now = summer(1), low = summer(0.85);
+    console.log('Nachschub normal/schlecht bezahlt', fresh(now), fresh(low), 'frei', [now, low].map((w) => w.players.filter((p) => !p.contract && !p.nextContract && !p.youth).length).join('/'));
     expect(fresh(low)).toBeLessThan(fresh(now));
     for (const c of low.clubs.filter((x) => x.matchplan)) expect(low.players.filter((p) => p.contract?.clubId === c.id).length, c.name).toBeGreaterThanOrEqual(23);
   });

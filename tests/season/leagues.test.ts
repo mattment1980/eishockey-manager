@@ -103,7 +103,6 @@ describe('Ligensystem', () => {
     expect(core.licenceCheck(w, champ).ok).toBe(false);
     w = core.reviewLicences(w, ['de-2']);
     const l2 = core.compOfLeague(w, 'de-2')!;
-    expect(core.promotionOrder(l2)[0]).toBe(champ);
     expect(l2.licenceDenied[0]).toBe(champ);
     expect(l2.promoted).toBeTruthy();
     expect(l2.promoted).not.toBe(champ);

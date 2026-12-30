@@ -4,7 +4,7 @@
  * Prüfen nach Änderung: pnpm check:params stadium (zusätzlich: pnpm simlab --welten 3 --saisons 4 --spiele wuerfel (Auslastung ≈ 75–80 %, Heimvorteil Ø ≈ 0,04)).
  * Reine Parameteränderung → eine Zeile im CHANGELOG.md (alter → neuer Wert, Anlass, Kennzahl).
  */
-import type { ClubProfile, ClubStadium, StandValues } from '@ehm/schema';
+import type { ClubProfile, StandValues } from '@ehm/schema';
 
 export const ST = {
   /** KI-Vereine: Business-Spieltag bei offenen Sponsoren-Pflichtterminen jedes n-te Heimspiel */
@@ -67,7 +67,6 @@ export const ST = {
   SHOP_MONTH: { '01': 0.9, '02': 0.9, '03': 1.1, '04': 1, '05': 0.5, '06': 0.4, '07': 0.6, '08': 0.9, '09': 1.4, '10': 1, '11': 1, '12': 1.6 } as Record<string, number>,
   /** Leitlinie des Geschäftsführers: Zielpreis relativ zum üblichen Preis */
   STRATEGY: { fans: { label: 'fanfreundlich', price: 0.9 }, balanced: { label: 'ausgewogen', price: 1 }, profit: { label: 'gewinnorientiert', price: 1.1 } },
-  AI_STRATEGY: { corporate: 'profit', patron: 'balanced', tradition: 'balanced', development: 'fans', promoted: 'fans' } as Record<ClubProfile, ClubStadium['strategy']>,
   /** Fanbasis: höchste Veränderung pro Saisonwechsel */
   FANBASE_MAX: 3,
   /** Planung: typischer Zuschlag aus Gästefans, Wochentag, Stars usw. gegenüber der Grundnachfrage */
@@ -105,7 +104,7 @@ export const DEMAND = {
   OPP_FANS: 0.08, OPP_BASE: 0.04, OPP_TABLE: 0.08,
   DERBY: 0.18,
   /** Playoffs: Grundzuschlag plus je Runde. 0,1 / 0,04 (30.11.2026, vorher 0,15 / 0,06): ein Playoff-Heimspiel brachte netto 2,0–2,5× ein Hauptrundenspiel (W-07) */
-  PLAYOFFS: 0.1, PLAYOFF_ROUND: 0.04,
+  PLAYOFFS: 0.1,
   /** Pre-Playoffs und Playdowns */
   OTHER_STAGE: 0.1,
   /** erstes Heimspiel der Saison, Feiertage (26.12.–6.1.), November */

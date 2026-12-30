@@ -27,64 +27,17 @@ export const COND = {
   /** Rückkehr zur Mitte je Spieltag ohne Einsatz */
   FORM_REVERT_IDLE: 0.04,
   /**
-   * Formausschlag nach einem Spiel = (Leistungsnote × FORM_PERF + Zufall) × Zug; die Leistungsnote (`FORM_EXP`) ist auf ±FORM_PERF_CAP begrenzt.
-   * FORM_PERF: Formpunkte je Notenpunkt, Spanne 2–8 (4 → Streuung der Form ≈ 8; 6 → ≈ 11, sprunghafter, T-14 S3 P3).
-   * FORM_NOISE: Breite des Zufalls (gleichverteilt ±FORM_NOISE/2) bei mittlerer Beständigkeit, Spanne 0–10.
-   */
-  FORM_PERF: 4,
-  FORM_PERF_CAP: 2,
-  FORM_NOISE: 6,
-  /**
    * Beständigkeit (verdeckter Wert 0–200) → Schwankung: steady = STEADY_MAX − Beständigkeit / STEADY_DIV (1,4 launisch … 0,4 sehr beständig).
    * Die Note wirkt mit (STEADY_PERF_BASE + steady × (1 − STEADY_PERF_BASE)), der Zufall voll mit steady.
    */
   STEADY_MAX: 1.4, STEADY_DIV: 200, STEADY_PERF_BASE: 0.6,
   /**
-   * Note gegen die Erwartung (`GRADES.REL.ON`, T-14 S3 P3): Formpunkte je Note Abstand zur Mittelnote `GRADES.REL.BASE`, linear;
+   * Note gegen die Erwartung (T-14 S3 P3): Formpunkte je Note Abstand zur Mittelnote `GRADES.REL.BASE`, linear;
    * kein eigener Zufall (die Note trägt die Schwankung des Spiels), Beständigkeit über STEADY_*. Geeicht auf Streuung der Form ≈ 11 (E3.18; Näherung aus `scripts/t14/noten-erwartung.ts`: Streuung je Spiel 0,90 → 5,3; Probelauf 1 Welt × 1 Saison ergab Streuung 13–14, daher × 11/13,8 → 4,2). Spanne 2–10.
    */
   FORM_GRADE_K: 2.7,
   /** Grenzen der Form nach einem Spiel; Spanne FORM_MIN 0–20, FORM_MAX 80–100 */
   FORM_MIN: 10, FORM_MAX: 90,
-};
-
-/**
- * Form gegen Erwartung (P-22 T-4, Matthias 12.12.2026, A-29): Die Leistungsnote nach dem Spiel misst tatsächlich gegen erwartet.
- * Erwartung je Spieler aus Qualität, gespielten Minuten und Stärkeabstand der Mannschaften (Anzeigepunkte, eigene − Gegner);
- * eine Quelle in `training/expectation.ts` (auch für Feed und Moral, P-12). Eigene Leistung zählt viel, Team-Effekte wenig.
- * Raten an berechneten Spielen der Testwelt eingestellt (mittlere Leistung je Gruppe ≈ 0).
- */
-export const FORM_EXP = {
-  /**
-   * Bezug des Abstands Offensivwert − Abwehrwert des Gegners (Anzeigepunkte, Abwehr = Mittel der gegnerischen Feldspieler):
-   * −0,5 = üblicher Stürmer (gemessen −0,41 bis −0,48 in allen drei Ligen). Der Gegner statt eines festen Bezugs macht die
-   * Erwartung ligaunabhängig – vorher lag die Liga-1-Spitze dauerhaft unter ihr (Befund A-1). (P-22 T-8)
-   */
-  OFF_REF: -0.5,
-  /**
-   * Punkte je 60 Minuten beim Bezug: Stürmer, Verteidiger; × e^(PTS_Q × (Offensivwert − Abwehr Gegner − OFF_REF)) × e^(PTS_GAP × Stärkeabstand).
-   * Grundwert und Steigung an 4 Welten jede gegen jede eingestellt (Saisonstart und Spieltag 26, `scripts/p22-diagnose-form.ts`,
-   * Poisson-Anpassung bei festem PTS_GAP/XG_GAP, dann Grundwert −2 % und Steigung −0,02, sodass die Note je Liga und Drittel
-   * mit der Begrenzung ±2 im Mittel ≈ 0 liegt). (P-22 T-8: vorher 1,65/0,18/0,87/0,02 gegen festen Bezug 10)
-   */
-  PTS60_F: 1.74, PTS_Q_F: 0.05, PTS60_D: 0.84, PTS_Q_D: 0.07, PTS_GAP: 0.18,
-  /** xG je 60 Minuten, Aufbau wie Punkte (P-22 T-8: vorher 0,72/0,21/0,23/0) */
-  XG60_F: 0.72, XG_Q_F: 0.08, XG60_D: 0.235, XG_Q_D: 0.08, XG_GAP: 0.17,
-  /** Plus/Minus je 60 Minuten: PM_GAP × Stärkeabstand + PM_Q × (eigene Stärke − Stärke der eigenen Mannschaft) */
-  PM_GAP: 0.9, PM_Q: 0.35,
-  /** Siegerwartung = 1 / (1 + e^(−WIN_K × Stärkeabstand)); 0,575 = Umrechnung der Eichung (1 Stärkepunkt ≈ +14 Prozentpunkte) */
-  WIN_K: 0.575,
-  /** Gewichte der Bausteine (eigene Leistung stark, Team-Effekte schwach); Spannen 0–1,5 */
-  W_PTS: 0.7, W_XG: 0.8, W_PM: 0.15, W_WIN: 0.25,
-  /** Strafen: ab PIM_FROM Strafminuten Abzug PIM_HIT */
-  PIM_FROM: 4, PIM_HIT: 0.3,
-  /**
-   * Torhüter: Leistung = (erwartete Gegentore − Gegentore) × GA_W, erst ab SV_MIN_SHOTS Schüssen. Erwartet = Summe der Torchancen
-   * der Schüsse auf ihn, gerechnet mit seinem Nennwert (`xgaNominal` der Engine): Stärke der Schützen und Szenen stecken darin,
-   * seine Tagesform nicht – wer über seinem Nennwert hält, gewinnt Form (wie die Feldspieler). GA_W 0,8 ≈ altes Gewicht 25 je
-   * Fangquote bei ≈ 31 Schüssen (Spanne 0,4–1,5). (P-22 T-7, ersetzt SV_REF/SV_Q/SV_G_REF/SV_GAP)
-   */
-  GA_W: 0.8, SV_MIN_SHOTS: 8,
 };
 
 /**
