@@ -1,7 +1,7 @@
 /** Planung der Vereinsführung (T-14 Schicht 6): erwarteter Kontostand, Medizin im Etat, Startkapital neuer Vereine */
 import { describe, expect, it } from 'vitest';
 import type { Club, World } from '@ehm/schema';
-import { CONFIG, beginSeasonFinances, bookRevenue, clubOf, expectedMedical, liquidityForecast, newcomerLead, moneyPlan, plannedEnd, revenueOf, reviewStages, seasonOutlook, seasonReserve, sellSeasonTickets, seasonReview, stageOf } from '@ehm/core';
+import { CONFIG, beginSeasonFinances, bookRevenue, closeMonth, clubOf, expectedMedical, liquidityForecast, newcomerLead, moneyPlan, plannedEnd, revenueOf, reviewStages, seasonOutlook, seasonReserve, sellSeasonTickets, seasonReview, stageOf } from '@ehm/core';
 import { startWorld, summer } from '../fixtures.ts';
 
 const w: World = startWorld(2026);
@@ -113,6 +113,11 @@ describe('Vertrauen in der Finanzkrise (A-152)', () => {
     expect(walk([2], over).boardConfidence).toBe(50 - T);
   });
   it('nur Stufe 1 ändert nichts am Vertrauen', () => { expect(walk([1, 0], calm).boardConfidence).toBe(50); });
+  it('keine monatlichen Abzüge bis zum Ende der Krise, auch nicht zurück in Stufe 1 oder unter der Kreditlinie (F6)', () => {
+    const month = (stage: number, crisis: boolean) => clubOf(closeMonth(put({ ...ai, boardConfidence: 60, finances: { ...ai.finances, balance: -50_000_000 }, lead: { ...ai.lead!, season: w.season, stage, path: null, ...(crisis ? { crisis: true } : { crisis: undefined }) } }), `${w.season}-09`, () => null), ai.id)!.boardConfidence;
+    expect(month(1, true)).toBe(month(2, true));
+    expect(month(1, false)).toBeLessThan(month(1, true));
+  });
   it('die Krise bleibt über die Saisonplanung gemerkt', () => {
     const c = walk([2, 1], calm);
     expect(clubOf(beginSeasonFinances(put(c)), ai.id)!.lead!.crisis).toBe(true);

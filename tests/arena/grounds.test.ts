@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   CONFIG, GROUNDS_PLOTS, conditionLabel, decayStage, finishGroundsBuilds, fixedMonth, groundsMonth, groundsOptions, groundsPrestige,
   groundsUpkeep, plotValue, renovateCost, runCommand, statuePrice, stepMonths, stepPrice, basePrestige, clubPrestige, prestigeReview,
-  seasonValue, seasonReview, initialClaims, inductLegends, updateRecords, aiGroundsClub, decayNews, applySeasonReviews,
+  seasonValue, seasonReview, initialClaims, inductLegends, updateRecords, aiGroundsClub, decayNews, levelOfClub, applySeasonReviews,
 } from '@ehm/core';
 import { PLOT_IDS, SCHEMA_VERSION, type Club, type Player, type StatLine, type World } from '@ehm/schema';
 import { world as base } from '../helpers.ts';
-import { aiSeason, humanSeason } from '../fixtures.ts';
+import { aiSeason, humanSeason, startWorld } from '../fixtures.ts';
 
 const G = CONFIG.GROUNDS;
 /** Stellung des Schalters im Code; Tests setzen ihn selbst und stellen ihn danach zurück */
@@ -333,6 +333,24 @@ describe('P-23 KI (Schritt 5)', () => {
     // knappes Geld: Reserve bleibt
     const tight = setup(90, 0);
     expect(after(aiGroundsClub(tight.w, tight.id), tight.id).grounds).toBeUndefined();
+  });
+
+  it('Serienmeister: zehn Titel in Folge verlangen 8 bis 16 Mio. € (A31, F10)', () => {
+    CONFIG.P23.ON = true;
+    const start = startWorld(2026), START = 500_000_000;
+    // Punktquote eines Meisters im Mittel, nie Geldnot; gebaut wird je Saison, bis das Prestige die Erwartung erreicht
+    const spent = start.clubs.filter((c) => c.matchplan && levelOfClub(start, c.id) === 1).map(({ id }) => {
+      let w: World = { ...start, clubs: start.clubs.map((c) => (c.id === id ? { ...c, controller: { type: 'ai' }, finances: { ...c.finances, balance: START, frozen: false, restructuring: null }, lead: { ...c.lead!, stage: 0, prestigeClaim: 0 } } as Club : c)) };
+      for (let y = 1; y <= 10; y++) {
+        const r = prestigeReview(after(w, id), 0.65, G.SEASON_PLAYOFF.length - 1, 1, false);
+        w = { ...w, clubs: w.clubs.map((c) => (c.id === id ? { ...c, lead: { ...c.lead!, prestigeClaim: r.claim, prestigeYears: r.years } } : c)) };
+        for (let next = aiGroundsClub(w, id); after(next, id).finances.balance < after(w, id).finances.balance; next = aiGroundsClub(w, id)) w = next;
+      }
+      return START - after(w, id).finances.balance;
+    }).sort((a, b) => a - b);
+    expect(spent.length).toBe(14);
+    expect(spent[0]).toBeGreaterThan(8_000_000);
+    expect(spent[13]).toBeLessThan(16_000_000);
   });
 
   it('Winter: nur aus dem Rest des Überschusses', () => {

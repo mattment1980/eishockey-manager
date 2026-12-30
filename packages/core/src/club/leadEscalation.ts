@@ -80,6 +80,7 @@ export function emergencyRelease(world: World, clubId: string, playerId: string,
     return { world: isHuman(club) ? addNews(w0, [myNews(world.date, `${name} lehnt eine Auflösung seines Vertrags ab. Bleibt nur der erzwungene Weg – teurer und schlecht für den Ruf.`, 'finance.crisis')]) : w0, agreed: false };
   }
   const fee = Math.round((restCost(world, p) * (forced ? LEAD.RELEASE_FEE_FORCED : LEAD.RELEASE_FEE_NEGOTIATED)) / 1000) * 1000;
+  probe({ kind: 'release', club: clubId, option: 'Notlage', chosen: true, value: forced ? 1 : 0, cost: fee, ref: playerId });
   let w = bookExpense(world, clubId, 'salaries', fee, 'release');
   w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
   const cred = (w.market.credibility[clubId] ?? UTILITY.CREDIBILITY_START) - (forced ? LEAD.CRED_FORCED : LEAD.CRED_NEGOTIATED);
@@ -168,7 +169,7 @@ export function reviewStages(world: World): World {
       w = updateClub(w, club.id, (c) => ({ ...c, lead: { ...lead, stage, stageSince: w.date.slice(0, 7), ...(starts || (crisis && !ends) ? { crisis: true } : {}) },
         boardConfidence: clamp(c.boardConfidence + trust, 0, 100) }));
       if (isHuman(club) && stage >= 1 && stage > prev) news.push(myNews(w.date, STAGE_TEXT[stage] ?? '', 'finance.crisis'));
-      if (isHuman(club) && ends) news.push(myNews(w.date, 'Entwarnung: Die Finanzen sind wieder im Plan. Der Vorstand rechnet dir an, dass du den Verein aus der Krise geführt hast.', 'finance.crisis'));
+      if (isHuman(club) && ends) news.push(myNews(w.date, 'Entwarnung: Die Finanzen sind wieder im Plan. Der Vorstand schöpft wieder Vertrauen.', 'finance.crisis'));
       // Baustein 7: Vereinsleben und Feed des Manager-Vereins
       if (stage === 3 && prev < 3) w = leadLog(w, club.id, 'notlage', 'Finanznot: Der Verein prüft Vertragsauflösungen');
       else if (stage === 2 && starts) w = leadLog(w, club.id, 'krise', 'Krisensitzung im Vorstand');

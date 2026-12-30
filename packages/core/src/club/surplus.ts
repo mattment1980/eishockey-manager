@@ -84,7 +84,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
     const cost = f === 'operator' ? 0 : f === 'cash' ? o.cost : Math.max(0, annuity(o.cost, o.years) - earns);
     if (!f || cost > money) return;
     const r = orderVenueBuild(w, clubId, o.key, f);
-    probe({ kind: 'venue', club: clubId, option: o.key, chosen: !r.error, cost: o.cost, reason: r.error ?? `${situation}: ${f}` });
+    probe({ kind: 'venue', club: clubId, option: o.key, chosen: !r.error, cost: o.cost, reason: r.error ?? `${situation}: ${f}`, ...(years !== null && Number.isFinite(years) ? { data: { years } } : {}) });
     if (r.error) return;
     w = r.world; orders++; money -= cost;
     add(pot, o.key, cost, years, true, f === 'cash');

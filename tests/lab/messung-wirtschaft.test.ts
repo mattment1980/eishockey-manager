@@ -69,6 +69,30 @@ describe('Auswertung', () => {
     expect(y[0].gain).toBeCloseTo(375, 6);
     expect(y[0].ratio).toBeCloseTo(375 / ((1000 * 0.05) / (1 - 1.05 ** -15)), 6);
   });
+  it('Tribüne: ein Folgebau zählt nicht doppelt, alle Raten des Vereins zusammen (F4)', () => {
+    const gate = (i: number) => ({ gate: [1000, 1500, 2000, 2000][i] }), order = { id: 'a', lv: 1, key: 'block:N:lower:1:seated', cost: 1000, funding: 'loan' }, rate = (1000 * 0.05) / (1 - 1.05 ** -15);
+    const y = LAB.standYields([run(4, [{ id: 'a', b: gate }, { id: 'b' }, { id: 'c' }, { id: 'd' }], [[order], [order]])]);
+    expect(y.map((x) => x.i)).toEqual([0, 1]);
+    expect(y[0].ratio).toBeCloseTo(y[0].gain / (1.5 * rate), 6);
+    expect(y[1].ratio).toBeCloseTo(y[1].gain / rate, 6);
+    // zwei Blöcke im selben Jahr sind ein Bau
+    expect(LAB.standYields([run(4, [{ id: 'a', b: gate }, { id: 'b' }], [[order, order]])])).toHaveLength(1);
+  });
+  it('Tribüne auf Kredit und Abstieg binnen drei Jahren (F3)', () => {
+    const order = { id: 'a', lv: 1, key: 'block:N:lower:1:seated', cost: 1000, funding: 'loan' }, r = run(5, [{ id: 'a' }, { id: 'b' }], [[order]]) as unknown as { data: { clubs: { id: string; lv: number }[]; money: { id: string; lv: number }[] }[] };
+    expect(LAB.standFalls([r as never])).toHaveLength(0);
+    r.data.forEach((s, i) => { for (const x of [...s.clubs, ...s.money]) if (x.id === 'a' && i >= 2) x.lv = 2; });
+    const f = LAB.standFalls([r as never]);
+    expect(f).toHaveLength(1);
+    expect([f[0].i, f[0].lv, f[0].crisis]).toEqual([2, 1, false]);
+    expect(f[0].share).toBeCloseTo((1000 * 0.05) / (1 - 1.05 ** -15) / 1000, 6);
+  });
+  it('Finanzkrisen: Pendeln zwischen Stufe 1 und 2 zählt als eine (F7)', () => {
+    const r = run(3, [{ id: 'a' }, { id: 'b' }]) as unknown as { data: { t10?: object }[] }, log = (club: string, ...steps: string[]) => steps.map((option) => ({ kind: 'stage', club, option, chosen: true, lv: 1 }));
+    r.data[0].t10 = { raw: [...log('a', '0→1', '1→2', '2→1', '1→2'), ...log('b', '0→1')] };
+    r.data[1].t10 = { raw: [...log('a', '2→1', '1→0'), ...log('b', '1→2')] };
+    expect(LAB.crisisCounts([r as never], 1)).toEqual({ begun: 2, ended: 1, open: 1 });
+  });
   it('Kreditregel: Tribüne bei Klassenerhalt über dem Abstiegs-Check fällt auf, Lizenzauflagen nicht (A25)', () => {
     const l = { label: 'x', perYear: 1, hall: 0.03, all: 0.03, down: 0.03, goal: 'survival', stage: 0, wrong: 0 }, bad = (x: object) => LAB.economyMeasures([run(2, [{ id: 'a', e: () => ({ loans: [{ ...l, ...x }] }) }])], 1).v.keLoanBad;
     expect([bad({ kind: 'stand' }), bad({ kind: 'stand', goal: 'title' }), bad({ kind: 'licence', hall: 0.2 }), bad({ kind: 'hall', hall: 0.05 }), bad({ kind: 'academy', label: 'rink', all: 0.09 })]).toEqual([1, 0, 0, 1, 1]);

@@ -330,17 +330,18 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     // Schulden: Zinsen, Vertrauen, Transfersperre unter der Kreditlinie (DEBT)
     // Ausbildungsverein und Aufsteiger: toleranter Vorstand
     const tol = c.profile === 'development' || c.profile === 'promoted' ? BACKER.TOLERANT : 1;
-    // P-09 E41: Abzug für „Minus“ nur unter dem Tilgungspfad (ab Stufe 1); E40d/E45d (Baustein 4): ab Stufe 2 ersetzt der Eintrittsabzug beide Abzüge
-    const st = x.lead ? x.lead.stage : null;
+    // P-09 E41: Abzug für „Minus“ nur unter dem Tilgungspfad (ab Stufe 1). Eine Krise kostet nur einmal, beim Eintritt: bis zu ihrem Ende entfallen
+    // beide Abzüge, auch wenn der Verein auf Stufe 1 zurückkommt (A-152, F6)
+    const st = x.lead ? x.lead.stage : null, crisis = !!x.lead?.crisis || (st !== null && st >= 2);
     // E41: Wer seine Schulden nach Plan tilgt, verliert dafür kein Vertrauen (seit B-13 steht er trotzdem in Stufe 1)
     const onPath = x.finances.balance < 0 && c.lead?.path != null && seasonOutlook(world, c) >= c.lead.path - LEAD.HYSTERESIS * revenueOf(c);
-    const trustMinus = st === null || (st === 1 && !onPath);
+    const trustMinus = !crisis && (st === null || (st === 1 && !onPath));
     if (x.finances.balance < 0) {
       x = book(x, month, 'interest', Math.round((x.finances.balance * DEBT.INTEREST_YEAR) / 12));
       if (trustMinus) conf -= DEBT.TRUST_NEGATIVE * tol;
     }
     const below = x.finances.balance < -creditLine(x);
-    if (below && (st === null || !(st >= 2))) conf -= (DEBT.TRUST_BELOW_LINE - DEBT.TRUST_NEGATIVE) * tol;
+    if (below && !crisis) conf -= (DEBT.TRUST_BELOW_LINE - DEBT.TRUST_NEGATIVE) * tol;
     if (below !== x.finances.frozen) {
       x = { ...x, finances: { ...x.finances, frozen: below } };
       if (isHuman(x)) news.push({ date: world.date, kind: 'info', mine: true, topic: 'finance.crisis', text: below

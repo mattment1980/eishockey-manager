@@ -19,6 +19,8 @@ const BUILD_MIN = 0.01;
 const DEEP = 0.08, OFTEN_FULL = 0.5, QF_SEASONS = 8, QF_TITLES = 1, DYN_TITLES = 3, DYN_MORE = 3;
 /** Krise das ganze Jahr: so viele Monate in Sparstufe 2 oder höher */
 const CRISIS_MONTHS = 11;
+/** Tilgung ohne winzige Schulden: erst ab diesem Anteil am Umsatz (F17) */
+const SMALL_DEBT = 0.03;
 /** Durchgereicht: Schulden ab diesem Anteil am Umsatz zählen als hoch, in so vielen Saisons */
 const HIGH_DEBT = 0.05, HIGH_DEBT_SEASONS = 2;
 
@@ -39,21 +41,65 @@ export function ecoCases(runs: Run[]): { all: EcoCase[]; at: (x: EcoCase, d: num
 type Order = { run: number; i: number; id: string; lv: number; key: string; cost: number; funding: string };
 const ordersOf = (runs: Run[]): Order[] => runs.flatMap((r, run) => r.data.flatMap((s, i) => (s.venueOrders ?? []).map((o) => ({ ...o, run, i }))));
 
-/** Tribünen mit zwei Folgesaisons in derselben Liga (A24): Mehreinnahme je Jahr aus Tickets und Catering über dem Ligatrend, geteilt durch die Rate */
-export function standYields(runs: Run[]): { run: number; i: number; id: string; lv: number; cost: number; gain: number; ratio: number }[] {
+const isStandOrder = (o: Order) => o.key.startsWith('block:') && o.funding !== 'operator';
+const standRate = (cost: number) => { const V = CONFIG.VENUE.LOAN; return (cost * V.RATE) / (1 - (1 + V.RATE) ** -V.YEARS.stand); };
+export type StandYield = { run: number; i: number; id: string; lv: number; cost: number; gain: number; ratio: number; /** geschätzte ÷ wirkliche Rückzahlzeit; null = keine Schätzung oder Folgebau */ years: number | null };
+
+/**
+ * Tribünen mit zwei Folgesaisons in derselben Liga (A24): Mehreinnahme je Jahr aus Tickets und Catering (brutto) über dem Ligatrend, geteilt durch
+ * alle Tribünenraten des Vereins in diesen zwei Jahren – je Verein und Baujahr, damit ein Folgebau nicht doppelt zählt (F4)
+ */
+export function standYields(runs: Run[]): StandYield[] {
   const { all, at } = ecoCases(runs), by = new Map(all.map((x) => [key(x.run, x.i, x.id), x])), gate = (x: EcoCase | undefined) => x?.e.book?.gate;
   const trend = new Map<string, number>();
   for (const lv of [1, 2, 3]) for (const i of new Set(all.map((x) => x.i))) {
     const xs = all.filter((x) => x.i === i && x.lv === lv && at(x, 1)?.lv === lv && gate(x) && gate(at(x, 1)));
     trend.set(`${lv}|${i}`, sum(xs, (x) => gate(at(x, 1))!) / Math.max(1, sum(xs, (x) => gate(x)!)));
   }
-  const V = CONFIG.VENUE.LOAN, rate = (cost: number) => (cost * V.RATE) / (1 - (1 + V.RATE) ** -V.YEARS.stand);
-  return ordersOf(runs).filter((o) => o.key.startsWith('block:') && o.funding !== 'operator').flatMap((o) => {
-    const a = by.get(key(o.run, o.i, o.id)), b = a && at(a, 1), c = a && at(a, 2);
+  const costs = new Map<string, number>(), pays = new Map<string, number>();
+  for (const o of ordersOf(runs).filter(isStandOrder)) { const k = key(o.run, o.i, o.id); costs.set(k, (costs.get(k) ?? 0) + o.cost); }
+  // Schätzung des Geschäftsführers beim Bestellen: Einnahmen je Jahr = Kosten ÷ Jahre
+  runs.forEach((r, run) => r.data.forEach((s, i) => { for (const p of s.t10?.raw ?? []) if (p.kind === 'venue' && p.chosen && p.option.startsWith('block:') && p.data?.years) { const k = key(run, i, p.club); pays.set(k, (pays.get(k) ?? 0) + (p.cost ?? 0) / p.data.years); } }));
+  return [...costs].flatMap(([k, cost]) => {
+    const a = by.get(k), b = a && at(a, 1), c = a && at(a, 2);
     if (!a || !b || !c || a.lv !== b.lv || b.lv !== c.lv || !gate(a) || !gate(b) || !gate(c)) return [];
     const base = gate(a)! * trend.get(`${a.lv}|${a.i}`)!, gain = (gate(b)! - base + gate(c)! - base * trend.get(`${a.lv}|${b.i}`)!) / 2;
-    return [{ run: o.run, i: o.i, id: o.id, lv: a.lv, cost: o.cost, gain, ratio: gain / rate(o.cost) }];
+    // Was im Folgejahr dazukommt, spielt nur im zweiten Jahr mit
+    const later = costs.get(key(a.run, a.i + 1, a.id)) ?? 0, net = gain - cost * CONFIG.VENUE.UPKEEP_SHARE, guess = pays.get(k);
+    return [{ run: a.run, i: a.i, id: a.id, lv: a.lv, cost, gain, ratio: gain / (standRate(cost) + standRate(later) / 2), years: later || !guess ? null : Math.max(0, net) / guess }];
   });
+}
+
+/** Tribünen auf Kredit, deren Verein binnen drei Jahren absteigt (F3): Rate vom Umsatz im ersten Jahr darunter, Krise dort oder in den zwei Jahren danach */
+export function standFalls(runs: Run[]): { run: number; i: number; id: string; lv: number; share: number | null; crisis: boolean }[] {
+  const { all } = ecoCases(runs), by = new Map(all.map((x) => [key(x.run, x.i, x.id), x])), falls = new Map<string, { run: number; i: number; id: string; lv: number; rate: number }>();
+  for (const o of ordersOf(runs).filter((x) => isStandOrder(x) && x.funding === 'loan')) {
+    const last = runs[o.run].data.length - 1, d = [1, 2, 3].find((n) => o.i + n <= last && (by.get(key(o.run, o.i + n, o.id))?.lv ?? 4) > o.lv);
+    if (!d) continue;
+    const k = key(o.run, o.i + d, o.id), old = falls.get(k);
+    falls.set(k, { run: o.run, i: o.i + d, id: o.id, lv: o.lv, rate: (old?.rate ?? 0) + standRate(o.cost) });
+  }
+  return [...falls.entries()].map(([k, f]) => {
+    const x = by.get(k);
+    return { run: f.run, i: f.i, id: f.id, lv: f.lv, share: x ? f.rate / Math.max(1, x.m.revenue) : null, crisis: [0, 1, 2].some((d) => crisisMonths(runs, f.run, f.i + d, f.id) > 0) };
+  });
+}
+const crisisMonths = (runs: Run[], run: number, i: number, id: string) => runs[run].data[i]?.squads?.clubs.find((c) => c.id === id)?.months.ge2 ?? 0;
+
+/** Finanzkrisen (A-152, F7) je Ligaebene: Beginn = erster Eintritt in Sparstufe 2, Ende = keine Sparstufe mehr; `open` = am Ende des Laufs noch offen */
+export function crisisCounts(runs: Run[], lv: number): { begun: number; ended: number; open: number } {
+  let begun = 0, ended = 0, open = 0;
+  for (const r of runs) {
+    const on = new Set<string>();
+    for (const s of r.data) for (const x of s.t10?.raw ?? []) {
+      if (x.kind !== 'stage') continue;
+      const to = Number(x.option.split('→')[1]);
+      if (to >= 2 && !on.has(x.club)) { on.add(x.club); if (x.lv === lv) begun++; }
+      else if (to === 0 && on.delete(x.club) && x.lv === lv) ended++;
+    }
+    open += (r.data[r.data.length - 1]?.clubs ?? []).filter((c) => c.lv === lv && on.has(c.id)).length;
+  }
+  return { begun, ended, open };
 }
 
 /** Bausumme auf dem Vereinsgelände über den Lauf (A31): Viertelfinalisten und Dauermeister unter den Vereinen, die immer in Liga 1 waren */
@@ -97,12 +143,23 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   const jan = mine.filter((x) => x.e.jan);
   set('keJan', med(jan.map((x) => (100 * Math.abs(x.m.end - x.e.jan!.mid)) / rev(x))));
   quota('keJanIn', jan, (x) => x.m.end >= x.e.jan!.low && x.m.end <= x.e.jan!.high);
+  set('keJanWide', med(jan.map((x) => (100 * (x.e.jan!.high - x.e.jan!.low)) / rev(x))));
+  const sept = closed.filter((x) => typeof x.e.sep?.planEnd === 'number');
+  set('keSep', med(sept.map((x) => (100 * Math.abs(x.m.end - x.e.sep!.planEnd!)) / rev(x))));
   const fans = mine.filter((x) => x.e.sep && x.e.came);
   set('keFansPlan', med(fans.map((x) => 100 * (x.e.came! / Math.max(1, x.e.sep!.fans) - 1))));
 
   // --- Sparstufen
   quota('keFlap', mine, (x) => x.e.flap >= 5);
   const goals = mine.filter((x) => x.e.sep?.goal && x.c.goalOk !== undefined), saving = goals.filter((x) => x.e.sep!.stage >= 1);
+  const crisis = crisisCounts(runs, lv), years = Math.max(1, sum(runs, (r) => r.data.length));
+  const logged = runs.some((r) => r.data.some((s) => s.t10)), log = (x: number) => (logged ? x : NaN);
+  set('keCrisisNew', log(crisis.begun / years), crisis.begun); set('keCrisisEnd', log(crisis.ended / years), crisis.ended); set('keCrisisOpen', log(crisis.open), crisis.begun);
+  // Verträge, die in der Notlage aufgelöst wurden (A18); ältere Läufe kennen den Eintrag nicht
+  set('keRelease', all.some((x) => x.e.more) ? log(sum(runs, (r) => sum(r.data, (s) => (s.t10?.raw ?? []).filter((x) => x.lv === lv && x.kind === 'release' && x.option === 'Notlage').length)) / years) : NaN);
+  // Ruhe im Verein kippt (A16, F9): nach Start im Minus gegen übrige
+  const tipped = new Set(runs.flatMap((r, run) => r.data.flatMap((s, i) => s.leagues.flatMap((l) => (l.state?.calm?.kipp ?? []).map((k) => key(run, i, k[0]))))));
+  quota('keTipDebt', mine.filter((x) => x.m.start < 0), (x) => tipped.has(key(x.run, x.i, x.id))); quota('keTipFree', mine.filter((x) => x.m.start >= 0), (x) => tipped.has(key(x.run, x.i, x.id)));
   quota('keGoalSave', saving, (x) => !!x.c.goalOk);
   quota('keGoalFree', goals.filter((x) => !x.e.sep!.stage), (x) => !!x.c.goalOk);
   quota('keGoalHigh', saving, (x) => GOALS.indexOf(x.e.sep!.goal!) >= 3);
@@ -141,6 +198,18 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   set('keGap', mean(runs.flatMap((r, k) => r.data.map((_, i) => (i || !long ? strengthGap(k, i) : NaN))).filter(Number.isFinite)));
   set('keGapTrend', mean(runs.map((r, k) => { const L = r.data.length; return L < 7 ? NaN : mean([1, 2, 3].map((d) => strengthGap(k, L - d))) - mean([1, 2, 3].map((d) => strengthGap(k, d))); }).filter(Number.isFinite)));
 
+  const more = mine.filter((x) => x.e.more), of = (f: (m: NonNullable<EcoRow['more']>) => number) => sum(more, (x) => f(x.e.more!));
+  {
+    const heads = more.filter((x) => x.e.more!.perHead !== null);
+    set('kePerHead', med(heads.filter((x) => !x.e.more!.lease).map((x) => x.e.more!.perHead!))); set('kePerHeadLease', med(heads.filter((x) => x.e.more!.lease).map((x) => x.e.more!.perHead!)));
+    quota('keLease', more, (x) => !!x.e.more!.lease);
+    set('keCrowd', of((m) => m.crowd[1]) ? of((m) => m.crowd[0]) / of((m) => m.crowd[1]) : NaN, more.filter((x) => x.e.more!.crowd[0] || x.e.more!.crowd[1]).length);
+    set('keSeated', 100 * mean(more.map((x) => x.e.more!.seated)));
+    const each = more.length ? Math.max(1, seasons) : NaN;
+    set('keCorp', of((m) => m.corp) / each); set('keDonate', of((m) => m.fans) / each);
+    set('keMinPay', of((m) => m.minPay) / more.length); set('keMinPayDown', mean(more.filter((x) => x.e.prev !== null && x.e.prev < lv).map((x) => x.e.more!.minPay)));
+  }
+
   // --- Kosten
   const cost = (f: (x: EcoCase) => number) => pct(sum(closed, f), sum(closed, rev));
   set('keFixed', cost((x) => x.e.book!.fixed)); set('keSever', cost((x) => x.e.book!.release + x.e.book!.severance));
@@ -155,6 +224,7 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   quota('keNew', young, (x) => { const q = runs[x.run].data[x.i].squads?.clubs.find((c) => c.id === x.id); return (q?.months.ge2 ?? 0) > 0; });
   set('keCapital', mean(fresh.map((x) => (x.e.book?.capital ?? 0) / 1000)), undefined);
   const gone = mine.filter((x) => x.m.open);
+  set('keGoneRes', med(gone.map(result)), gone.length);
   set('keGone', sum(gone, (x) => x.m.end) / 1000 / Math.max(1, seasons)); set('keGoneDebt', sum(gone, (x) => x.e.debt) / 1000 / Math.max(1, seasons));
   const last3 = [...new Set(closed.map((x) => `${x.run}|${x.i}`))].flatMap((k) => closed.filter((x) => `${x.run}|${x.i}` === k).sort((a, b) => a.m.revenue - b.m.revenue).slice(0, 3));
   set('kePoor', med(last3.map(result)));
@@ -187,6 +257,13 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   set('keBuild', sum(build, (x) => x.m.end - x.m.start) / Math.max(1, sum(build, (x) => x.e.sep!.build)));
   const debt = every.filter((x) => x.m.start < 0);
   set('keDebt', med(debt.map((x) => (x.m.end - x.m.start) / Math.max(1, Math.min(-x.m.start * CONFIG.DEBT.CARRY_SHARE, rev(x) * CONFIG.DEBT.CARRY_MAX)))));
+  const large = debt.filter((x) => -x.m.start >= SMALL_DEBT * rev(x));
+  set('keDebtBig', med(large.map((x) => (x.m.end - x.m.start) / Math.max(1, Math.min(-x.m.start * CONFIG.DEBT.CARRY_SHARE, rev(x) * CONFIG.DEBT.CARRY_MAX)))), large.length);
+  // Aufsteiger in Liga 1: Plätze nach sechs Saisons gegen die Ankunft (A22)
+  const grown = all.filter((x) => x.i > 0 && x.lv === 1 && (at(x, -1)?.lv ?? 1) > 1 && [1, 2, 3, 4, 5].every((d) => at(x, d)?.lv === 1) && x.c.venue?.seats && at(x, 5)!.c.venue?.seats);
+  set('keUpSeats', med(grown.map((x) => 100 * (at(x, 5)!.c.venue!.seats / x.c.venue!.seats - 1))), grown.length);
+  const sunk = standFalls(runs), shares = sunk.flatMap((x) => (x.share === null ? [] : [100 * x.share]));
+  set('keStandFell', sunk.length); set('keStandFellRate', shares.length ? Math.max(...shares) : NaN); set('keStandFellCrisis', sunk.filter((x) => x.crisis).length, sunk.length);
   // tiefes Minus: drei Jahre später wieder heraus; wer verschwunden ist, hat es nicht geschafft (E4)
   const deep = (x: EcoCase | undefined) => !!x && x.m.end < -DEEP * rev(x), falls = all.filter((x) => deep(x) && !deep(at(x, -1)) && x.i + 3 < runs[x.run].data.length);
   quota('keOut', falls, (x) => { const y = at(x, 3); return !!y && !y.m.open && !deep(y); });
@@ -195,6 +272,8 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   for (const [k, s] of [['keStandSurvive', 'survive'], ['keStandBuild', 'build'], ['keStandWin', 'winNow']] as const) quota(k, full.filter((x) => x.situation === s), (x) => [0, 1, 2].some((d) => built.has(key(x.run, x.i + d, x.id))));
   const y = standYields(runs);
   set('keYield', med(y.map((x) => x.ratio)), y.length); quota('keYieldBad', y, (x) => x.ratio < 1);
+  const guessed = y.filter((x) => x.years !== null);
+  set('keYieldYears', med(guessed.map((x) => x.years!)), guessed.length);
   const g = groundsBuilders(runs), quarter = g.filter((x) => x.quarter >= QF_SEASONS && x.titles <= QF_TITLES), dyn = g.filter((x) => x.titles >= DYN_TITLES && x.quarter - x.titles >= DYN_MORE);
   set('keGroundsQF', med(quarter.map((x) => x.sum / 1e6))); set('keGroundsDyn', med(dyn.map((x) => x.sum / 1e6)));
   return { v, n };
@@ -229,7 +308,7 @@ export function economyReport(stands: { key: string; runs: Run[] }[], targets: T
         md.push(`| ${lv} | ${sit} | ${xs.length} | ${f1(pct(all0, sum(xs, (x) => x.rev)))} | ${p(known[1])} | ${p(known[0])} | ${p(known[2])} | ${p(known[3])} | ${p(known[4])} | ${p(rest)} |`);
       }
     }
-    md.push('', '### Tribünen mit zwei Folgesaisons (A24)', '', '| Welt | Verein | Saison | Liga | Kosten (T€) | Mehreinnahme im Jahr (T€) | je Rate |', '|---|---|---|---|---|---|---|');
+    md.push('', '### Tribünen mit zwei Folgesaisons (A24)', '', '| Welt | Verein | Saison | Liga | Kosten (T€) | Mehreinnahme im Jahr, brutto (T€) | je Rate |', '|---|---|---|---|---|---|---|');
     for (const y of standYields(s.runs).sort((a, b) => a.cost - b.cost || a.ratio - b.ratio)) md.push(`| ${s.runs[y.run].seed} | ${name(y.run, y.id)} | ${s.runs[y.run].data[y.i].season} | ${y.lv} | ${f1(y.cost / 1000, 0)} | ${f1(y.gain / 1000, 0)} | ${f1(y.ratio)} |`);
     md.push('', '### Neue Kredite nach Art (A25)', '', '| Liga | Art | Zahl | Rate im Jahr (T€, Median) | höchste Rate Halle (%) | höchste Rate mit Akademie (%) | Tribünen gegen Liga darunter (%, höchste bei Klassenerhalt) |', '|---|---|---|---|---|---|---|');
     for (const lv of [1, 2, 3]) for (const k of ['stand', 'hall', 'licence', 'academy'] as const) {

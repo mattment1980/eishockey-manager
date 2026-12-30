@@ -5,7 +5,7 @@
  */
 import type { Club, VenueLoan, World } from '@ehm/schema';
 import {
-  SLOT, bizOf, bookRevenue, buildRates, calcSpread, clubOf, defaultAssumptions, expectedHomeGame, expectedMedical, leaguesOfLevel, levelOfClub, loanRates, nextLeagueOf, playedLevel, plannedEnd, pricesOf, refPrices, revenueOf, seasonCalc,
+  CONFIG, SLOT, bizOf, bookRevenue, buildRates, calcSpread, cateringMode, clubOf, contractSquadOf, defaultAssumptions, expectedHomeGame, expectedMedical, leaguesOfLevel, levelOfClub, loanRates, nextLeagueOf, playedLevel, plannedEnd, pricesOf, refPrices, revenueOf, seasonCalc,
   seasonOutlook, seatsOf, venueShortfalls,
 } from '@ehm/core';
 
@@ -44,6 +44,19 @@ export type EcoRow = {
   came: number | null; postCatering: number;
   /** aus der Abschlussbilanz; null = keine (Abgänger); `gate` = Tickets und Catering der Hauptrunde */
   book: { gate: number; fines: number; release: number; severance: number; admin: number; medical: number; clinic: number; capital: number; playoffs: number; fund: number; fixed: number; grounds: number; revenue: number } | null;
+  /** seit der Gegenprüfung (30.12.2026, F11, F17); fehlt in älteren Läufen */
+  more?: {
+    /** Verträge zum Mindestgehalt am 1. September (A61) */
+    minPay: number;
+    /** Zuschauerbonus der Sponsoren: geplant am 1. September, erreicht (A45) */
+    crowd: [number, number];
+    /** Hauptrunde: Catering je Zuschauer (€); Pacht statt Eigenbetrieb (A41) */
+    perHead: number | null; lease: 0 | 1;
+    /** Anteil der Sitzplätze an Sitz- und Stehplätzen am Saisonende */
+    seated: number;
+    /** Zuschuss des Konzerns beantragt, Spendenaufruf (A49) */
+    corp: 0 | 1; fans: 0 | 1;
+  };
 };
 
 const FIXED = ['arena', 'gameday', 'security', 'fees', 'travel', 'equipment', 'license', 'office', 'marketing', 'sales', 'fancare', 'mediaTeam', 'venue'];
@@ -51,7 +64,10 @@ const sum = (xs: number[]) => xs.reduce((t, x) => t + x, 0);
 const mean = (xs: number[]) => (xs.length ? sum(xs) / xs.length : NaN);
 const empty = (id: string, lv: number, prev: number | null): EcoRow => ({
   id, lv, prev, sep: null, jan: null, quits: 0, loans: [], rates: [0, 0], debt: 0, flap: 0, sanctions: { block: 0, ghost: 0 }, waiver: 0, rescue: 0, dormant: 0, came: null, postCatering: 0, book: null,
+  more: { minPay: 0, crowd: [0, 0], perHead: null, lease: 0, seated: 0, corp: 0, fans: 0 },
 });
+/** Zuschauerbonus der laufenden Sponsorenverträge bei dieser Auslastung */
+const crowdBonus = (w: World, c: Club, fill: number) => sum(c.sponsors.deals.filter((d) => d.untilSeason >= w.season).flatMap((d) => d.bonuses).filter((b) => b.kind === 'attendance' && fill >= (b.threshold ?? 1)).map((b) => b.amount));
 
 /** Ticketpreis gegen den üblichen Preis, gewichtet nach Plätzen */
 function priceLevel(w: World, c: Club): number {
@@ -86,6 +102,8 @@ export function economyCollector() {
         slots: [Object.keys(SLOT).filter((s) => !taken.has(s as never)).length, Object.keys(SLOT).length],
         gate: homes * (x.tickets + x.cateringIncome), fans: x.fans, medical: expectedMedical(w, c), build: c.plan?.season === w.season ? c.plan.money.build : 0, planEnd: c.lead ? plannedEnd(c) : null, lower: c.lead?.lower ?? null,
       };
+      r.more!.minPay = contractSquadOf(w, c.id).filter((p) => p.contract && p.contract.salary <= CONFIG.YOUTH.SALARY).length;
+      r.more!.crowd[0] = crowdBonus(w, c, x.fans / Math.max(1, c.arena.capacity));
     }
   };
   const january = (w: World) => {
@@ -133,6 +151,12 @@ export function economyCollector() {
         r.dormant = (d ? sum(Object.values(d).filter((x): x is number => typeof x === 'number')) : 0) + (c.academy.dormant ? sum(Object.values(c.academy.dormant).filter((x): x is number => typeof x === 'number')) : 0);
         r.postCatering = sum(c.stadium.games.filter((g) => g.playoffs).map((g) => g.catering));
         r.came = games.length ? mean(games.map((g) => sum(STANDS.map((s) => g.attendance[s])))) : null;
+        const seats = seatsOf(c), crowd = c.finances.attendance, more = r.more!;
+        more.crowd[1] = crowdBonus(w, c, crowd.length ? mean(crowd) / Math.max(1, c.arena.capacity) : 0);
+        more.perHead = r.came ? sum(games.map((g) => g.catering)) / (r.came * games.length) : null;
+        more.lease = cateringMode(c) === 'lease' ? 1 : 0;
+        more.seated = seats.seated / Math.max(1, seats.seated + seats.standing);
+        more.corp = c.backer.corp === w.season ? 1 : 0; more.fans = c.backer.donation === w.season ? 1 : 0;
       }
     },
     /** nach der Sommerpause: Abschlussbilanz der Saison steht */

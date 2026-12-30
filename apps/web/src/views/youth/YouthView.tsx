@@ -4,7 +4,7 @@ import {
   academyIndices, indexLabel, academyCost, youthPlayers, youthLeagueOf, sortRows, youthStars, nextYouthTeam, youthCoaches, youthScouts,
   helpersNeeded, nextBuild, buildReady, academyDormant, academyReopenFee, CONFIG, loanPerYear, overall, ageOn, ovrChange, upCount, ACADEMY, HOUSING_LABEL, EQUIPMENT_LABEL, CENTER_LABEL,
   RINK_LABEL, TEAM_LABEL, poolPerYear, boardingPlaces, basisStrength, youthLeagueName, BASIS, FOCUS_LABEL, BREADTH_LABEL, focusShare, toDisplay, toDisplay1, formatDate, talentReport, type BuildKind,
-  standardLevelOf, standardItems, standardGraceRunning, leagueOfClub, rulesOf, fillStrength, seasonLabel, youthWorkStars, academyDegree, compOf,
+  standardLevelOf, standardItems, standardGraceRunning, leagueOfClub, rulesOf, fillStrength, seasonLabel, youthWorkStars, academyDegree, compOf, orderBuild as checkBuild,
 } from '@ehm/core';
 import type { Tab } from '../../App.tsx';
 import { useStore } from '../../store.tsx';
@@ -302,6 +302,7 @@ function Academy({ go }: { go: (t: Tab) => void }) {
         {BUILD.map((b) => {
           const next = nextBuild(club, b.kind);
           const running = ac.builds.find((x) => x.kind === b.kind);
+          const refused = next && !running ? checkBuild(world, club.id, b.kind).error : undefined;
           return (
             <div key={b.kind} className="inv-row with-img">
               <Scene img={running && b.kind === 'rink' ? 'youth/baustelle-trainingshalle' : academyImage(b.kind, b.kind === 'rink' ? ac.rinks : b.kind === 'housing' ? ac.housing : ac.center)} className="thumb row-img" color={club.colors.primary} />
@@ -311,9 +312,10 @@ function Academy({ go }: { go: (t: Tab) => void }) {
                 : next ? (
                   <div className="row-between small">
                     <span>{next.label}: {k(next.cost)} · Rate {k(loanPerYear(next.cost))}/Jahr über {ACADEMY.LOAN_YEARS} Jahre · fertig {formatDate(buildReady(world.date))}</span>
-                    <button className="btn small" disabled={club.finances.frozen} onClick={() => orderBuild(b.kind)}>Bauen</button>
+                    <button className="btn small" disabled={!!refused} onClick={() => orderBuild(b.kind)}>Bauen</button>
                   </div>
                 ) : !academyDormant(ac, b.kind) ? <p className="muted small">Voll ausgebaut.</p> : null}
+              {refused && <p className="muted small">{refused}.</p>}
               {!running && (
                 <div className="sp-actions small">
                   {academyDormant(ac, b.kind) > 0 && <span className="muted">Stillgelegt: {academyDormant(ac, b.kind)} {academyDormant(ac, b.kind) === 1 ? 'Stufe' : 'Stufen'} (wirkt nicht, kleiner Erhalt).</span>}
