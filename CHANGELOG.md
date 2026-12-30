@@ -4,6 +4,11 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 30.12.2026 **T-14 Schicht 6, Funde der Gegenprüfung** (A-153; Zweig `t14-runde`, nicht online; Entscheidungen `docs/t14-schicht6-funde.md`):
+  - **Vertrauen in der Finanzkrise** (A-152, F6): Bis zum Ende der Krise keine monatlichen Abzüge für Minus und Kreditlinie, auch nicht zurück in Sparstufe 1. Noch nicht simuliert
+  - **Texte und Anzeige**: „Entwarnung“ ohne Lob an den Manager (F5); Akademie zeigt vor dem Klick, warum der Vorstand einen Bau ablehnt (F19)
+  - **Test**: zehn Titel in Folge verlangen 8 bis 16 Mio. € auf dem Vereinsgelände, gerechnet 13,1 bis 15,8 (F10)
+  - **Labor**: Ertrag der Tribünen je Verein statt je Block (4,8 → 4,0, brutto; F4); neue Zeilen ohne Ziel zu Krisen, Kippen nach Start im Minus, Tribüne und Abstieg, Notlage, Aufsteigern, Rückzahlzeit, Catering, Zuschauerbonus, Bitten um Geld, Mindestgehalt, Spanne, Hochrechnung im September, Tilgung, Abgängern und Sitzplätzen (F3, F7, F9, F11, F17). Basis Schicht 6 aus S6-L2 eingefroren (`basen/schicht6.csv`, zehn Welten)
 - 29.12.2026 **T-14 Schicht 6, Nachstellrunde** (Zweig `t14-runde`, nicht online; gemessen in S6-L1N, `docs/t14-daten/S6-L1N/auswertung.md`: Januar-Spanne 53 / 88 / 83 → 85 / 93 / 88 %; Ursachen `docs/t14-daten/S6-L1/auswertung.md` (3, 7), Wirkungstabelle `docs/t14-daten/wirkung-schicht6.md` (11)):
   - **Tilgungsregel und Nachwuchs in der Krise** (A-149): gebaut, gemessen und wieder ausgebaut (Matthias 29.12.2026). Dauerkrise unverändert (71 → 71 ganze Krisenjahre), Zusatztilgung nur in 61 von 232 Fällen; das Spiel rechnet wieder wie vor dem Umbau
   - **Spanne des Geschäftsführers** (B-65): Erfolgsboni der Sponsoren und Erfolgsprämien der Spieler zählen mit; reine Anzeige

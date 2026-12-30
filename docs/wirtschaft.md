@@ -113,7 +113,7 @@ Stadtbild (eigenes Bild `city/<stadt>` oder nach Größe `city/typ-grossstadt|mi
 | Stufe | Auslöser | Folge |
 |---|---|---|
 | 1 | Konto im Minus (Monatsabschluss) | Zinsen 8 %/Jahr monatlich (`interest`), −2 % Vorstandsvertrauen je Monat |
-| 2 | Konto unter der **Kreditlinie** (Anteil am Umsatz der Vorsaison je Vereinstyp: Konzern 6 %, Ausbildung/Aufsteiger 8 %, Tradition 10 %, Mäzen 12 %) | **Transfersperre** für neue Spieler (nur Verlängerungen), −4 % Vertrauen je Monat; Nachricht bei Beginn und Ende |
+| 2 | Konto unter der **Kreditlinie** (Anteil am Umsatz der Vorsaison je Vereinstyp: Konzern 6 %, Ausbildung/Aufsteiger 8 %, Tradition 10 %, Mäzen 12 %) | **Transfersperre** für neue Spieler (nur Verlängerungen), −4 % Vertrauen je Monat (nicht während einer Krise); Nachricht bei Beginn und Ende |
 | 3 | Saisonende im Minus | Ausgaben der neuen Saison um den Fehlbetrag gekürzt (höchstens 25 % des Etats); Finanznote der Saisonbilanz höchstens „schwach“ |
 | 4 | Saisonende im Minus und Aussicht auf die neue Saison mit bestehenden Verträgen ebenfalls im Minus (P-06) | **Sanierungsfall** (siehe unten); Finanznote „mangelhaft“ |
 

@@ -126,7 +126,7 @@ Am Code von `t14-runde` und an den Rohdaten von S5-L8, S6-L1, S6-L1N (je 4 Welte
 
 - **F1:** Absteiger Liga 2 mit Monaten in Stufe 2+: S5-L8 6 von 44, S6-L1 11 von 44, S6-L2 14 von 44, zehn Welten 33 von 110. Diese 33: Konto zu Beginn im Median 0,3 % vom Umsatz (übrige 11 %), 15 starten im Minus, 10 enden im Minus, 15 stehen mindestens sechs Monate in der Stufe, keiner steigt weiter ab. 20 stehen schon am 1. September in Stufe 2. Welche Regel den Anstieg auslöst (B-62 oder Stufe am 1. August), ist aus den Läufen nicht zu trennen.
 - **F2:** Bei 762 Zeilen liegen rund 38 zufällig außerhalb. Siegchance bei +3 in Liga 3: S5-L5 86,5, S5-L6 87,6, S5-L7 86,5, **S5-L8 84,0**, S6-L1 86,2, S6-L2 86,9 %. Im Zweig ist am Ordner `engine` nichts geändert.
-- **F3:** 224 Tribünen auf Kredit; Abstieg binnen drei Jahren: 4 Vereine. Einer verschwand in die Regionalliga (Rate 38 T€), die anderen drei zahlen 0,5 / 0,9 / 1,3 % vom Umsatz, keiner im Minus, einer einen Monat in Stufe 2.
+- **F3:** 224 Tribünen auf Kredit; Abstieg binnen drei Jahren: 4 Vereine. Einer verschwand in die Regionalliga (Rate 38 T€), die anderen drei zahlen höchstens 1,4 % vom Umsatz, keiner im Minus, einer einen Monat in Stufe 2.
 - **F4:** 159 Fälle, 57 mit Bau im Folgejahr (Median 7,1), 102 ohne (3,8). Alle Kosten je Verein anteilig: 4,0. Unter 1: 5 Fälle, in beiden Rechnungen.
 - **F5:** 429 Krisenenden, 311 zwischen Saisonende und neuem Plan; in 9 davon glich der Mäzen ein Minus aus.
 - **F7:** 568 Krisen (je Saison Liga 1/2/3: 1,14 / 1,20 / 2,39) und 429 Enden in 120 Saisons.

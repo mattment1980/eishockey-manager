@@ -261,3 +261,18 @@ Die KI baut Steh- oder Sitzplätze, je nachdem, was sich schneller bezahlt macht
 | Stimmung | Stehplatzanteil | weniger neue Stehplätze, etwas weniger Stimmung möglich | nicht geprüft |
 
 **Nicht geprüft:** Stimmung und Verhältnis von Steh- zu Sitzplätzen über viele Saisons. Der Finanzplan im ersten Jahr nach dem Bau bleibt so (O-143, Matthias 29.12.2026).
+
+## 15 Funde der Gegenprüfung (30.12.2026)
+
+Entscheidungen: `docs/t14-schicht6-funde.md`. Spielwirkung hat nur F6; F5 und F19 ändern Texte und einen Knopf, der Rest misst.
+
+| Regel oder Wert | Stelle | Folge im Spiel | Kennzahl |
+|---|---|---|---|
+| F6: keine monatlichen Abzüge, solange `lead.crisis` steht (vorher nur in Sparstufe 2+) | `flow/economy.ts` (`closeMonth`) | Wer sich von Stufe 2 auf 1 erholt und noch im Minus steht, verliert keine 2 Punkte im Monat mehr (Ausbildungsverein, Aufsteiger: 1), unter der Kreditlinie keine weiteren 2 | Vereine in Jobgefahr, Trainerwechsel, „Finanzkrisen: neue / beendet“ |
+| Folge: mehr Vertrauen | wie Abschnitt 12 (Führungslage, `stance`, `bidderOf`, `leadReview`, Trainerwechsel, Spitzenwechsel) | etwas geduldiger, etwas weniger Druck auf Moral und Kabine | wie Abschnitt 12 |
+| Zinsen, Transfersperre, Saisonbilanz | dieselbe Funktion | unverändert | – |
+| F5: Text „Entwarnung“ | `club/leadEscalation.ts` | keine | – |
+| F19: „Bauen“ gesperrt mit Grund | `YouthView.tsx` ruft `orderBuild` vorab auf | keine, dieselbe Regel | – |
+| Protokoll `release` „Notlage“, Rückzahljahre am Bau | `leadEscalation.ts`, `surplus.ts` | keine, nur Messung | `keRelease`, `keYieldYears` |
+
+**Nicht geprüft:** F6 in einem Welt-Lauf; Ablesen in Schicht 7 (O-147).

@@ -49,7 +49,7 @@ Vergleich mit S6-L1 auf den Welten 2026–2029:
 
 - Tribünen je Welt Liga 1/2/3: 20,5 / 5,2 / 1,2 → 23,5 / 7,5 / 5,2 (10 Welten: 25,6 / 8,6 / 4,6). Sitzplatzanteil 45 / 33 / 40 → 66 / 57 / 67 %.
 - Oft ausverkaufte Halle, lohnende Tribüne binnen drei Jahren: 37 → 73 % (Aufbau), 43 → 61 % (Klassenerhalt oder Sparstufe).
-- Mehreinnahme ÷ Kreditrate im Median 4,8; 3 % spielen ihre Rate nicht ein. Keine Kredite über der Grenze, kein Bau für die alte Liga nach einem Abstieg.
+- Mehreinnahme ÷ Kreditrate im Median rund 4, brutto (berichtigt 30.12.2026, vorher 4,8: Folgebauten zählten doppelt); 3 % spielen ihre Rate nicht ein. Keine Kredite über der Grenze, kein Bau für die alte Liga nach einem Abstieg.
 - Schere (Einnahmen vier Reichste ÷ vier Ärmste): 2,56 / 2,08 / 2,03 → 2,49 / 2,00 / 2,05. Nicht größer geworden.
 - Bauherren auf Kredit in Liga 3: 60 Vereinsjahre danach, keines mit Monaten in Sparstufe 2.
 
