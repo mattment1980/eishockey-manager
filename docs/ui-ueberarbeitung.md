@@ -108,3 +108,15 @@ Wunsch Matthias: die Startseite aus „Alltag“ (Runde 4, gelber Kopf, „Diese
 **Rückmeldung Matthias (28.12.2026):** „Ist eine gute Grundlage.“ Runde 7 ist damit der Ausgangspunkt für die weitere Arbeit; noch keine Baufreigabe, weiter erst nach den Testläufen.
 
 **Offen:** Startseite am Spieltag – große Bühne mit Spieler (Runde 6, Vorschlag Claude) oder dieselbe gelbe Seite mit Bahnen.
+
+## Bilder (Matthias 30.12.2026)
+
+**Vorgabe:** Beim neuen Design auch neue Bilder in Betracht ziehen. Es sind schon viele vorhanden, aber wenn das Design neue oder einen anderen Stil braucht, können sie gemacht werden.
+
+Bedarf, der sich aus den Entwürfen abzeichnet (Vorschlag Claude, noch nicht entschieden):
+
+- große Spielerfiguren zum Freistellen für die Bühne am Spieltag, rund 6 bis 10 Posen, mit grüner Signalfarbe (Typ S);
+- Fan- und Hallenszenen in Typ S für Seitenköpfe;
+- Porträts bleiben: Sie ließen sich in der Stichprobe (14 von 14) automatisch freistellen.
+
+Vorgehen: Erst steht das Design je Seite, daraus entsteht eine Bilderliste (Motiv, Format, Typ, Seite), dann werden die Bilder in einem Rutsch und in einem Stil erzeugt. Vorher prüfen, welche vorhandenen Bilder passen.
