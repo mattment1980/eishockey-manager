@@ -10,7 +10,6 @@ import { awayMin, kioskWait } from '../../base/index.ts';
 export type StadiumTopic =
   | 'queue' | 'noQueue' | 'soldOut' | 'empty' | 'comfortLow' | 'comfortHigh' | 'building' | 'built'
   | 'lockerBad' | 'lockerGood' | 'roomsTop' | 'awayLocker' | 'vipGood' | 'vipBad';
-export const STADIUM_TOPICS: StadiumTopic[] = ['queue', 'noQueue', 'soldOut', 'empty', 'comfortLow', 'comfortHigh', 'building', 'built', 'lockerBad', 'lockerGood', 'roomsTop', 'awayLocker', 'vipGood', 'vipBad'];
 
 export interface StadiumSignal { topic: StadiumTopic; good: boolean; weight: number }
 

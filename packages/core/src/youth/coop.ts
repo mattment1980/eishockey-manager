@@ -73,9 +73,6 @@ function positionRank(squad: Player[], p: Player, date: string): number {
 const regularRank = (pos: Position) => YOUNG.COOP_REGULAR_RANK[pos] ?? 3;
 /** O-40 (a): Rückruf der KI nur, wenn der Spieler zu Hause klar gebraucht würde (Rang innerhalb `COOP_RECALL_RANK`) */
 const recallRank = (pos: Position) => YOUNG.COOP_RECALL_RANK[pos] ?? 2;
-/** Wäre im eigenen Kader Stammspieler (Reihe 1–3 bzw. Torhüter 1–2) */
-export const wouldBeRegular = (world: World, clubId: string, p: Player, date = world.date): boolean =>
-  positionRank(squadOf(world, clubId), p, date) <= regularRank(p.position);
 
 /** Partnerliga: höchstens so stark, dass er sich dort noch entwickelt (Abstand unter der Stärkegrenze) */
 const belowCap = (p: Player, level: number) => { const cap = capOfLevel(level); return cap === null || disp(p) < cap - YOUNG.COOP_CAP_MARGIN; };

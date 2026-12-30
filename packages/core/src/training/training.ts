@@ -305,7 +305,6 @@ export function clearTrainingLog(world: World): World {
   return { ...world, clubs: world.clubs.map((c) => (c.training.weeks ? { ...c, training: { ...c.training, log: {}, weeks: 0 } } : c)) };
 }
 
-export const intensityLabel = (i: TrainingIntensity) => INTENSITY[i].label;
 export const loadLabel = (load: number) => (load >= 8 ? 'sehr hoch' : load >= 6 ? 'hoch' : load >= 4 ? 'mittel' : load >= 2 ? 'niedrig' : 'Erholungswoche');
 
 /** Nächste noch nicht trainierte Woche eines Vereins (Montag) – für die Planung */

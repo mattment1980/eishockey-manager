@@ -87,9 +87,6 @@ export function goaliePoints(s: PlayerGameStats, xgAgainst: number, fullGame: bo
   return v;
 }
 
-/** Note gegen die Erwartung an (T-14 S3 P3, `GRADES.REL.ON`) */
-export const gradeRelative = (): boolean => GRADES.REL.ON;
-
 /** Nennwerte eines Spiels für die erwartete Leistung: Spieler, Stärke, Abwehr und Offensive der Feldspieler je Seite (Anzeigepunkte) */
 export interface GradeExpect { byId: Map<string, Player>; str: [number, number]; def: [number, number]; off: [number, number] }
 
@@ -125,11 +122,6 @@ export function gradeValue(points: number, group: 'F' | 'D' | 'G', rel = false):
   const x = points + c.SHIFT;
   const shift = x > 0 ? c.POS * x ** c.EXP : c.NEG * x;
   return Math.max(1, Math.min(6, (rel ? GRADES.REL.BASE : GRADES.BASE) - shift));
-}
-
-/** Leistungspunkte → Note ×2 (2–12) über die Kurve der Positionsgruppe */
-export function toGrade2(points: number, group: 'F' | 'D' | 'G', rel = false): Grade2 {
-  return Math.round(gradeValue(points, group, rel) * 2);
 }
 
 /**

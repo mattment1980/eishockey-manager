@@ -1,5 +1,4 @@
-import type { Country, League, ClubProfile, CityClass } from '@ehm/schema';
-import { LEAGUE_2 } from './leagueSystem.ts';
+import type { Country, ClubProfile, CityClass } from '@ehm/schema';
 
 /**
  * Testliga nach dem Vorbild der DEL2 (Modus Saison 2025/26):
@@ -18,9 +17,6 @@ export const COUNTRY_DE: Country = {
     gameRoster: 22,
   },
 };
-
-/** 2. Liga (bisherige Testliga) – Definition im Ligensystem */
-export const LEAGUE_DEL2_MODEL: League = LEAGUE_2;
 
 export interface ClubTemplate {
   prefix: string;

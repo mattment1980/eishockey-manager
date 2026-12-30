@@ -2,7 +2,7 @@
  * KI-Vereine (S-02b): Entscheidungen zum Betrieb zu Saisonbeginn – Grundstufen nach Vereinstyp, angepasst an die Kasse
  * (Minus/Sanierung → sparsam, Überschuss → Vertrieb, Marketing, Fanbetreuung eine Stufe höher, Läden nach Fanbasis).
  */
-import type { BizLevel, Club, ClubBusiness, World } from '@ehm/schema';
+import type { BizLevel, Club, ClubBusiness } from '@ehm/schema';
 import { AI_BUSINESS as A } from '../config/business.ts';
 import { bizOf } from '../business/index.ts';
 import { policyOf } from '../base/index.ts';
@@ -53,5 +53,3 @@ function aiChoice(club: Club, state: MoneyState): ClubBusiness {
   return next;
 }
 
-/** Alle KI-Vereine einer Welt (Weltaufbau, Tests) */
-export const aiBusinessAll = (world: World): World => ({ ...world, clubs: world.clubs.map((c) => (c.controller.type === 'ai' ? { ...c, business: aiBusinessChoice(c, 'normal') } : c)) });

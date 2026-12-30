@@ -154,8 +154,6 @@ export function stockChange(r: Run, f: 'bands' | 'stock', k: string): number {
   return a && b && r.data.length > 3 ? b / a : NaN;
 }
 
-/** Vergleichsstand vor K-22 (`presets.ts`) */
-export const STAGE_REF = 'k22-aus';
 /** Vereinsmonate in Sparstufe `from` oder höher, in % */
 export function stageShare(runs: Run[], lv: number, from: 1 | 2): number {
   const m = runs.flatMap(counted).flatMap((s) => squadRows(s, lv)).map((r) => r.months);

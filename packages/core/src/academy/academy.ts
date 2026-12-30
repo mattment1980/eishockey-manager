@@ -31,8 +31,6 @@ export const TEAM_LABEL: Record<LeagueTeam, string> = { u9: 'U9', u11: 'U11', u1
 
 /** Jugendalter in einer Saison (Jahrgangsprinzip): Saison-Startjahr minus Geburtsjahr */
 export const youthAge = (p: Pick<Player, 'birthDate'>, season: number) => season - Number(p.birthDate.slice(0, 4));
-/** Team nach Jugendalter (15–16 U17, 17–19 U20, sonst keins) */
-export const teamForAge = (age: number): YouthTeam | null => (age >= 15 && age <= 16 ? 'u17' : age >= 17 && age <= 19 ? 'u20' : null);
 
 /** Jugendspieler eines Vereins (Manager-Vereine), optional nur ein Team */
 export const youthPlayers = (world: World, clubId: string, team?: YouthTeam | 'cand'): Player[] =>
@@ -422,9 +420,6 @@ export function expireTempUps(world: World, date: string): World {
   return due.reduce((w, p) => sendDown(w, p.id), world);
 }
 
-/** Temporär hochgezogen? (zählt nicht für Kader- und Ausländerregeln) */
-export const isTempUp = (p: Player) => !!p.youth?.upUntil;
-
 // ── Kaderplanung und Anzeige ───────────────────────────────────────────────
 
 /** Kaderplanung: Spieler übernehmen (true) oder nicht (false) */
@@ -487,8 +482,6 @@ export function setBreadth(world: World, clubId: string, breadth: YouthBreadth):
 }
 
 // ── Basis-Teams U9–U15 (S-01b) ─────────────────────────────────────────────
-
-export const BASIS_TEAMS: BasisTeam[] = ['u9', 'u11', 'u13', 'u15'];
 
 /** Stärke des ersten Basis-Teams (fehlt = Anker) */
 export const basisStrength = (club: Club, team: BasisTeam): TeamStrength =>

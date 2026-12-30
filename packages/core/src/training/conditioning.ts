@@ -72,12 +72,6 @@ export function withGame(p: Player, date: string, minutes: number): Player['cond
   return { ...p.condition, gameLoad };
 }
 
-/**
- * Trainingspunkte eines Spielers am Tag `date`: Einheiten der laufenden Woche seines Vereins (Athletik zählt mehr) und Einsätze
- * der letzten 7 Tage. Ohne trainierte Woche (Urlaub, vereinslos) nur die Einsätze.
- */
-export const loadPoints = (club: Club | undefined, p: Player, date: string): number => pointsAt(club, p, daysOf(date));
-
 function pointsAt(club: Club | undefined, p: Player, d: Days): number {
   const wk = club?.training.week;
   let pts = 0;

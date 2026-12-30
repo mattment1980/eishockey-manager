@@ -19,23 +19,6 @@ export function locationFactor(club: Club): number {
   return 1 + (MV.CITY[cityClassOf(club)] - 1) * MV.SPREAD;
 }
 
-/** Erfolg der letzten Saisons: relative Endplatzierung (1 = Erster, 0 = Letzter), gewichtet; ohne Archiv 0,5 */
-export function successScore(world: World, clubId: string): number {
-  const seasons = world.archive
-    .filter((a) => a.finalStandings?.includes(clubId))
-    .sort((a, b) => b.season - a.season)
-    .slice(0, MV.SUCCESS_WEIGHTS.length);
-  if (!seasons.length) return 0.5;
-  let sum = 0, w = 0;
-  seasons.forEach((a, i) => {
-    const n = a.finalStandings!.length;
-    const place = a.finalStandings!.indexOf(clubId);
-    sum += (n > 1 ? 1 - place / (n - 1) : 0.5) * MV.SUCCESS_WEIGHTS[i];
-    w += MV.SUCCESS_WEIGHTS[i];
-  });
-  return sum / w;
-}
-
 /** Erfolg gemessen am Saisonziel der letzten Saisons (K-22 L22): Ziel erreicht = 1; fehlende Saisons zählen wie ein erreichtes Ziel */
 export const goalSuccess = (club: Club): number =>
   1 + Math.max(-MV.GOAL_MAX, Math.min(MV.GOAL_MAX, club.goalRecord.slice(0, MV.SUCCESS_WEIGHTS.length).reduce((t, r, i) => t + r.diff * MV.SUCCESS_WEIGHTS[i], 0) * MV.GOAL_STEP));

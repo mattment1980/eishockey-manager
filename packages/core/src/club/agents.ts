@@ -52,11 +52,6 @@ export const tryoutsEnding = (world: World, clubId: string) => {
   const c = clubOf(world, clubId);
   return c ? callsOf(c).filter((a) => a.status === 'ended' && !a.seen) : [];
 };
-/** Laufende Tryouts */
-export const activeTryouts = (world: World, clubId: string) => {
-  const c = clubOf(world, clubId);
-  return c ? callsOf(c).filter((a) => a.status === 'tryout') : [];
-};
 
 /** Kenntnis der eigenen Scouts über einen neuen Geheimtipp (Punkte 0–400 → Stufe 1–2) */
 function gemKnowledge(world: World, clubId: string): number {

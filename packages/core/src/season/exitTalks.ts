@@ -338,8 +338,3 @@ export const talkDrive = (world: World, playerId: string) => {
   return p ? summerDrive(world, p) : 1;
 };
 
-export const talkCounts = (world: World) => {
-  const all = Object.values(allTalks(world));
-  return { total: all.length, open: all.filter((t) => !talkDone(t)).length };
-};
-

@@ -107,9 +107,6 @@ export function relegationRelease(world: World, clubId: string, playerId: string
   return refreshLineup(w, clubId);
 }
 
-/** P-09 F6 (Bauvermerk 28): Tausch im Sommer – Abfindung wie erzwungen (80 %), aber nur kleiner Rufschaden (wie verhandelt) */
-export const summerSwapRelease = (world: World, clubId: string, playerId: string) => relegationRelease(world, clubId, playerId, LEAD.CRED_NEGOTIATED);
-
 /** Abfindung einer erzwungenen Auflösung (für die Abwägung der KI) */
 export const forcedReleaseFee = (world: World, p: Player) => Math.round((restCost(world, p) * LEAD.RELEASE_FEE_FORCED) / 1000) * 1000;
 

@@ -13,7 +13,6 @@ import { book, buildRates, loanRates, revenueOf } from '../../base/index.ts';
 import { monthKey } from '../../base/index.ts';
 import { isHuman } from '../../base/index.ts';
 import { addNews, myNews } from '../../base/index.ts';
-import { fmtK } from '../../base/index.ts';
 import {
   SIDES, TIERS, KIND_LABEL, FACILITY_LABEL, LEVEL_LABEL, COMFORT_LABEL,
   isLong, blockLabel, newBlockSeats, buildAt, syncArena, pinCity, newArenaBlocks, totalSeats,
@@ -250,11 +249,6 @@ export function finishVenueBuilds(world: World, date: string): World {
   }
   return addNews({ ...world, clubs }, news);
 }
-
-/** Kurztext einer laufenden Finanzierung (Anzeige) */
-export const fundingText = (cost: number, funding: Funding, years: number) =>
-  funding === 'cash' ? `${fmtK(cost)} aus Eigenmitteln` : funding === 'operator' ? `Betreiber baut (${fmtK(cost)}), Miete +${fmtK(cost * OPERATOR.RENT_SHARE)} je Saison`
-    : `Kredit ${fmtK(cost)}, ${fmtK(annuity(cost, years))} je Saison über ${years} Jahre`;
 
 
 /**

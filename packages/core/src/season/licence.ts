@@ -37,17 +37,6 @@ export function licenceCheck(world: World, clubId: string): LicenceCheck {
   return { ok: balance >= LICENCE.MIN_BALANCE && (firstSeason || payRatio <= 1 + LICENCE.MAX_OVERRUN) && away, balance, payRatio, away, awayNeed };
 }
 
-/** Reihenfolge für den Aufstieg: tiefste erreichte Playoff-Runde (Meister zuerst), dann Platz nach der Hauptrunde */
-export function promotionOrder(comp: Competition): string[] {
-  const depth = new Map<string, number>();
-  for (const s of comp.series.filter((x) => x.stage === 'playoffs')) {
-    for (const id of [s.high, s.low]) depth.set(id, Math.max(depth.get(id) ?? 0, s.roundNo + (s.winner === id ? 1 : 0)));
-  }
-  const base = comp.finalStandings ?? [];
-  const order = [...base].sort((a, b) => (depth.get(b) ?? 0) - (depth.get(a) ?? 0) || base.indexOf(a) - base.indexOf(b));
-  return comp.champion ? [comp.champion, ...order.filter((x) => x !== comp.champion)] : order;
-}
-
 /** Reihenfolge nach E4.16: Meister, zweiter Finalist, dann Punkte je Spiel der Hauptrunde (Staffeln sind verschieden lang); ohne sportliche Absteiger */
 export function promotionOrderByPoints(world: World, comp: Competition): string[] {
   const final = comp.series.filter((s) => s.stage === 'playoffs').sort((a, b) => b.roundNo - a.roundNo)[0];

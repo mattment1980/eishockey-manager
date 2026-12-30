@@ -84,9 +84,6 @@ export function setComp(world: World, comp: Competition): World {
   return { ...world, competitions: world.competitions.map((c) => (c.leagueId === comp.leagueId ? comp : c)) };
 }
 
-/** Alle Spiele aller Wettbewerbe (IDs sind über die Wettbewerbe eindeutig) */
-export const allFixtures = (world: World): Fixture[] => world.competitions.flatMap((c) => c.fixtures);
-
 /** Spiele eines Vereins in seinem Wettbewerb */
 const clubFixturesCache = new WeakMap<Fixture[], Map<string, Fixture[]>>();
 const NO_FIXTURES: Fixture[] = [];
@@ -105,9 +102,6 @@ export const fixturesOfClub = (world: World, clubId: string): Fixture[] => {
   }
   return m.get(clubId) ?? NO_FIXTURES;
 };
-
-/** Vereine einer Liga (Staffel) */
-export const clubsOfLeague = (world: World, leagueId: string): Club[] => world.clubs.filter((c) => c.leagueId === leagueId);
 
 /** Regeln (Kader, Ausländer) für einen Verein bzw. eine Liga */
 export function rulesOfLeague(world: World, leagueId: string): Rules {

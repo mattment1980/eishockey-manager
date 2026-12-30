@@ -9,7 +9,7 @@ import { updateAfterGames } from '../lineup/index.ts';
 import { updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
 import { gameInjuries } from '../training/index.ts';
-import { addDays, formatDate, hash01 } from '../base/index.ts';
+import { addDays, hash01 } from '../base/index.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { bookExpense } from '../base/index.ts';
 import { averagePrice } from '../arena/index.ts';
@@ -141,4 +141,3 @@ export function playDueTests(world: World, clubId: string, before: string): Worl
   return w;
 }
 
-export const testLabel = (t: TestGame) => formatDate(t.date, true);

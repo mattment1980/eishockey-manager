@@ -121,9 +121,6 @@ export function fixedMonth(world: World, club: Club): { youth: number; equipment
   };
 }
 
-export type InvestLevel = 'low' | 'normal' | 'high';
-export const INVEST_LABEL: Record<InvestLevel, string> = { low: 'sparsam', normal: 'normal', high: 'kräftig' };
-
 /** Summe der festen Monatskosten (fixedMonth) */
 export const fixedMonthTotal = (f: ReturnType<typeof fixedMonth>) => Object.values(f).reduce((t, v) => t + v, 0);
 

@@ -75,13 +75,6 @@ export function rosterOf(world: Pick<World, 'players'>, clubId: string | null | 
   return m.get(clubId)?.slice() ?? [];
 }
 
-/**
- * Vertragsverein eines Spielers oder Staff (E1, Architektur-Review 5): Gehalt, Vertrag, Markt, Kadergrenze, Sommer, Buchungen.
- * In `core` und `data` nie `x.contract?.clubId === …` direkt vergleichen (Wächter `tests/struktur/einsatzverein.test.ts`), sondern über diese
- * Helfer – der Name sagt, welcher Verein gemeint ist: `contractedTo`/`contractClubId`/`contractSquadOf` (Vertrag) oder
- * `playsFor`/`playClubId`/`squadOf` (Einsatz).
- */
-export const contractClubId = (x: { contract: { clubId: string } | null }): string | undefined => x.contract?.clubId;
 /** Steht bei `clubId` unter Vertrag (Spieler oder Staff) */
 export function contractedTo<T extends { contract: { clubId: string } | null }>(x: T | undefined | null, clubId: string | null | undefined): x is T & { contract: NonNullable<T['contract']> } {
   return !!x && !!x.contract && x.contract.clubId === clubId;

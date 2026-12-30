@@ -24,7 +24,6 @@ import { salaryMarketMonth } from '../market/index.ts';
 import { aiRescueMonth, reserveOf } from './rescue.ts';
 import { payrollFor } from './restructuring.ts';
 import { settleRequests } from './requests.ts';
-import { aiSurplusSpend } from './businessSurplus.ts';
 import { mondayOf } from '../base/index.ts';
 import { leadMonth } from './leadEscalation.ts';
 import { candidateValue } from './candidate.ts';
@@ -273,7 +272,7 @@ export function marketTick(world: World, prevDate: string): World {
   world = leadPoints(world, (id) => { const p = payrollOf(world, id); return p.players + p.perks + p.staff; });
   let w = spendLate(world, planPoints(world));
   // P-08: Gehaltsmarkt monatlich (Preise, Forderungen, Abgang ins Ausland) statt Knappheitsfenster und wöchentlichem Zufallsabgang
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w)))));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))));
   if (daysBetween(w.market.lastAiRun, w.date) >= 7) w = aiRound(w);
   return settleYouth(settleSwaps(decide(w)));
 }
@@ -285,7 +284,7 @@ export function marketTick(world: World, prevDate: string): World {
 export function marketDay(world: World, prevDate: string): World {
   world = leadPoints(world, (id) => { const p = payrollOf(world, id); return p.players + p.perks + p.staff; });
   let w = spendLate(world, planPoints(world));
-  if (monthKey(prevDate) !== monthKey(w.date)) w = aiSurplusSpend(aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w)))));
+  if (monthKey(prevDate) !== monthKey(w.date)) w = aiRescueMonth(leadMonth(checkContractPromises(salaryMarketMonth(w))));
   if (mondayOf(w.date) === w.date && w.market.lastAiRun !== w.date) w = aiRound(w);
   return settleYouth(settleSwaps(decide(w)));
 }

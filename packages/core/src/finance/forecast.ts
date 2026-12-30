@@ -1,6 +1,5 @@
 import { EVT } from '../config/events.ts';
 import { bookRevenue, loanSalaryShare } from '../base/index.ts';
-import { policyOf } from '../base/index.ts';
 import { fixturesOfClub, leagueOfClub, levelOfClub } from '../base/index.ts';
 import { logeIncome } from '../arena/index.ts';
 import { pressMedia } from '../base/index.ts';
@@ -224,30 +223,6 @@ export function restructureTargetPlanned(world: World, club0: Club): number {
   const inc = expectedIncome(world, club), bal = club.finances.balance;
   const rate = debtRate(club, bal + patronRelief(world, club, bal, world.season + 1, inc.backer));
   return (inc.total - expectedOtherCosts(world, club) - rate) / (1 + COSTS.SOCIAL);
-}
-
-/**
- * K-13 1f (O-26): Erwarteter Gehaltsrahmen der nächsten Saison für Vorverträge und Verlängerungen ab November – gleiche Rechnung wie
- * beginSeasonFinances (erwartete Einnahmen, Zielergebnis nach Polster, übrige Kosten), dazu die Tilgungsrate aus dem hochgerechneten
- * Kontostand am Saisonende. Vorher galt der Rahmen der laufenden Saison; Vereine auf dem Weg ins Minus banden so Gehälter, die der
- * nächste Etat nicht trägt (schwächstes Drittel Liga 3: Personal 1,14 × Rahmen). `season` = Saison, für die gerechnet wird
- */
-export function expectedFrameNext(world: World, club0: Club, end: number, season = world.season + 1): number {
-  const club = withStartPrices(world, club0);
-  const inc = expectedIncome(world, club);
-  // Ein Minus gleicht der Mäzen zu Saisonbeginn aus (L82), die Tilgungsrate bleibt (A-124)
-  const balanceEnd = end + patronRelief(world, club, end, season, inc.backer);
-  const carry = debtRate(club, end);
-  const target = balanceEnd < inc.total * BUDGET_PLAN.RESERVE_FROM ? BUDGET_PLAN.RESERVE_TARGET : BUDGET_PLAN.TARGET;
-  let budget = inc.total * (1 - target) - carry;
-  // P-09: Vorplanung nach derselben Regel wie die Sommerplanung (planLead) – sichere Playoff-Heimspiele statt aller, Aufbau unter der
-  // Untergrenze, Einmalgeld über der Obergrenze (Korridor der laufenden Saison als Schätzung für den nächsten)
-  if (club.lead) {
-    budget = inc.total - inc.playoffs + securePlayoffs(club, inc, club.seasonGoal) - inc.sponsorUpside - carry;
-    if (balanceEnd >= 0 && balanceEnd < club.lead.lower) budget -= (club.lead.lower - balanceEnd) * LEAD.BUILD_RATE;
-    if (balanceEnd > club.lead.upper) budget += (balanceEnd - club.lead.upper) / LEAD.ONE_OFF_YEARS;
-  }
-  return Math.max(0, (budget - expectedOtherCosts(world, club)) / (1 + COSTS.SOCIAL)) * (policyOf(club).salary ?? 1);
 }
 
 /** Kontostand zu Beginn der neuen Saison: Ein Minus gleicht der Mäzen aus, soweit sein Höchstbetrag neben dem Zuschuss `grant` reicht (L82) */

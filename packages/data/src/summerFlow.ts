@@ -129,13 +129,6 @@ export function seasonStartDate(world: World, oldSeason: number): string {
   return first && addDays(first, -1) < end ? addDays(first, -1) : end;
 }
 
-/** Tag der Ligagala (Samstag nach dem letzten Finale) – nur Anzeige */
-export function galaDate(world: World): string | null {
-  const cur = offseasonPhase(world);
-  if (cur === null || OFFSEASON_PHASES[cur].newSeason) return null;
-  return onOrAfter(addDays(lastPlayed(world), 1), 6);
-}
-
 /**
  * Ein Tag der Sommerpause: Markt (täglich, KI-Runde montags), Heilung, Baustellen; erreicht das Datum den nächsten
  * Meilenstein, läuft dessen Inhalt (bisherige Phasenlogik). Testspiele des Managers, die vor dem neuen Tag lagen, werden gespielt.

@@ -145,18 +145,6 @@ export const AI_BUSINESS = {
 /** Ticketing-Gebühr des Online-Anbieters (S-02b: 3,5 % → 2 %, Entscheidung Matthias) siehe COSTS.TICKET_FEE */
 
 /**
- * P-09 E47 (Matthias 08.12.2026): Art jeder Betriebsstufe – woran die Vereinsführung sie misst.
- * Ertrag: Amortisation gegen die Geduld (Eichregel: am Ligaschnitt kostet die nächste Stufe etwa, was sie bringt).
- * Versicherung: Risikofreude (kostet im Mittel etwas mehr, als sie an Pannen spart; senkt den schlechten Fall).
- * Sport: Stärke je Euro (E18). Geschäftsführer und Sponsorenmanager sind Staff (Ertrag), hier zur Vollständigkeit.
- */
-export const STAGE_KIND = {
-  sales: 'revenue', marketing: 'revenue', fans: 'revenue', media: 'revenue', city: 'revenue', online: 'revenue', gm: 'revenue', sponsorManager: 'revenue',
-  admin: 'insurance', security: 'insurance',
-  travel: 'sport', equipment: 'sport',
-} as const satisfies Record<string, 'revenue' | 'insurance' | 'sport'>;
-
-/**
  * Degressive Form der dreistufigen Betriebsbereiche – jede Stufe gleich
  * teuer (gleicher Kostenschritt wie von sparsam auf normal), der Zusatznutzen der obersten Stufe halb so groß wie der Schritt darunter.
  * Anker ist die mittlere Stufe (unverändert, wie bisher geeicht); die unterste bleibt. Vorläufige Werte aus einer Überschlagsrechnung,

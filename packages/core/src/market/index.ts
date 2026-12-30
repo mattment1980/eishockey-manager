@@ -8,7 +8,7 @@ export { initSalaryPrices, nextPrices, salaryMarketMonth } from './pricing.ts';
 export { BANDS, FAMILIES, abroadPrice, familyKey, familyOf, priceAt, segKey, segmentOf } from './segments.ts';
 export { dealValue, recordDeal, recordOffer } from './stats.ts';
 export { abroadYear, dealSignal, leaveMarket, minBasePrice } from './basePrice.ts';
-export { chargeFee, feeAmount, feeDue, feeFor } from './trainingFee.ts';
+export { feeAmount, feeDue, feeFor } from './trainingFee.ts';
 export {
   clauseValue, credibilityOf, expectedRole, expectedSalary, homegrownDiscount, leagueOutlook, marketPrice, marketSalary,
   offerUtility, relegationAgeFactor, reservation, salaryOn, strengthPayFactor, strengthRanking, successBonusValue,

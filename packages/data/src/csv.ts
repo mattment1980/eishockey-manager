@@ -160,12 +160,6 @@ export function findClub(world: World, ref: string): Club | undefined {
 
 export interface RowError { row: number; message: string }
 
-export interface PlayerRow {
-  row: number;
-  id?: string;
-  values: Partial<Record<string, string>>;
-}
-
 export interface ImportPreview<T> {
   items: T[];
   errors: RowError[];

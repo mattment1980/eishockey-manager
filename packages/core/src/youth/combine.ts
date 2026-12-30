@@ -1,13 +1,11 @@
 import { marketAge } from '../base/index.ts';
 import type { World, Player } from '@ehm/schema';
-import { rulesOf } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { DEV } from '../config/development.ts';
 import { ageOn, overall, toDisplay, talentStars } from '../base/index.ts';
-import { retrainOptions } from '../training/index.ts';
 import { groupOf } from '../base/index.ts';
 import { playerView } from '../people/index.ts';
-import { contractedTo, endsWithSeason, rosterCount } from '../base/index.ts';
+import { contractedTo, endsWithSeason } from '../base/index.ts';
 
 /**
  * Combine zum Trainingsauftakt: Leistungsdaten aus den Attributen (plus Tagesform).
@@ -191,8 +189,3 @@ export function talentReport(world: World, clubId: string, p: Player): TalentRep
   return { player: p, age, stars, potential, overall: `${Math.max(1, est - 1)}–${Math.min(20, est + 1)}`, strengths, weaknesses, depth, need, beats, work, quote, recommend };
 }
 
-/** Kurztext, wenn ein Talent auf eine andere Position umgeschult werden könnte */
-export const retrainHint = (p: Player) => retrainOptions(p).map((o) => o.to).join(', ');
-
-/** Platz im Kader für die nächste Saison */
-export const freeRosterSpots = (world: World, clubId: string) => rulesOf(world, clubId).maxRoster - rosterCount(world, clubId, world.season + 1);

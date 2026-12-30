@@ -13,7 +13,7 @@
 import { marketAge } from '../base/index.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { planningStart } from '../market/index.ts';
-import { TARGET, SALARY_MARKET } from '../config/market.ts';
+import { SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, playerIndex, updateClub } from '../base/index.ts';
 import { LOYAL } from '../config/k22.ts';
@@ -90,15 +90,6 @@ export function bidderOf(club: Club): number {
 
 /** Bietfaktor auf den Marktpreis nach Zahlungsbereitschaft (E12); Verlängerung eigener Leistungsträger eine Stufe höher (E40f) */
 export const payFactor = (g: Guide, ownKey = false) => 1 + SALARY_MARKET.BID_MAX * SQUAD.PAY_FACTOR[Math.min(2, g.pay + (ownKey ? 1 : 0))];
-
-/** Zielgröße je Gruppe: Eskalation = Mindestbesetzung, mit Einmalgeld etwas Reserve, sonst Soll (mit K-22 gilt stattdessen der Platzplan) */
-export function squadTarget(lead: Pick<NonNullable<Club['lead']>, 'stage' | 'oneOff'>): Record<'F' | 'D' | 'G', number> {
-  if (lead.stage >= 1) return { ...AI_MONEY.CUT_KEEP };
-  const x = lead.oneOff > 0 ? SQUAD.DEPTH_EXTRA : 0;
-  // B-12: Soll höchstens bis zur Obergrenze je Positionsgruppe (GROUP_MAX)
-  const within = (k: 'F' | 'D' | 'G', v: number) => Math.min(AI_MONEY.GROUP_MAX[k], Math.max(AI_MONEY.CUT_KEEP[k], v));
-  return { F: within('F', TARGET.F + x), D: within('D', TARGET.D + x), G: within('G', TARGET.G) };
-}
 
 /** B-12: Wie viele Spieler einer Positionsgruppe die KI noch aufnehmen darf (Obergrenze GROUP_MAX; `have` = Bestand der Gruppe) */
 export const groupRoom = (g: 'F' | 'D' | 'G', have: number) => Math.max(0, AI_MONEY.GROUP_MAX[g] - have);

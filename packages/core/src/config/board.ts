@@ -76,4 +76,3 @@ export const TROUBLE_RELEASE = { CABIN: -10, CALM: -30, GAP_DAYS: 30, ON_WISH: t
  * Spannen: SUMMER_PULL 0,3–0,7, SUMMER_MID 50–65. Im Code nur über `boardSummerOn()` lesen.
  */
 export const BOARD_T14 = { ON: true, SUMMER_PULL: 0.5, SUMMER_MID: 60 };
-export const boardSummerOn = (): boolean => BOARD_T14.ON;

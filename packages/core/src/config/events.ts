@@ -163,7 +163,6 @@ export const FANS_T14 = {
   // gegen das Saisonziel
   GOAL: { PER: 4, MAX: 15, FROM_GAME: 10 },
 };
-export const fansT14On = (): boolean => FANS_T14.ON;
 
 /**
  * Zufallsereignisse mit Schweregrad (T-14 E3.49, Matthias 21.12.2026). ON aus = Ereignisse wie bisher, keine schweren.
@@ -172,4 +171,3 @@ export const fansT14On = (): boolean => FANS_T14.ON;
  * In jedem Grad wiegen gute und schlechte gleich viel (Test `events`). Spannen: SCALE 0,5–1,5 · SEVERE_PER_MONTH 0–0,1. Nur über `gradesOn()` lesen.
  */
 export const GRADES_T14 = { ON: true, SCALE: { small: 0.8, medium: 1, severe: 1 }, SEVERE_PER_MONTH: 0.037 };
-export const gradesOn = (): boolean => GRADES_T14.ON;

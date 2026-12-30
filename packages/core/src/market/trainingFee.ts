@@ -45,15 +45,6 @@ function lastClubOf(p: Player): string | null {
 /** Betrag allein (0 = keine Entschädigung) – für Anzeige und Bewertung */
 export const feeFor = (world: World, p: Player, clubId: string, forSeason: number = world.season): number => feeDue(world, p, clubId, forSeason)?.amount ?? 0;
 
-/** O-38: Entschädigung bei einer direkten Verpflichtung außerhalb der Angebote (Auffüllen im Sommer) buchen und vermerken */
-export function chargeFee(world: World, playerId: string, clubId: string, forSeason: number): World {
-  const p = world.players.find((x) => x.id === playerId);
-  const due = p ? feeDue(world, p, clubId, forSeason) : null;
-  if (!due) return world;
-  const w = bookFee(world, clubId, due);
-  return { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, feePaid: due.amount } : x)) };
-}
-
 /** Entschädigung beim Abschluss buchen (zahlender Verein und Ausbildungsverein, Posten Nachwuchs) */
 export function bookFee(world: World, clubId: string, due: { amount: number; to: string }): World {
   return bookExpense(bookExpense(world, due.to, 'youth', -due.amount, 'trainFee'), clubId, 'youth', due.amount, 'trainFee');

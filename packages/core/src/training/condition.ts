@@ -1,6 +1,5 @@
 import type { World, Player, Fixture, Matchplan } from '@ehm/schema';
 import type { MatchResult } from '../base/index.ts';
-import { daysBetween } from '../base/index.ts';
 import { recoveryFactor } from './weekLoad.ts';
 import { drainByConditioning, physioRecovery, recoverByConditioning, withGame } from './conditioning.ts';
 import { clamp } from '../base/index.ts';
@@ -170,9 +169,6 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
     }),
   };
 }
-
-/** Tage seit dem letzten Stand (für die Erholung vor einem Spieltag) */
-export const restDays = (from: string, to: string) => Math.max(0, daysBetween(from, to));
 
 export const formLabel = (f: number) => (f >= 68 ? 'Topform' : f >= 57 ? 'gut drauf' : f >= 43 ? 'normal' : f >= 32 ? 'durchwachsen' : 'Formtief');
 /** Wortstufe der Frische, passend zu den Symbolen: frisch ab der oberen, müde unter der unteren Schwelle, erschöpft im roten Bereich */
