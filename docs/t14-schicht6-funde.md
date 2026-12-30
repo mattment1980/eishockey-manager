@@ -33,7 +33,7 @@ Arbeitsliste für den Chat „Schicht 6 Umbau“ und Matthias, Stand 30.12.2026.
 | F16 | Sparstufe als Trick für ein leichteres Ziel | später | **nicht prüfbar** ohne gespielten Manager; Regel am Code bestätigt | **A** (Matthias 30.12.2026): Schicht 10, Claude als Manager spielt den Trick (schwacher Kader und Sparstufe Ende August, danach verstärken) |
 | F17 | Grüne Zeilen, die zu wenig messen | später | **teilweise**: 220 Fälle bestätigt, Wirkung klein (−7,0 gegen −7,5 %); Tilgung ohne Kleinschulden 1,9 statt 2,0, widerlegt; Spanne im Januar 13,7 % vom Umsatz | **A** (Matthias 30.12.2026): fünf Messungen jetzt ins Labor (Breite der Spanne, Hochrechnung im September, Tilgung ohne Kleinschulden, Abgänger Liga 3 als eigene Zeile, Sitzplatzanteil), ohne Ziel, ab Schicht 7 |
 | F18 | Neulinge: Krisen halbiert, Ursache unbekannt | später | **widerlegt**: gleiche vier Welten 9,8 %, S5-L8 10,7 %; Weltenauswahl und Zufall | entfällt (widerlegt) |
-| F19 | Akademie: Kreditgrenze ohne Vorwarnung | später | **bestätigt** am Code: „Bauen“ ist nur bei Transfersperre gesperrt | offen |
+| F19 | Akademie: Kreditgrenze ohne Vorwarnung | später | **bestätigt** am Code: „Bauen“ ist nur bei Transfersperre gesperrt | **A** (Matthias 30.12.2026): Knopf vorab prüfen und Grund zeigen, Muster aus `Venue.tsx` |
 | F20 | Neuer Vorstand gibt fremde Punkte zurück | später | **teilweise**: am Code richtig, betrifft aber nur KI-Vereine (der Manager bekommt dort keinen neuen Vorstand) | offen |
 
 ## Vor der Freigabe klären
