@@ -5,7 +5,7 @@
  */
 import { clubOf } from '../base/index.ts';
 import type { Competition, News, World } from '@ehm/schema';
-import { LEAGUE_T14, LICENCE } from '../config/season.ts';
+import { LICENCE } from '../config/season.ts';
 import { regularTableOf } from '../competition/index.ts';
 import { groupsOf } from '../base/index.ts';
 import { seasonCalc, defaultAssumptions } from '../finance/index.ts';
@@ -69,7 +69,7 @@ export function reviewLicences(world: World, leagueIds: string[] = world.competi
     if (level <= 1 || !champ || !leagueFor(w, level - 1, champ.region)?.playable) continue;
     const denied: string[] = [];
     let promoted: string | null = null;
-    for (const cid of LEAGUE_T14.PROMO_BY_POINTS ? promotionOrderByPoints(w, comp) : promotionOrder(comp)) {
+    for (const cid of promotionOrderByPoints(w, comp)) {
       let chk = licenceCheck(w, cid);
       let club = clubOf(w, cid)!;
       // KI-Vereine rüsten die Gästekabine nach, wenn nur sie fehlt (S-02a)

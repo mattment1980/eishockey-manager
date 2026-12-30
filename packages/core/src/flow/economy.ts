@@ -3,7 +3,6 @@ import { policyOf } from '../base/index.ts';
 import { diagnosticsCost, diagnosticsLevel, plannedCampCost, shortCampCost } from '../training/index.ts';
 import { compOf, levelOfClub, playedLevel } from '../base/index.ts';
 import { decayNews, groundsMonth, logeIncome } from '../arena/index.ts';
-import { p23On } from '../base/index.ts';
 import type { World, Club, Fixture, News, Player } from '@ehm/schema';
 import { monthKey, monthsBetween } from '../base/index.ts';
 import { teamStrength } from '../lineup/index.ts';
@@ -14,7 +13,7 @@ import { GOAL_WEIGHTS } from '../config/k22.ts';
 import { stressTest } from '../lead/index.ts';
 import { boardGoal, finalGoals, goalRanks } from '../lead/index.ts';
 import { planDates } from '../lead/index.ts';
-import { estimate, k22Plan } from '../base/index.ts';
+import { estimate } from '../base/index.ts';
 import { aiInvest, applyFrame, planClubs, plansToGoal } from '../club/index.ts';
 import { holderShare } from '../lead/index.ts';
 import { replanGuide } from '../club/index.ts';
@@ -178,7 +177,7 @@ export function beginSeasonFinances(world: World): World {
     };
   });
   // K-22: Finanz- und Kaderplan der neuen Saison; sein Rahmen ersetzt die bisherige Rahmenrechnung
-  const withPlan = !k22Plan() ? clubs : planClubs({ ...world, clubs }, 2, world.season).clubs.map((c) => (playing(c) ? applyFrame(c) : c));
+  const withPlan = planClubs({ ...world, clubs }, 2, world.season).clubs.map((c) => (playing(c) ? applyFrame(c) : c));
   // P-09 E14/E12: Planungstermine der Saison ziehen und Leitlinien zur Sommerplanung setzen (KI)
   const planned0 = withPlan.map((c) => (c.lead && c.lead.season === world.season && !c.lead.dates
     ? replanGuideAi(world, { ...c, lead: { ...c.lead, dates: planDates(c, world.season, c.seasonGoal === 'survival') } }) : c));
@@ -314,7 +313,9 @@ export function closeMonth(world: World, month: string, place: (clubId: string) 
     if (fm.build) x = book(x, month, 'build', -fm.build, 'loans');
     // P-23: Unterhalt des Vereinsgeländes, danach Verfall der Bauwerke ohne Unterhalt (B3)
     if (fm.grounds) x = book(x, month, 'grounds', -fm.grounds, 'upkeep');
-    if (p23On()) { const y = groundsMonth(x); news.push(...decayNews(x, y, world.date)); x = y; }
+    const kept = groundsMonth(x);
+    news.push(...decayNews(x, kept, world.date));
+    x = kept;
     const rent = venueRental(c) / 12;
     if (rent) x = book(x, month, 'rental', rent);
     const loge = logeIncome(world, c).total / 12;

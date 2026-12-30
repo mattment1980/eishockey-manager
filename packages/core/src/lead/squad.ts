@@ -15,7 +15,7 @@ import type { Club, Player, World } from '@ehm/schema';
 import { planningStart } from '../market/index.ts';
 import { TARGET, SALARY_MARKET } from '../config/market.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
-import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, k22Market, k22Plan, playerIndex, updateClub } from '../base/index.ts';
+import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, playerIndex, updateClub } from '../base/index.ts';
 import { LOYAL } from '../config/k22.ts';
 import { stance } from '../base/index.ts';
 import { overall } from '../base/index.ts';
@@ -38,7 +38,7 @@ export function planDates(club: Club, season: number, survival: boolean): NonNul
   const autumn = addDays(`${season}-10-01`, Math.floor(r('herbst') * LEAD_DATES.AUTUMN_DAYS));
   const winter = addDays(`${season + 1}-01-05`, Math.floor((survival ? 0.6 + r('winter') * 0.4 : r('winter') * 0.7) * LEAD_DATES.WINTER_DAYS));
   // K-22: Phase I im Oktober, je Verein gezogen
-  const pre = k22Plan() ? addDays(`${season}-${LEAD_DATES.PLAN_FROM}`, Math.floor(r('vor') * LEAD_DATES.PLAN_DAYS)) : addDays(`${season}-10-15`, Math.floor(r('vor') * LEAD_DATES.PRE_DAYS));
+  const pre = addDays(`${season}-${LEAD_DATES.PLAN_FROM}`, Math.floor(r('vor') * LEAD_DATES.PLAN_DAYS));
   return { autumn, winter, pre };
 }
 
@@ -72,7 +72,7 @@ export function deriveGuide(club: Club, x: { free: number; sportTask: boolean; s
   if (x.survival || club.finances.balance < L.lower) hedge = Math.min(2, hedge + 1);
   // Ab Stufe 1 schiebt das Vertrauen nicht Richtung mehr Ausgaben (E40c)
   if (L.stage >= 1) pay = 0;
-  return { horizon: step(cur.horizon, horizon), pay: k22Market() ? bidderOf(club) : step(cur.pay, pay), hedge: step(cur.hedge, hedge) };
+  return { horizon: step(cur.horizon, horizon), pay: bidderOf(club), hedge: step(cur.hedge, hedge) };
 }
 
 /**
@@ -107,19 +107,12 @@ export const groupRoom = (g: 'F' | 'D' | 'G', have: number) => Math.max(0, AI_MO
 export function contractYears(world: World, p: Player, clubId: string, g: Guide): number {
   const age = marketAge(p.birthDate, world.date);
   const coin = hash01(`jahre:${p.id}:${clubId}`);
-  if (k22Market()) {
-    const some = coin < LOYAL.TWO_SHARE ? 2 : 1;
-    if (age > LOYAL.OLD_UNTIL) return 1;
-    if (age >= LOYAL.OLD_FROM) return g.hedge === 0 ? 2 : g.hedge === 1 ? some : 1;
-    if (g.hedge === 2) return age <= 23 && g.horizon === 2 ? 2 : some;
-    if (age <= 23 && g.horizon === 2) return g.hedge === 0 ? 3 : 2;
-    return g.horizon === 0 ? some : 2;
-  }
-  if (g.hedge === 2) return age <= 23 && g.horizon === 2 ? 2 : 1;
-  if (age >= 31) return 1;
-  if (g.horizon === 2 && age <= 23) return g.hedge === 0 ? 3 : 2;
-  if (g.horizon === 0) return age <= 25 && coin < 0.5 ? 2 : 1;
-  return g.hedge === 0 ? 2 : coin < 0.5 ? 1 : 2;
+  const some = coin < LOYAL.TWO_SHARE ? 2 : 1;
+  if (age > LOYAL.OLD_UNTIL) return 1;
+  if (age >= LOYAL.OLD_FROM) return g.hedge === 0 ? 2 : g.hedge === 1 ? some : 1;
+  if (g.hedge === 2) return age <= 23 && g.horizon === 2 ? 2 : some;
+  if (age <= 23 && g.horizon === 2) return g.hedge === 0 ? 3 : 2;
+  return g.horizon === 0 ? some : 2;
 }
 
 /** Abstiegsklausel nach Absicherung: flexibel bei Abstiegsrisiko für alle, normal nur beim Aufsteiger (wie bisher), fest nie */

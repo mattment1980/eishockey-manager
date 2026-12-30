@@ -10,7 +10,7 @@ import type { Club, World } from '@ehm/schema';
 import { PLOT_IDS } from '@ehm/schema';
 import { GROUNDS as G } from '../config/grounds.ts';
 import { AI_VENUE as A } from '../config/venue.ts';
-import { book, clubOf, k22Plan, monthKey, p23On, probe, revenueOf, updateClub } from '../base/index.ts';
+import { book, clubOf, monthKey, probe, revenueOf, updateClub } from '../base/index.ts';
 import { applyGroundsBuild, groundsOptions } from '../arena/index.ts';
 import { clubPrestige, prestigeClaimOf } from '../lead/index.ts';
 
@@ -28,7 +28,7 @@ function allUpkeep(c: Club, on: boolean): Club {
  */
 export function aiGroundsClub(world: World, clubId: string, cap = Infinity): World {
   const c0 = clubOf(world, clubId);
-  if (!p23On() || !c0 || c0.controller.type !== 'ai' || !c0.matchplan || !c0.lead) return world;
+  if (!c0 || c0.controller.type !== 'ai' || !c0.matchplan || !c0.lead) return world;
   if (c0.finances.frozen || c0.finances.restructuring) return world;
   const rev = revenueOf(c0);
   const stage = c0.lead.stage;
@@ -54,13 +54,4 @@ export function aiGroundsClub(world: World, clubId: string, cap = Infinity): Wor
     cash -= best.price;
   }
   return c === c0 ? world : updateClub(world, clubId, () => c);
-}
-
-/** Sommer: alle KI-Vereine nach dem Hallenbau (aiVenueSummer) */
-export function aiGroundsSummer(world: World): World {
-  // K-22: Prestige kommt zuletzt, aus dem Rest des Überschusses (`surplus.ts`)
-  if (!p23On() || k22Plan()) return world;
-  let w = world;
-  for (const c of world.clubs) w = aiGroundsClub(w, c.id);
-  return w;
 }

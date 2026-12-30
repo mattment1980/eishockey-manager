@@ -2,11 +2,11 @@
 import type { Player, World } from '@ehm/schema';
 import { CHEM_START } from '../config/chemistry.ts';
 import { LOYAL } from '../config/k22.ts';
-import { clubOf, contractedTo, k22Market, playerIndex } from '../base/index.ts';
+import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
 import { pairKey } from '../team/index.ts';
 
 export function settledValue(world: World, clubId: string, p: Player): number {
-  if (!k22Market() || p.position === 'G' || !contractedTo(p, clubId)) return 0;
+  if (p.position === 'G' || !contractedTo(p, clubId)) return 0;
   const plan = clubOf(world, clubId)?.matchplan, unit = plan && [...plan.forwardLines, ...plan.defensePairs].find((u) => u.includes(p.id));
   if (!unit || unit.length < 2) return 0;
   const mates = unit.filter((id) => id !== p.id), byId = playerIndex(world);

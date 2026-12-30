@@ -46,7 +46,7 @@ export function coachCandidates(w: World, club: Club, date: string): Staff[] {
 /** Wahl unter den passenden Nachfolgern: der beste, mit `COACH_FIRE.DIRECTOR` nur, wenn der Sportdirektor ihn findet */
 function pickCoach(w: World, club: Club, date: string): Staff | undefined {
   const pool = coachCandidates(w, club, date);
-  if (!COACH_FIRE.DIRECTOR || pool.length < 2) return pool[0];
+  if (pool.length < 2) return pool[0];
   const key = `${w.seed}:${club.id}:${date}:nachfolger`, sd = directorOf(w, club.id);
   if (hash01(key) < hitChance((sd ? toDisplay(sd.ratings.scouting) : 0) / 20)) return pool[0];
   return pool[Math.floor(hash01(`${key}:wahl`) * pool.length)];

@@ -1,12 +1,12 @@
 import type { World, Player, Fixture, Matchplan } from '@ehm/schema';
 import type { MatchResult } from '../base/index.ts';
-import { hash01, daysBetween } from '../base/index.ts';
+import { daysBetween } from '../base/index.ts';
 import { recoveryFactor } from './weekLoad.ts';
 import { drainByConditioning, physioRecovery, recoverByConditioning, withGame } from './conditioning.ts';
 import { clamp } from '../base/index.ts';
-import { COND, FORM_EXP } from '../config/condition.ts';
-import { expectedGame, lineupDefense } from './expectation.ts';
-import { gradeExpect, gradeRelative, gradeValues } from './grades.ts';
+import { COND } from '../config/condition.ts';
+import { lineupDefense } from './expectation.ts';
+import { gradeExpect, gradeValues } from './grades.ts';
 import { GRADES } from '../config/grades.ts';
 import { teamStrength } from '../lineup/index.ts';
 import { hasTrait } from '../team/index.ts';
@@ -112,19 +112,6 @@ const clubDefense = (world: World, clubId: string, byId: Map<string, Player>): n
   return lineupDefense([...plan.forwardLines.flat(), ...plan.defensePairs.flat()].map((id) => byId.get(id)).filter((p): p is Player => !!p));
 };
 
-/**
- * Leistungsnote gegen die Erwartung (P-22 T-4): je Baustein (tatsächlich − erwartet) × Gewicht; eigene Leistung stark,
- * Team-Effekte (Plus/Minus, Sieg) schwach. Im Mittel ≈ 0 für jeden Spieler – Stars sind nicht dauerhaft in Form.
- */
-function performanceVsExpectation(p: Player, s: MatchResult['playerStats'][number], won: boolean, gap: number, teamStr: number, oppDef: number): number {
-  const E = FORM_EXP, e = expectedGame(p, s.toi / 60, gap, teamStr, oppDef), w = (won ? 1 : 0) - e.win;
-  if (p.position === 'G') {
-    if (s.shotsAgainst < E.SV_MIN_SHOTS) return 0;
-    return clamp(((s.xgaNominal ?? 0) - s.goalsAgainst) * E.GA_W, -COND.FORM_PERF_CAP, COND.FORM_PERF_CAP) + E.W_WIN * w;
-  }
-  return clamp(E.W_PTS * (s.goals + s.assists - e.points) + E.W_XG * (s.xg - e.xg) + E.W_PM * (s.plusMinus - e.plusMinus) + E.W_WIN * w
-    - (s.pim >= E.PIM_FROM ? E.PIM_HIT : 0), -COND.FORM_PERF_CAP, COND.FORM_PERF_CAP);
-}
 
 /** Fitness und Form nach den Spielen eines Spieltags */
 export function updateCondition(world: World, games: { fixture: Fixture; result: MatchResult; plans?: [Matchplan, Matchplan]; temps?: Player[] }[]): World {
@@ -133,7 +120,7 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
   const byId = playerIndex(world);
   // T-14 S3 P3: Note gegen die Erwartung (ungerundet) je Spieler – eine Quelle für Anzeige und Form
   const grade = new Map<string, number>();
-  if (gradeRelative()) for (const { fixture, result, plans, temps } of games) {
+  for (const { fixture, result, plans, temps } of games) {
     const pl = plans ?? [clubOf(world, fixture.home)?.matchplan, clubOf(world, fixture.away)?.matchplan];
     if (!pl[0] || !pl[1] || result.synthetic) continue;
     const both = pl as [Matchplan, Matchplan];
@@ -172,15 +159,11 @@ export function updateCondition(world: World, games: { fixture: Fixture; result:
       const steadyK = COND.STEADY_PERF_BASE + steady * (1 - COND.STEADY_PERF_BASE);
       // Note gegen die Erwartung: Form folgt der Note, linear um die Mittelnote, ohne eigenen Würfel; ohne Note (zu wenig Eiszeit) nur Rücklauf
       const gr = grade.get(p.id);
-      const rel = gradeRelative();
-      const noise = rel ? 0 : (hash01(`${g.fixtureId}:${p.id}:form`) - 0.5) * COND.FORM_NOISE * steady;
-      const perf = rel
-        ? (gr === undefined ? 0 : (GRADES.REL.BASE - gr) * COND.FORM_GRADE_K * steadyK)
-        : performanceVsExpectation(p, g.stats, g.won, g.gap, g.teamStr, g.oppDef) * COND.FORM_PERF * steadyK;
+      const perf = gr === undefined ? 0 : (GRADES.REL.BASE - gr) * COND.FORM_GRADE_K * steadyK;
       const f0 = p.condition.form;
       // P-12: Trainingsweltmeister schwankt am Spieltag stärker, der Stille Arbeiter weniger
       const swing = (hasTrait(p, 'trainingsweltmeister') ? COND_TRAITS.trainingsweltmeister.FORM_SWING : 1) * (p12On() && hasTrait(p, 'stillerArbeiter') ? COND_TRAITS.stillerArbeiter.FORM_SWING : 1);
-      const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + (perf + noise) * swing, COND.FORM_MIN, COND.FORM_MAX);
+      const form = clamp(f0 + (50 - f0) * COND.FORM_REVERT + perf * swing, COND.FORM_MIN, COND.FORM_MAX);
       // der Einsatz zählt als Training für die Kondition (letzte 7 Tage)
       const base = withGame(p, g.date, minutes);
       return { ...p, condition: withFresh({ ...base, form: Math.round(form * 10) / 10 }, Math.round(fitness * 10) / 10) };

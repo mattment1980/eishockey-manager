@@ -1,6 +1,5 @@
 import { COND } from '../config/condition.ts';
 import { traitCount } from '../people/index.ts';
-import { EVENT_TRAITS } from '../config/events.ts';
 import { fanMoodShift } from '../business/index.ts';
 import type { World, Club, Player, Fixture } from '@ehm/schema';
 import { vipMood } from '../base/index.ts';
@@ -12,7 +11,7 @@ import { creditSponsorTermin } from '../marketing/index.ts';
 import { clamp, compOf } from '../base/index.ts';
 import { isHuman } from '../base/index.ts';
 import { openSponsorTermine } from '../marketing/index.ts';
-import { EVT, FANS_T14, fansT14On } from '../config/events.ts';
+import { EVT, FANS_T14 } from '../config/events.ts';
 import { COACH_FIRE } from '../config/board.ts';
 import { PLAN } from '../config/economy.ts';
 import { regularTableOf } from '../competition/index.ts';
@@ -246,50 +245,23 @@ export function updateMoods(world: World, games: { fixture: Fixture; result: Mat
   const delta = new Map<string, number>();
   const gos = new Set<string>();
   const homeIds = new Set<string>();
-  const p12 = p12On();
-  const t14 = fansT14On();
-  const byId = p12 || t14 ? playerIndex(world) : undefined;
+  const byId = playerIndex(world);
   const mid = new Map<string, number>();
   for (const { fixture, result } of games) {
     const [h, a] = result.score;
-    if (t14) {
-      // E3.42: Ergebnis gegen die Erwartung – K × 2 × (Ergebnis − erwartete Siegchance), Heimvorteil in der Erwartung
-      const ph = homeWinChance(world, fixture.home, fixture.away, byId!, FANS_T14.HOME_EDGE);
-      const otr = result.decidedIn !== 'REG';
-      const res = h > a ? (otr ? FANS_T14.OT_WIN : 1) : otr ? FANS_T14.OT_LOSS : 0;
-      const k = FANS_T14.K * 2 * (Math.abs(h - a) >= 3 ? FANS_T14.BIG : 1);
-      delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + k * (res - ph) * (swing?.get(fixture.home) ?? 1));
-      delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + k * (ph - res) * (swing?.get(fixture.away) ?? 1));
-      homeIds.add(fixture.home);
-      for (const id of [fixture.home, fixture.away]) {
-        mid.set(id, favoriteMid(world, id, byId!) + goalMid(world, id));
-        if (clubOf(world, id)?.events.gameOfSeason === fixture.id) gos.add(id);
-      }
-      continue;
-    }
-    const big = Math.abs(h - a) >= 3 ? 1.4 : 1;
-    const ot = result.decidedIn !== 'REG';
-    // P-12 (R23): Erwartung des Spiels – Pflichtsieg wenig, Überraschung viel, Niederlage als Favorit mehr
-    let eh = 1, ea = 1;
-    if (p12) {
-      const ph = homeWinChance(world, fixture.home, fixture.away, byId!);
-      eh = h > a ? 2 * (1 - ph) : 2 * ph;
-      ea = a > h ? 2 * ph : 2 * (1 - ph);
-    }
-    delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + eh * (h > a ? (ot ? 0.8 : 1.5) * big : ot ? -0.4 : -1.4 * big));
-    delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + ea * (a > h ? (ot ? 0.9 : 1.8) * big : ot ? -0.3 : -1 * big));
+    // E3.42: Ergebnis gegen die Erwartung – K × 2 × (Ergebnis − erwartete Siegchance), Heimvorteil in der Erwartung
+    const ph = homeWinChance(world, fixture.home, fixture.away, byId!, FANS_T14.HOME_EDGE);
+    const otr = result.decidedIn !== 'REG';
+    const res = h > a ? (otr ? FANS_T14.OT_WIN : 1) : otr ? FANS_T14.OT_LOSS : 0;
+    const k = FANS_T14.K * 2 * (Math.abs(h - a) >= 3 ? FANS_T14.BIG : 1);
+    delta.set(fixture.home, (delta.get(fixture.home) ?? 0) + k * (res - ph) * (swing?.get(fixture.home) ?? 1));
+    delta.set(fixture.away, (delta.get(fixture.away) ?? 0) + k * (ph - res) * (swing?.get(fixture.away) ?? 1));
     homeIds.add(fixture.home);
     for (const id of [fixture.home, fixture.away]) {
-      // P-12 Medienliebling: Die Fans mögen ihn – je Spiel ein kleiner Plus, solange er im Kader steht
-      const stars = traitCount(world, id, 'medienliebling');
-      if (stars) delta.set(id, (delta.get(id) ?? 0) + stars * EVENT_TRAITS.medienliebling.FANS);
-      // P-12 a8 Fanliebling: kleiner Plus, wenn er spielt
-      const plan = clubOf(world, id)?.matchplan;
-      const favs = plan ? [...plan.forwardLines.flat(), ...plan.defensePairs.flat(), ...plan.goalies].filter((pid) => world.players.find((p) => p.id === pid)?.fanFavorite).length : 0;
-      if (favs) delta.set(id, (delta.get(id) ?? 0) + favs * EVT.FAN_FAVORITE);
-      const c = clubOf(world, id);
-      if (c?.events.gameOfSeason === fixture.id) gos.add(id);
+      mid.set(id, favoriteMid(world, id, byId!) + goalMid(world, id));
+      if (clubOf(world, id)?.events.gameOfSeason === fixture.id) gos.add(id);
     }
+    continue;
   }
   let w: World = {
     ...world,

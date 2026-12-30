@@ -5,8 +5,6 @@
 import { stance } from '../base/index.ts';
 import { estimate } from '../base/index.ts';
 import { revenueOf } from '../base/index.ts';
-import { clubOf } from '../base/index.ts';
-import { policyOf } from '../base/index.ts';
 import type { Club, HomeGameReport, Stand, World } from '@ehm/schema';
 import { AI_VENUE as A, VENUE as V } from '../config/venue.ts';
 import { Rng } from '../base/index.ts';
@@ -23,7 +21,6 @@ import { isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { kioskWait } from '../base/index.ts';
 import { SIGNALS, baseDemandOf } from '../arena/index.ts';
-import { k22Plan, probe } from '../base/index.ts';
 
 const total = (g: HomeGameReport) => g.attendance.standing + g.attendance.seated + g.attendance.business;
 
@@ -111,19 +108,13 @@ export function aiVenueWishes(world: World, club: Club, rng: Rng): VenueOption[]
     if (k) wishes.push(k);
   }
   // 3. Geld übrig: Räume in fester Reihenfolge bis zur Höchststufe der Liga (K-22: alle möglichen, das Geld teilt der Plan zu)
-  const planned = k22Plan();
-  if (planned || club.finances.balance > revenueOf(club) * A.SPARE) {
-    const capLv = A.ROOM_CAP[level] ?? 1;
-    for (const r of A.ROOM_ORDER) {
-      const key = r === 'comfort' ? 'comfort' : `facility:${r}`;
-      const o = opts.find((x) => x.key === key);
-      if (!o || o.to > capLv) continue;
-      // T-08 F7: Sportbauten nur mit Einmalgeld – ohne Einmalgeld gleich zum nächsten Raum (sonst blockiert die Medizin die Reihenfolge)
-      if (!planned && club.lead && SPORT_ROOMS.includes(r) && !(club.lead.oneOff > 0)) continue;
-      if (r === 'comfort' && fill < A.COMFORT_FILL) continue;
-      wishes.push(o);
-      if (!planned) break;
-    }
+  const capLv = A.ROOM_CAP[level] ?? 1;
+  for (const r of A.ROOM_ORDER) {
+    const key = r === 'comfort' ? 'comfort' : `facility:${r}`;
+    const o = opts.find((x) => x.key === key);
+    if (!o || o.to > capLv) continue;
+    if (r === 'comfort' && fill < A.COMFORT_FILL) continue;
+    wishes.push(o);
   }
   return wishes;
 }
@@ -155,7 +146,7 @@ export function operatorSummer(world: World): World {
   return addNews(w, news);
 }
 
-/** Sommer: alle KI-Vereine prüfen ihre Halle und geben bis zu MAX_ORDERS Bauten in Auftrag */
+/** Sommer: Ausbau der Betreiber und Lizenzauflagen der KI; Bauwünsche bezahlt der Überschuss nach der Saisonbilanz (`surplus.ts`) */
 export function aiVenueSummer(world: World): World {
   let w = operatorSummer(world);
   // Lizenzauflagen (S-02b): KI erfüllt fehlende Mindeststufen ihrer Liga jeden Sommer (per Kredit bzw. über den Betreiber)
@@ -166,39 +157,9 @@ export function aiVenueSummer(world: World): World {
       w = s.key === 'comfort' ? aiUpgradeComfort(w, c.id, s.need) : aiUpgradeFacility(w, c.id, s.key, s.need);
     }
   }
-  // K-22: Bauwünsche entscheidet die Verwendung des Überschusses nach der Saisonbilanz (`surplus.ts`)
-  if (k22Plan()) return w;
-  for (const c0 of world.clubs) {
-    // Strategie „kein Ausbau“ (Simulationsumgebung): keine Bauwünsche
-    if (c0.controller.type !== 'ai' || !c0.matchplan || policyOf(c0).venue === 'none') continue;
-    const rng = new Rng(`${world.seed}:halle:${world.season}:${c0.id}`);
-    let n = 0;
-    // P-09 E11 (Baustein 6): ab Eskalationsstufe 1 keine neuen Bauaufträge
-    if (c0.lead && c0.lead.stage >= 1) { probe({ kind: 'venue', club: c0.id, option: '*', chosen: false, reason: 'Eskalationsstufe ≥ 1' }); continue; }
-    for (const o of aiVenueWishes(w, c0, rng)) {
-      if (n >= A.MAX_ORDERS) { probe({ kind: 'venue', club: c0.id, option: o.key, chosen: false, cost: o.cost, reason: 'Höchstzahl Aufträge' }); continue; }
-      const club = clubOf(w, c0.id)!;
-      const funding = fundingFor(w, club, o);
-      if (!funding) { probe({ kind: 'venue', club: c0.id, option: o.key, chosen: false, cost: o.cost, reason: 'keine Finanzierung' }); continue; }
-      // P-09 E18/E21: gebaut wird, was sich innerhalb der Geduld zurückzahlt und den Korridor nicht unterschreitet
-      if (club.lead && !venuePays(w, club, o, funding)) { probe({ kind: 'venue', club: c0.id, option: o.key, chosen: false, cost: o.cost, reason: 'zahlt sich nicht zurück' }); continue; }
-      const r = orderVenueBuild(w, club.id, o.key, funding);
-      probe({ kind: 'venue', club: c0.id, option: o.key, chosen: !r.error, cost: o.cost, reason: r.error ?? funding });
-      if (!r.error) { w = r.world; n++; }
-    }
-  }
   return w;
 }
 
-/** P-09 Baustein 6: Amortisation eines Bauauftrags gegen die Geduld; Eigenmittel nur, wenn das Konto über der Untergrenze bleibt */
-function venuePays(world: World, club: Club, o: VenueOption, funding: Funding): boolean {
-  const L = club.lead!;
-  if (funding === 'cash' && club.finances.balance - o.cost < L.lower) return false;
-  if (funding === 'operator') return true; // der Betreiber trägt die Bausumme, die Miete steigt (eigene Rechnung des Betreibers)
-  // T-08 F7: Sportbauten bringen kein Geld zurück – wie die Sportstufen (E47 c) nur mit Einmalgeld
-  if (isSportRoom(o)) return L.oneOff > 0;
-  return venuePayback(world, club, o) <= stance(club).patience;
-}
 
 export const isSportRoom = (o: VenueOption) => o.key.startsWith('facility:') && SPORT_ROOMS.includes(o.key.split(':')[1]);
 

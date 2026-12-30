@@ -12,7 +12,6 @@ import { aiVenueWishes } from './venueAi.ts';
 import { orderVenueBuild } from '../arena/index.ts';
 import { Rng } from '../base/index.ts';
 import { updateClub, clubOf } from '../base/index.ts';
-import { p23On } from '../base/index.ts';
 import { aiGroundsClub } from './groundsAi.ts';
 
 export function aiSurplusSpend(world: World): World {
@@ -40,7 +39,7 @@ export function aiSurplusSpend(world: World): World {
       }
     }
     // 3. P-23: Prestige zuletzt, nur aus dem Rest und nie unter die Reserve (V19)
-    if (p23On()) w = aiGroundsClub(w, c0.id, rest);
+    w = aiGroundsClub(w, c0.id, rest);
   }
   return w;
 }

@@ -7,7 +7,7 @@ import { overall, toDisplay, talentStars } from '../base/index.ts';
 import type { MatchResult } from '../base/index.ts';
 import { S, DIRECTOR, SIGHT } from '../config/scouting.ts';
 import { LOYAL } from '../config/k22.ts';
-import { staffOfClub, clubOf, contractedTo, k22Market, playsFor, stance } from '../base/index.ts';
+import { staffOfClub, clubOf, contractedTo, playsFor, stance } from '../base/index.ts';
 
 /**
  * Scouting: Kenntnis je Spieler aus Sicht eines Vereins (0–400 Punkte → Stufe 1–4).
@@ -235,7 +235,7 @@ export function aiPerceived(world: World, clubId: string, p: Player): number {
   const k = `${world.seed}:ki-blick:${world.season}:${clubId}:${p.id}`;
   const u = (hash01(`${k}:a`) + hash01(`${k}:b`) + hash01(`${k}:c`)) / 1.5 - 1; // −1 … 1, um 0 gehäuft
   // Vorsicht (A-112): Der Verein weiß, dass er unter vielen eher die Überschätzten herausgreift
-  const club = k22Market() ? clubOf(world, clubId) : undefined;
+  const club = clubOf(world, clubId);
   return ov * (1 + (u - (club ? LOYAL.CAUTION[stance(club).risk] : 0)) * blur);
 }
 

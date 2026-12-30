@@ -6,7 +6,7 @@
 import type { Club, World } from '@ehm/schema';
 import { GOAL_WEIGHTS, type GoalWeights } from '../config/k22.ts';
 import { LEAD } from '../config/lead.ts';
-import { addNews, goalName, isHuman, k22Plan, myNews, probe } from '../base/index.ts';
+import { addNews, goalName, isHuman, myNews, probe } from '../base/index.ts';
 import { type Goal, bestRanks, boardGoal, shiftGoal } from './goal.ts';
 import { initialClaims } from './trust.ts';
 
@@ -17,7 +17,6 @@ const means = (c: Club) => c.plan?.players ?? c.finances.salaryBudget;
 /** Rang je Verein in seiner Liga nach den Gewichten `g` */
 export function goalRanks(world: World, clubs: Club[], g: GoalWeights): Map<string, number> {
   const squad = bestRanks(world, clubs);
-  if (!k22Plan()) return squad;
   const start = initialClaims(world), out = new Map<string, number>();
   const claim = (c: Club) => c.lead?.claim ?? start.get(c.id) ?? 99;
   for (const id of new Set(clubs.map((c) => c.leagueId))) {

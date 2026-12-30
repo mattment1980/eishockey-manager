@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BOARD, CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, p23On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, goalName, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub, fanGoal, goalMid,
+import { BOARD, CALM_LABEL, cabinMood, calmOf, calmTrend, leadershipMood, p12On, teamStrength, overall, ageOn, regularTable, nextFixtureOf, goalName, formatDate, injuryStatus, MOOD_LABEL, SPONSOR_LABEL, compOf, rulesOf, cityClassOf, CITY_CLASS_TEXT, leagueOfClub, fanGoal, goalMid,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { EventLogCard } from './Events.tsx';
@@ -38,7 +38,7 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
     : mode === 'location' ? <PageBanner img={cityImage(club.city, cls)} title={club.city} sub={`Geschäftsstelle · ${CITY_CLASS_TEXT[cls]}${leagueOfClub(world, club.id).region ? ` · ${club.region === 'north' ? 'Norden' : 'Süden'}` : ''}`} help={help} />
     : mode === 'finances' ? <PageBanner img="ui/tab-verein" title="Finanzen" sub={club.name} help={help} />
     : mode === 'stadium' ? <PageBanner img={arenaPhoto(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip)} title={club.arena.name} sub={`Zuschauer · ${club.arena.capacity.toLocaleString('de-DE')} Plätze`} help={help} />
-    : area ? <PageBanner img={venueBanner(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip, club.venue.builds.map((b) => b.key))} title={club.arena.name} sub={p23On() ? 'Stadion & Gelände' : 'Ausbau'} help={help} />
+    : area ? <PageBanner img={venueBanner(club.arena.capacity, club.venue.comfort, club.venue.facilities.vip, club.venue.builds.map((b) => b.key))} title={club.arena.name} sub="Stadion & Gelände" help={help} />
     : <PageBanner img="ui/tab-sponsoren" title="Sponsoren" sub={club.name} help={help} />;
   return (
     <div className="stack">
@@ -47,18 +47,18 @@ export function Overview({ go }: { go: (t: Tab) => void }) {
         <button className={mode === 'club' ? 'on' : ''} onClick={() => setMode('club')}>Übersicht</button>
         <button className={mode === 'finances' ? 'on' : ''} onClick={() => setMode('finances')}>Finanzen</button>
         <button className={mode === 'stadium' ? 'on' : ''} onClick={() => setMode('stadium')}>Zuschauer</button>
-        <button className={area ? 'on' : ''} onClick={() => setMode(p23On() ? 'grounds' : 'venue')} data-tour="tab-venue">{p23On() ? 'Stadion & Gelände' : 'Ausbau'}{club && club.venue.builds.length ? ` (${club.venue.builds.length})` : ''}</button>
+        <button className={area ? 'on' : ''} onClick={() => setMode('grounds')} data-tour="tab-venue">Stadion & Gelände{club && club.venue.builds.length ? ` (${club.venue.builds.length})` : ''}</button>
         <button className={mode === 'sponsors' ? 'on' : ''} onClick={() => setMode('sponsors')}>Sponsoren{club && club.sponsors.offers.length ? ` (${club.sponsors.offers.length})` : ''}</button>
         <button className={mode === 'location' ? 'on' : ''} onClick={() => setMode('location')} data-tour="tab-location">Geschäftsstelle</button>
       </div>
-      {area && p23On() && (
+      {area && (
         <div className="tabs gr-sub" data-tour="gr-sub">
           <button className={mode === 'venue' ? 'on' : ''} onClick={() => setMode('venue')}>Halle</button>
           <button className={mode === 'grounds' ? 'on' : ''} onClick={() => setMode('grounds')}>Vereinsgelände</button>
           <button className={mode === 'fame' ? 'on' : ''} onClick={() => setMode('fame')}>Ruhmeshalle</button>
         </div>
       )}
-      {mode === 'club' ? <ClubOverview go={go} /> : mode === 'finances' ? <Finances /> : mode === 'stadium' ? <StadiumView /> : mode === 'venue' ? <VenueView /> : mode === 'grounds' && p23On() ? <GroundsView onHall={() => setMode('fame')} /> : mode === 'fame' && p23On() ? <HallOfFameView /> : mode === 'location' ? <LocationView /> : <SponsorsView />}
+      {mode === 'club' ? <ClubOverview go={go} /> : mode === 'finances' ? <Finances /> : mode === 'stadium' ? <StadiumView /> : mode === 'venue' ? <VenueView /> : mode === 'grounds' ? <GroundsView onHall={() => setMode('fame')} /> : mode === 'fame' ? <HallOfFameView /> : mode === 'location' ? <LocationView /> : <SponsorsView />}
     </div>
   );
 }

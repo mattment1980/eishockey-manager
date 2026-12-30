@@ -74,8 +74,6 @@ export function negotiateBoard(world: World, clubId: string): World {
   if (won) {
     // P-09 E36: Die Nachverhandlung gibt eine Erlaubnis (mehr Rahmen aus eigenem Geld), kein Geld der Gesellschafter
     return upd(world, clubId, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, outcome: 'Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen – bezahlen musst du ihn aus eigenem Geld.' }));
-    const extra = Math.round((club.finances.salaryBudget * 0.05) / 10_000) * 10_000;
-    return upd(world, clubId, (x) => ({ ...x, negotiated: 'won', salaryFactor: Math.round((x.salaryFactor + 0.05) * 100) / 100, grant: x.grant + extra, outcome: `Der Vorstand lenkt ein: 5 % mehr Gehaltsrahmen, die Gesellschafter legen ${Math.round(extra / 1000)} T€ dazu.` }));
   }
   const w = updateClub(world, clubId, (c) => ({ ...c, boardConfidence: Math.max(0, c.boardConfidence - 4) }));
   return upd(w, clubId, (x) => ({ ...x, negotiated: 'lost', outcome: 'Der Vorstand bleibt hart – und notiert sich, dass du mehr wolltest (Vertrauen −4).' }));

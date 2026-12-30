@@ -4,17 +4,6 @@ import type { ClubProfile, Situation } from '@ehm/schema';
  * Schalter und Stellschrauben für Paket K-22 KI-Überarbeitung (Leitfaden `docs/ki-ueberarbeitung-leitfaden.md`).
  * Aus = Spiel wie vor K-22. Im Code nur über `k22Prices()` lesen; nach dem Deploy werden die Schalter abgebaut.
  */
-export const K22 = {
-  /** Schritt 1: Preise aus einzelnen Verhandlungen (L2 bis L6) statt monatlicher Preisformel */
-  PRICES: true,
-  /** Schritt 2: Finanz- und Platzplan je Verein in drei Phasen (L8, L10 bis L19), den der Markt ausführt */
-  PLAN: true,
-  /** Schritt 3: Mäzen zahlt nach Bedarf, Erfolg bei Sponsoren gemessen am Saisonziel, Sponsorenboni nach den Verträgen geplant (L21 bis L23) */
-  INCOME: true,
-  /** Schritt 4: Aufhebungsverträge zum Saisonende, Talente ohne Vertrag hören auf (L25 bis L27) */
-  MARKET: true,
-};
-
 /**
  * Basispreis und Abgang (K-22 Schritt 1). Der Basispreis je Segment (`Market.salaryPrices`) ist die Forderung des Spielers; er folgt langsam
  * den echten Abschlüssen. Prüfen: pnpm check:params market, danach Langlauf in T-14 Schicht 5.

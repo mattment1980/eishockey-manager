@@ -18,7 +18,7 @@ export { bookRevenue, buildRates, loanRates, plannedEnd, playedLevel, seasonRese
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
-  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlan, updatePlayer, weekDays, youngClass, hasPatron, p12On, p23On, k22Plan, k22Prices,
+  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlan, updatePlayer, weekDays, youngClass, hasPatron, p12On,
   conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness, lockerMorale, leagueDemand, fitnessDemand,
 } from './base/index.ts';
 export {
@@ -160,7 +160,7 @@ export {
   threeStars, withTempPlayers, youthRubric,
 } from './media/index.ts';
 export {
-  type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure, aiVenueSummer, aiGroundsClub, aiGroundsSummer, aiVenueWishes, loanAllowed, missedFans, standLoanSafe, venuePayback, answerAgent, askWaiver, calcSpread, settledValue, checkContractPromises, directorReports, directorWeek, replaceYouth, endContract, endContractFee, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay, marketTrendWords, matchesSearch, restCost, moveSearch, offerTermination, openAgentCalls, openReports, openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease, removeSearch, reserveOf, restructureFailures, restructureStatus, scoutingRound, seasonPriceStep, reviewStages, stageOf, standardTerms, summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
+  type GemTier, activeSearches, addAgentCall, addSearch, agentDay, aiAcademy, aiBusinessChoice, aiInvest, aiRestructure, aiVenueSummer, aiGroundsClub, aiVenueWishes, loanAllowed, missedFans, standLoanSafe, venuePayback, answerAgent, askWaiver, calcSpread, settledValue, checkContractPromises, directorReports, directorWeek, replaceYouth, endContract, endContractFee, emergencyRelease, forcedReleaseFee, investAdviceAll, leagueMean, markReportsSeen, marketAdvance, marketDay, marketTrendWords, matchesSearch, restCost, moveSearch, offerTermination, openAgentCalls, openReports, openRestructuring, payrollFor, perceivedDemand, releaseFee, releasePlayer, relegationDanger, relegationRelease, removeSearch, reserveOf, restructureFailures, restructureStatus, scoutingRound, seasonPriceStep, reviewStages, stageOf, standardTerms, summerSwapRelease, terminationCandidates, terminationChance, tryoutFee, tryoutsEnding, uncoveredNeeds,
   aiClinic, aiLoadWeek, loadBudgetFor, aiCampChoice, aiSummerCamps,
 } from './club/index.ts';
 export { aiCoachChanges, aiCoachSummer, aiReleaseTroublemakers, coachCandidates, coachCase, troubleCheck } from './club/index.ts';

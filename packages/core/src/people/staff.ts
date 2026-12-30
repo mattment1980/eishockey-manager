@@ -11,7 +11,7 @@ import { ROLE_LIMIT, COACH_CHANGE } from '../config/market.ts';
 import { daysBetween, p12On } from '../base/index.ts';
 import { contractCost } from '../base/index.ts';
 import { STAFF_TERM_DISCOUNT, STAFF_QUALITY, SALARY_POWER_ROLE } from '../config/market.ts';
-import { hash01, k22Plan, levelOfClub, levels, loanSalaryShare, policyOf } from '../base/index.ts';
+import { hash01, levelOfClub, levels, loanSalaryShare, policyOf } from '../base/index.ts';
 import { PSYCH_STAFF } from '../config/market.ts';
 import { SPONSOR_WORK } from '../config/sponsors.ts';
 import { AI_BUSINESS } from '../config/business.ts';
@@ -187,7 +187,7 @@ export const CORE_STAFF_ROLES: StaffRole[] = ['headCoach', 'goalieCoach', 'docto
 export function aiMoneyTight(world: World, club: Club): boolean {
   if (club.controller.type !== 'ai') return false;
   // K-22 L17: Der Plan der kommenden Saison sagt, ob Geld für zusätzliches Personal da ist
-  if (k22Plan() && club.plan) {
+  if (club.plan) {
     return club.plan.money.staffExtra === 0 || !!club.plan.staffCut || club.finances.balance < 0;
   }
   // Gehalt mit Anteil (K-18 Stufe 2): abgegebene halb, aufgenommene Förderspieler halb

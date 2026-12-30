@@ -1,15 +1,14 @@
 import { marketAge } from '../base/index.ts';
 import { clubOf, contractedTo } from '../base/index.ts';
-import { compOf, finalPlaceOf, goalName, isRelegated, leagueOfClub, p23On } from '../base/index.ts';
+import { compOf, finalPlaceOf, goalName, isRelegated, leagueOfClub } from '../base/index.ts';
 import { regularTableOf } from '../competition/index.ts';
 import type { World, Club, PhaseReport } from '@ehm/schema';
 import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
 import { fmtK } from '../base/index.ts';
-import { BOARD_WEIGHTS, BOARD, BOARD_T14, boardSummerOn } from '../config/board.ts';
+import { BOARD_WEIGHTS, BOARD, BOARD_T14 } from '../config/board.ts';
 import { plannedEnd, revenueOf } from '../base/index.ts';
 import { DEBT, MARKET_VALUE } from '../config/economy.ts';
-import { LEAGUE_T14 } from '../config/season.ts';
 import { initialClaims, leadReview, prestigeQuote, TASK_LABEL } from '../lead/index.ts';
 import { isHuman } from '../base/index.ts';
 import { leadLog } from '../lead/index.ts';
@@ -52,10 +51,8 @@ export function achieved(world: World, clubId: string): { level: number; text: s
   const inRound = (r: string) => comp.series.some((s) => s.roundName === r && (s.high === clubId || s.low === clubId));
   const place = finalPlaceOf(world, clubId) ?? 99;
   if (comp.champion === clubId) return { level: 5, text: 'Meister' };
-  if (LEAGUE_T14.ROUND_LEVEL) {
-    const last = comp.series.filter((s) => s.stage === 'playoffs' && (s.high === clubId || s.low === clubId)).sort((a, b) => b.roundNo - a.roundNo)[0];
-    if (last) return { level: Math.min(4, last.roundNo), text: `${last.roundName} erreicht` };
-  }
+  const last = comp.series.filter((s) => s.stage === 'playoffs' && (s.high === clubId || s.low === clubId)).sort((a, b) => b.roundNo - a.roundNo)[0];
+  if (last) return { level: Math.min(4, last.roundNo), text: `${last.roundName} erreicht` };
   if (inRound('Finale')) return { level: 4, text: 'Finale erreicht' };
   if (inRound('Halbfinale')) return { level: 3, text: 'Halbfinale erreicht' };
   if (inRound('Viertelfinale')) return { level: 2, text: 'Viertelfinale erreicht' };
@@ -70,7 +67,6 @@ const euroK = (v: number) => fmtK(v, true);
 
 /** T-14 E3.43: Neubewertung zum Start der neuen Saison – das Vertrauen geht SUMMER_PULL des Wegs zur Mitte (nur mit Schalter) */
 export function boardNewSeason(world: World): World {
-  if (!boardSummerOn()) return world;
   return { ...world, clubs: world.clubs.map((c) => ({ ...c, boardConfidence: Math.round(c.boardConfidence + (BOARD_T14.SUMMER_MID - c.boardConfidence) * BOARD_T14.SUMMER_PULL) })) };
 }
 
@@ -139,7 +135,7 @@ export function seasonReview(world: World, clubId: string, claims?: Map<string, 
     sportPoints + finance * BOARD_WEIGHTS.finance + squad * BOARD_WEIGHTS.squad + (youth ?? 0) * BOARD_WEIGHTS.youth + fans * BOARD_WEIGHTS.fans));
   // P-09 Baustein 4: Planungsnote gegen den Anspruch, Auftrag des Vorstands (E4, E6, E34, E44)
   // P-23 B4: Siegquote der Hauptrunde (Siege + Siege nach Verlängerung) ÷ Spiele
-  const row = p23On() ? regularTableOf(world, compOf(world, clubId)!, club.leagueId).find((x) => x.clubId === clubId) : undefined;
+  const row = regularTableOf(world, compOf(world, clubId)!, club.leagueId).find((x) => x.clubId === clubId);
   const winShare = row ? (row.w + row.otw) / Math.max(1, row.gp) : undefined;
   const lr = club.lead && claims ? leadReview(world, club, a.level, finalPlaceOf(world, clubId) ?? 99, claims, club.boardConfidence + base, winShare) : null;
   for (const l of lr?.lines ?? []) lines.push({ label: l.label, value: l.tone === 'good' ? 'gut' : l.tone === 'bad' ? 'schlecht' : 'neu', tone: l.tone, note: l.text });
@@ -194,11 +190,9 @@ export function applySeasonReviews(world: World): { world: World; reviews: Map<s
   // Baustein 7: Aufträge des eigenen Vorstands im Vereinsleben (Feed)
   let w = news.length ? addNews(out, news) : out;
   // P-23 V26: einmalige Warnung der Vereinsführung zum Vereinsgelände (Fenster, mit Zitat)
-  if (p23On()) {
-    const warn = out.clubs.filter((c) => isHuman(c) && c.lead?.prestigeWarned && !clubOf(world, c.id)?.lead?.prestigeWarned)
-      .map((c) => myNews(world.date, fillVars(GROUNDS_NEWS.warn, { quote: prestigeQuote(c.id, world.season) }), 'prestige'));
-    if (warn.length) w = addNews(w, warn);
-  }
+  const warn = out.clubs.filter((c) => isHuman(c) && c.lead?.prestigeWarned && !clubOf(world, c.id)?.lead?.prestigeWarned)
+    .map((c) => myNews(world.date, fillVars(GROUNDS_NEWS.warn, { quote: prestigeQuote(c.id, world.season) }), 'prestige'));
+  if (warn.length) w = addNews(w, warn);
   for (const c of out.clubs.filter(isHuman)) {
     const r = reviews.get(c.id);
     if (!r) continue;

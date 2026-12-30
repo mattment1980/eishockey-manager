@@ -6,7 +6,7 @@
 import type { Club, World } from '@ehm/schema';
 import { DYNASTY } from '../config/k22.ts';
 import { achieved } from '../board/index.ts';
-import { addNews, compOf, isHuman, k22Plan, myNews, nextLeagueOf, updateClub } from '../base/index.ts';
+import { addNews, compOf, isHuman, myNews, nextLeagueOf, updateClub } from '../base/index.ts';
 import { slotCost } from '../lead/index.ts';
 import { planClub } from './clubPlan.ts';
 
@@ -21,7 +21,6 @@ export function titlesOf(world: World, club: Club, years: number): number {
 export const dynastyCost = (titles: number): number => Math.min(DYNASTY.TRUST_MAX, DYNASTY.TRUST + DYNASTY.TRUST_PER_TITLE * Math.max(0, titles - 1));
 
 export function dynastyReview(world: World): World {
-  if (!k22Plan()) return world;
   let w = world;
   const tell = (c: Club, text: string) => { if (isHuman(c)) w = addNews(w, [myNews(w.date, text, 'board.dynasty')]); };
   for (const c of world.clubs) {

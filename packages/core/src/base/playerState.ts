@@ -52,8 +52,8 @@ export function tempoOf(skaters: Pick<Player, 'position' | 'skater'>[]): number 
   return xs.length ? xs.reduce((t, p) => t + p.skater.skating, 0) / xs.length / 10 : STATE.DEMAND_REF_TEMPO;
 }
 
-/** Anspruch eines Spiels mit diesem Tempo an die Fitness (Fitnesspunkte über dem festen Bezug; 0, wenn E3.38 aus) */
-export const fitnessDemand = (tempo: number): number => (STATE.DEMAND_ON ? STATE.DEMAND_PER_TEMPO * (tempo - STATE.DEMAND_REF_TEMPO) : 0);
+/** Anspruch eines Spiels mit diesem Tempo an die Fitness (Fitnesspunkte über dem festen Bezug) */
+export const fitnessDemand = (tempo: number): number => STATE.DEMAND_PER_TEMPO * (tempo - STATE.DEMAND_REF_TEMPO);
 
 /** Zwischenspeicher je Stand der Spieler und Vereine: Ø-Tempo je Liga */
 const leagueTempoCache = new WeakMap<Player[], WeakMap<object, Map<string, number>>>();
@@ -63,7 +63,6 @@ const leagueTempoCache = new WeakMap<Player[], WeakMap<object, Map<string, numbe
  * (fehlen Aufstellungen: Kader). 0, wenn E3.38 aus oder der Verein fehlt.
  */
 export function leagueDemand(world: Pick<World, 'players' | 'clubs'>, clubId: string): number {
-  if (!STATE.DEMAND_ON) return 0;
   const club = clubOf(world as World, clubId);
   if (!club) return 0;
   let a = leagueTempoCache.get(world.players);

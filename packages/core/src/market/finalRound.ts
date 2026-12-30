@@ -5,7 +5,7 @@
  */
 import type { Offer, Player, World } from '@ehm/schema';
 import { DECISION } from '../config/market.ts';
-import { addDays, clubOf, contractedTo, formatDate, humanClubIds, k22Market, mondayOf, playerIndex, probe } from '../base/index.ts';
+import { addDays, clubOf, contractedTo, formatDate, humanClubIds, mondayOf, playerIndex, probe } from '../base/index.ts';
 import { availability, checkLimits, marketNews, stageText, tendency } from './offers.ts';
 import { offerUtility } from './valuation.ts';
 import { planningStart } from './window.ts';
@@ -24,7 +24,6 @@ export function finalOffer(world: World, o: Offer): Offer | null {
 
 /** Letzte Runde für alle Spieler eröffnen, deren Stichtag vor der nächsten Marktrunde liegt; zurück kommen auch ihre IDs */
 export function openFinals(world: World): { world: World; opened: string[] } {
-  if (!k22Market()) return { world, opened: [] };
   const next = addDays(world.date, 7), by = world.market.decideBy, opened: string[] = [], byPlayer = new Map<string, Offer[]>();
   for (const o of world.market.offers) {
     if (o.status !== 'open' || world.market.finals[o.playerId] || !(by[o.playerId] > world.date && by[o.playerId] <= next)) continue;
@@ -80,7 +79,6 @@ export function ownFinals(world: World, clubId: string): { player: Player; offer
  * einer Woche beginnt. Verschwindet mit dem eigenen Angebot oder dem Beginn der Runde.
  */
 export function finalWarnings(world: World, clubId: string): { player: Player; start: string; due: string; rivals: number }[] {
-  if (!k22Market()) return [];
   const offers = new Map<string, Offer[]>(), idx = playerIndex(world);
   for (const o of world.market.offers) if (o.status === 'open') offers.set(o.playerId, [...(offers.get(o.playerId) ?? []), o]);
   return [...offers].flatMap(([pid, list]) => {

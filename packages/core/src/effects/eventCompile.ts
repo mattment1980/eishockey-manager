@@ -11,7 +11,7 @@ import { MORALE } from '../config/chemistry.ts';
 import { overall, ageOn, addDays, daysBetween, fixturesOfClub, homeNation, isImport, mondayOf, staffOfClub, posGroup } from '../base/index.ts';
 import { regularTable } from '../competition/index.ts';
 import { PLAN } from '../config/economy.ts';
-import { GRADES_T14, LAGE, gradesOn } from '../config/events.ts';
+import { GRADES_T14, LAGE } from '../config/events.ts';
 import { fmtNum, fmtK } from '../base/index.ts';
 import { bonusMax } from './teamBonus.ts';
 import { realStars } from '../academy/index.ts';
@@ -303,7 +303,7 @@ export function compileTermin(s: TerminSpec): TerminDef {
 
 export function compileRandom(s: RandomSpec): RandomDef {
   // Schärfe bei der Anwendung lesen, nicht beim Übersetzen (Stellschrauben)
-  const opt = () => ({ scale: s.grade && gradesOn() ? GRADES_T14.SCALE[s.grade] : LAGE.STRENGTH });
+  const opt = () => ({ scale: s.grade ? GRADES_T14.SCALE[s.grade] : LAGE.STRENGTH });
   return {
     id: s.id, category: s.category, weight: s.weight, image: s.image,
     ...(s.cooldown !== undefined && { cooldown: s.cooldown }),
@@ -317,7 +317,7 @@ export function compileRandom(s: RandomSpec): RandomDef {
     }),
     title: (ctx) => fill(s.title, ctx),
     text: (ctx) => textOf(s.text, ctx),
-    options: s.options.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (ctx: EventCtx) => outcome(s.id, (gradesOn() && o.graded) || o.outcomes, ctx, opt()), ...(o.lean && { lean: o.lean }) })),
+    options: s.options.map((o) => ({ id: o.id, label: o.label, hint: o.hint, resolve: (ctx: EventCtx) => outcome(s.id, o.graded || o.outcomes, ctx, opt()), ...(o.lean && { lean: o.lean }) })),
     fallback: s.fallback,
     ...(s.alwaysAsk && { alwaysAsk: true }),
     ...(s.aiRule && { aiRule: s.aiRule }),

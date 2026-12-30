@@ -11,9 +11,8 @@ import { monthKey, monthsBetween, nextMonth } from '../base/index.ts';
 import { perkCost } from '../base/index.ts';
 import { sponsorAnnual } from '../marketing/index.ts';
 import { withStartPrices, expectedHomeGame, expectedShopSeason } from '../arena/index.ts';
-import { FINE, LEAD, SQUAD } from '../config/lead.ts';
-import { holderShare } from '../lead/index.ts';
-import { E, DEBT, BUDGET_PLAN, CALC, PLAN } from '../config/economy.ts';
+import { FINE, LEAD } from '../config/lead.ts';
+import { E, DEBT, BUDGET_PLAN, CALC } from '../config/economy.ts';
 import { YOUTH_FUND } from '../config/youthFund.ts';
 import { expectedYouthFund } from '../academy/index.ts';
 import { marketValue } from '../marketing/index.ts';
@@ -30,7 +29,7 @@ import { venueRental } from '../arena/index.ts';
 import { derbyExtra, derbyHomes, expectedMedical, fixedMonth, fixedMonthTotal, homeGameCosts, refereePerGame, socialOf, travelPerGame } from './costs.ts';
 import { expectedTravel, mediaOwnIncome, salesPerExtraGame } from '../business/index.ts';
 import { COSTS } from '../config/economy.ts';
-import { clubOf, contractedTo, k22Income } from '../base/index.ts';
+import { clubOf, contractedTo } from '../base/index.ts';
 
 /**
  * Finanzprognose (Planrechnung): erwartete Einnahmen und Kosten einer Saison, Gehaltsrahmen der nächsten Saison, Ausblick und
@@ -58,7 +57,7 @@ export function payrollOf(world: World, clubId: string): { players: number; perk
 export function frameUse(world: World, club: Club): number {
   const pay = payrollOf(world, club.id), frame = Math.max(1, club.finances.salaryBudget);
   const sum = pay.players + pay.perks + pay.staff;
-  const free = PLAN.APPROVED_FREE ? Math.min(club.lead?.approved ?? 0, Math.max(0, sum - club.finances.salaryBudget)) : 0;
+  const free = Math.min(club.lead?.approved ?? 0, Math.max(0, sum - club.finances.salaryBudget));
   return (sum - free) / frame;
 }
 
@@ -70,7 +69,7 @@ export function baseFill(club: Club): number {
 export function regularGames(world: World, clubId: string, homeOnly = false): number {
   const count = (id: string) => fixturesOfClub(world, id).filter((f) => f.stage === 'regular' && (!homeOnly || f.home === id)).length;
   const own = count(clubId);
-  if (own || !SQUAD.FRAME_FOR_MIN) return own;
+  if (own) return own;
   // E3.50: Auf- und Absteiger haben im Saisonwechsel noch keine Spiele in der neuen Liga – so viele wie ein Verein, der dort schon spielt
   const league = clubOf(world, clubId)?.leagueId;
   for (const c of world.clubs) {
@@ -119,7 +118,7 @@ export function inSeasonCost(club: Club): number {
  * K-22 L23: jeder Bonus der laufenden Verträge mal seiner Chance beim Saisonziel, dazu Termine und Aktionen (`actionShare`); vorher ein fester Aufschlag je Ziel.
  */
 export function sponsorExtras(world: World, club: Club, base: number, goal: Club['seasonGoal']): { extra: number; upside: number } {
-  if (!k22Income() || !goal) {
+  if (!goal) {
     // P-09 F3 (O-29): Sponsorenboni nach Saisonziel; der Anteil über „Pre-Playoffs“ hängt am Playoff-Erfolg
     const share = goal ? CALC.SPONSOR_EXTRA_BY_GOAL[goal] ?? CALC.SPONSOR_EXTRA : CALC.SPONSOR_EXTRA;
     return { extra: base * share, upside: base * Math.max(0, share - (CALC.SPONSOR_EXTRA_BY_GOAL.prePlayoffs ?? CALC.SPONSOR_EXTRA)) };
@@ -164,7 +163,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   const matchday = games * (exp.tickets + exp.catering) * pt + expectedShopSeason(world, club);
   // Spiele nach der Hauptrunde: K-22 L65 nach Ligaformat, Chance je Runde und Tageskarten; `playoffCosts` steckt schon im Nettobetrag
   let playoffs: number, poGames: number, playoffCosts = 0;
-  if (k22Income() && goal) {
+  if (goal) {
     const post = postPlan(world, club, expectedPostRounds(world, club, goal));
     playoffs = Math.max(0, post.net); poGames = post.homes; playoffCosts = post.costs;
   } else {
@@ -175,7 +174,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
   }
   // Mäzen-Verein: fester Zuschuss aus dem Vermögen des Mäzens (P-06)
   // K-22 L21: nur, was laut Finanzplan bis zum Wunschziel fehlt, auch bei einem Konto im Minus (B-51); den Ausgleich des Minus rechnet `patronRelief`
-  const planned = k22Income() && club.plan ? club.plan.money.backer : Infinity;
+  const planned = club.plan ? club.plan.money.backer : Infinity;
   const backer = Math.min(patronRoom(world, club, club.plan?.season ?? world.season), planned);
   // eigene Halle (S-02a): Fremdveranstaltungen
   const rental = venueRental(club) + logeIncome(world, club).total;
@@ -192,7 +191,7 @@ export function expectedIncome(world: World, club: Club, goal: Club['seasonGoal'
  */
 export function securePlayoffs(club: Club, inc: { playoffs: number; playoffHomes: number }, goal: Club['seasonGoal']): number {
   if (!goal || goal === 'survival' || goal === 'prePlayoffs' || inc.playoffHomes <= 0) return 0;
-  return inc.playoffs * Math.min(1, LEAD.SAFE_PLAYOFF_HOMES / inc.playoffHomes) * (k22Income() ? 1 : 1 - holderShare(club));
+  return inc.playoffs * Math.min(1, LEAD.SAFE_PLAYOFF_HOMES / inc.playoffHomes);
 }
 
 /**

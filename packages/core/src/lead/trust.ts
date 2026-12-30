@@ -11,7 +11,7 @@ import { fanBaseline } from '../arena/index.ts';
 import { boardCharacter } from '../base/index.ts';
 import { addNews } from '../base/index.ts';
 import { contractedTo } from '../base/index.ts';
-import { levelOfClub, p23On, probe } from '../base/index.ts';
+import { levelOfClub, probe } from '../base/index.ts';
 import { prestigeReview } from './prestige.ts';
 
 type Goal = NonNullable<Club['seasonGoal']>;
@@ -106,7 +106,7 @@ export function leadReview(world: World, club: Club, level: number, placeInLeagu
     lines.push({ label: 'Auftrag', text: `Auftrag „${TASK_LABEL[L.task.id] ?? L.task.id}“ ${met ? 'erfüllt' : 'verfehlt'} (Vertrauen ${met ? '+' + LEAD.TASK_WIN : '−' + LEAD.TASK_LOSS})`, tone: met ? 'good' : 'bad' });
   }
   // P-23: Ansehen – Erwartung an das Vereinsgelände fortschreiben, Rückstand kostet Vertrauen (ruht wie die Planungsnote)
-  const pr = p23On() && winShare !== undefined ? prestigeReview(club, winShare, level, levelOfClub(world, club.id), rest) : null;
+  const pr = winShare !== undefined ? prestigeReview(club, winShare, level, levelOfClub(world, club.id), rest) : null;
   if (pr) {
     delta += pr.delta;
     if (pr.line) lines.push(pr.line);

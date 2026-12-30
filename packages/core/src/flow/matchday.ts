@@ -17,7 +17,7 @@ import { playYouthRounds, finishYouthSeason } from '../academy/index.ts';
 import { youthPoachTick } from '../academy/index.ts';
 import type { World, Club, Player, Competition, Fixture, StatLine, Matchplan, News } from '@ehm/schema';
 import { addNews, myNews } from '../base/index.ts';
-import { isHuman, humanClubIds, p12On, p23On, playClubId } from '../base/index.ts';
+import { isHuman, humanClubIds, p12On, playClubId } from '../base/index.ts';
 import { gradesBySide } from '../media/index.ts';
 import { runMagazines, finishMagazines } from '../media/index.ts';
 import { runFeeds } from '../media/index.ts';
@@ -35,7 +35,7 @@ import { updateAfterGames, unitChemistry, captainOf } from '../lineup/index.ts';
 import { updateRelations } from '../team/index.ts';
 import { refreshLineup, updateBonds, windowNews } from '../market/index.ts';
 import { overall } from '../base/index.ts';
-import { gradeExpect, gradeMatch, gradeRelative, partyNights, recoverFitness, stepConditioning, updateCondition } from '../training/index.ts';
+import { gradeExpect, gradeMatch, partyNights, recoverFitness, stepConditioning, updateCondition } from '../training/index.ts';
 import { updateFamiliarity } from '../lineup/index.ts';
 import { developMonths } from '../training/index.ts';
 import { runTraining } from '../training/index.ts';
@@ -215,7 +215,7 @@ function record(comp: Competition, fixture: Fixture, res: MatchResult, byId: Map
   // Spielernoten (L-02, rein darstellend): Saisonschnitt für alle, Einzelnoten nur in Ligen mit Manager-Verein
   const plans: [Matchplan, Matchplan] | undefined = input ? [input.home.plan, input.away.plan] : undefined;
   const withTemps = temps.length ? new Map([...byId, ...temps.map((p) => [p.id, p] as const)]) : byId;
-  const grades = plans && !res.synthetic ? gradeMatch(res, plans, (id) => byId.get(id)?.position, gradeRelative() ? gradeExpect(plans, withTemps) : undefined) : {};
+  const grades = plans && !res.synthetic ? gradeMatch(res, plans, (id) => byId.get(id)?.position, gradeExpect(plans, withTemps)) : {};
   const teamLine = (t: MatchResult['teamStats'][number]) => ({
     att: t.shotAttempts, pim: t.pim, pp: t.powerPlays, ppg: t.powerPlayGoals, shg: t.shortHandedGoals,
     fow: t.faceoffsWon, hits: t.hits, blocks: t.blocks, xg: Math.round(t.xg * 100) / 100,
@@ -321,7 +321,7 @@ export function prepareDay(world: World): World {
   // Halle (S-02a): fertige Baustellen
   w = finishVenueBuilds(w, date);
   // P-23: fertige Bauten auf dem Vereinsgelände
-  if (p23On()) w = finishGroundsBuilds(w, date);
+  w = finishGroundsBuilds(w, date);
   // Z-5: Baustellen (Spatenstich, Ereignisse mit Frist)
   w = siteDay(w, date);
   // Z-5: Berater-Anrufe (Fristen, Tryouts, Vereinslose)

@@ -18,7 +18,7 @@ import { salesSeasonT, salesSingleT, salesBusinessT, marketingImageT, marketingS
 import { stance } from '../base/index.ts';
 import { estimate, knowledgeSd } from '../base/index.ts';
 import { holderShare } from '../lead/index.ts';
-import { clubOf, k22Plan } from '../base/index.ts';
+import { clubOf } from '../base/index.ts';
 import { expectedIncome } from '../finance/index.ts';
 import { withStartPrices, expectedShopSeason } from '../arena/index.ts';
 
@@ -78,7 +78,7 @@ export function aiInvest(world: World, club: Club, b: InvestBase): ClubBusiness 
   const next: ClubBusiness = { ...cur, office: { ...cur.office }, shops: { ...cur.shops } };
   const freeMoney = L.oneOff > 0;
   // K-22: neue Stufen nur, wenn der Plan sie aus dem Überschuss bezahlt (L16); vor dem ersten Plan gilt die bisherige Regel
-  const inv = k22Plan() ? club.plan?.invest : undefined;
+  const inv = club.plan?.invest;
   const rich = !club.plan || club.plan.spare >= 0;
   // Ertragsstufen: höchstens eine Stufe nach oben, wenn sich der Schritt innerhalb der Geduld trägt; unrentable Stufen sofort zurück
   const revenueAreas: ('sales' | 'marketing' | 'fans' | 'media' | 'city' | 'online')[] = ['sales', 'marketing', 'fans', 'media', 'city', 'online'];

@@ -16,15 +16,13 @@ export function boardAfterGames(world: World, fixtures: Fixture[]): World {
   let w = world;
   for (const f of fixtures) for (const clubId of [f.home, f.away]) {
     const lost = losingStreak(w, clubId);
-    const won = BOARD_STREAK.EXPECT ? winStreak(w, clubId, true) : 0;
+    const won = winStreak(w, clubId, true);
     const n = Math.max(lost, won);
     if (n < REL.LOSS_STREAK) continue;
     let step = -BOARD_STREAK.TRUST * streakWear(n);
-    if (BOARD_STREAK.EXPECT) {
-      const home = homeWinChance(w, f.home, f.away, playerIndex(w), FANS_T14.HOME_EDGE);
-      const chance = clubId === f.home ? home : 1 - home;
-      step = BOARD_STREAK.TRUST * streakWear(n) * 2 * (won ? 1 - chance : -chance);
-    }
+    const home = homeWinChance(w, f.home, f.away, playerIndex(w), FANS_T14.HOME_EDGE);
+    const chance = clubId === f.home ? home : 1 - home;
+    step = BOARD_STREAK.TRUST * streakWear(n) * 2 * (won ? 1 - chance : -chance);
     w = updateClub(w, clubId, (c) => ({ ...c, boardConfidence: clamp(Math.round((c.boardConfidence + step) * 10) / 10, 0, 100) }));
   }
   return w;

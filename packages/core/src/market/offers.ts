@@ -7,7 +7,7 @@ import { feeDue, bookFee } from './trainingFee.ts';
 import { compOf, endsWithSeason, movesKey, nextSeasonContract, rulesOf, rulesOfFor } from '../base/index.ts';
 import { planningStart } from './window.ts';
 import { DECISION } from '../config/market.ts';
-import { addDays, daysBetween, formatDate, hash01, k22Market, mondayOf } from '../base/index.ts';
+import { addDays, daysBetween, formatDate, hash01, mondayOf } from '../base/index.ts';
 import { autoMatchplan } from '../lineup/index.ts';
 import { coverPlan } from '../training/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
@@ -144,7 +144,7 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   if (!wm.offers.some((o) => o.playerId === p.id && o.status === 'open')) {
     const old = market.decideBy[p.id];
     if (!old || old <= world.date) market.decideBy[p.id] = decisionDateFor(world, p);
-    else if (k22Market()) market.decideBy[p.id] = withRound(world, old);
+    else market.decideBy[p.id] = withRound(world, old);
   }
 
   const pr = preferences(world, p);
@@ -280,7 +280,7 @@ export function decisionDateFor(world: World, p: Player): string {
   const days = base + Math.round(h * spread);
   const room = Math.max(1, daysBetween(start, latest)), longest = p.contract ? Math.max(...D.DAYS) + D.SPREAD : D.FREE + D.FREE_SPREAD;
   const by = addDays(start, room >= longest ? days : Math.max(1, Math.round((days * room) / longest)));
-  return k22Market() ? withRound(world, by) : by;
+  return withRound(world, by);
 }
 
 const withoutLoan = (p: Player): Player => { if (!p.loan) return p; const { loan: _l, ...rest } = p; return rest as Player; };

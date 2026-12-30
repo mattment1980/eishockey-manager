@@ -31,7 +31,6 @@ export * from './youthFund.ts';
 export * from './playerState.ts';
 export * from './psyche.ts';
 export * from './p12.ts';
-export * from './p23.ts';
 export * from './k22.ts';
 export * from './duels.ts';
 export * from './grounds.ts';

@@ -2,9 +2,9 @@
 import type { Market, Player, Terms, World } from '@ehm/schema';
 import { homegrownDiscount, marketPrice, successBonusValue } from './valuation.ts';
 import { familyOf, priceAt, priceQ, segmentOf } from './segments.ts';
-import { clubOf, contractedTo, isHuman, k22Prices } from '../base/index.ts';
+import { clubOf, contractedTo, isHuman } from '../base/index.ts';
 import { group } from '../base/index.ts';
-import { overall, toDisplay } from '../base/index.ts';
+import { overall } from '../base/index.ts';
 
 /** Ein Angebot für den Spieler wurde abgegeben (zählt als Nachfrage im Segment) */
 export function recordOffer(world: World, market: Market, p: Player): Market {
@@ -38,6 +38,6 @@ export function recordDeal(world: World, market: Market, p: Player, salary: numb
   const ref = Math.max(1, marketPrice(world, p));
   const asking = { ...(market.asking ?? {}) };
   delete asking[p.id];
-  const recentDeals = k22Prices() ? [...(market.recentDeals ?? []), dealRecord(world, p, value / ref)] : [...(market.recentDeals ?? []), { m: world.date.slice(0, 7), g: group(p.position), q: Math.round(toDisplay(overall(p)) * 10) / 10 }];
+  const recentDeals = [...(market.recentDeals ?? []), dealRecord(world, p, value / ref)];
   return { ...market, asking, recentDeals, salaryStats: { ...st, [k]: { ...cur, deals: cur.deals + 1, ratio: cur.ratio + salary / ref } } };
 }

@@ -183,7 +183,7 @@ export function updateRelations(world: World, games: { fixture: Fixture; result:
       // Konkurrenz: aufgestellt gegen gesund draußen, gleiche Positionsgruppe
       const fit = roster.filter((p) => !p.injury);
       for (const a of fit) if (dressed.has(a.id)) for (const b of fit) if (!dressed.has(b.id) && group(a) === group(b)) add(a.id, b.id, -REL.RIVAL);
-      if (REL.ROLE_ON) for (const [a, b, x] of unclearRoles(plan, new Map(roster.map((p) => [p.id, p])))) add(a, b, -x);
+      for (const [a, b, x] of unclearRoles(plan, new Map(roster.map((p) => [p.id, p])))) add(a, b, -x);
     }
   }
   // Verblassen zum Basiswert (zusammen Spielende langsamer), Aufräumen nach Wechseln

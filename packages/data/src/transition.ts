@@ -1,18 +1,18 @@
 import type { World, Player, News, Position } from '@ehm/schema';
 import { makeContract, EMPTY_MARKET } from '@ehm/schema';
 import {
-  k22Plan, k22Prices, abroadYear, dealSignal, dealValue,
-  YOUNG, youthFillStrength, Rng, groupRoom, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, expectedFrameNext, contractCost, TARGET, dedupeRosterFaces, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, recordDeal, CONFIG, marketSalary, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, restCost, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, summerSwapRelease, contractedTo, contractSquadOf,
+  abroadYear, dealSignal, 
+  YOUNG, youthFillStrength, Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, TARGET, dedupeRosterFaces, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, CONFIG, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, restCost, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
-import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, chargeFee, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
-import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, p23On, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
+import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
+import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
 const P09B3 = () => true;
-import { updateClub, updatePlayer, addNews, probe, reviewStages } from '@ehm/core';
+import { updateClub, addNews, probe, reviewStages } from '@ehm/core';
 
 const group = posGroup;
 
@@ -42,7 +42,7 @@ export function seasonTransition(input: World): World {
   const early = t.news.length;
   let w = newSeasonWorld(t, players);
   // P-23: Legenden in die Ruhmeshalle ihrer Vereine (Regel in core)
-  if (p23On()) w = inductLegends(w, t.retired, t.old).world;
+  w = inductLegends(w, t.retired, t.old).world;
   w = applyLeagueMoves(t, w);
   w = enforceImportLimits(t, w);
   w = fillRosters(t, w);
@@ -131,7 +131,7 @@ function settleContracts(t: Transition): Player[] {
       if (r.ends === 'league') say(`Vertrag von ${name} ist ungültig – er galt nur für die ${world.leagues.find((l) => l.level === c.clauses.league)?.name ?? `Liga ${c.clauses.league}`}.${free}`, own);
       return null;
     };
-    if (nextContract) { const kept = settle(nextContract, false); nextContract = kept && !CONFIG.SQUAD.LEVEL_PAY_NEXT ? nextContract : kept; }
+    if (nextContract) nextContract = settle(nextContract, false);
     if (contract && (contract.untilSeason > old || toRegional.has(contract.clubId))) contract = settle(contract, !!nextContract);
     // Ausstiegsklausel: Angebot aus einer stärkeren Liga
     if (contract && !nextContract && contract.clauses.exit && contract.untilSeason > old && toDisplay(overall(p)) >= 13 && rng.chance(0.35)) {
@@ -201,12 +201,10 @@ function gapFillers(t: Transition, players: Player[]): Player[] {
 function addFreeAgents(t: Transition, settled: Player[]): Player[] {
   const { world, rng, gen, lg, next } = t;
   let players = settled;
-  if (k22Prices()) {
-    // K-22 (L4): zuerst kommen Spieler aus dem Ausland zurück, für die hier wieder gut bezahlt wird
-    const r = abroadYear(world, next);
-    t.abroad = r.abroad;
-    players = [...players, ...r.back];
-  }
+  // K-22 (L4): zuerst kommen Spieler aus dem Ausland zurück, für die hier wieder gut bezahlt wird
+  const r = abroadYear(world, next);
+  t.abroad = r.abroad;
+  players = [...players, ...r.back];
   // Neue Vereinslose (Rückkehrer, Ausland, Nachwuchs anderer Ligen) – Menge und Niveau nach Anzahl der Ligen
   const positions: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
   const fresh: Player[] = [];
@@ -223,7 +221,7 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
   if (multi) {
     // K-22 (L4): Vereinslose Ausländer und Rückkehrer füllen die Lizenzen zuerst; jeder zählt einmal, bei der höchsten Ebene, für die er stark genug ist
     const tiers = Object.entries(STRONG_IMPORTS).sort((a, b) => b[1].quality - a[1].quality), avail: Record<string, number> = {};
-    if (k22Prices()) for (const p of players) {
+    for (const p of players) {
       if (p.contract || p.nextContract || p.youth || !isImport(p)) continue;
       const tier = tiers.find(([, x]) => overall(p) >= x.quality - x.sd);
       if (tier) avail[tier[0]] = (avail[tier[0]] ?? 0) + 1;
@@ -237,7 +235,7 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
         return sum + Math.max(0, rulesOfLeague(world, leagueId).importSlotsRoster - imps);
       }, 0);
       const rest = freeSlots - (avail[level] ?? 0);
-      const n = k22Prices() && rest <= 0 ? 0 : Math.min(cfg.max, Math.round(rest * cfg.perSlot) + cfg.extra);
+      const n = rest <= 0 ? 0 : Math.min(cfg.max, Math.round(rest * cfg.perSlot) + cfg.extra);
       for (let i = 0; i < n; i++) {
         const pos = rng.weighted(positions, [3, 3, 3, 3, 3, 1.5]);
         const nat = rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1]));
@@ -246,7 +244,7 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
     }
   }
   fresh.push(...strong);
-  if (multi && k22Prices()) return [...players, ...fresh, ...gapFillers(t, [...players, ...fresh])];
+  if (multi) return [...players, ...fresh, ...gapFillers(t, [...players, ...fresh])];
   // die starken Ausländer zählen zur Gesamtmenge (sonst wird der Markt insgesamt stärker und die unteren Ligen mit)
   // P-08 Hebel 2b: Nachschub nach Nachfrage – Anteile je Niveau nach offenen Kaderplätzen der Liga minus passende Vereinslose
   let levelWeights = FRESH_LEVELS.map((x) => x[1]);
@@ -377,79 +375,26 @@ function enforceImportLimits(t: Transition, w0: World): World {
   return w;
 }
 
-/** Schritt 8: Kader auffüllen (Markt oder Nachwuchs), Restgeld der KI einsetzen, Aufstellungen erneuern */
 /**
- * Kader auffüllen in zwei Schritten (P-08, Matthias 08.12.2026): `pre` vor dem Saisonstart – Manager-Verein wie bisher, KI nur bis zur
- * Mindestbesetzung (CUT_KEEP); `post` nach dem Saisonstart – KI füllt mit dem Gehaltsrahmen der neuen Saison bis TARGET auf und setzt Restgeld ein.
- * Vorher füllte die KI mit dem Rahmen der alten Saison – Absteiger und schrumpfende Vereine lagen danach über dem neuen Rahmen.
+ * Schritt 8: Kader vor dem Saisonstart bis zur Mindestbesetzung mit eigenem Nachwuchs auffüllen (KI `CUT_KEEP`, Manager `ROSTER_MIN`; A-100),
+ * Aufstellungen erneuern. Spieler vom Markt sucht der Verein selbst nach seinem Kaderplan.
  */
-function fillRosters(t: Transition, w0: World, stage: 'pre' | 'post' = 'pre'): World {
-  const { next, rng, human, date } = t;
+function fillRosters(t: Transition, w0: World): World {
+  const { human, date } = t;
   let w = w0;
   // Kader auffüllen (nur Vereine mit Spielbetrieb)
   const playableLeague = new Set(w.leagues.filter((l) => l.playable).map((l) => l.id));
   for (const club of w.clubs) {
     if (!playableLeague.has(club.leagueId)) continue;
-    const rules = rulesOfLeague(w, club.leagueId);
     const roster = () => contractSquadOf(w, club.id);
-    const isHuman = human.has(club.id);
-    if (stage === 'post' && (isHuman || club.controller.type !== 'ai')) continue;
-    // K-22: Den Kader füllt im August der Markt nach dem Kaderplan (Phase III); hier nur die Mindestbesetzung
-    if (stage === 'post' && k22Plan()) continue;
-    const target = isHuman ? ROSTER_MIN : stage === 'pre' ? AI_MONEY.CUT_KEEP : TARGET;
-    // im Schritt `post` steht schon der Rahmen der neuen Saison
-    // E3.50: im Schritt `pre` gilt der erwartete Rahmen in der neuen Liga (mit Puffer nach der Absicherung), nicht mehr der alte
-    const now = clubOf(w, club.id)!;
-    // K-22: Spieler nur aus dem Spielerbudget des Plans, Personal zählt dort nicht mit
-    const byPlan = stage === 'pre' && !isHuman && k22Plan() && now.plan?.season === next;
-    const bound = () => roster().reduce((t, p) => t + (p.contract ? (byPlan ? p.contract.salary : contractCost(p.contract)) : 0), 0)
-      + (byPlan ? 0 : w.staff.filter((s) => contractedTo(s, club.id)).reduce((t, s) => t + (s.contract?.salary ?? 0), 0));
-    const frame = byPlan ? now.plan!.players : stage === 'pre' && !isHuman && now.lead && CONFIG.SQUAD.FRAME_FOR_MIN
-      ? expectedFrameNext(w, now, now.finances.balance, next) * CONFIG.SQUAD.PRE_SHARE[now.lead.guide.hedge] : now.finances.salaryBudget;
+    const isHuman = human.has(club.id), target = isHuman ? ROSTER_MIN : AI_MONEY.CUT_KEEP;
     for (const g of ['G', 'D', 'F'] as const) {
-      let missing = target[g] - roster().filter((p) => group(p.position) === g).length;
-      while (missing > 0) {
-        const imports = roster().filter(isImport).length;
-        // P-08: Ist der Rahmen ausgeschöpft, füllt die KI nur noch bis zur Mindestbesetzung auf (Rest über Nachwuchs im Spielbetrieb)
-        if (!isHuman && roster().filter((p) => group(p.position) === g).length >= AI_MONEY.CUT_KEEP[g]) {
-          if (bound() >= frame) break;
-        }
-        // Was sich der Verein noch leisten kann (Gehaltsrahmen − Gehälter, verteilt auf die offenen Plätze) – Marktpreise gelten für alle
-        const open = (['G', 'D', 'F'] as const).reduce((t, x) => t + Math.max(0, target[x] - roster().filter((p) => group(p.position) === x).length), 0);
-        // P-08: Nebenleistungen (Wohnung, Auto, Flüge) zählen mit – sie stehen im Gehaltsrahmen und kosten bei Ausländern in Liga 3 mehr als das Gehalt
-        const paid = bound();
-        // P-08 (Matthias 07.12.2026, Ausgabenmanagement): genau im Rahmen, kein Aufschlag mehr (vorher × 1,1)
-        const perSlot = Math.max(0, (frame - paid) / Math.max(1, open));
-        const pool = isHuman ? [] : w.players
-          .filter((p) => !p.contract && !p.nextContract && !p.youth && group(p.position) === g && (!isImport(p) || imports < rules.importSlotsRoster) && !w.market.blocked.includes(`${p.id}:${club.id}`));
-        // K-22 L38: nur Notfälle und nie teurer als die offenen Plätze des Kaderplans
-        const tops = byPlan ? now.plan!.slots.filter((s) => !s.playerId && s.line[0] === g).map((s) => s.to) : [];
-        const limit = tops.length ? Math.min(perSlot, Math.max(...tops)) : perSlot;
-        const affordable = pool.filter((p) => marketSalary(w, p) <= limit).sort((a, b) => overall(b) - overall(a))
-          // mit Nebenleistungen nach den Standardbedingungen
-          .filter((p) => { const t = standardTerms(w, p, club, 1); return (byPlan ? t.salary : contractCost(t)) <= perSlot; });
-        // Nichts Bezahlbares auf dem Markt → eigenen Nachwuchs hochziehen (unten), statt sich zu übernehmen
-        // A-100: Lücken füllt nur noch der eigene Nachwuchs; Spieler vom Markt sucht der Verein selbst
-        const free = k22Plan() ? [] : affordable;
-        if (stage === 'post' && !free.length) break; // Mindestbesetzung steht schon – ohne Bezahlbares bleibt der Platz frei
-        if (isHuman || !free.length) {
-          const p = youthFiller(t, w, club.id, g);
-          w = { ...w, players: [...w.players, p] };
-          if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${p.position}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true, topic: 'summer' });
-        } else {
-          const pick = free[Math.min(free.length - 1, rng.int(0, 2))];
-          const terms = standardTerms(w, pick, club, 1);
-          const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
-          probe({ kind: 'assign', club: club.id, option: g, chosen: true, cost: terms.salary, value: tops.length ? terms.salary / Math.max(...tops) : 0, ref: pick.id, data: { years: terms.years, season: next, slot: tops.length ? 1 : 0 } });
-          w = chargeFee(w, pick.id, club.id, next);
-          w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
-          w = { ...w, market: recordDeal(w, w.market, pick, terms.salary, dealValue(w, pick, club.id, terms)) };
-        }
-        missing--;
+      for (let missing = target[g] - roster().filter((p) => group(p.position) === g).length; missing > 0; missing--) {
+        const p = youthFiller(t, w, club.id, g);
+        w = { ...w, players: [...w.players, p] };
+        if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${p.position}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true, topic: 'summer' });
       }
     }
-    // Restgeld einsetzen (30.11.2026): KI-Vereine mit freiem Gehaltsrahmen holen bessere Vereinslose, statt das Geld liegen zu lassen
-    if (!isHuman && stage === 'post') w = summerUpgrades(w, clubOf(w, club.id)!, rules, rng);
     w = refreshLineup(w, club.id);
     if (isHuman) {
       const plan = clubOf(w, club.id)!.matchplan;
@@ -509,7 +454,7 @@ function startNewSeason(t: Transition, w: World): World {
   const fitted0 = !newClubs.size ? started : fitClubsToMoney(fitClubsToMoney(started, newClubs, CONFIG.SALARY.NEWCOMER_FIT_SHARE), newClubs, CONFIG.SALARY.NEWCOMER_FIT_SHARE);
   // P-08 (Matthias 07.12.2026, Ausgabenmanagement unten): mit dem Rahmen der neuen Saison das Personal anpassen
   // Die Sparstufe gehört zum neuen Finanzplan, nicht zu dem der alten Saison (O-131)
-  const fitted = fillRosters(t, shedToFrame(t, reviewStages(fitted0)), 'post');
+  const fitted = shedToFrame(t, reviewStages(fitted0));
   // P-08: Gehälter entstehen monatlich auf dem Gehaltsmarkt (market/pricing.ts) – kein Preis-Index je Liga, kein Knappheitsfenster mehr
   // G-08: keine doppelten Gesichter im selben Kader (Neue passen sich an)
   void human;
@@ -672,50 +617,6 @@ function newcomerSquadToMoney(world: World, club: Club): World {
   }
   return { ...world, players: world.players.map((p) => (out.has(p.id) ? { ...p, contract: null }
     : contractedTo(p, club.id) ? { ...p, contract: { ...p.contract, perks: standardTerms(world, p, club, 1).perks } } : p)) };
-}
-
-/** Kaderplanung beim Saisonwechsel: freien Gehaltsrahmen in Vereinslose stecken, die klar besser sind als der Schwächste ihrer Position */
-function summerUpgrades(world: World, club: Club, rules: ReturnType<typeof rulesOfLeague>, rng: Rng): World {
-  let w = world;
-  const next = w.season;
-  if (club.finances.frozen || club.finances.restructuring?.season === next) return w;
-  const frame = club.finances.salaryBudget;
-  const cap = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster);
-  for (let k = 0; k < AI_MONEY.UPGRADES_MAX; k++) {
-    const roster = contractSquadOf(w, club.id);
-    const paid = roster.reduce((t, p) => t + contractCost(p.contract!), 0) + w.staff.filter((s) => contractedTo(s, club.id)).reduce((t, s) => t + (s.contract?.salary ?? 0), 0);
-    const room = frame - paid;
-    if (room < frame * AI_MONEY.UPGRADE_FROM_ROOM) break;
-    // voller Kader: tauschen, wenn viel Rahmen frei ist (W-13) – Schwächster der Gruppe geht gegen Abfindung
-    const full = roster.length >= cap;
-    if (full && room < frame * AI_MONEY.SWAP_FROM_ROOM) break;
-    const imports = roster.filter(isImport).length;
-    const weakest = (g: 'F' | 'D' | 'G') => Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
-    const limit = Math.min(room, frame * AI_MONEY.MAX_CONTRACT_SHARE);
-    const cands = w.players
-      .filter((p) => !p.contract && !p.nextContract && !p.youth && (!isImport(p) || imports < rules.importSlotsRoster) && overall(p) >= weakest(group(p.position)) + AI_MONEY.UPGRADE_MARGIN)
-      // B-12: Obergrenze der Positionsgruppe (beim Tausch bleibt die Gruppe gleich groß)
-      .filter((p) => full || groupRoom(group(p.position), roster.filter((x) => group(x.position) === group(p.position)).length) > 0)
-      .map((p) => ({ p, terms: standardTerms(w, p, club, 1) }))
-      .filter((x) => contractCost(x.terms) <= limit)
-      .sort((a, b) => overall(b.p) - overall(a.p));
-    if (!cands.length) break;
-    const { p: pick, terms } = cands[Math.min(cands.length - 1, rng.int(0, 1))];
-    if (full) {
-      // P-09 F4: Neuzugänge der neuen Saison (Vorverträge) werden nicht gleich wieder abgegeben – mit F5 sinkt ihr Gehalt und schafft Rahmen
-      const fresh = (p: Player) => (p.contract?.fromSeason ?? 0) >= next;
-      const out = roster.filter((p) => group(p.position) === group(pick.position) && !fresh(p)).sort((a, b) => overall(a) - overall(b))[0];
-      const fee = (x: Player) => (forcedReleaseFee(w, x));
-      if (!out || contractCost(terms) + fee(out) > room) break;
-      w = summerSwapRelease(w, club.id, out.id);
-    }
-    const contract = makeContract({ clubId: club.id, salary: terms.salary, untilSeason: next + terms.years - 1, role: terms.role, perks: terms.perks, clauses: terms.clauses, fromSeason: next });
-    w = chargeFee(w, pick.id, club.id, next);
-    // K-22: jede Verpflichtung zählt als Abschluss (vorher nur das Auffüllen)
-    if (k22Prices()) w = { ...w, market: recordDeal(w, w.market, pick, terms.salary, dealValue(w, pick, club.id, terms)) };
-    w = updatePlayer(w, pick.id, (p) => ({ ...p, contract }));
-  }
-  return w;
 }
 
 function forceLineup(world: World, clubId: string): World {

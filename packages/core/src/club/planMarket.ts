@@ -13,7 +13,7 @@ import { SQUAD } from '../config/lead.ts';
 import { DECISION, SALARY } from '../config/market.ts';
 import { YOUNG } from '../config/young.ts';
 import {
-  addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, k22Market, levelOfClub, nextLeagueOf, nextSeasonContract, overall, playerIndex, probe, rulesOfFor, updatePlan,
+  addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, playerIndex, probe, rulesOfFor, updatePlan,
 } from '../base/index.ts';
 import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
 import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, leagueBest, marketSupply, markSwaps, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
@@ -65,7 +65,7 @@ function standing(w: World, club: Club, forSeason: number) {
   const rs = club.finances.restructuring;
   if (rs && rs.season === forSeason) left = Math.min(left, rs.target - payrollFor(w, club.id, forSeason) - offers.reduce((t, o) => t + o.terms.salary, 0));
   const rating = new Map(have.map((x) => [x.p.id, overall(x.p) / 10]));
-  const best = plan.phase > 1 && k22Market() ? marketSupply(w, forSeason, new Set(have.map((x) => x.p.id)))
+  const best = plan.phase > 1 ? marketSupply(w, forSeason, new Set(have.map((x) => x.p.id)))
     : leagueBest(w, w.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).map((c) => c.id));
   // Ab Juli folgt der Platzplan dem Restgeld (A-100): Vorher wartet der Verein auf fallende Forderungen, danach plant er offene Plätze schrittweise schwächer
   const late = forSeason === w.season || w.date >= `${forSeason}-${SP.MUST_FROM}`;

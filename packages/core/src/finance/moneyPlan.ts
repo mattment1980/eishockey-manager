@@ -12,7 +12,7 @@
 import type { Club, ClubPlan, World } from '@ehm/schema';
 import { CALC, COSTS } from '../config/economy.ts';
 import { LEAD } from '../config/lead.ts';
-import { contractedTo, estimate, isHuman, k22Plan, perkCost, policyOf, posGroup, staffOfClub } from '../base/index.ts';
+import { contractedTo, estimate, isHuman, perkCost, policyOf, posGroup, staffOfClub } from '../base/index.ts';
 import { successBonusValue } from '../market/index.ts';
 import { type Goal, stressTest } from '../lead/index.ts';
 import { CORE_STAFF_ROLES, askingSalary, droppableStaff, oversizedStaff, staffQualityAt, staffQualityFor, staffSalary, wantedStaff } from '../people/index.ts';
@@ -36,7 +36,7 @@ export interface MoneyPlan { money: ClubPlan['money']; players: number; oneYear:
  * (`signedFor`), beim Manager hier: Sein Budget entsteht ohne Platzplan. Gilt für den Finanzplan und den erwarteten Kontostand (O-139)
  */
 export function playerBonuses(world: World, club: Club): { points: number; success: number } {
-  const games = regularGames(world, club.id), inSlots = !isHuman(club) && k22Plan();
+  const games = regularGames(world, club.id), inSlots = !isHuman(club);
   let points = 0, success = 0;
   for (const p of world.players) {
     if (!contractedTo(p, club.id)) continue;

@@ -6,7 +6,7 @@ import { marketAge } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import type { Player, World } from '@ehm/schema';
 import { SALARY_MARKET as SM } from '../config/market.ts';
-import { k22Prices, overall, toDisplay, toDisplay1 } from '../base/index.ts';
+import { overall, toDisplay1 } from '../base/index.ts';
 import { group, isImportDE } from '../base/index.ts';
 
 export type AgeGroup = 'j' | 'b' | 'a';
@@ -29,7 +29,7 @@ export function familyOf(world: Pick<World, 'date'>, p: Player): string {
   return familyKey(group(p.position) as SegGroup, isImportDE(p), ageGroupOf(marketAge(p.birthDate, world.date)));
 }
 /** Stärke für den Preis (Anzeige): mit einer Nachkommastelle, damit der Preis nicht an ganzen Punkten springt (B-39) */
-export const priceQ = (internal: number): number => (k22Prices() ? toDisplay1(internal) : toDisplay(internal));
+export const priceQ = (internal: number): number => toDisplay1(internal);
 
 /** Segment eines Spielers (für Angebote, Abschlüsse und Angebot am Markt) */
 export const segmentOf = (world: Pick<World, 'date'>, p: Player) => segKey(bandOf(priceQ(overall(p))), familyOf(world, p));
@@ -57,4 +57,4 @@ export function abroadPrice(world: Pick<World, 'market'>, q: number): number {
 }
 
 /** Forderungsfaktor ohne Angebot (1 = voller Marktpreis): Vereinslose, seit K-22 auch Spieler mit auslaufendem Vertrag */
-export const askingOf = (world: Pick<World, 'market'>, p: Player) => (p.nextContract || (p.contract && !k22Prices()) ? 1 : world.market.asking?.[p.id] ?? 1);
+export const askingOf = (world: Pick<World, 'market'>, p: Player) => (p.nextContract ? 1 : world.market.asking?.[p.id] ?? 1);

@@ -11,7 +11,7 @@
 import type { Club, PlanInvest, Situation, World } from '@ehm/schema';
 import { AI_VENUE } from '../config/venue.ts';
 import { COSTS } from '../config/economy.ts';
-import { Rng, ageOn, clubOf, contractSquadOf, k22Market, policyOf, probe, round10k, stance, updateClub } from '../base/index.ts';
+import { Rng, ageOn, clubOf, contractSquadOf, policyOf, probe, round10k, stance, updateClub } from '../base/index.ts';
 import { bizOf } from '../business/index.ts';
 import { annuity, orderVenueBuild, type Funding, type VenueOption } from '../arena/index.ts';
 import { expectedOtherCosts } from '../finance/index.ts';
@@ -170,7 +170,7 @@ function spendClub(w0: World, clubId: string, leagueAge: number, late = false): 
 /** Mitte August (L53): Vereine, deren endgültiger Plan heute entstanden ist, verteilen, was seit Mai dazugekommen ist und kein Platz mehr braucht */
 export function spendLate(before: World, world: World): World {
   const fresh = new Set(world.clubs.filter((c) => c.plan?.phase === 3 && c.plan.date === world.date && clubOf(before, c.id)?.plan?.phase === 2).map((c) => c.id));
-  return fresh.size && k22Market() ? spendSurplus(world, fresh) : world;
+  return fresh.size ? spendSurplus(world, fresh) : world;
 }
 
 /** Sommer, nach dem Plan der Phase II: alle KI-Vereine verwenden ihren Überschuss; mit `late` nur diese Vereine, Mitte August */

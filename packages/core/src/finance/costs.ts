@@ -25,7 +25,7 @@ import { adminEfficiency, bizOf, keeperAmp, outfitterCover } from '../business/i
 import { adminPerSeason, fanCarePerSeason, marketingCost, mediaTeamCost, salesPerSeason, securityCost, tripOf, averageTrip } from '../business/index.ts';
 import { equipmentCostT } from '../business/index.ts';
 import { loanSalaryShare } from '../base/index.ts';
-import { fixturesOfClub, k22Income, p23On } from '../base/index.ts';
+import { fixturesOfClub } from '../base/index.ts';
 import { injuryStatus, loanRates } from '../base/index.ts';
 
 /** Sozialabgaben & Versicherung auf eine Gehaltssumme */
@@ -117,7 +117,7 @@ export function fixedMonth(world: World, club: Club): { youth: number; equipment
     venue: venueUpkeep(club).total / 12,
     build: loanRates(club.venue, world.season) / 12,
     // P-23: Unterhalt der Prestigebauten auf dem Vereinsgelände (nur eingeschaltete Bauwerke)
-    grounds: p23On() ? groundsUpkeep(club).total / 12 : 0,
+    grounds: groundsUpkeep(club).total / 12,
   };
 }
 
@@ -133,7 +133,6 @@ export const homeGameCosts = (world: World, club: Club, fans: number, tickets: n
 
 /** Derbys unter den Heimspielen der Hauptrunde (K-22 L67): nach dem Spielplan; steht er noch nicht, nach den Rivalen in der Liga */
 export function derbyHomes(world: World, club: Club, homes: number): number {
-  if (!k22Income()) return 0;
   const fx = fixturesOfClub(world, club.id).filter((f) => f.stage === 'regular' && f.home === club.id), rival = (id: string) => { const c = clubOf(world, id); return !!c && isDerby(club, c); };
   if (fx.length) return (fx.filter((f) => rival(f.away)).length * homes) / fx.length;
   const others = world.clubs.filter((c) => c.leagueId === club.leagueId && c.id !== club.id);

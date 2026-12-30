@@ -3,7 +3,7 @@
  * durch (Betrieb, Akademie, Personal, Gehaltsrahmen), damit sie schon in der ersten Saison wirkt. Ab dem ersten Sommer greifen
  * die Entscheidungsstellen der KI selbst (`policyOf` in `core/policy.ts`).
  */
-import { aiBusinessChoice, expectedOtherCosts, CONFIG, MIN_STAFF_ROLES, policyOf, updateClub, clubOf, levelOfClub, contractedTo, trimAcademyToMin, academyAtStandard, k22Plan, replanSeason } from '@ehm/core';
+import { aiBusinessChoice, expectedOtherCosts, MIN_STAFF_ROLES, policyOf, updateClub, clubOf, levelOfClub, contractedTo, trimAcademyToMin, academyAtStandard, replanSeason } from '@ehm/core';
 import type { AiPolicy, Club, World } from '@ehm/schema';
 
 export function applyPolicies(world: World, policies: Record<string, AiPolicy>): World {
@@ -25,10 +25,7 @@ export function applyPolicies(world: World, policies: Record<string, AiPolicy>):
     // Gehaltsrahmen: was die übrigen Kosten jetzt weniger erwarten lassen, wird frei für Gehälter (wie in der Saisonplanung)
     const saved = otherBefore - expectedOtherCosts(w, clubOf(w, clubId)!);
     const changed = saved !== 0 || policy.salary !== undefined;
-    if (k22Plan()) { if (changed || policy.staff === 'min') w = replanSeason(w, new Set([clubId])); }
-    else if (changed) {
-      w = updateClub(w, clubId, (c) => ({ ...c, finances: { ...c.finances, salaryBudget: Math.round((c.finances.salaryBudget + saved / (1 + CONFIG.COSTS.SOCIAL)) * (policy.salary ?? 1)) } }));
-    }
+    if (changed || policy.staff === 'min') w = replanSeason(w, new Set([clubId]));
   }
   return w;
 }

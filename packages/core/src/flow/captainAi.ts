@@ -24,7 +24,7 @@ function pickCaptain(world: World, club: Club, pairs = cabinPairs(world, club.id
 
 /** Wöchentlich (montags) in der Saison */
 export function aiCaptains(world: World, date: string): World {
-  if (!CAPTAIN_AI.ON || !p12On()) return world;
+  if (!p12On()) return world;
   let w = world;
   for (const club of world.clubs) {
     if (isHuman(club) || !club.matchplan) continue;

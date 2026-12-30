@@ -6,7 +6,7 @@
 import type { Club, PlanSlot, Player, Terms, World } from '@ehm/schema';
 import { AI_MONEY, COSTS } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, homeNation, k22Market, loanSalaryShare, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
+import { clubOf, contractedTo, homeNation, loanSalaryShare, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
 import { assignSlots, balanceSlots, emptySlots, leagueBest, marketSupply, markSwaps, slotCost } from '../lead/index.ts';
 import { successBonusValue, youngNeed } from '../market/index.ts';
 import { endContractFee } from './endContract.ts';
@@ -52,7 +52,7 @@ export function squadPlanner(world0: World, world: World, club: Club, season: nu
   const signed = signedFor(world0, club.id, season), away = loanedPay(world0, club.id, season);
   const rating = new Map(signed.map((x) => [x.p.id, overall(x.p) / 10]));
   // Austausch (L30, L36): nur zum Saisonende; ein Tausch lohnt sich, wenn der stärkste Spieler, der noch zum Platz passt (Soll + RANGE), klar besser ist
-  const maySwap = k22Market() && season > world0.season, byId = playerIndex(world0), rules = rulesOfFor(world0, club.id, season), gain = AI_MONEY.UPGRADE_MARGIN / 10 - SP.RANGE;
+  const maySwap = season > world0.season, byId = playerIndex(world0), rules = rulesOfFor(world0, club.id, season), gain = AI_MONEY.UPGRADE_MARGIN / 10 - SP.RANGE;
   const level = world.leagues.find((l) => l.id === club.leagueId)?.level ?? 9, nation = homeNation(world0, club.id);
   const youngOpen = (ps: Player[]) => youngNeed(ps, rules.young, level, season, nation).open;
   return ({ strength, save, severance }) => {

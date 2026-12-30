@@ -17,7 +17,7 @@ import { BACKER } from '../config/economy.ts';
 import { fansOf } from '../marketing/index.ts';
 import { fmtK } from '../base/index.ts';
 import { leagueOfClub } from '../base/index.ts';
-import { hasPatron, isHuman, k22Income } from '../base/index.ts';
+import { hasPatron, isHuman } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { clamp } from '../base/index.ts';
 import { updateClub, clubOf } from '../base/index.ts';
@@ -60,7 +60,7 @@ export function patronGrant(world: World, club: Club): number {
  * `season` = Saison, für die gerechnet wird; ist ihr Ausgleich schon gezahlt, kommt nichts mehr.
  */
 export function patronRelief(world: World, club: Club, balance: number, season: number, used = 0): number {
-  if (!k22Income() || balance >= 0 || club.backer.relief?.season === season) return 0;
+  if (balance >= 0 || club.backer.relief?.season === season) return 0;
   return Math.min(-balance, Math.max(0, patronGrant(world, club) - used));
 }
 
@@ -108,7 +108,7 @@ export function backerOptions(world: World, club: Club): BackerOption[] {
     const used = (b.asks ?? []).some((a) => a.date.slice(0, 7) === month);
     const lim = patronLimits(world, club);
     // K-22 L21: kein Geld auf Vorrat
-    const rich = k22Income() && !!club.lead && club.finances.balance > club.lead.upper;
+    const rich = !!club.lead && club.finances.balance > club.lead.upper;
     out.push({
       action: 'patron', label: 'Mäzen um Geld bitten', amount: lim.free,
       text: `Betrag frei wählbar, höchstens einmal im Monat. Bis etwa ${fmtK(lim.free)} gibt er ohne großen Ärger – je mehr, desto mehr kostet es Stimmung. Wer mehr will oder über sein Jahresbudget geht (${fmtK(lim.received)} von ${fmtK(lim.cap)} in zwölf Monaten erhalten), macht ihn sauer: Dann gibt er nichts. Fällt seine Stimmung unter ${BACKER.PATRON_QUIT_BELOW}, steigt er aus.`,

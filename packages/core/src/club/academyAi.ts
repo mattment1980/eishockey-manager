@@ -2,7 +2,7 @@
 import { HOUSING, UPGRADES, aiStrength, keepStandard, raiseToStandard, saveOnAcademy, trimToTarget, withAc } from '../academy/index.ts';
 import { ACADEMY as A } from '../config/youth.ts';
 import type { Club, World } from '@ehm/schema';
-import { PROBE, Rng, boardCharacter, clubOf, k22Plan, nextLeagueOf, policyOf, probe, revenueOf } from '../base/index.ts';
+import { PROBE, Rng, boardCharacter, clubOf, nextLeagueOf, policyOf, probe, revenueOf } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { academyAtStandard, academyCost, academyCostBuilt, academyDormant, helpersNeeded, nextBuild, orderBuild, reopenAcademy, trimAcademyToMin, youthTarget } from '../academy/index.ts';
 import { academyYield } from '../youth/index.ts';
@@ -59,7 +59,7 @@ export function aiAcademy(world: World, club: Club, season: number, rng: Rng): W
   // Überschuss in die Akademie (S-02b): Kostenziel steigt mit dem Kontostand über der Reserve
   const over = c.finances.balance / revenueOf(c) - A.AI_SURPLUS_FROM;
   // K-22: Den Ausbau bezahlt der Überschuss nach Plan (L16); zurückgefahren wird erst, wenn der Plan nicht aufgeht
-  const plan = k22Plan() && c.plan?.season === season ? c.plan : undefined, inv = plan?.invest;
+  const plan = c.plan?.season === season ? c.plan : undefined, inv = plan?.invest;
   const target = inv ? youthCeiling(c, plan!.spare >= 0) : youthTarget(c) * Math.min(A.AI_SURPLUS_MAX, 1 + Math.max(0, over) * A.AI_SURPLUS_PER);
   const cost = academyCost(c, season).total;
   // Was der Plan für den Nachwuchs hergibt: das Geld vom Mai, verrechnet mit dem, was seither frei ist oder fehlt (L54)

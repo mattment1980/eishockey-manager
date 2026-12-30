@@ -31,7 +31,7 @@ export {
 } from './restructuring.ts';
 export { newStadiumSeason, seasonPriceStep } from './stadiumPricing.ts';
 export { aiVenueSummer, aiVenueWishes, loanAllowed, missedFans, standLoanSafe, venuePayback } from './venueAi.ts';
-export { aiGroundsClub, aiGroundsSummer } from './groundsAi.ts';
+export { aiGroundsClub } from './groundsAi.ts';
 export { aiCoachChanges, aiCoachSummer, coachCandidates, coachCase } from './coachChange.ts';
 export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRelease.ts';
 export { finalBids, planRound, reviewOffers } from './planMarket.ts';

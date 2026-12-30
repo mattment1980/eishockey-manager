@@ -1,5 +1,5 @@
 import type { World } from '@ehm/schema';
-import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, aiGroundsSummer, finishGroundsBuilds, p23On, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, newDecision, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, k22Plan, planClubs, reviewOffers, spendSurplus } from '@ehm/core';
+import { humanComp, resetTried, decideDueApproaches, finishVenueBuilds, aiVenueSummer, finishGroundsBuilds, marketDay, addDays, onOrAfter, summerOf, setSummer, summerClubs, inCamp, campDaysInWeek, campWindow, campAutoBook, closeMonthsBetween, mondayOf, SUMMER, developSummerStep, rollApproaches, expireTempUps, isHuman, scoutingRound, applyVacationMorale, BOARD, summerEcho, siteDay, newDecision, agentDay, clubOf, applyYouthPlans, offseasonPhase, aiSummerCamps, planClubs, reviewOffers, spendSurplus } from '@ehm/core';
 import type { PhaseReport } from '@ehm/schema';
 import { OffseasonSchema } from '@ehm/schema';
 import {
@@ -285,7 +285,7 @@ function runMilestone(world: World): World {
     // Halle (S-02a): Baustellen, die bis zu dieser Phase fertig sind
     w = finishVenueBuilds(w, target);
     // P-23: Bauten auf dem Vereinsgelände, die bis zu dieser Phase fertig sind
-    if (p23On()) w = finishGroundsBuilds(w, target);
+    w = finishGroundsBuilds(w, target);
     if (ph.id === 'review') {
       // Halle (S-02a): KI-Vereine planen ihren Ausbau nach der Vorsaison (Zuschauer, Schlangen, Geld)
       w = aiVenueSummer(w);
@@ -300,8 +300,6 @@ function runMilestone(world: World): World {
       // E3.53: KI-Vorstände trennen sich nach der Bilanz von ihrem Cheftrainer
       // Dynastie (K-22 L46): ausrufen, fortführen oder beenden – vor Ultimatum und Plan
       w = aiCoachSummer(dynastyReview(rated), target);
-      // P-23: KI baut auf dem Gelände nach der Saisonbilanz (frische Erwartung) und nach den Hallenbauten – Prestige zuletzt (V19)
-      w = aiGroundsSummer(w);
       // Schulden-Stufe 4 (P-06): Sanierungsauflage, wenn das Konto im Minus ist und die neue Saison mit den bestehenden Verträgen keine Erholung bringt
       const ws = w;
       // P-09 E41: Nach einem Minusjahr ist der Tilgungspfad das Ziel – Sanierungsfall (Stufe 4) erst, wenn der Verein mit den bestehenden
@@ -339,7 +337,7 @@ function runMilestone(world: World): World {
       // K-22 Phase II: Plan für die kommende Saison mit der neuen Liga und dem echten Kontostand
       // Der Plan legt auch fest, wen der Verein ersetzen will (L30); danach wird der Überschuss verwendet
       // Vorher schließt die KI ihre Sponsorenverträge ab: Auf- und Absteiger verlieren viele auf einmal und wüssten sonst erst am 1. August, was sie ausgeben können
-      if (k22Plan()) w = reviewOffers(spendSurplus(planClubs(sponsorSummer(w, 'ai'), 2, oldSeason + 1)), oldSeason + 1);
+      w = reviewOffers(spendSurplus(planClubs(sponsorSummer(w, 'ai'), 2, oldSeason + 1)), oldSeason + 1);
       // K-18 Stufe 2: Kooperationen für die kommende Saison (Auf-/Abstieg steht fest) – vor der Übernahme aus dem Jahrgang
       w = aiCoopRound(w);
       return done(w, undefined, () => reports.review ?? null);
@@ -352,8 +350,6 @@ function runMilestone(world: World): World {
       const rev = developSummerStep(w, oldSeason + 1, 'review', target);
       w = rev.world;
       for (const c of w.clubs) if (isHuman(c)) w = setSummer(w, c.id, (x) => ({ ...x, review: buildTestDay(before, w, rev.report, c.id, 'review') }));
-      // Sponsoren: Angebote für auslaufende und freie Flächen; die KI hat mit dem Kaderplan schon abgeschlossen
-      if (!k22Plan()) w = sponsorSummer(w, 'ai');
       w = sponsorSummer(w, 'human');
       // Saison-Exit-Gespräche für den Verein des Managers
       if (human) w = openExitTalks(w, human.id);

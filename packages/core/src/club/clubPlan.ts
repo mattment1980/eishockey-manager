@@ -10,7 +10,7 @@
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { BACKER, COSTS } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
-import { clubOf, k22Income, k22Market, k22Plan, hasPatron, levelOfClub, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
+import { clubOf, hasPatron, levelOfClub, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
 import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
 import { loanedPay, maxSquad, signedFor, squadPlanner } from './squadPlan.ts';
@@ -79,7 +79,7 @@ export function liftPlan(world0: World, clubId: string, plan: ClubPlan, players:
 }
 
 /** Ab der Saisonbilanz plant der Verein nur noch mit Spielern, die zu haben sind (L52) */
-const realMarket = (phase: number): boolean => phase > 1 && k22Market();
+const realMarket = (phase: number): boolean => phase > 1;
 
 /** Gehalt → Kosten des Vereins (Nebenleistungen, Sozialabgaben), aus dem Verhältnis im Plan */
 export const planGross = (plan: ClubPlan): number => ((plan.frame - plan.money.staffCore - plan.money.staffExtra) / Math.max(1, plan.players)) * (1 + COSTS.SOCIAL);
@@ -106,11 +106,11 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   // Wunschziel aus Anspruch, Geld und Kader (L34), in einer Dynastie der Titel (L46)
   const wish = boardGoal(club, (ranks ?? goalRanks(world, league, GOAL_WEIGHTS.PLAN)).get(clubId) ?? 99);
   // Höchstbetrag des Mäzens für das Ziel: was der Ausgleich des Kontos übrig lässt (L82)
-  const max = !k22Income() ? 0 : Math.max(0, patronRoom(world, club, season) - (club.backer.relief?.season === season ? 0 : relief));
+  const max = Math.max(0, patronRoom(world, club, season) - (club.backer.relief?.season === season ? 0 : relief));
   let backer = 0;
   const draft = (goal: Goal, strength: number, save = false, drop = false, fitStaff = false): Draft => {
     const dropStaff = drop || broke;
-    const m = moneyPlan(world, club, goal, { balance, open, before, built, next, dropStaff, fitStaff, ...(k22Income() ? { backer } : {}) });
+    const m = moneyPlan(world, club, goal, { balance, open, before, built, next, dropStaff, fitStaff, backer });
     return { goal, strength, m, dropStaff, fitStaff, ...squad({ strength, save, severance: Math.max(0, balance - open - m.money.reserve) }) };
   };
   const at = (g: Goal, save = false, drop = false, buffer = 0) => draft(g, strengthForGoal(S, g) + buffer, save, drop, drop);
@@ -223,7 +223,7 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
     }
     return { ...c,
       // Bietertyp nach Charakter und Lage (L41): die Leitlinie für den Markt bis zum nächsten Plan
-      ...(c.lead && k22Market() ? { lead: { ...c.lead, guide: { ...c.lead.guide, pay: bidderOf(c) } } } : {}),
+      ...(c.lead ? { lead: { ...c.lead, guide: { ...c.lead.guide, pay: bidderOf(c) } } } : {}),
       plan: full };
   }) };
 }
@@ -234,7 +234,7 @@ export function applyFrame(c: Club): Club {
   const { frame: raw, money } = c.plan;
   const frame = round10k(raw), more = Math.round((frame - c.finances.salaryBudget) * (1 + COSTS.SOCIAL));
   // Zuschuss des Mäzens laut Plan statt des vorläufigen Betrags
-  const grant = hasPatron(c) && k22Income() ? Math.round(money.backer) : c.backer.grant, less = c.backer.grant - grant;
+  const grant = hasPatron(c) ? Math.round(money.backer) : c.backer.grant, less = c.backer.grant - grant;
   return {
     ...c,
     backer: { ...c.backer, grant },
@@ -245,7 +245,6 @@ export function applyFrame(c: Club): Club {
 
 /** Plan und Gehaltsrahmen der laufenden Saison neu rechnen (Labor: Strategie eines Vereins gesetzt) */
 export function replanSeason(world: World, ids: Set<string>): World {
-  if (!k22Plan()) return world;
   const w = planClubs(world, 2, world.season, ids);
   return { ...w, clubs: w.clubs.map((c) => (ids.has(c.id) ? applyFrame(c) : c)) };
 }
@@ -257,7 +256,6 @@ export function replanSeason(world: World, ids: Set<string>): World {
  * Einnahmeplan und erwarteter Kontostand stehen mit dem vorläufigen Ziel vom 1. August (`before`) in den Büchern – dort zieht nur der Unterschied dazu mit.
  */
 export function plansToGoal(world: World, before: World): World {
-  if (!k22Plan()) return world;
   const earlier = new Map(before.clubs.map((c) => [c.id, c.seasonGoal]));
   return { ...world, clubs: world.clubs.map((c) => {
     const p = c.plan;
@@ -282,7 +280,6 @@ export function plansToGoal(world: World, before: World): World {
  * Phase II stößt die Saisonbilanz an. Steigt die Eskalationsstufe, plant der Verein mit den neuen Zahlen neu.
  */
 export function planPoints(world: World): World {
-  if (!k22Plan()) return world;
   const month = world.date.slice(0, 7);
   const first = new Set<string>(), again1 = new Set<string>(), again2 = new Set<string>(), final = new Set<string>();
   for (const c of world.clubs) {

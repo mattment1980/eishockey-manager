@@ -7,7 +7,7 @@
 import type { Club, ClubGrounds, GroundsBuild, GroundsUpkeep, News, PlotId, World } from '@ehm/schema';
 import { PLOT_IDS } from '@ehm/schema';
 import { GROUNDS as G } from '../../config/grounds.ts';
-import { addMonths, addNews, book, clubOf, monthKey, p23On, updateClub } from '../../base/index.ts';
+import { addMonths, addNews, book, clubOf, monthKey, updateClub } from '../../base/index.ts';
 import { buildDoneNews } from './news.ts';
 import { GROUNDS_PLOTS } from './catalog.ts';
 import { plotDef, statuePrice, stepMonths, stepPrice } from './prices.ts';
@@ -92,7 +92,6 @@ export function groundsOptions(club: Club): GroundsOption[] {
 
 /** Bauschritt, Statue oder Renovierung bestellen (Eingabe des Managers; bezahlt sofort aus dem Konto) */
 export function orderGroundsBuild(world: World, clubId: string, key: string): { world: World; error?: string } {
-  if (!p23On()) return { world, error: 'Das Vereinsgelände ist noch nicht verfügbar' };
   const club = clubOf(world, clubId);
   if (!club) return { world, error: 'Verein fehlt' };
   const o = groundsOptions(club).find((x) => x.key === key);
@@ -144,7 +143,6 @@ export function finishGroundsBuilds(world: World, date: string): World {
 
 /** Unterhalt eines Bauwerks ein- oder ausschalten (Baufläche bzw. `statue:<legendId>`); hält den Zustand, heilt nicht (B3) */
 export function setGroundsUpkeep(world: World, clubId: string, key: string, on: boolean): { world: World; error?: string } {
-  if (!p23On()) return { world, error: 'Das Vereinsgelände ist noch nicht verfügbar' };
   const club = clubOf(world, clubId);
   const g = club?.grounds;
   if (!g || !entryOf(g, key)) return { world, error: 'Bauwerk fehlt' };

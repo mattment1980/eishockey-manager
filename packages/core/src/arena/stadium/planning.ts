@@ -1,7 +1,7 @@
 /** Stadion: Planung, Geschäftsführer, KI, Saisonwechsel */
 import { marketingShop, marketingFanbase, bizOf } from '../../business/index.ts';
 import { outletsMonth } from '../../business/index.ts';
-import { finalPlaceOf, k22Income, levelOfClub } from '../../base/index.ts';
+import { finalPlaceOf, levelOfClub } from '../../base/index.ts';
 import { hash01 } from '../../base/index.ts';
 import { clamp } from '../../base/index.ts';
 import { ACTIONS } from './actions.ts';
@@ -96,7 +96,7 @@ export function expectedHomeGame(world: World, club0: Club): { fans: number; tic
   // K-13 1e: Lernfaktor der Vorsaison auf den Ticketerlös; `rawTickets` = rechnerischer Erlös ohne Faktor (Vergleichswert)
   // K-22 L67: Kamen in der Vorsaison mehr Zuschauer als gerechnet, braucht die Halle auch mehr Personal und Ordner; dazu entscheidet die Zahl über
   // den Zuschauerbonus der Sponsoren (A-105)
-  const fans = k22Income() ? Math.min(club.arena.capacity, total * club.stadium.planFans) : total;
+  const fans = Math.min(club.arena.capacity, total * club.stadium.planFans);
   return { fans, tickets: tickets * up * fit, rawTickets: raw.tickets, rawFans: raw.total, catering: cateringIncome - cateringCosts, cateringIncome, cateringCosts, rawCatering: raw.cat.income, demand: sumOf(want),
     // erwartete Nachfrage ÷ Plätze je Bereich, auch über 1: Grundlage der Ticketpreise
     rawWant: raw.want, load: map((s) => (want[s] * club.stadium.planWant[s]) / Math.max(1, seats[s])), ticketsBy, cateringBy: cat.by };

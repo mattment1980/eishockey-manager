@@ -7,13 +7,13 @@
  */
 import type { Club, Player, World } from '@ehm/schema';
 import { TALENT_EXIT, YOUTH_FILL } from '../config/k22.ts';
-import { addNews, clubOf, compOf, contractedTo, firstYearYouth, group, isHuman, k22Market, myNews, overall, playerIndex, probe, contractSquadOf, talentStars, updatePlayer } from '../base/index.ts';
+import { addNews, clubOf, compOf, contractedTo, firstYearYouth, group, isHuman, myNews, overall, playerIndex, probe, contractSquadOf, talentStars, updatePlayer } from '../base/index.ts';
 import { refreshLineup } from '../market/index.ts';
 import { keepsMinimum, mayReleaseAuto } from './squadMinimum.ts';
 
 /** Jugendspieler eines KI-Vereins, die nur eine Lücke füllen: Ihr Platz ist für den Kaderplan offen, solange der Verein noch einkaufen darf */
 export function fillers(world: World, club: Club): Player[] {
-  if (club.controller.type !== 'ai' || !k22Market()) return [];
+  if (club.controller.type !== 'ai') return [];
   const comp = compOf(world, club.id);
   if (comp && (comp.finished || world.date > comp.transferDeadline)) return [];
   return contractSquadOf(world, club.id).filter((p) => firstYearYouth(world, p) && !p.youthClub && !p.loan && !p.nextContract);

@@ -7,7 +7,7 @@
  * Lagewerte kommen als Zahlen aus `club` (Führungslage) und `lineup` (Kabinenstimmung) – Option B. Stellschrauben `LAGE` (config/events.ts).
  */
 import type { Club, Fixture, Player, Staff, World } from '@ehm/schema';
-import { GRADES_T14, LAGE, gradesOn } from '../config/events.ts';
+import { GRADES_T14, LAGE } from '../config/events.ts';
 import { TROUBLE_RELEASE } from '../config/board.ts';
 import { addDays, clubOf, daysBetween, fixturesOfClub, isHuman, mondayOf, squadOf, staffOfClub, updateClub, winStreak, type MatchResult } from '../base/index.ts';
 import { wantsOut } from '../market/index.ts';
@@ -65,7 +65,7 @@ function pool(ctx: EventCtx, source: Pot, dir: 'good' | 'bad' | null, taken: Set
 function drawWeek(ctx: EventCtx, lage: Lage): Draw[] {
   const draws: Draw[] = [];
   const taken = new Set<string>();
-  const severe = gradesOn() ? (GRADES_T14.SEVERE_PER_MONTH / 2) * WEEK : 0;
+  const severe = (GRADES_T14.SEVERE_PER_MONTH / 2) * WEEK;
   const slots: [Pot, 'good' | 'bad' | null, number][] = [
     ['cabin', 'bad', perWeek('cabin', 'bad', lage)], ['cabin', 'good', perWeek('cabin', 'good', lage)],
     ['lead', 'bad', perWeek('lead', 'bad', lage)], ['lead', 'good', perWeek('lead', 'good', lage)],
