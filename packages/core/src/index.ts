@@ -174,7 +174,7 @@ export {
 } from './flow/index.ts';
 export { PERSONNEL_FEED_EVENTS, fanGoal, goalMid, planAiTermine, psychAdvice, rollLage, updateMoods } from './flow/index.ts';
 export { AGENTS } from './config/agents.ts';
-export { BOARD, BOARD_T14 } from './config/board.ts';
+export { BOARD } from './config/board.ts';
 export { OPERATOR } from './config/business.ts';
 export { CAPTAIN_PICK, MORALE, MORALE_MIDDLE } from './config/chemistry.ts';
 export { DEV, YOUTH } from './config/development.ts';
