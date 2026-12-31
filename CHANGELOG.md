@@ -4,6 +4,11 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 31.12.2026 **Positionen im KI-Kader und neue Bietregel** (B-66, O-151; Zweig `o151-b66`, nicht online; Schalter `SEATS`, `BID_RULE`, beide aus = Fingerabdruck gleich; Wirkung und Bauentscheidungen `docs/o151-b66-wirkung.md`):
+  - **Positionen:** Die KI kauft bevorzugt auf der gesuchten Position, sonst den nächstbesten mit Abzug. Platzplan, Planstärke und Marktangebot rechnen nach Position; Ersatz und Auffüllen richten sich nach der fehlenden Position
+  - **Manager:** Lücken am 1. August füllen echte Spieler der eigenen U20 statt erzeugter
+  - **Bietregel** (L85): Marktpreis plus Aufpreis aus Schätzfehler, Bietertyp und Finanzkraft; darüber nur, solange Plan B schlechter ist
+  - **Labor:** neue Größen KM-15 bis KM-17, Zeilen ohne Ziel zu Gehalt je Position, Talenten und Stars; Varianten `vorher`, `nur-positionen`, `nur-bietregel`
 - 30.12.2026 **Testumgebung aufgeräumt** (A-141, nur Labor, online seit 31.12.2026, Rücksprung `release/v1.63`): 58 Einmal-Skripte und alte Variantenlisten gelöscht; Pflichtlektüre eines Laufs sind die Excel-Datei und `regression.md` (bei Varianten dazu `bericht.md`), alle Einzelberichte liegen unter `details/`; die Excel-Datei nennt oben auch verletzte Dauerprüfungen
 - 30.12.2026 **Testergebnisse als Excel** (A-139, nur Labor, online seit 31.12.2026): jeder Welt-Lauf schreibt `testergebnisse-<name>.xlsx` mit allen 79 überwachten Größen; vorhandene Läufe über `pnpm simlab tabelle <ordner>` (`lab/testTable.ts`, `scripts/simlab-tabelle.ts`, `scripts/xlsx.ts`)
 - 30.12.2026 **Aufräumen nach T-14 Schicht 6** (online seit 30.12.2026, Rücksprung `release/v1.62`; reiner Umbau, Fingerabdruck an allen sieben Stellen gleich):
