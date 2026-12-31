@@ -47,6 +47,15 @@ describe('Höchstgebot: Spielraum, dann Plan B (L85)', () => {
     expect(ask(rich(2)) - price).toBeGreaterThan(1.5 * (ask(rich(1)) - price));
     expect(ask(rich(1), { bidder: 2 })).toBeGreaterThan(ask(rich(1), { bidder: 0 }));
   });
+  it('wenig Finanzkraft kürzt das normale Mitbieten nicht, viel erweitert es; Plan B rechnet mit der echten (L87)', () => {
+    expect(financialPower(rich(0.5), club.id, s, overall(p) / 10)).toBeLessThan(0.6);
+    expect(ask(rich(0.5))).toBeCloseTo(ask(rich(1)), 5);
+    expect(ask(rich(2))).toBeGreaterThan(ask(rich(1)));
+    const planB = { others: [{ worth: 100, cost: 3 * price, wanted: false }] };
+    expect((ask(rich(0.5), planB) - 3 * price) / (ask(rich(1), planB) - 3 * price)).toBeCloseTo(financialPower(rich(0.5), club.id, s, overall(p) / 10), 5);
+    CONFIG.POWER_BONUS.ON = false;
+    try { expect(ask(rich(0.5))).toBeLessThan(ask(rich(1))); } finally { CONFIG.POWER_BONUS.ON = true; }
+  });
   it('den eigenen Spieler kennt der Verein genau: kleinerer Spielraum', () => {
     const own = { ...p, contract: { ...p.contract!, clubId: club.id } };
     expect(bidRoom(w, club.id, p, 1) / bidRoom(w, club.id, own, 1)).toBeCloseTo(Math.SQRT2, 5);

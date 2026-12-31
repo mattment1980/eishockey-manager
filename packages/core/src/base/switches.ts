@@ -1,5 +1,6 @@
 /** Schalter der Pakete B-66 und O-151 lesen (einziger Leser; Abbau nach dem Deploy) */
-import { BID_RULE, SEATS } from '../config/k22.ts';
+import { BID_RULE, POWER_BONUS, SEATS } from '../config/k22.ts';
 
 export const positionsOn = (): boolean => SEATS.ON;
 export const bidRuleOn = (): boolean => BID_RULE.ON;
+export const powerBonusOn = (): boolean => POWER_BONUS.ON;

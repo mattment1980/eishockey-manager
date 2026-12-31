@@ -6,7 +6,7 @@
 import type { Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, estimateRelSd, isImportDE, nextLeagueOf, overall, payFactorOf } from '../base/index.ts';
+import { clubOf, contractedTo, estimateRelSd, isImportDE, nextLeagueOf, overall, payFactorOf, powerBonusOn } from '../base/index.ts';
 import { abroadPrice, familyOf, marketPrice, priceAt, priceQ } from '../market/index.ts';
 
 /** Kandidat für den Plan B: sportlicher Wert für den Verein auf dem Platz (interne Punkte, ohne Preis), Kosten je Saison, liegt schon ein fremdes Gebot vor? */
@@ -54,7 +54,8 @@ export function surcharge(world: World, p: Player, points: number): number {
  */
 export function bidLimit(world: World, clubId: string, forSeason: number, p: Player, o: { fee: number; bidder: number; worth: number; room: number; others: PlanB[]; always: PlanB[] }): number {
   const price = marketPrice(world, p), power = financialPower(world, clubId, forSeason, overall(p) / 10);
-  const normal = price + surcharge(world, p, bidRoom(world, clubId, p, o.bidder)) * power;
+  // Normal bietet jeder bis zu seinem Spielraum mit; ein reicher Verein geht weiter, ein armer nicht weniger weit (L87)
+  const normal = price + surcharge(world, p, bidRoom(world, clubId, p, o.bidder)) * (powerBonusOn() ? Math.max(1, power) : power);
   const perPoint = AI_MONEY.VALUE_EURO * payFactorOf(world, clubId) * (1 + AI_MONEY.ROOM_VALUE * o.room) * power;
   const free = o.others.filter((x) => !x.wanted), others = [...(free.length ? free : o.others), ...o.always];
   // Gleich Gute und Bessere zählen mit ihrem Preis, Schwächere mit dem Vorsprung des Spielers dazu
