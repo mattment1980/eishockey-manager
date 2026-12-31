@@ -6,7 +6,7 @@ Stand 31.12.2026 · Prüf-Chat · Auftrag `docs/o151-pruefbriefing.md` · Code g
 
 - **Ursache:** Die Formel fragt nicht „Was kostet ein gleich guter Ersatz?“, sondern „Was kostet der **stärkste** Spieler, den ich bezahlen kann?“. Ein schwacher Spieler bekommt so die Grenze eines Stars. In der verdeckten letzten Runde wird diese Grenze oft wirklich gezahlt.
 - **Vorschlag A wirkt**, aber Teil 3 rechnet einen Wert aus, der nie entscheidet, und 53 von 1.895 Grenzen lägen unter dem Marktpreis, fast nur bei jungen Spielern.
-- **Empfehlung (Abschnitt 5), im Dialog mit Matthias am 31.12.2026 entwickelt:** Der Verein bietet normal mit, bis sein Spielraum erschöpft ist. Danach geht er nur weiter, solange sein Plan B das schlechtere Geschäft ist. Der Spielraum folgt aus Wissen, Bietertyp und Finanzkraft, ohne feste Punktzahl. Ergebnis an den Falldaten: 101 → 4 Verträge über 2×, 19 → 0 über 4×, reiche Vereine behalten einen Vorteil. **Vor dem Bau gibt Matthias die ganze Regel frei.**
+- **Empfehlung (Abschnitt 5), im Dialog mit Matthias am 31.12.2026 entwickelt:** Der Verein bietet normal mit, bis sein Spielraum erschöpft ist. Danach geht er nur weiter, solange sein Plan B das schlechtere Geschäft ist. Der Spielraum folgt aus Wissen, Bietertyp und Finanzkraft, ohne feste Punktzahl. Ergebnis an den Falldaten: 101 → 4 Verträge über 2×, 19 → 0 über 4×, reiche Vereine behalten einen Vorteil. **Von Matthias am 31.12.2026 zum Bauen freigegeben** (`docs/o151-b66-baubriefing.md`).
 
 ## 1. Datengrundlage und Grenzen
 
@@ -173,9 +173,7 @@ Wer vorne liegt, lässt sein Angebot stehen. Umgeschwenkt wird nur, wenn der Ver
 
 **Recommendation.** Die empfohlene Regel bauen. Sie ersetzt L47 und L63 und braucht keine neue Balancing-Zahl. Preis dafür: Die Gehälter umkämpfter Spieler sinken spürbar, etwa jeder dritte auffällige „normale“ Vertrag wird billiger.
 
-**Entscheidungen für Matthias**
-- Ganze Regel freigeben?
-- Nebenfund Ausbildungsentschädigung gleich mit beheben? Empfehlung: ja, dieselbe Funktion.
+**Entschieden (Matthias 31.12.2026):** Regel freigegeben, Ausbildungsentschädigung wird mit behoben. Bau mit B-66 auf eigenem Zweig, getrennt getestet, mit längerem Regressionslauf.
 
 ## 6. Vergleich mit dem Bau-Chat (erst danach gelesen)
 
