@@ -134,9 +134,11 @@ describe('Kauf nach Position (B-66)', () => {
 
   it('wer auf der gesuchten Position passt, hat Vorrang vor dem Stärkeren von einer anderen', () => {
     const t = stage(gap);
+    // genau 13,0 auf der gesuchten Position gegen 13,3 von der anderen (dort mit Abzug höchstens 12,9)
+    t.w.players = t.w.players.map((p) => { const i = t.free.findIndex((f) => f.id === p.id); if (i < 0) return p; const d = (i ? 133 : 130) - overall(p); return (t.free[i] = { ...p, skater: Object.fromEntries(Object.entries(p.skater).map(([k, v]) => [k, v + d])) as Player['skater'] }); });
     expect(open).toHaveLength(1);
     expect(t.free[0].position).toBe(open[0].pos);
-    expect(overall(t.free[1])).toBeGreaterThan(overall(t.free[0]) + 3);
+    expect(overall(t.free[1])).toBeCloseTo(overall(t.free[0]) + 3, 5);
     expect(got(t).ids).toEqual([t.free[0].id]);
   });
 
