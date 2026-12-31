@@ -10,8 +10,8 @@ import { leadPoints } from './leadPoints.ts';
 import { addDays, daysBetween, hash01, monthKey, formatDate } from '../base/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
 import { overall } from '../base/index.ts';
-import type { News, Offer, Player, World } from '@ehm/schema';
-import { PROMISE_LABEL, contractCost, group, isImportDE } from '../base/index.ts';
+import type { News, Offer, Player, Position, World } from '@ehm/schema';
+import { PROMISE_LABEL, contractCost, group, isImportDE, positionsOn, thinnest } from '../base/index.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, nextDecision, sign, submitOffer } from '../market/index.ts';
 import { closeFinal, firstJointRound, firstTalkUntil, openFinals, warnFinals } from '../market/index.ts';
 import { credibilityOf, marketSalary, offerUtility, reservation } from '../market/index.ts';
@@ -27,7 +27,7 @@ import { settleRequests } from './requests.ts';
 import { mondayOf } from '../base/index.ts';
 import { leadMonth } from './leadEscalation.ts';
 import { candidateValue } from './candidate.ts';
-import { groupRoom, inReach, longOut, prePlanning, requestRoom } from '../lead/index.ts';
+import { groupRoom, inReach, longOut, longOutStarters, seatStrength, prePlanning, requestRoom } from '../lead/index.ts';
 import { SQUAD } from '../config/lead.ts';
 import { loanSalaryShare } from '../base/index.ts';
 import { probe } from '../base/index.ts';
@@ -129,7 +129,7 @@ function aiRound(world: World): World {
     // P-09 E1/E29a: Antrag in der Saison – sportliche Chance oder Ersatz bei langem Ausfall; Spielraum bis zur Untergrenze, nur Verträge bis Saisonende
     // Ein Ersatz je Ausfall: nur solange der Gruppe Einsatzfähige zum Soll fehlen
     const fit = (g: 'F' | 'D' | 'G') => count(g) - roster.filter((p) => group(p.position) === g && p.injury && daysBetween(w.date, p.injury.out) >= SQUAD.REQUEST_OUT_DAYS).length;
-    const outGroups = !cautious ? longOut(w, roster, (p) => group(p.position)).filter((g) => fit(g) < TARGET[g]) : [];
+    const outGroups = !cautious ? longOut(w, roster).filter((g) => fit(g) < TARGET[g]) : [];
     const chance = !cautious && inReach(club, placeOf(w, club.id));
     let request = outGroups.length > 0 || chance ? requestRoom(club, outlook) : 0;
     // Sanierungsfall: für die neue Saison nur bis zum Sanierungsziel verpflichten
@@ -157,6 +157,11 @@ function aiRound(world: World): World {
       const repl = outGroups.includes(g) && request > 0;
       if (repl) missing = Math.max(missing, 1);
       const weakest = Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
+      // Gesuchte Positionen (B-66): die der lange Verletzten, sonst die am dünnsten besetzten; beim Aufrüsten zählt jeder auf seiner eigenen
+      const coming = myOpen.map((o) => byId.get(o.playerId)!), hurt = longOutStarters(w, roster).filter((p) => group(p.position) === g).map((p) => p.position);
+      const wants: Position[] | null = !positionsOn() || missing <= 0 ? null : repl && !belowMin && hurt.length ? hurt : thinnest(g, [...roster, ...coming]);
+      const fitOf = (p: Player) => (wants && !wants.includes(p.position) ? Math.max(...wants.map((pos) => seatStrength(p, pos))) / (overall(p) / 10) : 1);
+      const weakestAt = (p: Player) => (positionsOn() ? Math.min(...roster.filter((x) => x.position === p.position).map(overall), 999) : weakest);
       // P-09 E10: kein Tausch über den vollen Kader in der Saison (Routine-Auflösung entfällt)
       const space = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster) - roster.length - myOpen.length - added;
       // P-09 E1: aufrüsten nur über den Antrag „sportliche Chance“ (eine Verpflichtung)
@@ -175,11 +180,11 @@ function aiRound(world: World): World {
         .filter((p) => !isImportDE(p) || imports < rules.importSlotsRoster)
         // Z-4: fremde Spieler sieht die KI unscharf (Sportdirektor verkleinert den Fehler) – Fehlkäufe sind möglich
         .map((p) => ({ p, seen: aiPerceived(w, club.id, p) }))
-        .filter(({ p, seen }) => missing > 0 || seen >= weakest + SQUAD.REQUEST_MARGIN)
+        .filter(({ p, seen }) => missing > 0 || seen >= weakestAt(p) + SQUAD.REQUEST_MARGIN)
         // P-09 E13 Lieferung 2 (Baustein 5): sportlicher Wert über den Zeithorizont je Euro, ohne Pauschalbonus für eigene Spieler
         // (ihr Vorteil: exakte Kenntnis und Eigengewächs-Rabatt im Preis)
-        .map(({ p, seen }) => ({ p, own: contractedTo(p, club.id), value: yBonus(p) + candidateValue(w, club.id, p, seen, gd.horizon, marketSalary(w, p) + feeFor(w, p, club.id, season) / YOUNG.FEE_SPREAD_YEARS, room) }))
-        .sort((a, b) => b.value - a.value);
+        .map(({ p, seen }) => ({ p, own: contractedTo(p, club.id), home: !wants || wants.includes(p.position), value: yBonus(p) + candidateValue(w, club.id, p, seen, gd.horizon, marketSalary(w, p) + feeFor(w, p, club.id, season) / YOUNG.FEE_SPREAD_YEARS, room, fitOf(p)) }))
+        .sort((a, b) => Number(b.home) - Number(a.home) || b.value - a.value);
       // Begrenzte Zahl Versuche je Lücke (sonst prüft jeder Verein den ganzen Markt)
       let tries = Math.max(missing, upgrades) * 3 + 3;
       for (const { p } of candidates) {

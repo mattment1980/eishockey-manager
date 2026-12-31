@@ -1,7 +1,7 @@
 /** Datenmodell: Verein, Liga, Land, Manager */
 import { z } from 'zod';
 import { ClubAcademySchema } from './youth.ts';
-import { Percent } from './basics.ts';
+import { Percent, PositionSchema } from './basics.ts';
 import { ClubEventsSchema, ClubMoodSchema, ClubProfileSchema } from './events.ts';
 import { MatchplanSchema } from './matchplan.ts';
 import { ClubSponsorsSchema } from './sponsors.ts';
@@ -149,6 +149,8 @@ export const ClubPlanSchema = z.object({
   /** Gehaltsrahmen: Spielerbudget mit Nebenleistungen plus Personal */
   frame: z.number(),
   slots: z.array(PlanSlotSchema),
+  /** Gezielt für einen Platz fremder Position geholt (Platz → Spieler): Er behält ihn, bis die Saison des Plans vorbei ist (B-66) */
+  seats: z.record(z.string(), z.string()).optional(),
   /** Austausch zum Saisonende (K-22 L30): `out` geht gegen Abfindung, sobald `in` fest zugesagt hat; null = Ersatz wird noch gesucht */
   swaps: z.array(z.object({ out: z.string(), in: z.string().nullable() })).default([]),
   /** Freigabe der Vereinsführung für Abfindungen (K-22 L40): so viel darf die Kaderplanung für Austausche noch ausgeben */
@@ -219,8 +221,8 @@ export const ClubLeadSchema = z.object({
   askedPaid: z.number().optional(),
   /** neu gegründeter Verein: Startpolster in Höhe des eigenen Korridors bei der ersten Planung (E30) */
   newcomer: z.boolean().default(false),
-  /** Stammspieler, die in dieser Saison mitten in der Spielzeit gegangen sind (K-22 L57): Tag, Gruppe, Stärke, Jahreskosten; neu mit jeder Saison */
-  left: z.array(z.object({ date: z.string(), group: z.enum(['F', 'D', 'G']), q: z.number(), cost: z.number() })).optional(),
+  /** Stammspieler, die in dieser Saison mitten in der Spielzeit gegangen sind (K-22 L57): Tag, Gruppe, Stärke, Jahreskosten, Position; neu mit jeder Saison */
+  left: z.array(z.object({ date: z.string(), group: z.enum(['F', 'D', 'G']), q: z.number(), cost: z.number(), pos: PositionSchema.optional() })).optional(),
 });
 export type ClubLead = z.infer<typeof ClubLeadSchema>;
 

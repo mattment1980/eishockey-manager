@@ -12,14 +12,14 @@ import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
 import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
 const P09B3 = () => true;
-import { updateClub, addNews, probe, reviewStages } from '@ehm/core';
+import { updateClub, addNews, fillFromU20, positionsOn, probe, reviewStages, thinnest } from '@ehm/core';
 
 const group = posGroup;
 
 /** Jugendspieler der eigenen Akademie zum Fördervertrag, damit eine Aufstellung möglich bleibt (A-99, A-100) */
 function youthFiller(t: Transition, w: World, clubId: string, g: 'F' | 'D' | 'G'): Player {
   const { gen, rng, next, date } = t;
-  const position: Position = g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
+  const position: Position = positionsOn() ? rng.pick(thinnest(g, contractSquadOf(w, clubId))) : g === 'G' ? 'G' : g === 'D' ? (rng.chance(0.5) ? 'LD' : 'RD') : rng.pick(['C', 'LW', 'RW'] as Position[]);
   const quality = youthFillStrength(w, clubOf(w, clubId)!, g === 'G', contractSquadOf(w, clubId), date);
   const p = gen.generatePlayer({ position, quality, age: rng.int(18, 20), nationality: 'DE', clubId, role: 'prospect' });
   p.contract = makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: next + CONFIG.YOUTH_FILL.YEARS - 1, role: 'prospect', fromSeason: next, youth: next });
@@ -390,8 +390,9 @@ function fillRosters(t: Transition, w0: World): World {
     const isHuman = human.has(club.id), target = isHuman ? ROSTER_MIN : AI_MONEY.CUT_KEEP;
     for (const g of ['G', 'D', 'F'] as const) {
       for (let missing = target[g] - roster().filter((p) => group(p.position) === g).length; missing > 0; missing--) {
-        const p = youthFiller(t, w, club.id, g);
-        w = { ...w, players: [...w.players, p] };
+        // Beim Manager kommt ein echter Spieler seiner U20, erzeugt wird nur, wenn dort niemand ist
+        const own = isHuman && positionsOn() ? fillFromU20(w, club.id, g, t.next) : null, p = own?.p ?? youthFiller(t, w, club.id, g);
+        w = own?.world ?? { ...w, players: [...w.players, p] };
         if (isHuman) w.market.news.unshift({ date, text: `${p.firstName} ${p.lastName} (${p.position}) wird aus dem Nachwuchs hochgezogen, um den Kader aufzufüllen.`, kind: 'info', mine: true, topic: 'summer' });
       }
     }

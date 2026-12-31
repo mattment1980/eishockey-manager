@@ -10,14 +10,14 @@
 import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
 import { BACKER, COSTS } from '../config/economy.ts';
 import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
-import { clubOf, hasPatron, levelOfClub, nextLeagueOf, overall, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
+import { clubOf, hasPatron, levelOfClub, nextLeagueOf, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
 import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
 import { feesOf } from './endContract.ts';
 import { loanedPay, maxSquad, signedFor, squadPlanner } from './squadPlan.ts';
 import { newStadiumSeason } from './stadiumPricing.ts';
 import { coverGap, moneyPlan, seasonOutlook, type MoneyPlan } from '../finance/index.ts';
 import { FIT_ROLES, droppableStaff, wantedStaff } from '../people/index.ts';
-import { type Goal, bidderOf, boardGoal, goalRanks, leagueStrengths, patronRelief, patronRoom, planStrength, prePlanning, slotCost, strengthForGoal } from '../lead/index.ts';
+import { type Goal, bidderOf, boardGoal, goalRanks, leagueStrengths, patronRelief, patronRoom, planStrength, prePlanning, seatStrength, slotCost, strengthForGoal } from '../lead/index.ts';
 
 /** Welt mit den Ligen der kommenden Saison (nach Saisonende bekannt), samt Folgen für die Sponsorenverträge der Auf- und Absteiger; sonst unverändert */
 export function nextLeagueWorld(world: World): World {
@@ -186,7 +186,7 @@ export function planClub(world0: World, clubId: string, phase: 1 | 2 | 3, season
   }
   // Trägt das laufende Geld kein Ziel, gilt das höchste bis zum Wunschziel, das zur wirklichen Stärke passt, mindestens Klassenerhalt (L55, L59); die Geldrechnung bleibt.
   // Deckt das Konto die Lücke, gilt mindestens das so bezahlte Ziel: Fehlt dann ein Spieler am Markt, bleibt es (L52)
-  const byId = playerIndex(world0), real = tight ? planStrength(d.slots, (id) => overall(byId.get(id)!) / 10) + SP.REACH_TOLERANCE : 0;
+  const byId = playerIndex(world0), real = tight ? planStrength(d.slots, (id, pos) => seatStrength(byId.get(id)!, pos)) + SP.REACH_TOLERANCE : 0;
   const goal = tight ? ORDER.slice(0, ORDER.indexOf(wish) + 1).reverse().find((g) => g === covered || strengthForGoal(S, g) <= real) ?? 'survival' : d.goal;
   return {
     season, phase, date: world.date, wish, goal, strength: Math.round(d.strength * 10) / 10, money: d.m.money, players: d.m.players, oneYear: d.m.oneYear,
@@ -214,7 +214,7 @@ export function planClubs(world: World, phase: 1 | 2 | 3, season: number, ids?: 
     const announced = old?.announced ?? (announce ? plan.goal : undefined);
     const swaps = [...running, ...plan.swaps.filter((s) => !running.some((r) => r.out === s.out))];
     const invest = old?.invest;
-    let full: ClubPlan = { ...plan, swaps, severance: feesOf(world, swaps), ...(invest ? { invest } : {}), ...(old?.youthCut ? { youthCut: old.youthCut } : {}),
+    let full: ClubPlan = { ...plan, swaps, severance: feesOf(world, swaps), ...(invest ? { invest } : {}), ...(old?.youthCut ? { youthCut: old.youthCut } : {}), ...(old?.seats ? { seats: old.seats } : {}),
       // Beim Saisonwechsel gestrichene Stellen bleiben die ganze Saison unbesetzt
       ...(old?.staffCut && season === world.season ? { staffCut: old.staffCut } : {}), ...(announced ? { announced } : {}) };
     // Maximum aus dem Geld (L45): im Oktober mit dem Kaderanteil, ab August mit allem, was da ist; nach der Saison teilt erst `spendSurplus` auf

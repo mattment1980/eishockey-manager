@@ -2,9 +2,12 @@
  * Nachwuchspläne: Empfehlung des Nachwuchsleiters (`recommend`), Umsetzen der Pläne zum Saisonwechsel (`applyYouthPlans`),
  * Eigenschaft beim Hochziehen (`youthTrait`), Altern der KI-Spitzentalente (`ageTopTalents`) und die Jahrgangsschwelle (`minusGate`).
  */
+import { YOUTH } from '../config/development.ts';
+import { YOUTH_FILL } from '../config/k22.ts';
 import { ACADEMY as A, YOUTH_TRAITS } from '../config/youth.ts';
+import { makeContract } from '@ehm/schema';
 import type { Club, News, Player, TraitId, World, YouthTeam } from '@ehm/schema';
-import { Rng, addNews, ageOn, clamp, clubOf, isHuman, overall, p12On, rosterCount, rulesOf, talentStars } from '../base/index.ts';
+import { type PosGroup, Rng, addNews, ageOn, clamp, clubOf, contractSquadOf, isHuman, overall, p12On, posGroup, rosterCount, rulesOf, talentStars, thinnest, updatePlayer } from '../base/index.ts';
 import { deriveTraits } from '../people/index.ts';
 import { coachOf, expireTempUps, youthAge, youthPlayers } from '../academy/index.ts';
 import { signYouth } from './youth.ts';
@@ -123,6 +126,20 @@ export function youthTrait(world: World, club: Club, p: Player, team: YouthTeam,
   const id = rng.weighted(free.map(([x]) => x), free.map(([, w]) => w));
   out = { ...out, traits: [...out.traits, { id, strength: Math.round(rng.float(50, 85)) }] };
   return out;
+}
+
+/**
+ * Lücke im Kader am 1. August (B-66): der beste U20-Spieler des Vereins auf der am dünnsten besetzten Position, sonst der beste seiner Gruppe. Er bekommt den
+ * Fördervertrag eines Lückenfüllers und verlässt die U20; null = dort ist niemand.
+ */
+export function fillFromU20(world: World, clubId: string, g: PosGroup, season: number): { world: World; p: Player } | null {
+  const club = clubOf(world, clubId)!, wants = thinnest(g, contractSquadOf(world, clubId));
+  const pool = youthPlayers(world, clubId, 'u20').filter((p) => posGroup(p.position) === g && !p.contract && !p.youth!.upUntil).sort((a, b) => overall(b) - overall(a) || (a.id < b.id ? -1 : 1));
+  const pick = pool.find((p) => wants.includes(p.position)) ?? pool[0];
+  if (!pick) return null;
+  const grown = youthTrait(world, club, { ...pick, youth: null }, 'u20', new Rng(`${world.seed}:luecke:${season}:${pick.id}`));
+  const p: Player = { ...grown, contract: makeContract({ clubId, salary: YOUTH.SALARY, untilSeason: season + YOUTH_FILL.YEARS - 1, role: 'prospect', fromSeason: season, youth: season }) };
+  return { world: updatePlayer(world, p.id, () => p), p };
 }
 
 /** P-09 E41: Jahrgang fällt erst ab Eskalationsstufe 3 aus (alt: bei Konto im Minus) */

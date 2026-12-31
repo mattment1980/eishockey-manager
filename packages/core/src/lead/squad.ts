@@ -17,7 +17,7 @@ import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, playerIndex, updateClub } from '../base/index.ts';
 import { LOYAL } from '../config/k22.ts';
 import { stance } from '../base/index.ts';
-import { overall } from '../base/index.ts';
+import { overall, positionsOn } from '../base/index.ts';
 import { DYNASTY } from '../config/k22.ts';
 import { LEAD, LEAD_DATES, SQUAD } from '../config/lead.ts';
 import { planFloor } from './stress.ts';
@@ -119,15 +119,13 @@ export function inReach(club: Club, place: number | null): boolean {
   return place <= PLAN.GOAL_PLACE[next] + SQUAD.REQUEST_REACH;
 }
 
-/** Lange ausfallende Stammspieler je Gruppe (Antrag „Ersatz“) */
-export function longOut(world: World, roster: Player[], group: (p: Player) => 'F' | 'D' | 'G'): ('F' | 'D' | 'G')[] {
-  const out: ('F' | 'D' | 'G')[] = [];
-  for (const g of ['F', 'D', 'G'] as const) {
-    const starters = roster.filter((p) => group(p) === g).sort((a, b) => overall(b) - overall(a)).slice(0, SQUAD.REQUEST_STARTERS[g]);
-    if (starters.some((p) => p.injury && daysBetween(world.date, p.injury.out) >= SQUAD.REQUEST_OUT_DAYS)) out.push(g);
-  }
-  return out;
+/** Lange ausfallende Stammspieler (Antrag „Ersatz“) */
+export function longOutStarters(world: World, roster: Player[]): Player[] {
+  return (['F', 'D', 'G'] as const).flatMap((g) => roster.filter((p) => group(p.position) === g).sort((a, b) => overall(b) - overall(a)).slice(0, SQUAD.REQUEST_STARTERS[g]))
+    .filter((p) => p.injury && daysBetween(world.date, p.injury.out) >= SQUAD.REQUEST_OUT_DAYS);
 }
+/** Gruppen, in denen ein Stammspieler lange ausfällt */
+export const longOut = (world: World, roster: Player[]): ('F' | 'D' | 'G')[] => { const out = new Set(longOutStarters(world, roster).map((p) => group(p.position))); return (['F', 'D', 'G'] as const).filter((g) => out.has(g)); };
 
 /** Spielraum für einen Antrag: erwarteter Fall darf in den Korridor greifen, nie unter die Untergrenze (E29a) oder den Tilgungspfad */
 export const requestRoom = (club: Club, outlook: number) => (club.lead && club.lead.stage === 0 ? Math.max(0, outlook - planFloor(club.lead)) : 0);
@@ -142,7 +140,7 @@ export const starters = (world: World, clubId: string, g: 'F' | 'D' | 'G'): Play
 export function noteLeaver(world: World, clubId: string, p: Player): World {
   const g = group(p.position), comp = compOf(world, clubId);
   if (!comp || comp.finished || !p.contract || !starters(world, clubId, g).some((x) => x.id === p.id)) return world;
-  const x = { date: world.date, group: g, q: overall(p), cost: contractCost(p.contract) };
+  const x = { date: world.date, group: g, q: overall(p), cost: contractCost(p.contract), ...(positionsOn() ? { pos: p.position } : {}) };
   return updateClub(world, clubId, (c) => (c.lead ? { ...c, lead: { ...c.lead, left: [...(c.lead.left ?? []), x] } } : c));
 }
 

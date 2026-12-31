@@ -2,13 +2,13 @@
  * Platzplan (K-22 L8, L10 bis L12): vom Ziel über die nötige Stärke zu Stärke und Budget je Platz. Reine Rechnung ohne Geldquellen –
  * was der Verein ausgeben darf, bestimmt `finance/moneyPlan.ts`, die Abstimmung beider `club/clubPlan.ts`.
  */
-import type { Club, PlanSlot, Player, World } from '@ehm/schema';
+import type { Club, PlanSlot, Player, Position, World } from '@ehm/schema';
 import { LINEUP, TEAM_DEF_SHARE, TEAM_GOALIE_SHARE } from '../config/engine.ts';
 import { PLAN } from '../config/economy.ts';
 import { SALARY } from '../config/market.ts';
 import { YOUTH } from '../config/development.ts';
 import { DYNASTY, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
-import { endsWithSeason, group, movesKey, overall, seasonClosed } from '../base/index.ts';
+import { endsWithSeason, group, movesKey, overall, positionsOn, seasonClosed, slotRating } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { abroadPrice, familyKey, minBasePrice, priceAt } from '../market/index.ts';
 import { type Goal } from './goal.ts';
@@ -22,6 +22,19 @@ export const PLAN_SLOTS: { id: string; line: PlanLine; pos: string }[] = [
   { id: 'G1', line: 'G1', pos: 'G' }, { id: 'G2', line: 'G2', pos: 'G' },
 ];
 export const slotGroup = (line: string): 'F' | 'D' | 'G' => line[0] as 'F' | 'D' | 'G';
+
+/** Hat der Platz eine feste Position? Ergänzungsplätze stehen jedem der Gruppe offen */
+export const fixedPos = (pos: string): boolean => pos !== 'F' && pos !== 'D';
+const seatCache = new WeakMap<Player, Map<string, number>>();
+/** Stärke (Anzeige) eines Spielers auf einem Platz des Plans, mit Positionsabzug; auf Ergänzungsplätzen seine Gesamtstärke (B-66) */
+export function seatStrength(p: Player, pos: string): number {
+  if (!positionsOn() || !fixedPos(pos) || p.position === pos) return overall(p) / 10;
+  let m = seatCache.get(p);
+  if (!m) seatCache.set(p, (m = new Map()));
+  let v = m.get(pos);
+  if (v === undefined) m.set(pos, (v = slotRating(p, pos as Position) / 10));
+  return v;
+}
 
 /** Anteil jeder Reihe an der Mannschaftsstärke (gleiche Gewichte wie `teamStrength`) */
 function lineWeights(): Partial<Record<PlanLine, number>> {
@@ -81,8 +94,8 @@ export function groupWeights(g: 'F' | 'D' | 'G'): number[] {
   return own.map((x) => (w[x.line] ?? 0) / own.filter((y) => y.line === x.line).length).sort((a, b) => b - a);
 }
 
-/** Wirkliche Stärke eines Platzplans: Spieler unter Vertrag mit ihrer Stärke `rating`, offene Plätze wie geplant (L59) */
-export const planStrength = (slots: PlanSlot[], rating: (id: string) => number): number => slots.reduce((t, s) => t + slotShare(s.line) * (s.playerId ? rating(s.playerId) : s.q), 0);
+/** Wirkliche Stärke eines Platzplans: Spieler unter Vertrag mit ihrer Stärke `rating` auf dem Platz, offene Plätze wie geplant (L59) */
+export const planStrength = (slots: PlanSlot[], rating: (id: string, pos: string) => number): number => slots.reduce((t, s) => t + slotShare(s.line) * (s.playerId ? rating(s.playerId, s.pos) : s.q), 0);
 
 /** Leere Plätze zur Mannschaftsstärke `strength` */
 export function emptySlots(world: World, club: Club, strength: number): PlanSlot[] {
@@ -103,41 +116,78 @@ export function leagueBest(world: World, clubIds: string[]): Record<'F' | 'D' | 
 
 /** Grenze für offene Plätze je Gruppe: eine feste Stärke (Phase I, `leagueBest`) oder die verfügbaren Spieler, stärkster zuerst (`marketSupply`) */
 export type SlotCeiling = Record<'F' | 'D' | 'G', number | number[]>;
+/** Verfügbare Spieler je Platzposition, stärkster auf diesem Platz zuerst (B-66); `except` zählt nicht */
+export interface SeatSupply { lists: Record<string, { id: string; q: number }[]>; except: ReadonlySet<string> }
 
-/**
- * Wer für die Saison wirklich zu haben ist (K-22 L52): Stärken (Anzeige) je Gruppe, stärkster zuerst, ohne die Spieler in `except`. Jeder zählt in
- * `balanceSlots` nur für einen Platz.
- */
-const supplyCache = new WeakMap<Player[], Map<string, { id: string; g: 'F' | 'D' | 'G'; q: number }[]>>();
-export function marketSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set()): SlotCeiling {
-  let bySeason = supplyCache.get(world.players);
-  if (!bySeason) { bySeason = new Map(); supplyCache.set(world.players, bySeason); }
+const freeCache = new WeakMap<Player[], Map<string, Player[]>>();
+/** Wer für die Saison wirklich zu haben ist (K-22 L52) */
+function freeFor(world: World, forSeason: number): Player[] {
+  let bySeason = freeCache.get(world.players);
+  if (!bySeason) { bySeason = new Map(); freeCache.set(world.players, bySeason); }
   const key = `${world.season}:${forSeason}:${seasonClosed(world)}:${world.offseason?.phase ?? ''}:${movesKey(world)}`;
   let all = bySeason.get(key);
   if (!all) {
-    all = world.players.filter((p) => !p.youth && !p.nextContract && (!p.contract || (forSeason > world.season && endsWithSeason(world, p))))
-      .map((p) => ({ id: p.id, g: group(p.position), q: overall(p) / 10 })).sort((a, b) => b.q - a.q);
+    all = world.players.filter((p) => !p.youth && !p.nextContract && (!p.contract || (forSeason > world.season && endsWithSeason(world, p))));
     bySeason.set(key, all);
   }
+  return all;
+}
+
+/**
+ * Stärken (Anzeige) der Verfügbaren je Gruppe, stärkster zuerst, ohne die Spieler in `except`. Jeder zählt in `balanceSlots` nur für einen Platz.
+ */
+const supplyCache = new WeakMap<Player[], { id: string; g: 'F' | 'D' | 'G'; q: number }[]>();
+export function marketSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set()): SlotCeiling {
+  const free = freeFor(world, forSeason);
+  let all = supplyCache.get(free);
+  if (!all) supplyCache.set(free, (all = free.map((p) => ({ id: p.id, g: group(p.position), q: overall(p) / 10 })).sort((a, b) => b.q - a.q)));
   const out = { F: [] as number[], D: [] as number[], G: [] as number[] };
   for (const x of all) if (!except.has(x.id)) out[x.g].push(x.q);
   return out;
 }
 
+const seatSupplyCache = new WeakMap<Player[], SeatSupply['lists']>();
+/** Wie `marketSupply`, aber je Platzposition mit der Stärke dort: Ein Außenstürmer zählt auf dem Center-Platz mit Abzug (B-66) */
+export function seatSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set()): SeatSupply {
+  const free = freeFor(world, forSeason);
+  let lists = seatSupplyCache.get(free);
+  if (!lists) {
+    lists = {};
+    for (const pos of new Set(PLAN_SLOTS.map((s) => s.pos))) lists[pos] = free.filter((p) => group(p.position) === slotGroupOfPos(pos)).map((p) => ({ id: p.id, q: seatStrength(p, pos) })).sort((a, b) => b.q - a.q || (a.id < b.id ? -1 : 1));
+    seatSupplyCache.set(free, lists);
+  }
+  return { lists, except };
+}
+const slotGroupOfPos = (pos: string): 'F' | 'D' | 'G' => (fixedPos(pos) ? group(pos as Position) : (pos as 'F' | 'D'));
+
+/** Grenze je offenem Platz: der stärkste Platz bekommt den Besten, der dort zu haben ist; jeder Spieler zählt nur einmal */
+function seatCaps(slots: PlanSlot[], supply: SeatSupply): Map<string, number> {
+  const caps = new Map<string, number>(), used = new Set<string>(), at: Record<string, number> = {};
+  for (const s of slots.filter((x) => !x.playerId).sort((a, b) => b.q - a.q)) {
+    const list = supply.lists[s.pos];
+    let i = at[s.pos] ?? 0;
+    while (i < list.length && (used.has(list[i].id) || supply.except.has(list[i].id))) i++;
+    at[s.pos] = i;
+    if (i < list.length) used.add(list[i].id);
+    caps.set(s.id, list[i]?.q ?? 1);
+  }
+  return caps;
+}
+
 /**
- * Offene Plätze gemeinsam so anheben (mit `save` auch senken, wenn der Bestand stärker ist als nötig), dass die Aufstellung mit den Spielern unter Vertrag (ihre echte Stärke `rating`) die nötige
+ * Offene Plätze gemeinsam so anheben (mit `save` auch senken, wenn der Bestand stärker ist als nötig), dass die Aufstellung mit den Spielern unter Vertrag (ihre echte Stärke `rating` auf dem Platz) die nötige
  * Stärke erreicht. Grenze nach oben ist `best`: der stärkste Spieler der Liga oder je Platz der nächste verfügbare Spieler, der stärkste offene Platz zuerst. `reach` = false: Auch damit reicht es nicht.
  */
-export function balanceSlots(world: World, slots: PlanSlot[], strength: number, rating: (id: string) => number, best: SlotCeiling, save: boolean): { slots: PlanSlot[]; reach: boolean } {
+export function balanceSlots(world: World, slots: PlanSlot[], strength: number, rating: (id: string, pos: string) => number, best: SlotCeiling | SeatSupply, save: boolean): { slots: PlanSlot[]; reach: boolean } {
   const w = lineWeights();
   const share = (s: PlanSlot) => (w[s.line as PlanLine] ?? 0) / slots.filter((x) => x.line === s.line).length;
-  const cap = new Map<string, number>();
-  for (const g of ['F', 'D', 'G'] as const) {
+  const cap = 'lists' in best ? seatCaps(slots, best) : new Map<string, number>();
+  if (!('lists' in best)) for (const g of ['F', 'D', 'G'] as const) {
     const top = best[g];
     slots.filter((s) => !s.playerId && slotGroup(s.line) === g).sort((a, b) => b.q - a.q).forEach((s, i) => cap.set(s.id, typeof top === 'number' ? top : top[i] ?? 1));
   }
   const at = (s: PlanSlot, lift: number) => Math.min(cap.get(s.id)!, s.q + lift);
-  const total = (lift: number) => slots.reduce((t, s) => t + share(s) * (s.playerId ? rating(s.playerId) : at(s, lift)), 0);
+  const total = (lift: number) => slots.reduce((t, s) => t + share(s) * (s.playerId ? rating(s.playerId, s.pos) : at(s, lift)), 0);
   // 1–20 deckt jeden möglichen Abstand ab
   let lo = save ? -20 : 0, hi = 20;
   const reach = total(hi) >= strength - SP.REACH_TOLERANCE;
@@ -151,7 +201,8 @@ export function balanceSlots(world: World, slots: PlanSlot[], strength: number, 
  * sonst der Gruppe. Ein Platz, für den der Stärkste der Übrigen mehr als RANGE zu schwach ist, bleibt frei, solange die Gruppe genug Lücken hat:
  * Dort fehlt die Stärke, nicht in der vierten Reihe. Wer keinen Platz findet (Kader größer als der Plan), steht in `extra` und kostet trotzdem.
  */
-export function assignSlots(slots: PlanSlot[], signed: { p: Player; salary: number }[]): { slots: PlanSlot[]; extra: number } {
+export function assignSlots(slots: PlanSlot[], signed: { p: Player; salary: number }[], seats: Record<string, string> = {}): { slots: PlanSlot[]; extra: number } {
+  if (positionsOn()) return assignByPosition(slots, signed, seats);
   const out = slots.map((s) => ({ ...s }));
   let extra = 0;
   for (const g of ['F', 'D', 'G'] as const) {
@@ -170,16 +221,63 @@ export function assignSlots(slots: PlanSlot[], signed: { p: Player; salary: numb
 }
 
 /**
+ * Platzplan nach Positionen (B-66), je Gruppe, Stärkste zuerst:
+ *  1. Wer gezielt für einen fremden Platz geholt wurde (`seats`: Platz → Spieler), behält ihn
+ *  2. höchster freier Platz der eigenen Position, 3. Ergänzungsplätze, 4. fremde Position, wo er am stärksten ist – nur als letzter Ausweg
+ * Ein Platz, für den ein Spieler mehr als RANGE zu schwach ist, bleibt frei, solange Lücken übrig sind. Lücken gehören zuerst den Positionen, denen
+ * Spieler fehlen; nur was darüber hinaus fehlt, steht allen offen.
+ */
+function assignByPosition(slots: PlanSlot[], signed: { p: Player; salary: number }[], seats: Record<string, string>): { slots: PlanSlot[]; extra: number } {
+  const out = slots.map((s) => ({ ...s }));
+  let extra = 0;
+  for (const g of ['F', 'D', 'G'] as const) {
+    let mates = signed.filter((x) => group(x.p.position) === g).sort((a, b) => overall(b.p) - overall(a.p) || (a.p.id < b.p.id ? -1 : 1));
+    let open = out.filter((s) => slotGroup(s.line) === g).sort((a, b) => b.q - a.q);
+    const seat = (s: PlanSlot, x: { p: Player; salary: number }) => { s.playerId = x.p.id; s.salary = x.salary; open = open.filter((o) => o !== s); mates = mates.filter((m) => m !== x); };
+    for (const s of [...open]) { const x = seats[s.id] ? mates.find((m) => m.p.id === seats[s.id]) : undefined; if (x) seat(s, x); }
+    // Lücken: je Position, was ihr an Spielern fehlt; der Rest für alle
+    const short = new Map<string, number>();
+    for (const pos of new Set(open.filter((s) => fixedPos(s.pos)).map((s) => s.pos))) short.set(pos, Math.max(0, open.filter((s) => s.pos === pos).length - mates.filter((m) => m.p.position === pos).length));
+    let spare = Math.max(0, open.length - mates.length - [...short.values()].reduce((t, n) => t + n, 0));
+    const left = new Set<PlanSlot>();
+    for (const x of [...mates]) {
+      const pos = x.p.position;
+      let own = open.filter((s) => s.pos === pos && !left.has(s));
+      while (own.length && overall(x.p) / 10 < own[0].q - SP.RANGE && ((short.get(pos) ?? 0) > 0 || spare > 0)) {
+        if ((short.get(pos) ?? 0) > 0) short.set(pos, short.get(pos)! - 1); else spare--;
+        left.add(own[0]); own = own.slice(1);
+      }
+      if (own.length) seat(own[0], x);
+    }
+    for (const x of [...mates]) { const s = open.find((o) => !fixedPos(o.pos)); if (s) seat(s, x); }
+    let gaps = open.length - mates.length;
+    for (const x of [...mates]) {
+      if (!open.length) { extra += x.salary; continue; }
+      const at = [...new Set(open.map((s) => s.pos))].sort((a, b) => seatStrength(x.p, b) - seatStrength(x.p, a) || (a < b ? -1 : 1))[0];
+      let own = open.filter((s) => s.pos === at);
+      while (gaps > 0 && own.length > 1 && seatStrength(x.p, at) < own[0].q - SP.RANGE) { own = own.slice(1); gaps--; }
+      seat(own[0], x);
+    }
+  }
+  return { slots: out, extra };
+}
+
+/**
  * Geplante Austausche (K-22 L30) den höchsten offenen Plätzen ihrer Gruppe zuordnen. Findet sich kein Ersatz, bleibt der alte Spieler:
  * Sein Gehalt ist das Mindeste, was der Platz kostet.
  */
 export function markSwaps(slots: PlanSlot[], leaving: Player[]): PlanSlot[] {
   const out = slots.map((s) => ({ ...s })), rest = [...leaving];
-  for (const s of out.filter((x) => !x.playerId).sort((a, b) => b.q - a.q)) {
+  const mark = (s: PlanSlot, p: Player) => { s.out = p.id; s.from = Math.max(s.from, p.contract!.salary); s.to = Math.max(s.to, s.from); };
+  // Der Ersatz kommt zuerst auf einen offenen Platz der eigenen Position (B-66)
+  if (positionsOn()) for (const p of leaving) {
+    const s = out.filter((x) => !x.playerId && !x.out && x.pos === p.position).sort((a, b) => b.q - a.q)[0];
+    if (s) { mark(s, p); rest.splice(rest.indexOf(p), 1); }
+  }
+  for (const s of out.filter((x) => !x.playerId && !x.out).sort((a, b) => b.q - a.q)) {
     const i = rest.findIndex((p) => group(p.position) === slotGroup(s.line));
     if (i < 0) continue;
-    const p = rest.splice(i, 1)[0];
-    s.out = p.id; s.from = Math.max(s.from, p.contract!.salary); s.to = Math.max(s.to, s.from);
+    mark(s, rest.splice(i, 1)[0]);
   }
   return out;
 }

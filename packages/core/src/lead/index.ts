@@ -7,12 +7,12 @@ export { type Goal, bestRanks, boardGoal, goalOfRank, shiftGoal } from './goal.t
 export { finalGoals, goalRanks } from './goalRank.ts';
 export { LEAD_FEED_EVENTS, leadLog } from './log.ts';
 export {
-  GUIDE_LABEL, type Guide, bidderOf, contractYears, deriveGuide, groupRoom, inReach, longOut, planDates, prePlanning,
+  GUIDE_LABEL, type Guide, bidderOf, contractYears, deriveGuide, groupRoom, inReach, longOut, longOutStarters, planDates, prePlanning,
   noteLeaver, openLeavers, requestRoom, starters, wantsRelegationClause,
 } from './squad.ts';
 export { creditLineOf, holderShare, newcomerLead, planFloor, stressTest, structuralRisk } from './stress.ts';
 export { TASK_LABEL, initialClaims, leadReview, taskMet, trustResetMonth } from './trust.ts';
 export { horizonValue } from './value.ts';
-export { PLAN_SLOTS, assignSlots, balanceSlots, cheapStrength, emptySlots, groupWeights, leagueBest, leagueStrengths, localPrice, markSwaps, marketSupply, type SlotCeiling, lineTargets, planStrength, slotCost, slotGroup, slotShare, strengthForGoal, topPrice } from './slotPlan.ts';
+export { PLAN_SLOTS, type SeatSupply, assignSlots, fixedPos, seatStrength, seatSupply, balanceSlots, cheapStrength, emptySlots, groupWeights, leagueBest, leagueStrengths, localPrice, markSwaps, marketSupply, type SlotCeiling, lineTargets, planStrength, slotCost, slotGroup, slotShare, strengthForGoal, topPrice } from './slotPlan.ts';
 export { basePrestige, clubPrestige, prestigeClaimOf, prestigeQuote, prestigeReview, prestigeStand, seasonValue } from './prestige.ts';
 export { fundCost, teamFundLeft } from './teamFund.ts';

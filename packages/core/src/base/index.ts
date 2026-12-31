@@ -34,7 +34,7 @@ export { chancePositive, expectedPositive } from './normal.ts';
 export { type Flag, type StateInput, blankState, coachGrid, coarsestGrid, conditionFlags, conditioningBase, fitnessOf, freshOf, goalieShift, leagueDemand, fitnessDemand, readiness, refFitness, startCondition, stateFactor, stateOf, tempoOf, withFitness, withFresh } from './playerState.ts';
 export { profileGoalie, profileSkater } from './playerTypes.ts';
 export { MIN_STAFF_ROLES, policyOf } from './policy.ts';
-export { type PosGroup, groupOf, isDefensePos, isDefenseman, isForwardPos, posGroup, rolePromiseFor } from './positions.ts';
+export { GROUP_POSITIONS, type PosGroup, groupOf, thinnest, isDefensePos, isDefenseman, isForwardPos, posGroup, rolePromiseFor } from './positions.ts';
 export {
   W, ageOn, defenseRating, effectiveRating, estimatedRating, offenseRating, overall, positionFit, slotFit, slotRating,
   talentStars, toDisplay, toDisplay1, weightedSkater,
@@ -56,4 +56,5 @@ export {
 } from './venueEffects.ts';
 export { gameDatesInWeek, gamesInWeek, mondayOf, terminCostsUnit, trainingDays, unitsDropped, weekDays } from './week.ts';
 export { p12On } from './p12.ts';
+export { bidRuleOn, positionsOn } from './switches.ts';
 export { fillVars } from './fillVars.ts';

@@ -5,7 +5,7 @@ export {
 } from './offers.ts';
 export { closeFinal, finalOffer, finalWarnings, firstJointRound, openFinals, ownFinals, warnFinals } from './finalRound.ts';
 export { initSalaryPrices, nextPrices, salaryMarketMonth } from './pricing.ts';
-export { BANDS, FAMILIES, abroadPrice, familyKey, familyOf, priceAt, segKey, segmentOf } from './segments.ts';
+export { BANDS, FAMILIES, abroadPrice, familyKey, familyOf, priceAt, priceQ, segKey, segmentOf } from './segments.ts';
 export { dealValue, recordDeal, recordOffer } from './stats.ts';
 export { abroadYear, dealSignal, leaveMarket, minBasePrice } from './basePrice.ts';
 export { feeAmount, feeDue, feeFor } from './trainingFee.ts';

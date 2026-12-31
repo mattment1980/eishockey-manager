@@ -6,7 +6,7 @@
 import type { Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { ROSTER_MIN } from '../config/market.ts';
-import { compOf, contractSquadOf, group, isHuman, overall } from '../base/index.ts';
+import { compOf, contractSquadOf, group, isHuman, overall, positionsOn, thinnest } from '../base/index.ts';
 import { tempUp } from '../academy/index.ts';
 import { refreshLineup } from '../market/index.ts';
 
@@ -43,8 +43,11 @@ export function aiCoverMinimum(world: World): World {
     for (const g of ['G', 'D', 'F'] as const) {
       const youth = w.players.filter((p) => p.youthClub === club.id && p.youth && !p.youth.upUntil && !p.contract && group(p.position) === g)
         .sort((a, b) => overall(b) - overall(a));
-      for (const p of youth) {
+      while (youth.length) {
         if (available(w, club.id, g) >= AI_MONEY.CUT_KEEP[g]) break;
+        // zuerst für die am dünnsten besetzte Position (B-66)
+        const wants = positionsOn() ? thinnest(g, contractSquadOf(w, club.id).filter((x) => !x.loan)) : null;
+        const p = youth.splice(Math.max(0, wants ? youth.findIndex((x) => wants.includes(x.position)) : 0), 1)[0];
         const r = tempUp(w, p.id);
         if (!r.error) { w = r.world; changed = true; }
       }

@@ -6,8 +6,8 @@
 import type { Club, PlanSlot, Player, Terms, World } from '@ehm/schema';
 import { AI_MONEY, COSTS } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, homeNation, loanSalaryShare, nextSeasonContract, overall, playerIndex, rulesOfFor } from '../base/index.ts';
-import { assignSlots, balanceSlots, emptySlots, leagueBest, marketSupply, markSwaps, slotCost } from '../lead/index.ts';
+import { clubOf, contractedTo, homeNation, loanSalaryShare, nextSeasonContract, playerIndex, positionsOn, rulesOfFor } from '../base/index.ts';
+import { assignSlots, balanceSlots, emptySlots, leagueBest, marketSupply, markSwaps, seatStrength, seatSupply, slotCost } from '../lead/index.ts';
 import { successBonusValue, youngNeed } from '../market/index.ts';
 import { endContractFee } from './endContract.ts';
 import { fillers } from './replaceYouth.ts';
@@ -47,10 +47,11 @@ export interface SquadReport { slots: PlanSlot[]; extra: number; reach: boolean;
  * nur mit Spielern, die wirklich zu haben sind (ab der Saisonbilanz, L52); sonst begrenzt sie der stärkste Spieler der Liga
  */
 export function squadPlanner(world0: World, world: World, club: Club, season: number, leagueIds: string[], real: boolean): (o: SquadOrder) => SquadReport {
-  const best = real ? marketSupply(world0, season) : leagueBest(world, leagueIds);
+  const best = real ? (positionsOn() ? seatSupply : marketSupply)(world0, season) : leagueBest(world, leagueIds);
   // mit `world0`: Dort steht noch die alte Liga, sonst griffe keine Klausel
   const signed = signedFor(world0, club.id, season), away = loanedPay(world0, club.id, season);
-  const rating = new Map(signed.map((x) => [x.p.id, overall(x.p) / 10]));
+  const mine = new Map(signed.map((x) => [x.p.id, x.p])), rating = (id: string, pos: string) => { const p = mine.get(id); return p ? seatStrength(p, pos) : 0; };
+  const seats = club.plan?.season === season ? club.plan.seats : undefined;
   // Austausch (L30, L36): nur zum Saisonende; ein Tausch lohnt sich, wenn der stärkste Spieler, der noch zum Platz passt (Soll + RANGE), klar besser ist
   const maySwap = season > world0.season, byId = playerIndex(world0), rules = rulesOfFor(world0, club.id, season), gain = AI_MONEY.UPGRADE_MARGIN / 10 - SP.RANGE;
   const level = world.leagues.find((l) => l.id === club.leagueId)?.level ?? 9, nation = homeNation(world0, club.id);
@@ -59,8 +60,8 @@ export function squadPlanner(world0: World, world: World, club: Club, season: nu
     const empty = emptySlots(world, club, strength), out: Player[] = [];
     let squad = signed, left = severance;
     const run = () => {
-      const a = assignSlots(empty, squad);
-      return { extra: a.extra + away, base: a.slots, ...balanceSlots(world, a.slots, strength, (id) => rating.get(id) ?? 0, best, save) };
+      const a = assignSlots(empty, squad, seats);
+      return { extra: a.extra + away, base: a.slots, ...balanceSlots(world, a.slots, strength, rating, best, save) };
     };
     let r = run();
     // Austauschen, bis die Stärke erreichbar ist und kein offener Platz weit über seine Reihe hinaus muss
@@ -69,10 +70,10 @@ export function squadPlanner(world0: World, world: World, club: Club, season: nu
       const ps = squad.map((x) => x.p);
       const pick = r.base.flatMap((s) => {
         const p = s.playerId ? byId.get(s.playerId) : undefined;
-        if (!p || !contractedTo(p, club.id) || p.nextContract || s.q - rating.get(p.id)! < gain) return [];
+        if (!p || !contractedTo(p, club.id) || p.nextContract || s.q - rating(p.id, s.pos) < gain) return [];
         const fee = endContractFee(world0, p);
         if (fee > left || youngOpen(ps.filter((x) => x.id !== p.id)) > youngOpen(ps)) return [];
-        return [{ p, fee, gap: s.q - rating.get(p.id)! }];
+        return [{ p, fee, gap: s.q - rating(p.id, s.pos) }];
       }).sort((a, b) => b.gap - a.gap)[0];
       if (!pick) break;
       left -= pick.fee; out.push(pick.p); squad = squad.filter((x) => x.p.id !== pick.p.id);

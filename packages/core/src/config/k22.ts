@@ -114,7 +114,7 @@ export const SLOT_PLAN = {
   OFFERS_WEEK: 25, TRIES: 4,
   /** Nachbessern: Schrittweite als Anteil am Angebot, bis der Verein vorne liegt oder sein Höchstgebot erreicht (L47). Spanne 0,03–0,1 */
   RAISE: 0.07,
-  /** Bietertypen (L41, L47) nüchtern · normal · hitzig: Anteil am Mehrwert eines Spielers, den der Verein höchstens bietet (`club/bid.ts`). Spanne 0,6–1,4 */
+  /** Bietertypen (L41, L47) nüchtern · normal · hitzig: Faktor auf den Spielraum aus dem Schätzfehler (L85, `club/bidLimit.ts`). Spanne 0,6–1,4 */
   BID_SHARE: [0.8, 1, 1.2] as number[],
   /**
    * Letztes Gebot (L51) je Bietertyp (nüchtern · normal · hitzig) und Stand (klar vorne · vorne · knapp · hinten · klar hinten): Anteil der Luft bis zum
@@ -150,3 +150,8 @@ export const LOYAL = {
    */
   CAUTION: { bold: 0.2, mid: 0.37, careful: 0.5 } as Record<'careful' | 'mid' | 'bold', number>,
 };
+
+/** Schalter B-66: Die KI sucht, plant und ersetzt nach Position statt nur nach Sturm, Abwehr und Tor. Gelesen nur über `positionsOn` */
+export const SEATS = { ON: true };
+/** Schalter O-151: Höchstgebot aus Spielraum und Plan B (L85) statt nach Mehrwert (L47, L63). Gelesen nur über `bidRuleOn` */
+export const BID_RULE = { ON: true };
