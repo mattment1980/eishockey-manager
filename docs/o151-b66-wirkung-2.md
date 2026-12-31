@@ -1,6 +1,6 @@
 # Baubriefing 2 (K1, K2, U20-Fix): Wirkungstabelle und Abdeckungsliste
 
-Stand 31.12.2026 · Zweig `o151-b66` · Auftrag `docs/o151-b66-baubriefing-2.md` · **Zielwerte warten auf Bestätigung von Matthias, gerechnet ist nichts.**
+Stand 31.12.2026 · Zweig `o151-b66` · Auftrag `docs/o151-b66-baubriefing-2.md` · Zielwerte mit Matthias abgestimmt (31.12.2026), Lauf `o151-l2` gestartet.
 
 ## Was gebaut ist
 
@@ -46,13 +46,13 @@ Die Beschränkung kostet 0,8 Angebote je Welt und vermeidet alle zusätzlichen f
 
 ## Abdeckungsliste nach den fünf Zielen von Matthias (31.12.2026, 12:56)
 
-Matthias: Entscheidend ist nicht der Abstand zum Startwert, sondern dass sich die Preise stabilisieren. Die Zielwerte sind Vorschläge, abgeleitet aus `vorher` und `beides` (`o151-l1`). DEL-Werte gibt es dafür nicht (Gehälter sind nicht öffentlich): alle Zeilen **ohne DEL-Ziel**.
+Matthias: Entscheidend ist nicht der Abstand zum Startwert, sondern dass sich die Preise stabilisieren. Nachtrag 13:33: Ein Abwärtsdrift ist schlimmer als ein Aufwärtsdrift, weil die Vereine über die Jahre auch mehr verdienen (Spielerbudgets in `beides` +0,9 / +1,5 / +1,4 % je Jahr); das Band ist deshalb schief. Die Zielwerte sind Vorschläge, abgeleitet aus `vorher` und `beides` (`o151-l1`). DEL-Werte gibt es dafür nicht (Gehälter sind nicht öffentlich): alle Zeilen **ohne DEL-Ziel**.
 
 | Ziel | Kennzahl | vorher | heute (`beides`) | Zielwert |
 |---|---|---|---|---|
-| 1 Kein Preisdrift | KM-18 Trend je Jahr ab Saison 5, Stärke 9 | +0,9 % | −1,5 % | −1 bis +1 % |
-| | KM-19 Stärke 10 | +1,4 % | −1,3 % | −1 bis +1 % |
-| | KM-20 Stärke 11 bis 13 | +1,6 % | +0,3 % | −1 bis +1 % |
+| 1 Kein Preisdrift | KM-18 Trend je Jahr ab Saison 5, Stärke 9 | +0,9 % | −1,5 % | −0,5 bis +2 % |
+| | KM-19 Stärke 10 | +1,4 % | −1,3 % | −0,5 bis +2 % |
+| | KM-20 Stärke 11 bis 13 | +1,6 % | +0,3 % | −0,5 bis +2 % |
 | | größte Einzelabweichung, Torhüter, Ausländer | 2,6 / −0,4 / +2,3 % | 1,7 / −0,6 / +0,8 % | beobachten |
 | 2 Schere der Kader reißt nicht auf | KM-21 Abstand reichstes zu ärmstem Drittel, Ende minus Anfang, Liga 1 / 2 / 3 | +0,05 / −0,10 / −0,10 | 0,00 / −0,40 / −0,05 | höchstens +0,2 |
 | 3 Große horten nicht | KM-25 ungenutztes Spielerbudget der vier Reichsten, Liga 1 / 2 / 3 | 5,5 / 3,4 / 2,9 % | 10,1 / 4,9 / 7,4 % | höchstens 6 / 5 / 5 % |
