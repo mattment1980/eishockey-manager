@@ -13,7 +13,7 @@ import { ACADEMY as A, BASIS, YOUTH_FOCUS as FOCUS } from '../config/youth.ts';
 import { COSTS } from '../config/economy.ts';
 import { addDays, daysBetween } from '../base/index.ts';
 import { toDisplay, ageOn, overall } from '../base/index.ts';
-import { updateClub, clubOf, contractedTo } from '../base/index.ts';
+import { updateClub, updatePlayer, clubOf, contractedTo } from '../base/index.ts';
 import { addNews, contractSquadOf, group, isHuman, myNews } from '../base/index.ts';
 import { ROSTER_MIN, STAFF_QUALITY } from '../config/market.ts';
 import { VENUE } from '../config/venue.ts';
@@ -390,6 +390,17 @@ export function tempUp(world: World, playerId: string): { world: World; error?: 
 /** Temporär hochgezogenen Spieler zurück in die Jugend (vorzeitig oder bei Ablauf) */
 export function sendDown(world: World, playerId: string): World {
   return { ...world, players: world.players.map((x) => (x.id === playerId && x.youth?.upUntil ? { ...x, contract: null, youth: { ...x.youth, upUntil: null } } : x)) };
+}
+
+/**
+ * Eigener Jugendspieler mit Fördervertrag zurück in den Nachwuchs: Vertrag endet, Team nach Alter; `null`, wenn er dafür zu alt ist.
+ * Internatsplatz, Bindung und Versprechen sind mit dem Schritt zu den Profis erledigt und kommen nicht wieder
+ */
+export function backToYouth(world: World, p: Player): { world: World; team: YouthTeam } | null {
+  const team = nextYouthTeam(p, world.season);
+  if (team === 'pro') return null;
+  const youth = { team, keep: null, upUntil: null, gp: 0, g: 0, a: 0, boundUntil: null, promise: null, upAt: null, boarding: false };
+  return { world: updatePlayer(world, p.id, (x) => ({ ...x, contract: null, youth })), team };
 }
 
 /** Verlängern um weitere UP_DAYS */

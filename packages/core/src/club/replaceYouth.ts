@@ -2,12 +2,14 @@
  * Jugendspieler im ersten Vertragsjahr ersetzen (A-100, Matthias 26.12.2026): Lücken im Kader füllt am 1. August nur der eigene Nachwuchs. Holt der Verein
  * danach einen stärkeren Spieler derselben Gruppe vom Markt, darf einer der Jugendspieler ohne Abfindung gehen – je Neuzugang einer. Für alle Vereine gleich.
  *  - ein Neuzugang trägt das Recht am Vertrag (`frees`), bis es genutzt ist
- *  - wer ersetzt wird, verlässt das Spiel; am Markt bleibt nur, wer stark genug ist oder das Potenzial zum Star hat
+ *  - ein eigener Jugendspieler (`youthClub`) geht zurück in die U20, solange er jung genug ist (B-67)
+ *  - alle anderen verlassen das Spiel; am Markt bleibt nur, wer stark genug ist oder das Potenzial zum Star hat
  *  - die KI ersetzt nur Jugendspieler, die eine Lücke füllen; Talente, die sie bewusst übernommen hat (`youthClub`), behält sie
  */
 import type { Club, Player, World } from '@ehm/schema';
 import { TALENT_EXIT, YOUTH_FILL } from '../config/k22.ts';
 import { addNews, clubOf, compOf, contractedTo, firstYearYouth, group, isHuman, myNews, overall, playerIndex, probe, contractSquadOf, talentStars, updatePlayer } from '../base/index.ts';
+import { TEAM_LABEL, backToYouth } from '../academy/index.ts';
 import { refreshLineup } from '../market/index.ts';
 import { keepsMinimum, mayReleaseAuto } from './squadMinimum.ts';
 
@@ -36,11 +38,12 @@ export function replaceYouth(world: World, clubId: string, playerId: string): { 
   if (!by) return { world, error: 'Dafür braucht ihr zuerst einen stärkeren Spieler vom Markt auf seiner Position.' };
   if (!keepsMinimum(world, clubId, p)) return { world, error: 'Ohne ihn wäre der Kader nicht mehr spielfähig.' };
   let w = updatePlayer(world, by.id, (x) => ({ ...x, contract: { ...x.contract!, frees: undefined } }));
-  w = refreshLineup(updatePlayer(w, p.id, (x) => ({ ...x, contract: null })), clubId);
-  const stays = staysOnMarket(p);
-  if (!stays) w = { ...w, players: w.players.filter((x) => x.id !== p.id) };
-  probe({ kind: 'youthSwap', club: clubId, option: group(p.position), chosen: true, value: (overall(by) - overall(p)) / 10, ref: p.id, reason: stays ? 'bleibt am Markt' : 'verlässt das Spiel' });
-  if (isHuman(club)) w = addNews(w, [myNews(w.date, `${p.firstName} ${p.lastName} verlässt euch ohne Abfindung: ${by.lastName} übernimmt seinen Platz.`, 'market.league')]);
+  const back = p.youthClub === clubId ? backToYouth(w, p) : null;
+  w = refreshLineup(back?.world ?? updatePlayer(w, p.id, (x) => ({ ...x, contract: null })), clubId);
+  const stays = !back && staysOnMarket(p);
+  if (!back && !stays) w = { ...w, players: w.players.filter((x) => x.id !== p.id) };
+  probe({ kind: 'youthSwap', club: clubId, option: group(p.position), chosen: true, value: (overall(by) - overall(p)) / 10, ref: p.id, reason: back ? 'zurück in den Nachwuchs' : stays ? 'bleibt am Markt' : 'verlässt das Spiel' });
+  if (isHuman(club)) w = addNews(w, [myNews(w.date, `${p.firstName} ${p.lastName} ${back ? `geht zurück in die ${TEAM_LABEL[back.team]}` : 'verlässt euch ohne Abfindung'}: ${by.lastName} übernimmt seinen Platz.`, 'market.league')]);
   return { world: w };
 }
 

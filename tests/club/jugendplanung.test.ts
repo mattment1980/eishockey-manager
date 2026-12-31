@@ -1,7 +1,7 @@
 /** K-22 Jugendspieler statt Zuteilungen (A-99, A-100) und Geldplan nach dem endgültigen Saisonziel (A-101). Sollwerte von Hand */
 import { describe, expect, it } from 'vitest';
 import type { Club, Player, World } from '@ehm/schema';
-import { CONFIG, PROBE, clubOf, posGroup, marketDay, planRound, plansToGoal, replaceYouth, runCommand, sign, signedFor, slotCost, squadOf, standardTerms, youthFillStrength } from '@ehm/core';
+import { CONFIG, PROBE, applyYouthPlans, clubOf, posGroup, marketDay, planRound, plansToGoal, replaceYouth, runCommand, sign, signedFor, slotCost, squadOf, standardTerms, tempUp, youthFillStrength, youthPlayers } from '@ehm/core';
 import { seasonTransition } from '@ehm/data';
 import { aiSeason, human60, summer } from '../fixtures.ts';
 
@@ -11,8 +11,8 @@ const editClub = (w: World, cid: string, f: (c: Club) => Club): World => ({ ...w
 /** Stürmer der Stärke `q` (Anzeige): alle Werte gleich */
 const at = (p: Player, q: number, stars = 1): Player => ({ ...p, skater: Object.fromEntries(Object.keys(p.skater).map((k) => [k, q * 10])) as Player['skater'], hidden: { ...p.hidden, potential: stars === 5 ? 200 : 10 } });
 const model = squadOf(w0, id).find((p) => p.position === 'C' && !p.loan && !p.nextContract)!;
-const kid = (cid: string, name: string, q: number, o: { stars?: number; first?: number; own?: boolean } = {}): Player => ({
-  ...at(model, q, o.stars), id: name, youthClub: o.own ? cid : null, birthDate: `${w0.season - 19}-03-01`,
+const kid = (cid: string, name: string, q: number, o: { stars?: number; first?: number; own?: boolean; age?: number } = {}): Player => ({
+  ...at(model, q, o.stars), id: name, youthClub: o.own ? cid : null, birthDate: `${w0.season - (o.age ?? 19)}-03-01`,
   contract: { ...model.contract!, clubId: cid, untilSeason: w0.season + 1, fromSeason: w0.season, youth: o.first ?? w0.season },
 } as Player);
 const add = (w: World, ...ps: Player[]): World => ({ ...w, players: [...w.players, ...ps] });
@@ -73,6 +73,32 @@ describe('Jugendspieler im ersten Vertragsjahr ersetzen (A-100)', () => {
     const gone = (q: number, stars: number) => { const x = replaceYouth(signs(add(w0, kid(me, 'jung', q, { stars })), me, 'neu', 11), me, 'jung').world, p = has(x, 'jung'); return p ? (p.contract ? 'im Verein' : 'am Markt') : 'weg'; };
     expect([gone(8.4, 1), gone(8.5, 1), gone(7, 5), gone(9, 5)]).toEqual(['weg', 'am Markt', 'am Markt', 'am Markt']);
   });
+  describe('Eigener Nachwuchs geht zurück in die U20 (B-67)', () => {
+    const swap = (o: Parameters<typeof kid>[3], q = 7) => replaceYouth(signs(add(w0, kid(me, 'jung', q, { own: true, ...o })), me, 'neu', 11), me, 'jung').world;
+    it('ohne Vertrag, im Team nach Alter und dort wieder nutzbar; der Neuzugang hat sein Recht verbraucht', () => {
+      const x = swap({}), p = has(x, 'jung')!;
+      expect([p.contract, p.youthClub, p.youth!.team, p.youth!.boarding, p.youth!.keep]).toEqual([null, me, 'u20', false, null]);
+      expect(youthPlayers(x, me, 'u20').map((y) => y.id)).toContain('jung');
+      expect(squadOf(x, me).some((y) => y.id === 'jung')).toBe(false);
+      expect(has(tempUp(x, 'jung').world, 'jung')!.contract?.clubId).toBe(me);
+      expect(has(x, 'neu')!.contract!.frees).toBeUndefined();
+      expect(x.market.news.some((n) => /geht zurück in die U20/.test(n.text))).toBe(true);
+      expect(has(swap({ age: 16 }), 'jung')!.youth!.team).toBe('u17');
+    });
+    it('auch die besten: ab Stärke 8,5 oder mit fünf Sternen gehen sie nicht auf den Markt', () => {
+      expect([has(swap({}, 9), 'jung')!.youth?.team, has(swap({ stars: 5 }), 'jung')!.youth?.team]).toEqual(['u20', 'u20']);
+    });
+    it('mit 20 zu alt: wie bisher weg oder am Markt; ebenso ein Talent aus einem anderen Verein', () => {
+      expect(has(swap({ age: 20 }), 'jung')).toBeUndefined();
+      expect([has(swap({ age: 20 }, 9), 'jung')!.youth, has(swap({ age: 20 }, 9), 'jung')!.contract]).toEqual([null, null]);
+      const other = add(w0, { ...kid(me, 'jung', 7), youthClub: id });
+      expect(has(replaceYouth(signs(other, me, 'neu', 9), me, 'jung').world, 'jung')).toBeUndefined();
+    });
+    it('zum nächsten Saisonwechsel plant der Verein ihn wie jeden anderen Jugendspieler', () => {
+      const x = swap({ age: 18 }, 9), y = applyYouthPlans(x, w0.season + 1, `${w0.season + 1}-08-10`);
+      expect([has(y, 'jung')!.youth?.team, has(y, 'jung')!.youthClub]).toEqual(['u20', me]);
+    });
+  });
   it('nicht ab dem zweiten Vertragsjahr und nicht für fremde Spieler; der Manager ersetzt über einen Befehl', () => {
     const old = signs(add(w0, kid(me, 'jung', 7, { first: w0.season - 1 })), me, 'neu', 9);
     expect(replaceYouth(old, me, 'jung').error).toMatch(/ersten Jahr/);
@@ -102,8 +128,9 @@ describe('Platzplan nach dem Restgeld (A-100)', () => {
       const signed = signedFor(w, c0.id, next).reduce((t, x) => t + x.salary, 0), money = Math.round(1.04 * signed);
       const x = { ...editClub(w, c0.id, (c) => edit({ ...c, plan: { ...c.plan!, players: money, oneYear: 0 }, lead: { ...c.lead!, stage: 0 }, finances: { ...c.finances, frozen: false } })), date, market: { ...w.market, offers: [] } };
       const { slots } = clubOf(planRound(x, c0.id, next), c0.id)!.plan!;
-      // `n` = geplante Plätze insgesamt: Offen ist ein Platz auch dann nicht mehr, wenn der Verein gerade für ihn bietet
-      out.push({ open: slotCost(slots.filter((s) => !s.playerId), 'from'), n: slots.length, free: slots.filter((s) => !s.playerId).length });
+      // `n` = geplante Plätze insgesamt: Offen ist ein Platz auch dann nicht mehr, wenn der Verein gerade für ihn bietet. `free` ohne Austauschplätze: Dort steht
+      // noch ein Spieler unter Vertrag, der Platz lässt sich nicht streichen
+      out.push({ open: slotCost(slots.filter((s) => !s.playerId), 'from'), n: slots.length, free: slots.filter((s) => !s.playerId && !s.out).length });
     }
     return out;
   };
