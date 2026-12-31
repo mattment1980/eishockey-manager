@@ -1,0 +1,85 @@
+# B-66/O-151: Liegendes Geld der Reichen und Ausreißer (31.12.2026)
+
+Grundlage: Lauf `o151-l2` (Stand K1 + K2). **Kein neuer Messlauf.** Die vier Welten wurden in der Cloud mit Mitschrift nachgespielt (35 Saisons); die Abschlüsse stimmen in jeder verglichenen Saison genau mit dem Lauf überein. Dazu Gegenproben: 11 einzelne Sommer, je einmal mit und ohne Änderung. Zahlen: `docs/t14-daten/o151-l2/nachspiel/`.
+
+## 1. Warum die Reichen Geld übrig haben
+
+Vier Reichste der Liga 1: rund 9,2 Mio. € Spielerbudget, davon am 1.9. rund 1 Mio. € übrig (11 %; übrige Vereine 6 %).
+
+| Schritt | Beleg |
+|---|---|
+| Das Geld ist schon im Mai übrig | 8,1 % (K1 + K2) gegen 2,1 % (`vorher`). Davon: laufende Verträge 3,1 Punkte billiger, offene Plätze 2,0 billiger, Budget 0,9 größer |
+| Mehr Geld macht den Kader nicht besser | Anheben des Kaderplans scheitert in 412 Fällen 292-mal, weil der Markt die Stärke nicht hergibt, 62-mal am überdehnten Platz, nur 20-mal am Geld |
+| Die anderen Töpfe sind voll | 108 Sommer: Akademie 101-mal an der Obergrenze, in Halle und Geschäftsstelle 104-mal nichts Lohnendes |
+| Der Prestigetopf schließt zu früh | `aiGroundsClub` baut nur, solange die Erwartung über dem Prestige liegt. Stuttgart: Erwartung/Prestige 28/29, 32/32, 43/43, 51/51 bei 11–13 Mio. € Konto (Obergrenze rund 3) |
+| Das Konto speist das Budget | `moneyPlan` gibt einen Teil des Kontos über der Obergrenze ins Spielerbudget (Stuttgart 1,0–1,7 Mio. € im Jahr). Der Kader kann es nicht nutzen, es fällt zurück aufs Konto |
+| Nach dem 16.8. verteilt niemand mehr | Der endgültige Zielanstieg hebt danach bei rund 29 % der Reichen das Budget; Rest 9,7 → 11,3 % |
+
+Die alte Bietregel hat dieses Geld in Überzahlungen verbrannt (38 statt 8–10 Fälle über 4×, Preise +1 bis +1,6 % im Jahr). Die neue Regel erzeugt den Überschuss nicht allein, sie macht ihn sichtbar. Die frühere Erklärung „der eingesparte Aufpreis bleibt liegen“ deckt nur gut 2 der knapp 6 Punkte.
+
+**Nebenwirkung der neuen Regel (Lücke 1):** L47 sagte: Bringt Geld anderswo keine Stärke mehr, zählt nur der Spieler, nicht sein Preis. `planMarket.ts` (`planRound`) setzt `value` mit der neuen Bietregel immer auf `null`, damit ist L47 aus. In 356 von 1.380 Wahlentscheidungen der Reichen brachte Geld anderswo nichts; in 116 davon hätte ohne Preisabzug ein im Schnitt um 1,0 stärkerer Spieler gewonnen.
+
+## 2. Die zehn Ausreißer
+
+| Spieler | Verein, Datum | Marktpreis → Zusage | Zweiter | Woher das Höchstgebot kam |
+|---|---|---|---|---|
+| Lennart Fritz, LD, 19 | Hamburg 12.7.2028 | 29.000 → 473.000 (16,4×) | 100.000 | Plan B: 27 Punkte Vorsprung × 14.700 €, davon rund 32 Punkte U23-Pflichtwert |
+| Silva, C, 18 | Landshut 9.7.2028 | 24.000 → 146.000 (6,0×) | 66.000 | Plan B, U23-Pflichtwert rund 28 Punkte |
+| David Rossi, C, 28 | Nürnberg 18.10.2030 | 56.500 → 311.000 (5,5×) | 72.000 | Plan B gegen Spieler zum Mindestgehalt; hitzig, geht aufs Ganze |
+| Xaver Pfeffer, LD, 30 | Stuttgart 18.10.2030 | 65.000 → 342.500 (5,3×) | 86.500 | 27 % freies Geld, Finanzkraft 2,0 → 29.400 € je Punkt; normale Grenze 87.000 |
+| Fabio Steiner, C, 20 | Hamburg 11.7.2029 | 83.000 → 413.000 (5,0×) | 126.500 | Plan B 413.000, normale Grenze 107.000; 16.000 € je Punkt |
+| Gabriel Pawlak, C, 19 | Duisburg 23.7.2029 | 24.000 → 115.500 (4,8×) | 71.500 | Plan B 201.000, normale Grenze 31.000 |
+| Dawid Huber, RW, 20 | Leverkusen 24.7.2035 | 47.000 → 222.000 (4,7×) | 65.000 | Plan B 395.000, normale Grenze 68.000 |
+| Marius Krebs, RD, 22 | Landshut 6.10.2034 | 46.500 → 204.000 (4,4×) | 58.000 | nur Ersatz zum Mindestgehalt; siehe Lücke 5 |
+| Jens Kübler, LD, 30 | Nürnberg 14.10.2033 | 67.000 → 288.000 (4,3×) | 88.000 | Plan B 296.000 gegen Spieler zum Mindestgehalt, normale Grenze 94.000; hitzig |
+| Gabriel Doğan, RW, 17 | Hamburg 23.7.2031 | 35.000 → 140.000 (4,0×) | 72.500 | Plan B 145.000, normale Grenze 60.000 |
+
+**Beispiel Steiner:** Hamburg bot 105.500, Duisburg führte mit 126.500. Rund 133.000 hätten gereicht. Hamburg legte verdeckt 413.000 hin, genau sein Höchstgebot.
+
+### Lücken im Code
+
+1. **L47 ist aus** (siehe oben).
+2. **Letzte Runde ohne Blick auf die Mitbieter** (`finalBids`): Der Verein legt 50–100 % der Luft bis zu seinem Höchstgebot drauf, egal wo die anderen stehen. In 627 letzten Runden der Liga 1 mit Gegenbieter zahlt der Sieger im Mittel 1,04× des Zweiten; in den 9 Fällen über 2× Marktpreis das 1,5- bis 3,9-Fache.
+3. **Plan B rechnet mit überhöhten Euro je Punkt** (`bidLimit`): 10.000–29.000 € statt rund 2.800 € am Markt bei Fritz. Freies Geld und Finanzkraft erhöhen den Satz. Alle 19 Höchstgebote über 4× in den mitgeschriebenen letzten Runden kommen aus Plan B.
+4. **U23-Pflichtwert und Zukunft zählen wie heutige Stärke**, und im Oktober ist der Vergleich oft nur ein Spieler zum Mindestgehalt.
+5. **Neu, unabhängig davon (B-68):** Ein Verein holt den Spieler zurück, den er als Unruhestifter abgefunden hat. Krebs: 18.9. aufgelöst, 22.9. neues Angebot von Landshut, 6.10. Vertrag über 204.000 €, 23.10. wieder aufgelöst. `offerable` prüft das nicht. Selten: 1 belegter Fall.
+
+## 3. Gegenproben
+
+Unterschied zum Stand K1 + K2 auf denselben Sommern, Mittel [95-%-Bereich].
+
+| | A: letzte Runde begrenzen | A + B1: L47 zurück | A + B2: L47 stufenlos |
+|---|---|---|---|
+| Sommer | 11 | 11 | 11 |
+| Zusagen über 2×, alle Ligen | 12 → 1 | 12 → 1 | 12 → 0 |
+| Zusagen über 4× | 4 → 0 | 4 → 0 | 4 → 0 |
+| Rest vier Reichste L1 (10,9 %) | −0,1 [−0,4 … +0,3] | −0,1 [−1,7 … +1,6] | **−1,8** [−3,0 … −0,7] |
+| Rest vier Reichste L3 (6,9 %) | −0,6 [−1,3 … +0,1] | −1,6 [−3,0 … −0,3] | −1,4 [−2,7 … 0,0] |
+| Abstand reich–arm L1 (1,51) | 0,00 [−0,01 … +0,01] | +0,03 [−0,02 … +0,07] | **+0,06** [+0,02 … +0,10] |
+| Gehalt ÷ Marktpreis | −0,01 | −0,01 | 0,00 |
+
+Ein kleinerer Plan-B-Satz (ohne freies Geld und Finanzkraft) half in 4 Sommern nicht: weiter 7 Zusagen über 2×, Rest nicht kleiner. Verworfen.
+
+## 4. Maßnahmen
+
+**A – Letzte Runde mit Blick auf die Mitbieter.** Ein Verein bietet höchstens so viel, wie der stärkste Mitbieter normal bieten würde, mindestens einen Schritt über dem besten offenen Gebot. Sein Höchstgebot bleibt die Obergrenze.
+Für: beseitigt die Ausreißer, keine neue Zahl, sonst messbar nichts verschoben. Wider: weniger Überraschung; ein Manager kann einen reichen Verein mit knapp mehr als dessen normalem Gebot schlagen. Beim Bau beachten: Was nötig ist, um den Spieler zu überzeugen, bleibt erlaubt; die Annahme nutzt nur, was ein Verein über Marktpreis und Finanzkraft der anderen schätzen kann.
+
+**B2 – L47 stufenlos zurück.** Der Preis zählt bei der Auswahl nur, soweit er das Geld übersteigt, das ohnehin übrig bliebe.
+Für: Die Reichen nehmen den stärkeren statt den billigeren Spieler, −1,8 Punkte. Wider: löst das Problem nicht (11 → 9 %), und die Schere geht um 0,06 auf. Im Lauf stand sie mit +0,20 schon auf der Grenze.
+
+**C – Prestige über die Erwartung hinaus.** Reiche Vereine bauen mit dem Überschuss weiter, auch wenn die Erwartung erfüllt ist (nur KI, nur aus dem Überschuss, Reserve bleibt).
+Für: Das Geld ist wirklich weg, vom Budget und vom Konto, ohne Wirkung auf Kader oder Preise. Wider: ändert P-23 und gehört nicht zu den letzten Änderungen; mehr Unterhalt; Wirkung **nicht gerechnet**, auch nicht, wann die Bauplätze voll sind.
+
+**D – Entnahme vom Konto nur, soweit der Kader sie nutzen kann.** Für: Das Budget sieht sauber aus. Wider: Das Geld bleibt auf dem Konto; Rücklagen steigen eher. Nicht empfohlen.
+
+**E – Zurück zur alten Bietregel.** Weniger liegendes Geld, dafür Preisauftrieb und mehr Ausreißer. Nicht empfohlen.
+
+**Empfehlung:** A und C bauen, B-68 als kleine Korrektur dazu; B2 weglassen, weil es die Schere öffnet und wenig bringt. Danach ein Lauf mit zwei Ständen (A; A + C), damit die Wirkung von C getrennt sichtbar ist.
+
+## 5. Nicht geprüft
+
+- Langzeitwirkung aller Maßnahmen auf Konto, Preisdrift und Schere: Die Gegenproben umfassen je nur einen Sommer; aufeinanderfolgende Sommer einer Welt sind nicht unabhängig, die Bereiche deshalb eher zu eng.
+- Maßnahme C und D überhaupt.
+- Wie sich A für einen menschlichen Manager im Bieterkampf anfühlt.
+- Häufigkeit von B-68: geprüft nur über Zusagen im Lauf, nicht über abgelehnte Angebote.

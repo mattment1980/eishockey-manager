@@ -1,0 +1,122 @@
+diff -ruN '--exclude=node_modules' packages/core/src/club/bidLimit.ts /tmp/w/zweig/packages/core/src/club/bidLimit.ts
+--- packages/core/src/club/bidLimit.ts	2026-12-31 15:16:11.647936397 +0100
++++ /tmp/w/zweig/packages/core/src/club/bidLimit.ts	2026-12-31 17:06:47.687687947 +0100
+@@ -6,7 +6,7 @@
+ import type { Player, World } from '@ehm/schema';
+ import { AI_MONEY } from '../config/economy.ts';
+ import { SLOT_PLAN as SP } from '../config/k22.ts';
+-import { clubOf, contractedTo, estimateRelSd, isImportDE, nextLeagueOf, overall, payFactorOf, powerBonusOn } from '../base/index.ts';
++import { PROBE, clubOf, contractedTo, estimateRelSd, isImportDE, nextLeagueOf, overall, payFactorOf, powerBonusOn } from '../base/index.ts';
+ import { abroadPrice, familyOf, marketPrice, priceAt, priceQ } from '../market/index.ts';
+ 
+ /** Kandidat für den Plan B: sportlicher Wert für den Verein auf dem Platz (interne Punkte, ohne Preis), Kosten je Saison, liegt schon ein fremdes Gebot vor? */
+@@ -56,9 +56,12 @@
+   const price = marketPrice(world, p), power = financialPower(world, clubId, forSeason, overall(p) / 10);
+   // Normal bietet jeder bis zu seinem Spielraum mit; ein reicher Verein geht weiter, ein armer nicht weniger weit (L87)
+   const normal = price + surcharge(world, p, bidRoom(world, clubId, p, o.bidder)) * (powerBonusOn() ? Math.max(1, power) : power);
+-  const perPoint = AI_MONEY.VALUE_EURO * payFactorOf(world, clubId) * (1 + AI_MONEY.ROOM_VALUE * o.room) * power;
++  const perPoint = AI_MONEY.VALUE_EURO * payFactorOf(world, clubId) * ((globalThis as any).__m?.m4 ? 1 : (1 + AI_MONEY.ROOM_VALUE * o.room) * power);
+   const free = o.others.filter((x) => !x.wanted), others = [...(free.length ? free : o.others), ...o.always];
+   // Gleich Gute und Bessere zählen mit ihrem Preis, Schwächere mit dem Vorsprung des Spielers dazu
+   const planB = others.length ? Math.min(...others.map((x) => x.cost + Math.max(0, o.worth - x.worth) * perPoint)) : 0;
++  if (PROBE.on) { const best = [...others].map((x) => ({ ...x, eff: x.cost + Math.max(0, o.worth - x.worth) * perPoint })).sort((a, b) => a.eff - b.eff)[0];
++    PROBE.log.push({ kind: 'rule', club: clubId, option: planB > normal ? 'Plan B' : 'normal', chosen: true, value: Math.max(price, Math.max(normal, planB) - o.fee), cost: price, ref: p.id,
++      data: { normal, planB, power, perPoint, worth: o.worth, room: o.room, nOthers: o.others.length, nFree: free.length, bestCost: best?.cost ?? 0, bestWorth: best?.worth ?? 0, bestAlways: best && o.always.some((y) => y.cost === best.cost && y.worth === best.worth) ? 1 : 0, bidder: o.bidder, fee: o.fee } } as never); }
+   return Math.max(price, Math.max(normal, planB) - o.fee);
+ }
+diff -ruN '--exclude=node_modules' packages/core/src/club/clubPlan.ts /tmp/w/zweig/packages/core/src/club/clubPlan.ts
+--- packages/core/src/club/clubPlan.ts	2026-12-31 15:16:11.650106733 +0100
++++ /tmp/w/zweig/packages/core/src/club/clubPlan.ts	2026-12-31 17:06:47.652584328 +0100
+@@ -10,7 +10,7 @@
+ import type { Club, ClubPlan, PlanSlot, Player, World } from '@ehm/schema';
+ import { BACKER, COSTS } from '../config/economy.ts';
+ import { GOAL_WEIGHTS, SLOT_PLAN as SP, SURPLUS_SHARE } from '../config/k22.ts';
+-import { clubOf, hasPatron, levelOfClub, nextLeagueOf, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
++import { PROBE, clubOf, hasPatron, levelOfClub, nextLeagueOf, playerIndex, relegatedClubs, round10k, staffOfClub, updateClub } from '../base/index.ts';
+ import { dealsAfterMove, sponsorRelegation } from '../marketing/index.ts';
+ import { feesOf } from './endContract.ts';
+ import { loanedPay, maxSquad, signedFor, squadPlanner } from './squadPlan.ts';
+@@ -72,6 +72,9 @@
+   const phase = plan.phase, { next, world, club, mates } = planView(world0, clubId, phase, plan.season);
+   const { balance, open } = startCash(world, club, phase, next);
+   const top = maxSquad(squadPlanner(world0, world, club, plan.season, mates, realMarket(phase)), plan.strength, players, Math.max(0, balance - open - plan.money.reserve));
++  if (PROBE.on) { const f = squadPlanner(world0, world, club, plan.season, mates, realMarket(phase)), sev = Math.max(0, balance - open - plan.money.reserve), base = top ? top.strength : plan.strength;
++    const r = f({ strength: base + 0.15, save: true, severance: sev }), cost = slotCost(r.slots, 'mid') + r.extra, now = top ? slotCost(top.report.slots, 'mid') + top.report.extra : 0;
++    PROBE.log.push({ kind: 'lift', club: clubId, option: !top ? 'schon Start passt nicht' : !r.reach ? 'Markt: nicht erreichbar' : r.strained ? 'Markt: Platz überdehnt' : cost > players ? 'Geld' : 'Obergrenze', chosen: !!top, value: base, cost: now, data: { phase, season: plan.season, players, from: plan.strength, next: cost, open: top ? top.report.slots.filter((s) => !s.playerId).length : -1, sev } } as never); }
+   if (!top) return plan;
+   const { slots, extra, out } = top.report;
+   const running = plan.swaps.filter((s) => s.in), swaps = phase === 2 && next ? [...running, ...out.filter((p) => !running.some((r) => r.out === p.id)).map((p) => ({ out: p.id, in: null }))] : [];
+diff -ruN '--exclude=node_modules' packages/core/src/club/planMarket.ts /tmp/w/zweig/packages/core/src/club/planMarket.ts
+--- packages/core/src/club/planMarket.ts	2026-12-31 15:16:11.650106733 +0100
++++ /tmp/w/zweig/packages/core/src/club/planMarket.ts	2026-12-31 17:19:13.474055810 +0100
+@@ -15,14 +15,14 @@
+ import { DECISION, SALARY } from '../config/market.ts';
+ import { YOUNG } from '../config/young.ts';
+ import {
+-  addDays, bidRuleOn, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, ownDepthOn, playerIndex, positionsOn, probe, rulesOfFor, thinnest, updatePlan,
++  PROBE, addDays, bidRuleOn, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, ownDepthOn, playerIndex, positionsOn, probe, rulesOfFor, thinnest, updatePlan,
+ } from '../base/index.ts';
+ import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, marketPrice, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
+ import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, fixedPos, leagueBest, marketSupply, markSwaps, seatStrength, seatSupply, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
+ import { aiPerceived } from '../people/index.ts';
+ import { payrollFor } from './restructuring.ts';
+ import { type Alternative, type Supply, costElsewhere, maxBid } from './bid.ts';
+-import { type PlanB, bidLimit } from './bidLimit.ts';
++import { type PlanB, bidLimit, bidRoom, financialPower, surcharge } from './bidLimit.ts';
+ import { candidateValue } from './candidate.ts';
+ import { bonusCost, loanedPay, signedFor } from './squadPlan.ts';
+ import { fillers } from './replaceYouth.ts';
+@@ -211,6 +211,13 @@
+       let more = Math.floor((share * air) / 500) * 500;
+       const step = Math.max(500, Math.round((pay * SP.RAISE) / 500) * 500);
+       for (let x = more; !sure(pay + more) && x <= air; x += step) if (sure(pay + x)) more = x;
++      if ((globalThis as any).__m?.m2) {
++        // Bis zu dem, was die Mitbieter normal bieten würden, mindestens einen Schritt über dem besten offenen Gebot
++        const open = Math.max(...w.market.offers.filter((x) => x.playerId === pid && x.status === 'open').map((x) => x.terms.salary));
++        const normals = w.market.finals[pid].clubs.map((c) => { const b = clubOf(w, c)!; return marketPrice(w, p) + surcharge(w, p, bidRoom(w, c, p, b.lead && b.lead.stage < 1 && !b.finances.frozen ? b.lead.guide.pay : 0)) * Math.max(1, financialPower(w, c, o.forSeason, overall(p) / 10)); });
++        const top = Math.max(open + Math.max(500, Math.round((open * SP.RAISE) / 500) * 500), ...normals);
++        more = Math.min(more, Math.floor((top - pay) / 500) * 500);
++      }
+       if (more <= 0) { note(0); continue; }
+       note(more / pay);
+       // Einmalgeld trägt nur Einjahresverträge (L13)
+@@ -323,7 +330,7 @@
+     const ownOnly = tierOf(slot) > reach;
+     const g = slotGroup(slot.line);
+     const room = Math.min(maxContract, s.left - (s.openFrom - slot.from));
+-    const all = candidates(s, slot), value = bidRuleOn() ? null : valuer(s, slot, all, room);
++    const all = candidates(s, slot), value = bidRuleOn() ? null : valuer(s, slot, all, room), surplusM5 = (globalThis as any).__m?.m5 ? Math.max(0, s.left - slotCost(s.slots.filter((x) => !x.playerId), 'mid')) : 0, idleM1 = !!(globalThis as any).__m?.m1 && valuer(s, slot, all, room).idle;
+     // Auswahl: wen das freie Geld trägt; Stärke gegen Preis wägt danach der Wert ab. Die Bietgrenze gilt erst beim Verhandeln (L85)
+     const affordable = value ? limits(slot, room, value) : () => room;
+     const salaryTop = value ? null : salaryLimit(s, slot, all, room);
+@@ -350,7 +357,7 @@
+     // Passt niemand, gilt der Vorrang, solange der Beste der richtigen Position höchstens RANGE schwächer ist als der Beste überhaupt
+     const list = own.length && (waits || top(own) >= top(from) - 10 * SP.RANGE) ? own : from;
+     // Bringt Geld anderswo keine Stärke mehr, zählt nur der Spieler, nicht sein Preis (L47)
+-    const pick = list.map((x) => ({ ...x, value: settledValue(w, clubId, x.p) + candidateValue(w, clubId, x.p, x.seen, gd.horizon, value?.idle ? 0 : x.terms.salary + (x.cost - x.terms.salary) * Math.max(1, x.terms.years) / YOUNG.FEE_SPREAD_YEARS, Math.max(0, s.left - s.openFrom) / Math.max(1, plan.players), x.fit)
++    const pick = list.map((x) => ({ ...x, value: settledValue(w, clubId, x.p) + candidateValue(w, clubId, x.p, x.seen, gd.horizon, value?.idle || idleM1 ? 0 : Math.max(0, x.terms.salary + (x.cost - x.terms.salary) * Math.max(1, x.terms.years) / YOUNG.FEE_SPREAD_YEARS - surplusM5), Math.max(0, s.left - s.openFrom) / Math.max(1, plan.players), x.fit)
+       + (rules.young && yValue > 0 && fillsNeed(x.p, need, forSeason, nation) ? yValue * countingShare(x.p, inSeason ? 1 : years(x.p), forSeason, nation, rules.young) : 0) }))
+       .sort((a, b) => b.value - a.value)[0];
+     if (!pick) {
+@@ -359,6 +366,9 @@
+       tries.set(slot.id, SP.TRIES);
+       continue;
+     }
++    if (PROBE.on && bidRuleOn() && level === 1 && !ownOnly) { const idle = valuer(s, slot, all, room).idle;
++      const alt = list.map((x) => ({ x, v: settledValue(w, clubId, x.p) + candidateValue(w, clubId, x.p, x.seen, gd.horizon, 0, Math.max(0, s.left - s.openFrom) / Math.max(1, plan.players), x.fit) + (rules.young && yValue > 0 && fillsNeed(x.p, need, forSeason, nation) ? yValue * countingShare(x.p, inSeason ? 1 : years(x.p), forSeason, nation, rules.young) : 0) })).sort((a, b) => b.v - a.v)[0].x;
++      PROBE.log.push({ kind: 'pickalt', club: clubId, option: slot.line, chosen: idle, value: pick.seat, cost: pick.cost, ref: pick.p.id, data: { season: forSeason, altSeat: alt.seat, altCost: alt.cost, same: alt.p.id === pick.p.id ? 1 : 0, room, left: s.left - s.openFrom, players: plan.players, n: list.length, slotq: slot.q, slotto: slot.to } } as never); }
+     const swap = stars && tierOf(slot) === 1 ? forSuccess(w, clubId, pick.terms) : null;
+     // Prämie für den Erfolg (L62): solange sie aus dem bezahlt werden kann, was der Erfolg einbringt, und der Preis mit ihr noch in den Platz passt
+     const price = swap ? swap.salary - pick.terms.salary + bonusCost(w, clubId, swap.bonus) : 0;
+diff -ruN '--exclude=node_modules' packages/core/src/club/surplus.ts /tmp/w/zweig/packages/core/src/club/surplus.ts
+--- packages/core/src/club/surplus.ts	2026-12-31 01:33:12.984945894 +0100
++++ /tmp/w/zweig/packages/core/src/club/surplus.ts	2026-12-31 17:06:47.652829493 +0100
+@@ -144,6 +144,8 @@
+     if (cost > 0 && cost <= money) { inv.sport = true; money -= cost; add('squad', 'sport', cost, null); }
+   }
+   const taken = takenFor(), less = taken / gross;
++  { const c = clubOf(w, clubId)!, left = paying.filter((o) => !inv.items.some((x) => x.key === o.key));
++    probe({ kind: 'spend', club: clubId, option: late ? 'August' : 'Mai', chosen: true, value: money, cost: total, reason: situation + ' | übrig: ' + (left.map((o) => o.key + ':' + Math.round(o.cost)).join(',') || 'nichts Lohnendes'), data: { season: plan.season, gross, orders, youth: inv.youth, squad: inv.squad, taken, kader, balance: c.finances.balance, lower: L.lower, wishes: wishes.length, paying: paying.length, sport: inv.sport ? 1 : 0, ceil: academySpend(c, academySteps(w, c, plan.season, 1e9, youthCeiling(c, true)), plan.season) } } as never); }
+   // Prestige zuletzt; die Regel des Geländes (Erwartung, Reserve) bleibt
+   const before = clubOf(w, clubId)!.finances.balance;
+   w = aiGroundsClub(w, clubId, money);

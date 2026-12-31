@@ -39,7 +39,7 @@ Vergleich mit `beides` und `vorher` aus `o151-l1`, dieselben Welten. Alle Zeilen
 
 ## Was verfehlt ist
 
-- **Liegendes Geld der Reichsten:** K1 und K2 ändern daran nichts Sicheres (−0,4 Punkte; −2,2 bis +1,3). Gegen `vorher` bleibt es höher (+4,2; 1,8 bis 6,5). Die Kader der vier Reichsten sind voll (24,9 von 25 Plätzen) und so stark wie vorher (13,18 gegen 13,09). Sie bekommen denselben Kader für weniger Geld. Der eingesparte Aufpreis bleibt im Spielerbudget, weil der Plan ihn erst im September als übrig erkennt. **Das ist abgeleitet, nicht einzeln nachgewiesen.**
+- **Liegendes Geld der Reichsten:** K1 und K2 ändern daran nichts Sicheres (−0,4 Punkte; −2,2 bis +1,3). Gegen `vorher` bleibt es höher (+4,2; 1,8 bis 6,5). Die Kader der vier Reichsten sind voll (24,9 von 25 Plätzen) und so stark wie vorher (13,18 gegen 13,09). Sie bekommen denselben Kader für weniger Geld. **Berichtigt am 31.12.2026:** Das Geld ist schon im Mai übrig (8,1 % gegen 2,1 %). Der eingesparte Aufpreis erklärt davon gut 2 Punkte. Nachweis und Maßnahmen: `docs/o151-b66-geld-ausreisser.md`.
 - **Stärke 10:** in drei von vier Welten unter −0,5 %. Wahrscheinlicher Rest: wachsender Bestand (O-99, Schicht 7).
 - **Ausreißer:** 7 der 10 Fälle sind Deutsche bis 22 (bekannt, Entscheidung A). Neu sind drei Fälle im Oktober mit Spielern von 28 bis 30 Jahren (4,3 bis 5,5×): Ersatz in der Saison, wenn kaum Alternativen frei sind. Die höchste Zusage (16,4×): Hamburg, linker Verteidiger, 19 Jahre, Stärke 8,8, 473.000 €.
 
@@ -69,6 +69,5 @@ Auf Grün gewechselt: Preis Stärke 9 gegen Budget Liga 1, Eigengewächse Liga 3
 - K1 allein
 - U20-Fix (B-67) im Lauf, nur Tests
 - Aufstellung und Gebotsgrenze für `vorher` und `beides` je Saison
-- Weg des liegenden Geldes bei den Reichen im Einzelnen
 - Verlauf nach Saison 12; vier Welten tragen kleine Unterschiede nicht
 - Gegenprüfung durch den Prüfchat
