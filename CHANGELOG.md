@@ -8,7 +8,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - **Eigene Breite früh verlängern** (L86): auch wenn das Gerüst noch offen ist, nur passende Spieler der richtigen Position
   - **Finanzkraft nur als Zuschlag** (L87): unter 1 kürzt sie das normale Mitbieten nicht mehr
   - **U20** (B-67): Ein eigener Jugendspieler geht beim kostenlosen Ersetzen zurück in den Nachwuchs, statt aus dem Spiel oder auf den Markt
-  - **Labor:** KM-18 bis KM-23 (Preise der Breite, frühe Verlängerungen, echte Aufstellung), feste Regel „Gebotsgrenze nie unter dem Marktpreis“, Zeilen ohne Ziel zu reich gegen arm, Verlängerungen, Sommerkäufen; Varianten `nur-k2`, `b66-o151`
+  - **Labor:** KM-18 bis KM-25 (Preisdrift je Jahr, Schere der Kader, frühe Verlängerungen, echte Aufstellung, Anteil der Bestbezahlten, liegendes Geld der Reichsten), feste Regel „Gebotsgrenze nie unter dem Marktpreis“, Zeilen ohne Ziel zu reich gegen arm, Verlängerungen, Sommerkäufen; Varianten `nur-k2`, `b66-o151`
 - 31.12.2026 **Positionen im KI-Kader und neue Bietregel** (B-66, O-151; Zweig `o151-b66`, nicht online; Schalter `SEATS`, `BID_RULE`, beide aus = Fingerabdruck gleich; Wirkung und Bauentscheidungen `docs/o151-b66-wirkung.md`):
   - **Positionen:** Die KI kauft bevorzugt auf der gesuchten Position, sonst den nächstbesten mit Abzug. Platzplan, Planstärke und Marktangebot rechnen nach Position; Ersatz und Auffüllen richten sich nach der fehlenden Position
   - **Manager:** Lücken am 1. August füllen echte Spieler der eigenen U20 statt erzeugter

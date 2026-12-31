@@ -240,6 +240,11 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(v.ksBase9).toBeCloseTo(-10, 6); expect(v.ksLate9).toBeCloseTo(100 * (90 / 95 - 1), 6);
     expect([v.ksBase9D, v.ksLate9D]).toEqual([0, 0]);
     expect(v.ksEarly).toBeCloseTo(2, 6);
+    // Drift: stetig +2 % im Jahr bei Stürmern, Verteidiger stehen → 1 %; vor Saison 5 zählt nichts. Schere: 2 Punkte Abstand, zuletzt 3
+    const grow = (i: number) => (i < 4 ? 500 : 100 * 1.02 ** i), later = (r: Row, i: number): Row => { const x = edit(r); return ids.indexOf(r.id) >= 0 && ids.indexOf(r.id) < k && i >= 9 ? { ...x, strength: 15 } : x; };
+    const d = LAB.squadValues([runsOf(12, { edit: (r, i) => ({ ...later(r, i), squad: { ...later(r, i).squad!, top: 300, mid: 100, low: 50 } }), extra: (i) => ({ market: { ...market(i).market, months: [{ m: `${S + i}-09`, base: { 'F:i:b': [1, 1, grow(i), ...rest], 'D:i:b': [1, 1, 100, ...rest] } }] } }) })], 1);
+    expect(d.ksDrift9).toBeCloseTo(1, 6); expect(d.ksDriftMax).toBeCloseTo(2, 6); expect(d.ksGapOpen).toBeCloseTo(1, 6);
+    expect(d.ksTopPay).toBeCloseTo((100 * 45) / 115, 6);
     expect(v.ksRichBid).toBeCloseTo(0.2, 6); expect(v.ksRichGap).toBeCloseTo(2, 6);
     expect([v.ksLimRule, v.ksLimMoney]).toEqual([0, 25]);
     expect(v.ksLined).toBeCloseTo((100 * 3 * k) / (18 * n), 6);

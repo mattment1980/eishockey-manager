@@ -72,11 +72,19 @@ const BEHIND = 1;
 export const lagOfLast = (strengths: number[]): number => { const s = [...strengths].sort((a, b) => a - b); return s.length < 6 ? NaN : mean(s.slice(1, 6)) - s[0]; };
 
 /** Basispreis einer Gruppe im September der `i`-ten Saison (0 = Saison 1); NaN ohne Messung */
-const basePriceAt = (r: Run, i: number, f: string, q: number): number => { const s = r.data[i]; return (s && r.data.flatMap((x) => x.market?.months ?? []).find((m) => m.m === `${s.season}-09`)?.base[f][PRICE_POINTS.indexOf(q)]) || NaN; };
+const basePriceAt = (r: Run, i: number, f: string, q: number): number => { const s = r.data[i]; return (s && r.data.flatMap((x) => x.market?.months ?? []).find((m) => m.m === `${s.season}-09`)?.base[f]?.[PRICE_POINTS.indexOf(q)]) || NaN; };
 /** Änderung des Basispreises in %, Mittel über die Welten: ab Saison 3 oder über die letzten vier Jahre (O-151, L87) */
 export function basePriceChange(runs: Run[], f: string, q: number, last4 = false): number {
   const xs = runs.flatMap((r) => { const n = r.data.length - 1, from = last4 ? n - 4 : 2, v = from >= 2 && n > from ? 100 * (basePriceAt(r, n, f, q) / basePriceAt(r, from, f, q) - 1) : NaN; return Number.isFinite(v) ? [v] : []; });
   return mean(xs);
+}
+/** Preisdrift in % je Jahr ab Saison 5: Trend des Basispreises im September durch alle Jahre, Mittel über Gruppen, Stärken und Welten; NaN bei weniger als vier Jahren */
+export function priceDrift(runs: Run[], fs: string[], qs: number[]): number {
+  return mean(runs.flatMap((r) => fs.flatMap((f) => qs.flatMap((q) => {
+    const ys = r.data.slice(4).map((_, i): [number, number] => [i, Math.log(basePriceAt(r, i + 4, f, q))]);
+    const b = ys.length >= 4 && ys.every((y) => Number.isFinite(y[1])) ? 100 * (Math.exp(slope(ys)) - 1) : NaN;
+    return Number.isFinite(b) ? [b] : [];
+  }))));
 }
 /** Frühe Verlängerung: Oktober bis Februar, Spieler der Breite (Stärke 8,5 bis 10,5; L86) */
 const early = (d: Deal): boolean => !!d.ext && ['10', '11', '12', '01', '02'].includes(d.date.slice(5, 7)) && d.q >= 8.5 && d.q < 10.5;
@@ -127,10 +135,19 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   // Reiches gegen armes Drittel: was sie bei mindestens zwei Bietern zahlen, und wie stark ihre Kader sind
   const third = seasons.map((s) => thirds(squadRows(s, lv))), pays = (i: 0 | 1) => mean(seasons.flatMap((s, k) => { const ids = new Set(third[k][i].map((r) => r.id)); return dealsOf(s, lv).filter((d) => d.all >= 2 && ids.has(d.club)).map((d) => d.ratio); }));
   const might = (i: 0 | 1) => mean(third.flatMap((t) => t[i].flatMap((r) => (r.strength === null ? [] : [r.strength]))));
+  // Schere der Kader: Abstand in den letzten drei gegen Saison 2 bis 4 (Saison 1 ist die Startwelt)
+  const gapOf = (s: Season) => { const [a, b] = thirds(squadRows(s, lv)), m = (t: SquadRow[]) => mean(t.flatMap((r) => (r.strength === null ? [] : [r.strength]))); return m(a) - m(b); };
+  const opens = runs.flatMap((r) => { const x = r.data.length >= 8 ? mean(r.data.slice(-3).map(gapOf)) - mean(r.data.slice(1, 4).map(gapOf)) : NaN; return Number.isFinite(x) ? [x] : []; });
+  // Gehälter: Anteil der bestbezahlten 15 % eines Kaders (`top`, `mid`, `low` = Schnitt der oberen 15, der mittleren 55 und der unteren 30 %)
+  const topPay = mean(rows.flatMap((r) => { const q = r.squad; if (!q) return []; const all = 0.15 * q.top + 0.55 * q.mid + 0.3 * q.low; return all > 0 ? [(100 * 0.15 * q.top) / all] : []; }));
+  const FD = ['F:i:b', 'D:i:b'], drifts = FD.flatMap((f) => [9, 10, 11, 12, 13].map((q) => priceDrift(runs, [f], [q]))).filter(Number.isFinite);
   const limits = mergeTally(seasons.flatMap((s) => (s.squads!.world.limits ? [s.squads!.world.limits] : []))), lim = (k: string) => limits[`${lv}|${k}`] ?? 0, limN = lim('ab Marktpreis') + lim('Regel') + lim('Geldgrenze');
   const lined = squads.filter((r) => r.squad.lined);
   const v: Record<string, number> = {
     ...Object.fromEntries(['', 'D'].flatMap((g) => [9, 10].flatMap((q) => [[`ksBase${q}${g}`, basePriceChange(runs, PRICE_ROWS[g].f, q)], [`ksLate${q}${g}`, basePriceChange(runs, PRICE_ROWS[g].f, q, true)]]))),
+    ksDrift9: priceDrift(runs, FD, [9]), ksDrift10: priceDrift(runs, FD, [10]), ksDriftTop: priceDrift(runs, FD, [11, 12, 13]), ksDriftMax: drifts.length ? Math.max(...drifts.map(Math.abs)) : NaN,
+    ksDriftG: priceDrift(runs, ['G:i:b'], [9, 10, 11, 12, 13]), ksDriftA: priceDrift(runs, ['F:a:b', 'D:a:b'], [9, 10, 11, 12, 13]),
+    ksGapOpen: mean(opens), ksTopPay: topPay, ksRichRest: pct(sum(rich, (r) => Math.max(0, r.sep!.rest)), sum(rich, (r) => r.sep!.players)),
     ksEarly: sum(seasons, (s) => dealsOf(s).filter(early).length) / seasons.length, ksExt: share(signed, (d) => !!d.ext), ksSummer: share(signed, (d) => ['07', '08'].includes(d.date.slice(5, 7))),
     ksRichBid: pays(0) - pays(1), ksRichGap: might(0) - might(1),
     ksLined: pct(sum(lined, (r) => r.squad.lined![0]), sum(lined, (r) => r.squad.lined![1])),

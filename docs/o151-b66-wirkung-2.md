@@ -27,14 +27,14 @@ Die Beschränkung kostet 0,8 Angebote je Welt und vermeidet alle zusätzlichen f
 |---|---|---|---|
 | K1: eigene Breite vor vollem Gerüst | `planMarket.ts` `planRound` (`early`, `ownOnly`) | mehr frühe Verlängerungen | KM-22 `ksEarly`, `ksExt` |
 | | | weniger Käufe im Juli und August mit gesenkter Forderung | `ksSummer`, `ksDeal` |
-| | | Preise der Breite fallen weniger | KM-18 bis KM-21, `ksLate…` |
+| | | Preise der Breite fallen weniger | KM-18 bis KM-20 |
 | | Geld je Platz (`room`) | Geld früh gebunden, teures Gerüst wird knapper | `ksCore`, KM-02 |
 | | Vorrang der Position | keine zusätzlichen fremden Plätze | KM-16, KM-23 |
 | | Jugendspieler, Eigengewächse | mehr eigene Spieler bleiben | `yOwn` |
 | K2: Finanzkraft unter 1 zählt als 1 | `bidLimit.ts`, gelesen beim Nachbessern, in der letzten Runde (`ceiling`), beim Eingehen auf Forderungen (`planRound`) und bei neuem Plan (`reviewOffers`) | mittlere und arme Vereine bieten höher mit | KM-08, `ksOver25`, KM-07, KM-17 |
-| | | Preise fallen weniger | KM-18 bis KM-21 |
-| | | weniger liegendes Geld | `ksRest`, GE-01 |
-| | | Vorteil der Reichen kleiner | `ksRichBid`, `ksRichGap`, Dynastien, Meister |
+| | | Preise fallen weniger | KM-18 bis KM-20 |
+| | | weniger liegendes Geld | KM-25, `ksRest`, GE-01, GE-03 |
+| | | Vorteil der Reichen kleiner | KM-21, `ksRichBid`, `ksRichGap`, Dynastien, Meister |
 | | | Liga 3 zahlt mehr | GE-05, GE-06, Schulden |
 | K1 und K2 zusammen | – | Stärke-Drift | `strDrift`, Weltschnitt der Stärke |
 | Grenze nie unter Marktpreis | `ceiling`, neuer Messpunkt | – | `ksLimRule` (feste Regel: 0), `ksLimMoney` |
@@ -44,37 +44,32 @@ Die Beschränkung kostet 0,8 Angebote je Welt und vermeidet alle zusätzlichen f
 | | Statistik der Saison | Profi-Werte bleiben am Wettbewerb, Nachwuchs-Werte beginnen bei 0 | am Code geprüft |
 | | Texte | Meldung „geht zurück in die U20“, Hinweis am Knopf | Test (Meldung) |
 
-## Abdeckungsliste mit Zielwerten
+## Abdeckungsliste nach den fünf Zielen von Matthias (31.12.2026, 12:56)
 
-Preise immer im September gemessen, Mittel der vier Welten; „heute“ = `beides`. Die Werte weichen deshalb etwas vom Prüfbericht ab. DEL-Werte gibt es für diese Größen nicht (Gehälter sind nicht öffentlich): alle Zeilen **ohne DEL-Ziel**.
+Matthias: Entscheidend ist nicht der Abstand zum Startwert, sondern dass sich die Preise stabilisieren. Die Zielwerte sind Vorschläge, abgeleitet aus `vorher` und `beides` (`o151-l1`). DEL-Werte gibt es dafür nicht (Gehälter sind nicht öffentlich): alle Zeilen **ohne DEL-Ziel**.
 
-| Kennzahl | vorher | heute | Ziel (Vorschlag) | Ampel |
+| Ziel | Kennzahl | vorher | heute (`beides`) | Zielwert |
 |---|---|---|---|---|
-| KM-18/19 Basispreis Stärke 9, Saison 3 → 12, Stürmer / Verteidiger | +14 / +8 % | −8 / −10 % | nicht unter −5 % | ja |
-| KM-20/21 Basispreis Stärke 10, ebenso | +10 / +13 % | −14 / −13 % | nicht unter −8 % | ja |
-| Dieselben Preise, letzte vier Jahre, Stärke 9 | +3 / +3 % | −6 / −7 % | nicht unter −4 % | nein, schwankt stark |
-| Dieselben Preise, letzte vier Jahre, Stärke 10 | +5 / +9 % | −6 / 0 % | nicht unter −4 % | nein |
-| KM-22 Frühe Verlängerungen Stärke 8,5 bis 10,5 je Welt und Saison | 76 | 58 | ab 70 | ja |
-| KM-23 Fremde Position in der echten Aufstellung, Liga 1 / 2 / 3 (heute: Endwelten) | 9,6 / 11,9 / 8,5 % | 5,2 / 4,3 / 1,6 % | höchstens 6 / 5 / 3 % | ja |
-| Gebotsgrenze unter dem Marktpreis durch die Regel | – | nicht gemessen | 0 | feste Regel |
-| Gebotsgrenze unter dem Marktpreis, weil Geld fehlt | – | nicht gemessen | ohne Ziel | nein |
-| Geld ohne Verwendung am 1. September, Liga 1 / 2 / 3 | 4,5 / 3,1 / 2,9 % | 7,6 / 5,0 / 5,5 % | Richtwert bis 5 % | nein |
-| KM-07 und KM-17 Zusagen über 2× und über 4× (Fälle) | 280 / 38 | 69 / 8 | über 4× höchstens 8 | KM-17 wie bisher |
-| KM-16 Fremde Plätze im Plan, Liga 1 / 2 / 3 | – | 6,8 / 4,8 / 3,2 % | höchstens 5 %, nicht schlechter als heute | ja |
-| KM-15 Vereine mit dünner Position | – | 5,5 / 5,0 / 5,7 % | höchstens 5 %, nicht schlechter als heute | ja |
-| Reiches minus armes Drittel, Zusage ÷ Marktpreis bei zwei Bietern, Liga 1 | 0,12 | 0,08 | über 0 | nein |
-| Reiches minus armes Drittel, Kaderstärke, Liga 1 / 2 / 3 | 1,5 / 1,1 / 1,1 | 1,5 / 1,0 / 1,1 | ab 1,2 / 0,8 / 0,8 | nein |
-| GE-05 Vereine im Minus am Saisonende, Liga 3 | 12,8 % | 8,7 % | höchstens 15 % | ja |
-| Verlängerungen an allen Abschlüssen, Liga 1 / 2 / 3 | 39 / 36 / 32 % | 37 / 33 / 27 % | ohne Ziel | nein |
-| Abschlüsse im Juli und August, Liga 1 / 2 / 3 | 25 / 27 / 44 % | 27 / 31 / 58 % | ohne Ziel | nein |
+| 1 Kein Preisdrift | KM-18 Trend je Jahr ab Saison 5, Stärke 9 | +0,9 % | −1,5 % | −1 bis +1 % |
+| | KM-19 Stärke 10 | +1,4 % | −1,3 % | −1 bis +1 % |
+| | KM-20 Stärke 11 bis 13 | +1,6 % | +0,3 % | −1 bis +1 % |
+| | größte Einzelabweichung, Torhüter, Ausländer | 2,6 / −0,4 / +2,3 % | 1,7 / −0,6 / +0,8 % | beobachten |
+| 2 Schere der Kader reißt nicht auf | KM-21 Abstand reichstes zu ärmstem Drittel, Ende minus Anfang, Liga 1 / 2 / 3 | +0,05 / −0,10 / −0,10 | 0,00 / −0,40 / −0,05 | höchstens +0,2 |
+| 3 Große horten nicht | KM-25 ungenutztes Spielerbudget der vier Reichsten, Liga 1 / 2 / 3 | 5,5 / 3,4 / 2,9 % | 10,1 / 4,9 / 7,4 % | höchstens 6 / 5 / 5 % |
+| | GE-03 Konto der vier Reichsten vom Umsatz | 20,4 / 13,7 / 9,8 % | 22,8 / 14,5 / 14,9 % | 5 bis 20 % (wie bisher) |
+| 4 Keine extremen Gehälter, Geld breiter | KM-07, KM-17 Zusagen über 2× und 4× (Fälle) | 280 / 38 | 69 / 8 | über 4× höchstens 8 |
+| | KM-24 Anteil der bestbezahlten 15 % am Kadergehalt | 32,9 / 32,4 / 30,3 % | 34,5 / 33,8 / 29,3 % | höchstens 33 / 33 / 30 % |
+| 5 Wenig fremde Positionen | KM-23 echte Aufstellung (heute und vorher: Endwelten) | 9,6 / 11,9 / 8,5 % | 5,2 / 4,3 / 1,6 % | höchstens 6 / 5 / 3 % |
+| | KM-16 Kaderplan | – | 6,8 / 4,8 / 3,2 % | höchstens 5 % (wie bisher) |
+| | KM-15 Vereine mit dünner Position | – | 5,5 / 5,0 / 5,7 % | höchstens 5 % (wie bisher) |
 
-Alle übrigen Zielzeilen des Standardberichts laufen mit und werden verglichen.
+Dazu, weil K1 und K2 genau hier ansetzen: KM-22 frühe Verlängerungen (vorher 76, heute 58, Ziel ab 70), feste Regel „Gebotsgrenze durch die Regel unter dem Marktpreis: 0“, Vereine im Minus Liga 3 (8,7 %, Ziel höchstens 15 %). Ohne Ziel laufen mit: Preis Saison 3 → 12, letzte vier Jahre, Anteil Verlängerungen, Sommerkäufe, reich minus arm bei der Zusage, Geldgrenze unter Marktpreis. Alle übrigen Zielzeilen des Standardberichts werden verglichen.
 
-**Wie genau ist der Lauf?** Die Preisänderung schwankt je Welt stark (Stärke 9 heute: −15 / −13 / +2 / −6 %). Das Mittel aus vier Welten ist auf etwa ±8 Punkte genau. Knapp über oder unter dem Ziel ist also kein sicheres Urteil; der Vergleich auf denselben Welten zählt mit.
+**Wie genau ist der Lauf?** Der jährliche Trend nutzt acht Jahre statt zwei Punkte und ist bei Stärke 9 und 10 auf rund ±0,5 bis 1 Prozentpunkt genau, die einzelne Gruppe weniger.
 
 ## Der Lauf (freigegeben)
 
-Welten 2026 bis 2029 × 12 Saisons, zwei Stände: K1 + K2 (Basis) und nur K2 (`nur-k2`), auf dem Laptop. Frage: Fängt sich der Preis bei Stärke 9 und 10, ohne dass Ausreißer, Positionen oder Liga 3 schlechter werden? Verglichen wird mit `beides` und `vorher` aus `o151-l1`.
+Welten 2026 bis 2029 × 12 Saisons, zwei Stände: K1 + K2 (Basis) und nur K2 (`nur-k2`), auf dem Laptop. Frage: Erreicht das Spiel die fünf Ziele, vor allem stabile Preise und weniger liegendes Geld bei den Reichen? Verglichen wird mit `beides` und `vorher` aus `o151-l1`.
 
 `pnpm simlab nur-k2 --detail --welten 4 --saisons 12 --kerne 8 --name o151-l2`
 
