@@ -56,6 +56,8 @@ Der Zuschlag ist der größte Treiber, Talent verstärkt ihn, und der pauschale 
 
 **Höchstmögliches Gebot:** `financialPower` (Liga 1 bis 1,87) und `ROOM_VALUE` (freies Geld 30 % = × 1,9) ergeben zusammen bis rund 285.000 € je Stärkepunkt. Die Regel selbst hat damit keine wirksame Obergrenze; es begrenzen nur das freie Geld und 15 bis 20 % des Spielerbudgets je Vertrag, beim reichsten Verein rund 1,7 bis 2,3 Mio. €.
 
+**Zu Fund 2, 3 und 6:** Ursachen und Vorschläge stehen in `docs/o151-b66-preise-ursache.md`, dort auch eine Berichtigung zu Fund 6.
+
 ## 4. Antworten zu den übrigen Prüfpunkten
 
 - **Umsetzung:** Alle Entscheidungen zu B-66 (1 bis 5) und O-151 sind umgesetzt. Von den sieben Bauentscheidungen ist Nr. 1 (Vorrang auch ohne passenden Spieler bis 0,5 Punkte) eine Erweiterung der Entscheidung und sollte bestätigt werden; die übrigen sind Auslegung. Keine Hilfsgröße gefunden; `RANGE` und Bietertyp sind vorhandene Werte mit neuer Verwendung.
