@@ -1,0 +1,1090 @@
+bereich;kennzahl;liga;einheit;ziel;vorher;ampel_vorher;beides;ampel_beides;k2;ampel_k2;k1k2;ampel_k1k2
+bereich;kennzahl;liga;einheit;ziel;wert;ampel;wert;ampel;wert;ampel;wert;ampel
+Spiel;Tore pro Spiel;Liga 1;;5.7 bis 6.3;6.098853868194842;grün;6.044317369549678;grün;6.030711840155348;grün;6.131394695149997;grün
+Spiel;Tore pro Spiel;Liga 2;;5.7 bis 6.3;6.134219301686936;grün;6.045579298176828;grün;6.138615316772013;grün;6.0382196895264295;grün
+Spiel;Tore pro Spiel;Liga 3;;5.7 bis 6.3;5.887556574384295;grün;5.9112758509104815;grün;5.8563740626378475;grün;5.798260562966445;grün
+Spiel;Spiele mit 10+ Toren;Liga 1;%;höchstens 10;9.87003683995088;grün;9.037067292964363;grün;9.024477489907508;grün;9.720447692543567;grün
+Spiel;Spiele mit 10+ Toren;Liga 2;%;höchstens 10;9.915653197332286;grün;8.954126641834934;grün;10.260179332647361;gelb;9.284731774415405;grün
+Spiel;Spiele mit 10+ Toren;Liga 3;%;höchstens 10;8.017398460001175;grün;8.013414526520165;grün;7.722393765622702;grün;7.336780866192631;grün
+Spiel;Spiele mit Verlängerung;Liga 1;%;ohne Ziel (Richtwert 20 bis 25);21.582071223905036;Info;22.000408455018892;Info;21.482957739281517;Info;21.510706802269127;Info
+Spiel;Spiele mit Verlängerung;Liga 2;%;ohne Ziel (Richtwert 20 bis 25);22.38622989407611;Info;22.132915114683396;Info;21.828605027193884;Info;22.533896639811356;Info
+Spiel;Spiele mit Verlängerung;Liga 3;%;ohne Ziel (Richtwert 18 bis 25);22.30059366366896;Info;21.930985791192306;Info;21.94383178944273;Info;21.97508373978962;Info
+Spiel;Heimsiege;Liga 1;%;54 bis 60;55.807408923454766;grün;55.82558970693352;grün;56.07849149164495;grün;56.140440537639904;grün
+Spiel;Heimsiege;Liga 2;%;54 bis 60;55.94350725774814;grün;56.01352675945893;grün;55.67641726689206;grün;55.77716643741403;grün
+Spiel;Heimsiege;Liga 3;%;54 bis 60;55.80144595309469;grün;55.64380901950402;grün;56.291721805616824;grün;55.69136745607334;grün
+Spiel;Spiele mit einem Tor Unterschied;Liga 1;%;ohne Ziel (Richtwert 41 bis 47);45.574089234547685;Info;45.3844582865312;Info;45.56696816393275;Info;44.825471457045026;Info
+Spiel;Spiele mit einem Tor Unterschied;Liga 2;%;ohne Ziel (Richtwert 41 bis 47);46.341702628481755;Info;45.79004116839835;Info;46.185506394237834;Info;46.74297504421301;Info
+Spiel;Spiele mit einem Tor Unterschied;Liga 3;%;ohne Ziel (Richtwert 41 bis 47);45.838476459178274;Info;45.721177889565496;Info;45.843258344361125;Info;45.710172180760416;Info
+Spiel;Spiele mit 3+ Toren Unterschied;Liga 1;%;32 bis 39;33.1610724519034;grün;32.48749106504646;grün;32.98584495886351;grün;33.43384269433229;grün
+Spiel;Spiele mit 3+ Toren Unterschied;Liga 2;%;32 bis 39;32.4833267948215;grün;32.51813369927465;grün;32.43667009652604;grün;31.55826292002358;gelb
+Spiel;Spiele mit 3+ Toren Unterschied;Liga 3;%;32 bis 39;32.263563157585374;grün;31.8300826640779;gelb;32.22467284222908;grün;31.921020156314274;gelb
+Spiel;Torhüter mit 6+ Gegentoren;Liga 1;%;ohne Ziel (Richtwert 4 bis 10);7.746623004502661;Info;7.086694577759625;Info;7.297255863866319;Info;7.686410793683242;Info
+Spiel;Torhüter mit 6+ Gegentoren;Liga 2;%;ohne Ziel (Richtwert 4 bis 10);7.787367595135347;Info;7.292687708292491;Info;7.506492233818413;Info;7.260758498722735;Info
+Spiel;Torhüter mit 6+ Gegentoren;Liga 3;%;ohne Ziel (Richtwert 4 bis 10);6.227590665961324;Info;6.563115935633807;Info;6.446110866049111;Info;6.2466944819886;Info
+Spiel;Torhüterwechsel;Liga 1;%;ohne Ziel (Richtwert 6 bis 12);11.215718379042162;Info;10.216481160012254;Info;10.118043844856661;Info;10.829457760515153;Info
+Spiel;Torhüterwechsel;Liga 2;%;ohne Ziel (Richtwert 6 bis 12);10.803256178893683;Info;10.640070574397177;Info;11.235239355186437;Info;10.036352918058558;Info
+Spiel;Torhüterwechsel;Liga 3;%;ohne Ziel (Richtwert 6 bis 12);9.101863281020396;Info;9.422528167563911;Info;9.119247169533892;Info;8.667802785449844;Info
+Spiel;Fangquote der Torhüter (Ligaschnitt);Liga 1;%;89 bis 91;89.39946498413785;grün;89.56381420726541;grün;89.714132912019;grün;89.48583105510048;grün
+Spiel;Fangquote der Torhüter (Ligaschnitt);Liga 2;%;89 bis 91;89.46370035451883;grün;89.59581588488311;grün;89.39983508371519;grün;89.58014145044679;grün
+Spiel;Fangquote der Torhüter (Ligaschnitt);Liga 3;%;89 bis 91;90.024941341441;grün;90.05728882103787;grün;90.03892384436868;grün;90.02675564002529;grün
+Ausgeglichenheit;Siegchance bei +1 Stärkepunkt;Liga 1;%;63 bis 67;64.81759344041848;grün;64.53318592764074;grün;63.85090746126751;grün;64.67128831032784;grün
+Ausgeglichenheit;Siegchance bei +1 Stärkepunkt;Liga 2;%;63 bis 67;63.68132285110554;grün;64.37489684794204;grün;63.23741780059481;grün;63.75515206820078;grün
+Ausgeglichenheit;Siegchance bei +1 Stärkepunkt;Liga 3;%;63 bis 67;65.04853705631174;grün;64.45165858687862;grün;64.4614709876869;grün;64.59571715179028;grün
+Ausgeglichenheit;Siegchance bei +3 Stärkepunkten;Liga 1;%;84 bis 88;86.2129752702679;grün;85.76303668314523;grün;84.64073591693968;grün;85.98282282033813;grün
+Ausgeglichenheit;Siegchance bei +3 Stärkepunkten;Liga 2;%;84 bis 88;84.35229230097634;grün;85.50808056937251;grün;83.5792145257533;gelb;84.47833416103585;grün
+Ausgeglichenheit;Siegchance bei +3 Stärkepunkten;Liga 3;%;84 bis 88;86.57067248726581;grün;85.6321274247085;grün;85.64792899806565;grün;85.86285933037803;grün
+Ausgeglichenheit;Top 4 gewinnen gegen Bottom 4 (Hauptrunde);Liga 1;%;67 bis 82;78.83522727272727;grün;80.22017045454545;grün;78.48011363636364;grün;80.04261363636364;grün
+Ausgeglichenheit;Top 4 gewinnen gegen Bottom 4 (Hauptrunde);Liga 2;%;67 bis 82;77.4502840909091;grün;76.20738636363636;grün;76.74005681818181;grün;75.31960227272727;grün
+Ausgeglichenheit;Top 4 gewinnen gegen Bottom 4 (Hauptrunde);Liga 3;%;67 bis 82;75.56818181818181;grün;74.46732954545455;grün;74.57386363636364;grün;75.51491477272727;grün
+Ausgeglichenheit;Top 4 gegen Bottom 4: Anteil Verlängerung;Liga 1;%;ohne Ziel (Richtwert 13 bis 23);17.045454545454547;Info;18.288352272727273;Info;18.110795454545453;Info;16.938920454545453;Info
+Ausgeglichenheit;Top 4 gegen Bottom 4: Anteil Verlängerung;Liga 2;%;ohne Ziel (Richtwert 13 bis 25);18.785511363636363;Info;19.353693181818183;Info;19.389204545454547;Info;19.63778409090909;Info
+Ausgeglichenheit;Top 4 gegen Bottom 4: Anteil Verlängerung;Liga 3;%;ohne Ziel (Richtwert 13 bis 25);19.44247159090909;Info;19.282670454545453;Info;18.519176136363637;Info;18.5546875;Info
+Ausgeglichenheit;Punkte/Spiel: Erster minus Letzter;Liga 1;;ohne Ziel (Richtwert 1 bis 1.5);1.4125874125874125;Info;1.3531468531468536;Info;1.3365384615384615;Info;1.3872377622377625;Info
+Ausgeglichenheit;Punkte/Spiel: Erster minus Letzter;Liga 2;;ohne Ziel (Richtwert 0.8 bis 1.6);1.2548076923076925;Info;1.2242132867132869;Info;1.2268356643356642;Info;1.1966783216783219;Info
+Ausgeglichenheit;Punkte/Spiel: Erster minus Letzter;Liga 3;;ohne Ziel (Richtwert 0.8 bis 1.6);1.2148958995549908;Info;1.2174388111888108;Info;1.2124920534011445;Info;1.246940559440559;Info
+Ausgeglichenheit;Saisons mit Schlusslicht ab 0,7 Punkten je Spiel;Liga 1;%;70 bis 100;75;grün;65.9090909090909;gelb;68.18181818181819;gelb;72.72727272727273;grün
+Ausgeglichenheit;Saisons mit Schlusslicht ab 0,7 Punkten je Spiel;Liga 2;%;70 bis 100;84.0909090909091;grün;77.27272727272727;grün;75;grün;84.0909090909091;grün
+Ausgeglichenheit;Saisons mit Schlusslicht ab 0,7 Punkten je Spiel;Liga 3;%;70 bis 100;82.95454545454545;grün;80.68181818181819;grün;84.0909090909091;grün;79.54545454545455;grün
+Ausgeglichenheit;Längste Niederlagenserie der Liga je Saison (Ø);Liga 1;;ohne Ziel (Richtwert 9 bis 13);12.477272727272727;Info;11;Info;11.409090909090908;Info;11.659090909090908;Info
+Ausgeglichenheit;Längste Niederlagenserie der Liga je Saison (Ø);Liga 2;;ohne Ziel (Richtwert 8 bis 13);10.818181818181818;Info;10.545454545454545;Info;10.454545454545455;Info;11.272727272727273;Info
+Ausgeglichenheit;Längste Niederlagenserie der Liga je Saison (Ø);Liga 3;;ohne Ziel (Richtwert 8 bis 13);10.477272727272727;Info;10.875;Info;10.397727272727273;Info;10.568181818181818;Info
+Ausgeglichenheit;Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3);Liga 1;%;höchstens 10;11.363636363636363;gelb;2.272727272727273;grün;2.272727272727273;grün;6.818181818181818;grün
+Ausgeglichenheit;Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3);Liga 2;%;höchstens 10;0;grün;0;grün;0;grün;0;grün
+Ausgeglichenheit;Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3);Liga 3;%;höchstens 10;0;grün;1.1363636363636365;grün;1.1363636363636365;grün;0;grün
+Ausgeglichenheit;Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten);Liga 1;Pkt;ohne Ziel (Richtwert höchstens 1.5);1.2464285714285719;Info;1.248214285714286;Info;1.248214285714286;Info;1.248214285714286;Info
+Ausgeglichenheit;Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten);Liga 2;Pkt;ohne Ziel (Richtwert höchstens 1.5);1.0124999999999997;Info;1.0124999999999997;Info;1.0124999999999997;Info;1.0124999999999997;Info
+Ausgeglichenheit;Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten);Liga 3;Pkt;ohne Ziel (Richtwert höchstens 1.5);0.8553571428571427;Info;0.8534226190476186;Info;0.8534226190476186;Info;0.8534226190476186;Info
+Ausgeglichenheit;Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt);Liga 1;Pkt;höchstens 1.5;1.257142857142858;grün;1.2642857142857142;grün;1.2642857142857142;grün;1.2642857142857142;grün
+Ausgeglichenheit;Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt);Liga 2;Pkt;höchstens 1.5;1.2071428571428573;grün;1.2142857142857135;grün;1.2142857142857135;grün;1.2142857142857135;grün
+Ausgeglichenheit;Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt);Liga 3;Pkt;höchstens 1.5;1.1083333333333334;grün;1.0999999999999988;grün;1.0999999999999988;grün;1.0999999999999988;grün
+Ausgeglichenheit;Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein;Liga 1;zu 1;1 bis 3;2.683464123748039;grün;2.6841035099372976;grün;2.6841035099372976;grün;2.6841035099372976;grün
+Ausgeglichenheit;Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein;Liga 2;zu 1;1 bis 3;2.5870773597991272;grün;2.5591352676447063;grün;2.5591352676447063;grün;2.5591352676447063;grün
+Ausgeglichenheit;Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein;Liga 3;zu 1;1 bis 3;2.877332806121664;grün;2.870713347993585;grün;2.870713347993585;grün;2.870713347993585;grün
+Ausgeglichenheit;Startwelt: Welten, in denen derselbe Verein Letzter wird;Liga 1;%;ohne Ziel (Richtwert höchstens 50);50;Info;50;Info;25;Info;50;Info
+Ausgeglichenheit;Startwelt: Welten, in denen derselbe Verein Letzter wird;Liga 2;%;ohne Ziel (Richtwert höchstens 50);50;Info;50;Info;75;Info;75;Info
+Ausgeglichenheit;Startwelt: Welten, in denen derselbe Verein Letzter wird;Liga 3;%;ohne Ziel (Richtwert höchstens 50);50;Info;50;Info;25;Info;50;Info
+Playoffs;Playoff-Serien, die der schlechter Platzierte gewinnt;Liga 1;%;22 bis 38;31.16883116883117;grün;36.688311688311686;grün;31.493506493506494;grün;34.74025974025974;grün
+Playoffs;Playoff-Serien, die der schlechter Platzierte gewinnt;Liga 2;%;22 bis 38;36.688311688311686;grün;31.493506493506494;grün;41.883116883116884;gelb;36.36363636363637;grün
+Playoffs;Playoff-Serien, die der schlechter Platzierte gewinnt;Liga 3;%;22 bis 38;36.0062893081761;grün;34.84375;grün;36.17693522906793;grün;36.37795275590551;grün
+Playoffs;Playoff-Serien, die das stärkere Team verliert;Liga 1;%;ohne Ziel;37.33766233766234;Info;39.935064935064936;Info;38.63636363636363;Info;36.36363636363637;Info
+Playoffs;Playoff-Serien, die das stärkere Team verliert;Liga 2;%;ohne Ziel;38.63636363636363;Info;37.66233766233766;Info;40.90909090909091;Info;37.66233766233766;Info
+Playoffs;Playoff-Serien, die das stärkere Team verliert;Liga 3;%;ohne Ziel;40.40880503144654;Info;38.4375;Info;44.07582938388626;Info;41.10236220472441;Info
+Playoffs;Pre-Playoffs, die der schlechter Platzierte gewinnt;Liga 1;%;ohne Ziel (Richtwert 40 bis 60);35.22727272727273;Info;47.72727272727273;Info;51.13636363636363;Info;39.77272727272727;Info
+Playoffs;Pre-Playoffs, die der schlechter Platzierte gewinnt;Liga 2;%;ohne Ziel (Richtwert 40 bis 60);45.45454545454545;Info;46.59090909090909;Info;39.77272727272727;Info;42.04545454545455;Info
+Playoffs;Pre-Playoffs, die der schlechter Platzierte gewinnt;Liga 3;%;ohne Ziel (Richtwert 40 bis 60);37.5;Info;42.61363636363637;Info;43.75;Info;42.61363636363637;Info
+Playoffs;Hauptrunden-Erster wird Meister;Liga 1;%;20 bis 55;52.27272727272727;grün;36.36363636363637;grün;36.36363636363637;grün;34.09090909090909;grün
+Playoffs;Hauptrunden-Erster wird Meister;Liga 2;%;20 bis 55;43.18181818181818;grün;43.18181818181818;grün;22.727272727272727;grün;29.545454545454547;grün
+Playoffs;Hauptrunden-Erster wird Meister;Liga 3;%;20 bis 55;40.90909090909091;grün;36.36363636363637;grün;38.63636363636363;grün;40.90909090909091;grün
+Auf- und Abstieg;Aufsteiger hält die Klasse;Liga 1;%;50 bis 80;56.81818181818182;grün;65.9090909090909;grün;59.09090909090909;grün;59.09090909090909;grün
+Auf- und Abstieg;Aufsteiger hält die Klasse;Liga 2;%;65 bis 95;68.18181818181819;grün;61.36363636363637;gelb;70.45454545454545;grün;72.72727272727273;grün
+Auf- und Abstieg;Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga;Liga 1;;ohne Ziel;0.06708582847668;Info;0.040260190731117536;Info;0.030185421515104095;Info;0.11817774511831708;Info
+Auf- und Abstieg;Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga;Liga 2;;ohne Ziel;0.05294950846879875;Info;0.012957104567793948;Info;0.08256135796688911;Info;0.11847078380103492;Info
+Auf- und Abstieg;Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr;Liga 3;;0.8 bis 1.5;1.1059725158562366;grün;1.1250595994914183;grün;1.0546579856924687;grün;1.0465472027972025;grün
+Auf- und Abstieg;Saisons, in denen der Meister ohne Lizenz nicht aufsteigt;Liga 2;%;ohne Ziel (Richtwert höchstens 20);11.363636363636363;Info;11.363636363636363;Info;6.818181818181818;Info;4.545454545454546;Info
+Auf- und Abstieg;Saisons, in denen der Meister ohne Lizenz nicht aufsteigt;Liga 3;%;ohne Ziel (Richtwert höchstens 20);11.363636363636363;Info;0;Info;2.272727272727273;Info;0;Info
+Auf- und Abstieg;Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison;Liga 1;;ohne Ziel (Richtwert höchstens 2);0;Info;0;Info;0;Info;0;Info
+Auf- und Abstieg;Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison;Liga 2;;ohne Ziel (Richtwert höchstens 2);0;Info;0;Info;0;Info;0;Info
+Auf- und Abstieg;Vereine mit Strafe für den Akademie-Standard je Liga und Saison;Liga 1;;ohne Ziel (Richtwert höchstens 2);0;Info;0;Info;0;Info;0;Info
+Auf- und Abstieg;Vereine mit Strafe für den Akademie-Standard je Liga und Saison;Liga 2;;ohne Ziel (Richtwert höchstens 2);0.022727272727272728;Info;0.022727272727272728;Info;0.045454545454545456;Info;0.045454545454545456;Info
+Vorstand;Vereine, die ihr Saisonziel erreichen;Liga 1;%;45 bis 65;58.116883116883116;grün;57.79220779220779;grün;59.74025974025974;grün;59.577922077922075;grün
+Vorstand;Vereine, die ihr Saisonziel erreichen;Liga 2;%;45 bis 65;60.55194805194805;grün;61.201298701298704;grün;60.38961038961039;grün;60.55194805194805;grün
+Vorstand;Vereine, die ihr Saisonziel erreichen;Liga 3;%;45 bis 65;59.7027972027972;grün;58.47902097902098;grün;58.82867132867133;grün;57.86713286713287;grün
+Vorstand;Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz);Liga 1;%;10 bis 27;13.7987012987013;grün;14.123376623376624;grün;12.175324675324676;grün;12.662337662337663;grün
+Vorstand;Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz);Liga 2;%;10 bis 27;22.24025974025974;grün;19.642857142857142;grün;19.318181818181817;grün;18.993506493506494;grün
+Vorstand;Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz);Liga 3;%;10 bis 27;20.541958041958043;grün;20.89160839160839;grün;19.143356643356643;grün;22.202797202797203;grün
+Budget und Geld;Spielerbudget genutzt am 31. Juli;Liga 1;%;ohne Ziel (Richtwert 90 bis 100);94.72130204050585;Info;92.08432855382124;Info;92.65720473971055;Info;91.93402296749163;Info
+Budget und Geld;Spielerbudget genutzt am 31. Juli;Liga 2;%;ohne Ziel (Richtwert 90 bis 100);96.39721027737161;Info;94.54859035222815;Info;94.80138955534264;Info;94.5422339012759;Info
+Budget und Geld;Spielerbudget genutzt am 31. Juli;Liga 3;%;ohne Ziel (Richtwert 90 bis 100);95.0799646307823;Info;90.39537307287485;Info;92.1536982665172;Info;91.8411187671931;Info
+Budget und Geld;Spielerbudget genutzt am 1. September;Liga 1;%;92 bis 100;95.13817919569526;grün;92.11287262373492;grün;93.00546636758408;grün;92.41195459065442;grün
+Budget und Geld;Spielerbudget genutzt am 1. September;Liga 2;%;92 bis 100;96.58893311494327;grün;94.66356190434414;grün;94.76683781363002;grün;94.62238357523053;grün
+Budget und Geld;Spielerbudget genutzt am 1. September;Liga 3;%;92 bis 100;96.036026741844;grün;92.78749003318815;grün;94.33971085292423;grün;93.98218004961237;grün
+Budget und Geld;Spielerbudget genutzt, vier Reichste ab Saison 3;Liga 1;%;ohne Ziel (Richtwert 85 bis 100);94.10210131435545;Info;89.57061495162552;Info;91.89978602552115;Info;90.13005064070315;Info
+Budget und Geld;Spielerbudget genutzt, vier Reichste ab Saison 3;Liga 2;%;ohne Ziel (Richtwert 85 bis 100);96.36809404034781;Info;94.67544131817981;Info;94.7430292504258;Info;93.75903093954079;Info
+Budget und Geld;Spielerbudget genutzt, vier Reichste ab Saison 3;Liga 3;%;ohne Ziel (Richtwert 85 bis 100);96.52102842773334;Info;91.28332024055024;Info;93.37183921904935;Info;92.98699682043757;Info
+Budget und Geld;Vereine über 105 % des Spielerbudgets am 1. September;Liga 1;%;höchstens 5;0.3246753246753247;grün;0.16233766233766234;grün;0.6493506493506493;grün;0.16233766233766234;grün
+Budget und Geld;Vereine über 105 % des Spielerbudgets am 1. September;Liga 2;%;höchstens 5;3.0844155844155843;grün;1.7857142857142858;grün;2.435064935064935;grün;1.1363636363636365;grün
+Budget und Geld;Vereine über 105 % des Spielerbudgets am 1. September;Liga 3;%;höchstens 5;3.409090909090909;grün;1.9230769230769231;grün;2.1853146853146854;grün;1.9230769230769231;grün
+Budget und Geld;Vereine über 105 % des Gehaltsrahmens am Saisonende;Liga 1;%;ohne Ziel (Richtwert höchstens 5);0.3246753246753247;Info;0;Info;0.3246753246753247;Info;0.16233766233766234;Info
+Budget und Geld;Vereine über 105 % des Gehaltsrahmens am Saisonende;Liga 2;%;ohne Ziel (Richtwert höchstens 5);0.974025974025974;Info;0.3246753246753247;Info;0.974025974025974;Info;0.8116883116883117;Info
+Budget und Geld;Vereine über 105 % des Gehaltsrahmens am Saisonende;Liga 3;%;ohne Ziel (Richtwert höchstens 5);2.0104895104895104;Info;2.1853146853146854;Info;1.7482517482517483;Info;2.097902097902098;Info
+Budget und Geld;Vereine, die im August ihr Ziel senken;Liga 1;%;ohne Ziel (Richtwert höchstens 20);14.285714285714286;Info;13.7987012987013;Info;14.935064935064934;Info;14.61038961038961;Info
+Budget und Geld;Vereine, die im August ihr Ziel senken;Liga 2;%;ohne Ziel (Richtwert höchstens 20);19.967532467532468;Info;21.428571428571427;Info;19.642857142857142;Info;20.616883116883116;Info
+Budget und Geld;Vereine, die im August ihr Ziel senken;Liga 3;%;ohne Ziel (Richtwert höchstens 20);14.555765595463138;Info;15.246212121212121;Info;15.894039735099337;Info;14.204545454545455;Info
+Budget und Geld;Kaderstärke im September minus Plan (Ø);Liga 1;Pkt;ohne Ziel (Richtwert -0.3 bis 0.3);-0.14139610389610402;Info;-0.08571428571428585;Info;-0.08425324675324687;Info;-0.058928571428571434;Info
+Budget und Geld;Kaderstärke im September minus Plan (Ø);Liga 2;Pkt;ohne Ziel (Richtwert -0.3 bis 0.3);-0.09301948051948075;Info;-0.03961038961038965;Info;-0.0324675324675325;Info;-0.04042207792207794;Info
+Budget und Geld;Kaderstärke im September minus Plan (Ø);Liga 3;Pkt;ohne Ziel (Richtwert -0.3 bis 0.3);-0.0266608391608393;Info;-0.012412587412587429;Info;0.0027097902097902435;Info;-0.0062937062937063045;Info
+Budget und Geld;Kaderstärke im September minus Plan (schwächstes Zehntel);Liga 1;Pkt;ohne Ziel (Richtwert mind. -1);-0.40000000000000036;Info;-0.3000000000000007;Info;-0.3000000000000007;Info;-0.3000000000000007;Info
+Budget und Geld;Kaderstärke im September minus Plan (schwächstes Zehntel);Liga 2;Pkt;ohne Ziel (Richtwert mind. -1);-0.3000000000000007;Info;-0.29999999999999893;Info;-0.29999999999999893;Info;-0.29999999999999893;Info
+Budget und Geld;Kaderstärke im September minus Plan (schwächstes Zehntel);Liga 3;Pkt;ohne Ziel (Richtwert mind. -1);-0.20000000000000107;Info;-0.1999999999999993;Info;-0.1999999999999993;Info;-0.1999999999999993;Info
+Budget und Geld;Konto am Saisonende gegen Finanzplan (Median, vom Umsatz);Liga 1;%;ohne Ziel (Richtwert -3 bis 3);0.7250210349868119;Info;1.386309423088018;Info;1.0224900775082764;Info;1.440286361091229;Info
+Budget und Geld;Konto am Saisonende gegen Finanzplan (Median, vom Umsatz);Liga 2;%;ohne Ziel (Richtwert -3 bis 3);1.1998664866309552;Info;1.6315902970469633;Info;1.7207119732944647;Info;1.546248999541357;Info
+Budget und Geld;Konto am Saisonende gegen Finanzplan (Median, vom Umsatz);Liga 3;%;ohne Ziel (Richtwert -3 bis 3);0.4094231827590569;Info;1.277217274066029;Info;0.9331073834672093;Info;0.873368838133313;Info
+Budget und Geld;Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz);Liga 1;%;ohne Ziel (Richtwert mind. -12);-6.214671235183441;Info;-5.659007787140194;Info;-5.630843714647483;Info;-5.882945966392032;Info
+Budget und Geld;Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz);Liga 2;%;ohne Ziel (Richtwert mind. -12);-6.113094805090856;Info;-5.483209816556436;Info;-5.62917744026617;Info;-5.695184911518032;Info
+Budget und Geld;Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz);Liga 3;%;ohne Ziel (Richtwert mind. -12);-6.752413586732436;Info;-5.864631469338543;Info;-6.350332343781744;Info;-6.5601135768203624;Info
+Budget und Geld;Überschuss vom Umsatz (Liga 3 ab Saison 7);Liga 1;%;ohne Ziel (Richtwert -0.5 bis 2);-0.0012745741872982011;Info;0.48695850867164164;Info;0.2703722645231806;Info;0.37772504434795384;Info
+Budget und Geld;Überschuss vom Umsatz (Liga 3 ab Saison 7);Liga 2;%;ohne Ziel (Richtwert -0.5 bis 2);0.6546765220515612;Info;0.5981150854416528;Info;0.5725728623428963;Info;0.6352594681573707;Info
+Budget und Geld;Überschuss vom Umsatz (Liga 3 ab Saison 7);Liga 3;%;ohne Ziel (Richtwert -0.5 bis 2);-0.06801102657698418;Info;0.19200484730985945;Info;0.26950628521708697;Info;-0.042441800298478966;Info
+Budget und Geld;Überschuss vom Umsatz, Saison 2 bis 6;Liga 3;%;ohne Ziel;-1.0937790397085883;Info;-0.4062359594997063;Info;-0.3784106944433689;Info;-0.08650675219857541;Info
+Budget und Geld;Prämien vom Umsatz;Liga 1;%;ohne Ziel;1.6701887572530345;Info;1.5558880482144675;Info;1.5881599899707832;Info;1.6477138047823179;Info
+Budget und Geld;Prämien vom Umsatz;Liga 2;%;ohne Ziel;1.2946781328908419;Info;1.331236661838489;Info;1.3304865889792588;Info;1.3230496586330232;Info
+Budget und Geld;Prämien vom Umsatz;Liga 3;%;ohne Ziel;1.094301345089684;Info;1.080424708615264;Info;1.0418849638940357;Info;0.9761683230854397;Info
+Budget und Geld;Trainingslager vom Umsatz;Liga 1;%;ohne Ziel;0.913452340938613;Info;0.9436351108355561;Info;0.943142363769003;Info;0.966562570285038;Info
+Budget und Geld;Trainingslager vom Umsatz;Liga 2;%;ohne Ziel;1.1476796873752502;Info;1.1874248872491333;Info;1.2303140252827753;Info;1.2190357724219383;Info
+Budget und Geld;Trainingslager vom Umsatz;Liga 3;%;ohne Ziel;1.123118409673144;Info;1.2832005674518707;Info;1.1796010470917173;Info;1.2269009229847343;Info
+Budget und Geld;Tickets nach der Hauptrunde: geplant ÷ gebucht;Liga 1;×;ohne Ziel (Richtwert 0.9 bis 1.1);0.9916267652427772;Info;1.0067939501125325;Info;1.0178024211270822;Info;0.9804315094440323;Info
+Budget und Geld;Tickets nach der Hauptrunde: geplant ÷ gebucht;Liga 2;×;ohne Ziel (Richtwert 0.9 bis 1.1);1.0424546937410548;Info;1.0465040567539359;Info;1.0413457554356669;Info;1.0720605999109891;Info
+Budget und Geld;Tickets nach der Hauptrunde: geplant ÷ gebucht;Liga 3;×;ohne Ziel (Richtwert 0.9 bis 1.1);1.013093096600534;Info;1.019019365313147;Info;1.021004042505979;Info;1.0230959881913784;Info
+Budget und Geld;Sponsorenaktionen: geplant ÷ gebucht;Liga 1;×;ohne Ziel (Richtwert 0.9 bis 1.1);1.078705183099246;Info;1.075142881077621;Info;1.0804262130650342;Info;1.0802824235946515;Info
+Budget und Geld;Sponsorenaktionen: geplant ÷ gebucht;Liga 2;×;ohne Ziel (Richtwert 0.9 bis 1.1);0.9559650901615961;Info;0.9756222396799796;Info;0.973910410258904;Info;0.973644823842959;Info
+Budget und Geld;Sponsorenaktionen: geplant ÷ gebucht;Liga 3;×;ohne Ziel (Richtwert 0.9 bis 1.1);0.9432612435306156;Info;0.9403332892272211;Info;0.9346959141430203;Info;0.9327180938868638;Info
+Budget und Geld;Bezahlte Anträge und Kurz-Trainingslager vom Umsatz;Liga 1;%;ohne Ziel (Richtwert höchstens 3);1.1014250919639943;Info;1.0848237287386533;Info;1.0996202116507654;Info;1.0502665542329837;Info
+Budget und Geld;Bezahlte Anträge und Kurz-Trainingslager vom Umsatz;Liga 2;%;ohne Ziel (Richtwert höchstens 3);1.1098686993795648;Info;1.094267242023929;Info;1.1532385478842049;Info;1.1447453615906553;Info
+Budget und Geld;Bezahlte Anträge und Kurz-Trainingslager vom Umsatz;Liga 3;%;ohne Ziel (Richtwert höchstens 3);0.9344962067122381;Info;1.0264333175758975;Info;0.9580065490109309;Info;0.9806909701337917;Info
+Budget und Geld;Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.2);1.0379447184938515;Info;1.0247332455940819;Info;1.0441279916415058;Info;1.0295562440341692;Info
+Budget und Geld;Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.2);1.0296416835388136;Info;1.0453922902814392;Info;1.0191317186187427;Info;1.0306095379686167;Info
+Budget und Geld;Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.2);0.9200290559650698;Info;0.9376048255115378;Info;0.9170677967990442;Info;0.9262050962307713;Info
+Budget und Geld;Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht;Liga 1;%;ohne Ziel (Richtwert höchstens 5);0.16233766233766234;Info;0;Info;0;Info;0;Info
+Budget und Geld;Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht;Liga 2;%;ohne Ziel (Richtwert höchstens 5);0.8116883116883117;Info;0.487012987012987;Info;0.8116883116883117;Info;0.487012987012987;Info
+Budget und Geld;Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht;Liga 3;%;ohne Ziel (Richtwert höchstens 5);1.0396975425330812;Info;1.4204545454545454;Info;1.0406811731315042;Info;1.4204545454545454;Info
+Budget und Geld;Zusatzpersonal: bezahlt ÷ geplant;Liga 1;×;ohne Ziel (Richtwert 0.95 bis 1.05);1.0002453519437327;Info;1.0011398213949432;Info;0.9997917809667973;Info;0.99865581559387;Info
+Budget und Geld;Zusatzpersonal: bezahlt ÷ geplant;Liga 2;×;ohne Ziel (Richtwert 0.95 bis 1.05);0.9985287592536373;Info;0.9998555484596904;Info;1.0028086141293688;Info;0.999073859689743;Info
+Budget und Geld;Zusatzpersonal: bezahlt ÷ geplant;Liga 3;×;ohne Ziel (Richtwert 0.95 bis 1.05);1.0016611295681064;Info;1.0017818146260906;Info;1.000885758497412;Info;1.0005578680856542;Info
+Budget und Geld;Strafen vom Umsatz;Liga 1;%;ohne Ziel;0.14793853633293377;Info;0.1525069365110839;Info;0.14244984790183868;Info;0.15002252777458314;Info
+Budget und Geld;Strafen vom Umsatz;Liga 2;%;ohne Ziel;0.14904119120948914;Info;0.15690708861468267;Info;0.1561717278215338;Info;0.15621116063515858;Info
+Budget und Geld;Strafen vom Umsatz;Liga 3;%;ohne Ziel;0.12215945019781033;Info;0.11099443121974574;Info;0.10807491838714321;Info;0.11409853050434868;Info
+Budget und Geld;Abfindungen und Beraterhonorare vom Umsatz;Liga 1;%;ohne Ziel;0.1611672835311318;Info;0.10852687561615561;Info;0.13761513013666382;Info;0.13614739422139552;Info
+Budget und Geld;Abfindungen und Beraterhonorare vom Umsatz;Liga 2;%;ohne Ziel;0.2504124462691487;Info;0.2169227078627804;Info;0.22270192905031452;Info;0.26142224536891334;Info
+Budget und Geld;Abfindungen und Beraterhonorare vom Umsatz;Liga 3;%;ohne Ziel;0.12263261928294633;Info;0.09976399034593283;Info;0.11677258687652912;Info;0.12179622455476835;Info
+Budget und Geld;Konto am Saisonende vom Umsatz (Median);Liga 1;%;ohne Ziel (Richtwert 5 bis 20);12.588223242216728;Info;16.107584124037817;Info;15.265161020901433;Info;14.458909886194593;Info
+Budget und Geld;Konto am Saisonende vom Umsatz (Median);Liga 2;%;ohne Ziel (Richtwert 5 bis 20);10.004376844711086;Info;12.896245605119164;Info;11.631086042021234;Info;12.408915481268398;Info
+Budget und Geld;Konto am Saisonende vom Umsatz (Median);Liga 3;%;ohne Ziel (Richtwert 5 bis 20);9.082963660228463;Info;10.903441976879554;Info;10.551404500900441;Info;10.759290687776112;Info
+Budget und Geld;Überschuss der vier Reichsten vom Umsatz, ab Saison 3;Liga 1;%;ohne Ziel;0.8758640879948784;Info;1.2107367079768414;Info;0.8368258270462271;Info;0.9011849501225265;Info
+Budget und Geld;Überschuss der vier Reichsten vom Umsatz, ab Saison 3;Liga 2;%;ohne Ziel;2.013932059857137;Info;1.6338419309712762;Info;1.412502978237543;Info;1.6909733732889924;Info
+Budget und Geld;Überschuss der vier Reichsten vom Umsatz, ab Saison 3;Liga 3;%;ohne Ziel;0.3249661537406513;Info;0.4395670863698555;Info;1.1326134331905806;Info;0.6111884777252663;Info
+Budget und Geld;Konto der vier Reichsten vom Umsatz (Median), ab Saison 3;Liga 1;%;5 bis 20;20.39592458511441;gelb;22.74570316277039;gelb;21.47419407498577;gelb;24.86998373172947;rot
+Budget und Geld;Konto der vier Reichsten vom Umsatz (Median), ab Saison 3;Liga 2;%;5 bis 20;13.741272711724461;grün;14.499094300499003;grün;14.914220202521038;grün;16.61878434025945;grün
+Budget und Geld;Konto der vier Reichsten vom Umsatz (Median), ab Saison 3;Liga 3;%;5 bis 20;9.843012424642781;grün;14.863531569727535;grün;12.196894382085404;grün;12.545606843901833;grün
+Budget und Geld;Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz;Liga 1;%;ohne Ziel (Richtwert höchstens 3);0.010448957623019577;Info;0.5135469529334314;Info;0.29613656441907393;Info;0.41215166325093855;Info
+Budget und Geld;Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz;Liga 2;%;ohne Ziel (Richtwert höchstens 3);0.6410029965715538;Info;0.5819876511318239;Info;0.5605773815222909;Info;0.6262184123907732;Info
+Budget und Geld;Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz;Liga 3;%;ohne Ziel (Richtwert höchstens 3);-0.535410022484928;Info;-0.08769146324459107;Info;-0.030393474355531577;Info;-0.07098972257596238;Info
+Budget und Geld;Vereine unter ihrer Kontountergrenze am Saisonende;Liga 1;%;ohne Ziel (Richtwert höchstens 40);16.558441558441558;Info;13.7987012987013;Info;11.688311688311689;Info;12.175324675324676;Info
+Budget und Geld;Vereine unter ihrer Kontountergrenze am Saisonende;Liga 2;%;ohne Ziel (Richtwert höchstens 40);25.324675324675326;Info;21.59090909090909;Info;23.376623376623378;Info;20.941558441558442;Info
+Budget und Geld;Vereine unter ihrer Kontountergrenze am Saisonende;Liga 3;%;ohne Ziel;34.96503496503497;Info;26.748251748251747;Info;30.76923076923077;Info;30.681818181818183;Info
+Budget und Geld;Vereine mit Konto im Minus am Saisonende;Liga 1;%;höchstens 15;12.337662337662337;grün;10.551948051948052;grün;7.467532467532467;grün;10.064935064935066;grün
+Budget und Geld;Vereine mit Konto im Minus am Saisonende;Liga 2;%;höchstens 15;13.7987012987013;grün;10.38961038961039;grün;12.012987012987013;grün;11.363636363636363;grün
+Budget und Geld;Vereine mit Konto im Minus am Saisonende;Liga 3;%;höchstens 15;12.84965034965035;grün;8.653846153846153;grün;9.527972027972028;grün;9.353146853146853;grün
+Budget und Geld;Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs);Liga 1;%;ohne Ziel (Richtwert höchstens 5);0.35714285714285715;Info;0.35714285714285715;Info;0.5357142857142857;Info;0.5357142857142857;Info
+Budget und Geld;Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs);Liga 2;%;ohne Ziel (Richtwert höchstens 5);0;Info;0.5357142857142857;Info;0.5357142857142857;Info;0.35714285714285715;Info
+Budget und Geld;Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs);Liga 3;%;ohne Ziel (Richtwert höchstens 5);0;Info;0;Info;0;Info;0;Info
+Budget und Geld;Etat, reichster zu ärmstem Verein;Liga 1;zu 1;1 bis 3.5;3.218977192205935;grün;3.2615472596580046;grün;3.235966870262156;grün;3.291756650040009;grün
+Budget und Geld;Etat, reichster zu ärmstem Verein;Liga 2;zu 1;1 bis 3.5;2.344844896023014;grün;2.3540086968735574;grün;2.4677338746142383;grün;2.451249393158628;grün
+Budget und Geld;Etat, reichster zu ärmstem Verein;Liga 3;zu 1;1 bis 3.5;2.4340857397872164;grün;2.539185004446048;grün;2.4130035894981963;grün;2.5112813856439966;grün
+Budget und Geld;Spielergehälter, reichster zu ärmstem Verein;Liga 1;zu 1;1 bis 4;4.268903745508933;gelb;3.9099659957375095;grün;4.020151617182446;gelb;3.9573257649966873;grün
+Budget und Geld;Spielergehälter, reichster zu ärmstem Verein;Liga 2;zu 1;1 bis 4;3.1400664599257637;grün;3.150431470775567;grün;3.2616970999031394;grün;3.1930424032483233;grün
+Budget und Geld;Spielergehälter, reichster zu ärmstem Verein;Liga 3;zu 1;1 bis 4;3.976139771962184;grün;3.892572458824979;grün;3.795752168792758;grün;3.9302540883121595;grün
+Budget und Geld;Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge;Liga 1;zu 1;ohne Ziel;3.4056818662177646;Info;3.2371318978422;Info;3.2252995030377836;Info;3.265976851563293;Info
+Budget und Geld;Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge;Liga 2;zu 1;ohne Ziel;2.7611652157958146;Info;2.577539392951624;Info;2.7269220848277063;Info;2.6656909788568695;Info
+Budget und Geld;Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge;Liga 3;zu 1;ohne Ziel;3.2836651464760136;Info;3.198430300688135;Info;3.1243059427165245;Info;3.0935884999938525;Info
+Budget und Geld;Vereine, die am 1. August zu teuren Staff ersetzen;Liga 1;%;ohne Ziel;7.142857142857143;Info;7.305194805194805;Info;6.818181818181818;Info;5.357142857142857;Info
+Budget und Geld;Vereine, die am 1. August zu teuren Staff ersetzen;Liga 2;%;ohne Ziel;12.175324675324676;Info;11.688311688311689;Info;10.551948051948052;Info;11.363636363636363;Info
+Budget und Geld;Vereine, die am 1. August zu teuren Staff ersetzen;Liga 3;%;ohne Ziel;16.16257088846881;Info;15.056818181818182;Info;15.610217596972564;Info;14.015151515151516;Info
+Budget und Geld;Staff gesamt am 1. August: bezahlt ÷ geplant;Liga 1;×;ohne Ziel;0.9727621255349501;Info;0.977191328934967;Info;0.9634707921560511;Info;0.9753527996358198;Info
+Budget und Geld;Staff gesamt am 1. August: bezahlt ÷ geplant;Liga 2;×;ohne Ziel;0.978067169294037;Info;0.9689516674940205;Info;0.9590221692232641;Info;0.9642890794308866;Info
+Budget und Geld;Staff gesamt am 1. August: bezahlt ÷ geplant;Liga 3;×;ohne Ziel;0.9828571428571429;Info;0.9917547675653802;Info;0.9807833425059622;Info;0.9808920425747593;Info
+Budget und Geld;Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren;Liga 1;;höchstens 0;0;grün;0;grün;0;grün;0;grün
+Budget und Geld;Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren;Liga 2;;höchstens 0;0;grün;0;grün;0;grün;0;grün
+Budget und Geld;Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren;Liga 3;;höchstens 0;0;grün;0;grün;0;grün;0;grün
+Budget und Geld;Mäzenvereine: Minus zu Saisonbeginn ausgeglichen;Liga 1;%;ohne Ziel;15.447154471544716;Info;20.408163265306122;Info;11.206896551724139;Info;15.037593984962406;Info
+Budget und Geld;Mäzenvereine: Minus zu Saisonbeginn ausgeglichen;Liga 2;%;ohne Ziel;21.52777777777778;Info;13.380281690140846;Info;13.986013986013987;Info;12.056737588652481;Info
+Budget und Geld;Mäzenvereine: Minus zu Saisonbeginn ausgeglichen;Liga 3;%;ohne Ziel;18.181818181818183;Info;13.6;Info;18.46153846153846;Info;14.50381679389313;Info
+Budget und Geld;Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus;Liga 1;%;ohne Ziel;0.8130081300813008;Info;2.7210884353741496;Info;0.8620689655172413;Info;0.7518796992481203;Info
+Budget und Geld;Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus;Liga 2;%;ohne Ziel;6.25;Info;0.704225352112676;Info;2.797202797202797;Info;2.127659574468085;Info
+Budget und Geld;Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus;Liga 3;%;ohne Ziel;1.948051948051948;Info;3.2;Info;5.384615384615385;Info;1.5267175572519085;Info
+Budget und Geld;Mäzenvereine, die im Sommer an der Halle bauen;Liga 1;%;ohne Ziel;17.073170731707318;Info;19.727891156462587;Info;23.275862068965516;Info;18.045112781954888;Info
+Budget und Geld;Mäzenvereine, die im Sommer an der Halle bauen;Liga 2;%;ohne Ziel;21.52777777777778;Info;21.830985915492956;Info;21.678321678321677;Info;22.69503546099291;Info
+Budget und Geld;Mäzenvereine, die im Sommer an der Halle bauen;Liga 3;%;ohne Ziel;18.181818181818183;Info;16.8;Info;11.538461538461538;Info;9.923664122137405;Info
+Budget und Geld;Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4;Liga 1;%;-10 bis 10;5.4119415820958805;grün;7.064601790018607;gelb;0.6435644915185827;grün;12.587220942858945;gelb
+Budget und Geld;Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4;Liga 2;%;-10 bis 10;4.466567357985813;gelb;-2.0663456153720063;grün;2.3268025625555273;grün;0.9392668467959442;grün
+Budget und Geld;Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4;Liga 3;%;-10 bis 10;1.0733307775790095;grün;3.504134090740391;grün;2.0574810836936837;grün;1.5372233458595315;gelb
+Budget und Geld;Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4;Liga 1;%;ohne Ziel (Richtwert höchstens 10);-0.23149722020593688;Info;0.40759056083020373;Info;-5.429892416245549;Info;9.411235989722826;Info
+Budget und Geld;Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4;Liga 2;%;ohne Ziel (Richtwert höchstens 10);-6.591070588917203;Info;-15.526539347849297;Info;-6.009920313228567;Info;-10.732041084027069;Info
+Budget und Geld;Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gegen Saison 2 bis 4;Liga 3;%;ohne Ziel (Richtwert höchstens 10);-6.314889221672497;Info;-6.374582117518359;Info;-3.7658631499033546;Info;-8.27273733630482;Info
+Budget und Geld;Einnahmen, vier reichste zu vier ärmsten Vereinen;Liga 1;zu 1;1 bis 2.5;2.5111965809519496;gelb;2.4634514734493753;grün;2.424533463665627;grün;2.5233726212655054;gelb
+Budget und Geld;Einnahmen, vier reichste zu vier ärmsten Vereinen;Liga 2;zu 1;1 bis 2.5;2.028104398841749;grün;1.9716086417823477;grün;2.0229863745331564;grün;2.0426903450183533;grün
+Budget und Geld;Einnahmen, vier reichste zu vier ärmsten Vereinen;Liga 3;zu 1;1 bis 2.5;2.066486769781074;grün;2.1126203515678124;grün;2.0728883360620913;grün;2.092303190505457;grün
+Budget und Geld;Einnahmen des reichsten Vereins;Liga 1;Mio. €;ohne Ziel;26.04004776031819;Info;25.116108150363633;Info;24.648350251704542;Info;25.25758029896212;Info
+Budget und Geld;Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons;Liga 1;Pkt;ohne Ziel (Richtwert höchstens 0);-1.7253417893986294;Info;-0.656810516128103;Info;-3.0468522515862277;Info;-3.460014422669704;Info
+Budget und Geld;Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons;Liga 2;Pkt;ohne Ziel (Richtwert höchstens 0);0.5865186636133264;Info;-1.0402372181322341;Info;0.19331863538497496;Info;-8.693957523234104;Info
+Budget und Geld;Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons;Liga 3;Pkt;ohne Ziel (Richtwert höchstens 0);-4.806669443853146;Info;-3.7011592049930484;Info;-2.9197187657818975;Info;-8.189462092297322;Info
+Budget und Geld;Einnahmen der Liga, letzte Saison gegen Saison 3;Liga 1;%;ohne Ziel;8.13090333202765;Info;9.056331719966764;Info;12.197844884436781;Info;10.409761462625244;Info
+Budget und Geld;Einnahmen der Liga, letzte Saison gegen Saison 3;Liga 2;%;ohne Ziel;11.224134516885298;Info;14.299466355504503;Info;5.015950710404115;Info;13.919711146318015;Info
+Budget und Geld;Einnahmen der Liga, letzte Saison gegen Saison 3;Liga 3;%;ohne Ziel;6.461839407128623;Info;6.141006272763372;Info;7.439595692412342;Info;5.211022880438126;Info
+Budget und Geld;Spielerbudget der Liga, letzte Saison gegen Saison 3;Liga 1;%;ohne Ziel;11.09320565327901;Info;10.041215000579541;Info;13.861825605231344;Info;14.112197784501856;Info
+Budget und Geld;Spielerbudget der Liga, letzte Saison gegen Saison 3;Liga 2;%;ohne Ziel;16.444066316125145;Info;15.472742884307012;Info;14.574398742178861;Info;18.408234086970893;Info
+Budget und Geld;Spielerbudget der Liga, letzte Saison gegen Saison 3;Liga 3;%;ohne Ziel;14.453570631827052;Info;9.720348961117232;Info;12.415161622154848;Info;11.342656721618177;Info
+Wirtschaft;Ergebnis der Vereine vom Umsatz (Median);Liga 1;%;ohne Ziel;-0.08129539948075602;Info;0.32888394128572795;Info;0.09876800836723526;Info;0.053201981720781555;Info
+Wirtschaft;Ergebnis der Vereine vom Umsatz (Median);Liga 2;%;ohne Ziel;0.3679285833424908;Info;0.2246745219979094;Info;0.55105653515819;Info;0.5135096443803101;Info
+Wirtschaft;Ergebnis der Vereine vom Umsatz (Median);Liga 3;%;ohne Ziel;-0.3725179605216551;Info;0.18036326055038124;Info;-0.10386331481477509;Info;0.16070045819697842;Info
+Wirtschaft;Ergebnis der Vereine vom Umsatz (schwächstes Zehntel);Liga 1;%;ohne Ziel;-7.34023625818699;Info;-7.50160104976047;Info;-6.910234781293286;Info;-6.900818132969346;Info
+Wirtschaft;Ergebnis der Vereine vom Umsatz (schwächstes Zehntel);Liga 2;%;ohne Ziel;-7.15171352255042;Info;-6.462231514457744;Info;-6.992646774475206;Info;-6.889036599791511;Info
+Wirtschaft;Ergebnis der Vereine vom Umsatz (schwächstes Zehntel);Liga 3;%;ohne Ziel;-7.9842270634851005;Info;-7.212936971103737;Info;-7.4148670314405996;Info;-7.509108953542625;Info
+Wirtschaft;Vereine mit Verlust, deren Plan schon einen Verlust vorsah;Liga 1;%;ohne Ziel;66.66666666666667;Info;64.40677966101696;Info;69.28104575163398;Info;62.745098039215684;Info
+Wirtschaft;Vereine mit Verlust, deren Plan schon einen Verlust vorsah;Liga 2;%;ohne Ziel;59.106529209621996;Info;64.3097643097643;Info;64.58333333333333;Info;66.19217081850533;Info
+Wirtschaft;Vereine mit Verlust, deren Plan schon einen Verlust vorsah;Liga 3;%;ohne Ziel;61.46953405017921;Info;66.53696498054475;Info;65.37037037037037;Info;63.2495164410058;Info
+Wirtschaft;Untergrenze des Kontos vom Umsatz (Median);Liga 1;%;ohne Ziel;1.5466995981164031;Info;1.6391565537581532;Info;1.8723031867473392;Info;1.3542625960199637;Info
+Wirtschaft;Untergrenze des Kontos vom Umsatz (Median);Liga 2;%;ohne Ziel;3.6828223800502595;Info;3.4967579763053656;Info;4.08968660964886;Info;4.013606765526911;Info
+Wirtschaft;Untergrenze des Kontos vom Umsatz (Median);Liga 3;%;ohne Ziel;6.2630571580244325;Info;6.323167992705589;Info;6.342385165858115;Info;6.2838876279753455;Info
+Wirtschaft;Konto am Saisonende gegen erwarteten Kontostand der Vereinsführung (Median, vom Umsatz);Liga 1;%;ohne Ziel (Richtwert -1 bis 1);0.7250210349868119;Info;1.386309423088018;Info;1.0224900775082764;Info;1.440286361091229;Info
+Wirtschaft;Konto am Saisonende gegen erwarteten Kontostand der Vereinsführung (Median, vom Umsatz);Liga 2;%;ohne Ziel (Richtwert -1 bis 1);1.1998664866309552;Info;1.6315902970469633;Info;1.7207119732944647;Info;1.546248999541357;Info
+Wirtschaft;Konto am Saisonende gegen erwarteten Kontostand der Vereinsführung (Median, vom Umsatz);Liga 3;%;ohne Ziel (Richtwert -1 bis 1);0.8122153789776296;Info;1.681700652933812;Info;1.3226881152717722;Info;1.5343945340757463;Info
+Wirtschaft;Vereine, die den erwarteten Kontostand erreichen (gute Finanznote);Liga 1;%;ohne Ziel;55.68181818181818;Info;59.74025974025974;Info;56.81818181818182;Info;60.38961038961039;Info
+Wirtschaft;Vereine, die den erwarteten Kontostand erreichen (gute Finanznote);Liga 2;%;ohne Ziel;59.41558441558441;Info;61.03896103896104;Info;62.98701298701299;Info;60.714285714285715;Info
+Wirtschaft;Vereine, die den erwarteten Kontostand erreichen (gute Finanznote);Liga 3;%;ohne Ziel;55.103969754253306;Info;61.26893939393939;Info;58.27814569536424;Info;60.03787878787879;Info
+Wirtschaft;Unvorhergesehenes (Strafen, Abfindungen, Ereignisse, Medizin über Plan) ÷ Pauschale;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.2);0.8292158216775105;Info;0.7796984768656209;Info;0.8107051283861914;Info;0.8037125084407527;Info
+Wirtschaft;Unvorhergesehenes (Strafen, Abfindungen, Ereignisse, Medizin über Plan) ÷ Pauschale;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.2);1.1468380233197344;Info;1.1356219810591826;Info;1.1082375282871382;Info;1.1438432710509128;Info
+Wirtschaft;Unvorhergesehenes (Strafen, Abfindungen, Ereignisse, Medizin über Plan) ÷ Pauschale;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.2);0.9892613267686458;Info;0.9734625626765254;Info;0.9698507506670355;Info;0.973625900650008;Info
+Wirtschaft;Unvorhergesehenes vom Umsatz;Liga 1;%;ohne Ziel;0.8292158216775105;Info;0.7796984768656209;Info;0.8107051283861914;Info;0.8037125084407526;Info
+Wirtschaft;Unvorhergesehenes vom Umsatz;Liga 2;%;ohne Ziel;1.1468380233197344;Info;1.1356219810591826;Info;1.1082375282871382;Info;1.1438432710509128;Info
+Wirtschaft;Unvorhergesehenes vom Umsatz;Liga 3;%;ohne Ziel;0.9892613267686458;Info;0.9734625626765254;Info;0.9698507506670355;Info;0.9736259006500081;Info
+Wirtschaft;Medizin: gebucht ÷ geplant;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.6922715447235632;Info;0.69607265350061;Info;0.7067927913181149;Info;0.6772478633766762;Info
+Wirtschaft;Medizin: gebucht ÷ geplant;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.9030532208634091;Info;0.9262309786882668;Info;0.9197353742496446;Info;0.8995620079920089;Info
+Wirtschaft;Medizin: gebucht ÷ geplant;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);1.0199740155716668;Info;1.0119317544310802;Info;1.020190538664136;Info;1.0107119800116688;Info
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: Aufsteiger;Liga 1;%;ohne Ziel (Richtwert -3 bis 3);-0.5140476911804748;Info;-0.5771297272866849;Info;-0.4201216690398413;Info;-1.0824743589057495;Info
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: Aufsteiger;Liga 2;%;ohne Ziel (Richtwert -3 bis 3);2.344459382156394;Info;2.1839911136913415;Info;0.14903280623732584;Info;1.9954347318108745;Info
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: Aufsteiger;Liga 3;%;ohne Ziel (Richtwert -3 bis 3);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: Absteiger;Liga 1;%;ohne Ziel;;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: Absteiger;Liga 2;%;ohne Ziel;-1.15884167305208;Info;-0.20092814264192072;Info;-1.4985524360849212;Info;-0.7040945114444752;Info
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: Absteiger;Liga 3;%;ohne Ziel;-0.8752370503144369;Info;-0.13710168151324087;Info;-0.731213194454039;Info;-1.486123172988596;Info
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: wer in der Liga blieb;Liga 1;%;ohne Ziel (Richtwert -3 bis 3);0.9863843605555145;Info;0.9554027698587708;Info;0.9495862928646126;Info;1.0729692184853201;Info
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: wer in der Liga blieb;Liga 2;%;ohne Ziel (Richtwert -3 bis 3);0.9502912788594164;Info;0.9901775989227035;Info;1.097598199268024;Info;0.9209870246944973;Info
+Wirtschaft;Tickets und Catering der Hauptrunde gegen Plan: wer in der Liga blieb;Liga 3;%;ohne Ziel (Richtwert -3 bis 3);-0.24235109364202367;Info;-0.28221559440543276;Info;-0.20103785887599646;Info;-0.29999186806162204;Info
+Wirtschaft;Hochrechnung im Januar: Fehler am Saisonende (Median, vom Umsatz);Liga 1;%;ohne Ziel (Richtwert höchstens 3);3.2286060081172643;Info;2.9654386820712197;Info;2.9459433689702483;Info;2.9792600544467307;Info
+Wirtschaft;Hochrechnung im Januar: Fehler am Saisonende (Median, vom Umsatz);Liga 2;%;ohne Ziel (Richtwert höchstens 3);2.767097277845936;Info;2.7426442127615314;Info;2.621705876039304;Info;2.815584568101444;Info
+Wirtschaft;Hochrechnung im Januar: Fehler am Saisonende (Median, vom Umsatz);Liga 3;%;ohne Ziel (Richtwert höchstens 3);2.6994293555570223;Info;2.796781583090763;Info;2.7312139023249227;Info;3.05022632251888;Info
+Wirtschaft;Saisonende liegt in der Spanne des Geschäftsführers vom Januar;Liga 1;%;ohne Ziel (Richtwert 70 bis 100);84.41558441558442;Info;83.76623376623377;Info;83.6038961038961;Info;84.25324675324676;Info
+Wirtschaft;Saisonende liegt in der Spanne des Geschäftsführers vom Januar;Liga 2;%;ohne Ziel (Richtwert 70 bis 100);94.31818181818181;Info;94.96753246753246;Info;93.01948051948052;Info;94.48051948051948;Info
+Wirtschaft;Saisonende liegt in der Spanne des Geschäftsführers vom Januar;Liga 3;%;ohne Ziel (Richtwert 70 bis 100);86.45104895104895;Info;85.13986013986013;Info;88.37412587412588;Info;84.7027972027972;Info
+Wirtschaft;Breite der Spanne des Geschäftsführers im Januar (Median, vom Umsatz);Liga 1;%;ohne Ziel;13.537307632327668;Info;13.263130872444263;Info;13.282661363840463;Info;13.414617500997437;Info
+Wirtschaft;Breite der Spanne des Geschäftsführers im Januar (Median, vom Umsatz);Liga 2;%;ohne Ziel;14.787744890447946;Info;14.392231831937051;Info;14.640221962454206;Info;14.644766755661866;Info
+Wirtschaft;Breite der Spanne des Geschäftsführers im Januar (Median, vom Umsatz);Liga 3;%;ohne Ziel;12.250193102690112;Info;12.302804765378767;Info;12.309348417138304;Info;12.443288970464225;Info
+Wirtschaft;Erwarteter Kontostand am 1. September: Fehler am Saisonende (Median, vom Umsatz);Liga 1;%;ohne Ziel;3.4137688731581406;Info;3.7357255402888505;Info;3.735797109866304;Info;3.835698713981835;Info
+Wirtschaft;Erwarteter Kontostand am 1. September: Fehler am Saisonende (Median, vom Umsatz);Liga 2;%;ohne Ziel;3.6396007933586643;Info;3.7397852955484416;Info;4.031091562859017;Info;3.848644493571049;Info
+Wirtschaft;Erwarteter Kontostand am 1. September: Fehler am Saisonende (Median, vom Umsatz);Liga 3;%;ohne Ziel;3.948930494771476;Info;3.995895868451043;Info;3.9975460088932206;Info;4.170681255029577;Info
+Wirtschaft;Zuschauer je Heimspiel gegen Erwartung (Median);Liga 1;%;ohne Ziel (Richtwert -5 bis 5);1.2278562414183014;Info;1.210156628990533;Info;1.2129010842248267;Info;0.9557005494505555;Info
+Wirtschaft;Zuschauer je Heimspiel gegen Erwartung (Median);Liga 2;%;ohne Ziel (Richtwert -5 bis 5);0.5341084920415184;Info;0.5208526704514993;Info;0.30461698151824645;Info;0.4512677481242733;Info
+Wirtschaft;Zuschauer je Heimspiel gegen Erwartung (Median);Liga 3;%;ohne Ziel (Richtwert -5 bis 5);0.42660463995121134;Info;0.49143618089164676;Info;0.359759601118248;Info;0.1510797583514023;Info
+Wirtschaft;Aufbau des Polsters: erreicht ÷ geplant (alle Ligen, geplant ab 1 % vom Umsatz);Liga 1;×;ohne Ziel (Richtwert mind. 0.5);1.8155038722104164;Info;1.9510542093342118;Info;2.114700970355585;Info;1.6072621774605902;Info
+Wirtschaft;Tilgung: erreicht ÷ geplant (Median, alle Ligen);Liga 1;×;ohne Ziel (Richtwert mind. 0.5);1.6505020122192795;Info;1.693111892169116;Info;2.3670648827737826;Info;1.4015462826832095;Info
+Wirtschaft;Tilgung: erreicht ÷ geplant, nur Schulden ab 3 % vom Umsatz (Median, alle Ligen);Liga 1;×;ohne Ziel;1.3184572555176868;Info;1.5438507217206803;Info;1.6976332879965472;Info;1.5652395350080246;Info
+Wirtschaft;Drei Jahre nach einem tiefen Minus wieder heraus (alle Ligen);Liga 1;%;ohne Ziel (Richtwert 60 bis 100);66.66666666666667;Info;58.8235294117647;Info;61.904761904761905;Info;57.142857142857146;Info
+Wirtschaft;Abstieg: Vereine mit Schulden zu Saisonbeginn;Liga 1;%;ohne Ziel;8.474576271186441;Info;8.771929824561404;Info;20;Info;8;Info
+Wirtschaft;Abstieg: Vereine mit Schulden zu Saisonbeginn;Liga 2;%;ohne Ziel;9.210526315789474;Info;5.172413793103448;Info;13.559322033898304;Info;8.771929824561404;Info
+Wirtschaft;Abstieg: Vereine mit Schulden zu Saisonbeginn;Liga 3;%;ohne Ziel;0;Info;0;Info;0;Info;0;Info
+Wirtschaft;Abstieg: Vereine ohne Schulden;Liga 1;%;ohne Ziel;6.986027944111776;Info;6.958250497017892;Info;6.285714285714286;Info;7.0588235294117645;Info
+Wirtschaft;Abstieg: Vereine ohne Schulden;Liga 2;%;ohne Ziel;6.818181818181818;Info;7.370517928286852;Info;6.387225548902196;Info;6.958250497017892;Info
+Wirtschaft;Abstieg: Vereine ohne Schulden;Liga 3;%;ohne Ziel;0;Info;0;Info;0;Info;0;Info
+Wirtschaft;Neue Schulden sind nach drei Saisons getilgt;Liga 1;%;ohne Ziel;72;Info;82.75862068965517;Info;64.70588235294117;Info;80;Info
+Wirtschaft;Neue Schulden sind nach drei Saisons getilgt;Liga 2;%;ohne Ziel;74.19354838709677;Info;81.81818181818181;Info;80;Info;70.58823529411765;Info
+Wirtschaft;Neue Schulden sind nach drei Saisons getilgt;Liga 3;%;ohne Ziel;77.55102040816327;Info;71.875;Info;86.04651162790698;Info;66.66666666666667;Info
+Wirtschaft;Vereine, die das ganze Jahr in Sparstufe 2 oder höher sind;Liga 1;%;ohne Ziel;0;Info;0;Info;0;Info;0;Info
+Wirtschaft;Vereine, die das ganze Jahr in Sparstufe 2 oder höher sind;Liga 2;%;ohne Ziel;3.896103896103896;Info;2.75974025974026;Info;4.383116883116883;Info;3.409090909090909;Info
+Wirtschaft;Vereine, die das ganze Jahr in Sparstufe 2 oder höher sind;Liga 3;%;ohne Ziel;4.253308128544424;Info;3.2196969696969697;Info;1.8921475875118259;Info;2.746212121212121;Info
+Wirtschaft;Nachwuchs vom Umsatz: ganzes Jahr in Sparstufe 2 oder höher;Liga 1;%;ohne Ziel;;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Wirtschaft;Nachwuchs vom Umsatz: ganzes Jahr in Sparstufe 2 oder höher;Liga 2;%;ohne Ziel;10.401458614911697;Info;9.320327041988925;Info;8.729146851595564;Info;11.245172523373009;Info
+Wirtschaft;Nachwuchs vom Umsatz: ganzes Jahr in Sparstufe 2 oder höher;Liga 3;%;ohne Ziel;9.296955054277218;Info;12.318799150300869;Info;8.431962700673376;Info;10.604273659463614;Info
+Wirtschaft;Nachwuchs vom Umsatz: Vereine ohne Krise;Liga 1;%;ohne Ziel;6.019962814341113;Info;6.2051207440257;Info;6.3065596474739705;Info;6.194753564490041;Info
+Wirtschaft;Nachwuchs vom Umsatz: Vereine ohne Krise;Liga 2;%;ohne Ziel;8.097440262315628;Info;8.55721430443573;Info;8.72099833704418;Info;8.835373567480046;Info
+Wirtschaft;Nachwuchs vom Umsatz: Vereine ohne Krise;Liga 3;%;ohne Ziel;8.577922589979211;Info;9.639694457282896;Info;9.166421089066159;Info;9.482352235573831;Info
+Wirtschaft;Punkte je Spiel gegenüber der Kaderstärke nach einem ganzen Krisenjahr;Liga 1;;ohne Ziel;;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Wirtschaft;Punkte je Spiel gegenüber der Kaderstärke nach einem ganzen Krisenjahr;Liga 2;;ohne Ziel;-0.18779001179429564;Info;-0.16125675445105217;Info;-0.13354107621815814;Info;-0.10780032259954042;Info
+Wirtschaft;Punkte je Spiel gegenüber der Kaderstärke nach einem ganzen Krisenjahr;Liga 3;;ohne Ziel;-0.14819522495939197;Info;-0.1666101169730933;Info;-0.09391794854051765;Info;-0.13888872829328566;Info
+Wirtschaft;Abstieg aus Liga 3 nach einem ganzen Krisenjahr;Liga 3;%;ohne Ziel;14.583333333333334;Info;13.513513513513514;Info;32.142857142857146;Info;36.36363636363637;Info
+Wirtschaft;Abstieg aus Liga 3 ohne Monat in Sparstufe 2;Liga 3;%;ohne Ziel;7.151370679380214;Info;6.888888888888889;Info;6.636670416197975;Info;6.4;Info
+Wirtschaft;Durchgereicht: aus Liga 3 verschwunden, vorher höher gespielt und mindestens zweimal über 5 % vom Umsatz verschuldet (alle Welten);Liga 3;;ohne Ziel;2;Info;1;Info;1;Info;0;Info
+Wirtschaft;Vereine mit fünf und mehr Wechseln zwischen Sparstufe 1 und 2;Liga 1;%;ohne Ziel (Richtwert höchstens 1);0;Info;0;Info;0;Info;0;Info
+Wirtschaft;Vereine mit fünf und mehr Wechseln zwischen Sparstufe 1 und 2;Liga 2;%;ohne Ziel (Richtwert höchstens 1);0.16233766233766234;Info;0.16233766233766234;Info;0;Info;0.16233766233766234;Info
+Wirtschaft;Vereine mit fünf und mehr Wechseln zwischen Sparstufe 1 und 2;Liga 3;%;ohne Ziel (Richtwert höchstens 1);0.17482517482517482;Info;0.08741258741258741;Info;0.17482517482517482;Info;0.17482517482517482;Info
+Wirtschaft;Finanzkrisen: neue je Saison (in Klammern alle);Liga 1;;ohne Ziel;1;Info;0.6458333333333334;Info;0.5833333333333334;Info;0.625;Info
+Wirtschaft;Finanzkrisen: neue je Saison (in Klammern alle);Liga 2;;ohne Ziel;1.2916666666666667;Info;0.9166666666666666;Info;1.1041666666666667;Info;1.0208333333333333;Info
+Wirtschaft;Finanzkrisen: neue je Saison (in Klammern alle);Liga 3;;ohne Ziel;2.4375;Info;1.8333333333333333;Info;2.2083333333333335;Info;2.1458333333333335;Info
+Wirtschaft;Finanzkrisen: beendet mit Rückgabe des Vertrauens je Saison;Liga 1;;ohne Ziel;0.7708333333333334;Info;0.3958333333333333;Info;0.3333333333333333;Info;0.4166666666666667;Info
+Wirtschaft;Finanzkrisen: beendet mit Rückgabe des Vertrauens je Saison;Liga 2;;ohne Ziel;1.0208333333333333;Info;0.8333333333333334;Info;0.9166666666666666;Info;0.7708333333333334;Info
+Wirtschaft;Finanzkrisen: beendet mit Rückgabe des Vertrauens je Saison;Liga 3;;ohne Ziel;1.8125;Info;1.4583333333333333;Info;1.7083333333333333;Info;1.5;Info
+Wirtschaft;Finanzkrisen: am Ende des Laufs noch offen (alle Welten);Liga 1;;ohne Ziel;2;Info;1;Info;3;Info;0;Info
+Wirtschaft;Finanzkrisen: am Ende des Laufs noch offen (alle Welten);Liga 2;;ohne Ziel;12;Info;7;Info;5;Info;8;Info
+Wirtschaft;Finanzkrisen: am Ende des Laufs noch offen (alle Welten);Liga 3;;ohne Ziel;23;Info;9;Info;15;Info;19;Info
+Wirtschaft;Ruhe im Verein kippt: Vereine mit Start im Minus;Liga 1;%;ohne Ziel;38.46153846153846;Info;20;Info;27.027027027027028;Info;28.30188679245283;Info
+Wirtschaft;Ruhe im Verein kippt: Vereine mit Start im Minus;Liga 2;%;ohne Ziel;40;Info;37.3134328358209;Info;36.76470588235294;Info;36.92307692307692;Info
+Wirtschaft;Ruhe im Verein kippt: Vereine mit Start im Minus;Liga 3;%;ohne Ziel;37.69230769230769;Info;43.529411764705884;Info;40.4040404040404;Info;52.747252747252745;Info
+Wirtschaft;Ruhe im Verein kippt: übrige Vereine;Liga 1;%;ohne Ziel;2.540834845735027;Info;3.597122302158273;Info;2.5906735751295336;Info;3.019538188277087;Info
+Wirtschaft;Ruhe im Verein kippt: übrige Vereine;Liga 2;%;ohne Ziel;8.851224105461393;Info;4.735883424408015;Info;6.934306569343065;Info;5.626134301270417;Info
+Wirtschaft;Ruhe im Verein kippt: übrige Vereine;Liga 3;%;ohne Ziel;8.678500986193294;Info;7.743153918791313;Info;7.751196172248804;Info;9.781576448243115;Info
+Wirtschaft;Saisonziel erreicht: Vereine in Sparstufe am 1. September;Liga 1;%;ohne Ziel;40;Info;46.666666666666664;Info;43.47826086956522;Info;70.83333333333333;Info
+Wirtschaft;Saisonziel erreicht: Vereine in Sparstufe am 1. September;Liga 2;%;ohne Ziel;49.01960784313726;Info;55.69620253164557;Info;52.87356321839081;Info;42.857142857142854;Info
+Wirtschaft;Saisonziel erreicht: Vereine in Sparstufe am 1. September;Liga 3;%;ohne Ziel;45.833333333333336;Info;47.20496894409938;Info;50.89820359281437;Info;41.899441340782126;Info
+Wirtschaft;Saisonziel erreicht: Vereine ohne Sparstufe;Liga 1;%;ohne Ziel;59.5446584938704;Info;58.3617747440273;Info;60.37099494097808;Info;59.12162162162162;Info
+Wirtschaft;Saisonziel erreicht: Vereine ohne Sparstufe;Liga 2;%;ohne Ziel;62.840466926070036;Info;62.01117318435754;Info;61.62570888468809;Info;63.07977736549165;Info
+Wirtschaft;Saisonziel erreicht: Vereine ohne Sparstufe;Liga 3;%;ohne Ziel;62.93103448275862;Info;60.325534079348934;Info;60.184237461617194;Info;60.829015544041454;Info
+Wirtschaft;Vereine in Sparstufe mit Ziel Halbfinale oder Titel;Liga 1;%;ohne Ziel;4.444444444444445;Info;6.666666666666667;Info;8.695652173913043;Info;4.166666666666667;Info
+Wirtschaft;Vereine in Sparstufe mit Ziel Halbfinale oder Titel;Liga 2;%;ohne Ziel;28.431372549019606;Info;29.11392405063291;Info;26.436781609195403;Info;29.87012987012987;Info
+Wirtschaft;Vereine in Sparstufe mit Ziel Halbfinale oder Titel;Liga 3;%;ohne Ziel;42.129629629629626;Info;39.75155279503105;Info;38.92215568862275;Info;35.754189944134076;Info
+Wirtschaft;Vereine mit Ziel Titel je Saison;Liga 1;;ohne Ziel;2.2045454545454546;Info;2.2045454545454546;Info;2.25;Info;2.159090909090909;Info
+Wirtschaft;Vereine mit Ziel Titel je Saison;Liga 2;;ohne Ziel;1.8636363636363635;Info;1.9318181818181819;Info;1.8863636363636365;Info;1.8863636363636365;Info
+Wirtschaft;Vereine mit Ziel Titel je Saison;Liga 3;;ohne Ziel;3.7954545454545454;Info;3.75;Info;3.727272727272727;Info;3.772727272727273;Info
+Wirtschaft;Gehaltsverzicht: Fälle je Saison;Liga 1;;ohne Ziel;1.2045454545454546;Info;0.5227272727272727;Info;0.5;Info;0.5454545454545454;Info
+Wirtschaft;Gehaltsverzicht: Fälle je Saison;Liga 2;;ohne Ziel;2.2045454545454546;Info;1.9318181818181819;Info;1.9318181818181819;Info;1.7954545454545454;Info
+Wirtschaft;Gehaltsverzicht: Fälle je Saison;Liga 3;;ohne Ziel;4.704545454545454;Info;3.1136363636363638;Info;3.3636363636363638;Info;3.8181818181818183;Info
+Wirtschaft;Notprogramm: Fälle je Saison;Liga 1;;ohne Ziel;1.2045454545454546;Info;0.5227272727272727;Info;0.5;Info;0.5454545454545454;Info
+Wirtschaft;Notprogramm: Fälle je Saison;Liga 2;;ohne Ziel;2.2045454545454546;Info;1.9318181818181819;Info;1.9318181818181819;Info;1.7954545454545454;Info
+Wirtschaft;Notprogramm: Fälle je Saison;Liga 3;;ohne Ziel;4.704545454545454;Info;3.1136363636363638;Info;3.3636363636363638;Info;3.8181818181818183;Info
+Wirtschaft;Vertragsauflösungen in der Notlage je Saison;Liga 1;;ohne Ziel;0;Info;0;Info;0;Info;0;Info
+Wirtschaft;Vertragsauflösungen in der Notlage je Saison;Liga 2;;ohne Ziel;0.0625;Info;0.041666666666666664;Info;0.08333333333333333;Info;0.041666666666666664;Info
+Wirtschaft;Vertragsauflösungen in der Notlage je Saison;Liga 3;;ohne Ziel;0.041666666666666664;Info;0.020833333333333332;Info;0;Info;0.08333333333333333;Info
+Wirtschaft;Zuschuss des Konzerns: Bitten je Saison;Liga 1;;ohne Ziel;0.045454545454545456;Info;0;Info;0;Info;0;Info
+Wirtschaft;Zuschuss des Konzerns: Bitten je Saison;Liga 2;;ohne Ziel;0;Info;0;Info;0;Info;0;Info
+Wirtschaft;Zuschuss des Konzerns: Bitten je Saison;Liga 3;;ohne Ziel;0;Info;0;Info;0;Info;0;Info
+Wirtschaft;Spendenaufrufe je Saison;Liga 1;;ohne Ziel;0.38636363636363635;Info;0.09090909090909091;Info;0.13636363636363635;Info;0.09090909090909091;Info
+Wirtschaft;Spendenaufrufe je Saison;Liga 2;;ohne Ziel;0.2727272727272727;Info;0.45454545454545453;Info;0.1590909090909091;Info;0.5454545454545454;Info
+Wirtschaft;Spendenaufrufe je Saison;Liga 3;;ohne Ziel;1.1136363636363635;Info;0.7045454545454546;Info;0.7727272727272727;Info;0.9545454545454546;Info
+Wirtschaft;Stillgelegte Stufen je Verein am Saisonende;Liga 1;;ohne Ziel;0.1266233766233766;Info;0.1038961038961039;Info;0.09253246753246754;Info;0.05844155844155844;Info
+Wirtschaft;Stillgelegte Stufen je Verein am Saisonende;Liga 2;;ohne Ziel;1.6185064935064934;Info;1.4561688311688312;Info;1.5681818181818181;Info;1.6136363636363635;Info
+Wirtschaft;Stillgelegte Stufen je Verein am Saisonende;Liga 3;;ohne Ziel;0.8758741258741258;Info;0.881993006993007;Info;1;Info;0.8479020979020979;Info
+Wirtschaft;Halle zwei Saisons oft ausverkauft, lohnende Tribüne binnen drei Jahren: Ziel Klassenerhalt oder Sparstufe (alle Ligen);Liga 1;%;ohne Ziel;62.96296296296296;Info;61.53846153846154;Info;65.11627906976744;Info;73.33333333333333;Info
+Wirtschaft;Halle zwei Saisons oft ausverkauft, lohnende Tribüne binnen drei Jahren: Aufbau (alle Ligen);Liga 1;%;ohne Ziel (Richtwert 50 bis 100);75.86206896551724;Info;85.71428571428571;Info;76.47058823529412;Info;75;Info
+Wirtschaft;Halle zwei Saisons oft ausverkauft, lohnende Tribüne binnen drei Jahren: „Win now“ (alle Ligen);Liga 1;%;ohne Ziel (Richtwert 50 bis 100);52.94117647058823;Info;64.28571428571429;Info;100;Info;87.5;Info
+Wirtschaft;Tribünen: Mehreinnahme (brutto) ÷ Kreditraten je Verein (Median, alle Ligen);Liga 1;×;ohne Ziel (Richtwert mind. 1);3.6508868089315407;Info;3.2567277419522758;Info;4.095056147226435;Info;4.170237886588628;Info
+Wirtschaft;Tribünen, die ihre Rate nicht einspielen (alle Ligen);Liga 1;%;ohne Ziel;1.6666666666666667;Info;11.11111111111111;Info;5.194805194805195;Info;6.557377049180328;Info
+Wirtschaft;Tribünen: geschätzte ÷ wirkliche Rückzahlzeit (Median, alle Ligen);Liga 1;×;ohne Ziel;1.424994470244828;Info;1.2741915005736852;Info;1.5507651417260138;Info;1.2768745845791483;Info
+Wirtschaft;Tribünen auf Kredit, Abstieg binnen drei Jahren: Vereine (alle Ligen, alle Welten);Liga 1;;ohne Ziel;4;Info;3;Info;5;Info;5;Info
+Wirtschaft;… höchste Rate dieser Tribünen vom Umsatz;Liga 1;%;ohne Ziel;1.4717474853655108;Info;0.7566239617441793;Info;2.0396103124610248;Info;1.8489732971156831;Info
+Wirtschaft;… davon in den drei Jahren ab dem Abstieg in Sparstufe 2 oder höher;Liga 1;;ohne Ziel;1;Info;1;Info;1;Info;1;Info
+Wirtschaft;Aufsteiger in Liga 1: Plätze nach sechs Saisons gegen die Ankunft (Median);Liga 1;%;ohne Ziel;6.1224489795918435;Info;0;Info;12.765957446808507;Info;5.1724137931034475;Info
+Wirtschaft;Anteil der Sitzplätze an Sitz- und Stehplätzen;Liga 1;%;ohne Ziel;43.63469432727659;Info;44.001966849452494;Info;43.40042731603905;Info;43.725390301757365;Info
+Wirtschaft;Anteil der Sitzplätze an Sitz- und Stehplätzen;Liga 2;%;ohne Ziel;41.19228250635316;Info;40.88793550096862;Info;41.05700600901617;Info;41.0362595877904;Info
+Wirtschaft;Anteil der Sitzplätze an Sitz- und Stehplätzen;Liga 3;%;ohne Ziel;38.59898215915852;Info;38.4276443559705;Info;38.47757749419542;Info;38.651158788691696;Info
+Wirtschaft;Neue Baukredite über der Grenze (Halle 4 %, mit Akademie 8 %, Abstiegs-Check 2 %);Liga 1;;höchstens 0;0;grün;0;grün;0;grün;1;rot
+Wirtschaft;Neue Baukredite über der Grenze (Halle 4 %, mit Akademie 8 %, Abstiegs-Check 2 %);Liga 2;;höchstens 0;0;grün;0;grün;0;grün;0;grün
+Wirtschaft;Neue Baukredite über der Grenze (Halle 4 %, mit Akademie 8 %, Abstiegs-Check 2 %);Liga 3;;höchstens 0;0;grün;0;grün;0;grün;0;grün
+Wirtschaft;Absteiger bauen im Mai für die alte Liga;Liga 1;;höchstens 0;0;grün;0;grün;0;grün;0;grün
+Wirtschaft;Absteiger bauen im Mai für die alte Liga;Liga 2;;höchstens 0;0;grün;0;grün;0;grün;0;grün
+Wirtschaft;Absteiger bauen im Mai für die alte Liga;Liga 3;;höchstens 0;0;grün;0;grün;0;grün;0;grün
+Wirtschaft;Raten von Halle und Akademie vom Umsatz (höchster Wert);Liga 1;%;ohne Ziel;8.344632882376061;Info;8.563932369076348;Info;8.993574971765346;Info;8.201545920347128;Info
+Wirtschaft;Raten von Halle und Akademie vom Umsatz (höchster Wert);Liga 2;%;ohne Ziel;8.902403421635649;Info;9.4441843386424;Info;8.249241310154988;Info;10.143448244554309;Info
+Wirtschaft;Raten von Halle und Akademie vom Umsatz (höchster Wert);Liga 3;%;ohne Ziel;11.745095773262952;Info;9.786604998337328;Info;10.834618931333148;Info;10.275625074131032;Info
+Wirtschaft;Vereine mit Raten über 8 % vom Umsatz;Liga 1;%;ohne Ziel;0.16233766233766234;Info;0.16233766233766234;Info;0.8116883116883117;Info;0.16233766233766234;Info
+Wirtschaft;Vereine mit Raten über 8 % vom Umsatz;Liga 2;%;ohne Ziel;1.2987012987012987;Info;1.7857142857142858;Info;0.6493506493506493;Info;1.1363636363636365;Info
+Wirtschaft;Vereine mit Raten über 8 % vom Umsatz;Liga 3;%;ohne Ziel;0.6118881118881119;Info;0.7867132867132867;Info;0.17482517482517482;Info;0.17482517482517482;Info
+Wirtschaft;Mietaufschlag des Betreibers vom Umsatz (Median);Liga 1;%;ohne Ziel;2.4988142198745353;Info;2.27126802583355;Info;2.584697297049863;Info;2.5850425464990803;Info
+Wirtschaft;Vereinsgelände: Bausumme nach zwölf Saisons, Viertelfinalist (Median);Liga 1;Mio. €;ohne Ziel (Richtwert 0.5 bis 2);1.75;Info;2;Info;1.75;Info;2;Info
+Wirtschaft;Vereinsgelände: Bausumme nach zwölf Saisons, Dauermeister (Median);Liga 1;Mio. €;ohne Ziel (Richtwert 2.5 bis 8);4.05;Info;5.75;Info;4.05;Info;5.05;Info
+Wirtschaft;Ticketpreis gegen den üblichen Preis (Median);Liga 1;×;ohne Ziel (Richtwert 0.9 bis 1.15);1.000941667997663;Info;1.002497651291217;Info;1.0027293177765522;Info;1.0022517713188699;Info
+Wirtschaft;Ticketpreis gegen den üblichen Preis (Median);Liga 2;×;ohne Ziel (Richtwert 0.9 bis 1.15);1;Info;1;Info;1;Info;1;Info
+Wirtschaft;Ticketpreis gegen den üblichen Preis (Median);Liga 3;×;ohne Ziel (Richtwert 0.9 bis 1.15);0.9862025713389776;Info;0.9694919209006592;Info;0.9829222011385199;Info;0.9829222011385199;Info
+Wirtschaft;Vereine, die im Sommer die Ticketpreise erhöhen;Liga 1;%;ohne Ziel;37.824675324675326;Info;39.44805194805195;Info;37.98701298701299;Info;35.87662337662338;Info
+Wirtschaft;Vereine, die im Sommer die Ticketpreise erhöhen;Liga 2;%;ohne Ziel;21.753246753246753;Info;24.837662337662337;Info;21.103896103896105;Info;24.837662337662337;Info
+Wirtschaft;Vereine, die im Sommer die Ticketpreise erhöhen;Liga 3;%;ohne Ziel;14.744801512287335;Info;14.678030303030303;Info;16.17786187322611;Info;16.950757575757574;Info
+Wirtschaft;Vereine, die im Sommer die Ticketpreise senken;Liga 1;%;ohne Ziel;12.012987012987013;Info;10.227272727272727;Info;10.38961038961039;Info;10.38961038961039;Info
+Wirtschaft;Vereine, die im Sommer die Ticketpreise senken;Liga 2;%;ohne Ziel;17.045454545454547;Info;17.694805194805195;Info;20.292207792207794;Info;19.642857142857142;Info
+Wirtschaft;Vereine, die im Sommer die Ticketpreise senken;Liga 3;%;ohne Ziel;29.395085066162572;Info;33.80681818181818;Info;33.207190160832546;Info;32.00757575757576;Info
+Wirtschaft;Fanbasis: Änderung über den Lauf;Liga 1;Pkt;ohne Ziel;4.835714285714284;Info;6.9625;Info;7.276785714285721;Info;6.8339285714285705;Info
+Wirtschaft;Fanbasis: Änderung über den Lauf;Liga 2;Pkt;ohne Ziel;11.076785714285718;Info;10.578571428571435;Info;9.846428571428572;Info;10.39821428571429;Info
+Wirtschaft;Fanbasis: Änderung über den Lauf;Liga 3;Pkt;ohne Ziel;6.974999999999998;Info;6.771153846153847;Info;5.7673076923076945;Info;6.004807692307692;Info
+Wirtschaft;Leere Werbeflächen am 1. September;Liga 1;%;ohne Ziel (Richtwert höchstens 5);1.1183261183261184;Info;1.2265512265512266;Info;1.1544011544011543;Info;1.479076479076479;Info
+Wirtschaft;Leere Werbeflächen am 1. September;Liga 2;%;ohne Ziel (Richtwert höchstens 5);1.1002886002886003;Info;1.2265512265512266;Info;0.9920634920634921;Info;1.046176046176046;Info
+Wirtschaft;Leere Werbeflächen am 1. September;Liga 3;%;ohne Ziel (Richtwert höchstens 5);0.34965034965034963;Info;0.3108003108003108;Info;0.32051282051282054;Info;0.3690753690753691;Info
+Wirtschaft;Catering je Zuschauer, Eigenbetrieb (Median);Liga 1;€;ohne Ziel;9.765207434518576;Info;9.702892181186645;Info;9.649477938465605;Info;9.691593822377339;Info
+Wirtschaft;Catering je Zuschauer, Eigenbetrieb (Median);Liga 2;€;ohne Ziel;9.50316513402975;Info;9.408715102780452;Info;9.548796262691125;Info;9.481060339718542;Info
+Wirtschaft;Catering je Zuschauer, Eigenbetrieb (Median);Liga 3;€;ohne Ziel;9.53212712669488;Info;9.527850475947842;Info;9.536708741076916;Info;9.562881795408932;Info
+Wirtschaft;Catering je Zuschauer, Pacht (Median);Liga 1;€;ohne Ziel;3.653097116861495;Info;3.536226372254073;Info;3.5906952641427954;Info;3.6306849919153317;Info
+Wirtschaft;Catering je Zuschauer, Pacht (Median);Liga 2;€;ohne Ziel;3.317936715401684;Info;3.301300641532648;Info;3.2397795191924557;Info;3.2710954558066034;Info
+Wirtschaft;Catering je Zuschauer, Pacht (Median);Liga 3;€;ohne Ziel;3.4171367342414465;Info;3.4728862199956865;Info;3.4314049308235455;Info;3.4061744433618424;Info
+Wirtschaft;Vereine mit verpachtetem Catering;Liga 1;%;ohne Ziel;28.733766233766232;Info;32.467532467532465;Info;28.40909090909091;Info;30.032467532467532;Info
+Wirtschaft;Vereine mit verpachtetem Catering;Liga 2;%;ohne Ziel;55.68181818181818;Info;49.51298701298701;Info;55.357142857142854;Info;53.08441558441559;Info
+Wirtschaft;Vereine mit verpachtetem Catering;Liga 3;%;ohne Ziel;72.81468531468532;Info;72.2027972027972;Info;73.07692307692308;Info;74.82517482517483;Info
+Wirtschaft;Zuschauerbonus der Sponsoren: geplant ÷ erreicht;Liga 1;×;ohne Ziel;0.8146070878274269;Info;0.7685974887467425;Info;0.7007899613146517;Info;0.7534098469727212;Info
+Wirtschaft;Zuschauerbonus der Sponsoren: geplant ÷ erreicht;Liga 2;×;ohne Ziel;0.7360512217431073;Info;0.7462669155389641;Info;0.6867294328625869;Info;0.7776051377667288;Info
+Wirtschaft;Zuschauerbonus der Sponsoren: geplant ÷ erreicht;Liga 3;×;ohne Ziel;0.7930460129085988;Info;0.8152800658978583;Info;0.8170040485829959;Info;0.8733187931661214;Info
+Wirtschaft;Verträge zum Mindestgehalt je Verein am 1. September;Liga 1;;ohne Ziel;3.0714285714285716;Info;3.1298701298701297;Info;3.176948051948052;Info;2.99025974025974;Info
+Wirtschaft;Verträge zum Mindestgehalt je Verein am 1. September;Liga 2;;ohne Ziel;3.603896103896104;Info;3.5194805194805197;Info;3.719155844155844;Info;3.4448051948051948;Info
+Wirtschaft;Verträge zum Mindestgehalt je Verein am 1. September;Liga 3;;ohne Ziel;5.38986013986014;Info;6.0576923076923075;Info;5.894230769230769;Info;5.819055944055944;Info
+Wirtschaft;Verträge zum Mindestgehalt je Verein am 1. September: Absteiger;Liga 1;;ohne Ziel;;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Wirtschaft;Verträge zum Mindestgehalt je Verein am 1. September: Absteiger;Liga 2;;ohne Ziel;4.090909090909091;Info;4.295454545454546;Info;4.136363636363637;Info;4.295454545454546;Info
+Wirtschaft;Verträge zum Mindestgehalt je Verein am 1. September: Absteiger;Liga 3;;ohne Ziel;5.909090909090909;Info;6.431818181818182;Info;6.068181818181818;Info;6.681818181818182;Info
+Wirtschaft;Sponsoren, die in der Saison aussteigen, je Verein;Liga 1;;ohne Ziel;0.362012987012987;Info;0.39285714285714285;Info;0.375;Info;0.3717532467532468;Info
+Wirtschaft;Sponsoren, die in der Saison aussteigen, je Verein;Liga 2;;ohne Ziel;0.3425324675324675;Info;0.37662337662337664;Info;0.3587662337662338;Info;0.34415584415584416;Info
+Wirtschaft;Sponsoren, die in der Saison aussteigen, je Verein;Liga 3;;ohne Ziel;0.38024475524475526;Info;0.3688811188811189;Info;0.4143356643356643;Info;0.3793706293706294;Info
+Wirtschaft;Einnahmen nach der Hauptrunde: vier Umsatzstärkste zu vier Schwächsten;Liga 1;zu 1;ohne Ziel;32.34071606864593;Info;35.20816083707455;Info;40.20184600180898;Info;47.51161709649908;Info
+Wirtschaft;Nachwuchsförderung nach Abzug der Abgabe: vier Umsatzstärkste minus vier Schwächste;Liga 1;T€;ohne Ziel;114.30113636363637;Info;123.28977272727273;Info;108.8125;Info;128.94886363636363;Info
+Wirtschaft;Nachwuchsförderung nach Abzug der Abgabe: vier Umsatzstärkste minus vier Schwächste;Liga 2;T€;ohne Ziel;31.75;Info;38.60795454545455;Info;27.90340909090909;Info;32.840909090909086;Info
+Wirtschaft;Nachwuchsförderung nach Abzug der Abgabe: vier Umsatzstärkste minus vier Schwächste;Liga 3;T€;ohne Ziel;15.77556818181818;Info;19.630681818181824;Info;17.525568181818183;Info;18.923295454545453;Info
+Wirtschaft;Kaderstärke: vier Umsatzstärkste minus vier Schwächste;Liga 1;Pkt;ohne Ziel;1.6528409090909095;Info;1.5954545454545446;Info;1.5903409090909089;Info;1.7125000000000006;Info
+Wirtschaft;Kaderstärke: vier Umsatzstärkste minus vier Schwächste;Liga 2;Pkt;ohne Ziel;1.1869318181818187;Info;1.0806818181818183;Info;1.252840909090909;Info;1.1045454545454545;Info
+Wirtschaft;Kaderstärke: vier Umsatzstärkste minus vier Schwächste;Liga 3;Pkt;ohne Ziel;1.028409090909091;Info;1.0548295454545453;Info;1.05;Info;0.9960227272727277;Info
+Wirtschaft;Kaderstärke, vier Umsatzstärkste minus vier Schwächste: Änderung über den Lauf;Liga 1;Pkt;ohne Ziel (Richtwert -0.3 bis 0.3);0.17499999999999993;Info;0.04791666666666644;Info;-0.16041666666666726;Info;0.22916666666666685;Info
+Wirtschaft;Kaderstärke, vier Umsatzstärkste minus vier Schwächste: Änderung über den Lauf;Liga 2;Pkt;ohne Ziel (Richtwert -0.3 bis 0.3);-0.1374999999999999;Info;-0.46874999999999956;Info;-0.056249999999999745;Info;-0.30624999999999997;Info
+Wirtschaft;Kaderstärke, vier Umsatzstärkste minus vier Schwächste: Änderung über den Lauf;Liga 3;Pkt;ohne Ziel (Richtwert -0.3 bis 0.3);-0.061458333333333365;Info;-0.02500000000000044;Info;0.04791666666666625;Info;-0.11458333333333312;Info
+Wirtschaft;Feste Kosten vom Umsatz (ohne Personal, Bau, Nachwuchs);Liga 1;%;ohne Ziel;25.781408868703856;Info;25.967428254069738;Info;25.886560620799333;Info;25.92201110597179;Info
+Wirtschaft;Feste Kosten vom Umsatz (ohne Personal, Bau, Nachwuchs);Liga 2;%;ohne Ziel;27.669092782021014;Info;27.536459656765487;Info;27.699236473373606;Info;27.750105697369452;Info
+Wirtschaft;Feste Kosten vom Umsatz (ohne Personal, Bau, Nachwuchs);Liga 3;%;ohne Ziel;29.25601769992478;Info;30.026432827400974;Info;29.82192204426515;Info;30.026014229364176;Info
+Wirtschaft;Abfindungen und Beraterhonorare für Spieler und Staff vom Umsatz;Liga 1;%;ohne Ziel (Richtwert höchstens 0.5);0.2214010842743145;Info;0.15844186447118802;Info;0.18560609951368248;Info;0.18364242291761237;Info
+Wirtschaft;Abfindungen und Beraterhonorare für Spieler und Staff vom Umsatz;Liga 2;%;ohne Ziel (Richtwert höchstens 0.5);0.38119513034970653;Info;0.342247489652441;Info;0.3426036729355545;Info;0.38154891266787266;Info
+Wirtschaft;Abfindungen und Beraterhonorare für Spieler und Staff vom Umsatz;Liga 3;%;ohne Ziel (Richtwert höchstens 0.5);0.21770830019307946;Info;0.2135129733476001;Info;0.2118077444842984;Info;0.2361893959064053;Info
+Wirtschaft;Saldo der Ereignisse vom Umsatz (Median);Liga 1;%;ohne Ziel (Richtwert -0.5 bis 0.5);-0.4407824949962791;Info;-0.43848563081919156;Info;-0.49602450390527325;Info;-0.4422009307543115;Info
+Wirtschaft;Saldo der Ereignisse vom Umsatz (Median);Liga 2;%;ohne Ziel (Richtwert -0.5 bis 0.5);-0.5539826086728797;Info;-0.5817898835582455;Info;-0.5297487285235892;Info;-0.5494587128371402;Info
+Wirtschaft;Saldo der Ereignisse vom Umsatz (Median);Liga 3;%;ohne Ziel (Richtwert -0.5 bis 0.5);-0.4751760733261305;Info;-0.49339303446757177;Info;-0.48469854668379436;Info;-0.46206195166466446;Info
+Wirtschaft;Saldo der Ereignisse vom Umsatz (schwächstes Zehntel);Liga 1;%;ohne Ziel;-1.2063126349648987;Info;-1.3200326207506812;Info;-1.2237980046247874;Info;-1.305950744222902;Info
+Wirtschaft;Saldo der Ereignisse vom Umsatz (schwächstes Zehntel);Liga 2;%;ohne Ziel;-1.3399290363445775;Info;-1.4286035974105669;Info;-1.3316819522514698;Info;-1.3644230454816308;Info
+Wirtschaft;Saldo der Ereignisse vom Umsatz (schwächstes Zehntel);Liga 3;%;ohne Ziel;-1.296943612831796;Info;-1.3645930275604627;Info;-1.289412000415075;Info;-1.2676436250617718;Info
+Wirtschaft;Teilsperren und Geisterspiele je Saison;Liga 1;;ohne Ziel;0.6818181818181818;Info;0.7272727272727273;Info;0.6590909090909091;Info;0.6818181818181818;Info
+Wirtschaft;Teilsperren und Geisterspiele je Saison;Liga 2;;ohne Ziel;0.6136363636363636;Info;0.75;Info;0.7045454545454546;Info;0.7045454545454546;Info
+Wirtschaft;Teilsperren und Geisterspiele je Saison;Liga 3;;ohne Ziel;1.3636363636363635;Info;1.25;Info;1.1363636363636365;Info;1.25;Info
+Wirtschaft;Aufsteiger: Ergebnis im ersten Jahr vom Umsatz;Liga 1;%;ohne Ziel (Richtwert mind. -5);-3.781014156587719;Info;-2.506458473673756;Info;-1.8687359745919598;Info;-3.149511881401732;Info
+Wirtschaft;Aufsteiger: Ergebnis im ersten Jahr vom Umsatz;Liga 2;%;ohne Ziel (Richtwert mind. -5);0.598914145996064;Info;0.5361145762466643;Info;-0.6732701987374883;Info;0.2441916492202452;Info
+Wirtschaft;Aufsteiger: Ergebnis im ersten Jahr vom Umsatz;Liga 3;%;ohne Ziel (Richtwert mind. -5);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Wirtschaft;Umsatz des Aufsteigers im ersten Jahr gegen den Ligaschnitt;Liga 1;%;ohne Ziel;49.262372166903916;Info;49.96273435050692;Info;48.45154945081089;Info;49.30073834224014;Info
+Wirtschaft;Umsatz des Aufsteigers im vierten Jahr gegen den Ligaschnitt;Liga 1;%;ohne Ziel (Richtwert mind. 65);72.88336671652634;Info;68.27259194115595;Info;70.34213727703441;Info;69.59625914606775;Info
+Wirtschaft;Neulinge in den ersten drei Jahren in Sparstufe 2 oder höher;Liga 3;%;ohne Ziel (Richtwert höchstens 20);12.92134831460674;Info;11.049723756906078;Info;12.707182320441989;Info;9.248554913294798;Info
+Wirtschaft;Startkapital je Neuling;Liga 3;T€;ohne Ziel;15.309511627906973;Info;7.189102272727272;Info;11.060057471264365;Info;8.483636363636364;Info
+Wirtschaft;Konten der Vereine, die die Liga verlassen, je Saison;Liga 3;T€;ohne Ziel;118.38981818181819;Info;141.99813636363635;Info;133.77279545454545;Info;123.1165;Info
+Wirtschaft;Ergebnis der Vereine vom Umsatz (Median): Abgänger ohne Abschlussbilanz;Liga 3;%;ohne Ziel;-4.418558600619541;Info;-5.190446523762713;Info;-5.083136307875475;Info;-5.797819675296493;Info
+Wirtschaft;Offene Bauraten der Vereine, die die Liga verlassen, je Saison;Liga 3;T€;ohne Ziel;47.323159090909094;Info;22.16059090909091;Info;35.99120454545454;Info;24.54790909090909;Info
+Wirtschaft;Ergebnis der drei umsatzschwächsten Vereine vom Umsatz (Median);Liga 3;%;ohne Ziel (Richtwert mind. -3);-1.6409128378354843;Info;-1.9442158730054346;Info;-2.33907573550606;Info;-1.5945476449961136;Info
+Kader und Markt;Spieler je Verein am 1. September;Liga 1;;ohne Ziel (Richtwert 24 bis 28);25.310064935064936;Info;25.36525974025974;Info;25.391233766233768;Info;25.366883116883116;Info
+Kader und Markt;Neuzugänge je Verein und Sommer;Liga 1;;ohne Ziel (Richtwert 6 bis 10);8.206168831168831;Info;8.464285714285714;Info;8.214285714285714;Info;7.509740259740259;Info
+Kader und Markt;Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt;Liga 1;%;ohne Ziel;76.47058823529412;Info;57.142857142857146;Info;81.81818181818181;Info;100;Info
+Kader und Markt;Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt;Liga 2;%;ohne Ziel;83.33333333333333;Info;75;Info;73.07692307692308;Info;61.904761904761905;Info
+Kader und Markt;Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt;Liga 3;%;ohne Ziel;50;Info;64;Info;50;Info;81.81818181818181;Info
+Kader und Markt;15 % mehr Spielerbudget bringen so viel Stärke;Liga 1;Pkt;ohne Ziel;0.2364640066099898;Info;0.225699815235234;Info;0.23127810992286305;Info;0.23215585447649642;Info
+Kader und Markt;15 % mehr Spielerbudget bringen so viel Stärke;Liga 2;Pkt;ohne Ziel;0.22634495640686111;Info;0.21638457032464475;Info;0.2227652409515999;Info;0.2131425436880616;Info
+Kader und Markt;15 % mehr Spielerbudget bringen so viel Stärke;Liga 3;Pkt;ohne Ziel;0.16387513487447725;Info;0.1685534573740813;Info;0.17005453691152067;Info;0.1676410949902223;Info
+Kader und Markt;15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele;Liga 1;;3 bis 8;5.4157357241858355;grün;5.26667017262963;grün;5.062834844001145;grün;5.2159110729479865;grün
+Kader und Markt;15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele;Liga 2;;3 bis 8;4.804583653812907;grün;4.826630792987386;grün;4.718879967914446;grün;4.554692225876572;grün
+Kader und Markt;15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele;Liga 3;;3 bis 8;3.751696478775298;grün;3.7775768908675587;grün;3.7573009260552115;grün;3.8188369930632127;grün
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 1;×;0.85 bis 1.2;1.0276972861310718;grün;0.8337328350213598;gelb;0.8394286675225648;gelb;0.8597937643112321;grün
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 2;×;0.85 bis 1.2;0.9837506136214522;grün;0.8009291914063938;gelb;0.8386479693753978;gelb;0.8298953202282736;gelb
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 3;×;0.85 bis 1.2;0.996870616617537;grün;0.8379871324633412;gelb;0.8516031383879769;gelb;0.8843510009067711;gelb
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);1.0191495643138757;Info;0.8948441741756432;Info;0.8721278279873913;Info;0.8832981229331173;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.9735059733692288;Info;0.8558996990947553;Info;0.8718541876285979;Info;0.8514475044887234;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);1.0298464756809318;Info;0.9607740494603236;Info;0.8770541379588929;Info;0.8883094327589655;Info
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.9761510092293058;Info;0.8197731444603821;Info;;keine Daten;0.9138842772509969;Info
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.9373976313761905;Info;0.7852321547148274;Info;0.8020565390274323;Info;0.8839190883079788;Info
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.9475434662596249;Info;0.8210712120889212;Info;0.8102234638377995;Info;0.9379670703358076;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.9853379296594599;Info;0.9530899305517619;Info;0.9133860016805908;Info;0.9470149159420967;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.9446896345720427;Info;0.9136690008011858;Info;0.9126158223476364;Info;0.9124044222068128;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);1.030869753834584;Info;0.8933993012477832;Info;0.9677590880832858;Info;0.9530398196700673;Info
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.8663574697048718;Info;0.8405814317671925;Info;0.8634840339467477;Info;0.8174943270194897;Info
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);0.8759370034915994;Info;0.8735551904693699;Info;0.8791434680182466;Info;0.8658795135762242;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);1.0655184045767423;Info;0.9259356864982576;Info;0.9235166636322094;Info;0.9436814930701423;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);1.13029595094136;Info;0.9661054105538507;Info;0.9477515443166615;Info;0.946404636273469;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);1.083169634855504;Info;0.923954708224644;Info;0.9467358060603784;Info;0.9132891894203711;Info
+Kader und Markt;Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 1;×;ohne Ziel (Richtwert 0.8 bis 1.25);1.0502667788710995;Info;0.9980651836693293;Info;0.9841123208365072;Info;0.9380120429609963;Info
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 2;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer;Liga 3;×;ohne Ziel (Richtwert 0.8 bis 1.25);;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Abschluss ÷ Basispreis (Median);Liga 1;×;ohne Ziel (Richtwert 0.9 bis 1.1);1;Info;1;Info;1;Info;1;Info
+Kader und Markt;Abschluss ÷ Basispreis (Median);Liga 2;×;ohne Ziel (Richtwert 0.9 bis 1.1);1;Info;1;Info;1;Info;1;Info
+Kader und Markt;Abschluss ÷ Basispreis (Median);Liga 3;×;ohne Ziel (Richtwert 0.9 bis 1.1);1;Info;0.99;Info;0.99;Info;1;Info
+Kader und Markt;Abschluss ÷ Basispreis (Mittel), ab Saison 3;Liga 1;×;ohne Ziel;1.0420638950597674;Info;1.006382575757575;Info;1.0100605288308362;Info;1.0123642336515741;Info
+Kader und Markt;Abschluss ÷ Basispreis (Mittel), ab Saison 3;Liga 2;×;ohne Ziel;1.0110314960629907;Info;0.998451949229377;Info;0.9862324220947286;Info;0.9989566172432753;Info
+Kader und Markt;Abschluss ÷ Basispreis (Mittel), ab Saison 3;Liga 3;×;ohne Ziel;1.0118018608308117;Info;0.956820979395241;Info;0.9701868351063814;Info;0.9777981291293295;Info
+Kader und Markt;Abschlüsse bei höchstens 80 % des Basispreises;Liga 1;%;ohne Ziel (Richtwert höchstens 25);8.538150231961307;Info;8.579299488390397;Info;8.39528199028645;Info;7.008941447937699;Info
+Kader und Markt;Abschlüsse bei höchstens 80 % des Basispreises;Liga 2;%;ohne Ziel (Richtwert höchstens 25);10.33651326134815;Info;10.381534569983137;Info;11.941706856783393;Info;9.823444877848491;Info
+Kader und Markt;Abschlüsse bei höchstens 80 % des Basispreises;Liga 3;%;ohne Ziel (Richtwert höchstens 25);15.642423871086331;Info;19.887780548628427;Info;19.24245242080466;Info;16.636130450714546;Info
+Kader und Markt;Belegte Plätze am 1. September (von 25);Liga 1;%;94 bis 100;98.87012987012987;grün;99.06493506493507;grün;99.13636363636364;grün;99.23376623376623;grün
+Kader und Markt;Belegte Plätze am 1. September (von 25);Liga 2;%;94 bis 100;98.22077922077922;grün;98.45454545454545;grün;98.31168831168831;grün;98.56493506493507;grün
+Kader und Markt;Belegte Plätze am 1. September (von 25);Liga 3;%;94 bis 100;95.99300699300699;grün;95.96853146853147;grün;96.17832167832168;grün;96.33916083916084;grün
+Kader und Markt;Gerüst der nächsten Saison belegt am letzten Spieltag;Liga 1;%;ohne Ziel (Richtwert 70 bis 100);80.814639905549;Info;82.79220779220779;Info;82.58559622195986;Info;80.96221959858323;Info
+Kader und Markt;Gerüst der nächsten Saison belegt am letzten Spieltag;Liga 2;%;ohne Ziel (Richtwert 70 bis 100);81.47874852420307;Info;85.62573789846518;Info;85.37485242030696;Info;85.62573789846518;Info
+Kader und Markt;Gerüst der nächsten Saison belegt am letzten Spieltag;Liga 3;%;ohne Ziel (Richtwert 70 bis 100);75.34965034965035;Info;72.56834075015894;Info;73.43452002542912;Info;73.66497139224413;Info
+Kader und Markt;Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps;Liga 1;Plätze;ohne Ziel (Richtwert höchstens 1);0.7862669245647967;Info;1.1151515151515152;Info;0.5016891891891885;Info;0.20798898071625338;Info
+Kader und Markt;Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps;Liga 2;Plätze;ohne Ziel (Richtwert höchstens 1);1.0983023001095287;Info;1.3208041958041956;Info;1.0162337662337662;Info;0.4382102272727273;Info
+Kader und Markt;Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps;Liga 3;Plätze;ohne Ziel (Richtwert höchstens 1);0.47077922077922113;Info;0.3987668482936627;Info;0.4532541322314038;Info;0.3072757779133617;Info
+Kader und Markt;Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen);Liga 1;%;ohne Ziel;45.45454545454545;rot;22.727272727272727;grün;43.18181818181818;rot;29.545454545454547;gelb
+Kader und Markt;Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen);Liga 2;%;ohne Ziel;15.909090909090908;grün;13.636363636363637;grün;13.636363636363637;grün;20.454545454545453;grün
+Kader und Markt;Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf schwächsten anderen);Liga 3;%;ohne Ziel;13.636363636363637;grün;18.181818181818183;grün;15.909090909090908;grün;13.636363636363637;grün
+Kader und Markt;Zugeteilte Jugendspieler im Kader am 1. September je Verein;Liga 1;;ohne Ziel;0.056818181818181816;Info;0.056818181818181816;Info;0.05844155844155844;Info;0.05194805194805195;Info
+Kader und Markt;Zugeteilte Jugendspieler im Kader am 1. September je Verein;Liga 2;;ohne Ziel;0.1266233766233766;Info;0.125;Info;0.1461038961038961;Info;0.08928571428571429;Info
+Kader und Markt;Zugeteilte Jugendspieler im Kader am 1. September je Verein;Liga 3;;ohne Ziel;0.3951048951048951;Info;0.4090909090909091;Info;0.36013986013986016;Info;0.34353146853146854;Info
+Kader und Markt;Sponsorenfaktor aus dem Saisonziel (Ø);Liga 1;×;ohne Ziel (Richtwert 0.97 bis 1.03);1.0000876623376627;Info;0.9985097402597403;Info;0.9987800324675323;Info;0.9995324675324674;Info
+Kader und Markt;Sponsorenfaktor aus dem Saisonziel (Ø);Liga 2;×;ohne Ziel (Richtwert 0.97 bis 1.03);0.9918547077922094;Info;0.9930892857142871;Info;0.9947256493506494;Info;0.9944188311688307;Info
+Kader und Markt;Sponsorenfaktor aus dem Saisonziel (Ø);Liga 3;×;ohne Ziel (Richtwert 0.97 bis 1.03);0.9940052447552442;Info;0.9934309440559428;Info;0.9932421328671329;Info;0.9932342657342659;Info
+Kader und Markt;Sponsorenboni geplant ÷ gebucht;Liga 1;×;0.9 bis 1.1;0.9474419544353644;grün;0.9572320822822246;grün;0.9455619023508681;grün;0.9443277777102798;grün
+Kader und Markt;Sponsorenboni geplant ÷ gebucht;Liga 2;×;0.9 bis 1.1;0.9682659725020853;grün;0.9581124764410607;grün;0.9653070301698832;grün;0.960107117486969;grün
+Kader und Markt;Sponsorenboni geplant ÷ gebucht;Liga 3;×;0.9 bis 1.1;0.9349888952866661;grün;0.9366034105088036;grün;0.955491825613079;grün;0.9541050196493771;grün
+Kader und Markt;Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere;Liga 1;Pkt;ohne Ziel (Richtwert höchstens 5);-3.160919540229885;Info;-0.8165759870597751;Info;-0.85;Info;-0.5718630768123245;Info
+Kader und Markt;Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere;Liga 2;Pkt;ohne Ziel (Richtwert höchstens 5);-5.566378066378066;Info;-8.033826638477802;Info;-0.688597077430277;Info;-7.265517620539887;Info
+Kader und Markt;Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere;Liga 3;Pkt;ohne Ziel (Richtwert höchstens 5);-10.385841051202625;Info;-7.311089303238469;Info;-4.976409976717864;Info;-5.30343516524421;Info
+Kader und Markt;Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss;Liga 1;Pkt;ohne Ziel;-3.025418185216335;Info;-0.831725725115917;Info;-0.5626436781609195;Info;-0.33956590423073213;Info
+Kader und Markt;Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss;Liga 2;Pkt;ohne Ziel;-4.996392496392495;Info;-8.033826638477802;Info;-1.7638384754990923;Info;-7.351355290002915;Info
+Kader und Markt;Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss;Liga 3;Pkt;ohne Ziel;-10.111497676329371;Info;-6.511089303238469;Info;-4.431862928707946;Info;-4.379728620732297;Info
+Kader und Markt;Geplante Austausche, die vollzogen werden;Liga 1;%;ohne Ziel (Richtwert 50 bis 100);56.478405315614616;Info;56.34674922600619;Info;60.176991150442475;Info;64.63022508038586;Info
+Kader und Markt;Geplante Austausche, die vollzogen werden;Liga 2;%;ohne Ziel (Richtwert 50 bis 100);76.70454545454545;Info;65.74585635359117;Info;74.29906542056075;Info;73.61111111111111;Info
+Kader und Markt;Geplante Austausche, die vollzogen werden;Liga 3;%;ohne Ziel (Richtwert 50 bis 100);76.47058823529412;Info;58.4070796460177;Info;61.016949152542374;Info;51.04895104895105;Info
+Kader und Markt;Austausch: Stärkegewinn auf dem Platz (Ø);Liga 1;Pkt;ohne Ziel (Richtwert mind. 1);3.0999190437342916;Info;3.134787170230859;Info;3.1618535906195793;Info;2.8879765813680556;Info
+Kader und Markt;Austausch: Stärkegewinn auf dem Platz (Ø);Liga 2;Pkt;ohne Ziel (Richtwert mind. 1);2.613379204232065;Info;2.5287013647975467;Info;2.2717512844324887;Info;2.2442373948001775;Info
+Kader und Markt;Austausch: Stärkegewinn auf dem Platz (Ø);Liga 3;Pkt;ohne Ziel (Richtwert mind. 1);2.0371982502902672;Info;2.2111279968709825;Info;2.331227648729781;Info;1.9034227566628308;Info
+Kader und Markt;Abfindungen für Austausche an den Personalkosten;Liga 1;%;ohne Ziel (Richtwert höchstens 2);0.2659272768954597;Info;0.18557822412008373;Info;0.2564210985378227;Info;0.2785409021645749;Info
+Kader und Markt;Abfindungen für Austausche an den Personalkosten;Liga 2;%;ohne Ziel (Richtwert höchstens 2);0.2819361400105814;Info;0.22359450410599319;Info;0.32201677025620884;Info;0.3344986204855845;Info
+Kader und Markt;Abfindungen für Austausche an den Personalkosten;Liga 3;%;ohne Ziel (Richtwert höchstens 2);0.14304956169180072;Info;0.07921516758893897;Info;0.08868910478844436;Info;0.1285302369449398;Info
+Kader und Markt;Absteiger, deren Gehälter im Mai ins neue Budget passen;Liga 2;%;ohne Ziel (Richtwert 80 bis 100);100;Info;100;Info;100;Info;100;Info
+Kader und Markt;Absteiger, deren Gehälter im Mai ins neue Budget passen;Liga 3;%;ohne Ziel (Richtwert 80 bis 100);93.18181818181819;Info;97.72727272727273;Info;93.18181818181819;Info;93.18181818181819;Info
+Kader und Markt;Absteiger: Spieler im Kader am 1. September;Liga 2;;ohne Ziel (Richtwert mind. 24);25.113636363636363;Info;25.431818181818183;Info;25.272727272727273;Info;25.272727272727273;Info
+Kader und Markt;Absteiger: Spieler im Kader am 1. September;Liga 3;;ohne Ziel (Richtwert mind. 24);24.318181818181817;Info;24.454545454545453;Info;24.204545454545453;Info;24.022727272727273;Info
+Kader und Markt;Absteiger: vom Saisonwechsel zugeteilte Spieler je Verein;Liga 2;;ohne Ziel (Richtwert höchstens 1);0;Info;0;Info;0;Info;0;Info
+Kader und Markt;Absteiger: vom Saisonwechsel zugeteilte Spieler je Verein;Liga 3;;ohne Ziel (Richtwert höchstens 1);0;Info;0;Info;0;Info;0;Info
+Kader und Markt;Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr;Liga 2;%;ohne Ziel;27.272727272727273;gelb;27.272727272727273;gelb;25;grün;22.727272727272727;grün
+Kader und Markt;Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr;Liga 3;%;ohne Ziel;34.09090909090909;rot;25;grün;34.09090909090909;rot;38.63636363636363;rot
+Kader und Markt;Absteiger: Spielerbudget im Mai ÷ am 1. September;Liga 2;×;ohne Ziel (Richtwert 0.7 bis 1.1);0.9931857789231526;Info;0.9975701444212433;Info;1.0108605386670868;Info;0.986046564787021;Info
+Kader und Markt;Absteiger: Spielerbudget im Mai ÷ am 1. September;Liga 3;×;ohne Ziel (Richtwert 0.7 bis 1.1);0.9890264226768877;Info;0.9821765612922847;Info;0.9960371815478335;Info;0.989215148457037;Info
+Kader und Markt;Aufsteiger: Spielerbudget im Mai ÷ am 1. September;Liga 1;×;ohne Ziel (Richtwert 0.7 bis 1.1);0.9595457492244045;Info;0.9728642493678091;Info;0.983207730318022;Info;0.9866118890097201;Info
+Kader und Markt;Aufsteiger: Spielerbudget im Mai ÷ am 1. September;Liga 2;×;ohne Ziel (Richtwert 0.7 bis 1.1);0.9504053657066834;Info;0.9872187321979051;Info;0.9815677974038475;Info;0.9740838606732801;Info
+Kader und Markt;Abschlüsse je Gebot ab November: letzte drei gegen den Rest;Liga 1;×;ohne Ziel (Richtwert mind. 0.5);0.8492022008113488;Info;0.8230187212507272;Info;0.8283241906212042;Info;0.8126543120923039;Info
+Kader und Markt;Abschlüsse je Gebot ab November: letzte drei gegen den Rest;Liga 2;×;ohne Ziel (Richtwert mind. 0.5);0.7576530612244898;Info;0.782562112700527;Info;0.8228515027489234;Info;0.7472283488584903;Info
+Kader und Markt;Abschlüsse je Gebot ab November: letzte drei gegen den Rest;Liga 3;×;ohne Ziel (Richtwert mind. 0.5);0.7095380006772412;Info;0.7132714729968735;Info;0.7421820708825574;Info;0.7546090715592961;Info
+Kader und Markt;Endgültiges Saisonziel unter dem Planziel;Liga 1;%;ohne Ziel (Richtwert höchstens 30);14.285714285714286;Info;13.7987012987013;Info;14.935064935064934;Info;14.61038961038961;Info
+Kader und Markt;Endgültiges Saisonziel unter dem Planziel;Liga 2;%;ohne Ziel (Richtwert höchstens 30);19.967532467532468;Info;21.428571428571427;Info;19.642857142857142;Info;20.616883116883116;Info
+Kader und Markt;Endgültiges Saisonziel unter dem Planziel;Liga 3;%;ohne Ziel (Richtwert höchstens 30);14.555765595463138;Info;15.246212121212121;Info;15.894039735099337;Info;14.204545454545455;Info
+Kader und Markt;Vertrauensabzug für verfehltes Planziel (Ø je Verein);Liga 1;Pkt;ohne Ziel (Richtwert höchstens 1.5);0.33116883116883117;Info;0.375;Info;0.44805194805194803;Info;0.4237012987012987;Info
+Kader und Markt;Vertrauensabzug für verfehltes Planziel (Ø je Verein);Liga 2;Pkt;ohne Ziel (Richtwert höchstens 1.5);0.4237012987012987;Info;0.49188311688311687;Info;0.3847402597402597;Info;0.4577922077922078;Info
+Kader und Markt;Vertrauensabzug für verfehltes Planziel (Ø je Verein);Liga 3;Pkt;ohne Ziel (Richtwert höchstens 1.5);0.26937618147448017;Info;0.30113636363636365;Info;0.3093661305581835;Info;0.2585227272727273;Info
+Kader und Markt;Vereine mit 6 oder mehr Punkten Abzug für das Planziel;Liga 1;%;ohne Ziel (Richtwert höchstens 10);0.16233766233766234;Info;0.8116883116883117;Info;1.4610389610389611;Info;1.2987012987012987;Info
+Kader und Markt;Vereine mit 6 oder mehr Punkten Abzug für das Planziel;Liga 2;%;ohne Ziel (Richtwert höchstens 10);1.2987012987012987;Info;1.948051948051948;Info;0.6493506493506493;Info;2.1103896103896105;Info
+Kader und Markt;Vereine mit 6 oder mehr Punkten Abzug für das Planziel;Liga 3;%;ohne Ziel (Richtwert höchstens 10);0.1890359168241966;Info;0.5681818181818182;Info;0.3784295175023652;Info;0.0946969696969697;Info
+Kader und Markt;Zusagen über dem „bis“ des Platzes;Liga 1;%;ohne Ziel;36.66929045316541;Info;28.696041154104226;Info;28.22065253952237;Info;26.69945355191257;Info
+Kader und Markt;Zusagen über dem „bis“ des Platzes;Liga 2;%;ohne Ziel;32.023054755043226;Info;22.782188470831894;Info;21.850574712643677;Info;21.649954421148585;Info
+Kader und Markt;Zusagen über dem „bis“ des Platzes;Liga 3;%;ohne Ziel;33.87172441525367;Info;24.178532311062433;Info;24.405286343612335;Info;23.442414508465504;Info
+Kader und Markt;Zusagen mehr als 25 % über dem Marktpreis des Spielers;Liga 1;%;ohne Ziel (Richtwert höchstens 15);9.179745336097128;Info;4.7225501770956315;Info;5.67945286946179;Info;5.403326603211229;Info
+Kader und Markt;Zusagen mehr als 25 % über dem Marktpreis des Spielers;Liga 2;%;ohne Ziel (Richtwert höchstens 15);6.992347206206102;Info;4.521500843170321;Info;4.770392115747536;Info;5.081092178197496;Info
+Kader und Markt;Zusagen mehr als 25 % über dem Marktpreis des Spielers;Liga 3;%;ohne Ziel (Richtwert höchstens 15);9.778812572759023;Info;3.435162094763092;Info;5.814890583348832;Info;5.2278001710028095;Info
+Kader und Markt;Zusagen über dem doppelten Marktpreis;Liga 1;%;höchstens 1.5;1.1647418813542592;grün;0.3738685556867375;grün;0.3865596193874517;grün;0.4134217863666955;grün
+Kader und Markt;Zusagen über dem doppelten Marktpreis;Liga 2;%;höchstens 1.5;0.4088478876192473;grün;0.17917369308600337;grün;0.11532816104005032;grün;0.1334428248819544;grün
+Kader und Markt;Zusagen über dem doppelten Marktpreis;Liga 3;%;höchstens 1.5;0.5881992524967833;grün;0.04987531172069826;grün;0.024796974769078172;grün;0.02442897276169537;grün
+Kader und Markt;Zusagen über dem vierfachen Marktpreis;Liga 1;%;höchstens 0.01;0.207284572105419;rot;0.04919323101141283;rot;0.059470710674992565;rot;0.09614460148062687;rot
+Kader und Markt;Zusagen über dem vierfachen Marktpreis;Liga 2;%;höchstens 0.01;0.01048327916972429;gelb;0;grün;0;grün;0;grün
+Kader und Markt;Zusagen über dem vierfachen Marktpreis;Liga 3;%;höchstens 0.01;0.07965198210893941;rot;0;grün;0;grün;0;grün
+Kader und Markt;Höchste Zusage gegen den Marktpreis;Liga 1;×;ohne Ziel;9.43;Info;6.55;Info;10;Info;16.38;Info
+Kader und Markt;Höchste Zusage gegen den Marktpreis;Liga 2;×;ohne Ziel;6.09;Info;3.85;Info;2.59;Info;3.6;Info
+Kader und Markt;Höchste Zusage gegen den Marktpreis;Liga 3;×;ohne Ziel;7.66;Info;3.3;Info;2.53;Info;2.5;Info
+Kader und Markt;Zusage ÷ Marktpreis: Spieler bis 21 Jahre;Liga 1;×;ohne Ziel;1.1987484197218707;Info;1.0927249022164278;Info;1.0815126050420172;Info;1.1128571428571423;Info
+Kader und Markt;Zusage ÷ Marktpreis: Spieler bis 21 Jahre;Liga 2;×;ohne Ziel;1.0365861781848453;Info;1.0325375494071132;Info;1.0104874086108853;Info;1.0273984374999987;Info
+Kader und Markt;Zusage ÷ Marktpreis: Spieler bis 21 Jahre;Liga 3;×;ohne Ziel;1.0019361525704809;Info;0.9767713004484331;Info;0.9799931717309692;Info;0.9782919813016914;Info
+Kader und Markt;Zusage ÷ Marktpreis: Spieler ab Stärke 12;Liga 1;×;ohne Ziel;1.0320494515061778;Info;1.0097227325872742;Info;1.0148840381991808;Info;1.013551245611103;Info
+Kader und Markt;Zusage ÷ Marktpreis: Spieler ab Stärke 12;Liga 2;×;ohne Ziel;1.0477011494252875;Info;1.0474157303370788;Info;1.04687265917603;Info;1.0383569979716023;Info
+Kader und Markt;Zusage ÷ Marktpreis: Spieler ab Stärke 12;Liga 3;×;ohne Ziel;;keine Daten;;keine Daten;1.17;Info;1.28;Info
+Kader und Markt;Zusage ÷ Marktpreis: Center;Liga 1;×;ohne Ziel;1.055849148418492;Info;1.005997031172687;Info;1.001321721311476;Info;1.0181971967133892;Info
+Kader und Markt;Zusage ÷ Marktpreis: Center;Liga 2;×;ohne Ziel;1.018105876639145;Info;0.9944233892799126;Info;0.9863587540279263;Info;0.9952004333694467;Info
+Kader und Markt;Zusage ÷ Marktpreis: Center;Liga 3;×;ohne Ziel;1.0188587731811727;Info;0.9493280000000016;Info;0.9611057537769202;Info;0.9718941326530637;Info
+Kader und Markt;Zusage ÷ Marktpreis: Linksaußen;Liga 1;×;ohne Ziel;1.0418773946360154;Info;1.0125127334465198;Info;1.0078863134657856;Info;1.0106186121570766;Info
+Kader und Markt;Zusage ÷ Marktpreis: Linksaußen;Liga 2;×;ohne Ziel;1.008089751364463;Info;0.9969426374926066;Info;0.9899942660550455;Info;1.0009106628242077;Info
+Kader und Markt;Zusage ÷ Marktpreis: Linksaußen;Liga 3;×;ohne Ziel;1.0036762167759756;Info;0.9602829560585879;Info;0.971820624790058;Info;0.9774586709886566;Info
+Kader und Markt;Zusage ÷ Marktpreis: Rechtsaußen;Liga 1;×;ohne Ziel;1.0410092240911568;Info;1.0095220193340482;Info;1.0194597514856842;Info;1.016675461741429;Info
+Kader und Markt;Zusage ÷ Marktpreis: Rechtsaußen;Liga 2;×;ohne Ziel;1.0195614035087717;Info;1.0032485875706205;Info;0.9873152424942244;Info;0.997140504939627;Info
+Kader und Markt;Zusage ÷ Marktpreis: Rechtsaußen;Liga 3;×;ohne Ziel;1.0199235529668755;Info;0.955092624956309;Info;0.9731339712918659;Info;0.9776541961577387;Info
+Kader und Markt;Zusage ÷ Marktpreis: linke Verteidiger;Liga 1;×;ohne Ziel;1.0455158951477985;Info;1.009377431906616;Info;1.0158292011019294;Info;1.026937329700274;Info
+Kader und Markt;Zusage ÷ Marktpreis: linke Verteidiger;Liga 2;×;ohne Ziel;1.0093824940047968;Info;0.9997048192771082;Info;0.9941319857312726;Info;1.0082109557109549;Info
+Kader und Markt;Zusage ÷ Marktpreis: linke Verteidiger;Liga 3;×;ohne Ziel;1.0270125348189414;Info;0.9686088709677437;Info;0.9816974043715871;Info;0.9946343085106393;Info
+Kader und Markt;Zusage ÷ Marktpreis: rechte Verteidiger;Liga 1;×;ohne Ziel;1.0371242200794095;Info;1.0098411829134726;Info;1.0226546681664799;Info;1.0140592991913782;Info
+Kader und Markt;Zusage ÷ Marktpreis: rechte Verteidiger;Liga 2;×;ohne Ziel;1.0251323360184117;Info;1.0069104739613803;Info;0.9896317942723536;Info;1.005968732551647;Info
+Kader und Markt;Zusage ÷ Marktpreis: rechte Verteidiger;Liga 3;×;ohne Ziel;1.0166190159574497;Info;0.9636817528735625;Info;0.9760600828729299;Info;0.9810791117279684;Info
+Kader und Markt;Vereine mit höchstens zwei Spielern auf einer Feldposition am 1. September;Liga 1;%;höchstens 5;35.87662337662338;rot;5.51948051948052;gelb;8.116883116883116;rot;7.62987012987013;rot
+Kader und Markt;Vereine mit höchstens zwei Spielern auf einer Feldposition am 1. September;Liga 2;%;höchstens 5;38.311688311688314;rot;5.032467532467533;gelb;4.87012987012987;grün;6.0064935064935066;gelb
+Kader und Markt;Vereine mit höchstens zwei Spielern auf einer Feldposition am 1. September;Liga 3;%;höchstens 5;38.63636363636363;rot;5.681818181818182;gelb;6.293706293706293;rot;4.8076923076923075;grün
+Kader und Markt;Plätze der Reihen und Paare mit einem Spieler fremder Position im Kaderplan;Liga 1;%;höchstens 5;15.009516903833953;rot;6.822506115792335;rot;6.709467402115924;rot;7.395353042220414;rot
+Kader und Markt;Plätze der Reihen und Paare mit einem Spieler fremder Position im Kaderplan;Liga 2;%;höchstens 5;15.836816282027984;rot;4.752385279418446;grün;4.578137799217257;grün;4.415372035977105;grün
+Kader und Markt;Plätze der Reihen und Paare mit einem Spieler fremder Position im Kaderplan;Liga 3;%;höchstens 5;15.443576303036297;rot;3.238726265822785;grün;3.4351522340846183;grün;3.3786120029636946;grün
+Kader und Markt;Preisdrift ab Saison 5, Stärke 9 (deutsche Stürmer und Verteidiger);Liga 1;% je Jahr;-0.5 bis 2;0.8871634634926184;grün;-1.5010988706590593;rot;-1.3055407391319023;rot;-0.08308413883833382;grün
+Kader und Markt;Preisdrift ab Saison 5, Stärke 10 (deutsche Stürmer und Verteidiger);Liga 1;% je Jahr;-0.5 bis 2;1.3490894629326484;grün;-1.269587126013984;rot;-1.7512805303555645;rot;-0.9210366284368984;gelb
+Kader und Markt;Preisdrift ab Saison 5, Stärke 11 bis 13 (deutsche Stürmer und Verteidiger);Liga 1;% je Jahr;-0.5 bis 2;1.5863682533048191;grün;0.27836922781281637;grün;0.8299970933701504;grün;0.7014636859682742;grün
+Kader und Markt;Preisdrift ab Saison 5: größte Abweichung einer Gruppe und Stärke (9 bis 13, deutsche Feldspieler);Liga 1;% je Jahr;ohne Ziel;2.560443179316393;Info;1.6609188209629755;Info;2.018770158888067;Info;1.5167725544755846;Info
+Kader und Markt;Preisdrift ab Saison 5: deutsche Torhüter;Liga 1;% je Jahr;ohne Ziel;-0.41719656575842645;Info;-0.626169133589992;Info;-1.0733217093467435;Info;-0.5530408995149523;Info
+Kader und Markt;Preisdrift ab Saison 5: ausländische Feldspieler;Liga 1;% je Jahr;ohne Ziel;2.3428658042991737;Info;0.7724042568257088;Info;0.850005850113957;Info;0.769372991763899;Info
+Kader und Markt;Schere der Kader: Abstand reichstes zu ärmstem Drittel, letzte drei Saisons minus Saison 2 bis 4;Liga 1;Pkt;höchstens 0.2;0.04833333333333373;grün;0.0016666666666672048;grün;-0.17499999999999938;grün;0.19500000000000012;gelb
+Kader und Markt;Schere der Kader: Abstand reichstes zu ärmstem Drittel, letzte drei Saisons minus Saison 2 bis 4;Liga 2;Pkt;höchstens 0.2;-0.10166666666666604;grün;-0.40499999999999925;grün;-0.15166666666666684;grün;-0.35666666666666613;grün
+Kader und Markt;Schere der Kader: Abstand reichstes zu ärmstem Drittel, letzte drei Saisons minus Saison 2 bis 4;Liga 3;Pkt;höchstens 0.2;-0.09814814814814835;grün;-0.053703703703704864;grün;0.016666666666666136;grün;-0.1342592592592604;grün
+Kader und Markt;Anteil der bestbezahlten 15 % eines Kaders an seinen Gehältern;Liga 1;%;höchstens 33;32.88527115960697;grün;34.52895843822836;gelb;34.47212021834179;gelb;34.351082323073555;gelb
+Kader und Markt;Anteil der bestbezahlten 15 % eines Kaders an seinen Gehältern;Liga 2;%;höchstens 33;32.35702058270749;grün;33.74619509613092;gelb;33.82394373156859;gelb;33.86620688434939;gelb
+Kader und Markt;Anteil der bestbezahlten 15 % eines Kaders an seinen Gehältern;Liga 3;%;höchstens 30;30.31025596902849;gelb;29.246531996733612;grün;30.63883493996068;gelb;30.57008760891769;gelb
+Kader und Markt;Die vier Reichsten: Geld ohne Verwendung am 1. September vom Spielerbudget, ab Saison 3;Liga 1;%;höchstens 6;5.487923338422257;grün;10.081585697316541;rot;7.852993782850361;rot;9.625534205456454;rot
+Kader und Markt;Die vier Reichsten: Geld ohne Verwendung am 1. September vom Spielerbudget, ab Saison 3;Liga 2;%;höchstens 5;3.361609043051043;grün;4.911654095973892;grün;4.89156738303443;grün;5.516539815165971;gelb
+Kader und Markt;Die vier Reichsten: Geld ohne Verwendung am 1. September vom Spielerbudget, ab Saison 3;Liga 3;%;höchstens 5;2.902478133654423;grün;7.433804313174812;rot;5.971181525428745;gelb;6.276548862250378;rot
+Kader und Markt;Basispreis Stärke 9, deutsche Stürmer 24 bis 30: Änderung von Saison 3 bis zuletzt (alle Ligen);Liga 1;%;ohne Ziel;14.096402877260772;Info;-8.22763496536481;Info;-4.457460785810788;Info;-1.9196383965193327;Info
+Kader und Markt;Basispreis Stärke 9, deutsche Verteidiger 24 bis 30: Änderung von Saison 3 bis zuletzt (alle Ligen);Liga 1;%;ohne Ziel;8.429676478272679;Info;-9.888141265978701;Info;-8.909776679255751;Info;4.332382189075701;Info
+Kader und Markt;Basispreis Stärke 10, deutsche Stürmer 24 bis 30: Änderung von Saison 3 bis zuletzt (alle Ligen);Liga 1;%;ohne Ziel;9.594328340321702;Info;-13.947631833856311;Info;-13.03376182635947;Info;-9.965097148778678;Info
+Kader und Markt;Basispreis Stärke 10, deutsche Verteidiger 24 bis 30: Änderung von Saison 3 bis zuletzt (alle Ligen);Liga 1;%;ohne Ziel;13.437582363334833;Info;-13.383366581404541;Info;-15.524831614256765;Info;-2.514429269758109;Info
+Kader und Markt;Basispreis Stärke 9, deutsche Stürmer 24 bis 30: Änderung in den letzten vier Jahren (alle Ligen);Liga 1;%;ohne Ziel;2.7937640269893205;Info;-5.752455197714466;Info;-5.773439550772929;Info;-3.4316614735998145;Info
+Kader und Markt;Basispreis Stärke 9, deutsche Verteidiger 24 bis 30: Änderung in den letzten vier Jahren (alle Ligen);Liga 1;%;ohne Ziel;2.570767677356825;Info;-7.038093698145878;Info;-6.716438827334725;Info;-0.5954035066268237;Info
+Kader und Markt;Basispreis Stärke 10, deutsche Stürmer 24 bis 30: Änderung in den letzten vier Jahren (alle Ligen);Liga 1;%;ohne Ziel;5.168477322149245;Info;-6.161429922427078;Info;-5.9357233731781;Info;-4.856205025246105;Info
+Kader und Markt;Basispreis Stärke 10, deutsche Verteidiger 24 bis 30: Änderung in den letzten vier Jahren (alle Ligen);Liga 1;%;ohne Ziel;8.687005554712748;Info;-0.4814111519215569;Info;-8.831010432692096;Info;-0.457298056269112;Info
+Kader und Markt;Frühe Verlängerungen von Spielern der Stärke 8,5 bis 10,5 je Welt und Saison (Oktober bis Februar, alle Ligen);Liga 1;;mind. 70;76.02272727272727;grün;57.84090909090909;gelb;60.43181818181818;gelb;92.54545454545455;grün
+Kader und Markt;Verlängerungen an allen Abschlüssen;Liga 1;%;ohne Ziel;38.81156845326226;Info;37.327823691460054;Info;38.3982555258202;Info;43.74579367368522;Info
+Kader und Markt;Verlängerungen an allen Abschlüssen;Liga 2;%;ohne Ziel;36.33504560226439;Info;32.92580101180438;Info;33.633885510589224;Info;42.15766783001437;Info
+Kader und Markt;Verlängerungen an allen Abschlüssen;Liga 3;%;ohne Ziel;31.572820292874212;Info;27.100997506234414;Info;27.54943896844585;Info;35.50751190912422;Info
+Kader und Markt;Abschlüsse im Juli und August an allen;Liga 1;%;ohne Ziel;25.170269469943737;Info;26.76111767020858;Info;26.662701952621667;Info;24.5553312181521;Info
+Kader und Markt;Abschlüsse im Juli und August an allen;Liga 2;%;ohne Ziel;26.679945486948316;Info;30.92327150084317;Info;32.47011952191235;Info;28.1256415520427;Info
+Kader und Markt;Abschlüsse im Juli und August an allen;Liga 3;%;ohne Ziel;43.581888364683536;Info;57.69326683291771;Info;56.382121381191496;Info;48.277757420300475;Info
+Kader und Markt;Feldspieler auf fremder Position in der echten Aufstellung am 1. September;Liga 1;%;höchstens 6;;keine Daten;;keine Daten;4.788961038961039;grün;5.059523809523809;grün
+Kader und Markt;Feldspieler auf fremder Position in der echten Aufstellung am 1. September;Liga 2;%;höchstens 5;;keine Daten;;keine Daten;4.1396103896103895;grün;3.869047619047619;grün
+Kader und Markt;Feldspieler auf fremder Position in der echten Aufstellung am 1. September;Liga 3;%;höchstens 3;;keine Daten;;keine Daten;1.85994560994561;grün;1.6802641802641802;grün
+Kader und Markt;Gebotsgrenzen unter dem Marktpreis durch die Bietregel;Liga 1;;höchstens 0;;keine Daten;;keine Daten;0;grün;0;grün
+Kader und Markt;Gebotsgrenzen unter dem Marktpreis durch die Bietregel;Liga 2;;höchstens 0;;keine Daten;;keine Daten;0;grün;0;grün
+Kader und Markt;Gebotsgrenzen unter dem Marktpreis durch die Bietregel;Liga 3;;höchstens 0;;keine Daten;;keine Daten;0;grün;0;grün
+Kader und Markt;Gebotsgrenzen unter dem Marktpreis, weil das Geld fehlt;Liga 1;%;ohne Ziel;;keine Daten;;keine Daten;30.44002970664686;Info;32.23772214790751;Info
+Kader und Markt;Gebotsgrenzen unter dem Marktpreis, weil das Geld fehlt;Liga 2;%;ohne Ziel;;keine Daten;;keine Daten;38.23478710567144;Info;36.332603938730855;Info
+Kader und Markt;Gebotsgrenzen unter dem Marktpreis, weil das Geld fehlt;Liga 3;%;ohne Ziel;;keine Daten;;keine Daten;42.53658931026118;Info;43.315391961107736;Info
+Kader und Markt;Zusage ÷ Marktpreis bei mindestens zwei Bietern: reichstes minus ärmstes Drittel der Liga;Liga 1;×;ohne Ziel (Richtwert mind. 0);0.1238692923385889;Info;0.08332808047515794;Info;0.06820265453361296;Info;0.1096314590571561;Info
+Kader und Markt;Kaderstärke im September: reichstes minus ärmstes Drittel der Liga;Liga 1;Pkt;ohne Ziel (Richtwert mind. 1.2);1.5013636363636387;Info;1.455000000000009;Info;1.4577272727272703;Info;1.550909090909105;Info
+Kader und Markt;Kaderstärke im September: reichstes minus ärmstes Drittel der Liga;Liga 2;Pkt;ohne Ziel (Richtwert mind. 0.8);1.1277272727272756;Info;1.0359090909090831;Info;1.1563636363636292;Info;1.059545454545452;Info
+Kader und Markt;Kaderstärke im September: reichstes minus ärmstes Drittel der Liga;Liga 3;Pkt;ohne Ziel (Richtwert mind. 0.8);1.0702020202020215;Info;1.0866161616161616;Info;1.089393939393938;Info;1.0515151515151349;Info
+Kader und Markt;Neue Verträge über 20 % des Spielerbudgets;Liga 1;%;ohne Ziel (Richtwert höchstens 1);0.032397408207343416;Info;0.010707784559374666;Info;0.010734220695577501;Info;0.010462439840970915;Info
+Kader und Markt;Neue Verträge über 20 % des Spielerbudgets;Liga 2;%;ohne Ziel (Richtwert höchstens 1);0.06390456917669614;Info;0.08645844590943477;Info;0.043098804008188774;Info;0.03155237694572991;Info
+Kader und Markt;Neue Verträge über 20 % des Spielerbudgets;Liga 3;%;ohne Ziel (Richtwert höchstens 1);0.03788835564536499;Info;0.044940934771443244;Info;0.06392635683692387;Info;0.07605044679637493;Info
+Kader und Markt;Höchstes neues Einzelgehalt vom Spielerbudget;Liga 1;%;ohne Ziel;22.444082905118087;Info;20.748276663449108;Info;23.162876098664963;Info;20.205346764819836;Info
+Kader und Markt;Höchstes neues Einzelgehalt vom Spielerbudget;Liga 2;%;ohne Ziel;30.80610835911902;Info;30.30099444847391;Info;31.479789305483127;Info;21.64072479288753;Info
+Kader und Markt;Höchstes neues Einzelgehalt vom Spielerbudget;Liga 3;%;ohne Ziel;36.00993712422215;Info;34.515839217099554;Info;27.806506722573083;Info;33.20942694869521;Info
+Kader und Markt;Anträge in der Saison vom Umsatz;Liga 1;%;ohne Ziel (Richtwert höchstens 3);1.1038863693114565;Info;1.0870959722428233;Info;1.0969474298468176;Info;1.048970727588023;Info
+Kader und Markt;Anträge in der Saison vom Umsatz;Liga 2;%;ohne Ziel (Richtwert höchstens 3);1.1082592447011703;Info;1.0883802099780093;Info;1.1471439340220264;Info;1.1453223415388625;Info
+Kader und Markt;Anträge in der Saison vom Umsatz;Liga 3;%;ohne Ziel (Richtwert höchstens 3);0.9310646991229381;Info;1.0364024269284327;Info;0.9716504811709953;Info;0.9928046945729117;Info
+Kader und Markt;Dynastien zugleich (Ø);Liga 1;;höchstens 0.7;0.5909090909090909;grün;0.38636363636363635;grün;0.45454545454545453;grün;0.4090909090909091;grün
+Kader und Markt;Dynastien zugleich (Ø);Liga 2;;höchstens 0.7;0;grün;0.045454545454545456;grün;0;grün;0;grün
+Kader und Markt;Dynastien zugleich (Ø);Liga 3;;höchstens 0.7;0.022727272727272728;grün;0;grün;0;grün;0;grün
+Kader und Markt;Verschiedene Meister in 10 Saisons;Liga 1;;3 bis 6;3.875;gelb;5.375;grün;5.375;grün;5.75;grün
+Kader und Markt;Verschiedene Meister in 10 Saisons;Liga 2;;5 bis 9;9;gelb;7.125;grün;7.875;grün;7.375;grün
+Kader und Markt;Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3;Liga 1;%;50 bis 100;50.69241982507289;grün;46.85385656292287;gelb;48.114525139664806;gelb;49.43119266055046;gelb
+Kader und Markt;Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3;Liga 2;%;50 bis 100;44.86486486486486;gelb;50.171821305841924;grün;49.07063197026022;gelb;55.73770491803279;grün
+Kader und Markt;Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3;Liga 3;%;50 bis 100;;keine Daten;;keine Daten;50;zu wenige Fälle;0;zu wenige Fälle
+Kader und Markt;Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3;Liga 1;%;ohne Ziel;25.550493545937737;Info;24.264150943396228;Info;24.68666919863274;Info;22.256836275527863;Info
+Kader und Markt;Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3;Liga 2;%;ohne Ziel;19.565217391304348;Info;25.225225225225227;Info;22.131147540983605;Info;26.75438596491228;Info
+Kader und Markt;Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3;Liga 3;%;ohne Ziel;;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt;Geld ohne Verwendung am 1. September vom Spielerbudget;Liga 1;%;ohne Ziel (Richtwert höchstens 5);4.533442189817419;Info;7.6097018742981595;Info;6.764127326666146;Info;7.3763568474479735;Info
+Kader und Markt;Geld ohne Verwendung am 1. September vom Spielerbudget;Liga 2;%;ohne Ziel (Richtwert höchstens 5);3.1163741614172737;Info;4.964392284058155;Info;4.810433130494976;Info;4.909594492117731;Info
+Kader und Markt;Geld ohne Verwendung am 1. September vom Spielerbudget;Liga 3;%;ohne Ziel (Richtwert höchstens 5);2.848248385913592;Info;5.5407267685440384;Info;4.380901286939867;Info;4.80757650223322;Info
+Kader und Markt;Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison;Liga 1;;höchstens 0.5;0.06818181818181818;grün;0;grün;0.045454545454545456;grün;0.045454545454545456;grün
+Kader und Markt;Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison;Liga 2;;höchstens 0.5;0.1590909090909091;grün;0.06818181818181818;grün;0.11363636363636363;grün;0.022727272727272728;grün
+Kader und Markt;Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison;Liga 3;;höchstens 0.5;0.09090909090909091;grün;0.13636363636363635;grün;0.11363636363636363;grün;0.022727272727272728;grün
+Kader und Markt;Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale;Liga 1;;ohne Ziel;2.97737556561086;Info;2.644144144144144;Info;2.737556561085973;Info;2.8063063063063063;Info
+Kader und Markt;Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale;Liga 2;;ohne Ziel;2.074074074074074;Info;1.6186046511627907;Info;1.8837209302325582;Info;1.6604651162790698;Info
+Kader und Markt;Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale;Liga 3;;ohne Ziel;3.940758293838863;Info;3.686046511627907;Info;3.7196261682242993;Info;3.6023255813953488;Info
+Kader und Markt;Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3;Liga 1;%;ohne Ziel;3.514690691694272;Info;6.291349637275123;Info;4.445602521555568;Info;5.515209161498961;Info
+Kader und Markt;Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3;Liga 2;%;ohne Ziel;2.138820204097264;Info;2.547596632355142;Info;2.863556992739332;Info;3.402341602239631;Info
+Kader und Markt;Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3;Liga 3;%;ohne Ziel;1.3826044669267799;Info;3.786410286111643;Info;2.510366946621656;Info;3.2446814482456543;Info
+Kader und Markt;Vereine mit offenem Fehlbetrag am 1. September;Liga 1;%;ohne Ziel;7.467532467532467;Info;5.681818181818182;Info;5.032467532467533;Info;4.87012987012987;Info
+Kader und Markt;Vereine mit offenem Fehlbetrag am 1. September;Liga 2;%;ohne Ziel;19.155844155844157;Info;11.525974025974026;Info;14.772727272727273;Info;13.311688311688311;Info
+Kader und Markt;Vereine mit offenem Fehlbetrag am 1. September;Liga 3;%;ohne Ziel;26.486013986013987;Info;19.755244755244757;Info;21.59090909090909;Info;20.27972027972028;Info
+Kader und Markt;Neuzugänge: gesehene minus echte Stärke (Ø);Liga 1;Pkt;ohne Ziel;-0.06321342151960019;Info;-0.0898869701726845;Info;-0.09488334674175378;Info;-0.08980174329174495;Info
+Kader und Markt;Neuzugänge: gesehene minus echte Stärke (Ø);Liga 2;Pkt;ohne Ziel;0.0006487732586859865;Info;-0.02129478315524826;Info;-0.027977883096366677;Info;-0.034191659272404695;Info
+Kader und Markt;Neuzugänge: gesehene minus echte Stärke (Ø);Liga 3;Pkt;ohne Ziel;-0.02906697707736392;Info;-0.07668947233387531;Info;-0.06695986994096034;Info;-0.07983996212121253;Info
+Liga-Gefüge;Stärke-Drift über die Saisons (letzte minus erste);Liga 1;Pkt;-0.3 bis 0.3;-0.1625000000000001;grün;-0.060714285714284166;grün;0.05178571428571388;grün;-0.016071428571428292;grün
+Liga-Gefüge;Stärke-Drift über die Saisons (letzte minus erste);Liga 2;Pkt;-0.3 bis 0.3;0.07500000000000062;grün;0.33035714285714324;gelb;0.2410714285714297;grün;0.24642857142857233;grün
+Liga-Gefüge;Stärke-Drift über die Saisons (letzte minus erste);Liga 3;Pkt;-0.3 bis 0.3;0.10288461538461613;grün;0.23846153846153895;grün;0.24230769230769278;grün;0.1557692307692311;grün
+Liga-Gefüge;Durchschnittsstärke der Liga;Liga 1;Pkt;Info;12.301339285714285;Info;12.368601190476191;Info;12.37470238095238;Info;12.373363095238098;Info
+Liga-Gefüge;Durchschnittsstärke der Liga;Liga 2;Pkt;Info;10.177976190476192;Info;10.336904761904764;Info;10.308333333333335;Info;10.273065476190474;Info
+Liga-Gefüge;Durchschnittsstärke der Liga;Liga 3;Pkt;Info;8.610737179487183;Info;8.671073717948719;Info;8.691185897435899;Info;8.653926282051282;Info
+Fitness und Verletzungen;Verletzungen pro Team und Saison;Liga 1;;18 bis 30;20.108630952380953;grün;19.961309523809515;grün;20.2514880952381;grün;19.918154761904763;grün
+Fitness und Verletzungen;Verletzungen pro Team und Saison;Liga 2;;18 bis 30;23.75595238095238;grün;23.898809523809522;grün;23.877976190476186;grün;23.54464285714286;grün
+Fitness und Verletzungen;Verletzungen pro Team und Saison;Liga 3;;18 bis 30;24.72115384615385;grün;24.47355769230769;grün;24.647435897435894;grün;24.17948717948718;grün
+Fitness und Verletzungen;P-25 Fitness am Spieltag (Kondition × Frische);Liga 1;;70 bis 75;72.28613859723927;grün;72.35658785193792;grün;72.30772103583615;grün;72.3938802356575;grün
+Fitness und Verletzungen;P-25 Fitness am Spieltag (Kondition × Frische);Liga 2;;66 bis 71;67.64955955025935;grün;67.84889816648152;grün;67.8248949962843;grün;67.79739421528731;grün
+Fitness und Verletzungen;P-25 Fitness am Spieltag (Kondition × Frische);Liga 3;;63 bis 68;65.084786020886;grün;65.22903884187757;grün;65.25679949759844;grün;65.21067182383791;grün
+Fitness und Verletzungen;P-25 Frische am Spieltag (Ø);Liga 1;%;ohne Ziel (Richtwert 88 bis 93);90.99969257402094;Info;91.0107932820494;Info;90.97435811175265;Info;91.02587931494624;Info
+Fitness und Verletzungen;P-25 Frische am Spieltag (Ø);Liga 2;%;ohne Ziel (Richtwert 88 bis 93);88.57525677280857;Info;88.68963901413672;Info;88.68199269385515;Info;88.6915766031309;Info
+Fitness und Verletzungen;P-25 Frische am Spieltag (Ø);Liga 3;%;ohne Ziel (Richtwert 87.5 bis 93);87.76336649424942;Info;87.81021983284143;Info;87.80941846787232;Info;87.79266346398694;Info
+Fitness und Verletzungen;P-25 Zuspitzen: Frische über dem Saisonschnitt;Liga 1;Pkt;ohne Ziel (Richtwert 2 bis 4);3.0355690827250896;Info;3.0422159772098354;Info;3.0558605555753644;Info;3.038935499868572;Info
+Fitness und Verletzungen;P-25 Zuspitzen: Frische über dem Saisonschnitt;Liga 2;Pkt;ohne Ziel (Richtwert 2 bis 4);3.7434105552337513;Info;3.7499257180061534;Info;3.7392684668590874;Info;3.726042857847915;Info
+Fitness und Verletzungen;P-25 Zuspitzen: Frische über dem Saisonschnitt;Liga 3;Pkt;ohne Ziel (Richtwert 2 bis 4);4.121271438520267;Info;4.145406173599781;Info;4.137091697184047;Info;4.118645161214303;Info
+Fitness und Verletzungen;P-25 Aufgestellte mit Frische im roten Bereich;Liga 1;%;höchstens 8;1.9204529949515623;grün;2.014193811906464;grün;2.0116851482787403;grün;1.9417613555703197;grün
+Fitness und Verletzungen;P-25 Aufgestellte mit Frische im roten Bereich;Liga 2;%;höchstens 8;5.910542260581492;grün;5.810407545361476;grün;5.807214681975816;grün;5.813464771511539;grün
+Fitness und Verletzungen;P-25 Aufgestellte mit Frische im roten Bereich;Liga 3;%;höchstens 8;7.517535610023708;grün;7.493454534757156;grün;7.553546047149929;grün;7.642439260086319;grün
+Fitness und Verletzungen;P-25 Kondition im März;Liga 1;;ohne Ziel (Richtwert 75 bis 79);76.58552394795127;Info;76.65597129937248;Info;76.64072097637502;Info;76.70808370247325;Info
+Fitness und Verletzungen;P-25 Kondition im März;Liga 2;;ohne Ziel (Richtwert 72 bis 76);73.52649432447397;Info;73.65481473791066;Info;73.65136143410852;Info;73.62511235695831;Info
+Fitness und Verletzungen;P-25 Kondition im März;Liga 3;;ohne Ziel (Richtwert 70 bis 74);71.1663617090672;Info;71.31049480865403;Info;71.327413568167;Info;71.24380259295499;Info
+Fitness und Verletzungen;P-25 Verletzte je Team gleichzeitig;Liga 1;;ohne Ziel (Richtwert 1 bis 2);1.2233191035218782;Info;1.2136192253494307;Info;1.2300615829088422;Info;1.2040897698792437;Info
+Fitness und Verletzungen;P-25 Verletzte je Team gleichzeitig;Liga 2;;ohne Ziel (Richtwert 1 bis 2);1.6070666260100626;Info;1.649084053776136;Info;1.640500266098989;Info;1.6172628541049594;Info
+Fitness und Verletzungen;P-25 Verletzte je Team gleichzeitig;Liga 3;;ohne Ziel (Richtwert 1 bis 2);1.7921045070191282;Info;1.7570288948588069;Info;1.776190281246162;Info;1.7634646055698688;Info
+Fitness und Verletzungen;P-25 Spieltage mit vier und mehr Verletzten;Liga 1;%;höchstens 13;4.335645677694771;grün;4.461667364893171;grün;4.246179578803315;grün;3.9815447710184553;grün
+Fitness und Verletzungen;P-25 Spieltage mit vier und mehr Verletzten;Liga 2;%;höchstens 13;8.60268333587437;grün;9.340366378489545;grün;9.100585417775413;grün;8.599149388623072;grün
+Fitness und Verletzungen;P-25 Spieltage mit vier und mehr Verletzten;Liga 3;%;höchstens 13;11.735489697069205;grün;11.41439205955335;grün;11.527203504318992;grün;11.360569255306098;grün
+Fitness und Verletzungen;P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein;Liga 1;T€;ohne Ziel (Richtwert höchstens 350);103.63020833333333;Info;107.11681547619047;Info;108.32440476190476;Info;109.10193452380953;Info
+Fitness und Verletzungen;P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein;Liga 2;T€;ohne Ziel (Richtwert höchstens 350);50.82217261904762;Info;53.955357142857146;Info;55.394345238095234;Info;55.36607142857143;Info
+Fitness und Verletzungen;P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein;Liga 3;T€;ohne Ziel (Richtwert höchstens 350);25.466346153846153;Info;28.00761217948718;Info;26.393830128205128;Info;26.889022435897438;Info
+Spielstatistik;Schussversuche je Team und Spiel;Liga 1;;ohne Ziel (Richtwert 50 bis 54);49.41995764652015;Info;49.67613896520147;Info;50.24530677655678;Info;49.87044986263737;Info
+Spielstatistik;Schussversuche je Team und Spiel;Liga 2;;ohne Ziel (Richtwert 50 bis 54);50.46236836080586;Info;49.957160027472526;Info;49.957589285714285;Info;50.110576923076934;Info
+Spielstatistik;Schussversuche je Team und Spiel;Liga 3;;ohne Ziel (Richtwert 50 bis 54);51.07855626326961;Info;51.421261279193196;Info;50.84414808917199;Info;50.07935244161359;Info
+Spielstatistik;Schüsse aufs Tor je Team und Spiel;Liga 1;;27 bis 31;27.66583676739927;grün;27.795959249084248;grün;28.195226648351653;grün;27.9755608974359;grün
+Spielstatistik;Schüsse aufs Tor je Team und Spiel;Liga 2;;27 bis 31;28.01259157509158;grün;27.86426854395604;grün;27.816992902930405;grün;27.80345695970696;grün
+Spielstatistik;Schüsse aufs Tor je Team und Spiel;Liga 3;;27 bis 31;28.244194532908708;grün;28.497030918259018;grün;28.151506104033956;grün;27.793955679405514;grün
+Spielstatistik;Anteil aufs Tor an den Schussversuchen;Liga 1;%;ohne Ziel (Richtwert 53 bis 57);55.98486038437101;Info;55.94634420511698;Info;56.11910908079623;Info;56.09583199116255;Info
+Spielstatistik;Anteil aufs Tor an den Schussversuchen;Liga 2;%;ohne Ziel (Richtwert 53 bis 57);55.50659223656289;Info;55.77338183163883;Info;55.678703068409995;Info;55.47003718472734;Info
+Spielstatistik;Anteil aufs Tor an den Schussversuchen;Liga 3;%;ohne Ziel (Richtwert 53 bis 57);55.295910518764366;Info;55.4150190368228;Info;55.37188890413707;Info;55.500929339959875;Info
+Spielstatistik;Geblockte Schüsse je Team und Spiel;Liga 1;;ohne Ziel (Richtwert 9 bis 10.5);8.83379120879121;Info;8.909512362637363;Info;9.015138507326006;Info;8.90656478937729;Info
+Spielstatistik;Geblockte Schüsse je Team und Spiel;Liga 2;;ohne Ziel (Richtwert 9 bis 10.5);9.404475732600735;Info;9.132154304029305;Info;9.14769345238095;Info;9.343721382783881;Info
+Spielstatistik;Geblockte Schüsse je Team und Spiel;Liga 3;;ohne Ziel (Richtwert 9 bis 10.5);9.638319400212314;Info;9.616474256900213;Info;9.539344479830149;Info;9.281399283439493;Info
+Spielstatistik;Schussquote;Liga 1;%;ohne Ziel (Richtwert 9.5 bis 10.5);11.05530332295939;Info;10.914653136638455;Info;10.743710694179335;Info;10.979681970398206;Info
+Spielstatistik;Schussquote;Liga 2;%;ohne Ziel (Richtwert 9 bis 10.5);10.972506412908176;Info;10.84986141279049;Info;11.031567447617354;Info;10.866332840228543;Info
+Spielstatistik;Schussquote;Liga 3;%;ohne Ziel (Richtwert 9 bis 10.5);10.431570464446708;Info;10.396223279629279;Info;10.416455765364462;Info;10.435860145126732;Info
+Spielstatistik;Kleine Strafen je Team und Spiel;Liga 1;;ohne Ziel (Richtwert 3.4 bis 4);3.4538404304029293;Info;3.429945054945055;Info;3.463083791208792;Info;3.447573260073259;Info
+Spielstatistik;Kleine Strafen je Team und Spiel;Liga 2;;ohne Ziel (Richtwert 3.6 bis 4);3.410370879120878;Info;3.47707760989011;Info;3.4385874542124544;Info;3.440018315018314;Info
+Spielstatistik;Kleine Strafen je Team und Spiel;Liga 3;;ohne Ziel (Richtwert 3.6 bis 4);3.5362095276008483;Info;3.573563561571124;Info;3.547505307855627;Info;3.584809580679407;Info
+Spielstatistik;Überzahl-Gelegenheiten je Team und Spiel;Liga 1;;2.8 bis 3.6;3.421560210622712;grün;3.4029304029304037;grün;3.4342948717948736;grün;3.41981456043956;grün
+Spielstatistik;Überzahl-Gelegenheiten je Team und Spiel;Liga 2;;2.8 bis 3.6;3.3909111721611715;grün;3.4512076465201473;grün;3.4191849816849818;grün;3.4180116758241765;grün
+Spielstatistik;Überzahl-Gelegenheiten je Team und Spiel;Liga 3;;2.8 bis 3.6;3.5143146231422513;grün;3.5503582802547764;grün;3.5235701963906583;grün;3.558966958598727;grün
+Spielstatistik;Überzahlquote (Liga);Liga 1;%;18 bis 22;19.02701644425504;grün;18.628895707274832;grün;18.96901172820378;grün;19.01990323437862;grün
+Spielstatistik;Überzahlquote (Liga);Liga 2;%;18 bis 22;19.06293475069299;grün;19.134559711706732;grün;18.923937113751283;grün;18.402838497025915;grün
+Spielstatistik;Überzahlquote (Liga);Liga 3;%;18 bis 22;18.149200340109807;grün;18.206414175172757;grün;17.936775357004862;gelb;17.940928321411565;gelb
+Spielstatistik;Anteil Überzahltore an allen Toren;Liga 1;%;ohne Ziel (Richtwert 20 bis 23);21.339749751748272;Info;20.935144092512278;Info;21.540425712818664;Info;21.224987251988242;Info
+Spielstatistik;Anteil Überzahltore an allen Toren;Liga 2;%;ohne Ziel (Richtwert 20 bis 23);21.056563804687812;Info;21.870923175200726;Info;21.083253881748437;Info;20.820468331616016;Info
+Spielstatistik;Anteil Überzahltore an allen Toren;Liga 3;%;ohne Ziel (Richtwert 20 bis 23);21.68230138369421;Info;21.82127926958815;Info;21.568524951902702;Info;22.028687190669345;Info
+Spielstatistik;Vorlagen je Tor;Liga 1;;ohne Ziel (Richtwert 1.65 bis 1.8);1.6209408731484993;Info;1.623059496847297;Info;1.620321708643764;Info;1.6241932726404011;Info
+Spielstatistik;Vorlagen je Tor;Liga 2;;ohne Ziel (Richtwert 1.65 bis 1.75);1.622966319420886;Info;1.6253123930685385;Info;1.6281041162995626;Info;1.6276419848476573;Info
+Spielstatistik;Vorlagen je Tor;Liga 3;;ohne Ziel (Richtwert 1.65 bis 1.75);1.6264109674262925;Info;1.6258879232611958;Info;1.6309728695007075;Info;1.6318153684334273;Info
+Spielstatistik;Anteil der Tore von Verteidigern;Liga 1;%;14 bis 19;15.5942795428523;grün;16.28583455904762;grün;16.482788855070755;grün;16.2099070311932;grün
+Spielstatistik;Anteil der Tore von Verteidigern;Liga 2;%;14 bis 19;15.805929938852557;grün;15.44883758031777;grün;15.47452554122725;grün;15.678498493302273;grün
+Spielstatistik;Anteil der Tore von Verteidigern;Liga 3;%;14 bis 19;17.143905846759868;grün;16.869232704575577;grün;16.70348770842433;grün;16.09441238035774;grün
+Spielstatistik;Topscorer, Punkte (52 Spiele);Liga 1;;60 bis 80;74.1875;grün;76.02083333333333;grün;73.52083333333333;grün;76.39583333333333;grün
+Spielstatistik;Topscorer, Punkte (52 Spiele);Liga 2;;60 bis 80;76.3125;grün;72.89583333333333;grün;76.77083333333333;grün;73.83333333333333;grün
+Spielstatistik;Topscorer, Punkte (52 Spiele);Liga 3;;60 bis 80;66.93844696969698;grün;68.23958333333334;grün;69.45833333333336;grün;68.68655303030305;grün
+Spielstatistik;Ø Punkte der Top 10 (52 Spiele);Liga 1;;52 bis 64;60.71666666666669;grün;60.41249999999999;grün;60.83333333333332;grün;61.981249999999996;grün
+Spielstatistik;Ø Punkte der Top 10 (52 Spiele);Liga 2;;52 bis 64;60.43541666666667;grün;60.004166666666684;grün;61.42500000000001;grün;59.875;grün
+Spielstatistik;Ø Punkte der Top 10 (52 Spiele);Liga 3;;52 bis 64;54.10104166666667;grün;54.49138257575757;grün;54.120549242424254;grün;54.35928030303028;grün
+Spielstatistik;Spieler mit 50+ Punkten (14 Teams);Liga 1;;ohne Ziel (Richtwert 3 bis 10);13.875;Info;13.541666666666666;Info;13.75;Info;15.416666666666666;Info
+Spielstatistik;Spieler mit 50+ Punkten (14 Teams);Liga 2;;ohne Ziel (Richtwert 8 bis 19);12.229166666666666;Info;13.229166666666666;Info;13.875;Info;12.791666666666666;Info
+Spielstatistik;Spieler mit 50+ Punkten (14 Teams);Liga 3;;ohne Ziel (Richtwert 8 bis 19);7.460069444444446;Info;7.623263888888889;Info;7.428819444444443;Info;7.776041666666668;Info
+Spielstatistik;Spieler mit 40+ Punkten (14 Teams);Liga 1;;ohne Ziel (Richtwert 20 bis 30);34;Info;33.5625;Info;32.458333333333336;Info;34.708333333333336;Info
+Spielstatistik;Spieler mit 40+ Punkten (14 Teams);Liga 2;;ohne Ziel (Richtwert 28 bis 33);30.6875;Info;31.270833333333332;Info;32.5;Info;30.270833333333332;Info
+Spielstatistik;Spieler mit 40+ Punkten (14 Teams);Liga 3;;ohne Ziel (Richtwert 28 bis 33);23.135416666666668;Info;23.61111111111111;Info;22.562499999999996;Info;22.645833333333332;Info
+Spielstatistik;Torjäger, Tore (52 Spiele);Liga 1;;ohne Ziel (Richtwert 27 bis 37);35.208333333333336;Info;34.666666666666664;Info;34.166666666666664;Info;35.125;Info
+Spielstatistik;Torjäger, Tore (52 Spiele);Liga 2;;ohne Ziel (Richtwert 35 bis 38);36.125;Info;36.375;Info;37.083333333333336;Info;35.875;Info
+Spielstatistik;Torjäger, Tore (52 Spiele);Liga 3;;ohne Ziel (Richtwert 33 bis 38);32.84753787878789;Info;33.08712121212121;Info;33.21401515151516;Info;33.228219696969695;Info
+Spielstatistik;Spieler mit 20+ Toren (14 Teams);Liga 1;;ohne Ziel (Richtwert 12 bis 19);22;Info;21.916666666666668;Info;21.541666666666668;Info;22.270833333333332;Info
+Spielstatistik;Spieler mit 20+ Toren (14 Teams);Liga 2;;ohne Ziel (Richtwert 18 bis 22);20.25;Info;20.979166666666668;Info;21.229166666666668;Info;20.520833333333332;Info
+Spielstatistik;Spieler mit 20+ Toren (14 Teams);Liga 3;;ohne Ziel (Richtwert 18 bis 22);15.956597222222223;Info;15.748263888888891;Info;15.727430555555557;Info;15.552083333333337;Info
+Spielstatistik;Bester Verteidiger, Punkte (52 Spiele);Liga 1;;ohne Ziel (Richtwert 45 bis 50);46.895833333333336;Info;49.145833333333336;Info;47.520833333333336;Info;49.708333333333336;Info
+Spielstatistik;Bester Verteidiger, Punkte (52 Spiele);Liga 2;;ohne Ziel (Richtwert 44 bis 56);46.375;Info;44.666666666666664;Info;46.895833333333336;Info;44.583333333333336;Info
+Spielstatistik;Bester Verteidiger, Punkte (52 Spiele);Liga 3;;ohne Ziel (Richtwert 44 bis 56);44.47159090909091;Info;43.5596590909091;Info;41.96022727272729;Info;43.426136363636374;Info
+Spielstatistik;Spiele mit Penaltyschießen;Liga 1;%;ohne Ziel (Richtwert 6 bis 11);9.638278388278389;Info;9.953067765567768;Info;9.455128205128204;Info;9.323489010989016;Info
+Spielstatistik;Spiele mit Penaltyschießen;Liga 2;%;ohne Ziel (Richtwert 7 bis 10);9.930173992673994;Info;9.804258241758246;Info;9.99313186813187;Info;10.290750915750916;Info
+Spielstatistik;Spiele mit Penaltyschießen;Liga 3;%;ohne Ziel (Richtwert 7 bis 10);10.396762208067937;Info;10.03516454352442;Info;10.303874734607218;Info;9.992038216560509;Info
+Spielstatistik;Bullys je Spiel;Liga 1;;ohne Ziel (Richtwert 57 bis 60);56.220409798534824;Info;56.28932005494505;Info;57.1393086080586;Info;56.52518315018316;Info
+Spielstatistik;Bullys je Spiel;Liga 2;;ohne Ziel (Richtwert 57 bis 60);56.860691391941394;Info;56.88902243589744;Info;56.3551968864469;Info;56.4408195970696;Info
+Spielstatistik;Bullys je Spiel;Liga 3;;ohne Ziel (Richtwert 57 bis 60);57.86299097664543;Info;58.19207802547771;Info;57.81153795116773;Info;57.293192675159226;Info
+Spielstatistik;Zu-null-Spiele (Anteil Torhüter-Spiele);Liga 1;%;ohne Ziel (Richtwert 5 bis 6);5.732028388278388;Info;5.46588827838828;Info;5.886561355311357;Info;5.711996336996336;Info
+Spielstatistik;Zu-null-Spiele (Anteil Torhüter-Spiele);Liga 2;%;ohne Ziel (Richtwert 5 bis 7);5.6833791208791204;Info;5.740613553113555;Info;5.425824175824179;Info;5.62614468864469;Info
+Spielstatistik;Zu-null-Spiele (Anteil Torhüter-Spiele);Liga 3;%;ohne Ziel (Richtwert 5 bis 7);6.0609076433121025;Info;5.840299893842886;Info;6.185310509554139;Info;6.4888535031847105;Info
+Spielstatistik;Eiszeit Stürmer, Ø der Top 3 (min);Liga 1;;21 bis 24;22.860096820998407;grün;22.961054528628395;grün;22.95706075338052;grün;22.924782520980738;grün
+Spielstatistik;Eiszeit Stürmer, Ø der Top 3 (min);Liga 2;;21 bis 24;23.127939678340493;grün;23.199599724832165;grün;23.191556583750824;grün;23.22593870706633;grün
+Spielstatistik;Eiszeit Stürmer, Ø der Top 3 (min);Liga 3;;21 bis 24;23.103888328313293;grün;23.110768027600287;grün;23.157315222770553;grün;23.125786790314176;grün
+Spielstatistik;Eiszeit Stürmer, Median ab 40 Spielen (min);Liga 1;;ohne Ziel (DEL 16 bis 16.5);14.972756972668607;Info;15.02482853180991;Info;15.065777141826961;Info;15.146992427507973;Info
+Spielstatistik;Eiszeit Stürmer, Median ab 40 Spielen (min);Liga 2;;ohne Ziel (DEL 17 bis 18);15.178372888414925;Info;15.225315411644994;Info;15.295229966546733;Info;15.17055609085174;Info
+Spielstatistik;Eiszeit Stürmer, Median ab 40 Spielen (min);Liga 3;;ohne Ziel (DEL 17 bis 18);15.20886107108852;Info;15.251459734118015;Info;15.238132402726755;Info;15.192532966940805;Info
+Spielstatistik;Eiszeit Verteidiger, Ø der Top 3 (min);Liga 1;;24 bis 27;26.020767013715513;grün;25.941311738773365;grün;25.97946363182116;grün;25.963198072413444;grün
+Spielstatistik;Eiszeit Verteidiger, Ø der Top 3 (min);Liga 2;;24 bis 27;25.87614649024631;grün;26.049909199862167;grün;26.004668476918216;grün;26.131723027202188;grün
+Spielstatistik;Eiszeit Verteidiger, Ø der Top 3 (min);Liga 3;;24 bis 27;25.791375376177342;grün;25.656832825701596;grün;25.74666951290824;grün;25.852359405324375;grün
+Spielstatistik;Eiszeit Verteidiger, Median ab 40 Spielen (min);Liga 1;;ohne Ziel (DEL 18.5 bis 19.5);21.306370386284055;Info;21.42434160102859;Info;21.39789253980518;Info;21.27538947330318;Info
+Spielstatistik;Eiszeit Verteidiger, Median ab 40 Spielen (min);Liga 2;;ohne Ziel (DEL 18.5 bis 19.5);20.809792347677874;Info;20.88639068039328;Info;20.75064931190005;Info;20.911172792818686;Info
+Spielstatistik;Eiszeit Verteidiger, Median ab 40 Spielen (min);Liga 3;;ohne Ziel (DEL 18.5 bis 19.5);20.683276469152315;Info;20.644617425687475;Info;20.64705007681498;Info;20.66508935236016;Info
+Zuschauer;Auslastung der Heimspiele;Liga 1;%;86 bis 95;90.5259294890941;grün;90.95319775090248;grün;91.22755312763809;grün;91.16562401096483;grün
+Zuschauer;Auslastung der Heimspiele;Liga 2;%;78 bis 90;86.24296108044882;grün;86.08483567208991;grün;85.480512155848;grün;85.93115746281255;grün
+Zuschauer;Auslastung der Heimspiele;Liga 3;%;70 bis 83;80.57837926903579;grün;79.44355233706484;grün;80.18101636993545;grün;80.5730844020614;grün
+Finanzen;Jahresüberschuss in % vom Umsatz;Liga 1;%;ohne Ziel (Richtwert höchstens 2);-0.1369965564726193;Info;0.30386415866450595;Info;0.1296101363801904;Info;0.25190755312937746;Info
+Finanzen;Jahresüberschuss in % vom Umsatz;Liga 2;%;ohne Ziel (Richtwert höchstens 2);0.689201799323852;Info;0.61346233056667;Info;0.6168574913771603;Info;0.6291616691359151;Info
+Finanzen;Jahresüberschuss in % vom Umsatz;Liga 3;%;ohne Ziel (Richtwert höchstens 2);-0.05321127599713411;Info;0.4078211566331161;Info;0.4251549786530901;Info;0.383113879000946;Info
+Finanzen;Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben);Liga 1;%;ohne Ziel (Richtwert 55 bis 65);58.539079521205124;Info;57.580754717723806;Info;57.67364414550044;Info;57.71900033617849;Info
+Finanzen;Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben);Liga 2;%;ohne Ziel (Richtwert 55 bis 65);52.9709410499578;Info;52.18286703303187;Info;52.22758789393948;Info;51.89706970492982;Info
+Finanzen;Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben);Liga 3;%;ohne Ziel (Richtwert 45 bis 55);47.76765758328741;Info;45.69927100757827;Info;46.56602229372163;Info;46.152433671217736;Info
+Finanzen;Gehaltsrahmen ausgeschöpft;Liga 1;%;ohne Ziel (Richtwert 90 bis 100);96.7483447871835;Info;94.75263427368309;Info;95.34113668908213;Info;94.8718907184582;Info
+Finanzen;Gehaltsrahmen ausgeschöpft;Liga 2;%;ohne Ziel (Richtwert 90 bis 100);97.11906375072003;Info;96.05467763689842;Info;96.28448012818143;Info;96.34804277453229;Info
+Finanzen;Gehaltsrahmen ausgeschöpft;Liga 3;%;ohne Ziel (Richtwert 90 bis 100);97.06115581936227;Info;95.10562972731455;Info;95.87744994327937;Info;95.72178913000164;Info
+Finanzen;Vereine mit Verlust in der Saison (Anteil);Liga 1;%;40 bis 57;52.083333333333336;grün;49.55357142857143;grün;51.63690476190476;grün;51.339285714285715;grün
+Finanzen;Vereine mit Verlust in der Saison (Anteil);Liga 2;%;40 bis 57;47.17261904761905;grün;49.107142857142854;grün;47.61904761904762;grün;46.726190476190474;grün
+Finanzen;Vereine mit Verlust in der Saison (Anteil);Liga 3;%;40 bis 57;53.68589743589744;grün;50.080128205128204;grün;52.16346153846154;grün;50.80128205128205;grün
+Finanzen;Vereine mit Kontostand im Minus (Anteil);Liga 1;%;ohne Ziel (Richtwert höchstens 25);12.202380952380953;Info;11.011904761904763;Info;7.142857142857143;Info;9.821428571428571;Info
+Finanzen;Vereine mit Kontostand im Minus (Anteil);Liga 2;%;ohne Ziel (Richtwert höchstens 25);12.351190476190476;Info;9.523809523809524;Info;10.56547619047619;Info;10.119047619047619;Info
+Finanzen;Vereine mit Kontostand im Minus (Anteil);Liga 3;%;ohne Ziel (Richtwert höchstens 25);11.618589743589743;Info;7.6923076923076925;Info;8.573717948717949;Info;8.73397435897436;Info
+Zustand;Spiele mit Platzhaltern (Personalmangel) je Team und Saison (52 Spiele);Liga 1;;höchstens 2;1.0619087222783223;grün;1.0692223116851847;grün;1.0681489916597326;grün;1.06752570492602;grün
+Zustand;Spiele mit Platzhaltern (Personalmangel) je Team und Saison (52 Spiele);Liga 2;;höchstens 2;1.2353779145947918;grün;1.3595062088330503;grün;1.3729092140859924;grün;1.2667874181272742;grün
+Zustand;Spiele mit Platzhaltern (Personalmangel) je Team und Saison (52 Spiele);Liga 3;;höchstens 2;2.0821061884631096;gelb;1.608192786827715;grün;1.7997086255377452;grün;1.7347826501727015;grün
+Zustand;Kippende Vereine je Liga und Saison (14 Teams);Liga 1;;0.5 bis 2.5;0.8863636363636364;grün;0.7272727272727273;grün;0.5681818181818182;grün;0.7272727272727273;grün
+Zustand;Kippende Vereine je Liga und Saison (14 Teams);Liga 2;;0.5 bis 2.5;1.8409090909090908;grün;1.1590909090909092;grün;1.4318181818181819;grün;1.25;grün
+Zustand;Kippende Vereine je Liga und Saison (14 Teams);Liga 3;;0.5 bis 2.5;1.6765734265734273;grün;1.4562937062937065;grün;1.480769230769232;grün;1.8479020979020981;grün
+Zustand;Gekippte Vereine, alle Ligen zusammen: danach keine neue oder höchstens halb so schwere Krise;alle Ligen;%;70 bis 100;67;gelb;68.29268292682927;gelb;70.65868263473054;grün;64.28571428571429;gelb
+Zustand;Euphorie-Phasen mit mindestens 60 Spielwochen, alle Ligen zusammen;alle Ligen;%;höchstens 12;9.76027397260274;grün;9.330985915492958;grün;8.768971332209107;grün;8.585055643879173;grün
+Zustand;Krisen-Phasen mit mindestens 60 Spielwochen (über den Sommer gezählt);Liga 1;%;höchstens 5;2.7777777777777777;grün;0;grün;4;grün;0;grün
+Zustand;Krisen-Phasen mit mindestens 60 Spielwochen (über den Sommer gezählt);Liga 2;%;höchstens 5;1.2048192771084338;grün;1.8867924528301887;grün;1.694915254237288;grün;3.7735849056603774;grün
+Zustand;Krisen-Phasen mit mindestens 60 Spielwochen (über den Sommer gezählt);Liga 3;%;höchstens 5;1.8018018018018018;grün;2.0202020202020203;grün;4.123711340206185;grün;4.761904761904762;grün
+Zustand;Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams);Liga 1;;1.5 bis 3.5;2.909090909090909;grün;3.4318181818181817;grün;3.2045454545454546;grün;3.5454545454545454;gelb
+Zustand;Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams);Liga 2;;1.5 bis 3.5;1.7045454545454546;grün;1.75;grün;1.7045454545454546;grün;1.9772727272727273;grün
+Zustand;Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams);Liga 3;;0.5 bis 1.5;0.7832167832167835;grün;0.7832167832167835;grün;0.7097902097902101;grün;0.6118881118881121;grün
+Zustand;Team-Spieltage mit Top-Zustand (Tagesstärke ≥ Nennstärke + 0.6, E3.16);Liga 1;%;2 bis 10;5.851004464285714;grün;6.606556464629599;grün;5.47719924183298;grün;6.764443453044836;grün
+Zustand;Team-Spieltage mit Top-Zustand (Tagesstärke ≥ Nennstärke + 0.6, E3.16);Liga 2;%;2 bis 10;3.240740740740741;grün;3.2875394237451223;grün;3.3597049232907468;grün;3.484694151074894;grün
+Zustand;Team-Spieltage mit Top-Zustand (Tagesstärke ≥ Nennstärke + 0.6, E3.16);Liga 3;%;2 bis 10;2.7453682928392844;grün;2.414567623937109;grün;2.4187598242068455;grün;2.6826923076923075;grün
+Zustand;Drift Ø Moral zum Saisonstart (letzte minus erste gezählte Saison);Liga 1;Pkt;-3 bis 3;1.8330567214092426;grün;2.0963020638053464;grün;1.5951228139589801;grün;1.6292530567857;grün
+Zustand;Drift Ø Moral zum Saisonstart (letzte minus erste gezählte Saison);Liga 2;Pkt;-3 bis 3;1.3491414011347551;grün;1.7293789386322285;grün;1.321026827603287;grün;2.4901238573382187;grün
+Zustand;Drift Ø Moral zum Saisonstart (letzte minus erste gezählte Saison);Liga 3;Pkt;-3 bis 3;1.6663577387023718;grün;1.8313585890974515;grün;2.190594778478614;grün;1.1653643486983896;grün
+Zustand;Drift Ø Form zum Saisonstart (letzte minus erste gezählte Saison);Liga 1;Pkt;-1 bis 1;0.2941909046706801;grün;0.2881104984310312;grün;0.234303794186971;grün;0.36988736536340916;grün
+Zustand;Drift Ø Form zum Saisonstart (letzte minus erste gezählte Saison);Liga 2;Pkt;-1 bis 1;0.07813978367201457;grün;-0.0014260092403244329;grün;0.0723826748826859;grün;0.04539816479974057;grün
+Zustand;Drift Ø Form zum Saisonstart (letzte minus erste gezählte Saison);Liga 3;Pkt;-1 bis 1;-0.07908606195868728;grün;-0.11289285211479516;grün;-0.13317708860484956;grün;-0.09147235096107664;grün
+Zustand;Feindschaften je Verein (Saisonende);Liga 1;;1 bis 2;1.2175324675324675;grün;1.1964285714285714;grün;1.0616883116883118;grün;1.1948051948051948;grün
+Zustand;Feindschaften je Verein (Saisonende);Liga 2;;1 bis 2;1.5665584415584415;grün;1.4902597402597402;grün;1.5081168831168832;grün;1.3668831168831168;grün
+Zustand;Feindschaften je Verein (Saisonende);Liga 3;;1 bis 2;1.6153846153846154;grün;1.6896853146853146;grün;1.6162587412587412;grün;1.7622377622377623;grün
+Zustand;Vereins-Saisons mit zwei Lagern;Liga 1;%;5 bis 20;10.551948051948052;grün;13.636363636363637;grün;12.662337662337663;grün;12.012987012987013;grün
+Zustand;Vereins-Saisons mit zwei Lagern;Liga 2;%;5 bis 20;12.824675324675324;grün;9.415584415584416;grün;10.876623376623376;grün;10.227272727272727;grün
+Zustand;Vereins-Saisons mit zwei Lagern;Liga 3;%;5 bis 20;8.741258741258742;grün;7.77972027972028;grün;8.391608391608392;grün;7.77972027972028;grün
+Kader und Markt (Welt);Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung;alle Ligen;×;1 bis 1.5;1.430667825930881;gelb;1.2668858731186774;grün;1.2663626247599034;grün;1.2189815796261159;grün
+Kader und Markt (Welt);Spieler ab Stärke 9, die nach einer ganzen Saison ohne Verein zurückkommen, je Saison;alle Ligen;;höchstens 25;22.886363636363637;grün;18.59090909090909;grün;18.90909090909091;grün;18.75;grün
+Zustand;Trainerwechsel je Liga und Saison (Krise, Saisonziel, Sommer, 14 Teams);Liga 1;;1.5 bis 5;2.1136363636363638;grün;2;grün;1.7954545454545454;grün;1.9318181818181819;grün
+Zustand;Trainerwechsel je Liga und Saison (Krise, Saisonziel, Sommer, 14 Teams);Liga 2;;1.5 bis 5;3.477272727272727;grün;2.909090909090909;grün;2.8863636363636362;grün;2.8181818181818183;grün
+Zustand;Trainerwechsel je Liga und Saison (Krise, Saisonziel, Sommer, 14 Teams);Liga 3;;1.5 bis 5;2.582167832167833;grün;2.7412587412587417;grün;2.45979020979021;grün;2.692307692307693;grün
+Kader und Markt (Welt);Höchstes Gehalt eines Cheftrainers;alle Ligen;T€;höchstens 600;351;grün;376;grün;456;grün;313;grün
+Kader und Markt;Eigengewächse unter den 18 Feldspielern (Saisonstart);Liga 1;;1 bis 3;1.4404761904761905;grün;1.3705357142857142;grün;1.494047619047619;grün;1.3556547619047619;grün
+Kader und Markt;Eigengewächse unter den 18 Feldspielern (Saisonstart);Liga 2;;1 bis 3;1.9479166666666667;grün;1.6488095238095237;grün;1.7470238095238095;grün;2.0104166666666665;grün
+Kader und Markt;Eigengewächse unter den 18 Feldspielern (Saisonstart);Liga 3;;1 bis 3;1.0544871794871795;grün;0.9326923076923077;gelb;0.9655448717948718;gelb;1.1137820512820513;grün
+Kader und Markt;U23-Pflichtplätze leer oder mit Platzhalter;Liga 1;%;höchstens 2;0.09473414696594691;grün;0.03916293483628191;grün;0.07752862595419847;grün;0.0562357812939342;grün
+Kader und Markt;U23-Pflichtplätze leer oder mit Platzhalter;Liga 2;%;höchstens 2;0.24579888735036992;grün;0.34755444338133673;grün;0.4090581844361542;grün;0.3738011312402656;grün
+Budget und Geld;Konto der vier Reichsten vom Umsatz: Änderung über den ganzen Lauf;Liga 1;Pkt;-10 bis 10;1.6131617423440048;grün;0.24486908611523805;grün;1.0651939053557369;grün;-0.7539226687320877;grün
+Budget und Geld;Konto der vier Reichsten vom Umsatz: Änderung über den ganzen Lauf;Liga 2;Pkt;-10 bis 10;-1.8411605275389689;grün;-2.9469015314592846;grün;1.098912567059108;grün;-0.5893000157743118;grün
+Budget und Geld;Konto der vier Reichsten vom Umsatz: Änderung über den ganzen Lauf;Liga 3;Pkt;-10 bis 10;-3.9164891222497573;grün;-6.143130801204453;grün;-6.257532154579476;grün;-5.655465509639505;grün
+Kader und Markt;Vereinsmonate in Sparstufe 1 oder höher;Liga 1;%;ohne Ziel (Richtwert höchstens 25);15.81439393939394;Info;11.823593073593074;Info;10.579004329004329;Info;11.566558441558442;Info
+Kader und Markt;Vereinsmonate in Sparstufe 1 oder höher;Liga 2;%;ohne Ziel (Richtwert höchstens 35);28.49025974025974;Info;22.808441558441558;Info;24.783549783549784;Info;21.90205627705628;Info
+Kader und Markt;Vereinsmonate in Sparstufe 1 oder höher;Liga 3;%;ohne Ziel (Richtwert höchstens 40);33.96707459207459;Info;25.50990675990676;Info;28.16142191142191;Info;28.562062937062937;Info
+Kader und Markt;Vereinsmonate in Sparstufe 2 oder höher;Liga 1;%;ohne Ziel;2.5568181818181817;grün;0.689935064935065;grün;0.7440476190476191;grün;0.5681818181818182;grün
+Kader und Markt;Vereinsmonate in Sparstufe 2 oder höher;Liga 2;%;ohne Ziel;7.3728354978354975;grün;6.1688311688311686;grün;7.359307359307359;grün;6.750541125541125;grün
+Kader und Markt;Vereinsmonate in Sparstufe 2 oder höher;Liga 3;%;ohne Ziel;9.506118881118882;grün;6.59965034965035;grün;5.769230769230769;grün;7.444638694638694;grün
+Zuschauer;Heimspiele mit vielen abgewiesenen Fans (ab 5 % der Plätze);Liga 1;%;höchstens 40;30.100446428571427;grün;32.665442199588135;grün;33.34262459583008;grün;33.94490296676333;grün
+Zuschauer;Heimspiele mit vielen abgewiesenen Fans (ab 5 % der Plätze);Liga 2;%;höchstens 33;24.491543566688076;grün;23.6275191104934;grün;24.183460736622656;grün;23.7173644990082;grün
+Zuschauer;Heimspiele mit vielen abgewiesenen Fans (ab 5 % der Plätze);Liga 3;%;höchstens 20;13.513686774793255;grün;12.49157708968394;grün;13.662464312064929;grün;14.887820512820513;grün
+Finanzen;Mäzen steigt aus, pro Welt (je 10 Saisons);alle Ligen;;0.2 bis 1.5;0.8333333333333334;grün;0.20833333333333334;grün;0.8333333333333334;grün;1.25;grün
+Budget und Geld;Bauausgaben vom Umsatz (Halle und Gelände, mit Kreditraten und Unterhalt des Geländes);Liga 1;%;1 bis 4;1.9322794972103052;grün;2.5051931244123256;grün;2.3996782797815857;grün;2.3385636554124396;grün
+Budget und Geld;Bauausgaben vom Umsatz (Halle und Gelände, mit Kreditraten und Unterhalt des Geländes);Liga 2;%;0.5 bis 3;0.9820039425136842;grün;1.0059513031716314;grün;1.1004703599629533;grün;1.1664845882921901;grün
+Budget und Geld;Bauausgaben vom Umsatz (Halle und Gelände, mit Kreditraten und Unterhalt des Geländes);Liga 3;%;0.2 bis 2;0.45849274981489363;grün;0.5226569233596828;grün;0.42028856041569745;grün;0.4795811951712408;grün
+Budget und Geld;Höchster Unterhalt des Geländes, vom Gehaltsrahmen des Vereins;Liga 1;%;höchstens 15;6.095406360424029;grün;6.498740554156171;grün;7.937095282146162;grün;7.226890756302522;grün
+Liga-Gefüge;Weltschnitt der Stärke: letzte minus erste Saison;alle Ligen;Pkt;-0.3 bis 0.3;0.28953977420241195;grün;0.4228509773360316;gelb;0.4027540803850238;gelb;0.3554799449150656;gelb
+Kader und Markt (Welt);Spieler der Stärke 11–12: letzte Saison ÷ Saison 3;alle Ligen;;0.85 bis 1.15;0.8943255935071075;grün;0.9079387157358536;grün;0.9487195554140995;grün;0.8746619923865796;gelb
+Kader und Markt (Welt);Spieler der Stärke ab 13: letzte Saison ÷ Saison 3;alle Ligen;;0.85 bis 1.15;1.1132103254573245;grün;1.2281931861124606;rot;1.215860290751095;gelb;1.2551325327142366;rot
+Liga-Gefüge;Ø Alter der Vertragsspieler;Liga 1;;26.5 bis 28.5;27.5561277761191;grün;27.486471401371446;grün;27.541384397000485;grün;27.63264601384446;grün
+Liga-Gefüge;Ø Alter der Vertragsspieler;Liga 2;;26.5 bis 28.5;27.25295887633736;grün;27.17682060282961;grün;27.136081420839744;grün;27.28834739079346;grün
+Liga-Gefüge;Ø Alter der Vertragsspieler;Liga 3;;26.5 bis 28.5;27.523478495535652;grün;27.16099769650354;grün;27.147844239875017;grün;27.252579634155257;grün
+Finanzen;Sanierungsfälle pro Sommer (Ø / max.);alle Ligen;;ohne Ziel (Richtwert höchstens 3);0.020833333333333332;Info;0;Info;0.125;Info;0.020833333333333332;Info
+Finanzen;Insolvenzen pro Welt (je 10 Saisons);alle Ligen;;höchstens 1;0;grün;0;grün;0.20833333333333334;grün;0;grün
+Markt;Ø Gehalt bei Stärke 8,5–9,5 (T€);Liga 1;;Info;25.785276997451682;Info;22.405963207141962;Info;22.592758865137217;Info;23.922441318311506;Info
+Markt;Ø Gehalt bei Stärke 8,5–9,5 (T€);Liga 2;;Info;32.09390946366347;Info;30.016666555111907;Info;29.470554203158695;Info;30.11588766974413;Info
+Markt;Ø Gehalt bei Stärke 8,5–9,5 (T€);Liga 3;;Info;32.530761408868614;Info;29.988047207401845;Info;29.987865002673395;Info;30.17940908868528;Info
+Markt;Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer;alle Ligen;;höchstens 1;0.20833333333333334;Info;0.4791666666666667;Info;0.4375;Info;0.7708333333333334;Info
+Spieler;Vereinslose ab Stärke 11 zum Saisonstart;alle Ligen;;Info;22.604166666666668;Info;25.145833333333332;Info;24.125;Info;23;Info
+Spielstatistik (Info);Checks je Team und Spiel;Liga 1;;ohne Ziel;17.593549679487175;Info;17.170787545787537;Info;18.145747481684978;Info;17.294156364468858;Info
+Spielstatistik (Info);xG je Team und Spiel;Liga 1;;ohne Ziel;3.054446329571858;Info;3.042224182664589;Info;3.0335864906059293;Info;3.0604596133888617;Info
+Spielstatistik (Info);Puckverluste je Team und Spiel;Liga 1;;ohne Ziel;39.488553113553124;Info;39.415979853479854;Info;39.73560554029304;Info;39.59921588827839;Info
+Spielstatistik (Info);Puckgewinne je Team und Spiel;Liga 1;;ohne Ziel;39.488553113553124;Info;39.415979853479854;Info;39.73560554029304;Info;39.59921588827839;Info
+Spielstatistik (Info);Breakout sauber;Liga 1;%;ohne Ziel;43.769869151834996;Info;43.97884999645916;Info;43.5871054455539;Info;43.8545535144497;Info
+Spielstatistik (Info);Kontrollierte Eintritte je Team und Spiel;Liga 1;;ohne Ziel;25.978966346153854;Info;25.349358974358974;Info;28.862036401098894;Info;25.626116071428566;Info
+Spielstatistik (Info);Kontrollierte Eintritte erfolgreich;Liga 1;%;ohne Ziel;45.193547989596425;Info;45.58693331227994;Info;46.39026957958808;Info;45.41688058307424;Info
+Spielstatistik (Info);Dump-ins je Team und Spiel;Liga 1;;ohne Ziel;47.747309981684985;Info;48.57220123626373;Info;45.985290750915745;Info;48.35711423992674;Info
+Spielstatistik (Info);Dump-ins zurückerobert;Liga 1;%;ohne Ziel;60.10713138333717;Info;59.919239528708694;Info;58.77126811480317;Info;59.70878949787514;Info
+Spielstatistik (Info);Zeit in der Angriffszone je Team (min);Liga 1;;ohne Ziel;11.32939215840579;Info;11.21153643448561;Info;11.39373722956727;Info;11.233457269726754;Info
+Spielstatistik (Info);Anteil Tore 1. Drittel;Liga 1;%;ohne Ziel;30.06892436521966;Info;30.218306218065084;Info;30.37472871393656;Info;30.24765961216382;Info
+Spielstatistik (Info);Anteil Tore 2. Drittel;Liga 1;%;ohne Ziel;30.900824872822117;Info;30.69015889136861;Info;30.7843163505937;Info;30.706733047528846;Info
+Spielstatistik (Info);Anteil Tore 3. Drittel;Liga 1;%;ohne Ziel;37.096540124068575;Info;37.15737565156545;Info;36.86718899275579;Info;37.093281567827965;Info
+Spielstatistik (Info);Anteil Tore Verlängerung;Liga 1;%;ohne Ziel;1.9337106378896267;Info;1.9341592390008344;Info;1.9737659427139382;Info;1.9523257724793561;Info
+Spielstatistik (Info);Tore ins leere Tor je Spiel;Liga 1;;ohne Ziel;0.27146291208791207;Info;0.2881181318681319;Info;0.27838827838827845;Info;0.2830242673992674;Info
+Spielstatistik (Info);Große Strafen je Team und Spiel;Liga 1;;ohne Ziel;0.05360004578754577;Info;0.05546016483516484;Info;0.05337110805860804;Info;0.05697687728937726;Info
+Spielstatistik (Info);Unterzahltore je Team und Spiel;Liga 1;;ohne Ziel;0.10399496336996338;Info;0.10190590659340663;Info;0.10513965201465203;Info;0.10459592490842494;Info
+Spielstatistik (Info);Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand);Liga 1;%;ohne Ziel;12.357505022585551;Info;12.074587554945525;Info;11.665502671031682;Info;12.368929085467386;Info
+Spielstatistik (Info);Trefferquote im Penaltyschießen;Liga 1;%;ohne Ziel;37.662394266075;Info;36.991807504315325;Info;36.22482360751052;Info;36.990978264084006;Info
+Spielstatistik (Info);Auszeiten je Spiel;Liga 1;;ohne Ziel;0.6743360805860804;Info;0.6660370879120879;Info;0.6611149267399268;Info;0.6815476190476191;Info
+Spielstatistik (Info);Anteil Tore 1. Reihe (5 gegen 5);Liga 1;%;ohne Ziel;37.44766420126202;Info;38.24560907513959;Info;37.74418891922563;Info;37.86675452133384;Info
+Spielstatistik (Info);Anteil Tore 2. Reihe;Liga 1;%;ohne Ziel;29.632013754021486;Info;29.501025457633663;Info;29.908674795828997;Info;29.882523689038493;Info
+Spielstatistik (Info);Anteil Tore 3. Reihe;Liga 1;%;ohne Ziel;20.380737408014113;Info;20.243841855494455;Info;20.26888844199679;Info;20.21306413773745;Info
+Spielstatistik (Info);Anteil Tore 4. Reihe;Liga 1;%;ohne Ziel;12.539584636702381;Info;12.009523611732286;Info;12.078247842948565;Info;12.0376576518902;Info
+Spielstatistik (Info);Momentum: nach einem Tor trifft dasselbe Team binnen 2 min;Liga 1;%;ohne Ziel;9.103158582956977;Info;8.774828546367742;Info;8.894346733620369;Info;9.06411401636617;Info
+Spielstatistik (Info);Momentum: nach einem Tor trifft der Gegner binnen 2 min;Liga 1;%;ohne Ziel;8.874845746559721;Info;8.705041909527841;Info;8.772619649079338;Info;8.68274712710409;Info
+Spielstatistik (Info);Momentum: Erwartung aus der Torrate (2 min);Liga 1;%;ohne Ziel;9.682001903983624;Info;9.607223295477054;Info;9.59244165224107;Info;9.722860020624037;Info
+Spielstatistik (Info);Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen);Liga 1;;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Spielstatistik (Info);Checks je Team und Spiel;Liga 2;;ohne Ziel;15.521691849816852;Info;16.73414606227107;Info;15.493274954212453;Info;15.58505036630036;Info
+Spielstatistik (Info);xG je Team und Spiel;Liga 2;;ohne Ziel;3.052870015369938;Info;3.026948841094297;Info;3.0711199459039586;Info;3.020087403338506;Info
+Spielstatistik (Info);Puckverluste je Team und Spiel;Liga 2;;ohne Ziel;40.27618475274726;Info;40.156478937728934;Info;40.023609203296694;Info;39.83857028388278;Info
+Spielstatistik (Info);Puckgewinne je Team und Spiel;Liga 2;;ohne Ziel;40.27618475274726;Info;40.156478937728934;Info;40.023609203296694;Info;39.83857028388278;Info
+Spielstatistik (Info);Breakout sauber;Liga 2;%;ohne Ziel;44.77315097334695;Info;44.882751465756;Info;44.70914862060997;Info;45.0015159370323;Info
+Spielstatistik (Info);Kontrollierte Eintritte je Team und Spiel;Liga 2;;ohne Ziel;26.94144917582417;Info;29.561641483516492;Info;23.40828182234432;Info;25.285342261904763;Info
+Spielstatistik (Info);Kontrollierte Eintritte erfolgreich;Liga 2;%;ohne Ziel;43.2407287878743;Info;43.96280408063075;Info;42.9165783894164;Info;43.06990903064837;Info
+Spielstatistik (Info);Dump-ins je Team und Spiel;Liga 2;;ohne Ziel;48.67462225274726;Info;46.9183836996337;Info;50.76568223443223;Info;49.61927655677656;Info
+Spielstatistik (Info);Dump-ins zurückerobert;Liga 2;%;ohne Ziel;61.600464961458755;Info;60.11887466963103;Info;61.90682228724588;Info;62.01792121282443;Info
+Spielstatistik (Info);Zeit in der Angriffszone je Team (min);Liga 2;;ohne Ziel;11.17013020833329;Info;11.33433602096684;Info;11.121648184714545;Info;11.180157430460122;Info
+Spielstatistik (Info);Anteil Tore 1. Drittel;Liga 2;%;ohne Ziel;30.543063478350714;Info;30.216726311897137;Info;30.51575601493991;Info;30.187493061763124;Info
+Spielstatistik (Info);Anteil Tore 2. Drittel;Liga 2;%;ohne Ziel;30.66403713185636;Info;30.77540936843469;Info;30.63417550434548;Info;30.552036099144956;Info
+Spielstatistik (Info);Anteil Tore 3. Drittel;Liga 2;%;ohne Ziel;36.78585141974697;Info;36.984185423823824;Info;36.90857474583222;Info;37.21436912435812;Info
+Spielstatistik (Info);Anteil Tore Verlängerung;Liga 2;%;ohne Ziel;2.007047970045964;Info;2.02367889584436;Info;1.9414937348823658;Info;2.0461017147337794;Info
+Spielstatistik (Info);Tore ins leere Tor je Spiel;Liga 2;;ohne Ziel;0.2685439560439561;Info;0.2724358974358975;Info;0.26442307692307687;Info;0.2714629120879122;Info
+Spielstatistik (Info);Große Strafen je Team und Spiel;Liga 2;;ohne Ziel;0.06055402930402931;Info;0.05777815934065935;Info;0.0622710622710623;Info;0.0596955128205128;Info
+Spielstatistik (Info);Unterzahltore je Team und Spiel;Liga 2;;ohne Ziel;0.10330815018315019;Info;0.10436698717948718;Info;0.10247825091575093;Info;0.10116185897435899;Info
+Spielstatistik (Info);Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand);Liga 2;%;ohne Ziel;13.31456366417828;Info;12.643271670399576;Info;12.547412881348016;Info;13.075892461207859;Info
+Spielstatistik (Info);Trefferquote im Penaltyschießen;Liga 2;%;ohne Ziel;36.376417677331794;Info;36.71123681480889;Info;36.05024021969716;Info;36.20661788404835;Info
+Spielstatistik (Info);Auszeiten je Spiel;Liga 2;;ohne Ziel;0.6850389194139193;Info;0.6634615384615382;Info;0.6785714285714285;Info;0.6671817765567765;Info
+Spielstatistik (Info);Anteil Tore 1. Reihe (5 gegen 5);Liga 2;%;ohne Ziel;36.74163178530718;Info;37.37004001255377;Info;37.51564814429798;Info;37.42021840233989;Info
+Spielstatistik (Info);Anteil Tore 2. Reihe;Liga 2;%;ohne Ziel;29.553021915800887;Info;29.798369633224198;Info;29.799299891675457;Info;29.7341130827095;Info
+Spielstatistik (Info);Anteil Tore 3. Reihe;Liga 2;%;ohne Ziel;21.04228813021286;Info;20.57951098046674;Info;20.296922462312143;Info;20.262907351722987;Info
+Spielstatistik (Info);Anteil Tore 4. Reihe;Liga 2;%;ohne Ziel;12.663058168679086;Info;12.252079373755295;Info;12.388129501714422;Info;12.582761163227623;Info
+Spielstatistik (Info);Momentum: nach einem Tor trifft dasselbe Team binnen 2 min;Liga 2;%;ohne Ziel;9.10026571663962;Info;8.901293399000666;Info;9.153459021888297;Info;8.988366585111935;Info
+Spielstatistik (Info);Momentum: nach einem Tor trifft der Gegner binnen 2 min;Liga 2;%;ohne Ziel;8.92487852495066;Info;8.652228608530448;Info;8.978552296613964;Info;8.780610467757773;Info
+Spielstatistik (Info);Momentum: Erwartung aus der Torrate (2 min);Liga 2;%;ohne Ziel;9.732274026734524;Info;9.58047833904759;Info;9.72085810892472;Info;9.573006563190084;Info
+Spielstatistik (Info);Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen);Liga 2;;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Spielstatistik (Info);Checks je Team und Spiel;Liga 3;;ohne Ziel;16.088856820594483;Info;16.050938826963904;Info;16.23445793524417;Info;16.64613190021231;Info
+Spielstatistik (Info);xG je Team und Spiel;Liga 3;;ohne Ziel;2.946376476379877;Info;2.954323478662399;Info;2.92872627639867;Info;2.904237159825703;Info
+Spielstatistik (Info);Puckverluste je Team und Spiel;Liga 3;;ohne Ziel;40.19046908174098;Info;40.432540472399154;Info;40.23595076963907;Info;39.957072717622076;Info
+Spielstatistik (Info);Puckgewinne je Team und Spiel;Liga 3;;ohne Ziel;40.19046908174098;Info;40.432540472399154;Info;40.23595076963907;Info;39.957072717622076;Info
+Spielstatistik (Info);Breakout sauber;Liga 3;%;ohne Ziel;45.25132490613129;Info;45.48744103665374;Info;45.55920650024215;Info;45.87266356869762;Info
+Spielstatistik (Info);Kontrollierte Eintritte je Team und Spiel;Liga 3;;ohne Ziel;33.8024814225053;Info;33.461285828025474;Info;34.54155055732484;Info;35.039244957537164;Info
+Spielstatistik (Info);Kontrollierte Eintritte erfolgreich;Liga 3;%;ohne Ziel;44.795697536590325;Info;44.57982333932528;Info;44.49070415984346;Info;44.17326334743575;Info
+Spielstatistik (Info);Dump-ins je Team und Spiel;Liga 3;;ohne Ziel;45.01310376857749;Info;45.57721271231423;Info;44.66887274416135;Info;44.22594877919321;Info
+Spielstatistik (Info);Dump-ins zurückerobert;Liga 3;%;ohne Ziel;59.43243210518437;Info;59.151487719035714;Info;59.26887329347085;Info;58.91538531740167;Info
+Spielstatistik (Info);Zeit in der Angriffszone je Team (min);Liga 3;;ohne Ziel;11.248862985447595;Info;11.279964559005629;Info;11.312239604067107;Info;11.391746021872756;Info
+Spielstatistik (Info);Anteil Tore 1. Drittel;Liga 3;%;ohne Ziel;30.34632326055627;Info;30.424338038206486;Info;30.20112733278243;Info;30.326930243554205;Info
+Spielstatistik (Info);Anteil Tore 2. Drittel;Liga 3;%;ohne Ziel;30.619259348816612;Info;30.69012347011909;Info;30.64633200747608;Info;30.58679133181529;Info
+Spielstatistik (Info);Anteil Tore 3. Drittel;Liga 3;%;ohne Ziel;37.00842498165641;Info;36.89912528925064;Info;37.19036844287027;Info;37.04599031519998;Info
+Spielstatistik (Info);Anteil Tore Verlängerung;Liga 3;%;ohne Ziel;2.0259924089707204;Info;1.9864132024237777;Info;1.9621722168711966;Info;2.040288109430536;Info
+Spielstatistik (Info);Tore ins leere Tor je Spiel;Liga 3;;ohne Ziel;0.2790936836518047;Info;0.2855294585987261;Info;0.2783970276008492;Info;0.2788282908704884;Info
+Spielstatistik (Info);Große Strafen je Team und Spiel;Liga 3;;ohne Ziel;0.060509554140127396;Info;0.062151671974522316;Info;0.05888402335456477;Info;0.061156449044585996;Info
+Spielstatistik (Info);Unterzahltore je Team und Spiel;Liga 3;;ohne Ziel;0.09988720806794053;Info;0.100218949044586;Info;0.10060045116772824;Info;0.1024582006369427;Info
+Spielstatistik (Info);Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand);Liga 3;%;ohne Ziel;12.227901091591418;Info;12.201962245729376;Info;11.983829906844996;Info;11.92358259353725;Info
+Spielstatistik (Info);Trefferquote im Penaltyschießen;Liga 3;%;ohne Ziel;35.71886240279488;Info;35.13341235335076;Info;35.85525070381353;Info;34.52859868804999;Info
+Spielstatistik (Info);Auszeiten je Spiel;Liga 3;;ohne Ziel;0.6370090233545649;Info;0.6449376326963906;Info;0.631601645435244;Info;0.6231754246284499;Info
+Spielstatistik (Info);Anteil Tore 1. Reihe (5 gegen 5);Liga 3;%;ohne Ziel;35.5649225942127;Info;35.5956400206807;Info;35.512054406776286;Info;35.804533276521276;Info
+Spielstatistik (Info);Anteil Tore 2. Reihe;Liga 3;%;ohne Ziel;29.439689208672387;Info;29.438586551303015;Info;29.628434898744818;Info;29.516014331160026;Info
+Spielstatistik (Info);Anteil Tore 3. Reihe;Liga 3;%;ohne Ziel;21.355319361992002;Info;21.38642791678552;Info;21.262515392682946;Info;21.223330185351717;Info
+Spielstatistik (Info);Anteil Tore 4. Reihe;Liga 3;%;ohne Ziel;13.640068835122902;Info;13.579345511230763;Info;13.596995301795937;Info;13.456122206966993;Info
+Spielstatistik (Info);Momentum: nach einem Tor trifft dasselbe Team binnen 2 min;Liga 3;%;ohne Ziel;8.591971660109355;Info;8.714267635222162;Info;8.62874516505105;Info;8.59506654305787;Info
+Spielstatistik (Info);Momentum: nach einem Tor trifft der Gegner binnen 2 min;Liga 3;%;ohne Ziel;8.556056709838986;Info;8.693304309214659;Info;8.63944450614888;Info;8.307746770066856;Info
+Spielstatistik (Info);Momentum: Erwartung aus der Torrate (2 min);Liga 3;%;ohne Ziel;9.347323986065149;Info;9.40181715605007;Info;9.305053862048764;Info;9.207387139253376;Info
+Spielstatistik (Info);Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen);Liga 3;;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Finanzen;Zwangsabstiege pro Welt (je 10 Saisons);alle Ligen;;höchstens 1;0.20833333333333334;grün;0;grün;0;grün;0;grün
+Finanzen;Mäzen steigt nach einer Bitte in der Saison aus (Fälle im Lauf);alle Ligen;;genau 0;0;grün;0;grün;0;grün;0;grün
+Finanzen;Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2);Liga 1;%;ohne Ziel (Richtwert höchstens 10);0;Info;0;Info;0;Info;0;Info
+Finanzen;Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag);Liga 1;%;ohne Ziel (Richtwert höchstens 10);0;Info;0;Info;0;Info;0;Info
+Finanzen;Kontostand Saisonende in % vom Umsatz (Median);Liga 1;%;ohne Ziel (Richtwert 5 bis 20);13.077909843164425;Info;17.005379398965715;Info;15.956936837410598;Info;15.600770587361591;Info
+Finanzen;Mäzen: Bitten je Mäzen-Verein und Saison;Liga 1;;Info;0;Info;0;Info;0.017241379310344827;Info;0.014598540145985401;Info
+Finanzen;Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2);Liga 2;%;ohne Ziel (Richtwert höchstens 10);0.8116883116883117;Info;0.974025974025974;Info;0.974025974025974;Info;0.487012987012987;Info
+Finanzen;Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag);Liga 2;%;ohne Ziel (Richtwert höchstens 10);0.974025974025974;Info;0.974025974025974;Info;1.2987012987012987;Info;0.974025974025974;Info
+Finanzen;Kontostand Saisonende in % vom Umsatz (Median);Liga 2;%;ohne Ziel (Richtwert 5 bis 20);10.370503851011419;Info;13.480681782327075;Info;12.200301969232628;Info;12.963260860266043;Info
+Finanzen;Mäzen: Bitten je Mäzen-Verein und Saison;Liga 2;;Info;0.032467532467532464;Info;0;Info;0;Info;0;Info
+Finanzen;Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2);Liga 3;%;ohne Ziel (Richtwert höchstens 10);0.8741258741258742;Info;0.6118881118881119;Info;0.34965034965034963;Info;0.6118881118881119;Info
+Finanzen;Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag);Liga 3;%;ohne Ziel (Richtwert höchstens 10);0.7867132867132867;Info;0.26223776223776224;Info;0.34965034965034963;Info;0.34965034965034963;Info
+Finanzen;Kontostand Saisonende in % vom Umsatz (Median);Liga 3;%;ohne Ziel (Richtwert 5 bis 20);9.211131615543652;Info;11.232896551724139;Info;10.764336283185841;Info;11.029588947777082;Info
+Finanzen;Mäzen: Bitten je Mäzen-Verein und Saison;Liga 3;;Info;0.006329113924050633;Info;0.016;Info;0.021739130434782608;Info;0.006711409395973154;Info
+Kader und Markt (Welt);Spieler der Stärke 7–8: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel (Richtwert 0.9 bis 1.1);0.9497034374582817;Info;0.8738636312692653;Info;0.8811204211912632;Info;0.8787082631501996;Info
+Kader und Markt (Welt);Spieler der Stärke 9–10: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel (Richtwert 0.9 bis 1.1);1.1635450175097048;Info;1.2751585155134852;Info;1.213445551414621;Info;1.2861132824393822;Info
+Kader und Markt (Welt);Spieler, Stürmer: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel;0.9720976717472175;Info;0.979538824002338;Info;0.9881149893840098;Info;0.9816889634362275;Info
+Kader und Markt (Welt);Spieler, Verteidiger: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel;0.9852288699133422;Info;0.9952537552360634;Info;0.9803234777426484;Info;0.983712157623966;Info
+Kader und Markt (Welt);Spieler, Torhüter: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel;1.0322952480220469;Info;1.0255685933652035;Info;1.028067363922627;Info;1.0439032984988867;Info
+Kader und Markt (Welt);Spieler, Deutsche: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel;1.006432763901099;Info;1.0146711841528528;Info;1.0090633199996495;Info;0.9995951214558356;Info
+Kader und Markt (Welt);Spieler, Ausländer: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel;0.8894815121466036;Info;0.892299745088154;Info;0.9118224241775699;Info;0.9403264224397148;Info
+Kader und Markt (Welt);Spieler, bis 23: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel;1.1651934920047067;Info;1.2200263451191955;Info;1.214656059841345;Info;1.1163131914673654;Info
+Kader und Markt (Welt);Spieler, 24–30: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel;0.8499327897907436;Info;0.856769467664793;Info;0.8543687858573508;Info;0.8685497966886043;Info
+Kader und Markt (Welt);Spieler, ab 31: letzte Saison ÷ Saison 3;alle Ligen;;ohne Ziel;1.0176532567356684;Info;0.9796688678970777;Info;0.9885359193784484;Info;1.0495270821483704;Info
+Kader und Markt (Welt);Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer;alle Ligen;;ohne Ziel (Richtwert höchstens 1);0.22727272727272727;Info;0.5227272727272727;Info;0.45454545454545453;Info;0.8409090909090909;Info
+Kader und Markt (Welt);Gebote, die am 1. August verfallen;alle Ligen;%;ohne Ziel (Richtwert höchstens 5);0.24933874690432467;Info;0.46536699308238255;Info;0.4676258992805755;Info;0.3652655822657262;Info
+Kader und Markt (Welt);Gebote, die die KI nach dem Maiplan zurückzieht, je Saison;alle Ligen;;ohne Ziel;23;Info;20.09090909090909;Info;21.886363636363637;Info;22.795454545454547;Info
+Kader und Markt (Welt);Stichtage ohne Zusage;alle Ligen;%;ohne Ziel (Richtwert höchstens 10);1.8436196034581505;Info;1.9073269938987523;Info;1.9764796184105924;Info;1.7805750558110762;Info
+Kader und Markt (Welt);Vom Saisonwechsel zugeteilte Spieler je Verein;alle Ligen;;ohne Ziel (Richtwert höchstens 1);0;Info;0;Info;0;Info;0;Info
+Kader und Markt (Welt);Zugeteilt ohne offenen Platz im Plan, je Verein;alle Ligen;;ohne Ziel;0;Info;0;Info;0;Info;0;Info
+Kader und Markt (Welt);Notfall-Nachwuchs am Saisonwechsel, je Verein;alle Ligen;;ohne Ziel;0.5921717171717171;Info;0.6430976430976431;Info;0.6140572390572391;Info;0.5601851851851852;Info
+Kader und Markt (Welt);Davon in der Saison durch einen Stärkeren vom Markt ersetzt;alle Ligen;%;ohne Ziel;75.40867093105899;Info;79.9738219895288;Info;78.20424948594928;Info;80.01502629601804;Info
+Kader und Markt (Welt);Vereine mit mehr als fünf Lückenfüllern am 1. September;alle Ligen;%;ohne Ziel;0.8417508417508418;Info;0.6734006734006734;Info;0.5892255892255892;Info;0.5471380471380471;Info
+Kader und Markt (Welt);Vereinslose am 1. September je Welt;alle Ligen;;ohne Ziel;82.1590909090909;Info;86.47727272727273;Info;83.11363636363636;Info;83.47727272727273;Info
+Kader und Markt (Welt);Vereinslose Anfang Dezember je Welt;alle Ligen;;ohne Ziel;21.295454545454547;Info;16.863636363636363;Info;17.863636363636363;Info;16.022727272727273;Info
+Kader und Markt (Welt);Neuzugänge Juli: Gehalt ÷ Basispreis;alle Ligen;×;ohne Ziel;0.9736353453640461;Info;0.934863797468363;Info;0.9347749373433655;Info;0.9411300079899685;Info
+Kader und Markt (Welt);Neuzugänge August bis Oktober: Gehalt ÷ Basispreis;alle Ligen;×;ohne Ziel;0.9924992526158478;Info;0.9597055758207425;Info;0.959763186221744;Info;0.9708864190837638;Info
+Kader und Markt (Welt);Neuzugänge November bis Februar: Gehalt ÷ Basispreis;alle Ligen;×;ohne Ziel;1.0321025641025634;Info;0.9812777777777779;Info;0.9833689839572192;Info;0.9725000000000003;Info
+Kader und Markt (Welt);Vereine, deren Konto die Saison mit mehr als 8 % vom Umsatz im Minus beendet, je Saison;alle Ligen;;ohne Ziel;0.9090909090909091;Info;0.7272727272727273;Info;0.7272727272727273;Info;0.5454545454545454;Info
+Kader und Markt (Welt);Sanierungsfälle je Saison;alle Ligen;;ohne Ziel;0.022727272727272728;Info;0;Info;0.11363636363636363;Info;0;Info
+Kader und Markt (Welt);Vereine länger als zwei Saisons in Folge mit mehr als 8 % vom Umsatz im Minus, je Welt;alle Ligen;;ohne Ziel;0.25;Info;0.25;Info;0.25;Info;0;Info
+Kader und Markt (Welt);Unter der Kontountergrenze: Saisons in Folge;alle Ligen;;ohne Ziel (Richtwert höchstens 2);2.0308641975308643;Info;2.062992125984252;Info;2.0285714285714285;Info;1.9750889679715302;Info
+Kader und Markt (Welt);Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison;alle Ligen;;ohne Ziel;59.68181818181818;Info;63.11363636363637;Info;60.5;Info;59.52272727272727;Info
+Kader und Markt (Welt);Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3;alle Ligen;×;ohne Ziel (Richtwert höchstens 2);1.532431422739049;Info;1.348256123026604;Info;1.311011840179988;Info;1.35926203567752;Info
+Kader und Markt (Welt);Vereine über der Ausländergrenze am 1. September;alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Kader und Markt (Welt);Zuteilung am Saisonwechsel über dem „bis“ des Platzes;alle Ligen;Fälle;0 Verstöße;;keine Daten;;keine Daten;;keine Daten;;keine Daten
+Kader und Markt (Welt);Mehrjahresverträge über dem dauerhaften Geld;alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Kader und Markt (Welt);Rückkehr zum Verein für die Saison nach einer Aufhebung;alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Kader und Markt (Welt);5-Sterne-Talente ohne Verein verschwunden;alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Kader und Markt (Welt);Ungültige Ligaverträge nach dem 1. August;alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Kader und Markt (Welt);Neue Gebote ohne Ligavertrag aus Abstiegsgefahr;alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Kader und Markt (Welt);Planziel mehr als 0,5 über der wirklichen Stärke (ohne Klassenerhalt);alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;1;rot;0;grün
+Kader und Markt (Welt);Austausch: alter und neuer Spieler am 31. Juli beide unter Vertrag;alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+Kader und Markt (Welt);Vereinswochen unter der Mindestbesetzung;alle Ligen;Fälle;0 Verstöße;0;grün;0;grün;0;grün;0;grün
+K-18 Jugend;Regel bindet (Anteil Vereine zum Saisonstart);Liga 1;%;Info;49.70238095238095;Info;48.06547619047619;Info;53.720238095238095;Info;54.166666666666664;Info
+K-18 Jugend;Stärkekosten der Regel (Vereine, bei denen sie bindet);Liga 1;Pkt;Info;0.07694610778443109;Info;0.07027863777089788;Info;0.0695290858725762;Info;0.07032967032967036;Info
+K-18 Jugend;Pflichtplätze: Spieler mit Vertrag;Liga 1;%;Info;99.90526585303405;Info;99.96083706516372;Info;99.9224713740458;Info;99.94376421870606;Info
+K-18 Jugend;Pflichtplätze: Hochgezogene;Liga 1;%;Info;0;Info;0;Info;0;Info;0;Info
+K-18 Jugend;Pflichtplätze: Platzhalter;Liga 1;%;Info;0.09473414696594691;Info;0.03916293483628191;Info;0.07752862595419847;Info;0.0562357812939342;Info
+K-18 Jugend;Pflichtplätze: leer;Liga 1;%;Info;0;Info;0;Info;0;Info;0;Info
+K-18 Jugend;Spiele mit drei Reihen wegen leerer Pflichtplätze;Liga 1;%;Info;0;Info;0;Info;0;Info;0;Info
+K-18 Jugend;Vereine unter dem Mindeststandard (Saisonstart);Liga 1;%;Info;0;Info;0.1488095238095238;Info;0;Info;0;Info
+K-18 Jugend;Junge Deutsche (U23) im Kader je Verein;Liga 1;;Info;4.8601190476190474;Info;4.8898809523809526;Info;4.802083333333333;Info;4.709821428571429;Info
+K-18 Jugend;Regel bindet (Anteil Vereine zum Saisonstart);Liga 2;%;Info;40.773809523809526;Info;44.791666666666664;Info;46.279761904761905;Info;48.36309523809524;Info
+K-18 Jugend;Stärkekosten der Regel (Vereine, bei denen sie bindet);Liga 2;Pkt;Info;0.04744525547445254;Info;0.04750830564784052;Info;0.04758842443729901;Info;0.047999999999999945;Info
+K-18 Jugend;Pflichtplätze: Spieler mit Vertrag;Liga 2;%;Info;99.75420111264962;Info;99.65244555661866;Info;99.59094181556385;Info;99.62619886875973;Info
+K-18 Jugend;Pflichtplätze: Hochgezogene;Liga 2;%;Info;0;Info;0;Info;0;Info;0;Info
+K-18 Jugend;Pflichtplätze: Platzhalter;Liga 2;%;Info;0.24579888735036992;Info;0.34755444338133673;Info;0.4090581844361542;Info;0.3738011312402656;Info
+K-18 Jugend;Pflichtplätze: leer;Liga 2;%;Info;0;Info;0;Info;0;Info;0;Info
+K-18 Jugend;Spiele mit drei Reihen wegen leerer Pflichtplätze;Liga 2;%;Info;0;Info;0;Info;0;Info;0;Info
+K-18 Jugend;Vereine unter dem Mindeststandard (Saisonstart);Liga 2;%;Info;0.2976190476190476;Info;0.1488095238095238;Info;0.2976190476190476;Info;0.44642857142857145;Info
+K-18 Jugend;Junge Deutsche (U23) im Kader je Verein;Liga 2;;Info;5.9851190476190474;Info;6.129464285714286;Info;6.157738095238095;Info;6.034226190476191;Info
+K-18 Jugend;Stärke der Platzhalter (U20 der Akademie minus Abstand);Liga 1;Pkt;Info;7.078708207752627;Info;7.077046320650598;Info;7.078293798333892;Info;7.076794649745174;Info
+K-18 Jugend;Eigengewächse unter den 18 Feldspielern;Liga 1;;Info;1.4404761904761905;Info;1.3705357142857142;Info;1.494047619047619;Info;1.3556547619047619;Info
+K-18 Jugend;Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit);Liga 1;%;Info;6.008928571428572;Info;5.664880952380952;Info;5.931250000000001;Info;5.502678571428573;Info
+K-18 Jugend;Übernahmen aus der eigenen Jugend je Verein und Sommer;Liga 1;;Info;1.1235119047619047;Info;1.1577380952380953;Info;1.162202380952381;Info;1.0907738095238095;Info
+K-18 Jugend;Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein;Liga 1;%;Info;22.40527182866557;Info;14.8861646234676;Info;23.434991974317818;Info;20.135363790186126;Info
+K-18 Jugend;Vereine in Eskalationsstufe 2 oder höher zum Saisonende;Liga 1;;Info;0.2708333333333333;Info;0.08333333333333333;Info;0.1875;Info;0.08333333333333333;Info
+K-18 Jugend;Stärke der Platzhalter (U20 der Akademie minus Abstand);Liga 2;Pkt;Info;6.180058561544023;Info;6.2264516220183275;Info;6.228818793798281;Info;6.2474890129820935;Info
+K-18 Jugend;Eigengewächse unter den 18 Feldspielern;Liga 2;;Info;1.9479166666666667;Info;1.6488095238095237;Info;1.7470238095238095;Info;2.0104166666666665;Info
+K-18 Jugend;Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit);Liga 2;%;Info;8.567261904761907;Info;7.0464285714285735;Info;7.684821428571429;Info;8.332440476190477;Info
+K-18 Jugend;Übernahmen aus der eigenen Jugend je Verein und Sommer;Liga 2;;Info;1.1324404761904763;Info;1.1116071428571428;Info;1.15625;Info;1.1145833333333333;Info
+K-18 Jugend;Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein;Liga 2;%;Info;30.940988835725676;Info;27.2419627749577;Info;27.860696517412936;Info;45.96541786743516;Info
+K-18 Jugend;Vereine in Eskalationsstufe 2 oder höher zum Saisonende;Liga 2;;Info;0.8125;Info;0.7291666666666666;Info;0.7291666666666666;Info;0.75;Info
+K-18 Jugend;Stärke der Platzhalter (U20 der Akademie minus Abstand);Liga 3;Pkt;Info;5.766727562898577;Info;5.798320920125438;Info;5.793470039923359;Info;5.791321168364933;Info
+K-18 Jugend;Eigengewächse unter den 18 Feldspielern;Liga 3;;Info;1.0544871794871795;Info;0.9326923076923077;Info;0.9655448717948718;Info;1.1137820512820513;Info
+K-18 Jugend;Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit);Liga 3;%;Info;4.992628205128207;Info;4.43445512820513;Info;4.49246794871795;Info;5.137660256410257;Info
+K-18 Jugend;Übernahmen aus der eigenen Jugend je Verein und Sommer;Liga 3;;Info;0.47435897435897434;Info;0.4983974358974359;Info;0.5152243589743589;Info;0.5032051282051282;Info
+K-18 Jugend;Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein;Liga 3;%;Info;37.68595041322314;Info;31.010452961672474;Info;31.729055258467024;Info;46.59442724458204;Info
+K-18 Jugend;Vereine in Eskalationsstufe 2 oder höher zum Saisonende;Liga 3;;Info;2.0833333333333335;Info;1.6458333333333333;Info;1.3958333333333333;Info;1.8541666666666667;Info
+K-18 Jugend;Liga 3: Kadergröße;Liga 3;;Info;24.677884615384617;Info;24.724358974358974;Info;24.729166666666668;Info;24.75;Info
+K-18 Jugend;Liga 3: Anteil Deutscher im Kader;Liga 3;%;Info;89.65724258812334;Info;89.7976085904424;Info;89.84319980362345;Info;89.7349613321255;Info
+K-18 Jugend;Deutsche U23-Feldspieler ab Stärke 11 in der Welt;alle Ligen;;Info;15.25;Info;15.25;Info;15.395833333333334;Info;15.041666666666666;Info
+K-18 Jugend;Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre;alle Ligen;%;Info;95.88408408042478;Info;92.56679826242362;Info;92.62170667266254;Info;91.62778991817791;Info
+K-18 Jugend;Vereinslose deutsche U23: Stärke unter 9;alle Ligen;;Info;6.083333333333333;Info;6.666666666666667;Info;6.0625;Info;5.9375;Info
+K-18 Jugend;Vereinslose deutsche U23: Stärke 9 bis unter 11;alle Ligen;;Info;2.1041666666666665;Info;2.1458333333333335;Info;2.0833333333333335;Info;1.8541666666666667;Info
+K-18 Jugend;Vereinslose deutsche U23: Stärke ab 11;alle Ligen;;Info;0.25;Info;0.25;Info;0.20833333333333334;Info;0.22916666666666666;Info
+K-18 Jugend;Vereinslose deutsche U21 (Stau nach Alter);alle Ligen;;Info;1.5416666666666667;Info;2.25;Info;1.9375;Info;1.9791666666666667;Info
+K-18 Jugend;Vereinslose deutsche U22/U23 (Stau nach Alter);alle Ligen;;Info;6.895833333333333;Info;6.8125;Info;6.416666666666667;Info;6.041666666666667;Info
+K-18 Jugend;Spieler in der Welt;alle Ligen;;Info;1436.0208333333333;Info;1441.7916666666667;Info;1439.7291666666667;Info;1440.2916666666667;Info
+K-18 Jugend;Übernommene mit 20/21: noch unter Vertrag;alle Ligen;%;Info;98.24561403508773;Info;97.82848730217151;Info;98.3453237410072;Info;98.41152567417805;Info
+K-18 Jugend;Kooperationen je Saison (abgebender Verein);Liga 1;;Info;4.104166666666667;Info;4.333333333333333;Info;4.25;Info;4.104166666666667;Info
+K-18 Jugend;Förderspieler geschickt gegen zugesagt;Liga 1;%;Info;42.288557213930346;Info;40.09216589861751;Info;51.196172248803826;Info;45.320197044334975;Info
+K-18 Jugend;Rückrufe je Saison;Liga 1;;Info;0.875;Info;0.9583333333333334;Info;1.125;Info;0.75;Info
+K-18 Jugend;Gebrochene Eiszeit-Zusagen je Saison;Liga 1;;Info;0.08333333333333333;Info;0.020833333333333332;Info;0.25;Info;0.25;Info
+K-18 Jugend;Vereine mit Strafe unter dem Mindeststandard;Liga 1;;Info;0;Info;0;Info;0;Info;0;Info
+K-18 Jugend;Ausbildungsentschädigung (neuer Verein in dieser Liga);Liga 1;T€;Info;142.5625;Info;147.89583333333334;Info;160.33333333333334;Info;144.60416666666666;Info
+K-18 Jugend;Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1);Liga 1;;Info;0.735108720559659;Info;0.6912449546279028;Info;0.6952928356505811;Info;0.6706803445891559;Info
+K-18 Jugend;Kooperationen je Saison (abgebender Verein);Liga 2;;Info;1.5625;Info;1.5833333333333333;Info;1.625;Info;1.75;Info
+K-18 Jugend;Förderspieler geschickt gegen zugesagt;Liga 2;%;Info;53.246753246753244;Info;32.89473684210526;Info;38.46153846153846;Info;35.294117647058826;Info
+K-18 Jugend;Rückrufe je Saison;Liga 2;;Info;0.5625;Info;0.4583333333333333;Info;0.4166666666666667;Info;0.5;Info
+K-18 Jugend;Gebrochene Eiszeit-Zusagen je Saison;Liga 2;;Info;0.4166666666666667;Info;0.22916666666666666;Info;0.22916666666666666;Info;0.10416666666666667;Info
+K-18 Jugend;Vereine mit Strafe unter dem Mindeststandard;Liga 2;;Info;0.020833333333333332;Info;0.020833333333333332;Info;0.041666666666666664;Info;0.041666666666666664;Info
+K-18 Jugend;Ausbildungsentschädigung (neuer Verein in dieser Liga);Liga 2;T€;Info;74.63541666666667;Info;68.54166666666667;Info;79.40625;Info;66.13541666666667;Info
+K-18 Jugend;Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1);Liga 2;;Info;0.5704437640434367;Info;0.5016571746411008;Info;0.4973472348505626;Info;0.4947144129904417;Info
+K-18 Jugend;Ausbildungsentschädigung (neuer Verein in dieser Liga);Liga 3;T€;Info;59.333333333333336;Info;64.58333333333334;Info;63.1875;Info;55.375;Info
+K-18 Jugend;Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1);Liga 3;;Info;0.1941624411414494;Info;0.1603976580963306;Info;0.16162368981272762;Info;0.17047610014839;Info
+K-18 Jugend;Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison;Liga 1;;Info;0;Info;0.045454545454545456;Info;0;Info;0;Info
+K-18 Jugend;Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison;Liga 2;;Info;0.09090909090909091;Info;0.045454545454545456;Info;0.09090909090909091;Info;0.13636363636363635;Info
