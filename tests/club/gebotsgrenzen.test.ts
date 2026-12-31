@@ -125,18 +125,23 @@ describe('K-22 Mindestbesetzung (L38)', () => {
 });
 
 describe('Kauf nach Position (B-66)', () => {
-  // 13 Stürmer: Reihum fehlt der zweite Linksaußen der Ergänzung nicht, offen ist der stärkste Center-Platz
-  const gap: Omit<Setup, 'budget'> = { own: 11, gaps: { F: 1 }, free: [['F', 13], ['F', 13.6, 2], ['F', 13.6, 2]] };
+  const one = { own: 11, gaps: { F: 1 }, budget: 20_000_000 };
+  /** Position des einen offenen Platzes (ohne freie Spieler) und eine fremde Außenposition dazu */
+  const open = planRound(stage({ ...one, free: [] }).w, X, s + 1).clubs.find((c) => c.id === X)!.plan!.slots.filter((x) => !x.playerId);
+  const home = POS.F.indexOf(open[0].pos as 'C'), away = home === 2 ? 1 : 2;
+  const gap = { ...one, free: [['F', 13, home], ['F', 13, away], ['F', 13, away]] as Setup['free'] };
   const got = (t: ReturnType<typeof stage>, w = planRound(t.w, X, s + 1)) => ({ w, ids: offers(w).map((o) => o.playerId) });
 
-  it('der passende Center hat Vorrang vor dem stärkeren Rechtsaußen', () => {
-    const t = stage({ ...gap, budget: 20_000_000 });
-    expect(t.free.map((p) => p.position)).toEqual(['C', 'RW', 'RW']);
+  it('wer auf der gesuchten Position passt, hat Vorrang vor dem Stärkeren von einer anderen', () => {
+    const t = stage(gap);
+    expect(open).toHaveLength(1);
+    expect(t.free[0].position).toBe(open[0].pos);
+    expect(overall(t.free[1])).toBeGreaterThan(overall(t.free[0]) + 3);
     expect(got(t).ids).toEqual([t.free[0].id]);
   });
 
-  it('gibt es keinen Center, kommt der nächstbeste – und nur einer: Der Platz gilt danach als besetzt', () => {
-    const t = stage({ ...gap, free: gap.free.slice(1), budget: 20_000_000 }), first = got(t);
+  it('gibt es dort niemanden, kommt der nächstbeste – und nur einer: Der Platz gilt danach als besetzt', () => {
+    const t = stage({ ...gap, free: gap.free.slice(1) }), first = got(t);
     expect(first.ids).toHaveLength(1);
     const plan = first.w.clubs.find((c) => c.id === X)!.plan!;
     expect(Object.values(plan.seats ?? {})).toEqual(first.ids);
