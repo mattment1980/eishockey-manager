@@ -1,7 +1,7 @@
 /** K-22: Was ein Verein höchstens bietet – gestellter Fall mit einem fast fertigen Kader und einem einzigen freien Spieler (Test-Check, Prüfbericht 5) */
 import { describe, expect, it } from 'vitest';
 import type { Club, Offer, Player, World } from '@ehm/schema';
-import { finalBids, levelOfClub, overall, planRound, reviewOffers, standardTerms } from '@ehm/core';
+import { CONFIG, finalBids, levelOfClub, overall, planRound, reviewOffers, standardTerms } from '@ehm/core';
 import { startWorld } from '../fixtures.ts';
 
 const base = startWorld(2026), s = base.season, date = `${s + 1}-06-07`;
@@ -45,10 +45,19 @@ describe('K-22 Grenzen eines Gebots (L13, L47)', () => {
     expect(bids(setup({ own: 14, gaps: { F: 1 }, free: [['F', 12]] }, ([p]) => ({ budget: 4 * p })))).toEqual([]);
   });
 
-  it('bietet ein anderer Verein das Zehnfache, steigt er aus, statt mitzugehen: Ein gleich guter Spieler ist noch frei', () => {
+  // Der zweite freie Spieler gehört zum Fall: Er ist der Plan B. Ohne ihn gilt der nächste Test
+  it('bietet ein anderer Verein das Zehnfache und ist ein gleich guter Spieler frei, steigt er aus und nimmt diesen', () => {
     const t = stage({ own: 14, gaps: { F: 1 }, free: [['F', 12], ['F', 12]], budget: 200_000_000 }), pay = t.price();
     const at = { ...t.w, market: { ...t.w.market, offers: [offer(t.w, t.free[0], X, pay, 1), offer(t.w, t.free[0], RIVAL, 10 * pay, 1)] } };
     expect(offers(planRound(at, X, s + 1)).map((o) => o.playerId)).toEqual([t.free[1].id]);
+  });
+  it('ohne gleich guten Ersatz geht er weit über den Marktpreis mit – bewusst so (O-151, Entscheidung A vom 31.12.2026); es begrenzt nur das Geld', () => {
+    const t = stage({ own: 14, gaps: { F: 1 }, free: [['F', 12]], budget: 12_000_000 }), pay = t.price();
+    const at = { ...t.w, market: { ...t.w.market, offers: [offer(t.w, t.free[0], X, pay, 1), offer(t.w, t.free[0], RIVAL, 8 * pay, 1)] } };
+    const mine = offers(planRound(at, X, s + 1));
+    expect(mine.map((o) => o.playerId)).toEqual([t.free[0].id]);
+    expect(mine[0].terms.salary).toBeGreaterThan(5 * pay);
+    expect(mine[0].terms.salary).toBeLessThanOrEqual(0.2 * 12_000_000);
   });
 
   it('kein Vertrag über 20 % des Spielerbudgets, auch nicht für den Star, der fehlt', () => {
@@ -149,5 +158,33 @@ describe('Kauf nach Position (B-66)', () => {
     expect(Object.values(plan.seats ?? {})).toEqual(first.ids);
     expect(plan.slots.filter((x) => !x.playerId)).toEqual([]);
     expect(got(t, planRound(first.w, X, s + 1)).ids).toEqual(first.ids);
+  });
+});
+
+describe('Eigene Spieler für die Breite früh verlängern (L86)', () => {
+  /** November, Phase I: erste Reihe, ein Platz der vierten Reihe (Rechtsaußen) und zwei Ergänzungsplätze offen. Eigene Spieler mit auslaufendem Vertrag und freie Spieler der Stärke 9 */
+  const autumn = (o: { mine: number[]; budget?: number; phase?: 1 | 3 }) => {
+    const t = stage({ own: 10, gaps: { F: 6 }, free: [['F', 9, 0], ['F', 9, 1], ['F', 9, 2]], budget: o.budget ?? 3_000_000, strength: 10 });
+    const mine = o.mine.map((i): Player => { const q = like('F', 9, i); return { ...q, id: `mine-${q.position}`, nextContract: null, loan: undefined, contract: { ...q.contract!, clubId: X, untilSeason: s, fromSeason: s - 1 } }; });
+    const w = { ...t.w, date: `${s}-11-16`, players: [...t.w.players, ...mine], clubs: t.w.clubs.map((c) => (c.id === X ? { ...c, plan: { ...c.plan!, phase: o.phase ?? 1 } } : c)) };
+    const after = planRound(w, X, s + 1), plan = after.clubs.find((c) => c.id === X)!.plan!;
+    return { ids: offers(after).map((x) => x.playerId), spent: offers(after).reduce((n, x) => n + x.terms.salary, 0), open: plan.slots.filter((x) => !x.playerId), players: plan.players };
+  };
+  it('solange das Gerüst offen ist, bekommt nur der eigene Spieler ein Angebot, der freie nicht; ohne die Regel keiner', () => {
+    const x = autumn({ mine: [0, 1, 2] });
+    expect(x.open.filter((y) => y.line === 'F1')).toHaveLength(3);
+    expect(x.ids).toEqual(['mine-RW']);
+    CONFIG.OWN_DEPTH.ON = false;
+    try { expect(autumn({ mine: [0, 1, 2] }).ids).toEqual([]); } finally { CONFIG.OWN_DEPTH.ON = true; }
+  });
+  it('nur auf der eigenen Position: Center und Linksaußen bekommen den Platz des Rechtsaußen nicht', () => {
+    expect(autumn({ mine: [0, 1] }).ids).toEqual([]);
+  });
+  it('das Geld fürs Gerüst bleibt reserviert: Reicht es nur dafür, bekommt auch der eigene Spieler kein Angebot', () => {
+    const rich = autumn({ mine: [2] }), signed = 19 * 5_000;
+    expect(rich.players - signed - rich.spent).toBeGreaterThanOrEqual(rich.open.reduce((n, y) => n + y.from, 0));
+    const from = rich.open.reduce((n, y) => n + y.from, 0);
+    const at = (k: number) => autumn({ mine: [2], budget: Math.round(signed + from + k * rich.spent) }).ids;
+    expect([at(0.5), at(1.5)]).toEqual([[], ['mine-RW']]);
   });
 });

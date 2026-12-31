@@ -155,5 +155,7 @@ export const LOYAL = {
 export const SEATS = { ON: true };
 /** Schalter O-151: Höchstgebot aus Spielraum und Plan B (L85) statt nach Mehrwert (L47, L63). Gelesen nur über `bidRuleOn` */
 export const BID_RULE = { ON: true };
+/** Schalter K1: Eigene Spieler für die Breite dürfen verlängert werden, auch wenn das Gerüst noch offen ist (L86). Gelesen nur über `ownDepthOn` */
+export const OWN_DEPTH = { ON: true };
 /** Schalter K2: Finanzkraft gibt beim normalen Mitbieten nur einen Zuschlag, keinen Abzug (L87). Gelesen nur über `powerBonusOn` */
 export const POWER_BONUS = { ON: true };

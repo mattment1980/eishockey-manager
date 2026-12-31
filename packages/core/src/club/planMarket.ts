@@ -1,5 +1,6 @@
 /**
  * Der Markt führt den Kaderplan aus (K-22 Schritt 2, L7, L8, L11): Gerüst zuerst, dann Breite, dann Ergänzung.
+ *  - eigene Spieler für die Breite verlängert der Verein schon, während das Gerüst noch offen ist (L86)
  *  - Angebot ist die Forderung des Spielers, wenn sie in die Spanne des Platzes und ins Budget passt
  *  - alle anderen offenen Plätze behalten immer mindestens ihr „von“
  *  - im Wettbewerb bietet der Verein bis zu seinem Spielraum, darüber nur, solange sein Plan B schlechter ist (`bidLimit.ts`, L85) – die übrigen Plätze schrumpfen dann
@@ -14,7 +15,7 @@ import { SQUAD } from '../config/lead.ts';
 import { DECISION, SALARY } from '../config/market.ts';
 import { YOUNG } from '../config/young.ts';
 import {
-  addDays, bidRuleOn, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, playerIndex, positionsOn, probe, rulesOfFor, thinnest, updatePlan,
+  addDays, bidRuleOn, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, ownDepthOn, playerIndex, positionsOn, probe, rulesOfFor, thinnest, updatePlan,
 } from '../base/index.ts';
 import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
 import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, fixedPos, leagueBest, marketSupply, markSwaps, seatStrength, seatSupply, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
@@ -313,8 +314,11 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const open = s.slots.filter((x) => !x.playerId && (!x.out || swappable(x)) && !(capped && count(slotGroup(x.line)) >= AI_MONEY.CUT_KEEP[slotGroup(x.line)]));
     // Phase I Gerüst, II Breite, III Ergänzung; steht eine Stufe, darf die nächste beginnen
     const reach = Math.max(plan.phase, ...open.length ? [Math.min(...open.map(tierOf))] : [3]);
-    const slot = open.filter((x) => tierOf(x) <= reach && (tries.get(x.id) ?? 0) < SP.TRIES).sort((a, b) => tierOf(a) - tierOf(b) || b.q - a.q)[0];
+    // Ist das Gerüst noch offen, gibt es in der Breite nur Angebote an eigene Spieler der richtigen Position, die passen; Neuzugänge warten (L86)
+    const early = (x: PlanSlot) => ownDepthOn() && !inSeason && !x.out && tierOf(x) === 2;
+    const slot = open.filter((x) => (tierOf(x) <= reach || early(x)) && (tries.get(x.id) ?? 0) < SP.TRIES).sort((a, b) => tierOf(a) - tierOf(b) || b.q - a.q)[0];
     if (!slot || s.have.length >= Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster)) break;
+    const ownOnly = tierOf(slot) > reach;
     const g = slotGroup(slot.line);
     const room = Math.min(maxContract, s.left - (s.openFrom - slot.from));
     const all = candidates(s, slot), value = bidRuleOn() ? null : valuer(s, slot, all, room);
@@ -339,8 +343,8 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const isHome = (x: Candidate) => !home || home.includes(x.p.position);
     const suits = (x: Candidate) => x.seat / 10 >= least - SP.RANGE && x.seat >= old;
     const fitting = cands.filter(suits), top = (xs: Candidate[]) => Math.max(0, ...xs.map((x) => x.seat));
-    const waits = fitting.length > 0 || !!slot.out || (plan.phase < 3 && !(late && count(g) < AI_MONEY.CUT_KEEP[g]));
-    const from = waits ? fitting : cands, own = from.filter(isHome);
+    const waits = ownOnly || fitting.length > 0 || !!slot.out || (plan.phase < 3 && !(late && count(g) < AI_MONEY.CUT_KEEP[g]));
+    const from = waits ? (ownOnly ? fitting.filter((x) => contractedTo(x.p, clubId) && isHome(x)) : fitting) : cands, own = from.filter(isHome);
     // Passt niemand, gilt der Vorrang, solange der Beste der richtigen Position höchstens RANGE schwächer ist als der Beste überhaupt
     const list = own.length && (waits || top(own) >= top(from) - 10 * SP.RANGE) ? own : from;
     // Bringt Geld anderswo keine Stärke mehr, zählt nur der Spieler, nicht sein Preis (L47)
@@ -349,7 +353,7 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
       .sort((a, b) => b.value - a.value)[0];
     if (!pick) {
       // Warum bleibt der Platz offen? Budget = es gäbe einen passenden Spieler, aber keinen bezahlbaren
-      probe({ kind: 'slot', club: clubId, option: slot.line, chosen: false, cost: Math.round(slot.to), reason: !all.length ? 'kein Kandidat' : all.some(suits) ? 'Budget' : 'kein Passender', slot: slot.id, data: { season: forSeason } });
+      if (!ownOnly) probe({ kind: 'slot', club: clubId, option: slot.line, chosen: false, cost: Math.round(slot.to), reason: !all.length ? 'kein Kandidat' : all.some(suits) ? 'Budget' : 'kein Passender', slot: slot.id, data: { season: forSeason } });
       tries.set(slot.id, SP.TRIES);
       continue;
     }

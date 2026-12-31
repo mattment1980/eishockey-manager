@@ -56,5 +56,5 @@ export {
 } from './venueEffects.ts';
 export { gameDatesInWeek, gamesInWeek, mondayOf, terminCostsUnit, trainingDays, unitsDropped, weekDays } from './week.ts';
 export { p12On } from './p12.ts';
-export { bidRuleOn, positionsOn, powerBonusOn } from './switches.ts';
+export { bidRuleOn, ownDepthOn, positionsOn, powerBonusOn } from './switches.ts';
 export { fillVars } from './fillVars.ts';
