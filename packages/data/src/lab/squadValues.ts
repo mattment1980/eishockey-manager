@@ -71,6 +71,18 @@ const BEHIND = 1;
 /** Rückstand des schwächsten Kaders einer Staffel auf den Schnitt der fünf schwächsten anderen */
 export const lagOfLast = (strengths: number[]): number => { const s = [...strengths].sort((a, b) => a - b); return s.length < 6 ? NaN : mean(s.slice(1, 6)) - s[0]; };
 
+/** Basispreis einer Gruppe im September der `i`-ten Saison (0 = Saison 1); NaN ohne Messung */
+const basePriceAt = (r: Run, i: number, f: string, q: number): number => { const s = r.data[i]; return (s && r.data.flatMap((x) => x.market?.months ?? []).find((m) => m.m === `${s.season}-09`)?.base[f][PRICE_POINTS.indexOf(q)]) || NaN; };
+/** Änderung des Basispreises in %, Mittel über die Welten: ab Saison 3 oder über die letzten vier Jahre (O-151, L87) */
+export function basePriceChange(runs: Run[], f: string, q: number, last4 = false): number {
+  const xs = runs.flatMap((r) => { const n = r.data.length - 1, from = last4 ? n - 4 : 2, v = from >= 2 && n > from ? 100 * (basePriceAt(r, n, f, q) / basePriceAt(r, from, f, q) - 1) : NaN; return Number.isFinite(v) ? [v] : []; });
+  return mean(xs);
+}
+/** Frühe Verlängerung: Oktober bis Februar, Spieler der Breite (Stärke 8,5 bis 10,5; L86) */
+const early = (d: Deal): boolean => !!d.ext && ['10', '11', '12', '01', '02'].includes(d.date.slice(5, 7)) && d.q >= 8.5 && d.q < 10.5;
+/** Vereine einer Saison nach Spielerbudget: reichstes und ärmstes Drittel */
+const thirds = (rows: SquadRow[]): [SquadRow[], SquadRow[]] => { const s = rows.filter((r) => r.sep).sort((a, b) => b.sep!.players - a.sep!.players), k = Math.round(s.length / 3); return [s.slice(0, k), s.slice(s.length - k)]; };
+
 /** Zielwerte `ks…` einer Ligaebene; ohne Messfühler leer */
 export const squadValues = (runs: Run[], lv: number): Record<string, number> => squadMeasures(runs, lv).v;
 /** dazu die Fallzahl jeder Quote */
@@ -112,7 +124,17 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   /** Zuteilungen an Absteiger: Verein und Saison, für die der Vertrag gilt */
   const downAuto = seasons.flatMap((s) => { const ids = new Set(squadRows(s, lv).filter((r) => r.prev && r.prev < lv).map((r) => r.id)); return s.squads!.deals.filter((d) => d.auto && ids.has(d.club)); }).length;
   const seen = deals.filter((d) => d.seen !== null), swaps = sum(rows, (r) => r.release.n), wanted = sum(rows, (r) => Math.max(r.release.n, r.may?.swaps ?? 0)), core = has('core'), rich = late.flatMap((s) => richSquads(s, lv)).filter((r) => r.sep);
+  // Reiches gegen armes Drittel: was sie bei mindestens zwei Bietern zahlen, und wie stark ihre Kader sind
+  const third = seasons.map((s) => thirds(squadRows(s, lv))), pays = (i: 0 | 1) => mean(seasons.flatMap((s, k) => { const ids = new Set(third[k][i].map((r) => r.id)); return dealsOf(s, lv).filter((d) => d.all >= 2 && ids.has(d.club)).map((d) => d.ratio); }));
+  const might = (i: 0 | 1) => mean(third.flatMap((t) => t[i].flatMap((r) => (r.strength === null ? [] : [r.strength]))));
+  const limits = mergeTally(seasons.flatMap((s) => (s.squads!.world.limits ? [s.squads!.world.limits] : []))), lim = (k: string) => limits[`${lv}|${k}`] ?? 0, limN = lim('ab Marktpreis') + lim('Regel') + lim('Geldgrenze');
+  const lined = squads.filter((r) => r.squad.lined);
   const v: Record<string, number> = {
+    ...Object.fromEntries(['', 'D'].flatMap((g) => [9, 10].flatMap((q) => [[`ksBase${q}${g}`, basePriceChange(runs, PRICE_ROWS[g].f, q)], [`ksLate${q}${g}`, basePriceChange(runs, PRICE_ROWS[g].f, q, true)]]))),
+    ksEarly: sum(seasons, (s) => dealsOf(s).filter(early).length) / seasons.length, ksExt: share(signed, (d) => !!d.ext), ksSummer: share(signed, (d) => ['07', '08'].includes(d.date.slice(5, 7))),
+    ksRichBid: pays(0) - pays(1), ksRichGap: might(0) - might(1),
+    ksLined: pct(sum(lined, (r) => r.squad.lined![0]), sum(lined, (r) => r.squad.lined![1])),
+    ksLimRule: limN ? lim('Regel') : NaN, ksLimMoney: pct(lim('Geldgrenze'), limN),
     ksRoster: mean(squads.map((r) => r.squad.n)), ksReplace: pct(left.ersetzt ?? 0, gone), ksNew: mean(squads.map((r) => r.squad.newcomers)),
     ksBuys: mean(slopes) * Math.log(1.15), ksPoints: 52 * mean(pointSlopes) * Math.log(1.15),
     ...Object.fromEntries(Object.keys(PRICE_ROWS).flatMap((g) => [9, 11, 13].map((q) => [`ksPrice${q}${g}`, price(q, g)]))),
@@ -142,6 +164,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksSuccess: mean(ambitious.map((r) => r.success)), ksMoved: movedShare(rich), ksSeen: mean(seen.map((d) => d.seen!)),
   };
   const n: Record<string, number> = {
+    ksLined: sum(lined, (r) => r.squad.lined![1]), ksLimRule: limN, ksLimMoney: limN, ksExt: signed.length, ksSummer: signed.length,
     ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksBehind: behind.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
     ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
     ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksOver4: signed.length, ksTopRatio: signed.length, ksFew: squads.length, ksForeign: sum(squads, (r) => r.squad.foreign?.[1] ?? 0), ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: fresh.length, ksBiddersExt: kept.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,

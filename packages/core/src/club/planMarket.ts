@@ -17,7 +17,7 @@ import { YOUNG } from '../config/young.ts';
 import {
   addDays, bidRuleOn, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, ownDepthOn, playerIndex, positionsOn, probe, rulesOfFor, thinnest, updatePlan,
 } from '../base/index.ts';
-import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
+import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, marketPrice, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
 import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, fixedPos, leagueBest, marketSupply, markSwaps, seatStrength, seatSupply, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
 import { aiPerceived } from '../people/index.ts';
 import { payrollFor } from './restructuring.ts';
@@ -172,7 +172,9 @@ function marketView(start: World, clubId: string, forSeason: number, now: () => 
     const room = Math.min(maxContract, o.terms.salary + s.left - s.openFrom);
     if (bidRuleOn()) {
       const fee = Math.round(feeFor(w, p, clubId, forSeason) / Math.max(1, o.terms.years));
-      return Math.min(room - fee, salaryLimit(s, slot, candidates(s, slot), room)(p, aiPerceived(w, clubId, p), o.terms.years)) - bonusCost(w, clubId, o.terms.bonus);
+      const rule = salaryLimit(s, slot, candidates(s, slot), room)(p, aiPerceived(w, clubId, p), o.terms.years), top = Math.min(room - fee, rule), price = marketPrice(w, p);
+      probe({ kind: 'limit', club: clubId, option: rule < price ? 'Regel' : top < price ? 'Geldgrenze' : 'ab Marktpreis', chosen: top >= price, value: top, cost: price, ref: p.id });
+      return top - bonusCost(w, clubId, o.terms.bonus);
     }
     const bis = Math.max(slot.to, topPrice(w, Math.max(q, imp ? slot.q : 0), g, imp));
     // Eine Final- oder Meisterprämie ist Teil des Preises (L62)

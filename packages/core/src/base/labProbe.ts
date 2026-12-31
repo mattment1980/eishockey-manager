@@ -6,7 +6,7 @@
  */
 export interface ProbeEntry {
   /** Art der Entscheidung: offer, keep, academy, venue, coop, coopOffer, recall, release, stage, invest, grounds;
-   *  Markt (T-14 S5): deal, final, finalOpen, undecided, slot, assign, surplus, trust, importCut */
+   *  Markt (T-14 S5): deal, final, finalOpen, undecided, slot, assign, surplus, trust, importCut, limit (Gebotsgrenze gegen den Marktpreis) */
   kind: string;
   club: string;
   /** gewählte bzw. geprüfte Option (z. B. Bau-Schlüssel, Akademie-Schritt, Spieler-Gruppe) */

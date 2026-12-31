@@ -224,7 +224,10 @@ describe('„Weiter“ hält bei jeder neuen Entscheidung (B-56)', () => {
     let start = addDays(mondayOf(w0.date), 7);
     // eine Woche ohne eigenes Spiel am Montag
     while (fixturesOfClub(w0, me).some((f) => f.date === start)) start = addDays(start, 7);
-    const { w, b } = scene(w0, me, start);
+    // B muss in den Kaderplan der Rivalen passen, sonst ziehen sie am Montag zurück und es gibt keine letzte Runde
+    const held = (i: number) => { const c = scene(w0, me, start, i), y = advanceToNextEvent(c.w, me); return y.market.offers.some((o) => o.playerId === c.b && o.clubId !== me && o.status === 'open') && !!y.market.finals[c.b]; };
+    const n = Array.from({ length: 15 }, (_, i) => i + 1).find(held)!;
+    const { w, b } = scene(w0, me, start, n);
     expect(kinds(w, me)).toEqual(['finalWarn']);
     const x = advanceToNextEvent(w, me);
     expect(x.date).toBe(start);

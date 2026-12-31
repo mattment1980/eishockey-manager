@@ -40,8 +40,8 @@ export type SquadRow = {
   coachSummer?: { fee: number; raise: number; balance: number };
   wish: number | null; goal: number | null; announced: number | null; final: number | null;
   may: Shot | null; sep: Shot | null;
-  /** Kader am 1. September; `pos` = Spieler je Feldposition (`FIELD`), `foreign` = Plätze der Reihen und Paare mit einem Spieler fremder Position, alle besetzten (B-66) */
-  squad: { n: number; F: number; D: number; G: number; imp: number; u23: number; ge12: number; ge13: number; aboveCap: number; top: number; mid: number; low: number; avg: number; max: number; years: [number, number, number]; badLeague: number; leagueClause: number; loaned: number; newcomers: number; pos?: number[]; foreign?: [number, number]; staffShare: number; staffSkill: number; coach: number } | null;
+  /** Kader am 1. September; `pos` = Spieler je Feldposition (`FIELD`), `foreign` = Plätze der Reihen und Paare mit einem Spieler fremder Position, alle besetzten (B-66); `lined` = dasselbe in der echten Aufstellung */
+  squad: { n: number; F: number; D: number; G: number; imp: number; u23: number; ge12: number; ge13: number; aboveCap: number; top: number; mid: number; low: number; avg: number; max: number; years: [number, number, number]; badLeague: number; leagueClause: number; loaned: number; newcomers: number; pos?: number[]; lined?: [number, number]; foreign?: [number, number]; staffShare: number; staffSkill: number; coach: number } | null;
   strength: number | null;
   /** zugeteilte Jugendspieler im ersten Vertragsjahr am 1. September (A-100) */
   kids?: number;
@@ -80,6 +80,8 @@ export type WorldRow = {
   out: Tally; in: Tally; bands: Tally; talents: Tally;
   /** letzte Runde: Beginn je Monat und Art, letzte Gebote je Bietertyp und Stand, Stichtage ohne Zusage */
   finals: Tally; bids: Tally; undecided: number;
+  /** Gebotsgrenzen beim Nachbessern und in der letzten Runde je Ligaebene: ab Marktpreis, darunter durch die Regel, darunter durch Geldgrenzen (O-151) */
+  limits?: Tally;
   /** neue Gebote für die nächste Saison aus Abstiegsgefahr (L29): alle, davon ohne Ligavertrag, davon nach der Hauptrunde */
   danger?: { n: number; bad: number; post: number };
   /** Gebote und Abschlüsse je Monat; am 1. August verfallene und alle Gebote für die neue Saison; Gründe offener Plätze und abgelehnter Gebote */
@@ -119,6 +121,11 @@ export const FIELD = ['C', 'LW', 'RW', 'LD', 'RD'];
 function foreignSeats(c: Club, season: number, byId: Map<string, { position: string }>): [number, number] {
   const seats = c.plan?.season === season ? c.plan.slots.filter((s) => s.playerId && FIELD.includes(s.pos)) : [];
   return [seats.filter((s) => { const p = byId.get(s.playerId!); return p && p.position !== s.pos; }).length, seats.length];
+}
+/** Feldspieler der Aufstellung in Reihen und Paaren: davon auf fremder Position, alle */
+export function foreignLined(c: Club, byId: Map<string, { position: string }>): [number, number] {
+  const spots = [...c.matchplan!.forwardLines.flatMap((l) => l.map((id, i) => [id, ['LW', 'C', 'RW'][i]])), ...c.matchplan!.defensePairs.flatMap((l) => l.map((id, i) => [id, ['LD', 'RD'][i]]))].filter(([id]) => byId.has(id));
+  return [spots.filter(([id, pos]) => byId.get(id)!.position !== pos).length, spots.length];
 }
 const coreSlots = (c: Club) => (c.plan?.slots ?? []).filter((s) => CONFIG.SLOT_PLAN.TIER[s.line as keyof typeof CONFIG.SLOT_PLAN.TIER] === 1);
 
@@ -240,7 +247,7 @@ export function squadCollector(w0: World) {
         aboveCap: own.filter((p) => aboveLeagueCap(w, p, c.id)).length, top: part(0, 0.15), mid: part(0.15, 0.7), low: part(0.7, 1), avg: part(0, 1), max: sal[0] ?? 0, years,
         badLeague: own.filter((p) => p.contract!.clauses.league !== null && p.contract!.clauses.league !== lv).length,
         leagueClause: own.filter((p) => p.contract!.clauses.league !== null).length,
-        pos: FIELD.map((pos) => here.filter((p) => p.position === pos).length), foreign: foreignSeats(c, w.season, byId),
+        pos: FIELD.map((pos) => here.filter((p) => p.position === pos).length), foreign: foreignSeats(c, w.season, byId), lined: foreignLined(c, byId),
         newcomers: own.filter((p) => member.get(p.id) !== c.id && p.youthClub !== c.id).length,
         staffShare: staffPay / Math.max(1, staffPay + total), staffSkill: staff.length ? r2(staff.reduce((t, x) => t + skill(x), 0) / staff.length) : 0, coach: r2(Math.max(0, ...staff.filter((x) => x.role === 'headCoach').map(skill))),
       };
@@ -302,6 +309,7 @@ export function squadCollector(w0: World) {
       else if (e.kind === 'slot') why(world, e, w.season, w.date, e.reason!);
       else if (e.kind === 'finalOpen') add(world.finals, `${e.option} ${e.reason}`);
       else if (e.kind === 'final') add(world.bids, `${e.option}|${e.reason}|${!e.chosen ? 'steigt aus' : e.value! > 0 ? 'legt drauf' : 'bleibt'}`);
+      else if (e.kind === 'limit') add(world.limits ??= {}, `${levelOfClub(w, e.club)}|${e.option}`);
       else if (e.kind === 'undecided') world.undecided++;
       else if (e.kind === 'withdraw') add(world.offers, `Rückzug ${e.reason}`);
       else if (e.kind === 'surplus') {

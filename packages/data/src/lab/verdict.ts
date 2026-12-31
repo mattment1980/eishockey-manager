@@ -6,7 +6,7 @@
 export const FEW_CASES = 20;
 export const WORLDS_OK = 0.75;
 /** Zeilen, bei denen jede Welt einzeln zählt (Entscheidung 3: A7, A18 c, A20, K4, K35, K37 b) */
-export const PER_WORLD = ['kmBudgetGap', 'kmSalaryGap', 'kmBudgetTrend', 'kmSalaryTrend', 'kmRichTrend', 'ksChamps', ...['', 'D', 'G', 'A'].flatMap((g) => [9, 11, 13].map((q) => `ksPrice${q}${g}`))];
+export const PER_WORLD = [...[9, 10].flatMap((q) => ['', 'D'].flatMap((g) => [`ksBase${q}${g}`, `ksLate${q}${g}`])), 'kmBudgetGap', 'kmSalaryGap', 'kmBudgetTrend', 'kmSalaryTrend', 'kmRichTrend', 'ksChamps', ...['', 'D', 'G', 'A'].flatMap((g) => [9, 11, 13].map((q) => `ksPrice${q}${g}`))];
 
 /** Mehrere Kennzahlen mit Fallzahl; `n` fehlt = keine Quote (Summe, Mittel über Saisons, Verlauf) */
 export type Measures = { v: Record<string, number>; n: Record<string, number> };

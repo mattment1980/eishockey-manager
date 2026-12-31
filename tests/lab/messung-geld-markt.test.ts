@@ -228,6 +228,28 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect(LAB.squadValues([runsOf(3, { edit, deals: () => [deal({ season: S + 9, sal: 9e9 })] })], 1).ksTopDeal).toBeNaN();
   });
 
+  it('K1, K2: Preis der Breite, frühe Verlängerungen, Gebotsgrenzen, reich gegen arm, Aufstellung (Sollwerte von Hand)', () => {
+    // Stärke 9 (dritter Wert): 100 in Saison 3, 95 in Saison 8, 90 in Saison 12; Verteidiger bleiben stehen
+    const price = (i: number) => (i <= 2 ? 100 : i <= 7 ? 95 : 90), rest = [1, 1, 1, 1, 1];
+    const market = (i: number) => ({ market: { months: [{ m: `${S + i}-09`, base: { 'F:i:b': [1, 1, price(i), ...rest], 'D:i:b': [1, 1, 100, ...rest] } }], deals: [], budget: {}, gone: {} } });
+    // reichstes Drittel zahlt 1,2 × Marktpreis und ist 14 stark, ärmstes 1,0 × und 12
+    const n = ids.length, k = Math.round(n / 3), edit = (r: Row): Row => { const at = ids.indexOf(r.id); return at < 0 ? r : { ...r, strength: at < k ? 14 : 12, sep: { ...r.sep!, players: 1e6 * (n - at) }, squad: { ...r.squad!, lined: [at < k ? 3 : 0, 18] } }; };
+    const deals = (i: number) => [deal({ club: ids[0], all: 2, ratio: 1.2 }), deal({ club: ids[n - 1], all: 2, ratio: 1 }), deal({ club: ids[n - 1], all: 1, ratio: 9 }),
+      deal({ ext: 1, q: 9, date: `${S + i}-11-03` }), deal({ ext: 1, q: 9, date: `${S + i}-07-03`, lv: 3 }), deal({ ext: 1, q: 10.5, date: `${S + i}-11-03` }), deal({ q: 9, date: `${S + i}-12-03` }), deal({ ext: 1, q: 8.5, date: `${S + i + 1}-02-20`, lv: 3 })];
+    const v = LAB.squadValues([runsOf(12, { edit, deals, extra: market, world: () => ({ limits: { '1|ab Marktpreis': 3, '1|Geldgrenze': 1, '2|Regel': 5 } }) })], 1);
+    expect(v.ksBase9).toBeCloseTo(-10, 6); expect(v.ksLate9).toBeCloseTo(100 * (90 / 95 - 1), 6);
+    expect([v.ksBase9D, v.ksLate9D]).toEqual([0, 0]);
+    expect(v.ksEarly).toBeCloseTo(2, 6);
+    expect(v.ksRichBid).toBeCloseTo(0.2, 6); expect(v.ksRichGap).toBeCloseTo(2, 6);
+    expect([v.ksLimRule, v.ksLimMoney]).toEqual([0, 25]);
+    expect(v.ksLined).toBeCloseTo((100 * 3 * k) / (18 * n), 6);
+    // aus der Welt gemessen: ein Tausch von Center und Linksaußen der ersten Reihe sind zwei fremde Plätze
+    const c = base.clubs.find((x) => x.id === A)!, [l, m, r] = c.matchplan!.forwardLines[0], byId = new Map(base.players.map((p) => [p.id, p]));
+    const swapped = { ...c, matchplan: { ...c.matchplan!, forwardLines: [[m, l, r], ...c.matchplan!.forwardLines.slice(1)] as NonNullable<typeof c.matchplan>['forwardLines'] } };
+    const own = new Map([[l, 'LW'], [m, 'C'], [r, 'RW']]), at = new Map([...byId].map(([id, p]) => [id, { position: own.get(id) ?? p.position }]));
+    expect(LAB.foreignLined(swapped, at)[0] - LAB.foreignLined(c, at)[0]).toBe(2);
+  });
+
   it('Fund 2: im Mai gelten die Stärken der Liga, in der der Verein dann spielt', () => {
     // Ein Verein der Liga 1 tauscht mit einem der Liga 2: Sein Bedarf kommt danach aus Liga 2
     const club = base.clubs.find((x) => x.id === A)!, swap = base.clubs.find((x) => x.matchplan && levelOfClub(base, x.id) === 2)!;
