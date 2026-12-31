@@ -17,6 +17,8 @@ Leitfrage: **Was fehlt?** Nicht: Stimmt das? Matthias will danach entscheiden, o
 
 Rohdaten liegen nicht im Repo, sondern auf dem Laptop: `C:\Users\regis\Documents\phm\o151-l1.tgz` (25 MB, darin `ergebnis.json`; Basis des Laufs = beide Änderungen an, dazu die Varianten `vorher`, `nur-positionen`, `nur-bietregel`). Ordnerzugriff bei Matthias anfragen.
 
+Die Excel-Datei und die Einzelberichte (`schicht3/4/6`, `k22…`, `p23`) wurden erst um 05:50 Uhr fertig, **nach** der Auswertung. Der Bauchat hat sie nicht gelesen; der Prüfchat liest sie: `phm\hm-o151-d2640fe9\sim-ergebnisse\o151-l1\testergebnisse-o151-l1.xlsx` und `details\`.
+
 ## Prüfpunkte
 **1 Umsetzung gegen Entscheidung.** Je Entscheidung von Matthias: umgesetzt, abweichend oder vergessen? Sind die sieben Bauentscheidungen in seinem Sinn, oder hätte er gefragt werden müssen? Steckt eine Hilfsgröße darin?
 
