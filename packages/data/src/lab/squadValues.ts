@@ -7,7 +7,7 @@ import type { Run, Season } from './analyse.ts';
 import { PRICE_POINTS, priceCurves } from './k22.ts';
 import { lowerSpells, quantile, richAndMiddle, rowsOf, type MoneyRow } from './money.ts';
 import { FEW_CASES, worstWorld, type Measures } from './verdict.ts';
-import type { Deal, SquadRow, Tally } from './squads.ts';
+import { FIELD, type Deal, type SquadRow, type Tally } from './squads.ts';
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : NaN);
 const sum = <X>(xs: X[], f: (x: X) => number) => xs.reduce((t, x) => t + f(x), 0);
@@ -129,6 +129,10 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksThreat: conv('low') / (conv('rest') || NaN),
     ksGoalDown: share(promised, (r) => r.final! < r.announced!), ksTrust: mean(trust.map((r) => r.trust)), ksTrustBig: share(trust, (r) => r.trust >= 6),
     ksOver: share(planned, (d) => d.over! > 1.001), ksOver25: share(signed, (d) => d.ratio > 1.25), ksOver100: share(signed, (d) => d.ratio > 2), ksTopShare: share(topDeal, (x) => x > 20), ksTopDeal: topDeal.length ? Math.max(...topDeal) : NaN,
+    ksOver4: share(signed, (d) => d.ratio > 4), ksTopRatio: signed.length ? Math.max(...signed.map((d) => d.ratio)) : NaN,
+    ksPayYoung: mean(signed.filter((d) => d.age <= 21).map((d) => d.ratio)), ksPayStar: mean(signed.filter((d) => d.q >= 12).map((d) => d.ratio)),
+    ...Object.fromEntries(FIELD.map((pos) => [`ksPay${pos}`, mean(signed.filter((d) => d.pos === pos).map((d) => d.ratio))])),
+    ksFew: share(squads.filter((r) => r.squad.pos), (r) => Math.min(...r.squad.pos!) <= 2), ksForeign: pct(sum(squads, (r) => r.squad.foreign?.[0] ?? 0), sum(squads, (r) => r.squad.foreign?.[1] ?? 0)),
     ksRequests: pct(sum(joined, (x) => x.c.requests), sum(joined, (x) => x.m.revenue)),
     ksMoveDown: move(down), ksMoveUp: move(up),
     ksDynasty: sum(rows, (r) => r.dynasty) / seasons.length, ksChamps: mean(windows),
@@ -140,7 +144,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   const n: Record<string, number> = {
     ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksBehind: behind.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
     ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
-    ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: fresh.length, ksBiddersExt: kept.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
+    ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksOver4: signed.length, ksTopRatio: signed.length, ksFew: squads.length, ksForeign: sum(squads, (r) => r.squad.foreign?.[1] ?? 0), ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: fresh.length, ksBiddersExt: kept.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
   };
   return { v, n };
 }

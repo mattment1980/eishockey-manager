@@ -48,6 +48,18 @@ export const VARIANTEN: Record<string, Variante> = {
     },
   },
 
+  'vorher': {
+    text: 'Stand vor B-66 und O-151: Kauf nur nach Sturm, Abwehr, Tor und Höchstgebot nach Mehrwert',
+    params: { 'SEATS.ON': false, 'BID_RULE.ON': false },
+  },
+  'nur-positionen': {
+    text: 'Nur B-66: Kauf und Platzplan nach Position, Bietregel wie vorher',
+    params: { 'BID_RULE.ON': false },
+  },
+  'nur-bietregel': {
+    text: 'Nur O-151: neue Bietregel, Positionen wie vorher',
+    params: { 'SEATS.ON': false },
+  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },

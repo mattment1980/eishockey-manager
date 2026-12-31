@@ -1,28 +1,28 @@
 /** K-22: Was ein Verein höchstens bietet – gestellter Fall mit einem fast fertigen Kader und einem einzigen freien Spieler (Test-Check, Prüfbericht 5) */
 import { describe, expect, it } from 'vitest';
 import type { Club, Offer, Player, World } from '@ehm/schema';
-import { finalBids, levelOfClub, overall, planRound, posGroup, reviewOffers, standardTerms } from '@ehm/core';
+import { finalBids, levelOfClub, overall, planRound, reviewOffers, standardTerms } from '@ehm/core';
 import { startWorld } from '../fixtures.ts';
 
 const base = startWorld(2026), s = base.season, date = `${s + 1}-06-07`;
 const ai = base.clubs.filter((c) => c.matchplan && levelOfClub(base, c.id) === 1 && c.lead && !c.lead.stage);
 const X = ai.find((c) => c.profile === 'corporate' || c.profile === 'tradition')!.id, RIVAL = ai.find((c) => c.id !== X)!.id;
 const german = base.players.filter((p) => p.contract && !p.youth && p.nationalities[0] === 'DE' && Number(p.birthDate.slice(0, 4)) === Math.min(s - 24, Math.max(s - 28, Number(p.birthDate.slice(0, 4)))));
-/** Deutscher zwischen 24 und 28, dessen Stärke am nächsten an `q` liegt */
-const like = (g: 'F' | 'D' | 'G', q: number): Player => german.filter((p) => posGroup(p.position) === g).sort((a, b) => Math.abs(overall(a) / 10 - q) - Math.abs(overall(b) / 10 - q))[0];
+const POS = { F: ['C', 'LW', 'RW'], D: ['LD', 'RD'], G: ['G'] } as const;
+/** Deutscher zwischen 24 und 28 auf der `i`-ten Position der Gruppe (reihum), dessen Stärke am nächsten an `q` liegt */
+const like = (g: 'F' | 'D' | 'G', q: number, i = 0): Player => german.filter((p) => p.position === POS[g][i % POS[g].length]).sort((a, b) => Math.abs(overall(a) / 10 - q) - Math.abs(overall(b) / 10 - q))[0];
 
 /**
- * Montag im Juni: X hat Verträge für alle Plätze bis auf die in `gaps`, je `pay` € (sonst 5.000); frei sind nur die Spieler in `free` (Gruppe, Stärke).
+ * Montag im Juni: X hat Verträge für alle Plätze bis auf die in `gaps`, je `pay` € (sonst 5.000); frei sind nur die Spieler in `free` (Gruppe, Stärke, Position reihum).
  * Alle anderen Spieler der Welt sind für die nächsten Jahre vergeben. `budget` und `oneYear` = Spielerbudget und Einjahresgeld
  */
 type Setup = Parameters<typeof stage>[0];
-function stage(o: { own: number; gaps: Partial<Record<'F' | 'D' | 'G', number>>; free: ['F' | 'D' | 'G', number][]; budget: number; pay?: number; oneYear?: number; strength?: number }) {
+function stage(o: { own: number; gaps: Partial<Record<'F' | 'D' | 'G', number>>; free: ['F' | 'D' | 'G', number, number?][]; budget: number; pay?: number; oneYear?: number; strength?: number }) {
   const size = { F: 14, D: 9, G: 2 }, own: Player[] = [];
   for (const g of ['F', 'D', 'G'] as const) {
-    const t = like(g, o.own);
-    for (let i = 0; i < size[g] - (o.gaps[g] ?? 0); i++) own.push({ ...t, id: `own-${g}${i}`, nextContract: null, loan: undefined, contract: { ...t.contract!, clubId: X, salary: o.pay ?? 5_000, untilSeason: s + 1, fromSeason: s, perks: { housing: 0, car: 0, flights: 0, family: 0, extras: 0 }, bonus: { perPoint: 0, playoffs: 0 }, clauses: { ...t.contract!.clauses, exit: false, relegation: false, league: null } } });
+    for (let i = 0; i < size[g] - (o.gaps[g] ?? 0); i++) { const t = like(g, o.own, i); own.push({ ...t, id: `own-${g}${i}`, nextContract: null, loan: undefined, contract: { ...t.contract!, clubId: X, salary: o.pay ?? 5_000, untilSeason: s + 1, fromSeason: s, perks: { housing: 0, car: 0, flights: 0, family: 0, extras: 0 }, bonus: { perPoint: 0, playoffs: 0 }, clauses: { ...t.contract!.clauses, exit: false, relegation: false, league: null } } }); }
   }
-  const free = o.free.map(([g, q], i): Player => ({ ...like(g, q), id: `free-${i}`, contract: null, nextContract: null, loan: undefined }));
+  const free = o.free.map(([g, q, at], i): Player => ({ ...like(g, q, at), id: `free-${i}`, contract: null, nextContract: null, loan: undefined }));
   const rest = base.players.filter((p) => p.contract?.clubId !== X && (p.contract || p.youth)).map((p) => (p.contract && !p.youth ? { ...p, nextContract: null, contract: { ...p.contract, untilSeason: s + 3 } } : p));
   const clubs = base.clubs.map((c): Club => (c.id !== X ? c : { ...c,
     lead: { ...c.lead!, stage: 0, guide: { ...c.lead!.guide, pay: 0, hedge: 0 } },
@@ -38,17 +38,17 @@ describe('K-22 Grenzen eines Gebots (L13, L47)', () => {
   const setup = (o: Omit<Setup, 'budget'>, budget: (price: number[]) => Partial<Setup> & { budget: number }) => { const t = stage({ ...o, budget: 1 }); return stage({ ...o, ...budget(o.free.map((_, i) => t.price(i))) }); };
   const bids = (t: ReturnType<typeof stage>) => offers(planRound(t.w, X, s + 1));
 
-  it('Ergänzungsspieler, der die Mannschaft nicht stärker macht: kein Gebot über dem „bis“ des Platzes, auch mit 20 Mio. übrig', () => {
+  it('Auswahl nach freiem Geld (L85): Ein Spieler über dem „bis“ des Platzes kommt in Frage, solange das Geld für alle Plätze reicht', () => {
     const t = stage({ own: 14, gaps: { F: 1 }, free: [['F', 12]], budget: 20_000_000 });
-    // Platz der vierten Reihe: „bis“ unter 100.000, der Spieler kostet mehr
     expect(t.price()).toBeGreaterThan(150_000);
-    expect(bids(t)).toEqual([]);
+    expect(bids(t)).toHaveLength(1);
+    expect(bids(setup({ own: 14, gaps: { F: 1 }, free: [['F', 12]] }, ([p]) => ({ budget: 4 * p })))).toEqual([]);
   });
 
-  it('bietet ein anderer Verein das Zehnfache, steigt er aus, statt mitzugehen', () => {
-    const t = stage({ own: 14, gaps: { F: 1 }, free: [['F', 12]], budget: 200_000_000 }), pay = t.price();
+  it('bietet ein anderer Verein das Zehnfache, steigt er aus, statt mitzugehen: Ein gleich guter Spieler ist noch frei', () => {
+    const t = stage({ own: 14, gaps: { F: 1 }, free: [['F', 12], ['F', 12]], budget: 200_000_000 }), pay = t.price();
     const at = { ...t.w, market: { ...t.w.market, offers: [offer(t.w, t.free[0], X, pay, 1), offer(t.w, t.free[0], RIVAL, 10 * pay, 1)] } };
-    expect(offers(planRound(at, X, s + 1))).toEqual([]);
+    expect(offers(planRound(at, X, s + 1)).map((o) => o.playerId)).toEqual([t.free[1].id]);
   });
 
   it('kein Vertrag über 20 % des Spielerbudgets, auch nicht für den Star, der fehlt', () => {
@@ -61,7 +61,11 @@ describe('K-22 Grenzen eines Gebots (L13, L47)', () => {
     const two: Omit<Setup, 'budget'> = { own: 11, gaps: { F: 1, D: 1 }, free: [['F', 14], ['D', 14]], strength: 18 };
     // 23 Verträge binden 4 Mio.; übrig sind 90 % bzw. 100 % dessen, was beide Stars zusammen kosten
     const left = (k: number) => setup(two, ([f, d]) => ({ pay: 4_000_000 / 23, budget: 4_000_000 + k * (f + d) }));
-    expect(bids(left(0.9))).toEqual([]);
+    // Ein Gebot geht nur, wenn für den anderen Platz sein „von“ übrig bleibt
+    const w = planRound(left(0.9).w, X, s + 1), plan = w.clubs.find((c) => c.id === X)!.plan!, open = plan.slots.filter((x) => !x.playerId);
+    expect(offers(w)).toHaveLength(1);
+    expect(open).toHaveLength(1);
+    expect(plan.players - 4_000_000 - offers(w)[0].terms.salary).toBeGreaterThanOrEqual(open[0].from - 1);
     expect(bids(left(1.01))).toHaveLength(2);
   });
 
@@ -88,7 +92,7 @@ describe('K-22 Mindestbesetzung (L38)', () => {
   const count = (w: World) => offers(planRound(w, X, s + 1)).length;
 
   it('neuer Plan nach dem Abstieg: Gebote ohne Platz oder über dem Höchstgebot zieht er zurück, passende bleiben (Matthias 26.12.2026)', () => {
-    const t = stage({ own: 9, gaps: { F: 2 }, free: [['F', 9.5], ['F', 13.5], ['D', 9.5]], budget: 600_000, strength: 9.5 }), [fit, star, back] = t.free;
+    const t = stage({ own: 10, gaps: { F: 2 }, free: [['F', 9.5], ['F', 13.5], ['D', 9.5]], budget: 600_000, strength: 9.5 }), [fit, star, back] = t.free;
     const at = (list: Offer[], finals: World['market']['finals'] = {}): World => ({ ...t.w, market: { ...t.w.market, offers: list, finals } }), left = (w: World) => offers(reviewOffers(w, s + 1)).map((o) => o.playerId);
     const ok = offer(t.w, fit, X, t.price(0), 1), old = offer(t.w, star, X, 290_000, 1), full = offer(t.w, back, X, 20_000, 1);
     expect(left(at([ok]))).toEqual([fit.id]);
@@ -117,5 +121,26 @@ describe('K-22 Mindestbesetzung (L38)', () => {
     expect(count(at(w, `${s + 1}-06-28`, 0, 2))).toBe(0);
     // bis 13 Stürmer, dann ist die Mindestbesetzung erreicht
     expect(count(at(w, `${s + 1}-07-05`, 0, 2))).toBe(2);
+  });
+});
+
+describe('Kauf nach Position (B-66)', () => {
+  // 13 Stürmer: Reihum fehlt der zweite Linksaußen der Ergänzung nicht, offen ist der stärkste Center-Platz
+  const gap: Omit<Setup, 'budget'> = { own: 11, gaps: { F: 1 }, free: [['F', 13], ['F', 13.6, 2], ['F', 13.6, 2]] };
+  const got = (t: ReturnType<typeof stage>, w = planRound(t.w, X, s + 1)) => ({ w, ids: offers(w).map((o) => o.playerId) });
+
+  it('der passende Center hat Vorrang vor dem stärkeren Rechtsaußen', () => {
+    const t = stage({ ...gap, budget: 20_000_000 });
+    expect(t.free.map((p) => p.position)).toEqual(['C', 'RW', 'RW']);
+    expect(got(t).ids).toEqual([t.free[0].id]);
+  });
+
+  it('gibt es keinen Center, kommt der nächstbeste – und nur einer: Der Platz gilt danach als besetzt', () => {
+    const t = stage({ ...gap, free: gap.free.slice(1), budget: 20_000_000 }), first = got(t);
+    expect(first.ids).toHaveLength(1);
+    const plan = first.w.clubs.find((c) => c.id === X)!.plan!;
+    expect(Object.values(plan.seats ?? {})).toEqual(first.ids);
+    expect(plan.slots.filter((x) => !x.playerId)).toEqual([]);
+    expect(got(t, planRound(first.w, X, s + 1)).ids).toEqual(first.ids);
   });
 });

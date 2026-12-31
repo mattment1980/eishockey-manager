@@ -18,7 +18,7 @@ export { bookRevenue, buildRates, loanRates, plannedEnd, playedLevel, seasonRese
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
-  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlan, updatePlayer, positionsOn, bidRuleOn, thinnest, GROUP_POSITIONS, weekDays, youngClass, hasPatron, p12On,
+  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlan, updatePlayer, positionsOn, thinnest, weekDays, youngClass, hasPatron, p12On,
   conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness, leagueDemand, fitnessDemand,
 } from './base/index.ts';
 export {
@@ -127,7 +127,7 @@ export {
 export {
   type BackerAction, aiBackerMonth, planFloor, GUIDE_LABEL, LEAD_FEED_EVENTS, TASK_LABEL, askBacker, basePrestige, bidderOf, clubPrestige, prestigeClaimOf, prestigeReview, prestigeStand, seasonValue, backerOptions, contractYears, corpTrustCost, creditLineOf, deriveGuide, finalGoals, goalRanks, groupRoom, horizonValue, initialClaims, leadLog, leadReview, newcomerLead, patronGrant, patronLimits, patronMoodLabel, patronWealth, patronWealthLabel, requestRoom, structuralRisk, taskMet, trustResetMonth,
 } from './lead/index.ts';
-export { assignSlots, fixedPos, planStrength, seatStrength, seatSupply, slotGroup, teamFundLeft } from './lead/index.ts';
+export { assignSlots, planStrength, seatStrength, seatSupply, slotGroup, teamFundLeft } from './lead/index.ts';
 export { placeOf } from './arena/index.ts';
 export {
   ASSUMPTION_LABEL, DEFAULT_ASSUMPTIONS, type PlanAssumptions, arenaPerGame, budgetOverview, creditLine,

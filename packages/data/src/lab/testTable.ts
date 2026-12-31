@@ -91,6 +91,9 @@ export const TESTS: Test[] = [
   { id: 'KM-12', key: 'yOwn', je: 1, einheit: 'Spieler', was: 'Setzen die Vereine auf eigene Talente?', weg: 'Spieler aus der eigenen Jugend unter den 18 aufgestellten Feldspielern zum Saisonstart, je Verein' },
   { id: 'KM-13', key: 'yGaps', je: 1, was: 'Können die Vereine die U23-Regel erfüllen?', weg: 'U23-Pflichtplätze, die leer sind oder von Platzhaltern besetzt werden ÷ alle Pflichtplätze' },
   { id: 'KM-14', key: 'ksFlip', je: 'welt', einheit: 'Vereine', was: 'Planen die Vereine ihren Nachwuchs beständig?', weg: 'Vereine, die binnen zwei Jahren den Nachwuchs ausbauen und wieder kürzen (oder umgekehrt), je Saison' },
+  { id: 'KM-15', key: 'ksFew', je: 2, was: 'Sind die Kader auf allen Positionen besetzt?', weg: 'Vereine mit höchstens zwei Centern, Links- oder Rechtsaußen, linken oder rechten Verteidigern am 1. September ÷ alle Vereine', verein: squad('Spieler auf der dünnsten Feldposition', 'hoch', (r) => (r.squad?.pos ? Math.min(...r.squad.pos) : null)) },
+  { id: 'KM-16', key: 'ksForeign', je: 2, was: 'Planen die Vereine Spieler auf falschen Positionen ein?', weg: 'Plätze der Reihen und Paare mit einem Spieler fremder Position ÷ alle besetzten dieser Plätze, am 1. September', verein: squad('Plätze mit fremder Position', 'niedrig', (r) => r.squad?.foreign?.[0]) },
+  { id: 'KM-17', key: 'ksOver4', je: 2, was: 'Gibt es extreme Ausreißer beim Gehalt?', weg: 'Zusagen über dem Vierfachen des Marktpreises ÷ alle Zusagen' },
   // Geld
   { id: 'GE-01', key: 'kmUseSep', je: 2, was: 'Geben die Vereine ihr Spielerbudget aus, ohne es zu überziehen?', weg: 'Spielergehälter am 1. September ÷ Spielerbudget des Finanzplans, Summe der Liga', verein: useSep(96) },
   { id: 'GE-02', key: 'loss', je: 1, was: 'Wie viele Vereine schließen eine Saison mit Verlust ab?', weg: 'Vereine mit Einnahmen unter Ausgaben ÷ alle Vereine',
