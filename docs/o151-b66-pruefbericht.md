@@ -52,6 +52,8 @@ Der Zuschlag ist der größte Treiber, Talent verstärkt ihn, und der pauschale 
 
 **Recommendation.** B, aber nicht vor dem Merge erzwingen. Überschlag an denselben Endwelten: junge Spieler Liga 1 über 4× 20,5 → 9,7 % der Grenzen, Mitte 1,95 → 1,31×; Stars (12 bis 14) und Breite (9 bis 11) bleiben gleich. Trade-off: Junge deutsche Spieler werden seltener umkämpft. Gerechnet sind Grenzen, nicht Abschlüsse; Folgewirkungen fehlen.
 
+**Entscheidung (Matthias, 31.12.2026): A**, die Bietregel bleibt, wie sie gebaut ist. Die seltenen Ausreißer bei jungen Spielern in Liga 1 sind hingenommen.
+
 **Höchstmögliches Gebot:** `financialPower` (Liga 1 bis 1,87) und `ROOM_VALUE` (freies Geld 30 % = × 1,9) ergeben zusammen bis rund 285.000 € je Stärkepunkt. Die Regel selbst hat damit keine wirksame Obergrenze; es begrenzen nur das freie Geld und 15 bis 20 % des Spielerbudgets je Vertrag, beim reichsten Verein rund 1,7 bis 2,3 Mio. €.
 
 ## 4. Antworten zu den übrigen Prüfpunkten
