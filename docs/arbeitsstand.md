@@ -8,5 +8,5 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
-| Chat B-66 (Nachfolger von „Schicht 6 Umbau“) | Spiellogik | B-66, O-151 | Gebaut und mit 4 Welten × 12 Saisons gemessen; wartet auf Freigabe von Matthias (`docs/t14-daten/o151-l1/auswertung.md` auf dem Zweig). Kein Merge, kein Deploy | `o151-b66` | 31.12.2026, 02:05 |
+| Chat B-66 (Nachfolger von „Schicht 6 Umbau“) | Spiellogik | B-66, O-151 | Baubriefing 2: K1 (eigene Breite früh verlängern), K2 (Finanzkraft nur als Zuschlag), U20-Fix; danach ein Lauf 4 × 12 nach Bestätigung der Zielwerte. Kein Merge, kein Deploy | `o151-b66` | 31.12.2026, 11:50 |
 | Chat Meisterfeier | Oberfläche | P-31 (I-63) | Fragen geklärt, Bilderliste fertig; Umfärbe-Test mit 3 Probebildern bestanden; Fenster und Folien bauen; Pakete 57–60 erzeugt Matthias (kein Code in `core`/`data`/`schema`) | `i63-meisterfeier` | 23.12.2026, 09:35 |
