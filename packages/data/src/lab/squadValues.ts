@@ -116,7 +116,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     const { f, is } = PRICE_ROWS[g];
     if (share(deals, (d) => is(d) && Math.abs(d.q - q) <= 0.75) < 2) return NaN;
     return mean(runs.flatMap((r) => {
-      const at = (s: Season | undefined) => { const p = s && r.data.flatMap((x) => x.market?.months ?? []).find((m) => m.m === `${s.season}-09`)?.base[f][PRICE_POINTS.indexOf(q)], b = s ? squadRows(s, lv).filter((x) => x.sep).map((x) => x.sep!.players) : []; return p && b.length ? p / mean(b) : NaN; };
+      const at = (s: Season | undefined) => { const p = s && r.data.flatMap((x) => x.market?.months ?? []).find((m) => m.m === `${s.season}-09`)?.base[f]?.[PRICE_POINTS.indexOf(q)], b = s ? squadRows(s, lv).filter((x) => x.sep).map((x) => x.sep!.players) : []; return p && b.length ? p / mean(b) : NaN; };
       const ch = r.data.length > 3 ? at(r.data.at(-1)) / at(r.data[2]) : NaN;
       return Number.isFinite(ch) ? [ch] : [];
     }));
