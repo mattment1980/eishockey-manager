@@ -6,8 +6,7 @@ Stand 31.12.2026 · Prüf-Chat · Auftrag `docs/o151-pruefbriefing.md` · Code g
 
 - **Ursache:** Die Formel fragt nicht „Was kostet ein gleich guter Ersatz?“, sondern „Was kostet der **stärkste** Spieler, den ich bezahlen kann?“. Ein schwacher Spieler bekommt so die Grenze eines Stars. In der verdeckten letzten Runde wird diese Grenze oft wirklich gezahlt.
 - **Vorschlag A wirkt**, aber Teil 3 rechnet einen Wert aus, der nie entscheidet, und 53 von 1.895 Grenzen lägen unter dem Marktpreis, fast nur bei jungen Spielern.
-- **Plan-B-Regel (Matthias, 31.12.2026):** Der Verein bietet, bis sein nächstbester Kandidat das bessere Geschäft ist. Das beseitigt die Ausreißer. **Allein** angewandt nimmt es aber dem Markt den Wettbewerb: Rund jede zweite Grenze läge am Marktpreis.
-- **Empfehlung (Abschnitt 5):** normal mitbieten bis zur Spanne des Spielers, darüber nur so weit, wie Plan B teurer ist. Matthias entscheidet.
+- **Empfehlung (Abschnitt 5), im Dialog mit Matthias am 31.12.2026 entwickelt:** Der Verein bietet normal mit, bis sein Spielraum erschöpft ist. Danach geht er nur weiter, solange sein Plan B das schlechtere Geschäft ist. Der Spielraum folgt aus Wissen, Bietertyp und Finanzkraft, ohne feste Punktzahl. Ergebnis an den Falldaten: 101 → 4 Verträge über 2×, 19 → 0 über 4×, reiche Vereine behalten einen Vorteil. **Vor dem Bau gibt Matthias die ganze Regel frei.**
 
 ## 1. Datengrundlage und Grenzen
 
@@ -98,25 +97,27 @@ Warum Teil 3 zu niedrig rechnet: Er sucht den billigsten Zugewinn auf einem leer
 
 **Nebenfund:** `ceiling` zieht die Ausbildungsentschädigung nicht ab, `limitFor` rechnet sie ein. Bei fremden Eigengewächsen bis U23 kann der Verein beim Nachbessern deshalb um die anteilige Entschädigung über seine Grenze gehen (Tabelle: 10.000 bis 130.000 € einmalig in Liga 1).
 
-## 5. Plan-B-Regel und Empfehlung
+## 5. Empfohlene Bietregel
 
 ### Die Regel
 
-Grenze = kleinster Wert über alle Alternativen aus **Preis der Alternative + Vorsprung × Wert je Stärkepunkt**. Gleich starke und stärkere Alternativen zählen mit ihrem Preis. Vorsprung mit Talent, wie der Verein es sieht (`horizonValue`). Den Wert je Punkt nutzt die KI schon bei der Auswahl (`candidateValue`):
+**Schritt 1, normal mitbieten.** Grenze = Marktpreis des Spielers + Aufpreis für den Spielraum × Finanzkraft.
+- **Spielraum in Punkten** = Schätzfehler des Vereins (`estimateRelSd`, bester Wert aus Scouts und Sportdirektor) × Stärke × Bietertyp (`BID_SHARE` 0,8 / 1 / 1,2). Der Verein vergleicht zwei Spieler und kennt beide nicht genau, deshalb zählen beide Fehler (× √2). Eigene Spieler kennt er genau, dort zählt nur der Fehler beim Ersatz.
+- **Aufpreis:** was ein um den Spielraum stärkerer Spieler mehr kostet, im Verhältnis auf den eigenen Marktpreis des Spielers (Alter, Potenzial, Ausländer).
 
-| Freier Anteil am Spielerbudget | Liga 1 | Liga 2 | Liga 3 |
-|---|---|---|---|
-| 0 % | 80.000 € | 40.000 € | 20.000 € |
-| 33 % | 160.000 € | 80.000 € | 40.000 € |
-| 100 % (theoretisch) | 320.000 € | 160.000 € | 80.000 € |
+**Schritt 2, Plan B.** Darüber geht der Verein nur, solange gilt: Preis des nächstbesten Kandidaten + Vorsprung × Wert je Stärkepunkt × Finanzkraft liegt höher. Gleich starke und stärkere zählen mit ihrem Preis, Talent nach `horizonValue`. Wert je Punkt wie bei der Auswahl (`candidateValue`): 80.000 / 40.000 / 20.000 € in Liga 1 / 2 / 3, mehr bei freiem Budget.
 
-In den Falldaten liegt der freie Anteil grob geschätzt meist unter 10 %. Am Markt kostet ein Punkt zwischen Stärke 11 und 12 rund 85.000 €, zwischen 12 und 13 rund 130.000 €.
+**Schritt 3, harte Grenze.** Freies Geld und Höchstanteil je Vertrag wie heute. Die Spanne des Platzes dient nur noch Budgetplanung und Auswahl.
+
+**Finanzkraft** = eigenes Spielerbudget ÷ Vergleichsbudget, stufenlos, je Saison neu. Vergleichsbudget = Durchschnitt der eigenen Liga; ist es höher, das Budget des **mittleren** Vereins (Median), bei dem Spieler dieser Stärke (± 0,5) unter Vertrag stehen. In der Startwelt reicht die Finanzkraft in Liga 1 von 0,53 bis 1,48.
+
+Wer vorne liegt, lässt sein Angebot stehen. Umgeschwenkt wird nur, wenn der Verein überboten ist und nicht mehr mitgehen will.
 
 ### Nebenwirkungen aus dem Code
 
 | Nebenwirkung | Folge | Umgang | Gerechnet? |
 |---|---|---|---|
-| Fast immer gibt es einen billigeren gleich Starken | Vereine steigen beim ersten Gegengebot aus, kaum Wettbewerb | normales Mitbieten bis zur Spanne des Spielers erlauben | ja |
+| Fast immer gibt es einen billigeren gleich Starken | Vereine steigen beim ersten Gegengebot aus, kaum Wettbewerb | normales Mitbieten im Spielraum (Schritt 1) | ja |
 | Viel stärkere Alternativen haben „negativen“ Vorsprung | Grenze sinkt bis unter null, Ergänzungsspieler wären nichts wert | stärkere wie gleich starke behandeln | ja |
 | Ein Punkt ist bei Stars weniger wert, als er kostet | Stars nur bis etwa Marktpreis umkämpft | wie erste Zeile | ja |
 | Eigene Meinung je Verein und Spieler (`VALUE_NOISE`, ± 0,3 Punkte) | Vereine bewerten verschieden, etwas mehr Wettbewerb | dieselbe Zahl wie bei der Auswahl, sonst widersprechen sich beide | ja |
@@ -127,51 +128,53 @@ In den Falldaten liegt der freie Anteil grob geschätzt meist unter 10 %. Am Mar
 | `reviewOffers` | zieht nach der Saisonbilanz gute eigene Gebote zurück | dieselbe Grenze wie beim Bieten | nein |
 | Letzte Runde, Wechsel zu spät | Ersatz ist weg, 21 Tage Pause für den alten Kandidaten, Platz bleibt offen | nur Alternativen zählen, die noch zu haben sind | nein |
 | Eine Alternative für mehrere eigene Gebote | Verein zählt denselben Plan B doppelt | beobachten | nein |
-| Bietertyp (`BID_SHARE`) | verliert seine Stelle, `costElsewhere` entfällt | Anteil auf den Wert des Vorsprungs anwenden oder nur `FINAL_RAISE` behalten | nein |
+| Bietertyp (`BID_SHARE`) | verliert seine Stelle, `costElsewhere` entfällt | wirkt künftig auf den Spielraum | nein |
+| Finanzkraft verstärkt sich selbst | mehr Budget, bessere Spieler, mehr Erfolg | im Lauf beobachten (Titel und Stärke nach Budget) | nein |
+| Reiche Vereine haben besseres Personal (Zusammenhang in jeder Liga über 0,8) | ihr Spielraum in Punkten ist kleiner, das bremst ihren Vorteil | gewollt: Sie zahlen seltener zu viel | ja |
+| Simlab-Variante „Starke KI“ setzt Schätzfehler auf 0 | dort kein Spielraum, nur Plan B | in dieser Variante beachten | nein |
 
 ### Ergebnis an den Falldaten
 
-1.787 Fälle (108 Fälle von Vereinen ohne Liga in der Startwelt fehlen). Als Untergrenze gilt der Marktpreis, weil der Verein den Spieler zu dieser Forderung ausgesucht hat.
+1.787 Fälle (108 Fälle von Vereinen ohne Liga in der Startwelt fehlen). Budget, Schätzfehler und Bietertyp stammen aus der Startwelt. Untergrenze ist der Marktpreis, weil der Verein den Spieler zu dieser Forderung ausgesucht hat. „Reich“ = Budget ab dem 1,2-Fachen des Ligaschnitts, „arm“ = bis zum 0,8-Fachen; nur für die Auswertung, die Regel kennt keine Stufen.
 
-| Variante | über 2× | über 4× | Grenze ÷ Marktpreis (Mitte) | ab Stärke 12 | bis 21 Jahre | Grenze praktisch am Marktpreis | normale Verträge gesenkt (von 1.023) |
+| Variante | über 2× | über 4× | Grenze ÷ Marktpreis (Mitte) | reich | arm | praktisch am Marktpreis | normale Verträge gesenkt (von 1.023) |
 |---|---|---|---|---|---|---|---|
-| heute | 101 | 19 | 1,73 | 1,63 | 1,82 | 0 % | – |
-| A | 4 | 0 | 1,37 | 1,36 | 1,21 | 5 % | 198 |
-| Plan B allein, nur Stärke | 3 | 0 | 1,01 | 1,01 | 1,00 | **51 %** | **706** |
-| Plan B allein, mit Talent | 15 | 1 | 1,07 | 1,00 | 1,32 | 43 % | 629 |
-| **Mitbieten + Plan B, nur Stärke** | 3 | 0 | 1,43 | 1,37 | 1,43 | 0 % | 130 |
-| **Mitbieten + Plan B, mit Talent** | 15 | 1 | 1,43 | 1,37 | 1,52 | 0 % | 114 |
+| heute | 101 | 19 | 1,73 | 1,81 | 1,66 | 0 % | – |
+| A | 4 | 0 | 1,37 | – | – | 5 % | 198 |
+| Plan B allein | 3 | 0 | 1,01 | – | – | 51 % | 706 |
+| feste 0,5 + Plan B, ohne Finanzkraft | 3 | 0 | 1,43 | 1,43 | 1,39 | 0 % | 130 |
+| feste 0,5, Finanzkraft gegen eigene Liga | 9 | 0 | 1,43 | 1,57 | 1,25 | 0 % | 135 |
+| feste 0,5, Finanzkraft mit Vergleichsvereinen | 6 | 0 | 1,35 | 1,46 | 1,22 | 0 % | 232 |
+| Wissen (ein Fehler) × Typ | 4 | 0 | 1,20 | 1,25 | 1,10 | 3 % | 453 |
+| **Empfehlung: Wissen (beide Fehler) × Typ** | **4** | **0** | **1,29** | **1,36** | **1,15** | **1 %** | **317** |
+| Empfehlung mit Talent (grob, eher zu hoch) | 16 | 1 | 1,31 | 1,37 | 1,17 | 1 % | 280 |
 
-- **Talent:** Das Potenzial steht nicht in den Daten, ich habe es aus dem Preis zurückgerechnet. Das ist sehr ungenau und eher zu hoch. Die 15 Fälle über 2× sind deshalb eine grobe Obergrenze, keine Vorhersage.
-- **Reiche Vereine:** kein messbarer Vorteil mehr beim einzelnen Spieler, in keiner Variante (heute 1,80 gegen 1,66; danach rund gleich). Grund: Der Wert je Punkt hängt am freien **Anteil** des Budgets, nicht am Reichtum.
-- **Marktpreise:** Der mittlere Abschluss sinkt bei Plan B allein um knapp 4 % des Marktpreises, mit Mitbieten um etwa 2 %. Auf den Konten bleiben direkt rund 2,1 bzw. 1,0 Mio. € je Welt und Saison.
-- **Wert je Punkt am Marktpreis statt fest:** gerechnet, macht den Wettbewerb nicht größer (74 % der Grenzen am Marktpreis). Nicht nötig.
+- **Spielraum:** im Mittel 0,39 Punkte (0,21 bis 0,71). Er ersetzt die festen 0,5 und liegt etwas darunter.
+- **Bietertyp:** Grenze ÷ Marktpreis nüchtern 1,19, normal 1,32, hitzig 1,38.
+- **Sportdirektor:** wirkt innerhalb einer Liga kaum, weil sich die KI-Vereine beim Personal wenig unterscheiden (Schätzfehler Liga 1: 2,3 bis 2,8 %). Der Unterschied liegt zwischen den Ligen.
+- **Ligagrenzen** (ab Stärke 11,5): armer Erstligist 1,27, reicher Zweitligist 1,23. Nur gegen die eigene Liga gemessen läge der Zweitligist vorn (1,32 gegen 1,62, mit festen 0,5 gerechnet).
+- **Warum Median:** Der Durchschnitt wird von wenigen reichen Vereinen gezogen und senkt die Grenzen in Liga 2 und 3 zu stark (383 statt 317 normale Verträge).
+- **Plan B** entscheidet in 277 Fällen über die Grenze, sonst Schritt 1 oder das freie Geld.
+- **Marktpreise und Konten:** mittlerer Abschluss rund 2,4 % des Marktpreises niedriger, direkt rund 1,3 Mio. € je Welt und Saison mehr auf den Konten.
+
+| Beispiel | bezahlt | Grenze neu | Finanzkraft | Spielraum |
+|---|---|---|---|---|
+| Nürnberg, 9,6 | 1.053.000 € | 93.000 € | 1,46 | 0,41 |
+| Hamburg, 12,2 | 1.816.000 € | 300.000 € | 1,24 | 0,42 |
+| Regensburg, 10,3 | 629.500 € | 99.000 € | 0,99 | 0,38 |
 
 ### Empfehlung
 
 **Situation.** Einzelne KI-Vereine zahlen bis zum 15-Fachen des Marktpreises. Die Kennzahl „über dem doppelten Marktpreis“ ist trotzdem grün (S6-L2: 1,11 / 0,61 / 0,54 %, Ziel höchstens 1,5 %).
 
-**Complication.** Die KI hat keinen brauchbaren Plan B. Zählt aber nur noch Plan B, bietet kaum jemand gegen, weil es fast immer einen billigeren gleich Starken gibt.
+**Complication.** Die KI hat keinen brauchbaren Plan B. Zählt aber nur Plan B, bietet kaum jemand gegen. Ohne Finanzkraft hätten reiche Vereine keinen Vorteil.
 
-**Solution.**
+**Solution.** Varianten in der Tabelle oben.
 
-| Option | Vorteil | Nachteil |
-|---|---|---|
-| 0 lassen | kein Aufwand, Kennzahl grün | sichtbarer Unsinn |
-| A | Ausreißer weg | Talente zu niedrig, Teil 3 ohne Nutzen |
-| Plan B allein | am klarsten | Wettbewerb bricht ein, Preise fallen am stärksten |
-| **Mitbieten + Plan B** | Ausreißer weg, Wettbewerb bleibt | Vorteil der Reichen beim einzelnen Spieler weg |
-
-**Recommendation: Mitbieten + Plan B.**
-1. **Bis zur Spanne des Spielers** (sein eigener Marktpreis, 0,5 Punkte stärker gerechnet) bietet der Verein normal mit. Das ist der Markt.
-2. **Darüber fragt er nach Plan B:** Er geht nur weiter, solange der nächstbeste Kandidat, samt Wert des Vorsprungs und Talent, teurer ist.
-3. Das freie Geld und die Höchstgrenze je Vertrag gelten weiter. Die Spanne des **Platzes** dient nur noch der Budgetplanung und Auswahl.
-
-Beispiel Nürnberg: rund 90.000 € statt 1.053.000 €. Regensburg (10,3): rund 105.000 € statt 629.500 €. Hamburg (12,2): rund 299.000 € statt 1.816.000 €.
+**Recommendation.** Die empfohlene Regel bauen. Sie ersetzt L47 und L63 und braucht keine neue Balancing-Zahl. Preis dafür: Die Gehälter umkämpfter Spieler sinken spürbar, etwa jeder dritte auffällige „normale“ Vertrag wird billiger.
 
 **Entscheidungen für Matthias**
-- Mitbieten + Plan B oder Plan B allein?
-- Ersetzt die Mehrwert-Rechnung aus L47 und L63. Ist es in Ordnung, dass Reiche einzelne Spieler kaum noch durch Geld gewinnen?
+- Ganze Regel freigeben?
 - Nebenfund Ausbildungsentschädigung gleich mit beheben? Empfehlung: ja, dieselbe Funktion.
 
 ## 6. Vergleich mit dem Bau-Chat (erst danach gelesen)
@@ -193,10 +196,12 @@ Beispiel Nürnberg: rund 90.000 € statt 1.053.000 €. Regensburg (10,3): rund
 | Endstand von Marktpreisen, Konten, unbesetzten Plätzen | braucht einen Lauf über mehrere Saisons |
 | Wer den Spieler stattdessen bekommt, Abstand Reich zu Arm, Meisterverteilung | Folgewirkung, nur im Lauf sichtbar |
 | Ob mehrere Vereine sich auf denselben günstigsten Ersatz stürzen | ebenso; mit den laufenden Geboten der Konkurrenz gerechnet bleibt das Ergebnis für A gleich |
-| Potenzial der Kandidaten, freier Anteil am Budget, Vereine nach Auf- und Abstieg | nicht in den Daten; Potenzial und Anteil geschätzt, Liga aus der Startwelt |
+| Potenzial der Kandidaten, freier Anteil am Budget | nicht in den Daten, geschätzt |
+| Budget, Liga, Personal und Bietertyp in späteren Jahren (Auf- und Abstieg, Druck auf den Vorstand) | nicht in den Daten, Werte der Startwelt benutzt |
+| Eigene Spieler mit nur einem Schätzfehler | Daten zeigen nicht, wer eigener Spieler war; alle wie Fremde gerechnet |
 | Weitere Alternativen | Daten enthalten je Fall nur die zwei stärksten und vier günstigsten gleich starken; Plan-B-Grenzen sind deshalb eher zu hoch |
 | Zeilen mit „nein“ in der Nebenwirkungstabelle | brauchen Code oder Lauf |
-| Genaue Höhe der Spanne des Spielers | aus den Daten je Stärkeband geschätzt (Mitte der 23- bis 29-Jährigen), nicht mit dem Spielcode gerechnet |
+| Genaue Höhe des Aufpreises | aus den Daten je Stärkeband geschätzt (Mitte der 23- bis 29-Jährigen), nicht mit dem Spielcode gerechnet |
 | Verträge unter dem 1,5-Fachen | nicht in den Daten |
 | Wechselwirkung mit B-66 (Positionen) | nicht Teil des Auftrags; B-66 macht passende Alternativen knapper, deshalb gemeinsam messen |
 
