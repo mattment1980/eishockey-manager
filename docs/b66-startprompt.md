@@ -33,7 +33,7 @@ Entschieden: neue Bietregel (L85, ersetzt L47 und L63), `docs/o151-pruefbericht.
 
 ## Offen aus dem alten Chat
 
-- A-139 (Excel) und A-141 (Testumgebung) sind fertig auf `t14-runde` und warten auf „Deploy“; davor `pnpm check:full` und Rücksprungzweig `release/v1.63`.
+- A-139 (Excel) und A-141 (Testumgebung) sind online seit 31.12.2026 (`main` 2a32da59, Rücksprung `release/v1.63`, `check:full --umbau` grün).
 - Die Excel-Datei ist noch nicht am Ende eines frischen Laufs erzeugt worden, nur aus S6-L2.
 - Würfeltabelle `packages/sim/calibration.json` meldet einen alten Engine-Stand: beim nächsten Würfellauf neu eichen.
 - Schicht 11: A-154 (Berichte zusammenlegen), A-155 (Labor-Code neu ordnen).
