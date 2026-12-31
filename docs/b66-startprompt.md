@@ -1,12 +1,14 @@
 # Übergabe: Positionen im KI-Kader (B-66), Stand 31.12.2026
 
+**Maßgeblich ist `docs/o151-b66-baubriefing.md`** (Zweig, Umfang, Tests, Freigabe). Diese Datei ergänzt nur den Befund zu B-66 und die offenen Punkte des alten Chats.
+
 Fortsetzung des Chats „Schicht 6 Umbau“. Plan: Code aufräumen ✓ → Excel ✓ → Testumgebung ✓ → **Positionen im Kader und Gehalts-Ausreißer (B-66, O-151)** → Schicht 7.
 
 ## Einstieg
 
-1. Zweig `t14-runde` auschecken (dort liegt auch der noch nicht veröffentlichte Code von A-139 und A-141), `CLAUDE.md`, `docs/arbeitsstand.md`, `docs/uebergabe.md` lesen.
-2. Backlogeintrag B-66 lesen (Vorab-Analyse mit Zahlen).
-3. **Noch nichts bauen und nichts rechnen.** Erst den Vorschlag zu B-66 nach dem Schema Situation, Complication, Solution, Recommendation vorlegen, ein Punkt nach dem anderen.
+1. `main` holen, `CLAUDE.md`, `docs/arbeitsstand.md`, `docs/o151-b66-baubriefing.md`, dann `docs/o151-pruefbericht.md` Abschnitt 5 lesen.
+2. Zweig `o151-b66` von `t14-runde` anlegen und `main` hineinholen, wie im Baubriefing beschrieben; Zeile im Arbeitsstand anpassen.
+3. **Noch nichts bauen und nichts rechnen.** Zuerst Matthias den genauen Vorschlag zu B-66 vorlegen (Situation, Complication, Solution, Recommendation, ein Punkt nach dem anderen).
 
 ## Vorgabe von Matthias zu B-66
 
@@ -27,7 +29,7 @@ Bevorzugt auf der richtigen Position verpflichten; geht das nicht, die nächstbe
 
 ## O-151 (Gehalts-Ausreißer)
 
-Prüft ein unabhängiger Chat nach `docs/o151-pruefbriefing.md`; Bericht kommt nach `docs/o151-pruefbericht.md`. Vorschlag A ist zurückgezogen. Bis zum Bericht an den Geboten (`club/bid.ts`, Grenzen in `planMarket.ts`) nichts ändern. Beide Themen fassen `planMarket.ts` an: gemeinsam bauen und mit **einem** Lauf messen (vorher fragen), danach Regression gegen Schicht 5 und 6.
+Entschieden: neue Bietregel (L85, ersetzt L47 und L63), `docs/o151-pruefbericht.md` Abschnitt 5. Vorschlag A des alten Chats ist überholt.
 
 ## Offen aus dem alten Chat
 
