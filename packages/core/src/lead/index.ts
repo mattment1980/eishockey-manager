@@ -13,6 +13,6 @@ export {
 export { creditLineOf, holderShare, newcomerLead, planFloor, stressTest, structuralRisk } from './stress.ts';
 export { TASK_LABEL, initialClaims, leadReview, taskMet, trustResetMonth } from './trust.ts';
 export { horizonValue } from './value.ts';
-export { PLAN_SLOTS, type SeatSupply, assignSlots, fixedPos, seatStrength, seatSupply, balanceSlots, cheapStrength, emptySlots, groupWeights, leagueBest, leagueStrengths, localPrice, markSwaps, marketSupply, type SlotCeiling, lineTargets, planStrength, slotCost, slotGroup, slotShare, strengthForGoal, topPrice } from './slotPlan.ts';
+export { PLAN_SLOTS, type SeatSupply, assignSlots, fixedPos, seatStrength, seatSupply, balanceSlots, cheapStrength, emptySlots, leagueBest, leagueStrengths, markSwaps, type SlotCeiling, lineTargets, planStrength, slotCost, slotGroup, strengthForGoal } from './slotPlan.ts';
 export { basePrestige, clubPrestige, prestigeClaimOf, prestigeQuote, prestigeReview, prestigeStand, seasonValue } from './prestige.ts';
 export { fundCost, teamFundLeft } from './teamFund.ts';

@@ -11,7 +11,7 @@ import { addDays, daysBetween, hash01, monthKey, formatDate } from '../base/inde
 import { isHuman, humanClubIds } from '../base/index.ts';
 import { overall } from '../base/index.ts';
 import type { News, Offer, Player, Position, World } from '@ehm/schema';
-import { PROMISE_LABEL, contractCost, group, isImportDE, positionsOn, thinnest } from '../base/index.ts';
+import { PROMISE_LABEL, contractCost, group, isImportDE, thinnest } from '../base/index.ts';
 import { availability, checkLimits, decisionDateFor, marketPlayers, marketNews, nextDecision, sign, submitOffer } from '../market/index.ts';
 import { closeFinal, firstJointRound, firstTalkUntil, openFinals, warnFinals } from '../market/index.ts';
 import { credibilityOf, marketSalary, offerUtility, reservation } from '../market/index.ts';
@@ -156,12 +156,11 @@ function aiRound(world: World): World {
       const belowMin = missing > 0;
       const repl = outGroups.includes(g) && request > 0;
       if (repl) missing = Math.max(missing, 1);
-      const weakest = Math.min(...roster.filter((p) => group(p.position) === g).map(overall), 999);
       // Gesuchte Positionen (B-66): die der lange Verletzten, sonst die am dünnsten besetzten; beim Aufrüsten zählt jeder auf seiner eigenen
       const coming = myOpen.map((o) => byId.get(o.playerId)!), hurt = longOutStarters(w, roster).filter((p) => group(p.position) === g).map((p) => p.position);
-      const wants: Position[] | null = !positionsOn() || missing <= 0 ? null : repl && !belowMin && hurt.length ? hurt : thinnest(g, [...roster, ...coming]);
+      const wants: Position[] | null = missing <= 0 ? null : repl && !belowMin && hurt.length ? hurt : thinnest(g, [...roster, ...coming]);
       const fitOf = (p: Player) => (wants && !wants.includes(p.position) ? Math.max(...wants.map((pos) => seatStrength(p, pos))) / (overall(p) / 10) : 1);
-      const weakestAt = (p: Player) => (positionsOn() ? Math.min(...roster.filter((x) => x.position === p.position).map(overall), 999) : weakest);
+      const weakestAt = (p: Player) => Math.min(...roster.filter((x) => x.position === p.position).map(overall), 999);
       // P-09 E10: kein Tausch über den vollen Kader in der Saison (Routine-Auflösung entfällt)
       const space = Math.min(AI_MONEY.ROSTER_CAP, rules.maxRoster) - roster.length - myOpen.length - added;
       // P-09 E1: aufrüsten nur über den Antrag „sportliche Chance“ (eine Verpflichtung)

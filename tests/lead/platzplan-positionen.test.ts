@@ -56,10 +56,6 @@ describe('Platzplan nach Position (B-66)', () => {
     const real = (pos: string) => planStrength([{ ...s, pos, playerId: 'x' }], (_, at) => seatStrength(p, at));
     expect(real('C') / real('RW')).toBeCloseTo(0.92, 5);
   });
-  it('Schalter aus: Der fünfte Rechtsaußen besetzt den Center-Platz wie vorher', () => {
-    CONFIG.SEATS.ON = false;
-    try { expect(openPos(assignSlots(slots(), squad({ RW: [13, 12, 11, 10, 10], LW: [13, 12, 11, 10], C: [13, 12, 11] })).slots)).toEqual(['F', 'F']); } finally { CONFIG.SEATS.ON = true; }
-  });
 });
 
 describe('Marktangebot und dünnste Position (B-66)', () => {

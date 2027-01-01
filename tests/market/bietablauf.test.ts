@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer, World } from '@ehm/schema';
 import { advanceSummerToNext, offseasonDay } from '@ehm/data';
-import { CONFIG, advanceToNextEvent, fixturesOfClub, newDecision, academyCost, addDays, decisionDateFor, nextDecision, warnFinals, availability, firstJointRound, marketDay, marketSupply, mondayOf, offerUtility, openDecisions, openFinals, submitOffer, tendency } from '@ehm/core';
+import { CONFIG, advanceToNextEvent, fixturesOfClub, newDecision, academyCost, addDays, decisionDateFor, nextDecision, warnFinals, availability, firstJointRound, marketDay, mondayOf, offerUtility, openDecisions, openFinals, seatSupply, submitOffer, tendency } from '@ehm/core';
 import { human60, startWorld, summer, summerDays } from '../fixtures.ts';
 import { langsamIn } from '../langsam.ts';
 
@@ -99,11 +99,11 @@ describe('K-22 letztes Gebot und Plan mit verfügbaren Spielern (L51, L52)', () 
     for (let i = 0; i < 5; i++) for (const k of [1, 2]) expect(t[k][i] ?? -1).toBeGreaterThanOrEqual(t[k - 1][i] ?? -1);
   });
   it('nach der Saisonbilanz plant kein Verein mehr oder stärkere offene Plätze, als Spieler zu haben sind; im Sommer gibt es letzte Gebote', () => {
-    const before = summer('beforePlan'), s = before.season, have = marketSupply(before, s + 1); let bids = 0, checked = 0;
+    const before = summer('beforePlan'), s = before.season, have = seatSupply(before, s + 1).lists; let bids = 0, checked = 0;
     for (const d of summerDays().filter((x) => x.date <= `${s + 1}-07-30`)) for (const f of Object.values(d.finals)) bids += Object.keys(f.bids).length;
     for (const c of summer('plan').clubs) for (const g of ['F', 'D', 'G'] as const) {
       const open = (c.plan?.slots ?? []).filter((x) => !x.playerId && x.line[0] === g && !['FX', 'DX', 'G2'].includes(x.line)).sort((a, b) => b.q - a.q);
-      open.forEach((x, i) => { expect(x.q).toBeLessThanOrEqual(((have[g] as number[])[i] ?? 1) + 0.051); checked++; });
+      open.forEach((x, i) => { expect(x.q).toBeLessThanOrEqual((have[g][i]?.q ?? 1) + 0.051); checked++; });
     }
     expect(checked).toBeGreaterThan(20);
     expect(bids).toBeGreaterThan(0);

@@ -18,7 +18,7 @@ export { bookRevenue, buildRates, loanRates, plannedEnd, playedLevel, seasonRese
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
   squadOf, staffOfClub, stance, readiness, stateFactor, coachGrid, estimatedRating, conditionFlags, goalieShift, subLabel, summerClubs, summerOf, talentStars, terminCostsUnit, threeLinesCost, toDisplay,
-  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlan, updatePlayer, positionsOn, thinnest, weekDays, youngClass, hasPatron, p12On,
+  toDisplay1, trainingDays, unitsDropped, updateClub, updatePlan, updatePlayer, thinnest, weekDays, youngClass, hasPatron, p12On,
   conditioningBase, fitnessOf, freshOf, refFitness, startCondition, stateOf, withFitness, leagueDemand, fitnessDemand,
 } from './base/index.ts';
 export {
@@ -95,13 +95,13 @@ export {
   salaryMarketMonth, salaryOn, segKey, segmentOf, sign, slotAlternative, slotValue, strengthPayFactor, strengthRanking,
   submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue, leaveMarket,
 } from './market/index.ts';
-export { emptySlots, leagueStrengths, lineTargets, marketSupply, slotCost, strengthForGoal } from './lead/index.ts';
+export { emptySlots, leagueStrengths, lineTargets, slotCost, strengthForGoal } from './lead/index.ts';
 export { bonusCost, forSuccess, loanedPay, nextLeagueWorld, replaceLeavers, signedFor, settleRequests,
 } from './club/index.ts';
 export { openLeavers, starters } from './lead/index.ts';
 export { academySpend, academySteps, youthCeiling } from './club/index.ts';
 export { academyCostBuilt, saveOnAcademy } from './academy/index.ts';
-export { planClub, planClubs, planPoints, plansToGoal, planRound, finalBids, reviewOffers, replanSeason, spendSurplus, bidLimit, bidRoom, costElsewhere, financialPower, lineupGain, maxBid, roomPay, surcharge, dynastyCost, dynastyReview, titlesOf } from './club/index.ts';
+export { planClub, planClubs, planPoints, plansToGoal, planRound, finalBids, reviewOffers, replanSeason, spendSurplus, bidLimit, bidRoom, financialPower, roomPay, surcharge, dynastyCost, dynastyReview, titlesOf } from './club/index.ts';
 export { decisionDateFor, dropVoided, finalWarnings, firstJointRound, nextDecision, offerReasons, openFinals, ownFinals, tendency, trails, type Tendency, planningStart, playerPriorities, warnFinals } from './market/index.ts';
 export {
   BONUS_LABEL, CITY_CLASS_TEXT, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, SLOT, SLOT_ORDER, TYPE, activeDeals,

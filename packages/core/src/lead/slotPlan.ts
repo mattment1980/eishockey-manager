@@ -8,9 +8,9 @@ import { PLAN } from '../config/economy.ts';
 import { SALARY } from '../config/market.ts';
 import { YOUTH } from '../config/development.ts';
 import { DYNASTY, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
-import { endsWithSeason, group, movesKey, overall, positionsOn, seasonClosed, slotRating } from '../base/index.ts';
+import { endsWithSeason, group, movesKey, overall, seasonClosed, slotRating } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
-import { abroadPrice, familyKey, minBasePrice, priceAt } from '../market/index.ts';
+import { familyKey, minBasePrice, priceAt } from '../market/index.ts';
 import { type Goal } from './goal.ts';
 
 /** Alle Plätze: vier Reihen, drei Paare, zwei Torhüter, dazu die Ergänzung bis zum Sollkader (14/9/2) */
@@ -28,7 +28,7 @@ export const fixedPos = (pos: string): boolean => pos !== 'F' && pos !== 'D';
 const seatCache = new WeakMap<Player, Map<string, number>>();
 /** Stärke (Anzeige) eines Spielers auf einem Platz des Plans, mit Positionsabzug; auf Ergänzungsplätzen seine Gesamtstärke (B-66) */
 export function seatStrength(p: Player, pos: string): number {
-  if (!positionsOn() || !fixedPos(pos) || p.position === pos) return overall(p) / 10;
+  if (!fixedPos(pos) || p.position === pos) return overall(p) / 10;
   let m = seatCache.get(p);
   if (!m) seatCache.set(p, (m = new Map()));
   let v = m.get(pos);
@@ -66,18 +66,6 @@ function priced(world: World, s: PlanSlot, q: number): PlanSlot {
   return { ...s, q: Math.round(q * 10) / 10, from: round500(from), to: round500(basePrice(world, q + SP.RANGE, g)) };
 }
 
-/**
- * „bis“ für einen Spieler der Stärke `q` (Anzeige): Basispreis RANGE stärker. Ausländer haben ihren eigenen Basispreis, mindestens den im Ausland –
- * sonst wären starke Ausländer für keinen Platz bezahlbar (L45).
- */
-export function topPrice(world: World, q: number, g: 'F' | 'D' | 'G', imp = false): number {
-  const local = basePrice(world, q + SP.RANGE, g);
-  return round500(imp ? Math.max(local, priceAt(world.market.salaryPrices, q + SP.RANGE, familyKey(g, true, 'b')) ?? 0, abroadPrice(world, q + SP.RANGE)) : local);
-}
-
-/** Basispreis eines einheimischen Spielers im besten Alter bei Stärke `q` */
-export const localPrice = basePrice;
-
 /** Stärkster einheimischer Spieler (Anzeige), der noch zum kleinsten Basispreis zu haben ist – wer eine Lücke ohne Geld füllt (L63) */
 export function cheapStrength(world: World, g: 'F' | 'D' | 'G'): number {
   let q = 1;
@@ -86,13 +74,7 @@ export function cheapStrength(world: World, g: 'F' | 'D' | 'G'): number {
 }
 
 /** Anteil eines einzelnen Platzes an der Mannschaftsstärke (Ergänzungsplätze und Ersatztorhüter 0) */
-export const slotShare = (line: string): number => (lineWeights()[line as PlanLine] ?? 0) / PLAN_SLOTS.filter((x) => x.line === line).length;
-
-/** Anteile der Plätze einer Gruppe an der Mannschaftsstärke, größter zuerst */
-export function groupWeights(g: 'F' | 'D' | 'G'): number[] {
-  const w = lineWeights(), own = PLAN_SLOTS.filter((x) => slotGroup(x.line) === g);
-  return own.map((x) => (w[x.line] ?? 0) / own.filter((y) => y.line === x.line).length).sort((a, b) => b - a);
-}
+const slotShare = (line: string): number => (lineWeights()[line as PlanLine] ?? 0) / PLAN_SLOTS.filter((x) => x.line === line).length;
 
 /** Wirkliche Stärke eines Platzplans: Spieler unter Vertrag mit ihrer Stärke `rating` auf dem Platz, offene Plätze wie geplant (L59) */
 export const planStrength = (slots: PlanSlot[], rating: (id: string, pos: string) => number): number => slots.reduce((t, s) => t + slotShare(s.line) * (s.playerId ? rating(s.playerId, s.pos) : s.q), 0);
@@ -114,8 +96,8 @@ export function leagueBest(world: World, clubIds: string[]): Record<'F' | 'D' | 
   return out;
 }
 
-/** Grenze für offene Plätze je Gruppe: eine feste Stärke (Phase I, `leagueBest`) oder die verfügbaren Spieler, stärkster zuerst (`marketSupply`) */
-export type SlotCeiling = Record<'F' | 'D' | 'G', number | number[]>;
+/** Grenze für offene Plätze je Gruppe: eine feste Stärke (Phase I, `leagueBest`) */
+export type SlotCeiling = Record<'F' | 'D' | 'G', number>;
 /** Verfügbare Spieler je Platzposition, stärkster auf diesem Platz zuerst (B-66); `except` zählt nicht */
 export interface SeatSupply { lists: Record<string, { id: string; q: number }[]>; except: ReadonlySet<string> }
 
@@ -133,21 +115,8 @@ function freeFor(world: World, forSeason: number): Player[] {
   return all;
 }
 
-/**
- * Stärken (Anzeige) der Verfügbaren je Gruppe, stärkster zuerst, ohne die Spieler in `except`. Jeder zählt in `balanceSlots` nur für einen Platz.
- */
-const supplyCache = new WeakMap<Player[], { id: string; g: 'F' | 'D' | 'G'; q: number }[]>();
-export function marketSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set()): SlotCeiling {
-  const free = freeFor(world, forSeason);
-  let all = supplyCache.get(free);
-  if (!all) supplyCache.set(free, (all = free.map((p) => ({ id: p.id, g: group(p.position), q: overall(p) / 10 })).sort((a, b) => b.q - a.q)));
-  const out = { F: [] as number[], D: [] as number[], G: [] as number[] };
-  for (const x of all) if (!except.has(x.id)) out[x.g].push(x.q);
-  return out;
-}
-
 const seatSupplyCache = new WeakMap<Player[], SeatSupply['lists']>();
-/** Wie `marketSupply`, aber je Platzposition mit der Stärke dort: Ein Außenstürmer zählt auf dem Center-Platz mit Abzug (B-66) */
+/** Verfügbare Spieler je Platzposition mit ihrer Stärke dort, ohne die in `except`: Ein Außenstürmer zählt auf dem Center-Platz mit Abzug (B-66) */
 export function seatSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set()): SeatSupply {
   const free = freeFor(world, forSeason);
   let lists = seatSupplyCache.get(free);
@@ -182,10 +151,7 @@ export function balanceSlots(world: World, slots: PlanSlot[], strength: number, 
   const w = lineWeights();
   const share = (s: PlanSlot) => (w[s.line as PlanLine] ?? 0) / slots.filter((x) => x.line === s.line).length;
   const cap = 'lists' in best ? seatCaps(slots, best) : new Map<string, number>();
-  if (!('lists' in best)) for (const g of ['F', 'D', 'G'] as const) {
-    const top = best[g];
-    slots.filter((s) => !s.playerId && slotGroup(s.line) === g).sort((a, b) => b.q - a.q).forEach((s, i) => cap.set(s.id, typeof top === 'number' ? top : top[i] ?? 1));
-  }
+  if (!('lists' in best)) for (const s of slots) if (!s.playerId) cap.set(s.id, best[slotGroup(s.line)]);
   const at = (s: PlanSlot, lift: number) => Math.min(cap.get(s.id)!, s.q + lift);
   const total = (lift: number) => slots.reduce((t, s) => t + share(s) * (s.playerId ? rating(s.playerId, s.pos) : at(s, lift)), 0);
   // 1–20 deckt jeden möglichen Abstand ab
@@ -197,37 +163,13 @@ export function balanceSlots(world: World, slots: PlanSlot[], strength: number, 
 }
 
 /**
- * Spieler mit Vertrag für die geplante Saison auf die Plätze setzen: Stärkste zuerst, jeweils der höchste freie Platz der eigenen Position,
- * sonst der Gruppe. Ein Platz, für den der Stärkste der Übrigen mehr als RANGE zu schwach ist, bleibt frei, solange die Gruppe genug Lücken hat:
- * Dort fehlt die Stärke, nicht in der vierten Reihe. Wer keinen Platz findet (Kader größer als der Plan), steht in `extra` und kostet trotzdem.
- */
-export function assignSlots(slots: PlanSlot[], signed: { p: Player; salary: number }[], seats: Record<string, string> = {}): { slots: PlanSlot[]; extra: number } {
-  if (positionsOn()) return assignByPosition(slots, signed, seats);
-  const out = slots.map((s) => ({ ...s }));
-  let extra = 0;
-  for (const g of ['F', 'D', 'G'] as const) {
-    const mates = signed.filter((x) => group(x.p.position) === g).sort((a, b) => overall(b.p) - overall(a.p) || (a.p.id < b.p.id ? -1 : 1));
-    let open = out.filter((s) => slotGroup(s.line) === g).sort((a, b) => b.q - a.q);
-    let gaps = open.length - mates.length;
-    for (const { p, salary } of mates) {
-      while (gaps > 0 && overall(p) / 10 < open[0].q - SP.RANGE) { open = open.slice(1); gaps--; }
-      const s = open.find((x) => x.pos === p.position) ?? open[0];
-      if (!s) { extra += salary; continue; }
-      s.playerId = p.id; s.salary = salary;
-      open = open.filter((x) => x !== s);
-    }
-  }
-  return { slots: out, extra };
-}
-
-/**
- * Platzplan nach Positionen (B-66), je Gruppe, Stärkste zuerst:
+ * Spieler mit Vertrag für die geplante Saison auf die Plätze setzen (B-66), je Gruppe, Stärkste zuerst:
  *  1. Wer gezielt für einen fremden Platz geholt wurde (`seats`: Platz → Spieler), behält ihn
  *  2. höchster freier Platz der eigenen Position, 3. Ergänzungsplätze, 4. fremde Position, wo er am stärksten ist – nur als letzter Ausweg
  * Ein Platz, für den ein Spieler mehr als RANGE zu schwach ist, bleibt frei, solange Lücken übrig sind. Lücken gehören zuerst den Positionen, denen
- * Spieler fehlen; nur was darüber hinaus fehlt, steht allen offen.
+ * Spieler fehlen; nur was darüber hinaus fehlt, steht allen offen. Wer keinen Platz findet (Kader größer als der Plan), steht in `extra` und kostet trotzdem.
  */
-function assignByPosition(slots: PlanSlot[], signed: { p: Player; salary: number }[], seats: Record<string, string>): { slots: PlanSlot[]; extra: number } {
+export function assignSlots(slots: PlanSlot[], signed: { p: Player; salary: number }[], seats: Record<string, string> = {}): { slots: PlanSlot[]; extra: number } {
   const out = slots.map((s) => ({ ...s }));
   let extra = 0;
   for (const g of ['F', 'D', 'G'] as const) {
@@ -270,7 +212,7 @@ export function markSwaps(slots: PlanSlot[], leaving: Player[]): PlanSlot[] {
   const out = slots.map((s) => ({ ...s })), rest = [...leaving];
   const mark = (s: PlanSlot, p: Player) => { s.out = p.id; s.from = Math.max(s.from, p.contract!.salary); s.to = Math.max(s.to, s.from); };
   // Der Ersatz kommt zuerst auf einen offenen Platz der eigenen Position (B-66)
-  if (positionsOn()) for (const p of leaving) {
+  for (const p of leaving) {
     const s = out.filter((x) => !x.playerId && !x.out && x.pos === p.position).sort((a, b) => b.q - a.q)[0];
     if (s) { mark(s, p); rest.splice(rest.indexOf(p), 1); }
   }

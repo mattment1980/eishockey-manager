@@ -1,7 +1,7 @@
 /** K-22: Was ein Verein höchstens bietet – gestellter Fall mit einem fast fertigen Kader und einem einzigen freien Spieler (Test-Check, Prüfbericht 5) */
 import { describe, expect, it } from 'vitest';
 import type { Club, Offer, Player, World } from '@ehm/schema';
-import { CONFIG, finalBids, levelOfClub, marketPrice, overall, planRound, reviewOffers, roomPay, standardTerms, tendency } from '@ehm/core';
+import { finalBids, levelOfClub, marketPrice, overall, planRound, reviewOffers, roomPay, standardTerms, tendency } from '@ehm/core';
 import { startWorld } from '../fixtures.ts';
 
 const base = startWorld(2026), s = base.season, date = `${s + 1}-06-07`;

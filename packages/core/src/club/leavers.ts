@@ -4,7 +4,7 @@
  */
 import type { World } from '@ehm/schema';
 import { SQUAD } from '../config/lead.ts';
-import { clubOf, compOf, contractCost, group, overall, positionsOn, probe } from '../base/index.ts';
+import { clubOf, compOf, contractCost, group, overall, probe } from '../base/index.ts';
 import { marketPlayers, submitOffer } from '../market/index.ts';
 import { openLeavers, seatStrength, starters } from '../lead/index.ts';
 import { aiPerceived } from '../people/index.ts';
@@ -21,7 +21,7 @@ export function replaceLeavers(world: World, clubId: string): World {
     const now = starters(w, clubId, x.group), last = now.length < SQUAD.REQUEST_STARTERS[x.group] ? 0 : overall(now[now.length - 1]);
     const fits = marketPlayers(w, clubId).filter((p) => !p.contract && group(p.position) === x.group).filter(offerable(w, club, w.season))
       // Stärke auf der Position des Abgangs; wer dort zu Hause ist, hat Vorrang (B-66)
-      .map((p) => ({ p, home: !positionsOn() || !x.pos || p.position === x.pos, seen: aiPerceived(w, clubId, p) * (x.pos ? seatStrength(p, x.pos) / (overall(p) / 10) : 1), terms: { ...standardTerms(w, p, club, 1, club.lead!.guide, false), years: 1 } }))
+      .map((p) => ({ p, home: !x.pos || p.position === x.pos, seen: aiPerceived(w, clubId, p) * (x.pos ? seatStrength(p, x.pos) / (overall(p) / 10) : 1), terms: { ...standardTerms(w, p, club, 1, club.lead!.guide, false), years: 1 } }))
       .filter((c) => c.seen >= x.q - SQUAD.REPLACE_WITHIN * 10 && c.seen > last).sort((a, b) => Number(b.home) - Number(a.home) || b.seen - a.seen);
     const paid = fits.filter((c) => contractCost(c.terms) <= x.cost);
     let done = false;

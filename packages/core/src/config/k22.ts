@@ -117,11 +117,6 @@ export const SLOT_PLAN = {
   /** Bietertypen (L41, L47) nüchtern · normal · hitzig: Faktor auf den Spielraum aus dem Schätzfehler (L85, `club/bidLimit.ts`). Spanne 0,6–1,4 */
   BID_SHARE: [0.8, 1, 1.2] as number[],
   /**
-   * Letztes Gebot (L51) je Bietertyp (nüchtern · normal · hitzig) und Stand (klar vorne · vorne · knapp · hinten · klar hinten): Anteil der Luft bis zum
-   * Höchstgebot, den der Verein drauflegt; null = steigt aus. Vorläufige Werte aus dem Test des Prüf-Chats. Spanne 0–1
-   */
-  FINAL_RAISE: [[0, 0, 0.25, 0.5, null], [0, 0, 0.5, 1, 1], [0, 0.25, 0.75, 1, 1]] as (number | null)[][],
-  /**
    * Ab diesem Tag (Monat-Tag) füllt der Verein Plätze unter der Mindestbesetzung mit dem besten Bezahlbaren, statt weiter zu warten (L38), und passt den
    * Platzplan ans Restgeld an (A-100). Früher kauft er zu teuer: Forderungen fallen von März bis Juli. Spanne 06-15 bis 07-15
    */
@@ -151,17 +146,9 @@ export const LOYAL = {
   CAUTION: { bold: 0.2, mid: 0.37, careful: 0.5 } as Record<'careful' | 'mid' | 'bold', number>,
 };
 
-/** Schalter B-66: Die KI sucht, plant und ersetzt nach Position statt nur nach Sturm, Abwehr und Tor. Gelesen nur über `positionsOn` */
-export const SEATS = { ON: true };
-/** Schalter O-151: Höchstgebot aus Spielraum und Plan B (L85) statt nach Mehrwert (L47, L63). Gelesen nur über `bidRuleOn` */
-export const BID_RULE = { ON: true };
-/** Schalter K1: Eigene Spieler für die Breite dürfen verlängert werden, auch wenn das Gerüst noch offen ist (L86). Gelesen nur über `ownDepthOn` */
-export const OWN_DEPTH = { ON: true };
-/** Schalter K2: Finanzkraft gibt beim normalen Mitbieten nur einen Zuschlag, keinen Abzug (L87). Gelesen nur über `powerBonusOn` */
-export const POWER_BONUS = { ON: true };
 /**
- * Letzte Runde (L88): Der Verein legt auf sein eigenes Gebot höchstens seinen Spielraum in Euro (`roomPay`, L85) statt der Luft bis zum Höchstgebot (`FINAL_RAISE`).
+ * Letzte Runde (L88): Der Verein legt auf sein eigenes Gebot höchstens seinen Spielraum in Euro (`roomPay`, L85), nie mehr als bis zu seinem Höchstgebot.
  * `SHARE` = Anteil am Spielraum je Bietertyp (nüchtern · normal · hitzig) und Stand (klar vorne · vorne · knapp · hinten · klar hinten), null = steigt aus. Der
- * Bietertyp steckt schon im Spielraum und ändert hier nur den Ausstieg. Spanne 0–1. Schalter `ON`, gelesen nur über `finalRoomOn`
+ * Bietertyp steckt schon im Spielraum und ändert hier nur den Ausstieg. Spanne 0–1
  */
-export const FINAL_ROOM = { ON: true, SHARE: [[0, 0, 0.5, 1, null], [0, 0, 0.5, 1, 1], [0, 0, 0.5, 1, 1]] as (number | null)[][] };
+export const FINAL_ROOM = { SHARE: [[0, 0, 0.5, 1, null], [0, 0, 0.5, 1, 1], [0, 0, 0.5, 1, 1]] as (number | null)[][] };

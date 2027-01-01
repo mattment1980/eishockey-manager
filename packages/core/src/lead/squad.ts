@@ -17,7 +17,7 @@ import { AI_MONEY, PLAN } from '../config/economy.ts';
 import { compOf, contractCost, contractedTo, group, hash01, addDays, daysBetween, playerIndex, updateClub } from '../base/index.ts';
 import { LOYAL } from '../config/k22.ts';
 import { stance } from '../base/index.ts';
-import { overall, positionsOn } from '../base/index.ts';
+import { overall } from '../base/index.ts';
 import { DYNASTY } from '../config/k22.ts';
 import { LEAD, LEAD_DATES, SQUAD } from '../config/lead.ts';
 import { planFloor } from './stress.ts';
@@ -140,7 +140,7 @@ export const starters = (world: World, clubId: string, g: 'F' | 'D' | 'G'): Play
 export function noteLeaver(world: World, clubId: string, p: Player): World {
   const g = group(p.position), comp = compOf(world, clubId);
   if (!comp || comp.finished || !p.contract || !starters(world, clubId, g).some((x) => x.id === p.id)) return world;
-  const x = { date: world.date, group: g, q: overall(p), cost: contractCost(p.contract), ...(positionsOn() ? { pos: p.position } : {}) };
+  const x = { date: world.date, group: g, q: overall(p), cost: contractCost(p.contract), pos: p.position };
   return updateClub(world, clubId, (c) => (c.lead ? { ...c, lead: { ...c.lead, left: [...(c.lead.left ?? []), x] } } : c));
 }
 

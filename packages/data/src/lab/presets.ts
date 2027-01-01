@@ -48,30 +48,6 @@ export const VARIANTEN: Record<string, Variante> = {
     },
   },
 
-  'vorher': {
-    text: 'Stand vor B-66 und O-151: Kauf nur nach Sturm, Abwehr, Tor und Höchstgebot nach Mehrwert',
-    params: { 'SEATS.ON': false, 'BID_RULE.ON': false },
-  },
-  'nur-positionen': {
-    text: 'Nur B-66: Kauf und Platzplan nach Position, Bietregel wie vorher',
-    params: { 'BID_RULE.ON': false },
-  },
-  'nur-bietregel': {
-    text: 'Nur O-151: neue Bietregel, Positionen wie vorher',
-    params: { 'SEATS.ON': false },
-  },
-  'b66-o151': {
-    text: 'B-66 und O-151 ohne K1 und K2 (Stand „beides“ aus Lauf o151-l1)',
-    params: { 'OWN_DEPTH.ON': false, 'POWER_BONUS.ON': false, 'FINAL_ROOM.ON': false },
-  },
-  'nur-k2': {
-    text: 'Nur K2: Finanzkraft als Zuschlag, eigene Breite wartet weiter auf das Gerüst',
-    params: { 'OWN_DEPTH.ON': false, 'FINAL_ROOM.ON': false },
-  },
-  'ohne-runde': {
-    text: 'Letzte Runde wie vorher: Anteil der Luft bis zum Höchstgebot statt Spielraum (Stand K1 + K2 aus Lauf o151-l2, dazu B-68)',
-    params: { 'FINAL_ROOM.ON': false },
-  },
   'p12-aus': {
     text: 'A29: Ruhe im Verein (P-12) aus – Vergleich mit und ohne P-12 (A-53)',
     params: { 'P12.ON': false },

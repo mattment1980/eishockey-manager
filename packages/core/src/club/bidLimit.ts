@@ -6,7 +6,7 @@
 import type { Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, estimateRelSd, isImportDE, nextLeagueOf, overall, payFactorOf, powerBonusOn } from '../base/index.ts';
+import { clubOf, contractedTo, estimateRelSd, isImportDE, nextLeagueOf, overall, payFactorOf } from '../base/index.ts';
 import { abroadPrice, familyOf, marketPrice, priceAt, priceQ } from '../market/index.ts';
 
 /** Kandidat für den Plan B: sportlicher Wert für den Verein auf dem Platz (interne Punkte, ohne Preis), Kosten je Saison, liegt schon ein fremdes Gebot vor? */
@@ -49,8 +49,7 @@ export function surcharge(world: World, p: Player, points: number): number {
 
 /** Spielraum in Euro: So viel geht der Verein normal über den Marktpreis; ein reicher geht weiter, ein armer nicht weniger weit (L85, L87) */
 export function roomPay(world: World, clubId: string, forSeason: number, p: Player, bidder: number): number {
-  const power = financialPower(world, clubId, forSeason, overall(p) / 10);
-  return surcharge(world, p, bidRoom(world, clubId, p, bidder)) * (powerBonusOn() ? Math.max(1, power) : power);
+  return surcharge(world, p, bidRoom(world, clubId, p, bidder)) * Math.max(1, financialPower(world, clubId, forSeason, overall(p) / 10));
 }
 
 /**

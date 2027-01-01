@@ -4,6 +4,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.01.2027 **Schalter von B-66 und O-151 abgebaut** (A-156, online seit 1.1.2027, Rücksprung `release/v1.65`; reiner Umbau, Fingerabdruck an allen sieben Stellen gleich): `SEATS`, `BID_RULE`, `OWN_DEPTH`, `POWER_BONUS`, `FINAL_ROOM.ON` und die alte Bietregel nach Mehrwert (`club/bid.ts`, `SLOT_PLAN.FINAL_RAISE`) sind weg, dazu sechs Laborvarianten. Neu: drei Tests zur letzten Runde (Deckel beim Höchstgebot, mehrere Spieler gleichzeitig, hitziger Bieter legt vorne nichts drauf)
 - 01.01.2027 **Online: Positionen im KI-Kader, neue Bietregel und U20-Fix** (B-66, O-151, B-67, B-68; Deploy Matthias 1.1.2027; Rücksprung `release/v1.64` = Stand davor; `SCHEMA_VERSION` 45 unverändert, Spielstände laufen weiter). Gegenprüfungen `docs/o151-b66-pruefbericht.md` und `docs/o151-b66-pruefbericht-2.md`, Lauf `docs/t14-daten/o151-l3/auswertung.md`, Einzelheiten in den folgenden Einträgen
 - 01.01.2027 **Letzte Runde und Rückholsperre** (O-151, B-68; online seit 1.1.2027, Rücksprung `release/v1.64`; gemessen in `docs/t14-daten/o151-l3/auswertung.md`: keine Zusage mehr über dem Vierfachen, höchste 2,6×; `docs/o151-b66-wirkung-3.md`):
   - **Letzte Runde** (L88, Schalter `FINAL_ROOM`): KI-Vereine legen auf ihr Gebot höchstens ihren Spielraum statt der Luft bis zum Höchstgebot. Anlass: zehn Gehälter über dem Vierfachen des Marktpreises

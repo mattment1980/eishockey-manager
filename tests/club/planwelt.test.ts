@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Club, Player, World } from '@ehm/schema';
 import { LAB } from '@ehm/data';
-import { beginSeasonFinances, levelOfClub, marketSupply, overall, planClubs, planPoints, posGroup } from '@ehm/core';
+import { beginSeasonFinances, levelOfClub, overall, planClubs, planPoints, posGroup, seatSupply } from '@ehm/core';
 import { startWorld } from '../fixtures.ts';
 import { langsamIn } from '../langsam.ts';
 
@@ -77,6 +77,7 @@ describe('K-22 Womit der Verein plant', () => {
       { ...f5, contract: null, nextContract: null, youth: true }, // Akademie
       { ...d1, contract: null, nextContract: null },
     ] as Player[] };
-    expect(marketSupply(w, s + 1)).toEqual({ F: [overall(f1) / 10, overall(f2) / 10].sort((a, b) => b - a), D: [overall(d1) / 10], G: [] });
+    const { lists } = seatSupply(w, s + 1), of = (g: string) => lists[g].map((x) => x.q);
+    expect({ F: of('F'), D: of('D'), G: of('G') }).toEqual({ F: [overall(f1) / 10, overall(f2) / 10].sort((a, b) => b - a), D: [overall(d1) / 10], G: [] });
   });
 });

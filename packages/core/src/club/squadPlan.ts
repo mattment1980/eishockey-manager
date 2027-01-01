@@ -6,8 +6,8 @@
 import type { Club, PlanSlot, Player, Terms, World } from '@ehm/schema';
 import { AI_MONEY, COSTS } from '../config/economy.ts';
 import { SLOT_PLAN as SP } from '../config/k22.ts';
-import { clubOf, contractedTo, homeNation, loanSalaryShare, nextSeasonContract, playerIndex, positionsOn, rulesOfFor } from '../base/index.ts';
-import { assignSlots, balanceSlots, emptySlots, leagueBest, marketSupply, markSwaps, seatStrength, seatSupply, slotCost } from '../lead/index.ts';
+import { clubOf, contractedTo, homeNation, loanSalaryShare, nextSeasonContract, playerIndex, rulesOfFor } from '../base/index.ts';
+import { assignSlots, balanceSlots, emptySlots, leagueBest, markSwaps, seatStrength, seatSupply, slotCost } from '../lead/index.ts';
 import { successBonusValue, youngNeed } from '../market/index.ts';
 import { endContractFee } from './endContract.ts';
 import { fillers } from './replaceYouth.ts';
@@ -47,7 +47,7 @@ export interface SquadReport { slots: PlanSlot[]; extra: number; reach: boolean;
  * nur mit Spielern, die wirklich zu haben sind (ab der Saisonbilanz, L52); sonst begrenzt sie der stärkste Spieler der Liga
  */
 export function squadPlanner(world0: World, world: World, club: Club, season: number, leagueIds: string[], real: boolean): (o: SquadOrder) => SquadReport {
-  const best = real ? (positionsOn() ? seatSupply : marketSupply)(world0, season) : leagueBest(world, leagueIds);
+  const best = real ? seatSupply(world0, season) : leagueBest(world, leagueIds);
   // mit `world0`: Dort steht noch die alte Liga, sonst griffe keine Klausel
   const signed = signedFor(world0, club.id, season), away = loanedPay(world0, club.id, season);
   const mine = new Map(signed.map((x) => [x.p.id, x.p])), rating = (id: string, pos: string) => { const p = mine.get(id); return p ? seatStrength(p, pos) : 0; };
