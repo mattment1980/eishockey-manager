@@ -58,10 +58,11 @@ Stand 17.12.2026 (Rechenzeiten nach L1 neu geschätzt, O-69) · Konzept: `docs/t
 | – | 6, 7 | **Schicht 6 und 7 neu planen** (nach K-22; vor Schicht 6 vollständige Code-Analyse, Testkonzept Schicht 6); Läufe L13, L14 und Haltepunkte H6, H7 werden dabei neu festgelegt | keine Rechnung | – | 6, 7 |
 | – | 9 | parallel ab P-23: Bildschirmfotos, Befundliste, Korrekturen | keine Rechnung | – | 9 |
 | – | 11 | neutraler Prüf-Chat Architektur; Korrekturen als reiner Umbau | `check:full --umbau` | Minuten | 11 |
-| – | 10 | Matthias spielt Saison und Sommer | keine Rechnung | – | 10 |
-| – | Abschluss | Nachkontrolle Architektur nach Schicht 10 (Architekturtest, Schalterliste) | `check:full --umbau` | Minuten | 11 |
-| **L15** | Abschluss | **langer Lauf** 16 × 25, alle Messfühler | 400 WS | ≈ 4 h 20 (über Nacht; einzige Ausnahme von der 2-Stunden-Grenze) | alle |
-| **H-Ende** | | Freigabe, neue Grundlage `baseline/r1`, **Deploy R-1** | | | |
+| **H-Freeze** | | Freigabe T-14 = **Engine Freeze** (Fingerabdruck = Freeze-Basis), Deploy; Ende von T-14 (Matthias 01.01.2027) | | | |
+| – | R-1 | P-16, P-15 mit P-31, P-24, A-93 – je Paket `check:full --umbau` (Freeze-Regel) | | | |
+| – | R-1 | **Testreihe T-17** (Spielgefühl, frühere Schicht 10; Karriere T-16; Affentest; KI-Tester; Matthias) | keine Rechnung außer Karriere | – | alle |
+| **L15** | R-1 | **langer Lauf** 16 × 25, alle Messfühler, **parallel zur Testreihe** (nach Freeze-Brüchen wiederholen) | 400 WS | ≈ 4 h 20 (über Nacht; einzige Ausnahme von der 2-Stunden-Grenze) | alle |
+| **H-Ende** | | finale Abnahme R-1: Bericht L15, Regression gegen Freeze-Basis, Nachkontrolle Architektur, Freigabe, **Deploy R-1** | | | |
 
 **Nacht 1 vorbereitet (17.12.2026, Runde-Chat):** Werkzeug `scripts/t12/varianten-t14.ts` (Zweig `t14-runde` a469412), Wert nur bei einer Position geändert, Stufen ×0,9 · ×1,1 · ±1 Streuung · ÷2 · ×2 · Rand 1 · Rand 200, neutraler Zustand, Liga 1 Spieltag 39, 4 Welten, 10.000 Spiele je Variante (Plätze 20.000). Streuung je Wert und Position aus den Labor-Mannschaften von L1 (`scripts/t12/t14-streuung.json`, typisch ≈ 20 Punkte). Teile: **L2a** Sturm 152 Varianten (≈ 1 h 50) · **L2b** Torhüter 80 (≈ 1 h) · **L3a** Abwehr 152 (≈ 1 h 50) · **L3b** Plätze und Spezialisten 28 (≈ 35 min); zusammen ≈ 5 h 15, je Teil Zeitgrenze 115 min. Laptop `hm-t14s2-a469412`, Startdatei `_t14-nacht1.bat`, Log `t14-nacht1.log`, Ergebnisse `t14-nacht1/phase3-*-neutral/`.
 
