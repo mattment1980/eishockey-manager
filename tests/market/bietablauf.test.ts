@@ -94,7 +94,7 @@ describe('K-22 vorzeitige Zusage (L48)', () => {
 
 describe('K-22 letztes Gebot und Plan mit verfügbaren Spielern (L51, L52)', () => {
   it('Tabelle: höherer Bietertyp bietet auf jeder Stufe mindestens so viel', () => {
-    const t = CONFIG.SLOT_PLAN.FINAL_RAISE;
+    const t = CONFIG.FINAL_ROOM.SHARE;
     expect(t.map((r) => r.length)).toEqual([5, 5, 5]);
     for (let i = 0; i < 5; i++) for (const k of [1, 2]) expect(t[k][i] ?? -1).toBeGreaterThanOrEqual(t[k - 1][i] ?? -1);
   });

@@ -96,10 +96,10 @@ describe('K-22 Grenzen eines Gebots (L13, L47)', () => {
   });
 });
 
-describe('Letzte Runde: Spielraum statt Luft bis zum Höchstgebot (L88)', () => {
+describe('Letzte Runde: Aufschlag aus dem Spielraum (L88)', () => {
   /** X (Bietertyp 0–2) bietet `mine`, der Rivale `his` (jeweils × Marktpreis) um den einzigen freien Spieler; 1,4 überzeugt ihn schon. Ergebnis: Aufschlag auf das eigene Gebot, null = ausgestiegen */
-  const raise = (mine: number, his: number, bidder = 1) => {
-    const t = stage({ own: 14, gaps: { F: 1 }, free: [['F', 12]], budget: 12_000_000 }), p = t.free[0], price = marketPrice(t.w, p), round = (x: number) => Math.round((x * price) / 500) * 500;
+  const raise = (mine: number, his: number, bidder = 1, budget = 12_000_000) => {
+    const t = stage({ own: 14, gaps: { F: 1 }, free: [['F', 12]], budget }), p = t.free[0], price = marketPrice(t.w, p), round = (x: number) => Math.round((x * price) / 500) * 500;
     const clubs = t.w.clubs.map((c) => (c.id === X ? { ...c, lead: { ...c.lead!, guide: { ...c.lead!.guide, pay: bidder } } } as Club : c)), w: World = { ...t.w, clubs, market: { ...t.w.market, offers: [offer(t.w, p, X, round(mine), 1), offer(t.w, p, RIVAL, round(his), 1)], finals: { [p.id]: { from: date, clubs: [X, RIVAL], bids: {} } } } };
     const code = tendency(w, p, X).code, room = roomPay(w, X, s + 1, p, bidder), bids = finalBids(w, [p.id]).market.finals[p.id].bids;
     return { code, room, pay: round(mine), price, more: X in bids ? (bids[X] ? bids[X]!.salary - round(mine) : null) : 0 };
@@ -117,10 +117,30 @@ describe('Letzte Runde: Spielraum statt Luft bis zum Höchstgebot (L88)', () => 
     expect([...by('leading'), ...by('clear')].length).toBeGreaterThan(0);
     for (const r of [...by('leading'), ...by('clear')]) expect(r.more).toBe(0);
   });
-  it('Schalter aus: wie vorher bis zum Höchstgebot', () => {
-    const on = raise(1.4, 8);
-    CONFIG.FINAL_ROOM.ON = false;
-    try { expect(raise(1.4, 8).more!).toBeGreaterThan(2 * on.more!); } finally { CONFIG.FINAL_ROOM.ON = true; }
+  it('vorne legt auch der hitzige Bieter nichts drauf', () => {
+    const front = [0.5, 0.8, 1, 1.1, 1.2, 1.25, 1.3, 1.35].map((x) => raise(1.4, x, 2)).filter((r) => ['leading', 'clear'].includes(r.code));
+    expect(new Set(front.map((r) => r.code)).size).toBe(2);
+    for (const r of front) expect(r.more).toBe(0);
+  });
+  it('nie über das Höchstgebot: Trägt das Geld weniger als den Spielraum, endet der Aufschlag dort', () => {
+    const free = raise(1.4, 8), extra = 0.4 * free.room, budget = Math.round((free.pay + extra) / 0.2), tight = raise(1.4, 8, 1, budget);
+    expect(tight.room).toBeGreaterThan(extra);
+    expect(tight.more).toBeGreaterThan(0);
+    expect(tight.pay + tight.more!).toBeLessThanOrEqual(0.2 * budget);
+  });
+  it('mehrere Spieler gleichzeitig: Der Aufschlag beim ersten fehlt beim zweiten, die Summe bleibt im Budget', () => {
+    const own = 200_000, two = (budget: number) => {
+      const t = stage({ own: 14, gaps: { F: 2 }, free: [['F', 12, 0], ['F', 12, 1]], budget, pay: own }), pays = t.free.map((p) => Math.round((1.4 * marketPrice(t.w, p)) / 500) * 500);
+      const clubs = t.w.clubs.map((c): Club => (c.id === X ? { ...c, lead: { ...c.lead!, guide: { ...c.lead!.guide, pay: 1 } } } : c)), w: World = { ...t.w, clubs, market: { ...t.w.market, offers: t.free.flatMap((p, i) => [offer(t.w, p, X, pays[i], 1), offer(t.w, p, RIVAL, 8 * pays[i], 1)]), finals: Object.fromEntries(t.free.map((p) => [p.id, { from: date, clubs: [X, RIVAL], bids: {} }])) } };
+      const f = finalBids(w, t.free.map((p) => p.id)).market.finals, more = t.free.map((p, i) => (f[p.id].bids[X]?.salary ?? pays[i]) - pays[i]);
+      return { more, fixed: 23 * own + pays[0] + pays[1] };
+    };
+    const rich = two(7_000_000);
+    expect(Math.min(...rich.more)).toBeGreaterThan(0);
+    // Geld für eineinhalb Aufschläge: Jeder für sich passt, beide zusammen nicht
+    const spare = Math.round(0.75 * (rich.more[0] + rich.more[1])), tight = two(rich.fixed + spare);
+    expect(Math.min(...tight.more)).toBeGreaterThan(0);
+    expect(tight.more[0] + tight.more[1]).toBeLessThanOrEqual(spare);
   });
   it('klar hinten steigt nur der nüchterne Bieter aus', () => {
     const sober = raise(1.4, 8, 0);
@@ -203,12 +223,10 @@ describe('Eigene Spieler für die Breite früh verlängern (L86)', () => {
     const after = planRound(w, X, s + 1), plan = after.clubs.find((c) => c.id === X)!.plan!;
     return { ids: offers(after).map((x) => x.playerId), spent: offers(after).reduce((n, x) => n + x.terms.salary, 0), open: plan.slots.filter((x) => !x.playerId), players: plan.players };
   };
-  it('solange das Gerüst offen ist, bekommt nur der eigene Spieler ein Angebot, der freie nicht; ohne die Regel keiner', () => {
+  it('solange das Gerüst offen ist, bekommt nur der eigene Spieler ein Angebot, der freie nicht', () => {
     const x = autumn({ mine: [0, 1, 2] });
     expect(x.open.filter((y) => y.line === 'F1')).toHaveLength(3);
     expect(x.ids).toEqual(['mine-RW']);
-    CONFIG.OWN_DEPTH.ON = false;
-    try { expect(autumn({ mine: [0, 1, 2] }).ids).toEqual([]); } finally { CONFIG.OWN_DEPTH.ON = true; }
   });
   it('nur auf der eigenen Position: Center und Linksaußen bekommen den Platz des Rechtsaußen nicht', () => {
     expect(autumn({ mine: [0, 1] }).ids).toEqual([]);

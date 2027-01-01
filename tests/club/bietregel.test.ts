@@ -53,8 +53,6 @@ describe('Höchstgebot: Spielraum, dann Plan B (L85)', () => {
     expect(ask(rich(2))).toBeGreaterThan(ask(rich(1)));
     const planB = { others: [{ worth: 100, cost: 3 * price, wanted: false }] };
     expect((ask(rich(0.5), planB) - 3 * price) / (ask(rich(1), planB) - 3 * price)).toBeCloseTo(financialPower(rich(0.5), club.id, s, overall(p) / 10), 5);
-    CONFIG.POWER_BONUS.ON = false;
-    try { expect(ask(rich(0.5))).toBeLessThan(ask(rich(1))); } finally { CONFIG.POWER_BONUS.ON = true; }
   });
   it('den eigenen Spieler kennt der Verein genau: kleinerer Spielraum', () => {
     const own = { ...p, contract: { ...p.contract!, clubId: club.id } };
