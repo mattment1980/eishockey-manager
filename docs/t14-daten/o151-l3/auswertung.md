@@ -24,9 +24,38 @@ Ampeln der überwachten Zeilen: `o151-l2` 232 grün, 21 gelb, 9 rot; `o151-l3` 2
 
 **Neu-entscheiden-Schwellen:** nicht ausgelöst. Keine Zusage über 4×; Konto der vier Reichsten unter 25 % und ohne sicheren Anstieg.
 
-## Preisdrift bei Stärke 9: Erwartung war falsch
+## Preisdrift bei Stärke 9 und 10: Ursache (Nachprüfung 1.1.2027, 11 Uhr)
 
-Erwartet war „unverändert“. Auf denselben vier Welten ist der Drift um 0,9 Punkte je Jahr schlechter (−1,7 bis −0,1; in allen vier Welten). Wahrscheinliche Erklärung, nicht getrennt gemessen: Die überhöhten Zusagen trafen vor allem junge Spieler um Stärke 9 und stützten dort den Basispreis. Ohne sie zeigt sich der wachsende Bestand: Spieler der Stärke 9 bis 10 je Welt 423 (Saison 4) → 538 (Saison 12), O-99. Der Preis fällt auch in den letzten vier Jahren weiter (−4,5 %); eine Sättigung ist nicht zu sehen.
+Erwartet war „unverändert“. Auf denselben vier Welten ist der Drift bei Stärke 9 um 0,9 Punkte je Jahr schlechter (−1,7 bis −0,1; in allen vier Welten).
+
+**Zwei frühere Erklärungen sind nicht haltbar:**
+
+1. „Der wachsende Bestand an 9ern und 10ern ist die Ursache.“ Der Bestand wächst in allen vier Ständen ähnlich, der Preis nicht:
+
+| Stand | Bestand 9–10, Saison 5 → 12 | Preis Stärke 9 je Jahr | Preis Stärke 10 je Jahr |
+|---|---|---|---|
+| `vorher` (alte Bietregel) | 431 → 500 | +0,9 | +1,3 |
+| `o151-l2` | 434 → 530 | −0,1 | −0,9 |
+| `o151-l3` | 443 → 538 | −1,1 | −1,0 |
+| `beides` | 432 → 546 | −1,5 | −1,3 |
+
+   Preisänderung gegen Bestand innerhalb der Welten (191 Weltjahre): Stärke 9 r = −0,30, Stärke 10 r = +0,33 (falsches Vorzeichen). In `o151-l3` ist das Preisniveau zwar mit −0,67 / −0,76 verknüpft; ohne den gemeinsamen Zeittrend bleibt nichts (+0,15 / +0,36). Welten mit mehr Zuwachs haben keinen stärkeren Preisverfall (+0,11 / +0,46, acht Welten).
+2. „Die überhöhten Gehälter junger Spieler haben den Preis gestützt.“ Junge Spieler haben eine eigene Preisgruppe (bis 22); der Drift misst 24 bis 30. Zusagen über 2× tragen dort in `o151-l2` bei Stärke 9 0,0 Punkte bei.
+
+**Was den Preis bei Stärke 9 bewegt:** Der Basispreis folgt den Abschlüssen (`market/basePrice.ts`). Aus den einzelnen Abschlüssen nachgerechnet trifft das Modell die echte Jahresänderung mit r = 0,83 (`o151-l3`) und 0,82 bis 0,86 über alle Stände. Entscheidend ist die Waage aus Abschlüssen über und unter dem Basispreis:
+
+| Stand | über Preis | unter Preis | Summe | Rest (Abgänge, Nachbarstärken) | echt |
+|---|---|---|---|---|---|
+| `vorher` | +4,1 | −3,0 | +1,0 | −0,1 | +0,9 |
+| `o151-l2` | +3,2 | −3,2 | 0,0 | 0,0 | −0,1 |
+| `o151-l3` | +2,9 | −3,7 | −0,6 | −0,3 | −1,0 |
+| `beides` | +2,5 | −4,0 | −1,3 | −0,2 | −1,5 |
+
+(% je Jahr, Saison 5 bis 12). Die Abschlüsse unter Preis liegen vor allem im Juli und August (41 % der Abschlüsse, im Mittel −8 %): Wer bis dahin kein Angebot hat, senkt seine Forderung. Der Bestand wirkt dabei nur schwach mit (Bestand gegen Abschlüsse unter Preis r = −0,36).
+
+**Stärke 10:** Das Modell erklärt den Rückgang nicht (−0,0 gegen echt −0,9). Der Rest kommt aus Abgängen ohne Angebot oder aus der Kopplung an Nachbarstärken; nicht getrennt.
+
+**Beweisen** lässt sich der Einfluss des Bestands nur mit einem Lauf, in dem allein der Bestand anders ist (Schicht 7). Skripte: `preis/`.
 
 ## Konten je Verein (% vom Umsatz, alle acht Welten; vollständig in `konten.txt`)
 
@@ -70,7 +99,7 @@ Drei Verträge, ein Verein, ein Tag (Nürnberg, Welt 2029, 8.8.2033: 423.000, 37
 
 ## Nicht geprüft
 
-- Ursache des stärkeren Preisdrifts bei Stärke 9 (Erklärung oben ist eine Vermutung)
+- Anteil des Bestands am Preisdrift (Gegenprobe nur mit verändertem Bestand möglich); Ursache bei Stärke 10
 - Ursache und Höhe von B-69
 - B-68 im Lauf (nur Test)
 - Gefühl der letzten Runde für einen menschlichen Manager
