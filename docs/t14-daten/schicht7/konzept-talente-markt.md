@@ -225,6 +225,14 @@ Mehrere Regeln brauchen „Wie stark ist diese Liga gerade?“. Das rechnen wir 
 
 ---
 
+### 3.10 Nachbesserung bei den Talenten (V, Entscheidung offen; Befund `../S7-L1/auswertung.md`)
+
+1. **Zug nach oben erst ab 0,3 statt 0,6 unter der Grenze.** Spieler um 8,5 sind für Liga 2 zu schwach und verhandeln wieder normal.
+2. **Aufstiegsoption beim eigenen Verein:** Ein Talent darf dort jederzeit für ein Jahr verlängern; der Vertrag erlaubt bis 30. Juni den Wechsel zu einem Verein einer höheren Liga. Der Verein hat Planungssicherheit, das Talent seine Chance, der Vertrag wird erfüllt.
+3. **P1 und P2 neu messen:** bis 24 Jahre, ab der Stärke, bei der der Zug nach oben beginnt.
+
+---
+
 ## 4 Wie die Änderungen zusammenwirken
 
 | Treibt die Stärke nach oben | Zieht nach unten |
