@@ -104,3 +104,15 @@ Der Markt nahm das Geld also bei guten Durchschnittsspielern, nicht an der Spitz
 **C neu – Spitzenspieler kennen ihren Wert:** Verhandelt ein Spieler, den ein anderer Verein in seine ersten Reihen nehmen würde und bezahlen könnte, verlangt er mindestens, was dieser normal bieten würde. Keine Stärkeschwelle, keine neue Zahl; gilt für KI und Manager. Ändert den Grundsatz aus P-08, dass die Forderung nicht davon abhängt, wer bietet.
 Überschlag: Ein solcher Rivale findet sich bei 15 % der Spieler mit Stärke 12, 33 % mit 13, 25 % mit 14, 10 % ab 15. Zahlten die vier Reichsten überall diesen Preis, wären das rund 370.000 € je Verein (rund 4 % vom Budget). Das ist eine Obergrenze fürs erste Jahr, weil Verträge erst nach und nach auslaufen; danach zieht der Basispreis mit.
 Risiken: Anteil der bestbezahlten 15 % steigt (34,4 %, Ziel 33 %), Vereine auf Platz 5 bis 8 verlieren ihre Besten eher, Preisauftrieb bei Stärke 13 bis 15.
+
+## 7. Woher die vielen Spieler der Stärke 9 und 10 kommen (O-99, 1.1.2027)
+
+Kein neuer Lauf: neun Aprilstände der Welt 2028 (jeder Spieler einzeln verfolgt) und vier Endwelten von `beides`. Skripte: `nachspiel/flow*.ts`.
+
+- Nicht mehr Spieler insgesamt (Profis und Vereinslose 1.465 → 1.387), sondern stärkere: unter Stärke 8 rund 416 → 237, Durchschnitt 9,34 → 9,69.
+- Herkunft der 9er und 10er: im April 2027 97 % Startspieler; in den Endwelten nach 12 Saisons 63 bis 66 % aus den KI-Akademien (`aiIntake`), 16 bis 19 % Nachschub, 17 bis 19 % Startspieler.
+- Zugang im Schnitt je Jahr (Welt 2028): 39 von unten hinein (26 am Anfang, um 50 zwei bis drei Jahre vor Schluss), 12 von oben, 14 neu. Von den Aufsteigern aus dem unteren Bereich kommen 69 % aus der Akademie, 84 % sind unter 24.
+- Akademie: je Jahr rund 60 Spieler mit 18, Stärke 8,0, Potenzial 10,5; rund 140 schwächere Talente hören jeden Sommer auf. Die Startwelt hatte unter 21 nur Potenzial 9,4. Von 66 Spielern des Jahrgangs 2028 sind 2035 noch 59 da.
+- Ziel 9 bis 10: Ab 24 stehen 61 bis 66 % der Akademiespieler dort. Dazu bremst `LEVEL_CAP` in Liga 3 das Wachstum ab 9,5: 92 bis 95 % ihrer 9er und 10er liegen unter Stärke 10.
+- Abgang: Spieler von 24 bis 31, die aus dem Bereich ganz verschwinden, 35 (2027/28) → 4 bis 14 je Jahr.
+Nicht geprüft: Wirkung einer Änderung; ob das Muster in den anderen Welten auch im Verlauf gleich ist (dort nur Endstand).

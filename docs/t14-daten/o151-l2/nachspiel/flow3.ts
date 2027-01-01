@@ -1,0 +1,9 @@
+import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+import { overall, ageOn, levelOfClub } from '@ehm/core';
+for (const f of process.argv.slice(2)) { let w: any = JSON.parse((f.endsWith('gz') ? gunzipSync(readFileSync(f)) : readFileSync(f)).toString()); w = w.world ?? w;
+  const P = w.players.filter((p: any) => !p.youth), q = (p: any) => overall(p) / 10, org = (p: any) => (p.id.startsWith('py') ? 'Akademie' : p.id.startsWith('ps') ? 'Nachschub' : 'Start');
+  const cnt = (X: any[], k: (p: any) => string) => JSON.stringify(X.reduce((o, p) => ((o[k(p)] = (o[k(p)] ?? 0) + 1), o), {} as any));
+  const B = P.filter((p: any) => q(p) >= 9 && q(p) < 11); console.log('##', f.split('/').pop(), w.date, 'alle', P.length, 'Ø', (P.reduce((t: number, p: any) => t + q(p), 0) / P.length).toFixed(2), '| 9-10:', B.length, cnt(B, org), 'Halbpunkte', cnt(B, (p) => (Math.floor(q(p) * 2) / 2).toFixed(1)));
+  const L3 = B.filter((p: any) => p.contract && levelOfClub(w, p.contract.clubId) === 3); console.log('  davon Liga 3', L3.length, cnt(L3, org), cnt(L3, (p) => (Math.floor(q(p) * 2) / 2).toFixed(1)));
+  const Y = P.filter((p: any) => p.id.startsWith('py')); console.log('  Akademie gesamt', Y.length, 'je Stärke', cnt(Y, (p) => (q(p) < 8 ? '<8' : q(p) < 9 ? '8' : q(p) < 11 ? '9-10' : q(p) < 13 ? '11-12' : '13+')), 'Potenzial', cnt(Y, (p) => { const x = p.hidden.potential / 10; return x < 9 ? '<9' : x < 11 ? '9-10' : x < 13 ? '11-12' : '13+'; }));
+  const o = Y.filter((p: any) => { const a = ageOn(p.birthDate, w.date); return a >= 24; }); console.log('  Akademie ab 24', o.length, cnt(o, (p) => (q(p) < 8 ? '<8' : q(p) < 9 ? '8' : q(p) < 11 ? '9-10' : q(p) < 13 ? '11-12' : '13+')), 'Abstand zum Potenzial', (o.reduce((t: number, p: any) => t + p.hidden.potential / 10 - q(p), 0) / Math.max(1, o.length)).toFixed(2)); }
