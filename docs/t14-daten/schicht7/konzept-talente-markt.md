@@ -177,7 +177,7 @@ So lesen wir den Vergleichslauf: neuer gegen heutiger Stand, **dieselben** 8 Wel
 | P3 | Abstand Liga 1 zu Liga 2, Änderung im Lauf | −0,34 | zwischen −0,15 und +0,2 | kleiner als −0,3 |
 | P4 | Stärke der Welt, letzte minus erste Saison | +0,38 | −0,1 bis +0,4 | unter −0,3 oder über +0,6 |
 | P5 | Spieler ab 13, letzte Saison ÷ Saison 3 | 1,22 | 0,9 bis 1,15 | außerhalb 0,85 bis 1,2 |
-| P6 | Preis eines für seine Liga typischen Spielers zum Spielerbudget | noch nicht gemessen | bleibt etwa gleich (±10 %) | über ±20 % |
+| P6 | Preis eines für seine Liga typischen Spielers zum Spielerbudget | 0,96 / 0,95 / 1,02 (Saison 12 ÷ 3) | bleibt etwa gleich (±10 %) | über ±20 % |
 | P7 | Abschlüsse mit mindestens zwei Bietern | rund 28 % (S6-L2) | bleibt oder steigt | sinkt um mehr als 5 Punkte |
 | P8 | Spielerbudget genutzt, Liga 1 / 2 / 3 | 92 / 95 / 94 % | ab 92 % | unter 90 % |
 | P9 | Eigengewächse, Liga 3 | 1,06 | 1 bis 2 | unter 0,8 |
@@ -196,6 +196,22 @@ Dazu läuft die normale Regression aller früheren Schichten mit. P3, P6, P7 im 
 - Der Nachlass verändert den Marktpreis nicht.
 - Ein Verein mit 9 Ausländern erzeugt keinen Bedarf, einer mit 7 genau zwei.
 - Alle Schalter aus: Spiel unverändert (Fingerabdruck gleich).
+
+### Ausgangswerte aus dem vorhandenen Lauf (1.1.2027)
+
+Ausgewertet aus `o151-l3` (8 Welten × 12 Saisons, Stand vor Paket A, kein neuer Lauf):
+
+| Was | Liga 1 | Liga 2 | Liga 3 |
+|---|---|---|---|
+| Preis eines typischen Spielers zum Spielerbudget, Saison 12 ÷ 3 | 0,96 | 0,95 | 1,02 |
+| Abschlüsse mit mindestens zwei Bietern am Ende, letzte drei Saisons minus Saison 2–4 | +1,9 Punkte | −3,0 Punkte | −2,4 Punkte |
+| Stärke-Drift der letzten fünf Saisons | +0,11 | +0,10 | +0,17 |
+| Vereine über 20 % vom Umsatz, je Saison | 4,8 | 2,6 | 3,9 |
+| Vereine über 35 %, je Saison (höchstens gleichzeitig) | 0,8 (2) | 0,0 (1) | 0,3 (2) |
+
+- Abstand Liga 1 zu 2: 2,32 → 1,98; Liga 2 zu 3: +0,10. Über 50 % bleibt ein Verein höchstens zwei Saisons am Stück.
+- **Folgerung:** Preise und Nachfrage sind schon heute im Kern stabil; der Preisverfall bei fester Stärke ist die normale Folge der Drift. Paket A muss sich deshalb an Talenten (P1, P2), Stars (P5) und am Abstand der Ligen (P3) beweisen. Die Lückenfüller (3.5) sind der riskanteste Hebel und vielleicht unnötig: im Vergleichslauf eine dritte Variante `ohne-lueckenfueller` mitrechnen.
+- P11 (unterstes Zehntel) steht nicht im alten Lauf, der Vergleichslauf misst es in beiden Ständen.
 
 ---
 
