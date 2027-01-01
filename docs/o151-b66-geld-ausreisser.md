@@ -83,3 +83,23 @@ Für: Das Geld ist wirklich weg, vom Budget und vom Konto, ohne Wirkung auf Kade
 - Maßnahme C und D überhaupt.
 - Wie sich A für einen menschlichen Manager im Bieterkampf anfühlt.
 - Häufigkeit von B-68: geprüft nur über Zusagen im Lauf, nicht über abgelehnte Angebote.
+
+## 6. Rückmeldung von Matthias (1.1.2027) und neuer Vorschlag
+
+Matthias: In der letzten Runde soll ein Verein je nach Finanzkraft einen Sicherheitspuffer bieten. Maßnahme C gefällt ihm nur bedingt; lieber soll der Markt das Geld wieder aufnehmen, etwa bei den Spitzenspielern. Stand: **Vorschlag, nichts entschieden, nichts gerechnet.** Grundlage sind vorhandene Läufe und sieben gespeicherte Aprilstände der Welt 2028.
+
+**A neu – Puffer:** Gebot = bestes offenes Gebot der anderen (mindestens Marktpreis) × (1 + 12 % × Finanzkraft × Bietertyp), nie über dem eigenen Höchstgebot. Herleitung: In 627 letzten Runden der Liga 1 lag das beste verdeckte Gebot der Mitbieter in 90 % der Fälle höchstens 12 %, in 95 % höchstens 17 % und in 98 % höchstens 26 % über ihrem besten offenen Gebot. 12 % wäre eine neue Stellschraube. Die Verteilung stammt aus der alten Regel und kann sich mit der neuen verschieben.
+
+**Wohin das Geld der vier Reichsten früher floss** (Aufpreis × Laufzeit in % vom Spielerbudget, ab Saison 5):
+
+| Stärke | `vorher` | K1 + K2 |
+|---|---|---|
+| unter 12 | 0,8 | 0,6 |
+| 12 bis 14 | 2,6 | 0,9 |
+| ab 14 | 0,5 | 0,1 |
+
+Der Markt nahm das Geld also bei guten Durchschnittsspielern, nicht an der Spitze. Spieler ab 14 kosteten auch früher kaum mehr als den Marktpreis: Bei 65 bis 90 % ihrer Abschlüsse bot nur ein Verein, bei Verlängerungen bei rund 88 %. 70 % der Abschlüsse mit Stärke 14 und 82 % ab 15 gehen an die vier Reichsten.
+
+**C neu – Spitzenspieler kennen ihren Wert:** Verhandelt ein Spieler, den ein anderer Verein in seine ersten Reihen nehmen würde und bezahlen könnte, verlangt er mindestens, was dieser normal bieten würde. Keine Stärkeschwelle, keine neue Zahl; gilt für KI und Manager. Ändert den Grundsatz aus P-08, dass die Forderung nicht davon abhängt, wer bietet.
+Überschlag: Ein solcher Rivale findet sich bei 15 % der Spieler mit Stärke 12, 33 % mit 13, 25 % mit 14, 10 % ab 15. Zahlten die vier Reichsten überall diesen Preis, wären das rund 370.000 € je Verein (rund 4 % vom Budget). Das ist eine Obergrenze fürs erste Jahr, weil Verträge erst nach und nach auslaufen; danach zieht der Basispreis mit.
+Risiken: Anteil der bestbezahlten 15 % steigt (34,4 %, Ziel 33 %), Vereine auf Platz 5 bis 8 verlieren ihre Besten eher, Preisauftrieb bei Stärke 13 bis 15.

@@ -1,0 +1,40 @@
+## vorher Saisons 32 Budget 9.29
+(0, 9) je Saison&Verein 0.4 Ø Gehalt 35 Gehalt/Preis 1.364 Aufpreis×Jahre % Budget +0.08 Anteil >1 Bieter 42% | Liga Ø Preis 24 n/Saison 11.2 Ratio 1.093
+(9, 10) je Saison&Verein 0.8 Ø Gehalt 82 Gehalt/Preis 1.284 Aufpreis×Jahre % Budget +0.28 Anteil >1 Bieter 56% | Liga Ø Preis 59 n/Saison 17.3 Ratio 1.071
+(10, 11) je Saison&Verein 1.1 Ø Gehalt 108 Gehalt/Preis 1.110 Aufpreis×Jahre % Budget +0.20 Anteil >1 Bieter 52% | Liga Ø Preis 94 n/Saison 27.7 Ratio 1.042
+(11, 12) je Saison&Verein 1.4 Ø Gehalt 169 Gehalt/Preis 1.066 Aufpreis×Jahre % Budget +0.23 Anteil >1 Bieter 42% | Liga Ø Preis 147 n/Saison 46.1 Ratio 1.041
+(12, 13) je Saison&Verein 2.9 Ø Gehalt 292 Gehalt/Preis 1.119 Aufpreis×Jahre % Budget +1.45 Anteil >1 Bieter 34% | Liga Ø Preis 249 n/Saison 57.1 Ratio 1.041
+(13, 14) je Saison&Verein 5.2 Ø Gehalt 412 Gehalt/Preis 1.035 Aufpreis×Jahre % Budget +1.12 Anteil >1 Bieter 26% | Liga Ø Preis 392 n/Saison 52.3 Ratio 1.023
+(14, 15) je Saison&Verein 4.5 Ø Gehalt 609 Gehalt/Preis 1.015 Aufpreis×Jahre % Budget +0.61 Anteil >1 Bieter 22% | Liga Ø Preis 606 n/Saison 23.3 Ratio 1.005
+(15, 16) je Saison&Verein 0.5 Ø Gehalt 972 Gehalt/Preis 0.986 Aufpreis×Jahre % Budget -0.11 Anteil >1 Bieter 17% | Liga Ø Preis 1005 n/Saison 2.2 Ratio 0.994
+(16, 20) je Saison&Verein 0.0 Ø Gehalt 1594 Gehalt/Preis 0.980 Aufpreis×Jahre % Budget -0.00 Anteil >1 Bieter 0% | Liga Ø Preis 1627 n/Saison 0.0 Ratio 0.980
+## k1k2 Saisons 32 Budget 9.5
+(0, 9) je Saison&Verein 0.5 Ø Gehalt 22 Gehalt/Preis 1.092 Aufpreis×Jahre % Budget +0.02 Anteil >1 Bieter 32% | Liga Ø Preis 21 n/Saison 11.7 Ratio 0.961
+(9, 10) je Saison&Verein 0.6 Ø Gehalt 69 Gehalt/Preis 1.266 Aufpreis×Jahre % Budget +0.17 Anteil >1 Bieter 60% | Liga Ø Preis 54 n/Saison 18.9 Ratio 1.011
+(10, 11) je Saison&Verein 1.0 Ø Gehalt 100 Gehalt/Preis 1.143 Aufpreis×Jahre % Budget +0.19 Anteil >1 Bieter 46% | Liga Ø Preis 82 n/Saison 29.5 Ratio 0.995
+(11, 12) je Saison&Verein 1.8 Ø Gehalt 147 Gehalt/Preis 1.057 Aufpreis×Jahre % Budget +0.22 Anteil >1 Bieter 30% | Liga Ø Preis 134 n/Saison 43.0 Ratio 1.022
+(12, 13) je Saison&Verein 3.5 Ø Gehalt 254 Gehalt/Preis 1.039 Aufpreis×Jahre % Budget +0.49 Anteil >1 Bieter 31% | Liga Ø Preis 235 n/Saison 59.2 Ratio 1.014
+(13, 14) je Saison&Verein 5.2 Ø Gehalt 390 Gehalt/Preis 1.013 Aufpreis×Jahre % Budget +0.38 Anteil >1 Bieter 26% | Liga Ø Preis 382 n/Saison 53.8 Ratio 1.004
+(14, 15) je Saison&Verein 4.4 Ø Gehalt 607 Gehalt/Preis 1.006 Aufpreis×Jahre % Budget +0.23 Anteil >1 Bieter 18% | Liga Ø Preis 596 n/Saison 25.2 Ratio 1.004
+(15, 16) je Saison&Verein 0.8 Ø Gehalt 1025 Gehalt/Preis 0.986 Aufpreis×Jahre % Budget -0.15 Anteil >1 Bieter 14% | Liga Ø Preis 1023 n/Saison 3.7 Ratio 0.985
+(16, 20) je Saison&Verein 0.0 Ø Gehalt 1530 Gehalt/Preis 1.010 Aufpreis×Jahre % Budget +0.00 Anteil >1 Bieter 0% | Liga Ø Preis 1515 n/Saison 0.0 Ratio 1.010
+## vorher
+(13, 'Verl.') n 821 Bieter Ø 1.19 >1: 17% Gehalt/Preis 1.010 je Interessenten Ø 1.4
+(13, 'neu') n 852 Bieter Ø 1.53 >1: 39% Gehalt/Preis 1.041 je Interessenten Ø 1.8
+(14, 'Verl.') n 416 Bieter Ø 1.14 >1: 13% Gehalt/Preis 1.001 je Interessenten Ø 1.3
+(14, 'neu') n 329 Bieter Ø 1.47 >1: 35% Gehalt/Preis 1.018 je Interessenten Ø 1.6
+(15, 'Verl.') n 21 Bieter Ø 1.10 >1: 10% Gehalt/Preis 0.998 je Interessenten Ø 1.2
+(15, 'neu') n 49 Bieter Ø 1.22 >1: 18% Gehalt/Preis 1.001 je Interessenten Ø 1.3
+13 {'Top4': '40%', 'Platz 5-8': '36%', 'Rest': '24%'}
+14 {'Top4': '78%', 'Platz 5-8': '17%', 'Rest': '6%'}
+15 {'Top4': '87%', 'Platz 5-8': '11%', 'Rest': '1%'}
+## k1k2
+(13, 'Verl.') n 870 Bieter Ø 1.16 >1: 15% Gehalt/Preis 1.004 je Interessenten Ø 1.3
+(13, 'neu') n 850 Bieter Ø 1.44 >1: 34% Gehalt/Preis 1.006 je Interessenten Ø 1.7
+(14, 'Verl.') n 456 Bieter Ø 1.13 >1: 12% Gehalt/Preis 1.003 je Interessenten Ø 1.2
+(14, 'neu') n 352 Bieter Ø 1.43 >1: 33% Gehalt/Preis 1.010 je Interessenten Ø 1.6
+(15, 'Verl.') n 66 Bieter Ø 1.12 >1: 11% Gehalt/Preis 1.000 je Interessenten Ø 1.2
+(15, 'neu') n 53 Bieter Ø 1.38 >1: 26% Gehalt/Preis 0.975 je Interessenten Ø 1.5
+13 {'Top4': '39%', 'Platz 5-8': '33%', 'Rest': '29%'}
+14 {'Top4': '70%', 'Platz 5-8': '25%', 'Rest': '5%'}
+15 {'Top4': '82%', 'Platz 5-8': '14%', 'Rest': '3%'}
