@@ -28,5 +28,5 @@ Stand: 1.1.2027 · Code `t14-schicht7` 98cb8d5 · Konzept `konzept-talente-markt
 
 - Welt **mit** Manager über mehrere Jahre (der Lauf ist reine KI-Welt).
 - Ob es nach Saison 12 stabil bleibt: dafür der lange Lauf über 25 Saisons.
-- KM-26 und KM-27 messen ab der alten festen Stärke 9,5, damit beide Stände vergleichbar sind; Talente zwischen der neuen Grenze und 9,5 zählen nicht mit.
+- **Berichtigt 1.1.2027, 23:15:** KM-26 und KM-27 messen ab der jeweils geltenden Grenze (`aboveLeagueCap`: online 9,5, Paket A rund 9,0) und alle Spieler unter 31. Der Zug nach oben gilt nur bis 24. Beide Stände sind dort also nicht direkt vergleichbar; in der Auswertung nach Alter trennen.
 - Einzelwirkung von Grenze, Aufstieg, Ausländern und Übernahme: nur, wenn eine Erwartung reißt.
