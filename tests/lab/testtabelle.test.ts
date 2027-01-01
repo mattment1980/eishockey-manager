@@ -44,6 +44,13 @@ describe('Testtabelle eines Laufs (A-139)', () => {
     expect(by('GE-08').urteil).toBe('keine Daten');
     expect(LAB.testTable([])).toBeNull();
   });
+  it('Drift der letzten fünf Saisons: letzte gegen fünf davor, erst ab acht Saisons (Schicht 7)', () => {
+    const long = (n: number): LAB.Run => { const r = run(1); return { ...r, data: Array.from({ length: n }, (_, i) => ({ ...r.data[0], season: 2026 + i, leagues: r.data[0].leagues.map((l) => ({ ...l, strengthAvg: 10 + 0.1 * i, worldStr: 9 + 0.02 * i })) })) } as unknown as LAB.Run; };
+    const of = (n: number, label: string, lv: string) => LAB.stufe1([long(n)]).ziele.find((r) => r[1] === label && r[3] === lv)!;
+    const liga = of(9, 'Stärke-Drift: Änderung der letzten fünf Saisons', 'Liga 2'), welt = of(9, 'Weltschnitt der Stärke: Änderung der letzten fünf Saisons', 'alle Ligen');
+    expect(liga[4]).toBeCloseTo(0.5, 6); expect(liga[6]).toBe('rot'); expect(welt[4]).toBeCloseTo(0.1, 6);
+    expect(of(7, 'Stärke-Drift: Änderung der letzten fünf Saisons', 'Liga 2')[4]).toBeNull();
+  });
   it('die Excel-Datei enthält alle Blätter und Zeilen, Sonderzeichen maskiert', () => {
     const t = LAB.testTable([run(1)])!, files = unzip(xlsx(sheets(t, 'a & b', 'Test')));
     expect(Object.keys(files)).toContain('xl/worksheets/sheet3.xml');

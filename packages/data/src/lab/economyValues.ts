@@ -185,6 +185,9 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   quota('kePriceUp', stepped, (x) => x.e.sep!.step! > 0); quota('kePriceDown', stepped, (x) => x.e.sep!.step! < 0);
   const fansAt = (r: number, i: number) => mean(all.filter((x) => x.run === r && x.i === i && x.lv === lv).map((x) => x.c.fans ?? NaN));
   set('keFans', mean(runs.map((r, k) => (r.data.length > 1 ? fansAt(k, r.data.length - 1) - fansAt(k, 0) : NaN)).filter(Number.isFinite)));
+  // Flacht der Zuwachs ab? Die letzten drei Saisons gegen die drei davor, je Jahr (O-142, O-145)
+  const late = (at: (k: number, i: number) => number) => mean(runs.map((r, k) => { const L = r.data.length, m = (from: number) => mean([0, 1, 2].map((d) => at(k, L - from + d))); return L < 8 ? NaN : (m(3) - m(6)) / 3; }).filter(Number.isFinite));
+  set('keFansLate', late(fansAt));
   set('keSlots', pct(sum(sep, (x) => x.e.sep!.slots[0]), sum(sep, (x) => x.e.sep!.slots[1]))); set('keQuits', mean(mine.map((x) => x.e.quits)));
   const poor = (dir: 1 | -1, f: (x: EcoCase) => number) => { const g = new Map<string, EcoCase[]>(); for (const x of closed) g.set(`${x.run}|${x.i}|${(x.c as { lid?: string }).lid ?? ''}`, [...(g.get(`${x.run}|${x.i}|${(x.c as { lid?: string }).lid ?? ''}`) ?? []), x]); return mean([...g.values()].flatMap((xs) => [...xs].sort((a, b) => dir * (b.m.revenue - a.m.revenue)).slice(0, 4).map(f))); };
   set('kePoGap', poor(1, (x) => x.e.book!.playoffs) / Math.max(1, poor(-1, (x) => x.e.book!.playoffs)));
@@ -197,6 +200,7 @@ export function economyMeasures(runs: Run[], lv: number): Measures {
   };
   set('keGap', mean(runs.flatMap((r, k) => r.data.map((_, i) => (i || !long ? strengthGap(k, i) : NaN))).filter(Number.isFinite)));
   set('keGapTrend', mean(runs.map((r, k) => { const L = r.data.length; return L < 7 ? NaN : mean([1, 2, 3].map((d) => strengthGap(k, L - d))) - mean([1, 2, 3].map((d) => strengthGap(k, d))); }).filter(Number.isFinite)));
+  set('keGapLate', late(strengthGap));
 
   const more = mine.filter((x) => x.e.more), of = (f: (m: NonNullable<EcoRow['more']>) => number) => sum(more, (x) => f(x.e.more!));
   {

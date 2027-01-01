@@ -143,11 +143,14 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   const FD = ['F:i:b', 'D:i:b'], drifts = FD.flatMap((f) => [9, 10, 11, 12, 13].map((q) => priceDrift(runs, [f], [q]))).filter(Number.isFinite);
   const limits = mergeTally(seasons.flatMap((s) => (s.squads!.world.limits ? [s.squads!.world.limits] : []))), lim = (k: string) => limits[`${lv}|${k}`] ?? 0, limN = lim('ab Marktpreis') + lim('Regel') + lim('Geldgrenze');
   const lined = squads.filter((r) => r.squad.lined);
+  // O-154: Talente der Liga 3 an der Entwicklungsgrenze, Vertrag ausgelaufen; wer mit dem eigenen Verein aufsteigt, hat sich nicht entschieden und zählt nicht
+  const capped = lv === 3 ? mergeTally(runs.flatMap(counted).flatMap((s) => (s.squads?.world.capped ? [s.squads.world.capped] : []))) : {}, chose = ['aufgestiegen', 'anderer Drittligist', 'geblieben', 'ohne Verein hier'].reduce((t, k) => t + (capped[k] ?? 0), 0);
   const v: Record<string, number> = {
     ...Object.fromEntries(['', 'D'].flatMap((g) => [9, 10].flatMap((q) => [[`ksBase${q}${g}`, basePriceChange(runs, PRICE_ROWS[g].f, q)], [`ksLate${q}${g}`, basePriceChange(runs, PRICE_ROWS[g].f, q, true)]]))),
     ksDrift9: priceDrift(runs, FD, [9]), ksDrift10: priceDrift(runs, FD, [10]), ksDriftTop: priceDrift(runs, FD, [11, 12, 13]), ksDriftMax: drifts.length ? Math.max(...drifts.map(Math.abs)) : NaN,
     ksDriftG: priceDrift(runs, ['G:i:b'], [9, 10, 11, 12, 13]), ksDriftA: priceDrift(runs, ['F:a:b', 'D:a:b'], [9, 10, 11, 12, 13]),
     ksGapOpen: mean(opens), ksTopPay: topPay, ksRichRest: pct(sum(rich, (r) => Math.max(0, r.sep!.rest)), sum(rich, (r) => r.sep!.players)),
+    ksCapUp: pct(capped.aufgestiegen ?? 0, chose), ksCapOther: pct(capped['anderer Drittligist'] ?? 0, chose),
     ksEarly: sum(seasons, (s) => dealsOf(s).filter(early).length) / seasons.length, ksExt: share(signed, (d) => !!d.ext), ksSummer: share(signed, (d) => ['07', '08'].includes(d.date.slice(5, 7))),
     ksRichBid: pays(0) - pays(1), ksRichGap: might(0) - might(1),
     ksLined: pct(sum(lined, (r) => r.squad.lined![0]), sum(lined, (r) => r.squad.lined![1])),
@@ -181,7 +184,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksSuccess: mean(ambitious.map((r) => r.success)), ksMoved: movedShare(rich), ksSeen: mean(seen.map((d) => d.seen!)),
   };
   const n: Record<string, number> = {
-    ksLined: sum(lined, (r) => r.squad.lined![1]), ksLimRule: limN, ksLimMoney: limN, ksExt: signed.length, ksSummer: signed.length,
+    ksCapUp: chose, ksCapOther: chose, ksLined: sum(lined, (r) => r.squad.lined![1]), ksLimRule: limN, ksLimMoney: limN, ksExt: signed.length, ksSummer: signed.length,
     ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksBehind: behind.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
     ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
     ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksOver4: signed.length, ksTopRatio: signed.length, ksFew: squads.length, ksForeign: sum(squads, (r) => r.squad.foreign?.[1] ?? 0), ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: fresh.length, ksBiddersExt: kept.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
@@ -190,7 +193,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
 }
 
 /** Bestand nach Position, Herkunft, Alter (N5) */
-export const STOCK = ['Stürmer', 'Verteidiger', 'Torhüter', 'Deutsche', 'Ausländer', 'bis 23', '24–30', 'ab 31'];
+export const STOCK = ['Stürmer', 'Verteidiger', 'Torhüter', 'Deutsche', 'Ausländer', 'bis 23', '24–30', 'ab 31', 'Deutsche bis 23 ab Stärke 10'];
 type Out = (string | number | null)[];
 /** K4: Bestand der letzten Saison gegen Saison 3 – davor läuft der Übergang aus der Startwelt */
 export function stockChange(r: Run, f: 'bands' | 'stock', k: string): number {

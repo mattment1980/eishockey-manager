@@ -102,6 +102,8 @@ export const TESTS: Test[] = [
   { id: 'KM-23', key: 'ksLined', je: 2, was: 'Spielen Spieler auf falschen Positionen?', weg: 'Feldspieler der Reihen und Paare auf fremder Position ÷ alle, echte Aufstellung am 1. September' },
   { id: 'KM-24', key: 'ksTopPay', je: 2, was: 'Geht zu viel Geld an wenige Spieler?', weg: 'Gehälter der bestbezahlten 15 % eines Kaders ÷ alle Gehälter des Kaders, am 1. September' },
   { id: 'KM-25', key: 'ksRichRest', je: 3, was: 'Lassen die reichsten Vereine Spielerbudget liegen?', weg: 'Geld ohne Verwendung am 1. September ÷ Spielerbudget der vier Reichsten, ab Saison 3' },
+  { id: 'KM-26', key: 'ksCapUp', je: 2, was: 'Steigen Talente auf, für die Liga 3 zu klein geworden ist?', weg: 'Spieler unter 31 in Liga 3 ab Stärke 9,5 mit mindestens 0,5 Punkten Luft und auslaufendem Vertrag (Stand letzter Spieltag): Anteil, der am nächsten 1. September bei einem Verein der Liga 1 oder 2 steht; Aufstieg mit dem eigenen Verein zählt nicht' },
+  { id: 'KM-27', key: 'ksCapOther', je: 2, gut: 'niedrig', was: 'Wechseln solche Talente sinnlos zum nächsten Drittligisten?', weg: 'wie KM-26, Anteil bei einem anderen Verein der Liga 3' },
   // Geld
   { id: 'GE-01', key: 'kmUseSep', je: 2, was: 'Geben die Vereine ihr Spielerbudget aus, ohne es zu überziehen?', weg: 'Spielergehälter am 1. September ÷ Spielerbudget des Finanzplans, Summe der Liga', verein: useSep(96) },
   { id: 'GE-02', key: 'loss', je: 1, was: 'Wie viele Vereine schließen eine Saison mit Verlust ab?', weg: 'Vereine mit Einnahmen unter Ausgaben ÷ alle Vereine',
@@ -127,6 +129,8 @@ export const TESTS: Test[] = [
   { id: 'GE-15', key: 'wPatron', je: 'welt', einheit: 'Ausstiege', was: 'Wie oft verliert ein Verein seinen Mäzen?', weg: 'Ausstiege in allen Ligen, umgerechnet auf zehn Saisons, je Welt' },
   { id: 'GE-16', key: 'kmBuild', je: 2, was: 'Investieren die Vereine in Halle und Gelände?', weg: 'Baukosten, Kreditraten und Unterhalt des Geländes ÷ Umsatz, Summe der Liga', verein: money('Bauausgaben in % vom Umsatz', 'hoch', (r) => (r.build === undefined ? undefined : (100 * r.build) / r.revenue)) },
   { id: 'GE-17', key: 'upkeep', je: 2, was: 'Kostet das Vereinsgelände irgendwann zu viel?', weg: 'Unterhalt des Geländes ÷ Gehaltsrahmen, größter Einzelfall des Laufs' },
+  { id: 'GE-18', key: 'kmRich35Max', je: 3, einheit: 'Vereine', was: 'Werden mehrere Vereine gleichzeitig sehr reich?', weg: 'Vereine mit einem Konto über 35 % vom Umsatz am Saisonende, höchste Zahl in einer Saison, ab Saison 3' },
+  { id: 'GE-19', key: 'kmRichYears', je: 'welt', einheit: 'Saisons', was: 'Bleibt derselbe Verein über Jahre extrem reich?', weg: 'Saisons in Folge mit einem Konto über 50 % vom Umsatz, längster Fall je Welt' },
   // Langzeit
   { id: 'LZ-01', key: 'strDrift', je: 'welt', was: 'Werden die Mannschaften einer Liga über die Jahre immer stärker oder schwächer?', weg: 'Schnitt der Kaderstärke in der letzten Saison minus Saison 1' },
   { id: 'LZ-02', key: 'wStr', je: 'welt', was: 'Werden alle Spieler der Welt über die Jahre immer stärker oder schwächer?', weg: 'Schnitt der Spielerstärke über alle Ligen, letzte Saison minus Saison 1' },
@@ -135,6 +139,8 @@ export const TESTS: Test[] = [
   { id: 'LZ-05', key: 'age', je: 1, einheit: 'Jahre', was: 'Bleibt das Alter der Spieler realistisch?', weg: 'Durchschnittsalter aller Spieler mit Vertrag am 1. September' },
   { id: 'LZ-06', key: 'ksChamps', je: 'welt', einheit: 'Meister', was: 'Gewinnen verschiedene Vereine den Titel?', weg: 'Verschiedene Meister in zehn aufeinanderfolgenden Saisons' },
   { id: 'LZ-07', key: 'ksDynasty', je: 2, einheit: 'Vereine', was: 'Beherrschen einzelne Vereine ihre Liga über Jahre?', weg: 'Vereine, die gleichzeitig als Dynastie gelten, Schnitt der Saisons' },
+  { id: 'LZ-08', key: 'strLast5', je: 'welt', was: 'Hört die Stärke-Drift einer Liga irgendwann auf?', weg: 'Schnitt der Kaderstärke in der letzten Saison minus fünf Saisons davor' },
+  { id: 'LZ-09', key: 'wStrLast5', je: 'welt', was: 'Hört die Stärke-Drift der Welt irgendwann auf?', weg: 'Schnitt der Spielerstärke über alle Ligen, letzte Saison minus fünf Saisons davor' },
 ];
 
 export type Dist = { mean: number; q3: number; best: number; worst: number };

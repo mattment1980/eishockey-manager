@@ -5,7 +5,7 @@
  */
 import type { Club, Player, World } from '@ehm/schema';
 import {
-  CONFIG, PROBE, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, finalPlaceOf, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
+  CONFIG, PROBE, bonusCost, nextSeasonContract, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, finalPlaceOf, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
   firstYearYouth, overall, patronGrant, placeOf, planStrength, seatStrength, playerIndex, contractSquadOf, posGroup, rulesOf, seasonAge, loanedPay, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
 } from '@ehm/core';
 
@@ -95,6 +95,8 @@ export type WorldRow = {
   stock: Tally;
   /** Lückenfüller aus dem Nachwuchs (A-100): am 1. September noch da, durch einen Stärkeren vom Markt ersetzt, davon am Markt geblieben; Vereine mit mehr als fünf */
   fill?: { sep: number; swapped: number; stay: number; many: number };
+  /** Talente der Liga 3 an der Entwicklungsgrenze, deren Vertrag nach der Vorsaison auslief: wo sie am 1. September stehen (O-154) */
+  capped?: Tally;
   /** Vereinslose (ohne Nachwuchs) am 1. September und am ersten Tag im Dezember */
   free?: { sep?: number; dec?: number };
   /** Wochen, in denen ein Platz vergeblich gesucht wurde, und Zahl dieser Plätze, auch wenn sie später besetzt wurden (`reasons` zählt nur die am 1. September freien) */
@@ -160,6 +162,15 @@ export function needsIn(w: World) {
 }
 
 const fillOf = (world: WorldRow) => (world.fill ??= { sep: 0, swapped: 0, stay: 0, many: 0 });
+/** Talent an der Entwicklungsgrenze (O-154): unter 31 und mindestens so viel Luft nach oben (Zehntelpunkte) */
+const CAPPED = { AGE: 31, ROOM: 5 };
+/** Mehrjahresverträge eines Vereins mit Gehalt ohne Prämien: Die erwartete Final- und Meisterprämie springt mit dem Stärkerang und sagt nichts über den Vertrag (A-157) */
+function lastingPay(w: World, club: string, season: number): { id: string; salary: number }[] {
+  return signedFor(w, club, season).flatMap(({ p, salary }) => {
+    const now = season === w.season, c = now ? p.contract : nextSeasonContract(w, p);
+    return c && c.untilSeason > season ? [{ id: p.id, salary: now && p.loan ? salary : salary - bonusCost(w, club, c.bonus) }] : [];
+  });
+}
 const freeCount = (w: World) => w.players.filter((p) => !p.contract && !p.youth).length;
 
 export function squadCollector(w0: World) {
@@ -198,6 +209,8 @@ export function squadCollector(w0: World) {
 
   /** Spieler ab Stärke 9 ohne Verein (hier oder im Ausland) am 1. September: seit welcher Saison */
   const idle = new Map<string, number>();
+  /** Talente an der Grenze mit auslaufendem Vertrag (Spieler → Verein), Stand letzter Spieltag */
+  const capped = new Map<string, string>();
   /** Wer wieder einen Verein hat, wartet nicht mehr; gezählt wird nur, wer mindestens eine ganze Saison ausgesetzt hat */
   function backInClub(w: World): void {
     const byId = playerIndex(w), world = worldOf(w.season);
@@ -210,10 +223,15 @@ export function squadCollector(w0: World) {
     for (const p of [...w.players.filter((x) => !x.contract && !x.youth), ...(w.abroad ?? []).map((x) => x.player)]) if (st(p) >= 9 && !idle.has(p.id)) idle.set(p.id, w.season);
     const world = worldOf(w.season);
     const byId = playerIndex(w), S = strengthsOf(w);
-    for (const p of w.players) if (!p.youth) { const q = st(p); add(world.bands, q >= 13 ? 'ab 13' : q >= 11 ? '11–12' : q >= 9 ? '9–10' : q >= 7 ? '7–8' : 'unter 7'); const age = ageOn(p.birthDate, w.date); add(world.stock, { F: 'Stürmer', D: 'Verteidiger', G: 'Torhüter' }[posGroup(p.position)]); add(world.stock, isImportDE(p) ? 'Ausländer' : 'Deutsche'); add(world.stock, age <= 23 ? 'bis 23' : age <= 30 ? '24–30' : 'ab 31'); }
+    for (const p of w.players) if (!p.youth) { const q = st(p); add(world.bands, q >= 13 ? 'ab 13' : q >= 11 ? '11–12' : q >= 9 ? '9–10' : q >= 7 ? '7–8' : 'unter 7'); const age = ageOn(p.birthDate, w.date); add(world.stock, { F: 'Stürmer', D: 'Verteidiger', G: 'Torhüter' }[posGroup(p.position)]); add(world.stock, isImportDE(p) ? 'Ausländer' : 'Deutsche'); add(world.stock, age <= 23 ? 'bis 23' : age <= 30 ? '24–30' : 'ab 31'); if (age <= 23 && q >= 10 && !isImportDE(p)) add(world.stock, 'Deutsche bis 23 ab Stärke 10'); }
     for (const s of w.staff) if (!s.contract) add(world.freeStaff, s.role === 'headCoach' ? 'Cheftrainer' : 'übrige');
     for (const [id, from] of talents) { const p = byId.get(id); if (!p) add(world.talents, 'aufgehört'); else add(world.talents, !p.contract ? 'offen' : contractedTo(p, from) ? 'übernommen' : 'anderer Verein'); }
     talents.clear();
+    if (capped.size) {
+      const t: Tally = (world.capped ??= {});
+      for (const [id, from] of capped) { const c = byId.get(id)?.contract, lv = c && clubOf(w, c.clubId)?.matchplan ? levelOfClub(w, c.clubId) : 0; add(t, !lv ? 'ohne Verein hier' : lv < 3 ? (c!.clubId === from ? 'mit dem Verein aufgestiegen' : 'aufgestiegen') : c!.clubId === from ? 'geblieben' : 'anderer Drittligist'); }
+      capped.clear();
+    }
     const fill = fillOf(world);
     (world.free ??= {}).sep = freeCount(w);
     for (const c of clubs(w)) {
@@ -265,15 +283,20 @@ export function squadCollector(w0: World) {
     if (!list.length) return;
     const world = worldOf(w.season);
     const byId = playerIndex(before), later = playerIndex(w), month = w.date.slice(5, 7), summer = w.season !== before.season;
-    for (const e of list) {
+    for (const [i, e] of list.entries()) {
       if (e.kind === 'deal' || e.kind === 'assign') {
         const p = byId.get(e.ref!) ?? later.get(e.ref!), c = clubOf(before, e.club) ?? clubOf(w, e.club);
         if (!p || !c) continue;
         const season = e.data!.season, plan = c.plan?.season === season ? c.plan : null, slot = plan?.slots.find((s) => s.playerId === p.id), g = posGroup(p.position), bid = bids.get(`${season}|${e.club}|${p.id}`);
         const ext = e.option === 'Verlängerung', auto = e.kind === 'assign', noSlot = auto && e.data!.slot === 0;
         // Mehrjahresvertrag über dem dauerhaften Geld (L13): Es gilt der Plan vom Gebot, falls er bis zur Unterschrift gesunken ist
-        const lasting = plan && e.data!.years > 1 ? signedFor(w, c.id, season).filter((x) => (x.p.nextContract && season > w.season ? x.p.nextContract : x.p.contract!).untilSeason > season).reduce((t, x) => t + x.salary, 0) : null;
-        const long = lasting === null ? null : lasting > Math.max(plan!.players - plan!.oneYear, bid?.lasting ?? 0) + 1000 ? 1 : 0;
+        // Spätere Abschlüsse desselben Tages zählen noch nicht mit: Jeder wird an dem Geld gemessen, das vor ihm da war (A-157)
+        let long: 0 | 1 | null = null;
+        if (plan && e.data!.years > 1) {
+          const after = new Set(list.slice(i + 1).filter((x) => (x.kind === 'deal' || x.kind === 'assign') && x.club === e.club && x.data!.season === season).map((x) => x.ref));
+          const lasting = lastingPay(w, c.id, season).reduce((t, x) => t + (after.has(x.id) ? 0 : x.salary), 0);
+          long = lasting > Math.max(plan.players - plan.oneYear, bid?.lasting ?? 0) + 1000 ? 1 : 0;
+        }
         const d: Deal = {
           date: w.date, club: e.club, lv: c.matchplan ? levelOfClub(before, c.id) : 0, p: p.id, g, pos: p.position, q: st(p), age: ageOn(p.birthDate, w.date), imp: isImportDE(p) ? 1 : 0, ext: ext ? 1 : 0, season, now: season === w.season && !summer ? 1 : 0,
           sal: e.cost!, ratio: auto ? 1 : r2(e.value!), years: e.data!.years, n: e.data!.bidders ?? 0, all: e.data!.all ?? 0, final: e.data!.final ? 1 : 0, type: c.lead ? bidderOf(c) : 0, why: e.reason ?? null,
@@ -419,6 +442,10 @@ export function squadCollector(w0: World) {
     /** nach dem letzten Spiel, vor der Sommerpause */
     end(w: World): void {
       backInClub(w);
+      for (const p of w.players) {
+        const c = p.youth ? null : p.contract;
+        if (c && c.untilSeason === w.season && clubOf(w, c.clubId)?.matchplan && levelOfClub(w, c.clubId) === 3 && aboveLeagueCap(w, p) && ageOn(p.birthDate, w.date) < CAPPED.AGE && p.hidden.potential - overall(p) >= CAPPED.ROOM) capped.set(p.id, c.clubId);
+      }
       member = new Map(w.players.filter((p) => p.contract && !p.youth).map((p) => [p.id, p.contract!.clubId]));
       for (const c of clubs(w)) {
         const r = row(w.season, c.id);

@@ -549,6 +549,53 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     expect([long(0), long(99_999_999)]).toEqual([0, 1]);
   });
 
+  it('A-157: dauerhaftes Geld ohne Prämien; bei mehreren Zusagen am selben Tag zählt erst die, die darüber liegt', () => {
+    // Topverein: Die Meisterprämie ist dort viel wert
+    const club = base.clubs.find((x) => x.id === A)!, own = base.players.filter((p) => contractedTo(p, A) && !p.youth && !p.loan).slice(0, 3);
+    const bonus = { ...own[0].contract!.bonus, final: 2_000_000, title: 2_000_000 }, deals3 = own.map((p) => p.id);
+    const end = { ...base, players: base.players.map((p) => (contractedTo(p, A) ? { ...p, contract: { ...p.contract!, salary: 100_000, bonus, untilSeason: deals3.includes(p.id) ? S + 2 : S } } : p)) } as World;
+    const at = (money: number) => logged(() => {
+      const w = { ...end, clubs: end.clubs.map((x) => (x.id === A ? { ...x, plan: { ...club.plan!, season: S, players: money, oneYear: 0 } } : x)) } as World, k = LAB.squadCollector(base);
+      for (const id of deals3) PROBE.log.push({ kind: 'deal', club: A, option: 'Neuzugang', chosen: true, ref: id, value: 1, cost: 1, data: { season: S, years: 3, bidders: 1, all: 1 } });
+      k.step(w, w);
+      return k.take(S).deals.map((d) => d.long);
+    });
+    expect(at(300_000)).toEqual([0, 0, 0]);
+    expect(at(250_000)).toEqual([0, 0, 1]);
+    expect(at(50_000)).toEqual([1, 1, 1]);
+  });
+
+  it('O-154: Talente der Liga 3 an der Entwicklungsgrenze mit auslaufendem Vertrag, wohin sie bis zum 1. September gehen', () => {
+    const at = (lv: number) => base.clubs.filter((c) => c.matchplan && levelOfClub(base, c.id) === lv).map((c) => c.id), [low, other, rises] = at(3), up = at(2)[0];
+    const free = base.players.filter((p) => p.contract && !p.youth && !p.loan && p.position !== 'G').slice(0, 9), young = `${S - 22}-01-01`;
+    const rate = (p: World['players'][number], v: number) => ({ ...p, skater: Object.fromEntries(Object.keys(p.skater).map((k) => [k, v])) as typeof p.skater });
+    type P = World['players'][number];
+    const make = (p: P, club: string, o: { until?: number; v?: number; potential?: number; born?: string } = {}): P => ({ ...rate(p, o.v ?? 100), birthDate: o.born ?? young, hidden: { ...p.hidden, potential: o.potential ?? 120 }, contract: { ...p.contract!, clubId: club, untilSeason: o.until ?? S } });
+    // 0 steigt auf, 1 anderer Drittligist, 2 bleibt, 3 ohne Verein, 4 steigt mit dem Verein auf; nicht gezählt: 5 Vertrag läuft weiter, 6 unter der Grenze, 7 ohne Luft, 8 zu alt
+    const start = [make(free[0], low), make(free[1], low), make(free[2], low), make(free[3], low), make(free[4], rises), make(free[5], low, { until: S + 1 }), make(free[6], low, { v: 90 }), make(free[7], low, { potential: 102 }), make(free[8], low, { born: `${S - 35}-01-01` })];
+    const goal = [up, other, low, null, rises, up, up, up, up], ids9 = free.map((p) => p.id), c = LAB.squadCollector(base);
+    c.end({ ...base, date: `${S + 1}-04-01`, players: [...base.players.filter((p) => !ids9.includes(p.id) && p.contract?.untilSeason !== S), ...start] } as World);
+    const l2 = base.clubs.find((x) => x.id === up)!.leagueId;
+    const next = { ...base, season: S + 1, date: `${S + 1}-09-01`, clubs: base.clubs.map((x) => (x.id === rises ? { ...x, leagueId: l2 } : x)),
+      players: [...base.players.filter((p) => !ids9.includes(p.id)), ...start.map((p, i) => ({ ...p, contract: goal[i] ? { ...p.contract!, clubId: goal[i]!, untilSeason: S + 2 } : null }))] } as World;
+    c.step({ ...next, date: `${S + 1}-08-31` }, next);
+    const capped = c.take(S + 1).world.capped;
+    expect(capped).toEqual({ aufgestiegen: 1, 'anderer Drittligist': 1, geblieben: 1, 'ohne Verein hier': 1, 'mit dem Verein aufgestiegen': 1 });
+    const m = LAB.squadMeasures([runsOf(3, { world: () => ({ capped }) })], 3);
+    expect([m.v.ksCapUp, m.v.ksCapOther, m.n.ksCapUp]).toEqual([25, 25, 8]);
+  });
+
+  it('Verteilung des Reichtums: Vereine über 20 und 35 %, Anteil des reichsten, Jahre in Folge über 50 %, Schere zuletzt (von Hand)', () => {
+    // Verein 0 steht sechs Jahre über 50 %, Verein 1 immer bei 40, Verein 2 bei 25, die übrigen elf bei 0
+    const v = (n: number, at: (i: number, k: number) => Partial<LAB.MoneyRow>) => LAB.moneyValues([runsOf(n, { money: (i) => ids.map((id, k) => money(id, at(i, k))) })], 1);
+    const x = v(9, (i, k) => ({ end: k === 0 ? (i >= 2 && i < 8 ? 60 : 10) : [0, 40, 25][k] ?? 0 }));
+    expect(x.kmRich35Max).toBe(2); expect(x.kmRich20).toBeCloseTo((6 * 3 + 2) / 7, 6); expect(x.kmRich35).toBeCloseTo((6 * 2 + 1) / 7, 6);
+    expect(x.kmTopHeld).toBeCloseTo((6 * (6000 / 125) + 4000 / 75) / 7, 6); expect(x.kmRichYears).toBe(6);
+    // Reiche nehmen zuletzt doppelt so viel ein wie in den drei Jahren davor
+    const gap = (n: number) => v(n, (i, k) => ({ budget: k < 5 ? (i >= n - 3 ? 400 : 200) : 100 })).kmBudgetLate;
+    expect(gap(9)).toBeCloseTo(100, 6); expect(gap(7)).toBeNaN();
+  });
+
   it('Sparstufen je Liga: Stufe 2 mit Höchstwert, Stufe 1 nur Information (A-140)', () => {
     const at = (ge1: number, ge2: number) => LAB.squadMeasures([runsOf(3, { edit: (r) => ({ ...r, months: { n: 100, ge1, ge2 } }) })], 1).v;
     expect([at(28, 3).ksStage1, at(28, 3).ksStage2]).toEqual([28, 3]);
@@ -634,7 +681,8 @@ describe('Messfühler nach der Gegenprüfung (abdeckung-schicht5-pruefung.md)', 
     const s = c.take(S), r = s.clubs.find((x) => x.id === A)!;
     expect(r.importCut).toEqual([1, toDisplay1(120)]);
     const n = Object.values(s.world.bands).reduce((a, b) => a + b, 0), k = s.world.stock;
-    for (const keys of [LAB.STOCK.slice(0, 3), LAB.STOCK.slice(3, 5), LAB.STOCK.slice(5)]) expect(keys.reduce((t, x) => t + k[x], 0)).toBe(n);
+    for (const keys of [LAB.STOCK.slice(0, 3), LAB.STOCK.slice(3, 5), LAB.STOCK.slice(5, 8)]) expect(keys.reduce((t, x) => t + k[x], 0)).toBe(n);
+    expect(k['Deutsche bis 23 ab Stärke 10']).toBeGreaterThan(0); expect(k['Deutsche bis 23 ab Stärke 10']).toBeLessThan(k['bis 23']);
     for (const x of s.clubs) expect(x.sep!.backerMax > 0).toBe(x.patron === 1);
   });
 

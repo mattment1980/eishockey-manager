@@ -50,8 +50,8 @@ export const MECHANIKEN: { block: string; mechs: string[] }[] = [
   { block: 'Spiel', mechs: ['Tore und Ergebnisse', 'Schüsse und Torhüter', 'Strafen und Überzahl', 'Scorer', 'Stärke und Siegchance', 'Aufstellung und Spielzeiten'] },
   { block: 'Zustand', mechs: ['Ruhe im Verein', 'Moral und Form', 'Kabine', 'Fitness', 'Verletzungen'] },
   { block: 'Saison', mechs: ['Ausgeglichenheit', 'Playoffs und Meister', 'Auf- und Abstieg', 'Saisonziel und Vorstand', 'Startwelt'] },
-  { block: 'Kader und Markt', mechs: ['Kaderplanung', 'Positionen', 'Preise', 'Preisdrift', 'Kaderschere und Verteilung', 'Gebote und Abschlüsse', 'Trainer und Personal', 'Nachwuchs und U23'] },
-  { block: 'Geld', mechs: ['Ergebnis und Konto', 'Sparstufen', 'Schere arm und reich', 'Zuschauer', 'Sponsoren und Mäzen', 'Bauen'] },
+  { block: 'Kader und Markt', mechs: ['Kaderplanung', 'Positionen', 'Preise', 'Preisdrift', 'Kaderschere und Verteilung', 'Gebote und Abschlüsse', 'Trainer und Personal', 'Nachwuchs und U23', 'Talente an der Grenze'] },
+  { block: 'Geld', mechs: ['Ergebnis und Konto', 'Verteilung des Reichtums', 'Sparstufen', 'Schere arm und reich', 'Zuschauer', 'Sponsoren und Mäzen', 'Bauen'] },
   { block: 'Langzeit', mechs: ['Stärke-Drift', 'Spielerbestand', 'Dynastien'] },
 ];
 /** Mechanik der festen Regeln: Ampel nur bei Verstoß, nicht im Überwachungsbericht */
@@ -222,6 +222,8 @@ export const T: Target[] = [
   { key: 'kePriceUp', label: 'Vereine, die im Sommer die Ticketpreise erhöhen', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A37' },
   { key: 'kePriceDown', label: 'Vereine, die im Sommer die Ticketpreise senken', unit: '%', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A37' },
   { key: 'keFans', label: 'Fanbasis: Änderung über den Lauf', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A39, O-142' },
+  { key: 'keFansLate', label: 'Fanbasis: Änderung je Jahr zuletzt (letzte drei Saisons gegen die drei davor)', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'O-142: flacht sie ab?' },
+  { key: 'keGapLate', label: 'Stärkeabstand reich zu arm: Änderung je Jahr zuletzt (letzte drei Saisons gegen die drei davor)', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'O-145: pendelt er sich ein?' },
   { key: 'keSlots', label: 'Leere Werbeflächen am 1. September', unit: '%', lo: 0, hi: 5, group: 'Wirtschaft', note: 'A46' },
   { key: 'kePerHead', label: 'Catering je Zuschauer, Eigenbetrieb (Median)', unit: '€', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A41, F11' },
   { key: 'kePerHeadLease', label: 'Catering je Zuschauer, Pacht (Median)', unit: '€', lo: 0, hi: 0, free: true, group: 'Wirtschaft', note: 'A41, F11' },
@@ -344,6 +346,7 @@ export const T: Target[] = [
   { key: 'ksShort', label: 'Vereine mit offenem Fehlbetrag am 1. September', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'N3, L32' },
   { key: 'ksSeen', label: 'Neuzugänge: gesehene minus echte Stärke (Ø)', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'N1' },
   { key: 'strDrift', label: 'Stärke-Drift über die Saisons (letzte minus erste)', unit: 'Pkt', lo: -0.3, hi: 0.3, group: 'Liga-Gefüge', mech: 'Stärke-Drift' },
+  { key: 'strLast5', label: 'Stärke-Drift: Änderung der letzten fünf Saisons', unit: 'Pkt', lo: -0.1, hi: 0.1, group: 'Liga-Gefüge', mech: 'Stärke-Drift', note: 'Schicht 7 (Matthias 1.1.2027); braucht 8 Saisons' },
   { key: 'strAvg', label: 'Durchschnittsstärke der Liga', unit: 'Pkt', lo: -99, hi: 99, group: 'Liga-Gefüge' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 18, hi: 30, group: 'Fitness und Verletzungen', mech: 'Verletzungen', note: 'Richtwert, nicht abgestimmt' },
   // Kondition, Frische und Belastung (P-25)
@@ -412,7 +415,17 @@ export const T: Target[] = [
   { key: 'wCoachPay', label: 'Höchstes Gehalt eines Cheftrainers', unit: 'T€', lo: 0, hi: 600, group: 'Kader und Markt (Welt)', mech: 'Trainer und Personal', world: true, extreme: true, note: 'größter Einzelfall des Laufs' },
   { key: 'yOwn', label: 'Eigengewächse unter den 18 Feldspielern (Saisonstart)', unit: '', lo: 1, hi: 3, group: 'Kader und Markt', mech: 'Nachwuchs und U23' },
   { key: 'yGaps', label: 'U23-Pflichtplätze leer oder mit Platzhalter', unit: '%', lo: 0, hi: 2, group: 'Kader und Markt', mech: 'Nachwuchs und U23', only: [1, 2] },
+  { key: 'ksCapUp', label: 'Talente an der Entwicklungsgrenze, Vertrag läuft aus: steigen auf', unit: '%', lo: 60, hi: 999, group: 'Kader und Markt', mech: 'Talente an der Grenze', only: [3], note: 'O-154, Ziel Matthias 1.1.2027' },
+  { key: 'ksCapOther', label: 'Talente an der Entwicklungsgrenze, Vertrag läuft aus: gehen zu einem anderen Drittligisten', unit: '%', lo: 0, hi: 15, group: 'Kader und Markt', mech: 'Talente an der Grenze', only: [3], note: 'O-154, Ziel Matthias 1.1.2027' },
   { key: 'kmRichLong', label: 'Konto der vier Reichsten vom Umsatz: Änderung über den ganzen Lauf', unit: 'Pkt', lo: -10, hi: 10, group: 'Budget und Geld', mech: 'Ergebnis und Konto', note: 'Mittel der letzten drei Saisons gegen Saison 2 bis 4; soll langfristig ±0 sein; braucht 7 Saisons' },
+  { key: 'kmRich20', label: 'Vereine mit Konto über 20 % vom Umsatz, je Saison (ab Saison 3)', unit: '', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'Verteilung des Reichtums, Schicht 7' },
+  { key: 'kmRich35', label: 'Vereine mit Konto über 35 % vom Umsatz, je Saison (ab Saison 3)', unit: '', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'Verteilung des Reichtums, Schicht 7' },
+  { key: 'kmRich35Max', label: 'Meiste Vereine gleichzeitig mit Konto über 35 % vom Umsatz', unit: '', lo: 0, hi: 2, group: 'Budget und Geld', mech: 'Verteilung des Reichtums', only: [1], extreme: true, note: 'größter Einzelfall des Laufs; Schicht 7, Schwelle Vorschlag' },
+  { key: 'kmTopHeld', label: 'Anteil des reichsten Vereins am Geld der Liga (Summe aller Konten im Plus)', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'Verteilung des Reichtums, Schicht 7' },
+  { key: 'kmRichYears', label: 'Längste Zeit, die ein Verein am Stück über 50 % vom Umsatz auf dem Konto hat', unit: 'Saisons', lo: 0, hi: 5, group: 'Budget und Geld', mech: 'Verteilung des Reichtums', only: [1], extreme: true, note: 'größter Einzelfall des Laufs; Schicht 7, Schwelle Vorschlag' },
+  { key: 'kmBudgetLate', label: 'Schere der Etats (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davor', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'O-155: steigt sie weiter?' },
+  { key: 'kmIncomeLate', label: 'Schere der Einnahmen (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davor', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'O-155: steigt sie weiter?' },
+  { key: 'kmSalaryLate', label: 'Schere der Gehälter (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davor', unit: '%', lo: 0, hi: 0, free: true, group: 'Budget und Geld', note: 'O-155: steigt sie weiter?' },
   { key: 'ksStage1', label: 'Vereinsmonate in Sparstufe 1 oder höher', unit: '%', lo: 0, hi: 40, group: 'Kader und Markt', byLv: { 1: [0, 25], 2: [0, 35], 3: [0, 40] }, note: 'K33 c' },
   { key: 'ksStage2', label: 'Vereinsmonate in Sparstufe 2 oder höher', unit: '%', lo: 0, hi: 10, free: true, group: 'Kader und Markt', mech: 'Sparstufen', byLv: { 1: [0, 5], 2: [0, 8], 3: [0, 10] }, note: 'nur beobachten (Matthias 29.12.2026)' },
   { key: 'turned', label: 'Heimspiele mit vielen abgewiesenen Fans (ab 5 % der Plätze)', unit: '%', lo: 0, hi: 40, group: 'Zuschauer', mech: 'Zuschauer', byLv: { 1: [0, 40], 2: [0, 33], 3: [0, 20] } },
@@ -420,6 +433,7 @@ export const T: Target[] = [
   { key: 'kmBuild', label: 'Bauausgaben vom Umsatz (Halle und Gelände, mit Kreditraten und Unterhalt des Geländes)', unit: '%', lo: 0.2, hi: 4, group: 'Budget und Geld', mech: 'Bauen', byLv: { 1: [1, 4], 2: [0.5, 3], 3: [0.2, 2] } },
   { key: 'upkeep', label: 'Höchster Unterhalt des Geländes, vom Gehaltsrahmen des Vereins', unit: '%', lo: 0, hi: 15, group: 'Budget und Geld', mech: 'Bauen', only: [1], extreme: true, note: 'größter Einzelfall des Laufs; in Liga 2 und 3 baut niemand' },
   { key: 'wStr', label: 'Weltschnitt der Stärke: letzte minus erste Saison', unit: 'Pkt', lo: -0.3, hi: 0.3, group: 'Liga-Gefüge', mech: 'Stärke-Drift', world: true, note: 'P-08' },
+  { key: 'wStrLast5', label: 'Weltschnitt der Stärke: Änderung der letzten fünf Saisons', unit: 'Pkt', lo: -0.1, hi: 0.1, group: 'Liga-Gefüge', mech: 'Stärke-Drift', world: true, note: 'Schicht 7 (Matthias 1.1.2027); braucht 8 Saisons' },
   { key: 'w1112', label: 'Spieler der Stärke 11–12: letzte Saison ÷ Saison 3', unit: '', lo: 0.85, hi: 1.15, group: 'Kader und Markt (Welt)', mech: 'Spielerbestand', world: true, note: 'K4' },
   { key: 'w13', label: 'Spieler der Stärke ab 13: letzte Saison ÷ Saison 3', unit: '', lo: 0.85, hi: 1.15, group: 'Kader und Markt (Welt)', mech: 'Spielerbestand', world: true, note: 'K4' },
   { key: 'age', label: 'Ø Alter der Vertragsspieler', unit: '', lo: 26.5, hi: 28.5, group: 'Liga-Gefüge', mech: 'Spielerbestand', note: 'Stichtag 1. September' },
@@ -591,6 +605,7 @@ export function stufe1(basis: Run[]): { ziele: Row[]; verlauf: Row[]; sommer: Ro
       for (const [k, v] of Object.entries(m.v)) { set(k, lv, v); more.set(`${k}|${lv}`, { n: m.n[k], ...(PER_WORLD.includes(k) ? { worlds: per.map((x) => x[k] ?? NaN) } : {}) }); }
     }
     set('strDrift', lv, mean(basis.map((r) => r.data.at(-1)!.leagues.find((l) => l.lv === lv)!.strengthAvg - r.data[0].leagues.find((l) => l.lv === lv)!.strengthAvg)));
+    set('strLast5', lv, mean(basis.map((r) => lastFive(r.data.map((x) => x.leagues.find((l) => l.lv === lv)?.strengthAvg))).filter(Number.isFinite)));
     set('strAvg', lv, mean(ls.map((l) => l.strengthAvg)));
     const ld = ls.map((l) => l.load).filter((x): x is LoadLg => !!x);
     {
@@ -935,6 +950,8 @@ const STATE_VALUES = {
   zCamps: (r: Run[], lv: number) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.rel.campClubs), sumS(ls, (s) => s.rel.clubs)); },
   zCoach: (r: Run[], lv: number) => measPer(r, lv, (m) => m.coach.length),
 };
+/** Änderung über die letzten fünf Saisons; NaN unter acht Saisons, weil sonst die Anlaufzeit mitzählt */
+const lastFive = (xs: (number | undefined)[]): number => (xs.length < 8 ? NaN : (xs.at(-1) ?? NaN) - (xs.at(-6) ?? NaN));
 /** Werte der überwachten Größen für die ganze Welt */
 function worldValues(runs: Run[]): Record<string, { v: number; worlds?: number[] }> {
   const all = runs.flatMap((r) => r.data), crisis = crisisAfter(runs), per10 = (r: Run, n: number) => (n * 10) / Math.max(1, r.data.length);
@@ -949,6 +966,7 @@ function worldValues(runs: Run[]): Record<string, { v: number; worlds?: number[]
     wCoachPay: { v: pay.length ? Math.max(...pay) / 1000 : NaN },
     wPatron: { v: mean(patrons.map((r) => per10(r, r.data.reduce((t, s) => t + (s.clubs as { patron?: { gone: boolean } | null }[]).filter((c) => c.patron?.gone).length, 0)))) },
     wStr: { v: mean(runs.map((r) => { const ws = r.data.map((s) => (s.leagues[0] as { worldStr?: number }).worldStr).filter((x): x is number => typeof x === 'number'); return ws.length ? ws.at(-1)! - ws[0] : NaN; })) },
+    wStrLast5: { v: mean(runs.map((r) => lastFive(r.data.map((x) => (x.leagues[0] as { worldStr?: number }).worldStr))).filter(Number.isFinite)) },
     w1112: stock('11–12'), w13: stock('ab 13'),
   };
 }

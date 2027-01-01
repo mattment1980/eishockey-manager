@@ -1,6 +1,6 @@
 # T-14 Messgrößen – Mechaniken und Größen zum Überwachen (A-138)
 
-Stand 28.12.2026: alle sechs Blöcke mit Matthias entschieden, 77 Größen mit Ampel, dazu 2 für Taktik im Labor (seit 31.12.2026 drei weitere: KM-15 bis KM-17, B-66 und O-151). Die Zielwerte (A-140) sind ebenfalls entschieden, siehe unten; Umsetzung in `data/lab/analyse.ts` steht aus.
+Stand 28.12.2026: alle sechs Blöcke mit Matthias entschieden, 77 Größen mit Ampel, dazu 2 für Taktik im Labor (seit 31.12.2026 drei weitere: KM-15 bis KM-17, B-66 und O-151; seit 1.1.2027 auf `t14-schicht7` sechs für Schicht 7: KM-26, KM-27, GE-18, GE-19, LZ-08, LZ-09). Die Zielwerte (A-140) sind ebenfalls entschieden, siehe unten; Umsetzung in `data/lab/analyse.ts` steht aus.
 
 ## Regeln
 

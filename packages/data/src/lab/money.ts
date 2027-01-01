@@ -227,13 +227,13 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
   // Trend der Spreizung je Welt: Mittel der letzten drei Saisons gegen Saison 2 bis 4, je Staffel. Platz 2–5 gegen die letzten fünf vor dem Letzten –
   // der Reichste und der Ärmste sind Einzelfälle, über sie wacht `kmBudgetGap` (A-127)
   const midRatio = (x: MoneyRow[], f: (r: MoneyRow) => number) => { const s = x.map(f).sort((a, b) => b - a); return s.length < 11 ? NaN : mean(s.slice(1, 5)) / Math.max(1, mean(s.slice(-6, -1))); };
-  const trend = (f: (r: MoneyRow) => number) => mean(runs.flatMap((r) => {
+  const trend = (f: (r: MoneyRow) => number, late = false) => mean(runs.flatMap((r) => {
     const n = r.data.length;
-    if (n < 7) return [];
+    if (n < (late ? 8 : 7)) return [];
     const lidOf = (i: number) => new Map(r.data[i].clubs.map((c) => [c.id, (c as { lid?: string }).lid ?? '']));
     const groupsAt = (i: number) => { const lid = lidOf(i), g = new Map<string, MoneyRow[]>(); for (const m of rowsOf(r.data[i], lv)) { const k = lid.get(m.id) ?? ''; g.set(k, [...(g.get(k) ?? []), m]); } return g; };
     const spread = (at: number[], k: string) => mean(at.map((i) => midRatio(groupsAt(i).get(k) ?? [], f)).filter(Number.isFinite));
-    const ch = mean([...groupsAt(1).keys()].map((k) => 100 * (spread([n - 3, n - 2, n - 1], k) / spread([1, 2, 3], k) - 1)).filter(Number.isFinite));
+    const ch = mean([...groupsAt(1).keys()].map((k) => 100 * (spread([n - 3, n - 2, n - 1], k) / spread(late ? [n - 6, n - 5, n - 4] : [1, 2, 3], k) - 1)).filter(Number.isFinite));
     return Number.isFinite(ch) ? [ch] : [];
   }));
   // Liga 3 baut bis Saison 6 zu volle Startkonten ab, das ist gewollt: gewertet wird ab Saison 7 (A-129)
@@ -252,6 +252,9 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     const d = n < 7 ? NaN : mean([n - 3, n - 2, n - 1].map(at)) - mean([1, 2, 3].map(at));
     return Number.isFinite(d) ? [d] : [];
   }));
+  // Verteilung des Reichtums (Schicht 7): ein Verein, zwei oder alle?
+  const over = (x: MoneyRow[], part: number) => x.filter((r) => r.end > part * Math.max(1, r.revenue)).length;
+  const held = later.map((x) => { const all = x.reduce((t, r) => t + Math.max(0, r.end), 0); return all ? (100 * Math.max(0, ...x.map((r) => r.end))) / all : NaN; }).filter(Number.isFinite);
   const built = rows.filter((r) => r.build !== undefined);
   // reich und erfolglos: Konto über 30 % vom Umsatz, zwei Saisons in Folge ohne Playoffs
   const idle: boolean[] = [];
@@ -288,6 +291,9 @@ export function moneyMeasures(runs: Run[], lv: number): Measures {
     kmScissors: mean(groups().map((x) => { const { rich: a, poor: b } = richAndMiddle(x); return a.reduce((t, r) => t + r.revenue, 0) / Math.max(1, b.reduce((t, r) => t + r.revenue, 0)); })),
     kmTop: mean(seasons.map((x) => Math.max(...x.map((r) => r.revenue)) / 1e6)),
     kmIncomeGrow: grown((r) => r.revenue), kmPlayersGrow: grown((r) => r.useSep?.[1] ?? 0), kmRichTrend: richTrend, kmRichLong: richLong,
+    kmRich20: mean(later.map((x) => over(x, 0.2))), kmRich35: mean(later.map((x) => over(x, 0.35))), kmRich35Max: later.length ? Math.max(...later.map((x) => over(x, 0.35))) : NaN, kmTopHeld: mean(held),
+    kmRichYears: Math.max(0, ...lowerSpells(runs, (m) => m.lv === lv && m.end > 0.5 * m.revenue)),
+    kmBudgetLate: trend((r) => r.budget, true), kmIncomeLate: trend((r) => r.revenue, true), kmSalaryLate: trend((r) => r.salaries, true),
     kmBuild: built.length ? (100 * built.reduce((t, r) => t + r.build!, 0)) / Math.max(1, built.reduce((t, r) => t + r.revenue, 0)) : NaN,
   };
   const n = {
