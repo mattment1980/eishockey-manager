@@ -1,0 +1,61 @@
+import numpy as np,sys
+def run(seed,years=24,kn=12,ret=1.,rate=.19,selsd=.12,g11=0.,mean=95.5,sd=11.,clubs=54,size=4.3,keep=60,cap=95.,stall=.1,upshare=.15,imp13=14,imp2=8,agegrow=None,startmature=None,ndraw=None):
+    r=np.random.default_rng(seed)
+    # April 2027 Bänder (gemessen, Welt 2028)
+    bands=[(60,80,416),(80,90,269),(90,100,252),(100,110,213),(110,130,229),(130,150,86)]
+    q=np.concatenate([ (r.triangular(a,b-.01,b,n) if a==60 else r.triangular(a,a+.01,b,n) if a>=110 else r.uniform(a,b,n)) for a,b,n in bands])
+    n=len(q); age=np.clip(r.normal(26.8,4.8,n),18,37).astype(int)
+    head=np.where(age<=23,r.uniform(5,35,n)*(24-age)/6,r.uniform(0,4,n)); pot=q+head
+    org=np.zeros(n,int); POP=1400; out=[]
+    def rec(y):
+        h=np.histogram(q,[0,80,90,100,110,130,250])[0]; b=(q>=90)&(q<110)
+        out.append([y,*h,b.sum(),q.mean()/10,(org[b]==1).mean(),age.mean(),((lg==3)&b&(pot-q>=5)&(age<31)).sum(),len(q)])
+    lg=np.zeros(n,int)
+    def leagues():
+        k=q+r.normal(0,6,len(q)); o=np.argsort(-k); l=np.full(len(q),3); l[o[:365]]=1; l[o[365:730]]=2; return l
+    lg=leagues(); rec(1)
+    for y in range(2,years+1):
+        # Wachstum
+        st=np.clip(np.round((pot-70)/12*2)/2,.5,5); tal=.6+(st-.5)*.16
+        gap=np.maximum(0,pot-q); f=r.lognormal(-.03,.25,len(q))
+        g=gap*rate*tal*f*np.where(age>26,.83,1)
+        if agegrow: g=g*np.interp(age,*agegrow)
+        j=(gap>12)&(age<=23)&(r.random(len(q))<.12*tal); g+=j*gap*.25; g+=np.minimum(gap,.5)
+        g=np.where((lg==1)&(q>=115),g*1.15,g)
+        room=np.maximum(0,cap-q); g=np.where(lg==3,np.where(g<=room,g,room+(g-room)*stall),g)
+        dec=(np.maximum(0,age-29)*3*.17+np.maximum(0,age-31)*1.8*.5+np.maximum(0,age-35)*.25)*.93
+        q=np.minimum(q+g,np.maximum(pot,q))-dec; age=age+1
+        # Abgänge
+        p=np.where(age>=38,1,np.where(age>=36,.35,np.where(age>=34,.18,np.where(age>=33,.1,np.where((age>=31)&(q<85),.25,0)))))
+        k=r.random(len(q))>=np.minimum(1,p*ret)
+        q,age,pot,org,lg=[x[k] for x in (q,age,pot,org,lg)]
+        # Zugänge Akademie
+        m=int(round(size*clubs)) if ndraw is None else ndraw
+        c=r.normal(mean,sd,m); e=r.random(m)<.03; c[e]=124+26*r.random(e.sum()); c=np.clip(c,60,150)
+        s=np.argsort(-(c*(1+r.normal(0,selsd,m))))[:keep]; c=c[s]
+        qa=np.minimum(c-5,78+(c-95)*.2+r.normal(0,6,len(c)))
+        add=[(qa,np.full(len(c),18),c,1)]
+        ni=r.poisson(imp13); add.append((r.normal(136,7,ni),r.integers(23,31,ni),None,2))
+        ni=r.poisson(imp2); add.append((r.normal(112,6,ni),r.integers(22,32,ni),None,2))
+        for a,b,cc,o in add:
+            if cc is None: cc=a+np.where(b<=23,r.uniform(5,35,len(a))*(24-b)/6,r.uniform(0,4,len(a)))
+            q=np.append(q,a);age=np.append(age,b);pot=np.append(pot,cc);org=np.append(org,np.full(len(a),o));lg=np.append(lg,np.full(len(a),3))
+        ex=len(q)-POP
+        if ex>0: # Überzählige: schwach und nicht jung
+            key=q+r.normal(0,kn,len(q))+np.where(age<=21,40,0); d=np.argsort(key)[:ex]; k=np.ones(len(q),bool);k[d]=0
+            q,age,pot,org,lg=[x[k] for x in (q,age,pot,org,lg)]
+        elif ex<0: # Nachschub: Lücken unten (Liga 2/3)
+            nn=-ex; im=r.random(nn)<.45; lv=np.where(r.random(nn)<.35,4,-14); a=r.normal(np.where(im,98,88),8)+lv; b=r.integers(19,33,nn)
+            cc=a+np.where(b<=23,r.uniform(5,35,nn)*(24-b)/6,r.uniform(0,4,nn))
+            q=np.append(q,a);age=np.append(age,b);pot=np.append(pot,cc);org=np.append(org,np.full(nn,2));lg=np.append(lg,np.full(nn,3))
+        # Ligen: starke bleiben oft hängen: nur Anteil upshare der Drittligisten an der Grenze wird je Jahr neu einsortiert
+        new=leagues(); stuck=(lg==3)&(new<3)&(q>=90)&(age<31)&(r.random(len(q))>.25+upshare); new[stuck]=3; lg=new
+        rec(y)
+    return np.array(out)
+def avg(**k): return np.mean([run(s,**k) for s in range(12)],0)
+H=['Jahr','<8','8','9','10','11-12','13+','9-10','Ø','Akad%','Alter','Luft','n']
+def pr(a,ys): 
+    for x in a:
+        if int(x[0]) in ys: print(' '.join(f'{v:7.2f}' if i in(8,9,10) else f'{v:7.0f}' for i,v in enumerate(x)))
+if __name__=='__main__':
+    print(' '.join(f'{h:>7s}' for h in H)); pr(avg(),[1,3,5,8,9,12,16,20,24])
