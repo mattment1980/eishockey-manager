@@ -28,6 +28,8 @@ Ampeln der überwachten Zeilen: `o151-l2` 232 grün, 21 gelb, 9 rot; `o151-l3` 2
 
 Erwartet war „unverändert“. Auf denselben vier Welten ist der Drift bei Stärke 9 um 0,9 Punkte je Jahr schlechter (−1,7 bis −0,1; in allen vier Welten).
 
+**Nachtrag 14 Uhr:** Der Sommertest (`preis/sommertest.md`) belegt, dass das Überangebot an freien 9ern und 10ern den Preis drückt. Punkt 1 unten heißt deshalb nur: Aus den Mehrjahresläufen allein ist es nicht ablesbar.
+
 **Zwei frühere Erklärungen sind nicht haltbar:**
 
 1. „Der wachsende Bestand an 9ern und 10ern ist die Ursache.“ Der Bestand wächst in allen vier Ständen ähnlich, der Preis nicht:

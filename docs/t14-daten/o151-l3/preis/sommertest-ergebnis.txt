@@ -1,0 +1,39 @@
+Sommer 11 Pool 147 entfernt [34, 59]
+Abweichung 8, inkl. ohne Angebot (Pkt)   heute -12.3 | juni +1.0 ±0.8 | mai +3.2 ±1.6 | mai80 +5.2 ±1.6 | w20 +1.9 ±1.6 | w40 +2.2 ±1.6
+  davon ohne Angebot, Anteil %           heute 7.5 | juni -2.5 ±1.8 | mai -2.8 ±2.4 | mai80 +0.2 ±2.7 | w20 -4.3 ±1.9 | w40 -5.0 ±2.8
+  Abschlüsse+Abgänge Zahl                heute 46.7 | juni -0.7 ±1.4 | mai -0.2 ±1.4 | mai80 +1.6 ±1.6 | w20 +0.0 ±1.8 | w40 +1.0 ±1.6
+  Marktpreis Oktober 8 (Tsd)             heute 16.03 | juni -0.00 ±0.00 | mai +0.01 ±0.02 | mai80 -0.33 ±0.10 | w20 +0.00 ±0.01 | w40 +0.00 ±0.01
+Abweichung 9, inkl. ohne Angebot (Pkt)   heute -5.9 | juni +1.4 ±1.3 | mai +2.9 ±2.0 | mai80 +5.2 ±1.4 | w20 +4.4 ±2.1 | w40 +7.3 ±2.7
+  davon ohne Angebot, Anteil %           heute 6.4 | juni -0.4 ±1.5 | mai +0.4 ±2.9 | mai80 -1.4 ±3.8 | w20 -5.0 ±4.3 | w40 -5.1 ±3.9
+  Abschlüsse+Abgänge Zahl                heute 40.7 | juni +0.5 ±1.2 | mai +0.0 ±1.3 | mai80 +1.6 ±1.1 | w20 -6.3 ±3.0 | w40 -10.3 ±4.3
+  Marktpreis Oktober 9 (Tsd)             heute 30.46 | juni +0.03 ±0.03 | mai +0.06 ±0.05 | mai80 +0.10 ±0.04 | w20 +0.08 ±0.08 | w40 +0.15 ±0.08
+Abweichung 10, inkl. ohne Angebot (Pkt)  heute -6.3 | juni +0.6 ±1.8 | mai -0.6 ±3.0 | mai80 +1.6 ±1.9 | w20 +2.1 ±2.9 | w40 +4.1 ±1.9
+  davon ohne Angebot, Anteil %           heute 13.2 | juni +2.7 ±3.0 | mai +2.9 ±5.5 | mai80 +5.1 ±2.9 | w20 -4.8 ±4.2 | w40 -8.4 ±3.9
+  Abschlüsse+Abgänge Zahl                heute 33.9 | juni +0.5 ±2.2 | mai +0.0 ±2.3 | mai80 +0.9 ±2.4 | w20 -6.2 ±2.0 | w40 -9.0 ±3.2
+  Marktpreis Oktober 10 (Tsd)            heute 61.02 | juni +0.02 ±0.08 | mai +0.02 ±0.11 | mai80 +0.06 ±0.09 | w20 +0.06 ±0.07 | w40 +0.12 ±0.09
+Abweichung 11, inkl. ohne Angebot (Pkt)  heute -5.9 | juni -0.2 ±2.3 | mai -1.1 ±3.7 | mai80 +1.1 ±2.6 | w20 -1.5 ±1.3 | w40 +0.1 ±1.8
+  davon ohne Angebot, Anteil %           heute 6.1 | juni +1.5 ±3.2 | mai +2.9 ±5.0 | mai80 +2.3 ±4.2 | w20 +0.4 ±3.4 | w40 -1.3 ±2.3
+  Abschlüsse+Abgänge Zahl                heute 17.7 | juni +0.5 ±1.4 | mai -0.1 ±1.1 | mai80 +0.1 ±0.8 | w20 +0.4 ±0.5 | w40 +0.1 ±1.0
+  Marktpreis Oktober 11 (Tsd)            heute 101.88 | juni +0.02 ±0.17 | mai -0.04 ±0.33 | mai80 +0.06 ±0.31 | w20 -0.09 ±0.08 | w40 -0.04 ±0.19
+Abweichung 12, inkl. ohne Angebot (Pkt)  heute -0.6 | juni +1.3 ±3.1 | mai -1.6 ±6.3 | mai80 -0.9 ±7.2 | w20 -0.8 ±1.5 | w40 -0.7 ±3.7
+  davon ohne Angebot, Anteil %           heute 0.0 | juni +0.0 ±0.0 | mai +0.0 ±0.0 | mai80 +1.9 ±2.2 | w20 +0.0 ±0.0 | w40 +0.8 ±1.7
+  Abschlüsse+Abgänge Zahl                heute 10.5 | juni +0.1 ±0.2 | mai -0.6 ±0.5 | mai80 -0.5 ±0.5 | w20 +0.2 ±0.4 | w40 -0.3 ±0.4
+  Marktpreis Oktober 12 (Tsd)            heute 184.40 | juni +0.04 ±0.48 | mai +0.14 ±0.41 | mai80 +0.13 ±0.65 | w20 -0.05 ±0.14 | w40 -0.04 ±0.31
+Kaderstärke Liga 1                       heute 12.23 | juni -0.00 ±0.03 | mai -0.01 ±0.02 | mai80 -0.00 ±0.03 | w20 +0.01 ±0.03 | w40 +0.01 ±0.04
+Kaderstärke Liga 2                       heute 10.19 | juni -0.01 ±0.02 | mai -0.04 ±0.03 | mai80 -0.03 ±0.03 | w20 +0.02 ±0.02 | w40 +0.01 ±0.03
+Kaderstärke Liga 3                       heute 8.55 | juni -0.01 ±0.04 | mai +0.00 ±0.03 | mai80 -0.01 ±0.03 | w20 -0.02 ±0.03 | w40 -0.02 ±0.03
+ungenutztes Budget Liga 1 %              heute 7.3 | juni -0.2 ±0.7 | mai +0.3 ±1.2 | mai80 +0.4 ±1.2 | w20 -0.9 ±1.0 | w40 -0.8 ±1.0
+ungenutztes Budget Liga 2 %              heute 4.2 | juni +0.2 ±0.6 | mai +0.1 ±0.8 | mai80 +0.0 ±0.8 | w20 -0.3 ±0.6 | w40 -1.0 ±0.6
+ungenutztes Budget Liga 3 %              heute 4.3 | juni -0.2 ±0.7 | mai -0.4 ±0.7 | mai80 -0.0 ±0.5 | w20 +0.1 ±0.7 | w40 +0.8 ±1.1
+Kadergröße Liga 1                        heute 25.93 | juni +0.05 ±0.12 | mai -0.08 ±0.18 | mai80 -0.03 ±0.18 | w20 -0.05 ±0.14 | w40 -0.13 ±0.10
+Kadergröße Liga 2                        heute 25.58 | juni -0.01 ±0.10 | mai +0.16 ±0.09 | mai80 +0.11 ±0.08 | w20 +0.01 ±0.14 | w40 +0.06 ±0.13
+Kadergröße Liga 3                        heute 24.87 | juni +0.06 ±0.10 | mai +0.01 ±0.04 | mai80 +0.05 ±0.12 | w20 +0.00 ±0.08 | w40 -0.05 ±0.11
+Vereine mit dünner Position %            heute 24.1 | juni -0.2 ±3.4 | mai -0.8 ±3.7 | mai80 -1.7 ±5.8 | w20 -2.5 ±5.4 | w40 +1.3 ±4.5
+Notkäufe (B) ab 1.7. Gebote              heute 68.1 | juni -12.6 ±8.9 | mai -26.5 ±10.9 | mai80 -24.1 ±10.9 | w20 +13.0 ±8.8 | w40 +23.4 ±12.2
+Gebote Mai/Juni Stärke 9                 heute 59.9 | juni +18.6 ±6.1 | mai +36.1 ±17.5 | mai80 +49.4 ±17.6 | w20 -1.4 ±4.8 | w40 -5.0 ±4.6
+Gebote Juli Stärke 9                     heute 62.8 | juni -19.5 ±6.7 | mai -26.4 ±8.4 | mai80 -20.5 ±9.9 | w20 -0.2 ±5.0 | w40 +1.2 ±6.8
+Abschlüsse >1 Bieter 9 %                 heute 29.5 | juni -0.3 ±3.2 | mai +2.4 ±4.5 | mai80 +6.6 ±4.1 | w20 +8.7 ±5.8 | w40 +14.2 ±4.0
+Gebote Mai/Juni Stärke 10                heute 35.3 | juni +12.0 ±3.8 | mai +16.1 ±7.4 | mai80 +19.0 ±6.2 | w20 +1.5 ±3.5 | w40 +2.6 ±5.1
+Gebote Juli Stärke 10                    heute 32.7 | juni -9.2 ±5.8 | mai -14.7 ±7.2 | mai80 -12.8 ±8.1 | w20 -0.8 ±4.1 | w40 +2.6 ±6.3
+Abschlüsse >1 Bieter 10 %                heute 23.2 | juni +2.8 ±4.1 | mai -1.1 ±4.4 | mai80 +0.1 ±4.8 | w20 +5.4 ±4.5 | w40 +11.8 ±6.4
+Abschlüsse über 2×                       heute 0.1 | juni +0.1 ±0.2 | mai +0.1 ±0.2 | mai80 +0.3 ±0.3 | w20 +0.0 ±0.0 | w40 +0.0 ±0.0

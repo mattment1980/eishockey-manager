@@ -1,0 +1,27 @@
+import { readFileSync, appendFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+import { advanceOffseason } from '@ehm/data';
+import { PROBE, playDay, offseasonPhase, levelOfClub, signedFor, loanedPay, teamStrength, toDisplay1, playerIndex, overall } from '@ehm/core';
+import { priceAt as pa } from '../packages/core/src/market/segments.ts'; import { endsWithSeason as ews } from '../packages/core/src/base/index.ts';
+import { SLOT_PLAN, BASE_PRICE } from '../packages/core/src/config/k22.ts';
+const [out, ...files] = process.argv.slice(2);
+const V: Record<string, any> = { heute: {}, juni: { d: '06-01' }, mai: { d: '05-01' }, mai80: { d: '05-01', floor: 0.8 }, w20: { cut: 0.2 }, w40: { cut: 0.4 } };
+const only = process.env.V?.split(','); const h = (s: string) => { let x = 2166136261; for (const c of s) x = Math.imul(x ^ c.charCodeAt(0), 16777619); x ^= x >>> 15; x = Math.imul(x, 2246822519); x ^= x >>> 13; return (x >>> 0) / 4294967296; };
+for (const f of files) for (const [v, m] of Object.entries(V).filter(([k]) => !only || only.includes(k))) {
+  (SLOT_PLAN as any).AFFORD_FROM = m.d ?? '07-01'; (BASE_PRICE as any).FLOOR = m.floor ?? 0.75; PROBE.on = true; PROBE.log = []; const t = Date.now();
+  let w: any = JSON.parse(gunzipSync(readFileSync(f)).toString()); w = w.world ?? w; const s0 = w.season, by0 = playerIndex(w); let cut = 0, pool = 0;
+  const reg = w.clubs.filter((c: any) => !c.matchplan).map((c: any) => c.id), ids = new Set<string>();
+  for (const p of w.players) { const q = overall(p) / 10; if (p.position === 'G' || p.youth || p.nextContract || q < 8.5 || q >= 10.5 || (p.contract && !ews(w, p)) || (p.contract && reg.includes(p.contract.clubId))) continue; pool++; if (m.cut && h(p.id) < m.cut) { ids.add(p.id); cut++; } }
+  if (ids.size) { const tpl = w.players.find((p: any) => p.contract)!.contract; let i = 0;
+    w = { ...w, players: w.players.map((p: any) => { if (!ids.has(p.id)) return p; const c = { ...(p.contract ?? tpl), clubId: reg[i++ % reg.length], untilSeason: s0 + 2, salary: 12000 }; return p.contract ? { ...p, nextContract: c } : { ...p, contract: c }; }),
+      market: { ...w.market, offers: w.market.offers.filter((o: any) => !ids.has(o.playerId)), finals: Object.fromEntries(Object.entries(w.market.finals).filter(([k]) => !ids.has(k))), decideBy: Object.fromEntries(Object.entries(w.market.decideBy).filter(([k]) => !ids.has(k))) } }; }
+  const d0 = w.date, pr = (x: any) => Object.fromEntries([8, 9, 10, 11, 12].map((q) => [q, ['F:i:b', 'D:i:b'].map((g) => (pa as any)(x.market.salaryPrices, q, g))])), p0 = pr(w);
+  for (let i = 0; i < 400; i++) { const r = playDay(w); if (!Object.keys(r.results).length) break; w = r.world; }
+  while (offseasonPhase(w) !== null) w = advanceOffseason(w);
+  while (w.date < `${s0 + 1}-10-03`) { const a = w.date; w = playDay(w).world; if (w.date === a) break; }
+  const by = playerIndex(w), clubs = w.clubs.filter((c: any) => c.matchplan && c.plan).map((c: any) => ({ id: c.id, lv: levelOfClub(w, c.id), players: c.plan.players, signed: signedFor(w, c.id, w.season).reduce((x: number, y: any) => x + y.salary, loanedPay(w, c.id, w.season)), str: toDisplay1(teamStrength(c.matchplan, by)), n: w.players.filter((p: any) => p.contract?.clubId === c.id && !p.youth).map((p: any) => p.position) }));
+  const q = (id: string) => { const p = by.get(id) ?? by0.get(id); return p ? overall(p) / 10 : 0; };
+  const deals = PROBE.log.filter((e: any) => e.kind === 'deal').map((e: any) => ({ c: e.club, r: e.value, sal: e.cost, n: e.data.bidders, q: q(e.ref), d: e.data.date }));
+  const offers = PROBE.log.filter((e: any) => e.kind === 'offer' && e.chosen && e.data?.date).map((e: any) => ({ d: e.data.date, must: e.data.must, q: q(e.ref), id: e.ref, c: e.club }));
+  const rec = w.market.recentDeals.filter((d: any) => d.m >= d0.slice(0, 7)); const gone = [...by0.values()].filter((p: any) => !by.has(p.id) && p.position !== 'G').map((p: any) => overall(p) / 10);
+  appendFileSync(out, JSON.stringify({ f: f.split('/').pop(), v, d0, date: w.date, pool, cut, p0, p1: pr(w), prices: w.market.salaryPrices, clubs, deals, offers, rec, sec: (Date.now() - t) / 1000 }) + '\n');
+}

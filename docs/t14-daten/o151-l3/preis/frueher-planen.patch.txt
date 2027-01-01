@@ -1,0 +1,46 @@
+diff --git a/packages/core/src/club/planMarket.ts b/packages/core/src/club/planMarket.ts
+index 8bc08f0..c291900 100644
+--- a/packages/core/src/club/planMarket.ts
++++ b/packages/core/src/club/planMarket.ts
+@@ -70,8 +70,8 @@ function standing(w: World, club: Club, forSeason: number) {
+   const mine = new Map(have.map((x) => [x.p.id, x.p])), rating = (id: string, pos: string) => { const p = mine.get(id); return p ? seatStrength(p, pos) : 0; };
+   const best = plan.phase > 1 ? (positionsOn() ? seatSupply : marketSupply)(w, forSeason, new Set(have.map((x) => x.p.id)))
+     : leagueBest(w, w.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).map((c) => c.id));
+-  // Ab Juli folgt der Platzplan dem Restgeld (A-100): Vorher wartet der Verein auf fallende Forderungen, danach plant er offene Plätze schrittweise schwächer
+-  const late = forSeason === w.season || w.date >= `${forSeason}-${SP.MUST_FROM}`;
++  // Ab AFFORD_FROM folgt der Platzplan dem Restgeld (A-100): Vorher wartet der Verein auf fallende Forderungen, danach plant er offene Plätze schrittweise schwächer
++  const late = forSeason === w.season || w.date >= `${forSeason}-${SP.MUST_FROM}`, thrifty = forSeason === w.season || w.date >= `${forSeason}-${SP.AFFORD_FROM}`;
+   const toSwap = outs.filter((s) => !s.in).map((s) => byId.get(s.out)!);
+   const at = (save: boolean, less = 0) => {
+     const placed = assignSlots(emptySlots(w, club, plan.strength - less), have, plan.seats).slots;
+@@ -80,7 +80,7 @@ function standing(w: World, club: Club, forSeason: number) {
+   let slots = at(false);
+   const openFrom = (xs: PlanSlot[]) => slotCost(xs.filter((s) => !s.playerId), 'from');
+   if (openFrom(slots) > left) slots = at(true);
+-  if (late) for (let less = SP.WEAKER_STEP; less <= SP.WEAKER_MAX && openFrom(slots) > left; less += SP.WEAKER_STEP) slots = at(true, less);
++  if (thrifty) for (let less = SP.WEAKER_STEP; less <= SP.WEAKER_MAX && openFrom(slots) > left; less += SP.WEAKER_STEP) slots = at(true, less);
+   return { have, offers, left, slots, openFrom: openFrom(slots), longLeft: plan.players - plan.oneYear - have.reduce((t, x) => t + (x.long ? x.salary : 0), 0) };
+ }
+ 
+diff --git a/packages/core/src/config/k22.ts b/packages/core/src/config/k22.ts
+index 674b7c8..7b9ed6d 100644
+--- a/packages/core/src/config/k22.ts
++++ b/packages/core/src/config/k22.ts
+@@ -122,10 +122,15 @@ export const SLOT_PLAN = {
+    */
+   FINAL_RAISE: [[0, 0, 0.25, 0.5, null], [0, 0, 0.5, 1, 1], [0, 0.25, 0.75, 1, 1]] as (number | null)[][],
+   /**
+-   * Ab diesem Tag (Monat-Tag) füllt der Verein Plätze unter der Mindestbesetzung mit dem besten Bezahlbaren, statt weiter zu warten (L38), und passt den
+-   * Platzplan ans Restgeld an (A-100). Früher kauft er zu teuer: Forderungen fallen von März bis Juli. Spanne 06-15 bis 07-15
++   * Ab diesem Tag (Monat-Tag) füllt der Verein Plätze unter der Mindestbesetzung mit dem besten Bezahlbaren, statt weiter zu warten (L38). Früher greift er zu,
++   * obwohl noch Zeit für einen passenden Spieler ist. Spanne 06-15 bis 07-15
+    */
+   MUST_FROM: '07-01',
++  /**
++   * Ab diesem Tag (Monat-Tag) passt der Verein offene Plätze in jeder Kaufrunde ans Restgeld an (A-100): reicht es nicht, plant er sie schrittweise schwächer.
++   * Davor wartet er auf fallende Forderungen; je später, desto mehr Käufe ballen sich im Juli. Spanne 05-01 bis 07-15
++   */
++  AFFORD_FROM: '07-01',
+   /** Reihenfolge am Markt (L7): 1 = Gerüst, 2 = Breite, 3 = Ergänzung */
+   TIER: { F1: 1, D1: 1, G1: 1, F2: 1, D2: 1, F3: 2, D3: 2, F4: 2, FX: 3, DX: 3, G2: 3 } as Record<PlanLine, 1 | 2 | 3>,
+   /** Reicht das Geld auch für den Klassenerhalt nicht, plant der Verein schrittweise schwächer (Schritt, tiefster Abschlag) */
