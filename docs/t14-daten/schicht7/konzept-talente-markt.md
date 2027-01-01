@@ -178,6 +178,31 @@ Mehrere Regeln brauchen „Wie stark ist diese Liga gerade?“. Das rechnen wir 
 
 ---
 
+### 3.8 Ausländer für Aufsteiger (Vorgabe Matthias 1.1.2027, 23:48; Lösung noch nicht entschieden)
+
+**Vorgabe (E):** Aufsteiger sollen ihre Ausländerplätze voll bekommen, mit Spielern, die ihnen helfen, unten mitzuspielen.
+
+**Befund (S7-L1, 8 Welten × 15 Saisons, je Stand 112 Aufsteiger in Liga 1):**
+
+| | online | Paket A |
+|---|---|---|
+| Saisons mit abgehängtem Letzten, Liga 1 | 36 % | 66 % (77 von 79 Fällen Aufsteiger) |
+| Kaderstärke Aufsteiger | 11,0 | 10,6 |
+| Ausländer im Kader (11 erlaubt, 9 dürfen spielen) | 6,1 | 5,0 |
+| Spielerbudget / ungenutzt | 2,6 Mio. € / 235 T€ | 2,6 Mio. € / 298 T€ |
+| Neuzugänge Deutsche, Stärke | 8,3, Stärke 10,3 | 10,4, Stärke 10,2 |
+| Neuzugänge Ausländer, Stärke | 4,5, Stärke 11,9 | 4,3, Stärke 11,8 |
+| Abschlüsse mit Ausländern Stärke 11 bis 13, Liga 1 und 2, je Saison | 67 | 60 |
+| Gehalt Ausländer Stärke 11,5 (Deutsche) | 139 T€ (159) | 171 T€ (192) |
+
+**Ursachen:** Neue Ausländer werden um 13,6 (Liga 1) und 11,2 (Liga 2) erzeugt, dazwischen klafft eine Lücke. Paket A zählt nur noch Plätze bis 9 statt 11. Das knappere Angebot macht Spieler um 11,5 rund 20 % teurer, das Budget der Aufsteiger ist gleich. Neue Ausländer kommen erst beim Saisonwechsel, da hat der Aufsteiger sein Geld meist schon für Deutsche ausgegeben.
+
+**Vorschlag (V):** je freiem Platz bis 11 ein Ausländer, Stärke breit gestreut vom unteren Teil bis zur Spitze der Liga 1; Ankunft im Mai zusammen mit den Altstars (3.7). Kein Bonus für Aufsteiger.
+
+**Erwartung:** 8 bis 9 statt 5 Ausländer, Kaderstärke rund +0,25; abgehängte Letzte höchstens wie online (36 %).
+
+---
+
 ## 4 Wie die Änderungen zusammenwirken
 
 | Treibt die Stärke nach oben | Zieht nach unten |
