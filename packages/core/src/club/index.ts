@@ -37,7 +37,7 @@ export { aiReleaseTroublemakers, protectedTop, troubleCheck } from './troubleRel
 export { finalBids, planRound, reviewOffers } from './planMarket.ts';
 export { applyFrame, nextLeagueWorld, planClub, planClubs, planPoints, plansToGoal, replanSeason } from './clubPlan.ts';
 export { costElsewhere, lineupGain, maxBid } from './bid.ts';
-export { type PlanB, bidLimit, bidRoom, financialPower, surcharge } from './bidLimit.ts';
+export { type PlanB, bidLimit, bidRoom, financialPower, roomPay, surcharge } from './bidLimit.ts';
 export { spendSurplus } from './surplus.ts';
 export { dynastyCost, dynastyReview, titlesOf } from './dynasty.ts';
 export { settleRequests } from './requests.ts';

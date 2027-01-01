@@ -46,6 +46,8 @@ export function aiReleaseTroublemakers(world: World, date: string): World {
     if (!r || 'blocked' in r) continue;
     const p = r.release;
     w = releasePlayer(w, club.id, p.id);
+    // In dieser Saison holt ihn der Verein nicht zurück; der Saisonwechsel leert die Sperre (B-68)
+    w = { ...w, market: { ...w.market, blocked: [...w.market.blocked, `${p.id}:${club.id}`] } };
     w = updateClub(w, club.id, (c) => ({ ...c, events: { ...c.events, done: [...c.events.done, { id: 'unruhestifterAufgeloest', date, subjects: [p.id] }].slice(-200) } }));
     w = addNews(w, { date, kind: 'info', mine: false, topic: 'other', text: `${club.name}: In beiderseitigem Einvernehmen wurde der Vertrag mit ${p.firstName} ${p.lastName} aufgelöst.` });
   }

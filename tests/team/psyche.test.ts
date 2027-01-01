@@ -1,7 +1,7 @@
 /** P-12 Charakter: Grundeigenschaften (Schema a2, Erzeugung a3) */
 import { describe, expect, it } from 'vitest';
 import { PSYCHE_KEYS } from '@ehm/schema';
-import { CONFIG, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, streakWear, cabinCamps, unclearRoles, overall } from '@ehm/core';
+import { CONFIG, availability, freshOf, archiveSeason, HOOKS, COMMANDS, runCommand, cabinPairs, applyEffects, psychFit, planAiTermine, psychAdvice, mondayOf, teamFundLeft, staffSalary, aiCoachChanges, coachSkill, compOf, aiReleaseTroublemakers, troublemakers, pairKey, calmTrend, eventCtx, isHuman, bonusMax, bonusPayout, revenueOf, cabinMood, calmOf, leadershipMood, moraleMiddle, climateIssues, squadOf, bondTarget, characterStage, characterYear, coupleToPsyche, seesRelation, initialTraits, levelOfClub, offerUtility, playDay, psycheRelation, relationOf, standardTerms, recoverFitness, rollPsyche, simulateMatch, traitScore, regularTable, updateRelations, summerRelations, streakWear, cabinCamps, unclearRoles, overall } from '@ehm/core';
 import type { TeamInput } from '@ehm/core';
 import type { Player } from '@ehm/schema';
 import { LAB } from '@ehm/data';
@@ -536,6 +536,10 @@ describe('Grundeigenschaften (P-12)', () => {
     const gone = out.players.find((p) => p.id === bad.id)!;
     expect(gone.contract).toBeNull();
     expect(out.market.news.some((n) => n.text.includes('beiderseitigem Einvernehmen'))).toBe(true);
+    // er kommt in dieser Saison nicht zurück, andere Vereine dürfen ihn holen (B-68)
+    const other = w0.clubs.find((c) => c.id !== club.id && c.matchplan)!;
+    expect(availability(out, gone, club.id).ok).toBe(false);
+    expect(availability(out, gone, other.id).ok).toBe(true);
     // höchstens einer je Monat
     expect(aiReleaseTroublemakers(out, out.date).players.filter((p) => p.contract?.clubId === club.id).length).toBe(squad.length - 1);
   });

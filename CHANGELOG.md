@@ -4,6 +4,9 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.01.2027 **Letzte Runde und Rückholsperre** (O-151, B-68; Zweig `o151-b66`, nicht online, noch nicht im Lauf gemessen; `docs/o151-b66-wirkung-3.md`):
+  - **Letzte Runde** (L88, Schalter `FINAL_ROOM`): KI-Vereine legen auf ihr Gebot höchstens ihren Spielraum statt der Luft bis zum Höchstgebot. Anlass: zehn Gehälter über dem Vierfachen des Marktpreises
+  - **Rückholsperre** (B-68): Ein KI-Verein verpflichtet einen Unruhestifter, dessen Vertrag er aufgelöst hat, in derselben Saison nicht noch einmal
 - 31.12.2026 **Preisverfall der Breite und U20-Fix** (K1, K2, B-67; Zweig `o151-b66`, nicht online; gemessen in `docs/t14-daten/o151-l2/auswertung.md`: Preisdrift Stärke 9 −1,5 → −0,1 % je Jahr, Stärke 10 −1,3 → −0,9 %; Schalter `OWN_DEPTH`, `POWER_BONUS`, beide aus = Fingerabdruck gleich; `docs/o151-b66-wirkung-2.md`):
   - **Eigene Breite früh verlängern** (L86): auch wenn das Gerüst noch offen ist, nur passende Spieler der richtigen Position
   - **Finanzkraft nur als Zuschlag** (L87): unter 1 kürzt sie das normale Mitbieten nicht mehr

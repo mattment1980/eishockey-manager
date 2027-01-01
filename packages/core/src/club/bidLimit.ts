@@ -47,6 +47,12 @@ export function surcharge(world: World, p: Player, points: number): number {
   return base > 0 ? marketPrice(world, p) * Math.max(0, at(q + points) / base - 1) : 0;
 }
 
+/** Spielraum in Euro: So viel geht der Verein normal über den Marktpreis; ein reicher geht weiter, ein armer nicht weniger weit (L85, L87) */
+export function roomPay(world: World, clubId: string, forSeason: number, p: Player, bidder: number): number {
+  const power = financialPower(world, clubId, forSeason, overall(p) / 10);
+  return surcharge(world, p, bidRoom(world, clubId, p, bidder)) * (powerBonusOn() ? Math.max(1, power) : power);
+}
+
 /**
  * Höchstes Gehalt für einen Spieler, nie unter seinem Marktpreis. `fee` = Ausbildungsentschädigung je Vertragsjahr: Sie zählt zu den Kosten und zehrt am
  * Aufpreis. `worth` = sein Wert auf dem Platz, `room` = freier Anteil am Spielerbudget. Alternativen, um die schon andere bieten, zählen nur, wenn es sonst keine gibt;
@@ -54,8 +60,7 @@ export function surcharge(world: World, p: Player, points: number): number {
  */
 export function bidLimit(world: World, clubId: string, forSeason: number, p: Player, o: { fee: number; bidder: number; worth: number; room: number; others: PlanB[]; always: PlanB[] }): number {
   const price = marketPrice(world, p), power = financialPower(world, clubId, forSeason, overall(p) / 10);
-  // Normal bietet jeder bis zu seinem Spielraum mit; ein reicher Verein geht weiter, ein armer nicht weniger weit (L87)
-  const normal = price + surcharge(world, p, bidRoom(world, clubId, p, o.bidder)) * (powerBonusOn() ? Math.max(1, power) : power);
+  const normal = price + roomPay(world, clubId, forSeason, p, o.bidder);
   const perPoint = AI_MONEY.VALUE_EURO * payFactorOf(world, clubId) * (1 + AI_MONEY.ROOM_VALUE * o.room) * power;
   const free = o.others.filter((x) => !x.wanted), others = [...(free.length ? free : o.others), ...o.always];
   // Gleich Gute und Bessere zählen mit ihrem Preis, Schwächere mit dem Vorsprung des Spielers dazu

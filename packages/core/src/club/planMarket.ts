@@ -10,19 +10,19 @@
  */
 import type { Club, Offer, PlanSlot, Player, Terms, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
-import { SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
+import { FINAL_ROOM, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
 import { SQUAD } from '../config/lead.ts';
 import { DECISION, SALARY } from '../config/market.ts';
 import { YOUNG } from '../config/young.ts';
 import {
-  addDays, bidRuleOn, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, ownDepthOn, playerIndex, positionsOn, probe, rulesOfFor, thinnest, updatePlan,
+  addDays, bidRuleOn, clubOf, contractedTo, finalRoomOn, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, ownDepthOn, playerIndex, positionsOn, probe, rulesOfFor, thinnest, updatePlan,
 } from '../base/index.ts';
 import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, marketPrice, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
 import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, fixedPos, leagueBest, marketSupply, markSwaps, seatStrength, seatSupply, slotCost, slotGroup, slotShare, topPrice } from '../lead/index.ts';
 import { aiPerceived } from '../people/index.ts';
 import { payrollFor } from './restructuring.ts';
 import { type Alternative, type Supply, costElsewhere, maxBid } from './bid.ts';
-import { type PlanB, bidLimit } from './bidLimit.ts';
+import { type PlanB, bidLimit, roomPay } from './bidLimit.ts';
 import { candidateValue } from './candidate.ts';
 import { bonusCost, loanedPay, signedFor } from './squadPlan.ts';
 import { fillers } from './replaceYouth.ts';
@@ -203,12 +203,14 @@ export function finalBids(world: World, playerIds: string[]): World {
     const note = (more: number | null) => probe({ kind: 'final', club: clubId, option: ['nüchtern', 'normal', 'hitzig'][bidder], chosen: more !== null, value: more ?? 0, cost: pay, reason: code, ref: pid });
     // Überzeugt das Angebot den Spieler noch nicht, steigt es mindestens so weit, soweit das Höchstgebot reicht (L37 gilt auch in der letzten Runde)
     const sure = (salary: number) => offerUtility(w, p, clubId, { ...o.terms, salary }, o.forSeason) >= reservation(w, p);
-    const share = SP.FINAL_RAISE[bidder][STAGES.indexOf(code)];
+    const byRoom = finalRoomOn(), share = (byRoom ? FINAL_ROOM.SHARE : SP.FINAL_RAISE)[bidder][STAGES.indexOf(code)];
     let bid: { salary: number; years: number } | null = null;
     if (share !== null) {
       if (!share && sure(pay)) { note(0); continue; }
       const s = standing(w, club, o.forSeason), slot = s.slots.find((x) => x.playerId === pid), air = slot ? Math.max(0, ceiling(o, s, slot) - pay) : 0;
-      let more = Math.floor((share * air) / 500) * 500;
+      // Der Verein kennt die Gebote der anderen nicht, nur seinen Stand: Er legt höchstens seinen Spielraum drauf, nie mehr als bis zum Höchstgebot (L88)
+      const raise = byRoom ? Math.min(air, share * roomPay(w, clubId, o.forSeason, p, bidder)) : share * air;
+      let more = Math.floor(raise / 500) * 500;
       const step = Math.max(500, Math.round((pay * SP.RAISE) / 500) * 500);
       for (let x = more; !sure(pay + more) && x <= air; x += step) if (sure(pay + x)) more = x;
       if (more <= 0) { note(0); continue; }

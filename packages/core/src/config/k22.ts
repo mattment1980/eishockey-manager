@@ -159,3 +159,9 @@ export const BID_RULE = { ON: true };
 export const OWN_DEPTH = { ON: true };
 /** Schalter K2: Finanzkraft gibt beim normalen Mitbieten nur einen Zuschlag, keinen Abzug (L87). Gelesen nur über `powerBonusOn` */
 export const POWER_BONUS = { ON: true };
+/**
+ * Letzte Runde (L88): Der Verein legt auf sein eigenes Gebot höchstens seinen Spielraum in Euro (`roomPay`, L85) statt der Luft bis zum Höchstgebot (`FINAL_RAISE`).
+ * `SHARE` = Anteil am Spielraum je Bietertyp (nüchtern · normal · hitzig) und Stand (klar vorne · vorne · knapp · hinten · klar hinten), null = steigt aus. Der
+ * Bietertyp steckt schon im Spielraum und ändert hier nur den Ausstieg. Spanne 0–1. Schalter `ON`, gelesen nur über `finalRoomOn`
+ */
+export const FINAL_ROOM = { ON: true, SHARE: [[0, 0, 0.5, 1, null], [0, 0, 0.5, 1, 1], [0, 0, 0.5, 1, 1]] as (number | null)[][] };

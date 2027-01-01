@@ -1,7 +1,7 @@
 /** K-22: Was ein Verein höchstens bietet – gestellter Fall mit einem fast fertigen Kader und einem einzigen freien Spieler (Test-Check, Prüfbericht 5) */
 import { describe, expect, it } from 'vitest';
 import type { Club, Offer, Player, World } from '@ehm/schema';
-import { CONFIG, finalBids, levelOfClub, overall, planRound, reviewOffers, standardTerms } from '@ehm/core';
+import { CONFIG, finalBids, levelOfClub, marketPrice, overall, planRound, reviewOffers, roomPay, standardTerms, tendency } from '@ehm/core';
 import { startWorld } from '../fixtures.ts';
 
 const base = startWorld(2026), s = base.season, date = `${s + 1}-06-07`;
@@ -93,6 +93,39 @@ describe('K-22 Grenzen eines Gebots (L13, L47)', () => {
     };
     expect(last(false)).toBe(2);
     expect(last(true)).toBe(1);
+  });
+});
+
+describe('Letzte Runde: Spielraum statt Luft bis zum Höchstgebot (L88)', () => {
+  /** X (Bietertyp 0–2) bietet `mine`, der Rivale `his` (jeweils × Marktpreis) um den einzigen freien Spieler; 1,4 überzeugt ihn schon. Ergebnis: Aufschlag auf das eigene Gebot, null = ausgestiegen */
+  const raise = (mine: number, his: number, bidder = 1) => {
+    const t = stage({ own: 14, gaps: { F: 1 }, free: [['F', 12]], budget: 12_000_000 }), p = t.free[0], price = marketPrice(t.w, p), round = (x: number) => Math.round((x * price) / 500) * 500;
+    const clubs = t.w.clubs.map((c) => (c.id === X ? { ...c, lead: { ...c.lead!, guide: { ...c.lead!.guide, pay: bidder } } } as Club : c)), w: World = { ...t.w, clubs, market: { ...t.w.market, offers: [offer(t.w, p, X, round(mine), 1), offer(t.w, p, RIVAL, round(his), 1)], finals: { [p.id]: { from: date, clubs: [X, RIVAL], bids: {} } } } };
+    const code = tendency(w, p, X).code, room = roomPay(w, X, s + 1, p, bidder), bids = finalBids(w, [p.id]).market.finals[p.id].bids;
+    return { code, room, pay: round(mine), price, more: X in bids ? (bids[X] ? bids[X]!.salary - round(mine) : null) : 0 };
+  };
+  it('hinten: genau der Spielraum, nicht das Höchstgebot; die Höhe des fremden Gebots spielt keine Rolle', () => {
+    const seen = [1.4, 1.45, 1.5, 1.55, 1.6, 1.7, 1.8, 2, 2.5, 3, 8].map((x) => raise(1.4, x)), back = seen.filter((r) => ['behind', 'far'].includes(r.code));
+    expect(back.length).toBeGreaterThan(1);
+    expect(new Set(back.map((r) => r.code)).size).toBe(2);
+    for (const r of back) { expect(r.more).toBe(Math.floor(r.room / 500) * 500); expect(r.more!).toBeGreaterThan(0); }
+  });
+  it('knapp: die Hälfte; vorne: nichts', () => {
+    const all = [0.5, 0.8, 1, 1.1, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5].map((x) => raise(1.4, x)), by = (c: string) => all.filter((r) => r.code === c);
+    expect(by('close').length).toBeGreaterThan(0);
+    for (const r of by('close')) expect(r.more).toBe(Math.floor((0.5 * r.room) / 500) * 500);
+    expect([...by('leading'), ...by('clear')].length).toBeGreaterThan(0);
+    for (const r of [...by('leading'), ...by('clear')]) expect(r.more).toBe(0);
+  });
+  it('Schalter aus: wie vorher bis zum Höchstgebot', () => {
+    const on = raise(1.4, 8);
+    CONFIG.FINAL_ROOM.ON = false;
+    try { expect(raise(1.4, 8).more!).toBeGreaterThan(2 * on.more!); } finally { CONFIG.FINAL_ROOM.ON = true; }
+  });
+  it('klar hinten steigt nur der nüchterne Bieter aus', () => {
+    const sober = raise(1.4, 8, 0);
+    expect([sober.code, sober.more]).toEqual(['far', null]);
+    expect(raise(1.4, 8).more).toBeGreaterThan(0);
   });
 });
 
