@@ -33,14 +33,16 @@ export function releaseFee(world: World, p: Player): number {
   return Math.round(restCost(world, p) * AI_MONEY.RELEASE_FEE / 1000) * 1000;
 }
 
-/** Vertrag auflösen: Abfindung buchen, Spieler wird vereinslos, Aufstellung nachziehen */
-/** Vertrag auflösen; `share` = Anteil der Abfindung (P-12: Wechselwunsch – er verzichtet auf einen Teil) */
+/**
+ * Vertrag auflösen: Abfindung buchen, Spieler wird vereinslos, Aufstellung nachziehen. Hat er beim selben Verein schon für die nächste Saison verlängert,
+ * endet auch dieser Vertrag, sonst wäre er im August zurück (B-70). `share` = Anteil der Abfindung (P-12: Wechselwunsch – er verzichtet auf einen Teil)
+ */
 export function releasePlayer(world: World, clubId: string, playerId: string, share = 1): World {
   const p = world.players.find((x) => x.id === playerId);
   if (!p || !contractedTo(p, clubId)) return world;
   const fee = Math.round(releaseFee(world, p) * share);
   let w = bookExpense(noteLeaver(world, clubId, p), clubId, 'salaries', fee, 'release');
-  w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null } : x)) };
+  w = { ...w, players: w.players.map((x) => (x.id === playerId ? { ...x, contract: null, nextContract: x.nextContract?.clubId === clubId ? null : x.nextContract } : x)) };
   return refreshLineup(w, clubId);
 }
 

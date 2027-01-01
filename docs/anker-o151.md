@@ -27,3 +27,5 @@ Frage: Was hält den Preis der 9er und 10er? Grundlage `docs/t14-daten/o151-l3/p
 **Ergebnis (14 Uhr):** Das Überangebot drückt den Preis, früher planen hilft nur bei Stärke 9 (`docs/t14-daten/o151-l3/preis/sommertest.md`). Am Spielcode wurde nichts geändert; der Zweig steht beim Code weiter auf dem Anker.
 
 **Weiteres Vorgehen (Matthias, 13:52 Uhr):** Früher planen bleibt weg. Erst kleine Gegenprüfung (`docs/o151-b66-pruefauftrag-2.md`), „Deploy“ und Schalterabbau, danach Schicht 7 sauber in einem eigenen Chat. Erstes Ziel dort: Preisdrift der 9er und 10er über das Potenzial aus den KI-Akademien beheben, keine feste Obergrenze.
+
+**Abgeschlossen (1.1.2027, nachmittags):** Block, Schalterabbau und B-70 sind online. Weiter mit `docs/t14-schicht7-startprompt.md`.

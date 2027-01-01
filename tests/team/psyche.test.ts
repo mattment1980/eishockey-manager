@@ -540,6 +540,10 @@ describe('Grundeigenschaften (P-12)', () => {
     const other = w0.clubs.find((c) => c.id !== club.id && c.matchplan)!;
     expect(availability(out, gone, club.id).ok).toBe(false);
     expect(availability(out, gone, other.id).ok).toBe(true);
+    // Hat er für die nächste Saison schon verlängert, endet auch dieser Vertrag; ein Vertrag bei einem anderen Verein bleibt (B-70)
+    const next = (clubId: string) => aiReleaseTroublemakers({ ...w, players: w.players.map((p) => (p.id === bad.id ? { ...p, nextContract: { ...bad.contract!, clubId, fromSeason: w.season + 1, untilSeason: w.season + 2 } } : p)) }, w.date).players.find((p) => p.id === bad.id)!;
+    expect([next(club.id).contract, next(club.id).nextContract]).toEqual([null, null]);
+    expect(next(other.id).nextContract?.clubId).toBe(other.id);
     // höchstens einer je Monat
     expect(aiReleaseTroublemakers(out, out.date).players.filter((p) => p.contract?.clubId === club.id).length).toBe(squad.length - 1);
   });
