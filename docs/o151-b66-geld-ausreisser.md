@@ -113,6 +113,6 @@ Kein neuer Lauf: neun Aprilstände der Welt 2028 (jeder Spieler einzeln verfolgt
 - Herkunft der 9er und 10er: im April 2027 97 % Startspieler; in den Endwelten nach 12 Saisons 63 bis 66 % aus den KI-Akademien (`aiIntake`), 16 bis 19 % Nachschub, 17 bis 19 % Startspieler.
 - Zugang im Schnitt je Jahr (Welt 2028): 39 von unten hinein (26 am Anfang, um 50 zwei bis drei Jahre vor Schluss), 12 von oben, 14 neu. Von den Aufsteigern aus dem unteren Bereich kommen 69 % aus der Akademie, 84 % sind unter 24.
 - Akademie: je Jahr rund 60 Spieler mit 18, Stärke 8,0, Potenzial 10,5; rund 140 schwächere Talente hören jeden Sommer auf. Die Startwelt hatte unter 21 nur Potenzial 9,4. Von 66 Spielern des Jahrgangs 2028 sind 2035 noch 59 da.
-- Ziel 9 bis 10: Ab 24 stehen 61 bis 66 % der Akademiespieler dort. Dazu bremst `LEVEL_CAP` in Liga 3 das Wachstum ab 9,5: 92 bis 95 % ihrer 9er und 10er liegen unter Stärke 10.
+- Ziel 9 bis 10: Ab 24 stehen 61 bis 66 % der Akademiespieler dort. Dazu bremst `LEVEL_CAP` in Liga 3 das Wachstum ab 9,5: 94 % ihrer 9er und 10er liegen unter Stärke 10 (April 2027: 73 %).
 - Abgang: Spieler von 24 bis 31, die aus dem Bereich ganz verschwinden, 35 (2027/28) → 4 bis 14 je Jahr.
 Nicht geprüft: Wirkung einer Änderung; ob das Muster in den anderen Welten auch im Verlauf gleich ist (dort nur Endstand).
