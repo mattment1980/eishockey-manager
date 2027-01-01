@@ -124,3 +124,19 @@ Nicht geprüft: Wirkung einer Änderung; ob das Muster in den anderen Welten auc
 - **Warum 9 statt 10:** hier wirkt die Grenze. In Liga 3 haben in den Endwelten 115 bis 146 Spieler unter 31 mit Stärke 9 bis 10 noch mindestens 0,5 Punkte Luft (April 2027: 18).
 - **Spieler ab 13 kommen nicht aus der Akademie, sondern als erzeugte Ausländer** (`STRONG_IMPORTS`, Stufe 1: Stärke 13,6 ± 0,7): In acht Jahren 142 Zugänge ab 13, davon 110 neue Ausländer, 24 hochentwickelt (Akademie 6). Bestand in den Endwelten: 63 % Nachschub-Ausländer, 22 % Akademie. Warum mehr kommen als gehen, ist nicht geprüft.
 - **Unzufriedene Talente wollen weg, kommen aber oft nicht hoch** (Liga 3, ab 9,5, unter 31, mit Luft; 221 Spielerjahre): Der Wunsch (`CAP_WISH`) zählt nur beim Verhandeln. Auslaufender Vertrag (81): 30 steigen auf, 33 gehen zu einem anderen Drittligisten, 6 bleiben, 12 weg oder frei. Sonst (140): 29 steigen auf, 111 bleiben in Liga 3. Dabei haben in Liga 2 136 bis 185 Spieler weniger als 9,5. Warum Zweitligisten nicht öfter zugreifen, ist nicht geprüft.
+
+## 8. Neubewertung: Das Geld der Reichen ist ein altes Polster, kein laufender Überschuss (1.1.2027)
+
+Aus dem Lauf `o151-l2` (4 Welten × 12 Saisons), vier Reichste der Liga 1, Mittel je Verein:
+
+| Saison | Jahresergebnis | Konto | Konto ÷ Umsatz | ungenutztes Budget |
+|---|---|---|---|---|
+| 2 bis 5 | +0,42 / +0,77 / +0,58 / +0,76 Mio. € | 3,9 → 7,0 Mio. € | 20 → 32 % | 8 bis 15 % |
+| 6 bis 12 | im Mittel −0,2 Mio. € | 6,7 → 5,8 Mio. € | 30 → 25 % | 7 bis 12 % |
+
+- Ab Saison 5 ist das Jahresergebnis im Mittel −0,07 Mio. €: Die laufenden Einnahmen werden ausgegeben.
+- Das ungenutzte Budget (9,6 %) ist etwa so groß wie das Einmalgeld, das `moneyPlan` jedes Jahr aus dem Konto ins Budget gibt (8,9 %). Ohne Einmalgeld bleiben 0,4 % übrig (nur 6 Vereinsjahre). Die Kennzahl zählt also jedes Jahr dasselbe Polster neu.
+- Gegen `vorher` liegt das Konto in Saison 12 rund 1 Mio. € höher (25 statt 20 %); der Unterschied entsteht bis Saison 5 (2,5 Mio. €) und schrumpft seitdem.
+- Am größten ist das Polster bei Stuttgart (Saison 12: 28 bis 37 % vom Umsatz, Spitze 61 %).
+
+**Vorschlag:** A und B-68 bauen; C (Spitzenspieler) und Prestige über die Erwartung hinaus nicht. Letzteres widerspräche der Entscheidung zu K-19 vom 15.12.2026, dass nur sportlicher Erfolg die Erwartung treibt.
