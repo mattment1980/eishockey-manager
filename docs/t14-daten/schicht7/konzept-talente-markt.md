@@ -154,6 +154,29 @@ Mehrere Regeln brauchen „Wie stark ist diese Liga gerade?“. Das rechnen wir 
 
 ---
 
+### 3.7 Altstars aus Übersee (Idee Matthias 1.1.2027, aufgenommen; Bau nach der Auswertung von S7-L1)
+
+**Warum:** Die vier Reichsten der Liga 1 lassen mit Paket A 12,8 % ihres Spielerbudgets liegen (typisch 1,1 Mio. €). Kader voll, laufende Verträge sind tabu, Spieler ab Stärke 15 gibt es kaum (1,5 Abschlüsse mit Ausländern je Sommer).
+
+**Entschieden (E):**
+- Spitzenspieler im Karriereherbst, **33 Jahre und älter**.
+- **Feste Untergrenze:** Darunter spielen sie nicht, die Forderung sinkt nicht mit der Zeit.
+- Zahlt niemand, **verschwinden sie zum Saisonstart**.
+- Zweck: Wettbieten der reichsten Vereine, 2 bis 3 Punkte mehr genutztes Budget, kaum Wirkung auf die Stärkeverteilung.
+
+**Vorschlag (V):**
+- 3 je Sommer, Stärke 15 bis 16,5. Die Zahl ist fest und hängt nicht am übrigen Geld der Reichen (keine Hilfsgröße).
+- Untergrenze = Auslandspreis ihrer Stärke (15: rund 1,0 Mio. €, 15,5: rund 1,3 Mio. €). Kleine Vereine scheiden über das höchste Einzelgehalt aus (15 bis 20 % des Spielerbudgets).
+- Ankunft am **1. Juli** statt wie die übrigen neuen Ausländer erst beim Saisonwechsel: Dann plant die KI noch und hat eher Platz und Lizenz.
+
+**Am Code geprüft:** Ab 31 bietet die KI im Regelfall ein Jahr (S7-L1: 33+ im Schnitt 1,1 Jahre), es sammeln sich also keine Stars an. Alter senkt den Preis von Ausländern nicht. Wer ab 31 den Markt verlässt, kommt nicht zurück.
+
+**Beim Bau zu lösen:** Der allgemeine Abschlag für Vereinslose (5 % je Monat) darf hier nicht gelten; neue Spieler entstehen heute nur beim Saisonwechsel; die Reichen haben 10,2 von 11 Lizenzen belegt, die KI muss für einen Altstar einen schwächeren Ausländer weglassen oder tauschen.
+
+**Prüfung:** Budget ungenutzt (vier Reichste), Zahl der Altstars mit mindestens zwei Bietern, Anteil bei den vier Reichsten, verschiedene Meister, Abstand Reich zu Arm in der Kaderstärke.
+
+---
+
 ## 4 Wie die Änderungen zusammenwirken
 
 | Treibt die Stärke nach oben | Zieht nach unten |
