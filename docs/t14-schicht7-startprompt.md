@@ -47,7 +47,7 @@ Der letzte Chat hat mehrere Ursachen vorschnell genannt und zurücknehmen müsse
 1. **Triage ohne Rechnen:** alle Backlog-Punkte mit „Schicht 7“ (rund 25) einteilen in schließen, mitlesen, bearbeiten. Liste an Matthias.
 2. **Abdeckungsliste** nach Projektanweisung D mit Kennzahl und Band je Zeile; DEL- und DEL2-Werte vorher recherchieren (Alter, junge Deutsche, Eigengewächse).
 3. **Jugend:** Ursachen am Code belegen, dann Vorschlag nach Schema A2. Reihenfolge: Potenzial und Streuung der KI-Akademien → Wechsel der Talente nach oben → Grenze 9,5 → starke Ausländer.
-4. **Kleiner Test** vor dem langen Lauf, wo möglich auf gespeicherten Welten (`preis/sommertest.ts.txt` als Vorlage).
+4. **Kleiner Test** vor dem langen Lauf, wo möglich auf gespeicherten Welten (`preis/sommertest.ts.txt` als Vorlage; die 11 Welten liegen auf dem Laptop: `C:\Users\regis\Documents\phm\sommer-welten-1.tar` und `-2.tar`).
 5. **Ein langer Lauf** mit dem neuen Stand und dem heutigen als Vergleich. Der heutige muss mitlaufen: B-70 ändert das Spiel leicht, `o151-l3` ist deshalb kein exakter Vorgänger.
 6. **Extremstrategien** erst danach. Vorhanden im Labor: nur Gehälter, eisern sparen, Gehälter × 1,3. Fehlt: Gehälter auf Kredit, Halle weit über Bedarf, Akademie auf Maximum (O-144).
 7. Gegenprüfung durch einen zweiten Chat, dann Freigabe.
