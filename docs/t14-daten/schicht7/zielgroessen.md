@@ -23,7 +23,9 @@ Der Bestand an 9ern und 10ern (Faktor 1,26) ist kein Ziel, sondern eine möglich
 |---|---|---|---|
 | Geld der Reichen, Liga 1 | Konto der vier Reichsten vom Umsatz | 24,3 % | über 25 % und sicher steigend |
 | | deren ungenutztes Spielerbudget | 10,7 % | über 12 % |
-| | **Verteilung: ein Verein, zwei oder alle? (Wunsch Matthias)** | siehe unten | Schwelle offen |
+| | **Verteilung** (Wunsch Matthias): Vereine gleichzeitig über 35 % | noch nicht gezählt | mehr als 2 (Vorschlag Claude) |
+| | Anteil des reichsten Vereins am Geld der Liga | noch nicht gemessen | nach dem langen Lauf festlegen |
+| | Saisons in Folge über 50 % beim selben Verein | 5 (Stuttgart, Welt 2030) | mehr als 5 (Vorschlag Claude) |
 | Schere, Liga 1 | Etat / Einnahmen / Gehälter reich zu arm | 3,45 / 2,53 / 4,25 | steigt im langen Lauf weiter |
 | Tabellenende, Liga 1 | Schlusslicht ab 0,7 Punkten je Spiel | 68 % | unter 60 % |
 | Liga 2 | Änderung Stärkeabstand reich zu arm | −0,41 | sinkt nach Saison 12 weiter |
@@ -37,4 +39,4 @@ Der Bestand an 9ern und 10ern (Faktor 1,26) ist kein Ziel, sondern eine möglich
 
 - Viertel nach Umsatz, Median Konto in Saison 12: 25 / 18 / 10 / 8 %.
 - Ausreißer über 49 %: 5 Vereine in 5 von 8 Welten, nie zwei in derselben Welt (dreimal Stuttgart, zweimal Kassel).
-- Fehlt: je Welt und Saison die Zahl der Vereine über 20 und über 35 %, der Anteil des reichsten Vereins am Geld der Liga, wie viele Jahre derselbe Verein vorne liegt.
+- Die fehlenden Zahlen misst der lange Lauf: `kmRich20`, `kmRich35`, `kmRich35Max`, `kmTopHeld`, `kmRichYears` (Zweig `t14-schicht7`).
