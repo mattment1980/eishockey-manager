@@ -2,6 +2,8 @@
 
 1.1.2027 · Keine Saison simuliert, kein Spielcode geändert. Drei Arten von Aussagen: **Beleg** = Code oder vorhandene Laufdaten, **Rechnung** = Überschlag aus belegten Zahlen, **Schluss** = daraus abgeleitet, nicht gemessen.
 
+> **Nachtrag 1.1.2027:** Das Bild unten ist einseitig auf die Akademie gerichtet. Mit der alten Bietregel stieg der Preis der Stärke 9 und 10 um 0,9 / 1,3 % je Jahr, obwohl der Bestand ähnlich wuchs (431 → 500): Überhöhte Gebote stützten ihn. Stärke-Drift, Stars und Konten stiegen ebenfalls erst mit B-66/O-151 über das Ziel. Der Wert 8,5 ist eine Option, kein Plan. Maßgeblich sind die Zielgrößen in `zielgroessen.md`.
+
 ## 1. Zusammenhang
 
 Akademie → Übernahme und Auslese → Entwicklung → Bestand je Stärke → Plätze und Geld der Vereine → Preis.
