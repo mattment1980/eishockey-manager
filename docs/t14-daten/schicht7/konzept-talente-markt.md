@@ -216,7 +216,7 @@ Mehrere Regeln brauchen „Wie stark ist diese Liga gerade?“. Das rechnen wir 
 
 **Menge heute (am Code):** je Verein 9 (Liga 1) bzw. 4 (Liga 2) minus Ausländer mit Vertrag für die neue Saison, Summe der Liga, abzüglich vereinsloser Ausländer ab rund 12,9 (Liga 1) bzw. 10,6 (Liga 2). Schwächere Vereinslose zählen nicht mit; Preise spielen keine Rolle.
 
-**Menge neu (V, Matthias bestätigt noch):**
+**Menge neu (E, Matthias 1.1.2027, 23:58):**
 1. Plätze nur bis zu denen, die spielen dürfen: 9 / 4 / 3 je Verein (nicht 11 / 6 / 4).
 2. Abgezogen wird **jeder** passende Ausländer ohne Vertrag für die neue Saison, je Kategorie, auch wessen Vertrag ausläuft.
 3. Liegen die Abschlüsse unter dem Marktpreis, kommen weniger (dieselbe Regel wie heute bei den Lückenfüllern).
