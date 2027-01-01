@@ -160,18 +160,19 @@ Mehrere Regeln brauchen „Wie stark ist diese Liga gerade?“. Das rechnen wir 
 
 **Entschieden (E):**
 - Spitzenspieler im Karriereherbst, **33 Jahre und älter**.
-- **Feste Untergrenze:** Darunter spielen sie nicht, die Forderung sinkt nicht mit der Zeit.
+- **Hoher Einstieg statt fester Untergrenze** (Matthias, 23:42): Die Forderung beginnt so hoch, dass sie auch nach drei Monaten noch ein großer Betrag ist. Sie sinkt wie bei allen Spielern ohne Angebot.
+- **Ankunft, wenn die Vereine ihren Kader planen** (Matthias, 23:42).
 - Zahlt niemand, **verschwinden sie zum Saisonstart**.
 - Zweck: Wettbieten der reichsten Vereine, 2 bis 3 Punkte mehr genutztes Budget, kaum Wirkung auf die Stärkeverteilung.
 
 **Vorschlag (V):**
-- 3 je Sommer, Stärke 15 bis 16,5. Die Zahl ist fest und hängt nicht am übrigen Geld der Reichen (keine Hilfsgröße).
-- Untergrenze = Auslandspreis ihrer Stärke (15: rund 1,0 Mio. €, 15,5: rund 1,3 Mio. €). Kleine Vereine scheiden über das höchste Einzelgehalt aus (15 bis 20 % des Spielerbudgets).
-- Ankunft am **1. Juli** statt wie die übrigen neuen Ausländer erst beim Saisonwechsel: Dann plant die KI noch und hat eher Platz und Lizenz.
+- 3 je Sommer, Stärke 15 bis **16** (16,5 wäre mit über 2 Mio. € für jeden Verein zu teuer). Die Zahl ist fest und hängt nicht am übrigen Geld der Reichen (keine Hilfsgröße).
+- Einstieg 25 % über dem Auslandspreis ihrer Stärke, danach die übliche Senkung um 5 Punkte je Monat: Stärke 15,5 (Auslandspreis rund 1,3 Mio. €) im Mai rund 1,6, im August rund 1,4 Mio. €.
+- Ankunft im **Mai mit dem Kaderplan nach der Saisonbilanz** (nicht im November): Liga und Geld stehen fest, und nur dann plant die KI den Austausch von Spielern unter Vertrag.
 
 **Am Code geprüft:** Ab 31 bietet die KI im Regelfall ein Jahr (S7-L1: 33+ im Schnitt 1,1 Jahre), es sammeln sich also keine Stars an. Alter senkt den Preis von Ausländern nicht. Wer ab 31 den Markt verlässt, kommt nicht zurück.
 
-**Beim Bau zu lösen:** Der allgemeine Abschlag für Vereinslose (5 % je Monat) darf hier nicht gelten; neue Spieler entstehen heute nur beim Saisonwechsel; die Reichen haben 10,2 von 11 Lizenzen belegt, die KI muss für einen Altstar einen schwächeren Ausländer weglassen oder tauschen.
+**Beim Bau zu lösen:** Die Forderung kennt heute keinen Wert über dem Marktpreis, der Einstieg darüber ist neu; Vereinslose gehen heute erst im September oder Oktober und nur am Bodenpreis, Altstars müssen zum Saisonstart gehen; neue Spieler entstehen heute nur beim Saisonwechsel; die Reichen haben 10,2 von 11 Lizenzen belegt, die KI muss für einen Altstar einen schwächeren Ausländer weglassen oder tauschen.
 
 **Prüfung:** Budget ungenutzt (vier Reichste), Zahl der Altstars mit mindestens zwei Bietern, Anteil bei den vier Reichsten, verschiedene Meister, Abstand Reich zu Arm in der Kaderstärke.
 
