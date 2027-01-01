@@ -9,7 +9,7 @@ Stand 1.1.2027. Für einen neuen Chat, der sauber startet. Ausgangsstand ist `ma
 3. `docs/o151-b66-geld-ausreisser.md` Abschnitt 7 (Herkunft der 9er und 10er) und Abschnitt 8
 4. `docs/t14-testkonzept.md`, Abschnitt „Schicht 7“ (Entwurf; die Ziele unten gehen vor)
 
-Mehr nur bei Bedarf.
+Danach für das eigene Bild (Schritt 0) die übrige Projektdoku: `docs/architektur.md`, `docs/aufbau.md`, `docs/entscheidungen.md`, `docs/t14-messgroessen.md`, Freigaben und Funde der Schichten 2 bis 6, `docs/wirtschaft.md`, `docs/training.md`, `docs/parameter.md`, Leitfaden `docs/ki-ueberarbeitung-leitfaden.md`, Backlog; im Claude-Projekt die Konzepte K-18 (U23, Förderlizenz) und K-14 (KI-Vereinsführung). Lange Dateien gezielt lesen, Verlauf und alte Laufdaten überspringen.
 
 ## Ziele von Matthias
 
@@ -44,6 +44,13 @@ Der letzte Chat hat mehrere Ursachen vorschnell genannt und zurücknehmen müsse
 
 ## Ablauf
 
+0. **Erst selbst denken** (Wunsch Matthias 1.1.2027), ohne Code und ohne Lauf. Ein eigenes Bild aus der gesamten Doku machen und Matthias auf höchstens zwei Bildschirmseiten vorlegen:
+   - Wie hängen Nachwuchs, Entwicklung, Markt, Geld und Ligastärke zusammen? Wo verstärken sich Wirkungen, wo bremsen sie sich, wo ist der Engpass?
+   - Stimmt dieser Auftrag? Was fehlt, was ist falsch gewichtet, was widerspricht der Doku? Die Abschnitte „Belegt“ und „Ablauf“ ausdrücklich infrage stellen.
+   - Welche Nebenwirkungen hat der Weg über die KI-Akademien, und gibt es einen besseren?
+   - Eigener Vorschlag für Zuschnitt und Reihenfolge, mit Begründung. Beleg und Vermutung trennen.
+
+   Entscheidungen von Matthias gelten weiter. Spricht etwas Belegtes dagegen, das offen sagen und ihn entscheiden lassen. Erst nach seinem Wort weiter mit Schritt 1.
 1. **Triage ohne Rechnen:** alle Backlog-Punkte mit „Schicht 7“ (rund 25) einteilen in schließen, mitlesen, bearbeiten. Liste an Matthias.
 2. **Abdeckungsliste** nach Projektanweisung D mit Kennzahl und Band je Zeile; DEL- und DEL2-Werte vorher recherchieren (Alter, junge Deutsche, Eigengewächse).
 3. **Jugend:** Ursachen am Code belegen, dann Vorschlag nach Schema A2. Reihenfolge: Potenzial und Streuung der KI-Akademien → Wechsel der Talente nach oben → Grenze 9,5 → starke Ausländer.
