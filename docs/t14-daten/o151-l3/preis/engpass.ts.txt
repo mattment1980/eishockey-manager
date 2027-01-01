@@ -1,0 +1,15 @@
+import { readFileSync, readdirSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+import { levelOfClub, overall, marketPrice, isImportDE, endsWithSeason } from '@ehm/core';
+const D='/tmp/w/tr/', seen=new Set<string>(), M:Record<string,any>={};
+for (const f of readdirSync(D).filter(x=>x.endsWith('.gz')).sort()) {
+  const m=/^w(\d+)-.*-(\d{4})-(\d\d)-\d\d\.json/.exec(f)!; const key=m[1]+m[2]+m[3]; if(seen.has(key)||!['01','02','04','05','06','07','08','10'].includes(m[3]))continue; seen.add(key);
+  let w:any=JSON.parse(gunzipSync(readFileSync(D+f)).toString()); w=w.world??w; const mo=m[3], sum=['01','02','04','05','06','07'].includes(mo), next=sum?w.season+1:w.season;
+  const x=(M[mo]??={n:0,b:{}}); x.n++;
+  const off=new Set(w.market.offers.filter((o:any)=>o.status==='open').map((o:any)=>o.playerId));
+  const slots=w.clubs.filter((c:any)=>c.plan&&c.matchplan&&c.plan.season===next&&c.controller.type==='ai').flatMap((c:any)=>c.plan.slots.filter((s:any)=>!s.playerId&&!/^G/.test(s.line)).map((s:any)=>({q:s.q,lv:levelOfClub(w,c.id),from:s.from,to:s.to})));
+  for (const q of [8,9,10,11,12]) { const b=(x.b[q]??={angebot:0,mitGebot:0,ask:0,boden:0,platz:0,l:[0,0,0]});
+    const P=w.players.filter((p:any)=>p.position!=='G'&&!p.youth&&!p.nextContract&&!p.tryout&&(sum?(!p.contract||endsWithSeason(w,p)):!p.contract)&&Math.abs(overall(p)/10-q)<.5);
+    b.angebot+=P.length; for(const p of P){const a=w.market.asking?.[p.id]??1; if(off.has(p.id))b.mitGebot++; b.ask+=a; if(a<=.76)b.boden++;}
+    for(const s of slots) if(Math.abs(s.q-q)<.5){b.platz++; b.l[s.lv-1]++;} }
+}
+for (const mo of Object.keys(M).sort()) { const x=M[mo]; console.log('Monat',mo,'Stände',x.n); for(const q of [8,9,10,11,12]){const b=x.b[q]; console.log('  ',q,'Spieler frei',(b.angebot/x.n).toFixed(0),'mit Gebot',(b.mitGebot/x.n).toFixed(0),'Forderung Ø',(b.ask/b.angebot).toFixed(2),'am Boden',(100*b.boden/b.angebot).toFixed(0)+'%','| offene Plätze',(b.platz/x.n).toFixed(0),'L1/2/3',b.l.map((v:number)=>(v/x.n).toFixed(0)).join('/'),'| Spieler je Platz',(b.angebot/Math.max(1,b.platz)).toFixed(2));} }
