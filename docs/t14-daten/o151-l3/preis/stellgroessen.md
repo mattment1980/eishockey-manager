@@ -65,6 +65,21 @@ Wirkung statisch geschätzt, ohne Rückwirkung auf die Gebote; grob.
 | weniger 9er und 10er aus Akademien | nicht belegt | nicht belegt | ändert die ganze Welt | nicht für den Preis |
 | Gehaltsbudget Liga 3 erhöhen | nicht belegt | nicht belegt | Wirtschaft aller Vereine | nein |
 
+## 5. Genauer nachgesehen (1.1., 13 Uhr): kleine Lücke, große Wirkung
+
+- **Die Pläne liegen kaum über dem Geld.** Im April brauchen 66 bis 71 % der Vereine mit offenen Plätzen keine Absenkung, 20 bis 32 % genau eine Stufe (0,25). In Liga 3 schließen 8 % (April) bis 14 % (Juli) die Lücke auch mit 4 Punkten nicht.
+- **Trotzdem klemmt es**, weil für jeden offenen Platz das „von“ zum vollen Basispreis zurückgelegt wird. Für den einzelnen Platz bleibt dann kaum mehr als der Preis eines um 0,5 schwächeren Spielers.
+- **`MUST_FROM` steuert zwei Regeln:** A = Plan ans Restgeld (`standing`), B = Pflichtplätze mit dem besten Bezahlbaren (`planRound`). Beide gelten ab dem Stichtag in jeder Kaufrunde neu. Neue Gebote an Feldspieler je Weltstand in einer einzigen Kaufrunde:
+
+| | heute | nur A | nur B | A und B |
+|---|---|---|---|---|
+| April (10 Stände) | 8 | 88 | 114 | 149 |
+| Mai (9) | 68 | 141 | 157 | 200 |
+| Juni (7) | 57 | 95 | 106 | 124 |
+
+- **Spieler unter Stärke 11 entscheiden spät:** 75 bis 115 Tage Bedenkzeit, spätestens 24. Juli (`DECISION`). Ein Gebot im Mai führt also oft erst im Juli zum Abschluss, aber zum Preis vom Mai: Mit offenem Gebot sinkt die Forderung nicht weiter.
+- **Vorschlag Matthias:** eigenes Datum für A (1. Mai), B bleibt am 1. Juli. Gleitende Dringlichkeit erst, wenn B nach dem 1. Juli noch viele Plätze füllen muss.
+
 ## Wer liest die Werte
 
 | Wert | Stelle | Folge | Kennzahl |
