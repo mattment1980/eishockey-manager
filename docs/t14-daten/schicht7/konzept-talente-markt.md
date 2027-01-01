@@ -1,6 +1,6 @@
 # Konzept: Talente und Markt (T-14 Schicht 7, Paket A)
 
-Stand 1.1.2027, zur Prüfung durch Matthias. **Noch nichts gebaut, keine Baufreigabe.**
+Stand 1.1.2027. **Von Matthias freigegeben (1.1.2027, 18:46)**, Bau auf Zweig `t14-schicht7`; Vergleichslauf und Deploy brauchen eine eigene Freigabe.
 
 Kennzeichen: **E** = Matthias hat entschieden · **V** = Vorschlag von Claude, offen.
 
@@ -229,7 +229,7 @@ Dazu läuft die normale Regression aller früheren Schichten mit. P3, P6, P7 im 
 - 37 % und 41 % stammen aus einer einzigen Welt.
 - Die Wirkung auf eine Welt **mit** Manager zeigt der Lauf nicht.
 
-## 10 Offene Entscheidungen
+## 10 Entscheidungen (mit der Freigabe wie vorgeschlagen übernommen)
 
 1. Talente: ab 0,6 unter der Grenze, bis 24 Jahre, mindestens 0,5 Luft?
 2. Notfall ab 1. Juni, auch für den eigenen Verein?
