@@ -9,4 +9,4 @@ Jeder Chat (oder Matthias) trägt sich **zu Beginn eines Arbeitsschritts** hier 
 | Chat / Gerät | Art | Kennung | Arbeitsschritt | Zweig | seit |
 |---|---|---|---|---|---|
 | Chat Meisterfeier | Oberfläche | P-31 (I-63) | Fragen geklärt, Bilderliste fertig; Umfärbe-Test mit 3 Probebildern bestanden; Fenster und Folien bauen; Pakete 57–60 erzeugt Matthias (kein Code in `core`/`data`/`schema`) | `i63-meisterfeier` | 23.12.2026, 09:35 |
-| Chat Schicht 7 | Spiellogik | T-14 Schicht 7 | Paket A „Talente und Markt“ bauen (`docs/t14-daten/schicht7/konzept-talente-markt.md`) | `t14-schicht7` | 01.01.2027, 16:43 |
+| Chat Schicht 7 | Spiellogik | T-14 Schicht 7 | Paket A „Talente und Markt“ gebaut, wartet auf Freigabe des Laufs S7-L1 (`docs/t14-daten/schicht7/konzept-talente-markt.md`) | `t14-schicht7` | 01.01.2027, 20:15 |
