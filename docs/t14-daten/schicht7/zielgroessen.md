@@ -17,7 +17,7 @@
 
 Der Bestand an 9ern und 10ern (Faktor 1,26) ist kein Ziel, sondern eine mögliche Ursache.
 
-## Beobachten (Schwellen „größtenteils“ bestätigt)
+## Beobachten (bestätigt; keine DEL-Werte nötig, Matthias 1.1.2027)
 
 | Thema | Größe | Heute | Eingreifen, wenn |
 |---|---|---|---|
