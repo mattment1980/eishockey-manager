@@ -197,9 +197,31 @@ Mehrere Regeln brauchen „Wie stark ist diese Liga gerade?“. Das rechnen wir 
 
 **Ursachen:** Neue Ausländer werden um 13,6 (Liga 1) und 11,2 (Liga 2) erzeugt, dazwischen klafft eine Lücke. Paket A zählt nur noch Plätze bis 9 statt 11. Das knappere Angebot macht Spieler um 11,5 rund 20 % teurer, das Budget der Aufsteiger ist gleich. Neue Ausländer kommen erst beim Saisonwechsel, da hat der Aufsteiger sein Geld meist schon für Deutsche ausgegeben.
 
-**Vorschlag (V):** je freiem Platz bis 11 ein Ausländer, Stärke breit gestreut vom unteren Teil bis zur Spitze der Liga 1; Ankunft im Mai zusammen mit den Altstars (3.7). Kein Bonus für Aufsteiger.
+**Lösung:** die Kurve in 3.9 (ersetzt den Einzelvorschlag für Aufsteiger). Ob die Lückenfüller aus 3.5 die Hauptursache sind (ausländische Lückenfüller Liga 1: 12,4 → 9,8), zeigt der Stand `ohne-lueckenfueller` in S7-L1.
 
-**Erwartung:** 8 bis 9 statt 5 Ausländer, Kaderstärke rund +0,25; abgehängte Letzte höchstens wie online (36 %).
+---
+
+### 3.9 Eine Ausländerkurve je Liga (Matthias 1.1.2027, 23:49 und 23:55: Konzept passt, Angebot weiter begrenzen)
+
+**Heute drei Wege:** starke Ausländer (nur Liga 1 und 2), 45 % der Lückenfüller (gewürfelt), Rückkehrer. In S7-L1 mit Paket A rund 23 starke Ausländer und 141 Lückenfüller je Sommer, davon rund 60 Ausländer.
+
+**Neu (E):** Ausländer entstehen nur noch über eine Kurve je Liga oder kommen zurück; Lückenfüller sind Deutsche. Stärken als Abstand zum Ligaschnitt, heutige Werte:
+
+| Kategorie | Liga 1 | Liga 2 | Liga 3 |
+|---|---|---|---|
+| Superstars (3.7) | 15–16, 3 je Sommer | – | – |
+| Spitze | 13–14,5 (25 %) | 11–12 (20 %) | 9,5–10 (15 %) |
+| Stammspieler | 12–13 (40 %) | 10–11 (45 %) | 8,5–9,5 (45 %) |
+| Breite | 11–12 (35 %) | 9–10 (35 %) | 7,5–8,5 (40 %) |
+
+**Menge heute (am Code):** je Verein 9 (Liga 1) bzw. 4 (Liga 2) minus Ausländer mit Vertrag für die neue Saison, Summe der Liga, abzüglich vereinsloser Ausländer ab rund 12,9 (Liga 1) bzw. 10,6 (Liga 2). Schwächere Vereinslose zählen nicht mit; Preise spielen keine Rolle.
+
+**Menge neu (V, Matthias bestätigt noch):**
+1. Plätze nur bis zu denen, die spielen dürfen: 9 / 4 / 3 je Verein (nicht 11 / 6 / 4).
+2. Abgezogen wird **jeder** passende Ausländer ohne Vertrag für die neue Saison, je Kategorie, auch wessen Vertrag ausläuft.
+3. Liegen die Abschlüsse unter dem Marktpreis, kommen weniger (dieselbe Regel wie heute bei den Lückenfüllern).
+
+**Prüfung zusätzlich:** Zahl und Anteil der neuen Ausländer, die einen Verein finden; Einsätze deutscher Spieler bis 25; Ausländer je Verein und Liga.
 
 ---
 
