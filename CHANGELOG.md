@@ -4,15 +4,16 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
-- 01.01.2027 **Letzte Runde und Rückholsperre** (O-151, B-68; Zweig `o151-b66`, nicht online, noch nicht im Lauf gemessen; `docs/o151-b66-wirkung-3.md`):
+- 01.01.2027 **Online: Positionen im KI-Kader, neue Bietregel und U20-Fix** (B-66, O-151, B-67, B-68; Deploy Matthias 1.1.2027; Rücksprung `release/v1.64` = Stand davor; `SCHEMA_VERSION` 45 unverändert, Spielstände laufen weiter). Gegenprüfungen `docs/o151-b66-pruefbericht.md` und `docs/o151-b66-pruefbericht-2.md`, Lauf `docs/t14-daten/o151-l3/auswertung.md`, Einzelheiten in den folgenden Einträgen
+- 01.01.2027 **Letzte Runde und Rückholsperre** (O-151, B-68; online seit 1.1.2027, Rücksprung `release/v1.64`; gemessen in `docs/t14-daten/o151-l3/auswertung.md`: keine Zusage mehr über dem Vierfachen, höchste 2,6×; `docs/o151-b66-wirkung-3.md`):
   - **Letzte Runde** (L88, Schalter `FINAL_ROOM`): KI-Vereine legen auf ihr Gebot höchstens ihren Spielraum statt der Luft bis zum Höchstgebot. Anlass: zehn Gehälter über dem Vierfachen des Marktpreises
   - **Rückholsperre** (B-68): Ein KI-Verein verpflichtet einen Unruhestifter, dessen Vertrag er aufgelöst hat, in derselben Saison nicht noch einmal
-- 31.12.2026 **Preisverfall der Breite und U20-Fix** (K1, K2, B-67; Zweig `o151-b66`, nicht online; gemessen in `docs/t14-daten/o151-l2/auswertung.md`: Preisdrift Stärke 9 −1,5 → −0,1 % je Jahr, Stärke 10 −1,3 → −0,9 %; Schalter `OWN_DEPTH`, `POWER_BONUS`, beide aus = Fingerabdruck gleich; `docs/o151-b66-wirkung-2.md`):
+- 31.12.2026 **Preisverfall der Breite und U20-Fix** (K1, K2, B-67; online seit 1.1.2027, Rücksprung `release/v1.64`; gemessen in `docs/t14-daten/o151-l2/auswertung.md`: Preisdrift Stärke 9 −1,5 → −0,1 % je Jahr, Stärke 10 −1,3 → −0,9 %; Schalter `OWN_DEPTH`, `POWER_BONUS`, beide aus = Fingerabdruck gleich; `docs/o151-b66-wirkung-2.md`):
   - **Eigene Breite früh verlängern** (L86): auch wenn das Gerüst noch offen ist, nur passende Spieler der richtigen Position
   - **Finanzkraft nur als Zuschlag** (L87): unter 1 kürzt sie das normale Mitbieten nicht mehr
   - **U20** (B-67): Ein eigener Jugendspieler geht beim kostenlosen Ersetzen zurück in den Nachwuchs, statt aus dem Spiel oder auf den Markt
   - **Labor:** KM-18 bis KM-25 (Preisdrift je Jahr, Schere der Kader, frühe Verlängerungen, echte Aufstellung, Anteil der Bestbezahlten, liegendes Geld der Reichsten), feste Regel „Gebotsgrenze nie unter dem Marktpreis“, Zeilen ohne Ziel zu reich gegen arm, Verlängerungen, Sommerkäufen; Varianten `nur-k2`, `b66-o151`
-- 31.12.2026 **Positionen im KI-Kader und neue Bietregel** (B-66, O-151; Zweig `o151-b66`, nicht online; Schalter `SEATS`, `BID_RULE`, beide aus = Fingerabdruck gleich; Wirkung und Bauentscheidungen `docs/o151-b66-wirkung.md`):
+- 31.12.2026 **Positionen im KI-Kader und neue Bietregel** (B-66, O-151; online seit 1.1.2027, Rücksprung `release/v1.64`; Schalter `SEATS`, `BID_RULE`, beide aus = Fingerabdruck gleich; Wirkung und Bauentscheidungen `docs/o151-b66-wirkung.md`):
   - **Positionen:** Die KI kauft bevorzugt auf der gesuchten Position, sonst den nächstbesten mit Abzug. Platzplan, Planstärke und Marktangebot rechnen nach Position; Ersatz und Auffüllen richten sich nach der fehlenden Position
   - **Manager:** Lücken am 1. August füllen echte Spieler der eigenen U20 statt erzeugter
   - **Bietregel** (L85): Marktpreis plus Aufpreis aus Schätzfehler, Bietertyp und Finanzkraft; darüber nur, solange Plan B schlechter ist
