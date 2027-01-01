@@ -116,3 +116,11 @@ Kein neuer Lauf: neun Aprilstände der Welt 2028 (jeder Spieler einzeln verfolgt
 - Ziel 9 bis 10: Ab 24 stehen 61 bis 66 % der Akademiespieler dort. Dazu bremst `LEVEL_CAP` in Liga 3 das Wachstum ab 9,5: 94 % ihrer 9er und 10er liegen unter Stärke 10 (April 2027: 73 %).
 - Abgang: Spieler von 24 bis 31, die aus dem Bereich ganz verschwinden, 35 (2027/28) → 4 bis 14 je Jahr.
 Nicht geprüft: Wirkung einer Änderung; ob das Muster in den anderen Welten auch im Verlauf gleich ist (dort nur Endstand).
+
+### Nachprüfung auf Rückfragen von Matthias (1.1.2027, berichtigt Abschnitt 7)
+
+- **Der Überschuss liegt nur bei Stärke 9,0–9,9, nicht bei 10.** April 2027 (Welt 2028) gegen Schnitt der vier Endwelten: unter 8: 416 → 225; 8: 269 → 322; 9: 252 → 371; 10: 213 → 171; ab 13: 86 → 127.
+- **Warum 9 statt 8:** nicht die Grenze der Liga 3, sondern das Potenzial. In der Startwelt lag es bei 18 % der Spieler unter 8, bei den Akademiespielern der Endwelten bei unter 1 %; ihr häufigstes Potenzial ist 10 bis 11.
+- **Warum 9 statt 10:** hier wirkt die Grenze. In Liga 3 haben in den Endwelten 115 bis 146 Spieler unter 31 mit Stärke 9 bis 10 noch mindestens 0,5 Punkte Luft (April 2027: 18).
+- **Spieler ab 13 kommen nicht aus der Akademie, sondern als erzeugte Ausländer** (`STRONG_IMPORTS`, Stufe 1: Stärke 13,6 ± 0,7): In acht Jahren 142 Zugänge ab 13, davon 110 neue Ausländer, 24 hochentwickelt (Akademie 6). Bestand in den Endwelten: 63 % Nachschub-Ausländer, 22 % Akademie. Warum mehr kommen als gehen, ist nicht geprüft.
+- **Unzufriedene Talente wollen weg, kommen aber oft nicht hoch** (Liga 3, ab 9,5, unter 31, mit Luft; 221 Spielerjahre): Der Wunsch (`CAP_WISH`) zählt nur beim Verhandeln. Auslaufender Vertrag (81): 30 steigen auf, 33 gehen zu einem anderen Drittligisten, 6 bleiben, 12 weg oder frei. Sonst (140): 29 steigen auf, 111 bleiben in Liga 3. Dabei haben in Liga 2 136 bis 185 Spieler weniger als 9,5. Warum Zweitligisten nicht öfter zugreifen, ist nicht geprüft.

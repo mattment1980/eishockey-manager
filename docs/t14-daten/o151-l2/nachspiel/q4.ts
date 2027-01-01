@@ -1,0 +1,9 @@
+import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+import { overall, ageOn, levelOfClub, endsWithSeason } from '@ehm/core';
+const S: any[] = process.argv.slice(2).map((f) => JSON.parse(gunzipSync(readFileSync(f)).toString()));
+const q = (p: any) => overall(p) / 10, pot = (p: any) => p.hidden.potential / 10, lv = (w: any, p: any) => (p?.contract ? levelOfClub(w, p.contract.clubId) : 0);
+for (const w of S) { const L2 = w.players.filter((p: any) => !p.youth && lv(w, p) === 2).map(q).sort((a: number, b: number) => a - b); const at = (x: number) => L2[Math.floor(x * (L2.length - 1))].toFixed(1); console.log(w.date, 'L2', L2.length, '10/25/50/75 %', at(.1), at(.25), at(.5), at(.75), 'unter 9,5:', L2.filter((x: number) => x < 9.5).length); }
+const r: any = {}, add = (k: string) => (r[k] = (r[k] ?? 0) + 1); const spell = new Map<string, number>(); const spells: number[] = [];
+for (let i = 1; i < S.length; i++) { const m = new Map<string, any>(S[i].players.map((p: any) => [p.id, p])); for (const o of S[i - 1].players) { if (o.youth || lv(S[i - 1], o) !== 3 || q(o) < 9.5 || pot(o) - q(o) < 0.5 || ageOn(o.birthDate, S[i - 1].date) >= 31) continue; const p = m.get(o.id); const l = lv(S[i], p); add(`${endsWithSeason(S[i - 1], o) && !o.nextContract ? 'Vertrag läuft aus' : 'Vertrag läuft weiter/verlängert'} → ${!p ? 'weg' : l === 3 ? (p.contract.clubId === o.contract.clubId ? 'selber Verein' : 'anderer L3-Verein') : l ? 'hoch' : 'frei'}`); } }
+console.log(r);
+const stay = new Map<string, number>(); for (const w of S) for (const p of w.players) if (!p.youth && lv(w, p) === 3 && q(p) >= 9.4 && pot(p) - q(p) >= 0.5 && ageOn(p.birthDate, w.date) < 31) stay.set(p.id, (stay.get(p.id) ?? 0) + 1); const d: any = {}; for (const n of stay.values()) d[n] = (d[n] ?? 0) + 1; console.log('Aprilstände je Spieler an der Grenze', d);
