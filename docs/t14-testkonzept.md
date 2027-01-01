@@ -85,7 +85,7 @@ Stand: 16.12.2026 · Konzept-Chat T-14 mit Matthias · **in Arbeit, Schicht für
   - Nachholen (A-89): Nach Schicht 3 und 4 lief kein Wechselwirkungs-Check; die Regressionsprüfung gegen die Freigabe von Schicht 4 ersetzt sie und ist Pflicht **vor dem Merge von K-22**.
 - **Jeder Testschritt höchstens 2 Stunden Rechenzeit** auf dem Laptop, damit Ursachen schnell getestet werden können. Größere Messungen werden geteilt.
 - **Ein langer Lauf erst ganz am Ende** (Abschluss, siehe `docs/t14-laufplan.md`).
-- **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 11 → 10; Schicht 9 läuft daneben. Schicht 11 vor 10, damit das Spielgefühl mit der fertigen Fassung getestet wird (Matthias 30.12.2026); nach Schicht 10 kurze Nachkontrolle Architektur im Abschluss.
+- **Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 11 → **Engine Freeze** (Ende T-14); Schicht 9 läuft daneben. Schicht 10 geht in die Testreihe T-17 nach den Oberflächen-Paketen; der lange Lauf läuft erst danach, parallel zur Testreihe (Matthias 01.01.2027, siehe „Engine Freeze und Ende von T-14“ unten). Schicht 11 vor 10, damit das Spielgefühl mit der fertigen Fassung getestet wird (Matthias 30.12.2026); nach Schicht 10 kurze Nachkontrolle Architektur im Abschluss.
 
 ## Prüfen und Kalibrieren je Schicht (Projektanweisung D, Matthias 19.12.2026)
 
@@ -428,7 +428,7 @@ Die Hebel ziehen in dieselbe Richtung: weniger Tore und eine flachere Kurve brin
 
 Die Marktpreise hängen an der angezeigten Stärke. Deshalb läuft **Schicht 8 Anzeige direkt nach Schicht 2**: Sie braucht nur die Wirkung je Wert aus 2a. Die Nummern bleiben, damit die Verweise im Backlog stimmen.
 
-**Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 11 → 10. Schicht 9 läuft daneben (Matthias 30.12.2026).
+**Ausführung:** 1 → 2 → 8 → 3 → 4 → 5 → 6 → 7 → 11 → Engine Freeze. Schicht 9 läuft daneben; Schicht 10 wandert in T-17 (Matthias 01.01.2027).
 
 ---
 
@@ -1096,7 +1096,9 @@ Keine. CSS-Änderungen mit Bildschirmfotos vorher/nachher (`CLAUDE.md`).
 - **Zweiter Durchgang:** alle 34 Seiten-Touren am PC, auf dem Handy und in der Sommerpause gestartet; Sommer 22 Tage echt gespielt – die Feier öffnet einmal (UI-050 kein Fehler).
 - **Offen für Schicht 10:** Tour-Schritte, die nur in bestimmten Lagen ein Ziel haben (Finanzkrise, Abgang, Kabinenhinweise, Kooperationspartner), beim Spielen beobachten; Eiszeit hat je Titelgeschichte nur ein Bild (gleiche Geschichte zweimal hintereinander = gleiches Titelbild).
 
-## Schicht 10 – Spielgefühl (geplant)
+## Schicht 10 – Spielgefühl (verschoben in die Testreihe T-17, Matthias 01.01.2027)
+
+- Läuft nicht mehr in T-14, sondern als Teil der großen Testreihe T-17 nach P-16, P-15, P-31, P-24 und A-93 – mit der fertigen Oberfläche. Inhalt unten gilt unverändert.
 
 - **Matthias spielt** eine Saison und einen Sommer (T-05). Vorschlag: einmal als Favorit in Liga 1 und einmal als Außenseiter in Liga 2 oder 3.
 - **Leitfragen:**
@@ -1129,7 +1131,7 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
 
 ---
 
-## Schicht 11 – Architektur und Struktur (geplant, nach Schicht 7 und vor Schicht 10, Matthias 30.12.2026)
+## Schicht 11 – Architektur und Struktur (geplant, nach Schicht 7; letzte Schicht von T-14, Matthias 01.01.2027)
 
 - **Warum vor 10:** Schicht 10 testet mit der fertigen Fassung – Schalter weg, toter Code weg, Anzeige-Gewichte nachgezogen (A-70, B-34, O-96), sodass die Anzeige beim Probespielen stimmt. Korrekturen aus Schicht 10 werden im Abschluss kurz nachkontrolliert (Architekturtest, Schalterliste, `check:full --umbau` für reine Umbauten).
 
@@ -1149,18 +1151,13 @@ Beschlossen: Claude spielt in Schicht 10 selbst Karrieren, z. B. einen Verein vo
 
 ---
 
-## Abschluss – neue Grundlage R-1
+## Engine Freeze und Ende von T-14 (Matthias 01.01.2027)
 
-1. **Ein langer Lauf:** 16 Welten × 25 Saisons, alle Messfühler, ≈ 1 h. Er zeigt Plateau oder Dauertrend, späte Effekte (Legenden, Förderverträge) und seltene Fehler.
-2. **Bericht** gegen alle Richtwerte, Freigabe durch Matthias.
-3. **Gesichert wird:**
-   - `check:full --save`;
-   - `calibration.json`;
-   - Richtwerte in `analyse.ts`;
-   - `sim-ergebnisse/grundlage-r1/`;
-   - Git-Tag `baseline/r1`;
-   - `kalibrierung.md`.
-4. **Deploy** auf Matthias' „Deploy“. Damit ist R-1 spielfähig.
+1. **T-14 endet nach Schicht 11** mit der Freigabe durch Matthias: **Engine Freeze**. Gesichert werden `check:full --save` (Fingerabdruck = Freeze-Basis), `calibration.json`, Richtwerte in `analyse.ts`, Basen aller Schichten, Deploy auf „Deploy“.
+2. **Freeze-Regel:** P-16, P-15, P-31, P-24 und A-93 ändern den Fingerabdruck nicht – jedes Paket besteht `check:full --umbau`. Bugfixes mit Spielwirkung und Befunde aus der Testreihe **brechen den Freeze nur mit Matthias' Ja**; dann Regressionsprüfung gegen alle Basen und neue Freeze-Basis.
+3. **Große Testreihe T-17** nach den Oberflächen-Paketen: Spielgefühl (frühere Schicht 10), Claude-Karriere (T-16), O-107, Affentest, KI als Spieltester, Matthias selbst.
+4. **Langer Lauf parallel zur Testreihe:** 16 Welten × 25 Saisons, alle Messfühler, über Nacht auf dem Laptop. Er zeigt Plateau oder Dauertrend, späte Effekte (Legenden, Förderverträge) und seltene Fehler – auf dem Stand, der an Tester geht. Bricht die Testreihe den Freeze, wird er danach wiederholt.
+5. **Finale Abnahme R-1:** Bericht des langen Laufs gegen alle Richtwerte, Regression gegen die Freeze-Basis, Nachkontrolle Architektur (Architekturtest, Schalterliste, `check:full --umbau`), Freigabe durch Matthias. Gesichert: `sim-ergebnisse/grundlage-r1/`, Git-Tag `baseline/r1` (über den Chat-Zugang gesperrt, sonst Commit-Kennung), `kalibrierung.md`. **Deploy R-1.**
 
 ---
 
