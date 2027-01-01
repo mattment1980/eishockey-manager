@@ -97,6 +97,8 @@ export type WorldRow = {
   fill?: { sep: number; swapped: number; stay: number; many: number };
   /** Talente der Liga 3 an der Entwicklungsgrenze, deren Vertrag nach der Vorsaison auslief: wo sie am 1. September stehen (O-154) */
   capped?: Tally;
+  /** unterstes Zehntel der Spieler unter Vertrag je Ligaebene am 1. September (Stärke) */
+  low10?: Tally;
   /** Vereinslose (ohne Nachwuchs) am 1. September und am ersten Tag im Dezember */
   free?: { sep?: number; dec?: number };
   /** Wochen, in denen ein Platz vergeblich gesucht wurde, und Zahl dieser Plätze, auch wenn sie später besetzt wurden (`reasons` zählt nur die am 1. September freien) */
@@ -232,6 +234,9 @@ export function squadCollector(w0: World) {
       for (const [id, from] of capped) { const c = byId.get(id)?.contract, lv = c && clubOf(w, c.clubId)?.matchplan ? levelOfClub(w, c.clubId) : 0; add(t, !lv ? 'ohne Verein hier' : lv < 3 ? (c!.clubId === from ? 'mit dem Verein aufgestiegen' : 'aufgestiegen') : c!.clubId === from ? 'geblieben' : 'anderer Drittligist'); }
       capped.clear();
     }
+    const byLevel = new Map<number, number[]>();
+    for (const p of w.players) if (p.contract && !p.youth && clubOf(w, p.contract.clubId)?.matchplan) { const lv = levelOfClub(w, p.contract.clubId), l = byLevel.get(lv); if (l) l.push(st(p)); else byLevel.set(lv, [st(p)]); }
+    world.low10 = Object.fromEntries([...byLevel].map(([lv, xs]) => [lv, xs.sort((a, b) => a - b)[Math.floor(xs.length / 10)]]));
     const fill = fillOf(world);
     (world.free ??= {}).sep = freeCount(w);
     for (const c of clubs(w)) {

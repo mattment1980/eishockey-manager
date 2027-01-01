@@ -4,7 +4,7 @@ import { youthDevFactors } from '../academy/index.ts';
 import { athleticsGain, ATHLETIC_ATTRS } from '../base/index.ts';
 import { staffLevel } from '../people/index.ts';
 import { ACADEMY } from '../config/youth.ts';
-import { compOf, fixturesOfClub, levelOfClub } from '../base/index.ts';
+import { compOf, fixturesOfClub, formatDate, levelOfClub, marketAge, nextLeagueOf, niveauOf, talentsOn } from '../base/index.ts';
 import type { World, Player, SkaterAttribute, GoalieAttribute, TestDay } from '@ehm/schema';
 import { SKATER_ATTRIBUTES, GOALIE_ATTRIBUTES } from '@ehm/schema';
 import { overall, toDisplay, ageOn, talentStars } from '../base/index.ts';
@@ -14,6 +14,7 @@ import { trainingDev, clearTrainingLog } from './training.ts';
 import { planOf, planWeights, advanceRetrain, isRestPlan } from './summerPlans.ts';
 import { isHuman } from '../base/index.ts';
 import { DEV } from '../config/development.ts';
+import { CLIMB } from '../config/talents.ts';
 import { DEV_TRAITS } from '../config/development.ts';
 import { BOARD } from '../config/board.ts';
 import { seasonScore } from './seasonScore.ts';
@@ -42,7 +43,32 @@ function devLevel(world: World, clubId: string | null | undefined): number | nul
 export function devCapOfClub(world: World, clubId: string | null | undefined): number | null {
   const level = devLevel(world, clubId);
   if (level === null || !world.leagues.some((l) => l.playable && l.level < level)) return null;
-  return DEV.LEVEL_CAP[level] ?? null;
+  return (talentsOn('CAP') ? niveauOf(world, level)?.top : undefined) ?? DEV.LEVEL_CAP[level] ?? null;
+}
+
+/**
+ * Junger Spieler mit Luft nach oben, der nahe an der Entwicklungsgrenze seiner Liga steht oder darüber: Er will in eine höhere Liga.
+ * Eine Stelle für alle Regeln dazu (Vertragsdauer, Seitwärtswechsel, Nachlass).
+ */
+export function outgrows(world: World, p: Player): boolean {
+  if (!talentsOn('CLIMB') || !p.contract || p.youth || marketAge(p.birthDate, world.date) > CLIMB.AGE_MAX) return false;
+  const ovr = overall(p);
+  if (p.hidden.potential - ovr < CLIMB.ROOM) return false;
+  const cap = devCapOfClub(world, p.contract.clubId);
+  return cap !== null && ovr >= cap - CLIMB.NEAR;
+}
+
+/** Angebot eines Vereins aus Sicht eines solchen Talents: `up` = nächste Saison höhere Liga, `same` = eigene oder tiefere; null = kein solches Talent */
+export function climbView(world: World, p: Player, clubId: string): 'up' | 'same' | null {
+  if (!outgrows(world, p)) return null;
+  return nextLeagueOf(world, clubId).level < levelOfClub(world, p.contract!.clubId) ? 'up' : 'same';
+}
+
+/** Warum das Talent ein Angebot aus seiner Liga (noch) nicht annimmt; null = kein Einwand */
+export function climbRefusal(world: World, p: Player, clubId: string, years = 1): string | null {
+  if (climbView(world, p, clubId) !== 'same') return null;
+  if (world.date < `${world.season + 1}-${CLIMB.WAIT_UNTIL}`) return `will höher spielen und wartet bis ${formatDate(`${world.season + 1}-${CLIMB.WAIT_UNTIL}`)} auf ein Angebot aus einer höheren Liga`;
+  return years > 1 ? 'will höher spielen und unterschreibt in dieser Liga nur noch für ein Jahr' : null;
 }
 
 /** Spieler liegt über der Entwicklungsgrenze seiner Liga – er stagniert und will in eine höhere Liga */
@@ -122,6 +148,8 @@ export interface DevFactors {
   cap: number | null;
   /** über der Grenze: stagniert, will in eine höhere Liga */
   capped: boolean;
+  /** junger Spieler, der seiner Liga entwächst (nahe an der Grenze oder darüber) */
+  near: boolean;
 }
 
 /** Eiszeitfaktor aus der laufenden Saison (Tribüne bremst, viel Eiszeit fördert) */
@@ -170,7 +198,7 @@ export function devFactors(world: World, p: Player, date: string, withTraining =
   const league = boost && ovr >= boost.from ? boost.factor : 1;
   const cap = devCapOfClub(world, clubId);
   const capped = cap !== null && ovr >= cap && p.hidden.potential > ovr;
-  return { age, talent, playtime, coach, mentor, personality, training, league, cap, capped, total: talent * playtime * coach * mentor * personality * training * league * (capped ? DEV.CAP_STALL : 1), gap: Math.max(0, p.hidden.potential - ovr) };
+  return { age, talent, playtime, coach, mentor, personality, training, league, cap, capped, near: outgrows(world, p), total: talent * playtime * coach * mentor * personality * training * league * (capped ? DEV.CAP_STALL : 1), gap: Math.max(0, p.hidden.potential - ovr) };
 }
 
 type AttrMap = Record<string, number>;

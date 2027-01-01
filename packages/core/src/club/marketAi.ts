@@ -6,6 +6,7 @@ import { YOUNG } from '../config/young.ts';
 import { feeFor } from '../market/index.ts';
 import { youngNeed, fillsNeed, afterSigning, countingShare, slotValue } from '../market/index.ts';
 import { placeOf } from '../arena/index.ts';
+import { climbRefusal } from '../training/index.ts';
 import { leadPoints } from './leadPoints.ts';
 import { addDays, daysBetween, hash01, monthKey, formatDate } from '../base/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
@@ -58,7 +59,7 @@ function decide(world: World): World {
     if (final && !due) continue;
     if (final) w = closeFinal(w, pid);
     const offers = final ? w.market.offers.filter((o) => o.playerId === pid && o.status === 'open') : offers0;
-    const valid = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason, o.terms) && availability(w, p, o.clubId, !!o.terms.fromNext).ok);
+    const valid = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason, o.terms) && availability(w, p, o.clubId, !!o.terms.fromNext).ok && !climbRefusal(w, p, o.clubId));
     // Nach einer letzten Runde ohne Ergebnis ist der Markt für ihn wieder offen, mit neuer Frist
     if (!valid.length && !final) continue;
     const scored = valid.map((o) => ({ o, u: offerUtility(w, p, o.clubId, o.terms, o.forSeason) })).sort((a, b) => b.u - a.u);

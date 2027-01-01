@@ -52,7 +52,7 @@ export const MECHANIKEN: { block: string; mechs: string[] }[] = [
   { block: 'Saison', mechs: ['Ausgeglichenheit', 'Playoffs und Meister', 'Auf- und Abstieg', 'Saisonziel und Vorstand', 'Startwelt'] },
   { block: 'Kader und Markt', mechs: ['Kaderplanung', 'Positionen', 'Preise', 'Preisdrift', 'Kaderschere und Verteilung', 'Gebote und Abschlüsse', 'Trainer und Personal', 'Nachwuchs und U23', 'Talente an der Grenze'] },
   { block: 'Geld', mechs: ['Ergebnis und Konto', 'Verteilung des Reichtums', 'Sparstufen', 'Schere arm und reich', 'Zuschauer', 'Sponsoren und Mäzen', 'Bauen'] },
-  { block: 'Langzeit', mechs: ['Stärke-Drift', 'Spielerbestand', 'Dynastien'] },
+  { block: 'Langzeit', mechs: ['Stärke-Drift', 'Abstand der Ligen', 'Spielerbestand', 'Dynastien'] },
 ];
 /** Mechanik der festen Regeln: Ampel nur bei Verstoß, nicht im Überwachungsbericht */
 export const REGEL = 'Regelprüfung';
@@ -307,9 +307,12 @@ export const T: Target[] = [
   { key: 'ksPayRD', label: 'Zusage ÷ Marktpreis: rechte Verteidiger', unit: '×', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'B-66; nur beobachten' },
   { key: 'ksFew', label: 'Vereine mit höchstens zwei Spielern auf einer Feldposition am 1. September', unit: '%', lo: 0, hi: 5, group: 'Kader und Markt', mech: 'Positionen', note: 'B-66 (Matthias 31.12.2026)' },
   { key: 'ksForeign', label: 'Plätze der Reihen und Paare mit einem Spieler fremder Position im Kaderplan', unit: '%', lo: 0, hi: 5, group: 'Kader und Markt', mech: 'Positionen', note: 'B-66 (Matthias 31.12.2026)' },
-  { key: 'ksDrift9', label: 'Preisdrift ab Saison 5, Stärke 9 (deutsche Stürmer und Verteidiger)', unit: '% je Jahr', lo: -0.5, hi: 2, group: 'Kader und Markt', mech: 'Preisdrift', only: [1], note: 'Ziel Matthias 31.12.2026: stabil oder leicht aufwärts wie die Budgets, nicht abwärts' },
-  { key: 'ksDrift10', label: 'Preisdrift ab Saison 5, Stärke 10 (deutsche Stürmer und Verteidiger)', unit: '% je Jahr', lo: -0.5, hi: 2, group: 'Kader und Markt', mech: 'Preisdrift', only: [1], note: 'Ziel Matthias 31.12.2026: stabil oder leicht aufwärts wie die Budgets, nicht abwärts' },
+  { key: 'ksDrift9', label: 'Preisdrift ab Saison 5, Stärke 9 (deutsche Stürmer und Verteidiger)', unit: '% je Jahr', lo: -0.5, hi: 2, free: true, group: 'Kader und Markt', mech: 'Preisdrift', only: [1], note: 'kein Ziel mehr (Matthias 1.1.2027): Wird die Liga besser, darf eine feste Stärke billiger werden; es zählt der typische Spieler' },
+  { key: 'ksDrift10', label: 'Preisdrift ab Saison 5, Stärke 10 (deutsche Stürmer und Verteidiger)', unit: '% je Jahr', lo: -0.5, hi: 2, free: true, group: 'Kader und Markt', mech: 'Preisdrift', only: [1], note: 'kein Ziel mehr (Matthias 1.1.2027): Wird die Liga besser, darf eine feste Stärke billiger werden; es zählt der typische Spieler' },
   { key: 'ksDriftTop', label: 'Preisdrift ab Saison 5, Stärke 11 bis 13 (deutsche Stürmer und Verteidiger)', unit: '% je Jahr', lo: -0.5, hi: 2, group: 'Kader und Markt', mech: 'Preisdrift', only: [1], note: 'Ziel Matthias 31.12.2026: stabil oder leicht aufwärts wie die Budgets, nicht abwärts' },
+  { key: 'ksTypical', label: 'Preis eines typischen Spielers der Liga zum Spielerbudget: letzte Saison ÷ Saison 3', unit: '×', lo: 0.9, hi: 1.1, group: 'Kader und Markt', mech: 'Preisdrift', note: 'Schicht 7, P6' },
+  { key: 'ksBidLate', label: 'Abschlüsse mit mindestens zwei Bietern: letzte drei Saisons minus Saison 2 bis 4', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'Schicht 7, P7: sinkt der Wettbewerb? Eingreifen ab −5' },
+  { key: 'ksLow10', label: 'Unterstes Zehntel der Spieler: letzte drei Saisons minus Saison 2 bis 4', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'Schicht 7, P11: eingreifen unter −0,5' },
   { key: 'ksDriftMax', label: 'Preisdrift ab Saison 5: größte Abweichung einer Gruppe und Stärke (9 bis 13, deutsche Feldspieler)', unit: '% je Jahr', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [1], note: 'nur beobachten; Einzelwert schwankt' },
   { key: 'ksDriftG', label: 'Preisdrift ab Saison 5: deutsche Torhüter', unit: '% je Jahr', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [1], note: 'nur beobachten' },
   { key: 'ksDriftA', label: 'Preisdrift ab Saison 5: ausländische Feldspieler', unit: '% je Jahr', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [1], note: 'nur beobachten' },
@@ -347,6 +350,8 @@ export const T: Target[] = [
   { key: 'ksSeen', label: 'Neuzugänge: gesehene minus echte Stärke (Ø)', unit: 'Pkt', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'N1' },
   { key: 'strDrift', label: 'Stärke-Drift über die Saisons (letzte minus erste)', unit: 'Pkt', lo: -0.3, hi: 0.3, group: 'Liga-Gefüge', mech: 'Stärke-Drift' },
   { key: 'strLast5', label: 'Stärke-Drift: Änderung der letzten fünf Saisons', unit: 'Pkt', lo: -0.1, hi: 0.1, group: 'Liga-Gefüge', mech: 'Stärke-Drift', note: 'Schicht 7 (Matthias 1.1.2027); braucht 8 Saisons' },
+  { key: 'wGap12', label: 'Abstand Liga 1 zu Liga 2 (Stärke): letzte minus erste Saison', unit: 'Pkt', lo: -0.15, hi: 0.2, group: 'Liga-Gefüge', mech: 'Abstand der Ligen', world: true, note: 'Schicht 7, P3' },
+  { key: 'wGap23', label: 'Abstand Liga 2 zu Liga 3 (Stärke): letzte minus erste Saison', unit: 'Pkt', lo: -0.15, hi: 0.2, group: 'Liga-Gefüge', mech: 'Abstand der Ligen', world: true, note: 'Schicht 7' },
   { key: 'strAvg', label: 'Durchschnittsstärke der Liga', unit: 'Pkt', lo: -99, hi: 99, group: 'Liga-Gefüge' },
   { key: 'inj', label: 'Verletzungen pro Team und Saison', unit: '', lo: 18, hi: 30, group: 'Fitness und Verletzungen', mech: 'Verletzungen', note: 'Richtwert, nicht abgestimmt' },
   // Kondition, Frische und Belastung (P-25)
@@ -950,6 +955,8 @@ const STATE_VALUES = {
   zCamps: (r: Run[], lv: number) => { const ls = stLeagues(r, lv); return pct0(sumS(ls, (s) => s.rel.campClubs), sumS(ls, (s) => s.rel.clubs)); },
   zCoach: (r: Run[], lv: number) => measPer(r, lv, (m) => m.coach.length),
 };
+/** Abstand der Stärke einer Ligaebene zur nächsten: letzte minus erste Saison */
+const gapChange = (runs: Run[], lv: number): number => mean(runs.map((r) => { const at = (s: Season) => (leagueOf(s, lv)?.strengthAvg ?? NaN) - (leagueOf(s, lv + 1)?.strengthAvg ?? NaN); return r.data.length > 1 ? at(r.data.at(-1)!) - at(r.data[0]) : NaN; }).filter(Number.isFinite));
 /** Änderung über die letzten fünf Saisons; NaN unter acht Saisons, weil sonst die Anlaufzeit mitzählt */
 const lastFive = (xs: (number | undefined)[]): number => (xs.length < 8 ? NaN : (xs.at(-1) ?? NaN) - (xs.at(-6) ?? NaN));
 /** Werte der überwachten Größen für die ganze Welt */
@@ -966,6 +973,7 @@ function worldValues(runs: Run[]): Record<string, { v: number; worlds?: number[]
     wCoachPay: { v: pay.length ? Math.max(...pay) / 1000 : NaN },
     wPatron: { v: mean(patrons.map((r) => per10(r, r.data.reduce((t, s) => t + (s.clubs as { patron?: { gone: boolean } | null }[]).filter((c) => c.patron?.gone).length, 0)))) },
     wStr: { v: mean(runs.map((r) => { const ws = r.data.map((s) => (s.leagues[0] as { worldStr?: number }).worldStr).filter((x): x is number => typeof x === 'number'); return ws.length ? ws.at(-1)! - ws[0] : NaN; })) },
+    wGap12: { v: gapChange(runs, 1) }, wGap23: { v: gapChange(runs, 2) },
     wStrLast5: { v: mean(runs.map((r) => lastFive(r.data.map((x) => (x.leagues[0] as { worldStr?: number }).worldStr))).filter(Number.isFinite)) },
     w1112: stock('11–12'), w13: stock('ab 13'),
   };

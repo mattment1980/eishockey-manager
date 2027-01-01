@@ -15,11 +15,12 @@ import { SQUAD } from '../config/lead.ts';
 import { DECISION, SALARY } from '../config/market.ts';
 import { YOUNG } from '../config/young.ts';
 import {
-  addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, playerIndex, probe, rulesOfFor, thinnest, updatePlan,
+  addDays, clubOf, contractedTo, group, homeNation, isHuman, isImportDE, levelOfClub, nextLeagueOf, nextSeasonContract, overall, playerIndex, probe, rulesOfFor, talentsOn, thinnest, updatePlan,
 } from '../base/index.ts';
 import { countingShare, feeFor, fillsNeed, marketNews, marketPlayers, marketPrice, offerUtility, reservation, slotValue, STAGES, finalOffer, submitOffer, tendency, trails, withdrawOffer, youngNeed } from '../market/index.ts';
 import { assignSlots, balanceSlots, cheapStrength, contractYears, emptySlots, fixedPos, leagueBest, markSwaps, seatStrength, seatSupply, slotCost, slotGroup } from '../lead/index.ts';
 import { aiPerceived } from '../people/index.ts';
+import { climbView } from '../training/index.ts';
 import { payrollFor } from './restructuring.ts';
 import { type PlanB, bidLimit, roomPay } from './bidLimit.ts';
 import { candidateValue } from './candidate.ts';
@@ -313,7 +314,9 @@ export function planRound(world: World, clubId: string, forSeason: number): Worl
     const suits = (x: Candidate) => x.seat / 10 >= least - SP.RANGE && x.seat >= old;
     const fitting = cands.filter(suits), top = (xs: Candidate[]) => Math.max(0, ...xs.map((x) => x.seat));
     const waits = ownOnly || fitting.length > 0 || !!slot.out || (plan.phase < 3 && !(late && count(g) < AI_MONEY.CUT_KEEP[g]));
-    const from = waits ? (ownOnly ? fitting.filter((x) => contractedTo(x.p, clubId) && isHome(x)) : fitting) : cands, own = from.filter(isHome);
+    // Ausnahme von L86: Ein Talent, das nach oben will und einen offenen U23-Platz füllt, wartet nicht auf das Gerüst – sonst bietet Liga 3 zuerst
+    const sought = (x: Candidate) => talentsOn('SEEK') && yValue > 0 && climbView(w, x.p, clubId) === 'up' && fillsNeed(x.p, need, forSeason, nation);
+    const from = waits ? (ownOnly ? fitting.filter((x) => (contractedTo(x.p, clubId) || sought(x)) && isHome(x)) : fitting) : cands, own = from.filter(isHome);
     // Passt niemand, gilt der Vorrang, solange der Beste der richtigen Position höchstens RANGE schwächer ist als der Beste überhaupt
     const list = own.length && (waits || top(own) >= top(from) - 10 * SP.RANGE) ? own : from;
     const pick = list.map((x) => ({ ...x, value: settledValue(w, clubId, x.p) + candidateValue(w, clubId, x.p, x.seen, gd.horizon, x.terms.salary + (x.cost - x.terms.salary) * Math.max(1, x.terms.years) / YOUNG.FEE_SPREAD_YEARS, Math.max(0, s.left - s.openFrom) / Math.max(1, plan.players), x.fit)

@@ -5,14 +5,14 @@ import {
   YOUNG, youthFillStrength, Rng, overall, toDisplay, ageOn, beginSeason, seedChemistry, refreshLineup, standardTerms, TARGET, dedupeRosterFaces, regionOf, restructureFailures, DEBT, AI_MONEY, FREE_AGENTS, releasePlayer, releaseFee, fansChange, MARKET_VALUE, CONFIG, archiveSeason, characterYear, summerRelations, extendStaffContracts, fanBaseChange, pruneChemistry, leagueMoves, leagueFor, rulesOfLeague, finalPlaceOf, compOf, licenceCheck, promotionOrderByPoints, ensureStadium, clubOf, YOUTH, payrollOf, payFactorOf, restCost, nextSeasonOutlook, payrollFor, creditLineOf, relegationRelease, forcedReleaseFee, contractedTo, contractSquadOf,
 } from '@ehm/core';
 import type { Club, League } from '@ehm/schema';
-import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS } from './leagueSystem.ts';
+import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS, FILLER_UNDER } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
 import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
 const P09B3 = () => true;
-import { updateClub, addNews, fillFromU20, probe, reviewStages, thinnest } from '@ehm/core';
+import { niveauOf, setNiveau, talentsOn, updateClub, addNews, fillFromU20, probe, reviewStages, thinnest } from '@ehm/core';
 
 const group = posGroup;
 
@@ -174,8 +174,10 @@ function gapFillers(t: Transition, players: Player[]): Player[] {
   for (const p of players) { const c = p.nextContract?.clubId ?? p.contract?.clubId; if (c) { const k = `${c}:${group(p.position)}`; count.set(k, (count.get(k) ?? 0) + 1); } }
   const free = players.filter((p) => !p.contract && !p.nextContract && !p.youth);
   const out: Player[] = [];
+  /** Stärke der Lückenfüller je Ebene: Ergänzungsspieler unter dem Ligaschnitt (Schicht 7), sonst feste Anker */
+  const low = FRESH_LEVELS.map((_, i) => { const n = talentsOn('FILLERS') ? niveauOf(world, i + 1) : null; return n ? n.avg - FILLER_UNDER : null; });
   // Jeder Vereinslose zählt genau einmal: bei der Ebene, deren Niveau seiner Stärke am nächsten liegt (zu Schwache für die unterste Ebene gar nicht)
-  const anchors = FRESH_LEVELS.map(([lvl]) => 88 + lvl);
+  const anchors = FRESH_LEVELS.map(([lvl], i) => low[i] ?? 88 + lvl);
   const nearest = (v: number) => (v < Math.min(...anchors) - CONFIG.SALARY_MARKET.FRESH_BAND ? -1 : anchors.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(anchors[best] - v) ? i : best), 0));
   /** Übrige Vereinslose der Ebene darüber – sie füllen Lücken eine Ebene tiefer */
   const spare: Record<'F' | 'D' | 'G', number> = { F: 0, D: 0, G: 0 };
@@ -190,7 +192,7 @@ function gapFillers(t: Transition, players: Player[]): Player[] {
         const pos = g === 'G' ? 'G' : g === 'D' ? rng.pick(['LD', 'RD'] as Position[]) : rng.pick(['C', 'LW', 'RW'] as Position[]);
         const imp = rng.chance(0.45);
         const nat = imp ? rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
-        out.push(gen.generatePlayer({ position: pos, quality: rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
+        out.push(gen.generatePlayer({ position: pos, quality: low[i] !== null ? rng.normal(low[i]!, 8) : rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
       }
     }
   });
@@ -220,22 +222,25 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
   // Starke Ausländer für die oberen Ligen, wenn dort Lizenzen frei sind (Balancing der Ligen, Entscheidung Matthias 29.11.2026)
   if (multi) {
     // K-22 (L4): Vereinslose Ausländer und Rückkehrer füllen die Lizenzen zuerst; jeder zählt einmal, bei der höchsten Ebene, für die er stark genug ist
-    const tiers = Object.entries(STRONG_IMPORTS).sort((a, b) => b[1].quality - a[1].quality), avail: Record<string, number> = {};
+    // Schicht 7: Spitzenleute wachsen mit ihrer Liga (Abstand zum Schnitt), gebraucht werden nur die, die spielen dürfen
+    const byNeed = talentsOn('IMPORTS'), imports = Object.fromEntries(Object.entries(STRONG_IMPORTS).map(([lv, x]) => { const n = byNeed ? niveauOf(world, Number(lv)) : null; return [lv, n ? { ...x, quality: n.avg + x.over } : x]; }));
+    const tiers = Object.entries(imports).sort((a, b) => b[1].quality - a[1].quality), avail: Record<string, number> = {};
     for (const p of players) {
       if (p.contract || p.nextContract || p.youth || !isImport(p)) continue;
       const tier = tiers.find(([, x]) => overall(p) >= x.quality - x.sd);
       if (tier) avail[tier[0]] = (avail[tier[0]] ?? 0) + 1;
     }
-    for (const [level, cfg] of Object.entries(STRONG_IMPORTS)) {
+    for (const [level, cfg] of Object.entries(imports)) {
       const freeSlots = world.clubs.filter((c) => c.matchplan).reduce((sum, c) => {
         const leagueId = lg.league.get(c.id) ?? c.leagueId;
         const league = world.leagues.find((l) => l.id === leagueId);
         if (!league || league.level !== Number(level)) return sum;
         const imps = players.filter((p) => (p.nextContract?.clubId ?? p.contract?.clubId) === c.id && isImport(p)).length;
-        return sum + Math.max(0, rulesOfLeague(world, leagueId).importSlotsRoster - imps);
+        const rules = rulesOfLeague(world, leagueId);
+        return sum + Math.max(0, (byNeed ? rules.importSlotsGame : rules.importSlotsRoster) - imps);
       }, 0);
       const rest = freeSlots - (avail[level] ?? 0);
-      const n = rest <= 0 ? 0 : Math.min(cfg.max, Math.round(rest * cfg.perSlot) + cfg.extra);
+      const n = rest <= 0 ? 0 : byNeed ? rest : Math.min(cfg.max, Math.round(rest * cfg.perSlot) + cfg.extra);
       for (let i = 0; i < n; i++) {
         const pos = rng.weighted(positions, [3, 3, 3, 3, 3, 1.5]);
         const nat = rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1]));
@@ -459,7 +464,7 @@ function startNewSeason(t: Transition, w: World): World {
   // P-08: Gehälter entstehen monatlich auf dem Gehaltsmarkt (market/pricing.ts) – kein Preis-Index je Liga, kein Knappheitsfenster mehr
   // G-08: keine doppelten Gesichter im selben Kader (Neue passen sich an)
   void human;
-  return dedupeRosterFaces({ ...fitted, offseason: null });
+  return setNiveau(dedupeRosterFaces({ ...fitted, offseason: null }));
 }
 
 /**

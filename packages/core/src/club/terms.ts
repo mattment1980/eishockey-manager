@@ -10,7 +10,8 @@ import { TROUBLE_RELEASE } from '../config/board.ts';
 import { FINE, SQUAD } from '../config/lead.ts';
 import { SALARY } from '../config/market.ts';
 import { placeOf } from '../arena/index.ts';
-import { expectedRole, homegrownDiscount, marketNews, marketSalary, strengthPayFactor, successChance, tendency, trails } from '../market/index.ts';
+import { climbRefusal, climbView } from '../training/index.ts';
+import { askFrom, expectedRole, homegrownDiscount, marketNews, strengthPayFactor, successChance, tendency, trails } from '../market/index.ts';
 import { type Guide, contractYears, wantsRelegationClause } from '../lead/index.ts';
 import { troublemakers } from '../team/index.ts';
 import { reserveOf } from './rescue.ts';
@@ -63,12 +64,12 @@ export function standardTerms(world: World, p: Player, club: Club, factor: numbe
   const imp = isImportDE(p);
   // P-09 E12/E13: Laufzeit und Klauseln nach den Leitlinien Zeithorizont und Absicherung (statt Altersregel und Reserve)
   const survival = club.seasonGoal === 'survival' || relegationDanger(world, club.id);
-  const years = g ? contractYears(world, p, club.id, g) : age >= 31 || club.finances.balance < reserveOf(club) ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2;
+  const years = g ? contractYears(world, p, club.id, g) : climbView(world, p, club.id) === 'same' || age >= 31 || club.finances.balance < reserveOf(club) ? 1 : age <= 23 ? 2 : hash01(`jahre:${p.id}:${club.id}`) < 0.5 ? 1 : 2;
   const survives = years > 1 || forNext; // reicht der Vertrag über den nächsten Saisonwechsel?
   return {
     // Angebot nach Marktpreis (Stärke × Preis-Index), nicht nach Liga (Entscheidung Matthias 30.11.2026)
     // Eigengewächse bleiben beim Ausbildungsverein günstiger (HOMEGROWN_DISCOUNT)
-    salary: Math.round((marketSalary(world, p) * factor * (1 - homegrownDiscount(world, p, club.id))) / 500) * 500,
+    salary: Math.round((askFrom(world, p, club.id) * factor * (1 - homegrownDiscount(world, p, club.id))) / 500) * 500,
     // P-08: Vereine ohne Polster (Kontostand unter der Reserve) schließen nur Einjahresverträge – so passt sich das Personal schneller an
     years,
     role: expectedRole(world, p),
@@ -104,6 +105,8 @@ export function offerable(w: World, club: Club, forSeason: number): (p: Player) 
   return (p) => !mine.has(p.id) && (forSeason > w.season || !p.contract)
     // B-12: Transfersperre (Konto unter der Kreditlinie) – nur eigene Spieler verlängern (wie checkLimits), keine Fehlversuche
     && (!club.finances.frozen || contractedTo(p, club.id)) && !trouble.has(p.id)
+    // Talente, die nach oben wollen, fragt in ihrer Liga vor Juni niemand
+    && !climbRefusal(w, p, club.id)
     // Z-5: Spieler im Tryout bei einem Manager-Verein fallen der Liga nur gelegentlich auf (je Woche)
     && (!p.tryout || hash01(`tryout-ki:${p.id}:${mondayOf(w.date)}`) < AGENTS.TRYOUT_AI_NOTICE);
 }

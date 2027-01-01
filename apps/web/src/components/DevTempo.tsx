@@ -14,9 +14,11 @@ export const tempoLabel = (f: DevFactors) => {
 
 /** Entwicklungstempo mit Aufschlüsselung als Tooltip */
 export function DevTempo({ f }: { f: DevFactors }) {
-  const label = tempoLabel(f);
+  const label = tempoLabel(f), near = f.near && !f.capped;
   const tip = label === 'Ligagrenze'
     ? `Der Spieler hat die Entwicklungsgrenze seiner Liga erreicht (Stärke ${((f.cap ?? 0) / 10).toFixed(1).replace('.', ',')}): Er wächst kaum noch und will in eine höhere Liga wechseln. In einer höheren Liga entwickelt er sich weiter.`
+    : near
+    ? `Er steht kurz vor der Entwicklungsgrenze seiner Liga (Stärke ${((f.cap ?? 0) / 10).toFixed(1).replace('.', ',')}). Junge Spieler mit Luft nach oben wollen dann in eine höhere Liga: In ihrer Liga unterschreiben sie erst ab Juni und nur noch für ein Jahr.`
     : label === 'ausgereizt'
     ? 'Der Spieler hat sein Potenzial ausgeschöpft – er hält sein Niveau, wächst aber kaum noch.'
     : f.age >= 30

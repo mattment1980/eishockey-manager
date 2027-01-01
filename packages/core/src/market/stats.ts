@@ -1,6 +1,6 @@
 /** Gehaltsmarkt (P-08): Angebote und Abschlüsse des laufenden Monats je Segment mitschreiben (Grundlage der Preisbildung). */
 import type { Market, Player, Terms, World } from '@ehm/schema';
-import { homegrownDiscount, marketPrice, successBonusValue } from './valuation.ts';
+import { askFrom, homegrownDiscount, marketPrice, marketSalary, successBonusValue } from './valuation.ts';
 import { familyOf, priceAt, priceQ, segmentOf } from './segments.ts';
 import { clubOf, contractedTo, isHuman } from '../base/index.ts';
 import { group } from '../base/index.ts';
@@ -20,7 +20,9 @@ export function recordOffer(world: World, market: Market, p: Player): Market {
  */
 export function dealValue(world: World, p: Player, clubId: string, terms: Pick<Terms, 'salary' | 'bonus'>): number {
   const discount = contractedTo(p, clubId) && !isHuman(clubOf(world, clubId)) ? homegrownDiscount(world, p, clubId) : 0;
-  return (terms.salary + successBonusValue(world, clubId, terms.bonus)) / (1 - discount);
+  // Der Nachlass eines Talents für den Aufstieg ist kein Marktpreis: sonst zöge er den Basispreis aller herunter
+  const climb = marketSalary(world, p) / Math.max(1, askFrom(world, p, clubId));
+  return ((terms.salary + successBonusValue(world, clubId, terms.bonus)) / (1 - discount)) * climb;
 }
 
 /** Ergebnis einer Verhandlung als Basispreis des Segments: `ratio` = Ergebnis ÷ Marktpreis des Spielers */

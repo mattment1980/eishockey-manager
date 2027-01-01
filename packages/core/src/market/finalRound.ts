@@ -9,6 +9,7 @@ import { addDays, clubOf, contractedTo, formatDate, humanClubIds, mondayOf, play
 import { availability, checkLimits, marketNews, stageText, tendency } from './offers.ts';
 import { offerUtility } from './valuation.ts';
 import { planningStart } from './window.ts';
+import { climbRefusal } from '../training/index.ts';
 
 /** Erste Marktrunde, in der alle Vereine bieten dürfen: Vorher sagt niemand mit laufendem Vertrag zu (L48) */
 export function firstJointRound(season: number): string {
@@ -35,7 +36,7 @@ export function openFinals(world: World): { world: World; opened: string[] } {
   for (const [pid, offers] of byPlayer) {
     const p = idx.get(pid);
     if (!p || p.nextContract) continue;
-    const best = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason, o.terms) && availability(w, p, o.clubId, !!o.terms.fromNext).ok)
+    const best = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason, o.terms) && availability(w, p, o.clubId, !!o.terms.fromNext).ok && !climbRefusal(w, p, o.clubId))
       .map((o) => ({ o, u: offerUtility(w, p, o.clubId, o.terms, o.forSeason) })).sort((a, b) => b.u - a.u).slice(0, DECISION.FINAL_CLUBS).map((x) => x.o);
     if (!best.length) continue;
     const stay = new Set(best.map((o) => o.id)), out = offers.filter((o) => !stay.has(o.id)), gone = new Set(out.map((o) => o.id));

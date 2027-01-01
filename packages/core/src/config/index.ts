@@ -39,3 +39,4 @@ export * from './camp.ts';
 export * from './traits.ts';
 export * from './relations.ts';
 export * from './calm.ts';
+export * from './talents.ts';

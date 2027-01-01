@@ -7,7 +7,8 @@ import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
 import { clubsKey, compOfLeague, movesKey, nextLeagueOf, nextSeasonContract, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
-import { aboveLeagueCap } from '../training/index.ts';
+import { aboveLeagueCap, climbView } from '../training/index.ts';
+import { CLIMB } from '../config/talents.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from '../base/index.ts';
 import { CAP_WISH, SALARY, ROLE_SHARE, ROLE_SLOTS, UTILITY, HOMEGROWN_DISCOUNT, SALARY_MARKET, PREFS, PERK_VALUE, OUTLOOK } from '../config/market.ts';
@@ -64,6 +65,12 @@ export function marketSalary(world: World, p: Player): number {
   const ref = marketPrice(world, p);
   const ask = askingOf(world, p);
   return ask === 1 ? ref : Math.round((ref * ask) / SALARY.ROUND) * SALARY.ROUND;
+}
+
+/** Forderung gegenüber diesem Verein: Wer seiner Liga entwächst, verlangt für den Schritt nach oben weniger (`CLIMB.DISCOUNT`) */
+export function askFrom(world: World, p: Player, clubId: string): number {
+  const ask = marketSalary(world, p);
+  return climbView(world, p, clubId) === 'up' ? Math.max(Math.min(ask, SALARY.MIN), Math.round((ask * (1 - CLIMB.DISCOUNT)) / SALARY.ROUND) * SALARY.ROUND) : ask;
 }
 
 /**
@@ -364,7 +371,7 @@ export function offerUtility(world: World, p: Player, clubId: string, terms: Ter
 export function utilityParts(world: World, p: Player, clubId: string, terms: Terms, forSeason: number): UtilityParts {
   const pr = preferences(world, p);
   // P-12 Diva: Starallüren – erwartet mehr Gehalt
-  const exp = marketSalary(world, p) * (p12On() && hasTrait(p, 'diva') ? 1 + MARKET_TRAITS.diva.PAY : 1);
+  const exp = askFrom(world, p, clubId) * (p12On() && hasTrait(p, 'diva') ? 1 + MARKET_TRAITS.diva.PAY : 1);
   const age = marketAge(p.birthDate, world.date);
   const expPoints = p.position === 'G' ? 0 : Math.max(0, (toDisplay(overall(p)) - UTILITY.BONUS_POINTS_FROM) * UTILITY.BONUS_POINTS_PER);
   const bonusValue = terms.bonus.perPoint * expPoints * UTILITY.BONUS_PER_POINT_RISK + successBonusValue(world, clubId, terms.bonus);

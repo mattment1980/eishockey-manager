@@ -10,7 +10,7 @@ export { dealValue, recordDeal, recordOffer } from './stats.ts';
 export { abroadYear, dealSignal, leaveMarket, minBasePrice } from './basePrice.ts';
 export { feeAmount, feeDue, feeFor } from './trainingFee.ts';
 export {
-  clauseValue, credibilityOf, expectedRole, expectedSalary, homegrownDiscount, leagueOutlook, marketPrice, marketSalary,
+  askFrom, clauseValue, credibilityOf, expectedRole, expectedSalary, homegrownDiscount, leagueOutlook, marketPrice, marketSalary,
   offerUtility, relegationAgeFactor, reservation, salaryOn, strengthPayFactor, strengthRanking, successBonusValue,
   successChance,
 } from './valuation.ts';

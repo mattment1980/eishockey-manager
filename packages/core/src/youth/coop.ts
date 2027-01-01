@@ -27,7 +27,7 @@ import { isHuman, humanClubIds } from '../base/index.ts';
 import { addNews, myNews } from '../base/index.ts';
 import { refreshLineup } from '../market/index.ts';
 import { mondayOf } from '../base/index.ts';
-import { probe } from '../base/index.ts';
+import { niveauOf, probe, talentsOn } from '../base/index.ts';
 import { groupRoom } from '../lead/index.ts';
 import { isAvailable } from '../base/index.ts';
 
@@ -63,7 +63,7 @@ export function loanEligible(world: World, p: Player, clubId: string, season = w
 }
 
 /** Stärkegrenze der Liga (Anzeige) einer Ligaebene; null = keine */
-const capOfLevel = (level: number): number | null => (DEV.LEVEL_CAP[level] !== undefined ? toDisplay(DEV.LEVEL_CAP[level]) : null);
+const capOfLevel = (world: World, level: number): number | null => { const cap = (talentsOn('CAP') ? niveauOf(world, level)?.top : undefined) ?? DEV.LEVEL_CAP[level]; return cap !== undefined && DEV.LEVEL_CAP[level] !== undefined ? toDisplay(cap) : null; };
 
 /** Rang eines Spielers auf seiner genauen Position unter denen, die für den Verein spielen (Einsatzkader; 1 = bester), nur gesunde und er selbst */
 function positionRank(squad: Player[], p: Player, date: string): number {
@@ -75,7 +75,7 @@ const regularRank = (pos: Position) => YOUNG.COOP_REGULAR_RANK[pos] ?? 3;
 const recallRank = (pos: Position) => YOUNG.COOP_RECALL_RANK[pos] ?? 2;
 
 /** Partnerliga: höchstens so stark, dass er sich dort noch entwickelt (Abstand unter der Stärkegrenze) */
-const belowCap = (p: Player, level: number) => { const cap = capOfLevel(level); return cap === null || disp(p) < cap - YOUNG.COOP_CAP_MARGIN; };
+const belowCap = (world: World, p: Player, level: number) => { const cap = capOfLevel(world, level); return cap === null || disp(p) < cap - YOUNG.COOP_CAP_MARGIN; };
 
 /**
  * Wen ein Verein abgeben kann (KI-Auswahl): wählbar, kein Stammspieler, unter der Grenze der Partnerliga; der Stammverein behält seinen
@@ -86,7 +86,7 @@ export function loanCandidates(world: World, clubId: string, partnerLevel: numbe
   const roster = contractSquadOf(world, clubId), squad = squadOf(world, clubId);
   const nation = homeNation(world, clubId);
   // Kandidaten aus dem Vertragskader; Stammplatz nach dem Rang im Einsatzkader (auch dort aufgenommene Förderspieler)
-  let cand = roster.filter((p) => loanEligible(world, p, clubId, season) && !p.loan && belowCap(p, partnerLevel)
+  let cand = roster.filter((p) => loanEligible(world, p, clubId, season) && !p.loan && belowCap(world, p, partnerLevel)
     && positionRank(squad, p, '9999-12-31') > regularRank(p.position));
   cand.sort((a, b) => seasonAge(a, season) - seasonAge(b, season) || overall(a) - overall(b) || (a.id < b.id ? -1 : 1));
   // Mindestkader je Gruppe
@@ -342,7 +342,7 @@ export function aiWantsRecall(world: World, p: Player, date = world.date): boole
   const home = p.contract!.clubId;
   if (longOutYoung(world, home, date)) return true;
   if (date > recallFreeUntil(world, home, p.loan!.clubId)) return false;
-  if (!belowCap(p, levelOfClub(world, p.loan!.clubId))) return true;
+  if (!belowCap(world, p, levelOfClub(world, p.loan!.clubId))) return true;
   return positionRank(squadOf(world, home), p, date) <= recallRank(p.position);
 }
 

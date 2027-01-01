@@ -27,6 +27,13 @@ export const VARIANTEN: Record<string, Variante> = {
     text: 'Großstädte mit niedrigerem Grundniveau der Fanbasis (stärkere Konkurrenz, K-13)',
     params: { 'FAN_POTENTIAL.BASE': { A: 24, B: 32, C: 45, D: 47, E: 58 } },
   },
+  // T-14 Schicht 7, Paket A (Talente und Markt): `vorher` = Stand online; die übrigen schalten je eine Änderung ab
+  vorher: { text: 'Schicht 7 Paket A aus: feste Grenze, kein Zug nach oben, Nachschub wie bisher', params: { 'TALENTS_ON.CAP': false, 'TALENTS_ON.CLIMB': false, 'TALENTS_ON.SEEK': false, 'TALENTS_ON.IMPORTS': false, 'TALENTS_ON.FILLERS': false, 'TALENTS_ON.KEEP': false } },
+  'ohne-grenze': { text: 'Schicht 7: feste Entwicklungsgrenze statt oberstem Viertel', params: { 'TALENTS_ON.CAP': false } },
+  'ohne-aufstieg': { text: 'Schicht 7: Talente ohne Zug nach oben, höhere Ligen ohne frühe Suche', params: { 'TALENTS_ON.CLIMB': false, 'TALENTS_ON.SEEK': false } },
+  'ohne-auslaender': { text: 'Schicht 7: starke Ausländer wie bisher', params: { 'TALENTS_ON.IMPORTS': false } },
+  'ohne-lueckenfueller': { text: 'Schicht 7: Lückenfüller wie bisher auf Ligaschnitt', params: { 'TALENTS_ON.FILLERS': false } },
+  'ohne-uebernahme': { text: 'Schicht 7: Liga 3 übernimmt erst ab Potenzial 11', params: { 'TALENTS_ON.KEEP': false } },
   // T-14 Schicht 3 (Abdeckungsliste Abschnitt E, M3c–M3e)
   'zustand-0': {
     text: 'A28: Wirkung des Zustands im Spiel 0 – Bereitschaft (Moral, Fitness), Form, Torhüter-Tagesform aus dem Zustand und Chemie der Reihen ohne Wirkung; Tank, Spielmoral und Eingespieltheit bleiben',

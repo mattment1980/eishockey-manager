@@ -55,6 +55,9 @@ export function youthFlips(r: Run, lv: number): number {
   return n;
 }
 
+/** Mittel der letzten drei Saisons minus Saison 2 bis 4, je Welt, dann Mittel; NaN unter sieben Saisons */
+export const lastAgainstFirst = (runs: Run[], f: (s: Season) => number): number => mean(runs.map((r) => (r.data.length < 7 ? NaN : mean(r.data.slice(-3).map(f)) - mean(r.data.slice(1, 4).map(f)))).filter(Number.isFinite));
+
 /** Spielergruppen der Preiszeilen A20 (Schlüsselzusatz): deutsche Stürmer, Verteidiger, Torhüter, ausländische Stürmer */
 const PRICE_ROWS: Record<string, { f: string; is: (d: Deal) => boolean }> = {
   '': { f: 'F:i:b', is: (d) => d.g === 'F' && !d.imp }, D: { f: 'D:i:b', is: (d) => d.g === 'D' && !d.imp }, G: { f: 'G:i:b', is: (d) => d.g === 'G' && !d.imp }, A: { f: 'F:a:b', is: (d) => d.g === 'F' && !!d.imp },
@@ -90,6 +93,17 @@ export function priceDrift(runs: Run[], fs: string[], qs: number[]): number {
 const early = (d: Deal): boolean => !!d.ext && ['10', '11', '12', '01', '02'].includes(d.date.slice(5, 7)) && d.q >= 8.5 && d.q < 10.5;
 /** Vereine einer Saison nach Spielerbudget: reichstes und ärmstes Drittel */
 const thirds = (rows: SquadRow[]): [SquadRow[], SquadRow[]] => { const s = rows.filter((r) => r.sep).sort((a, b) => b.sep!.players - a.sep!.players), k = Math.round(s.length / 3); return [s.slice(0, k), s.slice(s.length - k)]; };
+
+/** Preis eines Spielers mit der Durchschnittsstärke seiner Liga zum mittleren Spielerbudget: letzte Saison ÷ Saison 3 (Schicht 7). Der Preis einer festen Stärke sagt das nicht: Wird die Liga besser, ist sie dort weniger wert */
+export function typicalPrice(r: Run, lv: number): number {
+  const at = (i: number): number => {
+    const s = r.data[i], q = s?.leagues.find((l) => l.lv === lv)?.strengthAvg, b = s ? squadRows(s, lv).filter((x) => x.sep).map((x) => x.sep!.players) : [];
+    if (q === undefined || !b.length) return NaN;
+    const k = Math.max(0, Math.min(PRICE_POINTS.length - 2, PRICE_POINTS.findIndex((x) => x > q) - 1)), a = PRICE_POINTS[k], z = PRICE_POINTS[k + 1], t = (q - a) / (z - a);
+    return mean(['F:i:b', 'D:i:b'].map((f) => basePriceAt(r, i, f, a) * (1 - t) + basePriceAt(r, i, f, z) * t)) / mean(b);
+  };
+  return r.data.length > 3 ? at(r.data.length - 1) / at(2) : NaN;
+}
 
 /** Zielwerte `ks…` einer Ligaebene; ohne Messfühler leer */
 export const squadValues = (runs: Run[], lv: number): Record<string, number> => squadMeasures(runs, lv).v;
@@ -151,6 +165,8 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksDriftG: priceDrift(runs, ['G:i:b'], [9, 10, 11, 12, 13]), ksDriftA: priceDrift(runs, ['F:a:b', 'D:a:b'], [9, 10, 11, 12, 13]),
     ksGapOpen: mean(opens), ksTopPay: topPay, ksRichRest: pct(sum(rich, (r) => Math.max(0, r.sep!.rest)), sum(rich, (r) => r.sep!.players)),
     ksCapUp: pct(capped.aufgestiegen ?? 0, chose), ksCapOther: pct(capped['anderer Drittligist'] ?? 0, chose),
+    ksTypical: mean(runs.map((r) => typicalPrice(r, lv)).filter(Number.isFinite)),
+    ksBidLate: lastAgainstFirst(runs, (s) => share(dealsOf(s, lv), (d) => d.n >= 2)), ksLow10: lastAgainstFirst(runs, (s) => s.squads?.world.low10?.[lv] ?? NaN),
     ksEarly: sum(seasons, (s) => dealsOf(s).filter(early).length) / seasons.length, ksExt: share(signed, (d) => !!d.ext), ksSummer: share(signed, (d) => ['07', '08'].includes(d.date.slice(5, 7))),
     ksRichBid: pays(0) - pays(1), ksRichGap: might(0) - might(1),
     ksLined: pct(sum(lined, (r) => r.squad.lined![0]), sum(lined, (r) => r.squad.lined![1])),

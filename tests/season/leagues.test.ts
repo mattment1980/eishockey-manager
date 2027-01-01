@@ -58,11 +58,13 @@ describe('Ligensystem', () => {
   });
 
   langsam('Saisonwechsel: Auf- und Abstieg, Zielgrößen bleiben, neue Vereine aus der Regionalliga', () => {
+    // ohne Sanierungsfälle: Ein Zwangsabstieg verschiebt die sportlichen Absteiger (eigener Test), hier geht es um den normalen Ablauf
+    const sound = (x: World): World => ({ ...x, clubs: x.clubs.map((c) => ({ ...c, finances: { ...c.finances, restructuring: null } })) });
     let w = played();
     const l1 = core.compOfLeague(w, 'de-1')!, l2 = core.compOfLeague(w, 'de-2')!, ol = core.compOfLeague(w, 'de-3n')!;
     // Meldungen unterwegs mitschreiben (die Liste ist begrenzt, Vertragsmeldungen des ersten Markttags verdrängen ältere)
     const seen = new Set<string>();
-    while (offseasonPhase(w) !== null) { w = advanceOffseason(w); for (const n of w.market.news) seen.add(n.text); }
+    while (offseasonPhase(w) !== null) { w = advanceOffseason(sound(w)); for (const n of w.market.news) seen.add(n.text); }
     expect(WorldSchema.safeParse(w).success).toBe(true);
     // Aufsteiger nach der Lizenzprüfung (S-18): Meister oder Nachrücker
     expect(levelOf(w, l2.promoted || l2.champion!)).toBe(1);
@@ -199,7 +201,8 @@ describe('Ligensystem', () => {
   });
 
   langsam('Ligaklausel der Sponsoren (P-06): nur diese Liga endet, Anpassung folgt dem Liganiveau, ohne Klausel bleibt', () => {
-    const down = core.compOfLeague(played(), 'de-1')!.down[0];
+    // Absteiger der 2. Liga: Der aus Liga 1 kann durch einen Zwangsabstieg gerettet werden
+    const down = core.compOfLeague(played(), 'de-2')!.down[0];
     const c0 = played().clubs.find((c) => c.id === down)!;
     const deals = c0.sponsors.deals.slice(0, 3).map((d, i) => ({ ...d, untilSeason: played().season + 3, relegationExit: false, leagueClause: (['leagueOnly', 'adjust', 'none'] as const)[i] }));
     expect(deals.length).toBe(3);

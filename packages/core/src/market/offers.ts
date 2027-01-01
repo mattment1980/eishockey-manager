@@ -9,7 +9,7 @@ import { planningStart } from './window.ts';
 import { DECISION } from '../config/market.ts';
 import { addDays, daysBetween, formatDate, hash01, mondayOf } from '../base/index.ts';
 import { autoMatchplan } from '../lineup/index.ts';
-import { coverPlan } from '../training/index.ts';
+import { climbRefusal, climbView, coverPlan } from '../training/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
 import { NEWS_MAX, addNews, myNews } from '../base/index.ts';
@@ -19,7 +19,7 @@ import { makeContract } from '@ehm/schema';
 import type { Market, News, Offer, Player, Terms, World } from '@ehm/schema';
 import { isImportDE } from '../base/index.ts';
 import { dealValue, recordDeal, recordOffer } from './stats.ts';
-import { offerUtility, preferences, strengthRanking, marketPrice, marketSalary, utilityParts } from './valuation.ts';
+import { offerUtility, preferences, strengthRanking, marketPrice, askFrom, utilityParts } from './valuation.ts';
 import { updateClub } from '../base/index.ts';
 import { fitFace } from '../base/index.ts';
 import { SQUAD } from '../config/lead.ts';
@@ -135,6 +135,9 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   const limit = checkLimits(world, p, clubId, av.forSeason, terms);
   if (limit) return { world, response: { kind: 'invalid', text: `Nicht möglich: ${limit}.` } };
 
+  const climb = climbRefusal(world, p, clubId, terms.years);
+  if (climb) return { world, response: { kind: 'blocked', text: `${p.lastName} ${climb}.` } };
+
   const key = `${p.id}:${clubId}`;
   const wm = world.market;
   let market: Market = { ...wm, offers: [...wm.offers], decideBy: { ...wm.decideBy }, patience: { ...wm.patience }, blocked: [...wm.blocked] };
@@ -148,7 +151,7 @@ export function submitOffer(world: World, playerId: string, clubId: string, term
   }
 
   const pr = preferences(world, p);
-  const exp = marketSalary(world, p);
+  const exp = askFrom(world, p, clubId);
   const demand = Math.round((terms.salary + ((0.05 - u) / Math.max(0.3, pr.money)) * exp) / 500) * 500;
 
   if (u < -0.35 || u < -0.1) {
@@ -303,8 +306,10 @@ function probeDeal(world: World, p: Player, offer: Offer): void {
 export function sign(world: World, offer: Offer): World {
   const p = playerIndex(world).get(offer.playerId)!;
   const t = offer.terms;
+  // Ist er seit dem Angebot seiner Liga entwachsen, gilt es nur noch für ein Jahr
+  const years = climbView(world, p, offer.clubId) === 'same' ? 1 : t.years;
   const contract = makeContract({
-    clubId: offer.clubId, salary: t.salary, untilSeason: offer.forSeason + t.years - 1, role: t.role,
+    clubId: offer.clubId, salary: t.salary, untilSeason: offer.forSeason + years - 1, role: t.role,
     perks: t.perks, bonus: t.bonus, clauses: t.clauses,
     promises: t.promises.map((type) => ({ type, status: 'ok' as const, strikes: 0 })),
     fromSeason: offer.forSeason,

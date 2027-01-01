@@ -4,6 +4,13 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 01.01.2027 **Talente und Markt** (T-14 Schicht 7, Paket A; Zweig `t14-schicht7`, nicht online, noch nicht gemessen; Konzept `docs/t14-daten/schicht7/konzept-talente-markt.md`; Schalter `TALENTS_ON`, alle aus = Fingerabdruck gleich):
+  - **Entwicklungsgrenze** ist das oberste Viertel der eigenen Liga (Start 9,0 / 10,7) statt fest 9,5 / 13,5, festgelegt je Saison am 1. August (`League.niveau`)
+  - **Talente wollen nach oben:** bis 24, mit Luft und höchstens 0,6 unter der Grenze nehmen sie in ihrer Liga erst ab Juni und nur für ein Jahr an; ein Verein einer höheren Liga bekommt sie 20 % günstiger
+  - **U23-Plätze:** Liga 1 und 2 bieten solchen Talenten schon, bevor ihr Gerüst steht
+  - **Starke Ausländer** wachsen mit dem Ligaschnitt und kommen nur für Plätze, die spielen dürfen; **Lückenfüller** liegen 2,0 unter dem Ligaschnitt
+  - **Liga 3** übernimmt eigene Talente nach Wert statt ab Potenzial 11
+  - **Labor:** KM-28 (Preis des typischen Spielers), LZ-10 und LZ-11 (Abstand der Ligen), Verlauf der Bieter, unterstes Zehntel; Preisdrift Stärke 9 und 10 ohne Ziel; Variante `vorher` und fünf Einzelvarianten
 - 01.01.2027 **Messungen für Schicht 7** (A-157, A-159; nur Labor, Zweig `t14-schicht7`, nicht online; Spiel unverändert):
   - **Neue Größen mit Ampel:** KM-26 und KM-27 (Talente der Liga 3 an der Entwicklungsgrenze: steigen auf, gehen zu einem anderen Drittligisten), GE-18 und GE-19 (Vereine gleichzeitig über 35 % vom Umsatz, Jahre in Folge über 50 %; nur Liga 1), LZ-08 und LZ-09 (Stärke-Drift der letzten fünf Saisons, Ligen und Welt)
   - **Neue Zeilen ohne Ziel:** Vereine über 20 und 35 %, Anteil des reichsten Vereins am Geld der Liga, Scheren von Etat, Einnahmen und Gehältern, Fanbasis und Stärkeabstand zuletzt, Deutsche bis 23 ab Stärke 10

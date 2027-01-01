@@ -12,7 +12,7 @@ export { bookRevenue, buildRates, loanRates, plannedEnd, playedLevel, seasonRese
   dressedSkaterIds, dropsOutNext, effectiveRating, emptyTeamStats, ensureJerseyNumbers, estimate, faceOf, finalPlaceOf,
   fixturesOfClub, fmtK, fmtNum, formatDate, formatMonth, freeFace, gamesInWeek, groupOf, hash01, homeNation, humanClub,
   humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isImport, isDefenseman, isHuman, losingStreak, winStreak, kioskAllows,
-  knowledgeSd, contractAfterMove, firstYearYouth, endsWithSeason, leagueFor, leagueMoves, nextSeasonContract, waiverEnded, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
+  niveauOf, setNiveau, talentsOn, knowledgeSd, contractAfterMove, firstYearYouth, endsWithSeason, leagueFor, leagueMoves, nextSeasonContract, waiverEnded, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
   goalName, isRelegated, relegatedClubs, loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, offenseRating,
   onOrAfter, overall, partnerShare, patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, isImportDE, policyOf, posGroup,
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
@@ -69,7 +69,7 @@ export {
 } from './effects/index.ts';
 export {
   AUTO_PICK, CAMPS, type DevFactors, FOCUS, INTENSITIES, PLANS, PLAN_GROUPS, type PlanGroup, TRAINING_FOCUS_ORDER,
-  type WeekStatus, aboveLeagueCap, answerCampEvent, applyVacationMorale, attrChange, bookCamp, buildTestDay, campAutoBook,
+  type WeekStatus, aboveLeagueCap, climbRefusal, climbView, outgrows, answerCampEvent, applyVacationMorale, attrChange, bookCamp, buildTestDay, campAutoBook,
   campBlocked, campCost, campDaysInWeek, campDef, campDefaults, campEventView, campWindow, clearTrainingLog, coachPlan,
   coachPlans, coverInjuries, coverLineup, coverPlan, devCapOfClub, devFactors, developSummer, developSummerPart,
   developSummerStep, fitnessLabel, formLabel, healInjuries, inCamp, individualFor, injuredCount, injuryLabel, isRestPlan,
@@ -93,7 +93,7 @@ export {
   fourthLineLevel, homegrownDiscount, initSalaryPrices, leagueOutlook, longInjured, marketInfo, marketPlayers, marketPrice,
   BOND_LABEL, bondTarget, initBonds, marketSalary, nextPrices, offerUtility, priceAt, recordDeal, recordOffer, refreshLineup, relegationAgeFactor,
   salaryMarketMonth, salaryOn, segKey, segmentOf, sign, slotAlternative, slotValue, strengthPayFactor, strengthRanking,
-  submitOffer, successBonusValue, successChance, youngNeed, abroadYear, dealSignal, dealValue, leaveMarket,
+  submitOffer, successBonusValue, successChance, youngNeed, abroadYear, askFrom, dealSignal, dealValue, leaveMarket,
 } from './market/index.ts';
 export { emptySlots, leagueStrengths, lineTargets, slotCost, strengthForGoal } from './lead/index.ts';
 export { bonusCost, forSuccess, loanedPay, nextLeagueWorld, replaceLeavers, signedFor, settleRequests,
@@ -177,7 +177,7 @@ export { AGENTS } from './config/agents.ts';
 export { BOARD } from './config/board.ts';
 export { OPERATOR } from './config/business.ts';
 export { CAPTAIN_PICK, MORALE } from './config/chemistry.ts';
-export { DEV, YOUTH } from './config/development.ts';
+export { YOUTH } from './config/development.ts';
 export { AI_MONEY, BACKER, DEBT, MARKET_VALUE, PROMOTION } from './config/economy.ts';
 export { EVT } from './config/events.ts';
 export { GRADES } from './config/grades.ts';

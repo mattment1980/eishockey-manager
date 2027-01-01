@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   playDays, overall, ageOn, developSummer, devFactors, talentSpeed, ovrChange, attrChange,
-  devCapOfClub, aboveLeagueCap, offerUtility, standardTerms, DEV } from '@ehm/core';
+  devCapOfClub, niveauOf, aboveLeagueCap, offerUtility, standardTerms } from '@ehm/core';
 import { startWorld } from '../fixtures.ts';
 import { langsamIn } from '../langsam.ts';
 
@@ -46,8 +46,8 @@ describe('Entwicklungsgrenze je Liga', () => {
   const club = (leagueId: string) => w.clubs.find((c) => c.leagueId === leagueId)!;
   it('Grenze nur unterhalb der 1. Liga; eine einzelne Liga hat keine', () => {
     expect(devCapOfClub(w, club('de-1').id)).toBeNull();
-    expect(devCapOfClub(w, club('de-2').id)).toBe(DEV.LEVEL_CAP[2]);
-    expect(devCapOfClub(w, club('de-3s').id)).toBe(DEV.LEVEL_CAP[3]);
+    expect(devCapOfClub(w, club('de-2').id)).toBe(niveauOf(w, 2)!.top);
+    expect(devCapOfClub(w, club('de-3s').id)).toBe(niveauOf(w, 3)!.top);
     const single = startWorld(91, { singleLeague: true });
     expect(devCapOfClub(single, single.clubs[0].id)).toBeNull();
   });
@@ -57,7 +57,7 @@ describe('Entwicklungsgrenze je Liga', () => {
     // künstlich über die Grenze heben (alle Feldspielerwerte), Potenzial deutlich darüber
     const lift = (p: typeof base) => ({ ...p, skater: Object.fromEntries(Object.entries(p.skater).map(([k, v]) => [k, v + 40])) as typeof p.skater, hidden: { ...p.hidden, potential: 170 } });
     const strong = lift(base);
-    expect(overall(strong)).toBeGreaterThan(DEV.LEVEL_CAP[3]);
+    expect(overall(strong)).toBeGreaterThan(niveauOf(w, 3)!.top);
     const hbl = club('de-1');
     const inHbl = { ...strong, contract: { ...strong.contract!, clubId: hbl.id } };
     const ww = { ...w, players: w.players.map((p) => (p.id === base.id ? strong : p)) };

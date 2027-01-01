@@ -129,7 +129,8 @@ describe('K-22 Markt reguliert sich über Abgänge', () => {
     expect(abroadYear({ ...set(0.8), abroad: no.abroad }, y + 2).abroad).toHaveLength(0);
   });
   langsam('L4: Nachschub füllt nur Lücken (drei Ligen): weniger bei schlechten Abschlüssen, spielfähige Kader', () => {
-    const start = startWorld(2026);
+    // ohne Vereinslose: Sonst füllen sie alle Lücken, und es kommt gar kein Nachschub
+    const full = startWorld(2026), start: World = { ...full, players: full.players.filter((p) => p.contract || p.youth) };
     const known = new Set(start.players.map((p) => p.id));
     const summer = (k: number) => {
       const deals = Object.entries(start.market.salaryPrices).map(([key, v]) => { const [q, ...f] = key.split(':'); return { m: `${start.season + 1}-06`, g: f[0], q: Number(q) + 0.25, f: f.join(':'), v: v * k }; });

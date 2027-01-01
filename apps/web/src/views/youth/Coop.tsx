@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { CoopIce, CoopTerms, Player } from '@ehm/schema';
 import {
   coopDown, coopUp, coopWindowOpen, partnerProblem, loanedOut, loanedIn, loanEligible, loanProblem, recallProblem, recallFreeUntil, rosterOf,
-  levelOfClub, nextLeagueOf, leagueOfClub, overall, toDisplay, formatDate, seasonLabel, YOUNG, DEV,
+  nextLeagueOf, leagueOfClub, overall, toDisplay, formatDate, seasonLabel, YOUNG, devCapOfClub,
 } from '@ehm/core';
 import { useStore } from '../../store.tsx';
 import { PlayerName, ClubName } from '../../ui.tsx';
@@ -62,7 +62,7 @@ function Down() {
   const choices = open ? world.clubs.filter((c) => c.matchplan && !partnerProblem(world, club.id, c.id)) : [];
   const out = loanedOut(world, club.id);
   const eligible = now ? rosterOf(world, club.id).filter((p) => !p.loan && loanEligible(world, p, club.id)).sort((a, b) => overall(b) - overall(a)) : [];
-  const cap = now ? DEV.LEVEL_CAP[levelOfClub(world, now.partnerId)] : undefined;
+  const cap = now ? devCapOfClub(world, now.partnerId) ?? undefined : undefined;
   return (
     <section className="card" data-tour="coop-down">
       <h3 className="card-title">Partner nach unten</h3>

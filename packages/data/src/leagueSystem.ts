@@ -62,6 +62,9 @@ export const LEVEL_IMPORTS: Record<number, number> = { 1: 9, 2: 4, 3: 3, 4: 1 };
 /** Niveau der übrigen neuen Vereinslosen beim Saisonwechsel: [Aufschlag intern gegenüber der 2. Liga, Gewicht] */
 export const FRESH_LEVELS: [number, number][] = [[26, 0.35], [4, 0.35], [-14, 0.3]];
 
+/** So weit liegen erzeugte Lückenfüller unter dem Schnitt ihrer Liga (intern, 10 = 1,0): in der Startwelt das unterste Zehntel. Spanne 10–30 */
+export const FILLER_UNDER = 20;
+
 /**
  * Starke Ausländer, die beim Saisonwechsel zusätzlich auf den Markt kommen (je Stufe):
  * Anzahl = freie Ausländerlizenzen der Stufe × `perSlot` + `extra` (höchstens `max`), Stärke intern (130 = Anzeige 13).
@@ -69,9 +72,9 @@ export const FRESH_LEVELS: [number, number][] = [[26, 0.35], [4, 0.35], [-14, 0.
  * S-17 (01.12.2026): Stufe 1 perSlot 1,5 → 1, extra 8 → 4, max 40 → 30 – ein Großteil blieb ohne Verein liegen.
  * M-06 (02.12.2026): Stufe 1 perSlot 1 → 0,8, extra 4 → 0 – Aufsteiger kauften sich mit frischen starken Ausländern in Liga 1 ein.
  */
-export const STRONG_IMPORTS: Record<number, { quality: number; sd: number; age: [number, number]; perSlot: number; extra: number; max: number }> = {
-  1: { quality: 136, sd: 7, age: [23, 30], perSlot: 0.8, extra: 0, max: 30 },
-  2: { quality: 112, sd: 6, age: [22, 31], perSlot: 0.5, extra: 2, max: 12 },
+export const STRONG_IMPORTS: Record<number, { quality: number; /** Abstand über dem Ligaschnitt (Schicht 7); ergibt in der Startwelt `quality` */ over: number; sd: number; age: [number, number]; perSlot: number; extra: number; max: number }> = {
+  1: { quality: 136, over: 18, sd: 7, age: [23, 30], perSlot: 0.8, extra: 0, max: 30 },
+  2: { quality: 112, over: 16, sd: 6, age: [22, 31], perSlot: 0.5, extra: 2, max: 12 },
 };
 
 /** Regionen der bisherigen 14 Vereine der 2. Liga (für den Abstieg in die Oberliga) */

@@ -16,7 +16,7 @@ import { estimate, estimateRelSd } from '../base/index.ts';
 import { expectedPositive, chancePositive } from '../base/index.ts';
 import { seasonAge } from '../base/index.ts';
 import { fixturesOfClub } from '../base/index.ts';
-import { probe } from '../base/index.ts';
+import { probe, talentsOn } from '../base/index.ts';
 import { posGroup } from '../base/index.ts';
 import { groupRoom } from '../lead/index.ts';
 import { HORIZON_WEIGHT } from '../config/lead.ts';
@@ -70,7 +70,8 @@ export function aiYouthDecisions(world: World, clubId: string): World {
   // K-18 4d: in Ligen mit Pflichtplätzen Übernahme nach Wert über die Laufzeit statt fester Zahl (Liga 3 unverändert)
   // 4h: nach den Regeln der Liga der kommenden Saison (der Jahrgang fällt im Sommer vor dem Saisonwechsel)
   const rule = club ? rulesOfFor(world, clubId, world.season + 1).young : undefined;
-  if (club && rule) return aiKeepByValue(world, club, rule, pot);
+  // Ohne Pflichtplätze (Liga 3) gilt dieselbe Rechnung, nur ohne deren Wert
+  if (club && (rule || talentsOn('KEEP'))) return aiKeepByValue(world, club, rule ?? { u23: 0, u21: 0, u24: 0 }, pot);
   const list = youthOf(w, clubId).map((p) => ({ p, v: pot(p) })).sort((a, b) => b.v - a.v);
   list.forEach(({ p, v }, i) => {
     const keep = i < keepN && v >= 110;

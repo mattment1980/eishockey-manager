@@ -39,6 +39,7 @@ export {
   W, ageOn, defenseRating, effectiveRating, estimatedRating, offenseRating, overall, positionFit, slotFit, slotRating,
   talentStars, toDisplay, toDisplay1, weightedSkater,
 } from './ratings.ts';
+export { type Niveau, niveauOf, setNiveau, talentsOn } from './niveau.ts';
 export { Rng, clamp } from './rng.ts';
 export { EMPTY_SUMMER, setSummer, summerClubOfTalk, summerClubs, summerOf } from './summerState.ts';
 export {

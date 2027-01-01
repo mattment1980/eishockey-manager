@@ -104,6 +104,7 @@ export const TESTS: Test[] = [
   { id: 'KM-25', key: 'ksRichRest', je: 3, was: 'Lassen die reichsten Vereine Spielerbudget liegen?', weg: 'Geld ohne Verwendung am 1. September ÷ Spielerbudget der vier Reichsten, ab Saison 3' },
   { id: 'KM-26', key: 'ksCapUp', je: 2, was: 'Steigen Talente auf, für die Liga 3 zu klein geworden ist?', weg: 'Spieler unter 31 in Liga 3 ab Stärke 9,5 mit mindestens 0,5 Punkten Luft und auslaufendem Vertrag (Stand letzter Spieltag): Anteil, der am nächsten 1. September bei einem Verein der Liga 1 oder 2 steht; Aufstieg mit dem eigenen Verein zählt nicht' },
   { id: 'KM-27', key: 'ksCapOther', je: 2, gut: 'niedrig', was: 'Wechseln solche Talente sinnlos zum nächsten Drittligisten?', weg: 'wie KM-26, Anteil bei einem anderen Verein der Liga 3' },
+  { id: 'KM-28', key: 'ksTypical', je: 'welt', einheit: '×', was: 'Bleibt ein typischer Spieler der Liga bezahlbar und knapp?', weg: 'Basispreis eines deutschen Feldspielers von 24 bis 30 mit der Durchschnittsstärke der Liga ÷ mittleres Spielerbudget: letzte Saison ÷ Saison 3 (1 = gleich)' },
   // Geld
   { id: 'GE-01', key: 'kmUseSep', je: 2, was: 'Geben die Vereine ihr Spielerbudget aus, ohne es zu überziehen?', weg: 'Spielergehälter am 1. September ÷ Spielerbudget des Finanzplans, Summe der Liga', verein: useSep(96) },
   { id: 'GE-02', key: 'loss', je: 1, was: 'Wie viele Vereine schließen eine Saison mit Verlust ab?', weg: 'Vereine mit Einnahmen unter Ausgaben ÷ alle Vereine',
@@ -141,6 +142,8 @@ export const TESTS: Test[] = [
   { id: 'LZ-07', key: 'ksDynasty', je: 2, einheit: 'Vereine', was: 'Beherrschen einzelne Vereine ihre Liga über Jahre?', weg: 'Vereine, die gleichzeitig als Dynastie gelten, Schnitt der Saisons' },
   { id: 'LZ-08', key: 'strLast5', je: 'welt', was: 'Hört die Stärke-Drift einer Liga irgendwann auf?', weg: 'Schnitt der Kaderstärke in der letzten Saison minus fünf Saisons davor' },
   { id: 'LZ-09', key: 'wStrLast5', je: 'welt', was: 'Hört die Stärke-Drift der Welt irgendwann auf?', weg: 'Schnitt der Spielerstärke über alle Ligen, letzte Saison minus fünf Saisons davor' },
+  { id: 'LZ-10', key: 'wGap12', je: 'welt', was: 'Rücken Liga 1 und Liga 2 zusammen?', weg: 'Schnitt der Kaderstärke Liga 1 minus Liga 2, letzte Saison minus Saison 1 (unter 0 = rücken zusammen)' },
+  { id: 'LZ-11', key: 'wGap23', je: 'welt', was: 'Rücken Liga 2 und Liga 3 zusammen?', weg: 'wie LZ-10, Liga 2 minus Liga 3' },
 ];
 
 export type Dist = { mean: number; q3: number; best: number; worst: number };

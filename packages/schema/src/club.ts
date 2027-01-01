@@ -466,6 +466,8 @@ export const LeagueSchema = z.object({
   payFactor: z.number().default(1),
   /** Liga wird gespielt (false = Regionalliga: nur Ablage für Absteiger, kein Spielbetrieb) */
   playable: z.boolean().default(true),
+  /** Niveau der Liga in dieser Saison (Stärken intern): Schnitt und Beginn des obersten Viertels, festgelegt am 1. August; fehlt = aus dem heutigen Stand */
+  niveau: z.object({ season: z.number().int(), avg: z.number(), top: z.number() }).optional(),
 });
 export type League = z.infer<typeof LeagueSchema>;
 

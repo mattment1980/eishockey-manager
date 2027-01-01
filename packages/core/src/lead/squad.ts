@@ -11,6 +11,7 @@
  *   nur Verträge bis Saisonende, das Konto bleibt im erwarteten Fall über der Untergrenze. Ein bewilligter Antrag ändert den Plan (E37).
  */
 import { marketAge } from '../base/index.ts';
+import { climbView } from '../training/index.ts';
 import type { Club, Player, World } from '@ehm/schema';
 import { planningStart } from '../market/index.ts';
 import { AI_MONEY, PLAN } from '../config/economy.ts';
@@ -91,6 +92,7 @@ export const groupRoom = (g: 'F' | 'D' | 'G', have: number) => Math.max(0, AI_MO
 
 /** Laufzeit nach Zeithorizont und Absicherung (statt fester Altersregel und Reserve) */
 export function contractYears(world: World, p: Player, clubId: string, g: Guide): number {
+  if (climbView(world, p, clubId) === 'same') return 1;
   const age = marketAge(p.birthDate, world.date);
   const coin = hash01(`jahre:${p.id}:${clubId}`);
   const some = coin < LOYAL.TWO_SHARE ? 2 : 1;
