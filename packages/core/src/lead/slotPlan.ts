@@ -8,7 +8,7 @@ import { PLAN } from '../config/economy.ts';
 import { SALARY } from '../config/market.ts';
 import { YOUTH } from '../config/development.ts';
 import { DYNASTY, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
-import { clubOf, endsWithSeason, group, movesKey, nextLeagueOf, optionFor, overall, seasonClosed, slotRating } from '../base/index.ts';
+import { clubOf, endsWithSeason, group, leavesAfter, movesKey, nextLeagueOf, optionFor, overall, seasonClosed, slotRating } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { familyKey, marketSalary, minBasePrice, priceAt } from '../market/index.ts';
 import { type Goal } from './goal.ts';
@@ -110,7 +110,7 @@ function freeFor(world: World, forSeason: number, clubId?: string): Player[] {
   const key = `${world.season}:${forSeason}:${seasonClosed(world)}:${world.offseason?.phase ?? ''}:${movesKey(world)}`;
   let all = bySeason.get(key);
   if (!all) {
-    all = world.players.filter((p) => !p.youth && !p.nextContract && (!p.contract || (forSeason > world.season && endsWithSeason(world, p))));
+    all = world.players.filter((p) => !p.youth && !p.nextContract && (!p.contract || (forSeason > world.season && endsWithSeason(world, p))) && !(forSeason > world.season && leavesAfter(world, p)));
     bySeason.set(key, all);
   }
   if (forSeason <= world.season || !clubId) return all;

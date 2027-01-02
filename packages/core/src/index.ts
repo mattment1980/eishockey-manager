@@ -12,7 +12,7 @@ export { bookRevenue, buildRates, loanRates, plannedEnd, playedLevel, seasonRese
   dressedSkaterIds, dropsOutNext, effectiveRating, emptyTeamStats, ensureJerseyNumbers, estimate, faceOf, finalPlaceOf,
   fixturesOfClub, fmtK, fmtNum, formatDate, formatMonth, freeFace, gamesInWeek, groupOf, hash01, homeNation, humanClub,
   humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isImport, isDefenseman, isHuman, losingStreak, winStreak, kioskAllows,
-  niveauOf, setNiveau, talentsOn, knowledgeSd, contractAfterMove, firstYearYouth, endsWithSeason, leagueFor, leagueMoves, nextSeasonContract, waiverEnded, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
+  niveauOf, setNiveau, talentsOn, knowledgeSd, contractAfterMove, firstYearYouth, endsWithSeason, leavesAfter, leagueFor, leagueMoves, nextSeasonContract, waiverEnded, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
   goalName, isRelegated, relegatedClubs, loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, optionFor, optionOpen, offenseRating,
   onOrAfter, overall, partnerShare, patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, isImportDE, policyOf, posGroup,
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
@@ -102,7 +102,7 @@ export { openLeavers, starters } from './lead/index.ts';
 export { academySpend, academySteps, youthCeiling } from './club/index.ts';
 export { academyCostBuilt, saveOnAcademy } from './academy/index.ts';
 export { planClub, planClubs, planPoints, plansToGoal, planRound, finalBids, reviewOffers, replanSeason, spendSurplus, bidLimit, bidRoom, financialPower, roomPay, surcharge, dynastyCost, dynastyReview, titlesOf } from './club/index.ts';
-export { decisionDateFor, dropVoided, finalWarnings, firstJointRound, nextDecision, offerReasons, openFinals, ownFinals, tendency, trails, type Tendency, planningStart, playerPriorities, warnFinals } from './market/index.ts';
+export { decisionDateFor, announceFarewells, dropVoided, finalWarnings, firstJointRound, nextDecision, offerReasons, openFinals, ownFinals, tendency, trails, type Tendency, planningStart, playerPriorities, warnFinals } from './market/index.ts';
 export {
   BONUS_LABEL, CITY_CLASS_TEXT, FAN_SEGMENTS, FAN_SEGMENT_LABEL, FAN_SEGMENT_TEXT, SLOT, SLOT_ORDER, TYPE, activeDeals,
   creditSponsorTermin, dealOf, dealsAfterMove, ensureSponsors, fanLoyalty, fansOf, locationFactor, loyaltyAfterSeason, loyaltyLabel,

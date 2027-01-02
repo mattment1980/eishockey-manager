@@ -4,7 +4,7 @@ import { TermsSchema } from '@ehm/schema';
 import { playerIndex, clubOf, firstYearYouth, group, contractSquadOf, nextLeagueOf, optionFor, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
-import { compOf, endsWithSeason, movesKey, nextSeasonContract, rulesOf, rulesOfFor, talentsOn } from '../base/index.ts';
+import { compOf, endsWithSeason, leavesAfter, movesKey, nextSeasonContract, rulesOf, rulesOfFor, talentsOn } from '../base/index.ts';
 import { planningStart } from './window.ts';
 import { DECISION } from '../config/market.ts';
 import { addDays, daysBetween, formatDate, hash01, mondayOf } from '../base/index.ts';
@@ -45,13 +45,16 @@ export function availability(world: World, p: Player, clubId: string, fromNext =
   const season = world.season;
   if (p.youth) return { ok: false, reason: 'Jugendspieler – nicht auf dem Markt' };
   if (p.nextContract && !optionFor(world, p, clubId)) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
+  // Wer nach dieser Saison geht, unterschreibt für die neue nicht mehr (B-72)
+  const leaves = leavesAfter(world, p) ? { ok: false as const, reason: p.leaving?.why === 'abroad' ? 'geht im Sommer in eine stärkere Liga' : 'hört nach dieser Saison auf' } : null;
+  if (leaves && p.contract) return leaves;
   if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
   const final = world.market.finals[p.id];
   if (final && !final.clubs.includes(clubId)) return { ok: false, reason: 'verhandelt vor seiner Entscheidung nur noch mit den besten Angeboten' };
   if (!p.contract) {
     const comp = compOf(world, clubId);
     const immediate = !fromNext && !!comp && !comp.finished && world.date <= comp.transferDeadline;
-    return { ok: true, forSeason: immediate ? season : season + 1, immediate };
+    return leaves && !immediate ? leaves : { ok: true, forSeason: immediate ? season : season + 1, immediate };
   }
   if (!endsWithSeason(world, p)) return { ok: false, reason: `unter Vertrag bis ${p.contract.untilSeason + 1}` };
   // K-18 3f: Erstverhandlungsrecht – im letzten Vertragsjahr verhandelt bis zum Stichtag nur der Ausbildungsverein mit seinem Eigengewächs

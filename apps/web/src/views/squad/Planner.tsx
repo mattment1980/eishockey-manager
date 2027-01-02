@@ -6,7 +6,7 @@ import { Negotiation } from '../../components/Negotiation.tsx';
 import { PlayerName, ClubName, useUi } from '../../ui.tsx';
 import { RatingBadge } from '../../components/Badges.tsx';
 import { euro, stageTone } from '../../labels.ts';
-import { endsWithSeason, groupOf, nextSeasonContract, planningStart } from '@ehm/core';
+import { endsWithSeason, groupOf, leavesAfter, nextSeasonContract, planningStart } from '@ehm/core';
 import { Searches } from './Searches.tsx';
 import { BudgetRow } from '../../components/BudgetRow.tsx';
 
@@ -22,10 +22,10 @@ export function Planner() {
   const next = season + 1;
   const rules = humanClub(world) ? rulesOfFor(world, humanClub(world)!.id, season) : world.countries[0].rules;
   const all = world.players;
-  const staying = all.filter((p) => p.contract?.clubId === club.id && !endsWithSeason(world, p) && !(p.nextContract && p.nextContract.clubId !== club.id));
+  const staying = all.filter((p) => p.contract?.clubId === club.id && !endsWithSeason(world, p) && !leavesAfter(world, p) && !(p.nextContract && p.nextContract.clubId !== club.id));
   const arriving = all.filter((p) => p.nextContract?.clubId === club.id && nextSeasonContract(world, p));
-  const expiring = all.filter((p) => p.contract?.clubId === club.id && endsWithSeason(world, p) && !p.nextContract);
-  const leaving = all.filter((p) => p.contract?.clubId === club.id && p.nextContract && p.nextContract.clubId !== club.id);
+  const expiring = all.filter((p) => p.contract?.clubId === club.id && endsWithSeason(world, p) && !p.nextContract && !leavesAfter(world, p));
+  const leaving = all.filter((p) => p.contract?.clubId === club.id && (leavesAfter(world, p) || (p.nextContract && p.nextContract.clubId !== club.id)));
   const nextRoster = [...staying, ...arriving];
   const imports = nextRoster.filter((p) => !p.nationalities.includes('DE')).length;
   const cost = staying.reduce((s, p) => s + contractCost(nextSeasonContract(world, p)!), 0) + arriving.reduce((s, p) => s + contractCost(nextSeasonContract(world, p)!), 0);
@@ -98,7 +98,7 @@ export function Planner() {
         <h3 className="card-title">Abgänge ({leaving.length})</h3>
         <ul className="roster">
           {leaving.length === 0 && <li className="muted static">Keine.</li>}
-          {leaving.map((p) => row(p, <>wechselt zu <ClubName c={clubById.get(p.nextContract!.clubId)!} full /></>))}
+          {leaving.map((p) => row(p, leavesAfter(world, p) ? (p.leaving?.why === 'abroad' ? 'geht im Sommer in eine stärkere Liga' : 'hört nach dieser Saison auf') : <>wechselt zu <ClubName c={clubById.get(p.nextContract!.clubId)!} full /></>))}
         </ul>
       </section>
 

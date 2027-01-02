@@ -19,3 +19,4 @@ export { BOND_LABEL, bondTarget, initBonds, updateBonds, wantsOut, yearsAtClub }
 export { offerReasons, playerPriorities } from './offerTalk.ts';
 export { planningStart, windowNews } from './window.ts';
 export { dropVoided } from './voided.ts';
+export { announceFarewells } from './farewell.ts';

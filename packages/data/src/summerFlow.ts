@@ -13,7 +13,7 @@ import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
 import { gemDay } from './agents.ts';
 import { summerImports } from './importCurve.ts';
-import { dropVoided } from '@ehm/core';
+import { announceFarewells, dropVoided } from '@ehm/core';
 import { aiCoopRound, coopSeasonChange, aiAssignLoans, endLoansAtSeasonEnd } from '@ehm/core';
 import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, startBalance, expectedIncome, restructureTargetPlanned, payrollFor, debtRate } from '@ehm/core';
 
@@ -281,6 +281,8 @@ function runMilestone(world: World): World {
     // P-23: Bauten auf dem Vereinsgelände, die bis zu dieser Phase fertig sind
     w = finishGroundsBuilds(w, target);
     if (ph.id === 'review') {
+      // Wer trotz Vertrag geht, sagt es vor Bilanz, neuen Ausländern und Kaderplan (B-72)
+      w = announceFarewells(w);
       // Halle (S-02a): KI-Vereine planen ihren Ausbau nach der Vorsaison (Zuschauer, Schlangen, Geld)
       w = aiVenueSummer(w);
       // Saisonfinale: Ehrungen geben Moral, die Fanwahl wird spätestens jetzt ausgezählt

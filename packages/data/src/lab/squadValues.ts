@@ -175,6 +175,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
     ksBuys: mean(slopes) * Math.log(1.15), ksPoints: 52 * mean(pointSlopes) * Math.log(1.15),
     ...Object.fromEntries(Object.keys(PRICE_ROWS).flatMap((g) => [9, 11, 13].map((q) => [`ksPrice${q}${g}`, price(q, g)]))),
     ksRatio: quantile(deals.map((d) => d.ratio), 0.5), ksFloor: share(deals, (d) => d.ratio <= 0.8), ksDeal: mean(lateDeals.map((d) => d.ratio)),
+    ksLost: (() => { const xs = sep.filter((r) => r.lost !== undefined); return pct(sum(xs, (r) => r.lost!), sum(xs, (r) => r.sep.players)); })(),
     ksSlots: pct(sum(sep, (r) => Math.min(25, r.sep.slots)), 25 * sep.length), ksCore: pct(sum(core, (r) => r.core[0]), sum(core, (r) => r.core[1])),
     ksStyle: styles.length ? Math.max(...styles.map((x) => Math.abs(mean(x)))) : NaN,
     ksBehind: share(behind, (x) => x >= BEHIND - 1e-9),
@@ -201,7 +202,7 @@ export function squadMeasures(runs: Run[], lv: number): Measures {
   };
   const n: Record<string, number> = {
     ksCapUp: chose, ksCapOther: chose, ksLined: sum(lined, (r) => r.squad.lined![1]), ksLimRule: limN, ksLimMoney: limN, ksExt: signed.length, ksSummer: signed.length,
-    ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksBehind: behind.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
+    ksRoster: squads.length, ksReplace: gone, ksNew: squads.length, ksRatio: deals.length, ksFloor: deals.length, ksDeal: lateDeals.length, ksLost: sep.length, ksSlots: sep.length, ksCore: core.length, ksStyle: sum(styles, (x) => x.length), ksBehind: behind.length, ksSponsor: has('sponsor').length, ksBonus: joined.length,
     ksPatron: patrons.length, ksSwapGain: swaps, ksSwapFee: joined.length, ksSwapDone: wanted, ksDownPay: down.filter((r) => r.may).length, ksDownSlots: down.length, ksDownStage: down.length, ksThreat: Math.min(bids('low', 0), bids('rest', 0)), ksGoalDown: promised.length, ksTrust: trust.length, ksTrustBig: trust.length,
     ksOver: planned.length, ksOver25: signed.length, ksOver100: signed.length, ksOver4: signed.length, ksTopRatio: signed.length, ksFew: squads.length, ksForeign: sum(squads, (r) => r.squad.foreign?.[1] ?? 0), ksTopShare: topDeal.length, ksTopDeal: topDeal.length, ksRequests: joined.length, ksMoveDown: moving(down).length, ksMoveUp: moving(up).length, ksBidders: fresh.length, ksBiddersExt: kept.length, ksRest: sep.length, ksShort: sep.length, ksMoved: rich.length, ksSeen: seen.length,
   };

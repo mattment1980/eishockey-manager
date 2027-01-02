@@ -30,16 +30,16 @@ describe('Ausländerkurve', () => {
   it('füllt nur die Plätze, die spielen dürfen, und verteilt sie auf Spitze, Stammspieler und Breite', () => {
     expect(sum(missingImports(w0, state(withImports({ 1: 9, 2: 4, 3: 3 }))))).toBe(0);
     const m = missingImports(need, state(need)), of = (lv: number) => m.filter((x) => x.level === lv).map((x) => x.n);
-    expect(of(1)).toEqual([7, 11, 10]); expect(of(2)).toEqual([3, 6, 5]); expect(of(3)).toEqual([0, 0, 0]);
+    expect(of(1)).toEqual([14, 7, 7]); expect(of(2)).toEqual([3, 6, 5]); expect(of(3)).toEqual([0, 0, 0]);
     for (const c of Object.values(IMPORT_CURVE)) expect(c.parts.reduce((t, x) => t + x.share, 0)).toBeCloseTo(1, 9);
   });
   it('jeder freie Ausländer zählt genau einmal, zuerst bei der höheren Liga; ab 35 gar nicht', () => {
     const n = (more: Player[]) => missingImports(need, state(need, more)), all = sum(n([]));
     const both = avg(1) - 6, one = n([free(both, 28)]);
     expect(both).toBeLessThan(avg(2) + 24); // passt auch in die Spitze der Liga 2
-    expect(sum(one)).toBe(all - 1); expect(one.find((x) => x.level === 1 && x.part === 2)!.n).toBe(9);
+    expect(sum(one)).toBe(all - 1); expect(one.find((x) => x.level === 1 && x.part === 2)!.n).toBe(6);
     // Ist der Bedarf der Liga 1 gedeckt, zählt der Nächste für Liga 2
-    const many = n(Array.from({ length: 11 }, (_, i) => free(both, 28, `f${i}`)));
+    const many = n(Array.from({ length: 8 }, (_, i) => free(both, 28, `f${i}`)));
     expect([many.find((x) => x.level === 1 && x.part === 2)!.n, many.find((x) => x.level === 2 && x.part === 0)!.n]).toEqual([0, 2]);
     expect(sum(n([free(both, 36)]))).toBe(all); expect(sum(n([{ ...free(both, 28), arrival: { season: S, star: true } }]))).toBe(all);
   });
@@ -47,7 +47,7 @@ describe('Ausländerkurve', () => {
     const salaryPrices = Object.fromEntries(['F:a:b', 'F:i:b'].flatMap((f) => Array.from({ length: 31 }, (_, i) => [`${(3 + i / 2).toFixed(1)}:${f}`, 100_000])));
     const deals = (f: string): World => ({ ...need, market: { ...need.market, salaryPrices, recentDeals: Array.from({ length: 10 }, () => ({ m: `${S}-09`, g: 'F' as const, q: 12.5, f, v: 85_000 })) } });
     const regular = (w: World) => missingImports(w, state(need)).find((x) => x.level === 1 && x.part === 1)!.n;
-    expect(regular(deals('F:a:b'))).toBeLessThan(8); expect(regular(deals('F:i:b'))).toBe(11);
+    expect(regular(deals('F:a:b'))).toBeLessThan(6); expect(regular(deals('F:i:b'))).toBe(7);
   });
   it('im Mai kommen sie mit passender Stärke und passendem Alter; der zweite Abgleich findet nichts mehr', () => {
     const may = { ...need, date: `${S + 1}-05-20` }, old = new Set(may.players.map((p) => p.id)), w = summerImports(may), fresh = w.players.filter((p) => !old.has(p.id) && !p.arrival?.star);

@@ -43,6 +43,7 @@ export const NEWS_TOPIC: Record<NewsTopic, { group: NewsGroup; popup: boolean; l
   'market.final': { group: 'market', popup: false, label: 'Letzte Runde um einen eigenen Spieler (eigenes Fenster, hält „Weiter“ an)' },
   'market.final.warn': { group: 'market', popup: false, label: 'Letzte Runde um einen eigenen Spieler beginnt bald, ohne euer Angebot (eigenes Fenster, hält „Weiter“ an)' },
   'market.window': { group: 'market', popup: true, label: 'Transferfenster öffnet, schließt bald oder ist geschlossen (A-72)' },
+  'market.leave': { group: 'market', popup: true, label: 'Eigener Spieler hört nach der Saison auf oder geht in eine stärkere Liga (B-72)' },
   'finance.crisis': { group: 'finance', popup: true, label: 'Krisensitzung mit Transfersperre, Sperre aufgehoben' },
   'finance.restructuring': { group: 'finance', popup: true, label: 'Sanierungsfall, Vertragsauflösung wegen drohender Insolvenz' },
   'finance.licence': { group: 'finance', popup: true, label: 'Aufstiegslizenz verweigert oder Aufstieg als Nachrücker' },

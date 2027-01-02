@@ -21,7 +21,7 @@ import { fmt1 } from '../format.ts';
 import { ConditionIcons } from './Badges.tsx';
 import { CharacterProfile } from './CharacterProfile.tsx';
 import { useState } from 'react';
-import { CONFIG, conditioningView, optionOpen, p12On } from '@ehm/core';
+import { CONFIG, conditioningView, leavesAfter, optionOpen, p12On } from '@ehm/core';
 import { InjuryWays, LoadIcon, LoadTrail } from './Load.tsx';
 
 const CAT_WIDTH: Record<string, number> = { 'sehr schwach': 25, schwach: 42, solide: 58, stark: 74, 'sehr stark': 90 };
@@ -228,6 +228,7 @@ export function PlayerSheet({ player, date, onClose, view, clubName, children, w
               ))}
             </>
           )}
+          {world && p.contract && leavesAfter(world, p) && <div className="row-between small"><span>Nach dieser Saison</span><b>{p.leaving?.why === 'abroad' ? 'geht in eine stärkere Liga' : 'hört auf'}</b></div>}
           {p.nextContract && <div className="row-between small"><span>Vorvertrag</span><b>ab {(p.nextContract.fromSeason ?? 0)}/{String((p.nextContract.fromSeason ?? 0) + 1).slice(2)} · {euro(p.nextContract.salary)}</b></div>}
           {world && optionOpen(world, p) && <div className="row-between small"><span data-tip="Er darf noch zu einem Verein wechseln, der nächste Saison in einer höheren Liga spielt">Aufstiegsoption</span><b>bis {formatDate(`${world.season + 1}-${CONFIG.CLIMB.OPTION_UNTIL}`)}</b></div>}
         </div>

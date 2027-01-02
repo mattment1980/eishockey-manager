@@ -9,7 +9,7 @@ import type { ClubPlan, Player, World } from '@ehm/schema';
 import { UTILITY } from '../config/market.ts';
 import { LEAD } from '../config/lead.ts';
 import {
-  addNews, bookExpense, clubOf, contractCost, contractedTo, endsWithSeason, fmtK, isHuman, myNews, overall, playerIndex, probe, updatePlan, updatePlayer, waiverEnded,
+  addNews, bookExpense, clubOf, contractCost, contractedTo, endsWithSeason, fmtK, isHuman, leavesAfter, myNews, overall, playerIndex, probe, updatePlan, updatePlayer, waiverEnded,
 } from '../base/index.ts';
 import { marketNews } from '../market/index.ts';
 
@@ -24,7 +24,7 @@ export function endContract(world: World, clubId: string, playerId: string): { w
   const club = clubOf(world, clubId), p = world.players.find((x) => x.id === playerId);
   if (!club || !p || p.youth || !contractedTo(p, clubId)) return { world, error: 'Nicht möglich.' };
   if (p.nextContract) return { world, error: 'Er hat schon für die nächste Saison unterschrieben.' };
-  if (endsWithSeason(world, p)) return { world, error: 'Sein Vertrag endet ohnehin mit dieser Saison.' };
+  if (endsWithSeason(world, p) || leavesAfter(world, p)) return { world, error: 'Sein Vertrag endet ohnehin mit dieser Saison.' };
   const fee = endContractFee(world, p);
   if (club.finances.balance < fee) return { world, error: `Die Abfindung von ${fmtK(fee)} ist sofort fällig – so viel ist nicht auf dem Konto.` };
   let w = bookExpense(world, clubId, 'salaries', fee, 'release');

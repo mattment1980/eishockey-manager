@@ -9,7 +9,7 @@
 import type { Player, World } from '@ehm/schema';
 import { BASE_PRICE as BP } from '../config/k22.ts';
 import { SALARY, SALARY_MARKET as SM } from '../config/market.ts';
-import { endsWithSeason, hash01, marketAge, overall, settledNext } from '../base/index.ts';
+import { endsWithSeason, hash01, leavesAfter, marketAge, overall, settledNext } from '../base/index.ts';
 import { developMonths, developSummer } from '../training/index.ts';
 import { BANDS, FAMILIES, familyOf, priceAt, priceQ, segKey } from './segments.ts';
 import { dealRecord } from './stats.ts';
@@ -71,6 +71,7 @@ export function dealSignal(world: World, q: number, fam?: string | ((f: string) 
 export function lowersAsking(world: World, p: Player): boolean {
   if (settledNext(world, p) || p.youth || p.tryout) return false;
   if (!p.contract) return true;
+  if (leavesAfter(world, p)) return false;
   const m = Number(world.date.slice(5, 7));
   return endsWithSeason(world, p) && m >= BP.EXPIRING_FROM_MONTH && m < 8;
 }

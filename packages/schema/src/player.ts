@@ -133,6 +133,8 @@ export const PlayerSchema = z.object({
   loanedTo: z.object({ clubId: z.string(), season: z.number().int() }).optional(),
   /** Als neuer Ausländer auf den Markt gekommen (Schicht 7): Saison, für die er kam; `star` = Superstar, der ohne Verein wieder geht */
   arrival: z.object({ season: z.number().int(), star: z.boolean().optional() }).optional(),
+  /** Hat zur Saisonbilanz mitgeteilt, dass er nach dieser Saison aufhört bzw. in eine stärkere Liga geht (B-72). Bis zum 31. Juli gehört er noch seinem Verein */
+  leaving: z.object({ season: z.number().int(), why: z.enum(['retire', 'abroad']) }).optional(),
   /** Ausbildungsentschädigung (K-18 Stufe 2, 5a), die für diesen Spieler schon gezahlt wurde (€) – sie fällt nur beim ersten Wechsel an */
   feePaid: z.number().optional(),
   /** Vorvertrag für die kommende Saison (bei anderem oder eigenem Verein) */

@@ -38,6 +38,9 @@ export const VARIANTEN: Record<string, Variante> = {
   'paket-a': { text: 'Schicht 7 Paket A2 aus: ohne Aufstiegsoption, Ausländerkurve und Superstars', params: { 'TALENTS_ON.OPTION': false, 'TALENTS_ON.CURVE': false, 'TALENTS_ON.STARS': false } },
   'ohne-option': { text: 'Schicht 7: ohne Aufstiegsoption, alle Talente mit Luft wollen nach oben', params: { 'TALENTS_ON.OPTION': false } },
   'ohne-kurve': { text: 'Schicht 7: neue Ausländer wie in Paket A, erst am 1. August', params: { 'TALENTS_ON.CURVE': false } },
+  'kurve-alt': { text: 'Schicht 7: Ausländerkurve Liga 1 wie in S7-L2 (25 / 40 / 35)', params: { 'IMPORT_CURVE.1.parts.0.share': 0.25, 'IMPORT_CURVE.1.parts.1.share': 0.4, 'IMPORT_CURVE.1.parts.2.share': 0.35 } },
+  'kurve-40': { text: 'Schicht 7: Ausländerkurve Liga 1 mit 40 / 30 / 30', params: { 'IMPORT_CURVE.1.parts.0.share': 0.4, 'IMPORT_CURVE.1.parts.1.share': 0.3, 'IMPORT_CURVE.1.parts.2.share': 0.3 } },
+  'ohne-mai': { text: 'Schicht 7: Karriereende und Ausstiegsklausel erst am 1. August', params: { 'TALENTS_ON.LEAVE': false } },
   'ohne-stars': { text: 'Schicht 7: ohne Superstars', params: { 'TALENTS_ON.STARS': false } },
   // T-14 Schicht 3 (Abdeckungsliste Abschnitt E, M3c–M3e)
   'zustand-0': {

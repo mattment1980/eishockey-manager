@@ -272,6 +272,7 @@ export const T: Target[] = [
   { key: 'ksRatio', label: 'Abschluss ÷ Basispreis (Median)', unit: '×', lo: 0.9, hi: 1.1, group: 'Kader und Markt', note: 'K1' },
   { key: 'ksDeal', label: 'Abschluss ÷ Basispreis (Mittel), ab Saison 3', unit: '×', lo: 0, hi: 0, free: true, group: 'Kader und Markt', note: 'K51; Ursache zu A20 (Entscheidung 5)' },
   { key: 'ksFloor', label: 'Abschlüsse bei höchstens 80 % des Basispreises', unit: '%', lo: 0, hi: 25, group: 'Kader und Markt', note: 'K2; dazu EARLY_EXIT_*' },
+  { key: 'ksLost', label: 'Gehälter, die am 1. August trotz Vertrag wegfallen, vom Spielerbudget', unit: '%', lo: 0, hi: 1.5, free: true, group: 'Kader und Markt', note: 'B-72; Richtwert höchstens 1,5, vorher rund 6 % in Liga 1; Stopp über 3' },
   { key: 'ksSlots', label: 'Belegte Plätze am 1. September (von 25)', unit: '%', lo: 94, hi: 100, group: 'Kader und Markt', mech: 'Kaderplanung', note: 'K7' },
   { key: 'ksCore', label: 'Gerüst der nächsten Saison belegt am letzten Spieltag', unit: '%', lo: 70, hi: 100, group: 'Kader und Markt', note: 'K7, A-106; die Vereine warten bewusst auf fallende Forderungen' },
   { key: 'ksStyle', label: 'Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps', unit: 'Plätze', lo: 0, hi: 1, group: 'Kader und Markt', note: 'K10, K32 d; gegen den üblichen Platz desselben Budgetrangs (A-118)' },
@@ -423,11 +424,11 @@ export const T: Target[] = [
   { key: 'yGaps', label: 'U23-Pflichtplätze leer oder mit Platzhalter', unit: '%', lo: 0, hi: 2, group: 'Kader und Markt', mech: 'Nachwuchs und U23', only: [1, 2] },
   { key: 'ktSide', label: 'Talente mit genug Potenzial an der Entwicklungsgrenze, neuer Vertrag: wechseln seitwärts', unit: '%', lo: 0, hi: 15, group: 'Kader und Markt', mech: 'Talente an der Grenze', only: [3], note: 'Schicht 7 A2, Q1; Stopp über 25' },
   { key: 'ktUp', label: 'Talente mit genug Potenzial an der Entwicklungsgrenze, neuer Vertrag: steigen auf', unit: '%', lo: 55, hi: 100, group: 'Kader und Markt', mech: 'Talente an der Grenze', only: [3], note: 'Schicht 7 A2, Q2; Stopp unter 50' },
-  { key: 'ktNever', label: 'Talente, die nicht gleich aufsteigen: auch nach vier Saisons nicht höher', unit: '%', lo: 0, hi: 25, group: 'Kader und Markt', mech: 'Talente an der Grenze', only: [3], note: 'Schicht 7 A2, Q11; Stopp über 35' },
+  { key: 'ktNever', label: 'Talente an der Entwicklungsgrenze: binnen vier Saisons nicht in eine höhere Liga (je Talent einmal)', unit: '%', lo: 0, hi: 25, group: 'Kader und Markt', mech: 'Talente an der Grenze', only: [3], note: 'Schicht 7 A2, Q11; neue Zählweise seit 2.1.2027' },
   { key: 'ktSide2', label: 'Talente mit genug Potenzial für Liga 1, neuer Vertrag: seitwärts oder tiefer', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2], note: 'Schicht 7 A2' },
   { key: 'ktUp2', label: 'Talente mit genug Potenzial für Liga 1, neuer Vertrag: steigen auf', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2], note: 'Schicht 7 A2' },
-  { key: 'ktNever2', label: 'Talente der Liga 2, die nicht gleich aufsteigen: auch nach vier Saisons nicht höher', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2], note: 'Schicht 7 A2' },
-  { key: 'ktGone', label: 'Talente, die nicht gleich aufsteigen: binnen vier Saisons nicht mehr im Spiel', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2, 3], note: 'Schicht 7 A2' },
+  { key: 'ktNever2', label: 'Talente der Liga 2 mit Potenzial für Liga 1: binnen vier Saisons nicht höher (je Talent einmal)', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2], note: 'Schicht 7 A2' },
+  { key: 'ktGone', label: 'Talente an der Entwicklungsgrenze: binnen vier Saisons nicht höher und nicht mehr im Spiel', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2, 3], note: 'Schicht 7 A2' },
   { key: 'ktUp21', label: 'Talente an der Entwicklungsgrenze bis 21: steigen auf', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2, 3], note: 'Schicht 7 A2' },
   { key: 'ktUp24', label: 'Talente an der Entwicklungsgrenze von 22 bis 24: steigen auf', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2, 3], note: 'Schicht 7 A2' },
   { key: 'ktSide24', label: 'Talente an der Entwicklungsgrenze von 22 bis 24: wechseln seitwärts', unit: '%', lo: 0, hi: 0, free: true, group: 'Kader und Markt', only: [2, 3], note: 'Schicht 7 A2' },
@@ -467,7 +468,8 @@ export const T: Target[] = [
   { key: 'wStr', label: 'Weltschnitt der Stärke: letzte minus erste Saison', unit: 'Pkt', lo: -0.3, hi: 0.3, group: 'Liga-Gefüge', mech: 'Stärke-Drift', world: true, note: 'P-08' },
   { key: 'wStrLast5', label: 'Weltschnitt der Stärke: Änderung der letzten fünf Saisons', unit: 'Pkt', lo: -0.1, hi: 0.1, group: 'Liga-Gefüge', mech: 'Stärke-Drift', world: true, note: 'Schicht 7 (Matthias 1.1.2027); braucht 8 Saisons' },
   { key: 'w1112', label: 'Spieler der Stärke 11–12: letzte Saison ÷ Saison 3', unit: '', lo: 0.85, hi: 1.15, group: 'Kader und Markt (Welt)', mech: 'Spielerbestand', world: true, note: 'K4' },
-  { key: 'w13', label: 'Spieler der Stärke ab 13: letzte Saison ÷ Saison 3', unit: '', lo: 0.85, hi: 1.15, group: 'Kader und Markt (Welt)', mech: 'Spielerbestand', world: true, note: 'K4' },
+  { key: 'w13', label: 'Spieler der Stärke ab 13: letzte Saison ÷ erste', unit: '', lo: 0.85, hi: 1.15, group: 'Kader und Markt (Welt)', mech: 'Spielerbestand', world: true, note: 'K4; gegen die Startwelt, weil ein früher Einbruch gegen Saison 3 unsichtbar blieb' },
+  { key: 'w13Low', label: 'Spieler der Stärke ab 13: schwächste Saison ÷ erste', unit: '', lo: 0.85, hi: 1.15, group: 'Kader und Markt (Welt)', mech: 'Spielerbestand', world: true, note: 'Schicht 7 (S7-L2: 0,73)' },
   { key: 'age', label: 'Ø Alter der Vertragsspieler', unit: '', lo: 26.5, hi: 28.5, group: 'Liga-Gefüge', mech: 'Spielerbestand', note: 'Stichtag 1. September' },
 ];
 
@@ -997,6 +999,8 @@ const lastFive = (xs: (number | undefined)[]): number => (xs.length < 8 ? NaN : 
 function worldValues(runs: Run[]): Record<string, { v: number; worlds?: number[] }> {
   const all = runs.flatMap((r) => r.data), crisis = crisisAfter(runs), per10 = (r: Run, n: number) => (n * 10) / Math.max(1, r.data.length);
   const stock = (k: string) => { const worlds = runs.map((r) => stockChange(r, 'bands', k)).filter(Number.isFinite); return { v: mean(worlds), worlds }; };
+  // Spitzenspieler gegen die Startwelt: letzte bzw. schwächste Saison ÷ erste
+  const strong = (pick: (xs: number[]) => number) => { const worlds = runs.flatMap((r) => { const xs = r.data.map((s) => s.squads?.world.bands['ab 13'] ?? 0); return r.data.length > 2 && xs[0] > 0 ? [pick(xs) / xs[0]] : []; }); return { v: mean(worlds), worlds }; };
   const paused = runs.flatMap((r) => counted(r).flatMap((s) => s.squads?.world.paused ?? [])), pay = all.flatMap((s) => s.coachPayMax ?? []);
   const patrons = runs.filter((r) => r.data.some((s) => s.clubs.some((c) => (c as { patron?: object | null }).patron !== undefined)));
   return {
@@ -1009,7 +1013,7 @@ function worldValues(runs: Run[]): Record<string, { v: number; worlds?: number[]
     wStr: { v: mean(runs.map((r) => { const ws = r.data.map((s) => (s.leagues[0] as { worldStr?: number }).worldStr).filter((x): x is number => typeof x === 'number'); return ws.length ? ws.at(-1)! - ws[0] : NaN; })) },
     wGap12: { v: gapChange(runs, 1) }, wGap23: { v: gapChange(runs, 2) },
     wStrLast5: { v: mean(runs.map((r) => lastFive(r.data.map((x) => (x.leagues[0] as { worldStr?: number }).worldStr))).filter(Number.isFinite)) },
-    w1112: stock('11–12'), w13: stock('ab 13'),
+    w1112: stock('11–12'), w13: strong((xs) => xs.at(-1)!), w13Low: strong((xs) => Math.min(...xs)),
     ...Object.fromEntries(Object.entries(talentWorld(runs)).map(([k, v]) => [k, { v, worlds: runs.map((r) => talentWorld([r])[k]) }])),
   };
 }

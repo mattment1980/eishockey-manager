@@ -21,6 +21,8 @@ export const TALENTS_ON = {
   CURVE: true,
   /** Wenige alternde Superstars je Sommer */
   STARS: true,
+  /** Karriereende und Ausstiegsklausel entscheiden sich zur Saisonbilanz statt am 1. August (B-72) */
+  LEAVE: true,
 };
 
 /** Anteil der besten Spieler einer Liga, die dort kaum noch dazulernen. Spanne 0,15–0,35 */
@@ -54,4 +56,16 @@ export const STAR = {
   ENTRY: 0.1,
   /** So viel senkt er die Forderung je Monat ohne Angebot. Spanne 0,02–0,1 */
   DROP: 0.05,
+};
+
+/** Wer trotz Vertrag geht: Karriereende und Ausstiegsklausel (B-72). Alter am 1. August der neuen Saison */
+export const LEAVE = {
+  /** Ab diesem Alter kann ein Vertragsspieler aufhören. Spanne 34–38 */
+  RETIRE_FROM: 36,
+  /** So wahrscheinlich hört er auf, je Jahr. Spanne 0,1–0,5 */
+  RETIRE_CHANCE: 0.25,
+  /** Ab diesem Alter hört jeder auf; die ganze letzte Saison verhandelt niemand mehr mit ihm. Spanne 37–41 */
+  LAST_AGE: 38,
+  /** Ausstiegsklausel: ab dieser Stärke (Anzeige, gerundet) und mit dieser Wahrscheinlichkeit je Sommer geht er in eine stärkere Liga. Spanne 12–14 und 0,1–0,5 */
+  ABROAD_FROM: 13, ABROAD_CHANCE: 0.35,
 };

@@ -2,7 +2,7 @@ import { clubOf, contractedTo, staffOfClub } from '../base/index.ts';
 import { EVENT_TRAITS } from '../config/events.ts';
 import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
 import { setSummer, summerClubOfTalk, summerOf } from '../base/index.ts';
-import { compOf, endsWithSeason, humanComp, optionOpen } from '../base/index.ts';
+import { compOf, endsWithSeason, humanComp, leavesAfter, optionOpen } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { hasTrait } from '../team/index.ts';
 import { MORALE } from '../config/chemistry.ts';
@@ -222,7 +222,7 @@ export function talkTopic(world: World, p: Player): string {
 /** Gespräche für den Verein des Managers anlegen (Spieler, die bleiben oder deren Vertrag offen ist) */
 export function openExitTalks(world: World, clubId: string): World {
   const players = world.players
-    .filter((p) => contractedTo(p, clubId) && !(p.nextContract && p.nextContract.clubId !== clubId))
+    .filter((p) => contractedTo(p, clubId) && !leavesAfter(world, p) && !(p.nextContract && p.nextContract.clubId !== clubId))
     .sort((a, b) => overall(b) - overall(a));
   const talks: Record<string, ExitTalk> = {};
   const rev = summerOf(world, clubId).review;

@@ -9,7 +9,8 @@ import type { Club, Competition, Contract, Fixture, League, Player, World } from
 import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
 import { YOUNG } from '../config/young.ts';
-import { CLIMB } from '../config/talents.ts';
+import { CLIMB, LEAVE } from '../config/talents.ts';
+import { talentsOn } from './niveau.ts';
 import type { YoungSlots } from './u23.ts';
 
 /** `young` (K-18): Pflichtplätze für deutsche U23/U21-Feldspieler; fehlt = keine Regel (Liga 3) */
@@ -264,6 +265,12 @@ function inNextLeague<T extends Contract>(world: World, c: T): T | null {
 /** Jugendspieler im ersten Jahr seines Fördervertrags (A-100) */
 export const firstYearYouth = (world: Pick<World, 'season'>, p: Player): boolean => p.contract?.youth === world.season;
 
+/** Am 1. August der neuen Saison so alt, dass er sicher aufhört */
+const lastSeason = (world: World, p: Player): boolean => p.birthDate <= `${world.season + 1 - LEAVE.LAST_AGE}-08-01`;
+
+/** Verlässt er nach dieser Saison das Spiel, auch mit Vertrag? Angekündigt (`market/farewell.ts`) oder zu alt für eine weitere Saison (B-72) */
+export const leavesAfter = (world: World, p: Player): boolean => talentsOn('LEAVE') && !p.youth && (p.leaving?.season === world.season || lastSeason(world, p));
+
 /** Läuft der heutige Vertrag mit dieser Saison aus – nach Laufzeit oder weil eine Klausel nach dem Abstieg greift? */
 export const endsWithSeason = (world: World, p: Player): boolean => !!p.contract && (p.contract.untilSeason <= world.season || !inNextLeague(world, p.contract));
 
@@ -274,8 +281,9 @@ export function waiverEnded(c: Contract): Contract {
   return { ...rest, salary: rest.salary + waiver.amount };
 }
 
-/** Vertrag des Spielers für die kommende Saison: unterschriebener neuer, sonst der weiterlaufende zum vollen Gehalt */
+/** Vertrag des Spielers für die kommende Saison: unterschriebener neuer, sonst der weiterlaufende zum vollen Gehalt; null auch, wenn er dann nicht mehr spielt */
 export function nextSeasonContract(world: World, p: Player): Contract | null {
+  if (leavesAfter(world, p)) return null;
   if (p.nextContract) return inNextLeague(world, p.nextContract);
   return p.contract && p.contract.untilSeason > world.season ? inNextLeague(world, waiverEnded(p.contract)) : null;
 }

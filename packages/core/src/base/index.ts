@@ -17,7 +17,7 @@ export { PROBE, type ProbeEntry, probe } from './labProbe.ts';
 export { plannedEnd, seasonReserve } from './plannedEnd.ts';
 export {
   type Rules, compOf, compOfLeague, finalPlaceOf, fixturesOfClub, groupsOf, losingStreak, winStreak, homeNation, humanComp, humanLeague, isImport,
-  contractAfterMove, seasonClosed, endsWithSeason, firstYearYouth, nextSeasonContract, waiverEnded, movesKey, rosterCount, importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
+  contractAfterMove, seasonClosed, endsWithSeason, leavesAfter, firstYearYouth, nextSeasonContract, waiverEnded, movesKey, rosterCount, importSurplus, leagueById, leagueFor, leagueMoves, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel,
   levelOfClub, levels, playedLevel, nextLeagueOf, optionFor, optionOpen, settledNext, payFactorOf, ROUND_NAMES, goalName, isRelegated, relegatedClubs, rulesOf, rulesOfFor, rulesOfLeague, seasonRunning,
   setComp, toggleImportRelease,
 } from './leagues.ts';

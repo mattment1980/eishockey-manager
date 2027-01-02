@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer, World } from '@ehm/schema';
 import { advanceSummerToNext, offseasonDay } from '@ehm/data';
-import { CONFIG, advanceToNextEvent, fixturesOfClub, newDecision, academyCost, addDays, decisionDateFor, nextDecision, warnFinals, availability, firstJointRound, marketDay, mondayOf, offerUtility, openDecisions, openFinals, seatSupply, submitOffer, tendency } from '@ehm/core';
+import { CONFIG, advanceToNextEvent, fixturesOfClub, newDecision, academyCost, addDays, decisionDateFor, nextDecision, warnFinals, availability, firstJointRound, marketDay, mondayOf, offerUtility, openDecisions, openFinals, seatSupply, submitOffer, tendency , nextSeasonContract } from '@ehm/core';
 import { human60, startWorld, summer, summerDays } from '../fixtures.ts';
 import { langsamIn } from '../langsam.ts';
 
@@ -168,7 +168,7 @@ describe('K-22 Austausch im Sommer (L30, L36, B-46)', () => {
   it('am 31. Juli hat kein Verein mehr als 25 Spieler für die neue Saison', () => {
     const w = summer('0731'), next = w.season + 1;
     for (const c of w.clubs.filter((x) => x.matchplan)) {
-      const n = w.players.filter((p) => !p.youth && (p.nextContract ? p.nextContract.clubId === c.id : p.contract?.clubId === c.id && p.contract.untilSeason >= next)).length;
+      const n = w.players.filter((p) => { const k = p.youth ? null : nextSeasonContract(w, p); return k?.clubId === c.id && k.untilSeason >= next; }).length;
       expect(n, c.name).toBeLessThanOrEqual(25);
     }
   });

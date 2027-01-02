@@ -56,6 +56,8 @@ export type SquadRow = {
   core: [number, number] | null;
   /** Austausche, bei denen am 31. Juli alter und neuer Spieler beide unter Vertrag stehen */
   tooMany: number | null;
+  /** Gehälter für die neue Saison, die am 31. Juli unter Vertrag standen und am 1. August nicht mehr da sind (Karriereende, Klausel, überzählige Ausländer; B-72) */
+  lost?: number;
   sponsor: number | null; upside: number | null; academy: number | null; /** Ausbaugrad nach dem Maßstab von Liga 1, 2 und 3: Auf- und Absteiger vergleichen nur so mit sich selbst (A-111) */ academyLv?: number[]; dormant: number; youthCut: number;
   months: { n: number; ge1: number; ge2: number };
   requests: number;
@@ -145,6 +147,7 @@ function exitKind(before: World, after: World, p: Player, abroad: ReadonlySet<st
   if (p.contract?.youth === after.season && after.season === before.season) return 'Jugendspieler ersetzt';
   if (p.contract && !clubOf(after, p.contract.clubId)?.matchplan) return 'Regionalliga';
   // Ausstiegsklausel: wechselt mit laufendem Vertrag in eine stärkere Liga (`transition.ts settleContracts`)
+  if (p.leaving?.season === before.season) return p.leaving.why === 'abroad' ? 'Ausstiegsklausel' : 'Karriereende';
   if (p.contract?.clauses.exit && after.season > before.season && p.contract.untilSeason > before.season) return 'Ausstiegsklausel';
   const age = ageOn(p.birthDate, after.date);
   return seasonAge(p, before.season) <= CONFIG.TALENT_EXIT.MAX_AGE ? 'Talent hört auf' : age >= CONFIG.BASE_PRICE.RETIRE_AGE ? 'Karriereende' : 'übrige';
@@ -434,6 +437,8 @@ export function squadCollector(w0: World) {
           const kept = new Set(signedFor(before, c.id, w.season).map((x) => x.p.id));
           row(w.season, c.id).tooMany = [...released].filter(([p, x]) => x.club === c.id && x.season === w.season && kept.has(p)).length
             + (c.plan?.swaps ?? []).filter((s) => s.in && kept.has(s.in) && kept.has(s.out)).length;
+          const now = playerIndex(w);
+          row(w.season, c.id).lost = signedFor(before, c.id, w.season).reduce((t, x) => { const q = now.get(x.p.id); return t + (q && contractedTo(q, c.id) ? 0 : x.salary); }, 0);
           for (const p of before.players) if (contractedTo(p, c.id) && !p.youth && p.contract.untilSeason === before.season) { r.expiring[0]++; const q = playerIndex(w).get(p.id); if (q && contractedTo(q, c.id)) r.expiring[1]++; }
           level.set(c.id, levelOfClub(before, c.id));
         }

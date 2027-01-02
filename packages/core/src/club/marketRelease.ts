@@ -3,7 +3,7 @@
  * Zeigt die Hochrechnung deutlich ins Minus, löst ein KI-Verein während der Saison Verträge auf.
  * Abfindung = AI_MONEY.RELEASE_FEE × Restkosten des Vertrags; der Spieler ist danach vereinslos.
  */
-import { contractedTo } from '../base/index.ts';
+import { contractedTo, leavesAfter } from '../base/index.ts';
 import type { Player, World } from '@ehm/schema';
 import { AI_MONEY } from '../config/economy.ts';
 
@@ -16,14 +16,14 @@ import { noteLeaver } from '../lead/index.ts';
 export function monthsLeft(world: World, p: Player): number {
   if (!p.contract) return 0;
   const [y, m] = world.date.split('-').map(Number);
-  const end = (p.contract.untilSeason + 1) * 12 + 7; // Juli nach der letzten Vertragssaison
+  const end = ((leavesAfter(world, p) ? world.season : p.contract.untilSeason) + 1) * 12 + 7; // Juli nach der letzten Saison, die er spielt
   return Math.max(0, end - (y * 12 + m) + 1);
 }
 
 /** Restkosten eines Vertrags (Gehalt und Nebenleistungen): diese Saison zum heutigen Gehalt, danach ohne Gehaltsverzicht, denn der endet mit der Saison (B-49) */
 export function restCost(world: World, p: Player): number {
   if (!p.contract) return 0;
-  const months = monthsLeft(world, p), later = Math.min(months, 12 * Math.max(0, p.contract.untilSeason - world.season));
+  const months = monthsLeft(world, p), later = leavesAfter(world, p) ? 0 : Math.min(months, 12 * Math.max(0, p.contract.untilSeason - world.season));
   return (contractCost(p.contract) * (months - later) + contractCost(waiverEnded(p.contract)) * later) / 12;
 }
 

@@ -35,8 +35,8 @@ describe('Talente: wohin führt der nächste Vertrag?', () => {
     expect(steps(run(8, { 0: [first('p')], 1: [{ p: 'p', club: 'b' }] }, { gone: { 3: ['p'] } }))).toEqual([['quer', false, true]]);
     expect(steps(run(5, { 0: [first('p')], 1: [{ p: 'p', club: 'b' }] }))).toEqual([['quer', null, false]]);
     const m = LAB.talentMeasures([run(8, { 0: [first('p'), first('q'), first('r'), first('s')], 1: [{ p: 'p', club: 'b' }, { p: 'q', club: 'c' }, { p: 'r', club: 'a', ext: 1 }, { p: 's', club: 'b', age: 23 }], 3: [{ p: 's', club: 'd', lv: 2 }] })], 3).v;
-    // fünf Verträge: p und s seitwärts, r bleibt, q steigt auf und s zwei Saisons später auch; nie höher kommen p und r von p, r, s
-    expect([m.ktSide, m.ktUp, m.ktNever, m.ktUp21, m.ktSide24]).toEqual([40, 40, 200 / 3, 50, 100]);
+    // fünf Verträge: p und s seitwärts, r bleibt, q steigt auf und s zwei Saisons später auch; nie höher kommen p und r von p, q, r, s
+    expect([m.ktSide, m.ktUp, m.ktNever, m.ktUp21, m.ktSide24]).toEqual([40, 40, 50, 50, 100]);
   });
 });
 

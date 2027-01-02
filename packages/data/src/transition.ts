@@ -10,7 +10,7 @@ import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './gene
 import { IMPORT_ORIGINS } from './names.ts';
 import { curveImports } from './importCurve.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
-import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
+import { contractAfterMove, waiverEnded, endsWithSeason, leavesAfter, posGroup, youthFundSettlement, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
 const P09B3 = () => true;
 import { niveauOf, setNiveau, talentsOn, updateClub, addNews, fillFromU20, probe, reviewStages, thinnest } from '@ehm/core';
@@ -114,6 +114,8 @@ function settleContracts(t: Transition): Player[] {
     let contract = p.contract;
     let nextContract = p.nextContract;
     const mine = !!contract && human.has(contract.clubId);
+    // Zur Saisonbilanz angekündigt (`core/market/farewell.ts`) oder zu alt für eine weitere Saison
+    if (contract && leavesAfter(world, p)) { if (p.leaving?.why !== 'abroad') retired.push(p); continue; }
     if (contract?.promises.some((x) => x.type === 'playoffs') && place(contract.clubId) > CONFIG.PROMISE_PLAYOFF_PLACE) {
       p = { ...p, condition: { ...p.condition, morale: Math.max(MORALE.FLOOR, p.condition.morale - PROMISE_MORALE.BROKEN) } };
       contract = { ...contract, promises: contract.promises.map((x) => (x.type === 'playoffs' ? { ...x, status: 'broken' as const } : x)) };
@@ -138,7 +140,7 @@ function settleContracts(t: Transition): Player[] {
     if (nextContract) nextContract = settle(nextContract, false);
     if (contract && (contract.untilSeason > old || toRegional.has(contract.clubId))) contract = settle(contract, !!nextContract);
     // Ausstiegsklausel: Angebot aus einer stärkeren Liga
-    if (contract && !nextContract && contract.clauses.exit && contract.untilSeason > old && toDisplay(overall(p)) >= 13 && rng.chance(0.35)) {
+    if (!talentsOn('LEAVE') && contract && !nextContract && contract.clauses.exit && contract.untilSeason > old && toDisplay(overall(p)) >= CONFIG.LEAVE.ABROAD_FROM && rng.chance(CONFIG.LEAVE.ABROAD_CHANCE)) {
       say(`${p.firstName} ${p.lastName} zieht die Ausstiegsklausel und wechselt in eine stärkere Liga (${clubName.get(contract.clubId)}).`, mine);
       continue;
     }
@@ -156,7 +158,7 @@ function settleContracts(t: Transition): Player[] {
     // Karriereende: ältere Vereinslose, mit zunehmendem Alter auch Spieler mit Vertrag
     const age = ageOn(p.birthDate, `${next}-08-01`);
     const retireChance = contract
-      ? (age >= 38 ? 1 : age >= 36 ? 0.25 : 0)
+      ? (talentsOn('LEAVE') ? 0 : age >= CONFIG.LEAVE.LAST_AGE ? 1 : age >= CONFIG.LEAVE.RETIRE_FROM ? CONFIG.LEAVE.RETIRE_CHANCE : 0)
       : (age >= 35 ? 1 : age >= 34 ? 0.6 : age >= 33 ? 0.35 : age >= 31 && toDisplay(overall(p)) <= 8 ? 0.7 : 0);
     if (retireChance > 0 && rng.chance(retireChance)) {
       const wasMine = human.has(p0.contract?.clubId ?? '') || (!!contract && human.has(contract.clubId));

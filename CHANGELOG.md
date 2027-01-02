@@ -4,6 +4,10 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
 
 ## Laufende Änderungen
 
+- 02.01.2027 **Abgänge im Mai, mehr Spitze unter den Ausländern** (T-14 Schicht 7, B-72; Zweig `t14-schicht7`, nicht online, noch nicht gemessen; Konzept `docs/t14-daten/schicht7/konzept-abgaenge-mai.md`):
+  - **Abgänge im Mai (B-72):** Karriereende (ab 36, Chance 25 %, ab 38 immer) und Ausstiegsklausel (ab Stärke 13, 35 %) entscheiden sich zur Saisonbilanz statt am 1. August. Platz, Gehalt und Lizenz sind im Plan sofort frei, neue Ausländer und Kaderplan rechnen schon ohne den Spieler. Wer am 1. August 38 ist, unterschreibt keinen neuen Vertrag mehr. Eigene Abgänge öffnen ein Fenster (Meldungsart `market.leave`). Regel `core/market/farewell.ts`, `leavesAfter` in `base/leagues.ts`, Zahlen `LEAVE`, Schalter `TALENTS_ON.LEAVE`.
+  - **Ausländerkurve Liga 1:** Spitze / Stammspieler / Breite 25 / 40 / 35 → 50 / 25 / 25 %. Anlass: Bestand ab Stärke 13 fiel in S7-L2 von 92 auf 67.
+  - **Labor:** Talente zählen je Spieler einmal (`ktNever`), Spitzenspieler gegen die erste statt gegen die dritte Saison (`w13`, neu `w13Low`), neu `ksLost` (Gehälter, die am 1. August trotz Vertrag wegfallen). Varianten `kurve-alt`, `kurve-40`, `ohne-mai`; `kurve-alt+ohne-mai` ergibt den vorigen Stand (Fingerabdruck gleich).
 - 02.01.2027 **Aufstiegsoption, Ausländerkurve, Superstars** (T-14 Schicht 7, Paket A2; Zweig `t14-schicht7`, nicht online, noch nicht gemessen; Konzept `docs/t14-daten/schicht7/konzept-paket-a2.md`; Schalter `TALENTS_ON.OPTION`, `CURVE`, `STARS`, alle aus = Stand Paket A):
   - **Nach oben will nur, wer dort mithalten kann:** bis 24 zählt das Potenzial, ab 25 die heutige Stärke, jeweils gegen den Schnitt der nächsthöheren Liga. Gilt für den Zug nach oben, den Wechselwunsch über der Entwicklungsgrenze (samt Treue und Rabatt) und das Saisongespräch
   - **Aufstiegsoption:** Solche Talente verlängern beim eigenen Verein jederzeit, für ein Jahr, und dürfen bis 31. Juli zu einem Verein, der nächste Saison höher spielt als der eigene. Hinweis im Verhandlungsfenster, Anzeige im Profil und im Kader, Meldung beim Weggang

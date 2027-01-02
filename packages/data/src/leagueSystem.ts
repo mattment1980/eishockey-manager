@@ -79,11 +79,12 @@ export const STRONG_IMPORTS: Record<number, { quality: number; /** Abstand über
 
 /**
  * Neue Ausländer je Liga (Schicht 7, Matthias 01.01.2027), stärkster Teil zuerst: Spitze, Stammspieler, Breite. `share` = Anteil an den offenen
- * Ausländerplätzen, `from`/`to` = Stärke als Abstand zum Ligaschnitt (intern, 10 = 1,0). In der Startwelt Liga 1 11–14,5, Liga 2 9–12, Liga 3 7,5–10.
+ * Ausländerplätzen, `from`/`to` = Stärke als Abstand zum Ligaschnitt (intern, 10 = 1,0). Liga 1 mit viel Spitze, weil jedes Jahr vor allem
+ * Starke gehen (Klausel, Karriereende); mit 25 % fiel der Bestand ab 13 von 92 auf 67 (S7-L2). In der Startwelt Liga 1 11–14,5, Liga 2 9–12, Liga 3 7,5–10.
  * Zahl der Plätze je Verein: `importSlotsGame` der Liga (9 / 4 / 3). Spanne der Anteile 0,1–0,5, Summe 1
  */
 export const IMPORT_CURVE: Record<number, { age: [number, number]; parts: { share: number; from: number; to: number }[] }> = {
-  1: { age: [23, 30], parts: [{ share: 0.25, from: 12, to: 27 }, { share: 0.4, from: 2, to: 12 }, { share: 0.35, from: -8, to: 2 }] },
+  1: { age: [23, 30], parts: [{ share: 0.5, from: 12, to: 27 }, { share: 0.25, from: 2, to: 12 }, { share: 0.25, from: -8, to: 2 }] },
   2: { age: [22, 31], parts: [{ share: 0.2, from: 14, to: 24 }, { share: 0.45, from: 4, to: 14 }, { share: 0.35, from: -6, to: 4 }] },
   3: { age: [22, 31], parts: [{ share: 0.15, from: 15, to: 20 }, { share: 0.45, from: 5, to: 15 }, { share: 0.4, from: -5, to: 5 }] },
 };

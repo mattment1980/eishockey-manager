@@ -9,7 +9,7 @@ import { teamStrength } from '../lineup/index.ts';
 import { ovrChange } from '../training/index.ts';
 import { applyEffects, eventCtx } from '../effects/index.ts';
 import { isDefenseman } from '../base/index.ts';
-import { updatePlayer, clubOf, playClubId, squadOf, contractedTo, endsWithSeason } from '../base/index.ts';
+import { updatePlayer, clubOf, playClubId, squadOf, contractedTo, endsWithSeason, leavesAfter } from '../base/index.ts';
 import { AWARDS } from '../config/season.ts';
 
 /**
@@ -200,7 +200,7 @@ export function yearbook(world: World, clubId: string): { places: number[]; fact
 /** Abschiede: Spieler, deren Vertrag endet und die nicht bleiben; Vereinslegende ab 4 Saisons im Verein */
 export function departures(world: World, clubId: string): { p: Player; seasons: number; legend: boolean; to: string | null }[] {
   return world.players
-    .filter((p) => contractedTo(p, clubId) && endsWithSeason(world, p) && p.nextContract?.clubId !== clubId)
+    .filter((p) => contractedTo(p, clubId) && (leavesAfter(world, p) || (endsWithSeason(world, p) && p.nextContract?.clubId !== clubId)))
     .map((p) => {
       const seasons = p.career.filter((c) => (c.regular?.clubId ?? c.post?.clubId) === clubId).length + 1;
       return { p, seasons, legend: seasons >= 4 || (p.youthClub === clubId && seasons >= 3), to: p.nextContract?.clubId ?? null };

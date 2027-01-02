@@ -11,7 +11,8 @@ const a2 = (s: Season) => s.squads?.world.a2;
 const counted = (r: Run) => r.data.slice(r.data.length > 1 ? 1 : 0);
 
 /** Ein neuer Vertrag eines Talents, das mit seinem Potenzial in der höheren Liga mithalten kann: wohin, und wenn nicht hinauf, wie weiter? */
-export interface Step { from: number; age: number; to: 'auf' | 'quer' | 'bleibt'; /** binnen vier Saisons doch noch höher; null = zu kurz beobachtet oder gleich aufgestiegen */ later: boolean | null; gone: boolean }
+export interface Step { from: number; age: number; to: 'auf' | 'quer' | 'bleibt'; /** binnen vier Saisons doch noch höher; null = zu kurz beobachtet oder gleich aufgestiegen */ later: boolean | null; gone: boolean;
+  /** erste Entscheidung dieses Talents in dieser Ligaebene, und lief der Lauf danach lange genug für ein Urteil? */ first: boolean; watched: boolean }
 
 /** So viele Saisons wird beobachtet, ob ein Talent später noch aufsteigt */
 const WATCH = 4;
@@ -31,12 +32,13 @@ export function talentSteps(run: Run): Step[] {
     chains.set(d.p, c);
   } });
   const out: Step[] = [];
-  for (const [id, c] of chains) for (let k = 1; k < c.length; k++) {
+  for (const [id, c] of chains) for (let k = 1, met = new Set<number>(); k < c.length; k++) {
     const { i, d } = c[k], from = levels[i].get(c[k - 1].d.club) ?? c[k - 1].d.lv, n = a2(run.data[i])?.niveau;
     if (!n?.[from] || !n[from - 1] || d.pot === undefined || d.age > CONFIG.CLIMB.AGE_MAX || d.q < n[from][1] - CONFIG.CLIMB.NEAR / 10 || d.pot < n[from - 1][0]) continue;
-    const to = at(d) < from ? 'auf' : d.ext ? 'bleibt' : 'quer', seen = to !== 'auf' && i + WATCH < run.data.length;
+    const to = at(d) < from ? 'auf' : d.ext ? 'bleibt' : 'quer', watched = i + WATCH < run.data.length, seen = to !== 'auf' && watched, first = !met.has(from);
+    met.add(from);
     const later = seen ? c.slice(k + 1).some((x) => x.i - i <= WATCH && at(x.d) < from) : null;
-    out.push({ from, age: d.age, to, later, gone: seen && !later && run.data.slice(i, i + WATCH + 1).some((s) => a2(s)?.gone.includes(id)) });
+    out.push({ from, age: d.age, to, later, gone: seen && !later && run.data.slice(i, i + WATCH + 1).some((s) => a2(s)?.gone.includes(id)), first, watched });
   }
   return out;
 }
@@ -54,7 +56,8 @@ function newcomers(run: Run, lv: number): { gap: number; before: number | null; 
 
 /** Zielzeilen je Ligaebene */
 export function talentMeasures(runs: Run[], lv: number): Measures {
-  const steps = runs.flatMap(talentSteps).filter((x) => x.from === lv), part = (xs: Step[], to: Step['to']) => pct(xs.filter((x) => x.to === to).length, xs.length), watched = steps.filter((x) => x.later !== null), stuck = watched.filter((x) => !x.later);
+  const steps = runs.flatMap(talentSteps).filter((x) => x.from === lv), part = (xs: Step[], to: Step['to']) => pct(xs.filter((x) => x.to === to).length, xs.length), // je Talent einmal, auch die sofort Aufgestiegenen: Sonst zählte derselbe Spieler bei jedem neuen Vertrag wieder (Matthias 02.01.2027)
+    watched = steps.filter((x) => x.first && x.watched), stuck = watched.filter((x) => x.later === false);
   const ups = runs.flatMap((r) => newcomers(r, lv)), seasons = runs.flatMap(counted), rows = seasons.flatMap((s) => a2(s) ?? []), both = (k: 'fresh' | 'wish') => rows.reduce((t, r) => { const x = r[k][lv]; return x ? [t[0] + x[0], t[1] + x[1]] : t; }, [0, 0]);
   const fresh = both('fresh'), wish = both('wish'), caps = (i: 0 | 1) => mean(rows.flatMap((r) => (r.caps[lv] ? [r.caps[lv][i]] : []))), last = runs.flatMap((r) => { const n = r.data.length ? a2(r.data.at(-1)!)?.niveau[lv] : undefined; return n ? [n[1]] : []; });
   const imports = seasons.flatMap((s) => (s.squads?.clubs ?? []).flatMap((c) => (c.lv === lv && c.squad ? [c.squad.imp] : [])));

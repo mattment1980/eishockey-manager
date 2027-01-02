@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { p12On, playerView, ageOn, availability, endContract as tryEndContract, endContractFee, endsWithSeason, firstYearYouth, nextYouthTeam, replaceYouth as tryReplaceYouth, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
+import { p12On, playerView, ageOn, availability, endContract as tryEndContract, endContractFee, endsWithSeason, leavesAfter, firstYearYouth, nextYouthTeam, replaceYouth as tryReplaceYouth, marketInfo, regionOf, REGION_LABEL, scoutsOf, formatDate, fmtNum } from '@ehm/core';
 import { useStore } from '../store.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { Negotiation } from './Negotiation.tsx';
@@ -68,7 +68,7 @@ export function PlayerProfile({ id, onClose }: { id: string; onClose: () => void
               data-tip={error ?? `Im ersten Jahr seines Fördervertrags darf er ohne Abfindung gehen, wenn ihr einen stärkeren Spieler vom Markt geholt habt. ${p.youthClub === club.id && nextYouthTeam(p, world.season) !== 'pro' ? 'Er geht zurück in euren Nachwuchs.' : 'Zurückholen könnt ihr ihn nicht.'}`}>Ohne Abfindung ersetzen</button>
           );
         })()}
-        {!endsWithSeason(world, p) && !p.nextContract && (() => {
+        {!endsWithSeason(world, p) && !leavesAfter(world, p) && !p.nextContract && (() => {
           const { error } = tryEndContract(world, club.id, p.id);
           return ending ? (
             <div className="sheet-suspend">
