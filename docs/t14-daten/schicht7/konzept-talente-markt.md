@@ -2,6 +2,8 @@
 
 Stand 1.1.2027. **Von Matthias freigegeben (1.1.2027, 18:46)**, Bau auf Zweig `t14-schicht7`; Vergleichslauf und Deploy brauchen eine eigene Freigabe.
 
+**Gebaut und gemessen sind 3.0 bis 3.6** (`../S7-L1/auswertung.md`). Die Abschnitte 3.7 bis 3.10 sind in `konzept-paket-a2.md` zusammengefasst; dort gilt der aktuelle Stand.
+
 Kennzeichen: **E** = Matthias hat entschieden · **V** = Vorschlag von Claude, offen.
 
 ---
