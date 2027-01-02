@@ -179,6 +179,8 @@ export const ContractSchema = z.object({
   youth: z.number().int().optional(),
   /** Vom Markt gekommen, als ein Jugendspieler im ersten Vertragsjahr seinen Platz hatte: Der Verein darf für ihn einen schwächeren kostenlos gehen lassen (A-100) */
   frees: z.boolean().optional(),
+  /** Aufstiegsoption (Schicht 7): unterschrieben für die neue Saison, im Sommer aber noch frei für einen Verein aus einer höheren Liga. Nur am `nextContract` */
+  option: z.boolean().optional(),
   /** Gehaltsverzicht (P-08): bis zum Ende dieser Saison um `amount` gekürzt, danach wieder voll */
   waiver: z.object({ season: z.number().int(), amount: z.number().int() }).optional(),
 });

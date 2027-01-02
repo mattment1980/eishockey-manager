@@ -6,7 +6,7 @@ import {
 import { useStore } from '../store.tsx';
 import { Sheet } from './Sheet.tsx';
 import { euro } from '../labels.ts';
-import { groupOf } from '@ehm/core';
+import { CONFIG, givesOption, groupOf } from '@ehm/core';
 
 const ROLES: Contract['role'][] = ['star', 'top', 'regular', 'depth', 'prospect'];
 const group = groupOf;
@@ -17,7 +17,7 @@ function defaultTerms(world: ReturnType<typeof useStore>['world'], p: Player, cl
   return {
     // K-12: Vorschlag aus der Forderung, wie der Verein sie kennt (fremde Spieler unscharf nach Scouts und Sportdirektor)
     salary: Math.round((perceivedDemand(world, clubId, p).mid * (1 - homegrownDiscount(world, p, clubId))) / 1000) * 1000,
-    years: age >= 31 ? 1 : 2,
+    years: age >= 31 || givesOption(world, p, clubId) ? 1 : 2,
     role: expectedRole(world, p),
     perks: imp ? { housing: 1, car: 1, flights: 1, family: 0, extras: 0 } : { housing: 0, car: 0, flights: 0, family: 0, extras: 0 },
     bonus: { perPoint: 0, playoffs: 0 },
@@ -61,6 +61,7 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
   const g = group(player);
   const promiseOptions: PromiseType[] = g === 'G' ? ['starter', 'playoffs'] : g === 'D' ? ['top4D', 'pp1', 'playoffs'] : ['top6F', 'pp1', 'playoffs'];
   const own = player.contract?.clubId === club.id;
+  const option = givesOption(world, player, club.id);
   const outlook = leagueOutlook(world, club.id);
   // Abstiegsgefahr (ab November auf den letzten Plätzen): Ligavertrag empfehlen (W-03)
   const danger = relegationDanger(world, club.id);
@@ -106,9 +107,10 @@ export function Negotiation({ player, onClose }: { player: Player; onClose: () =
             <div className="nego-row">
               <span>Laufzeit</span>
               <div className="segmented small-seg">
-                {[1, 2, 3].map((y) => <button key={y} className={t.years === y ? 'on' : ''} onClick={() => set('years', y)}>{y} {y === 1 ? 'Jahr' : 'Jahre'}</button>)}
+                {(option ? [1] : [1, 2, 3]).map((y) => <button key={y} className={t.years === y ? 'on' : ''} onClick={() => set('years', y)}>{y} {y === 1 ? 'Jahr' : 'Jahre'}</button>)}
               </div>
             </div>
+            {option && <p className="small nego-warn">{player.lastName} will höher spielen. Er verlängert bei euch für ein Jahr, mit Aufstiegsoption: Bis {formatDate(`${world.season + 1}-${CONFIG.CLIMB.OPTION_UNTIL}`)} darf er noch zu einem Verein wechseln, der nächste Saison in einer höheren Liga spielt. Mitbieten könnt ihr dann nicht mehr.</p>}
             <div className="nego-row">
               <span>Rolle</span>
               <div className="segmented small-seg">

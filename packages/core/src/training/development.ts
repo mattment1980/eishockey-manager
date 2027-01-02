@@ -41,10 +41,42 @@ function devLevel(world: World, clubId: string | null | undefined): number | nul
 
 /** Entwicklungsgrenze eines Vereins (null = keine) */
 export function devCapOfClub(world: World, clubId: string | null | undefined): number | null {
-  const level = devLevel(world, clubId);
+  return capAt(world, devLevel(world, clubId));
+}
+
+/** Entwicklungsgrenze einer Ligaebene (null = keine: oberste Liga oder nur eine spielende) */
+function capAt(world: World, level: number | null): number | null {
   if (level === null || !world.leagues.some((l) => l.playable && l.level < level)) return null;
   return (talentsOn('CAP') ? niveauOf(world, level)?.top : undefined) ?? DEV.LEVEL_CAP[level] ?? null;
 }
+
+/** Ebene, in der ein Verein in der neuen Saison spielt: Ein Aufsteiger ist schon die höhere Liga, ein Absteiger nicht mehr */
+function climbLevel(world: World, clubId: string): number | null {
+  const level = devLevel(world, clubId);
+  return level !== null && talentsOn('OPTION') ? nextLeagueOf(world, clubId).level : level;
+}
+
+/** Kann er in der nächsthöheren Liga mithalten? Junge mit ihrem Potenzial, Ältere mit ihrer heutigen Stärke gegen den Ligaschnitt (E-A2.0, E-A2.1) */
+function reachesAbove(world: World, p: Player, level: number | null): boolean {
+  const up = level === null || level <= 1 ? null : niveauOf(world, level - 1);
+  return !!up && (marketAge(p.birthDate, world.date) <= CLIMB.AGE_MAX ? p.hidden.potential : overall(p)) >= up.avg;
+}
+
+/** Zu gut für die Liga dieses Vereins und gut genug für die nächste: Er will dort hin */
+export function wantsUp(world: World, p: Player, clubId = p.contract?.clubId): boolean {
+  if (!talentsOn('OPTION')) return aboveLeagueCap(world, p, clubId);
+  if (!clubId) return false;
+  const level = climbLevel(world, clubId), cap = capAt(world, level);
+  return cap !== null && overall(p) >= cap && reachesAbove(world, p, level);
+}
+
+/** Fehlt ihm bei diesem Verein die höhere Liga? Beim eigenen Verein erfüllt die Aufstiegsoption den Wunsch */
+export function missesClimb(world: World, p: Player, clubId: string): boolean {
+  return wantsUp(world, p, clubId) && !givesOption(world, p, clubId);
+}
+
+/** Verlängert er bei diesem Verein mit Aufstiegsoption? */
+export const givesOption = (world: World, p: Player, clubId: string): boolean => talentsOn('OPTION') && contractedTo(p, clubId) && climbView(world, p, clubId) === 'same';
 
 /**
  * Junger Spieler mit Luft nach oben, der nahe an der Entwicklungsgrenze seiner Liga steht oder darüber: Er will in eine höhere Liga.
@@ -54,20 +86,21 @@ export function outgrows(world: World, p: Player): boolean {
   if (!talentsOn('CLIMB') || !p.contract || p.youth || marketAge(p.birthDate, world.date) > CLIMB.AGE_MAX) return false;
   const ovr = overall(p);
   if (p.hidden.potential - ovr < CLIMB.ROOM) return false;
-  const cap = devCapOfClub(world, p.contract.clubId);
-  return cap !== null && ovr >= cap - CLIMB.NEAR;
+  const level = climbLevel(world, p.contract.clubId), cap = capAt(world, level);
+  return cap !== null && ovr >= cap - CLIMB.NEAR && (!talentsOn('OPTION') || reachesAbove(world, p, level));
 }
 
 /** Angebot eines Vereins aus Sicht eines solchen Talents: `up` = nächste Saison höhere Liga, `same` = eigene oder tiefere; null = kein solches Talent */
 export function climbView(world: World, p: Player, clubId: string): 'up' | 'same' | null {
   if (!outgrows(world, p)) return null;
-  return nextLeagueOf(world, clubId).level < levelOfClub(world, p.contract!.clubId) ? 'up' : 'same';
+  return nextLeagueOf(world, clubId).level < climbLevel(world, p.contract!.clubId)! ? 'up' : 'same';
 }
 
 /** Warum das Talent ein Angebot aus seiner Liga (noch) nicht annimmt; null = kein Einwand */
 export function climbRefusal(world: World, p: Player, clubId: string, years = 1): string | null {
   if (climbView(world, p, clubId) !== 'same') return null;
-  if (world.date < `${world.season + 1}-${CLIMB.WAIT_UNTIL}`) return `will höher spielen und wartet bis ${formatDate(`${world.season + 1}-${CLIMB.WAIT_UNTIL}`)} auf ein Angebot aus einer höheren Liga`;
+  // Beim eigenen Verein jederzeit: Die Aufstiegsoption hält ihm den Weg nach oben offen
+  if (world.date < `${world.season + 1}-${CLIMB.WAIT_UNTIL}` && !givesOption(world, p, clubId)) return `will höher spielen und wartet bis ${formatDate(`${world.season + 1}-${CLIMB.WAIT_UNTIL}`)} auf ein Angebot aus einer höheren Liga`;
   return years > 1 ? 'will höher spielen und unterschreibt in dieser Liga nur noch für ein Jahr' : null;
 }
 
@@ -419,6 +452,8 @@ export function developSummerPart(world: World, p: Player, date: string, part: S
 export function developSummerStep(world: World, year: number, part: SummerPart, date: string): { world: World; report: Map<string, DevReportLine> } {
   const report = new Map<string, DevReportLine>();
   const players = world.players.map((p) => {
+    // Wer erst für die neue Saison kam, kommt mit der Stärke, die er dann hat (Schicht 7)
+    if ((p.arrival?.season ?? 0) > world.season) return p;
     const r = developSummerPart(world, p, date, part, year);
     report.set(p.id, r.line);
     return logHistory(r.player, date.slice(0, 7));

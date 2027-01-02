@@ -5,7 +5,7 @@
  */
 import type { Offer, Player, World } from '@ehm/schema';
 import { DECISION } from '../config/market.ts';
-import { addDays, clubOf, contractedTo, formatDate, humanClubIds, mondayOf, playerIndex, probe } from '../base/index.ts';
+import { addDays, clubOf, contractedTo, formatDate, humanClubIds, mondayOf, playerIndex, probe, settledNext } from '../base/index.ts';
 import { availability, checkLimits, marketNews, stageText, tendency } from './offers.ts';
 import { offerUtility } from './valuation.ts';
 import { planningStart } from './window.ts';
@@ -35,7 +35,7 @@ export function openFinals(world: World): { world: World; opened: string[] } {
   const idx = playerIndex(world), human = humanClubIds(world);
   for (const [pid, offers] of byPlayer) {
     const p = idx.get(pid);
-    if (!p || p.nextContract) continue;
+    if (!p || settledNext(w, p)) continue;
     const best = offers.filter((o) => !checkLimits(w, p, o.clubId, o.forSeason, o.terms) && availability(w, p, o.clubId, !!o.terms.fromNext).ok && !climbRefusal(w, p, o.clubId))
       .map((o) => ({ o, u: offerUtility(w, p, o.clubId, o.terms, o.forSeason) })).sort((a, b) => b.u - a.u).slice(0, DECISION.FINAL_CLUBS).map((x) => x.o);
     if (!best.length) continue;
@@ -50,7 +50,7 @@ export function openFinals(world: World): { world: World; opened: string[] } {
     for (const o of out) if (human.has(o.clubId)) w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'decision', mine: true, topic: 'market.decision', text: `Absage: ${p.firstName} ${p.lastName} verhandelt nur noch mit den ${DECISION.FINAL_CLUBS} besten Angeboten weiter – eures ist nicht dabei.` }) };
     // Eigener Spieler, um den ein anderer Verein mitbietet: Meldung an den Manager, das Fenster kommt über die offenen Entscheidungen
     const home = p.contract?.clubId;
-    if (home && human.has(home) && best.some((o) => o.clubId !== home)) w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'offer', mine: true, topic: 'market.final', text: `Letzte Runde um ${p.firstName} ${p.lastName}: Er entscheidet sich am ${formatDate(by[pid])}. ${best.some((o) => o.clubId === home) ? stageText(tendency(w, p, home).code) : 'Von euch liegt kein Angebot vor.'}` }) };
+    if (home && human.has(home) && best.some((o) => o.clubId !== home)) w = { ...w, market: marketNews(w.market, { date: w.date, kind: 'offer', mine: true, topic: 'market.final', text: `Letzte Runde um ${p.firstName} ${p.lastName}: Er entscheidet sich am ${formatDate(by[pid])}. ${best.some((o) => o.clubId === home) ? stageText(tendency(w, p, home).code) : p.nextContract ? 'Mit seiner Aufstiegsoption darf er in eine höhere Liga.' : 'Von euch liegt kein Angebot vor.'}` }) };
   }
   return { world: w, opened };
 }

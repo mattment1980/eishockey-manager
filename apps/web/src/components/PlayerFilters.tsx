@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Player, Position, World } from '@ehm/schema';
-import { p12On, playerTraitIds, type PsycheSeen, ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView, clubOf, youngClass } from '@ehm/core';
+import { optionOpen, p12On, playerTraitIds, type PsycheSeen, ageOn, injuryStatus, leaguesByLevel, leagueShort, type PlayerView, type AttrView, clubOf, youngClass } from '@ehm/core';
 import { NATION_LABEL, SKATER_LABEL, GOALIE_LABEL, PSYCHE_LABEL, TRAIT_LABEL, euro } from '../labels.ts';
 import { TraitTile } from './CharacterProfile.tsx';
 
@@ -112,7 +112,7 @@ export function matchesBasic(world: World, p: Player, f: PlayerFilter, countryCo
   }
   if (f.contract === 'free' && p.contract) return false;
   if (f.contract === 'contracted' && !p.contract) return false;
-  if (f.contract === 'expiring' && (!p.contract || p.contract.untilSeason !== world.season || p.nextContract)) return false;
+  if (f.contract === 'expiring' && (!p.contract || p.contract.untilSeason !== world.season || (p.nextContract && !optionOpen(world, p)))) return false;
   if (f.healthyOnly && injuryStatus(p, world.date) !== 'fit') return false;
   const age = ageOn(p.birthDate, world.date);
   return age >= f.ageMin && age <= f.ageMax;

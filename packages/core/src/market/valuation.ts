@@ -7,7 +7,7 @@ import { clamp, daysBetween, hash01 } from '../base/index.ts';
 
 import { clubsKey, compOfLeague, movesKey, nextLeagueOf, nextSeasonContract, groupsOf, homeNation, isImport, leagueOfClub, p12On, payFactorOf } from '../base/index.ts';
 import { overall, toDisplay } from '../base/index.ts';
-import { aboveLeagueCap, climbView } from '../training/index.ts';
+import { missesClimb, climbView } from '../training/index.ts';
 import { CLIMB } from '../config/talents.ts';
 import type { Club, Contract, Perks, Player, Terms, World } from '@ehm/schema';
 import { PERK_COST, group, isImportDE, roleIdx } from '../base/index.ts';
@@ -312,8 +312,8 @@ export { CAP_WISH, SALARY };
 
 /** Rabatt eines Eigengewächses bei der Verlängerung beim Ausbildungsverein (0 = keiner), solange er nicht über der Ligagrenze steht */
 export function homegrownDiscount(world: World, p: Player, clubId: string): number {
-  if (p12On()) return aboveLeagueCap(world, p, clubId) ? 0 : Math.min(HOMEGROWN_DISCOUNT, Math.max(0, (bondAt(p, clubId) - BOND.START) * BOND.UTIL_PER));
-  return p.youthClub === clubId && contractedTo(p, clubId) && !aboveLeagueCap(world, p, clubId) ? HOMEGROWN_DISCOUNT : 0;
+  if (p12On()) return missesClimb(world, p, clubId) ? 0 : Math.min(HOMEGROWN_DISCOUNT, Math.max(0, (bondAt(p, clubId) - BOND.START) * BOND.UTIL_PER));
+  return p.youthClub === clubId && contractedTo(p, clubId) && !missesClimb(world, p, clubId) ? HOMEGROWN_DISCOUNT : 0;
 }
 
 /**
@@ -414,8 +414,8 @@ export function utilityParts(world: World, p: Player, clubId: string, terms: Ter
   const stepDown = curLevel === null ? 0 : Math.max(0, level - Math.max(curLevel, fitLevel));
   const stepPer = age <= UTILITY.STEP_DOWN_MAX_AGE[0] ? UTILITY.STEP_DOWN[0] : age <= UTILITY.STEP_DOWN_MAX_AGE[1] ? UTILITY.STEP_DOWN[1] : 0;
   const refuseDown = -stepPer * stepDown;
-  // Über der Entwicklungsgrenze der Liga: Spieler will unbedingt höher spielen (Entscheidung Matthias 29.11.2026)
-  const stuck = aboveLeagueCap(world, p, clubId);
+  // Zu gut für diese Liga und gut genug für die nächste: Spieler will unbedingt höher spielen (Matthias 29.11.2026, E-A2.1)
+  const stuck = missesClimb(world, p, clubId);
   const capWish = stuck ? -(CAP_WISH + UTILITY.CAP_WISH_SPORT * pr.sport) : 0;
   // P-12 Karrierist: zieht es zu größeren Vereinen (höhere Liga, sportlich stärker), Treue zum eigenen Verein schwach
   const kar = hasTrait(p, 'karrierist') ? MARKET_TRAITS.karrierist : null;

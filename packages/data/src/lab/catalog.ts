@@ -33,6 +33,8 @@ export const LAB_PARAMS: LabParam[] = [
   P('Entwicklung', 'LEAGUE_TOP.SHARE', 'Entwicklungsgrenze: bester Anteil der Liga', 0.15, 0.35, 0.05, 'Schicht 7: Diese Besten lernen in ihrer Liga kaum noch dazu'),
   P('Markt', 'CLIMB.NEAR', 'Talente: Nähe zur Grenze', 0, 10, 1, 'Schicht 7: ab so viel unter der Grenze (10 = 1,0) will ein junger Spieler nach oben'),
   P('Markt', 'CLIMB.DISCOUNT', 'Talente: Nachlass für den Aufstieg', 0, 0.4, 0.05, 'Schicht 7: so viel weniger verlangt er von einem Verein einer höheren Liga'),
+  P('Markt', 'STAR.COUNT', 'Superstars je Sommer', 0, 6, 1, 'Schicht 7: so viele alternde Superstars kommen je Sommer auf den Markt'),
+  P('Markt', 'STAR.ENTRY', 'Superstars: Aufschlag beim Einstieg', 0, 0.5, 0.05, 'Schicht 7: so viel über dem Marktpreis verlangen sie anfangs'),
   P('Entwicklung', 'DEV.YEAR_RATE', 'Entwicklungstempo junger Spieler', 0.1, 0.3, 0.01, 'Wie schnell Talente ihr Potenzial erreichen'),
   P('Entwicklung', 'DEV.REVIEW_WEIGHT', 'Gewicht der Saisonbewertung', 0.7, 1.4, 0.05, 'Z-3: Anteil der Eishockey-Werte nach der Saison gegenüber dem Leistungstest am 01.08. (1 = natürliche Verteilung, Gesamtentwicklung bleibt gleich)'),
   P('Entwicklung', 'DEV.GRADE_GROWTH', 'Noten: Wirkung auf den Zuwachs', 0, 0.6, 0.05, 'S-23: Wie stark der Notenschnitt den Zuwachs in der Saisonbewertung verändert'),

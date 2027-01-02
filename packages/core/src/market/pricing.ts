@@ -15,6 +15,7 @@ import { overall, seasonAge, talentStars } from '../base/index.ts';
 import { adaptBasePrices, leaveMarket, leavesNow, keepsAsking, lowersAsking, minBasePrice } from './basePrice.ts';
 import { BASE_PRICE, TALENT_EXIT } from '../config/k22.ts';
 import { SALARY } from '../config/market.ts';
+import { STAR } from '../config/talents.ts';
 import { levelOfClub } from '../base/index.ts';
 import { humanClubIds } from '../base/index.ts';
 import { addDays, monthKey } from '../base/index.ts';
@@ -104,13 +105,13 @@ export function salaryMarketMonth(world: World): World {
       if (cur < 1 && keepsAsking(w, p)) asking[p.id] = cur;
       continue;
     }
-    if (withOffer.has(p.id)) { if (cur < 1) asking[p.id] = cur; continue; }
+    if (withOffer.has(p.id)) { if (cur !== 1) asking[p.id] = cur; continue; }
     if (prospect(p) && month.slice(5) === TALENT_EXIT.MONTH && talentStars(p.hidden.potential) < TALENT_EXIT.KEEP_STARS && !lined.has(p.id)) { quit.add(p.id); continue; }
     const ref = marketPrice(w, p);
     const floor = Math.min(1, Math.max(BASE_PRICE.FLOOR, SALARY.MIN / Math.max(1, ref), isImportDE(p) ? abroadPrice(w, priceQ(overall(p))) / Math.max(1, ref) : 0));
     if (cur <= floor + 1e-9 && !p.contract && marketAge(p.birthDate, w.date) >= YOUNG.LEAVE_AGE && !lined.has(p.id) && leavesNow(w, p) && !(prospect(p) && talentStars(p.hidden.potential) >= TALENT_EXIT.KEEP_STARS)) { gone.add(p.id); continue; }
     const low = lowEnd[group(p.position)];
-    const drop = low !== undefined && priceQ(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
+    const drop = p.arrival?.star ? STAR.DROP : low !== undefined && priceQ(overall(p)) < low ? SM.EARLY_EXIT_DROP : SM.ASK_DROP;
     asking[p.id] = Math.round(Math.max(floor, cur - drop) * 1000) / 1000;
   }
   if (gone.size) {

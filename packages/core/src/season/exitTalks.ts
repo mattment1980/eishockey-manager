@@ -2,12 +2,12 @@ import { clubOf, contractedTo, staffOfClub } from '../base/index.ts';
 import { EVENT_TRAITS } from '../config/events.ts';
 import type { World, Player, Club, ExitTalk, PromiseType, TestDay } from '@ehm/schema';
 import { setSummer, summerClubOfTalk, summerOf } from '../base/index.ts';
-import { compOf, endsWithSeason, humanComp } from '../base/index.ts';
+import { compOf, endsWithSeason, humanComp, optionOpen } from '../base/index.ts';
 import { hash01 } from '../base/index.ts';
 import { hasTrait } from '../team/index.ts';
 import { MORALE } from '../config/chemistry.ts';
 import { ageOn, overall } from '../base/index.ts';
-import { aboveLeagueCap, summerDrive } from '../training/index.ts';
+import { wantsUp, summerDrive } from '../training/index.ts';
 import { rolePerf } from '../training/index.ts';
 import { leagueOfClub } from '../base/index.ts';
 import { expectedSalary, marketSalary } from '../market/index.ts';
@@ -206,7 +206,7 @@ export function talkTopic(world: World, p: Player): string {
   const c = ctxOf(world, club, p);
   const role = p.contract!.role;
   if (endsWithSeason(world, p) && !p.nextContract) return 'future';
-  if (c.age <= 31 && aboveLeagueCap(world, p)) return 'higher';
+  if (c.age <= 31 && wantsUp(world, p) && !optionOpen(world, p)) return 'higher';
   if (c.age >= 33) return 'veteran';
   if (p.condition.morale < 35) return 'unhappy';
   const lowIce = p.position === 'G'

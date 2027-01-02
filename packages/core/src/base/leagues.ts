@@ -9,6 +9,7 @@ import type { Club, Competition, Contract, Fixture, League, Player, World } from
 import { summerOf, setSummer } from './summerState.ts';
 import { humanClub } from './managers.ts';
 import { YOUNG } from '../config/young.ts';
+import { CLIMB } from '../config/talents.ts';
 import type { YoungSlots } from './u23.ts';
 
 /** `young` (K-18): Pflichtplätze für deutsche U23/U21-Feldspieler; fehlt = keine Regel (Liga 3) */
@@ -278,6 +279,15 @@ export function nextSeasonContract(world: World, p: Player): Contract | null {
   if (p.nextContract) return inNextLeague(world, p.nextContract);
   return p.contract && p.contract.untilSeason > world.season ? inNextLeague(world, waiverEnded(p.contract)) : null;
 }
+
+/** Aufstiegsoption offen: für die neue Saison unterschrieben, aber noch frei für einen höheren Verein (Schicht 7) */
+export const optionOpen = (world: World, p: Player): boolean => !!p.nextContract?.option && world.date <= `${world.season + 1}-${CLIMB.OPTION_UNTIL}`;
+
+/** Steht fest, wo er nächste Saison spielt? */
+export const settledNext = (world: World, p: Player): boolean => !!p.nextContract && !optionOpen(world, p);
+
+/** Darf dieser Verein ihn über die Aufstiegsoption holen? Verglichen werden beide Vereine in der neuen Saison */
+export const optionFor = (world: World, p: Player, clubId: string): boolean => optionOpen(world, p) && nextLeagueOf(world, clubId).level < nextLeagueOf(world, p.nextContract!.clubId).level;
 
 /** Kennung der feststehenden Auf- und Abstiege für Zwischenspeicher, die an der Spielerliste hängen: Mit der Entscheidung verfallen Verträge, ohne dass sich ein Spieler ändert */
 export const movesKey = (world: World): string => [...movesOf(world).values()].map((m) => `${m.clubId}>${m.to}`).join();

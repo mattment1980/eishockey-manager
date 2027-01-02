@@ -52,7 +52,7 @@ describe('Talente wollen nach oben', () => {
   it('aus der eigenen Liga: vor Juni nichts, danach ein Jahr; ein 30-Jähriger verhandelt wie bisher', () => {
     const w = at(talent, march), j = at(talent, june), two = { ...standardTerms(w, talent, other, 1), years: 2 };
     expect(climbRefusal(w, talent, other.id)).toContain('wartet bis');
-    expect(submitOffer(w, talent.id, L3.id, { ...two, years: 1 }).response.kind).toBe('blocked');
+    expect(submitOffer(w, talent.id, other.id, { ...two, years: 1 }).response.kind).toBe('blocked');
     expect(climbRefusal(j, talent, other.id, 2)).toContain('ein Jahr'); expect(climbRefusal(j, talent, other.id, 1)).toBeNull();
     expect(standardTerms(j, talent, other, 1).years).toBe(1);
     expect(climbRefusal(at(veteran, march), veteran, other.id, 3)).toBeNull();
@@ -93,7 +93,7 @@ describe('Nachschub', () => {
     }) } as World;
   };
   langsam('starke Ausländer kommen nur für Plätze, die spielen dürfen', () => {
-    set({ 'TALENTS_ON.FILLERS': true });
+    set({ 'TALENTS_ON.CURVE': false });
     const strong = (n: number) => fresh(withImports(n)).filter((p) => isImportDE(p) && overall(p) >= 122).length;
     const nine = strong(9);
     // nur der Aufsteiger hat noch freie Plätze; fehlen jedem Verein zwei, kommen rund 26 mehr
@@ -102,7 +102,7 @@ describe('Nachschub', () => {
   langsam('Lückenfüller liegen unter dem Ligaschnitt', () => {
     // bei jedem Dritten läuft der Vertrag aus, und er ist zu schwach, um eine Lücke zu füllen
     const full = withImports(9), weak = (p: Player): Player => ({ ...p, skater: Object.fromEntries(Object.keys(p.skater).map((k) => [k, 30])) as typeof p.skater, goalie: p.goalie ? Object.fromEntries(Object.keys(p.goalie).map((k) => [k, 30])) as typeof p.goalie : p.goalie, contract: { ...p.contract!, untilSeason: full.season } });
-    const w = { ...full, players: full.players.map((p, i) => (i % 3 || p.youth ? p : weak(p))) }, run = (on: boolean) => { set({ 'TALENTS_ON.FILLERS': on, 'TALENTS_ON.IMPORTS': true }); const x = fresh(w).filter((p) => !isImportDE(p)); undo(); return x; };
+    const w = { ...full, players: full.players.map((p, i) => (i % 3 || p.youth ? p : weak(p))) }, run = (on: boolean) => { set({ 'TALENTS_ON.FILLERS': on, 'TALENTS_ON.CURVE': false }); const x = fresh(w).filter((p) => !isImportDE(p)); undo(); return x; };
     const now = run(true), before = run(false);
     expect(now.length).toBeGreaterThan(50); expect(avg(now)).toBeLessThan(avg(before) - 1);
   });

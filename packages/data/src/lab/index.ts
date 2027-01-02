@@ -19,6 +19,8 @@ export * from './economy.ts';
 export { ecoCases, economyMeasures, economyReport, crisisCounts, groundsBuilders, standFalls, standYields } from './economyValues.ts';
 export * from './squads.ts';
 export * from './squadValues.ts';
+export * from './talents.ts';
+export * from './talentValues.ts';
 export * from './verdict.ts';
 export * from './detail.ts';
 export { extremes } from './extremes.ts';

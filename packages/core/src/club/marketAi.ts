@@ -1,6 +1,6 @@
 /** Markt: Zeitablauf – Entscheidungen, KI-Markt, Versprechen */
 import { marketAge } from '../base/index.ts';
-import { clubOf, contractedTo, playerIndex } from '../base/index.ts';
+import { clubOf, contractedTo, playerIndex, settledNext } from '../base/index.ts';
 import { compOf, rulesOf, rulesOfFor, homeNation, levelOfClub } from '../base/index.ts';
 import { YOUNG } from '../config/young.ts';
 import { feeFor } from '../market/index.ts';
@@ -54,7 +54,7 @@ function decide(world: World): World {
   const joint = firstJointRound(w.season);
   for (const [pid, offers0] of byPlayer) {
     const p = playerIndex(w).get(pid);
-    if (!p || p.nextContract) continue;
+    if (!p || settledNext(w, p)) continue;
     const by = w.market.decideBy[pid] ?? decisionDateFor(w, p), due = w.date >= by, final = !!w.market.finals[pid];
     if (final && !due) continue;
     if (final) w = closeFinal(w, pid);

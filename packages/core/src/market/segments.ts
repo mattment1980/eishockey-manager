@@ -56,5 +56,5 @@ export function abroadPrice(world: Pick<World, 'market'>, q: number): number {
   return a ? a.salary * Math.exp(SM.ABROAD_SLOPE * (q - a.q)) : 0;
 }
 
-/** Forderungsfaktor ohne Angebot (1 = voller Marktpreis): Vereinslose, seit K-22 auch Spieler mit auslaufendem Vertrag */
-export const askingOf = (world: Pick<World, 'market'>, p: Player) => (p.nextContract ? 1 : world.market.asking?.[p.id] ?? 1);
+/** Forderungsfaktor ohne Angebot (1 = voller Marktpreis): Vereinslose, Spieler mit auslaufendem Vertrag (K-22), auch mit Aufstiegsoption */
+export const askingOf = (world: Pick<World, 'market'>, p: Player) => (p.nextContract && !p.nextContract.option ? 1 : world.market.asking?.[p.id] ?? 1);

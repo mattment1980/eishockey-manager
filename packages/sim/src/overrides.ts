@@ -33,7 +33,7 @@ export function fnv(text: string): string {
 }
 
 /** Liga-Vorlagen, die der Weltgenerator liest und die überschreibbar sind */
-const LEAGUE_KEYS = ['LEVEL_QUALITY', 'LEVEL_IMPORTS', 'FRESH_LEVELS', 'STRONG_IMPORTS'] as const;
+const LEAGUE_KEYS = ['LEVEL_QUALITY', 'LEVEL_IMPORTS', 'FRESH_LEVELS', 'STRONG_IMPORTS', 'IMPORT_CURVE'] as const;
 
 /** Prüfsumme der wirksamen Stellschrauben (alle Werte aus `core/config` plus die Liga-Vorlagen) */
 export function configHash(): string {

@@ -8,6 +8,7 @@ import {
   CONFIG, PROBE, bonusCost, nextSeasonContract, ROLE_MAIN, ROSTER_MIN, aboveLeagueCap, academyDegree, addDays, ageOn, aiPerceived, bidderOf, clubOf, coachSkill, compOf, contractedTo, expectedIncome, finalPlaceOf, isImportDE, leagueStrengths, levelOfClub, marketValue, mondayOf, nextLeagueWorld,
   firstYearYouth, overall, patronGrant, placeOf, planStrength, seatStrength, playerIndex, contractSquadOf, posGroup, rulesOf, seasonAge, loanedPay, signedFor, slotGroup, squadOf, staffOfClub, starters, strengthForGoal, talentStars, teamStrength, toDisplay1, type ProbeEntry,
 } from '@ehm/core';
+import { talentCollector, type A2Season } from './talents.ts';
 
 const GOALS = ['survival', 'prePlayoffs', 'quarterfinal', 'semifinal', 'title'];
 const st = (p: Player) => toDisplay1(overall(p));
@@ -27,6 +28,8 @@ export type Deal = {
   all: number;
   /** Blick des Käufers: gesehene minus echte Stärke, nur Neuzugänge */
   seen: number | null;
+  /** Potenzial (Anzeige) */
+  pot?: number;
 };
 /** `strength` = Vorgabe für den Einkauf, `real` = Spieler unter Vertrag plus geplante Plätze (L59) */
 export type Shot = { goal: number; need: number; strength: number; real: number; players: number; oneYear: number; signed: number; slots: number; swaps: number; items: Tally; rest: number; situation: string | null; announcedNeed: number | null; backer: number; backerMax: number; wish: number };
@@ -97,6 +100,8 @@ export type WorldRow = {
   fill?: { sep: number; swapped: number; stay: number; many: number };
   /** Talente der Liga 3 an der Entwicklungsgrenze, deren Vertrag nach der Vorsaison auslief: wo sie am 1. September stehen (O-154) */
   capped?: Tally;
+  /** Talente, neue Ausländer, Superstars (Schicht 7, `talents.ts`) */
+  a2?: A2Season;
   /** unterstes Zehntel der Spieler unter Vertrag je Ligaebene am 1. September (Stärke) */
   low10?: Tally;
   /** Vereinslose (ohne Nachwuchs) am 1. September und am ersten Tag im Dezember */
@@ -176,6 +181,7 @@ function lastingPay(w: World, club: string, season: number): { id: string; salar
 const freeCount = (w: World) => w.players.filter((p) => !p.contract && !p.youth).length;
 
 export function squadCollector(w0: World) {
+  const a2 = talentCollector();
   let seen = 0, week = '';
   // alles zur Saison, in der es geschah (Saisonwechsel am 1. August)
   const worlds = new Map<number, WorldRow>(), dealsOf = new Map<number, Deal[]>();
@@ -221,6 +227,7 @@ export function squadCollector(w0: World) {
   }
 
   function september(w: World): void {
+    a2.september(w);
     backInClub(w);
     for (const p of [...w.players.filter((x) => !x.contract && !x.youth), ...(w.abroad ?? []).map((x) => x.player)]) if (st(p) >= 9 && !idle.has(p.id)) idle.set(p.id, w.season);
     const world = worldOf(w.season);
@@ -307,7 +314,7 @@ export function squadCollector(w0: World) {
           sal: e.cost!, ratio: auto ? 1 : r2(e.value!), years: e.data!.years, n: e.data!.bidders ?? 0, all: e.data!.all ?? 0, final: e.data!.final ? 1 : 0, type: c.lead ? bidderOf(c) : 0, why: e.reason ?? null,
           over: noSlot ? null : auto ? r2(e.value!) : slot && slot.to > 0 ? r2(e.cost! / slot.to) : null, noSlot: noSlot ? 1 : 0, long, ask: r2(e.data!.ask ?? 1), auto: auto ? 1 : 0,
           // vor der Unterschrift: Danach kennt der Verein die wahre Stärke
-          seen: ext || auto || !byId.has(p.id) ? null : r2((aiPerceived(before, e.club, p) - overall(p)) / 10),
+          seen: ext || auto || !byId.has(p.id) ? null : r2((aiPerceived(before, e.club, p) - overall(p)) / 10), pot: toDisplay1(p.hidden.potential),
         };
         const all = dealsOf.get(w.season); if (all) all.push(d); else dealsOf.set(w.season, [d]);
         if (!d.auto) add(world.offers, `Abschluss ${month}`);
@@ -383,6 +390,7 @@ export function squadCollector(w0: World) {
     /** nach jedem Schritt (Spieltag oder Sommertag); `before` = Welt davor */
     step(before: World, w: World): void {
       log(before, w);
+      a2.step(before, w);
       const world = worldOf(w.season);
       // Zu- und Abgänge der Welt
       if (before.players !== w.players) {
@@ -446,6 +454,7 @@ export function squadCollector(w0: World) {
     },
     /** nach dem letzten Spiel, vor der Sommerpause */
     end(w: World): void {
+      a2.end(w);
       backInClub(w);
       for (const p of w.players) {
         const c = p.youth ? null : p.contract;
@@ -480,6 +489,7 @@ export function squadCollector(w0: World) {
         if (r.squad) out.push({ id, ...r });
       }
       const world = worldOf(season);
+      world.a2 = a2.take(season);
       for (const x of open.get(season)?.values() ?? []) { world.slots++; world.waits += x.n; }
       open.delete(season);
       for (const k of bids.keys()) if (Number(k.split('|')[0]) <= season) bids.delete(k);

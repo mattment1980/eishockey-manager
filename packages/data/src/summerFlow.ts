@@ -12,6 +12,7 @@ import {
 import { seasonTransition } from './transition.ts';
 import { youthIntake } from './youth.ts';
 import { gemDay } from './agents.ts';
+import { summerImports } from './importCurve.ts';
 import { dropVoided } from '@ehm/core';
 import { aiCoopRound, coopSeasonChange, aiAssignLoans, endLoansAtSeasonEnd } from '@ehm/core';
 import { humanClub, openRestructuring, aiRestructure, nextSeasonOutlook, startBalance, expectedIncome, restructureTargetPlanned, payrollFor, debtRate } from '@ehm/core';
@@ -330,6 +331,8 @@ function runMilestone(world: World): World {
       // K-22 Phase II: Plan für die kommende Saison mit der neuen Liga und dem echten Kontostand
       // Der Plan legt auch fest, wen der Verein ersetzen will (L30); danach wird der Überschuss verwendet
       // Vorher schließt die KI ihre Sponsorenverträge ab: Auf- und Absteiger verlieren viele auf einmal und wüssten sonst erst am 1. August, was sie ausgeben können
+      // Schicht 7: Die neuen Ausländer sind schon da, wenn die Vereine ihren Kader planen
+      w = summerImports(w);
       w = reviewOffers(spendSurplus(planClubs(sponsorSummer(w, 'ai'), 2, oldSeason + 1)), oldSeason + 1);
       // K-18 Stufe 2: Kooperationen für die kommende Saison (Auf-/Abstieg steht fest) – vor der Übernahme aus dem Jahrgang
       w = aiCoopRound(w);

@@ -8,6 +8,7 @@ import type { Club, League } from '@ehm/schema';
 import { NEWCOMER_CITIES, NEWCOMER_COLORS, NEWCOMER_NICKS, REAL_COMBOS, STRONG_IMPORTS, FRESH_LEVELS, FILLER_UNDER } from './leagueSystem.ts';
 import { namesInUse, WorldGenerator, ensureStaff, fitClubsToMoney } from './generator.ts';
 import { IMPORT_ORIGINS } from './names.ts';
+import { curveImports } from './importCurve.ts';
 import { newcomerAcademy, ensureAcademy } from './academyYear.ts';
 import { contractAfterMove, waiverEnded, endsWithSeason, posGroup, youthFundSettlement, MORALE, PROMISE_MORALE, SUMMER } from '@ehm/core';
 import { humanClubIds, aiRoomsOnLeagueChange, newcomerLead, inductLegends, ROSTER_MIN, ensureSponsors, dealsAfterMove } from '@ehm/core';
@@ -101,6 +102,9 @@ function openTransition(input: World) {
   return { world, old, next, rng, gen, human, clubName, news, date, say, place, failed, lg, bankrupt, levelOf, oldLevel, newLevel, toRegional, retired, abroad: world.abroad ?? [] };
 }
 
+/** Vertrag ab Saisonbeginn: Die Aufstiegsoption galt nur bis dahin */
+const started = ({ option: _option, ...c }: NonNullable<Player['contract']>): NonNullable<Player['contract']> => c;
+
 /** Schritt 2: Verträge der Spieler – Versprechen, Klauseln, auslaufende und neue Verträge, Karriereenden */
 function settleContracts(t: Transition): Player[] {
   const { world, old, next, rng, human, clubName, say, place, oldLevel, newLevel, toRegional, retired } = t;
@@ -144,9 +148,11 @@ function settleContracts(t: Transition): Player[] {
     }
     if (nextContract) {
       if (p.contract && !contractedTo(p, nextContract.clubId) && human.has(nextContract.clubId)) say(`Neuzugang: ${p.firstName} ${p.lastName} ist jetzt bei euch.`, true);
-      contract = nextContract;
+      contract = started(nextContract);
       nextContract = null;
     }
+    // Superstar ohne Verein: Er war nur für diesen Sommer zu haben und zählt nicht als Abschluss
+    if (!contract && p.arrival?.star) continue;
     // Karriereende: ältere Vereinslose, mit zunehmendem Alter auch Spieler mit Vertrag
     const age = ageOn(p.birthDate, `${next}-08-01`);
     const retireChance = contract
@@ -190,7 +196,8 @@ function gapFillers(t: Transition, players: Player[]): Player[] {
       const n = Math.round(Math.max(0, open - avail) * willing);
       for (let k = 0; k < n; k++) {
         const pos = g === 'G' ? 'G' : g === 'D' ? rng.pick(['LD', 'RD'] as Position[]) : rng.pick(['C', 'LW', 'RW'] as Position[]);
-        const imp = rng.chance(0.45);
+        // Mit der Kurve kommen alle neuen Ausländer von dort
+        const imp = !talentsOn('CURVE') && rng.chance(0.45);
         const nat = imp ? rng.weighted(IMPORT_ORIGINS.map((o) => o[0]), IMPORT_ORIGINS.map((o) => o[1])) : 'DE';
         out.push(gen.generatePlayer({ position: pos, quality: low[i] !== null ? rng.normal(low[i]!, 8) : rng.normal(imp ? 98 : 88, 8) + lvl, age: rng.int(19, 32), nationality: nat, clubId: null }));
       }
@@ -220,7 +227,10 @@ function addFreeAgents(t: Transition, settled: Player[]): Player[] {
   const freshCount = multi ? Math.max(60, Math.min(400, openSlots + FREE_AGENTS.POOL_BUFFER - freeNow)) : 36;
   const strong: Player[] = [];
   // Starke Ausländer für die oberen Ligen, wenn dort Lizenzen frei sind (Balancing der Ligen, Entscheidung Matthias 29.11.2026)
-  if (multi) {
+  if (multi && talentsOn('CURVE')) {
+    // Zweiter Abgleich nach Abgängen, Karriereenden und Rückkehrern: nur wer jetzt noch fehlt
+    strong.push(...curveImports(world, { players, year: next, clubOf: (p) => p.contract?.clubId, leagueOf: (id) => lg.league.get(id) ?? clubOf(world, id)?.leagueId }, 'august'));
+  } else if (multi) {
     // K-22 (L4): Vereinslose Ausländer und Rückkehrer füllen die Lizenzen zuerst; jeder zählt einmal, bei der höchsten Ebene, für die er stark genug ist
     // Schicht 7: Spitzenleute wachsen mit ihrer Liga (Abstand zum Schnitt), gebraucht werden nur die, die spielen dürfen
     const byNeed = talentsOn('IMPORTS'), imports = Object.fromEntries(Object.entries(STRONG_IMPORTS).map(([lv, x]) => { const n = byNeed ? niveauOf(world, Number(lv)) : null; return [lv, n ? { ...x, quality: n.avg + x.over } : x]; }));

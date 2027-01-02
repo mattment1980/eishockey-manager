@@ -47,7 +47,7 @@ export interface SquadReport { slots: PlanSlot[]; extra: number; reach: boolean;
  * nur mit Spielern, die wirklich zu haben sind (ab der Saisonbilanz, L52); sonst begrenzt sie der stärkste Spieler der Liga
  */
 export function squadPlanner(world0: World, world: World, club: Club, season: number, leagueIds: string[], real: boolean): (o: SquadOrder) => SquadReport {
-  const best = real ? seatSupply(world0, season) : leagueBest(world, leagueIds);
+  const best = real ? seatSupply(world0, season, undefined, club.id) : leagueBest(world, leagueIds);
   // mit `world0`: Dort steht noch die alte Liga, sonst griffe keine Klausel
   const signed = signedFor(world0, club.id, season), away = loanedPay(world0, club.id, season);
   const mine = new Map(signed.map((x) => [x.p.id, x.p])), rating = (id: string, pos: string) => { const p = mine.get(id); return p ? seatStrength(p, pos) : 0; };

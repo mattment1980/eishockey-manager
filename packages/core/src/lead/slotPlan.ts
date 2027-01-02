@@ -8,7 +8,7 @@ import { PLAN } from '../config/economy.ts';
 import { SALARY } from '../config/market.ts';
 import { YOUTH } from '../config/development.ts';
 import { DYNASTY, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
-import { endsWithSeason, group, movesKey, overall, seasonClosed, slotRating } from '../base/index.ts';
+import { endsWithSeason, group, movesKey, nextLeagueOf, optionFor, overall, seasonClosed, slotRating } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
 import { familyKey, minBasePrice, priceAt } from '../market/index.ts';
 import { type Goal } from './goal.ts';
@@ -102,8 +102,8 @@ export type SlotCeiling = Record<'F' | 'D' | 'G', number>;
 export interface SeatSupply { lists: Record<string, { id: string; q: number }[]>; except: ReadonlySet<string> }
 
 const freeCache = new WeakMap<Player[], Map<string, Player[]>>();
-/** Wer für die Saison wirklich zu haben ist (K-22 L52) */
-function freeFor(world: World, forSeason: number): Player[] {
+/** Wer für diesen Verein und die Saison wirklich zu haben ist (K-22 L52); Talente mit Aufstiegsoption nur für höhere Ligen */
+function freeFor(world: World, forSeason: number, clubId?: string): Player[] {
   let bySeason = freeCache.get(world.players);
   if (!bySeason) { bySeason = new Map(); freeCache.set(world.players, bySeason); }
   const key = `${world.season}:${forSeason}:${seasonClosed(world)}:${world.offseason?.phase ?? ''}:${movesKey(world)}`;
@@ -112,13 +112,20 @@ function freeFor(world: World, forSeason: number): Player[] {
     all = world.players.filter((p) => !p.youth && !p.nextContract && (!p.contract || (forSeason > world.season && endsWithSeason(world, p))));
     bySeason.set(key, all);
   }
-  return all;
+  if (forSeason <= world.season || !clubId) return all;
+  let options = bySeason.get(`${key}:option`);
+  if (!options) bySeason.set(`${key}:option`, (options = world.players.filter((p) => p.nextContract?.option && !p.youth)));
+  if (!options.some((p) => optionFor(world, p, clubId))) return all;
+  const own = `${key}:${nextLeagueOf(world, clubId).level}`;
+  let more = bySeason.get(own);
+  if (!more) bySeason.set(own, (more = [...all, ...options.filter((p) => optionFor(world, p, clubId))]));
+  return more;
 }
 
 const seatSupplyCache = new WeakMap<Player[], SeatSupply['lists']>();
 /** Verfügbare Spieler je Platzposition mit ihrer Stärke dort, ohne die in `except`: Ein Außenstürmer zählt auf dem Center-Platz mit Abzug (B-66) */
-export function seatSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set()): SeatSupply {
-  const free = freeFor(world, forSeason);
+export function seatSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set(), clubId?: string): SeatSupply {
+  const free = freeFor(world, forSeason, clubId);
   let lists = seatSupplyCache.get(free);
   if (!lists) {
     lists = {};

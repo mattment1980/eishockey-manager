@@ -1,15 +1,15 @@
 /** Markt: Verfügbarkeit, Angebote, Verhandlungsstand, Unterschrift */
 import { INPUT_MSG, PROBE, fitsSchema, probe } from '../base/index.ts';
 import { TermsSchema } from '@ehm/schema';
-import { playerIndex, clubOf, firstYearYouth, group, contractSquadOf, nextLeagueOf, squadOf, contractedTo } from '../base/index.ts';
+import { playerIndex, clubOf, firstYearYouth, group, contractSquadOf, nextLeagueOf, optionFor, squadOf, contractedTo } from '../base/index.ts';
 import { fmtNum, seasonLabel } from '../base/index.ts';
 import { feeDue, bookFee } from './trainingFee.ts';
-import { compOf, endsWithSeason, movesKey, nextSeasonContract, rulesOf, rulesOfFor } from '../base/index.ts';
+import { compOf, endsWithSeason, movesKey, nextSeasonContract, rulesOf, rulesOfFor, talentsOn } from '../base/index.ts';
 import { planningStart } from './window.ts';
 import { DECISION } from '../config/market.ts';
 import { addDays, daysBetween, formatDate, hash01, mondayOf } from '../base/index.ts';
 import { autoMatchplan } from '../lineup/index.ts';
-import { climbRefusal, climbView, coverPlan } from '../training/index.ts';
+import { climbRefusal, climbView, coverPlan, givesOption } from '../training/index.ts';
 import { coverCheck, slotsOption, youngOption } from '../lineup/index.ts';
 import { isHuman, humanClubIds } from '../base/index.ts';
 import { NEWS_MAX, addNews, myNews } from '../base/index.ts';
@@ -44,7 +44,7 @@ export function firstTalkUntil(world: World, p: Player): string | null {
 export function availability(world: World, p: Player, clubId: string, fromNext = false): Availability {
   const season = world.season;
   if (p.youth) return { ok: false, reason: 'Jugendspieler – nicht auf dem Markt' };
-  if (p.nextContract) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
+  if (p.nextContract && !optionFor(world, p, clubId)) return { ok: false, reason: `hat bereits für ${p.nextContract.fromSeason ?? season + 1}/${String((p.nextContract.fromSeason ?? season + 1) + 1).slice(2)} unterschrieben` };
   if (world.market.blocked.includes(`${p.id}:${clubId}`)) return { ok: false, reason: 'hat die Gespräche mit euch abgebrochen' };
   const final = world.market.finals[p.id];
   if (final && !final.clubs.includes(clubId)) return { ok: false, reason: 'verhandelt vor seiner Entscheidung nur noch mit den besten Angeboten' };
@@ -113,14 +113,27 @@ export function longInjured(world: World, clubId: string): number {
   return world.players.filter((p) => contractedTo(p, clubId) && !p.loan && p.injury && daysBetween(world.date, p.injury.out) >= SQUAD.REQUEST_OUT_DAYS).length;
 }
 
+/**
+ * Geplanter Austausch (L30): Wer für diesen Neuen gehen soll, gibt Kaderplatz und Lizenz schon beim Angebot frei; sein Vertrag endet am Tag der Zusage. Ohne
+ * Angebot zählt ein Austausch, für den der Ersatz noch fehlt, danach nur der für genau diesen Spieler
+ */
+function swapFor(world: World, p: Player, clubId: string, forSeason: number): Player | undefined {
+  const plan = talentsOn('STARS') && forSeason > world.season ? clubOf(world, clubId)?.plan : undefined;
+  if (!plan?.swaps?.length || plan.season !== forSeason) return undefined;
+  const asked = world.market.offers.some((o) => o.playerId === p.id && o.clubId === clubId && o.status === 'open');
+  const s = plan.swaps.find((x) => x.in === p.id) ?? (asked ? undefined : plan.swaps.find((x) => !x.in));
+  const out = s && playerIndex(world).get(s.out);
+  return out && nextSeasonContract(world, out)?.clubId === clubId ? out : undefined;
+}
+
 export function checkLimits(world: World, p: Player, clubId: string, forSeason: number, terms?: Pick<Terms, 'years'>): string | null {
   const rules = rulesOfFor(world, clubId, forSeason);
   const alreadyMine = forSeason === world.season ? contractedTo(p, clubId) : false;
-  const extra = forSeason === world.season && terms?.years === 1 ? longInjured(world, clubId) : 0;
-  if (!alreadyMine && rosterCounts(world, clubId, forSeason)[0] >= rules.maxRoster + extra) return 'Kader voll';
+  const extra = forSeason === world.season && terms?.years === 1 ? longInjured(world, clubId) : 0, out = swapFor(world, p, clubId, forSeason);
+  if (!alreadyMine && rosterCounts(world, clubId, forSeason)[0] - (out ? 1 : 0) >= rules.maxRoster + extra) return 'Kader voll';
   // Transfersperre (Konto unter der Kreditlinie): nur eigene Spieler verlängern
   if (!alreadyMine && !contractedTo(p, clubId) && clubOf(world, clubId)?.finances.frozen) return 'Transfersperre – das Konto liegt unter der Kreditlinie';
-  if (isImportDE(p) && !alreadyMine && !(contractedTo(p, clubId)) && rosterCounts(world, clubId, forSeason)[1] >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
+  if (isImportDE(p) && !alreadyMine && !(contractedTo(p, clubId)) && rosterCounts(world, clubId, forSeason)[1] - (out && isImportDE(out) ? 1 : 0) >= rules.importSlotsRoster) return 'keine Ausländerlizenz frei';
   return null;
 }
 
@@ -308,12 +321,14 @@ export function sign(world: World, offer: Offer): World {
   const t = offer.terms;
   // Ist er seit dem Angebot seiner Liga entwachsen, gilt es nur noch für ein Jahr
   const years = climbView(world, p, offer.clubId) === 'same' ? 1 : t.years;
+  const option = givesOption(world, p, offer.clubId);
   const contract = makeContract({
     clubId: offer.clubId, salary: t.salary, untilSeason: offer.forSeason + years - 1, role: t.role,
     perks: t.perks, bonus: t.bonus, clauses: t.clauses,
     promises: t.promises.map((type) => ({ type, status: 'ok' as const, strikes: 0 })),
     fromSeason: offer.forSeason,
     ...(nextLeagueOf(world, offer.clubId).id !== clubOf(world, offer.clubId)?.leagueId ? { moveKnown: world.season } : {}),
+    ...(option ? { option } : {}),
   });
   const immediate = offer.forSeason === world.season;
   const fromClub = p.contract?.clubId;
@@ -339,9 +354,10 @@ export function sign(world: World, offer: Offer): World {
   const mine = human.includes(offer.clubId) || (!!fromClub && human.includes(fromClub)) || world.market.offers.some((o) => o.playerId === p.id && human.includes(o.clubId) && o.status === 'open');
   const extension = fromClub === offer.clubId;
   const seasonTxt = immediate ? 'ab sofort' : `ab ${seasonLabel(offer.forSeason)}`;
+  const time = `${years} ${years === 1 ? 'Jahr' : 'Jahre'}`;
   const text = extension
-    ? `${p.firstName} ${p.lastName} verlängert bei ${club.name} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
-    : `${p.firstName} ${p.lastName} unterschreibt bei ${club.name} ${seasonTxt} (${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).${due ? ` Ausbildungsentschädigung: ${fmtNum(due.amount)} € an ${clubOf(world, due.to)?.name ?? 'den Ausbildungsverein'}.` : ''}`;
+    ? `${p.firstName} ${p.lastName} verlängert bei ${club.name} (${time}${option ? ', mit Aufstiegsoption' : ''}).`
+    : `${p.firstName} ${p.lastName} ${p.nextContract?.option ? 'zieht seine Aufstiegsoption und ' : ''}unterschreibt bei ${club.name} ${seasonTxt} (${time}).${due ? ` Ausbildungsentschädigung: ${fmtNum(due.amount)} € an ${clubOf(world, due.to)?.name ?? 'den Ausbildungsverein'}.` : ''}`;
   // Eigener Spieler geht zu einem anderen Verein → Fenster; eigene Zusagen meldet die Entscheidung darunter
   const leaves = !!fromClub && human.includes(fromClub) && !human.includes(offer.clubId);
   market = marketNews(market, { date: world.date, text, kind: 'signing', mine, topic: leaves ? 'market.decision' : 'market.league' });
@@ -350,7 +366,7 @@ export function sign(world: World, offer: Offer): World {
     if (o.playerId !== p.id || o.status !== 'open' || !human.includes(o.clubId)) continue;
     const yes = o.id === offer.id;
     market = marketNews(market, { date: world.date, kind: 'decision', mine: true, topic: 'market.decision', text: yes
-      ? `Zusage: ${p.firstName} ${p.lastName} nimmt euer Angebot an (${seasonTxt}, ${t.years} ${t.years === 1 ? 'Jahr' : 'Jahre'}).`
+      ? `Zusage: ${p.firstName} ${p.lastName} nimmt euer Angebot an (${seasonTxt}, ${time}${option ? ', mit Aufstiegsoption' : ''}).`
       : `Absage: ${p.firstName} ${p.lastName} hat sich für ${club.name} entschieden – euer Angebot ist damit vom Tisch.` });
   }
   let w: World = { ...world, players, market };

@@ -68,7 +68,7 @@ function standing(w: World, club: Club, forSeason: number) {
   const rs = club.finances.restructuring;
   if (rs && rs.season === forSeason) left = Math.min(left, rs.target - payrollFor(w, club.id, forSeason) - offers.reduce((t, o) => t + o.terms.salary, 0));
   const mine = new Map(have.map((x) => [x.p.id, x.p])), rating = (id: string, pos: string) => { const p = mine.get(id); return p ? seatStrength(p, pos) : 0; };
-  const best = plan.phase > 1 ? seatSupply(w, forSeason, new Set(have.map((x) => x.p.id)))
+  const best = plan.phase > 1 ? seatSupply(w, forSeason, new Set(have.map((x) => x.p.id)), club.id)
     : leagueBest(w, w.clubs.filter((c) => c.matchplan && c.leagueId === club.leagueId).map((c) => c.id));
   // Ab Juli folgt der Platzplan dem Restgeld (A-100): Vorher wartet der Verein auf fallende Forderungen, danach plant er offene Plätze schrittweise schwächer
   const late = forSeason === w.season || w.date >= `${forSeason}-${SP.MUST_FROM}`;

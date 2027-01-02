@@ -15,6 +15,12 @@ export const TALENTS_ON = {
   FILLERS: true,
   /** Liga 3 übernimmt eigene Talente nach Wert statt ab festem Potenzial */
   KEEP: true,
+  /** Paket A2: nach oben will nur, wer dort mithalten kann; beim eigenen Verein verlängert er mit Aufstiegsoption */
+  OPTION: true,
+  /** Neue Ausländer je Liga als Spitze, Stammspieler und Breite, schon im Mai; Lückenfüller sind dann Deutsche (`data/importCurve.ts`) */
+  CURVE: true,
+  /** Wenige alternde Superstars je Sommer */
+  STARS: true,
 };
 
 /** Anteil der besten Spieler einer Liga, die dort kaum noch dazulernen. Spanne 0,15–0,35 */
@@ -32,4 +38,20 @@ export const CLIMB = {
   WAIT_UNTIL: '06-01',
   /** So viel weniger verlangt er von einem Verein aus einer höheren Liga (Anteil). Spanne 0–0,4 */
   DISCOUNT: 0.2,
+  /** Bis zu diesem Tag (Monat-Tag) darf er mit Aufstiegsoption noch zu einem höheren Verein. Spanne 06-30 bis 07-31 */
+  OPTION_UNTIL: '07-31',
+};
+
+/** Superstars am Ende ihrer Karriere: Ziel für das Geld der Reichen (Matthias 02.01.2027). Ohne Verein gehen sie zum Saisonstart wieder */
+export const STAR = {
+  /** je Sommer und oberster Liga. Spanne 0–6 */
+  COUNT: 3,
+  /** Stärke über dem Schnitt der obersten Liga (intern, 10 = 1,0), von–bis; in der Startwelt 15 bis 15,5. Spanne 25–45 */
+  OVER: [32, 37],
+  /** Alter beim ersten Spieltag, von–bis; mit 36 hört jeder Vierte trotz Vertrag auf (`transition.ts`), deshalb nicht älter. Spanne 32–34 */
+  AGE: [33, 34],
+  /** So viel über dem Marktpreis steigt er ein (Anteil). Spanne 0–0,5 */
+  ENTRY: 0.25,
+  /** So viel senkt er die Forderung je Monat ohne Angebot. Spanne 0,02–0,1 */
+  DROP: 0.05,
 };

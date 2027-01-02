@@ -13,7 +13,7 @@ export { bookRevenue, buildRates, loanRates, plannedEnd, playedLevel, seasonRese
   fixturesOfClub, fmtK, fmtNum, formatDate, formatMonth, freeFace, gamesInWeek, groupOf, hash01, homeNation, humanClub,
   humanClubIds, humanComp, humanLeague, importSurplus, injuryStatus, isAvailable, isImport, isDefenseman, isHuman, losingStreak, winStreak, kioskAllows,
   niveauOf, setNiveau, talentsOn, knowledgeSd, contractAfterMove, firstYearYouth, endsWithSeason, leagueFor, leagueMoves, nextSeasonContract, waiverEnded, leagueOfClub, leagueShort, leaguesByLevel, leaguesOfLevel, levelOfClub,
-  goalName, isRelegated, relegatedClubs, loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, offenseRating,
+  goalName, isRelegated, relegatedClubs, loanPartnerThisSeason, marketAge, mergeTable, mondayOf, moneyScale, monthKey, newFace, nextLeagueOf, optionFor, optionOpen, offenseRating,
   onOrAfter, overall, partnerShare, patienceLabel, payFactorOf, perkCost, playClubId, playerIndex, isImportDE, policyOf, posGroup,
   positionFit, probe, profileGoalie, profileSkater, revenueOf, riskLabel, roomLevel, rosterCount, rosterOf, rulesOf,
   rulesOfFor, rulesOfLeague, seasonAge, seasonLabel, seasonOfDate, seasonRunning, setComp, setSummer, slotFit, slotRating,
@@ -69,7 +69,7 @@ export {
 } from './effects/index.ts';
 export {
   AUTO_PICK, CAMPS, type DevFactors, FOCUS, INTENSITIES, PLANS, PLAN_GROUPS, type PlanGroup, TRAINING_FOCUS_ORDER,
-  type WeekStatus, aboveLeagueCap, climbRefusal, climbView, outgrows, answerCampEvent, applyVacationMorale, attrChange, bookCamp, buildTestDay, campAutoBook,
+  type WeekStatus, aboveLeagueCap, climbRefusal, climbView, givesOption, outgrows, wantsUp, answerCampEvent, applyVacationMorale, attrChange, bookCamp, buildTestDay, campAutoBook,
   campBlocked, campCost, campDaysInWeek, campDef, campDefaults, campEventView, campWindow, clearTrainingLog, coachPlan,
   coachPlans, coverInjuries, coverLineup, coverPlan, devCapOfClub, devFactors, developSummer, developSummerPart,
   developSummerStep, fitnessLabel, formLabel, healInjuries, inCamp, individualFor, injuredCount, injuryLabel, isRestPlan,

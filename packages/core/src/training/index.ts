@@ -9,7 +9,7 @@ export { conditioningPace, conditioningTarget, conditioningView, stepConditionin
 export { LOAD_PHASE_LABEL, coachLoadPlan, loadPlanView, phaseIntensities, plannedPhase, resetLoadPlanToCoach, setBrake, setLoadPlan, weekPhase } from './loadPlan.ts';
 export { lineupDefense } from './expectation.ts';
 export {
-  type DevFactors, aboveLeagueCap, attrChange, buildTestDay, climbRefusal, climbView, devCapOfClub, outgrows, devFactors, developMonths, developSummer,
+  type DevFactors, aboveLeagueCap, attrChange, buildTestDay, climbRefusal, climbView, givesOption, missesClimb, wantsUp, devCapOfClub, outgrows, devFactors, developMonths, developSummer,
   developSummerPart, developSummerStep, ovrChange, resetDevRef, seedDevRef, summerDrive, talentSpeed,
 } from './development.ts';
 export {

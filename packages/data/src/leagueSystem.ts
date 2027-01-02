@@ -77,6 +77,19 @@ export const STRONG_IMPORTS: Record<number, { quality: number; /** Abstand über
   2: { quality: 112, over: 16, sd: 6, age: [22, 31], perSlot: 0.5, extra: 2, max: 12 },
 };
 
+/**
+ * Neue Ausländer je Liga (Schicht 7, Matthias 01.01.2027), stärkster Teil zuerst: Spitze, Stammspieler, Breite. `share` = Anteil an den offenen
+ * Ausländerplätzen, `from`/`to` = Stärke als Abstand zum Ligaschnitt (intern, 10 = 1,0). In der Startwelt Liga 1 11–14,5, Liga 2 9–12, Liga 3 7,5–10.
+ * Zahl der Plätze je Verein: `importSlotsGame` der Liga (9 / 4 / 3). Spanne der Anteile 0,1–0,5, Summe 1
+ */
+export const IMPORT_CURVE: Record<number, { age: [number, number]; parts: { share: number; from: number; to: number }[] }> = {
+  1: { age: [23, 30], parts: [{ share: 0.25, from: 12, to: 27 }, { share: 0.4, from: 2, to: 12 }, { share: 0.35, from: -8, to: 2 }] },
+  2: { age: [22, 31], parts: [{ share: 0.2, from: 14, to: 24 }, { share: 0.45, from: 4, to: 14 }, { share: 0.35, from: -6, to: 4 }] },
+  3: { age: [22, 31], parts: [{ share: 0.15, from: 15, to: 20 }, { share: 0.45, from: 5, to: 15 }, { share: 0.4, from: -5, to: 5 }] },
+};
+/** Freie Ausländer ab diesem Alter zählen nicht als Angebot: Ohne Vertrag hören sie zum Saisonwechsel auf (`transition.ts`). Spanne 33–36 */
+export const IMPORT_LAST_AGE = 35;
+
 /** Regionen der bisherigen 14 Vereine der 2. Liga (für den Abstieg in die Oberliga) */
 export const REGION_L2: Record<string, ClubRegion> = {
   KAS: 'north', KRE: 'north', ERF: 'north', ROK: 'north', WEW: 'north', HAL: 'north', BNA: 'north', CRI: 'north',
