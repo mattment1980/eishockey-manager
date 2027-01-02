@@ -58,9 +58,16 @@ Weitere Ampelwechsel liegen innerhalb der Messungenauigkeit (u. a. Schlusslicht 
 
 `regression.md` vergleicht die Basis des Laufs, also den Stand **online**, mit den Schichten 4 bis 6: Ampel schlechter in 0 / 8 / 7 Zeilen, keine davon durch Paket A. Für Paket A selbst steht der Vergleich gegen die eingefrorenen Basen noch aus; er folgt am endgültigen Stand.
 
+## Nachtrag 2:10: Einzelberichte
+
+- Lauf sauber beendet (Ende Code 0, 2:05). Zustand der Spieler, Stimmung, Vorstand, Verletzungen und Spielbild sind mit Paket A praktisch gleich (`schicht3.md`).
+- Der abgehängte Letzte zeigt sich auch in der Tabelle der Liga 1: Erster minus Letzter 1,38 → 1,45 Punkte je Spiel, längste Niederlagenserie 12,0 → 13,4. Liga 2 wird enger (1,19 → 1,11; 11,1 → 10,2).
+- Excel (Stand online): 70 grün, 16 gelb, 8 rot, 5 nur beobachtet. Eine Regelprüfung verletzt: ein Verein plante mehr als 0,5 über seiner wirklichen Stärke; der Fall liegt im Online-Stand, nicht an Paket A.
+- Der Zustandsbericht brauchte über eine Stunde, weil er alle Zielzeilen je Tabellenzelle neu rechnete. Behoben auf `t14-schicht7` 389f820 (gleiche Ausgabe, rund 14-mal schneller in der Probe).
+
 ## Nicht geprüft
 
 - Welt mit Manager; Saisons nach 15.
 - Regression von Paket A gegen die Basen der Schichten 4 bis 6.
-- Einzelberichte Schicht 3 bis 6 und Excel: Beim Schreiben dieser Auswertung noch nicht fertig.
+- Excel, `monitor.md` und `regression.md` zeigen nur die Basis des Laufs (online), nicht Paket A.
 - Anteil von Entwicklungsgrenze, starken Ausländern und Übernahme am schwächeren Kader der Aufsteiger (nicht getrennt gerechnet).
