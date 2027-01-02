@@ -15,3 +15,16 @@ Ab den Endwelten aus S7-L2 (Saison 2041), 8 Welten × 2 Saisons, gemessen am zwe
 Der Mai allein bringt weniger als geschätzt (+0,9 statt rund 2,4 Punkte). Regelprüfungen ohne Befund.
 
 Im Mehrjahreslauf beobachten: Vereinslose, Jahresüberschuss Liga 1, Preisdrift, Superstars, Aufsteiger. Nicht geprüft: Verlauf über mehrere Jahre, Kurve 40.
+
+## Vollvergleich (Nachtrag 18:10)
+
+Alle 1.180 Zeilen aus `bericht.md` gegen „bisher“ und gegen „nur Mai“ durchgesehen. Statistisch sicher und spürbar verändert (ohne die Zeilen oben):
+
+- Kippende Vereine Liga 2: 0,25 → 1,0 je Saison (Ziel 0,5 bis 2,5).
+- Notfall-Nachwuchs am Saisonwechsel: 0,40 → 0,22 je Verein.
+- Budget der Liga 1 am 31. Juli: 89,2 → 91,3 % (Kurve gegen nur Mai).
+- Jahresüberschuss Liga 1: der Rückgang kommt von der Kurve (8 von 8 Welten gegen nur Mai), nicht vom Mai-Termin.
+
+Nicht gesichert, aber beobachten: **Talente Liga 3 wechseln seitwärts 14,8 → 24,1 %** (Ziel höchstens 15; rund 130 Fälle je Stand, in beiden Ständen mit Mai-Termin). Vermutung: Im Mai werden auch in Liga 3 Plätze früher frei, Drittligisten suchen früher.
+
+Nicht messbar mit zwei Saisons: Preisdrift, Konto und Restgeld der Reichen nach Zielzeile, Scheren, Meister in zehn Saisons, Talente nach vier Jahren.
