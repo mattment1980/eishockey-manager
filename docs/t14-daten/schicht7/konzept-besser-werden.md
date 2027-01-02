@@ -26,14 +26,14 @@ Keine Hilfsgröße, keine neue Zahl: `RANGE`, der Stichtag 1. November und das f
 | Teil 1 | `club/planMarket.ts planRound` (Auswahl `suits`, `least`) | weniger Verlängerungen im Oktober, mehr Auswahl im November | Anteil Verlängerungen ab 13,5 mit nur einem Bieter (**neu**) |
 | Teil 1 | `planRound`, Plätze mit Gerüst | Platz bleibt länger offen, das „von“ bleibt reserviert, Breite wartet wie heute | belegte Plätze am 1. September |
 | Teil 2 | `planRound` (Preis in `candidateValue`) | reiche Vereine bieten um stärkere Spieler der Konkurrenz | im Mai unverplant, vier Reichste (**neu**); Rest am 1. September |
-| Teil 2 | `salaryLimit`, `bidLimit` | Höchstgebot muss zum gewählten Spieler passen, sonst steigt er sofort aus | Anteil ausgestiegener Gebote |
+| Teil 2 | `salaryLimit`, `bidLimit` (L85 bis L88) **bleiben unverändert** | Teil 2 entscheidet, um wen der Verein bietet, nicht wie hoch | Abschlüsse über 1,5 × und 2 × Marktpreis (heute 0,3 % und 0,02 % ab Stärke 13, Liga 1) |
 | beide | eigener Spieler ohne Angebot | kann zu einem anderen Verein gehen | Neuzugänge je Verein, Liga 1 |
 | beide | Basispreis (`basePrice.ts`) folgt den Abschlüssen | Starpreise steigen | Preisdrift 11 bis 13 |
 | beide | Verteilung der Stars | Reiche werden stärker | Kaderschere, verschiedene Meister in 10 Saisons, abgehängter Letzter |
 | beide | Superstars im Mai | mehr Geld schon im Herbst gebunden | Superstars mit zwei Bietern |
 | beide | Stars des Managers | ab November kommen mehr Gebote von KI-Vereinen | nicht gemessen |
 
-Nicht betroffen: `reviewOffers` nutzt `salaryLimit` mit, muss aber denselben Maßstab bekommen; sonst zieht die KI im Mai ihre eigenen Gebote zurück.
+**Schutz vor überhöhten Gehältern (Frage Matthias 14:52):** Freies Geld zählt nur bei der Auswahl. Die Bietregel aus O-151 bleibt, ein Test prüft, dass das Höchstgebot mit und ohne Teil 2 gleich ist. `reviewOffers` bleibt damit auch, wie es ist (Höchstgebot nie unter Marktpreis). Offenes Risiko ist der Basispreis: Er folgt den Abschlüssen, mehr Wettbieten hebt ihn Jahr für Jahr.
 
 ## Erwartung und Stopp (gemeinsamer Lauf mit B-72)
 
@@ -44,6 +44,7 @@ Nicht betroffen: `reviewOffers` nutzt `salaryLimit` mit, muss aber denselben Ma�
 | Verlängerungen ab 13,5 mit nur einem Bieter (%) | 70 | höchstens 50 | – |
 | Verschiedene Meister in 10 Saisons, Liga 1 | 5,1 | 3 bis 6 | unter 3 |
 | Preisdrift Stärke 11–13 (% je Jahr) | 2,5 | bis 3 | über 3,5 |
+| Abschlüsse ab 13 über 1,5 × Marktpreis, Liga 1 (%) | 0,3 | höchstens 1 | über 2 |
 
 Die Erwartungen sind geschätzt, nicht gerechnet.
 
