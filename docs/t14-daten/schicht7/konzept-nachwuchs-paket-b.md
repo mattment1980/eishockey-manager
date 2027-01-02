@@ -99,3 +99,13 @@ Die Anzeige rundet: 4 Sterne gibt es ab Potenzial 115, 5 Sterne ab 127 (`talentS
 | angeglichen an die KI, Talent-Index 15 / 18 / 20 | 0,36 / 0,47 / 0,57 | 0,23 / 0,28 / 0,32 | 0,6 / 0,75 / 0,9 |
 
 Index 15 = KI-Verein mit vollem Ausbau, 18 bis 20 = Manager mit sehr guten Jugendscouts. In den Endwelten S7-L2 (Welt 2027) haben 11 von 14 Erstligisten voll ausgebaut.
+
+## 8. Entscheidung zur Akademie des Managers (O-157, Matthias 2.1.2027, 19:12)
+
+**Angleichen:** Bei gleicher Akademie bekommen KI und Manager gleich viele gute Talente. Voll ausgebaut rund 0,75 ab 4 Sternen im Jahr; Matthias probiert es beim Spielen im Test aus, danach wird die Menge noch einmal angesehen.
+
+**Vorschlag zum Bau (noch nicht freigegeben):** Der Jahrgang des Managers besteht aus zwei Gruppen.
+1. Talente: gleiche Zahl und gleiche Ziehung wie beim KI-Verein (`YOUTH.SIZE` und Zulauf).
+2. Breite: der Rest des Pools füllt U17 und U20, Potenzial deutlich niedriger und ohne Ausnahmetalente. Mittel und Streuung stehen benannt in `config/youth.ts`.
+
+Die Breite gibt es beim KI-Verein auch, sie wird dort nur nicht als Spieler geführt. Vor dem Bau festlegen: Werte der Breite; Startkader U17/U20 (`ensureHumanYouth`) nach derselben Regel; was mit freigegebenen Spielern der Breite ab 17 geschieht.
