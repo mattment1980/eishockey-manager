@@ -8,10 +8,11 @@ import { PLAN } from '../config/economy.ts';
 import { SALARY } from '../config/market.ts';
 import { YOUTH } from '../config/development.ts';
 import { DYNASTY, SLOT_PLAN as SP, type PlanLine } from '../config/k22.ts';
-import { endsWithSeason, group, movesKey, nextLeagueOf, optionFor, overall, seasonClosed, slotRating } from '../base/index.ts';
+import { clubOf, endsWithSeason, group, movesKey, nextLeagueOf, optionFor, overall, seasonClosed, slotRating } from '../base/index.ts';
 import { bestStrength } from '../lineup/index.ts';
-import { familyKey, minBasePrice, priceAt } from '../market/index.ts';
+import { familyKey, marketSalary, minBasePrice, priceAt } from '../market/index.ts';
 import { type Goal } from './goal.ts';
+import { SQUAD } from '../config/lead.ts';
 
 /** Alle Plätze: vier Reihen, drei Paare, zwei Torhüter, dazu die Ergänzung bis zum Sollkader (14/9/2) */
 export const PLAN_SLOTS: { id: string; line: PlanLine; pos: string }[] = [
@@ -122,6 +123,12 @@ function freeFor(world: World, forSeason: number, clubId?: string): Player[] {
   return more;
 }
 
+/** Superstars, die mehr verlangen, als der Verein einem einzelnen Spieler zahlt: Mit ihnen darf er nicht planen, sonst hält er Geld für einen Platz zurück, den er nie besetzt */
+function tooDear(world: World, free: Player[], clubId: string): string[] {
+  const club = clubOf(world, clubId), most = club?.plan && club.lead ? club.plan.players * SQUAD.MAX_CONTRACT[club.lead.guide.hedge] : Infinity;
+  return free.filter((p) => p.arrival?.star && marketSalary(world, p) > most).map((p) => p.id);
+}
+
 const seatSupplyCache = new WeakMap<Player[], SeatSupply['lists']>();
 /** Verfügbare Spieler je Platzposition mit ihrer Stärke dort, ohne die in `except`: Ein Außenstürmer zählt auf dem Center-Platz mit Abzug (B-66) */
 export function seatSupply(world: World, forSeason: number, except: ReadonlySet<string> = new Set(), clubId?: string): SeatSupply {
@@ -132,7 +139,8 @@ export function seatSupply(world: World, forSeason: number, except: ReadonlySet<
     for (const pos of new Set(PLAN_SLOTS.map((s) => s.pos))) lists[pos] = free.filter((p) => group(p.position) === slotGroupOfPos(pos)).map((p) => ({ id: p.id, q: seatStrength(p, pos) })).sort((a, b) => b.q - a.q || (a.id < b.id ? -1 : 1));
     seatSupplyCache.set(free, lists);
   }
-  return { lists, except };
+  const dear = clubId ? tooDear(world, free, clubId) : [];
+  return { lists, except: dear.length ? new Set([...except, ...dear]) : except };
 }
 const slotGroupOfPos = (pos: string): 'F' | 'D' | 'G' => (fixedPos(pos) ? group(pos as Position) : (pos as 'F' | 'D'));
 

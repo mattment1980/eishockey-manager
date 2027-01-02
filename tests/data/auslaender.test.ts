@@ -1,6 +1,6 @@
 /** Neue Ausländer nach der Kurve und Superstars (T-14 Schicht 7, Paket A2) */
 import { afterEach, describe, expect, it } from 'vitest';
-import { CONFIG, ageOn, checkLimits, isImportDE, levelOfClub, marketSalary, niveauOf, overall, salaryMarketMonth, standardTerms } from '@ehm/core';
+import { CONFIG, ageOn, checkLimits, isImportDE, levelOfClub, marketSalary, niveauOf, overall, salaryMarketMonth, seatSupply, standardTerms } from '@ehm/core';
 import { IMPORT_CURVE, LAB, missingImports, seasonTransition, summerImports, type CurveState } from '@ehm/data';
 import type { Player, World } from '@ehm/schema';
 import { startWorld } from '../fixtures.ts';
@@ -95,6 +95,12 @@ describe('Superstars', () => {
     const next = seasonTransition({ ...w, date: `${S + 1}-08-01` });
     expect(next.players.some((p) => p.arrival?.star)).toBe(false);
     expect(next.market.recentDeals).toEqual(w.market.recentDeals);
+  });
+  it('ein Verein plant nur mit Superstars, die er einem einzelnen Spieler auch zahlen würde', () => {
+    const club = w.clubs.find((c) => c.matchplan && levelOfClub(w, c.id) === 1)!, star = stars[0];
+    const dear = (players: number) => seatSupply({ ...w, clubs: w.clubs.map((c) => (c.id === club.id ? { ...c, lead: { ...c.lead!, guide: { ...c.lead!.guide, hedge: 1 } }, plan: { ...c.plan!, players } } : c)) }, S + 1, undefined, club.id).except.has(star.id);
+    const limit = marketSalary(w, star) / CONFIG.SQUAD.MAX_CONTRACT[1];
+    expect([dear(0.95 * limit), dear(1.05 * limit)]).toEqual([true, false]);
   });
   it('sind alle Lizenzen belegt, geht es nur mit einem geplanten Austausch gegen einen Ausländer', () => {
     const club = w.clubs.find((c) => c.matchplan && levelOfClub(w, c.id) === 1)!, full = { ...withImports({ 1: 11, 2: 4, 3: 3 }), date: may.date };
