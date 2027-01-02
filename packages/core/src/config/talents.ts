@@ -51,7 +51,7 @@ export const STAR = {
   /** Alter beim ersten Spieltag, von–bis; mit 36 hört jeder Vierte trotz Vertrag auf (`transition.ts`), deshalb nicht älter. Spanne 32–34 */
   AGE: [33, 34],
   /** So viel über dem Marktpreis steigt er ein (Anteil). Spanne 0–0,5 */
-  ENTRY: 0.25,
+  ENTRY: 0.1,
   /** So viel senkt er die Forderung je Monat ohne Angebot. Spanne 0,02–0,1 */
   DROP: 0.05,
 };

@@ -75,13 +75,13 @@ describe('Ausländerkurve', () => {
 
 describe('Superstars', () => {
   const may = { ...withImports({ 1: 9, 2: 4, 3: 3 }), date: `${S + 1}-05-20` }, w = summerImports(may), stars = w.players.filter((p) => p.arrival?.star);
-  it('drei je Sommer, ab 33, Stärke 15 bis 15,5, ein Viertel über dem Preis', () => {
+  it('drei je Sommer, ab 33, Stärke 15 bis 15,5, ein Zehntel über dem Preis', () => {
     expect(stars).toHaveLength(CONFIG.STAR.COUNT);
     for (const p of stars) {
       expect(overall(p)).toBeGreaterThan(avg(1) + 30); expect(overall(p)).toBeLessThan(avg(1) + 39);
       expect(ageOn(p.birthDate, `${S + 1}-08-01`)).toBeLessThan(36);
       const plain = { ...w, market: { ...w.market, asking: {} } };
-      expect(marketSalary(w, p) / marketSalary(plain, p)).toBeCloseTo(1.25, 2);
+      expect(marketSalary(w, p) / marketSalary(plain, p)).toBeCloseTo(1.1, 2);
     }
   });
   it('ohne Angebot fünf Punkte weniger je Monat, mit offenem Angebot bleibt der Aufschlag', () => {
@@ -89,7 +89,7 @@ describe('Superstars', () => {
     const offers = [{ id: 'o', playerId: a.id, clubId: club.id, terms: standardTerms(w, a, club, 1), forSeason: S + 1, date: w.date, status: 'open' as const, raises: 0 }];
     let x = salaryMarketMonth({ ...w, market: { ...w.market, offers, priceMonth: `${S + 1}-05` }, date: `${S + 1}-06-01` });
     x = salaryMarketMonth({ ...x, date: `${S + 1}-07-01` });
-    expect(x.market.asking![a.id]).toBe(1.25); expect(x.market.asking![b.id]).toBeCloseTo(1.15, 9);
+    expect(x.market.asking![a.id]).toBe(1.1); expect(x.market.asking![b.id]).toBeCloseTo(1, 9);
   });
   langsam('ohne Verein ist er zum Saisonstart weg und zählt nicht als Abschluss', () => {
     const next = seasonTransition({ ...w, date: `${S + 1}-08-01` });

@@ -8,7 +8,7 @@ Was wann gebaut wurde – nur bei Bedarf lesen (Einstieg: `docs/uebergabe.md`). 
   - **Nach oben will nur, wer dort mithalten kann:** bis 24 zählt das Potenzial, ab 25 die heutige Stärke, jeweils gegen den Schnitt der nächsthöheren Liga. Gilt für den Zug nach oben, den Wechselwunsch über der Entwicklungsgrenze (samt Treue und Rabatt) und das Saisongespräch
   - **Aufstiegsoption:** Solche Talente verlängern beim eigenen Verein jederzeit, für ein Jahr, und dürfen bis 31. Juli zu einem Verein, der nächste Saison höher spielt als der eigene. Hinweis im Verhandlungsfenster, Anzeige im Profil und im Kader, Meldung beim Weggang
   - **Ausländerkurve** (`IMPORT_CURVE`): Spitze, Stammspieler und Breite je Liga statt einer Stärke; die Spieler kommen im Mai vor dem Kaderplan, am 1. August wird nur Fehlendes ergänzt. Lückenfüller sind nur noch Deutsche
-  - **Superstars** (`STAR`): drei je Sommer, Stärke 15 bis 15,5, 25 % über dem Marktpreis; ohne Verein gehen sie zum Saisonstart und zählen nicht als Abschluss
+  - **Superstars** (`STAR`): drei je Sommer, Stärke 15 bis 15,5, 10 % über dem Marktpreis; ohne Verein gehen sie zum Saisonstart und zählen nicht als Abschluss
   - **Austausch gibt die Ausländerlizenz wirklich frei:** Bisher plante die KI Ausländer gegen Ausländer, bekam mit vollen Lizenzen aber kein Gebot durch (`checkLimits`; hängt am Schalter `STARS`)
   - **Labor:** KM-29 bis KM-36, 18 Zeilen ohne Ziel, Varianten `paket-a`, `ohne-option`, `ohne-kurve`, `ohne-stars`; KM-26 und KM-27 sind nur noch Vergleichswerte
 - 01.01.2027 **Talente und Markt** (T-14 Schicht 7, Paket A; Zweig `t14-schicht7`, nicht online, noch nicht gemessen; Konzept `docs/t14-daten/schicht7/konzept-talente-markt.md`; Schalter `TALENTS_ON`, alle aus = Fingerabdruck gleich):
