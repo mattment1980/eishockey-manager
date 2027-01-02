@@ -1,0 +1,1177 @@
+Ziel | online | Paket A | ohne Kurve | alles
+goals·Tore pro Spiel·Liga 1·5.7 bis 6.3| 6.02 grün | 6.02 grün | 6.02 grün | 5.99 grün
+goals·Tore pro Spiel·Liga 2·5.7 bis 6.3| 6.06 grün | 5.94 grün | 5.96 grün | 5.93 grün
+goals·Tore pro Spiel·Liga 3·5.7 bis 6.3| 5.81 grün | 5.84 grün | 5.80 grün | 5.83 grün
+ge10·Spiele mit 10+ Toren·Liga 1·höchstens 10| 9.00 grün | 8.77 grün | 8.91 grün | 8.76 grün
+ge10·Spiele mit 10+ Toren·Liga 2·höchstens 10| 9.37 grün | 8.54 grün | 8.56 grün | 8.43 grün
+ge10·Spiele mit 10+ Toren·Liga 3·höchstens 10| 7.57 grün | 7.74 grün | 7.50 grün | 7.64 grün
+ot·Spiele mit Verlängerung·Liga 1·ohne Ziel (Richtwert 20 bis 25)| 22.29 | 21.86 | 22.09 | 22.21
+ot·Spiele mit Verlängerung·Liga 2·ohne Ziel (Richtwert 20 bis 25)| 22.81 | 22.61 | 22.53 | 22.62
+ot·Spiele mit Verlängerung·Liga 3·ohne Ziel (Richtwert 18 bis 25)| 22.10 | 22.12 | 21.99 | 21.63
+home·Heimsiege·Liga 1·54 bis 60| 55.85 grün | 55.97 grün | 55.49 grün | 55.87 grün
+home·Heimsiege·Liga 2·54 bis 60| 55.99 grün | 56.24 grün | 55.98 grün | 55.99 grün
+home·Heimsiege·Liga 3·54 bis 60| 56.11 grün | 56.21 grün | 55.89 grün | 56.01 grün
+one·Spiele mit einem Tor Unterschied·Liga 1·ohne Ziel (Richtwert 41 bis 47)| 46.18 | 45.65 | 45.88 | 46.18
+one·Spiele mit einem Tor Unterschied·Liga 2·ohne Ziel (Richtwert 41 bis 47)| 46.74 | 47.08 | 47.04 | 47.36
+one·Spiele mit einem Tor Unterschied·Liga 3·ohne Ziel (Richtwert 41 bis 47)| 46.02 | 45.85 | 46.17 | 45.61
+big·Spiele mit 3+ Toren Unterschied·Liga 1·32 bis 39| 32.50 grün | 32.85 grün | 32.83 grün | 32.39 grün
+big·Spiele mit 3+ Toren Unterschied·Liga 2·32 bis 39| 31.57 gelb | 31.02 gelb | 30.99 gelb | 30.94 gelb
+big·Spiele mit 3+ Toren Unterschied·Liga 3·32 bis 39| 32.23 grün | 32.10 grün | 31.82 gelb | 32.33 grün
+ga6·Torhüter mit 6+ Gegentoren·Liga 1·ohne Ziel (Richtwert 4 bis 10)| 7.14 | 6.88 | 7.21 | 7.00
+ga6·Torhüter mit 6+ Gegentoren·Liga 2·ohne Ziel (Richtwert 4 bis 10)| 7.21 | 6.54 | 6.67 | 6.45
+ga6·Torhüter mit 6+ Gegentoren·Liga 3·ohne Ziel (Richtwert 4 bis 10)| 6.28 | 6.26 | 6.04 | 6.06
+pulled·Torhüterwechsel·Liga 1·ohne Ziel (Richtwert 6 bis 12)| 10.26 | 10.58 | 10.48 | 10.02
+pulled·Torhüterwechsel·Liga 2·ohne Ziel (Richtwert 6 bis 12)| 10.35 | 9.26 | 9.36 | 9.47
+pulled·Torhüterwechsel·Liga 3·ohne Ziel (Richtwert 6 bis 12)| 9.05 | 9.24 | 8.96 | 9.13
+svPct·Fangquote der Torhüter (Ligaschnitt)·Liga 1·89 bis 91| 89.54 grün | 89.59 grün | 89.55 grün | 89.64 grün
+svPct·Fangquote der Torhüter (Ligaschnitt)·Liga 2·89 bis 91| 89.40 grün | 89.66 grün | 89.61 grün | 89.53 grün
+svPct·Fangquote der Torhüter (Ligaschnitt)·Liga 3·89 bis 91| 90.13 grün | 90.05 grün | 90.09 grün | 90.16 grün
+p1·Siegchance bei +1 Stärkepunkt·Liga 1·63 bis 67| 64.90 grün | 65.17 grün | 65.27 grün | 64.66 grün
+p1·Siegchance bei +1 Stärkepunkt·Liga 2·63 bis 67| 63.78 grün | 63.70 grün | 64.00 grün | 64.52 grün
+p1·Siegchance bei +1 Stärkepunkt·Liga 3·63 bis 67| 64.67 grün | 65.62 grün | 65.73 grün | 65.05 grün
+p3·Siegchance bei +3 Stärkepunkten·Liga 1·84 bis 88| 86.35 grün | 86.75 grün | 86.91 grün | 85.97 grün
+p3·Siegchance bei +3 Stärkepunkten·Liga 2·84 bis 88| 84.52 grün | 84.39 grün | 84.90 grün | 85.74 grün
+p3·Siegchance bei +3 Stärkepunkten·Liga 3·84 bis 88| 85.98 grün | 87.42 grün | 87.59 grün | 86.57 grün
+top4·Top 4 gewinnen gegen Bottom 4 (Hauptrunde)·Liga 1·67 bis 82| 79.20 grün | 80.52 grün | 79.92 grün | 78.39 grün
+top4·Top 4 gewinnen gegen Bottom 4 (Hauptrunde)·Liga 2·67 bis 82| 75.96 grün | 73.93 grün | 74.80 grün | 74.30 grün
+top4·Top 4 gewinnen gegen Bottom 4 (Hauptrunde)·Liga 3·67 bis 82| 75.50 grün | 74.82 grün | 74.04 grün | 74.71 grün
+top4Ot·Top 4 gegen Bottom 4: Anteil Verlängerung·Liga 1·ohne Ziel (Richtwert 13 bis 23)| 18.18 | 17.45 | 18.50 | 19.03
+top4Ot·Top 4 gegen Bottom 4: Anteil Verlängerung·Liga 2·ohne Ziel (Richtwert 13 bis 25)| 20.73 | 19.85 | 19.77 | 19.95
+top4Ot·Top 4 gegen Bottom 4: Anteil Verlängerung·Liga 3·ohne Ziel (Richtwert 13 bis 25)| 19.65 | 19.59 | 19.22 | 19.65
+ppgSpread·Punkte/Spiel: Erster minus Letzter·Liga 1·ohne Ziel (Richtwert 1 bis 1.5)| 1.38 | 1.45 | 1.42 | 1.36
+ppgSpread·Punkte/Spiel: Erster minus Letzter·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.6)| 1.19 | 1.11 | 1.16 | 1.15
+ppgSpread·Punkte/Spiel: Erster minus Letzter·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.6)| 1.25 | 1.22 | 1.21 | 1.22
+lgLast·Saisons mit Schlusslicht ab 0,7 Punkten je Spiel·Liga 1·70 bis 100| 70.54 grün | 52.68 rot | 51.79 rot | 66.96 gelb
+lgLast·Saisons mit Schlusslicht ab 0,7 Punkten je Spiel·Liga 2·70 bis 100| 83.93 grün | 94.64 grün | 88.39 grün | 96.43 grün
+lgLast·Saisons mit Schlusslicht ab 0,7 Punkten je Spiel·Liga 3·70 bis 100| 76.79 grün | 85.71 grün | 79.46 grün | 78.57 grün
+lgStreak·Längste Niederlagenserie der Liga je Saison (Ø)·Liga 1·ohne Ziel (Richtwert 9 bis 13)| 11.96 | 13.45 | 12.63 | 12.06
+lgStreak·Längste Niederlagenserie der Liga je Saison (Ø)·Liga 2·ohne Ziel (Richtwert 8 bis 13)| 10.81 | 10.14 | 10.39 | 10.83
+lgStreak·Längste Niederlagenserie der Liga je Saison (Ø)·Liga 3·ohne Ziel (Richtwert 8 bis 13)| 10.57 | 10.58 | 10.66 | 10.64
+lgStreakOut·Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)·Liga 1·höchstens 10| 8.04 grün | 17.86 rot | 12.50 gelb | 9.82 grün
+lgStreakOut·Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)·Liga 2·höchstens 10| 0.89 grün | 0.89 grün | 0.00 grün | 1.79 grün
+lgStreakOut·Saisons mit Ausreißer-Serie (über 17 Niederlagen in Liga 1, über 22 in Liga 2 und 3)·Liga 3·höchstens 10| 0.89 grün | 0.89 grün | 0.45 grün | 0.45 grün
+lgStartGap·Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)·Liga 1·ohne Ziel (Richtwert höchstens 1.5)| 1.28 | 1.28 | 1.28 | 1.28
+lgStartGap·Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)·Liga 2·ohne Ziel (Richtwert höchstens 1.5)| 1.07 | 1.07 | 1.07 | 1.07
+lgStartGap·Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (Ø der Welten)·Liga 3·ohne Ziel (Richtwert höchstens 1.5)| 0.95 | 0.95 | 0.95 | 0.95
+lgStartMax·Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)·Liga 1·höchstens 1.5| 1.41 grün | 1.41 grün | 1.41 grün | 1.41 grün
+lgStartMax·Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)·Liga 2·höchstens 1.5| 1.30 grün | 1.30 grün | 1.30 grün | 1.30 grün
+lgStartMax·Startwelt: schwächster Verein unter dem Schnitt seiner Staffel (schlechteste Welt)·Liga 3·höchstens 1.5| 1.42 grün | 1.42 grün | 1.42 grün | 1.42 grün
+lgFrame·Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein·Liga 1·1 bis 3| 2.76 grün | 2.77 grün | 2.77 grün | 2.77 grün
+lgFrame·Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein·Liga 2·1 bis 3| 2.65 grün | 2.64 grün | 2.65 grün | 2.65 grün
+lgFrame·Startwelt: Gehaltsrahmen, reichster zu ärmstem Verein·Liga 3·1 bis 3| 3.08 gelb | 3.08 gelb | 3.08 gelb | 3.08 gelb
+lgStartLast·Startwelt: Welten, in denen derselbe Verein Letzter wird·Liga 1·ohne Ziel (Richtwert höchstens 50)| 62.50 | 50.00 | 37.50 | 37.50
+lgStartLast·Startwelt: Welten, in denen derselbe Verein Letzter wird·Liga 2·ohne Ziel (Richtwert höchstens 50)| 50.00 | 25.00 | 25.00 | 25.00
+lgStartLast·Startwelt: Welten, in denen derselbe Verein Letzter wird·Liga 3·ohne Ziel (Richtwert höchstens 50)| 37.50 | 25.00 | 37.50 | 37.50
+lgSeries·Playoff-Serien, die der schlechter Platzierte gewinnt·Liga 1·22 bis 38| 32.78 grün | 33.55 grün | 31.12 grün | 34.06 grün
+lgSeries·Playoff-Serien, die der schlechter Platzierte gewinnt·Liga 2·22 bis 38| 36.10 grün | 34.18 grün | 36.22 grün | 35.46 grün
+lgSeries·Playoff-Serien, die der schlechter Platzierte gewinnt·Liga 3·22 bis 38| 35.28 grün | 34.75 grün | 35.46 grün | 34.67 grün
+lgUpset·Playoff-Serien, die das stärkere Team verliert·Liga 1·ohne Ziel| 36.61 | 37.63 | 33.93 | 37.24
+lgUpset·Playoff-Serien, die das stärkere Team verliert·Liga 2·ohne Ziel| 43.62 | 39.80 | 39.41 | 42.09
+lgUpset·Playoff-Serien, die das stärkere Team verliert·Liga 3·ohne Ziel| 39.90 | 38.93 | 42.16 | 41.89
+lgPre·Pre-Playoffs, die der schlechter Platzierte gewinnt·Liga 1·ohne Ziel (Richtwert 40 bis 60)| 40.18 | 36.61 | 43.75 | 39.73
+lgPre·Pre-Playoffs, die der schlechter Platzierte gewinnt·Liga 2·ohne Ziel (Richtwert 40 bis 60)| 39.73 | 39.29 | 39.29 | 41.07
+lgPre·Pre-Playoffs, die der schlechter Platzierte gewinnt·Liga 3·ohne Ziel (Richtwert 40 bis 60)| 40.63 | 42.86 | 42.19 | 44.64
+lgFirst·Hauptrunden-Erster wird Meister·Liga 1·20 bis 55| 41.96 grün | 45.54 grün | 42.86 grün | 34.82 grün
+lgFirst·Hauptrunden-Erster wird Meister·Liga 2·20 bis 55| 35.71 grün | 30.36 grün | 27.68 grün | 29.46 grün
+lgFirst·Hauptrunden-Erster wird Meister·Liga 3·20 bis 55| 41.07 grün | 39.29 grün | 39.29 grün | 45.54 grün
+promoSurvive·Aufsteiger hält die Klasse·Liga 1·50 bis 80| 47.32 gelb | 40.18 rot | 48.21 gelb | 46.43 gelb
+promoSurvive·Aufsteiger hält die Klasse·Liga 2·65 bis 95| 71.43 grün | 79.46 grün | 83.04 grün | 76.79 grün
+lgPromoGap·Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga·Liga 1·ohne Ziel| 0.03 | 0.08 | 0.08 | 0.08
+lgPromoGap·Aufsteiger: Punkte je Spiel gegen gleich starke Vereine der Liga·Liga 2·ohne Ziel| 0.08 | 0.17 | 0.21 | 0.12
+lgNew·Neulinge aus der Regionalliga: Punkte je Spiel im 1. Jahr·Liga 3·0.8 bis 1.5| 1.07 grün | 1.14 grün | 1.05 grün | 1.07 grün
+lgNoUp·Saisons, in denen der Meister ohne Lizenz nicht aufsteigt·Liga 2·ohne Ziel (Richtwert höchstens 20)| 8.04 | 1.79 | 2.68 | 0.89
+lgNoUp·Saisons, in denen der Meister ohne Lizenz nicht aufsteigt·Liga 3·ohne Ziel (Richtwert höchstens 20)| 1.79 | 5.36 | 1.79 | 2.68
+lgVenueFine·Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison·Liga 1·ohne Ziel (Richtwert höchstens 2)| 0.00 | 0.01 | 0.00 | 0.00
+lgVenueFine·Vereine mit Strafe für fehlende Auflagen der Halle je Liga und Saison·Liga 2·ohne Ziel (Richtwert höchstens 2)| 0.00 | 0.00 | 0.00 | 0.00
+lgYouthFine·Vereine mit Strafe für den Akademie-Standard je Liga und Saison·Liga 1·ohne Ziel (Richtwert höchstens 2)| 0.01 | 0.00 | 0.00 | 0.00
+lgYouthFine·Vereine mit Strafe für den Akademie-Standard je Liga und Saison·Liga 2·ohne Ziel (Richtwert höchstens 2)| 0.01 | 0.01 | 0.03 | 0.00
+lgGoal·Vereine, die ihr Saisonziel erreichen·Liga 1·45 bis 65| 59.18 grün | 59.25 grün | 60.27 grün | 59.76 grün
+lgGoal·Vereine, die ihr Saisonziel erreichen·Liga 2·45 bis 65| 60.14 grün | 57.97 grün | 59.12 grün | 58.74 grün
+lgGoal·Vereine, die ihr Saisonziel erreichen·Liga 3·45 bis 65| 58.89 grün | 57.90 grün | 58.07 grün | 57.42 grün
+lgTrust·Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)·Liga 1·10 bis 27| 11.67 grün | 12.50 grün | 12.69 grün | 10.46 grün
+lgTrust·Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)·Liga 2·10 bis 27| 18.37 grün | 17.41 grün | 18.37 grün | 17.41 grün
+lgTrust·Vereine in Jobgefahr (Vertrauen unter 35 nach der Saisonbilanz)·Liga 3·10 bis 27| 19.37 grün | 19.16 grün | 20.60 grün | 20.81 grün
+kmUseJul·Spielerbudget genutzt am 31. Juli·Liga 1·ohne Ziel (Richtwert 90 bis 100)| 92.03 | 89.36 | 91.41 | 90.13
+kmUseJul·Spielerbudget genutzt am 31. Juli·Liga 2·ohne Ziel (Richtwert 90 bis 100)| 94.57 | 92.56 | 91.74 | 91.77
+kmUseJul·Spielerbudget genutzt am 31. Juli·Liga 3·ohne Ziel (Richtwert 90 bis 100)| 92.39 | 91.58 | 90.75 | 91.58
+kmUseSep·Spielerbudget genutzt am 1. September·Liga 1·92 bis 100| 92.04 grün | 89.72 gelb | 91.54 gelb | 88.71 gelb
+kmUseSep·Spielerbudget genutzt am 1. September·Liga 2·92 bis 100| 94.56 grün | 93.08 grün | 92.17 grün | 92.23 grün
+kmUseSep·Spielerbudget genutzt am 1. September·Liga 3·92 bis 100| 94.20 grün | 93.76 grün | 93.00 grün | 93.83 grün
+kmRichUse·Spielerbudget genutzt, vier Reichste ab Saison 3·Liga 1·ohne Ziel (Richtwert 85 bis 100)| 89.89 | 86.81 | 89.42 | 86.47
+kmRichUse·Spielerbudget genutzt, vier Reichste ab Saison 3·Liga 2·ohne Ziel (Richtwert 85 bis 100)| 93.79 | 91.89 | 90.63 | 90.25
+kmRichUse·Spielerbudget genutzt, vier Reichste ab Saison 3·Liga 3·ohne Ziel (Richtwert 85 bis 100)| 93.13 | 92.19 | 90.68 | 91.93
+kmOverSep·Vereine über 105 % des Spielerbudgets am 1. September·Liga 1·höchstens 5| 0.38 grün | 0.45 grün | 0.51 grün | 0.32 grün
+kmOverSep·Vereine über 105 % des Spielerbudgets am 1. September·Liga 2·höchstens 5| 1.47 grün | 1.34 grün | 1.28 grün | 1.59 grün
+kmOverSep·Vereine über 105 % des Spielerbudgets am 1. September·Liga 3·höchstens 5| 2.85 grün | 3.13 grün | 3.33 grün | 3.61 grün
+kmOverEnd·Vereine über 105 % des Gehaltsrahmens am Saisonende·Liga 1·ohne Ziel (Richtwert höchstens 5)| 0.13 | 0.06 | 0.26 | 0.13
+kmOverEnd·Vereine über 105 % des Gehaltsrahmens am Saisonende·Liga 2·ohne Ziel (Richtwert höchstens 5)| 0.83 | 0.77 | 0.96 | 0.64
+kmOverEnd·Vereine über 105 % des Gehaltsrahmens am Saisonende·Liga 3·ohne Ziel (Richtwert höchstens 5)| 2.47 | 2.68 | 2.58 | 2.78
+kmLowered·Vereine, die im August ihr Ziel senken·Liga 1·ohne Ziel (Richtwert höchstens 20)| 16.45 | 15.43 | 16.07 | 16.96
+kmLowered·Vereine, die im August ihr Ziel senken·Liga 2·ohne Ziel (Richtwert höchstens 20)| 20.28 | 20.92 | 22.13 | 21.11
+kmLowered·Vereine, die im August ihr Ziel senken·Liga 3·ohne Ziel (Richtwert höchstens 20)| 14.32 | 16.39 | 16.74 | 15.10
+kmStrGap·Kaderstärke im September minus Plan (Ø)·Liga 1·ohne Ziel (Richtwert -0.3 bis 0.3)| -0.09 | -0.07 | -0.05 | -0.05
+kmStrGap·Kaderstärke im September minus Plan (Ø)·Liga 2·ohne Ziel (Richtwert -0.3 bis 0.3)| -0.06 | -0.05 | -0.06 | -0.06
+kmStrGap·Kaderstärke im September minus Plan (Ø)·Liga 3·ohne Ziel (Richtwert -0.3 bis 0.3)| -0.00 | -0.01 | -0.02 | -0.01
+kmStrLow·Kaderstärke im September minus Plan (schwächstes Zehntel)·Liga 1·ohne Ziel (Richtwert mind. -1)| -0.30 | -0.30 | -0.30 | -0.20
+kmStrLow·Kaderstärke im September minus Plan (schwächstes Zehntel)·Liga 2·ohne Ziel (Richtwert mind. -1)| -0.30 | -0.20 | -0.20 | -0.30
+kmStrLow·Kaderstärke im September minus Plan (schwächstes Zehntel)·Liga 3·ohne Ziel (Richtwert mind. -1)| -0.20 | -0.20 | -0.20 | -0.20
+kmPlanMed·Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)·Liga 1·ohne Ziel (Richtwert -3 bis 3)| 1.45 | 1.93 | 1.61 | 3.02
+kmPlanMed·Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)·Liga 2·ohne Ziel (Richtwert -3 bis 3)| 1.53 | 1.99 | 2.38 | 2.13
+kmPlanMed·Konto am Saisonende gegen Finanzplan (Median, vom Umsatz)·Liga 3·ohne Ziel (Richtwert -3 bis 3)| 0.80 | 1.25 | 1.40 | 1.18
+kmPlanLow·Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)·Liga 1·ohne Ziel (Richtwert mind. -12)| -5.72 | -4.75 | -5.26 | -3.89
+kmPlanLow·Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)·Liga 2·ohne Ziel (Richtwert mind. -12)| -5.62 | -5.19 | -5.02 | -5.10
+kmPlanLow·Konto am Saisonende gegen Finanzplan (schwächstes Zehntel, vom Umsatz)·Liga 3·ohne Ziel (Richtwert mind. -12)| -6.17 | -6.20 | -5.90 | -6.15
+kmSurplus·Überschuss vom Umsatz (Liga 3 ab Saison 7)·Liga 1·ohne Ziel (Richtwert -0.5 bis 2)| 0.40 | 0.96 | 0.49 | 1.06
+kmSurplus·Überschuss vom Umsatz (Liga 3 ab Saison 7)·Liga 2·ohne Ziel (Richtwert -0.5 bis 2)| 0.44 | 0.60 | 0.85 | 0.67
+kmSurplus·Überschuss vom Umsatz (Liga 3 ab Saison 7)·Liga 3·ohne Ziel (Richtwert -0.5 bis 2)| 0.10 | -0.15 | 0.05 | 0.09
+kmSurplusEarly·Überschuss vom Umsatz, Saison 2 bis 6·Liga 3·ohne Ziel| -0.27 | -0.09 | 0.06 | 0.03
+kmBonus·Prämien vom Umsatz·Liga 1·ohne Ziel| 1.64 | 1.62 | 1.71 | 1.57
+kmBonus·Prämien vom Umsatz·Liga 2·ohne Ziel| 1.31 | 1.35 | 1.32 | 1.31
+kmBonus·Prämien vom Umsatz·Liga 3·ohne Ziel| 1.03 | 0.98 | 1.02 | 0.99
+kmCamp·Trainingslager vom Umsatz·Liga 1·ohne Ziel| 0.91 | 0.94 | 0.92 | 0.95
+kmCamp·Trainingslager vom Umsatz·Liga 2·ohne Ziel| 1.21 | 1.30 | 1.33 | 1.31
+kmCamp·Trainingslager vom Umsatz·Liga 3·ohne Ziel| 1.27 | 1.27 | 1.33 | 1.27
+kmPoPlan·Tickets nach der Hauptrunde: geplant ÷ gebucht·Liga 1·ohne Ziel (Richtwert 0.9 bis 1.1)| 1.01 | 0.98 | 0.99 | 0.99
+kmPoPlan·Tickets nach der Hauptrunde: geplant ÷ gebucht·Liga 2·ohne Ziel (Richtwert 0.9 bis 1.1)| 1.05 | 1.03 | 1.04 | 1.05
+kmPoPlan·Tickets nach der Hauptrunde: geplant ÷ gebucht·Liga 3·ohne Ziel (Richtwert 0.9 bis 1.1)| 1.00 | 1.02 | 1.02 | 1.03
+kmActPlan·Sponsorenaktionen: geplant ÷ gebucht·Liga 1·ohne Ziel (Richtwert 0.9 bis 1.1)| 1.08 | 1.08 | 1.08 | 1.08
+kmActPlan·Sponsorenaktionen: geplant ÷ gebucht·Liga 2·ohne Ziel (Richtwert 0.9 bis 1.1)| 0.99 | 0.99 | 0.99 | 0.98
+kmActPlan·Sponsorenaktionen: geplant ÷ gebucht·Liga 3·ohne Ziel (Richtwert 0.9 bis 1.1)| 0.94 | 0.93 | 0.93 | 0.94
+kmSeason·Bezahlte Anträge und Kurz-Trainingslager vom Umsatz·Liga 1·ohne Ziel (Richtwert höchstens 3)| 1.09 | 0.96 | 0.97 | 0.80
+kmSeason·Bezahlte Anträge und Kurz-Trainingslager vom Umsatz·Liga 2·ohne Ziel (Richtwert höchstens 3)| 1.11 | 1.10 | 1.10 | 1.08
+kmSeason·Bezahlte Anträge und Kurz-Trainingslager vom Umsatz·Liga 3·ohne Ziel (Richtwert höchstens 3)| 1.02 | 0.98 | 1.05 | 1.06
+kmSeasonPlan·Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.2)| 1.06 | 1.09 | 1.05 | 1.13
+kmSeasonPlan·Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.2)| 1.02 | 0.96 | 1.00 | 1.01
+kmSeasonPlan·Anträge und Kurz-Trainingslager: Rücklage ÷ bezahlt·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.2)| 0.90 | 0.91 | 0.91 | 0.94
+kmStaff·Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht·Liga 1·ohne Ziel (Richtwert höchstens 5)| 0.13 | 0.06 | 0.00 | 0.13
+kmStaff·Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht·Liga 2·ohne Ziel (Richtwert höchstens 5)| 1.08 | 0.38 | 0.51 | 1.08
+kmStaff·Vereine, deren Zusatzpersonal am 1. August um mehr als 1 % vom Umsatz vom Plan abweicht·Liga 3·ohne Ziel (Richtwert höchstens 5)| 1.15 | 1.08 | 0.71 | 1.04
+kmStaffSum·Zusatzpersonal: bezahlt ÷ geplant·Liga 1·ohne Ziel (Richtwert 0.95 bis 1.05)| 1.00 | 1.00 | 1.00 | 1.00
+kmStaffSum·Zusatzpersonal: bezahlt ÷ geplant·Liga 2·ohne Ziel (Richtwert 0.95 bis 1.05)| 1.00 | 1.00 | 1.00 | 1.00
+kmStaffSum·Zusatzpersonal: bezahlt ÷ geplant·Liga 3·ohne Ziel (Richtwert 0.95 bis 1.05)| 1.00 | 1.00 | 1.00 | 1.00
+kmFines·Strafen vom Umsatz·Liga 1·ohne Ziel| 0.14 | 0.13 | 0.14 | 0.14
+kmFines·Strafen vom Umsatz·Liga 2·ohne Ziel| 0.16 | 0.16 | 0.14 | 0.16
+kmFines·Strafen vom Umsatz·Liga 3·ohne Ziel| 0.11 | 0.11 | 0.12 | 0.11
+kmFees·Abfindungen und Beraterhonorare vom Umsatz·Liga 1·ohne Ziel| 0.13 | 0.15 | 0.14 | 0.17
+kmFees·Abfindungen und Beraterhonorare vom Umsatz·Liga 2·ohne Ziel| 0.25 | 0.22 | 0.22 | 0.26
+kmFees·Abfindungen und Beraterhonorare vom Umsatz·Liga 3·ohne Ziel| 0.11 | 0.14 | 0.14 | 0.15
+kmBalance·Konto am Saisonende vom Umsatz (Median)·Liga 1·ohne Ziel (Richtwert 5 bis 20)| 15.51 | 17.43 | 16.25 | 20.76
+kmBalance·Konto am Saisonende vom Umsatz (Median)·Liga 2·ohne Ziel (Richtwert 5 bis 20)| 12.14 | 13.86 | 15.30 | 15.32
+kmBalance·Konto am Saisonende vom Umsatz (Median)·Liga 3·ohne Ziel (Richtwert 5 bis 20)| 10.68 | 11.16 | 12.10 | 11.22
+kmRichSurplus·Überschuss der vier Reichsten vom Umsatz, ab Saison 3·Liga 1·ohne Ziel| 1.07 | 2.12 | 1.30 | 1.75
+kmRichSurplus·Überschuss der vier Reichsten vom Umsatz, ab Saison 3·Liga 2·ohne Ziel| 1.58 | 1.64 | 2.25 | 1.61
+kmRichSurplus·Überschuss der vier Reichsten vom Umsatz, ab Saison 3·Liga 3·ohne Ziel| 1.19 | 0.79 | 1.37 | 1.29
+kmRichBalance·Konto der vier Reichsten vom Umsatz (Median), ab Saison 3·Liga 1·5 bis 20| 22.64 gelb | 27.45 rot | 25.00 rot | 28.67 rot
+kmRichBalance·Konto der vier Reichsten vom Umsatz (Median), ab Saison 3·Liga 2·5 bis 20| 15.17 grün | 17.16 grün | 18.42 grün | 19.11 grün
+kmRichBalance·Konto der vier Reichsten vom Umsatz (Median), ab Saison 3·Liga 3·5 bis 20| 13.17 grün | 13.85 grün | 15.41 grün | 13.52 grün
+kmLiga·Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz·Liga 1·ohne Ziel (Richtwert höchstens 3)| 0.42 | 0.98 | 0.52 | 1.10
+kmLiga·Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz·Liga 2·ohne Ziel (Richtwert höchstens 3)| 0.43 | 0.60 | 0.85 | 0.67
+kmLiga·Geld der ganzen Liga: Zuwachs aller Konten je Saison vom Umsatz·Liga 3·ohne Ziel (Richtwert höchstens 3)| -0.04 | -0.13 | 0.05 | 0.07
+kmLower·Vereine unter ihrer Kontountergrenze am Saisonende·Liga 1·ohne Ziel (Richtwert höchstens 40)| 11.10 | 7.78 | 10.71 | 4.85
+kmLower·Vereine unter ihrer Kontountergrenze am Saisonende·Liga 2·ohne Ziel (Richtwert höchstens 40)| 19.39 | 15.75 | 13.33 | 14.41
+kmLower·Vereine unter ihrer Kontountergrenze am Saisonende·Liga 3·ohne Ziel| 29.40 | 28.54 | 27.47 | 28.16
+kmMinus·Vereine mit Konto im Minus am Saisonende·Liga 1·höchstens 15| 7.59 grün | 5.36 grün | 7.46 grün | 3.06 grün
+kmMinus·Vereine mit Konto im Minus am Saisonende·Liga 2·höchstens 15| 8.86 grün | 8.99 grün | 7.53 grün | 6.19 grün
+kmMinus·Vereine mit Konto im Minus am Saisonende·Liga 3·höchstens 15| 8.65 grün | 8.24 grün | 8.79 grün | 8.52 grün
+kmIdle·Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs)·Liga 1·ohne Ziel (Richtwert höchstens 5)| 0.27 | 0.76 | 1.30 | 3.37
+kmIdle·Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs)·Liga 2·ohne Ziel (Richtwert höchstens 5)| 0.21 | 0.41 | 1.37 | 0.76
+kmIdle·Reich und erfolglos (Konto über 30 % vom Umsatz, zwei Saisons ohne Playoffs)·Liga 3·ohne Ziel (Richtwert höchstens 5)| 0.00 | 0.00 | 0.04 | 0.08
+kmBudgetGap·Etat, reichster zu ärmstem Verein·Liga 1·1 bis 3.5| 3.35 grün | 3.49 gelb | 3.32 grün | 3.46 gelb
+kmBudgetGap·Etat, reichster zu ärmstem Verein·Liga 2·1 bis 3.5| 2.38 grün | 2.48 grün | 2.47 grün | 2.46 grün
+kmBudgetGap·Etat, reichster zu ärmstem Verein·Liga 3·1 bis 3.5| 2.63 grün | 2.63 grün | 2.56 grün | 2.56 grün
+kmSalaryGap·Spielergehälter, reichster zu ärmstem Verein·Liga 1·1 bis 4| 4.16 gelb | 4.26 gelb | 4.21 gelb | 4.46 gelb
+kmSalaryGap·Spielergehälter, reichster zu ärmstem Verein·Liga 2·1 bis 4| 3.06 grün | 3.16 grün | 3.16 grün | 3.10 grün
+kmSalaryGap·Spielergehälter, reichster zu ärmstem Verein·Liga 3·1 bis 4| 4.06 gelb | 3.95 gelb | 3.92 gelb | 3.85 gelb
+kmSalaryGapOld·Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge·Liga 1·ohne Ziel| 3.23 | 3.29 | 3.31 | 3.48
+kmSalaryGapOld·Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge·Liga 2·ohne Ziel| 2.60 | 2.66 | 2.63 | 2.65
+kmSalaryGapOld·Spielergehälter, reichster zu ärmstem Verein, ohne Neulinge·Liga 3·ohne Ziel| 3.41 | 3.29 | 3.28 | 3.13
+kmFit·Vereine, die am 1. August zu teuren Staff ersetzen·Liga 1·ohne Ziel| 7.65 | 7.27 | 7.14 | 5.68
+kmFit·Vereine, die am 1. August zu teuren Staff ersetzen·Liga 2·ohne Ziel| 9.25 | 7.14 | 6.63 | 6.95
+kmFit·Vereine, die am 1. August zu teuren Staff ersetzen·Liga 3·ohne Ziel| 14.29 | 14.13 | 13.21 | 14.62
+kmFitSum·Staff gesamt am 1. August: bezahlt ÷ geplant·Liga 1·ohne Ziel| 0.97 | 0.98 | 0.97 | 0.98
+kmFitSum·Staff gesamt am 1. August: bezahlt ÷ geplant·Liga 2·ohne Ziel| 0.97 | 0.96 | 0.97 | 0.96
+kmFitSum·Staff gesamt am 1. August: bezahlt ÷ geplant·Liga 3·ohne Ziel| 0.98 | 0.99 | 0.98 | 0.98
+kmVacant·Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren·Liga 1·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+kmVacant·Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren·Liga 2·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+kmVacant·Kernrollen, die am 1. August unbesetzt sind, obwohl sie es vorher nicht waren·Liga 3·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+kmRelief·Mäzenvereine: Minus zu Saisonbeginn ausgeglichen·Liga 1·ohne Ziel| 16.62 | 10.16 | 10.20 | 5.56
+kmRelief·Mäzenvereine: Minus zu Saisonbeginn ausgeglichen·Liga 2·ohne Ziel| 12.75 | 15.00 | 13.73 | 10.99
+kmRelief·Mäzenvereine: Minus zu Saisonbeginn ausgeglichen·Liga 3·ohne Ziel| 15.41 | 10.00 | 12.81 | 13.84
+kmPatronDeep·Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus·Liga 1·ohne Ziel| 1.54 | 1.27 | 1.46 | 0.31
+kmPatronDeep·Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus·Liga 2·ohne Ziel| 1.45 | 0.59 | 1.96 | 1.05
+kmPatronDeep·Mäzenvereine: Konto endet mehr als 8 % vom Umsatz im Minus·Liga 3·ohne Ziel| 1.12 | 4.36 | 2.51 | 3.11
+kmPatronBuild·Mäzenvereine, die im Sommer an der Halle bauen·Liga 1·ohne Ziel| 17.54 | 15.56 | 16.62 | 18.52
+kmPatronBuild·Mäzenvereine, die im Sommer an der Halle bauen·Liga 2·ohne Ziel| 17.68 | 14.41 | 17.65 | 20.94
+kmPatronBuild·Mäzenvereine, die im Sommer an der Halle bauen·Liga 3·ohne Ziel| 12.32 | 15.38 | 11.56 | 13.28
+kmBudgetTrend·Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gege·Liga 1·-10 bis 10| 2.62 gelb | 6.07 grün | 5.77 gelb | 3.15 grün
+kmBudgetTrend·Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gege·Liga 2·-10 bis 10| -7.38 gelb | -0.55 grün | -1.59 grün | 2.92 grün
+kmBudgetTrend·Spreizung der Etats: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Saisons gege·Liga 3·-10 bis 10| 0.71 gelb | 4.11 grün | 0.84 grün | 0.37 grün
+kmSalaryTrend·Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Sa·Liga 1·ohne Ziel (Richtwert höchstens 10)| -6.79 | -2.98 | -0.75 | -2.21
+kmSalaryTrend·Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Sa·Liga 2·ohne Ziel (Richtwert höchstens 10)| -15.80 | -13.83 | -10.61 | -8.50
+kmSalaryTrend·Spreizung der Spielergehälter: Platz 2–5 gegen die letzten fünf vor dem Letzten, letzte drei Sa·Liga 3·ohne Ziel (Richtwert höchstens 10)| -5.76 | -2.27 | -8.70 | -10.50
+kmScissors·Einnahmen, vier reichste zu vier ärmsten Vereinen·Liga 1·1 bis 2.5| 2.46 grün | 2.52 gelb | 2.49 grün | 2.45 grün
+kmScissors·Einnahmen, vier reichste zu vier ärmsten Vereinen·Liga 2·1 bis 2.5| 1.99 grün | 1.99 grün | 2.00 grün | 1.97 grün
+kmScissors·Einnahmen, vier reichste zu vier ärmsten Vereinen·Liga 3·1 bis 2.5| 2.16 grün | 2.16 grün | 2.12 grün | 2.13 grün
+kmTop·Einnahmen des reichsten Vereins·Liga 1·ohne Ziel| 25.95 | 26.17 | 26.64 | 26.04
+kmRichTrend·Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons·Liga 1·ohne Ziel (Richtwert höchstens 0)| 0.83 | 4.94 | 0.69 | -0.27
+kmRichTrend·Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons·Liga 2·ohne Ziel (Richtwert höchstens 0)| -0.53 | 1.11 | -4.41 | 1.38
+kmRichTrend·Konto der vier Reichsten vom Umsatz: Änderung über die letzten fünf Saisons·Liga 3·ohne Ziel (Richtwert höchstens 0)| -0.14 | -2.00 | -2.47 | -0.49
+kmIncomeGrow·Einnahmen der Liga, letzte Saison gegen Saison 3·Liga 1·ohne Ziel| 12.59 | 13.10 | 12.93 | 13.31
+kmIncomeGrow·Einnahmen der Liga, letzte Saison gegen Saison 3·Liga 2·ohne Ziel| 17.37 | 12.47 | 16.46 | 14.57
+kmIncomeGrow·Einnahmen der Liga, letzte Saison gegen Saison 3·Liga 3·ohne Ziel| 4.84 | 5.92 | 5.73 | 7.63
+kmPlayersGrow·Spielerbudget der Liga, letzte Saison gegen Saison 3·Liga 1·ohne Ziel| 18.29 | 23.31 | 19.33 | 22.96
+kmPlayersGrow·Spielerbudget der Liga, letzte Saison gegen Saison 3·Liga 2·ohne Ziel| 29.62 | 21.05 | 24.34 | 22.49
+kmPlayersGrow·Spielerbudget der Liga, letzte Saison gegen Saison 3·Liga 3·ohne Ziel| 11.92 | 12.36 | 13.32 | 9.67
+keResMed·Ergebnis der Vereine vom Umsatz (Median)·Liga 1·ohne Ziel| 0.36 | 0.65 | 0.33 | 0.82
+keResMed·Ergebnis der Vereine vom Umsatz (Median)·Liga 2·ohne Ziel| 0.12 | 0.67 | 0.84 | 0.62
+keResMed·Ergebnis der Vereine vom Umsatz (Median)·Liga 3·ohne Ziel| -0.17 | -0.08 | 0.09 | -0.01
+keResLow·Ergebnis der Vereine vom Umsatz (schwächstes Zehntel)·Liga 1·ohne Ziel| -7.30 | -6.69 | -6.86 | -6.95
+keResLow·Ergebnis der Vereine vom Umsatz (schwächstes Zehntel)·Liga 2·ohne Ziel| -7.27 | -7.41 | -7.39 | -7.22
+keResLow·Ergebnis der Vereine vom Umsatz (schwächstes Zehntel)·Liga 3·ohne Ziel| -7.69 | -7.50 | -7.25 | -7.26
+keLossPlan·Vereine mit Verlust, deren Plan schon einen Verlust vorsah·Liga 1·ohne Ziel| 67.78 | 67.51 | 67.74 | 78.82
+keLossPlan·Vereine mit Verlust, deren Plan schon einen Verlust vorsah·Liga 2·ohne Ziel| 67.32 | 71.65 | 73.52 | 71.86
+keLossPlan·Vereine mit Verlust, deren Plan schon einen Verlust vorsah·Liga 3·ohne Ziel| 66.52 | 68.87 | 72.07 | 68.18
+keLower·Untergrenze des Kontos vom Umsatz (Median)·Liga 1·ohne Ziel| 1.72 | 1.95 | 2.05 | 1.56
+keLower·Untergrenze des Kontos vom Umsatz (Median)·Liga 2·ohne Ziel| 3.41 | 3.36 | 3.62 | 3.48
+keLower·Untergrenze des Kontos vom Umsatz (Median)·Liga 3·ohne Ziel| 6.38 | 6.31 | 6.23 | 6.25
+kePlanEnd·Konto am Saisonende gegen erwarteten Kontostand der Vereinsführung (Median, vom Umsatz)·Liga 1·ohne Ziel (Richtwert -1 bis 1)| 1.45 | 1.93 | 1.61 | 3.02
+kePlanEnd·Konto am Saisonende gegen erwarteten Kontostand der Vereinsführung (Median, vom Umsatz)·Liga 2·ohne Ziel (Richtwert -1 bis 1)| 1.53 | 1.99 | 2.38 | 2.13
+kePlanEnd·Konto am Saisonende gegen erwarteten Kontostand der Vereinsführung (Median, vom Umsatz)·Liga 3·ohne Ziel (Richtwert -1 bis 1)| 1.28 | 1.72 | 1.87 | 1.65
+keKept·Vereine, die den erwarteten Kontostand erreichen (gute Finanznote)·Liga 1·ohne Ziel| 60.78 | 63.84 | 61.93 | 70.41
+keKept·Vereine, die den erwarteten Kontostand erreichen (gute Finanznote)·Liga 2·ohne Ziel| 60.33 | 64.60 | 66.77 | 64.22
+keKept·Vereine, die den erwarteten Kontostand erreichen (gute Finanznote)·Liga 3·ohne Ziel| 59.45 | 61.98 | 62.91 | 61.73
+keUnplanned·Unvorhergesehenes (Strafen, Abfindungen, Ereignisse, Medizin über Plan) ÷ Pauschale·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.2)| 0.80 | 0.82 | 0.79 | 0.85
+keUnplanned·Unvorhergesehenes (Strafen, Abfindungen, Ereignisse, Medizin über Plan) ÷ Pauschale·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.2)| 1.18 | 1.15 | 1.16 | 1.20
+keUnplanned·Unvorhergesehenes (Strafen, Abfindungen, Ereignisse, Medizin über Plan) ÷ Pauschale·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.2)| 0.94 | 0.96 | 1.00 | 1.02
+keUnplannedShare·Unvorhergesehenes vom Umsatz·Liga 1·ohne Ziel| 0.80 | 0.82 | 0.79 | 0.85
+keUnplannedShare·Unvorhergesehenes vom Umsatz·Liga 2·ohne Ziel| 1.18 | 1.15 | 1.16 | 1.20
+keUnplannedShare·Unvorhergesehenes vom Umsatz·Liga 3·ohne Ziel| 0.94 | 0.96 | 1.00 | 1.02
+keMedical·Medizin: gebucht ÷ geplant·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.68 | 0.69 | 0.69 | 0.68
+keMedical·Medizin: gebucht ÷ geplant·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.91 | 0.91 | 0.93 | 0.92
+keMedical·Medizin: gebucht ÷ geplant·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| 1.02 | 1.01 | 1.02 | 1.01
+keGateUp·Tickets und Catering der Hauptrunde gegen Plan: Aufsteiger·Liga 1·ohne Ziel (Richtwert -3 bis 3)| -0.26 | -1.36 | -0.91 | -0.56
+keGateUp·Tickets und Catering der Hauptrunde gegen Plan: Aufsteiger·Liga 2·ohne Ziel (Richtwert -3 bis 3)| 1.07 | 1.05 | 0.54 | 0.31
+keGateUp·Tickets und Catering der Hauptrunde gegen Plan: Aufsteiger·Liga 3·ohne Ziel (Richtwert -3 bis 3)| – | – | – | –
+keGateDown·Tickets und Catering der Hauptrunde gegen Plan: Absteiger·Liga 1·ohne Ziel| – | – | – | –
+keGateDown·Tickets und Catering der Hauptrunde gegen Plan: Absteiger·Liga 2·ohne Ziel| 0.36 | 0.21 | -0.31 | -0.43
+keGateDown·Tickets und Catering der Hauptrunde gegen Plan: Absteiger·Liga 3·ohne Ziel| -0.86 | -0.54 | -1.56 | -1.21
+keGateRest·Tickets und Catering der Hauptrunde gegen Plan: wer in der Liga blieb·Liga 1·ohne Ziel (Richtwert -3 bis 3)| 0.95 | 1.02 | 0.97 | 1.03
+keGateRest·Tickets und Catering der Hauptrunde gegen Plan: wer in der Liga blieb·Liga 2·ohne Ziel (Richtwert -3 bis 3)| 0.86 | 1.04 | 1.10 | 1.07
+keGateRest·Tickets und Catering der Hauptrunde gegen Plan: wer in der Liga blieb·Liga 3·ohne Ziel (Richtwert -3 bis 3)| -0.13 | -0.13 | -0.02 | -0.04
+keJan·Hochrechnung im Januar: Fehler am Saisonende (Median, vom Umsatz)·Liga 1·ohne Ziel (Richtwert höchstens 3)| 3.00 | 2.91 | 3.03 | 3.06
+keJan·Hochrechnung im Januar: Fehler am Saisonende (Median, vom Umsatz)·Liga 2·ohne Ziel (Richtwert höchstens 3)| 2.84 | 2.87 | 2.76 | 2.83
+keJan·Hochrechnung im Januar: Fehler am Saisonende (Median, vom Umsatz)·Liga 3·ohne Ziel (Richtwert höchstens 3)| 2.74 | 2.88 | 2.74 | 2.78
+keJanIn·Saisonende liegt in der Spanne des Geschäftsführers vom Januar·Liga 1·ohne Ziel (Richtwert 70 bis 100)| 83.93 | 83.61 | 84.12 | 82.40
+keJanIn·Saisonende liegt in der Spanne des Geschäftsführers vom Januar·Liga 2·ohne Ziel (Richtwert 70 bis 100)| 93.62 | 93.49 | 94.64 | 93.18
+keJanIn·Saisonende liegt in der Spanne des Geschäftsführers vom Januar·Liga 3·ohne Ziel (Richtwert 70 bis 100)| 86.64 | 85.41 | 85.78 | 85.37
+keJanWide·Breite der Spanne des Geschäftsführers im Januar (Median, vom Umsatz)·Liga 1·ohne Ziel| 13.38 | 13.49 | 13.33 | 13.23
+keJanWide·Breite der Spanne des Geschäftsführers im Januar (Median, vom Umsatz)·Liga 2·ohne Ziel| 14.46 | 14.41 | 14.39 | 14.54
+keJanWide·Breite der Spanne des Geschäftsführers im Januar (Median, vom Umsatz)·Liga 3·ohne Ziel| 12.13 | 12.36 | 12.22 | 12.03
+keSep·Erwarteter Kontostand am 1. September: Fehler am Saisonende (Median, vom Umsatz)·Liga 1·ohne Ziel| 3.63 | 3.95 | 3.77 | 4.34
+keSep·Erwarteter Kontostand am 1. September: Fehler am Saisonende (Median, vom Umsatz)·Liga 2·ohne Ziel| 3.76 | 3.92 | 4.14 | 4.12
+keSep·Erwarteter Kontostand am 1. September: Fehler am Saisonende (Median, vom Umsatz)·Liga 3·ohne Ziel| 3.97 | 4.04 | 4.13 | 3.90
+keFansPlan·Zuschauer je Heimspiel gegen Erwartung (Median)·Liga 1·ohne Ziel (Richtwert -5 bis 5)| 1.09 | 1.09 | 0.92 | 1.05
+keFansPlan·Zuschauer je Heimspiel gegen Erwartung (Median)·Liga 2·ohne Ziel (Richtwert -5 bis 5)| 0.35 | 0.21 | 0.19 | 0.41
+keFansPlan·Zuschauer je Heimspiel gegen Erwartung (Median)·Liga 3·ohne Ziel (Richtwert -5 bis 5)| 0.33 | 0.27 | 0.35 | 0.40
+keBuild·Aufbau des Polsters: erreicht ÷ geplant (alle Ligen, geplant ab 1 % vom Umsatz)·Liga 1·ohne Ziel (Richtwert mind. 0.5)| 1.83 | 2.41 | 1.65 | 1.67
+keDebt·Tilgung: erreicht ÷ geplant (Median, alle Ligen)·Liga 1·ohne Ziel (Richtwert mind. 0.5)| 2.57 | 2.35 | 2.07 | 3.05
+keDebtBig·Tilgung: erreicht ÷ geplant, nur Schulden ab 3 % vom Umsatz (Median, alle Ligen)·Liga 1·ohne Ziel| 2.11 | 1.77 | 1.70 | 1.73
+keOut·Drei Jahre nach einem tiefen Minus wieder heraus (alle Ligen)·Liga 1·ohne Ziel (Richtwert 60 bis 100)| 58.33 | 48.72 | 51.35 | 53.33
+keDownDebt·Abstieg: Vereine mit Schulden zu Saisonbeginn·Liga 1·ohne Ziel| 8.65 | 12.16 | 10.42 | 13.64
+keDownDebt·Abstieg: Vereine mit Schulden zu Saisonbeginn·Liga 2·ohne Ziel| 8.77 | 10.00 | 10.19 | 10.00
+keDownDebt·Abstieg: Vereine mit Schulden zu Saisonbeginn·Liga 3·ohne Ziel| 0.00 | 0.00 | 0.00 | 0.00
+keDownFree·Abstieg: Vereine ohne Schulden·Liga 1·ohne Ziel| 7.03 | 6.87 | 6.91 | 6.94
+keDownFree·Abstieg: Vereine ohne Schulden·Liga 2·ohne Ziel| 7.00 | 6.89 | 6.90 | 6.98
+keDownFree·Abstieg: Vereine ohne Schulden·Liga 3·ohne Ziel| 0.00 | 0.00 | 0.00 | 0.00
+keDebtFree·Neue Schulden sind nach drei Saisons getilgt·Liga 1·ohne Ziel| 84.91 | 78.95 | 78.00 | 90.00
+keDebtFree·Neue Schulden sind nach drei Saisons getilgt·Liga 2·ohne Ziel| 81.82 | 86.76 | 85.19 | 81.58
+keDebtFree·Neue Schulden sind nach drei Saisons getilgt·Liga 3·ohne Ziel| 80.90 | 78.67 | 73.61 | 85.71
+keCrisis·Vereine, die das ganze Jahr in Sparstufe 2 oder höher sind·Liga 1·ohne Ziel| 0.13 | 0.13 | 0.26 | 0.13
+keCrisis·Vereine, die das ganze Jahr in Sparstufe 2 oder höher sind·Liga 2·ohne Ziel| 1.72 | 1.28 | 1.47 | 0.57
+keCrisis·Vereine, die das ganze Jahr in Sparstufe 2 oder höher sind·Liga 3·ohne Ziel| 2.38 | 3.35 | 2.68 | 2.68
+keYouthCrisis·Nachwuchs vom Umsatz: ganzes Jahr in Sparstufe 2 oder höher·Liga 1·ohne Ziel| 9.07 | 5.47 | 7.61 | 9.03
+keYouthCrisis·Nachwuchs vom Umsatz: ganzes Jahr in Sparstufe 2 oder höher·Liga 2·ohne Ziel| 9.73 | 8.44 | 11.80 | 10.50
+keYouthCrisis·Nachwuchs vom Umsatz: ganzes Jahr in Sparstufe 2 oder höher·Liga 3·ohne Ziel| 13.04 | 16.71 | 13.87 | 15.55
+keYouthRest·Nachwuchs vom Umsatz: Vereine ohne Krise·Liga 1·ohne Ziel| 6.15 | 6.36 | 6.39 | 6.58
+keYouthRest·Nachwuchs vom Umsatz: Vereine ohne Krise·Liga 2·ohne Ziel| 9.20 | 9.44 | 9.43 | 9.86
+keYouthRest·Nachwuchs vom Umsatz: Vereine ohne Krise·Liga 3·ohne Ziel| 9.67 | 9.99 | 9.94 | 10.08
+keCrisisPts·Punkte je Spiel gegenüber der Kaderstärke nach einem ganzen Krisenjahr·Liga 1·ohne Ziel| -0.45 | 0.04 | -0.32 | -0.65
+keCrisisPts·Punkte je Spiel gegenüber der Kaderstärke nach einem ganzen Krisenjahr·Liga 2·ohne Ziel| -0.13 | -0.21 | -0.20 | -0.04
+keCrisisPts·Punkte je Spiel gegenüber der Kaderstärke nach einem ganzen Krisenjahr·Liga 3·ohne Ziel| -0.11 | -0.09 | -0.14 | -0.16
+keGoneCrisis·Abstieg aus Liga 3 nach einem ganzen Krisenjahr·Liga 3·ohne Ziel| 24.05 | 17.82 | 22.62 | 23.81
+keGoneCalm·Abstieg aus Liga 3 ohne Monat in Sparstufe 2·Liga 3·ohne Ziel| 6.84 | 6.00 | 5.88 | 6.18
+keFallen·Durchgereicht: aus Liga 3 verschwunden, vorher höher gespielt und mindestens zweimal über 5 % v·Liga 3·ohne Ziel| 5.00 | 7.00 | 5.00 | 8.00
+keFlap·Vereine mit fünf und mehr Wechseln zwischen Sparstufe 1 und 2·Liga 1·ohne Ziel (Richtwert höchstens 1)| 0.06 | 0.00 | 0.06 | 0.06
+keFlap·Vereine mit fünf und mehr Wechseln zwischen Sparstufe 1 und 2·Liga 2·ohne Ziel (Richtwert höchstens 1)| 0.13 | 0.19 | 0.00 | 0.06
+keFlap·Vereine mit fünf und mehr Wechseln zwischen Sparstufe 1 und 2·Liga 3·ohne Ziel (Richtwert höchstens 1)| 0.27 | 0.07 | 0.10 | 0.17
+keCrisisNew·Finanzkrisen: neue je Saison (in Klammern alle)·Liga 1·ohne Ziel| 0.57 | 0.49 | 0.62 | 0.34
+keCrisisNew·Finanzkrisen: neue je Saison (in Klammern alle)·Liga 2·ohne Ziel| 0.92 | 0.80 | 0.50 | 0.60
+keCrisisNew·Finanzkrisen: neue je Saison (in Klammern alle)·Liga 3·ohne Ziel| 1.93 | 2.17 | 2.13 | 2.04
+keCrisisEnd·Finanzkrisen: beendet mit Rückgabe des Vertrauens je Saison·Liga 1·ohne Ziel| 0.41 | 0.32 | 0.44 | 0.24
+keCrisisEnd·Finanzkrisen: beendet mit Rückgabe des Vertrauens je Saison·Liga 2·ohne Ziel| 0.73 | 0.67 | 0.43 | 0.45
+keCrisisEnd·Finanzkrisen: beendet mit Rückgabe des Vertrauens je Saison·Liga 3·ohne Ziel| 1.47 | 1.67 | 1.58 | 1.56
+keCrisisOpen·Finanzkrisen: am Ende des Laufs noch offen (alle Welten)·Liga 1·ohne Ziel| 2.00 | 1.00 | 3.00 | 1.00
+keCrisisOpen·Finanzkrisen: am Ende des Laufs noch offen (alle Welten)·Liga 2·ohne Ziel| 15.00 | 8.00 | 6.00 | 2.00
+keCrisisOpen·Finanzkrisen: am Ende des Laufs noch offen (alle Welten)·Liga 3·ohne Ziel| 29.00 | 25.00 | 23.00 | 25.00
+keTipDebt·Ruhe im Verein kippt: Vereine mit Start im Minus·Liga 1·ohne Ziel| 17.43 | 22.08 | 26.73 | 28.89
+keTipDebt·Ruhe im Verein kippt: Vereine mit Start im Minus·Liga 2·ohne Ziel| 36.72 | 25.95 | 35.96 | 35.63
+keTipDebt·Ruhe im Verein kippt: Vereine mit Start im Minus·Liga 3·ohne Ziel| 40.67 | 52.53 | 46.01 | 44.34
+keTipFree·Ruhe im Verein kippt: übrige Vereine·Liga 1·ohne Ziel| 3.84 | 4.02 | 3.68 | 3.68
+keTipFree·Ruhe im Verein kippt: übrige Vereine·Liga 2·ohne Ziel| 6.25 | 5.71 | 5.64 | 5.20
+keTipFree·Ruhe im Verein kippt: übrige Vereine·Liga 3·ohne Ziel| 7.95 | 8.77 | 8.74 | 8.41
+keGoalSave·Saisonziel erreicht: Vereine in Sparstufe am 1. September·Liga 1·ohne Ziel| 64.81 | 51.43 | 55.56 | 46.67
+keGoalSave·Saisonziel erreicht: Vereine in Sparstufe am 1. September·Liga 2·ohne Ziel| 49.08 | 40.17 | 43.86 | 44.44
+keGoalSave·Saisonziel erreicht: Vereine in Sparstufe am 1. September·Liga 3·ohne Ziel| 49.31 | 45.86 | 46.38 | 44.74
+keGoalFree·Saisonziel erreicht: Vereine ohne Sparstufe·Liga 1·ohne Ziel| 58.98 | 59.43 | 60.47 | 60.01
+keGoalFree·Saisonziel erreicht: Vereine ohne Sparstufe·Liga 2·ohne Ziel| 61.42 | 59.41 | 60.32 | 59.79
+keGoalFree·Saisonziel erreicht: Vereine ohne Sparstufe·Liga 3·ohne Ziel| 60.58 | 60.08 | 59.79 | 59.49
+keGoalHigh·Vereine in Sparstufe mit Ziel Halbfinale oder Titel·Liga 1·ohne Ziel| 16.67 | 8.57 | 12.70 | 10.00
+keGoalHigh·Vereine in Sparstufe mit Ziel Halbfinale oder Titel·Liga 2·ohne Ziel| 32.52 | 25.64 | 21.05 | 19.44
+keGoalHigh·Vereine in Sparstufe mit Ziel Halbfinale oder Titel·Liga 3·ohne Ziel| 33.03 | 30.20 | 28.69 | 35.70
+keTitles·Vereine mit Ziel Titel je Saison·Liga 1·ohne Ziel| 2.20 | 2.24 | 2.11 | 2.15
+keTitles·Vereine mit Ziel Titel je Saison·Liga 2·ohne Ziel| 1.94 | 1.96 | 1.97 | 1.97
+keTitles·Vereine mit Ziel Titel je Saison·Liga 3·ohne Ziel| 3.75 | 3.91 | 3.88 | 3.88
+keWaiver·Gehaltsverzicht: Fälle je Saison·Liga 1·ohne Ziel| 0.49 | 0.39 | 0.59 | 0.29
+keWaiver·Gehaltsverzicht: Fälle je Saison·Liga 2·ohne Ziel| 1.21 | 1.00 | 0.83 | 0.81
+keWaiver·Gehaltsverzicht: Fälle je Saison·Liga 3·ohne Ziel| 3.37 | 3.57 | 3.21 | 3.19
+keRescue·Notprogramm: Fälle je Saison·Liga 1·ohne Ziel| 0.49 | 0.39 | 0.59 | 0.29
+keRescue·Notprogramm: Fälle je Saison·Liga 2·ohne Ziel| 1.21 | 1.00 | 0.83 | 0.81
+keRescue·Notprogramm: Fälle je Saison·Liga 3·ohne Ziel| 3.37 | 3.57 | 3.21 | 3.19
+keRelease·Vertragsauflösungen in der Notlage je Saison·Liga 1·ohne Ziel| 0.00 | 0.05 | 0.00 | 0.00
+keRelease·Vertragsauflösungen in der Notlage je Saison·Liga 2·ohne Ziel| 0.07 | 0.00 | 0.03 | 0.00
+keRelease·Vertragsauflösungen in der Notlage je Saison·Liga 3·ohne Ziel| 0.02 | 0.15 | 0.07 | 0.08
+keCorp·Zuschuss des Konzerns: Bitten je Saison·Liga 1·ohne Ziel| 0.05 | 0.00 | 0.08 | 0.00
+keCorp·Zuschuss des Konzerns: Bitten je Saison·Liga 2·ohne Ziel| 0.02 | 0.00 | 0.00 | 0.00
+keCorp·Zuschuss des Konzerns: Bitten je Saison·Liga 3·ohne Ziel| 0.00 | 0.00 | 0.00 | 0.00
+keDonate·Spendenaufrufe je Saison·Liga 1·ohne Ziel| 0.09 | 0.04 | 0.12 | 0.05
+keDonate·Spendenaufrufe je Saison·Liga 2·ohne Ziel| 0.15 | 0.16 | 0.13 | 0.06
+keDonate·Spendenaufrufe je Saison·Liga 3·ohne Ziel| 0.49 | 0.55 | 0.60 | 0.58
+keDormant·Stillgelegte Stufen je Verein am Saisonende·Liga 1·ohne Ziel| 0.10 | 0.07 | 0.08 | 0.04
+keDormant·Stillgelegte Stufen je Verein am Saisonende·Liga 2·ohne Ziel| 1.66 | 1.39 | 1.39 | 1.48
+keDormant·Stillgelegte Stufen je Verein am Saisonende·Liga 3·ohne Ziel| 1.17 | 1.25 | 1.21 | 1.35
+keStandSurvive·Halle zwei Saisons oft ausverkauft, lohnende Tribüne binnen drei Jahren: Ziel Klassenerhalt ode·Liga 1·ohne Ziel| 77.60 | 74.59 | 71.67 | 88.66
+keStandBuild·Halle zwei Saisons oft ausverkauft, lohnende Tribüne binnen drei Jahren: Aufbau (alle Ligen)·Liga 1·ohne Ziel (Richtwert 50 bis 100)| 80.95 | 85.87 | 77.48 | 76.42
+keStandWin·Halle zwei Saisons oft ausverkauft, lohnende Tribüne binnen drei Jahren: „Win now“ (alle Ligen)·Liga 1·ohne Ziel (Richtwert 50 bis 100)| 73.77 | 89.06 | 74.67 | 90.63
+keYield·Tribünen: Mehreinnahme (brutto) ÷ Kreditraten je Verein (Median, alle Ligen)·Liga 1·ohne Ziel (Richtwert mind. 1)| 3.93 | 3.94 | 4.25 | 3.78
+keYieldBad·Tribünen, die ihre Rate nicht einspielen (alle Ligen)·Liga 1·ohne Ziel| 11.90 | 8.02 | 8.25 | 6.93
+keYieldYears·Tribünen: geschätzte ÷ wirkliche Rückzahlzeit (Median, alle Ligen)·Liga 1·ohne Ziel| 1.14 | 1.19 | 1.27 | 1.15
+keStandFell·Tribünen auf Kredit, Abstieg binnen drei Jahren: Vereine (alle Ligen, alle Welten)·Liga 1·ohne Ziel| 10.00 | 12.00 | 10.00 | 15.00
+keStandFellRate·… höchste Rate dieser Tribünen vom Umsatz·Liga 1·ohne Ziel| 1.48 | 1.45 | 1.65 | 1.62
+keStandFellCrisis·… davon in den drei Jahren ab dem Abstieg in Sparstufe 2 oder höher·Liga 1·ohne Ziel| 2.00 | 0.00 | 0.00 | 0.00
+keUpSeats·Aufsteiger in Liga 1: Plätze nach sechs Saisons gegen die Ankunft (Median)·Liga 1·ohne Ziel| 5.17 | 16.00 | 8.62 | 5.17
+keSeated·Anteil der Sitzplätze an Sitz- und Stehplätzen·Liga 1·ohne Ziel| 43.91 | 43.87 | 43.89 | 43.65
+keSeated·Anteil der Sitzplätze an Sitz- und Stehplätzen·Liga 2·ohne Ziel| 40.99 | 40.76 | 40.99 | 41.28
+keSeated·Anteil der Sitzplätze an Sitz- und Stehplätzen·Liga 3·ohne Ziel| 38.68 | 38.79 | 38.85 | 38.71
+keLoanBad·Neue Baukredite über der Grenze (Halle 4 %, mit Akademie 8 %, Abstiegs-Check 2 %)·Liga 1·höchstens 0| 0.00 grün | 1.00 rot | 0.00 grün | 0.00 grün
+keLoanBad·Neue Baukredite über der Grenze (Halle 4 %, mit Akademie 8 %, Abstiegs-Check 2 %)·Liga 2·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+keLoanBad·Neue Baukredite über der Grenze (Halle 4 %, mit Akademie 8 %, Abstiegs-Check 2 %)·Liga 3·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+keLicBad·Absteiger bauen im Mai für die alte Liga·Liga 1·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+keLicBad·Absteiger bauen im Mai für die alte Liga·Liga 2·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+keLicBad·Absteiger bauen im Mai für die alte Liga·Liga 3·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+keRatesMax·Raten von Halle und Akademie vom Umsatz (höchster Wert)·Liga 1·ohne Ziel| 8.46 | 8.45 | 8.48 | 9.15
+keRatesMax·Raten von Halle und Akademie vom Umsatz (höchster Wert)·Liga 2·ohne Ziel| 11.68 | 11.12 | 10.17 | 10.62
+keRatesMax·Raten von Halle und Akademie vom Umsatz (höchster Wert)·Liga 3·ohne Ziel| 15.71 | 19.44 | 12.50 | 16.68
+keRates8·Vereine mit Raten über 8 % vom Umsatz·Liga 1·ohne Ziel| 0.32 | 0.26 | 0.32 | 0.51
+keRates8·Vereine mit Raten über 8 % vom Umsatz·Liga 2·ohne Ziel| 2.36 | 2.74 | 2.10 | 4.08
+keRates8·Vereine mit Raten über 8 % vom Umsatz·Liga 3·ohne Ziel| 0.79 | 2.06 | 0.96 | 2.16
+keOpRent·Mietaufschlag des Betreibers vom Umsatz (Median)·Liga 1·ohne Ziel| 2.83 | 2.63 | 2.73 | 2.74
+keGroundsQF·Vereinsgelände: Bausumme nach zwölf Saisons, Viertelfinalist (Median)·Liga 1·ohne Ziel (Richtwert 0.5 bis 2)| 1.45 | 2.05 | 2.05 | 2.05
+keGroundsDyn·Vereinsgelände: Bausumme nach zwölf Saisons, Dauermeister (Median)·Liga 1·ohne Ziel (Richtwert 2.5 bis 8)| 6.45 | 7.85 | 7.85 | 6.45
+kePrice·Ticketpreis gegen den üblichen Preis (Median)·Liga 1·ohne Ziel (Richtwert 0.9 bis 1.15)| 1.03 | 1.02 | 1.02 | 1.03
+kePrice·Ticketpreis gegen den üblichen Preis (Median)·Liga 2·ohne Ziel (Richtwert 0.9 bis 1.15)| 1.00 | 1.01 | 1.00 | 1.00
+kePrice·Ticketpreis gegen den üblichen Preis (Median)·Liga 3·ohne Ziel (Richtwert 0.9 bis 1.15)| 0.98 | 0.99 | 0.99 | 0.98
+kePriceUp·Vereine, die im Sommer die Ticketpreise erhöhen·Liga 1·ohne Ziel| 36.67 | 34.76 | 34.50 | 34.06
+kePriceUp·Vereine, die im Sommer die Ticketpreise erhöhen·Liga 2·ohne Ziel| 23.09 | 23.28 | 25.00 | 25.00
+kePriceUp·Vereine, die im Sommer die Ticketpreise erhöhen·Liga 3·ohne Ziel| 16.52 | 16.73 | 17.08 | 16.44
+kePriceDown·Vereine, die im Sommer die Ticketpreise senken·Liga 1·ohne Ziel| 11.67 | 11.93 | 11.42 | 11.10
+kePriceDown·Vereine, die im Sommer die Ticketpreise senken·Liga 2·ohne Ziel| 17.41 | 17.98 | 16.01 | 17.22
+kePriceDown·Vereine, die im Sommer die Ticketpreise senken·Liga 3·ohne Ziel| 27.72 | 27.21 | 28.05 | 28.45
+keFans·Fanbasis: Änderung über den Lauf·Liga 1·ohne Ziel| 8.41 | 8.32 | 6.45 | 8.15
+keFans·Fanbasis: Änderung über den Lauf·Liga 2·ohne Ziel| 12.36 | 13.38 | 13.56 | 10.82
+keFans·Fanbasis: Änderung über den Lauf·Liga 3·ohne Ziel| 7.68 | 6.52 | 8.14 | 8.38
+keFansLate·Fanbasis: Änderung je Jahr zuletzt (letzte drei Saisons gegen die drei davor)·Liga 1·ohne Ziel| 0.43 | 0.40 | 0.26 | 0.46
+keFansLate·Fanbasis: Änderung je Jahr zuletzt (letzte drei Saisons gegen die drei davor)·Liga 2·ohne Ziel| 0.29 | 0.53 | 0.49 | 0.50
+keFansLate·Fanbasis: Änderung je Jahr zuletzt (letzte drei Saisons gegen die drei davor)·Liga 3·ohne Ziel| 0.74 | 0.65 | 0.59 | 0.49
+keGapLate·Stärkeabstand reich zu arm: Änderung je Jahr zuletzt (letzte drei Saisons gegen die drei davor)·Liga 1·ohne Ziel| -0.01 | -0.01 | 0.05 | 0.04
+keGapLate·Stärkeabstand reich zu arm: Änderung je Jahr zuletzt (letzte drei Saisons gegen die drei davor)·Liga 2·ohne Ziel| 0.00 | 0.03 | 0.01 | 0.00
+keGapLate·Stärkeabstand reich zu arm: Änderung je Jahr zuletzt (letzte drei Saisons gegen die drei davor)·Liga 3·ohne Ziel| 0.02 | 0.01 | -0.01 | 0.01
+keSlots·Leere Werbeflächen am 1. September·Liga 1·ohne Ziel (Richtwert höchstens 5)| 1.12 | 1.23 | 1.16 | 1.09
+keSlots·Leere Werbeflächen am 1. September·Liga 2·ohne Ziel (Richtwert höchstens 5)| 1.20 | 1.27 | 1.19 | 1.14
+keSlots·Leere Werbeflächen am 1. September·Liga 3·ohne Ziel (Richtwert höchstens 5)| 0.33 | 0.35 | 0.34 | 0.34
+kePerHead·Catering je Zuschauer, Eigenbetrieb (Median)·Liga 1·ohne Ziel| 9.68 | 9.73 | 9.71 | 9.70
+kePerHead·Catering je Zuschauer, Eigenbetrieb (Median)·Liga 2·ohne Ziel| 9.37 | 9.35 | 9.39 | 9.45
+kePerHead·Catering je Zuschauer, Eigenbetrieb (Median)·Liga 3·ohne Ziel| 9.53 | 9.55 | 9.50 | 9.54
+kePerHeadLease·Catering je Zuschauer, Pacht (Median)·Liga 1·ohne Ziel| 3.58 | 3.59 | 3.58 | 3.55
+kePerHeadLease·Catering je Zuschauer, Pacht (Median)·Liga 2·ohne Ziel| 3.25 | 3.34 | 3.20 | 3.24
+kePerHeadLease·Catering je Zuschauer, Pacht (Median)·Liga 3·ohne Ziel| 3.37 | 3.36 | 3.35 | 3.37
+keLease·Vereine mit verpachtetem Catering·Liga 1·ohne Ziel| 28.64 | 30.17 | 31.06 | 29.78
+keLease·Vereine mit verpachtetem Catering·Liga 2·ohne Ziel| 49.94 | 47.13 | 46.49 | 52.42
+keLease·Vereine mit verpachtetem Catering·Liga 3·ohne Ziel| 75.82 | 78.19 | 77.23 | 74.38
+keCrowd·Zuschauerbonus der Sponsoren: geplant ÷ erreicht·Liga 1·ohne Ziel| 0.82 | 0.84 | 0.83 | 0.83
+keCrowd·Zuschauerbonus der Sponsoren: geplant ÷ erreicht·Liga 2·ohne Ziel| 0.80 | 0.81 | 0.69 | 0.80
+keCrowd·Zuschauerbonus der Sponsoren: geplant ÷ erreicht·Liga 3·ohne Ziel| 0.85 | 0.86 | 0.88 | 0.84
+keMinPay·Verträge zum Mindestgehalt je Verein am 1. September·Liga 1·ohne Ziel| 3.10 | 3.10 | 3.02 | 2.95
+keMinPay·Verträge zum Mindestgehalt je Verein am 1. September·Liga 2·ohne Ziel| 3.45 | 3.30 | 3.22 | 3.27
+keMinPay·Verträge zum Mindestgehalt je Verein am 1. September·Liga 3·ohne Ziel| 5.79 | 6.79 | 6.62 | 6.84
+keMinPayDown·Verträge zum Mindestgehalt je Verein am 1. September: Absteiger·Liga 1·ohne Ziel| – | – | – | –
+keMinPayDown·Verträge zum Mindestgehalt je Verein am 1. September: Absteiger·Liga 2·ohne Ziel| 4.52 | 3.95 | 3.98 | 4.28
+keMinPayDown·Verträge zum Mindestgehalt je Verein am 1. September: Absteiger·Liga 3·ohne Ziel| 5.94 | 7.32 | 6.96 | 7.11
+keQuits·Sponsoren, die in der Saison aussteigen, je Verein·Liga 1·ohne Ziel| 0.37 | 0.36 | 0.35 | 0.35
+keQuits·Sponsoren, die in der Saison aussteigen, je Verein·Liga 2·ohne Ziel| 0.36 | 0.36 | 0.36 | 0.37
+keQuits·Sponsoren, die in der Saison aussteigen, je Verein·Liga 3·ohne Ziel| 0.37 | 0.39 | 0.38 | 0.39
+kePoGap·Einnahmen nach der Hauptrunde: vier Umsatzstärkste zu vier Schwächsten·Liga 1·ohne Ziel| 30.10 | 38.99 | 29.53 | 28.38
+keFundGap·Nachwuchsförderung nach Abzug der Abgabe: vier Umsatzstärkste minus vier Schwächste·Liga 1·ohne Ziel| 133.51 | 97.41 | 93.52 | 107.97
+keFundGap·Nachwuchsförderung nach Abzug der Abgabe: vier Umsatzstärkste minus vier Schwächste·Liga 2·ohne Ziel| 35.93 | 34.14 | 36.15 | 39.41
+keFundGap·Nachwuchsförderung nach Abzug der Abgabe: vier Umsatzstärkste minus vier Schwächste·Liga 3·ohne Ziel| 19.42 | 18.99 | 17.77 | 20.43
+keGap·Kaderstärke: vier Umsatzstärkste minus vier Schwächste·Liga 1·ohne Ziel| 1.57 | 1.67 | 1.63 | 1.55
+keGap·Kaderstärke: vier Umsatzstärkste minus vier Schwächste·Liga 2·ohne Ziel| 1.05 | 0.96 | 0.91 | 0.86
+keGap·Kaderstärke: vier Umsatzstärkste minus vier Schwächste·Liga 3·ohne Ziel| 1.10 | 0.93 | 0.96 | 0.99
+keGapTrend·Kaderstärke, vier Umsatzstärkste minus vier Schwächste: Änderung über den Lauf·Liga 1·ohne Ziel (Richtwert -0.3 bis 0.3)| -0.19 | -0.05 | -0.04 | -0.07
+keGapTrend·Kaderstärke, vier Umsatzstärkste minus vier Schwächste: Änderung über den Lauf·Liga 2·ohne Ziel (Richtwert -0.3 bis 0.3)| -0.47 | -0.23 | -0.35 | -0.35
+keGapTrend·Kaderstärke, vier Umsatzstärkste minus vier Schwächste: Änderung über den Lauf·Liga 3·ohne Ziel (Richtwert -0.3 bis 0.3)| -0.02 | -0.06 | -0.13 | -0.12
+keFixed·Feste Kosten vom Umsatz (ohne Personal, Bau, Nachwuchs)·Liga 1·ohne Ziel| 25.79 | 25.86 | 25.80 | 25.84
+keFixed·Feste Kosten vom Umsatz (ohne Personal, Bau, Nachwuchs)·Liga 2·ohne Ziel| 27.44 | 27.51 | 27.32 | 28.10
+keFixed·Feste Kosten vom Umsatz (ohne Personal, Bau, Nachwuchs)·Liga 3·ohne Ziel| 29.80 | 29.96 | 29.92 | 29.80
+keSever·Abfindungen und Beraterhonorare für Spieler und Staff vom Umsatz·Liga 1·ohne Ziel (Richtwert höchstens 0.5)| 0.18 | 0.20 | 0.19 | 0.22
+keSever·Abfindungen und Beraterhonorare für Spieler und Staff vom Umsatz·Liga 2·ohne Ziel (Richtwert höchstens 0.5)| 0.38 | 0.33 | 0.36 | 0.38
+keSever·Abfindungen und Beraterhonorare für Spieler und Staff vom Umsatz·Liga 3·ohne Ziel (Richtwert höchstens 0.5)| 0.22 | 0.25 | 0.25 | 0.28
+keEvents·Saldo der Ereignisse vom Umsatz (Median)·Liga 1·ohne Ziel (Richtwert -0.5 bis 0.5)| -0.47 | -0.48 | -0.45 | -0.47
+keEvents·Saldo der Ereignisse vom Umsatz (Median)·Liga 2·ohne Ziel (Richtwert -0.5 bis 0.5)| -0.56 | -0.60 | -0.56 | -0.57
+keEvents·Saldo der Ereignisse vom Umsatz (Median)·Liga 3·ohne Ziel (Richtwert -0.5 bis 0.5)| -0.46 | -0.46 | -0.49 | -0.47
+keEventsLow·Saldo der Ereignisse vom Umsatz (schwächstes Zehntel)·Liga 1·ohne Ziel| -1.31 | -1.32 | -1.29 | -1.34
+keEventsLow·Saldo der Ereignisse vom Umsatz (schwächstes Zehntel)·Liga 2·ohne Ziel| -1.42 | -1.47 | -1.44 | -1.44
+keEventsLow·Saldo der Ereignisse vom Umsatz (schwächstes Zehntel)·Liga 3·ohne Ziel| -1.27 | -1.22 | -1.29 | -1.28
+keSanction·Teilsperren und Geisterspiele je Saison·Liga 1·ohne Ziel| 0.63 | 0.79 | 0.81 | 0.75
+keSanction·Teilsperren und Geisterspiele je Saison·Liga 2·ohne Ziel| 0.74 | 0.63 | 0.63 | 0.63
+keSanction·Teilsperren und Geisterspiele je Saison·Liga 3·ohne Ziel| 1.24 | 1.51 | 1.53 | 1.56
+keUpYear·Aufsteiger: Ergebnis im ersten Jahr vom Umsatz·Liga 1·ohne Ziel (Richtwert mind. -5)| -2.15 | -2.57 | -3.39 | -1.16
+keUpYear·Aufsteiger: Ergebnis im ersten Jahr vom Umsatz·Liga 2·ohne Ziel (Richtwert mind. -5)| -0.15 | 0.42 | 0.64 | 0.58
+keUpYear·Aufsteiger: Ergebnis im ersten Jahr vom Umsatz·Liga 3·ohne Ziel (Richtwert mind. -5)| – | – | – | –
+keYear1·Umsatz des Aufsteigers im ersten Jahr gegen den Ligaschnitt·Liga 1·ohne Ziel| 48.44 | 48.12 | 47.28 | 47.78
+keYear4·Umsatz des Aufsteigers im vierten Jahr gegen den Ligaschnitt·Liga 1·ohne Ziel (Richtwert mind. 65)| 71.46 | 65.16 | 67.82 | 67.28
+keNew·Neulinge in den ersten drei Jahren in Sparstufe 2 oder höher·Liga 3·ohne Ziel (Richtwert höchstens 20)| 8.32 | 11.13 | 15.03 | 14.06
+keCapital·Startkapital je Neuling·Liga 3·ohne Ziel| 9.58 | 13.40 | 8.72 | 7.83
+keGone·Konten der Vereine, die die Liga verlassen, je Saison·Liga 3·ohne Ziel| 108.38 | 110.81 | 111.20 | 96.76
+keGoneRes·Ergebnis der Vereine vom Umsatz (Median): Abgänger ohne Abschlussbilanz·Liga 3·ohne Ziel| -4.62 | -5.40 | -4.79 | -5.02
+keGoneDebt·Offene Bauraten der Vereine, die die Liga verlassen, je Saison·Liga 3·ohne Ziel| 73.55 | 90.91 | 73.43 | 91.95
+kePoor·Ergebnis der drei umsatzschwächsten Vereine vom Umsatz (Median)·Liga 3·ohne Ziel (Richtwert mind. -3)| -1.39 | -1.68 | -2.33 | -2.37
+ksRoster·Spieler je Verein am 1. September·Liga 1·ohne Ziel (Richtwert 24 bis 28)| 25.32 | 25.43 | 25.30 | 25.38
+ksNew·Neuzugänge je Verein und Sommer·Liga 1·ohne Ziel (Richtwert 6 bis 10)| 7.51 | 7.75 | 7.75 | 7.86
+ksReplace·Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt·Liga 1·ohne Ziel| 81.08 | 87.50 | 90.00 | 92.31
+ksReplace·Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt·Liga 2·ohne Ziel| 78.43 | 60.98 | 81.40 | 69.84
+ksReplace·Stammspieler, die in der Saison gehen: binnen 6 Wochen ersetzt·Liga 3·ohne Ziel| 66.00 | 55.17 | 58.75 | 66.27
+ksBuys·15 % mehr Spielerbudget bringen so viel Stärke·Liga 1·ohne Ziel| 0.23 | 0.23 | 0.23 | 0.22
+ksBuys·15 % mehr Spielerbudget bringen so viel Stärke·Liga 2·ohne Ziel| 0.21 | 0.18 | 0.18 | 0.17
+ksBuys·15 % mehr Spielerbudget bringen so viel Stärke·Liga 3·ohne Ziel| 0.17 | 0.15 | 0.15 | 0.16
+ksPoints·15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele·Liga 1·3 bis 8| 5.21 grün | 5.53 grün | 5.52 grün | 4.94 grün
+ksPoints·15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele·Liga 2·3 bis 8| 4.53 grün | 3.98 grün | 4.22 grün | 4.24 grün
+ksPoints·15 % mehr Spielerbudget bringen so viele Punkte auf 52 Spiele·Liga 3·3 bis 8| 3.92 grün | 3.56 grün | 3.68 grün | 3.67 grün
+ksPrice9·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 1·0.85 bis 1.2| 0.80 gelb | 0.92 grün | 0.80 gelb | 0.77 gelb
+ksPrice9·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 2·0.85 bis 1.2| 0.73 rot | 0.94 grün | 0.77 gelb | 0.78 gelb
+ksPrice9·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 3·0.85 bis 1.2| 0.85 gelb | 1.02 grün | 0.85 gelb | 0.86 gelb
+ksPrice11·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.85 | 1.08 | 1.02 | 1.02
+ksPrice11·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.78 | 1.10 | 0.97 | 1.03
+ksPrice11·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.88 | 0.97 | 0.94 | 1.02
+ksPrice13·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice9D·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.78 | 0.95 | 0.79 | 0.74
+ksPrice9D·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.71 | 0.97 | 0.76 | 0.75
+ksPrice9D·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.82 | 1.04 | 0.83 | 0.83
+ksPrice11D·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.90 | 1.17 | 1.09 | 1.05
+ksPrice11D·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.82 | 1.20 | 1.05 | 1.06
+ksPrice11D·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13D·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.95 | 0.98 | 0.97 | 1.00
+ksPrice13D·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13D·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Verteidiger·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice9G·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice9G·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.75 | 0.90 | 0.83 | 0.79
+ksPrice9G·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.87 | 0.97 | 0.91 | 0.88
+ksPrice11G·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice11G·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice11G·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13G·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13G·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13G·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: Torhüter·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice9A·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice9A·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice9A·Preis Stärke 9 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.93 | 1.08 | 0.94 | 0.94
+ksPrice11A·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.97 | 1.20 | 1.13 | 1.01
+ksPrice11A·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.88 | 1.22 | 1.08 | 1.02
+ksPrice11A·Preis Stärke 11 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13A·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 1·ohne Ziel (Richtwert 0.8 bis 1.25)| 0.94 | 1.00 | 1.01 | 1.16
+ksPrice13A·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 2·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksPrice13A·Preis Stärke 13 gegen Spielerbudget, Saison 3 bis zuletzt: ausländische Stürmer·Liga 3·ohne Ziel (Richtwert 0.8 bis 1.25)| – | – | – | –
+ksRatio·Abschluss ÷ Basispreis (Median)·Liga 1·ohne Ziel (Richtwert 0.9 bis 1.1)| 1.00 | 1.00 | 1.00 | 1.00
+ksRatio·Abschluss ÷ Basispreis (Median)·Liga 2·ohne Ziel (Richtwert 0.9 bis 1.1)| 1.00 | 1.00 | 1.00 | 1.00
+ksRatio·Abschluss ÷ Basispreis (Median)·Liga 3·ohne Ziel (Richtwert 0.9 bis 1.1)| 1.00 | 1.00 | 1.00 | 1.00
+ksDeal·Abschluss ÷ Basispreis (Mittel), ab Saison 3·Liga 1·ohne Ziel| 1.00 | 1.01 | 1.01 | 1.03
+ksDeal·Abschluss ÷ Basispreis (Mittel), ab Saison 3·Liga 2·ohne Ziel| 0.99 | 1.04 | 1.02 | 1.02
+ksDeal·Abschluss ÷ Basispreis (Mittel), ab Saison 3·Liga 3·ohne Ziel| 0.98 | 1.02 | 0.99 | 0.98
+ksFloor·Abschlüsse bei höchstens 80 % des Basispreises·Liga 1·ohne Ziel (Richtwert höchstens 25)| 7.92 | 8.05 | 8.39 | 8.39
+ksFloor·Abschlüsse bei höchstens 80 % des Basispreises·Liga 2·ohne Ziel (Richtwert höchstens 25)| 11.01 | 11.66 | 10.87 | 10.28
+ksFloor·Abschlüsse bei höchstens 80 % des Basispreises·Liga 3·ohne Ziel (Richtwert höchstens 25)| 18.11 | 15.69 | 17.89 | 17.92
+ksSlots·Belegte Plätze am 1. September (von 25)·Liga 1·94 bis 100| 99.08 grün | 99.33 grün | 99.01 grün | 99.27 grün
+ksSlots·Belegte Plätze am 1. September (von 25)·Liga 2·94 bis 100| 98.56 grün | 98.78 grün | 98.81 grün | 98.98 grün
+ksSlots·Belegte Plätze am 1. September (von 25)·Liga 3·94 bis 100| 96.35 grün | 96.77 grün | 97.13 grün | 97.21 grün
+ksCore·Gerüst der nächsten Saison belegt am letzten Spieltag·Liga 1·ohne Ziel (Richtwert 70 bis 100)| 81.89 | 79.77 | 78.24 | 75.43
+ksCore·Gerüst der nächsten Saison belegt am letzten Spieltag·Liga 2·ohne Ziel (Richtwert 70 bis 100)| 83.99 | 74.30 | 79.17 | 82.62
+ksCore·Gerüst der nächsten Saison belegt am letzten Spieltag·Liga 3·ohne Ziel (Richtwert 70 bis 100)| 72.62 | 69.54 | 73.92 | 75.26
+ksStyle·Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps·Liga 1·ohne Ziel (Richtwert höchstens 1)| 0.87 | 0.66 | 0.40 | 1.35
+ksStyle·Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps·Liga 2·ohne Ziel (Richtwert höchstens 1)| 0.31 | 1.16 | 1.31 | 0.67
+ksStyle·Tabellenplatz gegen Budgetrang: größte Abweichung eines Vereinstyps·Liga 3·ohne Ziel (Richtwert höchstens 1)| 0.41 | 0.53 | 0.51 | 0.29
+ksBehind·Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf sc·Liga 1·ohne Ziel| 38.39 rot | 70.54 rot | 64.29 rot | 51.79 rot
+ksBehind·Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf sc·Liga 2·ohne Ziel| 17.86 grün | 14.29 grün | 15.18 grün | 8.93 grün
+ksBehind·Saisons mit abgehängtem Verein (Kader im September mindestens 1,0 unter dem Schnitt der fünf sc·Liga 3·ohne Ziel| 16.07 grün | 7.14 grün | 16.07 grün | 23.21 grün
+ksKids·Zugeteilte Jugendspieler im Kader am 1. September je Verein·Liga 1·ohne Ziel| 0.06 | 0.04 | 0.06 | 0.03
+ksKids·Zugeteilte Jugendspieler im Kader am 1. September je Verein·Liga 2·ohne Ziel| 0.10 | 0.08 | 0.09 | 0.06
+ksKids·Zugeteilte Jugendspieler im Kader am 1. September je Verein·Liga 3·ohne Ziel| 0.36 | 0.31 | 0.26 | 0.26
+ksSponsor·Sponsorenfaktor aus dem Saisonziel (Ø)·Liga 1·ohne Ziel (Richtwert 0.97 bis 1.03)| 1.00 | 1.00 | 1.00 | 1.00
+ksSponsor·Sponsorenfaktor aus dem Saisonziel (Ø)·Liga 2·ohne Ziel (Richtwert 0.97 bis 1.03)| 0.99 | 1.00 | 0.99 | 1.00
+ksSponsor·Sponsorenfaktor aus dem Saisonziel (Ø)·Liga 3·ohne Ziel (Richtwert 0.97 bis 1.03)| 0.99 | 0.99 | 0.99 | 0.99
+ksBonus·Sponsorenboni geplant ÷ gebucht·Liga 1·0.9 bis 1.1| 0.96 grün | 0.96 grün | 0.95 grün | 0.96 grün
+ksBonus·Sponsorenboni geplant ÷ gebucht·Liga 2·0.9 bis 1.1| 0.97 grün | 0.98 grün | 0.96 grün | 0.98 grün
+ksBonus·Sponsorenboni geplant ÷ gebucht·Liga 3·0.9 bis 1.1| 0.93 grün | 0.94 grün | 0.94 grün | 0.94 grün
+ksPatron·Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere·Liga 1·ohne Ziel (Richtwert höchstens 5)| -1.22 | 0.29 | -1.32 | -0.10
+ksPatron·Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere·Liga 2·ohne Ziel (Richtwert höchstens 5)| -2.40 | -0.84 | 1.81 | -2.72
+ksPatron·Mäzenvereine ohne Zuschuss: mehr Monate in Eskalationsstufe 2 als andere·Liga 3·ohne Ziel (Richtwert höchstens 5)| -5.34 | -4.84 | -5.68 | -3.20
+ksPatronAll·Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss·Liga 1·ohne Ziel| -1.22 | 0.65 | -1.32 | 0.00
+ksPatronAll·Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss·Liga 2·ohne Ziel| -2.51 | -1.22 | 1.34 | -2.73
+ksPatronAll·Mäzenvereine: mehr Monate in Eskalationsstufe 2 als andere, auch mit Zuschuss·Liga 3·ohne Ziel| -5.19 | -4.44 | -5.57 | -3.40
+ksSwapDone·Geplante Austausche, die vollzogen werden·Liga 1·ohne Ziel (Richtwert 50 bis 100)| 56.14 | 59.15 | 59.77 | 60.58
+ksSwapDone·Geplante Austausche, die vollzogen werden·Liga 2·ohne Ziel (Richtwert 50 bis 100)| 72.52 | 63.37 | 62.92 | 62.39
+ksSwapDone·Geplante Austausche, die vollzogen werden·Liga 3·ohne Ziel (Richtwert 50 bis 100)| 53.18 | 53.03 | 51.31 | 60.76
+ksSwapGain·Austausch: Stärkegewinn auf dem Platz (Ø)·Liga 1·ohne Ziel (Richtwert mind. 1)| 2.99 | 2.74 | 2.96 | 2.93
+ksSwapGain·Austausch: Stärkegewinn auf dem Platz (Ø)·Liga 2·ohne Ziel (Richtwert mind. 1)| 2.34 | 2.05 | 2.39 | 2.18
+ksSwapGain·Austausch: Stärkegewinn auf dem Platz (Ø)·Liga 3·ohne Ziel (Richtwert mind. 1)| 1.92 | 1.97 | 1.97 | 2.02
+ksSwapFee·Abfindungen für Austausche an den Personalkosten·Liga 1·ohne Ziel (Richtwert höchstens 2)| 0.21 | 0.22 | 0.29 | 0.30
+ksSwapFee·Abfindungen für Austausche an den Personalkosten·Liga 2·ohne Ziel (Richtwert höchstens 2)| 0.29 | 0.26 | 0.26 | 0.32
+ksSwapFee·Abfindungen für Austausche an den Personalkosten·Liga 3·ohne Ziel (Richtwert höchstens 2)| 0.10 | 0.12 | 0.12 | 0.14
+ksDownPay·Absteiger, deren Gehälter im Mai ins neue Budget passen·Liga 2·ohne Ziel (Richtwert 80 bis 100)| 100.00 | 100.00 | 100.00 | 100.00
+ksDownPay·Absteiger, deren Gehälter im Mai ins neue Budget passen·Liga 3·ohne Ziel (Richtwert 80 bis 100)| 94.64 | 98.21 | 99.11 | 98.21
+ksDownSlots·Absteiger: Spieler im Kader am 1. September·Liga 2·ohne Ziel (Richtwert mind. 24)| 25.61 | 25.52 | 25.44 | 25.63
+ksDownSlots·Absteiger: Spieler im Kader am 1. September·Liga 3·ohne Ziel (Richtwert mind. 24)| 24.31 | 24.78 | 24.83 | 24.64
+ksDownAuto·Absteiger: vom Saisonwechsel zugeteilte Spieler je Verein·Liga 2·ohne Ziel (Richtwert höchstens 1)| 0.00 | 0.00 | 0.00 | 0.00
+ksDownAuto·Absteiger: vom Saisonwechsel zugeteilte Spieler je Verein·Liga 3·ohne Ziel (Richtwert höchstens 1)| 0.00 | 0.00 | 0.00 | 0.00
+ksDownStage·Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr·Liga 2·ohne Ziel| 16.96 grün | 17.86 grün | 18.75 grün | 12.50 grün
+ksDownStage·Absteiger in Eskalationsstufe 2 oder höher im ersten Jahr·Liga 3·ohne Ziel| 27.68 gelb | 30.36 gelb | 24.11 grün | 32.14 rot
+ksMoveDown·Absteiger: Spielerbudget im Mai ÷ am 1. September·Liga 2·ohne Ziel (Richtwert 0.7 bis 1.1)| 0.99 | 0.97 | 0.99 | 1.00
+ksMoveDown·Absteiger: Spielerbudget im Mai ÷ am 1. September·Liga 3·ohne Ziel (Richtwert 0.7 bis 1.1)| 0.98 | 0.99 | 1.02 | 1.00
+ksMoveUp·Aufsteiger: Spielerbudget im Mai ÷ am 1. September·Liga 1·ohne Ziel (Richtwert 0.7 bis 1.1)| 0.97 | 0.98 | 0.97 | 1.00
+ksMoveUp·Aufsteiger: Spielerbudget im Mai ÷ am 1. September·Liga 2·ohne Ziel (Richtwert 0.7 bis 1.1)| 0.97 | 0.96 | 0.98 | 0.99
+ksThreat·Abschlüsse je Gebot ab November: letzte drei gegen den Rest·Liga 1·ohne Ziel (Richtwert mind. 0.5)| 0.82 | 0.93 | 0.84 | 0.88
+ksThreat·Abschlüsse je Gebot ab November: letzte drei gegen den Rest·Liga 2·ohne Ziel (Richtwert mind. 0.5)| 0.80 | 0.89 | 0.77 | 0.78
+ksThreat·Abschlüsse je Gebot ab November: letzte drei gegen den Rest·Liga 3·ohne Ziel (Richtwert mind. 0.5)| 0.73 | 0.75 | 0.76 | 0.79
+ksGoalDown·Endgültiges Saisonziel unter dem Planziel·Liga 1·ohne Ziel (Richtwert höchstens 30)| 16.45 | 15.43 | 16.07 | 16.96
+ksGoalDown·Endgültiges Saisonziel unter dem Planziel·Liga 2·ohne Ziel (Richtwert höchstens 30)| 20.28 | 20.92 | 22.13 | 21.11
+ksGoalDown·Endgültiges Saisonziel unter dem Planziel·Liga 3·ohne Ziel (Richtwert höchstens 30)| 14.32 | 16.39 | 16.74 | 15.10
+ksTrust·Vertrauensabzug für verfehltes Planziel (Ø je Verein)·Liga 1·ohne Ziel (Richtwert höchstens 1.5)| 0.51 | 0.50 | 0.45 | 0.57
+ksTrust·Vertrauensabzug für verfehltes Planziel (Ø je Verein)·Liga 2·ohne Ziel (Richtwert höchstens 1.5)| 0.54 | 0.58 | 0.64 | 0.57
+ksTrust·Vertrauensabzug für verfehltes Planziel (Ø je Verein)·Liga 3·ohne Ziel (Richtwert höchstens 1.5)| 0.28 | 0.35 | 0.37 | 0.33
+ksTrustBig·Vereine mit 6 oder mehr Punkten Abzug für das Planziel·Liga 1·ohne Ziel (Richtwert höchstens 10)| 1.85 | 1.40 | 1.79 | 2.68
+ksTrustBig·Vereine mit 6 oder mehr Punkten Abzug für das Planziel·Liga 2·ohne Ziel (Richtwert höchstens 10)| 2.36 | 2.30 | 2.81 | 2.49
+ksTrustBig·Vereine mit 6 oder mehr Punkten Abzug für das Planziel·Liga 3·ohne Ziel (Richtwert höchstens 10)| 0.37 | 0.63 | 0.86 | 0.67
+ksOver·Zusagen über dem „bis“ des Platzes·Liga 1·ohne Ziel| 27.94 | 26.82 | 27.85 | 29.02
+ksOver·Zusagen über dem „bis“ des Platzes·Liga 2·ohne Ziel| 23.79 | 27.89 | 26.92 | 26.78
+ksOver·Zusagen über dem „bis“ des Platzes·Liga 3·ohne Ziel| 23.85 | 23.87 | 25.90 | 24.20
+ksOver25·Zusagen mehr als 25 % über dem Marktpreis des Spielers·Liga 1·ohne Ziel (Richtwert höchstens 15)| 4.53 | 5.69 | 5.75 | 7.86
+ksOver25·Zusagen mehr als 25 % über dem Marktpreis des Spielers·Liga 2·ohne Ziel (Richtwert höchstens 15)| 4.64 | 10.89 | 8.67 | 8.54
+ksOver25·Zusagen mehr als 25 % über dem Marktpreis des Spielers·Liga 3·ohne Ziel (Richtwert höchstens 15)| 5.63 | 11.34 | 7.16 | 6.13
+ksOver100·Zusagen über dem doppelten Marktpreis·Liga 1·höchstens 1.5| 0.02 grün | 0.04 grün | 0.05 grün | 0.10 grün
+ksOver100·Zusagen über dem doppelten Marktpreis·Liga 2·höchstens 1.5| 0.02 grün | 0.17 grün | 0.17 grün | 0.11 grün
+ksOver100·Zusagen über dem doppelten Marktpreis·Liga 3·höchstens 1.5| 0.01 grün | 0.04 grün | 0.03 grün | 0.02 grün
+ksOver4·Zusagen über dem vierfachen Marktpreis·Liga 1·höchstens 0.01| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+ksOver4·Zusagen über dem vierfachen Marktpreis·Liga 2·höchstens 0.01| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+ksOver4·Zusagen über dem vierfachen Marktpreis·Liga 3·höchstens 0.01| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+ksTopRatio·Höchste Zusage gegen den Marktpreis·Liga 1·ohne Ziel| 2.16 | 3.18 | 2.56 | 2.89
+ksTopRatio·Höchste Zusage gegen den Marktpreis·Liga 2·ohne Ziel| 2.54 | 3.39 | 3.54 | 3.78
+ksTopRatio·Höchste Zusage gegen den Marktpreis·Liga 3·ohne Ziel| 2.23 | 2.93 | 2.89 | 2.86
+ksPayYoung·Zusage ÷ Marktpreis: Spieler bis 21 Jahre·Liga 1·ohne Ziel| 1.02 | 1.04 | 1.04 | 1.04
+ksPayYoung·Zusage ÷ Marktpreis: Spieler bis 21 Jahre·Liga 2·ohne Ziel| 1.02 | 1.04 | 1.05 | 1.04
+ksPayYoung·Zusage ÷ Marktpreis: Spieler bis 21 Jahre·Liga 3·ohne Ziel| 0.98 | 0.99 | 0.98 | 0.97
+ksPayStar·Zusage ÷ Marktpreis: Spieler ab Stärke 12·Liga 1·ohne Ziel| 1.01 | 1.03 | 1.02 | 1.05
+ksPayStar·Zusage ÷ Marktpreis: Spieler ab Stärke 12·Liga 2·ohne Ziel| 1.05 | 1.23 | 1.16 | 1.18
+ksPayStar·Zusage ÷ Marktpreis: Spieler ab Stärke 12·Liga 3·ohne Ziel| 1.26 | 1.25 | 1.17 | –
+ksPayC·Zusage ÷ Marktpreis: Center·Liga 1·ohne Ziel| 1.00 | 1.01 | 1.01 | 1.02
+ksPayC·Zusage ÷ Marktpreis: Center·Liga 2·ohne Ziel| 0.99 | 1.03 | 1.01 | 1.01
+ksPayC·Zusage ÷ Marktpreis: Center·Liga 3·ohne Ziel| 0.98 | 1.02 | 0.98 | 0.98
+ksPayLW·Zusage ÷ Marktpreis: Linksaußen·Liga 1·ohne Ziel| 1.01 | 1.01 | 1.01 | 1.03
+ksPayLW·Zusage ÷ Marktpreis: Linksaußen·Liga 2·ohne Ziel| 0.99 | 1.04 | 1.02 | 1.02
+ksPayLW·Zusage ÷ Marktpreis: Linksaußen·Liga 3·ohne Ziel| 0.98 | 1.02 | 0.99 | 0.98
+ksPayRW·Zusage ÷ Marktpreis: Rechtsaußen·Liga 1·ohne Ziel| 1.01 | 1.02 | 1.02 | 1.03
+ksPayRW·Zusage ÷ Marktpreis: Rechtsaußen·Liga 2·ohne Ziel| 1.00 | 1.03 | 1.02 | 1.02
+ksPayRW·Zusage ÷ Marktpreis: Rechtsaußen·Liga 3·ohne Ziel| 0.98 | 1.01 | 0.99 | 0.98
+ksPayLD·Zusage ÷ Marktpreis: linke Verteidiger·Liga 1·ohne Ziel| 1.01 | 1.01 | 1.02 | 1.03
+ksPayLD·Zusage ÷ Marktpreis: linke Verteidiger·Liga 2·ohne Ziel| 1.00 | 1.05 | 1.03 | 1.03
+ksPayLD·Zusage ÷ Marktpreis: linke Verteidiger·Liga 3·ohne Ziel| 0.99 | 1.04 | 1.00 | 0.99
+ksPayRD·Zusage ÷ Marktpreis: rechte Verteidiger·Liga 1·ohne Ziel| 1.01 | 1.02 | 1.01 | 1.03
+ksPayRD·Zusage ÷ Marktpreis: rechte Verteidiger·Liga 2·ohne Ziel| 1.00 | 1.05 | 1.03 | 1.04
+ksPayRD·Zusage ÷ Marktpreis: rechte Verteidiger·Liga 3·ohne Ziel| 0.98 | 1.03 | 0.99 | 0.99
+ksFew·Vereine mit höchstens zwei Spielern auf einer Feldposition am 1. September·Liga 1·höchstens 5| 7.02 rot | 7.78 rot | 8.99 rot | 9.63 rot
+ksFew·Vereine mit höchstens zwei Spielern auf einer Feldposition am 1. September·Liga 2·höchstens 5| 5.29 gelb | 5.80 gelb | 5.29 gelb | 5.04 gelb
+ksFew·Vereine mit höchstens zwei Spielern auf einer Feldposition am 1. September·Liga 3·höchstens 5| 4.64 grün | 5.43 gelb | 5.46 gelb | 4.53 grün
+ksForeign·Plätze der Reihen und Paare mit einem Spieler fremder Position im Kaderplan·Liga 1·höchstens 5| 6.71 rot | 7.22 rot | 7.58 rot | 8.27 rot
+ksForeign·Plätze der Reihen und Paare mit einem Spieler fremder Position im Kaderplan·Liga 2·höchstens 5| 4.56 grün | 3.91 grün | 4.34 grün | 4.01 grün
+ksForeign·Plätze der Reihen und Paare mit einem Spieler fremder Position im Kaderplan·Liga 3·höchstens 5| 3.12 grün | 3.15 grün | 3.32 grün | 3.25 grün
+ksDrift9·Preisdrift ab Saison 5, Stärke 9 (deutsche Stürmer und Verteidiger)·Liga 1·ohne Ziel| -0.96 gelb | 0.59 grün | -0.82 gelb | -1.14 rot
+ksDrift10·Preisdrift ab Saison 5, Stärke 10 (deutsche Stürmer und Verteidiger)·Liga 1·ohne Ziel| -0.95 gelb | 1.25 grün | 0.18 grün | 0.08 grün
+ksDriftTop·Preisdrift ab Saison 5, Stärke 11 bis 13 (deutsche Stürmer und Verteidiger)·Liga 1·-0.5 bis 2| 0.85 grün | 2.18 gelb | 1.72 grün | 2.51 gelb
+ksTypical·Preis eines typischen Spielers der Liga zum Spielerbudget: letzte Saison ÷ Saison 3·Liga 1·0.9 bis 1.1| 1.01 grün | 1.01 grün | 1.05 grün | 1.03 grün
+ksTypical·Preis eines typischen Spielers der Liga zum Spielerbudget: letzte Saison ÷ Saison 3·Liga 2·0.9 bis 1.1| 0.94 grün | 0.99 grün | 0.99 grün | 0.98 grün
+ksTypical·Preis eines typischen Spielers der Liga zum Spielerbudget: letzte Saison ÷ Saison 3·Liga 3·0.9 bis 1.1| 0.96 grün | 1.04 grün | 0.99 grün | 0.98 grün
+ksBidLate·Abschlüsse mit mindestens zwei Bietern: letzte drei Saisons minus Saison 2 bis 4·Liga 1·ohne Ziel| -0.34 | -0.82 | -0.88 | 0.74
+ksBidLate·Abschlüsse mit mindestens zwei Bietern: letzte drei Saisons minus Saison 2 bis 4·Liga 2·ohne Ziel| -4.18 | -4.35 | -5.20 | -3.82
+ksBidLate·Abschlüsse mit mindestens zwei Bietern: letzte drei Saisons minus Saison 2 bis 4·Liga 3·ohne Ziel| -3.63 | -0.52 | -4.22 | -2.67
+ksLow10·Unterstes Zehntel der Spieler: letzte drei Saisons minus Saison 2 bis 4·Liga 1·ohne Ziel| 0.02 | 0.08 | 0.05 | 0.11
+ksLow10·Unterstes Zehntel der Spieler: letzte drei Saisons minus Saison 2 bis 4·Liga 2·ohne Ziel| 0.56 | 0.51 | 0.57 | 0.55
+ksLow10·Unterstes Zehntel der Spieler: letzte drei Saisons minus Saison 2 bis 4·Liga 3·ohne Ziel| 0.42 | 0.40 | 0.50 | 0.44
+ksDriftMax·Preisdrift ab Saison 5: größte Abweichung einer Gruppe und Stärke (9 bis 13, deutsche Feldspiel·Liga 1·ohne Ziel| 1.49 | 2.91 | 2.65 | 3.25
+ksDriftG·Preisdrift ab Saison 5: deutsche Torhüter·Liga 1·ohne Ziel| -0.86 | -0.45 | -0.45 | -0.23
+ksDriftA·Preisdrift ab Saison 5: ausländische Feldspieler·Liga 1·ohne Ziel| 0.83 | 2.49 | 1.75 | 1.90
+ksGapOpen·Schere der Kader: Abstand reichstes zu ärmstem Drittel, letzte drei Saisons minus Saison 2 bis ·Liga 1·höchstens 0.2| -0.19 grün | -0.11 grün | -0.05 grün | -0.13 grün
+ksGapOpen·Schere der Kader: Abstand reichstes zu ärmstem Drittel, letzte drei Saisons minus Saison 2 bis ·Liga 2·höchstens 0.2| -0.44 grün | -0.28 grün | -0.37 grün | -0.35 grün
+ksGapOpen·Schere der Kader: Abstand reichstes zu ärmstem Drittel, letzte drei Saisons minus Saison 2 bis ·Liga 3·höchstens 0.2| -0.03 grün | -0.11 grün | -0.09 grün | -0.12 grün
+ksTopPay·Anteil der bestbezahlten 15 % eines Kaders an seinen Gehältern·Liga 1·höchstens 33| 34.36 gelb | 33.84 gelb | 34.60 gelb | 35.20 gelb
+ksTopPay·Anteil der bestbezahlten 15 % eines Kaders an seinen Gehältern·Liga 2·höchstens 33| 34.06 gelb | 34.35 gelb | 33.46 gelb | 33.35 gelb
+ksTopPay·Anteil der bestbezahlten 15 % eines Kaders an seinen Gehältern·Liga 3·höchstens 30| 30.38 gelb | 31.44 gelb | 30.81 gelb | 30.53 gelb
+ksRichRest·Die vier Reichsten: Geld ohne Verwendung am 1. September vom Spielerbudget, ab Saison 3·Liga 1·höchstens 6| 9.85 rot | 13.01 rot | 10.26 rot | 13.35 rot
+ksRichRest·Die vier Reichsten: Geld ohne Verwendung am 1. September vom Spielerbudget, ab Saison 3·Liga 2·höchstens 5| 5.62 gelb | 7.50 rot | 8.59 rot | 9.48 rot
+ksRichRest·Die vier Reichsten: Geld ohne Verwendung am 1. September vom Spielerbudget, ab Saison 3·Liga 3·höchstens 5| 6.11 gelb | 6.79 rot | 8.28 rot | 7.30 rot
+ksBase9·Basispreis Stärke 9, deutsche Stürmer 24 bis 30: Änderung von Saison 3 bis zuletzt (alle Ligen)·Liga 1·ohne Ziel| -5.26 | 13.80 | -4.15 | -5.98
+ksBase9D·Basispreis Stärke 9, deutsche Verteidiger 24 bis 30: Änderung von Saison 3 bis zuletzt (alle Li·Liga 1·ohne Ziel| -7.98 | 16.60 | -5.73 | -8.67
+ksBase10·Basispreis Stärke 10, deutsche Stürmer 24 bis 30: Änderung von Saison 3 bis zuletzt (alle Ligen·Liga 1·ohne Ziel| -11.08 | 10.63 | 2.09 | -0.45
+ksBase10D·Basispreis Stärke 10, deutsche Verteidiger 24 bis 30: Änderung von Saison 3 bis zuletzt (alle L·Liga 1·ohne Ziel| -11.64 | 19.50 | 2.71 | 0.13
+ksLate9·Basispreis Stärke 9, deutsche Stürmer 24 bis 30: Änderung in den letzten vier Jahren (alle Lige·Liga 1·ohne Ziel| -2.80 | -0.24 | -4.82 | -4.66
+ksLate9D·Basispreis Stärke 9, deutsche Verteidiger 24 bis 30: Änderung in den letzten vier Jahren (alle ·Liga 1·ohne Ziel| -3.83 | 2.60 | -5.60 | -5.38
+ksLate10·Basispreis Stärke 10, deutsche Stürmer 24 bis 30: Änderung in den letzten vier Jahren (alle Lig·Liga 1·ohne Ziel| -3.12 | 3.35 | 0.58 | -0.05
+ksLate10D·Basispreis Stärke 10, deutsche Verteidiger 24 bis 30: Änderung in den letzten vier Jahren (alle·Liga 1·ohne Ziel| -3.28 | 6.85 | 0.62 | -1.05
+ksEarly·Frühe Verlängerungen von Spielern der Stärke 8,5 bis 10,5 je Welt und Saison (Oktober bis Febru·Liga 1·mind. 70| 93.84 grün | 81.29 grün | 110.05 grün | 115.21 grün
+ksExt·Verlängerungen an allen Abschlüssen·Liga 1·ohne Ziel| 44.48 | 43.50 | 42.65 | 42.57
+ksExt·Verlängerungen an allen Abschlüssen·Liga 2·ohne Ziel| 40.11 | 31.64 | 38.33 | 38.92
+ksExt·Verlängerungen an allen Abschlüssen·Liga 3·ohne Ziel| 35.70 | 32.09 | 38.27 | 38.99
+ksSummer·Abschlüsse im Juli und August an allen·Liga 1·ohne Ziel| 24.10 | 23.68 | 26.01 | 25.37
+ksSummer·Abschlüsse im Juli und August an allen·Liga 2·ohne Ziel| 29.29 | 33.82 | 30.16 | 26.76
+ksSummer·Abschlüsse im Juli und August an allen·Liga 3·ohne Ziel| 48.79 | 47.77 | 45.13 | 44.16
+ksLined·Feldspieler auf fremder Position in der echten Aufstellung am 1. September·Liga 1·höchstens 6| 4.99 grün | 5.10 grün | 4.96 grün | 4.88 grün
+ksLined·Feldspieler auf fremder Position in der echten Aufstellung am 1. September·Liga 2·höchstens 5| 3.84 grün | 3.24 grün | 3.39 grün | 3.55 grün
+ksLined·Feldspieler auf fremder Position in der echten Aufstellung am 1. September·Liga 3·höchstens 3| 1.59 grün | 1.63 grün | 1.70 grün | 1.74 grün
+ksLimRule·Gebotsgrenzen unter dem Marktpreis durch die Bietregel·Liga 1·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+ksLimRule·Gebotsgrenzen unter dem Marktpreis durch die Bietregel·Liga 2·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+ksLimRule·Gebotsgrenzen unter dem Marktpreis durch die Bietregel·Liga 3·höchstens 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+ksLimMoney·Gebotsgrenzen unter dem Marktpreis, weil das Geld fehlt·Liga 1·ohne Ziel| 32.38 | 26.71 | 29.18 | 23.51
+ksLimMoney·Gebotsgrenzen unter dem Marktpreis, weil das Geld fehlt·Liga 2·ohne Ziel| 37.39 | 30.42 | 30.75 | 30.20
+ksLimMoney·Gebotsgrenzen unter dem Marktpreis, weil das Geld fehlt·Liga 3·ohne Ziel| 43.51 | 34.96 | 38.39 | 40.77
+ksRichBid·Zusage ÷ Marktpreis bei mindestens zwei Bietern: reichstes minus ärmstes Drittel der Liga·Liga 1·ohne Ziel (Richtwert mind. 0)| 0.06 | 0.06 | 0.04 | 0.05
+ksRichGap·Kaderstärke im September: reichstes minus ärmstes Drittel der Liga·Liga 1·ohne Ziel (Richtwert mind. 1.2)| 1.41 | 1.49 | 1.47 | 1.38
+ksRichGap·Kaderstärke im September: reichstes minus ärmstes Drittel der Liga·Liga 2·ohne Ziel (Richtwert mind. 0.8)| 1.02 | 0.91 | 0.85 | 0.82
+ksRichGap·Kaderstärke im September: reichstes minus ärmstes Drittel der Liga·Liga 3·ohne Ziel (Richtwert mind. 0.8)| 1.12 | 0.97 | 0.99 | 1.03
+ksTopShare·Neue Verträge über 20 % des Spielerbudgets·Liga 1·ohne Ziel (Richtwert höchstens 1)| 0.01 | 0.02 | 0.01 | 0.01
+ksTopShare·Neue Verträge über 20 % des Spielerbudgets·Liga 2·ohne Ziel (Richtwert höchstens 1)| 0.09 | 0.03 | 0.05 | 0.05
+ksTopShare·Neue Verträge über 20 % des Spielerbudgets·Liga 3·ohne Ziel (Richtwert höchstens 1)| 0.08 | 0.06 | 0.08 | 0.10
+ksTopDeal·Höchstes neues Einzelgehalt vom Spielerbudget·Liga 1·ohne Ziel| 20.26 | 22.04 | 21.78 | 21.40
+ksTopDeal·Höchstes neues Einzelgehalt vom Spielerbudget·Liga 2·ohne Ziel| 43.45 | 33.47 | 33.78 | 33.59
+ksTopDeal·Höchstes neues Einzelgehalt vom Spielerbudget·Liga 3·ohne Ziel| 37.35 | 46.47 | 78.88 | 56.62
+ksRequests·Anträge in der Saison vom Umsatz·Liga 1·ohne Ziel (Richtwert höchstens 3)| 1.09 | 0.95 | 0.97 | 0.80
+ksRequests·Anträge in der Saison vom Umsatz·Liga 2·ohne Ziel (Richtwert höchstens 3)| 1.11 | 1.10 | 1.10 | 1.08
+ksRequests·Anträge in der Saison vom Umsatz·Liga 3·ohne Ziel (Richtwert höchstens 3)| 1.03 | 0.99 | 1.06 | 1.07
+ksDynasty·Dynastien zugleich (Ø)·Liga 1·höchstens 0.7| 0.42 grün | 0.48 grün | 0.43 grün | 0.39 grün
+ksDynasty·Dynastien zugleich (Ø)·Liga 2·höchstens 0.7| 0.03 grün | 0.00 grün | 0.01 grün | 0.00 grün
+ksDynasty·Dynastien zugleich (Ø)·Liga 3·höchstens 0.7| 0.00 grün | 0.04 grün | 0.02 grün | 0.00 grün
+ksChamps·Verschiedene Meister in 10 Saisons·Liga 1·3 bis 6| 5.17 gelb | 5.17 grün | 4.17 grün | 5.10 grün
+ksChamps·Verschiedene Meister in 10 Saisons·Liga 2·5 bis 9| 7.63 grün | 7.75 grün | 8.03 grün | 7.75 grün
+ksBidders·Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3·Liga 1·50 bis 100| 47.77 gelb | 52.13 grün | 50.29 grün | 60.23 grün
+ksBidders·Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3·Liga 2·50 bis 100| 57.99 grün | 44.26 gelb | 44.90 gelb | 43.84 gelb
+ksBidders·Neuzugänge ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3·Liga 3·50 bis 100| 50.00 zu wenige Fälle | 0.00 zu wenige Fälle | 0.00 zu wenige Fälle | –
+ksBiddersExt·Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3·Liga 1·ohne Ziel| 20.61 | 26.25 | 24.19 | 29.95
+ksBiddersExt·Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3·Liga 2·ohne Ziel| 23.64 | 25.00 | 14.29 | 16.67
+ksBiddersExt·Verlängerungen ab Stärke 12 mit mindestens zwei Bietern, ab Saison 3·Liga 3·ohne Ziel| – | – | – | –
+ksRest·Geld ohne Verwendung am 1. September vom Spielerbudget·Liga 1·ohne Ziel (Richtwert höchstens 5)| 7.65 | 10.06 | 8.07 | 11.08
+ksRest·Geld ohne Verwendung am 1. September vom Spielerbudget·Liga 2·ohne Ziel (Richtwert höchstens 5)| 5.10 | 6.44 | 7.31 | 7.52
+ksRest·Geld ohne Verwendung am 1. September vom Spielerbudget·Liga 3·ohne Ziel (Richtwert höchstens 5)| 4.67 | 5.09 | 5.94 | 5.39
+ksFlip·Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison·Liga 1·höchstens 0.5| 0.07 grün | 0.01 grün | 0.04 grün | 0.06 grün
+ksFlip·Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison·Liga 2·höchstens 0.5| 0.09 grün | 0.00 grün | 0.04 grün | 0.04 grün
+ksFlip·Vereine mit Ausbau und Kürzung im Nachwuchs binnen zwei Jahren je Saison·Liga 3·höchstens 0.5| 0.04 grün | 0.07 grün | 0.05 grün | 0.04 grün
+ksSuccess·Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale·Liga 1·ohne Ziel| 2.91 | 2.92 | 3.09 | 3.14
+ksSuccess·Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale·Liga 2·ohne Ziel| 1.67 | 1.91 | 1.94 | 1.86
+ksSuccess·Verträge mit Final- oder Meisterprämie je Verein mit Ziel Titel oder Halbfinale·Liga 3·ohne Ziel| 3.62 | 3.65 | 3.44 | 3.64
+ksMoved·Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3·Liga 1·ohne Ziel| 6.01 | 9.13 | 6.70 | 8.51
+ksMoved·Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3·Liga 2·ohne Ziel| 3.13 | 4.52 | 4.77 | 6.11
+ksMoved·Kadergeld der vier Reichsten, das mangels Spielern woanders landet, ab Saison 3·Liga 3·ohne Ziel| 3.23 | 3.33 | 4.32 | 4.01
+ksShort·Vereine mit offenem Fehlbetrag am 1. September·Liga 1·ohne Ziel| 5.42 | 3.06 | 4.27 | 2.68
+ksShort·Vereine mit offenem Fehlbetrag am 1. September·Liga 2·ohne Ziel| 11.61 | 8.93 | 7.14 | 7.97
+ksShort·Vereine mit offenem Fehlbetrag am 1. September·Liga 3·ohne Ziel| 22.15 | 20.98 | 17.07 | 19.64
+ksSeen·Neuzugänge: gesehene minus echte Stärke (Ø)·Liga 1·ohne Ziel| -0.10 | -0.10 | -0.11 | -0.10
+ksSeen·Neuzugänge: gesehene minus echte Stärke (Ø)·Liga 2·ohne Ziel| -0.02 | -0.04 | -0.04 | -0.02
+ksSeen·Neuzugänge: gesehene minus echte Stärke (Ø)·Liga 3·ohne Ziel| -0.08 | -0.08 | -0.07 | -0.07
+strDrift·Stärke-Drift über die Saisons (letzte minus erste)·Liga 1·-0.3 bis 0.3| 0.03 grün | -0.21 grün | -0.10 grün | -0.27 grün
+strDrift·Stärke-Drift über die Saisons (letzte minus erste)·Liga 2·-0.3 bis 0.3| 0.38 gelb | -0.11 grün | 0.12 grün | 0.06 grün
+strDrift·Stärke-Drift über die Saisons (letzte minus erste)·Liga 3·-0.3 bis 0.3| 0.24 grün | -0.03 grün | 0.18 grün | 0.16 grün
+strLast5·Stärke-Drift: Änderung der letzten fünf Saisons·Liga 1·-0.1 bis 0.1| 0.08 grün | 0.03 grün | 0.07 grün | 0.07 grün
+strLast5·Stärke-Drift: Änderung der letzten fünf Saisons·Liga 2·-0.1 bis 0.1| 0.13 gelb | 0.02 grün | 0.12 gelb | 0.07 grün
+strLast5·Stärke-Drift: Änderung der letzten fünf Saisons·Liga 3·-0.1 bis 0.1| 0.12 gelb | 0.07 grün | 0.15 rot | 0.09 grün
+wGap12·Abstand Liga 1 zu Liga 2 (Stärke): letzte minus erste Saison·alle Ligen·-0.15 bis 0.2| -0.35 rot | -0.10 grün | -0.22 gelb | -0.34 rot
+wGap23·Abstand Liga 2 zu Liga 3 (Stärke): letzte minus erste Saison·alle Ligen·-0.15 bis 0.2| 0.14 grün | -0.08 grün | -0.06 grün | -0.10 grün
+strAvg·Durchschnittsstärke der Liga·Liga 1·Info| 12.39 | 12.25 | 12.31 | 12.21
+strAvg·Durchschnittsstärke der Liga·Liga 2·Info| 10.32 | 10.02 | 10.16 | 10.12
+strAvg·Durchschnittsstärke der Liga·Liga 3·Info| 8.71 | 8.54 | 8.64 | 8.64
+inj·Verletzungen pro Team und Saison·Liga 1·18 bis 30| 20.30 grün | 20.07 grün | 20.26 grün | 19.99 grün
+inj·Verletzungen pro Team und Saison·Liga 2·18 bis 30| 23.72 grün | 23.81 grün | 23.97 grün | 23.78 grün
+inj·Verletzungen pro Team und Saison·Liga 3·18 bis 30| 24.49 grün | 24.28 grün | 24.29 grün | 24.47 grün
+loadFit·P-25 Fitness am Spieltag (Kondition × Frische)·Liga 1·70 bis 75| 72.29 grün | 72.21 grün | 72.25 grün | 72.13 grün
+loadFit·P-25 Fitness am Spieltag (Kondition × Frische)·Liga 2·66 bis 71| 67.77 grün | 67.66 grün | 67.82 grün | 67.78 grün
+loadFit·P-25 Fitness am Spieltag (Kondition × Frische)·Liga 3·63 bis 68| 65.34 grün | 65.27 grün | 65.40 grün | 65.35 grün
+loadFresh·P-25 Frische am Spieltag (Ø)·Liga 1·ohne Ziel (Richtwert 88 bis 93)| 91.03 | 91.00 | 91.02 | 90.99
+loadFresh·P-25 Frische am Spieltag (Ø)·Liga 2·ohne Ziel (Richtwert 88 bis 93)| 88.61 | 88.58 | 88.69 | 88.66
+loadFresh·P-25 Frische am Spieltag (Ø)·Liga 3·ohne Ziel (Richtwert 87.5 bis 93)| 87.85 | 87.84 | 87.90 | 87.87
+loadPeak·P-25 Zuspitzen: Frische über dem Saisonschnitt·Liga 1·ohne Ziel (Richtwert 2 bis 4)| 3.05 | 3.06 | 3.06 | 3.07
+loadPeak·P-25 Zuspitzen: Frische über dem Saisonschnitt·Liga 2·ohne Ziel (Richtwert 2 bis 4)| 3.78 | 3.78 | 3.73 | 3.77
+loadPeak·P-25 Zuspitzen: Frische über dem Saisonschnitt·Liga 3·ohne Ziel (Richtwert 2 bis 4)| 4.13 | 4.12 | 4.10 | 4.14
+loadLow·P-25 Aufgestellte mit Frische im roten Bereich·Liga 1·höchstens 8| 1.99 grün | 2.02 grün | 2.00 grün | 2.07 grün
+loadLow·P-25 Aufgestellte mit Frische im roten Bereich·Liga 2·höchstens 8| 5.96 grün | 5.84 grün | 5.58 grün | 5.61 grün
+loadLow·P-25 Aufgestellte mit Frische im roten Bereich·Liga 3·höchstens 8| 7.48 grün | 7.34 grün | 7.23 grün | 7.34 grün
+loadCondMar·P-25 Kondition im März·Liga 1·ohne Ziel (Richtwert 75 bis 79)| 76.65 | 76.61 | 76.64 | 76.53
+loadCondMar·P-25 Kondition im März·Liga 2·ohne Ziel (Richtwert 72 bis 76)| 73.75 | 73.64 | 73.74 | 73.69
+loadCondMar·P-25 Kondition im März·Liga 3·ohne Ziel (Richtwert 70 bis 74)| 71.43 | 71.34 | 71.45 | 71.41
+loadInjNow·P-25 Verletzte je Team gleichzeitig·Liga 1·ohne Ziel (Richtwert 1 bis 2)| 1.22 | 1.21 | 1.22 | 1.19
+loadInjNow·P-25 Verletzte je Team gleichzeitig·Liga 2·ohne Ziel (Richtwert 1 bis 2)| 1.64 | 1.61 | 1.65 | 1.64
+loadInjNow·P-25 Verletzte je Team gleichzeitig·Liga 3·ohne Ziel (Richtwert 1 bis 2)| 1.77 | 1.77 | 1.78 | 1.76
+loadFour·P-25 Spieltage mit vier und mehr Verletzten·Liga 1·höchstens 13| 4.21 grün | 4.16 grün | 4.32 grün | 3.94 grün
+loadFour·P-25 Spieltage mit vier und mehr Verletzten·Liga 2·höchstens 13| 9.35 grün | 8.79 grün | 9.44 grün | 9.20 grün
+loadFour·P-25 Spieltage mit vier und mehr Verletzten·Liga 3·höchstens 13| 11.58 grün | 11.43 grün | 11.68 grün | 11.33 grün
+loadMoney·P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein·Liga 1·ohne Ziel (Richtwert höchstens 350)| 106.07 | 110.29 | 107.51 | 110.05
+loadMoney·P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein·Liga 2·ohne Ziel (Richtwert höchstens 350)| 55.77 | 59.77 | 62.01 | 59.87
+loadMoney·P-25 Geld für Diagnostik, Kurzlager, Klinik je Verein·Liga 3·ohne Ziel (Richtwert höchstens 350)| 28.41 | 28.33 | 29.74 | 28.97
+stAtt·Schussversuche je Team und Spiel·Liga 1·ohne Ziel (Richtwert 50 bis 54)| 49.44 | 49.58 | 49.52 | 49.59
+stAtt·Schussversuche je Team und Spiel·Liga 2·ohne Ziel (Richtwert 50 bis 54)| 49.41 | 49.68 | 49.57 | 49.08
+stAtt·Schussversuche je Team und Spiel·Liga 3·ohne Ziel (Richtwert 50 bis 54)| 50.95 | 50.82 | 50.68 | 51.07
+stSog·Schüsse aufs Tor je Team und Spiel·Liga 1·27 bis 31| 27.71 grün | 27.80 grün | 27.72 grün | 27.77 grün
+stSog·Schüsse aufs Tor je Team und Spiel·Liga 2·27 bis 31| 27.46 grün | 27.58 grün | 27.51 grün | 27.22 grün
+stSog·Schüsse aufs Tor je Team und Spiel·Liga 3·27 bis 31| 28.21 grün | 28.12 grün | 28.07 grün | 28.34 grün
+stOnTarget·Anteil aufs Tor an den Schussversuchen·Liga 1·ohne Ziel (Richtwert 53 bis 57)| 56.05 | 56.07 | 55.99 | 56.00
+stOnTarget·Anteil aufs Tor an den Schussversuchen·Liga 2·ohne Ziel (Richtwert 53 bis 57)| 55.57 | 55.52 | 55.50 | 55.46
+stOnTarget·Anteil aufs Tor an den Schussversuchen·Liga 3·ohne Ziel (Richtwert 53 bis 57)| 55.36 | 55.33 | 55.39 | 55.49
+stBlocks·Geblockte Schüsse je Team und Spiel·Liga 1·ohne Ziel (Richtwert 9 bis 10.5)| 8.88 | 8.84 | 8.87 | 8.89
+stBlocks·Geblockte Schüsse je Team und Spiel·Liga 2·ohne Ziel (Richtwert 9 bis 10.5)| 9.10 | 9.14 | 9.15 | 9.05
+stBlocks·Geblockte Schüsse je Team und Spiel·Liga 3·ohne Ziel (Richtwert 9 bis 10.5)| 9.57 | 9.54 | 9.48 | 9.49
+stShPct·Schussquote·Liga 1·ohne Ziel (Richtwert 9.5 bis 10.5)| 10.92 | 10.86 | 10.89 | 10.80
+stShPct·Schussquote·Liga 2·ohne Ziel (Richtwert 9 bis 10.5)| 11.06 | 10.78 | 10.85 | 10.92
+stShPct·Schussquote·Liga 3·ohne Ziel (Richtwert 9 bis 10.5)| 10.33 | 10.41 | 10.36 | 10.29
+stMinors·Kleine Strafen je Team und Spiel·Liga 1·ohne Ziel (Richtwert 3.4 bis 4)| 3.58 | 3.64 | 3.57 | 3.63
+stMinors·Kleine Strafen je Team und Spiel·Liga 2·ohne Ziel (Richtwert 3.6 bis 4)| 3.40 | 3.43 | 3.40 | 3.38
+stMinors·Kleine Strafen je Team und Spiel·Liga 3·ohne Ziel (Richtwert 3.6 bis 4)| 3.52 | 3.46 | 3.48 | 3.52
+stPpOpp·Überzahl-Gelegenheiten je Team und Spiel·Liga 1·2.8 bis 3.6| 3.55 grün | 3.61 gelb | 3.54 grün | 3.60 gelb
+stPpOpp·Überzahl-Gelegenheiten je Team und Spiel·Liga 2·2.8 bis 3.6| 3.38 grün | 3.41 grün | 3.38 grün | 3.36 grün
+stPpOpp·Überzahl-Gelegenheiten je Team und Spiel·Liga 3·2.8 bis 3.6| 3.49 grün | 3.44 grün | 3.45 grün | 3.49 grün
+stPpPct·Überzahlquote (Liga)·Liga 1·18 bis 22| 18.88 grün | 18.79 grün | 18.73 grün | 18.65 grün
+stPpPct·Überzahlquote (Liga)·Liga 2·18 bis 22| 18.75 grün | 18.20 grün | 18.25 grün | 18.29 grün
+stPpPct·Überzahlquote (Liga)·Liga 3·18 bis 22| 18.05 grün | 17.98 gelb | 18.00 gelb | 17.97 gelb
+stPpShare·Anteil Überzahltore an allen Toren·Liga 1·ohne Ziel (Richtwert 20 bis 23)| 22.21 | 22.53 | 21.99 | 22.42
+stPpShare·Anteil Überzahltore an allen Toren·Liga 2·ohne Ziel (Richtwert 20 bis 23)| 20.88 | 20.88 | 20.67 | 20.67
+stPpShare·Anteil Überzahltore an allen Toren·Liga 3·ohne Ziel (Richtwert 20 bis 23)| 21.66 | 21.18 | 21.40 | 21.56
+stApg·Vorlagen je Tor·Liga 1·ohne Ziel (Richtwert 1.65 bis 1.8)| 1.62 | 1.62 | 1.62 | 1.62
+stApg·Vorlagen je Tor·Liga 2·ohne Ziel (Richtwert 1.65 bis 1.75)| 1.63 | 1.63 | 1.63 | 1.63
+stApg·Vorlagen je Tor·Liga 3·ohne Ziel (Richtwert 1.65 bis 1.75)| 1.63 | 1.63 | 1.63 | 1.63
+stDShare·Anteil der Tore von Verteidigern·Liga 1·14 bis 19| 15.58 grün | 15.61 grün | 15.79 grün | 15.87 grün
+stDShare·Anteil der Tore von Verteidigern·Liga 2·14 bis 19| 15.20 grün | 15.44 grün | 15.60 grün | 15.01 grün
+stDShare·Anteil der Tore von Verteidigern·Liga 3·14 bis 19| 16.64 grün | 16.36 grün | 16.14 grün | 16.21 grün
+stTop·Topscorer, Punkte (52 Spiele)·Liga 1·60 bis 80| 75.90 grün | 77.05 grün | 76.57 grün | 75.16 grün
+stTop·Topscorer, Punkte (52 Spiele)·Liga 2·60 bis 80| 75.83 grün | 72.72 grün | 71.03 grün | 70.67 grün
+stTop·Topscorer, Punkte (52 Spiele)·Liga 3·60 bis 80| 67.34 grün | 67.22 grün | 67.89 grün | 67.39 grün
+stTop10·Ø Punkte der Top 10 (52 Spiele)·Liga 1·52 bis 64| 61.55 grün | 61.56 grün | 61.38 grün | 60.86 grün
+stTop10·Ø Punkte der Top 10 (52 Spiele)·Liga 2·52 bis 64| 60.57 grün | 57.57 grün | 56.89 grün | 56.93 grün
+stTop10·Ø Punkte der Top 10 (52 Spiele)·Liga 3·52 bis 64| 53.95 grün | 53.67 grün | 53.67 grün | 53.52 grün
+stP50·Spieler mit 50+ Punkten (14 Teams)·Liga 1·ohne Ziel (Richtwert 3 bis 10)| 14.65 | 13.67 | 13.86 | 13.72
+stP50·Spieler mit 50+ Punkten (14 Teams)·Liga 2·ohne Ziel (Richtwert 8 bis 19)| 13.03 | 9.84 | 9.55 | 9.72
+stP50·Spieler mit 50+ Punkten (14 Teams)·Liga 3·ohne Ziel (Richtwert 8 bis 19)| 7.31 | 7.34 | 7.03 | 6.90
+stP40·Spieler mit 40+ Punkten (14 Teams)·Liga 1·ohne Ziel (Richtwert 20 bis 30)| 33.35 | 32.47 | 31.95 | 32.08
+stP40·Spieler mit 40+ Punkten (14 Teams)·Liga 2·ohne Ziel (Richtwert 28 bis 33)| 30.93 | 26.44 | 26.63 | 26.71
+stP40·Spieler mit 40+ Punkten (14 Teams)·Liga 3·ohne Ziel (Richtwert 28 bis 33)| 22.20 | 22.37 | 21.40 | 22.02
+stTopG·Torjäger, Tore (52 Spiele)·Liga 1·ohne Ziel (Richtwert 27 bis 37)| 36.18 | 36.16 | 36.18 | 36.07
+stTopG·Torjäger, Tore (52 Spiele)·Liga 2·ohne Ziel (Richtwert 35 bis 38)| 36.86 | 34.05 | 33.69 | 33.65
+stTopG·Torjäger, Tore (52 Spiele)·Liga 3·ohne Ziel (Richtwert 33 bis 38)| 32.95 | 32.49 | 32.66 | 32.32
+stG20·Spieler mit 20+ Toren (14 Teams)·Liga 1·ohne Ziel (Richtwert 12 bis 19)| 22.51 | 22.40 | 21.43 | 21.44
+stG20·Spieler mit 20+ Toren (14 Teams)·Liga 2·ohne Ziel (Richtwert 18 bis 22)| 20.92 | 17.51 | 17.26 | 17.72
+stG20·Spieler mit 20+ Toren (14 Teams)·Liga 3·ohne Ziel (Richtwert 18 bis 22)| 15.01 | 14.84 | 14.28 | 14.79
+stBestD·Bester Verteidiger, Punkte (52 Spiele)·Liga 1·ohne Ziel (Richtwert 45 bis 50)| 48.42 | 49.05 | 46.89 | 49.02
+stBestD·Bester Verteidiger, Punkte (52 Spiele)·Liga 2·ohne Ziel (Richtwert 44 bis 56)| 44.73 | 44.52 | 42.93 | 41.99
+stBestD·Bester Verteidiger, Punkte (52 Spiele)·Liga 3·ohne Ziel (Richtwert 44 bis 56)| 43.21 | 42.99 | 42.46 | 42.42
+stSo·Spiele mit Penaltyschießen·Liga 1·ohne Ziel (Richtwert 6 bis 11)| 9.76 | 9.71 | 9.79 | 10.00
+stSo·Spiele mit Penaltyschießen·Liga 2·ohne Ziel (Richtwert 7 bis 10)| 10.26 | 10.41 | 10.09 | 10.31
+stSo·Spiele mit Penaltyschießen·Liga 3·ohne Ziel (Richtwert 7 bis 10)| 10.29 | 10.15 | 10.32 | 10.14
+stFo·Bullys je Spiel·Liga 1·ohne Ziel (Richtwert 57 bis 60)| 56.05 | 56.22 | 56.14 | 56.18
+stFo·Bullys je Spiel·Liga 2·ohne Ziel (Richtwert 57 bis 60)| 55.72 | 56.12 | 55.89 | 55.52
+stFo·Bullys je Spiel·Liga 3·ohne Ziel (Richtwert 57 bis 60)| 57.83 | 57.53 | 57.58 | 58.07
+stShutout·Zu-null-Spiele (Anteil Torhüter-Spiele)·Liga 1·ohne Ziel (Richtwert 5 bis 6)| 5.81 | 5.89 | 5.85 | 5.88
+stShutout·Zu-null-Spiele (Anteil Torhüter-Spiele)·Liga 2·ohne Ziel (Richtwert 5 bis 7)| 5.62 | 5.71 | 5.72 | 5.80
+stShutout·Zu-null-Spiele (Anteil Torhüter-Spiele)·Liga 3·ohne Ziel (Richtwert 5 bis 7)| 6.32 | 6.37 | 6.34 | 6.42
+stToiFTop·Eiszeit Stürmer, Ø der Top 3 (min)·Liga 1·21 bis 24| 23.08 grün | 23.07 grün | 23.04 grün | 23.07 grün
+stToiFTop·Eiszeit Stürmer, Ø der Top 3 (min)·Liga 2·21 bis 24| 23.12 grün | 23.06 grün | 22.93 grün | 22.90 grün
+stToiFTop·Eiszeit Stürmer, Ø der Top 3 (min)·Liga 3·21 bis 24| 23.12 grün | 23.00 grün | 22.94 grün | 22.96 grün
+stToiFMed·Eiszeit Stürmer, Median ab 40 Spielen (min)·Liga 1·ohne Ziel (DEL 16 bis 16.5)| 15.06 | 15.10 | 15.09 | 14.98
+stToiFMed·Eiszeit Stürmer, Median ab 40 Spielen (min)·Liga 2·ohne Ziel (DEL 17 bis 18)| 15.27 | 15.28 | 15.34 | 15.38
+stToiFMed·Eiszeit Stürmer, Median ab 40 Spielen (min)·Liga 3·ohne Ziel (DEL 17 bis 18)| 15.23 | 15.26 | 15.27 | 15.25
+stToiDTop·Eiszeit Verteidiger, Ø der Top 3 (min)·Liga 1·24 bis 27| 26.09 grün | 26.15 grün | 26.08 grün | 26.12 grün
+stToiDTop·Eiszeit Verteidiger, Ø der Top 3 (min)·Liga 2·24 bis 27| 26.00 grün | 25.98 grün | 25.87 grün | 25.78 grün
+stToiDTop·Eiszeit Verteidiger, Ø der Top 3 (min)·Liga 3·24 bis 27| 25.69 grün | 25.73 grün | 25.67 grün | 25.71 grün
+stToiDMed·Eiszeit Verteidiger, Median ab 40 Spielen (min)·Liga 1·ohne Ziel (DEL 18.5 bis 19.5)| 21.40 | 21.28 | 21.25 | 21.34
+stToiDMed·Eiszeit Verteidiger, Median ab 40 Spielen (min)·Liga 2·ohne Ziel (DEL 18.5 bis 19.5)| 20.94 | 20.84 | 20.90 | 20.86
+stToiDMed·Eiszeit Verteidiger, Median ab 40 Spielen (min)·Liga 3·ohne Ziel (DEL 18.5 bis 19.5)| 20.67 | 20.55 | 20.60 | 20.62
+fill·Auslastung der Heimspiele·Liga 1·86 bis 95| 91.44 grün | 91.28 grün | 90.97 grün | 91.45 grün
+fill·Auslastung der Heimspiele·Liga 2·78 bis 90| 87.15 grün | 87.02 grün | 87.80 grün | 87.45 grün
+fill·Auslastung der Heimspiele·Liga 3·70 bis 83| 81.41 grün | 81.57 grün | 81.69 grün | 81.34 grün
+result·Jahresüberschuss in % vom Umsatz·Liga 1·ohne Ziel (Richtwert höchstens 2)| 0.30 | 0.79 | 0.35 | 0.89
+result·Jahresüberschuss in % vom Umsatz·Liga 2·ohne Ziel (Richtwert höchstens 2)| 0.43 | 0.63 | 0.82 | 0.66
+result·Jahresüberschuss in % vom Umsatz·Liga 3·ohne Ziel (Richtwert höchstens 2)| 0.34 | 0.29 | 0.40 | 0.41
+personnel·Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)·Liga 1·ohne Ziel (Richtwert 55 bis 65)| 57.51 | 56.62 | 57.29 | 56.40
+personnel·Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)·Liga 2·ohne Ziel (Richtwert 55 bis 65)| 51.68 | 50.91 | 50.95 | 50.31
+personnel·Personalkosten-Anteil (Gehälter, Prämien, Staff, Sozialabgaben)·Liga 3·ohne Ziel (Richtwert 45 bis 55)| 46.22 | 46.07 | 46.08 | 45.52
+budgetUse·Gehaltsrahmen ausgeschöpft·Liga 1·ohne Ziel (Richtwert 90 bis 100)| 94.64 | 92.48 | 93.95 | 90.85
+budgetUse·Gehaltsrahmen ausgeschöpft·Liga 2·ohne Ziel (Richtwert 90 bis 100)| 95.97 | 94.81 | 94.11 | 93.92
+budgetUse·Gehaltsrahmen ausgeschöpft·Liga 3·ohne Ziel (Richtwert 90 bis 100)| 95.83 | 95.26 | 94.82 | 95.49
+loss·Vereine mit Verlust in der Saison (Anteil)·Liga 1·40 bis 57| 49.05 grün | 47.26 grün | 48.81 grün | 44.76 grün
+loss·Vereine mit Verlust in der Saison (Anteil)·Liga 2·40 bis 57| 49.46 grün | 45.36 grün | 44.29 grün | 45.65 grün
+loss·Vereine mit Verlust in der Saison (Anteil)·Liga 3·40 bis 57| 52.24 grün | 51.73 grün | 50.96 grün | 51.25 grün
+neg·Vereine mit Kontostand im Minus (Anteil)·Liga 1·ohne Ziel (Richtwert höchstens 25)| 7.62 | 5.48 | 7.26 | 3.10
+neg·Vereine mit Kontostand im Minus (Anteil)·Liga 2·ohne Ziel (Richtwert höchstens 25)| 8.33 | 8.27 | 6.49 | 5.48
+neg·Vereine mit Kontostand im Minus (Anteil)·Liga 3·ohne Ziel (Richtwert höchstens 25)| 7.85 | 7.79 | 8.04 | 7.76
+zTemps·Spiele mit Platzhaltern (Personalmangel) je Team und Saison (52 Spiele)·Liga 1·höchstens 2| 1.14 grün | 1.24 grün | 1.15 grün | 1.32 grün
+zTemps·Spiele mit Platzhaltern (Personalmangel) je Team und Saison (52 Spiele)·Liga 2·höchstens 2| 1.47 grün | 1.39 grün | 1.48 grün | 1.50 grün
+zTemps·Spiele mit Platzhaltern (Personalmangel) je Team und Saison (52 Spiele)·Liga 3·höchstens 2| 1.66 grün | 1.67 grün | 1.62 grün | 1.69 grün
+zKipp·Kippende Vereine je Liga und Saison (14 Teams)·Liga 1·0.5 bis 2.5| 0.67 grün | 0.69 grün | 0.72 grün | 0.62 grün
+zKipp·Kippende Vereine je Liga und Saison (14 Teams)·Liga 2·0.5 bis 2.5| 1.22 grün | 1.04 grün | 1.10 grün | 0.96 grün
+zKipp·Kippende Vereine je Liga und Saison (14 Teams)·Liga 3·0.5 bis 2.5| 1.44 grün | 1.64 grün | 1.61 grün | 1.54 grün
+zAfter·Gekippte Vereine, alle Ligen zusammen: danach keine neue oder höchstens halb so schwere Krise·alle Ligen·70 bis 100| 69.49 gelb | 67.65 gelb | 63.20 gelb | 72.95 grün
+zEuph60·Euphorie-Phasen mit mindestens 60 Spielwochen, alle Ligen zusammen·alle Ligen·höchstens 12| 9.50 grün | 9.04 grün | 9.32 grün | 10.02 grün
+zKipp60·Krisen-Phasen mit mindestens 60 Spielwochen (über den Sommer gezählt)·Liga 1·höchstens 5| 3.75 grün | 1.33 grün | 1.25 grün | 0.00 grün
+zKipp60·Krisen-Phasen mit mindestens 60 Spielwochen (über den Sommer gezählt)·Liga 2·höchstens 5| 3.79 grün | 3.97 grün | 2.52 grün | 0.87 grün
+zKipp60·Krisen-Phasen mit mindestens 60 Spielwochen (über den Sommer gezählt)·Liga 3·höchstens 5| 1.85 grün | 2.97 grün | 1.59 grün | 2.62 grün
+zHigh·Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams)·Liga 1·1.5 bis 3.5| 3.32 grün | 3.02 grün | 3.34 grün | 3.18 grün
+zHigh·Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams)·Liga 2·1.5 bis 3.5| 2.04 grün | 1.99 grün | 1.88 grün | 1.96 grün
+zHigh·Vereine je Liga und Saison mit Moral-Phase ≥ 75 über ≥ 8 Team-Spiele (14 Teams)·Liga 3·0.5 bis 1.5| 0.76 grün | 0.57 grün | 0.82 grün | 0.75 grün
+zTop·Team-Spieltage mit Top-Zustand (Tagesstärke ≥ Nennstärke + 0.6, E3.16)·Liga 1·2 bis 10| 6.85 grün | 6.28 grün | 6.75 grün | 6.46 grün
+zTop·Team-Spieltage mit Top-Zustand (Tagesstärke ≥ Nennstärke + 0.6, E3.16)·Liga 2·2 bis 10| 3.56 grün | 3.51 grün | 3.49 grün | 3.45 grün
+zTop·Team-Spieltage mit Top-Zustand (Tagesstärke ≥ Nennstärke + 0.6, E3.16)·Liga 3·2 bis 10| 2.59 grün | 2.48 grün | 2.67 grün | 2.81 grün
+zDriftMor·Drift Ø Moral zum Saisonstart (letzte minus erste gezählte Saison)·Liga 1·-3 bis 3| 1.07 grün | 1.16 grün | 0.89 grün | 1.15 grün
+zDriftMor·Drift Ø Moral zum Saisonstart (letzte minus erste gezählte Saison)·Liga 2·-3 bis 3| 1.13 grün | 0.56 grün | 1.34 grün | 1.43 grün
+zDriftMor·Drift Ø Moral zum Saisonstart (letzte minus erste gezählte Saison)·Liga 3·-3 bis 3| 1.22 grün | 1.26 grün | 1.25 grün | 1.20 grün
+zDriftForm·Drift Ø Form zum Saisonstart (letzte minus erste gezählte Saison)·Liga 1·-1 bis 1| -0.09 grün | 0.09 grün | 0.10 grün | 0.12 grün
+zDriftForm·Drift Ø Form zum Saisonstart (letzte minus erste gezählte Saison)·Liga 2·-1 bis 1| 0.07 grün | 0.03 grün | -0.04 grün | 0.10 grün
+zDriftForm·Drift Ø Form zum Saisonstart (letzte minus erste gezählte Saison)·Liga 3·-1 bis 1| 0.03 grün | 0.04 grün | -0.08 grün | -0.01 grün
+zFoes·Feindschaften je Verein (Saisonende)·Liga 1·1 bis 2| 1.36 grün | 1.20 grün | 1.10 grün | 1.18 grün
+zFoes·Feindschaften je Verein (Saisonende)·Liga 2·1 bis 2| 1.43 grün | 1.48 grün | 1.38 grün | 1.36 grün
+zFoes·Feindschaften je Verein (Saisonende)·Liga 3·1 bis 2| 1.61 grün | 1.90 grün | 1.59 grün | 1.54 grün
+zCamps·Vereins-Saisons mit zwei Lagern·Liga 1·5 bis 20| 11.48 grün | 11.03 grün | 10.91 grün | 11.86 grün
+zCamps·Vereins-Saisons mit zwei Lagern·Liga 2·5 bis 20| 10.97 grün | 11.29 grün | 11.67 grün | 11.80 grün
+zCamps·Vereins-Saisons mit zwei Lagern·Liga 3·5 bis 20| 8.52 grün | 10.03 grün | 9.31 grün | 9.79 grün
+wDrift·Preisabstand der Spielergruppen (Stärke 11): stärkste ÷ schwächste Änderung·alle Ligen·1 bis 1.5| 1.42 gelb | 1.68 rot | 1.60 gelb | 1.46 gelb
+wPaused·Spieler ab Stärke 9, die nach einer ganzen Saison ohne Verein zurückkommen, je Saison·alle Ligen·höchstens 25| 17.99 grün | 19.29 grün | 12.04 grün | 8.50 grün
+zCoach·Trainerwechsel je Liga und Saison (Krise, Saisonziel, Sommer; 14 Teams)·Liga 1·1.5 bis 5| 1.88 grün | 1.85 grün | 1.81 grün | 1.60 grün
+zCoach·Trainerwechsel je Liga und Saison (Krise, Saisonziel, Sommer; 14 Teams)·Liga 2·1.5 bis 5| 2.95 grün | 2.82 grün | 2.92 grün | 2.86 grün
+zCoach·Trainerwechsel je Liga und Saison (Krise, Saisonziel, Sommer; 14 Teams)·Liga 3·1.5 bis 5| 2.48 grün | 2.46 grün | 2.64 grün | 2.77 grün
+wCoachPay·Höchstes Gehalt eines Cheftrainers·alle Ligen·höchstens 600| 351.00 grün | 332.00 grün | 421.00 grün | 351.00 grün
+yOwn·Eigengewächse unter den 18 Feldspielern (Saisonstart)·Liga 1·1 bis 3| 1.64 grün | 1.48 grün | 1.51 grün | 1.50 grün
+yOwn·Eigengewächse unter den 18 Feldspielern (Saisonstart)·Liga 2·1 bis 3| 2.00 grün | 1.79 grün | 1.77 grün | 1.83 grün
+yOwn·Eigengewächse unter den 18 Feldspielern (Saisonstart)·Liga 3·1 bis 3| 1.14 grün | 2.13 grün | 2.00 grün | 2.14 grün
+yGaps·U23-Pflichtplätze leer oder mit Platzhalter·Liga 1·höchstens 2| 0.06 grün | 0.06 grün | 0.03 grün | 0.03 grün
+yGaps·U23-Pflichtplätze leer oder mit Platzhalter·Liga 2·höchstens 2| 0.32 grün | 0.30 grün | 0.32 grün | 0.28 grün
+ktSide·Talente mit genug Potenzial an der Entwicklungsgrenze, neuer Vertrag: wechseln seitwärts·Liga 3·höchstens 15| – | – | 17.76 gelb | 17.15 gelb
+ktUp·Talente mit genug Potenzial an der Entwicklungsgrenze, neuer Vertrag: steigen auf·Liga 3·55 bis 100| – | – | 57.32 grün | 55.83 grün
+ktNever·Talente, die nicht gleich aufsteigen: auch nach vier Saisons nicht höher·Liga 3·höchstens 25| – | – | 38.95 rot | 43.98 rot
+ktSide2·Talente mit genug Potenzial für Liga 1, neuer Vertrag: seitwärts oder tiefer·Liga 2·ohne Ziel| – | – | 11.47 | 9.90
+ktUp2·Talente mit genug Potenzial für Liga 1, neuer Vertrag: steigen auf·Liga 2·ohne Ziel| – | – | 79.65 | 81.31
+ktNever2·Talente der Liga 2, die nicht gleich aufsteigen: auch nach vier Saisons nicht höher·Liga 2·ohne Ziel| – | – | 16.30 | 27.40
+ktGone·Talente, die nicht gleich aufsteigen: binnen vier Saisons nicht mehr im Spiel·Liga 2·ohne Ziel| – | – | 0.00 | 1.37
+ktGone·Talente, die nicht gleich aufsteigen: binnen vier Saisons nicht mehr im Spiel·Liga 3·ohne Ziel| – | – | 7.34 | 9.46
+ktUp21·Talente an der Entwicklungsgrenze bis 21: steigen auf·Liga 2·ohne Ziel| – | – | 84.81 | 86.80
+ktUp21·Talente an der Entwicklungsgrenze bis 21: steigen auf·Liga 3·ohne Ziel| – | – | 68.70 | 66.41
+ktUp24·Talente an der Entwicklungsgrenze von 22 bis 24: steigen auf·Liga 2·ohne Ziel| – | – | 76.89 | 78.37
+ktUp24·Talente an der Entwicklungsgrenze von 22 bis 24: steigen auf·Liga 3·ohne Ziel| – | – | 48.75 | 48.20
+ktSide24·Talente an der Entwicklungsgrenze von 22 bis 24: wechseln seitwärts·Liga 2·ohne Ziel| – | – | 12.31 | 10.92
+ktSide24·Talente an der Entwicklungsgrenze von 22 bis 24: wechseln seitwärts·Liga 3·ohne Ziel| – | – | 20.03 | 18.69
+ktWish·Spieler ab 25 mit Wechselwunsch nach oben und auslaufendem Vertrag, je Saison·Liga 2·ohne Ziel| – | – | 12.72 | 12.93
+ktWish·Spieler ab 25 mit Wechselwunsch nach oben und auslaufendem Vertrag, je Saison·Liga 3·ohne Ziel| – | – | 24.25 | 26.25
+ktWishUp·Davon in der nächsten Saison in einer höheren Liga·Liga 2·ohne Ziel| – | – | 33.82 | 35.01
+ktWishUp·Davon in der nächsten Saison in einer höheren Liga·Liga 3·ohne Ziel| – | – | 31.63 | 32.14
+ktTop·Entwicklungsgrenze in der letzten Saison·Liga 2·ohne Ziel| – | – | 10.61 | 10.57
+ktTop·Entwicklungsgrenze in der letzten Saison·Liga 3·ohne Ziel| – | – | 9.11 | 9.12
+ktPromoImp·Ausländer im Kader des Aufsteigers am 1. September·Liga 1·7 bis 9| 6.13 rot | 4.97 rot | 5.54 rot | 6.41 rot
+ktPromoGap·Rückstand des Aufsteigers auf die fünf Vereine vor dem Letzten (Stärke)·Liga 1·höchstens 1| 0.87 grün | 1.16 gelb | 1.03 gelb | 1.02 gelb
+ktPromoBefore·Stärke des Aufsteigers in der Saison davor·Liga 1·ohne Ziel| 10.74 | 10.43 | 10.54 | 10.48
+ktPromoBefore·Stärke des Aufsteigers in der Saison davor·Liga 2·ohne Ziel| 9.27 | 9.01 | 9.10 | 9.11
+ktImports·Ausländer je Verein am 1. September·Liga 1·ohne Ziel| 9.60 | 8.94 | 9.06 | 9.23
+ktImports·Ausländer je Verein am 1. September·Liga 2·ohne Ziel| 4.71 | 4.11 | 3.99 | 4.93
+ktImports·Ausländer je Verein am 1. September·Liga 3·ohne Ziel| 2.36 | 2.35 | 2.21 | 2.97
+ktFresh·Neue Ausländer mit dem Niveau dieser Liga, je Saison·Liga 1·ohne Ziel| – | – | 0.00 | 18.22
+ktFresh·Neue Ausländer mit dem Niveau dieser Liga, je Saison·Liga 2·ohne Ziel| – | – | 0.00 | 7.25
+ktFresh·Neue Ausländer mit dem Niveau dieser Liga, je Saison·Liga 3·ohne Ziel| – | – | 0.00 | 2.18
+ktFreshIn·Neue Ausländer mit dem Niveau dieser Liga: finden bis Saisonende einen Verein·Liga 1·ohne Ziel| – | – | – | 99.31
+ktFreshIn·Neue Ausländer mit dem Niveau dieser Liga: finden bis Saisonende einen Verein·Liga 2·ohne Ziel| – | – | – | 93.84
+ktFreshIn·Neue Ausländer mit dem Niveau dieser Liga: finden bis Saisonende einen Verein·Liga 3·ohne Ziel| – | – | – | 64.34
+ktCaps23·Deutsche Feldspieler bis 23 je Team und Spiel der Hauptrunde·Liga 1·ohne Ziel| – | – | 3.82 | 3.77
+ktCaps23·Deutsche Feldspieler bis 23 je Team und Spiel der Hauptrunde·Liga 2·ohne Ziel| – | – | 5.64 | 5.61
+ktCaps23·Deutsche Feldspieler bis 23 je Team und Spiel der Hauptrunde·Liga 3·ohne Ziel| – | – | 6.03 | 5.73
+ktCaps28·Deutsche Feldspieler von 24 bis 28 je Team und Spiel der Hauptrunde·Liga 1·ohne Ziel| – | – | 3.20 | 3.23
+ktCaps28·Deutsche Feldspieler von 24 bis 28 je Team und Spiel der Hauptrunde·Liga 2·ohne Ziel| – | – | 4.42 | 4.24
+ktCaps28·Deutsche Feldspieler von 24 bis 28 je Team und Spiel der Hauptrunde·Liga 3·ohne Ziel| – | – | 4.49 | 4.34
+wkFreshIn·Neue Ausländer, die bis Saisonende einen Verein finden·alle Ligen·70 bis 100| – | – | – | 95.12 grün
+wkStarBid·Superstars mit mindestens zwei Bietern·alle Ligen·50 bis 100| – | – | 15.77 rot | 36.61 rot
+wkStarIn·Superstars, die einen Verein finden·alle Ligen·67 bis 100| – | – | 54.76 rot | 73.51 grün
+wkStarRich·Superstars ohne Verein, obwohl einer der vier Reichsten sie bezahlen könnte·alle Ligen·ohne Ziel| – | – | 33.93 | 16.96
+wkStarTop·Superstars beim Verein mit den meisten, Anteil an allen seiner Welt·alle Ligen·ohne Ziel| – | – | 31.33 | 30.71
+ksCapUp·Talente an der Entwicklungsgrenze, Vertrag läuft aus: steigen auf·Liga 3·ohne Ziel| 38.41 | 44.11 | 38.50 | 37.82
+ksCapOther·Talente an der Entwicklungsgrenze, Vertrag läuft aus: gehen zu einem anderen Drittligisten·Liga 3·ohne Ziel| 36.15 | 32.47 | 23.18 | 22.17
+kmRichLong·Konto der vier Reichsten vom Umsatz: Änderung über den ganzen Lauf·Liga 1·-10 bis 10| 3.34 grün | 7.65 grün | 3.11 grün | 11.59 gelb
+kmRichLong·Konto der vier Reichsten vom Umsatz: Änderung über den ganzen Lauf·Liga 2·-10 bis 10| -0.50 grün | 1.82 grün | 0.61 grün | 4.83 grün
+kmRichLong·Konto der vier Reichsten vom Umsatz: Änderung über den ganzen Lauf·Liga 3·-10 bis 10| -3.96 grün | -5.03 grün | -2.55 grün | -3.17 grün
+kmRich20·Vereine mit Konto über 20 % vom Umsatz, je Saison (ab Saison 3)·Liga 1·ohne Ziel| 4.76 | 5.86 | 5.41 | 7.74
+kmRich20·Vereine mit Konto über 20 % vom Umsatz, je Saison (ab Saison 3)·Liga 2·ohne Ziel| 3.06 | 4.08 | 4.52 | 4.76
+kmRich20·Vereine mit Konto über 20 % vom Umsatz, je Saison (ab Saison 3)·Liga 3·ohne Ziel| 4.14 | 4.82 | 5.24 | 4.52
+kmRich35·Vereine mit Konto über 35 % vom Umsatz, je Saison (ab Saison 3)·Liga 1·ohne Ziel| 0.64 | 1.54 | 0.84 | 1.93
+kmRich35·Vereine mit Konto über 35 % vom Umsatz, je Saison (ab Saison 3)·Liga 2·ohne Ziel| 0.12 | 0.46 | 0.64 | 0.55
+kmRich35·Vereine mit Konto über 35 % vom Umsatz, je Saison (ab Saison 3)·Liga 3·ohne Ziel| 0.17 | 0.27 | 0.28 | 0.08
+kmRich35Max·Meiste Vereine gleichzeitig mit Konto über 35 % vom Umsatz·Liga 1·höchstens 2| 3.00 rot | 4.00 rot | 4.00 rot | 6.00 rot
+kmTopHeld·Anteil des reichsten Vereins am Geld der Liga (Summe aller Konten im Plus)·Liga 1·ohne Ziel| 22.33 | 22.94 | 22.11 | 19.86
+kmTopHeld·Anteil des reichsten Vereins am Geld der Liga (Summe aller Konten im Plus)·Liga 2·ohne Ziel| 18.99 | 18.82 | 17.42 | 19.23
+kmTopHeld·Anteil des reichsten Vereins am Geld der Liga (Summe aller Konten im Plus)·Liga 3·ohne Ziel| 13.69 | 14.23 | 12.69 | 12.36
+kmRichYears·Längste Zeit, die ein Verein am Stück über 50 % vom Umsatz auf dem Konto hat·Liga 1·höchstens 5| 3.00 grün | 5.00 grün | 6.00 gelb | 9.00 rot
+kmBudgetLate·Schere der Etats (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davor·Liga 1·ohne Ziel| -1.70 | -0.79 | 1.48 | -1.69
+kmBudgetLate·Schere der Etats (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davor·Liga 2·ohne Ziel| 0.29 | 0.12 | -1.91 | 2.53
+kmBudgetLate·Schere der Etats (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davor·Liga 3·ohne Ziel| 1.63 | 3.42 | -1.19 | 1.20
+kmIncomeLate·Schere der Einnahmen (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei dav·Liga 1·ohne Ziel| -0.82 | 2.09 | 2.24 | 0.60
+kmIncomeLate·Schere der Einnahmen (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei dav·Liga 2·ohne Ziel| -1.05 | 0.64 | 2.10 | 2.77
+kmIncomeLate·Schere der Einnahmen (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei dav·Liga 3·ohne Ziel| -0.45 | 1.96 | -0.95 | 1.09
+kmSalaryLate·Schere der Gehälter (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davo·Liga 1·ohne Ziel| -2.21 | -0.66 | 2.42 | -2.00
+kmSalaryLate·Schere der Gehälter (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davo·Liga 2·ohne Ziel| -1.03 | -1.77 | -1.76 | 1.82
+kmSalaryLate·Schere der Gehälter (Platz 2–5 gegen die unteren fünf): letzte drei Saisons gegen die drei davo·Liga 3·ohne Ziel| 2.57 | 2.74 | -1.20 | -0.51
+ksStage1·Vereinsmonate in Sparstufe 1 oder höher·Liga 1·ohne Ziel (Richtwert höchstens 25)| 10.35 | 6.75 | 10.03 | 4.26
+ksStage1·Vereinsmonate in Sparstufe 1 oder höher·Liga 2·ohne Ziel (Richtwert höchstens 35)| 20.29 | 16.12 | 13.11 | 13.96
+ksStage1·Vereinsmonate in Sparstufe 1 oder höher·Liga 3·ohne Ziel (Richtwert höchstens 40)| 27.66 | 26.59 | 24.79 | 26.30
+ksStage2·Vereinsmonate in Sparstufe 2 oder höher·Liga 1·ohne Ziel| 0.97 grün | 0.64 grün | 1.23 grün | 0.54 grün
+ksStage2·Vereinsmonate in Sparstufe 2 oder höher·Liga 2·ohne Ziel| 3.77 grün | 3.13 grün | 3.05 grün | 2.25 grün
+ksStage2·Vereinsmonate in Sparstufe 2 oder höher·Liga 3·ohne Ziel| 6.31 grün | 7.06 grün | 5.95 grün | 6.16 grün
+turned·Heimspiele mit vielen abgewiesenen Fans (ab 5 % der Plätze)·Liga 1·höchstens 40| 35.42 grün | 35.87 grün | 33.37 grün | 34.44 grün
+turned·Heimspiele mit vielen abgewiesenen Fans (ab 5 % der Plätze)·Liga 2·höchstens 33| 28.17 grün | 25.86 grün | 28.81 grün | 28.48 grün
+turned·Heimspiele mit vielen abgewiesenen Fans (ab 5 % der Plätze)·Liga 3·höchstens 20| 16.87 grün | 15.92 grün | 17.66 grün | 16.62 grün
+wPatron·Mäzen steigt aus, pro Welt (je 10 Saisons)·alle Ligen·0.2 bis 1.5| 1.08 grün | 0.67 grün | 0.50 grün | 0.58 grün
+kmBuild·Bauausgaben vom Umsatz (Halle und Gelände, mit Kreditraten und Unterhalt des Geländes)·Liga 1·1 bis 4| 2.64 grün | 3.05 grün | 2.65 grün | 3.02 grün
+kmBuild·Bauausgaben vom Umsatz (Halle und Gelände, mit Kreditraten und Unterhalt des Geländes)·Liga 2·0.5 bis 3| 1.10 grün | 1.07 grün | 1.15 grün | 1.38 grün
+kmBuild·Bauausgaben vom Umsatz (Halle und Gelände, mit Kreditraten und Unterhalt des Geländes)·Liga 3·0.2 bis 2| 0.55 grün | 0.53 grün | 0.58 grün | 0.57 grün
+upkeep·Höchster Unterhalt des Geländes, vom Gehaltsrahmen des Vereins·Liga 1·höchstens 15| 11.37 grün | 11.81 grün | 11.19 grün | 11.16 grün
+wStr·Weltschnitt der Stärke: letzte minus erste Saison·alle Ligen·-0.3 bis 0.3| 0.44 gelb | 0.18 grün | 0.33 gelb | 0.26 grün
+wStrLast5·Weltschnitt der Stärke: Änderung der letzten fünf Saisons·alle Ligen·-0.1 bis 0.1| 0.10 gelb | 0.06 grün | 0.11 gelb | 0.09 grün
+w1112·Spieler der Stärke 11–12: letzte Saison ÷ Saison 3·alle Ligen·0.85 bis 1.15| 0.94 grün | 0.90 grün | 0.91 grün | 0.92 grün
+w13·Spieler der Stärke ab 13: letzte Saison ÷ Saison 3·alle Ligen·0.85 bis 1.15| 1.27 rot | 1.13 gelb | 1.16 gelb | 0.93 grün
+age·Ø Alter der Vertragsspieler·Liga 1·26.5 bis 28.5| 27.72 grün | 27.59 grün | 27.55 grün | 27.62 grün
+age·Ø Alter der Vertragsspieler·Liga 2·26.5 bis 28.5| 27.10 grün | 26.76 grün | 26.86 grün | 26.94 grün
+age·Ø Alter der Vertragsspieler·Liga 3·26.5 bis 28.5| 27.15 grün | 26.71 grün | 26.79 grün | 26.96 grün
+Sanierungsfälle pro Sommer (Ø / max.)·Sanierungsfälle pro Sommer (Ø / max.)·alle Ligen·ohne Ziel (Richtwert höchstens 3)| 0.02 | 0.01 | 0.00 | 0.07
+Insolvenzen pro Welt (je 10 Saisons)·Insolvenzen pro Welt (je 10 Saisons)·alle Ligen·höchstens 1| 0.00 grün | 0.00 grün | 0.00 grün | 0.08 grün
+Ø Gehalt bei Stärke 8,5–9,5 (T€)·Ø Gehalt bei Stärke 8,5–9,5 (T€)·Liga 1·Info| 22.25 | 23.25 | 23.10 | 22.63
+Ø Gehalt bei Stärke 8,5–9,5 (T€)·Ø Gehalt bei Stärke 8,5–9,5 (T€)·Liga 2·Info| 29.66 | 32.10 | 29.83 | 29.58
+Ø Gehalt bei Stärke 8,5–9,5 (T€)·Ø Gehalt bei Stärke 8,5–9,5 (T€)·Liga 3·Info| 30.49 | 32.67 | 30.26 | 29.66
+Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer·Wechsel nach unten (Stärke ≥ 12,5, unter 30) pro Sommer·alle Ligen·höchstens 1| 0.58 | 0.25 | 0.33 | 0.13
+Vereinslose ab Stärke 11 zum Saisonstart·Vereinslose ab Stärke 11 zum Saisonstart·alle Ligen·Info| 23.45 | 14.92 | 13.52 | 6.32
+Checks je Team und Spiel·Checks je Team und Spiel·Liga 1·ohne Ziel| 18.17 | 18.42 | 17.92 | 18.35
+xG je Team und Spiel·xG je Team und Spiel·Liga 1·ohne Ziel| 3.02 | 3.01 | 3.02 | 3.00
+Puckverluste je Team und Spiel·Puckverluste je Team und Spiel·Liga 1·ohne Ziel| 38.95 | 38.97 | 39.16 | 38.91
+Puckgewinne je Team und Spiel·Puckgewinne je Team und Spiel·Liga 1·ohne Ziel| 38.95 | 38.97 | 39.16 | 38.91
+Breakout sauber·Breakout sauber·Liga 1·ohne Ziel| 43.71 | 43.60 | 43.63 | 43.47
+Kontrollierte Eintritte je Team und Spiel·Kontrollierte Eintritte je Team und Spiel·Liga 1·ohne Ziel| 22.95 | 23.37 | 23.47 | 22.96
+Kontrollierte Eintritte erfolgreich·Kontrollierte Eintritte erfolgreich·Liga 1·ohne Ziel| 45.46 | 45.72 | 45.35 | 45.87
+Dump-ins je Team und Spiel·Dump-ins je Team und Spiel·Liga 1·ohne Ziel| 48.73 | 48.47 | 48.76 | 48.60
+Dump-ins zurückerobert·Dump-ins zurückerobert·Liga 1·ohne Ziel| 61.13 | 60.66 | 60.66 | 60.67
+Zeit in der Angriffszone je Team (min)·Zeit in der Angriffszone je Team (min)·Liga 1·ohne Ziel| 11.51 | 11.56 | 11.45 | 11.51
+Anteil Tore 1. Drittel·Anteil Tore 1. Drittel·Liga 1·ohne Ziel| 30.30 | 30.43 | 30.33 | 30.29
+Anteil Tore 2. Drittel·Anteil Tore 2. Drittel·Liga 1·ohne Ziel| 30.70 | 30.88 | 30.83 | 30.74
+Anteil Tore 3. Drittel·Anteil Tore 3. Drittel·Liga 1·ohne Ziel| 36.94 | 36.69 | 36.82 | 36.95
+Anteil Tore Verlängerung·Anteil Tore Verlängerung·Liga 1·ohne Ziel| 2.06 | 2.00 | 2.02 | 2.02
+Tore ins leere Tor je Spiel·Tore ins leere Tor je Spiel·Liga 1·ohne Ziel| 0.27 | 0.27 | 0.27 | 0.27
+Große Strafen je Team und Spiel·Große Strafen je Team und Spiel·Liga 1·ohne Ziel| 0.06 | 0.06 | 0.06 | 0.06
+Unterzahltore je Team und Spiel·Unterzahltore je Team und Spiel·Liga 1·ohne Ziel| 0.10 | 0.11 | 0.11 | 0.11
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)·Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)·Liga 1·ohne Ziel| 12.57 | 12.24 | 12.55 | 12.65
+Trefferquote im Penaltyschießen·Trefferquote im Penaltyschießen·Liga 1·ohne Ziel| 36.89 | 36.40 | 36.40 | 36.50
+Auszeiten je Spiel·Auszeiten je Spiel·Liga 1·ohne Ziel| 0.66 | 0.67 | 0.66 | 0.66
+Anteil Tore 1. Reihe (5 gegen 5)·Anteil Tore 1. Reihe (5 gegen 5)·Liga 1·ohne Ziel| 38.23 | 37.88 | 37.73 | 37.60
+Anteil Tore 2. Reihe·Anteil Tore 2. Reihe·Liga 1·ohne Ziel| 29.86 | 29.60 | 29.84 | 29.74
+Anteil Tore 3. Reihe·Anteil Tore 3. Reihe·Liga 1·ohne Ziel| 20.05 | 20.25 | 20.28 | 20.36
+Anteil Tore 4. Reihe·Anteil Tore 4. Reihe·Liga 1·ohne Ziel| 11.87 | 12.27 | 12.15 | 12.31
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min·Momentum: nach einem Tor trifft dasselbe Team binnen 2 min·Liga 1·ohne Ziel| 8.82 | 8.96 | 8.87 | 8.83
+Momentum: nach einem Tor trifft der Gegner binnen 2 min·Momentum: nach einem Tor trifft der Gegner binnen 2 min·Liga 1·ohne Ziel| 8.88 | 8.72 | 8.73 | 8.72
+Momentum: Erwartung aus der Torrate (2 min)·Momentum: Erwartung aus der Torrate (2 min)·Liga 1·ohne Ziel| 9.58 | 9.56 | 9.57 | 9.50
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)·Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)·Liga 1·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Checks je Team und Spiel·Checks je Team und Spiel·Liga 2·ohne Ziel| 15.55 | 16.05 | 15.51 | 15.53
+xG je Team und Spiel·xG je Team und Spiel·Liga 2·ohne Ziel| 3.03 | 2.98 | 2.98 | 2.97
+Puckverluste je Team und Spiel·Puckverluste je Team und Spiel·Liga 2·ohne Ziel| 39.77 | 39.73 | 39.74 | 39.76
+Puckgewinne je Team und Spiel·Puckgewinne je Team und Spiel·Liga 2·ohne Ziel| 39.77 | 39.73 | 39.74 | 39.76
+Breakout sauber·Breakout sauber·Liga 2·ohne Ziel| 44.73 | 44.97 | 45.12 | 45.14
+Kontrollierte Eintritte je Team und Spiel·Kontrollierte Eintritte je Team und Spiel·Liga 2·ohne Ziel| 23.32 | 25.14 | 24.39 | 25.54
+Kontrollierte Eintritte erfolgreich·Kontrollierte Eintritte erfolgreich·Liga 2·ohne Ziel| 42.91 | 43.28 | 42.73 | 42.20
+Dump-ins je Team und Spiel·Dump-ins je Team und Spiel·Liga 2·ohne Ziel| 50.50 | 49.58 | 50.17 | 49.22
+Dump-ins zurückerobert·Dump-ins zurückerobert·Liga 2·ohne Ziel| 62.27 | 61.55 | 62.05 | 62.63
+Zeit in der Angriffszone je Team (min)·Zeit in der Angriffszone je Team (min)·Liga 2·ohne Ziel| 11.14 | 11.19 | 11.15 | 11.19
+Anteil Tore 1. Drittel·Anteil Tore 1. Drittel·Liga 2·ohne Ziel| 30.24 | 30.13 | 30.23 | 30.26
+Anteil Tore 2. Drittel·Anteil Tore 2. Drittel·Liga 2·ohne Ziel| 30.58 | 30.64 | 30.54 | 30.49
+Anteil Tore 3. Drittel·Anteil Tore 3. Drittel·Liga 2·ohne Ziel| 37.15 | 37.17 | 37.14 | 37.19
+Anteil Tore Verlängerung·Anteil Tore Verlängerung·Liga 2·ohne Ziel| 2.04 | 2.05 | 2.08 | 2.06
+Tore ins leere Tor je Spiel·Tore ins leere Tor je Spiel·Liga 2·ohne Ziel| 0.27 | 0.27 | 0.27 | 0.27
+Große Strafen je Team und Spiel·Große Strafen je Team und Spiel·Liga 2·ohne Ziel| 0.06 | 0.06 | 0.06 | 0.06
+Unterzahltore je Team und Spiel·Unterzahltore je Team und Spiel·Liga 2·ohne Ziel| 0.10 | 0.10 | 0.10 | 0.10
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)·Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)·Liga 2·ohne Ziel| 12.81 | 12.81 | 13.10 | 12.88
+Trefferquote im Penaltyschießen·Trefferquote im Penaltyschießen·Liga 2·ohne Ziel| 36.06 | 36.27 | 35.91 | 36.08
+Auszeiten je Spiel·Auszeiten je Spiel·Liga 2·ohne Ziel| 0.67 | 0.65 | 0.65 | 0.65
+Anteil Tore 1. Reihe (5 gegen 5)·Anteil Tore 1. Reihe (5 gegen 5)·Liga 2·ohne Ziel| 37.39 | 36.11 | 36.36 | 36.30
+Anteil Tore 2. Reihe·Anteil Tore 2. Reihe·Liga 2·ohne Ziel| 29.80 | 29.63 | 29.56 | 29.60
+Anteil Tore 3. Reihe·Anteil Tore 3. Reihe·Liga 2·ohne Ziel| 20.46 | 21.06 | 20.95 | 21.04
+Anteil Tore 4. Reihe·Anteil Tore 4. Reihe·Liga 2·ohne Ziel| 12.35 | 13.20 | 13.14 | 13.06
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min·Momentum: nach einem Tor trifft dasselbe Team binnen 2 min·Liga 2·ohne Ziel| 8.91 | 8.61 | 8.66 | 8.88
+Momentum: nach einem Tor trifft der Gegner binnen 2 min·Momentum: nach einem Tor trifft der Gegner binnen 2 min·Liga 2·ohne Ziel| 8.88 | 8.72 | 8.82 | 8.67
+Momentum: Erwartung aus der Torrate (2 min)·Momentum: Erwartung aus der Torrate (2 min)·Liga 2·ohne Ziel| 9.62 | 9.43 | 9.46 | 9.43
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)·Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)·Liga 2·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Checks je Team und Spiel·Checks je Team und Spiel·Liga 3·ohne Ziel| 16.46 | 15.83 | 16.64 | 16.66
+xG je Team und Spiel·xG je Team und Spiel·Liga 3·ohne Ziel| 2.92 | 2.92 | 2.90 | 2.92
+Puckverluste je Team und Spiel·Puckverluste je Team und Spiel·Liga 3·ohne Ziel| 40.26 | 40.43 | 40.34 | 40.48
+Puckgewinne je Team und Spiel·Puckgewinne je Team und Spiel·Liga 3·ohne Ziel| 40.26 | 40.43 | 40.34 | 40.48
+Breakout sauber·Breakout sauber·Liga 3·ohne Ziel| 45.63 | 45.72 | 45.68 | 45.73
+Kontrollierte Eintritte je Team und Spiel·Kontrollierte Eintritte je Team und Spiel·Liga 3·ohne Ziel| 35.68 | 33.77 | 35.57 | 35.90
+Kontrollierte Eintritte erfolgreich·Kontrollierte Eintritte erfolgreich·Liga 3·ohne Ziel| 44.23 | 43.62 | 44.04 | 44.32
+Dump-ins je Team und Spiel·Dump-ins je Team und Spiel·Liga 3·ohne Ziel| 43.84 | 45.29 | 43.91 | 43.87
+Dump-ins zurückerobert·Dump-ins zurückerobert·Liga 3·ohne Ziel| 59.42 | 60.12 | 59.41 | 59.00
+Zeit in der Angriffszone je Team (min)·Zeit in der Angriffszone je Team (min)·Liga 3·ohne Ziel| 11.41 | 11.32 | 11.45 | 11.45
+Anteil Tore 1. Drittel·Anteil Tore 1. Drittel·Liga 3·ohne Ziel| 30.21 | 30.29 | 30.27 | 30.36
+Anteil Tore 2. Drittel·Anteil Tore 2. Drittel·Liga 3·ohne Ziel| 30.67 | 30.64 | 30.74 | 30.62
+Anteil Tore 3. Drittel·Anteil Tore 3. Drittel·Liga 3·ohne Ziel| 37.10 | 37.05 | 36.99 | 37.06
+Anteil Tore Verlängerung·Anteil Tore Verlängerung·Liga 3·ohne Ziel| 2.03 | 2.03 | 2.00 | 1.96
+Tore ins leere Tor je Spiel·Tore ins leere Tor je Spiel·Liga 3·ohne Ziel| 0.28 | 0.28 | 0.28 | 0.28
+Große Strafen je Team und Spiel·Große Strafen je Team und Spiel·Liga 3·ohne Ziel| 0.06 | 0.06 | 0.06 | 0.06
+Unterzahltore je Team und Spiel·Unterzahltore je Team und Spiel·Liga 3·ohne Ziel| 0.10 | 0.10 | 0.10 | 0.10
+Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)·Siege nach 2+ Toren Rückstand (Anteil der Teams mit 2+ Rückstand)·Liga 3·ohne Ziel| 12.12 | 12.21 | 12.05 | 11.98
+Trefferquote im Penaltyschießen·Trefferquote im Penaltyschießen·Liga 3·ohne Ziel| 35.20 | 35.38 | 35.70 | 35.17
+Auszeiten je Spiel·Auszeiten je Spiel·Liga 3·ohne Ziel| 0.63 | 0.64 | 0.63 | 0.63
+Anteil Tore 1. Reihe (5 gegen 5)·Anteil Tore 1. Reihe (5 gegen 5)·Liga 3·ohne Ziel| 35.73 | 35.36 | 35.18 | 35.09
+Anteil Tore 2. Reihe·Anteil Tore 2. Reihe·Liga 3·ohne Ziel| 29.46 | 29.65 | 29.65 | 29.72
+Anteil Tore 3. Reihe·Anteil Tore 3. Reihe·Liga 3·ohne Ziel| 21.28 | 21.25 | 21.36 | 21.37
+Anteil Tore 4. Reihe·Anteil Tore 4. Reihe·Liga 3·ohne Ziel| 13.52 | 13.75 | 13.81 | 13.83
+Momentum: nach einem Tor trifft dasselbe Team binnen 2 min·Momentum: nach einem Tor trifft dasselbe Team binnen 2 min·Liga 3·ohne Ziel| 8.54 | 8.63 | 8.52 | 8.58
+Momentum: nach einem Tor trifft der Gegner binnen 2 min·Momentum: nach einem Tor trifft der Gegner binnen 2 min·Liga 3·ohne Ziel| 8.52 | 8.67 | 8.44 | 8.45
+Momentum: Erwartung aus der Torrate (2 min)·Momentum: Erwartung aus der Torrate (2 min)·Liga 3·ohne Ziel| 9.25 | 9.29 | 9.23 | 9.26
+Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)·Summenregeln (Versuche, Blocks, Drittel, Torhüter, Vorlagen)·Liga 3·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Zwangsabstiege pro Welt (je 10 Saisons)·Zwangsabstiege pro Welt (je 10 Saisons)·alle Ligen·höchstens 1| 0.00 grün | 0.08 grün | 0.00 grün | 0.00 grün
+Mäzen steigt nach einer Bitte in der Saison aus (Fälle im Lauf)·Mäzen steigt nach einer Bitte in der Saison aus (Fälle im Lauf)·alle Ligen·genau 0| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)·Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)·Liga 1·ohne Ziel (Richtwert höchstens 10)| 0.06 | 0.13 | 0.00 | 0.00
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)·Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)·Liga 1·ohne Ziel (Richtwert höchstens 10)| 0.13 | 0.13 | 0.00 | 0.00
+Kontostand Saisonende in % vom Umsatz (Median)·Kontostand Saisonende in % vom Umsatz (Median)·Liga 1·ohne Ziel (Richtwert 5 bis 20)| 16.39 | 18.71 | 17.38 | 22.17
+Mäzen: Bitten je Mäzen-Verein und Saison·Mäzen: Bitten je Mäzen-Verein und Saison·Liga 1·Info| 0.00 | 0.01 | 0.00 | 0.00
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)·Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)·Liga 2·ohne Ziel (Richtwert höchstens 10)| 0.51 | 0.26 | 0.51 | 0.06
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)·Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)·Liga 2·ohne Ziel (Richtwert höchstens 10)| 0.57 | 0.26 | 0.64 | 0.06
+Kontostand Saisonende in % vom Umsatz (Median)·Kontostand Saisonende in % vom Umsatz (Median)·Liga 2·ohne Ziel (Richtwert 5 bis 20)| 12.60 | 14.49 | 15.97 | 15.86
+Mäzen: Bitten je Mäzen-Verein und Saison·Mäzen: Bitten je Mäzen-Verein und Saison·Liga 2·Info| 0.00 | 0.00 | 0.01 | 0.00
+Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)·Vereine mit Transfersperre in der Saison (Anteil, ab Saison 2)·Liga 3·ohne Ziel (Richtwert höchstens 10)| 0.89 | 1.41 | 0.89 | 0.89
+Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)·Vereine ohne neue Talente (Konto im Minus oder Jugend unter Mindestbetrag)·Liga 3·ohne Ziel (Richtwert höchstens 10)| 0.62 | 0.89 | 0.72 | 0.72
+Kontostand Saisonende in % vom Umsatz (Median)·Kontostand Saisonende in % vom Umsatz (Median)·Liga 3·ohne Ziel (Richtwert 5 bis 20)| 10.90 | 11.40 | 12.39 | 11.55
+Mäzen: Bitten je Mäzen-Verein und Saison·Mäzen: Bitten je Mäzen-Verein und Saison·Liga 3·Info| 0.01 | 0.01 | 0.00 | 0.01
+Spieler der Stärke 7–8: letzte Saison ÷ Saison 3·Spieler der Stärke 7–8: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel (Richtwert 0.9 bis 1.1)| 0.81 | 1.01 | 0.81 | 0.80
+Spieler der Stärke 9–10: letzte Saison ÷ Saison 3·Spieler der Stärke 9–10: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel (Richtwert 0.9 bis 1.1)| 1.30 | 1.21 | 1.41 | 1.44
+Spieler, Stürmer: letzte Saison ÷ Saison 3·Spieler, Stürmer: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 0.98 | 1.01 | 0.98 | 0.98
+Spieler, Verteidiger: letzte Saison ÷ Saison 3·Spieler, Verteidiger: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 0.99 | 1.01 | 0.99 | 0.97
+Spieler, Torhüter: letzte Saison ÷ Saison 3·Spieler, Torhüter: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 1.03 | 1.06 | 1.03 | 1.02
+Spieler, Deutsche: letzte Saison ÷ Saison 3·Spieler, Deutsche: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 1.02 | 1.05 | 1.02 | 0.98
+Spieler, Ausländer: letzte Saison ÷ Saison 3·Spieler, Ausländer: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 0.87 | 0.86 | 0.85 | 0.98
+Spieler, bis 23: letzte Saison ÷ Saison 3·Spieler, bis 23: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 1.17 | 1.15 | 1.13 | 1.08
+Spieler, 24–30: letzte Saison ÷ Saison 3·Spieler, 24–30: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 0.96 | 1.05 | 1.03 | 1.02
+Spieler, ab 31: letzte Saison ÷ Saison 3·Spieler, ab 31: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 0.88 | 0.82 | 0.80 | 0.84
+Spieler, Deutsche bis 23 ab Stärke 10: letzte Saison ÷ Saison 3·Spieler, Deutsche bis 23 ab Stärke 10: letzte Saison ÷ Saison 3·alle Ligen·ohne Ziel| 1.13 | 1.08 | 1.19 | 1.15
+Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer·Wechsel in tiefere Ligen: Spieler ab 12,5 unter 30 je Welt und Sommer·alle Ligen·ohne Ziel (Richtwert höchstens 1)| 0.58 | 0.26 | 0.33 | 0.11
+Gebote, die am 1. August verfallen·Gebote, die am 1. August verfallen·alle Ligen·ohne Ziel (Richtwert höchstens 5)| 0.35 | 0.36 | 0.32 | 0.30
+Gebote, die die KI nach dem Maiplan zurückzieht, je Saison·Gebote, die die KI nach dem Maiplan zurückzieht, je Saison·alle Ligen·ohne Ziel| 21.67 | 17.16 | 16.30 | 16.13
+Stichtage ohne Zusage·Stichtage ohne Zusage·alle Ligen·ohne Ziel (Richtwert höchstens 10)| 1.84 | 1.88 | 1.79 | 1.66
+Vom Saisonwechsel zugeteilte Spieler je Verein·Vom Saisonwechsel zugeteilte Spieler je Verein·alle Ligen·ohne Ziel (Richtwert höchstens 1)| 0.00 | 0.00 | 0.00 | 0.00
+Zugeteilt ohne offenen Platz im Plan, je Verein·Zugeteilt ohne offenen Platz im Plan, je Verein·alle Ligen·ohne Ziel| 0.00 | 0.00 | 0.00 | 0.00
+Notfall-Nachwuchs am Saisonwechsel, je Verein·Notfall-Nachwuchs am Saisonwechsel, je Verein·alle Ligen·ohne Ziel| 0.58 | 0.50 | 0.52 | 0.46
+Davon in der Saison durch einen Stärkeren vom Markt ersetzt·Davon in der Saison durch einen Stärkeren vom Markt ersetzt·alle Ligen·ohne Ziel| 77.34 | 81.89 | 83.24 | 80.82
+Vereine mit mehr als fünf Lückenfüllern am 1. September·Vereine mit mehr als fünf Lückenfüllern am 1. September·alle Ligen·ohne Ziel| 0.71 | 0.63 | 0.56 | 0.50
+Vereinslose am 1. September je Welt·Vereinslose am 1. September je Welt·alle Ligen·ohne Ziel| 81.93 | 87.30 | 73.19 | 72.81
+Vereinslose Anfang Dezember je Welt·Vereinslose Anfang Dezember je Welt·alle Ligen·ohne Ziel| 17.37 | 17.91 | 10.21 | 6.32
+Neuzugänge Juli: Gehalt ÷ Basispreis·Neuzugänge Juli: Gehalt ÷ Basispreis·alle Ligen·ohne Ziel| 0.93 | 0.97 | 0.95 | 0.95
+Neuzugänge August bis Oktober: Gehalt ÷ Basispreis·Neuzugänge August bis Oktober: Gehalt ÷ Basispreis·alle Ligen·ohne Ziel| 0.95 | 0.97 | 0.96 | 0.95
+Neuzugänge November bis Februar: Gehalt ÷ Basispreis·Neuzugänge November bis Februar: Gehalt ÷ Basispreis·alle Ligen·ohne Ziel| 0.98 | 0.98 | 1.01 | 1.00
+Vereine, deren Konto die Saison mit mehr als 8 % vom Umsatz im Minus beendet, je Saison·Vereine, deren Konto die Saison mit mehr als 8 % vom Umsatz im Minus beendet, je Saison·alle Ligen·ohne Ziel| 0.58 | 0.68 | 0.64 | 0.53
+Sanierungsfälle je Saison·Sanierungsfälle je Saison·alle Ligen·ohne Ziel| 0.00 | 0.00 | 0.00 | 0.08
+Vereine länger als zwei Saisons in Folge mit mehr als 8 % vom Umsatz im Minus, je Welt·Vereine länger als zwei Saisons in Folge mit mehr als 8 % vom Umsatz im Minus, je Welt·alle Ligen·ohne Ziel| 0.50 | 0.75 | 0.63 | 0.50
+Unter der Kontountergrenze: Saisons in Folge·Unter der Kontountergrenze: Saisons in Folge·alle Ligen·ohne Ziel (Richtwert höchstens 2)| 1.91 | 1.91 | 1.91 | 1.88
+Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison·Abgänge ohne Angebot, die den Basispreis senken, je Welt und Saison·alle Ligen·ohne Ziel| 57.73 | 66.43 | 58.46 | 63.20
+Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3·Torhüter: Wirkung je € Forderung (Basispreis) gegen Stürmer, ab Saison 3·alle Ligen·ohne Ziel (Richtwert höchstens 2)| 1.40 | 1.46 | 1.42 | 1.42
+Vereine über der Ausländergrenze am 1. September·Vereine über der Ausländergrenze am 1. September·alle Ligen·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Zuteilung am Saisonwechsel über dem „bis“ des Platzes·Zuteilung am Saisonwechsel über dem „bis“ des Platzes·alle Ligen·0 Verstöße| – | – | – | –
+Mehrjahresverträge über dem dauerhaften Geld·Mehrjahresverträge über dem dauerhaften Geld·alle Ligen·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Rückkehr zum Verein für die Saison nach einer Aufhebung·Rückkehr zum Verein für die Saison nach einer Aufhebung·alle Ligen·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+5-Sterne-Talente ohne Verein verschwunden·5-Sterne-Talente ohne Verein verschwunden·alle Ligen·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Ungültige Ligaverträge nach dem 1. August·Ungültige Ligaverträge nach dem 1. August·alle Ligen·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Neue Gebote ohne Ligavertrag aus Abstiegsgefahr·Neue Gebote ohne Ligavertrag aus Abstiegsgefahr·alle Ligen·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Planziel mehr als 0,5 über der wirklichen Stärke (ohne Klassenerhalt)·Planziel mehr als 0,5 über der wirklichen Stärke (ohne Klassenerhalt)·alle Ligen·0 Verstöße| 1.00 rot | 1.00 rot | 0.00 grün | 0.00 grün
+Austausch: alter und neuer Spieler am 31. Juli beide unter Vertrag·Austausch: alter und neuer Spieler am 31. Juli beide unter Vertrag·alle Ligen·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Vereinswochen unter der Mindestbesetzung·Vereinswochen unter der Mindestbesetzung·alle Ligen·0 Verstöße| 0.00 grün | 0.00 grün | 0.00 grün | 0.00 grün
+Regel bindet (Anteil Vereine zum Saisonstart)·Regel bindet (Anteil Vereine zum Saisonstart)·Liga 1·Info| 53.27 | 57.74 | 47.98 | 50.83
+Stärkekosten der Regel (Vereine, bei denen sie bindet)·Stärkekosten der Regel (Vereine, bei denen sie bindet)·Liga 1·Info| 0.08 | 0.08 | 0.07 | 0.07
+Pflichtplätze: Spieler mit Vertrag·Pflichtplätze: Spieler mit Vertrag·Liga 1·Info| 99.94 | 99.94 | 99.97 | 99.97
+Pflichtplätze: Hochgezogene·Pflichtplätze: Hochgezogene·Liga 1·Info| 0.00 | 0.00 | 0.00 | 0.00
+Pflichtplätze: Platzhalter·Pflichtplätze: Platzhalter·Liga 1·Info| 0.06 | 0.06 | 0.03 | 0.03
+Pflichtplätze: leer·Pflichtplätze: leer·Liga 1·Info| 0.00 | 0.00 | 0.00 | 0.00
+Spiele mit drei Reihen wegen leerer Pflichtplätze·Spiele mit drei Reihen wegen leerer Pflichtplätze·Liga 1·Info| 0.00 | 0.00 | 0.00 | 0.00
+Vereine unter dem Mindeststandard (Saisonstart)·Vereine unter dem Mindeststandard (Saisonstart)·Liga 1·Info| 0.24 | 0.06 | 0.00 | 0.06
+Junge Deutsche (U23) im Kader je Verein·Junge Deutsche (U23) im Kader je Verein·Liga 1·Info| 4.72 | 4.77 | 4.91 | 4.84
+Regel bindet (Anteil Vereine zum Saisonstart)·Regel bindet (Anteil Vereine zum Saisonstart)·Liga 2·Info| 49.64 | 44.82 | 49.64 | 46.90
+Stärkekosten der Regel (Vereine, bei denen sie bindet)·Stärkekosten der Regel (Vereine, bei denen sie bindet)·Liga 2·Info| 0.05 | 0.05 | 0.05 | 0.05
+Pflichtplätze: Spieler mit Vertrag·Pflichtplätze: Spieler mit Vertrag·Liga 2·Info| 99.68 | 99.70 | 99.68 | 99.72
+Pflichtplätze: Hochgezogene·Pflichtplätze: Hochgezogene·Liga 2·Info| 0.00 | 0.00 | 0.00 | 0.00
+Pflichtplätze: Platzhalter·Pflichtplätze: Platzhalter·Liga 2·Info| 0.32 | 0.30 | 0.32 | 0.28
+Pflichtplätze: leer·Pflichtplätze: leer·Liga 2·Info| 0.00 | 0.00 | 0.00 | 0.00
+Spiele mit drei Reihen wegen leerer Pflichtplätze·Spiele mit drei Reihen wegen leerer Pflichtplätze·Liga 2·Info| 0.00 | 0.00 | 0.00 | 0.00
+Vereine unter dem Mindeststandard (Saisonstart)·Vereine unter dem Mindeststandard (Saisonstart)·Liga 2·Info| 0.18 | 0.06 | 0.24 | 0.06
+Junge Deutsche (U23) im Kader je Verein·Junge Deutsche (U23) im Kader je Verein·Liga 2·Info| 6.13 | 6.66 | 6.56 | 6.36
+Stärke der Platzhalter (U20 der Akademie minus Abstand)·Stärke der Platzhalter (U20 der Akademie minus Abstand)·Liga 1·Info| 7.07 | 7.11 | 7.11 | 7.14
+Eigengewächse unter den 18 Feldspielern·Eigengewächse unter den 18 Feldspielern·Liga 1·Info| 1.64 | 1.48 | 1.51 | 1.50
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)·Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)·Liga 1·Info| 6.34 | 5.73 | 5.71 | 5.65
+Übernahmen aus der eigenen Jugend je Verein und Sommer·Übernahmen aus der eigenen Jugend je Verein und Sommer·Liga 1·Info| 1.11 | 1.13 | 1.08 | 1.10
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein·Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein·Liga 1·Info| 26.88 | 22.19 | 27.55 | 29.60
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende·Vereine in Eskalationsstufe 2 oder höher zum Saisonende·Liga 1·Info| 0.13 | 0.07 | 0.17 | 0.07
+Stärke der Platzhalter (U20 der Akademie minus Abstand)·Stärke der Platzhalter (U20 der Akademie minus Abstand)·Liga 2·Info| 6.25 | 6.23 | 6.24 | 6.25
+Eigengewächse unter den 18 Feldspielern·Eigengewächse unter den 18 Feldspielern·Liga 2·Info| 2.00 | 1.79 | 1.77 | 1.83
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)·Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)·Liga 2·Info| 8.11 | 7.55 | 7.07 | 7.51
+Übernahmen aus der eigenen Jugend je Verein und Sommer·Übernahmen aus der eigenen Jugend je Verein und Sommer·Liga 2·Info| 1.06 | 1.01 | 1.03 | 1.03
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein·Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein·Liga 2·Info| 41.54 | 35.51 | 39.32 | 37.22
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende·Vereine in Eskalationsstufe 2 oder höher zum Saisonende·Liga 2·Info| 0.38 | 0.34 | 0.37 | 0.21
+Stärke der Platzhalter (U20 der Akademie minus Abstand)·Stärke der Platzhalter (U20 der Akademie minus Abstand)·Liga 3·Info| 5.83 | 5.86 | 5.84 | 5.85
+Eigengewächse unter den 18 Feldspielern·Eigengewächse unter den 18 Feldspielern·Liga 3·Info| 1.14 | 2.13 | 2.00 | 2.14
+Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)·Eiszeit der eigenen U23 (Anteil der Feldspieler-Eiszeit)·Liga 3·Info| 5.09 | 9.98 | 8.99 | 9.46
+Übernahmen aus der eigenen Jugend je Verein und Sommer·Übernahmen aus der eigenen Jugend je Verein und Sommer·Liga 3·Info| 0.50 | 1.05 | 0.97 | 1.00
+Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein·Eigengewächse im letzten Vertragsjahr: bleiben beim Ausbildungsverein·Liga 3·Info| 45.45 | 37.12 | 43.47 | 45.17
+Vereine in Eskalationsstufe 2 oder höher zum Saisonende·Vereine in Eskalationsstufe 2 oder höher zum Saisonende·Liga 3·Info| 1.48 | 1.68 | 1.40 | 1.57
+Liga 3: Kadergröße·Liga 3: Kadergröße·Liga 3·Info| 24.75 | 25.06 | 25.07 | 25.09
+Liga 3: Anteil Deutscher im Kader·Liga 3: Anteil Deutscher im Kader·Liga 3·Info| 90.34 | 90.52 | 91.05 | 88.20
+Deutsche U23-Feldspieler ab Stärke 11 in der Welt·Deutsche U23-Feldspieler ab Stärke 11 in der Welt·alle Ligen·Info| 14.72 | 11.51 | 12.08 | 12.38
+Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre·Gehalt junger Deutscher (Stärke 10–12) gegen beste Jahre·alle Ligen·Info| 84.32 | 79.07 | 84.96 | 86.52
+Vereinslose deutsche U23: Stärke unter 9·Vereinslose deutsche U23: Stärke unter 9·alle Ligen·Info| 5.59 | 6.06 | 6.66 | 6.38
+Vereinslose deutsche U23: Stärke 9 bis unter 11·Vereinslose deutsche U23: Stärke 9 bis unter 11·alle Ligen·Info| 1.52 | 2.01 | 1.73 | 1.88
+Vereinslose deutsche U23: Stärke ab 11·Vereinslose deutsche U23: Stärke ab 11·alle Ligen·Info| 0.17 | 0.16 | 0.15 | 0.14
+Vereinslose deutsche U21 (Stau nach Alter)·Vereinslose deutsche U21 (Stau nach Alter)·alle Ligen·Info| 1.75 | 1.77 | 1.63 | 1.32
+Vereinslose deutsche U22/U23 (Stau nach Alter)·Vereinslose deutsche U22/U23 (Stau nach Alter)·alle Ligen·Info| 5.53 | 6.45 | 6.92 | 7.08
+Spieler in der Welt·Spieler in der Welt·alle Ligen·Info| 1437.35 | 1452.33 | 1438.21 | 1440.71
+Übernommene mit 20/21: noch unter Vertrag·Übernommene mit 20/21: noch unter Vertrag·alle Ligen·Info| 98.82 | 97.97 | 98.06 | 97.82
+Kooperationen je Saison (abgebender Verein)·Kooperationen je Saison (abgebender Verein)·Liga 1·Info| 4.03 | 3.85 | 4.25 | 4.17
+Förderspieler geschickt gegen zugesagt·Förderspieler geschickt gegen zugesagt·Liga 1·Info| 41.68 | 54.82 | 46.20 | 50.67
+Rückrufe je Saison·Rückrufe je Saison·Liga 1·Info| 0.77 | 0.84 | 1.01 | 1.04
+Gebrochene Eiszeit-Zusagen je Saison·Gebrochene Eiszeit-Zusagen je Saison·Liga 1·Info| 0.11 | 0.40 | 0.04 | 0.28
+Vereine mit Strafe unter dem Mindeststandard·Vereine mit Strafe unter dem Mindeststandard·Liga 1·Info| 0.01 | 0.00 | 0.00 | 0.00
+Ausbildungsentschädigung (neuer Verein in dieser Liga)·Ausbildungsentschädigung (neuer Verein in dieser Liga)·Liga 1·Info| 139.21 | 140.17 | 174.52 | 198.03
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)·Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)·Liga 1·Info| 0.70 | 0.67 | 0.67 | 0.66
+Kooperationen je Saison (abgebender Verein)·Kooperationen je Saison (abgebender Verein)·Liga 2·Info| 1.68 | 0.54 | 0.56 | 0.47
+Förderspieler geschickt gegen zugesagt·Förderspieler geschickt gegen zugesagt·Liga 2·Info| 44.55 | 53.85 | 44.78 | 54.39
+Rückrufe je Saison·Rückrufe je Saison·Liga 2·Info| 0.53 | 0.21 | 0.21 | 0.18
+Gebrochene Eiszeit-Zusagen je Saison·Gebrochene Eiszeit-Zusagen je Saison·Liga 2·Info| 0.47 | 0.08 | 0.07 | 0.04
+Vereine mit Strafe unter dem Mindeststandard·Vereine mit Strafe unter dem Mindeststandard·Liga 2·Info| 0.01 | 0.01 | 0.03 | 0.00
+Ausbildungsentschädigung (neuer Verein in dieser Liga)·Ausbildungsentschädigung (neuer Verein in dieser Liga)·Liga 2·Info| 86.63 | 117.55 | 109.15 | 112.37
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)·Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)·Liga 2·Info| 0.49 | 0.46 | 0.45 | 0.45
+Ausbildungsentschädigung (neuer Verein in dieser Liga)·Ausbildungsentschädigung (neuer Verein in dieser Liga)·Liga 3·Info| 60.79 | 76.03 | 65.02 | 60.92
+Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)·Akademie: Ertrag gegen Kosten (Median, Gewinnschwelle = 1)·Liga 3·Info| 0.16 | 0.21 | 0.20 | 0.21
+Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison·Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison·Liga 1·Info| 0.04 | 0.02 | 0.00 | 0.02
+Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison·Mindeststandard: Veränderung der Zahl der Vereine darunter je Saison·Liga 2·Info| 0.05 | 0.02 | 0.03 | 0.02
