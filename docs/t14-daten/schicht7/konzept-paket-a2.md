@@ -161,6 +161,11 @@ Vergleich auf denselben 8 Welten × 15 Saisons. Die Stände online und Paket A l
 5. Lauf mit zwei Ständen (alles / ohne Kurve)?
 6. Entwicklungsbremse mildern (10 → 50 %)?
 
+### Entschieden nach der Gegenprüfung (Matthias, 2.1.2027)
+
+- **E-A2.0 Potenzial-Bedingung (Option 6):** Ein Talent bis 24 will nur nach oben, wenn sein Potenzial mindestens den Schnitt der nächsthöheren Liga erreicht (`niveauOf`). Liga 3 zu 2 und 2 zu 1. Entwicklungsbremse bleibt 10 %, Option 5 ist Reserve.
+- **E-A2.1 Wechselwunsch über der Entwicklungsgrenze (Variante C):** dieselbe Bedingung bis 24; ab 25 zählt die heutige Stärke gegen den Schnitt der höheren Liga. Gilt auch für das Saisongespräch „will höher“, Treue und Rabatt. Ändert die Entscheidung vom 29.11.2026.
+
 ## 10 Ablauf
 
 Gegenprüfung → Entscheidungen Matthias → Bau mit Tests → Wirkungsprüfung als Tabelle → Lauf nach Freigabe → Auswertung → Paket B (Talentpool) → langer Lauf 25 Saisons → Freigabe Schicht 7 → Deploy nur auf „Deploy“.
