@@ -53,3 +53,11 @@ Die frühere Vermutung „Budget wächst nach Mai“ gilt für Stuttgart (Welt 2
 - Ursache für das Festhängen der Talente und für den Rückgang der Liga 1 um 0,3.
 - Abgehängte Letzte in Liga 3 (7 → 23 %), Preis Stärke 9 (0,77).
 - Verluste durch Karriereende und Klausel sind nicht als eigene Kennzahl im Lauf; Aufteilung nur aus 28 Vereinen.
+
+## 5 Warum die vier Reichsten im Mai 9 % nicht verplanen (Nachtrag 2.1.2027)
+
+- **Im Mai ist oben nichts mehr frei.** Welt 2031, 20.5.2042: 6 freie Spieler ab Stärke 13 (drei davon Superstars), in Liga 1 sind 56 ab 13,5 unter Vertrag. Vier der 14 Vereine haben mehr als 10 % nicht verplant. Ohne die Regel „kein Spieler weit über seiner Reihe“ sänke ihr Rest nur um 0 bis 5 Punkte.
+- **Entschieden wird es im Herbst.** Die vier Reichsten geben von Oktober bis Dezember 29 % ihres Budgets für 5,9 Verlängerungen aus, nur 10,7 % für 1,9 Neuzugänge. Bei 70 % der Verlängerungen sind sie der einzige Bieter, Preis 1,02 × Markt; bei Neuzugängen 14 % und 1,15 ×.
+- **Alle Abschlüsse ab Stärke 13,5 in Liga 1, je Welt und Sommer:** 21 Verlängerungen, 15 Neuzugänge; 24 der 36 gehen an die vier Reichsten.
+- **Beispiel Stuttgart:** Soll für den linken Flügel der 1. Reihe 14,8, verlängert am ersten Tag mit Pereira (14,0). Zwölf Verlängerungsangebote an einem Tag, damit sind die Plätze belegt, bevor um bessere Spieler geboten wird.
+- **Folgerung (Vermutung, nicht gemessen):** Weil jeder zuerst die eigenen Spieler hält, bietet kaum jemand um die Stars der anderen; sie bleiben günstig, und das Geld bleibt liegen.
