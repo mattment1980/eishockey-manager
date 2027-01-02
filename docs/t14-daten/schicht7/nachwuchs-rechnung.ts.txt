@@ -1,0 +1,17 @@
+import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+import { academyIndices, Rng, YOUTH, ACADEMY as A, levelOfClub, overall } from '@ehm/core';
+import { drawPotential } from '/home/claude/eishockey-manager/packages/data/src/academyYear.ts';
+const D='/mnt/user-data/uploads/phm/hm-s7-13da311/sim-ergebnisse/s7-l2/detail/';
+const rng=new Rng('nw'); const T=[110,118,124,130];
+let coh=0,clubs=0,W=0,pl=0; const st=(n:number)=>({n:0,sum:0,ge:T.map(()=>0)});
+const all=st(0),six=st(0),best=st(0); const add=(s:any,v:number,w:number)=>{s.n+=w;s.sum+=v*w;T.forEach((t,i)=>{if(v>=t)s.ge[i]+=w;});};
+const sz:number[]=[]; const lv:any={};
+for(const y of [2027,2028,2029,2030,2031]){ let w:any; try{w=JSON.parse(gunzipSync(readFileSync(D+`Basis-welt-${y}-endwelt.json.gz`)).toString()); w=w.world??w;}catch(e){console.log(String(e).slice(0,100));continue;}
+ W++; pl+=w.players.length;
+ for(const c of w.clubs){ if(!c.matchplan)continue; clubs++; const i=academyIndices(w,c); const size=Math.max(1,Math.round(YOUTH.SIZE*(0.6+i.inflow/25))); coh+=size; sz[size]=(sz[size]??0)+1;
+  const l=levelOfClub(w,c.id); (lv[l]??=[0,0,0]); lv[l][0]++; lv[l][1]+=size; lv[l][2]+=i.talent;
+  const R=400; for(let r=0;r<R;r++){ const a=Array.from({length:size},()=>drawPotential(rng,i.talent)); a.forEach(v=>add(all,v,1/R)); add(best,Math.max(...a),1/R);
+   add(six,Math.max(...Array.from({length:6},()=>drawPotential(rng,i.talent))),0.4/R);} } }
+console.log('welten',W,'vereine/w',clubs/W,'jahrgang/w',coh/W,'spieler/w',pl/W,'groessen',JSON.stringify(sz)); for(const l in lv)console.log('liga',l,lv[l][1]/lv[l][0],lv[l][2]/lv[l][0]);
+for(const [n,s] of [['jahrgang',all],['zusatz 6er',six],['bester des jahrgangs',best]] as any) console.log(n,'je Jahr',(s.n/W).toFixed(1),'mittel',(s.sum/s.n).toFixed(1),T.map((t,i)=>`>=${t}: ${(s.ge[i]/W).toFixed(1)}`).join('  '));
+console.log('START',A.START_Q,A.START_POT_SHARE,A.START_SD);
