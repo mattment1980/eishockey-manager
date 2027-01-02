@@ -208,12 +208,15 @@ describe('K-22 L4, L6: starke Ausländer und Vereinslose am 1. August (Matthias 
     for (const p of free) expect(after.market.asking?.[p.id], p.id).toBe(before.market.asking![p.id]);
   });
 
+  // ohne Ausländerkurve; mit ihr prüft das `tests/data/auslaender.test.ts`
   langsam('neue starke Ausländer kommen nur für Lizenzen, die vereinslose Ausländer nicht füllen', () => {
+    const undo = LAB.applyParams({ 'TALENTS_ON.CURVE': false });
     const w = planClubs(startWorld(2026), 2, 2027), strong = w.players.filter((p) => p.contract && !p.youth && isImportDE(p) && overall(p) >= 129);
     expect(strong.length).toBeGreaterThan(60);
     const add = (n: number): World => ({ ...w, players: [...w.players, ...strong.slice(0, n).map((p, i) => ({ ...p, id: `frei-${i}`, contract: null, nextContract: null }))] });
     const fresh = (x: World) => { const known = new Set(x.players.map((p) => p.id)); return seasonTransition(x).players.filter((p) => !known.has(p.id) && !p.youth && isImportDE(p) && overall(p) >= 129).length; };
     const n = [fresh(w), fresh(add(15)), fresh(add(60))];
+    undo();
     expect(n[0]).toBeGreaterThan(15);
     expect(n[1]).toBeLessThan(n[0]);
     expect(n[2]).toBe(0);
