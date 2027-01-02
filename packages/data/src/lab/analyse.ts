@@ -935,10 +935,17 @@ function stLeagues(runs: Run[], lv: number): (Lg & { state: StateLg })[] {
 const perTeams = (l: Lg) => 14 / Math.max(1, l.teams);
 const pct0 = (a: number, b: number) => (b ? (100 * a) / b : NaN);
 const sumS = (ls: (Lg & { state: StateLg })[], f: (s: StateLg, l: Lg) => number) => ls.reduce((t, l) => t + f(l.state, l), 0);
+/** Zielzeilen je Stand nur einmal rechnen: Die Berichte fragen sie für jede Zelle ab (S7-L1: über eine Stunde statt Sekunden) */
+const goalCache = new WeakMap<Run[], Row[]>();
+function goalRows(runs: Run[]): Row[] {
+  let rows = goalCache.get(runs);
+  if (!rows) goalCache.set(runs, (rows = stufe1(runs).ziele));
+  return rows;
+}
 /** Wert einer Zeile aus `T` (Standard-Zielzeilen) */
 function tVal(runs: Run[], key: string, lv: number): number {
   const t = T.find((x) => x.key === key)!;
-  const row = stufe1(runs).ziele.find((r) => r[1] === t.label && r[3] === `Liga ${lv}`);
+  const row = goalRows(runs).find((r) => r[1] === t.label && r[3] === `Liga ${lv}`);
   return typeof row?.[4] === 'number' ? row[4] : NaN;
 }
 const tSoll = (key: string) => (lv: number): [number, number] => targetRange(key, lv);
