@@ -165,6 +165,7 @@ Vergleich auf denselben 8 Welten × 15 Saisons. Die Stände online und Paket A l
 
 - **E-A2.0 Potenzial-Bedingung (Option 6):** Ein Talent bis 24 will nur nach oben, wenn sein Potenzial mindestens den Schnitt der nächsthöheren Liga erreicht (`niveauOf`). Liga 3 zu 2 und 2 zu 1. Entwicklungsbremse bleibt 10 %, Option 5 ist Reserve.
 - **E-A2.1 Wechselwunsch über der Entwicklungsgrenze (Variante C):** dieselbe Bedingung bis 24; ab 25 zählt die heutige Stärke gegen den Schnitt der höheren Liga. Gilt auch für das Saisongespräch „will höher“, Treue und Rabatt. Ändert die Entscheidung vom 29.11.2026.
+- **E-A2.2 Zählung im Mai:** Ausländer ab 35 ohne Vertrag zählen nicht als Angebot (sie hören am 1. August sicher auf, `data/src/transition.ts`), alle jüngeren schon. Am 1. August zweiter Abgleich: nur noch fehlende kommen nach. Ändert Mengenregel Punkt 2 und weicht vom Prüfbericht ab (dort ab 33). Nachgerechnet, 2 Welten, 24 Sommer, neue je Sommer Liga 1 / 2 / 3: alle zählen 3,7 / 5,6 / 20,4 · ohne 33+ 12,0 / 10,2 / 30,5 · ohne 35+ 8,3 / 9,0 / 28,2 · gebraucht 9,1 / 10,0 / 24,9.
 
 ## 10 Ablauf
 
