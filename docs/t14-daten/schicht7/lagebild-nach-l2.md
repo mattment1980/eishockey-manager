@@ -23,3 +23,28 @@
 1. Ausländerkurve Liga 1: mehr Spitze, weniger Breite, Zahl der Spieler gleich (Anteil Spitze 25 → rund 40 %). Ziel: Bestand ab 13 bleibt bei rund 90. Genauer Wert vor dem Lauf gerechnet.
 2. Abgänge im Mai (B-72).
 3. „Besser werden“ Teil 1 und 2 bleibt fertiges Konzept in Reserve, nur wenn der Lauf es noch verlangt.
+
+## Entscheidungen (Matthias 2.1.2027, 15:16)
+
+Ansatz festgehalten: Ausländerkurve Liga 1 mit mehr Spitze und Abgänge im Mai (B-72); „besser werden“ bleibt in Reserve. Noch kein Bau.
+
+| | Problem | Entscheidung |
+|---|---|---|
+| 1 | Talente hängen in Liga 3 fest | analysiert, siehe unten; Zählweise offen |
+| 2 | Preis der 9er fällt | nach dem Lauf ansehen |
+| 3 | Restgeld der vier Reichsten | sollte mit der Budgetnutzung sinken |
+| 4 | Volle Konten der Reichen | wie 3 |
+| 5 | Aufsteiger Liga 1 | angenommen. Abstand zum Ligaschnitt 1,6 (online 1,5), zu den fünf vor dem Letzten 1,0 |
+| 6 | Superstars mit zwei Bietern | im nächsten Lauf prüfen |
+| 7 | Abgehängter Letzter Liga 3 | beobachten |
+
+## Talente in Liga 3: Wer hängt fest?
+
+Alle Welten, Stand „alles“, je Talent nur die erste Entscheidung, vier Jahre beobachtet (1.710 Talente):
+
+- 60 % steigen sofort auf, 85 % binnen vier Jahren, **15 % nie** (gut 3 je Welt und Jahr; ein Viertel davon verlässt das Spiel).
+- Nach Potenzial über dem Schnitt der Liga 2: bis 0,5 hängen 25 %, 0,5 bis 1,0 16 %, 1,0 bis 1,5 7 %, darüber 1 %.
+- Nach Alter: bis 20 3 %, 21 bis 22 19 %, 23 bis 24 25 %.
+- Typisch: 23 Jahre, Stärke 9,0, Potenzial 10,2, Schnitt der Liga 2 9,8, nur der eigene Verein bietet, danach kaum noch Zuwachs.
+
+**Die Kennzahl (44 %) war irreführend:** Sie zählt nur, wer nicht sofort aufsteigt, und denselben Spieler bei jedem neuen Vertrag wieder. Vorschlag: je Talent einmal zählen, alle Talente im Nenner; Ziel bis 25 % bleibt zu entscheiden.
