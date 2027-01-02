@@ -88,7 +88,7 @@ Gespeichert als Abstand zum Ligaschnitt, damit die Kurve mitwächst. Alter wie b
 ## 4 Teil C: Superstars (E)
 
 - 3 je Sommer und oberster Liga, ab 33 Jahren, Stärke **15 bis 15,5**, Ankunft im Mai mit der Kurve.
-- Einstieg 25 % über dem normalen Preis, 5 Punkte weniger je Monat ohne Angebot. **Liegt ein Angebot vor, bleibt die Forderung stehen.**
+- Einstieg **10 %** über dem normalen Preis (Matthias 2.1.2027, 11:37; vorher 25 %), 5 Punkte weniger je Monat ohne Angebot. **Liegt ein Angebot vor, bleibt die Forderung stehen.**
 - Ohne Verein zum Saisonstart: weg. Das zählt **nicht als Abschluss** und bewegt keinen Preis.
 - Kein eigener Tausch. Der vorhandene Austausch im Kaderplan gibt Platz und Lizenz frei.
 - Am Spieler gekennzeichnet, keine Liste an der Welt. Sie zählen nicht in der Kurve.

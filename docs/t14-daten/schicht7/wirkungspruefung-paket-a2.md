@@ -71,3 +71,9 @@ Ein Verein zahlt einem einzelnen Spieler höchstens 15 bis 20 % seines Spielerbu
 Dazu kommt: Die KI wägt Stärke gegen Preis ab. Ein Superstar bringt je Euro viel weniger als ein Spieler der Stärke 13,5; sie nimmt ihn nur, wenn für den Platz kein günstigerer passt.
 
 Gesehen in den Funktionsproben (keine Messung): reife Welt 2 von 3 mit Verein, neue Welt in zwei Sommern 1 von 6.
+
+**Entscheidung Matthias (2.1.2027, 11:37):** Stärke 15 bis 15,5 bleibt, Einstieg mit 10 statt 25 % Aufschlag. Ab Juli verlangt er dann den normalen Preis. Grund: 14,5 bis 15 wäre kein Superstar. Der beste Feldspieler der Liga 1 hat heute 15,5 (Start) bzw. 15,1 (nach 15 Jahren), der zehnte 14,5 bzw. 14,4.
+
+## 6 Lauf S7-L2
+
+Code `13da311`, 8 Welten × 15 Saisons, Stände „alles“ und `ohne-kurve`, mit Rohdaten; Start 2.1.2027, 11:42, auf dem Laptop. Verglichen wird mit Paket A aus S7-L1 auf denselben Welten.
