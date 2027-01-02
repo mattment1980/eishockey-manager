@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+import { academyIndices, Rng, YOUTH, ACADEMY as A, levelOfClub, poolPerYear } from '@ehm/core';
+import { drawPotential } from './src/academyYear.ts';
+const D='/mnt/user-data/uploads/phm/hm-s7-13da311/sim-ergebnisse/s7-l2/detail/'; const rng=new Rng('x'); const T=[118,130];
+const g:any={}; console.log('ROSTER',A.ROSTER,'DROPOUT',A.DROPOUT);
+for(const y of [2027,2028,2029,2030,2031]){ let w:any=JSON.parse(gunzipSync(readFileSync(D+`Basis-welt-${y}-endwelt.json.gz`)).toString()); w=w.world??w;
+ for(const c of w.clubs){ if(!c.matchplan)continue; const i=academyIndices(w,c),l=levelOfClub(w,c.id); const size=Math.max(1,Math.round(YOUTH.SIZE*(0.6+i.inflow/25))),pool=poolPerYear(c);
+  const h=(g[l]??={n:0,size:0,pool:0,kiT:[0,0],huT:[0,0],hu17:0,kTop:0});h.n++;h.size+=size;h.pool+=pool;
+  const R=1000; for(let r=0;r<R;r++){ const a=Array.from({length:size},()=>drawPotential(rng,i.talent)); T.forEach((t,k)=>h.kiT[k]+=a.filter(v=>v>=t).length/R);
+   const b=Array.from({length:Math.round(pool)},()=>drawPotential(rng,i.talent)).sort((x,y)=>y-x).slice(0,Math.floor(A.ROSTER/2)).filter(()=>rng.next()<0.81); T.forEach((t,k)=>h.huT[k]+=b.filter(v=>v>=t).length/R); h.hu17+=b.length/R; } } }
+for(const l in g){const h=g[l];const f=(x:number)=>(x/h.n).toFixed(2);console.log('liga',l,'KI-Jahrgang',f(h.size),'Pool Manager',f(h.pool),'mit 17 noch da',f(h.hu17),'ab118 KI/Mgr',f(h.kiT[0]),f(h.huT[0]),'ab130',f(h.kiT[1]),f(h.huT[1]));}

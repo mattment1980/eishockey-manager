@@ -1,6 +1,6 @@
 # Paket B: Top-Talente aus dem normalen Jahrgang (O-156)
 
-Stand 2.1.2027, Entwurf. **Nicht entschieden, nicht gebaut.** Code gelesen auf `t14-schicht7` (8210953). Zahlen in Abschnitt 1 sind gerechnet (Ziehung je Verein, fünf Endwelten aus S7-L2), keine Simulation.
+Stand 2.1.2027. **Weg B entschieden (Matthias, 18:42), noch nicht gebaut.** Offen: Abschnitt 7. Code gelesen auf `t14-schicht7` (8210953). Zahlen in Abschnitt 1 sind gerechnet (Ziehung je Verein, fünf Endwelten aus S7-L2), keine Simulation.
 
 ## 1. Lage
 
@@ -71,4 +71,20 @@ Keine Hilfsgröße, keine neue Zahl. `POACH.TOP_PER_CLUB` und `TOP_DRAW` entfall
 
 ## 6. Entscheidung
 
-1. Weg B? Dazu gehört: Abwerben nur noch mit 15 und 16.
+Weg B, Abwerben nur noch mit 15 und 16 (Matthias, 2.1.2027, 18:42).
+
+## 7. Nachfrage: Löst das alles? (18:42)
+
+**Ja** für die zusätzlichen Talente bei KI-Vereinen: Sie entstehen nicht mehr. **Nein** für die Frage, ob eine Welt mit Manager dann genau der KI-Welt entspricht. Es bleibt ein zweiter Unterschied, die eigene Akademie des Managers. Derselbe Pool liefert dort viel mehr (`poolPerYear` direkt, KI: `YOUTH.SIZE` × (0,6 + Zulauf ÷ 25)).
+
+| je Verein und Jahr, gleiche Akademie | KI-Jahrgang | Kandidaten beim Manager | davon mit 17 noch da | Talente ab 4 Sternen KI / Manager |
+|---|---|---|---|---|
+| Liga 1 | 5,0 | 29,5 | 8,8 | 0,35 / 1,68 |
+| Liga 2 | 3,5 | 14,3 | 8,5 | 0,19 / 0,67 |
+| Liga 3 | 3,1 | 10,5 | 7,8 | 0,14 / 0,40 |
+
+Gerechnet wie Abschnitt 1, mit perfekter Auswahl durch den Manager (Obergrenze) und 10 % Abbrechern je Jahr. Für die Welt sind das höchstens 1,3 Talente ab 4 Sternen mehr je Jahr (+12 %), statt heute zusammen rund +65 %. Für den Verein des Managers ist es das Drei- bis Fünffache eines KI-Vereins (O-157).
+
+Auch die KI-Welt selbst kann sich durch Weg B leicht verschieben, weil das beste Talent zwei Jahre wirklich entwickelt wird statt nach Formel.
+
+**Messen nach dem Bau:** gleiche Welten mit und ohne Manager-Verein. Umfang und Freigabe vorher mit Matthias.
