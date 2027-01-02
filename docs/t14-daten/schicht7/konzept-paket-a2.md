@@ -123,8 +123,8 @@ Talente: bis 24, mit genug Potenzial für die höhere Liga, ab 0,6 unter der Gre
 | Q6 | Spielerbudget übrig, vier Reichste | 12,8 % | 9 bis 11 % | über 12,8 % |
 | Q7 | Superstars mit mindestens zwei Bietern | 38 % (Ausländer ab 14,5, neu verpflichtet) | ab 50 % | unter 30 % |
 | Q7b | Superstars, die einen Verein finden | – | ab 67 % | unter 33 % |
-| Q8 | neue Ausländer, die einen Verein finden | vor dem Lauf eintragen | ab 70 % | unter 50 % |
-| Q9 | Einsätze Deutscher, bis 23 und 24 bis 28 | vor dem Lauf eintragen | höchstens 10 % weniger | über 20 % weniger |
+| Q8 | neue Ausländer, die einen Verein finden | nahe 100 %, aber nur 22 Neue je Sommer; künftig deutlich mehr | ab 70 % | unter 50 % |
+| Q9 | deutsche Feldspieler je Team und Spiel, bis 23 und 24 bis 28 (Liga 1 / 2 / 3) | 3,6 / 5,9 / 6,3 und 3,1 / 4,3 / 4,3 | höchstens 10 % weniger | über 20 % weniger |
 | Q10 | verschiedene Meister in 10 Saisons, Liga 1 | 5,2 | 3 bis 6 | unter 3 |
 | P3, P3b | Abstand Liga 1 zu 2 und Liga 2 zu 3, Änderung | −0,10 / −0,08 | −0,15 bis +0,2 | unter −0,3 |
 | P4 bis P12 | wie Konzept Paket A | | unverändert | unverändert |
@@ -150,7 +150,7 @@ Talente: bis 24, mit genug Potenzial für die höhere Liga, ab 0,6 unter der Gre
 | 7 | Bremse berührt E | erledigt | Bremse bleibt bei 10 % |
 | 8 | Eigener Verein steigt auf | übernommen | 2.2 Punkt 2 |
 | 9 | Eigener Verein kann nicht mitbieten | so gewollt | 2.2 Punkt 3, mit Hinweis im Fenster |
-| 10 | Reiche ohne Platz für Stars | teilweise abgelehnt | Mitte Mai haben nur 22 % schon 11 Ausländer, und der Kaderplan gibt die Lizenz dessen frei, der ersetzt werden soll. Wird gemessen |
+| 10 | Reiche ohne Platz für Stars | **übernommen** (2.1., beim Bau) | Mein Gegenargument war halb falsch: Der Kaderplan gibt die Lizenz zwar frei, `checkLimits` lehnte das Gebot bei elf Ausländern aber trotzdem ab. Behoben. Richtig bleibt: Mitte Mai haben nur 22 % der vier Reichsten schon elf |
 | 11 | Aufschlag verschwindet beim ersten Angebot | übernommen | 4 |
 | 12 | Unverkaufte Stars heben Preise | übernommen | 4 |
 | 13 | Ausgangswert Q7 | übernommen | 38 % nachgerechnet |
@@ -181,6 +181,7 @@ Talente: bis 24, mit genug Potenzial für die höhere Liga, ab 0,6 unter der Gre
 2. **Deutsche von 24 bis 28** verlieren Plätze, am meisten in Liga 3 (rund 28 neue Ausländer je Sommer, gebraucht 25). Q9.
 3. **Aufsteiger bleiben arm** (2,6 gegen 4,7 Mio. € bei der übrigen unteren Hälfte). Q4, Reserve vorhanden.
 4. **Liga 3 wird oben beständiger**, weil Ältere ohne Chance nicht mehr wegwollen. P3b.
+5. **Superstars sind für die meisten Vereine zu teuer** (beim Bau gefunden, `wirkungspruefung-paket-a2.md`): Ein Verein zahlt einem einzelnen Spieler höchstens 15 bis 20 % seines Spielerbudgets.
 
 ## 10 Nicht geprüft
 
