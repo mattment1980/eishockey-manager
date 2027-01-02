@@ -65,3 +65,15 @@ Start 92. Vorschlag 50 / 25 / 25: endet beim Startwert. 40 % (erster Vorschlag) 
 Geld: Ein Ausländer um 13,7 kostet rund 600 T€, einer um 11,9 rund 200 T€. 16 Starke mehr binden höchstens 6 Mio. €, in Liga 1 liegen rund 11 Mio. € ungenutzt.
 
 Risiko: Stammspieler und Breite für die Aufsteiger sinken von rund 14 auf 9 je Sommer.
+
+## Messplan (Matthias 15:28: Kurven 40 / 30 / 30 und 50 / 25 / 25)
+
+| | Kurztest | Mehrjahreslauf |
+|---|---|---|
+| Frage | Wirkt der Mai? Budgetnutzung, Abgänge am 1. August, Bieter für Superstars | Welche Kurve hält den Bestand ab 13? Preisdrift, Abstand der Ligen |
+| Start | gespeicherte Endwelten aus S7-L2 (Saison 2041), 8 Welten | Startwelt, 8 Welten |
+| Dauer | 2 Saisons | 10 Saisons |
+| Stände | bisher (`kurve-alt+ohne-mai`), nur Mai (`kurve-alt`), Mai und 50 | Mai und 50, Mai und 40; Vergleich S7-L2 |
+| Rechenzeit Laptop | rund 30 min | rund 100 min |
+
+Jeder der beiden Läufe braucht eine eigene Freigabe.

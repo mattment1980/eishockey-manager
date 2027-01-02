@@ -1,6 +1,6 @@
 # Abgänge im Mai statt am 1. August (B-72)
 
-Stand 2.1.2027, Richtung A von Matthias entschieden (14:44). **Noch kein Bau** (14:59), zuerst `lagebild-nach-l2.md`. Anlass und Zahlen: `../S7-L2/auswertung.md` Abschnitt 3.
+Stand 2.1.2027, Richtung A von Matthias entschieden (14:44). **Gebaut am 2.1.2027** (Zweig `t14-schicht7`, Schalter `TALENTS_ON.LEAVE`), noch nicht gemessen. Anlass und Zahlen: `../S7-L2/auswertung.md` Abschnitt 3.
 
 ## Regel
 
