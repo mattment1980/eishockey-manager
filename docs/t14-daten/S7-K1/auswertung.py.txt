@@ -1,0 +1,31 @@
+import json,glob,sys,collections
+D='/mnt/user-data/uploads/phm/hm-s7-8210953/'
+C=glob.glob(D+'node_modules/.cache/simlab/welt-*/')[0]
+F={}
+for f in glob.glob(C+'*.json'):
+  j=json.load(open(f)); p=j['job']['params']; k='neu' if not p else 'bisher' if 'TALENTS_ON.LEAVE' in p else 'nurMai'
+  F.setdefault(k,{})[j['job']['seed']]=j['run']['data']
+av=lambda x:sum(x)/len(x) if x else float('nan')
+def m(k):
+  o=collections.OrderedDict(); R=F[k]; L=lambda s,lv:[c for c in s['squads']['clubs'] if c['lv']==lv and c.get('sep')]
+  def q(fn): return [fn(R[w]) for w in sorted(R)]
+  for lv in (1,2,3):
+    o[f'L{lv} Abgang 1.8. %']=q(lambda D:100*sum(c.get('lost',0) for c in L(D[1],lv))/sum(c['sep']['players'] for c in L(D[1],lv)))
+    o[f'L{lv} genutzt %']=q(lambda D:100*sum(c['sep']['signed'] for c in L(D[1],lv))/sum(c['sep']['players'] for c in L(D[1],lv)))
+    o[f'L{lv} Mai frei %']=q(lambda D:100*sum(c['may']['rest'] for c in L(D[1],lv) if c.get('may'))/sum(c['may']['players'] for c in L(D[1],lv) if c.get('may')))
+    o[f'L{lv} Staerke']=q(lambda D:av([c['sep']['real'] for c in L(D[1],lv)]))
+    o[f'L{lv} ge13']=q(lambda D:sum(c['squad']['ge13'] for c in L(D[1],lv)))
+  def r4(D): x=sorted(L(D[1],1),key=lambda c:-c['sep']['players'])[:4]; return 100*sum(c['sep']['players']-c['sep']['signed'] for c in x)/sum(c['sep']['players'] for c in x)
+  o['4 reichste Rest %']=q(r4)
+  o['Welt ab13']=q(lambda D:D[1]['squads']['world']['bands'].get('ab 13',0))
+  st=lambda D:D[1]['squads']['world']['a2']['stars']
+  o['Stars 2 Bieter %']=q(lambda D:100*av([x['bids']>=2 for x in st(D)])); o['Stars Verein %']=q(lambda D:100*av([bool(x['club']) for x in st(D)]))
+  dl=lambda D:[d for s in D[:2] for d in s['squads']['deals'] if d['season']==D[1]['season'] and d['lv']==1 and d['q']>=13]
+  o['L1 Neuzug. ab13']=q(lambda D:len([d for d in dl(D) if not d['ext']])); o['Preis/Markt ab13']=q(lambda D:av([d['ratio'] for d in dl(D) if d['ratio']]))
+  for g in('Karriereende','Ausstiegsklausel'): o[g]=q(lambda D:D[1]['squads']['world']['out'].get(g,0))
+  o['neue Ausl']=q(lambda D:sum(s['squads']['world']['in'].get('neue Ausländer',0) for s in D[:2]))
+  return o
+K=[k for k in('bisher','nurMai','neu') if k in F]; M={k:m(k) for k in K}
+print('Welten',{k:len(F[k]) for k in K})
+for n in M[K[0]]:
+  a=M[K[0]][n]; print(f'{n:22}',' | '.join('%8.2f'%av(M[k][n]) for k in K),' höher als bisher in',[sum(y>x for x,y in zip(a,M[k][n])) for k in K[1:]])
