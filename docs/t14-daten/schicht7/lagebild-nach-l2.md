@@ -30,12 +30,12 @@ Ansatz festgehalten: Ausländerkurve Liga 1 mit mehr Spitze und Abgänge im Mai 
 
 | | Problem | Entscheidung |
 |---|---|---|
-| 1 | Talente hängen in Liga 3 fest | analysiert, siehe unten; Zählweise offen |
+| 1 | Talente hängen in Liga 3 fest | nichts bauen (15:22): 85 % in vier Jahren sind gut. Kennzahl neu: je Talent einmal, Ziel bis 25 % |
 | 2 | Preis der 9er fällt | nach dem Lauf ansehen |
 | 3 | Restgeld der vier Reichsten | sollte mit der Budgetnutzung sinken |
 | 4 | Volle Konten der Reichen | wie 3 |
 | 5 | Aufsteiger Liga 1 | angenommen. Abstand zum Ligaschnitt 1,6 (online 1,5), zu den fünf vor dem Letzten 1,0 |
-| 6 | Superstars mit zwei Bietern | im nächsten Lauf prüfen |
+| 6 | Superstars mit zwei Bietern | im nächsten Lauf mit alter und neuer Kurve messen (15:22) |
 | 7 | Abgehängter Letzter Liga 3 | beobachten |
 
 ## Talente in Liga 3: Wer hängt fest?
@@ -47,4 +47,21 @@ Alle Welten, Stand „alles“, je Talent nur die erste Entscheidung, vier Jahre
 - Nach Alter: bis 20 3 %, 21 bis 22 19 %, 23 bis 24 25 %.
 - Typisch: 23 Jahre, Stärke 9,0, Potenzial 10,2, Schnitt der Liga 2 9,8, nur der eigene Verein bietet, danach kaum noch Zuwachs.
 
-**Die Kennzahl (44 %) war irreführend:** Sie zählt nur, wer nicht sofort aufsteigt, und denselben Spieler bei jedem neuen Vertrag wieder. Vorschlag: je Talent einmal zählen, alle Talente im Nenner; Ziel bis 25 % bleibt zu entscheiden.
+**Die Kennzahl (44 %) war irreführend:** Sie zählt nur, wer nicht sofort aufsteigt, und denselben Spieler bei jedem neuen Vertrag wieder. Künftig zählt jedes Talent einmal, mit allen Talenten im Nenner (Matthias 15:22).
+
+## Wert für die Ausländerkurve Liga 1 (gerechnet, kein Lauf)
+
+Einfaches Flussmodell: Bestand ab 13 = Vorjahr − 32 % Abgang + neue nach der Kurve + übrige Zugänge. Verlust und übrige Zugänge an den Verlauf aus S7-L2 angepasst (Abweichung im Schnitt rund 1 Spieler). Spieler ab 13 in der Welt, 15 Saisons:
+
+| Spitze / Stamm / Breite | tiefster Stand | Saison 15 | Mittel |
+|---|---|---|---|
+| 25 / 40 / 35 (heute) | 67 | 77 | 75 |
+| 40 / 30 / 30 | 75 | 85 | 81 |
+| **50 / 25 / 25** | **80** | **92** | **85** |
+| 60 / 20 / 20 | 85 | 98 | 90 |
+
+Start 92. Vorschlag 50 / 25 / 25: endet beim Startwert. 40 % (erster Vorschlag) ist zu wenig, 60 % steigt am Ende über den Start und weiter an. Grenzen: Die Zahl neuer Ausländer ab 13 schwankt stark (in fünf Endwelten 4 bis 11, Modell 4); das Modell kennt weder Preise noch die Abgänge im Mai.
+
+Geld: Ein Ausländer um 13,7 kostet rund 600 T€, einer um 11,9 rund 200 T€. 16 Starke mehr binden höchstens 6 Mio. €, in Liga 1 liegen rund 11 Mio. € ungenutzt.
+
+Risiko: Stammspieler und Breite für die Aufsteiger sinken von rund 14 auf 9 je Sommer.
