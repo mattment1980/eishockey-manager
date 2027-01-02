@@ -26,7 +26,23 @@ Punkte mit **E** hat Matthias entschieden. Rolle sie nicht neu auf. Findest du d
 
 **2. Teil A, Aufstiegsoption.** Alle Stellen suchen, die `nextContract` lesen oder setzen, und prüfen, was bei einem ersetzten Folgevertrag passiert: Kaderplan und Budget des abgebenden Vereins, Ausländer- und U23-Plätze, Schlussrunde, Ausbildungsentschädigung, Erstverhandlungsrecht, Leihe und Förderlizenz, Meldungen, Spielstand. Kann der Manager die Option ausnutzen? Verschwinden Talente am 31. Juli in eine Lücke vor dem Saisonwechsel?
 
-Dazu der Nachtrag „Steigen die Seitwärtswechsler später auf?“: Ist die Entwicklungsbremse wirklich die Ursache, und reicht es, sie zu mildern? Was macht das mit Drift und Abstand der Ligen?
+**2b. Festhängende Talente: Optionen vergleichen.** Befund (Konzept, Nachtrag in Teil A): 47 % der Seitwärtswechsler spielen auch nach vier Jahren nie höher. Sie stehen im Mittel bei Stärke 8,9 mit Potenzial 10,4, wachsen in Liga 3 um 0,07 je Jahr (gleich starke in Liga 2 um 0,33), und der 18. Feldspieler eines Zweitligisten hat 9,0.
+
+| Option | Was sich ändert | Erwartete Wirkung | Nachteil |
+|---|---|---|---|
+| 1 | nur Aufstiegsoption beim eigenen Verein | weniger Seitwärtswechsel | Talente hängen weiter fest |
+| 2 | Grenze höher setzen | Talente wachsen weiter | widerspricht „oberstes Viertel“ (E) |
+| 3 | Bremse mildern: über der Grenze 50 statt 10 % Wachstum (`DEV.CAP_STALL`) | Talente kommen langsam über die Schwelle der Liga 2 | mehr Drift, Ligen rücken eher zusammen |
+| **4** | **3 und 1 zusammen (Empfehlung des Bau-Chats, offen)** | beides | wie 3 |
+
+Prüfe dazu:
+- Ist die Bremse wirklich die Ursache, oder suchen Zweitligisten zu wenig oder zu spät?
+- Wie viele Jahre braucht ein Talent mit 8,9 bei 50 % bis 9,0 und bis 9,5? Reicht das vor dem 25. Geburtstag? Wäre ein anderer Wert sinnvoller?
+- Was macht Option 3 mit Drift (P4) und Abstand der Ligen (P3), auch zwischen Liga 2 und 1?
+- Lohnt sich der Wechsel nach oben für das Talent dann noch?
+- Fehlt eine bessere fünfte Option? Keine Hilfsgröße vorschlagen.
+
+Gib eine eigene Empfehlung ab, auch wenn sie von Option 4 abweicht.
 
 **3. Teil B, Ausländerkurve.** Menge von Hand für ein Beispiel je Liga nachrechnen. Stimmt die Zählung im Mai, wenn auslaufende Verträge als Angebot gelten? Zählt jeder Spieler genau einmal, auch zwischen den Ligen? Treibt die Kurve die Drift wieder an? Was passiert mit deutschen Spielern von 24 bis 28?
 
