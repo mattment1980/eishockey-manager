@@ -1,6 +1,6 @@
 # Erst nach Besseren schauen, dann verlängern (O-152)
 
-Stand 2.1.2027. Richtung A von Matthias entschieden (14:49: „Der Verein will ja besser werden“). Noch nicht gebaut. Anlass: `../S7-L2/auswertung.md` Abschnitt 5.
+Stand 2.1.2027. Richtung A von Matthias entschieden (14:49: „Der Verein will ja besser werden“). Teil 2 mit eigenem Schalter und unveränderter Bietregel gebilligt (14:59). **Noch kein Bau**, zuerst `lagebild-nach-l2.md`. Anlass: `../S7-L2/auswertung.md` Abschnitt 5.
 
 ## Befund am Code
 

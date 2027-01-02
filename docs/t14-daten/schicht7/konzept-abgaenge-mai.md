@@ -1,6 +1,6 @@
 # Abgänge im Mai statt am 1. August (B-72)
 
-Stand 2.1.2027, Richtung A von Matthias entschieden (14:44). Noch nicht gebaut. Anlass und Zahlen: `../S7-L2/auswertung.md` Abschnitt 3.
+Stand 2.1.2027, Richtung A von Matthias entschieden (14:44). **Noch kein Bau** (14:59), zuerst `lagebild-nach-l2.md`. Anlass und Zahlen: `../S7-L2/auswertung.md` Abschnitt 3.
 
 ## Regel
 
@@ -47,4 +47,4 @@ Keine neue Zufallsmenge: gleiche Chancen, nur früher. Keine Hilfsgröße.
 
 ## Offen
 
-- Öffnet die Meldung ein Fenster? Vorschlag: ja, für beide Fälle.
+- nichts. Die Meldung öffnet ein Fenster, für beide Fälle (Matthias 14:59).
