@@ -53,6 +53,23 @@ Jeder Teil bekommt einen eigenen Schalter.
 - `training/development.ts` (`climbRefusal`): der eigene Verein ist ausgenommen.
 - KI: Der abgebende Verein plant nach einem Abgang neu; der Manager bekommt eine Meldung.
 
+### Nachtrag 2.1.2027: Steigen die Seitwärtswechsler später auf?
+
+Deutsche bis 24 Jahre ab Stärke 8,7 in Liga 3, mindestens vier Saisons weiterverfolgt (S7-L1):
+
+| Erstmals in einer höheren Liga | online (1.204) | Paket A (1.281) |
+|---|---|---|
+| nach höchstens 1 Jahr | 7 % | 25 % |
+| nach 2 Jahren | 20 % | 16 % |
+| nach 3 bis 4 Jahren | 18 % | 12 % |
+| bis dahin nicht | 55 % | 47 % |
+
+- Wer beim eigenen Verein bleibt, steigt nicht öfter auf (Paket A: 57 % auch nach vier Jahren nicht). **Die Aufstiegsoption macht aus „quer“ also „bleibt“, löst aber das Festhängen nicht.**
+- **Ursache ist die Entwicklungsbremse, nicht das Potenzial:** In den Endwelten (3 Welten) haben diese Talente im Mittel Stärke 8,9 und Potenzial 10,4; 73 % könnten 10,0 erreichen. Zwischen zwei Verträgen wachsen sie in Liga 3 um 0,07 je Jahr, gleich starke in Liga 2 um 0,33.
+- Die Bremse greift bei 8,9. Der 18. Feldspieler eines Zweitligisten hat 9,0. Das Talent bleibt knapp unter dem Niveau stehen, ab dem es gebraucht wird.
+
+**Vorschlag dazu (V):** Die Bremse oberhalb der Grenze mildern: 50 statt 10 % des normalen Wachstums (`DEV.CAP_STALL`). Die Grenze selbst (oberstes Viertel, E) bleibt. Das Talent wächst langsamer als oben, aber über die Schwelle der Liga 2. Gilt auch für Liga 2 zu 1. Risiko: mehr Drift, und der Abstand der Ligen schrumpft wieder (P3, P4).
+
 **Messung neu:** P1 und P2 zählen heute alle unter 31 ab der Grenze. Künftig: bis 24 Jahre, ab der Schwelle des Zugs nach oben, dazu als dritte Zahl „bleibt mit Option“. **Die Ziele 60 % und 15 % müssen dann neu bestätigt werden:** Mit der Option ist „bleibt“ ein gutes Ergebnis, das den Anteil der Aufsteiger senken kann.
 
 ---
@@ -105,6 +122,7 @@ Vergleich auf denselben 8 Welten × 15 Saisons. Die Stände online und Paket A l
 |---|---|---|---|---|
 | Q1 | Talente wechseln seitwärts (neue Messung) | wird neu ausgewertet | höchstens 15 % | über 25 % |
 | Q2 | Talente steigen auf (neue Messung) | wird neu ausgewertet | nicht weniger als mit Paket A | 5 Punkte weniger |
+| Q11 | Festhängende Talente: nach vier Jahren nie höher gespielt | 47 % (Seitwärtswechsler) | höchstens 30 % | über 45 % |
 | Q3 | Ausländer je Aufsteiger, Liga 1 | 5,0 | 7 bis 9 | unter 6 |
 | Q4 | Saisons mit abgehängtem Letzten, Liga 1 | 66 % | höchstens 40 % | über 55 % |
 | Q5 | Spielerbudget genutzt, Liga 1 | 89,7 % | ab 92 % | unter 90 % |
@@ -141,6 +159,7 @@ Vergleich auf denselben 8 Welten × 15 Saisons. Die Stände online und Paket A l
 3. Superstars 15 bis 15,5 statt 15 bis 16?
 4. Auch die normalen neuen Ausländer schon im Mai?
 5. Lauf mit zwei Ständen (alles / ohne Kurve)?
+6. Entwicklungsbremse mildern (10 → 50 %)?
 
 ## 10 Ablauf
 
