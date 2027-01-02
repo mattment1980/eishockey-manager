@@ -88,3 +88,14 @@ Gerechnet wie Abschnitt 1, mit perfekter Auswahl durch den Manager (Obergrenze) 
 Auch die KI-Welt selbst kann sich durch Weg B leicht verschieben, weil das beste Talent zwei Jahre wirklich entwickelt wird statt nach Formel.
 
 **Messen nach dem Bau:** gleiche Welten mit und ohne Manager-Verein. Umfang und Freigabe vorher mit Matthias.
+
+### Nachtrag 19:10: voll ausgebaute Akademie, mit den Sternen der Anzeige
+
+Die Anzeige rundet: 4 Sterne gibt es ab Potenzial 115, 5 Sterne ab 127 (`talentStars`). Die Tabellen oben rechnen mit 118 und 130 und zählen deshalb etwas zu wenig; die Verhältnisse bleiben. Pool 35 (3 Eisflächen, großes Internat), Talente je Jahrgang mit 17:
+
+| | 4 und 4,5 Sterne | 5 Sterne | zusammen |
+|---|---|---|---|
+| heute, Manager (beste Auswahl, Abbrecher abgezogen), Talent-Index 15 / 18 / 20 | 1,7 / 2,2 / 2,6 | 1,1 / 1,3 / 1,5 | 2,8 / 3,6 / 4,2 |
+| angeglichen an die KI, Talent-Index 15 / 18 / 20 | 0,36 / 0,47 / 0,57 | 0,23 / 0,28 / 0,32 | 0,6 / 0,75 / 0,9 |
+
+Index 15 = KI-Verein mit vollem Ausbau, 18 bis 20 = Manager mit sehr guten Jugendscouts. In den Endwelten S7-L2 (Welt 2027) haben 11 von 14 Erstligisten voll ausgebaut.

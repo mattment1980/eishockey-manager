@@ -1,0 +1,21 @@
+import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib';
+import { inflowIndex, academyIndices, Rng, YOUTH, ACADEMY as A, levelOfClub, poolPerYear, talentStars } from '@ehm/core';
+import { drawPotential } from './src/academyYear.ts';
+const D='/mnt/user-data/uploads/phm/hm-s7-13da311/sim-ergebnisse/s7-l2/detail/'; const rng=new Rng('x');
+const bin=(v:number)=>{const s=talentStars(v);return s>=5?1:s>=4?0:-1;};
+function ana(pool:number,inflow:number,tal:number,R:number){const size=Math.max(1,Math.round(YOUTH.SIZE*(0.6+inflow/25)));const k=[0,0],m=[0,0],b=[0,0];
+ for(let r=0;r<R;r++){for(let j=0;j<size;j++){const x=bin(drawPotential(rng,tal));if(x>=0)k[x]++;}
+  const c=Array.from({length:Math.round(pool)},()=>drawPotential(rng,tal)).sort((x,y)=>y-x);c.forEach(v=>{const x=bin(v);if(x>=0)b[x]++;});c.slice(0,11).filter(()=>rng.next()<.81).forEach(v=>{const x=bin(v);if(x>=0)m[x]++;});}
+ return {size,k:k.map(x=>x/R),b:b.map(x=>x/R),m:m.map(x=>x/R)};}
+const g:any={};let sample:any={};
+for(const y of [2027,2028,2029,2030,2031]){let w:any=JSON.parse(gunzipSync(readFileSync(D+`Basis-welt-${y}-endwelt.json.gz`)).toString());w=w.world??w;
+ for(const c of w.clubs){if(!c.matchplan)continue;const l=levelOfClub(w,c.id),i=academyIndices(w,c);const a=ana(poolPerYear(c),i.inflow,i.talent,600);const h=(g[l]??={n:0,k:[0,0],m:[0,0]});h.n++;[0,1].forEach(j=>{h.k[j]+=a.k[j];h.m[j]+=a.m[j];});
+  if(y===2027&&l<=3)(sample[l]??=[]).push([c.shortName,c.academy.rinks,c.academy.housing,c.academy.center,c.academy.equipment,c.academy.reputation.toFixed(1),poolPerYear(c).toFixed(1),i.inflow.toFixed(1),i.talent.toFixed(1)].join(' '));
+  if(y===2027&&l===1){const f={...c,academy:{...c.academy,rinks:3,housing:'largeBoarding',center:3,equipment:'top',helpers:99,breadth:c.academy.breadth}};
+   for(const rep of [14,18]){const x={...f,academy:{...f.academy,reputation:rep}};const t=academyIndices({...w,clubs:w.clubs.map((q:any)=>q.id===c.id?x:q)} as any,x as any);(sample['voll'+rep]??=[]).push([poolPerYear(x as any),t.inflow,t.talent]);}}
+ }}
+for(const l in g)console.log('liga',l,'KI 4/4,5:',(g[l].k[0]/g[l].n).toFixed(2),'5:',(g[l].k[1]/g[l].n).toFixed(2),'Mgr',g[l].m.map((x:number)=>(x/g[l].n).toFixed(2)).join(' '));
+console.log(sample[1].join('\n'));
+for(const k of ['voll14','voll18']){const s=sample[k];const av=(j:number)=>s.reduce((q:number,x:any)=>q+x[j],0)/s.length;console.log(k,'pool',av(0),'zul',av(1),'tal',av(2),'| pool min max',Math.min(...s.map((x:any)=>x[0])),Math.max(...s.map((x:any)=>x[0])));}
+for(const [p,t] of [[35,15],[35,18],[35,20],[30,16],[30,18]])console.log(p,t,JSON.stringify(ana(p,inflowIndexOf(p),t,20000)));
+function inflowIndexOf(p:number){return Math.min(20,Math.max(1,1+((p-4)/31)*19));}
