@@ -2,6 +2,8 @@
 
 Stand 2.1.2027 · Prüf-Chat, an Bau und Kalibrierung nicht beteiligt · geprüft: `konzept-paket-a2.md` gegen Code `t14-schicht7` 389f820 und die Rohdaten von S7-L1 (8 Welten × 15 Saisons, Stand `paket-a`).
 
+**Fassung 2 (2.1.2027, 8:00):** Abschnitt 3 und die Empfehlung zu 2b sind neu. Vorgabe Matthias: Talente mit Potenzial bis etwa 10 müssen nicht aufsteigen; als Maßstab gilt der Schnitt der nächsthöheren Liga. Fassung 1 hatte Option 5 empfohlen und den Einfluss des Alters überschätzt, weil nicht nach Potenzial getrennt war.
+
 Kein neuer Lauf, kein Code, keine Werte geändert. Einzelne Funktionen an der Startwelt 2026 nachgerechnet (Hilfstests danach gelöscht).
 
 **Belegt** = am Code gelesen, nachgerechnet oder in S7-L1 gezählt. **Vermutung** ist so gekennzeichnet. Pfade ohne Zusatz liegen unter `packages/core/src/`.
@@ -30,7 +32,7 @@ Kein neuer Lauf, kein Code, keine Werte geändert. Einzelne Funktionen an der St
 | Nr | Befund | Beleg | Folge im Spiel | Vorschlag |
 |---|---|---|---|---|
 | 5 | **„Der eigene Verein hat den Platz schon besetzt“ ist weitgehend widerlegt.** | Am 1. Juni war die Positionsgruppe beim eigenen Verein nur bei 7 % der späteren Seitwärtswechsler voll. Im Schnitt waren 4,3 Plätze offen (2.078 Fälle; übernommene Jugendspieler nicht mitgezählt). | Die Begründung der Option trägt nicht. Naheliegender: Im Juli bieten viele Drittligisten, und der eigene hat bei diesen Spielern keinen Treuevorteil mehr (Befund 1). | Begründung ändern. Die Option bleibt sinnvoll, weil sie das Verhandeln vor Juni erlaubt. |
-| 6 | **Das Festhängen hängt stark am Alter, nicht nur an der Stärke.** Mit 22 endet der Nutzen für die U23-Plätze. | Abschnitt 3 | Eine mildere Bremse allein löst es nicht. | Abschnitt 3, Option 5 |
+| 6 | **Die meisten Festhängenden haben gar nicht das Potenzial für Liga 2.** Der Zug nach oben verlangt nur 0,5 Luft, nicht, dass der Spieler oben mithalten kann. | Abschnitt 3; `training/development.ts` (`outgrows`, `CLIMB.ROOM`) | Auch künftige Drittligaspieler warten bis Juni, unterschreiben nur ein Jahr und zählen als Problem. | Bedingung ergänzen: Potenzial mindestens Schnitt der nächsthöheren Liga |
 | 7 | **Option 3 berührt eine Entscheidung (E).** Das Konzept sagt, nur die Grenze sei entschieden. In Paket A steht unter 3.1 als E auch: „lernt dort kaum noch dazu (wie heute noch 10 %)“. | `konzept-talente-markt.md` 3.1 | 50 % statt 10 % ändert den Sinn der Regel. | Matthias ausdrücklich fragen, nicht als reine Zahl behandeln. |
 | 8 | **Steigt der eigene Verein auf, gilt er als „höhere Liga“.** Verglichen wird die neue Liga des Bieters mit der **heutigen** Liga des Spielers. | `training/development.ts` 62–65 (`climbView`) | Ein anderer Zweitligist kann dem Aufsteiger das Talent mit Option und 20 % Nachlass nehmen, obwohl beide gleich hoch spielen. | Option nur, wenn der Bieter höher spielt als der eigene Verein in der **neuen** Saison. |
 | 9 | **Der eigene Verein kann im Juli nicht mitbieten.** Mit Folgevertrag ist er gesperrt, und der bestehende Vertrag zählt beim Vergleich nicht. | `market/offers.ts` 47 (`availability`), `club/marketAi.ts` (`decide`) | Das Talent nimmt jedes Angebot von oben, das gerade reicht. Ein Zweitliga-Manager kann gezielt bis Juli warten. | Festlegen: Ist das gewollt? Wenn ja, ins Verhandlungsfenster und in die Meldung. |
@@ -80,7 +82,20 @@ Von Liga 2 zu Liga 1 ist es genauso: Bei Stärke 10,3 bis 10,8 steigen 78 % der 
 
 **d) Stärke 9,0 ist keine Schwelle.** Auch mit 9,0 bis 9,4 steigen 38 bis 61 % nicht auf. Erst ab 9,5 wird der Aufstieg zur Regel.
 
-**Deutung (gut gestützt, aber nicht einzeln getestet):** Zweitligisten holen Talente vor allem für die U23-Plätze. Die vorgezogene Suche gilt nur, wenn der Spieler einen offenen U23-Platz füllt (`club/planMarket.ts` 318). Mit 23 zählt er in Liga 2 nicht mehr und konkurriert nur noch mit seiner Stärke. Ein Teil des Altersunterschieds kann auch am größeren Potenzial der Jüngeren liegen.
+**e) Entscheidend ist das Potenzial.** Gleiche Fälle (Seitwärtswechsler und Gebliebene, ab Stärke 8,7), vier Saisons danach nie höher:
+
+| | bis 21 | 22 bis 24 | zusammen |
+|---|---|---|---|
+| alle | 23 % | 45 % | 37 % |
+| Potenzial bis 10 | 41 % | 55 % | 49 % |
+| **Potenzial über 10** | **10 %** | **38 %** | **22 %** |
+
+- 64 % der Festhängenden mit bekanntem Potenzial (246 von 387) haben höchstens 10.
+- Ab Potenzial 10,5 hängt auch mit 22 bis 24 nur noch rund jeder Fünfte fest.
+- Mit der Grenze beim Schnitt der Liga 2 (Saison 2041 im Mittel rund 9,65) statt bei 10 bleiben 27 % statt 22 %.
+- Bei 23 % der Fälle ist das Potenzial unbekannt, weil der Spieler am Ende nicht mehr in der Welt war.
+
+**Deutung:** Ein Altersunterschied bleibt auch bei ähnlichem Potenzial (Stärke 8,7 bis 8,9, Potenzial 10 bis 10,5: 50 gegen 31 % Aufstieg). Dazu passt, dass die vorgezogene Suche nur für offene U23-Plätze gilt (`club/planMarket.ts` 318). Er betrifft aber vor allem Grenzfälle.
 
 ### Wie schnell wächst ein Talent mit 8,9?
 
@@ -103,24 +118,29 @@ Nachgerechnet mit der Entwicklungsfunktion: 21 Jahre, Potenzial 10,4, Grenze 8,9
 | 1 nur Aufstiegsoption | keine; „quer“ wird zu „bleibt“. Mit Befund 1 und 2 sogar schädlich | wenig | nur repariert sinnvoll |
 | 2 Grenze höher | wie Option 3, aber ohne Bremse bis zur neuen Grenze | widerspricht E | nein |
 | 3 Bremse auf 50 % | **gering bis mittel.** Überschlag mit den Chancen aus Tabelle a: rund ein Sechstel weniger Festhänger, also 47 → etwa 40 %. Das Ziel Q11 (30 %) wird verfehlt | Ligaschnitt höchstens rund +0,015 je Jahr in Liga 3, +0,01 in Liga 2, vor Rückkopplung. Drift ist also kein Hauptgrund dagegen. Berührt E | hilft, reicht nicht |
-| 4 = 1 und 3 | wie 3 | wie 3 | besser als 1 oder 3, lässt die Altersklippe stehen |
-| **5 = 1 repariert + Nachfrage von oben** | setzt an der Altersklippe an. Obergrenze: Hätten 22- bis 24-Jährige die Chancen der Jüngeren, sänke der Anteil auf rund 25 % | Zweitligisten holen weniger Ältere. Wirkung nicht gemessen | **Empfehlung** |
+| 4 = 1 und 3 | wie 3 | wie 3 | besser als 1 oder 3, löst das Potenzial-Problem nicht |
+| 5 = 1 repariert + Nachfrage von oben | setzt am Altersunterschied an; Wirkung nicht gemessen | Zweitligisten holen weniger Ältere | Reserve |
+| **6 = 1 repariert + Zug nach oben nur mit Potenzial** | Wer oben nicht mithalten kann, zählt nicht mehr als festhängend. Von den übrigen hängen schon heute 22 bis 27 % fest | Spieler ohne Potenzial verhandeln wieder normal | **Empfehlung** |
 
-**Option 5 genau:** Zweit- und Erstligisten dürfen ein Talent, das seiner Liga entwächst, ab November auch für einen normalen Platz der Breite holen, nicht nur für einen offenen U23-Platz. Bedingungen bleiben: Es passt zum Platz, zur Position und ins Budget. Bewertet wird es mit der vorhandenen Rechnung, die Stärke in zwei Jahren schon einrechnet (`lead/value.ts`).
+Die Zahlen zu Option 3 stammen aus allen Talenten, ohne Trennung nach Potenzial.
 
-- Keine Hilfsgröße, keine neue Zahl: Nur die U23-Bedingung in `sought` fällt weg.
-- Ein Verein, der nur auf „jetzt“ plant, gewichtet die Zukunft weiter mit null. Das begrenzt die Wirkung.
-- Das Talent bekommt zwei Chancen: früh durch die Suche, bis 31. Juli durch die Option.
+**Option 6 genau**
+1. Ein Talent will nur nach oben, wenn sein Potenzial mindestens den Schnitt der nächsthöheren Liga erreicht (`niveauOf(Liga − 1).avg`). Die übrigen Bedingungen bleiben. Keine Hilfsgröße, keine neue Zahl. Die Grenze wächst mit und gilt auch für Liga 2 zu 1 (Schnitt dort rund 11,7).
+2. Die Aufstiegsoption beim eigenen Verein, mit den Korrekturen aus Befund 1, 2 und 8.
 
-*Beispiel:* Ein 22-Jähriger mit 8,9 und Potenzial 10,4. Heute bietet der Zweitligist im November nicht, weil der Spieler nächste Saison kein U23 mehr ist. Mit Option 5 darf er ihn für die vierte Reihe holen. Kommt kein Angebot, verlängert das Talent zu Hause für ein Jahr und darf bis Ende Juli noch weg.
+**Dabei zu lösen:** Der Wechselwunsch über der Entwicklungsgrenze (`capWish`, Entscheidung Matthias 29.11.2026) fragt nicht nach dem Potenzial und gilt für jedes Alter. Ohne dieselbe Bedingung dort lehnt ein 23-Jähriger mit Stärke 9,0 und Potenzial 9,5 seinen Verein weiter fast immer ab. Dieselbe Abfrage steuert das Saisongespräch „will höher“ (`season/exitTalks.ts` 209). **Entscheidung Matthias.**
+
+*Beispiel (wenn beides angepasst ist):* Ein 23-Jähriger mit 8,9 und Potenzial 9,5 verlängert normal in Liga 3, auch für zwei Jahre. Ein 20-Jähriger mit 8,9 und Potenzial 11 will hoch und bekommt die Option.
+
+**Option 5, falls später nötig:** Die U23-Bedingung in `sought` entfällt. Höhere Ligen dürfen ein solches Talent ab November auch für einen normalen Platz der Breite holen, bewertet mit der vorhandenen Rechnung (`lead/value.ts`).
 
 ### Empfehlung
 
-1. **Option 5 bauen**, mit den Korrekturen aus Befund 1, 2 und 8.
-2. **Die Bremse zunächst bei 10 % lassen** und 50 % als eigenen Stand im selben Lauf mitrechnen. Bleibt Q11 ohne sie über 30 %, liegt die Zahl für die Entscheidung schon vor.
-3. **Nicht höher als 50 %**, solange E gilt. Bei 75 % wäre die Grenze kaum noch spürbar.
+1. **Option 6 bauen.**
+2. **Bremse bei 10 % lassen**, ohne eigenen Messstand.
+3. **Option 5 als Reserve:** erst, wenn nach dem Lauf von den Talenten mit genug Potenzial über 30 % festhängen.
 
-**Lohnt sich der Aufstieg für das Talent bei 50 % noch?** Ja. Oben wächst es weiter etwa doppelt so schnell, dazu kommen Nachlass und Prestige.
+**Lohnte sich der Aufstieg bei 50 % noch?** Ja. Oben wüchse das Talent weiter etwa doppelt so schnell.
 
 ---
 
@@ -169,7 +189,7 @@ Mittel aus 8 Welten × 10 Sommern (2030 bis 2039), Stand 15. Mai, Kurve mit den 
 ## 6 Was fehlt
 
 **Kennzahlen**
-- Talente nach Alter getrennt: bis 21 und 22 bis 24. Der Durchschnitt verdeckt das Problem.
+- Q1, Q2 und Q11 nur für Talente, deren Potenzial den Schnitt der nächsthöheren Liga erreicht, getrennt nach Alter (bis 21, 22 bis 24). Ausgangswerte mit Potenzial über 10, bis 24 Jahre, ab Stärke 8,7: steigt auf 56 %, seitwärts 24 %, nie höher 22 %.
 - Q11 als feste Messregel im Labor. „Nicht mehr im Spiel“ getrennt zählen.
 - Talente Liga 2 zu Liga 1. Dort hat Paket A die Grenze am stärksten verändert (13,5 → 10,7), gemessen wird nur Liga 3.
 - Abstand Liga 2 zu 3, Ausländer je Verein in jeder Liga, Einsätze Deutscher von 24 bis 28 (Q9 endet bei 25).
@@ -177,14 +197,12 @@ Mittel aus 8 Welten × 10 Sommern (2030 bis 2039), Stand 15. Mai, Kurve mit den 
 - Stärke der Liga 2 und des späteren Aufsteigers im Jahr davor.
 
 **Messplan**
-- Zwei Stände reichen nicht, weil Talente, Bremse und Kurve alle auf Liga 2 und die Aufsteiger wirken. Vorschlag, drei Stände, zusammen rund vier Stunden:
-  1. alles, Bremse 10 %
-  2. wie 1, Bremse 50 %
-  3. wie 1, ohne Kurve
-- Stopp-Grenze Q11 „über 45 %“ liegt fast am heutigen Wert. Vorschlag: über 38 %, nach Festlegung der Messregel neu setzen.
+- Die zwei geplanten Stände (alles, ohne Kurve) reichen, wenn die Bremse bei 10 % bleibt. Käme sie dazu, bräuchte es einen dritten.
+- Q11 neu: Ausgangswert 22 bis 27 %, je nach Potenzialgrenze. Ziel „höchstens 30 %“ wäre damit schon heute erfüllt. Vorschlag: höchstens 20 %, Stopp über 30 %. Matthias muss das bestätigen.
 - Ausgangswerte für Q1, Q2, Q7, Q8 und Q9 vor dem Lauf aus S7-L1 eintragen.
 
 **Tests beim Bau**
+- Talent mit Potenzial unter dem Schnitt der höheren Liga verhandelt wie ein normaler Spieler, auch über der Entwicklungsgrenze.
 - Talent **über** der Grenze verlängert mit Option beim eigenen Verein.
 - Forderung mit Option ist im Juli nicht höher als ohne.
 - Eigener Verein steigt auf; Bieter steigt ab, nachdem er unterschrieben hat.
@@ -206,8 +224,8 @@ Mittel aus 8 Welten × 10 Sommern (2030 bis 2039), Stand 15. Mai, Kurve mit den 
 
 ## 7 Entscheidungen für Matthias
 
-1. Talente: Option 5 mit repariertem Teil A?
-2. Bremse: bei 10 % bleiben und 50 % nur mitmessen?
+1. Entschieden (2.1.2027): Option 6, Maßstab Schnitt der nächsthöheren Liga; Bremse bleibt bei 10 %, Option 5 ist Reserve.
+2. Offen: Soll der Wechselwunsch über der Entwicklungsgrenze dieselbe Potenzial-Bedingung bekommen (ändert 29.11.2026)?
 3. Ausländer ab 33 im Mai nicht als Angebot zählen, im August abgleichen (ändert E, Menge Punkt 2)?
 4. Was hat Vorrang: Abstand der Ligen (P3) oder ein starker Aufsteiger (Q4)?
 5. Superstars: Tausch gegen einen schwächeren Ausländer erlauben?
@@ -216,7 +234,7 @@ Mittel aus 8 Welten × 10 Sommern (2030 bis 2039), Stand 15. Mai, Kurve mit den 
 
 ## 8 Nicht geprüft
 
-- **Wirkung von Option 5 im Lauf.** Die 25 % sind eine Obergrenze aus dem Altersvergleich, keine Vorhersage.
+- **Wirkung von Option 5 und 6 im Lauf.** Die 22 bis 27 % beschreiben den heutigen Stand, keine Vorhersage.
 - **Gebote der Zweitligisten im Einzelnen.** Die Rohdaten enthalten Abschlüsse und Zahl der Bieter, nicht wer warum nicht geboten hat.
 - **Potenzial** ist nur für Spieler bekannt, die am Ende noch in der Welt waren. Die Fallzahlen in Tabelle a enthalten auch Spieler ohne bekanntes Potenzial, der Wachstumsvergleich nicht.
 - **Genauer Anteil** von Grenze, Ausländern und Lückenfüllern an der schwächeren Liga 2: dafür fehlen getrennte Stände.
