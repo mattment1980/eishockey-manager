@@ -169,6 +169,7 @@ Vergleich auf denselben 8 Welten × 15 Saisons. Die Stände online und Paket A l
 - **E-A2.3 Abstand der Ligen und Aufsteiger:** P3 bleibt Ziel. Der Aufsteiger soll sich im Sommer stark verbessern können, zunächst nur über die Ausländerkurve. Messung: Rückstand in Stärkepunkten (online 0,87, Paket A 1,16: +0,16 aus dem Abstand der Ligen, +0,13 aus dem schwächeren Sommer). **Reserve, nicht bauen:** `PROMOTION.PHASE` 35 / 70 → 50 / 75 %, falls die Kurve nicht reicht.
 - **E-A2.4 Superstars:** Stärke 15 bis 15,5. Kein eigener Star-Tausch, es gilt der vorhandene Austausch aus dem Kaderplan (Wer ersetzt werden soll, gibt Platz und Lizenz im Mai frei, `club/planMarket.ts` 54 bis 59). Mitte Mai haben 22 % der vier Reichsten schon 11 Ausländer für die neue Saison (2 Welten, 24 Sommer). Messen: Stars ohne Verein, obwohl ein Reicher das Geld hätte. **Reserve:** eigener Star-Tausch.
 - **E-A2.5 Aufstiegsoption:** Frist 31. Juli. Der eigene Verein bietet nicht mit; das Talent nimmt ein ausreichendes Angebot von oben an, ohne Vergleich mit seinem Vertrag. Hinweis im Verhandlungsfenster, Meldung beim Weggang. Bauliste ergänzt: auch `decide` (`club/marketAi.ts` 57) überspringt heute jeden mit Folgevertrag.
+- **E-A2.6 Ankunft:** alle neuen Ausländer im Mai, direkt vor dem Kaderplan nach der Saisonbilanz (`data/src/summerFlow.ts`, vor `planClubs(…, 2, …)`), dazu der Abgleich am 1. August.
 
 ## 10 Ablauf
 
