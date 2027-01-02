@@ -1,4 +1,4 @@
-# T-14 Schicht 7 – Abdeckungsliste „Mehrjahres-Welt“ (Fassung 1, 1.1.2027, vor der Gegenprüfung)
+# T-14 Schicht 7 – Abdeckungsliste „Mehrjahres-Welt“ (Fassung 2, 2.1.2027, nach der Gegenprüfung von Paket A2)
 
 Frage der Schicht: **Läuft die Welt über viele Jahre weg, und wenn ja, wo?** Ziele und Schwellen: `schicht7/zielgroessen.md` (Matthias 1.1.2027). Ohne DEL-Werte (Matthias 1.1.2027). Noch nichts gerechnet.
 
@@ -18,7 +18,7 @@ Frage der Schicht: **Läuft die Welt über viele Jahre weg, und wenn ja, wo?** Z
 | A3 | Plateau oder Dauertrend | wie A1 | Änderung der letzten fünf Saisons, Welt und Ligen | E ±0,1 | – | N |
 | A4 | Stars (O-132) | `STRONG_IMPORTS`, `DEV.JUMP_*` | Spieler ab 13, letzte Saison ÷ Saison 3 | E 0,85–1,15 | 1,22 | B |
 | A5 | gute Spieler | wie A1 | Spieler 11–12, ebenso | E 0,85–1,15 | 0,90 | B |
-| A6 | Mittelbau (O-99) | A-II, `LEVEL_CAP` | Spieler 9–10, ebenso | o. Z. (mögliche Ursache) | 1,26 | B |
+| A6 | Mittelbau (O-99) | A-II, `LEAGUE_TOP.SHARE` (Liga 2 und 3; `LEVEL_CAP` nur noch Regionalliga) | Spieler 9–10, ebenso | o. Z. (mögliche Ursache) | 1,26 | B |
 | A7 | Nachschub und Schwund (O-106) | `TALENT_EXIT`, `POOL_BUFFER`, `FRESH_*`, `RETIRE_AGE` | Zu- und Abgänge der Welt nach Art, je Saison | o. Z. | – | T |
 | A8 | Altern | `DEV.DECLINE_*`, `GROWTH_AGE` | Durchschnittsalter; Bestand nach Altersgruppe | E 26,5–28,5; Gruppen o. Z. | 27,6 / 27,2 / 27,2 | B |
 | A9 | lange vereinslos (I-73) | `DEV.PLAY_FREE`, `PLAY_NONE` | Rückkehrer ab Stärke 9 nach einer ganzen Saison, je Saison | E höchstens 25 | 18,8 | B |
@@ -31,7 +31,7 @@ Frage der Schicht: **Läuft die Welt über viele Jahre weg, und wenn ja, wo?** Z
 |---|---|---|---|---|---|---|
 | A12 | Potenzial der KI-Akademien | `ACADEMY.POT_*`, `EXCEPT_*`, `TALENT_BASE`, `AI_TALENT`, `AI_DEV`, `AI_SD`; Übernahme in `youth.ts` (feste Zahl 110 in der Logik) | Stärke und Potenzial der übernommenen Jahrgänge gegen die Startwelt | o. Z. | rund 10,5 gegen 9,4 (4 Endwelten) | R |
 | A13 | Wachstum | `DEV.YEAR_RATE`, `SEASON_SHARE`, `GRADE_*`, `TALENT_*`, `LEVEL_BOOST`, Raumausbau | Teil von A1; Einzelwirkung nur im Vergleichstest | o. Z. | – | L |
-| A14 | Entwicklungsgrenze (O-154) | `LEVEL_CAP`, `CAP_STALL`, `CAP_WISH`, `FIT_L2` | Talente Liga 3 mit auslaufendem Vertrag: steigen auf | E ab 60 % | 37 % (eine Welt) | N |
+| A14 | Entwicklungsgrenze (O-154) | `LEAGUE_TOP.SHARE`, `CAP_STALL`, `CAP_WISH`, `FIT_L2`, `CLIMB.*`; neue Ziele in A46 bis A48 | Talente Liga 3 mit auslaufendem Vertrag: steigen auf | E ab 60 % | 37 % (eine Welt) | N |
 | A15 | wie A14 | `SLOT_PLAN.TIER`, Gebotszeitpunkt | … gehen zu einem anderen Drittligisten | E höchstens 15 % | 41 % (eine Welt) | N |
 | A16 | Talente mit laufendem Vertrag | `availability`, `YOUTH.YEARS` | Anteil, der wegen des Vertrags bleibt | o. Z. | 50 % (eine Welt) | R |
 | A17 | Eigengewächse (O-150) | `KEEP_*`, `YOUNG.*` | unter den 18 Feldspielern | E 1–3; S Liga 3 unter 1 | 1,51 / 1,90 / 1,06 | B |
@@ -39,7 +39,25 @@ Frage der Schicht: **Läuft die Welt über viele Jahre weg, und wenn ja, wo?** Z
 | A44 | gute junge Deutsche | A12–A15, `YOUNG.*` | Deutsche bis 23 ab Stärke 10, letzte Saison ÷ Saison 3 | o. Z.; soll keinen Trend haben | – | N |
 | A19 | Drei Reihen statt vier (O-33) | `YOUNG.LINE_COST` | Platzhalter in der vierten Reihe; Siege mit drei Reihen | o. Z. | 46,8 / 48,0 / 48,4 % | B; Siege L |
 | A20 | Lohnt die Akademie? (I-44) | `ACADEMY.*_COST`, `FEE_TABLE`, `YOUTH_FUND` | Ertrag zu Kosten; „nur Gehälter“ im Strategietest | S: „nur Gehälter“ gewinnt | 0,68 / 0,50 / 0,16 | B; L |
-| A21 | Förderspieler (A-46) | `COOP_*` | keine; Statistik des Partners fehlt in der Saisonnote | – | – | fehlt (erst bauen) |
+| A21 | Förderspieler (A-46) | `COOP_*`, Abgabegrenze folgt `LEAGUE_TOP` | Kooperationen und Rückrufe je Saison, Liga 2; Statistik des Partners fehlt weiter in der Saisonnote | V o. Z. | Kooperationen 1,7 → 0,6 durch Paket A (Stand ohne 3.5) | B; Note fehlt |
+
+### A-IIa Paket A und A2 (neu, 2.1.2027)
+
+Ziele und Stopp-Grenzen: `schicht7/konzept-paket-a2.md` Abschnitt 6. „Heute“ = S7-L1, Stand Paket A. **baut A2** = Messung entsteht mit dem Paket.
+
+| # | Mechanismus | Stellschrauben | Kennzahl | Ziel | Heute | Messung |
+|---|---|---|---|---|---|---|
+| A46 | Talente Liga 3 zu 2 (mit genug Potenzial, bis 24) | `CLIMB.*`, Aufstiegsoption | Q1 seitwärts; Q2 steigt auf | E höchstens 15 %; ab 55 % | 35; 56 % | baut A2 |
+| A47 | Festhängen | wie A46 | Q11 nach vier Jahren nie höher; „nicht mehr im Spiel“ getrennt | E höchstens 25 % | 35 % | baut A2 |
+| A48 | Talente Liga 2 zu 1 | wie A46 | wie A46 und A47 | o. Z. (E) | 26; 70; 14 % | baut A2 |
+| A49 | Wechselwunsch ab 25 | Bedingung „kann oben mithalten“ | Spieler ab 25 über der Grenze mit Wechselwunsch; ihr nächster Vertrag | o. Z. | – | baut A2 |
+| A50 | Abstand der Ligen | `LEAGUE_TOP`, Kurve, `FILLER_UNDER` | Liga 1 zu 2 und Liga 2 zu 3, letzte minus erste Saison | E −0,15 bis +0,2 | −0,10; −0,08 | B |
+| A51 | Ausländer und ihr Nachschub | Kurve (Anteile, Abstände, Plätze), Altersgrenze 35 | neue je Sommer und Liga; Q8 finden einen Verein; Ausländer je Verein und Liga | E ab 70 %; Rest o. Z. | –; 8,9 / 4,1 / 2,3 | baut A2 |
+| A52 | Aufsteiger in Liga 1 | Kurve, `PROMOTION.PHASE` | Q3 Ausländer; Q4 Rückstand; Q4b abgehängt; Stärke im Jahr davor | E 7 bis 9; höchstens 1,0; höchstens 50 %; o. Z. | 5,0; 1,16; 66 %; 10,4 | baut A2 |
+| A53 | Superstars | Anzahl, Stärke, Aufschlag | Q7 mindestens zwei Bieter; Q7b finden einen Verein; Verteilung auf Vereine | E ab 50 %; ab 67 %; o. Z. | – | baut A2 |
+| A54 | Lückenfüller | `FILLER_UNDER` | unterstes Zehntel je Liga, Änderung im Lauf | E ±0,3 (Stopp −0,5) | +0,1 / +0,5 / +0,4 | B |
+| A55 | Einsätze Deutscher | wie A51 | Q9 bis 23; 24 bis 28 | E höchstens 10 % weniger | – | baut A2 |
+| A56 | Entwicklungsgrenze selbst | `LEAGUE_TOP.SHARE` | `niveau.top` je Liga und Saison | o. Z. | rund 10,4 / 8,9 (Liga 2 / 3) | baut A2 |
 
 ### A-III Preise und Geld
 

@@ -1,176 +1,193 @@
 # Konzept Paket A2: Talente, Ausländerkurve, Superstars (T-14 Schicht 7)
 
-Stand 2.1.2027. Zusammenfassung für die Entscheidung von Matthias und die Gegenprüfung. Noch nicht gebaut.
-Baut auf Paket A auf (`konzept-talente-markt.md`, Zweig `t14-schicht7`). Ersetzt dort 3.7 bis 3.10. Messdaten: `../S7-L1/auswertung.md`.
+**Fassung 2, 2.1.2027.** Gegengeprüft (`pruefbericht-a2.md`), alle sieben Entscheidungen von Matthias eingearbeitet. Baufreigabe steht aus.
+Baut auf Paket A auf (`konzept-talente-markt.md` 3.0 bis 3.6, Zweig `t14-schicht7`) und ersetzt dort 3.7 bis 3.10. Messdaten: `../S7-L1/auswertung.md`. Fassung 1 steht in der Git-Historie.
 
-Kennzeichen: **E** = Matthias hat entschieden · **V** = Vorschlag von Claude, offen.
+Kennzeichen: **E** = Matthias hat entschieden · **V** = Vorschlag von Claude, gilt mit der Baufreigabe.
 
 ---
 
-## 1 Ausgangslage
+## 1 Ausgangslage und Überblick
 
-Paket A ist gebaut und gemessen (S7-L1: 8 Welten × 15 Saisons). Es bremst die Drift, hält die Ligen auf Abstand und lässt die Preise stabil. Vier Dinge passen noch nicht:
+Paket A bremst die Drift, hält die Ligen auf Abstand und lässt die Preise stabil (S7-L1, 8 × 15). Offen sind Talente, Aufsteiger und das Geld der Reichen.
 
-| Problem | online | Paket A | Ziel |
+| Teil | Schalter | Löst | Kern |
 |---|---|---|---|
-| Talente der Liga 3 steigen auf | 38 % | 44 % | ab 60 % |
-| Talente wechseln zu einem anderen Drittligisten | 36 % | 32 % | höchstens 15 % |
-| Liga 1: Saisons mit abgehängtem Letzten (fast immer der Aufsteiger) | 36 % | 66 % | höchstens wie online (V) |
-| Liga 1: Spielerbudget genutzt | 92,0 % | 89,7 % | ab 92 % |
+| A · Talente | `OPTION` | Seitwärtswechsel, Festhängen | nur wer oben mithalten kann, will hoch; Verlängerung mit Aufstiegsoption |
+| B · Ausländerkurve | `CURVE` | Aufsteiger ohne passende Ausländer | je Liga Spitze, Stammspieler, Breite; ab Mai |
+| C · Superstars | `STARS` | Geld der Reichen bleibt liegen | 3 Altstars je Sommer |
 
-## 2 Überblick
-
-| Teil | Löst | Kern |
-|---|---|---|
-| A · Aufstiegsoption | Talente wechseln seitwärts | Talent verlängert beim eigenen Verein und darf trotzdem nach oben |
-| B · Ausländerkurve | Aufsteiger ohne passende Ausländer | je Liga eine Mischung aus Spitze, Stammspielern und Breite |
-| C · Superstars | Geld der Reichen bleibt liegen | wenige teure Altstars, um die geboten wird |
-
-Jeder Teil bekommt einen eigenen Schalter.
+Alle drei Schalter kommen in `TALENTS_ON` (`config/talents.ts`). Aus = Stand Paket A.
 
 ---
 
-## 3 Teil A: Talente mit Aufstiegsoption (V)
+## 2 Teil A: Talente
 
-**Ursache (gemessen).** Das Talent sagt bis Juni jedem Verein seiner Liga ab, auch dem eigenen. Danach verlängern nur noch 16 % beim eigenen Verein (online 34 %); 75 % der Seitwärtswechsel liegen im Juli. Vermutung: Der eigene Verein hat den Platz dann schon besetzt.
+### 2.1 Wer will nach oben? (E)
 
-**Regeln**
-1. Ein Talent darf beim **eigenen** Verein jederzeit verlängern, für genau ein Jahr und mit Aufstiegsoption.
-2. Die Option erlaubt den Wechsel zu einem Verein einer **höheren** Liga bis zum **31. Juli**. Der Vertrag wird damit erfüllt, nicht gebrochen (Vorgabe Matthias: Verträge gelten).
-3. Andere Vereine derselben Liga lehnt es vor dem 1. Juni weiter ab, danach nur ein Jahr (Notfall, E).
-4. Der Zug nach oben beginnt 0,3 statt 0,6 unter der Entwicklungsgrenze.
-5. Unverändert: bis 24 Jahre, mindestens 0,5 Luft bis zum Potenzial, 20 % Nachlass für den Aufstieg.
+| Alter | Bedingung |
+|---|---|
+| bis 24 | **Potenzial** mindestens Schnitt der nächsthöheren Liga (`niveauOf(Liga − 1).avg`) |
+| ab 25 | **heutige Stärke** mindestens dieser Schnitt |
 
-*Beispiel:* Ein 20-Jähriger mit 8,8 verlängert im Februar bei seinem Drittligisten. Im Juli will ihn ein Zweitligist. Er geht, sein Verein sucht Ersatz. Kommt kein Angebot, spielt er noch ein Jahr dort.
+- **Zug nach oben** (ein Jahr, kein Seitwärtswechsel vor Juni, 20 % Nachlass): bis 24, ab 0,6 unter der Entwicklungsgrenze, mindestens 0,5 Luft, dazu die Bedingung oben.
+- **Wechselwunsch über der Entwicklungsgrenze** (`capWish`, Wegfall von Treue und Rabatt) und **Saisongespräch „will höher“**: dieselbe Bedingung, für jedes Alter. Ändert die Entscheidung vom 29.11.2026.
+- Gilt für Liga 3 zu 2 und 2 zu 1. Die Entwicklungsbremse bleibt bei 10 %.
 
-**Warum 31. Juli und nicht 30. Juni:** 47 % der Aufstiege ab Stärke 8,7 fallen in den Juli (1.135 von 2.395). Der frühere Vorschlag „30. Juni“ hätte sie verhindert.
+*Warum zwei Maßstäbe:* Über der Grenze in Liga 3 haben 76 % der 25- bis 30-Jährigen genug Potenzial, aber nur 25 % genug Stärke. Sie erreichen ihr Potenzial meist nicht mehr.
 
-**Was die Schwelle allein bringt:** wenig. Auch ab 8,7 wechseln mit Paket A 40 % seitwärts. Der wirksame Hebel ist die Option.
+### 2.2 Aufstiegsoption (E)
 
-**Bau**
-- Neue, freiwillige Vertragsklausel (`schema/basics.ts`, kein Bruch des Datenformats). Die vorhandene Ausstiegsklausel taugt nicht: Sie gilt ab Stärke 13, wird gewürfelt, und der Spieler verlässt das Spiel.
-- `market/offers.ts`: `availability` sperrt heute jeden mit unterschriebenem Folgevertrag. Ausnahme: Option und Bieter aus höherer Liga. Beim Abschluss ersetzt der neue Vertrag den alten.
-- `training/development.ts` (`climbRefusal`): der eigene Verein ist ausgenommen.
-- KI: Der abgebende Verein plant nach einem Abgang neu; der Manager bekommt eine Meldung.
+1. Ein Talent mit Zug nach oben verlängert beim **eigenen** Verein jederzeit, für genau ein Jahr, mit Option.
+2. Bis **31. Juli** darf es zu einem Verein wechseln, der in der neuen Saison **höher spielt als sein eigener Verein in der neuen Saison**.
+3. Der eigene Verein bietet nicht mit. Das Talent nimmt ein ausreichendes Angebot an, ohne Vergleich mit seinem Vertrag.
+4. Mit Option entfallen beim eigenen Verein der Abzug `capWish` und der Verlust von Treue und Rabatt: Der Wunsch ist durch die Option erfüllt.
+5. Andere Vereine derselben Liga: unverändert Notfall ab 1. Juni.
 
-### Nachtrag 2.1.2027: Steigen die Seitwärtswechsler später auf?
+### 2.3 Bauliste
 
-Deutsche bis 24 Jahre ab Stärke 8,7 in Liga 3, mindestens vier Saisons weiterverfolgt (S7-L1):
-
-| Erstmals in einer höheren Liga | online (1.204) | Paket A (1.281) |
-|---|---|---|
-| nach höchstens 1 Jahr | 7 % | 25 % |
-| nach 2 Jahren | 20 % | 16 % |
-| nach 3 bis 4 Jahren | 18 % | 12 % |
-| bis dahin nicht | 55 % | 47 % |
-
-- Wer beim eigenen Verein bleibt, steigt nicht öfter auf (Paket A: 57 % auch nach vier Jahren nicht). **Die Aufstiegsoption macht aus „quer“ also „bleibt“, löst aber das Festhängen nicht.**
-- **Ursache ist die Entwicklungsbremse, nicht das Potenzial:** In den Endwelten (3 Welten) haben diese Talente im Mittel Stärke 8,9 und Potenzial 10,4; 73 % könnten 10,0 erreichen. Zwischen zwei Verträgen wachsen sie in Liga 3 um 0,07 je Jahr, gleich starke in Liga 2 um 0,33.
-- Die Bremse greift bei 8,9. Der 18. Feldspieler eines Zweitligisten hat 9,0. Das Talent bleibt knapp unter dem Niveau stehen, ab dem es gebraucht wird.
-
-**Vorschlag dazu (V):** Die Bremse oberhalb der Grenze mildern: 50 statt 10 % des normalen Wachstums (`DEV.CAP_STALL`). Die Grenze selbst (oberstes Viertel, E) bleibt. Das Talent wächst langsamer als oben, aber über die Schwelle der Liga 2. Gilt auch für Liga 2 zu 1. Risiko: mehr Drift, und der Abstand der Ligen schrumpft wieder (P3, P4).
-
-**Messung neu:** P1 und P2 zählen heute alle unter 31 ab der Grenze. Künftig: bis 24 Jahre, ab der Schwelle des Zugs nach oben, dazu als dritte Zahl „bleibt mit Option“. **Die Ziele 60 % und 15 % müssen dann neu bestätigt werden:** Mit der Option ist „bleibt“ ein gutes Ergebnis, das den Anteil der Aufsteiger senken kann.
+| Stelle | Änderung |
+|---|---|
+| `training/development.ts` | eine Funktion „kann oben mithalten“; `outgrows`, `aboveLeagueCap`-Nutzer, `climbView` (beide Vereine in der neuen Saison), `climbRefusal` (eigener Verein ausgenommen) |
+| `schema/basics.ts` | freiwillige Klausel, kein Bruch des Datenformats |
+| `market/offers.ts` | `availability`, Abschluss ersetzt den Folgevertrag |
+| `club/marketAi.ts` 57 | `decide` überspringt heute jeden mit Folgevertrag |
+| `market/segments.ts` 60 | Forderung läuft mit Option weiter wie ohne Folgevertrag |
+| `lead/slotPlan.ts` 112 | Kaderplan höherer Ligen sieht das Talent weiter als verfügbar |
+| `market/pricing.ts` | `lowersAsking` ebenso |
+| `market/valuation.ts` 315, 418, 432 | Rabatt, `capWish`, Treue |
+| `season/exitTalks.ts` 209 | Bedingung aus 2.1 |
+| Oberfläche | Hinweis im Verhandlungsfenster, Klausel im Spielerprofil, Meldung beim Weggang |
 
 ---
 
-## 4 Teil B: eine Ausländerkurve je Liga (E)
-
-**Ursache (gemessen).** Aufsteiger haben 5,0 Ausländer (online 6,1) bei gleichem Budget. Neue Ausländer entstehen um 13,6 und 11,2; dazwischen fehlt, was ein Aufsteiger braucht. Spieler um 11,5 wurden gut 20 % teurer. Rund zwei Drittel des Rückstands kommen aber daher, dass die Liga 2 insgesamt schwächer ist.
-
-**Kurve (E).** Startwerte; im Spiel gilt der Abstand zum Ligaschnitt, damit sie mitwächst.
+## 3 Teil B: Ausländerkurve (E)
 
 | Kategorie | Liga 1 | Liga 2 | Liga 3 |
 |---|---|---|---|
 | Spitze | 13 bis 14,5 (25 %) | 11 bis 12 (20 %) | 9,5 bis 10 (15 %) |
 | Stammspieler | 12 bis 13 (40 %) | 10 bis 11 (45 %) | 8,5 bis 9,5 (45 %) |
 | Breite | 11 bis 12 (35 %) | 9 bis 10 (35 %) | 7,5 bis 8,5 (40 %) |
-| *Abstand zum Ligaschnitt* | *−0,8 bis +2,7* | *−0,6 bis +2,4* | *−0,5 bis +2,0* |
 
-**Menge (E)**
-1. Offene Plätze je Verein: 9 / 4 / 3 minus Ausländer mit Vertrag für die neue Saison.
-2. Davon ab, je Kategorie: jeder passende Ausländer ohne Vertrag für die neue Saison.
-3. Liegen die Abschlüsse unter dem Marktpreis, kommen weniger (Regel der Lückenfüller, `dealSignal`).
+Gespeichert als Abstand zum Ligaschnitt, damit die Kurve mitwächst. Alter wie bisher (23 bis 30 / 22 bis 31, Liga 3 wie Liga 2, V).
 
-**Lückenfüller (E):** nur noch Deutsche, rund 2,0 unter dem Ligaschnitt wie in Paket A.
+**Menge**
+1. Offene Plätze je Verein: 9 / 4 / 3 minus Ausländer mit Vertrag für die neue Saison, verteilt nach den Anteilen.
+2. Abgezogen wird jeder passende Ausländer **unter 35** ohne Vertrag für die neue Saison. Ab 35 hört er am 1. August ohne Vertrag sicher auf.
+3. Jeder freie Ausländer zählt genau einmal: bei der höchsten Liga, in der seine Kategorie noch Bedarf hat, sonst bei der nächsten (V).
+4. Liegen die Abschlüsse **von Ausländern** unter dem Marktpreis, kommen weniger.
 
-**Ankunft (V):** im Mai mit dem Kaderplan nach der Saisonbilanz statt beim Saisonwechsel am 1. August. Dann haben die Aufsteiger ihr Geld noch.
+**Zeitpunkt:** im Mai, direkt vor dem Kaderplan nach der Saisonbilanz (`data/src/summerFlow.ts`, vor `planClubs(…, 2, …)`). Zweiter Abgleich am 1. August mit derselben Rechnung, nach den Rückkehrern; es kommen nur noch fehlende nach.
 
-**Bau:** Die Erzeugung ersetzt `STRONG_IMPORTS` und den Ausländeranteil in `gapFillers` (`data/src/transition.ts`). Für den Mai gibt es ein Vorbild: Die Geheimtipps der Berater entstehen schon im Sommerablauf in `data/src/agents.ts`. Werte nach `data/src/leagueSystem.ts`, Katalog im Labor.
+**Lückenfüller:** nur Deutsche, 2,0 unter dem Ligaschnitt wie in Paket A.
 
----
-
-## 5 Teil C: Superstars im Karriereherbst (E)
-
-- 3 je Sommer, ab 33 Jahren, Ankunft im Mai.
-- Einstieg 25 % über dem normalen Preis. Ohne Angebot sinkt die Forderung um 5 Punkte je Monat.
-- Wer bis zum Saisonstart keinen Verein hat, verlässt das Spiel.
-- Die Zahl ist fest und hängt nicht am übrigen Geld der Reichen (keine Hilfsgröße).
-- Keine Sonderregel für Reiche: Der Preis und das höchste Einzelgehalt (15 bis 20 % des Spielerbudgets) trennen von selbst.
-
-**Stärke: bitte neu entscheiden.** Vereinbart waren 15 bis 16. Nachgerechnet ist 16 zu teuer: normaler Preis geschätzt 1,7 Mio. €, im Mai also rund 2,1, im August rund 1,9 Mio. €. Die KI der Reichen gibt höchstens 1,4 bis 1,9 Mio. € für einen Spieler aus. **Vorschlag (V): 15 bis 15,5.**
-
-**Erwartung:** 2 bis 3 Punkte mehr genutztes Budget bei den vier Reichsten, kaum Wirkung auf die Kräfteverhältnisse, weil die KI ab 31 im Regelfall nur ein Jahr bietet.
+**Bau:** eine Funktion für beide Zeitpunkte in `packages/data`; ersetzt `STRONG_IMPORTS` und den Ausländeranteil in `gapFillers`. Werte in `data/src/leagueSystem.ts`.
 
 ---
 
-## 6 Erwartung und Prüfung
+## 4 Teil C: Superstars (E)
 
-Vergleich auf denselben 8 Welten × 15 Saisons. Die Stände online und Paket A liegen schon vor.
+- 3 je Sommer und oberster Liga, ab 33 Jahren, Stärke **15 bis 15,5**, Ankunft im Mai mit der Kurve.
+- Einstieg 25 % über dem normalen Preis, 5 Punkte weniger je Monat ohne Angebot. **Liegt ein Angebot vor, bleibt die Forderung stehen.**
+- Ohne Verein zum Saisonstart: weg. Das zählt **nicht als Abschluss** und bewegt keinen Preis.
+- Kein eigener Tausch. Der vorhandene Austausch im Kaderplan gibt Platz und Lizenz frei.
+- Am Spieler gekennzeichnet, keine Liste an der Welt. Sie zählen nicht in der Kurve.
 
-| # | Kennzahl | Paket A | erwartet mit A2 | Stopp |
+**Bau:** `market/pricing.ts` 107 (Forderung über 1 mit Angebot behalten), Abgang ohne Eintrag in `recentDeals`.
+
+---
+
+## 5 Reserven (nicht bauen)
+
+| Reserve | Wann |
+|---|---|
+| Höhere Ligen suchen Talente auch für normale Plätze (Option 5) | Q11 über 35 % |
+| Einnahmen nach dem Aufstieg 50 / 75 statt 35 / 70 % (`PROMOTION.PHASE`) | Q4 verfehlt, obwohl Q3 erfüllt ist |
+| Eigener Star-Tausch | Stars bleiben liegen, obwohl ein Reicher das Geld hätte |
+
+---
+
+## 6 Ziele und Stopp-Grenzen (E)
+
+Talente: bis 24, mit genug Potenzial für die höhere Liga, ab 0,6 unter der Grenze. Ausgangswerte aus S7-L1, Stand Paket A, 8 Welten; Potenzial nur bekannt, wer am Ende noch in der Welt war.
+
+| # | Kennzahl | Paket A | Ziel | Stopp |
 |---|---|---|---|---|
-| Q1 | Talente wechseln seitwärts (neue Messung) | wird neu ausgewertet | höchstens 15 % | über 25 % |
-| Q2 | Talente steigen auf (neue Messung) | wird neu ausgewertet | nicht weniger als mit Paket A | 5 Punkte weniger |
-| Q11 | Festhängende Talente: nach vier Jahren nie höher gespielt | 47 % (Seitwärtswechsler) | höchstens 30 % | über 45 % |
+| Q1 | Liga 3: wechselt seitwärts | 35 % | höchstens 15 % | über 25 % |
+| Q2 | Liga 3: steigt auf | 56 % | ab 55 % | unter 50 % |
+| Q11 | nicht gleich aufgestiegen und auch nach vier Jahren nicht höher | 35 % | höchstens 25 % | über 35 % |
 | Q3 | Ausländer je Aufsteiger, Liga 1 | 5,0 | 7 bis 9 | unter 6 |
-| Q4 | Saisons mit abgehängtem Letzten, Liga 1 | 66 % | höchstens 40 % | über 55 % |
+| Q4 | Rückstand des Aufsteigers auf die fünf Vereine davor | 1,16 | höchstens 1,0 | über 1,16 |
+| Q4b | Saisons mit abgehängtem Letzten, Liga 1 | 66 % | höchstens 50 % | über 66 % |
 | Q5 | Spielerbudget genutzt, Liga 1 | 89,7 % | ab 92 % | unter 90 % |
 | Q6 | Spielerbudget übrig, vier Reichste | 12,8 % | 9 bis 11 % | über 12,8 % |
-| Q7 | Superstars mit mindestens zwei Bietern | neu | ab 50 % | unter 25 % |
-| Q8 | Neue Ausländer, die einen Verein finden | neu | ab 70 % | unter 50 % |
-| Q9 | Einsätze deutscher Spieler bis 25 | wird ausgewertet | höchstens 10 % weniger | über 20 % weniger |
-| Q10 | Verschiedene Meister in 10 Saisons, Liga 1 | 5,2 | bleibt (3 bis 6) | unter 3 |
-| P3 bis P12 | wie im Konzept Paket A | | Ziele unverändert | wie dort |
+| Q7 | Superstars mit mindestens zwei Bietern | 38 % (Ausländer ab 14,5, neu verpflichtet) | ab 50 % | unter 30 % |
+| Q7b | Superstars, die einen Verein finden | – | ab 67 % | unter 33 % |
+| Q8 | neue Ausländer, die einen Verein finden | vor dem Lauf eintragen | ab 70 % | unter 50 % |
+| Q9 | Einsätze Deutscher, bis 23 und 24 bis 28 | vor dem Lauf eintragen | höchstens 10 % weniger | über 20 % weniger |
+| Q10 | verschiedene Meister in 10 Saisons, Liga 1 | 5,2 | 3 bis 6 | unter 3 |
+| P3, P3b | Abstand Liga 1 zu 2 und Liga 2 zu 3, Änderung | −0,10 / −0,08 | −0,15 bis +0,2 | unter −0,3 |
+| P4 bis P12 | wie Konzept Paket A | | unverändert | unverändert |
 
-**Lauf:** ein Stand mit allen drei Teilen, dazu `ohne-kurve` als zweiter Stand (V), weil die Kurve am meisten verschiebt. Rund 80 Minuten je Stand. Freigabe durch Matthias nötig.
+**Ohne Ziel, im Bericht:** Q1, Q2, Q11 für Liga 2 zu 1 (26 / 70 / 14 %) und getrennt nach Alter (bis 21, 22 bis 24); „nicht mehr im Spiel“ getrennt; Ausländer je Verein und Liga; Superstars je Verein; Stärke des Aufsteigers im Jahr davor; Spieler ab 25 mit Wechselwunsch; `niveau.top` je Liga und Saison.
+
+**Gegen falsches Grün:** Q1 immer mit Q11 lesen, Q5 und Q6 mit der Verteilung der Stars, Q8 mit Q3.
+
+**Lauf:** zwei Stände auf denselben 8 Welten × 15 Saisons, alles und `ohne-kurve`. Freigabe nötig.
 
 ---
 
-## 7 Risiken
+## 7 Die 19 Befunde der Gegenprüfung
 
-1. **Drift kommt zurück.** Die Kurve liegt im Mittel über dem Ligaschnitt (Liga 1 rund +0,7, Liga 2 +0,8, Liga 3 +0,7). Liga 3 bekommt erstmals gezielt starke Ausländer. Betroffen: P3, P4, P5.
-2. **Deutsche verlieren Plätze**, vor allem die Jahrgänge direkt nach der U23.
-3. **Angebot im Mai falsch gezählt.** Auslaufende Verträge zählen als verfügbar, auch wenn diese Spieler bei ihrem Verein verlängern. Dann entstehen zu wenige.
-4. **Option verschiebt die Lücke.** Der Drittligist verliert sein Talent im Juli und muss spät Ersatz finden.
-5. **Aufsteiger bleiben arm:** 2,6 gegen 4,4 Mio. € bei den Vereinen davor. Q4 kann trotz voller Plätze verfehlt werden.
+| Nr | Befund | Umgang | Wo / Grund |
+|---|---|---|---|
+| 1 | Option scheitert über der Grenze | übernommen | 2.2 Punkt 4 |
+| 2 | Option verteuert, Talent unsichtbar | übernommen | 2.3 |
+| 3 | Zählung im Mai unterschätzt den Bedarf | anders gelöst | Grenze 35 statt 33: Auch ab 33 bleiben 58 % in Liga 1 (bis 32: 66 %); ab 33 wegzulassen erzeugt zu viele |
+| 4 | Aufsteiger gegen Abstand der Ligen | anders gelöst | Abstand bleibt Ziel. Er erklärt 0,16 von 0,29 Punkten Mehr-Rückstand, 0,13 kommen aus dem schwächeren Sommer; dort setzt die Kurve an |
+| 5 | „Platz schon besetzt“ widerlegt | übernommen | Begründung gestrichen; Zählung nicht selbst nachgerechnet |
+| 6 | Festhängende ohne Potenzial | übernommen | 2.1, ab 25 zusätzlich mit heutiger Stärke |
+| 7 | Bremse berührt E | erledigt | Bremse bleibt bei 10 % |
+| 8 | Eigener Verein steigt auf | übernommen | 2.2 Punkt 2 |
+| 9 | Eigener Verein kann nicht mitbieten | so gewollt | 2.2 Punkt 3, mit Hinweis im Fenster |
+| 10 | Reiche ohne Platz für Stars | teilweise abgelehnt | Mitte Mai haben nur 22 % schon 11 Ausländer, und der Kaderplan gibt die Lizenz dessen frei, der ersetzt werden soll. Wird gemessen |
+| 11 | Aufschlag verschwindet beim ersten Angebot | übernommen | 4 |
+| 12 | Unverkaufte Stars heben Preise | übernommen | 4 |
+| 13 | Ausgangswert Q7 | übernommen | 38 % nachgerechnet |
+| 14 | Überlappende Stufen | übernommen | 3, Menge Punkt 3 |
+| 15 | Liga 3 bekommt die meisten | übernommen | P3b mit Stopp-Grenze |
+| 16 | Preisbremse greift kaum | übernommen | nur Ausländer vergleichen; ob sie wirkt, zeigt der Lauf |
+| 17 | Rückkehrer kommen später | übernommen | Abgleich im August nach den Rückkehrern |
+| 18 | Mildere Bremse trägt sich selbst | entfällt | Bremse unverändert; `niveau.top` trotzdem im Bericht |
+| 19 | 3 Stars je Welt | übernommen | je oberster Liga |
 
-## 8 Nicht geprüft
+---
 
-- Wirkung in einer Welt mit Manager, Zeit nach Saison 15.
-- Paket A und A2 gegen die eingefrorenen Basen der Schichten 4 bis 6 (am endgültigen Stand).
-- Ausbildungsentschädigung, wenn die Option gezogen wird.
-- Ob der Manager die Superstars oder die Option ausnutzen kann (Extremstrategien).
+## 8 Tests beim Bau
 
-## 9 Offene Entscheidungen
+- Talent ohne genug Potenzial verhandelt wie jeder andere, auch über der Grenze. 28-Jähriger mit hohem Potenzial, aber zu wenig Stärke: ebenso.
+- Talent **über** der Grenze verlängert mit Option beim eigenen Verein.
+- Forderung an höhere Ligen im Juli: mit Option nicht höher als ohne. Kaderplan des Zweitligisten enthält das Talent.
+- Eigener Verein steigt auf: ein anderer Zweitligist ist dann keine höhere Liga. Bieter steigt ab: Option gilt nicht.
+- Nach dem 31. Juli und für Vereine derselben Liga ist das Talent gesperrt.
+- Superstar mit offenem Angebot behält am Monatswechsel den Aufschlag; ohne Verein verschwindet er, `recentDeals` bleibt unverändert.
+- Superstar bei elf belegten Lizenzen: mit geplantem Austausch möglich, ohne nicht.
+- Jeder freie Ausländer zählt genau einmal; ab 35 gar nicht; der zweite Abgleich ohne Bedarf erzeugt niemanden.
+- Lückenfüller sind Deutsche. Alle Schalter aus: Fingerabdruck gleich.
 
-1. Teil A so bauen, mit Frist 31. Juli?
-2. Ziele für Talente nach der neuen Messung bestätigen (Q1, Q2)?
-3. Superstars 15 bis 15,5 statt 15 bis 16?
-4. Auch die normalen neuen Ausländer schon im Mai?
-5. Lauf mit zwei Ständen (alles / ohne Kurve)?
-6. Entwicklungsbremse mildern (10 → 50 %)?
+## 9 Risiken
 
-### Entschieden nach der Gegenprüfung (Matthias, 2.1.2027)
+1. **Drift:** Die Kurve liegt im Mittel rund 0,7 über dem Ligaschnitt. P3, P3b, P4, P5.
+2. **Deutsche von 24 bis 28** verlieren Plätze, am meisten in Liga 3 (rund 28 neue Ausländer je Sommer, gebraucht 25). Q9.
+3. **Aufsteiger bleiben arm** (2,6 gegen 4,7 Mio. € bei der übrigen unteren Hälfte). Q4, Reserve vorhanden.
+4. **Liga 3 wird oben beständiger**, weil Ältere ohne Chance nicht mehr wegwollen. P3b.
 
-- **E-A2.0 Potenzial-Bedingung (Option 6):** Ein Talent bis 24 will nur nach oben, wenn sein Potenzial mindestens den Schnitt der nächsthöheren Liga erreicht (`niveauOf`). Liga 3 zu 2 und 2 zu 1. Entwicklungsbremse bleibt 10 %, Option 5 ist Reserve.
-- **E-A2.1 Wechselwunsch über der Entwicklungsgrenze (Variante C):** dieselbe Bedingung bis 24; ab 25 zählt die heutige Stärke gegen den Schnitt der höheren Liga. Gilt auch für das Saisongespräch „will höher“, Treue und Rabatt. Ändert die Entscheidung vom 29.11.2026.
-- **E-A2.2 Zählung im Mai:** Ausländer ab 35 ohne Vertrag zählen nicht als Angebot (sie hören am 1. August sicher auf, `data/src/transition.ts`), alle jüngeren schon. Am 1. August zweiter Abgleich: nur noch fehlende kommen nach. Ändert Mengenregel Punkt 2 und weicht vom Prüfbericht ab (dort ab 33). Nachgerechnet, 2 Welten, 24 Sommer, neue je Sommer Liga 1 / 2 / 3: alle zählen 3,7 / 5,6 / 20,4 · ohne 33+ 12,0 / 10,2 / 30,5 · ohne 35+ 8,3 / 9,0 / 28,2 · gebraucht 9,1 / 10,0 / 24,9.
-- **E-A2.3 Abstand der Ligen und Aufsteiger:** P3 bleibt Ziel. Der Aufsteiger soll sich im Sommer stark verbessern können, zunächst nur über die Ausländerkurve. Messung: Rückstand in Stärkepunkten (online 0,87, Paket A 1,16: +0,16 aus dem Abstand der Ligen, +0,13 aus dem schwächeren Sommer). **Reserve, nicht bauen:** `PROMOTION.PHASE` 35 / 70 → 50 / 75 %, falls die Kurve nicht reicht.
-- **E-A2.4 Superstars:** Stärke 15 bis 15,5. Kein eigener Star-Tausch, es gilt der vorhandene Austausch aus dem Kaderplan (Wer ersetzt werden soll, gibt Platz und Lizenz im Mai frei, `club/planMarket.ts` 54 bis 59). Mitte Mai haben 22 % der vier Reichsten schon 11 Ausländer für die neue Saison (2 Welten, 24 Sommer). Messen: Stars ohne Verein, obwohl ein Reicher das Geld hätte. **Reserve:** eigener Star-Tausch.
-- **E-A2.5 Aufstiegsoption:** Frist 31. Juli. Der eigene Verein bietet nicht mit; das Talent nimmt ein ausreichendes Angebot von oben an, ohne Vergleich mit seinem Vertrag. Hinweis im Verhandlungsfenster, Meldung beim Weggang. Bauliste ergänzt: auch `decide` (`club/marketAi.ts` 57) überspringt heute jeden mit Folgevertrag.
-- **E-A2.6 Ankunft:** alle neuen Ausländer im Mai, direkt vor dem Kaderplan nach der Saisonbilanz (`data/src/summerFlow.ts`, vor `planClubs(…, 2, …)`), dazu der Abgleich am 1. August.
+## 10 Nicht geprüft
 
-## 10 Ablauf
+- Welt mit Manager, Zeit nach Saison 15, Extremstrategien (auch: Option oder Superstars ausnutzen).
+- Regression von Paket A und A2 gegen die Basen der Schichten 4 bis 6: am endgültigen Stand.
+- Getrennte Wirkung von Teil A und C: Der zweite Stand nimmt nur die Kurve heraus.
 
-Gegenprüfung → Entscheidungen Matthias → Bau mit Tests → Wirkungsprüfung als Tabelle → Lauf nach Freigabe → Auswertung → Paket B (Talentpool) → langer Lauf 25 Saisons → Freigabe Schicht 7 → Deploy nur auf „Deploy“.
+## 11 Ablauf
+
+Baufreigabe → Bau je Teil mit Tests → Messungen → Wirkungsprüfung als Tabelle, `check:full`, Ausgangswerte → Lauf nach Freigabe → Auswertung → Paket B (Talentpool) → langer Lauf 25 Saisons → Freigabe Schicht 7 → Deploy nur auf „Deploy“.
